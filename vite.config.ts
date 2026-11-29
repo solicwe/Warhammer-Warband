@@ -22,7 +22,7 @@ function dataVersion() {
   return h.digest('hex').slice(0, 10);
 }
 
-// Content Security Policy of the built site: our own files and Google Fonts.
+// Content Security Policy of the built site: our own files, Google Fonts and the GitHub API (photo publishing).
 // Build only: the dev server's hot reload injects inline scripts. An absolute VITE_IMAGE_BASE host is allowed too.
 function csp(): string {
   const imageHost = /^https?:\/\//.test(process.env.VITE_IMAGE_BASE ?? '') ? new URL(process.env.VITE_IMAGE_BASE!).origin : '';
@@ -35,7 +35,8 @@ function csp(): string {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     `img-src 'self' data: blob: ${imageHost}`.trim(),
-    `connect-src 'self' data: blob: ${imageHost}`.trim(),
+    // api.github.com: the owner's "Publish photos to the site" (src/ui/portraits.ts) calls it with the owner's own token; without it the browser blocks the request ("Failed to fetch")
+    `connect-src 'self' data: blob: https://api.github.com ${imageHost}`.trim(),
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
