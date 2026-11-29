@@ -712,6 +712,19 @@ function supportScore(s: GameState, u: UnitState, danger: number): number {
 }
 
 /**
+ * The counter-punch: early on, an expensive fighter stays out of the enemy fighters' charge reach (their Movement + 8")
+ * so the enemy has to come into ours first and takes the first blow. Costs points per enemy fighter that could reach
+ * the spot; holders, units sent to a post or a card, and rounds from the third on are left alone.
+ */
+function stagePenalty(s: GameState, u: UnitState, ctx: Ctx): number {
+  const k = BW(u.owner).stageBack;
+  if (!k || !ctx.brawler || ctx.holder || ctx.post || ctx.card || s.round > 2 || unitValue(u) < 120) return 0;
+  let reach = 0;
+  for (const f of ctx.foes) if (f.brawler && unitDistance(u, f.u) <= f.M + 8) reach++;
+  return k * (Math.min(unitValue(u), 300) / 10) * Math.min(2, reach);
+}
+
+/**
  * How far a goal is for a pull: along the route for a unit walls can stop (`far`, from its distance field), else in a
  * straight line. With no route from here at all, every spot is equally far (no pull into a wall it can't get past).
  */
@@ -914,7 +927,7 @@ export function scoreSpot(s: GameState, u: UnitState, kind: MoveKind | 'stationa
     const homeFactor = homeFactorOf(s, u, ctx, w);
     const danger = dangerScore(s, u, ctx);
     const alone = ctx.role === 'hammer' || ctx.brawler || ctx.big ? supportScore(s, u, danger) : 0;
-    return objectiveWeight(s, u, ctx) * objectiveScore(s, u, homeFactor) + shootScore(s, u, kind, ctx) + chargeScore(s, u, ctx) - caution * danger + alone + pullScore(s, u, ctx) - crowdScore(s, u) + positionScore(s, u) + denialScore(u, ctx) + slip(s, u) + archetypeBiasScore(s, u, kind, ctx);
+    return objectiveWeight(s, u, ctx) * objectiveScore(s, u, homeFactor) + shootScore(s, u, kind, ctx) + chargeScore(s, u, ctx) - caution * danger + alone - stagePenalty(s, u, ctx) + pullScore(s, u, ctx) - crowdScore(s, u) + positionScore(s, u) + denialScore(u, ctx) + slip(s, u) + archetypeBiasScore(s, u, kind, ctx);
   } finally {
     for (const [m, x, y] of saved) { m.x = x; m.y = y; }
     u.move = was.move;
