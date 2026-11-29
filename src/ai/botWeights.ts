@@ -14,6 +14,8 @@ export const DEFAULT_W = {
   riskScale: 1, // x the stance's caution factor (above 1: plays safer, as the October bot did)
   brawlerCaution: 1, // x the caution of a melee unit that is not holding ground
   stageBack: 0, // points per enemy fighter that could charge the spot, for an expensive fighter in rounds 1-2 (0 = off)
+  lookSamples: 0, // dice rolls each way of playing the turn is tried on in the look-ahead (0 = the level's own number)
+  lookExtra: 0, // 1 = the look-ahead also tries the 'stage' way (hold back out of the enemy's charge reach)
   dangerShots: 0.35, dangerMelee: 0.8, dangerUnseen: 0.3,
   pullBrawler: 0.7, pullRange: 0.4, pullHolder: 1.5, pullObjective: 0.35, pullDeliver: 0.6,
   claimBonus: 15, claimPull: 1.5,
