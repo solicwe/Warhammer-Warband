@@ -604,6 +604,11 @@ button.ab-faction { border: none; background: none; padding: 0; text-align: left
 .ab-pop button.ab-pop-size.over { opacity: 0.65; filter: grayscale(0.5); background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.45); }
 .ab-pop button.ab-pop-size.over .ab-pop-plus { color: #ef4444; }
 .ab-pop-pts.over, .ab-pts.over { color: #ef4444 !important; font-weight: 700; }
+.ab-pop-fit { font-size: 12px; font-weight: 700; margin: 2px 0 4px; }
+.ab-pop-fit.ok { color: #15803d; }
+.ab-pop-fit.bad { color: #dc2626; }
+.ab-pop-card.nofit { border-color: rgba(220, 38, 38, 0.55); background: rgba(220, 38, 38, 0.06); }
+.ab-pop-card.nofit .ab-pop-size { opacity: 0.5; cursor: not-allowed; }
 .ab-over-tag { display: inline-block; font-size: 11px; font-weight: 700; color: #ef4444; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.02em; }
 .ab-row.over-pts { opacity: 0.72; }
 .ab-row.over-pts:hover { opacity: 0.9; }
