@@ -664,6 +664,23 @@ function dangerScore(s: GameState, u: UnitState, ctx: Ctx): number {
 }
 
 /**
+ * Piecemeal attacks lose: a unit that the enemy can hurt this turn and that few friends can reach next turn (move +
+ * charge or gun range) is worth less than the same unit with the army beside it. Scales the danger by the share of
+ * the neighbourhood's value that cannot come to help, so a fast Monster waits for its slow Terminators.
+ */
+function supportScore(s: GameState, u: UnitState, danger: number): number {
+  const k = BW(u.owner).supportK;
+  if (!k || danger <= 0 || isFastPlanning(s, u)) return 0;
+  let help = 0;
+  for (const f of boardUnits(s, u.owner)) {
+    if (f.id === u.id || f.transport || hasKw(f, 'AIRCRAFT')) continue;
+    const reach = moveOf(f) + (isBrawler(s, f) ? 7 : Math.min(12, maxRange(f)));
+    help += unitValue(f) * Math.min(1, Math.max(0, (reach + 6 - unitDistance(u, f)) / 6));
+  }
+  return -k * danger * (unitValue(u) / (unitValue(u) + help));
+}
+
+/**
  * How far a goal is for a pull: along the route for a unit walls can stop (`far`, from its distance field), else in a
  * straight line. With no route from here at all, every spot is equally far (no pull into a wall it can't get past).
  */
@@ -863,7 +880,9 @@ export function scoreSpot(s: GameState, u: UnitState, kind: MoveKind | 'stationa
     const rawCaution = (ctx.role === 'screen' ? w.cautionBrawler * 1.4 : ctx.holder ? w.cautionHolder : ctx.brawler ? w.cautionBrawler : w.cautionOther) * (ctx.risk ?? 1);
     const caution = isPressureMelee ? rawCaution * (s.players[u.owner].riledUntilTurn >= s.turn ? 0.35 : 0.5) : rawCaution;
     const homeFactor = homeFactorOf(s, u, ctx, w);
-    return objectiveWeight(s, u, ctx) * objectiveScore(s, u, homeFactor) + shootScore(s, u, kind, ctx) + chargeScore(s, u, ctx) - caution * dangerScore(s, u, ctx) + pullScore(s, u, ctx) - crowdScore(s, u) + positionScore(s, u) + denialScore(u, ctx) + slip(s, u) + archetypeBiasScore(s, u, kind, ctx);
+    const danger = dangerScore(s, u, ctx);
+    const alone = ctx.role === 'hammer' || ctx.brawler || ctx.big ? supportScore(s, u, danger) : 0;
+    return objectiveWeight(s, u, ctx) * objectiveScore(s, u, homeFactor) + shootScore(s, u, kind, ctx) + chargeScore(s, u, ctx) - caution * danger + alone + pullScore(s, u, ctx) - crowdScore(s, u) + positionScore(s, u) + denialScore(u, ctx) + slip(s, u) + archetypeBiasScore(s, u, kind, ctx);
   } finally {
     for (const [m, x, y] of saved) { m.x = x; m.y = y; }
     u.move = was.move;
