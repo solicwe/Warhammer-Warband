@@ -722,7 +722,11 @@ export function validateMove(s: GameState, u: UnitState, kind: MoveKind, paths: 
       for (const t of targets) {
         const touches = alive(u).some((m) => alive(t).some((n) => gap(at(m), n) <= 0.05));
         const viaFriend = boardUnits(s, u.owner).some((f) => f.id !== u.id && alive(f).some((fm) => alive(t).some((n) => baseDist(fm, n) <= 0.05)) && alive(u).some((m) => alive(f).some((fm) => gap(at(m), fm) <= 0.05)));
-        if (!touches && !viaFriend && eng.includes(t)) errors.push(`Must reach base contact with the target ${t.name} first`);
+        if (!touches && !viaFriend && eng.includes(t)) {
+          // how far the closest model stops from the target's base: 0.3" short is a drag away from legal, and the circles drawn on the board are bigger than the bases
+          const short = Math.min(...alive(u).flatMap((m) => alive(t).map((n) => gap(at(m), n))));
+          errors.push(`Must reach base contact with the target ${t.name} first (the closest model stops ${short.toFixed(short < 1 ? 2 : 1)}" short of its base; within Engagement Range is not enough)`);
+        }
       }
     }
     if (kind === 'charge' && u.chargeMust?.turn === s.turn && !targets.some((t) => t.id === u.chargeMust!.id)) errors.push(`Must charge ${unitById(s, u.chargeMust.id).name} too (it must end engaged with it)`);
