@@ -909,7 +909,8 @@ export function scoreSpot(s: GameState, u: UnitState, kind: MoveKind | 'stationa
     const w = BW(u.owner);
     const isPressureMelee = s.players[u.owner]?.factionId === 'ORK' || s.players[u.owner]?.factionId === 'WE';
     const rawCaution = (ctx.role === 'screen' ? w.cautionBrawler * 1.4 : ctx.holder ? w.cautionHolder : ctx.brawler ? w.cautionBrawler : w.cautionOther) * (ctx.risk ?? 1);
-    const caution = isPressureMelee ? rawCaution * (s.players[u.owner].riledUntilTurn >= s.turn ? 0.35 : 0.5) : rawCaution;
+    const careful = ctx.brawler && !ctx.holder ? w.brawlerCaution : 1; // melee units that are not holding ground: how much the danger of walking into the enemy counts
+    const caution = (isPressureMelee ? rawCaution * (s.players[u.owner].riledUntilTurn >= s.turn ? 0.35 : 0.5) : rawCaution) * careful;
     const homeFactor = homeFactorOf(s, u, ctx, w);
     const danger = dangerScore(s, u, ctx);
     const alone = ctx.role === 'hammer' || ctx.brawler || ctx.big ? supportScore(s, u, danger) : 0;
