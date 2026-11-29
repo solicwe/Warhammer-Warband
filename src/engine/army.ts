@@ -1482,26 +1482,29 @@ export function enhancementFits(text: string, keywords: string[]): { ok: boolean
  * Can this unit (with its attached Leader / Support) start the battle inside that transport?
  * `why` is set when it can't ride it at all or the transport has no room left for it.
  */
+/** The slots a unit and the leaders attached to it need in a transport (info); `why` when one of them cannot ride it. */
+export function riderSpace(list: ArmyList, faction: FactionData, info: NonNullable<ReturnType<typeof parseTransport>>, uid: string): { why: string | null; n: number } {
+  const sheetOf = (n: string) => faction.datasheets.find((d) => d.name === n);
+  let n = 0;
+  for (const g of list.units.filter((x) => x.uid === uid || x.attachTo === uid)) {
+    const sh = sheetOf(g.datasheet);
+    if (!sh) continue;
+    const fit = transportFit(info, [...sh.keywords, ...sh.factionKeywords, sh.name]);
+    if (fit.why) return { why: fit.why, n: 0 };
+    if (info.unitCapacity) { n += 1; break; }
+    const isSplit = g.split || (info.text && /split into two units/i.test(info.text) && g.models > info.capacity);
+    const effModels = isSplit ? Math.ceil(g.models / 2) : g.models;
+    n += effModels * fit.space;
+  }
+  return { why: null, n };
+}
+
 export function embarkCheck(list: ArmyList, faction: FactionData, riderUid: string, transportUid: string): { why: string | null; full: boolean; need: number; used: number; capacity: number } {
   const sheetOf = (n: string) => faction.datasheets.find((d) => d.name === n);
   const t = list.units.find((x) => x.uid === transportUid);
   const info = parseTransport(t && sheetOf(t.datasheet)?.transport);
   if (!t || !info || t.uid === riderUid) return { why: 'Not a transport', full: false, need: 0, used: 0, capacity: 0 };
-  const groupOf = (uid: string) => list.units.filter((x) => x.uid === uid || x.attachTo === uid);
-  const spaceOf = (uid: string) => {
-    let n = 0;
-    for (const g of groupOf(uid)) {
-      const sh = sheetOf(g.datasheet);
-      if (!sh) continue;
-      const fit = transportFit(info, [...sh.keywords, ...sh.factionKeywords, sh.name]);
-      if (fit.why) return { why: fit.why, n: 0 };
-      if (info.unitCapacity) { n += 1; break; }
-      const isSplit = g.split || (info.text && /split into two units/i.test(info.text) && g.models > info.capacity);
-      const effModels = isSplit ? Math.ceil(g.models / 2) : g.models;
-      n += effModels * fit.space;
-    }
-    return { why: null, n };
-  };
+  const spaceOf = (uid: string) => riderSpace(list, faction, info, uid);
   const me = spaceOf(riderUid);
   const used = list.units
     .filter((u) => !u.attachTo && u.uid !== riderUid && (u.embarkIn === t.uid || list.units.some((c) => c.attachTo === u.uid && c.embarkIn === t.uid)))

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { hasFactionRules } from '../rules-engine/effects';
 import {
-  addonLines, distributeModels, loadoutLines, supportIn, attachOptions, buildUnits, canLeaderAttach, CHAOS_MARKS, bestMark, markable, chapterRules, defaultWargear, dupTaxes, embarkCheck, extremisPoints, forChapter, enhancementFits, enhancementOptions, fitKeywords, listPoints, newUid, optPerItem, optRequires, optRequiresNot, parseTransport, pointsOptions, splitRuleOf, syncList, syncWargear, transportFit, transportLoads, unitPoints, validateList, wargearMax, wargearSummary, wkey, isBattlelineUnit, effectiveKeywords,
+  addonLines, distributeModels, loadoutLines, supportIn, attachOptions, buildUnits, canLeaderAttach, CHAOS_MARKS, bestMark, markable, chapterRules, defaultWargear, dupTaxes, embarkCheck, riderSpace, extremisPoints, forChapter, enhancementFits, enhancementOptions, fitKeywords, listPoints, newUid, optPerItem, optRequires, optRequiresNot, parseTransport, pointsOptions, splitRuleOf, syncList, syncWargear, transportFit, transportLoads, unitPoints, validateList, wargearMax, wargearSummary, wkey, isBattlelineUnit, effectiveKeywords,
 } from '../engine/army';
 import { RuleText } from './RuleText';
 import { ALLIES, detachmentAllyOf, subPointsList } from '../engine/allies';
@@ -1335,17 +1335,18 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker }: Props) {
       </button>
     );
     /** A datasheet to add new (grey), one + per size. */
-    const newCard = (d: DatasheetData, onNew: (models: number) => void, sub?: string) => (
-      <div key={`new-${d.name}`} className="ab-pop-card">
+    const newCard = (d: DatasheetData, onNew: (models: number) => void, sub?: string, fit?: { ok: boolean; text: string }) => (
+      <div key={`new-${d.name}`} className={`ab-pop-card ${fit && !fit.ok ? 'nofit' : ''}`}>
         <div className="ab-pop-card-head">
           {peekArt(d.name)}
           <div className="ab-pop-card-text">
             <div className="ab-pop-name">{d.name}</div>
             {sub && <div className="ab-pop-sub">{sub}</div>}
+            {fit && <div className={`ab-pop-fit ${fit.ok ? 'ok' : 'bad'}`} role="status">{fit.text}</div>}
             {pointsOptions(d).map((o) => {
               const over = pts + o.pts > size.points;
               return (
-                <button key={o.models} type="button" className={`ab-pop-size ${over ? 'over' : ''}`} onClick={() => onNew(o.models)}>
+                <button key={o.models} type="button" className={`ab-pop-size ${over ? 'over' : ''}`} disabled={!!fit && !fit.ok} onClick={() => onNew(o.models)}>
                   <span className={`ab-pop-pts ${over ? 'over' : ''}`}>{o.pts} pts</span> <span className="muted">({o.models})</span>
                   {over && <span className="ab-over-tag">Over Limit</span>}
                   <span className={`ab-pop-plus ${over ? 'over' : ''}`}>+</span>
@@ -1510,7 +1511,11 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker }: Props) {
             <>
               <div className="ab-pop-tier-title">{rides.length > 0 ? 'Add Transport & Embark' : 'Available Transports'}</div>
               {compatibleFactionTransports.map((d) => {
-                const cap = parseTransport(d.transport)?.capacity ?? 0;
+                const info = parseTransport(d.transport);
+                const cap = info?.capacity ?? 0;
+                // can the squad (and the leaders with it) ride this new transport? red when it does not fit
+                const need = info ? riderSpace(list, faction, info, rider.uid).n : 0;
+                const fit = info ? { ok: need <= cap, text: need <= cap ? `Fits: needs ${need} of ${cap}` : `Does not fit: needs ${need}, capacity ${cap}` } : undefined;
                 return newCard(
                   d,
                   (models) => {
@@ -1522,7 +1527,8 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker }: Props) {
                     setNote(`Added ${d.name}; ${rider.datasheet} embarked in it`);
                     close();
                   },
-                  cap > 0 ? `Capacity: ${cap} models` : undefined
+                  cap > 0 ? `Capacity: ${cap} models` : undefined,
+                  fit
                 );
               })}
             </>
