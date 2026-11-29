@@ -715,18 +715,17 @@ export function validateMove(s: GameState, u: UnitState, kind: MoveKind, paths: 
   if (kind === 'charge' || kind === 'heroic' as MoveKind) {
     const targets = (opt.targets ?? []).map((id) => unitById(s, id));
     for (const t of targets) if (!eng.includes(t)) errors.push(`Must end engaged with the target ${t.name}`);
-    // owner decision (20 Nov 2026): a charge reaches base contact first, and only then is Engagement Range counted: a model
-    // must touch each target (or a friendly model that touches it); stopping 2" short is not enough
-    if (kind === 'charge') {
+    // owner decision (20 Nov 2026): a charge reaches base contact first, and only then is Engagement Range counted: the unit
+    // must touch a target (or a friendly model that touches it); stopping 2" short is not enough. With several targets
+    // (owner, 29 Nov 2026: "it says it must touch both, that is a bug") one contact is enough; the others only need Engagement Range
+    if (kind === 'charge' && targets.length) {
       const at = (m: ModelState) => bodyAt(m, pos.get(m.id) ?? m);
-      for (const t of targets) {
-        const touches = alive(u).some((m) => alive(t).some((n) => gap(at(m), n) <= 0.05));
-        const viaFriend = boardUnits(s, u.owner).some((f) => f.id !== u.id && alive(f).some((fm) => alive(t).some((n) => baseDist(fm, n) <= 0.05)) && alive(u).some((m) => alive(f).some((fm) => gap(at(m), fm) <= 0.05)));
-        if (!touches && !viaFriend && eng.includes(t)) {
-          // how far the closest model stops from the target's base: 0.3" short is a drag away from legal, and the circles drawn on the board are bigger than the bases
-          const short = Math.min(...alive(u).flatMap((m) => alive(t).map((n) => gap(at(m), n))));
-          errors.push(`Must reach base contact with the target ${t.name} first (the closest model stops ${short.toFixed(short < 1 ? 2 : 1)}" short of its base; within Engagement Range is not enough)`);
-        }
+      const touchesTarget = (t: UnitState) => alive(u).some((m) => alive(t).some((n) => gap(at(m), n) <= 0.05))
+        || boardUnits(s, u.owner).some((f) => f.id !== u.id && alive(f).some((fm) => alive(t).some((n) => baseDist(fm, n) <= 0.05)) && alive(u).some((m) => alive(f).some((fm) => gap(at(m), fm) <= 0.05)));
+      if (targets.every((t) => eng.includes(t)) && !targets.some(touchesTarget)) {
+        // how far the closest model stops from a target's base: 0.3" short is a drag away from legal, and the circles drawn on the board are bigger than the bases
+        const short = Math.min(...targets.flatMap((t) => alive(u).flatMap((m) => alive(t).map((n) => gap(at(m), n)))));
+        errors.push(`Must reach base contact with ${targets.length > 1 ? 'one of the targets' : `the target ${targets[0].name}`} first (the closest model stops ${short.toFixed(short < 1 ? 2 : 1)}" short of its base; within Engagement Range is not enough)`);
       }
     }
     if (kind === 'charge' && u.chargeMust?.turn === s.turn && !targets.some((t) => t.id === u.chargeMust!.id)) errors.push(`Must charge ${unitById(s, u.chargeMust.id).name} too (it must end engaged with it)`);
@@ -2220,7 +2219,13 @@ export function autoApproach(s: GameState, u: UnitState, targets: UnitState[], m
     for (const m of order) {
       const cur = pos.get(m.id)!;
       const g0 = gapTo(m, cur);
-      if (g0 <= 0.05) continue;
+      // several targets: a charge must end engaged with every one of them, so a spot that leaves a target out (that no
+      // other model covers) ranks last, and a model already touching one target still moves to cover another: a single
+      // model then stands between two targets, touching one and inside Engagement Range of the other
+      const missing = (c: Pt) => targets.length < 2 ? 0 : targets.filter((tg) => !alive(tg).some((e) => gap(bodyAt(m, c), e) <= RULES.engagementRange + 1e-6)
+        && !ms.some((o) => o.id !== m.id && alive(tg).some((e) => gap(bodyAt(o, pos.get(o.id)!), e) <= RULES.engagementRange + 1e-6))).length;
+      const miss0 = missing(cur);
+      if (g0 <= 0.05 && miss0 === 0) continue;
       const nearFoes = [...enemyModels].sort((a, b) => dist(cur, a) - dist(cur, b)).slice(0, 5);
       const spots: { p: Pt; g: number; t: number }[] = [];
       for (const e of nearFoes) for (const clear of [0.02, 0.5, 0.95]) for (let k = 0; k < 24; k++) {
@@ -2228,7 +2233,7 @@ export function autoApproach(s: GameState, u: UnitState, targets: UnitState[], m
         const t = dist(m, c);
         if (t > maxDist + 1e-6) continue;
         const g = gapTo(m, c);
-        if (g < g0 - 0.05 && g <= RULES.engagementRange) spots.push({ p: c, g: Math.max(g, 0.05), t });
+        if ((g < g0 - 0.05 || (miss0 > 0 && g <= 0.05 && missing(c) < miss0)) && g <= RULES.engagementRange) spots.push({ p: c, g: Math.max(g, 0.05), t });
       }
       const inContact = (b: Body) => enemyModels.some((e) => baseDist(b, e) <= 0.05);
       const otherFriends: Body[] = boardUnits(s, u.owner).filter((fu) => fu.id !== u.id).flatMap(alive).filter((f) => inContact(f));
@@ -2242,7 +2247,8 @@ export function autoApproach(s: GameState, u: UnitState, targets: UnitState[], m
         const g = gapTo(m, c);
         if (g < g0 - 0.05) spots.push({ p: c, g: g <= RULES.engagementRange ? Math.max(g, 0.04) : 1.05, t });
       }
-      spots.sort((a, b) => a.g - b.g || a.t - b.t);
+      const miss = new Map(spots.map((sp) => [sp, missing(sp.p)]));
+      spots.sort((a, b) => (miss.get(a)! - miss.get(b)!) || a.g - b.g || a.t - b.t);
       let placed = false, tries = 0;
       for (const c of spots) {
         if (!free(m.id, bodyAt(m, c.p)) || !clearLine(m, c.p)) continue;

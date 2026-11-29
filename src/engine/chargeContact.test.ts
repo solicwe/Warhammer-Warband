@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
-import { autoApproach, chargeReach, createGame, formationAt, placeUnit, validateMove } from './game';
+import { autoApproach, autoCharge, chargeReach, createGame, formationAt, placeUnit, validateMove } from './game';
 import { PRESETS } from '../ui/presets';
 import { unitDistance } from './state';
 
@@ -24,4 +24,30 @@ it('a charge needs the rolled distance to reach the target\'s base, not only its
   expect(tries(Math.floor(gap) - 2).ok).toBe(false);
   expect(tries(Math.floor(gap) - 1).ok).toBe(false); // inside Engagement Range but not touching
   expect(tries(Math.ceil(gap) + 1).ok).toBe(true);
+});
+
+// Owner, 29 Nov 2026: with two targets selected, Auto said it must touch both. One base contact is enough; the other target
+// needs only Engagement Range.
+it('a charge on two targets needs base contact with one of them and Engagement Range with the other', () => {
+  const load = (id: string) => JSON.parse(fs.readFileSync(`public/data/factions/${id}.json`, 'utf8'));
+  const s = createGame({ lists: [PRESETS.SM, PRESETS.ORK], factions: [load('SM'), load('ORK')], names: ['A', 'B'], seed: 5 });
+  s.round = 2; s.turn = 2; s.phase = 'charge'; s.active = 0;
+  s.terrain = s.terrain.filter((t) => t.objectiveId); s.terrain.forEach((t) => (t.walls = []));
+  const A = s.units.find((u) => u.owner === 0)!;
+  const [T1, T2] = s.units.filter((u) => u.owner === 1).slice(0, 2);
+  // one model each, so no second model of the charger can touch the other target
+  for (const u of [A, T1, T2]) u.models.slice(1).forEach((m) => { m.dead = true; });
+  placeUnit(s, T1, formationAt(T1, { x: 18, y: 20 }));
+  placeUnit(s, T2, formationAt(T2, { x: 28, y: 20 }));
+  const d = unitDistance(T1, T2);
+  placeUnit(s, T2, formationAt(T2, { x: 28 - (d - 3), y: 20 })); // the two targets stand 3" apart (edge to edge)
+  placeUnit(s, A, formationAt(A, { x: 18 + (10 - (d - 3)) / 2, y: 20 + 12 }));
+  A.chargeRoll = 12; A.declaredCharge = true;
+  const probe = new Map([...A.models.filter((m) => !m.dead).map((m) => [m.id, [{ x: m.x, y: m.y }, { x: m.x, y: m.y }]] as [string, { x: number; y: number }[]]), ...autoApproach(s, A, [T1, T2], chargeReach(s, A, [T1, T2]))]);
+  const why = validateMove(s, A, 'charge', probe, { targets: [T1.id, T2.id] }).errors.join(' | ');
+  const ok = autoCharge(s, A, [T1.id, T2.id]);
+  const near = (t: typeof T1) => unitDistance(A, t);
+  expect(ok, `${why} :: A ended ${near(T1).toFixed(2)}" from the first target and ${near(T2).toFixed(2)}" from the second`).toBe(true);
+  expect(Math.min(near(T1), near(T2))).toBeLessThan(0.06); // touching one
+  expect(Math.max(near(T1), near(T2))).toBeLessThan(2.01); // engaged with the other
 });
