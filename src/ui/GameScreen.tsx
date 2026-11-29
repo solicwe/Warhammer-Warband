@@ -3074,6 +3074,11 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
         return alive(modeUnit).some((m) => m.weapons?.some((mw) => mw.name === w.name) && !m.weapons?.some((mw) => mw.profiles?.length && !isMelee(mw.profiles[0]) && !hasAbility(mw.profiles[0], 'close-quarters')));
       });
 
+      // Rules that change a weapon (an Enhancement's +1 Damage) show on its card: pools of the picked target, else of the first in reach
+      const previewTarget = mode.target ?? (targets.length ? targets[0] : undefined);
+      const previewPools = res?.pools ?? (previewTarget ? buildShootPools(s, modeUnit.id, previewTarget, opt).pools : undefined);
+      const plain = [...(mode.useCQ ? cqWeapons : nonCqWeapons).values()].filter((w) => w.profiles.length === 1);
+
       // Filter remaining weapons to only those that can actually fire in this mode
       const activeRemaining = remaining.filter((wName) => {
         const isCq = cqWeapons.has(wName);
@@ -3169,6 +3174,8 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
             nonCqWeapons={nonCqWeapons}
             cqWeapons={cqWeapons}
             multi={multi}
+            plain={plain}
+            pools={previewPools}
             profileChoices={mode.profile ?? {}}
             onSelectCQ={(useCQ) => setModeRaw({ ...mode, useCQ })}
             onSelectProfile={(weaponName, idx, profileName) => {
@@ -3670,6 +3677,9 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
       // melee weapons with several profiles (strike / sweep): the player picks one, as when shooting
       const multi = [...new Map(alive(u).flatMap(own).filter((w) => w.profiles.length > 1).map((w) => [w.name, w])).values()];
       const res = mode.target ? buildFightPools(s, u.id, mode.target, { weapon: mode.weapon, epicChallengeModel: mode.epic ? chars[0]?.id : undefined, profile: mode.profile, split: mode.split }) : null;
+      // every melee weapon of the unit as a card like the Shooting panel's; a rule that changes one (an Enhancement's +1 Damage) shows in colour
+      const plain = [...new Map(alive(u).flatMap((m) => meleeWeapons(m)).filter((w) => w.profiles?.length === 1).map((w) => [w.name, w])).values()];
+      const previewPools = res ? undefined : fightTargets.length ? buildFightPools(s, u.id, fightTargets[0], { profile: mode.profile }).pools : undefined;
       return (
         <>
           <div className="small"><b>{u.name}</b>{fightTargets.length > 1 ? ' · tap a target' : ''}{weapons.length > 1 ? ' · pick the weapon for models that carry several' : ''}</div>
@@ -3680,7 +3690,7 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
             {mode.target && fightCanSplit(s, u, unitById(s, mode.target)) && <button className={`btn small ${mode.split ? 'on' : ''}`} onClick={() => setModeRaw({ ...mode, split: !mode.split })} title="Half of each such model's attacks go here, the rest to the next unit">Split attacks</button>}
             {chars.length > 0 && !ec && <button className={`btn small ${mode.epic ? 'on' : ''}`} onClick={() => setModeRaw({ ...mode, epic: !mode.epic })}>Epic Challenge 1CP</button>}
           </div>
-          <WeaponFireModePanel hasCQ={false} smode="fight" firedAny={false} useCQ={false} nonCqWeapons={new Map()} cqWeapons={new Map()} multi={multi}
+          <WeaponFireModePanel hasCQ={false} smode="fight" firedAny={false} useCQ={false} nonCqWeapons={new Map()} cqWeapons={new Map()} multi={multi} plain={plain} pools={res?.pools ?? previewPools}
             profileChoices={mode.profile ?? {}} onSelectProfile={(name, idx, pName) => { setModeRaw({ ...mode, profile: { ...mode.profile, [name]: idx } }); flash(`${name} → ${pName}`); }} onSelectCQ={() => {}} />
           {abilityBar(u.owner, { unitId: u.id, whens: ['selectedToFight', 'fightStartButton'] })}
           {res?.pools.map((p) => <div key={p.key} className="tiny">{p.weapon}: {p.attackNote} · Hit {p.skill}+ · Wound {p.woundNeed}+ ({p.woundNote}) · AP{p.ap} D{p.damage}</div>)}

@@ -1,5 +1,6 @@
 import React from 'react';
-import type { WeaponData, WeaponProfileData } from '../engine/types';
+import type { Pool, WeaponData, WeaponProfileData } from '../engine/types';
+import { exprAverage } from '../engine/dice';
 import { Icon } from './Icon';
 
 export interface WeaponFireModePanelProps {
@@ -11,6 +12,10 @@ export interface WeaponFireModePanelProps {
   cqWeapons: Map<string, WeaponData>;
   multi: WeaponData[];
   profileChoices: Record<string, number>;
+  /** weapons with one profile: listed as plain cards (nothing to choose) */
+  plain?: WeaponData[];
+  /** the pools built for a target: stats the game's rules changed (an Enhancement's +1 Damage) show in colour */
+  pools?: Pool[];
   onSelectCQ: (useCQ: boolean) => void;
   onSelectProfile: (weaponName: string, profileIndex: number, profileName: string) => void;
 }
@@ -30,11 +35,39 @@ export function getKeywordBadgeStyle(kw: string): { bg: string; color: string; b
   return { bg: '#1F242D', color: '#FBBF24', border: 'rgba(245, 158, 11, 0.4)' };
 }
 
+/** Strength, AP and Damage after the game's rules (an Enhancement, an army rule), from the pool built for a target. */
+export function effectiveStats(profile: WeaponProfileData, pools?: Pool[], weapon?: string): { S?: string; AP?: string; D?: string } {
+  const pool = pools?.find((x) => x.weapon === weapon && x.profile.name === profile.name);
+  if (!pool) return {};
+  const out: { S?: string; AP?: string; D?: string } = {};
+  if (pool.effS !== undefined && profile.S !== null && pool.effS !== profile.S) out.S = String(pool.effS);
+  if (pool.ap !== profile.AP) out.AP = String(pool.ap);
+  if (pool.damage !== profile.D && exprAverage(pool.damage) !== exprAverage(profile.D)) out.D = pool.damage;
+  return out;
+}
+
+const BETTER = '#4ADE80';
+const WORSE = '#F87171';
+
+/** One stat box: a changed value in green (better for the attacker) or red (worse), the printed value struck through under it. */
+function StatBox({ label, value, now, better }: { label: string; value: string; now?: string; better?: boolean }) {
+  return (
+    <div style={statBoxStyle} title={now !== undefined ? `${label} ${now} (printed ${value})` : undefined} aria-label={now !== undefined ? `${label} ${now}, printed ${value}` : undefined}>
+      <span style={statLabelStyle}>{label}</span>
+      <b style={{ ...statValueStyle, color: now !== undefined ? (better ? BETTER : WORSE) : statValueStyle.color }}>{now ?? value}</b>
+      {now !== undefined && <s style={{ fontSize: '11px', color: '#9CA3AF', lineHeight: 1 }}>{value}</s>}
+    </div>
+  );
+}
+
 /** Compact Mini Stat Grid row for a weapon profile */
-export const MiniStatGrid = React.memo(function MiniStatGrid({ profile }: { profile: WeaponProfileData }) {
+export const MiniStatGrid = React.memo(function MiniStatGrid({ profile, eff }: { profile: WeaponProfileData; eff?: { S?: string; AP?: string; D?: string } }) {
   const rangeStr = profile.range === 'Melee' ? 'Melee' : `${profile.range}"`;
   const skillStr = profile.skill ? `${profile.skill}+` : 'N/A';
   const strStr = profile.S !== null && profile.S !== undefined ? String(profile.S) : '-';
+  const betterS = eff?.S !== undefined && Number(eff.S) > Number(strStr);
+  const betterAP = eff?.AP !== undefined && Number(eff.AP) < profile.AP;
+  const betterD = eff?.D !== undefined && exprAverage(eff.D) > exprAverage(profile.D);
 
   return (
     <div
@@ -46,30 +79,12 @@ export const MiniStatGrid = React.memo(function MiniStatGrid({ profile }: { prof
         marginTop: '6px',
       }}
     >
-      <div style={statBoxStyle}>
-        <span style={statLabelStyle}>Range</span>
-        <b style={statValueStyle}>{rangeStr}</b>
-      </div>
-      <div style={statBoxStyle}>
-        <span style={statLabelStyle}>A</span>
-        <b style={statValueStyle}>{profile.A}</b>
-      </div>
-      <div style={statBoxStyle}>
-        <span style={statLabelStyle}>{profile.range === 'Melee' ? 'WS' : 'BS'}</span>
-        <b style={statValueStyle}>{skillStr}</b>
-      </div>
-      <div style={statBoxStyle}>
-        <span style={statLabelStyle}>S</span>
-        <b style={statValueStyle}>{strStr}</b>
-      </div>
-      <div style={statBoxStyle}>
-        <span style={statLabelStyle}>AP</span>
-        <b style={statValueStyle}>{profile.AP}</b>
-      </div>
-      <div style={statBoxStyle}>
-        <span style={statLabelStyle}>D</span>
-        <b style={statValueStyle}>{profile.D}</b>
-      </div>
+      <StatBox label="Range" value={rangeStr} />
+      <StatBox label="A" value={profile.A} />
+      <StatBox label={profile.range === 'Melee' ? 'WS' : 'BS'} value={skillStr} />
+      <StatBox label="S" value={strStr} now={eff?.S} better={betterS} />
+      <StatBox label="AP" value={String(profile.AP)} now={eff?.AP} better={betterAP} />
+      <StatBox label="D" value={profile.D} now={eff?.D} better={betterD} />
     </div>
   );
 });
@@ -142,13 +157,15 @@ export const WeaponFireModePanel = React.memo(function WeaponFireModePanel({
   cqWeapons,
   multi,
   profileChoices,
+  plain = [],
+  pools,
   onSelectCQ,
   onSelectProfile,
 }: WeaponFireModePanelProps) {
   const showModeSwitch = hasCQ && smode !== 'closeQuarters' && !firedAny;
   const showMultiProfiles = multi.length > 0;
 
-  if (!showModeSwitch && !showMultiProfiles) return null;
+  if (!showModeSwitch && !showMultiProfiles && !plain.length) return null;
 
   return (
     <div
@@ -361,7 +378,7 @@ export const WeaponFireModePanel = React.memo(function WeaponFireModePanel({
                         <div style={{ fontSize: '12px', fontWeight: 600, color: '#E2E8F0' }}>
                           {w.name}
                         </div>
-                        <MiniStatGrid profile={p} />
+                        <MiniStatGrid profile={p} eff={effectiveStats(p, pools, w.name)} />
                         <KeywordBadges abilities={p.abilities} />
                       </div>
                     );
@@ -370,6 +387,24 @@ export const WeaponFireModePanel = React.memo(function WeaponFireModePanel({
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* 1b. Weapons with one profile: nothing to choose, so a plain card */}
+      {plain.length > 0 && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '8px' }}>
+          {plain.map((w) => {
+            const p = w.profiles[0];
+            return (
+              <div key={w.name} style={{ padding: '8px 10px', borderRadius: '6px', background: '#0F1216', border: '1px solid #1E242E' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 700, color: '#E2E8F0' }}>
+                  <Icon name={p.range === 'Melee' ? 'fight' : 'shoot'} size={14} /> {w.name}
+                </div>
+                <MiniStatGrid profile={p} eff={effectiveStats(p, pools, w.name)} />
+                <KeywordBadges abilities={p.abilities} />
+              </div>
+            );
+          })}
         </div>
       )}
 
@@ -480,7 +515,7 @@ export const WeaponFireModePanel = React.memo(function WeaponFireModePanel({
                           </div>
 
                           {/* Mini Stat Grid */}
-                          <MiniStatGrid profile={p} />
+                          <MiniStatGrid profile={p} eff={effectiveStats(p, pools, w.name)} />
 
                           {/* Keyword Badges */}
                           <KeywordBadges abilities={p.abilities} />
