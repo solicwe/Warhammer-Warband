@@ -680,8 +680,9 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker }: Props) {
     <>
       {errors.length > 0 && (
         <div className="ab-errors">
-          {errors.map((e) => (
-            <div key={e}>{e}</div>
+          {/* the same message can repeat (four empty Chimeras): a key made of the text alone is duplicated, and React then leaves stale rows behind when the tab changes */}
+          {errors.map((e, i) => (
+            <div key={`${i}:${e}`}>{e}</div>
           ))}
         </div>
       )}
