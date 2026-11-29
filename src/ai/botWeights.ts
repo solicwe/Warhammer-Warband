@@ -12,6 +12,7 @@ export const DEFAULT_W = {
   standoffRisk: 0, standoffLead: 6, // risk factor (0 = off) once ahead by this many VP: hold back and let the enemy come
   primaryActions: 1, // 1 = a cheap unit is sent to do the primary mission's action (Triangulate, Decoy, Vanguard Operation; Sensor Sweep did not help)
   riskScale: 1, // x the stance's caution factor (above 1: plays safer, as the October bot did)
+  brawlerCaution: 1, // x the caution of a melee unit that is not holding ground
   dangerShots: 0.35, dangerMelee: 0.8, dangerUnseen: 0.3,
   pullBrawler: 0.7, pullRange: 0.4, pullHolder: 1.5, pullObjective: 0.35, pullDeliver: 0.6,
   claimBonus: 15, claimPull: 1.5,
