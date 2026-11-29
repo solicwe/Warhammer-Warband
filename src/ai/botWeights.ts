@@ -17,7 +17,7 @@ export const DEFAULT_W = {
   lookBudget: 0, // ms the look-ahead may think (0 = the level's own; tests set a huge one so a loaded machine still compares every style)
   lookOff: 0, // 1 = no look-ahead for this side (a test: how much is the look worth)
   lookSamples: 0, // dice rolls each way of playing the turn is tried on in the look-ahead (0 = the level's own number)
-  lookExtra: 0, // 1 = the look-ahead also tries the 'stage' way (hold back out of the enemy's charge reach)
+  lookExtra: 0, // 1 = the look-ahead also tries the 'stage' (hold back out of the enemy's charge reach) and 'careful' ways
   dangerShots: 0.35, dangerMelee: 0.8, dangerUnseen: 0.3,
   pullBrawler: 0.7, pullRange: 0.4, pullHolder: 1.5, pullObjective: 0.35, pullDeliver: 0.6,
   claimBonus: 15, claimPull: 1.5,

@@ -167,7 +167,7 @@ export function chooseTurnStyle(s: GameState, p: PlayerId, budgetMs?: number): s
 export function styleValues(s: GameState, p: PlayerId, budgetMs?: number, watch?: LookWatch): Record<string, number> {
   const base = LEVELS[levelOf(s, p)];
   const w = W(p);
-  const L = { ...base, styles: w.lookExtra && base.styles.length ? [...base.styles, 'stage'] : base.styles, samples: w.lookSamples || base.samples };
+  const L = { ...base, styles: w.lookExtra && base.styles.length ? [...base.styles, 'stage', 'careful'] : base.styles, samples: w.lookSamples || base.samples };
   const out: Record<string, number> = {};
   if (!L.styles.length || (budgetMs !== undefined && budgetMs <= 0)) return out;
   own[p] ??= W(p);
