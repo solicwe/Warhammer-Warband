@@ -525,12 +525,19 @@ export function ModelPictures({ variants, kind, owner }: { variants: PictureVari
     <div>
       <div className="small muted">Model pictures · tap to set one for each model / loadout</div>
       <div className="model-pics">
-        {variants.map((v) => (
-          <div key={v.key} className="model-pic">
-            <Portrait kind={kind} owner={owner} size={48} datasheet={v.key} fallback={v.fallback} editable={PHOTO_EDIT} />
-            <span>{v.label}</span>
-          </div>
-        ))}
+        {variants.map((v) => {
+          // "Death Korps Trooper · Lasgun + Close combat weapon": the name on one line, the weapons in full below it
+          const cut = v.label.indexOf(' · ');
+          const name = cut < 0 ? v.label : v.label.slice(0, cut);
+          const kit = cut < 0 ? '' : v.label.slice(cut + 3);
+          return (
+            <div key={v.key} className="model-pic" title={v.label}>
+              <Portrait kind={kind} owner={owner} size={48} datasheet={v.key} fallback={v.fallback} editable={PHOTO_EDIT} />
+              <b className="mp-name">{name}</b>
+              {kit && <span className="mp-kit">{kit.split(' + ').map((w) => <span key={w}>{w}</span>)}</span>}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
