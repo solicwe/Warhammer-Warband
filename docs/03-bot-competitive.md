@@ -74,5 +74,6 @@
 - แหล่ง: Goonhammer (threat range, screening, deployment, going second), Bell of Lost Souls (trade, bait), White Dwarf primer
   หลักคิด: อยู่นอก threat range (เดิน + ชาร์จ + engagement) ของศัตรู, ใช้หน่วยถูกล่อแล้วหน่วยแรงรออยู่ใกล้พอจะโต้, คนที่นำแต้มรอให้อีกฝ่ายต้องเดินเข้ามา
 - ทำแล้วปิดไว้ (ค่า 0): `supportK` (หน่วยที่เพื่อนช่วยไม่ทันโดนหัก danger เพิ่ม) กับ stance standoff (`standoffRisk`, `standoffLead`)
-- วัดด้วยเกมสลับข้าง: supportK 0.5 DG −2.4 VP/คู่ (16), 2 −0.6 (16); standoff SM −0.3 (12), ORK +9.8 (12, เปลี่ยนแค่ 3 คู่) แล้ว −2.2 (12) เมื่อผ่อนเงื่อนไข ยังไม่พิสูจน์ว่าเก่งขึ้น
+- ตัวเลขที่วัด supportK และ standoff ก่อนวันที่ 29 พ.ย. ใช้ไม่ได้ (เกมในโปรเซสเดียวกันรั่วใส่กัน) ต้องวัดใหม่ทีละเกมต่อโปรเซส
+- `primaryActions` (เปิดแล้ว): ส่งหน่วยถูกที่อยู่ใกล้ไปทำ action ของภารกิจหลัก (Triangulate, Decoy, Vanguard Operation) ภารกิจ action 80 คู่ +2.8 ± 2.2 VP ต่อคู่, seed ใหม่ 24 คู่ +1.9 ± 2.7 ผลบวกเล็ก ยังไม่ชัด; Sensor Sweep ไม่ช่วยจึงไม่รวม
 - ยังไม่ได้ทำ: บอทล่อด้วยหน่วยถูกแล้วโต้, หน่วยแรงรอพ้น threat range ของศัตรูแล้วค่อยเข้า
