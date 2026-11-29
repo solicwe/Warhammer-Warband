@@ -1640,6 +1640,18 @@
       "Warbringer Nemesis Titan": "units/TL/warbringer-nemesis-titan-5a5729a7.jpg",
       "Warhound Titan": "units/TL/warhound-titan-46b910ae.jpg",
       "Warlord Titan": "units/TL/warlord-titan-e628f0c0.jpg"
+    },
+    "uploads": {
+      "Inquisitorial Agents": "units/uploads/inquisitorial-agents-535fb841.jpg",
+      "Inquisitorial Agents::Gun Servitor::Agent melee weapon+Heavy bolter": "units/uploads/inquisitorial-agents-gun-servitor-agent-melee-weapon-heavy-bolter-e34853f9.jpg",
+      "Inquisitorial Agents::Gun Servitor::Agent melee weapon+Multi-melta": "units/uploads/inquisitorial-agents-gun-servitor-agent-melee-weapon-multi-melta-e34853f9.jpg",
+      "Inquisitorial Agents::Gun Servitor::Agent melee weapon+Plasma cannon": "units/uploads/inquisitorial-agents-gun-servitor-agent-melee-weapon-plasma-cannon-e34853f9.jpg",
+      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon+Eviscerator": "units/uploads/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-eviscerator-d1a1ff27.jpg",
+      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon": "units/uploads/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-3432cfbf.jpg",
+      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon+Mystic stave": "units/uploads/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-mystic-stave-cf7348ec.jpg",
+      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon+Plasma pistol": "units/uploads/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-plasma-pistol-3432cfbf.jpg",
+      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon+Tome-skull": "units/uploads/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-tome-skull-ed7caf9b.jpg",
+      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon+Eviscerator+Mystic stave+Plasma pistol+Tome-skull": "units/uploads/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-eviscerator-mystic-stave-plasma-pistol-tome-skull-3432cfbf.jpg"
     }
   }
 }
