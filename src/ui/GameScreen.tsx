@@ -4,7 +4,7 @@ import { KEYS, readText, writeText, saveBattleLog, type BattleRecord } from '../
 import { compressReplayTimeline } from '../services/replay';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { abilityRuleText, RuleText } from './RuleText';
-import { modelPortraitKey, modelVariantKey, kitOf, getPortrait } from './portraits';
+import { modelPortraitKey, modelPortraitKeyFor } from './portraits';
 import { unitAttachedSummary, unitDisplayName, unitKitSignature, unitSubDetails, unitWeaponsSummary } from './loadout';
 import { WeaponFireModePanel } from './WeaponFireModePanel';
 import { Em } from './Em';
@@ -1433,9 +1433,7 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
   const unitPortraitDatasheet = (u: UnitState) => {
     const lead = unitLeadModel(u);
     if (!lead) return undefined;
-    const vKey = modelVariantKey(lead.source, lead.name, kitOf(lead));
-    if (getPortrait(vKey)) return vKey;
-    return lead.name && lead.name !== lead.source ? modelPortraitKey(lead.source, lead.name) : lead.source;
+    return modelPortraitKeyFor(lead) ?? (lead.name && lead.name !== lead.source ? modelPortraitKey(lead.source, lead.name) : lead.source);
   };
 
   const unitPill = (u: UnitState, done: boolean, onClick?: () => void) => {
