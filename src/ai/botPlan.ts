@@ -71,7 +71,7 @@ export function homeScoresVp(s: GameState, p: PlayerId): boolean {
 }
 
 /** How to play this battle round, and how much to fear losses (a factor on the movement scoring's caution). */
-export function stanceFor(s: GameState, p: PlayerId): { stance: Stance; risk: number } {
+function stanceBase(s: GameState, p: PlayerId): { stance: Stance; risk: number } {
   if (lastTurn(s, p) && !botOff('allin')) return { stance: 'all-in', risk: 0.3 };
   // an aggressive army at every level: it goes forward from the first turn and keeps pressing (the home objective
   // keeps its one guard, the missions their objectives); only a big late lead makes it a little more careful
@@ -87,6 +87,12 @@ export function stanceFor(s: GameState, p: PlayerId): { stance: Stance; risk: nu
   if (strength >= 1.35) return { stance: 'push', risk: 0.55 };
   if (strength <= 0.7) return { stance: 'push', risk: 0.8 };
   return { stance: 'push', risk: 0.65 };
+}
+
+/** stanceBase with the caution scaled by `riskScale` (all-in stays reckless) */
+export function stanceFor(s: GameState, p: PlayerId): { stance: Stance; risk: number } {
+  const r = stanceBase(s, p);
+  return r.stance === 'all-in' ? r : { stance: r.stance, risk: r.risk * BW(p).riskScale };
 }
 
 /**
