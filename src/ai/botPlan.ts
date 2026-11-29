@@ -7,7 +7,7 @@ import { dist } from '../engine/geometry';
 import { alive, boardUnits, hasKw, isEngaged, lastRound, other, pace } from '../engine/state';
 import { centre, isBrawler, maxRange, moveOf, objPoint, oc, securesObjectives, unitPunch, unitValue } from './botEval';
 import { hasAbility } from '../engine/weapons';
-import { botOff } from './botWeights';
+import { botOff, W as BW } from './botWeights';
 import { primaryById } from '../engine/config';
 import type { GameState, PlayerId, Pt, UnitState } from '../engine/types';
 
@@ -79,6 +79,9 @@ export function stanceFor(s: GameState, p: PlayerId): { stance: Stance; risk: nu
   const lead = vpOf(s, p) - vpOf(s, other(p));
   const strength = armyValue(s, p) / Math.max(1, armyValue(s, other(p)));
   const late = pace(s) >= 3;
+  // standoff: ahead on points, stay out of the enemy's reach and make them come (the player behind must take risks)
+  const w = BW(p);
+  if (w.standoffRisk > 0 && lead >= w.standoffLead && !(late && lead >= 15)) return { stance: 'hold', risk: w.standoffRisk };
   if (late && lead >= 15) return { stance: 'push', risk: 0.9 };
   if (late && lead <= -12) return { stance: 'push', risk: 0.5 };
   if (strength >= 1.35) return { stance: 'push', risk: 0.55 };
