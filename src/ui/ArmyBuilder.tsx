@@ -16,7 +16,7 @@ import { armyColor, dsColor, DatasheetView, weaponCounts } from './Sheet';
 import { datasheetVariants } from './loadout';
 import { tokenKind } from './Tokens';
 import { EnhTable, RuleCards, StratTable } from './RuleTable';
-import { IS_ADMIN, PHOTO_EDIT, getPortrait, setPortrait, usePortraitsVersion, exportPortraitsZip, freshPortraitCount, markPortraitsExported, download } from './portraits';
+import { PHOTO_EDIT, getPortrait, setPortrait, usePortraitsVersion } from './portraits';
 
 interface Props {
   list: ArmyList;
@@ -770,24 +770,6 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker }: Props) {
           <div className="dt-det">{chosenDets.map((d) => d.name).join(' + ') || (list.factionId === 'TL' ? 'Towering Example (No Detachment)' : 'No Detachment selected')}</div>
           {chosenDets.length > 0 ? <div className="tiny">{dispositionChips()} {chosenDets.reduce((x, d) => x + d.dp, 0)}/{size.dp} DP</div> : (list.factionId === 'TL' ? <div className="tiny">{dispositionChips()}</div> : null)}
           <div className="tiny muted">{size.name} · {pts}/{size.points} pts</div>
-          {PHOTO_EDIT && IS_ADMIN && (
-            <div className="ab-export-portraits-wrap" style={{ marginTop: 6, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                className="btn small ghost"
-                style={{ fontSize: 11, padding: '3px 8px', height: 'auto' }}
-                onClick={async () => {
-                  const zip = exportPortraitsZip();
-                  const msg = await download('custom-portraits.zip', zip, 'application/zip');
-                  if (msg.startsWith('Saved')) markPortraitsExported();
-                  setNote(msg);
-                }}
-                title="Export all custom portraits as a ZIP file"
-              >
-                <Icon name="save" size={13} /> Export ZIP ({freshPortraitCount()})
-              </button>
-            </div>
-          )}
         </div>
         {faction.detachments.length > 0 && <button type="button" className="dt-gear" aria-label="Change Detachment" onClick={() => setDetPicker(true)}><Icon name="gear" size={26} /></button>}
       </div>
@@ -1849,24 +1831,6 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker }: Props) {
                 <input className="ab-title ab-name-input" aria-label="Army name" value={list.name} placeholder="Army name" onChange={(e) => set({ name: e.target.value })} />
                 <span className="ab-faction">{factionName}{sub ? ` · ${sub.name}` : ''}</span>
                 <span className="ab-det-name">{list.detachments.join(' · ') || 'No Detachment selected'}</span>
-                {PHOTO_EDIT && IS_ADMIN && (
-                  <div className="ab-export-portraits-wrap" style={{ marginTop: 4, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    <button
-                      type="button"
-                      className="btn small ghost"
-                      style={{ fontSize: 11, padding: '2px 6px', height: 'auto' }}
-                      onClick={async () => {
-                        const zip = exportPortraitsZip();
-                        const msg = await download('custom-portraits.zip', zip, 'application/zip');
-                        if (msg.startsWith('Saved')) markPortraitsExported();
-                        setNote(msg);
-                      }}
-                      title="Export all custom portraits as a ZIP file"
-                    >
-                      <Icon name="save" size={12} /> Export ZIP ({freshPortraitCount()})
-                    </button>
-                  </div>
-                )}
               </span>
               {list.units.length > 0 && (
                 // the page runs where confirm() dialogs are blocked: tap once to arm, again to clear

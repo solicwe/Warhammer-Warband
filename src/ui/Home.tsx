@@ -27,7 +27,7 @@ interface Props {
   onAbandon: () => void;
 }
 
-/** Photo tools: switch photo editing / export on or off, and publish the changed photos to the site with the player's own GitHub token. */
+/** Photo tools: switch photo editing on or off, and publish the changed photos to the site with the player's own GitHub token. */
 function PhotoTools() {
   usePortraitsVersion();
   const [token, setToken] = useState(getPublishToken());
@@ -38,7 +38,7 @@ function PhotoTools() {
       <div className="group-head"><h3>Photos</h3><span className="group-count num">{PHOTO_EDIT ? freshPortraitCount() : 0}</span></div>
       <label className="small" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 12px' }}>
         <input type="checkbox" style={{ width: 20, height: 20, flex: 'none' }} checked={PHOTO_EDIT} onChange={(e) => setPhotoEdit(e.target.checked)} />
-        Photo editing and export (the page reloads)
+        Photo editing (the page reloads)
       </label>
       <button type="button" className="btn small ghost" style={{ margin: '0 12px 8px' }} onClick={leaveAdmin}>Leave admin mode (hide this panel on this device)</button>
       {PHOTO_EDIT && (

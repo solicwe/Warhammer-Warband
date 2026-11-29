@@ -1,5 +1,5 @@
-/** Players can change unit pictures or the army emblem in the app; photos can be exported as JSON or ZIP. */
-/** Owner tools (publish photos, export ZIP) show only on a device where the owner opened the page once with ?admin in the address;
+/** Players can change unit pictures or the army emblem in the app; the owner publishes them to the site. */
+/** Owner tools (publish photos) show only on a device where the owner opened the page once with ?admin in the address;
  *  `?admin=off` hides them again. Visitors never see them. (The real protection is the GitHub token: only the owner's token can write.) */
 const ADMIN_FLAG = 'w40k11-admin';
 export const IS_ADMIN: boolean = (() => {
@@ -27,7 +27,7 @@ import namesSeed from './names.json';
 
 let cache: Record<string, string> = {};
 cache = readJSON<typeof cache>(KEYS.portraits) ?? {};
-/** photos added or changed since the last ZIP export: the next ZIP holds only these */
+/** photos added or changed since the last publish */
 const FRESH_KEY = 'w40k11-portraits-fresh';
 let fresh: string[] = readJSON<string[]>(FRESH_KEY) ?? [];
 let version = 0;
@@ -525,49 +525,6 @@ export function usePastePortrait(datasheet: string | undefined) {
 
 // ---- export / import (for moving photos to the server or another device) ----
 
-const CRC = (() => {
-  const t = new Uint32Array(256);
-  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
-  return t;
-})();
-function crc32(b: Uint8Array) {
-  let c = 0xffffffff;
-  for (const x of b) c = CRC[(c ^ x) & 0xff] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-}
-
-/** A plain (uncompressed) zip: images are already compressed. */
-export function makeZip(files: { name: string; data: Uint8Array }[]): Uint8Array {
-  const enc = new TextEncoder();
-  const parts: Uint8Array[] = [];
-  const central: Uint8Array[] = [];
-  let offset = 0;
-  for (const f of files) {
-    const name = enc.encode(f.name);
-    const crc = crc32(f.data);
-    const head = new DataView(new ArrayBuffer(30));
-    head.setUint32(0, 0x04034b50, true); head.setUint16(4, 20, true); head.setUint16(6, 0x0800, true);
-    head.setUint32(14, crc, true); head.setUint32(18, f.data.length, true); head.setUint32(22, f.data.length, true);
-    head.setUint16(26, name.length, true);
-    const dir = new DataView(new ArrayBuffer(46));
-    dir.setUint32(0, 0x02014b50, true); dir.setUint16(4, 20, true); dir.setUint16(6, 20, true); dir.setUint16(8, 0x0800, true);
-    dir.setUint32(16, crc, true); dir.setUint32(20, f.data.length, true); dir.setUint32(24, f.data.length, true);
-    dir.setUint16(28, name.length, true); dir.setUint32(42, offset, true);
-    parts.push(new Uint8Array(head.buffer), name, f.data);
-    central.push(new Uint8Array(dir.buffer), name);
-    offset += 30 + name.length + f.data.length;
-  }
-  const size = central.reduce((a, b) => a + b.length, 0);
-  const end = new DataView(new ArrayBuffer(22));
-  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
-  end.setUint32(12, size, true); end.setUint32(16, offset, true);
-  const all = [...parts, ...central, new Uint8Array(end.buffer)];
-  const out = new Uint8Array(all.reduce((a, b) => a + b.length, 0));
-  let at = 0;
-  for (const p of all) { out.set(p, at); at += p.length; }
-  return out;
-}
-
 function dataUrlBytes(url: string): { bytes: Uint8Array; ext: string } {
   const [head, body] = url.split(',');
   const mime = /data:([^;]+)/.exec(head)?.[1] ?? 'image/jpeg';
@@ -577,47 +534,10 @@ function dataUrlBytes(url: string): { bytes: Uint8Array; ext: string } {
   return { bytes, ext: mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg' };
 }
 
-/** Export the photos changed since the last export as a ZIP file. */
+/** Photos added or changed since the last publish. */
 export const freshPortraitCount = (): number => fresh.filter((n) => n in cache).length;
-/** Call after the ZIP was saved: the next one starts empty. */
+/** Call after the photos were published: the next publish starts empty. */
 export function markPortraitsExported() { fresh = []; writeJSON(FRESH_KEY, fresh); version++; listeners.forEach((l) => l()); }
-export function exportPortraitsZip(): Uint8Array {
-  const files: { name: string; data: Uint8Array }[] = [];
-  for (const [name, url] of Object.entries(cache)) {
-    if (!fresh.includes(name)) continue;
-    try {
-      const { bytes, ext } = dataUrlBytes(url);
-      files.push({ name: `${imageSlug(name)}.${ext}`, data: bytes });
-    } catch { /* skip unparseable entries */ }
-  }
-  return makeZip(files);
-}
-
-type SaveFn = (r: { filename: string; data: Blob }) => Promise<unknown>;
-type ClaudeHost = { use?: (name: string) => Promise<{ save: SaveFn } | null> };
-
-/**
- * Save bytes / text as a file on the player's device. Inside a claude.ai artifact the page may not download by
- * itself, so the file goes through the host's `downloads` capability (the player confirms). Resolves to a message.
- */
-export async function download(name: string, data: Uint8Array | string, type: string): Promise<string> {
-  const blob = new Blob([data as BlobPart], { type });
-  const host = (window as unknown as { claude?: ClaudeHost }).claude;
-  if (host?.use) {
-    const dl = await host.use('downloads').catch(() => null);
-    if (!dl) return 'This page cannot save files';
-    try { await dl.save({ filename: name, data: blob }); return `Saved ${name}`; }
-    catch (e) { return (e as { code?: string })?.code === 'declined' ? 'Save cancelled' : 'Could not save the file'; }
-  }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  return `Saved ${name}`;
-}
 
 // ---- publish the changed photos to the site's GitHub repository, with the player's own token (never stored beyond this device) ----
 const REPO = 'solicwe/Warhammer-Warband';

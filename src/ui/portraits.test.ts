@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { applyManifest, cloudMode, cloudPortraitCount, getPortrait, hasOwnPortrait, imageSlug, initCloudPortraits, makeZip, matchDatasheet, ownPortraitCount, removeUnusedCloudFiles, setPortrait, uploadAllLocal, uploadsPending } from './portraits';
+import { applyManifest, cloudMode, cloudPortraitCount, getPortrait, hasOwnPortrait, imageSlug, initCloudPortraits, matchDatasheet, ownPortraitCount, removeUnusedCloudFiles, setPortrait, uploadAllLocal, uploadsPending } from './portraits';
 
 const names = ['Intercessor Squad', 'Assault Intercessor Squad', 'Captain', 'Captain in Terminator Armour', 'Warboss', 'Boyz', 'Big Mek', "Headwoppa's Killchoppa"];
 
@@ -32,19 +32,6 @@ describe('server images', () => {
     applyManifest({ version: 1, units: { CD: { 'Be’lakor': 'units/CD/belakor.jpg' } } }, 'https://srv/images/');
     expect(getPortrait('Be’lakor')).toBe('https://srv/images/units/CD/belakor.jpg');
     expect(getPortrait("Be'lakor")).toBe('https://srv/images/units/CD/belakor.jpg');
-  });
-
-  it('the export zip is a valid archive', () => {
-    const z = makeZip([{ name: 'units/SM/a.jpg', data: new Uint8Array([1, 2, 3]) }, { name: 'manifest.json', data: new TextEncoder().encode('{}') }]);
-    const v = new DataView(z.buffer);
-    expect(v.getUint32(0, true)).toBe(0x04034b50);
-    const end = z.length - 22;
-    expect(v.getUint32(end, true)).toBe(0x06054b50);
-    expect(v.getUint16(end + 10, true)).toBe(2);
-    // the central directory points back at the first local header
-    const dir = v.getUint32(end + 16, true);
-    expect(v.getUint32(dir, true)).toBe(0x02014b50);
-    expect(v.getUint32(dir + 16, true)).toBe(0x55bc801d); // crc32 of [1,2,3]
   });
 });
 
