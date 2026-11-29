@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { buildTerrain } from './game';
 import { LAYOUTS } from './config';
+import layouts from '../../data/layouts.json';
 
 // The official layouts are point-symmetric about the centre of the 44" x 60" table: every wall has its mirror.
 it('every wall of the 45 layouts has a mirror wall of the same length', () => {
@@ -15,8 +16,27 @@ it('every wall of the 45 layouts has a mirror wall of the same length', () => {
       else if (Math.abs(len(hit) - len(s)) > 0.35) bad.push(`${L.id}: mirror walls ${len(s).toFixed(1)} and ${len(hit).toFixed(1)}`);
     }
   }
-  // Open (docs/05-tech-debt.md): in these layouts a wall's mirror position holds another wall after the clean-up (a traced
-  // tangle), so it cannot be added without overlapping it. Fixing one means taking it off this list.
-  const known = ['disruption-mirror-1', 'reconnaissance-mirror-2', 'take-and-hold-mirror-3', 'take-and-hold-vs-disruption-2', 'take-and-hold-vs-priority-assets-1'];
-  expect([...new Set(bad.map((b) => b.split(':')[0]))].sort()).toEqual(known);
+  expect(bad).toEqual([]);
+});
+
+// The plates themselves too (owner, 29 Nov 2026: "they must mirror, again and again"): scripts/symmetrize-layouts.mjs makes every
+// pair of plates an exact point reflection, so the table looks the same turned half way round.
+it('every terrain plate of the 45 layouts is the exact point reflection of its pair', () => {
+  const W = 44, H = 60;
+  const centre = (p: number[][]) => [p.reduce((t, q) => t + q[0], 0) / p.length, p.reduce((t, q) => t + q[1], 0) / p.length];
+  const bad: string[] = [];
+  for (const l of layouts.layouts as { id: string; terrain: { poly: number[][]; walls: number[][]; obstacles: number[][] }[] }[]) {
+    for (const [i, t] of l.terrain.entries()) {
+      const c = centre(t.poly);
+      const j = l.terrain.findIndex((u, k) => k !== i && Math.hypot(centre(u.poly)[0] - (W - c[0]), centre(u.poly)[1] - (H - c[1])) < 2);
+      if (j < 0) { bad.push(`${l.id}: plate ${i} has no pair`); continue; }
+      const m = l.terrain[j];
+      const same = (a: number[][], b: number[][]) => a.length === b.length && a.every((q, n) => Math.abs(W - q[0] - b[n][0]) < 0.011 && Math.abs(H - q[1] - b[n][1]) < 0.011);
+      // the pair keeps its vertex order reflected from one master, so compare as a set of points
+      const set = (a: number[][]) => a.map((q) => `${(W - q[0]).toFixed(2)},${(H - q[1]).toFixed(2)}`).sort().join(' ');
+      const raw = (b: number[][]) => b.map((q) => `${q[0].toFixed(2)},${q[1].toFixed(2)}`).sort().join(' ');
+      if (set(t.poly) !== raw(m.poly) && !same(t.poly, m.poly)) bad.push(`${l.id}: plates ${i} and ${j} are not mirror images`);
+    }
+  }
+  expect(bad).toEqual([]);
 });
