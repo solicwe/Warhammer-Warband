@@ -698,7 +698,8 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker }: Props) {
         const us = list.units.filter((u) => (!u.attachTo || !list.units.some((b) => b.uid === u.attachTo)) && !inRide(u) && homeOf(u) === sec.id);
         const bySupport = (a: ArmyUnitEntry, b: ArmyUnitEntry) => Number(!!supportIn(list, sheetOf(a.datasheet))) - Number(!!supportIn(list, sheetOf(b.datasheet)));
         // a squad with its characters: Leader, Support, then the squad
-        const squadRows = (u: ArmyUnitEntry, inGroup: boolean) => [...joined(u).sort(bySupport).map((c) => unitRow(c, true)), unitRow(u, inGroup || joined(u).length > 0)];
+        // a joiner can itself carry joiners (Ogryn Bodyguard and Nork Deddog join a Command Squad that joins an Infantry Squad): their rows come first, so none disappears
+        const squadRows = (u: ArmyUnitEntry, inGroup: boolean, depth = 0): React.ReactNode[] => [...(depth < 4 ? joined(u).sort(bySupport).flatMap((c) => squadRows(c, true, depth + 1)) : []), unitRow(u, inGroup || joined(u).length > 0)];
 
         const renderSquad = (u: ArmyUnitEntry) => {
           // a transport shows the units that start the battle inside it in its own card
