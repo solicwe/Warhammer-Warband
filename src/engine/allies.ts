@@ -4,6 +4,7 @@
 // are checked here. Units another book's detachment brings (Mechanicus Allies, Wretched Thralls, Thralls of the
 // First Prince) are in the army's own faction data and listed in DETACHMENT_ALLIES.
 import type { ArmyList, ArmyUnitEntry, DatasheetData, FactionData } from './types';
+import { groupOf, groupRoot, reserveOf } from './armyGroups';
 
 export interface AllySource {
   id: string;
@@ -434,12 +435,14 @@ export function subPointsList(
   }
 
   // 15. Strategic Reserves / Deep Strike: when any units in the list are designated for reserves
-  const resUnits = list.units.filter((u) => u.reserve && !u.attachTo);
+  // a group (squad, Leader, Support ...) starts in Reserves as one unit: its points are the whole group's
+  const resUnits = list.units.filter((u) => groupRoot(list, u) === u && reserveOf(list, u));
+  const groupPts = (r: ArmyUnitEntry) => groupOf(list, r).reduce((sum, j) => sum + unitPoints(j), 0);
   if (resUnits.length > 0) {
-    const resSpent = resUnits.reduce((sum, u) => sum + unitPoints(u), 0);
+    const resSpent = resUnits.reduce((sum, u) => sum + groupPts(u), 0);
     const resCap = Math.floor(sizePoints * 0.5);
-    const stratUnits = resUnits.filter((u) => u.reserve === 'reserves');
-    const stratSpent = stratUnits.reduce((sum, u) => sum + unitPoints(u), 0);
+    const stratUnits = resUnits.filter((u) => reserveOf(list, u) === 'reserves');
+    const stratSpent = stratUnits.reduce((sum, u) => sum + groupPts(u), 0);
     const stratCap = Math.floor(sizePoints * 0.25);
     const isOver = resSpent > resCap || stratSpent > stratCap;
     items.push({

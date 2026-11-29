@@ -16,6 +16,7 @@ import { armyColor, dsColor, DatasheetView, weaponCounts } from './Sheet';
 import { datasheetVariants } from './loadout';
 import { tokenKind } from './Tokens';
 import { EnhTable, RuleCards, StratTable } from './RuleTable';
+import { groupOf, groupRoot, reserveOf } from '../engine/armyGroups';
 import { PHOTO_EDIT, getPortrait, setPortrait, usePortraitsVersion } from './portraits';
 
 interface Props {
@@ -624,14 +625,16 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker }: Props) {
     const sheet = sheetOf(u.datasheet);
     const leads = u.attachTo ? list.units.find((b) => b.uid === u.attachTo) : undefined;
     const rides = u.embarkIn ? list.units.find((t) => t.uid === u.embarkIn) : undefined;
+    // a Leader or Support starts where its squad starts: the badge shows on every row of the group
+    const groupReserve = reserveOf(list, u);
     const load = faction ? transportLoads(list, faction).find((t) => t.uid === u.uid) : undefined;
     const carried = load?.riders.map((r) => list.units.find((x) => x.uid === r)?.datasheet).filter(Boolean) ?? [];
     const line = [
       u.warlord && 'Warlord', leads && !inGroup && `${supportIn(list, sheet) ? 'Support for' : 'Leading'} ${leads.datasheet}`, leads && inGroup && (supportIn(list, sheet) ? 'Support' : 'Leader'), u.split && 'Split in two',
       rides && (inGroup ? 'Embarked' : `Starts embarked in ${rides.datasheet}`),
       load && (carried.length ? `Carrying ${carried.join(', ')} (${load.used}/${load.capacity})` : `Empty (0/${load.capacity})`),
-      u.reserve === 'deepstrike' && 'Deep Strike',
-      u.reserve === 'reserves' && 'Strategic Reserves',
+      groupReserve === 'deepstrike' && 'Deep Strike',
+      groupReserve === 'reserves' && 'Strategic Reserves',
     ].filter(Boolean).join(' · ');
     const wg = wargearSummary(sheet, u);
     const wrong = sheet && !allowed(sheet);
@@ -646,8 +649,8 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker }: Props) {
               {u.datasheet} <span className="ab-count">({u.models})</span>
               {isEpic && <span className="ab-badge-epic">Epic Hero</span>}
               {isAircraft && <span className="ab-badge-aircraft">Aircraft</span>}
-              {u.reserve === 'deepstrike' && <span className="ab-badge-res">Deep Strike</span>}
-              {u.reserve === 'reserves' && <span className="ab-badge-res">Reserves</span>}
+              {groupReserve === 'deepstrike' && <span className="ab-badge-res">Deep Strike</span>}
+              {groupReserve === 'reserves' && <span className="ab-badge-res">Reserves</span>}
             </span>
             <span className="ab-pts">
               {ptsOf(u)} pts{taxes.get(u.uid) ? <span className="tiny muted"> (duplicate +{taxes.get(u.uid)})</span> : null}
@@ -1228,10 +1231,10 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker }: Props) {
     const sheet = sheetOf(u.datasheet);
     const body = u.attachTo ? list.units.find((b) => b.uid === u.attachTo) : undefined;
     const joined = list.units.filter((c) => c.attachTo === u.uid).map((c) => ({ c, d: sheetOf(c.datasheet) }));
-    const rider = body ?? u; // a Leader rides with the unit it leads
+    const rider = groupRoot(list, u); // a Leader rides with the unit it leads (and that unit with the one it leads)
     const riderSheet = sheetOf(rider.datasheet);
     const unitHasDs = (s?: DatasheetData | null) => !!s && ((s.abilities || []).some((a) => /deep strike/i.test(a.name)) || s.keywords.some((k) => /deep strike/i.test(k)));
-    const groupForDs = [riderSheet, ...list.units.filter((c) => c.attachTo === rider.uid).map((c) => sheetOf(c.datasheet))].filter((d): d is DatasheetData => !!d);
+    const groupForDs = groupOf(list, rider).map((c) => sheetOf(c.datasheet)).filter((d): d is DatasheetData => !!d);
     const hasDs = groupForDs.length > 0 ? groupForDs.every(unitHasDs) : unitHasDs(sheet);
     const rideIn = rider.embarkIn ? list.units.find((t) => t.uid === rider.embarkIn) : undefined;
     const isTransport = !!parseTransport(sheet?.transport) || !!sheet?.keywords.includes('TRANSPORT');
