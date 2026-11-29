@@ -463,13 +463,14 @@ export function cardJobs(s: GameState, p: PlayerId): Map<string, { aim: Pt; card
       }
       if (spots.length) {
         let best: { u: UnitState; aim: Pt; cost: number } | null = null;
-        for (const u of free) {
-          if (jobs.has(u.id)) continue;
+        // a unit already holding the spot is the natural one (it does the action instead of shooting); not the army's hammer
+        for (const u of boardUnits(s, p)) {
+          if (jobs.has(u.id) || u.transport || isEngaged(s, u) || hasKw(u, 'AIRCRAFT') || oc(u) <= 0 || unitValue(u) > 200 || followedJob(plan, u.id)?.keep) continue;
           const c = centre(u);
           const aim = spots.reduce((a, q) => (dist(q, c) < dist(a, c) ? q : a));
           const moves = dist(aim, c) / Math.max(4, moveOf(u) + 3);
           if (moves > 2) continue;
-          const cost = unitValue(u) + moves * 60;
+          const cost = unitValue(u) * (isBrawler(s, u) ? 1.5 : 1) + moves * 60;
           if (!best || cost < best.cost) best = { u, aim, cost };
         }
         if (best) jobs.set(best.u.id, { aim: best.aim, card: act, done });
