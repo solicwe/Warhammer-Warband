@@ -64,7 +64,9 @@ export const levelOf = (s: GameState, p?: PlayerId): BotLevel => (p !== undefine
 /** How long the app lets the bot think about its turn at this level (a Web Worker, so the screen never freezes). */
 export const lookBudget = (s: GameState, p?: PlayerId) => {
   if (inRollout || !enabled) return 0;
-  return LEVELS[levelOf(s, p)].budget;
+  const w = p === undefined ? undefined : W(p);
+  if (w?.lookOff) return 0;
+  return w?.lookBudget || LEVELS[levelOf(s, p)].budget;
 };
 
 /** Points of army a VP is worth when comparing outcomes (a 1000-point game is decided by a few dozen VP). */
