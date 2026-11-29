@@ -195,8 +195,10 @@ export const modelPortraitKey = (datasheet: string, model: string) => `${datashe
 /** A model's kit as a key part: one picture per loadout (a Terminator with claws, one with hammer and shield). */
 export const kitOf = (m: { weapons?: { name: string }[]; gear?: string[] }) => [...new Set([...(m.weapons ?? []).map((w) => w.name), ...(m.gear ?? [])])].sort();
 export const modelVariantKey = (datasheet: string, model: string, kit: string[]) => `${datasheet}::${model}::${kit.join('+')}`;
-/** The picture for one model: its loadout's, else its name's, else the unit's. */
-export const getModelPortrait = (m: { source: string; name: string; weapons?: { name: string }[]; gear?: string[] }): string | undefined => {
+/** The photo key for one model (its loadout's, else its name's, else the unit's) that has a picture, or undefined.
+ *  Every place that shows a model or its unit (board token, unit pill, dice tray, attack report, datasheet) asks this,
+ *  so a photo set for a loadout shows everywhere, not only on the board. */
+export const modelPortraitKeyFor = (m: { source: string; name: string; weapons?: { name: string }[]; gear?: string[] }): string | undefined => {
   if (!m) return undefined;
   const kit = kitOf(m);
   const sources = [m.source, ...(SOURCE_ALIASES[m.source] ?? [])];
@@ -206,8 +208,7 @@ export const getModelPortrait = (m: { source: string; name: string; weapons?: { 
   for (const src of sources) {
     for (const nm of names) {
       const vKey = modelVariantKey(src, nm, kit);
-      const vHit = getPortrait(vKey);
-      if (vHit) return vHit;
+      if (getPortrait(vKey)) return vKey;
     }
   }
 
@@ -217,8 +218,7 @@ export const getModelPortrait = (m: { source: string; name: string; weapons?: { 
     for (const src of sources) {
       for (const nm of names) {
         const vKey2 = modelVariantKey(src, nm, nonGeneric);
-        const vHit2 = getPortrait(vKey2);
-        if (vHit2) return vHit2;
+        if (getPortrait(vKey2)) return vKey2;
       }
     }
   }
@@ -233,8 +233,7 @@ export const getModelPortrait = (m: { source: string; name: string; weapons?: { 
     for (const src of sources) {
       for (const nm of names) {
         const vKey3 = modelVariantKey(src, nm, defining);
-        const vHit3 = getPortrait(vKey3);
-        if (vHit3) return vHit3;
+        if (getPortrait(vKey3)) return vKey3;
       }
     }
   }
@@ -242,8 +241,7 @@ export const getModelPortrait = (m: { source: string; name: string; weapons?: { 
     for (const src of sources) {
       for (const nm of names) {
         const vKey4 = modelVariantKey(src, nm, [defining[0]]);
-        const vHit4 = getPortrait(vKey4);
-        if (vHit4) return vHit4;
+        if (getPortrait(vKey4)) return vKey4;
       }
     }
   }
@@ -253,18 +251,21 @@ export const getModelPortrait = (m: { source: string; name: string; weapons?: { 
     for (const nm of names) {
       if (nm && nm !== src) {
         const mKey = modelPortraitKey(src, nm);
-        const mHit = getPortrait(mKey);
-        if (mHit) return mHit;
+        if (getPortrait(mKey)) return mKey;
       }
     }
   }
 
   // 4. Unit datasheet portrait
   for (const src of sources) {
-    const hit = getPortrait(src);
-    if (hit) return hit;
+    if (getPortrait(src)) return src;
   }
   return undefined;
+};
+/** The picture for one model: its loadout's, else its name's, else the unit's. */
+export const getModelPortrait = (m: { source: string; name: string; weapons?: { name: string }[]; gear?: string[] }): string | undefined => {
+  const key = m ? modelPortraitKeyFor(m) : undefined;
+  return key ? getPortrait(key) : undefined;
 };
 /** true when the player added this photo in the app (so it can be removed); server images can't be. */
 export const hasOwnPortrait = (datasheet: string): boolean => datasheet in cache || (cloudMode === 'write' && datasheet in cloud);

@@ -9,7 +9,7 @@ import { canUseFateDie } from '../factions/aeldari';
 import { Icon } from './Icon';
 import { play } from './sfx';
 import { Portrait, unitToken } from './Tokens';
-import { modelPortraitKey } from './portraits';
+import { modelPortraitKeyFor } from './portraits';
 import { getPlayerFactionTheme } from './factionColors';
 
 interface Props {
@@ -275,8 +275,8 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
   const pTTheme = getPlayerFactionTheme(s, T.owner);
   const aLead = A.models.find((m) => m.isCharacter && !m.dead) ?? A.models.find((m) => !m.dead) ?? A.models[0];
   const tLead = T.models.find((m) => m.isCharacter && !m.dead) ?? T.models.find((m) => !m.dead) ?? T.models[0];
-  const aPortraitKey = aLead ? (aLead.name && aLead.name !== aLead.source ? modelPortraitKey(aLead.source, aLead.name) : aLead.source) : '';
-  const tPortraitKey = tLead ? (tLead.name && tLead.name !== tLead.source ? modelPortraitKey(tLead.source, tLead.name) : tLead.source) : '';
+  const aPortraitKey = aLead ? modelPortraitKeyFor(aLead) ?? aLead.source : '';
+  const tPortraitKey = tLead ? modelPortraitKeyFor(tLead) ?? tLead.source : '';
 
   return (
     <div className="tray-backdrop">

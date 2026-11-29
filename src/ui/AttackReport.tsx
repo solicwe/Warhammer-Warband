@@ -4,7 +4,7 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import type { AttackReport as Report, FxEvent, GameState, PlayerId, UnitState } from '../engine/types';
 import { Icon } from './Icon';
-import { modelPortraitKey } from './portraits';
+import { modelPortraitKeyFor } from './portraits';
 import { play } from './sfx';
 import { Portrait, unitToken } from './Tokens';
 
@@ -15,7 +15,7 @@ const UnitFace = memo(function UnitFace({ u, dead }: { u: UnitState | undefined;
   return (
     <span className={`atk-face s${u.owner} ${dead ? 'dead' : ''}`}>
       <Portrait kind={unitToken(u)} owner={u.owner} character={u.models.some((m) => m.isCharacter)} size={24}
-        datasheet={lead?.name && lead?.name !== lead?.source ? modelPortraitKey(lead.source, lead.name) : lead?.source} fallback={lead?.source} />
+        datasheet={lead ? modelPortraitKeyFor(lead) ?? lead.source : undefined} fallback={lead?.source} />
       {dead && <span className="atk-x" aria-label="destroyed" />}
     </span>
   );

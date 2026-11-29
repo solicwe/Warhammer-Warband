@@ -1018,14 +1018,8 @@
       "Inquisitor Draxus": "units/AoI/inquisitor-draxus-f8e0661c.jpg",
       "Inquisitor Greyfax": "units/AoI/inquisitor-greyfax-941030dd.jpg",
       "Inquisitor Kroyle": "units/AoI/inquisitor-kroyle-af01a084.jpg",
-      "Inquisitorial Agents": "units/AoI/inquisitorial-agents-40418c64.jpg",
       "Inquisitorial Agents::Gun Servitor::Agent firearm+Agent melee weapon+Multi-melta": "units/AoI/inquisitorial-agents-gun-servitor-agent-firearm-agent-melee-weapon-multi-melta-32512775.jpg",
       "Inquisitorial Agents::Gun Servitor::Agent firearm+Agent melee weapon+Plasma cannon": "units/AoI/inquisitorial-agents-gun-servitor-agent-firearm-agent-melee-weapon-plasma-cannon-32512775.jpg",
-      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon": "units/AoI/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-32512775.jpg",
-      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon+Eviscerator": "units/AoI/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-eviscerator-32512775.jpg",
-      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon+Mystic stave": "units/AoI/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-mystic-stave-32512775.jpg",
-      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon+Plasma pistol": "units/AoI/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-plasma-pistol-32512775.jpg",
-      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon+Tome-skull": "units/AoI/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-tome-skull-32512775.jpg",
       "Inquisitorial Chimera": "units/AoI/inquisitorial-chimera-6a341ddb.jpg",
       "Navigator": "units/AoI/navigator-cbed1e86.jpg",
       "Rogue Trader Entourage": "units/AoI/rogue-trader-entourage-a7725caa.jpg",
@@ -1056,9 +1050,7 @@
       "Watch Captain Artemis": "units/AoI/watch-captain-artemis-fb613997.jpg",
       "Watch Master": "units/AoI/watch-master-705662cc.jpg",
       "emblem:AoI:": "units/AoI/emblem-aoi-1a1c9fdf.png",
-      "Inquisitorial Agents::Gun Servitor::Agent melee weapon+Multi-melta": "units/AoI/inquisitorial-agents-gun-servitor-agent-firearm-agent-melee-weapon-multi-melta-32512775.jpg",
       "Inquisitorial Agents::Gun Servitor::Multi-melta": "units/AoI/inquisitorial-agents-gun-servitor-agent-firearm-agent-melee-weapon-multi-melta-32512775.jpg",
-      "Inquisitorial Agents::Gun Servitor::Agent melee weapon+Plasma cannon": "units/AoI/inquisitorial-agents-gun-servitor-agent-firearm-agent-melee-weapon-plasma-cannon-32512775.jpg",
       "Inquisitorial Agents::Gun Servitor::Plasma cannon": "units/AoI/inquisitorial-agents-gun-servitor-agent-firearm-agent-melee-weapon-plasma-cannon-32512775.jpg",
       "Sanctifiers::Sanctifier::Ministorum hand flamer+Sanctifier melee weapon": "units/AoI/sanctifiers-missionarie-ministorum-hand-flamer-sanctifier-melee-weapon.jpg",
       "Deathwatch Kill Team::Deathwatch Veteran::Boltgun+Power weapon": "units/AoI/deathwatch-kill-team-deathwatch-veterans-boltgun-power-weapon-ba6ade00.jpg",
@@ -1635,23 +1627,23 @@
       "emblem:EC:": "units/EC/emblem-ec-31f3286d.png",
       "Noise Marines::Disharmonist::Close combat weapon+Sonic blaster": "units/EC/noise-marines-disharmonist-close-combat-weapon-sonic-blaster.jpg"
     },
+    "uploads": {
+      "Inquisitorial Agents": "units/uploads/inquisitorial-agents-535fb841.jpg",
+      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon": "units/uploads/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-3432cfbf.jpg",
+      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon+Eviscerator": "units/uploads/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-eviscerator-d1a1ff27.jpg",
+      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon+Mystic stave": "units/uploads/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-mystic-stave-cf7348ec.jpg",
+      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon+Plasma pistol": "units/uploads/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-plasma-pistol-3432cfbf.jpg",
+      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon+Tome-skull": "units/uploads/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-tome-skull-ed7caf9b.jpg",
+      "Inquisitorial Agents::Gun Servitor::Agent melee weapon+Multi-melta": "units/uploads/inquisitorial-agents-gun-servitor-agent-melee-weapon-multi-melta-e34853f9.jpg",
+      "Inquisitorial Agents::Gun Servitor::Agent melee weapon+Plasma cannon": "units/uploads/inquisitorial-agents-gun-servitor-agent-melee-weapon-plasma-cannon-e34853f9.jpg",
+      "Inquisitorial Agents::Gun Servitor::Agent melee weapon+Heavy bolter": "units/uploads/inquisitorial-agents-gun-servitor-agent-melee-weapon-heavy-bolter-e34853f9.jpg",
+      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon+Eviscerator+Mystic stave+Plasma pistol+Tome-skull": "units/uploads/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-eviscerator-mystic-stave-plasma-pistol-tome-skull-3432cfbf.jpg"
+    },
     "TL": {
       "Reaver Titan": "units/TL/reaver-titan-91cd4081.jpg",
       "Warbringer Nemesis Titan": "units/TL/warbringer-nemesis-titan-5a5729a7.jpg",
       "Warhound Titan": "units/TL/warhound-titan-46b910ae.jpg",
       "Warlord Titan": "units/TL/warlord-titan-e628f0c0.jpg"
-    },
-    "uploads": {
-      "Inquisitorial Agents": "units/uploads/inquisitorial-agents-535fb841.jpg",
-      "Inquisitorial Agents::Gun Servitor::Agent melee weapon+Heavy bolter": "units/uploads/inquisitorial-agents-gun-servitor-agent-melee-weapon-heavy-bolter-e34853f9.jpg",
-      "Inquisitorial Agents::Gun Servitor::Agent melee weapon+Multi-melta": "units/uploads/inquisitorial-agents-gun-servitor-agent-melee-weapon-multi-melta-e34853f9.jpg",
-      "Inquisitorial Agents::Gun Servitor::Agent melee weapon+Plasma cannon": "units/uploads/inquisitorial-agents-gun-servitor-agent-melee-weapon-plasma-cannon-e34853f9.jpg",
-      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon+Eviscerator": "units/uploads/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-eviscerator-d1a1ff27.jpg",
-      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon": "units/uploads/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-3432cfbf.jpg",
-      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon+Mystic stave": "units/uploads/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-mystic-stave-cf7348ec.jpg",
-      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon+Plasma pistol": "units/uploads/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-plasma-pistol-3432cfbf.jpg",
-      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon+Tome-skull": "units/uploads/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-tome-skull-ed7caf9b.jpg",
-      "Inquisitorial Agents::Inquisitorial Agents::Agent firearm+Agent melee weapon+Eviscerator+Mystic stave+Plasma pistol+Tome-skull": "units/uploads/inquisitorial-agents-inquisitorial-agents-agent-firearm-agent-melee-weapon-eviscerator-mystic-stave-plasma-pistol-tome-skull-3432cfbf.jpg"
     }
   }
 }

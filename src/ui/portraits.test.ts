@@ -168,3 +168,16 @@ describe('mixed squads', () => {
     setPortrait(modelVariantKey('Terminator Assault Squad', 'Terminator', ['Storm Shield', 'Thunder Hammer']), null);
   });
 });
+
+describe('modelPortraitKeyFor', () => {
+  it('a photo set for a loadout wins over the model name and the unit picture, and the key is returned for every view', async () => {
+    const { modelPortraitKeyFor, kitOf, modelVariantKey } = await import('./portraits');
+    const m = { source: 'Inquisitorial Agents', name: 'Inquisitorial Agents', weapons: [{ name: 'Agent melee weapon' }, { name: 'Agent firearm' }], gear: [] };
+    const variant = modelVariantKey(m.source, m.name, kitOf(m));
+    applyManifest({ version: 1, units: { x: { 'Inquisitorial Agents': 'units/x/unit.webp', [variant]: 'units/x/variant.webp' } } }, 'https://srv/images/');
+    expect(modelPortraitKeyFor(m)).toBe(variant);
+    expect(getPortrait(variant)).toBe('https://srv/images/units/x/variant.webp');
+    const other = { ...m, weapons: [{ name: 'Agent firearm' }, { name: 'Plasma pistol' }] };
+    expect(modelPortraitKeyFor(other)).toBe('Inquisitorial Agents');
+  });
+});
