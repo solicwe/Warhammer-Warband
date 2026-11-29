@@ -3304,8 +3304,11 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
     const confirmAct = () => {
       const o = actionOptions(s).find((x) => actKey(x) === pickedAct);
       if (!o) return null;
+      const au = s.units.find((x) => x.id === o.unitId);
+      const lead = au ? unitLeadModel(au) : undefined;
       return (
-        <div className="row" style={{ marginTop: 6, gap: 6 }}>
+        <div className="row" style={{ marginTop: 6, gap: 6, alignItems: 'center' }}>
+          {au && lead && <Portrait kind={unitToken(au)} owner={au.owner} character={au.models.some((m) => m.isCharacter && !m.dead)} size={34} datasheet={unitPortraitDatasheet(au)} fallback={[lead.name && lead.name !== lead.source ? modelPortraitKey(lead.source, lead.name) : lead.source, lead.source]} />}
           <span className="small grow">{o.label}</span>
           <button className="btn primary small" onClick={() => { act((g) => startAction(g, o)); flash(`${o.name}: started`); setPickedAct(null); setSel(o.unitId); }}>Confirm</button>
           <button className="btn small" onClick={() => setPickedAct(null)}>Cancel</button>
@@ -3331,15 +3334,22 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
               <Icon name="objective" size={14} /> Pick the best actions for me
             </button>
             <div className="row wrap" style={{ gap: 6 }}>
-              {actionOptions(s).map((o) => (
-                <button
-                  key={actKey(o)}
-                  className={`btn small ${pickedAct === actKey(o) ? 'primary' : ''}`}
-                  onClick={() => { setPickedAct(actKey(o)); setSel(o.unitId); }}
-                >
-                  {o.label}
-                </button>
-              ))}
+              {actionOptions(s).map((o) => {
+                // the unit's picture first: the label names it, but several squads read alike and a face is found faster
+                const au = s.units.find((x) => x.id === o.unitId);
+                const lead = au ? unitLeadModel(au) : undefined;
+                return (
+                  <button
+                    key={actKey(o)}
+                    className={`btn small ${pickedAct === actKey(o) ? 'primary' : ''}`}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 8, textAlign: 'left', maxWidth: '100%' }}
+                    onClick={() => { setPickedAct(actKey(o)); setSel(o.unitId); }}
+                  >
+                    {au && lead && <Portrait kind={unitToken(au)} owner={au.owner} character={au.models.some((m) => m.isCharacter && !m.dead)} size={34} datasheet={unitPortraitDatasheet(au)} fallback={[lead.name && lead.name !== lead.source ? modelPortraitKey(lead.source, lead.name) : lead.source, lead.source]} />}
+                    <span>{o.label}</span>
+                  </button>
+                );
+              })}
             </div>
             {confirmAct()}
           </div>
