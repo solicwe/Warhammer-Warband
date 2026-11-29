@@ -442,18 +442,15 @@ export function cardJobs(s: GameState, p: PlayerId): Map<string, { aim: Pt; card
       }
       if (best) jobs.set(best.u.id, { aim: best.aim, card: id, done });
     }
-    // the primary mission's action (Triangulate, Sensor Sweep, Decoy, Vanguard Operation ...) also needs a cheap unit on the spot
+    // the primary mission's action (Triangulate, Decoy, Vanguard Operation) also needs a cheap unit on the spot
     const act = BW(p).primaryActions ? primaryById(P.primaryId).action : undefined;
     const def = act ? MISSIONS.actions[act] : undefined;
-    if (act && def && s.round >= def.fromRound && !(act === 'sensor-sweep' && s.markers.length <= 1)) {
+    if (act && def && s.round >= def.fromRound) {
       let spots: Pt[] = [];
       let done: (u: UnitState) => boolean = () => false;
-      if (act === 'triangulate' || act === 'decoy' || act === 'extract-intelligence' || act === 'secure-asset' || act === 'sabotage') {
+      if (act === 'triangulate' || act === 'decoy') {
         const used = act === 'triangulate' ? P.mission.triangulated : act === 'decoy' ? P.mission.decoyed : [];
         spots = s.objectives.filter((o) => !(o.type === 'home' && o.owner === p) && !used.includes(o.id)).map((o) => objPoint(s, o));
-        done = (u) => spots.some((q) => alive(u).some((m) => ptGap(m, q) <= 3));
-      } else if (act === 'sensor-sweep' || act === 'maintain-control') {
-        spots = s.objectives.filter((o) => o.type === 'central').map((o) => objPoint(s, o));
         done = (u) => spots.some((q) => alive(u).some((m) => ptGap(m, q) <= 3));
       } else if (act === 'vanguard-operation') {
         const terr = territoryPoly(s, other(p));

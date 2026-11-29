@@ -10,7 +10,7 @@ export const DEFAULT_W = {
   cautionHolder: 0.35, cautionBrawler: 0.35, cautionOther: 0.85, // how much expected losses count (the self-play tuner finds strength flat round here, so the bot leans aggressive)
   supportK: 0, // off until measured; extra weight on the danger of a unit the rest of the army cannot reach next turn
   standoffRisk: 0, standoffLead: 6, // risk factor (0 = off) once ahead by this many VP: hold back and let the enemy come
-  primaryActions: 0, // 1 = a cheap unit is sent to do the primary mission's action (Triangulate, Sensor Sweep, Vanguard ...)
+  primaryActions: 0, // 1 = a cheap unit is sent to do the primary mission's action (Triangulate, Decoy, Vanguard Operation; Sensor Sweep did not help)
   dangerShots: 0.35, dangerMelee: 0.8, dangerUnseen: 0.3,
   pullBrawler: 0.7, pullRange: 0.4, pullHolder: 1.5, pullObjective: 0.35, pullDeliver: 0.6,
   claimBonus: 15, claimPull: 1.5,
