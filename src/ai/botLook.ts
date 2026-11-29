@@ -32,6 +32,8 @@ const STYLES: Record<string, Partial<BotW>> = {
     cautionHolder: 0.2,
     advanceMargin: 0.5,
   },
+  // the counter-punch: hold the fighters back out of the enemy's charge reach and let it come (tried by the look when `lookExtra` is on)
+  stage: { stageBack: 3, cautionBrawler: 0.9, cautionOther: 1.2, pullBrawler: 0.5, advanceMargin: 4 },
   assault: {
     objective: 5,
     pullObjective: 0.05,
@@ -161,7 +163,9 @@ export function chooseTurnStyle(s: GameState, p: PlayerId, budgetMs?: number): s
  * runs out of time has still compared them all once.
  */
 export function styleValues(s: GameState, p: PlayerId, budgetMs?: number, watch?: LookWatch): Record<string, number> {
-  const L = LEVELS[levelOf(s, p)];
+  const base = LEVELS[levelOf(s, p)];
+  const w = W(p);
+  const L = { ...base, styles: w.lookExtra && base.styles.length ? [...base.styles, 'stage'] : base.styles, samples: w.lookSamples || base.samples };
   const out: Record<string, number> = {};
   if (!L.styles.length || (budgetMs !== undefined && budgetMs <= 0)) return out;
   own[p] ??= W(p);
