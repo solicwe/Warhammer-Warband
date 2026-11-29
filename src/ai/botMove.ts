@@ -701,7 +701,7 @@ function dangerScore(s: GameState, u: UnitState, ctx: Ctx): number {
  */
 function supportScore(s: GameState, u: UnitState, danger: number): number {
   const k = BW(u.owner).supportK;
-  if (!k || danger <= 0 || isFastPlanning(s, u)) return 0;
+  if (!k || danger <= 0) return 0;
   let help = 0;
   for (const f of boardUnits(s, u.owner)) {
     if (f.id === u.id || f.transport || hasKw(f, 'AIRCRAFT')) continue;
