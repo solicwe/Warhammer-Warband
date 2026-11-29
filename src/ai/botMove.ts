@@ -3,14 +3,14 @@
 // its shape where it can and otherwise re-forms around the new spot. Every end position is scored the way a player
 // weighs it: objectives held, the shots and the charge it sets up this turn, and what the enemy can do back.
 import { buildShootPools, expectedDamage, shootingModes } from '../engine/attack';
-import { primaryById, RULES } from '../engine/config';
+import { MISSIONS, primaryById, RULES } from '../engine/config';
 import { chargeEligibility, findPlacement, formationAt, hasDeepStrike, levelOfControl, validateMove, validatePlacement, zoneOf } from '../engine/game';
 import { bodyTouchesPoly, dist, gap, pointInPoly, polyCentroid, ptGap } from '../engine/geometry';
 import { blockingWalls, distanceField, pathLength, pointAt, routeAround } from '../engine/pathing';
 import { alive, boardUnits, hasKw, isEngaged, other, pace, tableH, tableW, unitDistance } from '../engine/state';
 import { hasLos } from '../engine/visibility';
 import { secondaryGoal } from '../engine/secondaries';
-import { zonePoly } from '../engine/missions';
+import { territoryPoly, zonePoly } from '../engine/missions';
 import { hasAbility } from '../engine/weapons';
 import { botOff, W as BW, type BotW } from './botWeights';
 import { armyPlan, followedJob, homeScoresVp, unitPunch, type Role } from './botPlan';
@@ -441,6 +441,39 @@ export function cardJobs(s: GameState, p: PlayerId): Map<string, { aim: Pt; card
         if (!best || cost < best.cost) best = { u, aim, cost };
       }
       if (best) jobs.set(best.u.id, { aim: best.aim, card: id, done });
+    }
+    // the primary mission's action (Triangulate, Sensor Sweep, Decoy, Vanguard Operation ...) also needs a cheap unit on the spot
+    const act = BW(p).primaryActions ? primaryById(P.primaryId).action : undefined;
+    const def = act ? MISSIONS.actions[act] : undefined;
+    if (act && def && s.round >= def.fromRound && !(act === 'sensor-sweep' && s.markers.length <= 1)) {
+      let spots: Pt[] = [];
+      let done: (u: UnitState) => boolean = () => false;
+      if (act === 'triangulate' || act === 'decoy' || act === 'extract-intelligence' || act === 'secure-asset' || act === 'sabotage') {
+        const used = act === 'triangulate' ? P.mission.triangulated : act === 'decoy' ? P.mission.decoyed : [];
+        spots = s.objectives.filter((o) => !(o.type === 'home' && o.owner === p) && !used.includes(o.id)).map((o) => objPoint(s, o));
+        done = (u) => spots.some((q) => alive(u).some((m) => ptGap(m, q) <= 3));
+      } else if (act === 'sensor-sweep' || act === 'maintain-control') {
+        spots = s.objectives.filter((o) => o.type === 'central').map((o) => objPoint(s, o));
+        done = (u) => spots.some((q) => alive(u).some((m) => ptGap(m, q) <= 3));
+      } else if (act === 'vanguard-operation') {
+        const terr = territoryPoly(s, other(p));
+        const areas = s.terrain.filter((t) => t.kind !== 'objective-area' && pointInPoly(polyCentroid(t.poly), terr));
+        spots = areas.map((t) => polyCentroid(t.poly));
+        done = (u) => areas.some((t) => alive(u).some((m) => pointInPoly(m, t.poly)));
+      }
+      if (spots.length) {
+        let best: { u: UnitState; aim: Pt; cost: number } | null = null;
+        for (const u of free) {
+          if (jobs.has(u.id)) continue;
+          const c = centre(u);
+          const aim = spots.reduce((a, q) => (dist(q, c) < dist(a, c) ? q : a));
+          const moves = dist(aim, c) / Math.max(4, moveOf(u) + 3);
+          if (moves > 2) continue;
+          const cost = unitValue(u) + moves * 60;
+          if (!best || cost < best.cost) best = { u, aim, cost };
+        }
+        if (best) jobs.set(best.u.id, { aim: best.aim, card: act, done });
+      }
     }
   }
   cardCache.set(s, { key, jobs });
