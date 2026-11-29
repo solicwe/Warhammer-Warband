@@ -744,7 +744,8 @@ function offerReroll(s: GameState, p: Pool, stage: 'hit' | 'wound', which: 'all'
     }
   }
   if (!dice.some((d) => rerollable(p, d))) p.reroll = undefined;
-  else if (!s.pickRerolls) resolveReroll(s);
+  // a person's ability re-roll waits for them (which dice, or none) when the screen asks for it (`pickRerolls`: not in Fast mode); a bot re-rolls at once
+  else if (!s.pickRerolls || playsItself(s, unitById(s, s.attack!.attackerId).owner)) resolveReroll(s);
 }
 
 /** Pick / unpick one die for the pending ability re-roll. */
@@ -755,6 +756,12 @@ export function toggleRerollPick(s: GameState, i: number) {
   const d = (r.stage === 'hit' ? p.hits : p.wounds)[i];
   if (!d || !rerollable(p, d)) return;
   r.picks = r.picks.includes(i) ? r.picks.filter((x) => x !== i) : [...r.picks, i].sort((a, b) => a - b);
+}
+
+/** Keep the dice as rolled: the player does not use the pending ability re-roll. */
+export function declineReroll(s: GameState) {
+  const p = s.attack?.pools[s.attack.idx];
+  if (p?.reroll) p.reroll = undefined;
 }
 
 /** Re-roll the picked dice of the pending ability re-roll. */

@@ -25,6 +25,8 @@ interface Props {
   onFree?: (key: string, index: number) => void;
   /** pick / unpick a die for an ability re-roll ("you can re-roll the Hit roll") */
   onPick?: (index: number) => void;
+  /** keep the dice as rolled: skip the pending ability re-roll */
+  onKeep?: () => void;
   /** the bot is attacking: its own dice roll by themselves, the player rolls the saves */
   auto?: boolean;
   /** players run by the bot: their re-rolls and stratagems are the bot's own decisions, no buttons for them */
@@ -61,7 +63,7 @@ function DiceRow({ dice, cls, pick, onPick, picked }: { dice: Die[]; cls: (d: Di
   );
 }
 
-export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratFor = [0, 1], onFree, onPick, auto, botSides = [], onCR, onActOfFaith, onPrecision }: Props) {
+export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratFor = [0, 1], onFree, onPick, onKeep, auto, botSides = [], onCR, onActOfFaith, onPrecision }: Props) {
   const at = s.attack!;
   const [rr, setRr] = useState<null | 'hit' | 'wound' | 'save'>(null);
   const [fd, setFd] = useState<string | null>(null); // free die being used: tap the die
@@ -611,6 +613,11 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
 
         {/* Sticky Action Footer */}
         <div className="sticky-act tray-act" style={{ padding: '12px 14px' }}>
+          {pending && onKeep && !botSides.includes(A.owner) && (
+            <button className="btn big wide" onClick={onKeep} title="Do not re-roll: keep every die as rolled" style={{ marginBottom: '8px' }}>
+              Keep dice (skip re-roll)
+            </button>
+          )}
           <button
             className={`btn primary big wide ${cool ? 'cooling' : ''}`}
             onClick={done ? onClose : guarded(onStep)}
