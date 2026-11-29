@@ -222,7 +222,9 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
   stepRef.current = onStep;
   // nothing got through (no successful wound): no saves to roll, so the player is not asked to tap through them
   const nothingToSave = (st === 'save' || st === 'damage') && p.wounds.every((d) => d.o === 'fail');
-  const botDice = !!auto && !done && (st === 'hit' || st === 'wound' || !!pending || nothingToSave);
+  // the target's player is asked first ("your unit was just selected as a target": a stratagem before any dice): the bot's dice wait for the answer
+  const asking = s.window?.kind === 'stratReaction';
+  const botDice = !!auto && !done && !asking && (st === 'hit' || st === 'wound' || !!pending || nothingToSave);
   useEffect(() => {
     if (!botDice || hold) return;
     const t = window.setTimeout(() => stepRef.current(), st === 'hit' && at.idx === 0 && !p.hits.length ? 1800 : 900);

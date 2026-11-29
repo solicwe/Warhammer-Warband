@@ -1388,21 +1388,23 @@ b.em { font-weight: 700; color: var(--text); }
   font-size: 12px;
   font-weight: 500;
   color: rgba(17, 24, 39, 0.85);
-  line-height: 1.2;
+  line-height: 1.25;
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* the target and the enemy may be long names: wrap them (a nowrap flex row centred its overflow and cut both ends) */
+  white-space: normal;
+  overflow-wrap: anywhere;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 2px 4px;
 }
 
 .strat-cta-btn:disabled .strat-cta-secondary {
   color: #9CA3AF;
 }
 
+.strat-cta-target .strat-cta-sub { margin-left: 4px; }
 .strat-cta-arrow {
   flex-shrink: 0;
   opacity: 0.85;

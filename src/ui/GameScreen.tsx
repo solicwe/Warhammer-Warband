@@ -237,7 +237,9 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
   }, [s.turn, s.units]);
 
   useEffect(() => {
-    if (fastShooting && s.attack) {
+    // Fast mode resolves an attack at once, but not while the target's player is being asked about a stratagem ("just after
+    // an enemy unit has selected its targets": before any dice); it carries on when the question is answered
+    if (fastShooting && s.attack && s.window?.kind !== 'stratReaction') {
       const at = s.attack;
       const attacker = s.units.find((u) => u.id === at.attackerId);
       act((g) => {
@@ -251,7 +253,7 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
       setMode(null);
       if (!spectate && at.kind === 'shoot' && attacker && !unfiredWeaponNames(attacker).length) setSel(null);
     }
-  }, [fastShooting, s.attack]);
+  }, [fastShooting, s.attack, s.window?.kind]);
   const [shake, setShake] = useState(0);
   const [reporting, setReporting] = useState(false); // an attack is being told on screen: the bot waits for it
   const [summary, setSummary] = useState<RoundTally | null>(null); // the round just played, in numbers
