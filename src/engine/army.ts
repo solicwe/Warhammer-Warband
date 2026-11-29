@@ -2,6 +2,7 @@
 import detData from '../../data/detachment-rules.json';
 import wargearMeta from '../../data/wargear-meta.json';
 import { allyErrors, DETACHMENT_ALLIES, detachmentAllyOf, subPointsList } from './allies';
+import { groupOf, groupRoot, reserveOf } from './armyGroups';
 export { subPointsList, type SubPointsItem } from './allies';
 import { exprAverage } from './dice';
 import type { ArmyList, ArmyUnitEntry, CoreAbilities, DatasheetData, FactionData, ModelProfileData, ModelState, PlayerId, TransportInfo, UnitState, WargearOption, WargearPick, WeaponData } from './types';
@@ -1929,12 +1930,20 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
     }
   }
   if (enhCount > (size as { enhancements?: number }).enhancements!) errs.push(`Too many Enhancements: ${enhCount}/${(size as { enhancements?: number }).enhancements}`);
-  const resUnits = list.units.filter((u) => u.reserve && !u.attachTo);
+  // a group (squad, Leader, Support ...) starts in Reserves as one unit: its points are the whole group's
+  const resUnits = list.units.filter((u) => groupRoot(list, u) === u && reserveOf(list, u));
+  const groupPts = (r: ArmyUnitEntry) => groupOf(list, r).reduce((a, j) => a + unitPoints(j), 0);
+  // Deep Strike: an attached unit has it only if every unit in it does (a Captain without it leading Terminators keeps them out)
+  for (const r of resUnits) {
+    if (reserveOf(list, r) !== 'deepstrike') continue;
+    const without = groupOf(list, r).filter((j) => { const sh = faction.datasheets.find((d) => d.name === j.datasheet); return sh && !(sh.abilities || []).some((a) => /deep strike/i.test(a.name)); });
+    if (without.length) errs.push(`${r.datasheet}: set to Deep Strike but ${without.map((j) => j.datasheet).join(', ')} has no Deep Strike (an attached unit has it only if every unit in it does) — use Strategic Reserves or take it out of the group`);
+  }
   if (resUnits.length > 0) {
-    const resSpent = resUnits.reduce((a, u) => a + unitPoints(u), 0);
+    const resSpent = resUnits.reduce((a, u) => a + groupPts(u), 0);
     const resCap = Math.floor(size.points * 0.5);
-    const stratUnits = resUnits.filter((u) => u.reserve === 'reserves');
-    const stratSpent = stratUnits.reduce((a, u) => a + unitPoints(u), 0);
+    const stratUnits = resUnits.filter((u) => reserveOf(list, u) === 'reserves');
+    const stratSpent = stratUnits.reduce((a, u) => a + groupPts(u), 0);
     const stratCap = Math.floor(size.points * 0.25);
     if (stratSpent > stratCap) errs.push(`Strategic Reserves: ${stratSpent} pts — at most ${stratCap} pts (25% of army limit) can be in Strategic Reserves`);
     if (resSpent > resCap) errs.push(`Reserves: ${resSpent} pts — at most ${resCap} pts (50% of army limit) can start in Reserves`);
