@@ -1,7 +1,7 @@
 {
   "name": "Warhammer Warband",
   "short_name": "Warband",
-  "description": "Play Warhammer 40,000 battles in your browser on phone or desktop. Features army list builder, AI bot battles, 45 tournament layouts, and 23 factions.",
+  "description": "Warhammer 40,000 army builder and battle simulator for phone or desktop: army list builder for 23 factions, bot battles and 45 tournament layouts.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

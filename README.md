@@ -1,7 +1,8 @@
-# Warhammer Warband
+# Warhammer Warband: 40K Army Builder & Battle Simulator
 
-A Warhammer 40,000 (11th edition) battle game for the phone browser: build an army, play a full game against a bot or
-a friend on one device, or use it as a companion at a real table.
+A **Warhammer 40,000 (11th edition) army builder and battle simulator** for the phone browser: build an army list
+for any of 23 factions, then simulate a full game against a bot or a friend on one device, or use it as a companion at
+a real table.
 
 ![Warhammer Warband](docs/images/banner.jpg)
 
