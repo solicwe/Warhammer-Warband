@@ -43,7 +43,7 @@ const RITUAL_NAMES = new Set(RITUALS.map((r) => r.name));
 import { beaconCandidates, guardOptions, objLocationDesc, secondaryDead, secondaryGoal, secondaryPreview, setBeacon, setGuard, setTemptingTarget, temptingTargetCandidates } from '../engine/secondaries';
 import { EFFECT_LABEL, stratagemBlock, stratagemsNow, applyDetachmentStratagem, answerReaction, stratCandidates, stratRuleFor } from '../rules-engine/stratagems';
 import { StratUseCard } from './StratUse';
-import { effectiveInSv, endUnitShooting, rerollAttackCount, setPrecisionTarget, toggleRerollPick, unfiredWeaponNames } from '../engine/attack';
+import { declineReroll, effectiveInSv, endUnitShooting, rerollAttackCount, setPrecisionTarget, toggleRerollPick, unfiredWeaponNames } from '../engine/attack';
 import { officersOf, ordersRemaining, canOfficerTarget, officerAllowedOrders, currentOrders, issueOrder } from '../factions/orders';
 import { dist, polyCentroid } from '../engine/geometry';
 import { smartPlacement } from '../ai/deploy';
@@ -214,7 +214,7 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
   const setFastShooting = (v: boolean) => {
     setFastShootingRaw(v);
     writeText(KEYS.fastShooting, String(v));
-    act((g) => { g.defenderRolls = !v; });
+    act((g) => { g.defenderRolls = !v; g.pickRerolls = !v; });
   };
 
   useEffect(() => {
@@ -222,6 +222,11 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
       act((g) => { g.defenderRolls = false; }, true);
     }
   }, [fastShooting, s.defenderRolls]);
+
+  // outside Fast mode a person chooses their ability re-rolls (which dice, or none); in Fast mode they resolve at once
+  useEffect(() => {
+    if (!spectate && s.pickRerolls !== !fastShooting) act((g) => { g.pickRerolls = !fastShooting; }, true);
+  }, [fastShooting, s.pickRerolls, spectate]);
 
   useEffect(() => {
     const charged = new Set(s.units.filter((u) => u.declaredCharge).map((u) => `${s.turn}:${u.id}`));
@@ -4285,6 +4290,7 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
           }}
           onClose={onTrayClose}
           onPick={(i) => act((g) => toggleRerollPick(g, i))}
+          onKeep={() => act((g) => declineReroll(g))}
           onCR={(what) => {
             const e = act((g) => {
               const at = g.attack!;

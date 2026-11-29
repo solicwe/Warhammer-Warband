@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { botAct, botMoveOne, botShootOne, botStep, botWindow } from './bot';
-import { buildShootPools, finishAttack, hazardTest, rerollAttackCount, resolveAll, resolveReroll, rollHits, startAttack, stepAttack, toggleRerollPick } from '../engine/attack';
+import { buildShootPools, declineReroll, finishAttack, hazardTest, rerollAttackCount, resolveAll, resolveReroll, rollHits, startAttack, stepAttack, toggleRerollPick } from '../engine/attack';
 import { autoCharge, autoPileMove, createGame, declareCharge, formationAt, placeUnit } from '../engine/game';
 import { alive, engagedEnemies, unitDistance } from '../engine/state';
 import { planStratagem } from '../rules-engine/stratagems';
@@ -126,6 +126,34 @@ describe('re-rolls', () => {
     expect(p.reroll).toBeUndefined();
     p.hits.forEach((d, i) => expect(!!d.rerolled).toBe(picks.includes(i)));
     if (missIdx !== undefined) expect(p.hits[missIdx].v).toBe(before[missIdx]);
+  });
+
+  it('a person can keep the dice as rolled (skip the ability re-roll); a bot re-rolls at once even when the screen asks', () => {
+    const mk = () => {
+      const s = game([['Intercessor Squad', 10, 150]], [['Boyz', 20, 180]]);
+      s.phase = 'shooting';
+      s.pickRerolls = true;
+      const ints = put(s, 'p0-x0', { x: 20, y: 14 });
+      const boyz = put(s, 'p1-x0', { x: 20, y: 26 });
+      ints.buffs.push({ kind: 'rerollHits', until: 'phase' });
+      startAttack(s, 'shoot', ints.id, boyz.id, buildShootPools(s, ints.id, boyz.id, { mode: 'normal' }).pools);
+      return s;
+    };
+    const s = mk();
+    rollHits(s);
+    const p = s.attack!.pools[0];
+    if (p.hits.some((d) => d.o === 'miss')) {
+      expect(p.reroll).toBeDefined();
+      const before = p.hits.map((d) => d.v);
+      declineReroll(s);
+      expect(p.reroll).toBeUndefined();
+      expect(p.hits.map((d) => d.v)).toEqual(before);
+      expect(p.hits.some((d) => d.rerolled)).toBe(false);
+    }
+    const b = mk();
+    b.bots = [0];
+    rollHits(b);
+    expect(b.attack!.pools[0].reroll).toBeUndefined();
   });
 
   it('by default an ability re-roll is made at once on every failed die (Oath of Moment and the like)', () => {
