@@ -1,11 +1,12 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { subPointsList } from './allies';
-import { validateList } from './army';
+import { deepStrikeGap, validateList } from './army';
 import { groupOf, groupRoot, reserveOf } from './armyGroups';
 import type { ArmyList, FactionData } from './types';
 
 const SM = JSON.parse(fs.readFileSync('public/data/factions/SM.json', 'utf8')) as FactionData;
+const NEC = JSON.parse(fs.readFileSync('public/data/factions/NEC.json', 'utf8')) as FactionData;
 const SIZE = { name: 'Strike Force', points: 2000, dp: 3, unitLimit: 6, enhancements: 4 } as unknown as Parameters<typeof validateList>[2];
 const list = (units: ArmyList['units']): ArmyList => ({ name: 't', factionId: 'SM', battleSize: 'strike-force', detachments: [], units });
 
@@ -37,5 +38,24 @@ describe('a group in Reserves counts as one unit', () => {
     expect(errs.some((e) => /set to Deep Strike but Captain has no Deep Strike/.test(e))).toBe(true);
     // all three have Deep Strike: no such error
     expect(validateList(list(units), SM, SIZE).some((e) => /no Deep Strike/.test(e))).toBe(false);
+  });
+});
+
+// Owner, 30 Nov 2026: some Enhancements give Deep Strike (Osteoclave Fulcrum: every model in the bearer's unit), so a group that
+// lacks it on the datasheets is fine with one.
+describe('Enhancements that give Deep Strike', () => {
+  const nec = (enh?: string): ArmyList => ({ name: 't', factionId: 'NEC', battleSize: 'strike-force', detachments: ['Hypercrypt Legion'], units: [
+    { uid: 'sq', datasheet: 'Lychguard', models: 4, pts: 150, reserve: 'deepstrike' },
+    { uid: 'ov', datasheet: 'Overlord', models: 1, pts: 85, attachTo: 'sq', enhancement: enh, enhancementPts: enh ? 20 : 0 },
+  ] });
+  it('without the Enhancement the group has no Deep Strike', () => {
+    const l = nec();
+    expect(deepStrikeGap(l, NEC, l.units[0]).map((u) => u.datasheet)).toEqual(['Lychguard', 'Overlord']);
+    expect(validateList(l, NEC, SIZE).some((e) => /no Deep Strike/.test(e))).toBe(true);
+  });
+  it('an Enhancement for the bearer\'s whole unit settles the group, the flag goes away', () => {
+    const l = nec('Osteoclave Fulcrum');
+    expect(deepStrikeGap(l, NEC, l.units[0])).toEqual([]);
+    expect(validateList(l, NEC, SIZE).some((e) => /no Deep Strike/.test(e))).toBe(false);
   });
 });

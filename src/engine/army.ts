@@ -3,6 +3,7 @@ import detData from '../../data/detachment-rules.json';
 import wargearMeta from '../../data/wargear-meta.json';
 import { allyErrors, DETACHMENT_ALLIES, detachmentAllyOf, subPointsList } from './allies';
 import { groupOf, groupRoot, reserveOf } from './armyGroups';
+import { enhancementDeepStrike } from '../rules-engine/dsGrants';
 export { subPointsList, type SubPointsItem } from './allies';
 import { exprAverage } from './dice';
 import type { ArmyList, ArmyUnitEntry, CoreAbilities, DatasheetData, FactionData, ModelProfileData, ModelState, PlayerId, TransportInfo, UnitState, WargearOption, WargearPick, WeaponData } from './types';
@@ -1742,6 +1743,22 @@ export function effectiveModelOc(
   return base;
 }
 
+/**
+ * The entries of a group (squad, Leader, Support ...) that keep it from Deep Strike: an attached unit has the ability only
+ * if every unit in it has it, on its datasheet or from an Enhancement. An Enhancement that gives it to the bearer's whole
+ * unit settles the group; one that gives it to the bearer alone only covers the bearer.
+ */
+export function deepStrikeGap(list: ArmyList, faction: FactionData, root: ArmyUnitEntry): ArmyUnitEntry[] {
+  const members = groupOf(list, root);
+  const enhNames = (e: ArmyUnitEntry) => [e.enhancement, ...(e.enhancements ?? []).map((x) => x.name)];
+  if (members.some((e) => enhNames(e).some((n) => enhancementDeepStrike(n) === 'unit'))) return [];
+  return members.filter((e) => {
+    const sh = faction.datasheets.find((d) => d.name === e.datasheet);
+    if (!sh) return false;
+    return !((sh.abilities || []).some((a) => /deep strike/i.test(a.name)) || enhNames(e).some((n) => enhancementDeepStrike(n) === 'model'));
+  });
+}
+
 export function validateList(list: ArmyList, faction: FactionData, size: { points: number; dp: number; unitLimit: number; enhancements: number }): string[] {
   const errs: string[] = [];
   const pts = listPoints(list, faction);
@@ -1936,8 +1953,8 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
   // Deep Strike: an attached unit has it only if every unit in it does (a Captain without it leading Terminators keeps them out)
   for (const r of resUnits) {
     if (reserveOf(list, r) !== 'deepstrike') continue;
-    const without = groupOf(list, r).filter((j) => { const sh = faction.datasheets.find((d) => d.name === j.datasheet); return sh && !(sh.abilities || []).some((a) => /deep strike/i.test(a.name)); });
-    if (without.length) errs.push(`${r.datasheet}: set to Deep Strike but ${without.map((j) => j.datasheet).join(', ')} has no Deep Strike (an attached unit has it only if every unit in it does) — use Strategic Reserves or take it out of the group`);
+    const without = deepStrikeGap(list, faction, r);
+    if (without.length) errs.push(`${r.datasheet}: set to Deep Strike but ${without.map((j) => j.datasheet).join(', ')} has no Deep Strike (an attached unit has it only if every unit in it does, on its datasheet or from an Enhancement) — use Strategic Reserves, take it out of the group or give it an Enhancement that grants it`);
   }
   if (resUnits.length > 0) {
     const resSpent = resUnits.reduce((a, u) => a + groupPts(u), 0);
