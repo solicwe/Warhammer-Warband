@@ -2264,7 +2264,8 @@ export function autoApproach(s: GameState, u: UnitState, targets: UnitState[], m
       if (L < 0.01) continue;
       const step = { x: (near.x - cur.x) / L, y: (near.y - cur.y) / L };
       const most = Math.min(maxDist - dist(m, cur), L - girth(near) - girth(m) - 0.02);
-      for (let k = most; k > 0.1; k -= 0.25) {
+      // down to 0.02": a model that has 0.1" of its move left and is 0.11" from the base must still take that last step
+      for (let k = most; k > 0.02; k -= 0.25) {
         const c = { x: cur.x + step.x * k, y: cur.y + step.y * k };
         if (dist(m, c) > maxDist + 1e-6 || !free(m.id, bodyAt(m, c)) || !clearLine(m, c)) continue;
         pos.set(m.id, c);
