@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { hasFactionRules } from '../rules-engine/effects';
 import {
-  addonLines, distributeModels, loadoutLines, supportIn, attachOptions, buildUnits, canLeaderAttach, CHAOS_MARKS, bestMark, markable, chapterRules, defaultWargear, dupTaxes, embarkCheck, riderSpace, extremisPoints, forChapter, enhancementFits, enhancementOptions, fitKeywords, listPoints, newUid, optPerItem, optRequires, optRequiresNot, parseTransport, pointsOptions, splitRuleOf, syncList, syncWargear, transportFit, transportLoads, unitPoints, validateList, wargearMax, wargearSummary, wkey, isBattlelineUnit, effectiveKeywords,
+  addonLines, distributeModels, loadoutLines, supportIn, attachOptions, buildUnits, deepStrikeGap, canLeaderAttach, CHAOS_MARKS, bestMark, markable, chapterRules, defaultWargear, dupTaxes, embarkCheck, riderSpace, extremisPoints, forChapter, enhancementFits, enhancementOptions, fitKeywords, listPoints, newUid, optPerItem, optRequires, optRequiresNot, parseTransport, pointsOptions, splitRuleOf, syncList, syncWargear, transportFit, transportLoads, unitPoints, validateList, wargearMax, wargearSummary, wkey, isBattlelineUnit, effectiveKeywords,
 } from '../engine/army';
 import { RuleText } from './RuleText';
 import { ALLIES, detachmentAllyOf, subPointsList } from '../engine/allies';
@@ -1233,9 +1233,8 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker }: Props) {
     const joined = list.units.filter((c) => c.attachTo === u.uid).map((c) => ({ c, d: sheetOf(c.datasheet) }));
     const rider = groupRoot(list, u); // a Leader rides with the unit it leads (and that unit with the one it leads)
     const riderSheet = sheetOf(rider.datasheet);
-    const unitHasDs = (s?: DatasheetData | null) => !!s && ((s.abilities || []).some((a) => /deep strike/i.test(a.name)) || s.keywords.some((k) => /deep strike/i.test(k)));
-    const groupForDs = groupOf(list, rider).map((c) => sheetOf(c.datasheet)).filter((d): d is DatasheetData => !!d);
-    const hasDs = groupForDs.length > 0 ? groupForDs.every(unitHasDs) : unitHasDs(sheet);
+    // Deep Strike for the whole group: every unit has it on its datasheet or through an Enhancement (engine/army.ts deepStrikeGap)
+    const hasDs = deepStrikeGap(list, faction, rider).length === 0 && !!riderSheet && groupOf(list, rider).every((c) => !!sheetOf(c.datasheet));
     const rideIn = rider.embarkIn ? list.units.find((t) => t.uid === rider.embarkIn) : undefined;
     const isTransport = !!parseTransport(sheet?.transport) || !!sheet?.keywords.includes('TRANSPORT');
     // transports this unit could ride (a full one still shows, in red) / units this transport could carry
