@@ -2274,6 +2274,43 @@ export function autoApproach(s: GameState, u: UnitState, targets: UnitState[], m
       }
     }
   }
+  // 3) contact: when no model touches yet (an oval hull is not a circle, so the shift and the spots above can stop a few
+  //    tenths short or aim at the centre of a long hull), the model nearest to a target walks straight at the closest point
+  //    of its base until the bases just touch (0.02" apart), as far as its move allows
+  if (enemyModels.length && !ms.some((m) => gapTo(m, pos.get(m.id)!) <= 0.05)) {
+    const nearest = (cur: Pt) => {
+      let best: { q: Pt; d: number } | null = null;
+      for (const e of enemyModels) {
+        const { a, b } = axis(e);
+        const vx = b.x - a.x, vy = b.y - a.y, l2 = vx * vx + vy * vy;
+        const f = l2 < 1e-9 ? 0 : Math.max(0, Math.min(1, ((cur.x - a.x) * vx + (cur.y - a.y) * vy) / l2));
+        const q = { x: a.x + vx * f, y: a.y + vy * f };
+        const d = dist(cur, q);
+        if (!best || d < best.d) best = { q, d };
+      }
+      return best!;
+    };
+    const order = [...ms].sort((x, y) => gapTo(x, pos.get(x.id)!) - gapTo(y, pos.get(y.id)!));
+    for (const m of order.slice(0, 3)) {
+      const cur = pos.get(m.id)!;
+      const room = maxDist + 0.015 - dist(m, cur);
+      if (room < 0.01) continue;
+      const { q, d } = nearest(cur);
+      if (d < 0.01) continue;
+      const step = { x: (q.x - cur.x) / d, y: (q.y - cur.y) / d };
+      const at = (k: number) => ({ x: cur.x + step.x * k, y: cur.y + step.y * k });
+      let lo = 0, hi = Math.min(room, d);
+      if (gapTo(m, at(hi)) <= 0.02) { for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (gapTo(m, at(mid)) > 0.02) lo = mid; else hi = mid; } hi = lo; }
+      for (let k = hi; k > 0.02; k -= 0.05) {
+        const c = at(k);
+        if (!free(m.id, bodyAt(m, c)) || !clearLine(m, c)) continue;
+        pos.set(m.id, c);
+        if (coherent()) break;
+        pos.set(m.id, cur);
+      }
+      if (gapTo(m, pos.get(m.id)!) <= 0.05) break;
+    }
+  }
   const paths = new Map<string, Pt[]>();
   for (const m of ms) {
     const p = pos.get(m.id)!;

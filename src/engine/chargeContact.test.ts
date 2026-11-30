@@ -70,3 +70,29 @@ it('Auto uses the 0.02" of play of the charge distance when the base is a hair b
   expect(autoCharge(s, A, [T.id])).toBe(true);
   expect(unitDistance(A, T)).toBeLessThan(0.06);
 });
+
+// Owner, 30 Nov 2026 (twice): Auto left the charge red, "stops 0.28 in short" against a Rogal Dorn Commander with 12" rolled. Its base is an
+// oval; the path check and the contact search treated it as a circle of its mean radius. A lone model, 96 places round the tank, roll 12.
+it('Auto reaches an oval-based vehicle from every side', () => {
+  const load = (id: string) => JSON.parse(fs.readFileSync(`public/data/factions/${id}.json`, 'utf8'));
+  const list = (f: string, units: [string, number, number][]) => ({ name: 't', factionId: f, battleSize: 'strike-force', detachments: [], units: units.map(([d, n, p], i) => ({ uid: `x${i}`, datasheet: d, models: n, pts: p })) });
+  const fails: string[] = [];
+  let tried = 0;
+  for (const D of [5, 7, 9, 11]) for (let a = 0; a < 360; a += 15) {
+    const s = createGame({ lists: [list('SM', [['Intercessor Squad', 5, 80]]), list('AM', [['Rogal Dorn Commander', 1, 290]])] as never, factions: [load('SM'), load('AM')], names: ['A', 'B'], seed: 5 });
+    s.round = 2; s.turn = 2; s.phase = 'charge'; s.active = 0;
+    s.terrain = s.terrain.filter((t) => t.objectiveId); s.terrain.forEach((t) => (t.walls = []));
+    const A = s.units.find((u) => u.owner === 0)!, T = s.units.find((u) => u.owner === 1)!;
+    A.models.slice(1).forEach((m) => { m.dead = true; });
+    placeUnit(s, T, formationAt(T, { x: 22, y: 30 }));
+    const rad = (a * Math.PI) / 180;
+    placeUnit(s, A, formationAt(A, { x: 22 + Math.cos(rad) * (D + 3), y: 30 + Math.sin(rad) * (D + 3) }));
+    A.chargeRoll = 12; A.declaredCharge = true;
+    const g = unitDistance(A, T);
+    if (g > 11.5 || g < 2.5) continue;
+    tried++;
+    if (!autoCharge(s, A, [T.id])) fails.push(`D${D} a${a} gap ${g.toFixed(2)}`);
+  }
+  expect(tried).toBeGreaterThan(80);
+  expect(fails).toEqual([]);
+});

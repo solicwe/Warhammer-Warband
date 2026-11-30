@@ -52,9 +52,11 @@ function ctxFor(s: GameState, u: UnitState, kind: MoveKind, m: ModelState, opt: 
 function stepBlocked(c: Ctx, a: Pt, b: Pt, first: boolean): 'enemy' | 'wall' | null {
   const seg = { a, b };
   for (const e of c.enemies) {
-    const need = e.r + c.m.r - 0.05;
-    const d = pointSegDist(e, seg);
-    if (d < need && !(first && d >= dist(a, e) - 0.01)) return 'enemy';
+    // the enemy's real base: a hull (oval) is as wide as its half-width at the sides, not as wide as its mean radius
+    const ax = axis(e);
+    const need = girth(e) + girth(c.m) - 0.05;
+    const d = segSegDist(ax, seg);
+    if (d < need && !(first && d >= segSegDist(ax, { a, b: a }) - 0.01)) return 'enemy';
   }
   for (const w of c.walls) {
     const d = segSegDist(seg, w);
