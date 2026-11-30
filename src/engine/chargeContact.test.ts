@@ -51,3 +51,22 @@ it('a charge on two targets needs base contact with one of them and Engagement R
   expect(Math.min(near(T1), near(T2))).toBeLessThan(0.06); // touching one
   expect(Math.max(near(T1), near(T2))).toBeLessThan(2.01); // engaged with the other
 });
+
+// Owner, 30 Nov 2026: "11 inches rolled, the model is 0.1 inch short, it should reach": the move limit allows 0.02" of play (validateMove),
+// Auto must use it instead of stopping a hair short.
+it('Auto uses the 0.02" of play of the charge distance when the base is a hair beyond the roll', () => {
+  const load = (id: string) => JSON.parse(fs.readFileSync(`public/data/factions/${id}.json`, 'utf8'));
+  const s = createGame({ lists: [PRESETS.SM, PRESETS.ORK], factions: [load('SM'), load('ORK')], names: ['A', 'B'], seed: 5 });
+  s.round = 2; s.turn = 2; s.phase = 'charge'; s.active = 0;
+  s.terrain = s.terrain.filter((t) => t.objectiveId); s.terrain.forEach((t) => (t.walls = []));
+  const A = s.units.find((u) => u.owner === 0)!, T = s.units.find((u) => u.owner === 1)!;
+  for (const u of [A, T]) u.models.slice(1).forEach((m) => { m.dead = true; });
+  placeUnit(s, T, formationAt(T, { x: 22, y: 12 }));
+  placeUnit(s, A, formationAt(A, { x: 22, y: 30 }));
+  const g0 = unitDistance(A, T);
+  placeUnit(s, A, formationAt(A, { x: 22, y: 30 - (g0 - 11.01) })); // the target's base is 11.01" away
+  expect(Math.abs(unitDistance(A, T) - 11.01)).toBeLessThan(0.005);
+  A.chargeRoll = 11; A.declaredCharge = true;
+  expect(autoCharge(s, A, [T.id])).toBe(true);
+  expect(unitDistance(A, T)).toBeLessThan(0.06);
+});
