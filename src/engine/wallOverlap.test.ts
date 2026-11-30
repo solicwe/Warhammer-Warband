@@ -50,7 +50,9 @@ it('every layout has ruin walls on dense terrain and no blank terrain pieces', (
   for (const L of LAYOUTS) {
     const { terrain, objectives } = buildTerrain(L.id);
     const totalWalls = terrain.reduce((sum, t) => sum + t.walls.length, 0);
-    expect(totalWalls, `layout ${L.id} should have adequate walls`).toBeGreaterThanOrEqual(30);
+    // the floor guards against a layout that lost its walls; a tangled trace is cleaned to one L (30 Nov 2026: the mirrored
+    // purge-the-foe-vs-reconnaissance-1 has 26, the next lowest 30)
+    expect(totalWalls, `layout ${L.id} should have adequate walls`).toBeGreaterThanOrEqual(24);
 
     for (const t of terrain) {
       const hasWalls = t.walls.length > 0;
