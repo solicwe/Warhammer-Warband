@@ -203,34 +203,6 @@ describe('Full System & Gameplay Audit — End-to-End Player Experience', () => 
       expect(css).not.toContain('--paper: #162032');
       expect(css).not.toContain('--paper-edge: #f59e0b');
       
-      // Ensure TabletopScreen styles secondary cards as physical parchment cards
-      const tabletopTsx = fs.readFileSync('src/ui/TabletopScreen.tsx', 'utf8');
-      expect(tabletopTsx).toContain("background: '#fdfbf7'");
-      expect(tabletopTsx).toContain("color: '#1c1917'");
-      expect(tabletopTsx).toContain("colorScheme: 'light'");
-      expect(tabletopTsx).toContain("background: '#f5eedc'");
-    });
-
-    it('Tabletop companion supports both Tactical and Fixed Secondary Mission modes with 20 VP per-card caps', () => {
-      const tabletopTsx = fs.readFileSync('src/ui/TabletopScreen.tsx', 'utf8');
-
-      // Verify PlayerState interface supports secondaryMode ('tactical' | 'fixed'), fixedMissions, fixedScores
-      expect(tabletopTsx).toContain("secondaryMode: 'tactical' | 'fixed'");
-      expect(tabletopTsx).toContain("fixedMissions: [string, string]");
-      expect(tabletopTsx).toContain("fixedScores: Record<string, number>");
-
-      // Verify Setup Step 2 has mode selectors and fixed pickers
-      expect(tabletopTsx).toContain("Secondary Mission Deck");
-      expect(tabletopTsx).toContain("Tactical (Deck)");
-      expect(tabletopTsx).toContain("Fixed (2 Objectives)");
-      expect(tabletopTsx).toContain("Select 2 Fixed Missions:");
-
-      // Verify In-Match has Fixed mode scoring and does not discard fixed cards
-      expect(tabletopTsx).toContain("handleScoreFixedCard");
-      expect(tabletopTsx).toContain("Card VP Scored (Max 20 VP)");
-      expect(tabletopTsx).toContain("MAX 20 VP");
-      expect(tabletopTsx).toContain("handleToggleSecondaryMode");
-      expect(tabletopTsx).toContain("handleUpdateFixedMissions");
     });
 
     it('Secondary mission cards have valid descriptions, timing, and positive VP caps', () => {
@@ -247,16 +219,10 @@ describe('Full System & Gameplay Audit — End-to-End Player Experience', () => 
       }
     });
 
-    it('Global color audit: no rogue cyan blue colors in TabletopScreen, BattleLogs, or DiceTray, with clean contrast across themes', () => {
-      const tabletopTsx = fs.readFileSync('src/ui/TabletopScreen.tsx', 'utf8');
+    it('Global color audit: no rogue cyan blue colors in BattleLogs or DiceTray, with clean contrast across themes', () => {
       const battleLogsTsx = fs.readFileSync('src/ui/BattleLogsModal.tsx', 'utf8');
       const diceTrayTsx = fs.readFileSync('src/ui/DiceTray.tsx', 'utf8');
       const stylesCss = fs.readFileSync('src/ui/styles.css', 'utf8');
-
-      // TabletopScreen: no cyan blue in Battlefield & Layout, secondary headers, or roll-offs
-      expect(tabletopTsx).not.toContain("color: '#38bdf8'");
-      expect(tabletopTsx).not.toContain("rgba(56, 189, 248");
-      expect(tabletopTsx).not.toContain("color: '#0369a1'"); // Redraw button on parchment is no longer baby blue
 
       // BattleLogsModal: uses theme semantic variables rather than hardcoded pastel colors on light background
       expect(battleLogsTsx).not.toContain("color:\r\n                            log.mode === 'simulator'\r\n                              ? '#38bdf8'");

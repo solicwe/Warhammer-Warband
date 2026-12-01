@@ -174,7 +174,7 @@ plague, necron), each with a wind-up, a release and an aftermath. Sizes follow t
 ## UI
 
 `App.tsx` routes between Home (army library), the army builder, battle setup, `GameScreen.tsx` (the battle) and
-`TabletopScreen.tsx` (scores, cards and layouts for a game on a real table). `Board.tsx` draws the battlefield in SVG.
+`TabletopScreen.tsx` (the score sheet for a game on a real table; its rules and saving are in `src/ui/tabletop/model.ts`). `Board.tsx` draws the battlefield in SVG.
 Saved data is in `localStorage` (`KEYS` in `services/storage.ts`): `w40k11-armies` (army lists), `w40k11-save` (the
 battle in progress), `w40k11-battle` (last setup), `w40k11-portraits` (custom photos), `w40k11-battle-logs` (finished
 battles and their replays), and settings.
