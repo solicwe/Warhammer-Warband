@@ -11,7 +11,7 @@ import { Die } from './RollOverlay';
 import { play } from './sfx';
 import type { Army } from './library';
 import {
-  END_OF_BATTLE, addEntry, adjustCp, cardTotal, cpOf, discardAndDraw, discardCard, drawCard, dropCard, loadMatch, newMatch, nextTurn, patchPlayer, pickCard,
+  END_OF_BATTLE, addEntry, adjustCp, cardTotal, cpOf, discardCard, drawCard, dropCard, loadMatch, newMatch, nextTurn, patchPlayer, pickCard,
   prevTurn, primaryRows, removeEntry, removeLast, saveMatch, secondaryOpts, startBattle, tally, turnPlayer, winner, SECONDARY_SCORING,
   type Match, type PlayerIdx, type PrimaryRow, type ScoreOpt, type SecMode, type Stage,
 } from './tabletop/model';
@@ -270,7 +270,7 @@ function SecondariesPage({ m, set, names }: { m: Match; set: SetFn; names: strin
             <h2>{names[p]}</h2>
             <Segmented<SecMode> value={pl.mode} onChange={(v) => set((x) => patchPlayer(x, p, { mode: v }))} options={[{ v: 'tactical', label: 'Tactical Missions' }, { v: 'fixed', label: 'Fixed Missions' }]} />
             {pl.mode === 'tactical' ? (
-              <p className="tt2-note">You draw two cards from the deck at the start of your Command phase. Once per battle you may spend 1CP to discard one and draw another.</p>
+              <p className="tt2-note">You draw your cards, discard them and count your Command points yourself in the rounds.</p>
             ) : (
               <>
                 <p className="tt2-note">Choose two Fixed Missions. They stay face up all battle and cannot be discarded.</p>
@@ -471,10 +471,8 @@ function CardView({ m, p, id, set }: { m: Match; p: PlayerIdx; id: string; set: 
       {cap && turnPoints > 0 && <div className="tt2-cap">This turn {Math.min(turnPoints, cap)}/{cap} (card limit)</div>}
       {tactical && (
         <div className="tt2-actions">
-          <button className="tt2-btn" onClick={() => set((x) => discardCard(x, p, id, false))}>{mine.some((e) => e.round === m.round && e.turn === m.turn) ? 'Scored: discard' : 'Discard'}</button>
-          <button className="tt2-btn" onClick={() => set((x) => discardCard(x, p, id, true))} title="After scoring, in your own turn: discard for 1 Command point (once a turn)">Discard for 1 CP</button>
-          <button className="tt2-btn" onClick={() => { if (window.confirm('Spend 1 CP to discard this card and draw a new one? (once per battle)')) set((x) => discardAndDraw(x, p, id)); }}>Redraw 1 CP</button>
-          <button className="tt2-btn ghost" onClick={() => set((x) => dropCard(x, p, id))} title="Put the card back (picked it by mistake)">Put back</button>
+          <button className="tt2-btn" onClick={() => set((x) => discardCard(x, p, id))}>Discard</button>
+          <button className="tt2-btn ghost" onClick={() => set((x) => dropCard(x, p, id))} title="Put the card back in the deck">Put back</button>
         </div>
       )}
     </div>
