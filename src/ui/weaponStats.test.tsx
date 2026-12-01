@@ -25,4 +25,14 @@ describe('weapon card shows what the rules changed', () => {
     expect(html).toContain('color:#4ADE80'); // AP -3 is better than -2
     expect(html).toContain('color:#F87171'); // S 5 is worse than 6
   });
+  it('+1 WS: 3+ in green with the printed 4+ struck through (owner, 1 Dec 2026: the buff did not show on the card)', () => {
+    const melee: WeaponProfileData = { name: 'Power claw', range: 'Melee', A: '3', skill: 4, S: 10, AP: -2, D: '2', abilities: [] };
+    const w: WeaponData = { name: 'Power claw', profiles: [melee] };
+    const p = { weapon: 'Power claw', profile: melee, ap: -2, damage: '2', effS: 10, skill: 3 } as Pool;
+    expect(effectiveStats(melee, [p], 'Power claw')).toEqual({ skill: '3+' });
+    const html = renderToStaticMarkup(<WeaponFireModePanel hasCQ={false} smode="fight" firedAny={false} useCQ={false} nonCqWeapons={new Map()} cqWeapons={new Map()} multi={[]} plain={[w]} pools={[p]} profileChoices={{}} onSelectCQ={() => {}} onSelectProfile={() => {}} />);
+    expect(html).toContain('color:#4ADE80');
+    expect(html).toMatch(/<s [^>]*>4\+<\/s>/);
+    expect(effectiveStats(melee, [{ ...p, skill: 5 } as Pool], 'Power claw')).toEqual({ skill: '5+' });
+  });
 });

@@ -36,10 +36,11 @@ export function getKeywordBadgeStyle(kw: string): { bg: string; color: string; b
 }
 
 /** Strength, AP and Damage after the game's rules (an Enhancement, an army rule), from the pool built for a target. */
-export function effectiveStats(profile: WeaponProfileData, pools?: Pool[], weapon?: string): { S?: string; AP?: string; D?: string } {
+export function effectiveStats(profile: WeaponProfileData, pools?: Pool[], weapon?: string): { S?: string; AP?: string; D?: string; skill?: string } {
   const pool = pools?.find((x) => x.weapon === weapon && x.profile.name === profile.name);
   if (!pool) return {};
-  const out: { S?: string; AP?: string; D?: string } = {};
+  const out: { S?: string; AP?: string; D?: string; skill?: string } = {};
+  if (pool.skill !== null && profile.skill !== null && pool.skill !== profile.skill) out.skill = `${pool.skill}+`; // WS / BS: a rule or aura moved it
   if (pool.effS !== undefined && profile.S !== null && pool.effS !== profile.S) out.S = String(pool.effS);
   if (pool.ap !== profile.AP) out.AP = String(pool.ap);
   if (pool.damage !== profile.D && exprAverage(pool.damage) !== exprAverage(profile.D)) out.D = pool.damage;
@@ -61,10 +62,11 @@ function StatBox({ label, value, now, better }: { label: string; value: string; 
 }
 
 /** Compact Mini Stat Grid row for a weapon profile */
-export const MiniStatGrid = React.memo(function MiniStatGrid({ profile, eff }: { profile: WeaponProfileData; eff?: { S?: string; AP?: string; D?: string } }) {
+export const MiniStatGrid = React.memo(function MiniStatGrid({ profile, eff }: { profile: WeaponProfileData; eff?: { S?: string; AP?: string; D?: string; skill?: string } }) {
   const rangeStr = profile.range === 'Melee' ? 'Melee' : `${profile.range}"`;
   const skillStr = profile.skill ? `${profile.skill}+` : 'N/A';
   const strStr = profile.S !== null && profile.S !== undefined ? String(profile.S) : '-';
+  const betterSkill = eff?.skill !== undefined && profile.skill !== null && parseInt(eff.skill, 10) < profile.skill; // a lower number is better
   const betterS = eff?.S !== undefined && Number(eff.S) > Number(strStr);
   const betterAP = eff?.AP !== undefined && Number(eff.AP) < profile.AP;
   const betterD = eff?.D !== undefined && exprAverage(eff.D) > exprAverage(profile.D);
@@ -81,7 +83,7 @@ export const MiniStatGrid = React.memo(function MiniStatGrid({ profile, eff }: {
     >
       <StatBox label="Range" value={rangeStr} />
       <StatBox label="A" value={profile.A} />
-      <StatBox label={profile.range === 'Melee' ? 'WS' : 'BS'} value={skillStr} />
+      <StatBox label={profile.range === 'Melee' ? 'WS' : 'BS'} value={skillStr} now={eff?.skill} better={betterSkill} />
       <StatBox label="S" value={strStr} now={eff?.S} better={betterS} />
       <StatBox label="AP" value={String(profile.AP)} now={eff?.AP} better={betterAP} />
       <StatBox label="D" value={profile.D} now={eff?.D} better={betterD} />
