@@ -44,3 +44,34 @@ describe('Warpforged Cabal: Warpfire Infusion', () => {
     expect(unitFlags(s, V).deadlyDemiseOn).toBe(6);
   });
 });
+
+// Sekhetar Cohort, Ensorcelled Animus (owner asked, 1 Dec 2026): a Thousand Sons Psyker gives Sekhetar Robots within 12" +1 WS
+// (the characteristic, not a +1 to the Hit roll). Sekhetar Robots are no Psykers, so they do not give it to themselves.
+import { effectsFor } from '../rules-engine/effects';
+describe('Sekhetar Cohort: Infusion (Aura)', () => {
+  const build = (gap: number) => {
+    const list: ArmyList = { name: 't', factionId: 'TS', battleSize: 'incursion', detachments: ['Sekhetar Cohort'], units: [
+      { uid: 'r', datasheet: 'Sekhetar Robots', models: 2, pts: 140 },
+      { uid: 'p', datasheet: 'Infernal Master', models: 1, pts: 100 },
+    ] };
+    const s = createGame({ lists: [list, PRESETS.ORK], factions: [TS, ORK], names: ['A', 'B'], seed: 5 });
+    const R = s.units.find((u) => u.owner === 0 && u.name.includes('Sekhetar'))!;
+    const P = s.units.find((u) => u.owner === 0 && u.name.includes('Infernal Master'))!;
+    placeUnit(s, R, formationAt(R, { x: 22, y: 30 }));
+    placeUnit(s, P, formationAt(P, { x: 22 + gap, y: 30 }));
+    return { s, R };
+  };
+  it('a Psyker within 12": +1 WS for the Robots', () => {
+    const { s, R } = build(8);
+    expect(effectsFor(s, R).some((a) => a.e.skill === 1 && a.e.attack === 'melee')).toBe(true);
+  });
+  it('a Psyker beyond 12", or none: nothing', () => {
+    const { s, R } = build(30);
+    expect(effectsFor(s, R).some((a) => a.e.skill === 1 && a.e.attack === 'melee')).toBe(false);
+  });
+  it('the Robots are no Psykers: alone they give themselves nothing', () => {
+    const { s, R } = build(8);
+    s.units.find((u) => u.owner === 0 && u.name.includes('Infernal Master'))!.models.forEach((m) => { m.dead = true; });
+    expect(effectsFor(s, R).some((a) => a.e.skill === 1)).toBe(false);
+  });
+});
