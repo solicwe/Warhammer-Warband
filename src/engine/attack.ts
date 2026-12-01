@@ -408,6 +408,7 @@ export function buildFightPools(s: GameState, attackerId: string, targetId: stri
       if (!pool) {
         pool = newPool(key, w, p, T);
         pool.skill = fm.skill; pool.hitMod = fm.hit; pool.hitNote = mods.hitNotes.join(' · ');
+        pool.skillNote = mods.skillNotes.join(' · '); // the +1 WS of a rule or aura (it was set for shooting only, so a melee buff did not show)
         if (precision) pool.precision = true;
         let strength = (p.S ?? 1) + cm.strengthBonus;
         pool.woundNeed = woundNeed(strength, T_T);
