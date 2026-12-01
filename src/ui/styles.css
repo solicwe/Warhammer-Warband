@@ -1161,6 +1161,9 @@ b.em { font-weight: 700; color: var(--text); }
   color: var(--text);
 }
 
+.skill-shift.up { color: var(--good); }
+.skill-shift.down { color: var(--bad); }
+
 .combat-dice-section {
   display: flex;
   flex-direction: column;

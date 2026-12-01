@@ -404,7 +404,13 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
               <div className="combat-requirement-bar" style={{ margin: 0 }}>
                 <span><b>1. Hit Stage</b></span>
                 <span className="need">
-                  {p.autoHit ? 'Torrent: Automatic Hit' : p.hitOn6Only ? 'Needs a 6' : `Needs ${p.skill}+${p.hitMod ? ` (${sign(p.hitMod)} hit)` : ''}`}
+                  {p.autoHit ? 'Torrent: Automatic Hit' : p.hitOn6Only ? 'Needs a 6' : <>
+                    {`Needs ${p.skill}+`}
+                    {p.skill !== null && p.profile.skill !== null && p.skill !== p.profile.skill && (
+                      <b className={`skill-shift ${p.skill < p.profile.skill ? 'up' : 'down'}`}> (was {p.profile.skill}+)</b>
+                    )}
+                    {p.hitMod ? ` (${sign(p.hitMod)} hit)` : ''}
+                  </>}
                 </span>
               </div>
               <div className="tiny muted">{p.attackNote}{p.skillNote ? ` · ${p.skillNote}` : ''}{p.hitNote ? ` · ${p.hitNote}` : ''}</div>
