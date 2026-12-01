@@ -89,3 +89,33 @@ describe('cards that say +1 BS / +1 WS use skill, not hit', () => {
   for (const [f, n] of cases) it(n, () => { const b = block(read(f), n).split(/\n \{?"[A-Z]/)[0]; expect(b).toContain('"skill": 1'); expect(b).not.toMatch(/"hit": 1/); });
 });
 
+
+// A real fight (1 Dec 2026, owner: "the +1 WS of the Sekhetar does not show"): the melee pool took the better WS but never wrote
+// the note, so the dice tray showed nothing.
+import { buildFightPools } from './attack';
+describe('Sekhetar Cohort in a fight', () => {
+  const fight = (gap: number) => {
+    const list: ArmyList = { name: 't', factionId: 'TS', battleSize: 'incursion', detachments: ['Sekhetar Cohort'], units: [
+      { uid: 'r', datasheet: 'Sekhetar Robots', models: 2, pts: 140 },
+      { uid: 'p', datasheet: 'Infernal Master', models: 1, pts: 100 },
+    ] };
+    const s = createGame({ lists: [list, PRESETS.ORK], factions: [TS, ORK], names: ['A', 'B'], seed: 5 });
+    s.round = 2; s.turn = 1; s.phase = 'fight'; s.active = 0;
+    const R = s.units.find((u) => u.owner === 0 && u.name.includes('Sekhetar'))!;
+    const P = s.units.find((u) => u.owner === 0 && u.name.includes('Infernal Master'))!;
+    const T = s.units.find((u) => u.owner === 1)!;
+    placeUnit(s, R, formationAt(R, { x: 22, y: 30 }));
+    placeUnit(s, P, formationAt(P, { x: 22 + gap, y: 30 }));
+    placeUnit(s, T, formationAt(T, { x: 22, y: 27 }));
+    const pools = buildFightPools(s, R.id, T.id).pools;
+    return pools;
+  };
+  it('near a Psyker the Robots hit one step better and the dice tray says why', () => {
+    const near = fight(8), far = fight(30);
+    expect(near.length).toBeGreaterThan(0);
+    const best = (ps: typeof near) => Math.min(...ps.map((p) => p.skill ?? 7));
+    expect(best(near)).toBe(best(far) - 1);
+    expect(near.some((p) => /\+1 WS/.test(p.skillNote))).toBe(true);
+    expect(far.some((p) => /\+1 WS/.test(p.skillNote))).toBe(false);
+  });
+});
