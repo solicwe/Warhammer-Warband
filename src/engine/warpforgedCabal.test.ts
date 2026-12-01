@@ -75,3 +75,17 @@ describe('Sekhetar Cohort: Infusion (Aura)', () => {
     expect(effectsFor(s, R).some((a) => a.e.skill === 1)).toBe(false);
   });
 });
+
+// Rules whose card says "+1 BS" / "+1 WS" improve the characteristic (an effect `skill`), not the Hit roll (`hit`): the two
+// differ once other Hit modifiers apply (1 Dec 2026, owner: "check the other rules too"; Ensorcelled Animus was the first found).
+describe('cards that say +1 BS / +1 WS use skill, not hit', () => {
+  const read = (f: string) => fs.readFileSync(f, 'utf8');
+  const block = (text: string, name: string) => { const i = text.indexOf(`"${name}"`); expect(i, name).toBeGreaterThanOrEqual(0); return text.slice(i, i + 700); };
+  const cases: [string, string][] = [
+    ['data/detachment-rules.json', 'Holy Quest'], ['data/detachment-rules.json', 'Assisted Targeting (Aura)'],
+    ['data/abilities/QI.json', 'Knight of the Opus Machina (Aura)'], ['data/abilities/WE.json', 'Gore-Stained Veterans'],
+    ['data/stratagems/SM.json', 'MURDEROUS FUSILLADE'], ['data/abilities/TS.json', 'Occulus Infernum'],
+  ];
+  for (const [f, n] of cases) it(n, () => { const b = block(read(f), n).split(/\n \{?"[A-Z]/)[0]; expect(b).toContain('"skill": 1'); expect(b).not.toMatch(/"hit": 1/); });
+});
+

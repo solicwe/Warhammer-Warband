@@ -4521,7 +4521,7 @@
                   "ADEPTUS MECHANICUS"
                 ],
                 "attack": "ranged",
-                "hit": 1,
+                "skill": 1,
                 "abilities": [
                   "heavy"
                 ]
@@ -6027,7 +6027,7 @@
           "units": [
             "CELESTIAN"
           ],
-          "hit": 1
+          "skill": 1
         }
       ]
     },

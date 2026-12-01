@@ -979,7 +979,7 @@
    "effects": [
     {
      "attack": "ranged",
-     "hit": 1,
+     "skill": 1,
      "ap": 1
     }
    ],
