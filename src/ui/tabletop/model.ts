@@ -54,10 +54,6 @@ export interface Match {
   players: [TtPlayer, TtPlayer];
   entries: TtEntry[];
   cp: [TtCp, TtCp];
-  /** the highest battle round whose automatic 1CP is already given */
-  cpRound: number;
-  /** the turn a player already took 1CP for discarding, "round:turn" */
-  cpDiscard: [string | null, string | null];
   nextId: number;
   saved: boolean;
   updatedAt: number;
@@ -308,23 +304,9 @@ export function dropCard(m: Match, p: PlayerIdx, card: string): Match {
   return setPlayer(m, p, (x) => ({ ...x, active: x.active.filter((c) => c !== card), deck: x.deck.includes(card) ? x.deck : [...x.deck, card] }));
 }
 
-/** A scored tactical card is discarded; a card dropped to gain 1CP is too (1CP once per turn, after scoring, in your own turn). */
-export function discardCard(m: Match, p: PlayerIdx, card: string, forCp: boolean): Match {
-  let out = setPlayer(m, p, (x) => ({ ...x, active: x.active.filter((c) => c !== card), discarded: x.discarded.includes(card) ? x.discarded : [...x.discarded, card] }));
-  const turnKey = `${m.round}:${m.turn}`;
-  if (forCp && out.cpDiscard[p] !== turnKey) {
-    out = adjustCp(out, p, 'gained', m.round, 1);
-    const cpDiscard = [...out.cpDiscard] as [string | null, string | null];
-    cpDiscard[p] = turnKey;
-    out = { ...out, cpDiscard };
-  }
-  return out;
-}
-
-/** Once per battle: 1CP to discard an active card and draw a new one. */
-export function discardAndDraw(m: Match, p: PlayerIdx, card: string): Match {
-  const out = adjustCp(setPlayer(m, p, (x) => ({ ...x, active: x.active.filter((c) => c !== card), discarded: [...x.discarded, card] })), p, 'spent', m.round, 1);
-  return drawCard(out, p);
+/** The player discards a tactical card (it scored, or they chose to). Command points are theirs to change. */
+export function discardCard(m: Match, p: PlayerIdx, card: string): Match {
+  return setPlayer(m, p, (x) => ({ ...x, active: x.active.filter((c) => c !== card), discarded: x.discarded.includes(card) ? x.discarded : [...x.discarded, card] }));
 }
 
 const blankPlayer = (name: string, faction: string, fixed: [string, string]): TtPlayer => ({
@@ -336,36 +318,28 @@ export function newMatch(): Match {
   return {
     v: 1, id: `tt-${Date.now()}`, stage: 'players', round: 1, turn: 0, layoutId: '', attacker: null, first: null,
     players: [blankPlayer('Player 1', 'SM', ['assassination', 'bring-it-down']), blankPlayer('Player 2', 'TYR', ['engage-on-all-fronts', 'a-grievous-blow'])],
-    entries: [], cp: [{ gained: [1, 0, 0, 0, 0], spent: [0, 0, 0, 0, 0] }, { gained: [1, 0, 0, 0, 0], spent: [0, 0, 0, 0, 0] }], cpRound: 1,
-    cpDiscard: [null, null], nextId: 1, saved: false, updatedAt: Date.now(),
+    entries: [], cp: [{ gained: [0, 0, 0, 0, 0], spent: [0, 0, 0, 0, 0] }, { gained: [0, 0, 0, 0, 0], spent: [0, 0, 0, 0, 0] }],
+    nextId: 1, saved: false, updatedAt: Date.now(),
   };
 }
 
-/** The setup is done: the secondaries are dealt (Fixed cards face up, Tactical: draw two) and round 1 starts. */
+/** The setup is done: Fixed cards are face up, a Tactical player draws their own cards, and round 1 starts. */
 export function startBattle(m: Match): Match {
   const deal = (x: TtPlayer): TtPlayer => (x.mode === 'fixed'
     ? { ...x, active: [...x.fixed], deck: [], discarded: [] }
     : { ...x, deck: shuffled(MISSIONS.secondaries.map((s) => s.id)), active: [], discarded: [] });
   const players: [TtPlayer, TtPlayer] = [deal(m.players[0]), deal(m.players[1])];
-  let out: Match = touch({ ...m, players, stage: 'round', round: 1, turn: 0, entries: [], nextId: 1 });
-  for (const p of [0, 1] as PlayerIdx[]) if (players[p].mode === 'tactical') out = drawCard(drawCard(out, p), p);
-  return out;
+  return touch({ ...m, players, stage: 'round', round: 1, turn: 0, entries: [], nextId: 1 });
 }
 
 /** Who takes the current turn. */
 export const turnPlayer = (m: Match): PlayerIdx => ((m.first ?? 0) === 0 ? m.turn : (1 - m.turn)) as PlayerIdx;
 
-/** Pass the turn; after the second turn the next battle round starts (both players draw to two tactical cards). */
+/** Pass the turn; after the second turn the next battle round starts. Cards and Command points are the players' to press. */
 export function nextTurn(m: Match): Match {
   if (m.turn === 0) return touch({ ...m, turn: 1 });
   if (m.round >= 5) return touch({ ...m, stage: 'result', round: END_OF_BATTLE, turn: 0 });
-  let out: Match = touch({ ...m, round: m.round + 1, turn: 0 });
-  if (out.cpRound < out.round) { // both players gain 1CP at the start of each battle round, once
-    out = adjustCp(adjustCp(out, 0, 'gained', out.round, 1), 1, 'gained', out.round, 1);
-    out = { ...out, cpRound: out.round };
-  }
-  for (const p of [0, 1] as PlayerIdx[]) if (out.players[p].mode === 'tactical') out = drawCard(drawCard(out, p), p);
-  return out;
+  return touch({ ...m, round: m.round + 1, turn: 0 });
 }
 
 export function prevTurn(m: Match): Match {

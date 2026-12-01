@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MISSIONS } from '../../engine/config';
 import {
-  END_OF_BATTLE, SECONDARY_SCORING, addEntry, cardTotal, cpOf, discardAndDraw, discardCard, drawCard, loadMatch, newMatch, nextTurn, primaryRows,
-  prevTurn, removeEntry, removeLast, saveMatch, secondaryOpts, startBattle, tally, turnPlayer, type Match, type PlayerIdx,
+  END_OF_BATTLE, SECONDARY_SCORING, addEntry, adjustCp, cardTotal, cpOf, discardCard, drawCard, loadMatch, newMatch, nextTurn, primaryRows,
+  removeEntry, removeLast, saveMatch, secondaryOpts, startBattle, tally, turnPlayer, type Match, type PlayerIdx,
 } from './model';
 
 const base = (): Match => startBattle({ ...newMatch(), first: 0 });
@@ -127,31 +127,27 @@ describe('tabletop companion: primary rows come from the mission data', () => {
 });
 
 describe('tabletop companion: tactical cards, Command points, turns, saving', () => {
-  it('a tactical player draws two cards at the start, and again to two in the next round', () => {
+  it('the players press for their own cards: nothing is drawn or counted by itself', () => {
     let m = base();
+    expect(m.players[0].active.length).toBe(0);
+    expect(cpOf(m, 0)).toBe(0);
+    m = drawCard(drawCard(drawCard(m, 0), 0), 0); // a third card is refused
     expect(m.players[0].active.length).toBe(2);
-    m = discardCard(m, 0, m.players[0].active[0], false);
+    m = discardCard(m, 0, m.players[0].active[0]);
     expect(m.players[0].active.length).toBe(1);
+    expect(cpOf(m, 0)).toBe(0); // a discard does not touch Command points
     m = nextTurn(nextTurn(m));
     expect(m.round).toBe(2);
-    expect(m.players[0].active.length).toBe(2);
-    expect(cpOf(m, 0)).toBe(2); // 1CP at the start of round 1 and of round 2
-    expect(cpOf(prevTurn(m), 0)).toBe(2);
-    expect(cpOf(nextTurn(nextTurn(prevTurn(m))), 0)).toBe(2); // going back and forth gives no extra CP
+    expect(m.players[0].active.length).toBe(1);
+    expect(cpOf(m, 0)).toBe(0);
     expect(new Set([...m.players[0].deck, ...m.players[0].active, ...m.players[0].discarded]).size).toBe(MISSIONS.secondaries.length);
   });
-  it('discarding for Command points gives 1CP once a turn; Discard and Draw costs 1CP', () => {
+  it('Command points are plain counters', () => {
     let m = base();
-    const [a, b] = m.players[0].active;
-    const cp0 = cpOf(m, 0);
-    m = discardCard(m, 0, a, true);
-    m = discardCard(m, 0, b, true);
-    expect(cpOf(m, 0)).toBe(cp0 + 1);
-    m = drawCard(drawCard(m, 0), 0);
-    const before = cpOf(m, 0);
-    m = discardAndDraw(m, 0, m.players[0].active[0]);
-    expect(cpOf(m, 0)).toBe(before - 1);
-    expect(m.players[0].active.length).toBe(2);
+    m = adjustCp(adjustCp(m, 0, 'gained', 1, 1), 0, 'gained', 1, 1);
+    m = adjustCp(m, 0, 'spent', 1, 1);
+    expect(cpOf(m, 0)).toBe(1);
+    expect(cpOf(adjustCp(m, 0, 'spent', 1, -5), 0)).toBe(2); // never below zero
   });
   it('turns: the first player takes turn 1, then the other; after round 5 the result', () => {
     let m = base();
