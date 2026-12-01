@@ -725,7 +725,7 @@
      "ADEPTUS MECHANICUS"
     ],
     "attack": "melee",
-    "hit": 1,
+    "skill": 1,
     "ap": 1
    }
   ]

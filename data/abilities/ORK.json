@@ -62,7 +62,7 @@
   "Support Shokka": { "effects": [{ "loneOperative": true, "if": ["near:3:ORKS+INFANTRY!Big Mek With Shokk Attack Gun"] }] },
   "Get Back in da Race! (Once per battle round, per army)": { "act": { "when": "movement", "limit": "round", "per": "army", "target": { "side": "friendly", "range": 6, "units": ["SPEED FREEKS"] }, "label": "Speed Freeks units within 6\": no longer Battle-shocked + riled up", "do": [{ "unshock": true, "riled": true }] } },
   "Fuel-mixa Grot": { "effects": [{ "advanceBonus": 1 }] },
-  "Super Runts": { "effects": [{ "riled": true }, { "weapon": "Scavenged Shivs", "attack": "melee", "attacks": 1, "strength": 1, "hit": 1 }] },
+  "Super Runts": { "effects": [{ "riled": true }, { "weapon": "Scavenged Shivs", "attack": "melee", "attacks": 1, "strength": 1, "skill": 1 }] },
   "Keep Huntin’! (Once per battle round, per army)": { "act": { "when": "movement", "limit": "round", "per": "army", "target": { "side": "friendly", "range": 6, "units": ["BEAST SNAGGA"] }, "label": "Beast Snagga units within 6\": no longer Battle-shocked + riled up", "do": [{ "unshock": true, "riled": true }] } },
   "Dodge Dis!": { "effects": [{ "hit": 1 }] },
   "Thundering Stampede (Aura)": { "effects": [{ "scope": "aura", "range": 6, "units": ["BEAST SNAGGA"], "chargeBonus": 1 }] },
