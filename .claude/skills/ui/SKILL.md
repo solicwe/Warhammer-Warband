@@ -15,7 +15,7 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 | Battle setup | `src/ui/BattleSetup.tsx` |
 | Battle | `src/ui/GameScreen.tsx` (phases, sheets, bot driving, idle), `Board.tsx` (SVG battlefield), `Hud.tsx`, `DiceTray.tsx`, `AttackReport.tsx` |
 | Effects | `src/ui/BattleFx.tsx` (load `vfx`) |
-| Tabletop companion | `src/ui/TabletopScreen.tsx`, `LayoutPreview.tsx` |
+| Tabletop companion | `src/ui/TabletopScreen.tsx`, `src/ui/tabletop/model.ts` (ledger, limits, cards, saving), `LayoutPreview.tsx` |
 | Rule text | `src/ui/RuleText.tsx`, `RuleTable.tsx` |
 | State and undo | `src/ui/store.ts` (`useGame`: each action clones the state and applies one engine call) |
 | Saves | `src/services/storage.ts` (`localStorage`: armies, the battle in progress, finished battles, settings) |
@@ -51,6 +51,13 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 
 - The Test range (`TEST_RANGE` in `config.ts`) is a layout outside `LAYOUTS` with its own `table` size (24 x 30). Anything that looks a layout up by id
   must use `layoutById`, not `LAYOUTS.find`; the board and the load-time clamp in `game.ts` skip the 44 x 60 minimum only for it.
+- Tabletop companion (rewritten 1 Dec 2026, owner: the old one "looked too AI", scoring unchecked, lost on exit): a flat list-row
+  design (`.tt2-*`), setup in five pages, one page per turn. VP are entries of one ledger (`tabletop/model.ts`, `tally`), never a
+  typed total: the limits are the Mission Deck's (`MISSIONS.vpCaps`: 45/45, 15 a round each, 20 per Fixed card, a card's own
+  "up to 5VP" per scoring) and an entry can be removed. Primary rows are read from `data/missions.json` (the same rows the
+  engine scores); Secondary options are `SECONDARY_SCORING`, checked against the card text and the engine data by
+  `model.test.ts`. The old hand-written presets were wrong (Bring it Down "W10-14 +2 / W15-19 +3", Assassination +4: the card
+  prints 4 Fixed / 5 Tactical, 3 + 1 per character). Saved in `w40k11-tabletop` after every change; Home shows "CONTINUE".
 - Tabletop > Inspect Layout copies the gdmissions.app layout card (the layouts there are PNG images, our `data/layouts.json`
   was traced from them). Its "x + y" plate labels are our own: nearest long edge + nearest short edge to each terrain
   area's bounding box, checked against one label only ("14 + 6"); deployment depths come from `zones` (`zoneDepthAt`).

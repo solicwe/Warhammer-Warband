@@ -6,6 +6,7 @@ import type { GameState } from '../engine/types';
 import { Emblem, titleCase } from './ArmyBuilder';
 import { useFactions, type FactionIndex } from './data';
 import { Icon, Logo } from './Icon';
+import { hasSavedMatch } from './tabletop/model';
 import { ThemeToggle } from './ThemeToggle';
 import { armyColor } from './Sheet';
 import type { Army } from './library';
@@ -117,7 +118,7 @@ export function Home({
           <nav className="modes-sub-grid" aria-label="Secondary play modes">
             <button className="mode-btn-sub" onClick={onTabletop} title="Physical 40k match scorekeeper, tactical deck, and 45 terrain maps">
               <Icon name="tabletop" size={18} />
-              <span className="mode-sub-label">TABLETOP</span>
+              <span className="mode-sub-label">{hasSavedMatch() ? 'TABLETOP · CONTINUE' : 'TABLETOP'}</span>
             </button>
             <button className="mode-btn-sub" onClick={onLogs} title="Past battle history and replays">
               <Icon name="history" size={18} />

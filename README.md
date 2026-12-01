@@ -39,8 +39,11 @@ pairing of Force Dispositions, and fixed or tactical secondary missions with the
 uses stratagems and its army's rules, and rides in transports (a squad with strong guns fires from a Firing Deck).
 Big games stay smooth: it thinks in a background worker.
 
-**Tabletop companion.** At a real table: the mission and layout of your pairing with measurements, the score, the
-secondary deck and the Command points.
+**Tabletop companion.** At a real table: set up in five short pages (players, mission, map, secondaries, roll-offs), then
+one page per turn with both players' Command points, the Primary Mission rows and the Secondary cards. Every VP is an
+entry in a log with the official limits applied (45 VP primary, 45 VP secondary, 15 VP of each per battle round, 20 VP per
+Fixed card, 10 VP Battle Ready), so an entry can be taken back later. The match is saved after every change: close it and
+open Tabletop again to carry on.
 
 Which rules run, faction by faction: [docs/RULES_STATUS.md](docs/RULES_STATUS.md). Known gaps:
 [docs/05-tech-debt.md](docs/05-tech-debt.md).
