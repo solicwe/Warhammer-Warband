@@ -574,6 +574,8 @@ function ruleEffects(s: GameState, u: UnitState, h: UnitState, effects: Effect[]
       if (!unitMatches(u, e.units) && !tied && !master) continue;
       const leashed = (u.timed ?? []).some((t) => t.mark === `leash:${h.id}`);
       if (h.id !== u.id && !near(u) && !leashed && !tied) continue;
+      // the same ability from a second bearer does not stack (two Psykers near Sekhetar Robots: +1 WS once, not +2)
+      if (scope === 'aura' && out.some((o) => o.label === label && o.from && o.holder.id !== h.id && JSON.stringify(o.e) === JSON.stringify(e))) continue;
       out.push({ e, label, holder: h, from: bs });
       continue;
     }

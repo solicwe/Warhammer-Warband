@@ -119,3 +119,27 @@ describe('Sekhetar Cohort in a fight', () => {
     expect(far.some((p) => /\+1 WS/.test(p.skillNote))).toBe(false);
   });
 });
+
+// Owner, 1 Dec 2026: the card showed WS 2+ (printed 4+) with two Psykers near. The same ability from two bearers does not stack.
+describe('Sekhetar Cohort: two Psykers near', () => {
+  it('+1 WS once, not once per Psyker', () => {
+    const list: ArmyList = { name: 't', factionId: 'TS', battleSize: 'incursion', detachments: ['Sekhetar Cohort'], units: [
+      { uid: 'r', datasheet: 'Sekhetar Robots', models: 2, pts: 140 },
+      { uid: 'p', datasheet: 'Infernal Master', models: 1, pts: 100 },
+      { uid: 'q', datasheet: 'Exalted Sorcerer', models: 1, pts: 95 },
+    ] };
+    const s = createGame({ lists: [list, PRESETS.ORK], factions: [TS, ORK], names: ['A', 'B'], seed: 5 });
+    s.round = 2; s.turn = 1; s.phase = 'fight'; s.active = 0;
+    const R = s.units.find((u) => u.owner === 0 && u.name.includes('Sekhetar'))!;
+    const P = s.units.find((u) => u.owner === 0 && u.name.includes('Infernal Master'))!;
+    const Q = s.units.find((u) => u.owner === 0 && u.name.includes('Exalted Sorcerer'))!;
+    const T = s.units.find((u) => u.owner === 1)!;
+    placeUnit(s, R, formationAt(R, { x: 22, y: 30 }));
+    placeUnit(s, P, formationAt(P, { x: 22 + 8, y: 30 }));
+    placeUnit(s, Q, formationAt(Q, { x: 22 - 8, y: 30 }));
+    placeUnit(s, T, formationAt(T, { x: 22, y: 27 }));
+    const ps = buildFightPools(s, R.id, T.id).pools;
+    const base = Math.min(...ps.map((p) => p.profile.skill ?? 7));
+    expect(Math.min(...ps.map((p) => p.skill ?? 7))).toBe(base - 1);
+  });
+});
