@@ -3695,6 +3695,16 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
       // every melee weapon of the unit as a card like the Shooting panel's; a rule that changes one (an Enhancement's +1 Damage) shows in colour
       const plain = [...new Map(alive(u).flatMap((m) => meleeWeapons(m)).filter((w) => w.profiles?.length === 1).map((w) => [w.name, w])).values()];
       const previewPools = res ? undefined : fightTargets.length ? buildFightPools(s, u.id, fightTargets[0], { profile: mode.profile }).pools : undefined;
+      // a weapon the build did not use (the models fight with the Power claw, the card of the Close combat weapon still shows the +1 WS of an aura): its own pools
+      const cardTarget = mode.target ?? fightTargets[0];
+      const cardPools = (() => {
+        const base = res?.pools ?? previewPools ?? [];
+        if (!cardTarget) return base;
+        const have = new Set(base.map((x) => x.weapon));
+        const extra = [...plain, ...multi, ...weapons].filter((w, i, a) => !have.has(w.name) && a.findIndex((x) => x.name === w.name) === i)
+          .flatMap((w) => buildFightPools(s, u.id, cardTarget, { weapon: w.name, profile: mode.profile }).pools);
+        return extra.length ? [...base, ...extra] : base;
+      })();
       return (
         <>
           <div className="small"><b>{u.name}</b>{fightTargets.length > 1 ? ' · tap a target' : ''}{weapons.length > 1 ? ' · pick the weapon for models that carry several' : ''}</div>
@@ -3705,7 +3715,7 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
             {mode.target && fightCanSplit(s, u, unitById(s, mode.target)) && <button className={`btn small ${mode.split ? 'on' : ''}`} onClick={() => setModeRaw({ ...mode, split: !mode.split })} title="Half of each such model's attacks go here, the rest to the next unit">Split attacks</button>}
             {chars.length > 0 && !ec && <button className={`btn small ${mode.epic ? 'on' : ''}`} onClick={() => setModeRaw({ ...mode, epic: !mode.epic })}>Epic Challenge 1CP</button>}
           </div>
-          <WeaponFireModePanel hasCQ={false} smode="fight" firedAny={false} useCQ={false} nonCqWeapons={new Map()} cqWeapons={new Map()} multi={multi} plain={plain} pools={res?.pools ?? previewPools}
+          <WeaponFireModePanel hasCQ={false} smode="fight" firedAny={false} useCQ={false} nonCqWeapons={new Map()} cqWeapons={new Map()} multi={multi} plain={plain} pools={cardPools}
             profileChoices={mode.profile ?? {}} onSelectProfile={(name, idx, pName) => { setModeRaw({ ...mode, profile: { ...mode.profile, [name]: idx } }); flash(`${name} → ${pName}`); }} onSelectCQ={() => {}} />
           {abilityBar(u.owner, { unitId: u.id, whens: ['selectedToFight', 'fightStartButton'] })}
           {res?.pools.map((p) => <div key={p.key} className="tiny">{p.weapon}: {p.attackNote} · Hit {p.skill}+ · Wound {p.woundNeed}+ ({p.woundNote}) · AP{p.ap} D{p.damage}</div>)}
