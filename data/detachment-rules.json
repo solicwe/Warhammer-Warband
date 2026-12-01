@@ -2764,7 +2764,7 @@
                   "SEKHETAR ROBOTS"
                 ],
                 "attack": "melee",
-                "hit": 1
+                "skill": 1
               }
             ]
           }
