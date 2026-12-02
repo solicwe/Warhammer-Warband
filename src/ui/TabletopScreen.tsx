@@ -11,8 +11,8 @@ import { Die } from './RollOverlay';
 import { play } from './sfx';
 import type { Army } from './library';
 import {
-  END_OF_BATTLE, addEntry, adjustCp, cardTotal, cpOf, discardCard, drawCard, dropCard, loadMatch, newMatch, nextTurn, patchPlayer, pickCard,
-  prevTurn, primaryRows, removeEntry, removeLast, saveMatch, secondaryOpts, startBattle, tally, turnPlayer, winner, SECONDARY_SCORING,
+  END_OF_BATTLE, addEntry, adjustCp, cardTotal, cpOf, discardCard, drawCard, dropCard, loadMatch, newMatch, nextRound, patchPlayer, pickCard,
+  prevRound, primaryRows, removeEntry, removeLast, saveMatch, secondaryOpts, startBattle, tally, winner, SECONDARY_SCORING,
   type Match, type PlayerIdx, type PrimaryRow, type SecMode, type Stage,
 } from './tabletop/model';
 
@@ -64,13 +64,13 @@ export function TabletopScreen({ index, onBack }: Props) {
   const next = () => {
     play('tick');
     if (inSetup) { if (m.stage === 'rolloffs') set(startBattle); else goStage(SETUP[setupIdx + 1]); }
-    else set(nextTurn);
+    else set(nextRound);
   };
   const back = () => {
     play('tick');
     if (inSetup) { if (setupIdx > 0) goStage(SETUP[setupIdx - 1]); else onBack(); }
-    else if (m.stage === 'round' && m.round === 1 && m.turn === 0) goStage('rolloffs');
-    else set(prevTurn);
+    else if (m.stage === 'round' && m.round === 1) goStage('rolloffs');
+    else set(prevRound);
   };
 
   const canNext = m.stage === 'rolloffs' ? m.attacker !== null && m.first !== null
@@ -79,9 +79,9 @@ export function TabletopScreen({ index, onBack }: Props) {
 
   const title = inSetup ? SETUP_TITLE[m.stage] : m.stage === 'result' ? 'Result' : `Round ${m.round} of 5`;
   const navNext = inSetup ? (m.stage === 'rolloffs' ? 'Start round 1' : SETUP_TITLE[SETUP[setupIdx + 1]])
-    : m.stage === 'result' ? '' : m.turn === 0 ? `Turn ${m.round} · ${names[other(m.first ?? 0)]}` : m.round >= 5 ? 'Result' : `Round ${m.round + 1}`;
+    : m.stage === 'result' ? '' : m.round >= 5 ? 'Result' : `Round ${m.round + 1}`;
   const navBack = inSetup ? (setupIdx > 0 ? SETUP_TITLE[SETUP[setupIdx - 1]] : 'Home')
-    : m.stage === 'result' ? 'Round 5' : m.turn === 1 ? `Turn ${m.round} · ${names[m.first ?? 0]}` : m.round > 1 ? `Round ${m.round - 1}` : 'Roll Offs';
+    : m.stage === 'result' ? 'Round 5' : m.round > 1 ? `Round ${m.round - 1}` : 'Roll Offs';
 
   const finish = () => {
     const l = layout;
@@ -118,7 +118,7 @@ export function TabletopScreen({ index, onBack }: Props) {
       </header>
 
       <main className="tt2-main">
-        {m.stage !== 'round' && <h1 className="tt2-h1">{title}</h1>}
+        <h1 className={`tt2-h1 ${m.stage === 'round' ? 'small' : ''}`}>{title}</h1>
         {m.stage === 'players' && <PlayersPage m={m} set={set} factions={factions} />}
         {m.stage === 'mission' && <MissionPage m={m} set={set} />}
         {m.stage === 'map' && <MapPage m={m} set={set} layouts={layouts} onInspect={(l) => setSheet({ layout: l })} layout={layout} />}
@@ -329,23 +329,17 @@ function Dice({ a, b, names }: { a: number; b: number; names: string[] }) {
 // ---------- the round page: compact rows, the way a phone score sheet reads ----------
 
 function RoundPage({ m, set, names }: { m: Match; set: SetFn; names: string[] }) {
-  const first = m.first ?? 0;
-  const active = turnPlayer(m);
-  const [view, setView] = useState<PlayerIdx | null>(null);
-  useEffect(() => setView(null), [m.turn, m.round]); // a new turn shows the player whose turn it is
-  const shown = view ?? active;
+  const [shown, setShown] = useState<PlayerIdx>(0);
   return (
     <>
-      <Segmented<number> value={m.turn} onChange={(v) => set((x) => ({ ...x, turn: v as 0 | 1 }))}
-        options={[{ v: 0, label: `Turn ${m.round} · ${names[first]}` }, { v: 1, label: `Turn ${m.round} · ${names[other(first)]}` }]} />
       <div className="tt2-tabs" role="tablist">
         {([0, 1] as PlayerIdx[]).map((p) => (
-          <button key={p} role="tab" aria-selected={shown === p} className={`s${p} ${shown === p ? 'on' : ''}`} onClick={() => setView(p)}>
-            <span>{names[p]}{p === active ? ' ●' : ''}</span><b>{tally(m, p).total} VP</b>
+          <button key={p} role="tab" aria-selected={shown === p} className={`s${p} ${shown === p ? 'on' : ''}`} onClick={() => setShown(p)}>
+            <span>{names[p]}</span><b>{tally(m, p).total} VP</b>
           </button>
         ))}
       </div>
-      <PlayerBlock m={m} p={shown} set={set} name={names[shown]} active={shown === active} round={m.round} />
+      <PlayerBlock m={m} p={shown} set={set} name={names[shown]} active={false} round={m.round} />
     </>
   );
 }
@@ -542,7 +536,7 @@ function Summary({ m, set, names, onClose }: { m: Match; set: SetFn; names: stri
         const counted = t[e.p].counted.get(e.id) ?? 0;
         return (
           <div key={e.id} className={`tt2-log s${e.p}`}>
-            <span><b>{names[e.p]}</b> · {e.round >= END_OF_BATTLE ? 'end of battle' : `turn ${e.round} · ${names[e.turn === 0 ? (m.first ?? 0) : other(m.first ?? 0)]}`}<small>{e.kind === 'primary' ? 'Primary' : 'Secondary'}: {e.label}</small></span>
+            <span><b>{names[e.p]}</b> · {e.round >= END_OF_BATTLE ? 'end of battle' : `round ${e.round}`}<small>{e.kind === 'primary' ? 'Primary' : 'Secondary'}: {e.label}</small></span>
             <span className="tt2-log-vp">{counted !== e.vp ? `${counted} (${e.vp})` : `+${e.vp}`}</span>
             <button className="icon-btn" aria-label="Remove" onClick={() => set((x) => removeEntry(x, e.id))}><Icon name="close" size={16} /></button>
           </div>
