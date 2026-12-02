@@ -58,6 +58,11 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   engine scores); Secondary options are `SECONDARY_SCORING`, checked against the card text and the engine data by
   `model.test.ts`. The old hand-written presets were wrong (Bring it Down "W10-14 +2 / W15-19 +3", Assassination +4: the card
   prints 4 Fixed / 5 Tactical, 3 + 1 per character). Saved in `w40k11-tabletop` after every change; Home shows "CONTINUE".
+- The board is not the layout picture (owner, 2 Dec 2026, "the game does not match the picture"): the picture (`LayoutPreview`) draws the
+  traced walls, `buildTerrain` cleans them (double faces merged, small solid blocks boxed, a tangle of stubs closed into an L, stubs
+  that cut a neighbour dropped). Measured over 666 plates: 394 equal, 178 boxes (owner decision), 90 merged faces, 4 extended. A
+  doorway gap (ends 0.35" apart) was read as a tangle and the ruin became one long L; ends within a wall's width are now a corner
+  (`JOIN`, only when the walls neither cross nor run side by side). To compare picture and board, build both and compare per plate.
 - Tabletop > Inspect Layout copies the gdmissions.app layout card (the layouts there are PNG images, our `data/layouts.json`
   was traced from them). Its "x + y" plate labels are our own: nearest long edge + nearest short edge to each terrain
   area's bounding box, checked against one label only ("14 + 6"); deployment depths come from `zones` (`zoneDepthAt`).
