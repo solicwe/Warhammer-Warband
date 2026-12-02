@@ -296,6 +296,48 @@ export function buildTerrain(layoutId: string, tableSize?: { width: number; heig
     }
     t.walls = kept;
   }
+  // a wall stands along the edge of its plate (owner, 2 Dec 2026: "the wall is crooked, it should follow the edge, it only leans inward"):
+  // the trace gives a wall a few degrees off the plate's outline, so it drifts away from the edge along its length. A wall that is near an edge
+  // and within 15 degrees of it is laid parallel to it, at the distance it stood from it (at most half a wall's width)
+  for (const t of terrain) {
+    if (t.box) continue;
+    const edges = t.poly.map((q, i) => ({ a: q, b: t.poly[(i + 1) % t.poly.length] })).filter((e) => dist(e.a, e.b) >= 1.5);
+    t.walls = t.walls.map((w) => {
+      const len = dist(w.a, w.b);
+      if (len < 2) return w;
+      const wa = Math.atan2(w.b.y - w.a.y, w.b.x - w.a.x);
+      let best: { e: Seg; score: number } | null = null;
+      for (const e of edges) {
+        const ea = Math.atan2(e.b.y - e.a.y, e.b.x - e.a.x);
+        let da = (Math.abs(wa - ea) * 180) / Math.PI % 180; da = Math.min(da, 180 - da);
+        const d = Math.max(pointSegDist(w.a, e), pointSegDist(w.b, e));
+        if (da > 15 || d > 1.8) continue;
+        const score = d + da / 10;
+        if (!best || score < best.score) best = { e, score };
+      }
+      if (!best) return w;
+      const { e } = best;
+      const el = dist(e.a, e.b), ux = (e.b.x - e.a.x) / el, uy = (e.b.y - e.a.y) / el;
+      const side = (q: Pt) => (q.x - e.a.x) * -uy + (q.y - e.a.y) * ux; // signed distance from the edge's line
+      const off = Math.sign(side({ x: (w.a.x + w.b.x) / 2, y: (w.a.y + w.b.y) / 2 }) || 1) * Math.min(0.5, Math.abs(side({ x: (w.a.x + w.b.x) / 2, y: (w.a.y + w.b.y) / 2 })));
+      const on = (q: Pt): Pt => { const a = (q.x - e.a.x) * ux + (q.y - e.a.y) * uy; return { x: e.a.x + ux * a - uy * off, y: e.a.y + uy * a + ux * off }; };
+      return { a: on(w.a), b: on(w.b) };
+    });
+    // two walls that met at a corner meet again at the crossing of their new lines (laid on different edges they would cross or part)
+    for (let i = 0; i < t.walls.length; i++) for (let j = i + 1; j < t.walls.length; j++) {
+      const A = t.walls[i], B = t.walls[j];
+      for (const ka of ['a', 'b'] as const) for (const kb of ['a', 'b'] as const) {
+        if (dist(A[ka], B[kb]) > 0.8) continue;
+        const d1x = A.b.x - A.a.x, d1y = A.b.y - A.a.y, d2x = B.b.x - B.a.x, d2y = B.b.y - B.a.y;
+        const den = d1x * d2y - d1y * d2x;
+        if (Math.abs(den) < 1e-6 * Math.hypot(d1x, d1y) * Math.hypot(d2x, d2y) * 100) continue;
+        const k = ((B.a.x - A.a.x) * d2y - (B.a.y - A.a.y) * d2x) / den;
+        const X = { x: A.a.x + d1x * k, y: A.a.y + d1y * k };
+        if (dist(X, A[ka]) > 1 || dist(X, B[kb]) > 1) continue;
+        A[ka] = { ...X }; B[kb] = { ...X };
+      }
+    }
+  }
   // a short stub that cuts across a wall of the next plate is a trace mark, not a wall (two plates that touch were traced into each other)
   {
     const orient = (o: Pt, a: Pt, b: Pt) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
