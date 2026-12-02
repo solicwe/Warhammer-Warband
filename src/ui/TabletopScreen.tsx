@@ -2,7 +2,7 @@
 // secondaries, roll-offs), then one page per turn with both players' Command points, Primary rows and Secondary cards.
 // The match is saved after every change (tabletop/model.ts), so leaving and coming back finds it where it was.
 import { useEffect, useMemo, useState } from 'react';
-import { LAYOUTS, MISSIONS, deploymentName, dispositionById, mapsPerDeployment, primaryFor, secondaryById, type LayoutDef } from '../engine/config';
+import { LAYOUTS, MISSIONS, RULES, deploymentName, dispositionById, mapsPerDeployment, primaryFor, secondaryById, type LayoutDef } from '../engine/config';
 import { saveBattleLog } from '../services/storage';
 import { type FactionIndex } from './data';
 import { Icon } from './Icon';
@@ -13,7 +13,7 @@ import type { Army } from './library';
 import {
   END_OF_BATTLE, addEntry, adjustCp, cardTotal, cpOf, discardCard, drawCard, dropCard, loadMatch, newMatch, nextTurn, patchPlayer, pickCard,
   prevTurn, primaryRows, removeEntry, removeLast, saveMatch, secondaryOpts, startBattle, tally, turnPlayer, winner, SECONDARY_SCORING,
-  type Match, type PlayerIdx, type PrimaryRow, type ScoreOpt, type SecMode, type Stage,
+  type Match, type PlayerIdx, type PrimaryRow, type SecMode, type Stage,
 } from './tabletop/model';
 
 interface Props {
@@ -36,7 +36,7 @@ const other = (p: PlayerIdx): PlayerIdx => (p === 0 ? 1 : 0);
 
 export function TabletopScreen({ index, onBack }: Props) {
   const [m, setM] = useState<Match>(() => loadMatch() ?? newMatch());
-  const [sheet, setSheet] = useState<null | 'summary' | 'menu' | { layout: LayoutDef } | { pick: PlayerIdx }>(null);
+  const [sheet, setSheet] = useState<null | 'summary' | 'menu' | { layout: LayoutDef }>(null);
   const [saved, setSaved] = useState(false);
   const [measure, setMeasure] = useState(true);
 
@@ -118,13 +118,13 @@ export function TabletopScreen({ index, onBack }: Props) {
       </header>
 
       <main className="tt2-main">
-        <h1 className="tt2-h1">{title}</h1>
+        {m.stage !== 'round' && <h1 className="tt2-h1">{title}</h1>}
         {m.stage === 'players' && <PlayersPage m={m} set={set} factions={factions} />}
         {m.stage === 'mission' && <MissionPage m={m} set={set} />}
         {m.stage === 'map' && <MapPage m={m} set={set} layouts={layouts} onInspect={(l) => setSheet({ layout: l })} layout={layout} />}
         {m.stage === 'secondaries' && <SecondariesPage m={m} set={set} names={names} />}
         {m.stage === 'rolloffs' && <RollOffsPage m={m} set={set} names={names} layout={layout} />}
-        {m.stage === 'round' && <RoundPage m={m} set={set} names={names} onPick={(p) => setSheet({ pick: p })} />}
+        {m.stage === 'round' && <RoundPage m={m} set={set} names={names} />}
         {m.stage === 'result' && <ResultPage m={m} set={set} names={names} onSave={finish} saved={saved} onNew={newGame} />}
       </main>
 
@@ -150,11 +150,8 @@ export function TabletopScreen({ index, onBack }: Props) {
         <Sheet title={`Layout ${sheet.layout.number} · ${deploymentName(sheet.layout.deployment)}`} onClose={() => setSheet(null)}>
           <LayoutPreview layout={sheet.layout} width={Math.min(380, window.innerWidth - 56)} showMeasurements={measure} />
           <label className="tt2-check"><input type="checkbox" checked={measure} onChange={(e) => setMeasure(e.target.checked)} /> Show distances from the table edge</label>
-          <button className="tt2-btn primary" onClick={() => { set((x) => ({ ...x, layoutId: (sheet as { layout: LayoutDef }).layout.id })); setSheet(null); }}>Use this layout</button>
+          <button className="tt2-pill solid" onClick={() => { set((x) => ({ ...x, layoutId: (sheet as { layout: LayoutDef }).layout.id })); setSheet(null); }}>Use this layout</button>
         </Sheet>
-      )}
-      {sheet && typeof sheet === 'object' && 'pick' in sheet && (
-        <PickCard m={m} p={sheet.pick} set={set} name={names[sheet.pick]} onClose={() => setSheet(null)} />
       )}
     </div>
   );
@@ -195,12 +192,24 @@ function Stepper({ label, value, onChange }: { label: string; value: number; onC
 
 type SetFn = (f: (x: Match) => Match) => void;
 
+/** A row with a tick or a round dot on the right: the same look as the scoring rows of the round page. */
+function ChoiceRow({ title, sub, on, kind = 'radio', onClick, extra, disabled }: { title: string; sub?: string; on: boolean; kind?: 'radio' | 'box'; onClick: () => void; extra?: React.ReactNode; disabled?: boolean }) {
+  return (
+    <div className={`tt2-srow ${on ? 'on' : ''}`}>
+      <button className="tt2-srow-main" onClick={onClick} disabled={disabled} role={kind === 'radio' ? 'radio' : 'checkbox'} aria-checked={on}>
+        <span className="tt2-srow-text"><span>{title}</span>{sub ? <small>{sub}</small> : null}</span>
+        <span className={`tt2-box ${kind} ${on ? 'on' : ''}`}>{on && kind === 'box' ? <Icon name="check" size={20} /> : null}</span>
+      </button>
+      {extra}
+    </div>
+  );
+}
+
 function PlayersPage({ m, set, factions }: { m: Match; set: SetFn; factions: { id: string; name: string }[] }) {
   return (
     <>
       {([0, 1] as PlayerIdx[]).map((p) => (
-        <section key={p} className={`tt2-block p${p}`}>
-          <h2>{p === 0 ? 'Player 1' : 'Player 2'}</h2>
+        <Group key={p} label={p === 0 ? 'Player 1' : 'Player 2'}>
           <label className="tt2-field"><span>Name</span>
             <input value={m.players[p].name} onChange={(e) => set((x) => patchPlayer(x, p, { name: e.target.value }))} placeholder={`Player ${p + 1}`} maxLength={24} />
           </label>
@@ -209,8 +218,8 @@ function PlayersPage({ m, set, factions }: { m: Match; set: SetFn; factions: { i
               {factions.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
             </select>
           </label>
-          <label className="tt2-check"><input type="checkbox" checked={m.players[p].battleReady} onChange={(e) => set((x) => patchPlayer(x, p, { battleReady: e.target.checked }))} /> Army is Battle Ready (10 VP)</label>
-        </section>
+          <ChoiceRow kind="box" title="Army is Battle Ready" sub={`${RULES.battleReadyVp}VP`} on={m.players[p].battleReady} onClick={() => set((x) => patchPlayer(x, p, { battleReady: !x.players[p].battleReady }))} />
+        </Group>
       ))}
     </>
   );
@@ -219,23 +228,17 @@ function PlayersPage({ m, set, factions }: { m: Match; set: SetFn; factions: { i
 function MissionPage({ m, set }: { m: Match; set: SetFn }) {
   return (
     <>
-      <p className="tt2-note">Each player picks a Force Disposition. The pairing decides each player's Primary Mission and the three official maps.</p>
       {([0, 1] as PlayerIdx[]).map((p) => {
         const pm = primaryFor(m.players[p].disposition, m.players[other(p)].disposition);
         return (
-          <section key={p} className={`tt2-block p${p}`}>
-            <h2>{m.players[p].name || `Player ${p + 1}`}: Force Disposition</h2>
-            <div className="tt2-list">
-              {MISSIONS.forceDispositions.map((d) => (
-                <button key={d.id} className={`tt2-radio ${m.players[p].disposition === d.id ? 'on' : ''}`} onClick={() => set((x) => patchPlayer(x, p, { disposition: d.id }))} aria-pressed={m.players[p].disposition === d.id}>
-                  <span className="dot" /><span><b>{d.name}</b><small>{d.text}</small></span>
-                </button>
-              ))}
-            </div>
-            {pm && <div className="tt2-result"><small>Primary Mission</small><b>{pm.name}</b></div>}
-          </section>
+          <Group key={p} label={`${m.players[p].name || `Player ${p + 1}`}: Force Disposition`} right={pm?.name}>
+            {MISSIONS.forceDispositions.map((d) => (
+              <ChoiceRow key={d.id} title={d.name} on={m.players[p].disposition === d.id} onClick={() => set((x) => patchPlayer(x, p, { disposition: d.id }))} />
+            ))}
+          </Group>
         );
       })}
+      <p className="tt2-note">The pairing decides each Primary Mission and the official maps.</p>
     </>
   );
 }
@@ -243,17 +246,13 @@ function MissionPage({ m, set }: { m: Match; set: SetFn }) {
 function MapPage({ m, set, layouts, layout, onInspect }: { m: Match; set: SetFn; layouts: LayoutDef[]; layout?: LayoutDef; onInspect: (l: LayoutDef) => void }) {
   return (
     <>
-      <p className="tt2-note">{dispositionById(m.players[0].disposition).name} vs {dispositionById(m.players[1].disposition).name}: the official layouts for this pairing.</p>
-      <div className="tt2-list">
+      <Group label="Deployment map" right={`${dispositionById(m.players[0].disposition).name} vs ${dispositionById(m.players[1].disposition).name}`}>
         {layouts.map((l) => (
-          <div key={l.id} className={`tt2-radio ${layout?.id === l.id ? 'on' : ''}`}>
-            <button className="tt2-radio-main" onClick={() => set((x) => ({ ...x, layoutId: l.id }))} aria-pressed={layout?.id === l.id}>
-              <span className="dot" /><span><b>{deploymentName(l.deployment)}</b><small>Layout {l.number} · Attacker {l.attackerEdge}, Defender {l.defenderEdge}</small></span>
-            </button>
-            <button className="tt2-link" onClick={() => onInspect(l)}>Inspect</button>
-          </div>
+          <ChoiceRow key={l.id} title={deploymentName(l.deployment)} sub={`Layout ${l.number} · Attacker ${l.attackerEdge}, Defender ${l.defenderEdge}`}
+            on={layout?.id === l.id} onClick={() => set((x) => ({ ...x, layoutId: l.id }))}
+            extra={<button className="tt2-link" onClick={() => onInspect(l)}>Inspect</button>} />
         ))}
-      </div>
+      </Group>
       {layout && <div className="tt2-map" onClick={() => onInspect(layout)}><LayoutPreview layout={layout} width={Math.min(360, window.innerWidth - 40)} /></div>}
     </>
   );
@@ -266,28 +265,21 @@ function SecondariesPage({ m, set, names }: { m: Match; set: SetFn; names: strin
       {([0, 1] as PlayerIdx[]).map((p) => {
         const pl = m.players[p];
         return (
-          <section key={p} className={`tt2-block p${p}`}>
-            <h2>{names[p]}</h2>
+          <Group key={p} label={names[p]}>
             <Segmented<SecMode> value={pl.mode} onChange={(v) => set((x) => patchPlayer(x, p, { mode: v }))} options={[{ v: 'tactical', label: 'Tactical Missions' }, { v: 'fixed', label: 'Fixed Missions' }]} />
             {pl.mode === 'tactical' ? (
               <p className="tt2-note">You draw your cards, discard them and count your Command points yourself in the rounds.</p>
             ) : (
               <>
-                <p className="tt2-note">Choose two Fixed Missions. They stay face up all battle and cannot be discarded.</p>
-                <div className="tt2-list">
-                  {fixedCards.map((c) => {
-                    const on = pl.fixed.includes(c.id);
-                    return (
-                      <button key={c.id} className={`tt2-radio check ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => { if (!on) set((x) => patchPlayer(x, p, { fixed: [pl.fixed[1], c.id] })); }}>
-                        <span className="dot" /><span><b>{c.name}</b><small>{c.text}</small></span>
-                      </button>
-                    );
-                  })}
-                </div>
+                <p className="tt2-note">Choose two Fixed Missions. They stay face up all battle.</p>
+                {fixedCards.map((c) => {
+                  const on = pl.fixed.includes(c.id);
+                  return <ChoiceRow key={c.id} kind="box" title={c.name} sub={c.when} on={on} onClick={() => { if (!on) set((x) => patchPlayer(x, p, { fixed: [pl.fixed[1], c.id] })); }} />;
+                })}
                 {pl.fixed[0] === pl.fixed[1] && <p className="tt2-warn">Pick two different missions.</p>}
               </>
             )}
-          </section>
+          </Group>
         );
       })}
     </>
@@ -307,20 +299,18 @@ function RollOffsPage({ m, set, names, layout }: { m: Match; set: SetFn; names: 
   const opts = [{ v: 0 as PlayerIdx, label: names[0] }, { v: 1 as PlayerIdx, label: names[1] }];
   return (
     <>
-      <section className="tt2-block">
-        <h2>Who is the Attacker?</h2>
-        <p className="tt2-note">The winner of the roll-off decides who is Attacker and Defender. The Defender picks a side and deploys first.</p>
+      <Group label="Who is the Attacker?">
+        <p className="tt2-note">The roll-off winner decides who is Attacker and Defender. The Defender picks a side and deploys first.</p>
         <Segmented value={m.attacker} options={opts} onChange={(v) => set((x) => ({ ...x, attacker: v }))} />
-        <button className="tt2-btn" onClick={() => roll('attacker')}><Icon name="dice" size={18} /> Roll D6 for both</button>
+        <button className="tt2-pill" onClick={() => roll('attacker')}><Icon name="dice" size={18} /> Roll D6 for both</button>
         {dice?.what === 'attacker' && <Dice a={dice.a} b={dice.b} names={names} />}
-      </section>
-      <section className="tt2-block">
-        <h2>Who goes first?</h2>
+      </Group>
+      <Group label="Who goes first?">
         <p className="tt2-note">Whoever wins this roll-off takes the first turn.</p>
         <Segmented value={m.first} options={opts} onChange={(v) => set((x) => ({ ...x, first: v }))} />
-        <button className="tt2-btn" onClick={() => roll('first')}><Icon name="dice" size={18} /> Roll D6 for both</button>
+        <button className="tt2-pill" onClick={() => roll('first')}><Icon name="dice" size={18} /> Roll D6 for both</button>
         {dice?.what === 'first' && <Dice a={dice.a} b={dice.b} names={names} />}
-      </section>
+      </Group>
       {layout && <p className="tt2-note">Map: {deploymentName(layout.deployment)}, layout {layout.number}</p>}
     </>
   );
@@ -336,57 +326,91 @@ function Dice({ a, b, names }: { a: number; b: number; names: string[] }) {
   );
 }
 
-// ---------- the round page ----------
+// ---------- the round page: compact rows, the way a phone score sheet reads ----------
 
-function RoundPage({ m, set, names, onPick }: { m: Match; set: SetFn; names: string[]; onPick: (p: PlayerIdx) => void }) {
+function RoundPage({ m, set, names }: { m: Match; set: SetFn; names: string[] }) {
   const first = m.first ?? 0;
   const active = turnPlayer(m);
-  const order: PlayerIdx[] = [active, other(active)];
+  const [view, setView] = useState<PlayerIdx | null>(null);
+  useEffect(() => setView(null), [m.turn, m.round]); // a new turn shows the player whose turn it is
+  const shown = view ?? active;
   return (
     <>
-      <div className="tt2-turnbar">
-        <Segmented<number> value={m.turn} onChange={(v) => set((x) => ({ ...x, turn: v as 0 | 1 }))}
-          options={[{ v: 0, label: `Turn ${m.round} · ${names[first]}` }, { v: 1, label: `Turn ${m.round} · ${names[other(first)]}` }]} />
+      <Segmented<number> value={m.turn} onChange={(v) => set((x) => ({ ...x, turn: v as 0 | 1 }))}
+        options={[{ v: 0, label: `Turn ${m.round} · ${names[first]}` }, { v: 1, label: `Turn ${m.round} · ${names[other(first)]}` }]} />
+      <div className="tt2-tabs" role="tablist">
+        {([0, 1] as PlayerIdx[]).map((p) => (
+          <button key={p} role="tab" aria-selected={shown === p} className={`s${p} ${shown === p ? 'on' : ''}`} onClick={() => setView(p)}>
+            <span>{names[p]}{p === active ? ' ●' : ''}</span><b>{tally(m, p).total} VP</b>
+          </button>
+        ))}
       </div>
-      {order.map((p) => <PlayerBlock key={p} m={m} p={p} set={set} name={names[p]} active={p === active} round={m.round} onPick={() => onPick(p)} />)}
+      <PlayerBlock m={m} p={shown} set={set} name={names[shown]} active={shown === active} round={m.round} />
     </>
   );
 }
 
-function PlayerBlock({ m, p, set, name, active, round, onPick }: { m: Match; p: PlayerIdx; set: SetFn; name: string; active: boolean; round: number; onPick: () => void }) {
+function Group({ label, right, children }: { label: string; right?: string; children: React.ReactNode }) {
+  return (
+    <div className="tt2-group">
+      <div className="tt2-group-label"><span>{label}</span>{right ? <small>{right}</small> : null}</div>
+      {children}
+    </div>
+  );
+}
+
+/** One thing that scores: a tick box for "once", or a count with up and down for "each". */
+function ScoreRow({ title, sub, vp, count, repeat, onAdd, onRemove }: { title: string; sub?: string; vp: number; count: number; repeat?: boolean; onAdd: () => void; onRemove: () => void }) {
+  return (
+    <div className={`tt2-srow ${count ? 'on' : ''}`}>
+      <div className="tt2-srow-text"><span>{title}</span><small>{vp}VP{sub ? ` | ${sub}` : ''}</small></div>
+      {repeat ? (
+        <div className="tt2-count">
+          <button onClick={onRemove} disabled={!count} aria-label="One less"><Icon name="down" size={20} /></button>
+          <b>{count}</b>
+          <button onClick={onAdd} aria-label="One more"><Icon name="down" size={20} style={{ transform: 'rotate(180deg)' }} /></button>
+        </div>
+      ) : (
+        <button className={`tt2-box ${count ? 'on' : ''}`} role="checkbox" aria-checked={count > 0} aria-label={title} onClick={count ? onRemove : onAdd}>
+          {count ? <Icon name="check" size={20} /> : null}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function PlayerBlock({ m, p, set, name, active, round }: { m: Match; p: PlayerIdx; set: SetFn; name: string; active: boolean; round: number }) {
   const t = tally(m, p);
-  const pl = m.players[p];
   const rows = primaryRows(m, p, round);
-  const pm = primaryFor(pl.disposition, m.players[other(p)].disposition);
   const cp = m.cp[p];
   const r = Math.min(round, 5);
+  const ending = round >= END_OF_BATTLE;
   return (
-    <section className={`tt2-block p${p} ${active ? 'active' : ''}`}>
-      <div className="tt2-player">
-        <div><h2>{name}{active ? <em>your turn</em> : null}</h2><small>{pl.faction} · {pl.mode === 'tactical' ? 'Tactical' : 'Fixed'}</small></div>
-        <div className="tt2-total"><b>{t.total}</b><small>VP</small></div>
-      </div>
-
-      {round < END_OF_BATTLE && (
-        <div className="tt2-cp">
-          <small>Command points, round {r}</small>
-          <div className="tt2-cp-row">
-            <Stepper label="gained" value={cp.gained[r - 1]} onChange={(d) => set((x) => adjustCp(x, p, 'gained', r, d))} />
-            <Stepper label="spent" value={cp.spent[r - 1]} onChange={(d) => set((x) => adjustCp(x, p, 'spent', r, d))} />
-            <div className="tt2-cp-total"><b>{cpOf(m, p)}</b><span>CP</span></div>
-          </div>
+    <section className={`tt2-player-block s${p} ${active ? 'active' : ''}`}>
+      {ending && (
+        <div className="tt2-player">
+          <h2>{name}</h2>
+          <div className="tt2-total"><b>{t.total}</b><small>VP</small></div>
         </div>
       )}
 
-      <div className="tt2-sec-head"><span>Primary {t.primary}/{MISSIONS.vpCaps.primaryTotal}</span><small>{pm?.name}</small></div>
-      {round < END_OF_BATTLE && <div className="tt2-cap">This round {t.primaryByRound[r - 1]}/{MISSIONS.vpCaps.primaryPerRound}</div>}
-      {rows.length === 0 && <p className="tt2-note">{round >= END_OF_BATTLE ? 'Nothing in the Primary Mission scores at the end of the battle.' : 'Nothing in the Primary Mission scores this round.'}</p>}
-      {rows.map((row) => <PrimaryRowView key={row.key} m={m} p={p} row={row} set={set} round={round} />)}
+      {!ending && (
+        <Group label="Command points">
+          <div className="tt2-cp-row">
+            <Stepper label="Gained" value={cp.gained[r - 1]} onChange={(d) => set((x) => adjustCp(x, p, 'gained', r, d))} />
+            <Stepper label="Spent" value={cp.spent[r - 1]} onChange={(d) => set((x) => adjustCp(x, p, 'spent', r, d))} />
+            <div className="tt2-cp-total"><b>{cpOf(m, p)}</b><span>cp</span></div>
+          </div>
+        </Group>
+      )}
 
-      <div className="tt2-sec-head"><span>Secondary {t.secondary}/{MISSIONS.vpCaps.secondaryTotal}</span><small>{round < END_OF_BATTLE ? `this round ${t.secondaryByRound[r - 1]}/${MISSIONS.vpCaps.secondaryPerRound}` : ''}</small></div>
-      {round < END_OF_BATTLE && <Secondaries m={m} p={p} set={set} onPick={onPick} />}
-      {round >= END_OF_BATTLE && <p className="tt2-note">Secondary cards score at the end of a turn, in the rounds.</p>}
-      {t.ignored > 0 && <p className="tt2-warn">{t.ignored} VP scored over a limit do not count.</p>}
+      <Group label={`Primary: ${t.primary}/${MISSIONS.vpCaps.primaryTotal}`} right={ending ? 'end of battle' : `this round ${t.primaryByRound[r - 1]}/${MISSIONS.vpCaps.primaryPerRound}`}>
+        {rows.length === 0 && <p className="tt2-note">{ending ? 'Nothing scores at the end of the battle.' : 'Nothing scores this round.'}</p>}
+        {rows.map((row) => <PrimaryRowView key={row.key} m={m} p={p} row={row} set={set} round={round} />)}
+      </Group>
+
+      {!ending && <SecondaryGroup m={m} p={p} set={set} />}
+      {t.ignored > 0 && <p className="tt2-warn">{t.ignored} VP over a limit do not count.</p>}
     </section>
   );
 }
@@ -395,99 +419,98 @@ const countOf = (m: Match, p: PlayerIdx, kind: 'primary' | 'secondary', key: str
   m.entries.filter((e) => e.p === p && e.kind === kind && e.key === key && e.opt === opt && e.round === round && e.turn === m.turn).length;
 
 function PrimaryRowView({ m, p, row, set, round }: { m: Match; p: PlayerIdx; row: PrimaryRow; set: SetFn; round: number }) {
+  const tiers = row.opts.length > 1 && !!row.opts[0].group;
   return (
-    <div className="tt2-score">
-      <div className="tt2-score-text"><span>{row.text}</span><small>{TIMING_LABEL[row.timing]}</small></div>
-      <div className="tt2-chips">
-        {row.opts.map((o) => {
-          const n = countOf(m, p, 'primary', row.key, o.opt, round);
-          return (
-            <span key={o.opt} className={`tt2-chip ${n ? 'on' : ''}`}>
-              <button onClick={() => { play('vp'); set((x) => addEntry(x, { p, kind: 'primary', key: row.key, opt: o.opt, group: o.group, label: row.opts.length > 1 ? `${row.text} (${o.label})` : o.label, vp: o.vp, repeat: o.repeat, round })); }}>
-                {row.opts.length > 1 ? `${o.label.length < 14 ? o.label + ' ' : ''}` : ''}+{o.vp}{o.repeat && n ? ` ×${n}` : ''}
-              </button>
-              {n > 0 && <button className="x" aria-label="Take back" onClick={() => set((x) => removeLast(x, p, 'primary', row.key, o.opt, round))}><Icon name="minus" size={14} /></button>}
-            </span>
-          );
-        })}
-      </div>
-    </div>
+    <>
+      {tiers && <div className="tt2-srow-head">{row.text}</div>}
+      {row.opts.map((o) => (
+        <ScoreRow key={o.opt}
+          title={tiers ? `${o.label} objectives` : o.opt === 'bonus' ? o.label : row.text}
+          sub={TIMING_LABEL[row.timing]} vp={o.vp} repeat={o.repeat}
+          count={countOf(m, p, 'primary', row.key, o.opt, round)}
+          onAdd={() => { play('vp'); set((x) => addEntry(x, { p, kind: 'primary', key: row.key, opt: o.opt, group: o.group, label: row.opts.length > 1 ? `${row.text} (${o.label})` : o.label, vp: o.vp, repeat: o.repeat, round })); }}
+          onRemove={() => set((x) => removeLast(x, p, 'primary', row.key, o.opt, round))} />
+      ))}
+    </>
   );
 }
 
-function Secondaries({ m, p, set, onPick }: { m: Match; p: PlayerIdx; set: SetFn; onPick: () => void }) {
+function SecondaryGroup({ m, p, set }: { m: Match; p: PlayerIdx; set: SetFn }) {
   const pl = m.players[p];
+  const t = tally(m, p);
   const tactical = pl.mode === 'tactical';
+  const [pick, setPick] = useState<null | 'select' | 'discard'>(null);
+  const r = Math.min(m.round, 5);
   return (
-    <>
-      {pl.active.length === 0 && <p className="tt2-note">No active missions.</p>}
-      {pl.active.map((id) => <CardView key={id} m={m} p={p} id={id} set={set} />)}
+    <Group label={`Secondary: ${t.secondary}/${MISSIONS.vpCaps.secondaryTotal}`} right={`this round ${t.secondaryByRound[r - 1]}/${MISSIONS.vpCaps.secondaryPerRound}`}>
       {tactical && (
-        <div className="tt2-actions">
-          {pl.active.length < 2 && <button className="tt2-btn" onClick={() => { play('card'); set((x) => drawCard(x, p)); }}><Icon name="cards" size={16} /> Draw a card</button>}
-          {pl.active.length < 2 && <button className="tt2-btn" onClick={onPick}>Pick a card</button>}
-          <span className="tt2-note">Deck {pl.deck.length} · discarded {pl.discarded.length}</span>
+        <div className="tt2-pillrow">
+          <button className="tt2-pill" onClick={() => setPick('select')}>Select missions</button>
+          <button className="tt2-pill bad" onClick={() => setPick('discard')} disabled={pl.active.length === 0}>Discard missions</button>
         </div>
       )}
-    </>
+      {pl.active.length === 0 && <p className="tt2-note">{tactical ? 'You have no active tactical missions.' : 'No fixed missions.'}</p>}
+      {pl.active.map((id) => <CardView key={id} m={m} p={p} id={id} set={set} />)}
+      {pick === 'select' && <SelectMissions m={m} p={p} set={set} onClose={() => setPick(null)} />}
+      {pick === 'discard' && <DiscardMissions m={m} p={p} set={set} onClose={() => setPick(null)} />}
+    </Group>
   );
 }
 
 function CardView({ m, p, id, set }: { m: Match; p: PlayerIdx; id: string; set: SetFn }) {
   const card = secondaryById(id);
   const pl = m.players[p];
-  const tactical = pl.mode === 'tactical';
   const opts = secondaryOpts(id, pl.mode);
   const [open, setOpen] = useState(false);
   const total = cardTotal(m, p, id);
-  const t = tally(m, p);
-  const mine = m.entries.filter((e) => e.p === p && e.kind === 'secondary' && e.key === id);
-  const turnPoints = mine.filter((e) => e.round === m.round && e.turn === m.turn).reduce((a, e) => a + (t.counted.get(e.id) ?? 0), 0);
-  const cap = SECONDARY_SCORING[id]?.turnCap;
   const from = SECONDARY_SCORING[id]?.fromRound ?? 1;
-  const score = (o: ScoreOpt) => {
-    play('vp');
-    set((x) => addEntry(x, { p, kind: 'secondary', key: id, opt: o.opt, group: o.group, label: `${card.name}: ${o.label}`, vp: o.vp, repeat: o.repeat }));
-  };
+  const cap = SECONDARY_SCORING[id]?.turnCap;
   return (
     <div className="tt2-card">
-      <div className="tt2-card-head">
-        <button className="tt2-card-name" onClick={() => setOpen((v) => !v)} aria-expanded={open}><b>{card.name}</b><small>{card.when}</small></button>
-        <div className="tt2-card-vp"><b>{total}</b>{!tactical && <small>/{MISSIONS.vpCaps.fixedPerCard}</small>}</div>
-      </div>
-      {open && <p className="tt2-card-text">{card.text}</p>}
+      <button className="tt2-card-head" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+        <span><b>{card.name}</b><small>{card.when}{pl.mode === 'fixed' ? ` | ${total}/${MISSIONS.vpCaps.fixedPerCard}` : ''}</small></span>
+        <Icon name="down" size={18} style={{ transform: open ? 'rotate(180deg)' : undefined }} />
+      </button>
+      {open && <p className="tt2-card-text">{card.text}{cap ? ` (up to ${cap}VP a turn)` : ''}</p>}
       {m.round < from && <p className="tt2-note">Scores from round {from}.</p>}
-      <div className="tt2-opts">
-        {opts.map((o) => {
-          const n = countOf(m, p, 'secondary', id, o.opt, m.round);
-          return (
-            <span key={o.opt} className={`tt2-opt ${n ? 'on' : ''}`}>
-              <button onClick={() => score(o)}><span>{o.label}</span><b>+{o.vp}{o.repeat && n ? ` ×${n}` : ''}</b></button>
-              {n > 0 && <button className="x" aria-label="Take back" onClick={() => set((x) => removeLast(x, p, 'secondary', id, o.opt))}><Icon name="minus" size={14} /></button>}
-            </span>
-          );
-        })}
-      </div>
-      {cap && turnPoints > 0 && <div className="tt2-cap">This turn {Math.min(turnPoints, cap)}/{cap} (card limit)</div>}
-      {tactical && (
-        <div className="tt2-actions">
-          <button className="tt2-btn" onClick={() => set((x) => discardCard(x, p, id))}>Discard</button>
-          <button className="tt2-btn ghost" onClick={() => set((x) => dropCard(x, p, id))} title="Put the card back in the deck">Put back</button>
-        </div>
-      )}
+      {opts.map((o) => (
+        <ScoreRow key={o.opt} title={o.label} vp={o.vp} repeat={o.repeat} count={countOf(m, p, 'secondary', id, o.opt, m.round)}
+          onAdd={() => { play('vp'); set((x) => addEntry(x, { p, kind: 'secondary', key: id, opt: o.opt, group: o.group, label: `${card.name}: ${o.label}`, vp: o.vp, repeat: o.repeat })); }}
+          onRemove={() => set((x) => removeLast(x, p, 'secondary', id, o.opt))} />
+      ))}
     </div>
   );
 }
 
-function PickCard({ m, p, set, name, onClose }: { m: Match; p: PlayerIdx; set: SetFn; name: string; onClose: () => void }) {
+function SelectMissions({ m, p, set, onClose }: { m: Match; p: PlayerIdx; set: SetFn; onClose: () => void }) {
   const pl = m.players[p];
-  const list = MISSIONS.secondaries.filter((c) => !pl.active.includes(c.id));
+  const left = MISSIONS.secondaries.filter((c) => !pl.discarded.includes(c.id) || pl.active.includes(c.id));
   return (
-    <Sheet title={`${name}: pick a card`} onClose={onClose}>
-      <p className="tt2-note">For a card you drew from a real deck.</p>
-      {list.map((c) => (
-        <button key={c.id} className="tt2-row" disabled={pl.active.length >= 2} onClick={() => { set((x) => pickCard(x, p, c.id)); if (pl.active.length >= 1) onClose(); }}>
-          <span><b>{c.name}</b><small>{c.when}</small></span>
+    <Sheet title="Select active missions" onClose={onClose}>
+      <button className="tt2-pill" disabled={pl.active.length >= 2} onClick={() => { play('card'); set((x) => drawCard(x, p)); }}><Icon name="dice" size={18} /> Pick a random mission</button>
+      <p className="tt2-note">{pl.active.length ? `Active: ${pl.active.length} of 2.` : 'You have no active tactical missions.'} Deck {pl.deck.length}, discarded {pl.discarded.length}.</p>
+      {left.map((c) => {
+        const on = pl.active.includes(c.id);
+        return (
+          <button key={c.id} className={`tt2-row check ${on ? 'on' : ''}`} role="checkbox" aria-checked={on} disabled={!on && pl.active.length >= 2}
+            onClick={() => set((x) => (on ? dropCard(x, p, c.id) : pickCard(x, p, c.id)))}>
+            <span className={`tt2-box ${on ? 'on' : ''}`}>{on ? <Icon name="check" size={18} /> : null}</span>
+            <span><b>{c.name}</b><small>{c.when}</small></span>
+          </button>
+        );
+      })}
+    </Sheet>
+  );
+}
+
+function DiscardMissions({ m, p, set, onClose }: { m: Match; p: PlayerIdx; set: SetFn; onClose: () => void }) {
+  const pl = m.players[p];
+  return (
+    <Sheet title="Discard missions" onClose={onClose}>
+      {pl.active.length === 0 && <p className="tt2-note">Nothing to discard.</p>}
+      {pl.active.map((id) => (
+        <button key={id} className="tt2-row bad" onClick={() => { set((x) => discardCard(x, p, id)); if (pl.active.length <= 1) onClose(); }}>
+          <Icon name="delete" size={20} /><span><b>{secondaryById(id).name}</b><small>Tap to discard it</small></span>
         </button>
       ))}
     </Sheet>
@@ -518,7 +541,7 @@ function Summary({ m, set, names, onClose }: { m: Match; set: SetFn; names: stri
       {[...m.entries].reverse().map((e) => {
         const counted = t[e.p].counted.get(e.id) ?? 0;
         return (
-          <div key={e.id} className={`tt2-log p${e.p}`}>
+          <div key={e.id} className={`tt2-log s${e.p}`}>
             <span><b>{names[e.p]}</b> · {e.round >= END_OF_BATTLE ? 'end of battle' : `turn ${e.round} · ${names[e.turn === 0 ? (m.first ?? 0) : other(m.first ?? 0)]}`}<small>{e.kind === 'primary' ? 'Primary' : 'Secondary'}: {e.label}</small></span>
             <span className="tt2-log-vp">{counted !== e.vp ? `${counted} (${e.vp})` : `+${e.vp}`}</span>
             <button className="icon-btn" aria-label="Remove" onClick={() => set((x) => removeEntry(x, e.id))}><Icon name="close" size={16} /></button>
@@ -536,10 +559,10 @@ function ResultPage({ m, set, names, onSave, saved, onNew }: { m: Match; set: Se
     <>
       <div className="tt2-banner">{w === null ? 'Draw' : `${names[w]} wins`}<small>{t[0].total} - {t[1].total} VP</small></div>
       <p className="tt2-note">Score what only counts at the end of the battle here, then save the match.</p>
-      {([0, 1] as PlayerIdx[]).map((p) => <PlayerBlock key={p} m={m} p={p} set={set} name={names[p]} active={false} round={END_OF_BATTLE} onPick={() => undefined} />)}
+      {([0, 1] as PlayerIdx[]).map((p) => <PlayerBlock key={p} m={m} p={p} set={set} name={names[p]} active={false} round={END_OF_BATTLE} />)}
       <div className="tt2-actions">
-        <button className="tt2-btn primary" onClick={onSave} disabled={saved}>{saved ? 'Saved' : m.saved ? 'Save again to Battle History' : 'Save to Battle History'}</button>
-        <button className="tt2-btn" onClick={onNew}>New match</button>
+        <button className="tt2-pill solid" onClick={onSave} disabled={saved}>{saved ? 'Saved' : m.saved ? 'Save again to Battle History' : 'Save to Battle History'}</button>
+        <button className="tt2-pill" onClick={onNew}>New match</button>
       </div>
     </>
   );

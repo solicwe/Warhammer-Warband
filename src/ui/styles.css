@@ -2604,8 +2604,8 @@ select option {
 .tt2-block { border-top: 1px solid var(--line-2); padding-top: 10px; display: flex; flex-direction: column; gap: 10px; }
 .tt2-block h2 { margin: 0; font: 600 17px/1.2 var(--font-ui); }
 .tt2-block h2 em { margin-left: 8px; font: 500 12px var(--font-ui); font-style: normal; color: var(--accent); }
-.tt2-block.p0 { border-top-color: var(--p0); border-top-width: 3px; }
-.tt2-block.p1 { border-top-color: var(--p1); border-top-width: 3px; }
+.tt2-block.s0 { border-top-color: var(--p0); border-top-width: 3px; }
+.tt2-block.s1 { border-top-color: var(--p1); border-top-width: 3px; }
 .tt2-block.active { background: var(--surface); margin: 0 -8px; padding: 10px 8px; }
 
 .tt2-field { display: flex; flex-direction: column; gap: 3px; font: 500 12px var(--font-ui); color: var(--text-2); }
@@ -2642,14 +2642,11 @@ div.tt2-radio { cursor: default; }
 .tt2-dice { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 6px 0; }
 .tt2-dice div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: var(--text-2); }
 
-.tt2-turnbar { position: sticky; top: -10px; z-index: 2; background: var(--bg); padding: 4px 0; }
 .tt2-player { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .tt2-player small { font-size: 12px; color: var(--text-3); }
 .tt2-total { display: flex; align-items: baseline; gap: 4px; }
 .tt2-total b { font: 700 34px/1 var(--font-ui); }
 .tt2-total small { font-size: 13px; }
-.tt2-cp { display: flex; flex-direction: column; gap: 4px; }
-.tt2-cp > small, .tt2-cap { font-size: 12px; color: var(--text-3); }
 .tt2-cp-row { display: flex; gap: 8px; align-items: stretch; }
 .tt2-step { flex: 1; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface); }
 .tt2-step button { width: 44px; min-height: 44px; border: 0; background: none; color: var(--text); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
@@ -2661,31 +2658,7 @@ div.tt2-radio { cursor: default; }
 .tt2-cp-total b { font: 700 20px var(--font-ui); }
 .tt2-cp-total span { font-size: 11px; }
 
-.tt2-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line); font: 600 14px var(--font-ui); text-transform: uppercase; letter-spacing: 0.05em; }
-.tt2-sec-head small { font: 400 12px var(--font-ui); text-transform: none; letter-spacing: 0; color: var(--text-3); text-align: right; }
-.tt2-score { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.tt2-score-text { display: flex; flex-direction: column; font: 400 14px/1.35 var(--font-ui); }
-.tt2-score-text small { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
-.tt2-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.tt2-chip { display: inline-flex; border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; background: var(--surface); }
-.tt2-chip button { min-height: 44px; min-width: 56px; padding: 0 12px; border: 0; background: none; color: var(--text); font: 600 15px var(--font-ui); cursor: pointer; }
-.tt2-chip button.x { min-width: 40px; padding: 0; border-left: 1px solid var(--line-2); color: var(--bad); }
-.tt2-chip.on { border-color: var(--good); background: var(--good-soft); }
 
-.tt2-card { border: 1px solid var(--line-2); border-radius: 6px; padding: 8px 10px; background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
-.tt2-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.tt2-card-name { flex: 1; display: flex; flex-direction: column; align-items: flex-start; border: 0; background: none; color: inherit; text-align: left; font: inherit; padding: 0; min-height: 44px; justify-content: center; cursor: pointer; }
-.tt2-card-name b { font: 600 15px var(--font-ui); }
-.tt2-card-name small { font-size: 12px; color: var(--text-3); }
-.tt2-card-vp b { font: 700 22px var(--font-ui); }
-.tt2-card-vp small { font-size: 12px; color: var(--text-3); }
-.tt2-card-text { margin: 0; font: 400 13px/1.45 var(--font-ui); color: var(--text-2); }
-.tt2-opts { display: flex; flex-direction: column; gap: 6px; }
-.tt2-opt { display: flex; border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; }
-.tt2-opt > button:first-child { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 4px 10px; border: 0; background: none; color: var(--text); text-align: left; font: 400 14px/1.3 var(--font-ui); cursor: pointer; }
-.tt2-opt b { flex: none; font: 700 15px var(--font-ui); }
-.tt2-opt button.x { width: 44px; border: 0; border-left: 1px solid var(--line-2); background: none; color: var(--bad); cursor: pointer; }
-.tt2-opt.on { border-color: var(--good); background: var(--good-soft); }
 
 .tt2-banner { display: flex; flex-direction: column; align-items: center; padding: 14px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface); font: 700 24px var(--font-ui); }
 .tt2-banner small { font: 500 15px var(--font-ui); color: var(--text-2); }
@@ -2704,8 +2677,85 @@ div.tt2-radio { cursor: default; }
 .tt2-table tr.sum td { font-weight: 600; }
 .tt2-table tr.total td { font: 700 16px var(--font-ui); border-bottom: 2px solid var(--line-2); }
 .tt2-log { display: flex; align-items: center; gap: 8px; padding: 6px 0 6px 8px; border-bottom: 1px solid var(--line); border-left: 3px solid var(--line-2); font: 400 13px/1.3 var(--font-ui); }
-.tt2-log.p0 { border-left-color: var(--p0); }
-.tt2-log.p1 { border-left-color: var(--p1); }
+.tt2-log.s0 { border-left-color: var(--p0); }
+.tt2-log.s1 { border-left-color: var(--p1); }
 .tt2-log > span:first-child { flex: 1; min-width: 0; }
 .tt2-log small { display: block; color: var(--text-3); font-size: 12px; }
 .tt2-log-vp { font: 700 15px var(--font-ui); }
+
+/* the round page: dashed groups with a legend, one row per thing that scores (the phone score sheet look) */
+.tt2-main { padding: 8px 12px 88px; gap: 8px; }
+.tt2-player-block { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+.tt2-player-block.active .tt2-player h2 { color: var(--accent); }
+.tt2-player-block .tt2-player { border-top: 3px solid var(--line-2); padding-top: 6px; }
+.tt2-player-block.s0 .tt2-player { border-top-color: var(--p0); }
+.tt2-player-block.s1 .tt2-player { border-top-color: var(--p1); }
+.tt2-player h2 { margin: 0; font: 600 18px/1.2 var(--font-ui); }
+.tt2-player h2 em { margin-left: 8px; font: 500 12px var(--font-ui); font-style: normal; color: var(--accent); }
+.tt2-total b { font-size: 26px; }
+.tt2-group { position: relative; border: 2px dashed var(--line-2); border-radius: 10px; padding: 14px 6px 6px; display: flex; flex-direction: column; gap: 6px; }
+.tt2-group-label { position: absolute; top: -9px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; }
+.tt2-group-label span { padding: 0 6px; background: var(--bg); font: 500 12px var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); }
+.tt2-group-label small { padding: 0 6px; background: var(--bg); font: 400 11px var(--font-ui); color: var(--text-3); }
+.tt2-cp-row { display: flex; gap: 6px; }
+.tt2-step { border: 0; background: var(--sunk); border-radius: 8px; }
+.tt2-step button { width: 40px; min-height: 48px; }
+.tt2-cp-total { background: var(--sunk); color: var(--text); border-radius: 8px; min-width: 52px; }
+.tt2-cp-total b { font-size: 22px; }
+
+.tt2-srow-head { padding: 2px 6px 0; font: 500 12px/1.3 var(--font-ui); color: var(--text-2); }
+.tt2-srow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 4px 6px 4px 12px; border-radius: 10px; background: var(--sunk); }
+.tt2-srow.on { background: var(--good-soft); box-shadow: inset 0 0 0 1px var(--good); }
+.tt2-srow-text { display: flex; flex-direction: column; min-width: 0; font: 500 15px/1.25 var(--font-ui); }
+.tt2-srow-text small { font: 400 12px/1.3 var(--font-ui); color: var(--text-3); }
+.tt2-count { flex: none; display: flex; align-items: center; }
+.tt2-count button { width: 40px; min-height: 48px; border: 0; background: none; color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.tt2-count button:disabled { opacity: 0.3; }
+.tt2-count b { min-width: 24px; text-align: center; font: 600 17px var(--font-ui); }
+.tt2-box { flex: none; width: 28px; height: 28px; margin: 0 8px; border: 2px solid var(--text-3); border-radius: 6px; background: none; color: var(--on-fill); display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+.tt2-box.on { background: var(--good); border-color: var(--good); }
+
+.tt2-pillrow { display: flex; gap: 8px; }
+.tt2-pill { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 24px; background: var(--sunk); color: var(--accent-2); font: 600 15px var(--font-ui); letter-spacing: 0.04em; cursor: pointer; }
+.tt2-pill.bad { color: var(--bad); }
+.tt2-pill:disabled { opacity: 0.4; cursor: default; }
+.tt2-card { display: flex; flex-direction: column; gap: 6px; }
+.tt2-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.tt2-card-head span { display: flex; flex-direction: column; }
+.tt2-card-head b { font: 600 16px var(--font-ui); }
+.tt2-card-head small { font: 400 12px var(--font-ui); color: var(--text-3); }
+.tt2-card-text { margin: 0; padding: 0 8px; font: 400 13px/1.45 var(--font-ui); color: var(--text-2); }
+.tt2-row.check { gap: 14px; }
+.tt2-row.check .tt2-box { margin: 0; }
+.tt2-row.check.on b { color: var(--good); }
+
+.tt2-tabs { display: flex; border-bottom: 1px solid var(--line-2); }
+.tt2-tabs button { flex: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-height: 48px; padding: 0 12px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--text-2); font: 500 15px var(--font-ui); cursor: pointer; }
+.tt2-tabs button b { font: 700 18px var(--font-ui); }
+.tt2-tabs button.on { color: var(--text); border-bottom-color: var(--text-3); }
+.tt2-tabs button.s0.on { border-bottom-color: var(--p0); }
+.tt2-tabs button.s1.on { border-bottom-color: var(--p1); }
+.tt2-main { gap: 6px; }
+.tt2-seg button { min-height: 40px; font-size: 13px; }
+.tt2-group { padding: 12px 5px 5px; gap: 5px; }
+.tt2-srow { min-height: 46px; padding: 2px 4px 2px 10px; }
+.tt2-srow-text { font-size: 14px; }
+.tt2-srow-text small { font-size: 11px; }
+.tt2-step button { min-height: 44px; }
+.tt2-pill { min-height: 44px; }
+.tt2-card-head { min-height: 38px; }
+.tt2-card-head b { font-size: 15px; }
+.tt2-count button { min-height: 44px; }
+
+/* one look for every Tabletop page: choice rows, dashed groups, pill buttons */
+.tt2-srow-main { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 46px; padding: 0; border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.tt2-srow-main:disabled { opacity: 0.4; }
+.tt2-box.radio { border-radius: 50%; }
+.tt2-box.radio.on { background: radial-gradient(circle, var(--good) 45%, transparent 50%); border-color: var(--good); }
+.tt2-pill.solid { background: var(--accent); color: var(--on-fill); }
+.tt2-field input, .tt2-field select { background: var(--sunk); border-color: transparent; border-radius: 10px; }
+.tt2-seg { border: 0; background: var(--sunk); border-radius: 24px; padding: 3px; gap: 3px; }
+.tt2-seg button { border: 0; border-radius: 21px; background: none; }
+.tt2-seg button.on { background: var(--accent); color: var(--on-fill); }
+.tt2-banner { background: var(--sunk); border: 0; border-radius: 10px; }
+.tt2-map { padding: 2px 0; }
