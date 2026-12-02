@@ -40,3 +40,21 @@ it('every terrain plate of the 45 layouts is the exact point reflection of its p
   }
   expect(bad).toEqual([]);
 });
+
+// Owner, 2 Dec 2026 ("this one is wrong"): Hammer and Anvil said "Attacker right" while its zones are the top and bottom bands, and the
+// preview drew the depth arrows on the wrong sides. A declared deployment edge must be an edge the zone really lies along.
+it('every layout deploys from an edge its zone lies along (at least 20")', () => {
+  const along = (z: number[][], edge: string) => {
+    let len = 0;
+    for (let i = 0; i < z.length; i++) {
+      const [x0, y0] = z[i], [x1, y1] = z[(i + 1) % z.length];
+      if (edge === 'top' && y0 === 0 && y1 === 0) len += Math.abs(x1 - x0);
+      if (edge === 'bottom' && y0 === 60 && y1 === 60) len += Math.abs(x1 - x0);
+      if (edge === 'left' && x0 === 0 && x1 === 0) len += Math.abs(y1 - y0);
+      if (edge === 'right' && x0 === 44 && x1 === 44) len += Math.abs(y1 - y0);
+    }
+    return len;
+  };
+  const bad = LAYOUTS.filter((l) => along(l.zones.attacker, l.attackerEdge) < 20 || along(l.zones.defender, l.defenderEdge) < 20).map((l) => `${l.id} ${l.attackerEdge}/${l.defenderEdge}`);
+  expect(bad).toEqual([]);
+});
