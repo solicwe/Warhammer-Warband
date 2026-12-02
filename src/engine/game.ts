@@ -241,12 +241,15 @@ export function buildTerrain(layoutId: string, tableSize?: { width: number; heig
     const onMerged = (w: Seg) => dist(w.a, w.b) <= 1.6 && merged.some((m) => pointSegDist({ x: (w.a.x + w.b.x) / 2, y: (w.a.y + w.b.y) / 2 }, m) < 0.75);
     t.walls = [...merged, ...t.walls.filter((w) => !gone.has(w) && !onMerged(w))];
   }
+  // two walls whose ends are within a wall's width of each other are one corner, so a ruin with such a gap (a doorway) is not a tangle
+  // and keeps its walls as traced instead of being closed into an L
+  const JOIN = 0.6;
   // a ruin whose walls crowd each other (a small one traced as a tangle of stubs is its box, above) is
   // drawn as one clean L: the two sides of its
   // box, along its longest wall, that carried the most of the traced walls
   for (const t of terrain) {
     // crowded: a wall within 1.2" of another without meeting it at a corner
-    const meets = (w: Seg, k: Seg) => [w.a, w.b].some((p) => pointSegDist(p, k) < 0.35) || [k.a, k.b].some((p) => pointSegDist(p, w) < 0.35);
+    const meets = (w: Seg, k: Seg) => [w.a, w.b].some((p) => pointSegDist(p, k) < JOIN) || [k.a, k.b].some((p) => pointSegDist(p, w) < JOIN);
     const crowded = t.walls.some((w, i) => t.walls.some((k, j) => j > i && segSegDist(w, k) < 1.2 && !meets(w, k)));
     if (t.box || (t.walls.length < 4 && !crowded)) continue;
     const k = [...t.walls].sort((a, b) => dist(b.a, b.b) - dist(a.a, a.b))[0];
@@ -283,12 +286,21 @@ export function buildTerrain(layoutId: string, tableSize?: { width: number; heig
   // keeps its longer walls
   for (const t of terrain) {
     const kept: Seg[] = [];
-    const joins = (w: Seg, k: Seg) => [w.a, w.b].some((p) => pointSegDist(p, k) < 0.35) || [k.a, k.b].some((p) => pointSegDist(p, w) < 0.35);
+    const near = (w: Seg, k: Seg, d: number) => [w.a, w.b].some((p) => pointSegDist(p, k) < d) || [k.a, k.b].some((p) => pointSegDist(p, w) < d);
+    // a corner: ends within 0.35", or within a wall's width when the two walls neither cross nor run side by side (an angle of 25 degrees or more)
+    const angle = (w: Seg, k: Seg) => { const a = Math.atan2(w.b.y - w.a.y, w.b.x - w.a.x) - Math.atan2(k.b.y - k.a.y, k.b.x - k.a.x); const d = Math.abs(((a * 180) / Math.PI) % 180); return Math.min(d, 180 - d); };
+    const joins = (w: Seg, k: Seg) => near(w, k, 0.35) || (near(w, k, JOIN) && segSegDist(w, k) > 1e-6 && angle(w, k) >= 25);
     for (const w of [...t.walls].sort((a, b) => dist(b.a, b.b) - dist(a.a, a.b))) {
       if (kept.some((k) => segSegDist(w, k) < 1.2 && !joins(w, k))) continue;
       kept.push(w);
     }
     t.walls = kept;
+  }
+  // a short stub that cuts across a wall of the next plate is a trace mark, not a wall (two plates that touch were traced into each other)
+  {
+    const orient = (o: Pt, a: Pt, b: Pt) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+    const cuts = (s: Seg, w: Seg) => orient(w.a, w.b, s.a) * orient(w.a, w.b, s.b) < -0.3 && orient(s.a, s.b, w.a) * orient(s.a, s.b, w.b) < -0.3;
+    for (const t of terrain) t.walls = t.walls.filter((s) => dist(s.a, s.b) >= 1.5 || !terrain.some((o) => o !== t && o.walls.some((w) => dist(w.a, w.b) > dist(s.a, s.b) && cuts(s, w))));
   }
   const objectives: ObjectiveState[] = L.objectives.map((o, i) => {
     const id = o.type === 'home' ? `home-${o.owner === 'attacker' ? 'a' : 'd'}` : `${o.type}-${i}`;

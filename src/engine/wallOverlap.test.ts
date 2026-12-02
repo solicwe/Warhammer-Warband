@@ -76,3 +76,17 @@ it('every layout has ruin walls on dense terrain and no blank terrain pieces', (
     }
   }
 });
+
+// Owner, 2 Dec 2026 ("the game does not match the layout picture"): a tilted ruin with a doorway gap (ends 0.35" apart) was taken for a
+// tangle of stubs and closed into one long L, with two of its four traced walls gone and the L running 4" past the traced wall.
+it('a ruin whose walls only leave a doorway keeps the walls as traced', () => {
+  const L = LAYOUTS.find((l) => l.id === 'take-and-hold-vs-disruption-2')!;
+  const i = L.terrain.findIndex((t) => t.poly.some(([x, y]) => Math.abs(x - 3.78) < 0.01 && Math.abs(y - 47.3) < 0.01));
+  expect(i).toBeGreaterThanOrEqual(0);
+  const built = buildTerrain(L.id).terrain.filter((t) => t.kind !== 'objective-area')[i];
+  expect(built.walls.length).toBe(L.terrain[i].walls.length);
+  for (const [x0, y0, x1, y1] of L.terrain[i].walls) {
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    expect(built.walls.some((w) => Math.hypot(w.a.x - x0, w.a.y - y0) + Math.hypot(w.b.x - x1, w.b.y - y1) < 0.6 || Math.hypot(w.a.x - x1, w.a.y - y1) + Math.hypot(w.b.x - x0, w.b.y - y0) < 0.6), `wall of ${len.toFixed(1)}" as traced`).toBe(true);
+  }
+});
