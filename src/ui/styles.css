@@ -2805,3 +2805,12 @@ div.tt2-radio { cursor: default; }
 .tt2-link { font-family: var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; }
 .tt2-table { font-family: var(--font-ui); }
 .tt2-log { background: var(--surface); border-radius: 0 var(--tt-r) var(--tt-r) 0; margin-bottom: 4px; }
+
+/* Tabletop scrolling made robust on a phone (owner, 2 Dec 2026: "cannot scroll down"): the page fills the visible screen itself
+   (fixed, not a percentage of a parent), the bottom bar is a row of the page instead of a bar laid over the list, and every list
+   that scrolls says so (pan-y, min-height 0). */
+.tt2 { position: fixed; top: 0; bottom: 0; left: 0; right: 0; width: min(100%, 720px); height: auto; max-height: none; margin: 0 auto; }
+.tt2-main { overflow-y: scroll; touch-action: pan-y; padding-bottom: 20px; }
+.tt2-nav { position: static; flex: none; }
+.tt2-sheet { min-height: 0; }
+.tt2-sheet-body { min-height: 0; flex: 1 1 auto; overflow-y: scroll; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; touch-action: pan-y; }
