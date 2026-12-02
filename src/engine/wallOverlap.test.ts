@@ -90,3 +90,32 @@ it('a ruin whose walls only leave a doorway keeps the walls as traced', () => {
     expect(built.walls.some((w) => Math.hypot(w.a.x - x0, w.a.y - y0) + Math.hypot(w.b.x - x1, w.b.y - y1) < 0.6 || Math.hypot(w.a.x - x1, w.a.y - y1) + Math.hypot(w.b.x - x0, w.b.y - y0) < 0.6), `wall of ${len.toFixed(1)}" as traced`).toBe(true);
   }
 });
+
+// Owner, 2 Dec 2026 ("the wall is crooked, it should follow the edge, it only leans inward"): the trace puts a wall a few degrees off the
+// outline of its plate; buildTerrain lays a wall that stands near an edge (within 1.8", within 15 degrees) parallel to it.
+it('a wall that stands along a plate edge is parallel to that edge', () => {
+  const bad: string[] = [];
+  let checked = 0;
+  for (const L of LAYOUTS) {
+    for (const t of buildTerrain(L.id).terrain.filter((x) => x.kind !== 'objective-area' && !x.box)) {
+      const edges = t.poly.map((p, i) => ({ a: p, b: t.poly[(i + 1) % t.poly.length] })).filter((e) => Math.hypot(e.b.x - e.a.x, e.b.y - e.a.y) >= 1.5);
+      for (const w of t.walls) {
+        if (Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) < 2) continue;
+        const wa = Math.atan2(w.b.y - w.a.y, w.b.x - w.a.x);
+        const pd = (p: Pt, e: Seg) => { const dx = e.b.x - e.a.x, dy = e.b.y - e.a.y; const f = Math.max(0, Math.min(1, ((p.x - e.a.x) * dx + (p.y - e.a.y) * dy) / (dx * dx + dy * dy))); return Math.hypot(p.x - e.a.x - f * dx, p.y - e.a.y - f * dy); };
+        let best: number | null = null, bestScore = Infinity;
+        for (const e of edges) {
+          let da = (Math.abs(wa - Math.atan2(e.b.y - e.a.y, e.b.x - e.a.x)) * 180) / Math.PI % 180; da = Math.min(da, 180 - da);
+          const d = Math.max(pd(w.a, e), pd(w.b, e));
+          if (da > 15 || d > 1.8) continue;
+          if (d + da / 10 < bestScore) { bestScore = d + da / 10; best = da; }
+        }
+        if (best === null) continue;
+        checked++;
+        if (best > 3) bad.push(`${L.id} ${t.id} ${best.toFixed(1)} deg`);
+      }
+    }
+  }
+  expect(checked).toBeGreaterThan(500);
+  expect(bad.length / checked).toBeLessThan(0.1); // a wall at a bend of the outline lies along one side only
+});
