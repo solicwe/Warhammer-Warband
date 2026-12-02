@@ -202,7 +202,7 @@ export const RoundSummary = memo(function RoundSummary({ s, t, final, onClose, a
     if (final) return;
     const timer = setTimeout(() => {
       onClose();
-    }, 3500);
+    }, 2000);
     return () => clearTimeout(timer);
   }, [final, onClose]);
 

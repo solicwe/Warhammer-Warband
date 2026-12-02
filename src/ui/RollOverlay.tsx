@@ -27,7 +27,7 @@ export function Die({ v, color, size = 76 }: { v: number; color?: string; size?:
 }
 
 const TUMBLE_MS = 650;
-const SHOW_MS = { roll: 1900, rolloff: 3200, cards: 4600, primary: 15000 };
+const SHOW_MS = { roll: 1900, rolloff: 3200, cards: 3200, primary: 7000 }; // how long each stays up before it closes by itself (a tap closes it sooner)
 const COLORS = ['var(--p0)', 'var(--p1)'];
 
 /** Tumbling dice that settle on the real values. */
@@ -88,7 +88,7 @@ export function RollOverlay({ s, onBusy, quick }: { s: GameState; onBusy?: (busy
   useEffect(() => {
     if (!cur || !landed) return;
     // after the first tap the result stays up longer, so it is never missed
-    const b = window.setTimeout(() => setQueue((q) => q.slice(1)), hold ? 4000 : quick ? 700 : SHOW_MS[cur.kind] - TUMBLE_MS);
+    const b = window.setTimeout(() => setQueue((q) => q.slice(1)), hold ? 2200 : quick ? 700 : SHOW_MS[cur.kind] - TUMBLE_MS);
     return () => window.clearTimeout(b);
   }, [cur, landed, hold, quick]);
 
