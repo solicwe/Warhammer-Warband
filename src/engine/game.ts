@@ -3000,17 +3000,21 @@ export function disembarkUnit(s: GameState, u: UnitState, t: UnitState, pos: Map
 export function emergencyDisembark(s: GameState, t: UnitState, tm: ModelState) {
   for (const u of embarkedIn(s, t)) {
     const { fails } = hazardTest(s, u, alive(u).length, 'Emergency Disembark', 0, false); // in the middle of an attack: no window
+    // 18.05: unengaged, wholly within 6" and as close as possible; only if that is not possible, engaged (still within 6"); else destroyed
     let placed: Map<string, Pt> | null = null;
-    for (let ring = 0; ring < 5 && !placed; ring++) {
-      for (let a = 0; a < 12 && !placed; a++) {
-        const ang = (a / 12) * Math.PI * 2;
-        const c = { x: tm.x + Math.cos(ang) * (tm.r + 1.2 + ring), y: tm.y + Math.sin(ang) * (tm.r + 1.2 + ring) };
-        const pos = formationAt(u, c);
-        const errs: string[] = [];
-        endChecks(s, u, pos, errs, new Set());
-        const within = alive(u).every((m) => { const p = pos.get(m.id)!; return ptGap(tm, p) + reachOf(m) <= 6 + 0.02; });
-        if (!errs.length && within) placed = pos;
+    for (const unengaged of [true, false]) {
+      for (let ring = 0; ring < 5 && !placed; ring++) {
+        for (let a = 0; a < 12 && !placed; a++) {
+          const ang = (a / 12) * Math.PI * 2;
+          const c = { x: tm.x + Math.cos(ang) * (tm.r + 1.2 + ring), y: tm.y + Math.sin(ang) * (tm.r + 1.2 + ring) };
+          const pos = formationAt(u, c);
+          const errs: string[] = [];
+          endChecks(s, u, pos, errs, new Set());
+          const within = alive(u).every((m) => { const p = pos.get(m.id)!; return ptGap(tm, p) + reachOf(m) <= 6 + 0.02; });
+          if (!errs.length && within && (!unengaged || !engagedAt(s, u, pos).length)) placed = pos;
+        }
       }
+      if (placed) break;
     }
     u.embarkedIn = null;
     if (!placed) {
