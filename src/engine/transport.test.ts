@@ -196,3 +196,29 @@ describe('embark and disembark', () => {
     expect(ints.move).not.toBeNull();
   });
 });
+
+// Owner, 2 Dec 2026 ("when the transport blows up, the passengers should not end up engaged"): 18.05 sets each model up unengaged if it can
+// be, and only otherwise engaged (still within 6"). The game took the first spot round the wreck, engaged or not.
+describe('emergency disembark (18.05)', () => {
+  const build = () => {
+    const s = createGame({ lists: [list('SM', [['Rhino', 1, 70], ['Intercessor Squad', 5, 80, { embarkIn: 'x0' }]]), list('ORK', [['Boyz', 10, 80]])], factions: [SM, ORK], names: ['A', 'B'], seed: 5 });
+    const rhino = s.units.find((u) => u.owner === 0 && u.name === 'Rhino')!;
+    const ints = s.units.find((u) => u.owner === 0 && u.name.startsWith('Intercessor'))!;
+    const boyz = s.units.find((u) => u.owner === 1)!;
+    s.round = 2; s.turn = 2; s.phase = 'shooting'; s.active = 1;
+    put(s, rhino.id, { x: 22, y: 30 });
+    put(s, boyz.id, { x: 27, y: 30 });
+    return { s, rhino, ints, boyz };
+  };
+  it('lands unengaged when there is room within 6", even if the first spot is next to the enemy', async () => {
+    const { s, rhino, ints, boyz } = build();
+    expect(ints.status).toBe('embarked');
+    const { emergencyDisembark } = await import('./game');
+    emergencyDisembark(s, rhino, alive(rhino)[0]);
+    expect(ints.status).toBe('board');
+    const nearest = Math.min(...alive(ints).flatMap((m) => alive(boyz).map((n) => baseDist(m, n))));
+    expect(nearest).toBeGreaterThan(2);
+    expect(ints.battleShocked).toBe(true);
+    expect(ints.cantCharge).toBe(true);
+  });
+});
