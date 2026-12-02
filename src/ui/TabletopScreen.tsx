@@ -79,9 +79,9 @@ export function TabletopScreen({ index, onBack }: Props) {
 
   const title = inSetup ? SETUP_TITLE[m.stage] : m.stage === 'result' ? 'Result' : `Round ${m.round} of 5`;
   const navNext = inSetup ? (m.stage === 'rolloffs' ? 'Start round 1' : SETUP_TITLE[SETUP[setupIdx + 1]])
-    : m.stage === 'result' ? '' : m.turn === 0 ? 'Turn 2' : m.round >= 5 ? 'Result' : `Round ${m.round + 1}`;
+    : m.stage === 'result' ? '' : m.turn === 0 ? `Turn ${m.round} · ${names[other(m.first ?? 0)]}` : m.round >= 5 ? 'Result' : `Round ${m.round + 1}`;
   const navBack = inSetup ? (setupIdx > 0 ? SETUP_TITLE[SETUP[setupIdx - 1]] : 'Home')
-    : m.stage === 'result' ? 'Round 5' : m.turn === 1 ? 'Turn 1' : m.round > 1 ? `Round ${m.round - 1}` : 'Roll Offs';
+    : m.stage === 'result' ? 'Round 5' : m.turn === 1 ? `Turn ${m.round} · ${names[m.first ?? 0]}` : m.round > 1 ? `Round ${m.round - 1}` : 'Roll Offs';
 
   const finish = () => {
     const l = layout;
@@ -346,7 +346,7 @@ function RoundPage({ m, set, names, onPick }: { m: Match; set: SetFn; names: str
     <>
       <div className="tt2-turnbar">
         <Segmented<number> value={m.turn} onChange={(v) => set((x) => ({ ...x, turn: v as 0 | 1 }))}
-          options={[{ v: 0, label: `Turn 1 · ${names[first]}` }, { v: 1, label: `Turn 2 · ${names[other(first)]}` }]} />
+          options={[{ v: 0, label: `Turn ${m.round} · ${names[first]}` }, { v: 1, label: `Turn ${m.round} · ${names[other(first)]}` }]} />
       </div>
       {order.map((p) => <PlayerBlock key={p} m={m} p={p} set={set} name={names[p]} active={p === active} round={m.round} onPick={() => onPick(p)} />)}
     </>
@@ -519,7 +519,7 @@ function Summary({ m, set, names, onClose }: { m: Match; set: SetFn; names: stri
         const counted = t[e.p].counted.get(e.id) ?? 0;
         return (
           <div key={e.id} className={`tt2-log p${e.p}`}>
-            <span><b>{names[e.p]}</b> · {e.round >= END_OF_BATTLE ? 'end of battle' : `round ${e.round}, turn ${e.turn + 1}`}<small>{e.kind === 'primary' ? 'Primary' : 'Secondary'}: {e.label}</small></span>
+            <span><b>{names[e.p]}</b> · {e.round >= END_OF_BATTLE ? 'end of battle' : `turn ${e.round} · ${names[e.turn === 0 ? (m.first ?? 0) : other(m.first ?? 0)]}`}<small>{e.kind === 'primary' ? 'Primary' : 'Secondary'}: {e.label}</small></span>
             <span className="tt2-log-vp">{counted !== e.vp ? `${counted} (${e.vp})` : `+${e.vp}`}</span>
             <button className="icon-btn" aria-label="Remove" onClick={() => set((x) => removeEntry(x, e.id))}><Icon name="close" size={16} /></button>
           </div>
