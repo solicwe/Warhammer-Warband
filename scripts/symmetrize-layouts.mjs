@@ -47,6 +47,28 @@ for (const l of doc.layouts) {
   const unpaired = T.filter((_, i) => mate[i] < 0 || mate[i] === i || mate[mate[i]] !== i).length;
   if (unpaired) console.error(`${l.id}: ${unpaired} plate(s) without a mirror, left as traced`);
 }
+// The edge a side deploys from must be an edge its zone really lies along (the trace read "right" for Hammer and Anvil, whose zones are the
+// top and bottom bands, and the preview then drew the depth arrows on the wrong sides). A declared edge that the zone touches for less than
+// 20" is replaced by the edge it touches most.
+const along = (z, edge) => {
+  let len = 0;
+  for (let i = 0; i < z.length; i++) {
+    const [x0, y0] = z[i], [x1, y1] = z[(i + 1) % z.length];
+    if (edge === 'top' && y0 === 0 && y1 === 0) len += Math.abs(x1 - x0);
+    if (edge === 'bottom' && y0 === H && y1 === H) len += Math.abs(x1 - x0);
+    if (edge === 'left' && x0 === 0 && x1 === 0) len += Math.abs(y1 - y0);
+    if (edge === 'right' && x0 === W && x1 === W) len += Math.abs(y1 - y0);
+  }
+  return len;
+};
+let edgesFixed = 0;
+for (const l of doc.layouts) {
+  for (const [who, key] of [['attacker', 'attackerEdge'], ['defender', 'defenderEdge']]) {
+    if (along(l.zones[who], l[key]) >= 20) continue;
+    const best = ['top', 'bottom', 'left', 'right'].reduce((a, e) => (along(l.zones[who], e) > along(l.zones[who], a) ? e : a));
+    if (along(l.zones[who], best) >= 20) { l[key] = best; edgesFixed++; }
+  }
+}
 doc._comment = doc._comment.replace(/ Every pair of plates is an exact point reflection.*$/, '') + ' Every pair of plates is an exact point reflection of each other (scripts/symmetrize-layouts.mjs, run after the trace).';
 fs.writeFileSync(FILE, JSON.stringify(doc));
-console.log(`${pairs} pairs, ${changed} plates made exact`);
+console.log(`${pairs} pairs, ${changed} plates made exact, ${edgesFixed} deployment edges corrected`);
