@@ -6,7 +6,8 @@ describe('Tabletop companion screen', () => {
   it('opens on the Players page of a new match', () => {
     const html = renderToStaticMarkup(<TabletopScreen armies={[]} index={null} onBack={() => {}} />);
     expect(html).toContain('Players');
-    expect(html).toContain('Army is Battle Ready (10 VP)');
+    expect(html).toContain('Army is Battle Ready');
+    expect(html).toContain('10VP');
     expect(html).toContain('0-0 Player 1 vs Player 2');
   });
 });
