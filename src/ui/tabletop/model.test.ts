@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MISSIONS } from '../../engine/config';
 import {
-  END_OF_BATTLE, SECONDARY_SCORING, addEntry, adjustCp, cardTotal, cpOf, discardCard, drawCard, loadMatch, newMatch, nextTurn, primaryRows,
-  removeEntry, removeLast, saveMatch, secondaryOpts, startBattle, tally, turnPlayer, type Match, type PlayerIdx,
+  END_OF_BATTLE, SECONDARY_SCORING, addEntry, adjustCp, cardTotal, cpOf, discardCard, drawCard, loadMatch, newMatch, nextRound, prevRound, primaryRows,
+  removeEntry, removeLast, saveMatch, secondaryOpts, startBattle, tally, type Match, type PlayerIdx,
 } from './model';
 
 const base = (): Match => startBattle({ ...newMatch(), first: 0 });
@@ -136,7 +136,7 @@ describe('tabletop companion: tactical cards, Command points, turns, saving', ()
     m = discardCard(m, 0, m.players[0].active[0]);
     expect(m.players[0].active.length).toBe(1);
     expect(cpOf(m, 0)).toBe(0); // a discard does not touch Command points
-    m = nextTurn(nextTurn(m));
+    m = nextRound(m);
     expect(m.round).toBe(2);
     expect(m.players[0].active.length).toBe(1);
     expect(cpOf(m, 0)).toBe(0);
@@ -149,14 +149,16 @@ describe('tabletop companion: tactical cards, Command points, turns, saving', ()
     expect(cpOf(m, 0)).toBe(1);
     expect(cpOf(adjustCp(m, 0, 'spent', 1, -5), 0)).toBe(2); // never below zero
   });
-  it('turns: the first player takes turn 1, then the other; after round 5 the result', () => {
+  it('rounds: five of them, then the result', () => {
     let m = base();
-    m = { ...m, first: 1 };
-    expect(turnPlayer(m)).toBe(1);
-    m = nextTurn(m);
-    expect(turnPlayer(m)).toBe(0);
-    for (let i = 0; i < 9; i++) m = nextTurn(m);
+    expect(m.round).toBe(1);
+    m = nextRound(m);
+    expect(m.round).toBe(2);
+    m = prevRound(m);
+    expect(m.round).toBe(1);
+    for (let i = 0; i < 5; i++) m = nextRound(m);
     expect(m.stage).toBe('result');
+    expect(prevRound(m).round).toBe(5);
   });
   it('the match is saved and comes back as it was', () => {
     const store: Record<string, string> = {};

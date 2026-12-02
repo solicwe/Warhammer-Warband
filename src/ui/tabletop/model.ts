@@ -164,7 +164,7 @@ export function primaryRows(m: Match, p: PlayerIdx, round: number): PrimaryRow[]
         return { opt: `t${min}`, label: next ? (next - 1 > min ? `${min}-${next - 1}` : `${min}`) : `${min}+`, vp, group: key };
       });
     } else {
-      opts = [{ opt: 'base', label: r.text, vp: r.vp, repeat: perUnit(r) }];
+      opts = [{ opt: 'base', label: r.text, vp: r.vp, repeat: perUnit(r) || r.when === 'endOfAnyTurn' }];
       if (r.bonus) opts.push({ opt: 'bonus', label: r.bonusText ? `+${r.bonus.vp} ${r.bonusText.replace(/^\+\d+\s*/, '')}` : `+${r.bonus.vp} bonus`, vp: r.bonus.vp, repeat: true });
     }
     rows.push({ key, text: r.text, timing, opts });
@@ -332,20 +332,15 @@ export function startBattle(m: Match): Match {
   return touch({ ...m, players, stage: 'round', round: 1, turn: 0, entries: [], nextId: 1 });
 }
 
-/** Who takes the current turn. */
-export const turnPlayer = (m: Match): PlayerIdx => ((m.first ?? 0) === 0 ? m.turn : (1 - m.turn)) as PlayerIdx;
-
-/** Pass the turn; after the second turn the next battle round starts. Cards and Command points are the players' to press. */
-export function nextTurn(m: Match): Match {
-  if (m.turn === 0) return touch({ ...m, turn: 1 });
+/** Next battle round (after round 5 the result). The players press their own turns: the sheet only knows rounds. */
+export function nextRound(m: Match): Match {
   if (m.round >= 5) return touch({ ...m, stage: 'result', round: END_OF_BATTLE, turn: 0 });
   return touch({ ...m, round: m.round + 1, turn: 0 });
 }
 
-export function prevTurn(m: Match): Match {
-  if (m.stage === 'result') return touch({ ...m, stage: 'round', round: 5, turn: 1 });
-  if (m.turn === 1) return touch({ ...m, turn: 0 });
-  if (m.round > 1) return touch({ ...m, round: m.round - 1, turn: 1 });
+export function prevRound(m: Match): Match {
+  if (m.stage === 'result') return touch({ ...m, stage: 'round', round: 5, turn: 0 });
+  if (m.round > 1) return touch({ ...m, round: m.round - 1, turn: 0 });
   return m;
 }
 

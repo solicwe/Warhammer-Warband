@@ -2759,3 +2759,49 @@ div.tt2-radio { cursor: default; }
 .tt2-seg button.on { background: var(--accent); color: var(--on-fill); }
 .tt2-banner { background: var(--sunk); border: 0; border-radius: 10px; }
 .tt2-map { padding: 2px 0; }
+
+.tt2-h1.small { margin: 2px 0 0; font-size: 20px; }
+
+/* the Tabletop pages in the look of the rest of the app: condensed uppercase labels, bordered surface cards, amber for "on" and for the main action */
+.tt2 { --tt-r: 8px; }
+.tt2-bar { background: var(--bg); border-bottom: 1px solid var(--line); }
+.tt2-bar-title { font: 700 16px/1.2 var(--font-cond); letter-spacing: 0.04em; text-transform: uppercase; }
+.tt2-h1 { font: 700 24px/1.1 var(--font-cond); letter-spacing: 0.03em; text-transform: uppercase; }
+.tt2-h1.small { font-size: 19px; }
+.tt2-group { border-color: var(--line-2); }
+.tt2-group-label span { font: 600 13px var(--font-cond); letter-spacing: 0.12em; color: var(--text-2); background: var(--bg); }
+.tt2-group-label small { font-family: var(--font-cond); letter-spacing: 0.04em; }
+.tt2-srow { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--tt-r); }
+.tt2-srow.on { background: var(--accent-soft); border-color: var(--accent); box-shadow: none; }
+.tt2-srow-text > span { font-weight: 600; }
+.tt2-box { border-color: var(--text-3); }
+.tt2-box.on { background: var(--accent); border-color: var(--accent); color: var(--on-fill); }
+.tt2-box.radio.on { background: radial-gradient(circle, var(--accent) 45%, transparent 50%); border-color: var(--accent); }
+.tt2-step { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--tt-r); }
+.tt2-cp-total { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); border-radius: var(--tt-r); }
+.tt2-cp-total b { color: var(--accent); }
+.tt2-pill { border: 1px solid var(--line-2); border-radius: var(--tt-r); background: var(--surface); color: var(--text); font: 700 14px var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; }
+.tt2-pill:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.tt2-pill.bad { color: var(--bad); }
+.tt2-pill.solid { background: var(--accent); border-color: var(--accent); color: var(--on-fill); }
+.tt2-fab { border-radius: var(--tt-r); background: var(--accent); color: var(--on-fill); font: 700 15px var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; }
+.tt2-nav { background: var(--bg); }
+.tt2-nav-back { font: 600 14px var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; }
+.tt2-seg { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--tt-r); padding: 2px; gap: 2px; }
+.tt2-seg button { border-radius: 6px; font: 700 13px var(--font-cond); letter-spacing: 0.05em; text-transform: uppercase; }
+.tt2-seg button.on { background: var(--accent); color: var(--on-fill); }
+.tt2-field input, .tt2-field select { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--tt-r); }
+.tt2-field > span { font: 600 12px var(--font-cond); letter-spacing: 0.1em; text-transform: uppercase; }
+.tt2-tabs button { font: 600 15px var(--font-cond); letter-spacing: 0.04em; text-transform: uppercase; }
+.tt2-tabs button.on { color: var(--accent); }
+.tt2-tabs button.s0.on, .tt2-tabs button.s1.on { border-bottom-color: var(--accent); }
+.tt2-total b, .tt2-tabs button b, .tt2-count b { font-family: var(--font-cond); }
+.tt2-banner { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--tt-r); font-family: var(--font-cond); text-transform: uppercase; }
+.tt2-sheet { background: var(--bg); border-top: 2px solid var(--accent); }
+.tt2-sheet-head { font: 700 16px var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; }
+.tt2-row { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--tt-r); margin-bottom: 6px; padding: 6px 10px; }
+.tt2-row.check.on { border-color: var(--accent); background: var(--accent-soft); }
+.tt2-row.check.on b { color: var(--text); }
+.tt2-link { font-family: var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; }
+.tt2-table { font-family: var(--font-ui); }
+.tt2-log { background: var(--surface); border-radius: 0 var(--tt-r) var(--tt-r) 0; margin-bottom: 4px; }
