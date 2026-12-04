@@ -115,7 +115,7 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   owner. Left to the bot the Rituals still roll. Abilities: `pressableActs` (the buttons of a unit whatever the phase, moves left out) fills
   `LabAttacker.acts`; `LabFire.use` holds the keys ticked; `pressAbilities` plays them with `useAct` before the roster attacks (fight-timed
   ones in the Fight pass), a boost on a supporting unit too. An unticked ability is still used when the bot would (`autoSelectToShoot`
-  keeps its `botShootActs` / `botUseActs`); the sheet says so. No swap button was built (the lab only ever has attackers hit the target).
+  keeps its `botShootActs` / `botUseActs`); the sheet says so. A "Swap sides" button makes the first ticked attacker the target and the old target the only attacker (`swap` in DamageLab.tsx; the lab still only has attackers hit the target). Ability audit (30 trials, 274 pressable abilities, one unit at 6"): 100 raise the damage, the rest need a context the audit lacks (readied focus, a weapon or enemy keyword, engagement) and say "Conditions not met"; no crash.
   Same round, next message ("leave out what is not needed, like Combat Doctrines: only abilities that add damage or help"): `helps`
   (effects: offence keys, `incoming` marks, abilities other than [ASSAULT]; for the target `defend`) decides which "pick one" rules the page
   offers (`LabRuleInfo.choices`), and `actHelps` (buffs / marks on the attacks, mortal wounds, extra shooting) decides which abilities are

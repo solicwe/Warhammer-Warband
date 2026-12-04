@@ -204,6 +204,12 @@ export function DamageLab({ armies, onBack }: Props) {
     if (Object.keys(n).length) rules[armyId] = n; else delete rules[armyId];
     return { ...x, rules };
   });
+  /** Swap sides: the target becomes the only attacker, and the first unit that was attacking becomes the target. */
+  const firstAttacker = armies.flatMap((a) => roots(a).filter((u) => (p.picks[a.id] ?? {})[u.uid]).map((u) => ({ armyId: a.id, uid: u.uid }))).find(() => true);
+  const swap = () => {
+    if (!firstAttacker || !targetUid) return;
+    set({ picks: { [p.targetArmy]: { [targetUid]: true } }, targetArmy: firstAttacker.armyId, targetUid: firstAttacker.uid, army: p.targetArmy });
+  };
   const several = groups.length > 1;
   const aArmy = army(p.army);
   const aFaction = factionOf(aArmy);
@@ -259,6 +265,8 @@ export function DamageLab({ armies, onBack }: Props) {
               extra={<button className="tt2-link" onClick={() => setEditing({ armyId: tArmy!.id, uid: u.uid })} aria-label={`Change ${u.datasheet}`}><Icon name="wargear" size={20} /></button>} />
           ))}
         </Group>
+
+        <div className="tt2-pillrow"><button className="tt2-pill" onClick={swap} disabled={!firstAttacker || !targetUid}>Swap sides: the target attacks</button></div>
 
         <Group label="How">
           <Segmented<LabMode> value={p.mode} onChange={(v) => set({ mode: v })} options={[{ v: 'shoot', label: 'Shoot' }, { v: 'charge', label: 'Charge' }, { v: 'both', label: 'Shoot + charge' }]} />
