@@ -126,6 +126,10 @@ describe('damage lab numbers', () => {
     const withPsyker = run([{ uid: 'k', copies: 1 }, { uid: 's', copies: 1 }]);
     expect(withPsyker.avgPct).toBeGreaterThan(alone.avgPct + 3);
     expect(withPsyker.perAttacker.find((a) => a.name === 'Sorcerer')!.avgPct).toBe(0); // it supports: it does not attack
+    // two detachments at once (2 + 1 DP): the Aura of the second still runs
+    const two = { ...cohort, detachments: ['Warpforged Cabal', 'Sekhetar Cohort'] };
+    const runTwo = (picks: { uid: string; copies: number }[]) => runLab({ ...input({ mode: 'charge', trials: 150 }), groups: [{ name: 'TS', list: two, faction: TS, picks, fire: { s: { support: true } } }], target: { list: marines, faction: SM, uid: 'a' } });
+    expect(runTwo([{ uid: 'k', copies: 1 }, { uid: 's', copies: 1 }]).avgPct).toBeGreaterThan(runTwo([{ uid: 'k', copies: 1 }]).avgPct + 3);
   });
   it('the histogram holds every trial and the spread is ordered', () => {
     const r = runLab(input({ trials: 100 }));
