@@ -70,16 +70,22 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   0% at range: that is the engine, not a bug. A test that compared an Enhancement (+1 S, +1 AP) against Rubric Marines showed no
   change: they have a 5++ and T4, so S6 to S7 and AP-2 to AP-3 change nothing; pick a target with no invulnerable save.
   Same day, third round (owner: "several detachments, points in the roster lists, pick units from many rosters, result at the
-  bottom, round pictures, no 'attack from another army' button; take the detachment system out, it means setting everything
-  again"): the Lab has NO detachment picker: a roster is played with its own `detachments` (all of them). One attacker list with a
-  roster selector; picks are kept per roster (`Prefs.picks[armyId][uid]`), the roster names in the result are made unique with
+  bottom, round pictures, no 'attack from another army' button"; then "take the detachment system out, it means setting everything
+  again"; then, corrected: "no: let me CHOOSE a new detachment, but start from the roster's own" and "tick to select many units
+  instead of one by one"). I first read "take it out" as no picker at all: wrong. What the owner wants: `DetPicker` starts from the
+  roster's own `detachments` (nothing stored in `Prefs.dets` = the roster's), any number can be ticked within the Detachment Points
+  of the battle size (as the army builder does: a pick that does not fit switches to that one alone), "Back to the roster's
+  detachments" resets, and the rule text of each chosen one is under it. Units are ticked (a ChoiceRow box; the copies stepper shows
+  only when ticked); the picks are kept per roster (`Prefs.picks[armyId][uid]`) and the roster names in the result are made unique with
   `tagOf` (two rosters may share a name: the points tell them apart). Auras that need a unit near (Sekhetar Cohort: a THOUSAND SONS
   PSYKER within 12" gives the Robots +1 WS) work, because the units of one roster stand on the same arc a few inches apart: a Psyker
-  picked with `support` (does not attack) lifted four Robots from 33% to 45% in charge mode (test). That is why no manual "+1 / -1 /
-  re-roll" buff list was built: it would be a second rules system next to the real one. Traps: the oval pictures were the result
-  rows (`.lab-row span { flex: 1 }` also hit the portrait `<span>`: select `:not(.portrait)`); an attacker off the middle of the arc
-  had only a corner model in range because its grid was not turned: `faceTarget` turns each formation to face the target. When the
-  distance equals a weapon's range only the front rank reaches, so a result at exactly that distance is a knife edge.
+  picked with `support` (does not attack) lifted four Robots from 33% to 45% in charge mode, also with two detachments at once
+  (test). That is why no manual "+1 / -1 / re-roll" buff list was built: it would be a second rules system next to the real one.
+  Traps: the oval pictures were the result rows (`.lab-row span { flex: 1 }` also hit the portrait `<span>`: select
+  `:not(.portrait)`); an attacker off the middle of the arc had only a corner model in range because its grid was not turned:
+  `faceTarget` turns each formation to face the target. When the distance equals a weapon's range only the front rank reaches, so a
+  result at exactly that distance is a knife edge. Not done (owner's "model" may have meant this): choosing which MODELS of a unit
+  attack (`buildShootPools` takes `models`); only whole units and their weapons are chosen.
 - Tabletop companion (rewritten 1 Dec 2026, owner: the old one "looked too AI", scoring unchecked, lost on exit): a flat list-row
   design (`.tt2-*`), setup in five pages, one page per turn. VP are entries of one ledger (`tabletop/model.ts`, `tally`), never a
   typed total: the limits are the Mission Deck's (`MISSIONS.vpCaps`: 45/45, 15 a round each, 20 per Fixed card, a card's own
