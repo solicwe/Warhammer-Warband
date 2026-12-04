@@ -17,6 +17,7 @@ export const KEYS = {
   liveMap: 'live-map-on',
   fastShooting: 'fast-shooting',
   battleLogs: 'w40k11-battle-logs',
+  lab: 'w40k11-lab',
 } as const;
 
 // Ensure any legacy campaign keys are permanently purged from device storage

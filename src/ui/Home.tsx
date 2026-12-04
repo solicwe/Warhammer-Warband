@@ -23,6 +23,7 @@ interface Props {
   onImportArmies?: (armies: Army[]) => void;
   onBattle: () => void;
   onTabletop: () => void;
+  onLab: () => void;
   onLogs: () => void;
   onContinue: () => void;
   onAbandon: () => void;
@@ -64,6 +65,7 @@ export function Home({
   onDelete,
   onBattle,
   onTabletop,
+  onLab,
   onLogs,
   onContinue,
   onAbandon,
@@ -123,6 +125,10 @@ export function Home({
             <button className="mode-btn-sub" onClick={onLogs} title="Past battle history and replays">
               <Icon name="history" size={18} />
               <span className="mode-sub-label">HISTORY</span>
+            </button>
+            <button className="mode-btn-sub mode-btn-lab" onClick={onLab} title="Put a unit of your roster in front of any number of units and see the damage as a percentage">
+              <Icon name="target" size={18} />
+              <span className="mode-sub-label">DAMAGE LAB</span>
             </button>
           </nav>
         </div>
