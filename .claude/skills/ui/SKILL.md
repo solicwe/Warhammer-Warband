@@ -53,13 +53,23 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 - The Test range (`TEST_RANGE` in `config.ts`) is a layout outside `LAYOUTS` with its own `table` size (24 x 30). Anything that looks a layout up by id
   must use `layoutById`, not `LAYOUTS.find`; the board and the load-time clamp in `game.ts` skip the 44 x 60 minimum only for it.
 - Damage Lab (owner, 4 Dec 2026, "put units against one unit, show damage in %, kills, with enhancements and re-rolls, synced with
-  the roster"): `labState` builds a flat empty table (no terrain, no objectives) with the target and the attackers (a copy of the roster
+  the roster"): `groupState` builds a flat empty table (no terrain, no objectives) with the target and the attackers (a copy of the roster
   units with their joiners, Reserves and transport flags removed) on an arc `distance` inches (edge to edge) from it; `playTrial` plays
   the real calls a bot game uses (`autoSelectToShoot` + `autoShoot`, a charge with `autoCharge` + `autoPileMove`, `buildFightPools` +
-  `startAttack` + `resolveAll`) on a copy of that state with its own dice seed. Do not replace it by a formula: the roster's detachment,
+  `startAttack`, stepped to the end) on a copy of that state with its own dice seed. Do not replace it by a formula: the roster's detachment,
   Enhancements and re-rolls only run through the engine. Traps seen: terrain on the table (the central ruin hid the target: no weapon
   was in range), a unit's centre placed `distance` away (its front models ended 4" nearer or further: place by the gap), Marines beat
   the plain expected-damage formula because Oath of Moment re-rolls are picked by the bot (the test compares Orks instead).
+  Later the same day (owner: "wargear stays as the roster has it; I want to pick which weapons fire and see the % of each, to know
+  how much is enough"): attackers come from several rosters (`LabGroup[]`, one game state per roster, the target's wounds carried
+  from one to the next), and `LabGroup.fire` (`LabFire`: `off`, `profile`, `melee`, by the roster uid) is passed to
+  `buildShootPools` (`skipWeapons`, `profile`) and `buildFightPools` (`weapon`, `profile`). The per-weapon % is not a field of the
+  engine: `resolveTracked` steps the attack with `stepAttack` and gives each step's lost wounds to the pool being rolled (the
+  shoot call is `startShoot`, the same steps as `autoShoot` up to the dice). `unitWeapons` lists a unit's weapons from `buildUnits`.
+  The size / wargear / Enhancement editor is kept but folded away under the weapons. A model fights with ONE melee weapon (04.01), so
+  the melee choice is a radio, not a tick list. Pistols marked close-quarters show 0% at range: that is the engine, not a bug.
+  A test that compared an Enhancement (+1 S, +1 AP) against Rubric Marines showed no change: they have a 5++ and T4, so S6 to S7
+  and AP-2 to AP-3 change nothing; pick a target with no invulnerable save when testing a bonus.
 - Tabletop companion (rewritten 1 Dec 2026, owner: the old one "looked too AI", scoring unchecked, lost on exit): a flat list-row
   design (`.tt2-*`), setup in five pages, one page per turn. VP are entries of one ledger (`tabletop/model.ts`, `tally`), never a
   typed total: the limits are the Mission Deck's (`MISSIONS.vpCaps`: 45/45, 15 a round each, 20 per Fixed card, a card's own
