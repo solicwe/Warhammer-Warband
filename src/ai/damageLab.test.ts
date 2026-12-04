@@ -131,6 +131,18 @@ describe('damage lab numbers', () => {
     const runTwo = (picks: { uid: string; copies: number }[]) => runLab({ ...input({ mode: 'charge', trials: 150 }), groups: [{ name: 'TS', list: two, faction: TS, picks, fire: { s: { support: true } } }], target: { list: marines, faction: SM, uid: 'a' } });
     expect(runTwo([{ uid: 'k', copies: 1 }, { uid: 's', copies: 1 }]).avgPct).toBeGreaterThan(runTwo([{ uid: 'k', copies: 1 }]).avgPct + 3);
   });
+  it('rounds: the same unit acts again each round and the target stays as the round before left it', () => {
+    const picks = [{ uid: 'h', copies: 1 }];
+    const g = (round: number) => ({ name: 'Marines', list: marines, faction: SM, picks, round });
+    const one = runLab({ ...input({ trials: 120, distance: 18 }, picks), groups: [g(0)] });
+    const two = runLab({ ...input({ trials: 120, distance: 18 }, picks), groups: [g(0), g(1)] });
+    expect(two.rounds.map((r) => r.round)).toEqual([0, 1]);
+    expect(two.rounds[1].avgPct).toBeGreaterThan(two.rounds[0].avgPct); // more damage after the second round
+    expect(two.avgPct).toBeCloseTo(two.rounds[1].avgPct, 5); // the result is the state after the last round
+    expect(two.rounds[1].avgPct).toBeLessThan(2 * one.avgPct); // not simply double: what is dead cannot die again
+    expect(two.perAttacker.map((a) => a.round)).toEqual([0, 1]);
+    expect(one.rounds.length).toBe(1);
+  });
   it('the histogram holds every trial and the spread is ordered', () => {
     const r = runLab(input({ trials: 100 }));
     expect(r.histogram.reduce((a, b) => a + b, 0)).toBe(100);
