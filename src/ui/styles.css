@@ -2871,4 +2871,6 @@ div.tt2-radio { cursor: default; }
 .lab-armies span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lab-armies b { min-width: 20px; padding: 1px 6px; border-radius: 10px; background: var(--accent); color: var(--bg); font: 700 12px var(--font-cond); text-align: center; }
 .lab-opts { padding-left: 6px; }
-.lab .tt2-pill { min-height: 40px; font-size: 13px; }
+.lab .tt2-pill { min-height: 40px; }
+.lab .tt2-pillrow { justify-content: center; }
+.lab .tt2-pill { flex: none; width: 56px; min-height: 40px; }
