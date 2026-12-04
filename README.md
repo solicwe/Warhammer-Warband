@@ -45,16 +45,19 @@ entry in a log with the official limits applied (45 VP primary, 45 VP secondary,
 Fixed card, 10 VP Battle Ready), so an entry can be taken back later. The match is saved after every change: close it and
 open Tabletop again to carry on.
 
-**Damage Lab.** Put one unit of a roster in front of any units of any rosters (even two factions) and see what they do to
-it: damage as a percentage of its wounds, models killed, the chance to wipe it out, the spread and what each attacker
-added, weapon by weapon (the result is at the bottom). Rosters are listed with their points, units are ticked, and each
-roster is played as built (its detachments, wargear, Enhancements); its detachments can be changed for the test, one or
-several within the Detachment Points, and Auras that need a unit nearby work too. Choose Shoot, Charge
+**Damage Lab.** Tick the units that attack (from any rosters, even two factions), then pick one unit of a roster as the
+target, and see what they do to it: damage as a percentage of its wounds, models killed, the chance to wipe it out, the
+spread and what each attacker added, weapon by weapon (the result is at the bottom). Rosters are listed with their points, and each
+roster is played as built (its detachments, size, wargear, Enhancements: the wargear cannot be changed here); its detachments can be
+changed for the test, one or several within the Detachment Points, and Auras that need a unit nearby work too. Choose Shoot, Charge
 or both, the distance, cover, and whether the bot's stratagems and Command Re-rolls are on. Tap a unit's gun icon to
-choose which of its weapons fire (and which profile, for example supercharge, or which melee weapon), to mark a unit that
-only supports (a Psyker next to Sekhetar Robots) and to watch the percentage each weapon takes off the target. Size,
-wargear and Enhancement can be changed for the test without touching the roster. It plays the real attack sequence a
-hundred (or four hundred) times. Start it from Home, DAMAGE LAB.
+tick which of its weapons fire (and which profile, for example supercharge, or which melee weapon), to mark a unit that
+only supports (a Psyker next to Sekhetar Robots) and to watch the percentage each weapon takes off the target; the sheet also lets a
+unit take another Enhancement for the test. The army rules of every faction run as the bot plays them (an Oath of Moment target,
+WAAAGH!, Combat Doctrines, Orders, Plagues, Shadow in the Warp ...), for the attackers and for the target; the page shows what was
+decided, lets you pick the "pick one" rules yourself, or switch the army rules off. A Thousand Sons roster lets you tick which
+Rituals its Psykers attempt (and Channel the Warp): each attempt is rolled like in a game, and a Doombolt shows as its own
+line in the result. It plays the real attack sequence a hundred (or four hundred) times. Start it from Home, DAMAGE LAB.
 
 Which rules run, faction by faction: [docs/RULES_STATUS.md](docs/RULES_STATUS.md). Known gaps:
 [docs/05-tech-debt.md](docs/05-tech-debt.md).

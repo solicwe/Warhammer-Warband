@@ -191,8 +191,13 @@ setEndOfTurnDiscardHook((s, p) => s.players[p].secMode !== 'tactical' || s.botIg
 
 export function botCommand(s: GameState) {
   for (const t of s.shockTests) if (t.passed === null) rollBattleShock(s, t.unitId, wantsBravery(s, unitById(s, t.unitId)));
-  const p = s.active;
-  botManageCards(s, p);
+  botManageCards(s, s.active);
+  botCommandChoices(s, s.active);
+  endPhase(s);
+}
+
+/** What the bot decides in its Command phase for the army rules and abilities (Oath of Moment, Waaagh!, doctrines, Orders, stratagems ...), without ending the phase. The Damage Lab uses it too. */
+export function botCommandChoices(s: GameState, p: PlayerId) {
   const P = s.players[p];
   const mine = boardUnits(s, p);
   const enemies = boardUnits(s, other(p));
@@ -261,7 +266,6 @@ export function botCommand(s: GameState) {
       }
     }
   }
-  endPhase(s);
 }
 
 /** Combat Doctrines and other "pick one" detachment rules: shoot on the move early, charge once the armies meet. */

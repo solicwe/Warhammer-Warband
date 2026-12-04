@@ -155,6 +155,7 @@ Made in conversation, so they are not all visible in the code. A change that wou
 - **Big games must not freeze**: the bot's quick planning on big boards and the worker fallback stay.
 - **The bot plans by counts, not by the clock** (20 Nov 2026): a move weighs at most 7 aims (5 on a big board), an arrival 3 spots, so the same game gives the same moves on any machine. Only the app's look-ahead keeps a time budget.
 - **Tabletop companion scores from one ledger, saved, plain** (owner, 1 Dec 2026): VP are entries with the Mission Deck limits applied (never a typed total), the Primary rows come from the mission data the engine uses, the match is saved after every change and resumes from Home, and the look is flat list rows (the "Tabletop Battle" app style), not gradient cards.
+- **Damage Lab** (owner, 4 Dec 2026): attackers are TICKED (no counters, no rounds), Attackers come before Target, the result is at the bottom; a roster's wargear and size are never edited in the lab (the roster's own, only the weapons that fire are ticked); the army rules of every faction run in it (the bot's Command-phase choices, selectable where a player chooses, Thousand Sons Rituals ticked). Detail: the `ui` skill.
 - No emoji anywhere; replies in Thai.
 
 When the owner makes a new decision of this kind, add it here in the same change.
