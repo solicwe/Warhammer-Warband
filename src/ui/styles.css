@@ -2816,7 +2816,9 @@ div.tt2-radio { cursor: default; }
 .tt2-sheet-body { min-height: 0; flex: 1 1 auto; overflow-y: scroll; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; touch-action: pan-y; }
 
 /* Damage Lab: the result card on top of the setup rows */
-.lab-bar-pct { font: 700 20px var(--font-cond); color: var(--accent); padding-right: 8px; }
+.lab-bar-pct { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; padding-right: 8px; }
+.lab-bar-pct b { font: 700 20px var(--font-cond); color: var(--accent); }
+.lab-bar-pct small { font-size: 10px; color: var(--text-3); text-transform: none; letter-spacing: 0; }
 .lab-result { border: 1px solid var(--line-2); border-radius: var(--tt-r); background: var(--surface); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
 .lab-head { display: flex; gap: 6px; }
 .lab-big { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 2px; border-radius: var(--tt-r); background: var(--accent-soft); }
@@ -2839,10 +2841,6 @@ div.tt2-radio { cursor: default; }
 
 .tt2-srow-lead { flex: none; display: inline-flex; margin-right: 10px; }
 .tt2-srow-main { gap: 0; }
-.lab-target { display: flex; align-items: center; gap: 10px; }
-.lab-target > span:not(.portrait) { display: flex; flex-direction: column; }
-.lab-target b { font: 700 17px var(--font-cond); letter-spacing: 0.03em; text-transform: uppercase; }
-.lab-target small { font-size: 12px; color: var(--text-3); }
 .lab-row { align-items: center; }
 .tt2-srow-main .tt2-srow-text, .tt2-srow > .tt2-srow-text { flex: 1; min-width: 0; text-align: left; }
 .lab-det { margin: 0 0 4px; font-size: 13px; }
@@ -2853,7 +2851,10 @@ div.tt2-radio { cursor: default; }
 
 .lab-wtotal { font-size: 13px; color: var(--text-2); }
 .lab-wtotal b { font: 700 20px var(--font-cond); color: var(--accent); margin-right: 4px; }
-.lab-wpct { font: 700 15px var(--font-cond); color: var(--accent); padding: 0 8px; white-space: nowrap; }
+.lab-wpct { font: 700 15px var(--font-cond); color: var(--accent); padding: 0 8px; white-space: nowrap; width: 64px; flex: none; text-align: right; align-self: center; }
+.lab-wpct.off { color: var(--text-3); font-weight: 400; }
+.lab-wh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.lab-wh small { font: 400 11px var(--font-ui); color: var(--text-3); text-transform: none; letter-spacing: 0; }
 .lab-wchips { padding: 4px 0 2px 12px; }
 .lab-wrow { display: flex; align-items: baseline; gap: 8px; padding: 1px 2px 1px 40px; font-size: 12.5px; color: var(--text-2); }
 .lab-wrow span { flex: 1; min-width: 0; }

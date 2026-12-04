@@ -107,6 +107,23 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   WAAAGH!, TS Rituals: Doombolt +6 pts of the target's wounds). Limits: army rules are decided once per test (dice-dependent
   Command-phase results are not re-rolled per trial); only Rituals are rolled per trial; a roster used as both attacker and target
   shares one set of picks. When a `Prefs` field is added, add it to the `key` of the effect or the result will not refresh.
+  Seventh round (owner: remove "Tick every unit", "Clear this army" and the word "ticked"; no Channel the Warp, "full / not full" instead;
+  abilities must be pressable; no Charge / Several armies / No Command points notes; the result is a summary of the ATTACKERS only, no
+  target block, "if I want the other side I swap it myself"; the percent that pops up when a box is ticked makes the button jump and
+  nobody knows which percent it is): the Rituals picked now use `manifestRitual` (always manifests, no dice, no Perils): Not full = the
+  normal effect (`wc`), Full = the stronger one (`strong`, the 10+ / 11+ / 12+ line); this is my reading of "full": confirm with the
+  owner. Left to the bot the Rituals still roll. Abilities: `pressableActs` (the buttons of a unit whatever the phase, moves left out) fills
+  `LabAttacker.acts`; `LabFire.use` holds the keys ticked; `pressAbilities` plays them with `useAct` before the roster attacks (fight-timed
+  ones in the Fight pass), a boost on a supporting unit too. An unticked ability is still used when the bot would (`autoSelectToShoot`
+  keeps its `botShootActs` / `botUseActs`); the sheet says so. No swap button was built (the lab only ever has attackers hit the target).
+  Same round, next message ("leave out what is not needed, like Combat Doctrines: only abilities that add damage or help"): `helps`
+  (effects: offence keys, `incoming` marks, abilities other than [ASSAULT]; for the target `defend`) decides which "pick one" rules the page
+  offers (`LabRuleInfo.choices`), and `actHelps` (buffs / marks on the attacks, mortal wounds, extra shooting) decides which abilities are
+  listed (`LabAttacker.acts`); both are in `damageLab.ts`. The "Decided for the test" line was dropped from the page (`LabRuleInfo.log` stays
+  for tests). A rule that is hidden still runs (the bot picks). If an ability or rule that should show is missing, add its effect key to
+  `OFFENCE` / `DAMAGE_ACTIONS` rather than listing everything again.
+  UX trap: `ChoiceRow`'s `extra` slot only drew the percent when a weapon was on, so the row's box moved; the slot is now always there
+  (`.lab-wpct`, 64px wide, "-" when off) with a "% of target's wounds" column head, and the bar number says "of the wounds".
 - Tabletop companion (rewritten 1 Dec 2026, owner: the old one "looked too AI", scoring unchecked, lost on exit): a flat list-row
   design (`.tt2-*`), setup in five pages, one page per turn. VP are entries of one ledger (`tabletop/model.ts`, `tally`), never a
   typed total: the limits are the Mission Deck's (`MISSIONS.vpCaps`: 45/45, 15 a round each, 20 per Fixed card, a card's own

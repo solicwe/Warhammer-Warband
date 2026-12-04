@@ -10,9 +10,10 @@ import { groupOf, groupRoot } from '../engine/armyGroups';
 import { buildUnits, newUid } from '../engine/army';
 import { autoCharge, autoPileMove, createGame, formationAt, listDisposition, placeUnit } from '../engine/game';
 import { alive, lastRound, unitById, unitDistance } from '../engine/state';
-import { unitSelected } from '../rules-engine/activations';
+import { actTargets, bestTarget, pressableActs, unitSelected, useAct, type ActDef, type ActSpec, type Action } from '../rules-engine/activations';
+import type { Effect } from '../rules-engine/effects';
 import { detChoices, pickDetChoice } from '../rules-engine/detachments';
-import { attemptRitual, casters, endRituals, ritualsLeft, ritualTargets, RITUALS } from '../factions/rituals';
+import { casters, endRituals, manifestRitual, ritualsLeft, ritualTargets, RITUALS } from '../factions/rituals';
 import { autoSelectToShoot } from './autoPlay';
 import type { ArmyList, ArmyUnitEntry, FactionData, GameState, ModelState, PlayerId, UnitState, WeaponProfileData } from '../engine/types';
 
@@ -28,6 +29,8 @@ export interface LabFire {
   support?: boolean;
   /** the profile fired of a weapon that has several (Supercharge, strike or sweep), by weapon name: the index in its profiles */
   profile?: Record<string, number>;
+  /** abilities pressed for the test, by key (`ActDef.key`): a once-per-battle boost of a Sorcerer, a Captain's Finest Hour; the rest are left to the bot */
+  use?: string[];
 }
 /** What a player picks in the army rules of a roster for the test: whatever is not set is decided by the bot, as it does on automatic rules. */
 export interface LabRules {
@@ -35,14 +38,14 @@ export interface LabRules {
   off?: boolean;
   /** "pick one" rules (Combat Doctrines, Mission Tactics, a Plague ...) by rule name: the options chosen */
   picks?: Record<string, string[]>;
-  /** Thousand Sons: the Rituals attempted at the start of the Shooting phase, by id in this order; not set = the bot decides */
+  /** Thousand Sons: the Rituals that manifest at the start of the Shooting phase, by id in this order (one per Psyker); not set = the bot decides and rolls */
   rituals?: string[];
-  /** Thousand Sons: the Rituals Channel the Warp (a third die, and a double costs the caster's unit mortal wounds) */
-  channel?: boolean;
+  /** Thousand Sons: the Rituals picked take effect at their stronger result (10+, 11+, 12+) instead of the normal one; they always manifest */
+  full?: boolean;
 }
 /** What the roster's army rules offer to pick, and what the bot did with the rest (read from the table before the test starts). */
 export interface LabRuleInfo {
-  choices: { rule: string; pick: number; options: { id: string; name: string; text: string; why: string | null }[] }[];
+  choices: { rule: string; /** what the rule's choice is called (Kindred Sorcery for the rule Grand Coven) */ label: string; pick: number; options: { id: string; name: string; text: string; why: string | null }[] }[];
   /** Rituals that can be aimed at an enemy unit, when the roster has a Psyker that casts them */
   rituals: { id: string; name: string; text: string }[];
   /** what the bot decided in the Command phase (Oath of Moment target, WAAAGH!, doctrines, Orders ...) */
@@ -91,7 +94,6 @@ export interface LabResult {
   /** trials that left the target with 0-10%, 10-20% ... 90-100% of its wounds lost; the last also holds 100% */
   histogram: number[];
   perAttacker: LabAttackerResult[];
-  notes: string[];
 }
 
 /** What `autoShoot` does up to the dice: the bot's stratagem for the attack, the pools, the start of the attack. False when nothing can fire. */
@@ -153,7 +155,9 @@ export function unitWeapons(list: ArmyList, faction: FactionData, uid: string): 
   return [...out.values()];
 }
 
-export interface LabAttacker { id: string; name: string; army: string; copy: number; /** the unit's uid in its roster */ src: string; fire?: LabFire }
+/** An ability a player presses (the page lists them for each attacker). */
+export interface LabAbility { key: string; name: string; label: string; /** once per battle / round / turn */ limit?: string; /** used in the Fight phase (else before it shoots) */ fight: boolean; /** why it does nothing at this distance, when known */ why: string | null }
+export interface LabAttacker { id: string; name: string; army: string; copy: number; /** the unit's uid in its roster */ src: string; fire?: LabFire; acts: LabAbility[] }
 /** One game state per roster of attackers, each with the target and that roster's attackers laid out on a flat, empty table. Every trial starts from copies of them. */
 export interface LabBase { groups: { s: GameState; attackers: LabAttacker[]; rules: LabRuleInfo; use: LabRules }[]; targetId: string; targetRules: LabRuleInfo }
 
@@ -189,7 +193,7 @@ function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: La
   const step = mine.length > 1 ? Math.min(8 / R0, (Math.PI * 2) / mine.length) : 0;
   mine.forEach((u, i) => {
     const root = roots.find((r) => `p0-${r.uid}` === u.id);
-    attackers.push({ id: u.id, name: root?.name ?? u.name, army: g.name, copy: root?.copy ?? 1, src: root?.src ?? '', fire: g.fire?.[root?.src ?? ''] });
+    attackers.push({ id: u.id, name: root?.name ?? u.name, army: g.name, copy: root?.copy ?? 1, src: root?.src ?? '', fire: g.fire?.[root?.src ?? ''], acts: [] });
     const ang = Math.PI / 2 + (i - (mine.length - 1) / 2) * step;
     const at = (d: number) => ({ x: RANGE_TABLE.x + Math.cos(ang) * d, y: RANGE_TABLE.y + Math.sin(ang) * d });
     // the unit's front rank faces the target (a grid left as it is would give an off-centre unit one corner model in range)
@@ -205,17 +209,58 @@ function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: La
   });
   if (input.cover) T.buffs.push({ kind: 'cover', until: 'phase' } as never);
   // the army rules of both rosters, once the units stand where they will fight (an Oath of Moment target is chosen by what is near)
-  const rules = armyRules(s, 0, g.rules);
-  const targetRules = armyRules(s, 1, input.target.rules);
+  const rules = armyRules(s, 0, g.rules, 'attack');
+  const targetRules = armyRules(s, 1, input.target.rules, 'defend');
+  for (const a of attackers) a.acts = abilitiesOf(s, unitById(s, a.id));
   return { s, attackers, targetId: T.id, rules, targetRules };
+}
+
+const FIGHT_TIMED = ['selectedToFight', 'fightStartButton', 'fightEndButton', 'opponentFightEnd'];
+const fightTimed = (d: ActDef) => FIGHT_TIMED.includes(d.spec.when);
+/** The buttons a unit has (once-per-battle boosts and the like), as the sheet lists them. */
+function abilitiesOf(s: GameState, u: UnitState): LabAbility[] {
+  return pressableActs(s, u).filter((d) => actHelps(d.spec)).map((d) => ({
+    key: d.key, name: d.name, label: d.spec.label ?? '', limit: d.spec.limit, fight: fightTimed(d),
+    why: !fightTimed(d) && d.spec.target && d.spec.target.side !== 'self' && !actTargets(s, d).length ? 'No target in range at this distance' : null,
+  }));
+}
+
+/** Presses the abilities the test asks for, as a player would before the unit attacks (fight ones in the Fight phase, the others before the first attack). */
+function pressAbilities(s: GameState, a: LabAttacker, kind: 'shoot' | 'fight', done: Set<string>) {
+  if (!a.fire?.use?.length) return;
+  const u = unitById(s, a.id);
+  for (const def of pressableActs(s, u)) {
+    const k = `${a.id}|${def.key}`;
+    if (!a.fire.use.includes(def.key) || done.has(k) || (fightTimed(def) && kind === 'shoot')) continue;
+    done.add(k);
+    const t = def.spec.target;
+    useAct(s, def, t && t.side !== 'self' && !t.each ? bestTarget(s, def, actTargets(s, def)) : undefined);
+  }
+}
+
+const OFFENCE: (keyof Effect)[] = ['hit', 'wound', 'ap', 'strength', 'attacks', 'damage', 'critWoundAp', 'critWoundApSet', 'skill', 'skillSet', 'rapidFireAttacks', 'reroll', 'critHitOn',
+  'ignoreHitMods', 'ignoreWoundMods', 'rapidFireFullRange', 'mortalPerWound', 'killDemiseOn', 'halfRangeAlways', 'attacksPerEmbarked'];
+/** Does the effect add damage or help the attack (or, for the target, soften it)? Movement, charge and the like do not count; [ASSAULT] needs an Advance, which the lab never makes. */
+function helps(e: Effect, side: 'attack' | 'defend'): boolean {
+  if (side === 'defend') return !!e.defend;
+  return !!e.incoming || OFFENCE.some((k) => e[k] !== undefined && e[k] !== 0 && e[k] !== false) || !!e.abilities?.some((a) => a !== 'assault');
+}
+const DAMAGE_ACTIONS: (keyof Action)[] = ['mortals', 'mortalsVehicle', 'mortalsMV', 'mortalRoll', 'mortalsTable', 'shockMortals', 'ldFailMortals', 'explodeModels', 'thundershock', 'splashMortals', 'buffRoll',
+  'attacksPerEnemyNear', 'attackMod', 'setOath', 'shootWith', 'shootFrom', 'solarPulse'];
+/** An ability that adds damage or helps the attack: a buff or mark on the attacks, mortal wounds, extra shooting. */
+function actHelps(spec: ActSpec): boolean {
+  const list = (a: Action[] | undefined) => a ?? [];
+  const all = [...list(spec.do), ...list(spec.each?.do), ...list(spec.pass), ...list(spec.fail), ...(spec.table ?? []).flatMap((r) => r.do)];
+  return all.some((a) => DAMAGE_ACTIONS.some((k) => a[k] !== undefined && a[k] !== false) || [...(a.buff ?? []), ...(a.buffNear?.effects ?? []), ...(a.shockFail ?? []), ...(a.ldFail ?? [])].some((e) => helps(e, 'attack')) || !!a.incoming);
 }
 
 /** What the army rules of player p offer to pick, then what is picked: the picks first, the bot decides the rest as it does in its Command phase
  *  (Oath of Moment, WAAAGH!, doctrines, Orders, abilities). Played once on the table the trials start from. */
-function armyRules(s: GameState, p: PlayerId, use: LabRules | undefined): LabRuleInfo {
+function armyRules(s: GameState, p: PlayerId, use: LabRules | undefined, side: 'attack' | 'defend'): LabRuleInfo {
   const keep = { phase: s.phase, active: s.active };
   s.phase = 'command'; s.active = p;
-  const choices = detChoices(s, p).filter((c) => c.open).map((c) => ({ rule: c.rule, pick: c.choice.pick ?? 1, options: c.options.map(({ o, why }) => ({ id: o.id, name: o.name, text: o.text, why })) }));
+  // only the rules whose options add damage or help the attacks (for the target: soften them); doctrines about moving are not shown
+  const choices = detChoices(s, p).filter((c) => c.open && c.options.some(({ o }) => o.effects.some((e) => helps(e, side)))).map((c) => ({ rule: c.rule, label: c.choice.name || c.rule, pick: c.choice.pick ?? 1, options: c.options.map(({ o, why }) => ({ id: o.id, name: o.name, text: o.text, why })) }));
   const rituals = casters(s, p).length ? RITUALS.filter((r) => r.side === 'enemy').map(({ id, name, text }) => ({ id, name, text })) : [];
   const from = s.log.length;
   if (!use?.off) {
@@ -227,7 +272,7 @@ function armyRules(s: GameState, p: PlayerId, use: LabRules | undefined): LabRul
   return { choices, rituals, log };
 }
 
-/** Rituals at the start of the Shooting phase: the ones picked, each by the first caster that can reach the target (a failed one by the next), or the bot's own choice. */
+/** Rituals at the start of the Shooting phase: the ones picked manifest (each by the first caster that can reach the target, normal or full), or the bot's own choice, rolled. */
 function castRituals(s: GameState, use: LabRules, targetId: string, target: () => UnitState, credit: (unitId: string, what: string, lost: number, killed: number) => void) {
   const keep = { phase: s.phase, active: s.active };
   s.phase = 'shooting'; s.active = 0;
@@ -244,9 +289,9 @@ function castRituals(s: GameState, use: LabRules, targetId: string, target: () =
       for (const c of casters(s, 0)) {
         if (!ritualsLeft(s, 0, c).some((x) => x.id === id) || !ritualTargets(s, c, r).some((u) => u.id === targetId)) continue;
         const w0 = woundsLeft(target()), m0 = alive(target()).length;
-        const res = attemptRitual(s, 0, c.model.id, id, targetId, { channel: !!use.channel });
+        if (manifestRitual(s, 0, c.model.id, id, targetId, !!use.full)) continue;
         credit(c.unit.id, `${r.name} (Ritual)`, w0 - woundsLeft(target()), m0 - alive(target()).length);
-        if (res.out?.manifested) break;
+        break;
       }
     }
   }
@@ -321,6 +366,7 @@ export function playTrial(base: LabBase, mode: LabMode, seed: number): TrialResu
   const first: number[] = []; // where each roster's attackers start in `all`
   base.groups.forEach((g, gi) => { first[gi] = gi ? first[gi - 1] + base.groups[gi - 1].attackers.length : 0; });
   const cast = new Set<number>();
+  const pressed = new Set<string>();
   const pass = (kind: 'shoot' | 'fight') => {
     let at = 0;
     states.forEach((s, gi) => {
@@ -338,6 +384,8 @@ export function playTrial(base: LabBase, mode: LabMode, seed: number): TrialResu
       }
       s.phase = kind === 'shoot' ? 'shooting' : 'fight';
       if (kind === 'fight' && alive(T(gi)).length) engage(s, base.groups[gi].attackers, base.targetId, true);
+      // abilities first, all of the roster's (a supporting unit's boost is on before the others attack)
+      for (const a of base.groups[gi].attackers) pressAbilities(s, a, kind, pressed);
       base.groups[gi].attackers.forEach((a) => {
         const idx = at++;
         if (!alive(T(gi)).length || a.fire?.support) return;
@@ -395,16 +443,12 @@ export function summarize(input: LabInput, base: LabBase, runs: TrialResult[]): 
       for (const w of weapons) { const e = existing.weapons.find((x) => x.name === w.name); if (e) { e.avgPct += w.avgPct; e.avgKilled += w.avgKilled; } else existing.weapons.push(w); }
     } else perAttacker.push({ name: a.name, army: a.army, copies: 1, avgPct, avgKilled, weapons });
   });
-  const notes: string[] = [];
-  if (input.mode !== 'shoot') notes.push('Charge: every attacker is set round the target and piles in; the target does not hit back.');
-  if (base.groups.length > 1) notes.push('Several armies: each plays by its own detachment and rules, shooting in the order listed; what one takes off the target the next finds gone.');
-  if (!input.stratagems) notes.push('No Command points: no stratagems or Command Re-rolls are used.');
   return {
     trials: runs.length, targetName: T.name, targetModels: T.models.length, targetWounds: W,
     avgPct: pcts.reduce((a, b) => a + b, 0) / n, medianPct: pct(pcts, 0.5), p10Pct: pct(pcts, 0.1), p90Pct: pct(pcts, 0.9),
     avgKilled: killed.reduce((a, b) => a + b, 0) / n,
     pWipe: pcts.filter((p) => p >= 99.99).length / n,
-    histogram, perAttacker, notes,
+    histogram, perAttacker,
   };
 }
 

@@ -146,9 +146,21 @@ describe('damage lab numbers', () => {
     // Destiny's Ruin helps the guns instead of hurting by itself
     const ruin = run({ rituals: ['destinys-ruin'] });
     expect(ruin.avgPct).toBeGreaterThan(none.avgPct);
+    // Full: the stronger result (Doombolt D3+3 instead of D3), and no dice: it always manifests
+    const full = run({ rituals: ['doombolt'], full: true });
+    expect(full.avgPct).toBeGreaterThan(bolt.avgPct + 3);
     // the bot's own choice (nothing picked) also casts
     expect(run().avgPct).toBeGreaterThan(none.avgPct + 2);
     expect(labBase(input({ groups: [{ name: 'TS', list: cabal, faction: TS, picks: [{ uid: 'a', copies: 1 }] }] })).groups[0].rules.rituals.map((r) => r.id)).toEqual(expect.arrayContaining(['doombolt', 'twist-of-fate', 'destinys-ruin']));
+  });
+  it('an ability can be pressed for the test: a Sorcerer\'s once-per-battle Twisted Sorceries adds +3 S and +3 A to its psychic weapon', () => {
+    const cabal: ArmyList = { name: 'TS', factionId: 'TS', battleSize: 'strike-force', detachments: ['Warpforged Cabal'], units: [{ uid: 'o', datasheet: 'Sorcerer', models: 1, pts: 100 }] };
+    const base = labBase({ ...input({ distance: 12 }), groups: [{ name: 'TS', list: cabal, faction: TS, picks: [{ uid: 'o', copies: 1 }] }] });
+    const acts = base.groups[0].attackers[0].acts;
+    const key = acts.find((a) => a.name.startsWith('Twisted Sorceries') && !a.fight)!.key;
+    expect(acts.find((a) => a.key === key)!.limit).toBe('battle');
+    const run = (use?: string[]) => runLab({ ...input({ distance: 12, trials: 200 }), groups: [{ name: 'TS', list: cabal, faction: TS, picks: [{ uid: 'o', copies: 1 }], fire: use ? { o: { use } } : undefined, rules: { off: true } }], target: { list: marines, faction: SM, uid: 'i' } });
+    expect(run([key]).avgPct).toBeGreaterThan(run().avgPct * 1.5);
   });
   it('army rules of any faction run: WAAAGH! is called for the Orks (and helps an Ork target), a doctrine can be picked, Orders are issued', () => {
     const orks: ArmyList = { name: 'ORK', factionId: 'ORK', battleSize: 'strike-force', detachments: [], units: [{ uid: 'b', datasheet: 'Boyz', models: 20, pts: 160 }] };
@@ -158,7 +170,11 @@ describe('damage lab numbers', () => {
     expect(shoot().avgPct).toBeLessThan(shoot({ off: true }).avgPct - 2); // the riled Orks have a 5+ invulnerable save
     const picked = labBase(input({ groups: [{ name: 'Marines', list: marines, faction: SM, picks: [{ uid: 'i', copies: 1 }], rules: { picks: { 'Combat Doctrines': ['devastator'] } } }] }));
     expect(picked.groups[0].rules.log.join(' ')).toMatch(/Devastator/);
-    expect(picked.groups[0].rules.choices.find((c) => c.rule === 'Combat Doctrines')!.options.map((o) => o.id)).toEqual(expect.arrayContaining(['assault', 'devastator', 'tactical']));
+    // a rule that only moves (doctrines: charge after Advancing, [ASSAULT], fall back) is not offered; one that adds damage or helps is (Doctrina Imperatives)
+    expect(picked.groups[0].rules.choices.map((c) => c.rule)).not.toContain('Combat Doctrines');
+    const mech: ArmyList = { name: 'AdM', factionId: 'AdM', battleSize: 'strike-force', detachments: [], units: [{ uid: 's', datasheet: 'Skitarii Rangers', models: 10, pts: 80 }] };
+    const adm = labBase({ ...input(), groups: [{ name: 'AdM', list: mech, faction: load('AdM'), picks: [{ uid: 's', copies: 1 }] }] });
+    expect(adm.groups[0].rules.choices.map((c) => c.rule)).toContain('Doctrina Imperatives');
   });
   it('every faction plays its army rules in the lab without a crash', () => {
     for (const id of ['AM', 'AdM', 'CSM', 'DG', 'EC', 'NEC', 'TYR', 'AE', 'CD', 'QI', 'TAU', 'WE']) {
