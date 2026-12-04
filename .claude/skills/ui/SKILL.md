@@ -81,12 +81,6 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   PSYKER within 12" gives the Robots +1 WS) work, because the units of one roster stand on the same arc a few inches apart: a Psyker
   picked with `support` (does not attack) lifted four Robots from 33% to 45% in charge mode, also with two detachments at once
   (test). That is why no manual "+1 / -1 / re-roll" buff list was built: it would be a second rules system next to the real one.
-  Fourth message (owner: "take the + - out, make it choosing which units shoot, round by round"): the copies stepper is gone; I read
-  "round by round" as battle rounds: `LabGroup.round` (0-based), `Prefs.rounds: Picks[]` (a unit ticked in two rounds shoots twice),
-  round chips under Attackers, `playTrial` plays the rounds in order on the same target (the carried wounds) and `LabResult.rounds`
-  holds the cumulative damage after each round. The engine still takes `copies` (the tests use it); the page always sends 1. Old
-  saved counts (`picks`, `sides`) are ticked in round 1 by `loadPrefs`. Unconfirmed reading: if the owner only wanted the stepper
-  gone, the single "Round 1" is the same page as before.
   Traps: the oval pictures were the result rows (`.lab-row span { flex: 1 }` also hit the portrait `<span>`: select
   `:not(.portrait)`); an attacker off the middle of the arc had only a corner model in range because its grid was not turned:
   `faceTarget` turns each formation to face the target. When the distance equals a weapon's range only the front rank reaches, so a

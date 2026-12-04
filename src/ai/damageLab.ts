@@ -27,8 +27,6 @@ export interface LabFire {
 }
 export interface LabGroup {
   name: string; list: ArmyList; faction: FactionData; picks: { uid: string; copies: number }[];
-  /** the round these attackers act in (0 = the first): a later round finds the target as the earlier ones left it; units shoot again each round */
-  round?: number;
   /** which weapons fire and how, by the roster uid of the unit (every copy of it fires the same) */
   fire?: Record<string, LabFire>;
 }
@@ -51,7 +49,7 @@ export interface LabInput {
 }
 
 export interface LabWeaponResult { name: string; avgPct: number; avgKilled: number }
-export interface LabAttackerResult { name: string; army: string; round: number; copies: number; avgPct: number; avgKilled: number; weapons: LabWeaponResult[] }
+export interface LabAttackerResult { name: string; army: string; copies: number; avgPct: number; avgKilled: number; weapons: LabWeaponResult[] }
 export interface LabResult {
   trials: number;
   targetName: string;
@@ -68,8 +66,6 @@ export interface LabResult {
   /** trials that left the target with 0-10%, 10-20% ... 90-100% of its wounds lost; the last also holds 100% */
   histogram: number[];
   perAttacker: LabAttackerResult[];
-  /** the average damage and models killed after each round (from the first round on): what is left to do before the next one */
-  rounds: { round: number; avgPct: number; avgKilled: number }[];
   notes: string[];
 }
 
@@ -132,9 +128,9 @@ export function unitWeapons(list: ArmyList, faction: FactionData, uid: string): 
   return [...out.values()];
 }
 
-export interface LabAttacker { id: string; name: string; army: string; round: number; copy: number; /** the unit's uid in its roster */ src: string; fire?: LabFire }
+export interface LabAttacker { id: string; name: string; army: string; copy: number; /** the unit's uid in its roster */ src: string; fire?: LabFire }
 /** One game state per roster of attackers, each with the target and that roster's attackers laid out on a flat, empty table. Every trial starts from copies of them. */
-export interface LabBase { groups: { s: GameState; attackers: LabAttacker[]; round: number }[]; targetId: string }
+export interface LabBase { groups: { s: GameState; attackers: LabAttacker[] }[]; targetId: string }
 
 function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: LabAttacker[]; targetId: string } {
   const { list: aList, roots } = attackerList(g.list, g.picks);
@@ -168,7 +164,7 @@ function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: La
   const step = mine.length > 1 ? Math.min(8 / R0, (Math.PI * 2) / mine.length) : 0;
   mine.forEach((u, i) => {
     const root = roots.find((r) => `p0-${r.uid}` === u.id);
-    attackers.push({ id: u.id, name: root?.name ?? u.name, army: g.name, round: g.round ?? 0, copy: root?.copy ?? 1, src: root?.src ?? '', fire: g.fire?.[root?.src ?? ''] });
+    attackers.push({ id: u.id, name: root?.name ?? u.name, army: g.name, copy: root?.copy ?? 1, src: root?.src ?? '', fire: g.fire?.[root?.src ?? ''] });
     const ang = Math.PI / 2 + (i - (mine.length - 1) / 2) * step;
     const at = (d: number) => ({ x: RANGE_TABLE.x + Math.cos(ang) * d, y: RANGE_TABLE.y + Math.sin(ang) * d });
     // the unit's front rank faces the target (a grid left as it is would give an off-centre unit one corner model in range)
@@ -189,7 +185,7 @@ function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: La
 export function labBase(input: LabInput): LabBase {
   const built = input.groups.filter((g) => g.picks.length).map((g) => groupState(input, g));
   if (!built.length) throw new Error('Pick at least one attacker');
-  return { groups: built.map((b, i) => ({ s: b.s, attackers: b.attackers, round: input.groups.filter((g) => g.picks.length)[i].round ?? 0 })), targetId: built[0].targetId };
+  return { groups: built.map((b) => ({ s: b.s, attackers: b.attackers })), targetId: built[0].targetId };
 }
 
 /** A formation turned about its centre by `a` radians. */
@@ -249,11 +245,9 @@ export function playTrial(base: LabBase, mode: LabMode, seed: number): TrialResu
   let carry: { wounds: number; dead: boolean }[] | null = null;
   const takeOver = (gi: number) => { if (!carry) return; T(gi).models.forEach((m, i) => { m.wounds = carry![i].wounds; m.dead = carry![i].dead; }); };
   const keep = (gi: number) => { carry = T(gi).models.map((m) => ({ wounds: m.wounds, dead: m.dead })); };
-  const offset = base.groups.map((_, gi) => base.groups.slice(0, gi).reduce((n, g) => n + g.attackers.length, 0));
-  const pass = (kind: 'shoot' | 'fight', round: number) => {
+  const pass = (kind: 'shoot' | 'fight') => {
+    let at = 0;
     states.forEach((s, gi) => {
-      if (base.groups[gi].round !== round) return;
-      let at = offset[gi];
       takeOver(gi);
       s.phase = kind === 'shoot' ? 'shooting' : 'fight';
       if (kind === 'fight' && alive(T(gi)).length) engage(s, base.groups[gi].attackers, base.targetId, true);
@@ -285,11 +279,8 @@ export function playTrial(base: LabBase, mode: LabMode, seed: number): TrialResu
       keep(gi);
     });
   };
-  // round by round: every roster of a round shoots, then charges; the next round finds the target as that one left it
-  for (const round of [...new Set(base.groups.map((g) => g.round))].sort((a, b) => a - b)) {
-    if (mode !== 'charge') pass('shoot', round);
-    if (mode !== 'shoot') pass('fight', round);
-  }
+  if (mode !== 'charge') pass('shoot');
+  if (mode !== 'shoot') pass('fight');
   return { lost, killedBy: killed, weapons };
 }
 
@@ -311,20 +302,13 @@ export function summarize(input: LabInput, base: LabBase, runs: TrialResult[]): 
     const avgKilled = runs.reduce((acc, r) => acc + r.killedBy[i], 0) / n;
     const names = [...new Set(runs.flatMap((r) => Object.keys(r.weapons[i])))];
     const weapons = names.map((name) => ({ name, avgPct: (100 * runs.reduce((acc, r) => acc + (r.weapons[i][name]?.lost ?? 0), 0)) / n / W, avgKilled: runs.reduce((acc, r) => acc + (r.weapons[i][name]?.killed ?? 0), 0) / n }));
-    const existing = perAttacker.find((x) => x.name === a.name && x.army === a.army && x.round === a.round);
+    const existing = perAttacker.find((x) => x.name === a.name && x.army === a.army);
     if (existing) {
       existing.copies++; existing.avgPct += avgPct; existing.avgKilled += avgKilled;
       for (const w of weapons) { const e = existing.weapons.find((x) => x.name === w.name); if (e) { e.avgPct += w.avgPct; e.avgKilled += w.avgKilled; } else existing.weapons.push(w); }
-    } else perAttacker.push({ name: a.name, army: a.army, round: a.round, copies: 1, avgPct, avgKilled, weapons });
-  });
-  // what the target has lost after each round (the damage of the attackers of that round and the ones before)
-  const all = base.groups.flatMap((g) => g.attackers);
-  const rounds = [...new Set(all.map((a) => a.round))].sort((x, y) => x - y).map((round) => {
-    const upTo = (r: TrialResult) => ({ lost: Math.min(W, all.reduce((acc, a, i) => acc + (a.round <= round ? r.lost[i] : 0), 0)), killed: Math.min(T.models.length, all.reduce((acc, a, i) => acc + (a.round <= round ? r.killedBy[i] : 0), 0)) });
-    return { round, avgPct: (100 * runs.reduce((acc, r) => acc + upTo(r).lost, 0)) / n / W, avgKilled: runs.reduce((acc, r) => acc + upTo(r).killed, 0) / n };
+    } else perAttacker.push({ name: a.name, army: a.army, copies: 1, avgPct, avgKilled, weapons });
   });
   const notes: string[] = [];
-  if (rounds.length > 1) notes.push('Rounds: each round the units act again; a later round finds the target as the earlier ones left it.');
   if (input.mode !== 'shoot') notes.push('Charge: every attacker is set round the target and piles in; the target does not hit back.');
   if (base.groups.length > 1) notes.push('Several armies: each plays by its own detachment and rules, shooting in the order listed; what one takes off the target the next finds gone.');
   if (!input.stratagems) notes.push('No Command points: no stratagems or Command Re-rolls are used.');
@@ -333,7 +317,7 @@ export function summarize(input: LabInput, base: LabBase, runs: TrialResult[]): 
     avgPct: pcts.reduce((a, b) => a + b, 0) / n, medianPct: pct(pcts, 0.5), p10Pct: pct(pcts, 0.1), p90Pct: pct(pcts, 0.9),
     avgKilled: killed.reduce((a, b) => a + b, 0) / n,
     pWipe: pcts.filter((p) => p >= 99.99).length / n,
-    histogram, perAttacker, rounds, notes,
+    histogram, perAttacker, notes,
   };
 }
 
