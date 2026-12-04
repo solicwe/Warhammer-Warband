@@ -6,6 +6,7 @@ import { BattleLogsModal } from './BattleLogsModal';
 import { BattleSetup } from './BattleSetup';
 import { loadFaction, loadIndex, type FactionIndex } from './data';
 import { GameScreen } from './GameScreen';
+import { DamageLab } from './DamageLab';
 import { Home } from './Home';
 import { loadArmies, saveArmies, withAutoRules, type Army } from './library';
 import { clearSaved, loadSaved } from './store';
@@ -18,7 +19,8 @@ type Screen =
   | { kind: 'build'; id: string; fresh?: boolean }
   | { kind: 'battle' }
   | { kind: 'game'; state: GameState; replay?: { states: GameState[]; index: number } }
-  | { kind: 'tabletop' };
+  | { kind: 'tabletop' }
+  | { kind: 'lab' };
 
 /** Keeps a rendering bug from taking the whole app down; the game itself is already saved. */
 class Guard extends Component<{ children: ReactNode; onReset: () => void }, { error: string | null }> {
@@ -94,6 +96,7 @@ export default function App() {
   if (screen.kind === 'tabletop') {
     return wrap(<TabletopScreen armies={armies} index={index} onBack={goHome} />);
   }
+  if (screen.kind === 'lab') return wrap(<DamageLab armies={armies} onBack={goHome} />);
   if (screen.kind === 'build') {
     const a = armies.find((x) => x.id === screen.id);
     if (!a) return wrap(<div className="screen"><button className="btn" onClick={goHome}>Back to home</button></div>);
@@ -134,6 +137,7 @@ export default function App() {
         }}
         onBattle={() => setScreen({ kind: 'battle' })}
         onTabletop={() => setScreen({ kind: 'tabletop' })}
+        onLab={() => setScreen({ kind: 'lab' })}
         onLogs={() => setShowLogsModal(true)}
         onContinue={() => { if (saved) setScreen({ kind: 'game', state: withAutoRules(saved) }); }}
         onAbandon={() => { clearSaved(); setSaved(null); }}

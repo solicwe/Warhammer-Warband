@@ -6,6 +6,7 @@ import { LAYOUTS, MISSIONS, RULES, deploymentName, dispositionById, mapsPerDeplo
 import { saveBattleLog } from '../services/storage';
 import { type FactionIndex } from './data';
 import { Icon } from './Icon';
+import { ChoiceRow, Group, Segmented, Sheet, Stepper } from './rows';
 import { LayoutPreview } from './LayoutPreview';
 import { Die } from './RollOverlay';
 import { play } from './sfx';
@@ -159,51 +160,14 @@ export function TabletopScreen({ index, onBack }: Props) {
 
 // ---------- small parts ----------
 
-function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  return (
-    <div className="tt2-sheet-back" onClick={onClose} role="dialog" aria-modal="true" aria-label={title}>
-      <div className="tt2-sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="tt2-sheet-head"><b>{title}</b><button className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="close" size={20} /></button></div>
-        <div className="tt2-sheet-body">{children}</div>
-      </div>
-    </div>
-  );
-}
 
-function Segmented<T extends string | number>({ value, options, onChange }: { value: T | null; options: { v: T; label: string }[]; onChange: (v: T) => void }) {
-  return (
-    <div className="tt2-seg" role="group">
-      {options.map((o) => <button key={String(o.v)} className={value === o.v ? 'on' : ''} aria-pressed={value === o.v} onClick={() => onChange(o.v)}>{o.label}</button>)}
-    </div>
-  );
-}
 
-function Stepper({ label, value, onChange }: { label: string; value: number; onChange: (d: number) => void }) {
-  return (
-    <div className="tt2-step">
-      <button onClick={() => onChange(-1)} aria-label={`${label} minus`} disabled={value <= 0}><Icon name="minus" size={18} /></button>
-      <div><b>{value}</b><span>{label}</span></div>
-      <button onClick={() => onChange(1)} aria-label={`${label} plus`}><Icon name="plus" size={18} /></button>
-    </div>
-  );
-}
 
 // ---------- setup pages ----------
 
 type SetFn = (f: (x: Match) => Match) => void;
 
 /** A row with a tick or a round dot on the right: the same look as the scoring rows of the round page. */
-function ChoiceRow({ title, sub, on, kind = 'radio', onClick, extra, disabled }: { title: string; sub?: string; on: boolean; kind?: 'radio' | 'box'; onClick: () => void; extra?: React.ReactNode; disabled?: boolean }) {
-  return (
-    <div className={`tt2-srow ${on ? 'on' : ''}`}>
-      <button className="tt2-srow-main" onClick={onClick} disabled={disabled} role={kind === 'radio' ? 'radio' : 'checkbox'} aria-checked={on}>
-        <span className="tt2-srow-text"><span>{title}</span>{sub ? <small>{sub}</small> : null}</span>
-        <span className={`tt2-box ${kind} ${on ? 'on' : ''}`}>{on && kind === 'box' ? <Icon name="check" size={20} /> : null}</span>
-      </button>
-      {extra}
-    </div>
-  );
-}
 
 function PlayersPage({ m, set, factions }: { m: Match; set: SetFn; factions: { id: string; name: string }[] }) {
   return (
@@ -344,14 +308,6 @@ function RoundPage({ m, set, names }: { m: Match; set: SetFn; names: string[] })
   );
 }
 
-function Group({ label, right, children }: { label: string; right?: string; children: React.ReactNode }) {
-  return (
-    <div className="tt2-group">
-      <div className="tt2-group-label"><span>{label}</span>{right ? <small>{right}</small> : null}</div>
-      {children}
-    </div>
-  );
-}
 
 /** One thing that scores: a tick box for "once", or a count with up and down for "each". */
 function ScoreRow({ title, sub, vp, count, repeat, onAdd, onRemove }: { title: string; sub?: string; vp: number; count: number; repeat?: boolean; onAdd: () => void; onRemove: () => void }) {
