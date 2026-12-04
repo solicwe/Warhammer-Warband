@@ -253,7 +253,7 @@ export function DamageLab({ armies, onBack }: Props) {
           ))}
         </Group>
 
-        <div className="tt2-pillrow"><button className="tt2-pill" onClick={swap} disabled={!firstAttacker || !targetUid}>Swap sides: the target attacks</button></div>
+        <div className="tt2-pillrow"><button className="tt2-pill" onClick={swap} disabled={!firstAttacker || !targetUid} aria-label="Swap sides: the target attacks" title="Swap sides: the target attacks"><Icon name="swap" size={22} /></button></div>
 
         <Group label="How">
           <Segmented<LabMode> value={p.mode} onChange={(v) => set({ mode: v })} options={[{ v: 'shoot', label: 'Shoot' }, { v: 'charge', label: 'Charge' }, { v: 'both', label: 'Shoot + charge' }]} />
