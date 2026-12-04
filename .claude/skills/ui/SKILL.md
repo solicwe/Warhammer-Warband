@@ -62,14 +62,24 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   the plain expected-damage formula because Oath of Moment re-rolls are picked by the bot (the test compares Orks instead).
   Later the same day (owner: "wargear stays as the roster has it; I want to pick which weapons fire and see the % of each, to know
   how much is enough"): attackers come from several rosters (`LabGroup[]`, one game state per roster, the target's wounds carried
-  from one to the next), and `LabGroup.fire` (`LabFire`: `off`, `profile`, `melee`, by the roster uid) is passed to
+  from one to the next), and `LabGroup.fire` (`LabFire`: `off`, `profile`, `melee`, `support`, by the roster uid) is passed to
   `buildShootPools` (`skipWeapons`, `profile`) and `buildFightPools` (`weapon`, `profile`). The per-weapon % is not a field of the
   engine: `resolveTracked` steps the attack with `stepAttack` and gives each step's lost wounds to the pool being rolled (the
   shoot call is `startShoot`, the same steps as `autoShoot` up to the dice). `unitWeapons` lists a unit's weapons from `buildUnits`.
-  The size / wargear / Enhancement editor is kept but folded away under the weapons. A model fights with ONE melee weapon (04.01), so
-  the melee choice is a radio, not a tick list. Pistols marked close-quarters show 0% at range: that is the engine, not a bug.
-  A test that compared an Enhancement (+1 S, +1 AP) against Rubric Marines showed no change: they have a 5++ and T4, so S6 to S7
-  and AP-2 to AP-3 change nothing; pick a target with no invulnerable save when testing a bonus.
+  A model fights with ONE melee weapon (04.01), so the melee choice is a radio, not a tick list. Pistols marked close-quarters show
+  0% at range: that is the engine, not a bug. A test that compared an Enhancement (+1 S, +1 AP) against Rubric Marines showed no
+  change: they have a 5++ and T4, so S6 to S7 and AP-2 to AP-3 change nothing; pick a target with no invulnerable save.
+  Same day, third round (owner: "several detachments, points in the roster lists, pick units from many rosters, result at the
+  bottom, round pictures, no 'attack from another army' button; take the detachment system out, it means setting everything
+  again"): the Lab has NO detachment picker: a roster is played with its own `detachments` (all of them). One attacker list with a
+  roster selector; picks are kept per roster (`Prefs.picks[armyId][uid]`), the roster names in the result are made unique with
+  `tagOf` (two rosters may share a name: the points tell them apart). Auras that need a unit near (Sekhetar Cohort: a THOUSAND SONS
+  PSYKER within 12" gives the Robots +1 WS) work, because the units of one roster stand on the same arc a few inches apart: a Psyker
+  picked with `support` (does not attack) lifted four Robots from 33% to 45% in charge mode (test). That is why no manual "+1 / -1 /
+  re-roll" buff list was built: it would be a second rules system next to the real one. Traps: the oval pictures were the result
+  rows (`.lab-row span { flex: 1 }` also hit the portrait `<span>`: select `:not(.portrait)`); an attacker off the middle of the arc
+  had only a corner model in range because its grid was not turned: `faceTarget` turns each formation to face the target. When the
+  distance equals a weapon's range only the front rank reaches, so a result at exactly that distance is a knife edge.
 - Tabletop companion (rewritten 1 Dec 2026, owner: the old one "looked too AI", scoring unchecked, lost on exit): a flat list-row
   design (`.tt2-*`), setup in five pages, one page per turn. VP are entries of one ledger (`tabletop/model.ts`, `tally`), never a
   typed total: the limits are the Mission Deck's (`MISSIONS.vpCaps`: 45/45, 15 a round each, 20 per Fixed card, a card's own

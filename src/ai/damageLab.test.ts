@@ -116,6 +116,17 @@ describe('damage lab numbers', () => {
     expect(fist.perAttacker[0].weapons.some((w) => w.name === 'Power Fist')).toBe(true);
     expect(unitWeapons(marines, SM, 'i').filter((w) => w.melee).map((w) => w.name)).toEqual(expect.arrayContaining(['Power Fist', 'Master-crafted Power Weapon']));
   });
+  it('an Aura that needs a Psyker near (Sekhetar Cohort) works: a Psyker that only supports adds its +1 WS to the Robots', () => {
+    const cohort: ArmyList = { name: 'TS', factionId: 'TS', battleSize: 'strike-force', detachments: ['Sekhetar Cohort'], units: [
+      { uid: 'k', datasheet: 'Sekhetar Robots', models: 4, pts: 175 },
+      { uid: 's', datasheet: 'Sorcerer', models: 1, pts: 100 },
+    ] };
+    const run = (picks: { uid: string; copies: number }[]) => runLab({ ...input({ mode: 'charge', trials: 150 }), groups: [{ name: 'TS', list: cohort, faction: TS, picks, fire: { s: { support: true } } }], target: { list: marines, faction: SM, uid: 'a' } });
+    const alone = run([{ uid: 'k', copies: 1 }]);
+    const withPsyker = run([{ uid: 'k', copies: 1 }, { uid: 's', copies: 1 }]);
+    expect(withPsyker.avgPct).toBeGreaterThan(alone.avgPct + 3);
+    expect(withPsyker.perAttacker.find((a) => a.name === 'Sorcerer')!.avgPct).toBe(0); // it supports: it does not attack
+  });
   it('the histogram holds every trial and the spread is ordered', () => {
     const r = runLab(input({ trials: 100 }));
     expect(r.histogram.reduce((a, b) => a + b, 0)).toBe(100);

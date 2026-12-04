@@ -45,14 +45,15 @@ entry in a log with the official limits applied (45 VP primary, 45 VP secondary,
 Fixed card, 10 VP Battle Ready), so an entry can be taken back later. The match is saved after every change: close it and
 open Tabletop again to carry on.
 
-**Damage Lab.** Put one unit of a roster in front of any number of units of one or several rosters (even two factions)
-and see what they do to it: damage as a percentage of its wounds, models killed, the chance to wipe it out, the spread
-and what each attacker added, weapon by weapon. Choose Shoot, Charge or both, the distance, cover, and whether the bot's
-stratagems and Command Re-rolls are on. Tap a unit's gun icon to choose which of its weapons fire (and which profile,
-for example supercharge, or which melee weapon) and watch the percentage each one takes off the target, to see how
-little is enough; the roster's own wargear is used, with an optional change of size, wargear or Enhancement for the
-test. It plays the real attack sequence a hundred (or four hundred) times, so the roster's detachment, Enhancements,
-abilities and re-rolls count as in a game. Start it from Home, DAMAGE LAB.
+**Damage Lab.** Put one unit of a roster in front of any units of any rosters (even two factions) and see what they do to
+it: damage as a percentage of its wounds, models killed, the chance to wipe it out, the spread and what each attacker
+added, weapon by weapon (the result is at the bottom). Rosters are listed with their points, and each is played as built:
+its detachments (one or several), wargear and Enhancements, so Auras that need a unit nearby work too. Choose Shoot, Charge
+or both, the distance, cover, and whether the bot's stratagems and Command Re-rolls are on. Tap a unit's gun icon to
+choose which of its weapons fire (and which profile, for example supercharge, or which melee weapon), to mark a unit that
+only supports (a Psyker next to Sekhetar Robots) and to watch the percentage each weapon takes off the target. Size,
+wargear and Enhancement can be changed for the test without touching the roster. It plays the real attack sequence a
+hundred (or four hundred) times. Start it from Home, DAMAGE LAB.
 
 Which rules run, faction by faction: [docs/RULES_STATUS.md](docs/RULES_STATUS.md). Known gaps:
 [docs/05-tech-debt.md](docs/05-tech-debt.md).

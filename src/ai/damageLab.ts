@@ -20,6 +20,8 @@ export interface LabFire {
   off?: string[];
   /** the melee weapon the unit fights with (a model fights with one; 04.01), by weapon name; else the best for the target */
   melee?: string;
+  /** the unit does not attack: it stays on the table for its Auras and abilities (a Psyker next to Sekhetar Robots) */
+  support?: boolean;
   /** the profile fired of a weapon that has several (Supercharge, strike or sweep), by weapon name: the index in its profiles */
   profile?: Record<string, number>;
 }
@@ -165,12 +167,14 @@ function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: La
     attackers.push({ id: u.id, name: root?.name ?? u.name, army: g.name, copy: root?.copy ?? 1, src: root?.src ?? '', fire: g.fire?.[root?.src ?? ''] });
     const ang = Math.PI / 2 + (i - (mine.length - 1) / 2) * step;
     const at = (d: number) => ({ x: RANGE_TABLE.x + Math.cos(ang) * d, y: RANGE_TABLE.y + Math.sin(ang) * d });
+    // the unit's front rank faces the target (a grid left as it is would give an off-centre unit one corner model in range)
+    const form = (d: number) => faceTarget(formationAt(u, at(d), true), at(d), ang - Math.PI / 2);
     let d = R0 + radius(u);
     for (let k = 0; k < 4; k++) {
-      placeUnit(s, u, formationAt(u, at(d), true));
+      placeUnit(s, u, form(d));
       d -= unitDistance(u, T) - input.distance;
     }
-    placeUnit(s, u, formationAt(u, at(d), true));
+    placeUnit(s, u, form(d));
     u.setUpTurn = -10;
     u.move = input.stationary ? 'stationary' : 'normal';
   });
@@ -182,6 +186,12 @@ export function labBase(input: LabInput): LabBase {
   const built = input.groups.filter((g) => g.picks.length).map((g) => groupState(input, g));
   if (!built.length) throw new Error('Pick at least one attacker');
   return { groups: built.map((b) => ({ s: b.s, attackers: b.attackers })), targetId: built[0].targetId };
+}
+
+/** A formation turned about its centre by `a` radians. */
+function faceTarget(m: Map<string, { x: number; y: number }>, c: { x: number; y: number }, a: number) {
+  const co = Math.cos(a), si = Math.sin(a);
+  return new Map([...m].map(([k, p]) => [k, { x: c.x + (p.x - c.x) * co - (p.y - c.y) * si, y: c.y + (p.x - c.x) * si + (p.y - c.y) * co }]));
 }
 
 const unitCenter = (u: UnitState) => { const ms = alive(u); return { x: ms.reduce((a, m) => a + m.x, 0) / ms.length, y: ms.reduce((a, m) => a + m.y, 0) / ms.length }; };
@@ -243,7 +253,7 @@ export function playTrial(base: LabBase, mode: LabMode, seed: number): TrialResu
       if (kind === 'fight' && alive(T(gi)).length) engage(s, base.groups[gi].attackers, base.targetId, true);
       base.groups[gi].attackers.forEach((a) => {
         const idx = at++;
-        if (!alive(T(gi)).length) return;
+        if (!alive(T(gi)).length || a.fire?.support) return;
         const u = unitById(s, a.id);
         const before = { w: woundsLeft(T(gi)), m: alive(T(gi)).length };
         if (kind === 'shoot') {
