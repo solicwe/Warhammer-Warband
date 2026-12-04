@@ -47,9 +47,7 @@ open Tabletop again to carry on.
 
 **Damage Lab.** Put one unit of a roster in front of any units of any rosters (even two factions) and see what they do to
 it: damage as a percentage of its wounds, models killed, the chance to wipe it out, the spread and what each attacker
-added, weapon by weapon (the result is at the bottom). Attackers are chosen round by round: tick the units that act in
-round 1, add a next round to let units shoot again with the target as the round before left it, and the result shows the
-damage after each round. Rosters are listed with their points, units are ticked, and each
+added, weapon by weapon (the result is at the bottom). Rosters are listed with their points, units are ticked, and each
 roster is played as built (its detachments, wargear, Enhancements); its detachments can be changed for the test, one or
 several within the Detachment Points, and Auras that need a unit nearby work too. Choose Shoot, Charge
 or both, the distance, cover, and whether the bot's stratagems and Command Re-rolls are on. Tap a unit's gun icon to

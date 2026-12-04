@@ -2863,9 +2863,5 @@ div.tt2-radio { cursor: default; }
 .lab-picked { display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; border-radius: var(--tt-r); background: var(--accent-soft); font-size: 12.5px; color: var(--text-2); }
 .lab-picked b { font: 700 12px var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 .lab-result { margin-top: 4px; }
-.lab-rounds { padding-bottom: 2px; }
-.lab-rounds-res { display: flex; flex-direction: column; gap: 2px; padding: 4px 8px; border-radius: var(--tt-r); background: var(--sunk); }
-.lab-rounds-res div { display: flex; align-items: baseline; gap: 8px; font-size: 13px; }
-.lab-rounds-res span { flex: 1; color: var(--text-2); }
-.lab-rounds-res b { font: 700 16px var(--font-cond); color: var(--accent); }
-.lab-rounds-res small { min-width: 96px; text-align: right; color: var(--text-3); }
+.lab-copies { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 6px; font-size: 12px; color: var(--text-3); }
+.lab-copies .tt2-count button { min-height: 36px; }
