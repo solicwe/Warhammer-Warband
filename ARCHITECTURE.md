@@ -8,7 +8,7 @@ tested with Vitest.
 
 ```
 src/ui/            React screens: army builder, battle setup, battle, tabletop companion
-src/ai/            the bot: movement, targets, stratagems, lookahead (runs in a Web Worker in the browser); damageLab.ts plays one target against many attackers many times
+src/ai/            the bot: movement, targets, stratagems, lookahead (runs in a Web Worker in the browser); damageLab.ts plays one target against many attackers (from several rosters, chosen weapons, damage per weapon) many times
 src/factions/      army rules that keep state of their own; index.ts registers them with the engine
 src/rules-engine/  rules as data: effects, activations, stratagems, detachment rules, the ability text reader
 src/engine/        game state, the turn loop, dice, attacks, line of sight, terrain, missions, events
