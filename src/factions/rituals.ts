@@ -208,6 +208,22 @@ export function attemptRitual(s: GameState, p: PlayerId, modelId: string, ritual
   return finishRitual(s, p, how.channel, how);
 }
 
+/** A Ritual taken to manifest, without the dice (the Damage Lab): at its normal strength, or `full` at its stronger one (the 10+ / 11+ / 12+ effect). */
+export function manifestRitual(s: GameState, p: PlayerId, modelId: string, ritualId: string, targetId: string, full: boolean): string | null {
+  const c = casters(s, p).find((x) => x.model.id === modelId);
+  if (!c) return 'This model cannot attempt a Ritual now';
+  const r = ritualById(ritualId);
+  if (!ritualsLeft(s, p, c).some((x) => x.id === r.id)) return 'That Ritual was already attempted this turn';
+  const t = ritualTargets(s, c, r).find((x) => x.id === targetId);
+  if (!t) return 'No unit in range';
+  const R = ritualState(s, p);
+  if (!R.tried.includes(r.id)) R.tried.push(r.id);
+  R.by[c.model.id] = (R.by[c.model.id] ?? 0) + 1;
+  log(s, `${c.model.name}: ${r.name} manifested on ${t.name}${full ? ' (full)' : ''}`, 'info', p);
+  resolveRitual(s, c, r, t, full ? r.strong : r.wc);
+  return null;
+}
+
 function resolveRitualTest(s: GameState, p: PlayerId, c: Caster, r: Ritual, t: UnitState, how: RitualChoice, initialDice: number[]): RitualOutcome {
   let dice = initialDice.slice(0, 2);
   let extra = how.channel ? initialDice[2] ?? d6(s) : null;

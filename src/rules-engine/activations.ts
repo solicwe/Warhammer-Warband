@@ -1194,6 +1194,11 @@ const AUTO_ONLY: Trigger[] = ['formation', 'roundStart', 'commandStart', 'comman
   'onDeath', 'friendlyDeath', 'shotByEnemy', 'enemyMovedNear', 'enemyFellBack', 'mortalTaken', 'becameShocked', 'passengerDisembarks', 'movementStart', 'fightEnd', 'attackStart',
   'attacked', 'friendlyTargeted', 'shootingStart', 'oppShootingStart', 'eachCommandStart', 'chargeEnd', 'shootingEnd', 'arrived', 'oppChargeStart', 'chargeStart'];
 
+/** The abilities of a unit that a player presses as a button, whatever the phase and whether they are used up (the Damage Lab lists them); moves are left out. */
+export function pressableActs(s: GameState, u: UnitState): ActDef[] {
+  return actsOfUnit(s, u).filter((def) => !def.spec.auto && !AUTO_ONLY.includes(def.spec.when) && !def.spec.do?.some((a) => a.move || a.surge || a.reserves || a.asMove));
+}
+
 /** Abilities player p can use by pressing a button right now. */
 export function manualActs(s: GameState, p: PlayerId): ManualAct[] {
   const out: ManualAct[] = [];
