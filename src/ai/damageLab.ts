@@ -2,6 +2,8 @@
 // It plays the real attack sequence (the same engine calls a bot game uses: detachment rules, Enhancements, abilities, re-rolls, Feel No Pain)
 // a few hundred times with different dice, so the numbers are as honest as the game itself, not a hand-made formula.
 import { buildFightPools, buildShootPools, finishAttack, meleeWeapons, startAttack, stepAttack, type ShootOptions } from '../engine/attack';
+import { botCommandChoices } from './bot';
+import { botRituals } from './botRituals';
 import { botOffensiveStratagem } from './botStrats';
 import { botAfterShootStratagems } from './botPlus';
 import { groupOf, groupRoot } from '../engine/armyGroups';
@@ -9,8 +11,10 @@ import { buildUnits, newUid } from '../engine/army';
 import { autoCharge, autoPileMove, createGame, formationAt, listDisposition, placeUnit } from '../engine/game';
 import { alive, lastRound, unitById, unitDistance } from '../engine/state';
 import { unitSelected } from '../rules-engine/activations';
+import { detChoices, pickDetChoice } from '../rules-engine/detachments';
+import { attemptRitual, casters, endRituals, ritualsLeft, ritualTargets, RITUALS } from '../factions/rituals';
 import { autoSelectToShoot } from './autoPlay';
-import type { ArmyList, ArmyUnitEntry, FactionData, GameState, ModelState, UnitState, WeaponProfileData } from '../engine/types';
+import type { ArmyList, ArmyUnitEntry, FactionData, GameState, ModelState, PlayerId, UnitState, WeaponProfileData } from '../engine/types';
 
 export type LabMode = 'shoot' | 'charge' | 'both';
 
@@ -25,8 +29,29 @@ export interface LabFire {
   /** the profile fired of a weapon that has several (Supercharge, strike or sweep), by weapon name: the index in its profiles */
   profile?: Record<string, number>;
 }
+/** What a player picks in the army rules of a roster for the test: whatever is not set is decided by the bot, as it does on automatic rules. */
+export interface LabRules {
+  /** the army rules stay off: plain weapons, detachment and unit abilities only */
+  off?: boolean;
+  /** "pick one" rules (Combat Doctrines, Mission Tactics, a Plague ...) by rule name: the options chosen */
+  picks?: Record<string, string[]>;
+  /** Thousand Sons: the Rituals attempted at the start of the Shooting phase, by id in this order; not set = the bot decides */
+  rituals?: string[];
+  /** Thousand Sons: the Rituals Channel the Warp (a third die, and a double costs the caster's unit mortal wounds) */
+  channel?: boolean;
+}
+/** What the roster's army rules offer to pick, and what the bot did with the rest (read from the table before the test starts). */
+export interface LabRuleInfo {
+  choices: { rule: string; pick: number; options: { id: string; name: string; text: string; why: string | null }[] }[];
+  /** Rituals that can be aimed at an enemy unit, when the roster has a Psyker that casts them */
+  rituals: { id: string; name: string; text: string }[];
+  /** what the bot decided in the Command phase (Oath of Moment target, WAAAGH!, doctrines, Orders ...) */
+  log: string[];
+}
 export interface LabGroup {
   name: string; list: ArmyList; faction: FactionData; picks: { uid: string; copies: number }[];
+  /** army rules of this roster: picks, or off */
+  rules?: LabRules;
   /** which weapons fire and how, by the roster uid of the unit (every copy of it fires the same) */
   fire?: Record<string, LabFire>;
 }
@@ -35,7 +60,7 @@ export interface LabInput {
   /** attackers from one or more rosters (a roster of another faction too): each roster plays by its own rules, one after the other, on the same target */
   groups: LabGroup[];
   /** the roster of the target and the unit in it */
-  target: { list: ArmyList; faction: FactionData; uid: string };
+  target: { list: ArmyList; faction: FactionData; uid: string; /** army rules of the target's roster (WAAAGH! gives its units an invulnerable save) */ rules?: LabRules };
   mode: LabMode;
   /** inches from the target to the shooters (edge to edge, the nearest model) */
   distance: number;
@@ -130,9 +155,9 @@ export function unitWeapons(list: ArmyList, faction: FactionData, uid: string): 
 
 export interface LabAttacker { id: string; name: string; army: string; copy: number; /** the unit's uid in its roster */ src: string; fire?: LabFire }
 /** One game state per roster of attackers, each with the target and that roster's attackers laid out on a flat, empty table. Every trial starts from copies of them. */
-export interface LabBase { groups: { s: GameState; attackers: LabAttacker[] }[]; targetId: string }
+export interface LabBase { groups: { s: GameState; attackers: LabAttacker[]; rules: LabRuleInfo; use: LabRules }[]; targetId: string; targetRules: LabRuleInfo }
 
-function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: LabAttacker[]; targetId: string } {
+function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: LabAttacker[]; targetId: string; rules: LabRuleInfo; targetRules: LabRuleInfo } {
   const { list: aList, roots } = attackerList(g.list, g.picks);
   const targetEntry = input.target.list.units.find((u) => u.uid === input.target.uid);
   if (!targetEntry) throw new Error('The target unit is not in its army');
@@ -179,13 +204,61 @@ function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: La
     u.move = input.stationary ? 'stationary' : 'normal';
   });
   if (input.cover) T.buffs.push({ kind: 'cover', until: 'phase' } as never);
-  return { s, attackers, targetId: T.id };
+  // the army rules of both rosters, once the units stand where they will fight (an Oath of Moment target is chosen by what is near)
+  const rules = armyRules(s, 0, g.rules);
+  const targetRules = armyRules(s, 1, input.target.rules);
+  return { s, attackers, targetId: T.id, rules, targetRules };
+}
+
+/** What the army rules of player p offer to pick, then what is picked: the picks first, the bot decides the rest as it does in its Command phase
+ *  (Oath of Moment, WAAAGH!, doctrines, Orders, abilities). Played once on the table the trials start from. */
+function armyRules(s: GameState, p: PlayerId, use: LabRules | undefined): LabRuleInfo {
+  const keep = { phase: s.phase, active: s.active };
+  s.phase = 'command'; s.active = p;
+  const choices = detChoices(s, p).filter((c) => c.open).map((c) => ({ rule: c.rule, pick: c.choice.pick ?? 1, options: c.options.map(({ o, why }) => ({ id: o.id, name: o.name, text: o.text, why })) }));
+  const rituals = casters(s, p).length ? RITUALS.filter((r) => r.side === 'enemy').map(({ id, name, text }) => ({ id, name, text })) : [];
+  const from = s.log.length;
+  if (!use?.off) {
+    for (const [rule, ids] of Object.entries(use?.picks ?? {})) pickDetChoice(s, p, rule, ids); // a pick that cannot be made is left to the bot
+    botCommandChoices(s, p);
+  }
+  const log = s.log.slice(from).map((l) => l.text);
+  s.phase = keep.phase; s.active = keep.active;
+  return { choices, rituals, log };
+}
+
+/** Rituals at the start of the Shooting phase: the ones picked, each by the first caster that can reach the target (a failed one by the next), or the bot's own choice. */
+function castRituals(s: GameState, use: LabRules, targetId: string, target: () => UnitState, credit: (unitId: string, what: string, lost: number, killed: number) => void) {
+  const keep = { phase: s.phase, active: s.active };
+  s.phase = 'shooting'; s.active = 0;
+  const first = casters(s, 0)[0];
+  if (!use.rituals) {
+    // the bot's casts are put down to its first caster, as one line
+    const w0 = woundsLeft(target()), m0 = alive(target()).length;
+    botRituals(s, 0);
+    if (first) credit(first.unit.id, 'Rituals (bot picks)', w0 - woundsLeft(target()), m0 - alive(target()).length);
+  } else {
+    for (const id of use.rituals) {
+      const r = RITUALS.find((x) => x.id === id);
+      if (!r) continue;
+      for (const c of casters(s, 0)) {
+        if (!ritualsLeft(s, 0, c).some((x) => x.id === id) || !ritualTargets(s, c, r).some((u) => u.id === targetId)) continue;
+        const w0 = woundsLeft(target()), m0 = alive(target()).length;
+        const res = attemptRitual(s, 0, c.model.id, id, targetId, { channel: !!use.channel });
+        credit(c.unit.id, `${r.name} (Ritual)`, w0 - woundsLeft(target()), m0 - alive(target()).length);
+        if (res.out?.manifested) break;
+      }
+    }
+  }
+  endRituals(s, 0);
+  s.phase = keep.phase; s.active = keep.active;
 }
 
 export function labBase(input: LabInput): LabBase {
-  const built = input.groups.filter((g) => g.picks.length).map((g) => groupState(input, g));
+  const used = input.groups.filter((g) => g.picks.length);
+  const built = used.map((g) => groupState(input, g));
   if (!built.length) throw new Error('Pick at least one attacker');
-  return { groups: built.map((b) => ({ s: b.s, attackers: b.attackers })), targetId: built[0].targetId };
+  return { groups: built.map((b, i) => ({ s: b.s, attackers: b.attackers, rules: b.rules, use: used[i].rules ?? {} })), targetId: built[0].targetId, targetRules: built[0].targetRules };
 }
 
 /** A formation turned about its centre by `a` radians. */
@@ -245,10 +318,24 @@ export function playTrial(base: LabBase, mode: LabMode, seed: number): TrialResu
   let carry: { wounds: number; dead: boolean }[] | null = null;
   const takeOver = (gi: number) => { if (!carry) return; T(gi).models.forEach((m, i) => { m.wounds = carry![i].wounds; m.dead = carry![i].dead; }); };
   const keep = (gi: number) => { carry = T(gi).models.map((m) => ({ wounds: m.wounds, dead: m.dead })); };
+  const first: number[] = []; // where each roster's attackers start in `all`
+  base.groups.forEach((g, gi) => { first[gi] = gi ? first[gi - 1] + base.groups[gi - 1].attackers.length : 0; });
+  const cast = new Set<number>();
   const pass = (kind: 'shoot' | 'fight') => {
     let at = 0;
     states.forEach((s, gi) => {
       takeOver(gi);
+      // Rituals come first, once: at the start of the Shooting phase (Destiny's Ruin and Twist of Fate also help the charge that follows)
+      if (!cast.has(gi) && !base.groups[gi].use.off) {
+        cast.add(gi);
+        castRituals(s, base.groups[gi].use, base.targetId, () => T(gi), (unitId, what, w, m) => {
+          const i = first[gi] + Math.max(0, base.groups[gi].attackers.findIndex((a) => a.id === unitId));
+          lost[i] += w; killed[i] += m;
+          const row = (weapons[i][what] ??= { lost: 0, killed: 0 });
+          row.lost += w; row.killed += m;
+        });
+        keep(gi);
+      }
       s.phase = kind === 'shoot' ? 'shooting' : 'fight';
       if (kind === 'fight' && alive(T(gi)).length) engage(s, base.groups[gi].attackers, base.targetId, true);
       base.groups[gi].attackers.forEach((a) => {

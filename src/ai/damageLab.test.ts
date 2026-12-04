@@ -2,7 +2,8 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildShootPools, expectedDamage } from '../engine/attack';
-import { attackerList, labBase, runLab, unitWeapons, type LabInput } from './damageLab';
+import { defaultWargear, pointsOptions } from '../engine/army';
+import { attackerList, labBase, runLab, unitWeapons, type LabInput, type LabRules } from './damageLab';
 import type { ArmyList, FactionData } from '../engine/types';
 
 const load = (id: string) => JSON.parse(fs.readFileSync(`public/data/factions/${id}.json`, 'utf8')) as FactionData;
@@ -130,6 +131,44 @@ describe('damage lab numbers', () => {
     const two = { ...cohort, detachments: ['Warpforged Cabal', 'Sekhetar Cohort'] };
     const runTwo = (picks: { uid: string; copies: number }[]) => runLab({ ...input({ mode: 'charge', trials: 150 }), groups: [{ name: 'TS', list: two, faction: TS, picks, fire: { s: { support: true } } }], target: { list: marines, faction: SM, uid: 'a' } });
     expect(runTwo([{ uid: 'k', copies: 1 }, { uid: 's', copies: 1 }]).avgPct).toBeGreaterThan(runTwo([{ uid: 'k', copies: 1 }]).avgPct + 3);
+  });
+  it('Thousand Sons Rituals can be picked: Doombolt adds damage and its share shows as its own line, none picked equals the army rules off', () => {
+    const cabal: ArmyList = { name: 'TS', factionId: 'TS', battleSize: 'strike-force', detachments: ['Warpforged Cabal'], units: [
+      { uid: 'r', datasheet: 'Rubric Marines', models: 10, pts: 190 }, { uid: 'a', datasheet: 'Ahriman', models: 1, pts: 100 },
+    ] };
+    const run = (rules?: LabRules) => runLab({ ...input({ trials: 150, distance: 18 }), groups: [{ name: 'TS', list: cabal, faction: TS, picks: [{ uid: 'r', copies: 1 }, { uid: 'a', copies: 1 }], rules }], target: { list: marines, faction: SM, uid: 'i' } });
+    const none = run({ rituals: [] });
+    expect(none.avgPct).toBeCloseTo(run({ off: true }).avgPct, 5);
+    const bolt = run({ rituals: ['doombolt'] });
+    expect(bolt.avgPct).toBeGreaterThan(none.avgPct + 2);
+    const line = bolt.perAttacker.flatMap((a) => a.weapons).find((w) => w.name === 'Doombolt (Ritual)');
+    expect(line!.avgPct).toBeGreaterThan(1);
+    // Destiny's Ruin helps the guns instead of hurting by itself
+    const ruin = run({ rituals: ['destinys-ruin'] });
+    expect(ruin.avgPct).toBeGreaterThan(none.avgPct);
+    // the bot's own choice (nothing picked) also casts
+    expect(run().avgPct).toBeGreaterThan(none.avgPct + 2);
+    expect(labBase(input({ groups: [{ name: 'TS', list: cabal, faction: TS, picks: [{ uid: 'a', copies: 1 }] }] })).groups[0].rules.rituals.map((r) => r.id)).toEqual(expect.arrayContaining(['doombolt', 'twist-of-fate', 'destinys-ruin']));
+  });
+  it('army rules of any faction run: WAAAGH! is called for the Orks (and helps an Ork target), a doctrine can be picked, Orders are issued', () => {
+    const orks: ArmyList = { name: 'ORK', factionId: 'ORK', battleSize: 'strike-force', detachments: [], units: [{ uid: 'b', datasheet: 'Boyz', models: 20, pts: 160 }] };
+    const base = labBase({ ...input({ distance: 12 }), groups: [{ name: 'Orks', list: orks, faction: ORK, picks: [{ uid: 'b', copies: 1 }] }] });
+    expect(base.groups[0].rules.log.join(' ')).toMatch(/WAAAGH/);
+    const shoot = (rules?: LabRules) => runLab({ ...input({ trials: 250, distance: 12 }), target: { list: orks, faction: ORK, uid: 'b', rules } });
+    expect(shoot().avgPct).toBeLessThan(shoot({ off: true }).avgPct - 2); // the riled Orks have a 5+ invulnerable save
+    const picked = labBase(input({ groups: [{ name: 'Marines', list: marines, faction: SM, picks: [{ uid: 'i', copies: 1 }], rules: { picks: { 'Combat Doctrines': ['devastator'] } } }] }));
+    expect(picked.groups[0].rules.log.join(' ')).toMatch(/Devastator/);
+    expect(picked.groups[0].rules.choices.find((c) => c.rule === 'Combat Doctrines')!.options.map((o) => o.id)).toEqual(expect.arrayContaining(['assault', 'devastator', 'tactical']));
+  });
+  it('every faction plays its army rules in the lab without a crash', () => {
+    for (const id of ['AM', 'AdM', 'CSM', 'DG', 'EC', 'NEC', 'TYR', 'AE', 'CD', 'QI', 'TAU', 'WE']) {
+      const f = load(id);
+      const d = f.datasheets.find((x) => pointsOptions(x)[0] && x.models.length > 0 && !/aircraft|titan/i.test(x.keywords.join(' ')))!;
+      const o = pointsOptions(d)[0];
+      const list: ArmyList = { name: id, factionId: id, battleSize: 'strike-force', detachments: [f.detachments[0]?.name].filter(Boolean) as string[], units: [defaultWargear(d, { uid: 'u', datasheet: d.name, models: o.models, pts: o.pts })] };
+      const r = runLab({ ...input({ trials: 6, mode: 'both', distance: 12 }), groups: [{ name: id, list, faction: f, picks: [{ uid: 'u', copies: 1 }] }] });
+      expect(r.trials, id).toBe(6);
+    }
   });
   it('the histogram holds every trial and the spread is ordered', () => {
     const r = runLab(input({ trials: 100 }));

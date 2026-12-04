@@ -81,11 +81,32 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   PSYKER within 12" gives the Robots +1 WS) work, because the units of one roster stand on the same arc a few inches apart: a Psyker
   picked with `support` (does not attack) lifted four Robots from 33% to 45% in charge mode, also with two detachments at once
   (test). That is why no manual "+1 / -1 / re-roll" buff list was built: it would be a second rules system next to the real one.
+  Fourth and fifth messages: "take the + - out, choose the units that shoot round by round" (I built battle rounds: `LabGroup.round`,
+  chips, damage after each round) and then "no rounds; choose the attackers first, then the target". Rounds were removed again
+  (git history has them: eb669d9 and its revert). The page has no counts: a unit is ticked (`Prefs.picks[armyId][uid] = true`, the
+  engine still takes `copies`, the page sends 1; old saved counts are ticked by `loadPrefs`), and Attackers come before Target. The
+  owner only ever sees `main` (the site deploys from it): a tick list built on a branch looked to them as if it was not there, so
+  say plainly when a change is not merged yet.
   Traps: the oval pictures were the result rows (`.lab-row span { flex: 1 }` also hit the portrait `<span>`: select
   `:not(.portrait)`); an attacker off the middle of the arc had only a corner model in range because its grid was not turned:
   `faceTarget` turns each formation to face the target. When the distance equals a weapon's range only the front rank reaches, so a
   result at exactly that distance is a knife edge. Not done (owner's "model" may have meant this): choosing which MODELS of a unit
   attack (`buildShootPools` takes `models`); only whole units and their weapons are chosen.
+  Sixth round (owner: "the wargear cannot be edited: use the roster's, and TICK the weapons that fire"; then "the army rules must work,
+  e.g. Thousand Sons casting, selectable" and "for every army"): the size / wargear editor is gone (`Edit` is only `enhancement` +
+  `enhancementPts`, old saved edits are filtered in `loadPrefs`; I kept the Enhancement cards on purpose: it is not wargear). Army
+  rules: before this the lab ran NO army rule that needs a Command-phase decision (Oath of Moment target, WAAAGH!, doctrines, Orders:
+  the old "Marines beat the formula" test passed by chance). `armyRules` in `damageLab.ts` runs `botCommandChoices` (extracted from
+  `botCommand`: everything the bot decides in its Command phase, without ending it) once on the base table of each roster, for the
+  attackers (player 0) and the target (player 1, so a WAAAGH! target saves on 5+); `LabRules.picks` goes through `pickDetChoice`
+  first (a pick that cannot be made is left to the bot), `LabRules.off` skips it. Thousand Sons Rituals are cast per trial in
+  `castRituals` (`attemptRitual` with the picked ids, each by the first caster in reach, a failed one by the next; or `botRituals` when
+  nothing is picked) and credited to the caster as "Doombolt (Ritual)" so the per-attacker sums stay whole. `LabBase.groups[].rules`
+  tells the page what is offered (`detChoices`, the enemy Rituals) and what the bot decided, `ArmyRules` draws it. Checked on every
+  faction (24 played 40 trials without a crash; effects seen for AM Orders, AdM Doctrina, DG Plague, TYR Shadow in the Warp, ORK
+  WAAAGH!, TS Rituals: Doombolt +6 pts of the target's wounds). Limits: army rules are decided once per test (dice-dependent
+  Command-phase results are not re-rolled per trial); only Rituals are rolled per trial; a roster used as both attacker and target
+  shares one set of picks. When a `Prefs` field is added, add it to the `key` of the effect or the result will not refresh.
 - Tabletop companion (rewritten 1 Dec 2026, owner: the old one "looked too AI", scoring unchecked, lost on exit): a flat list-row
   design (`.tt2-*`), setup in five pages, one page per turn. VP are entries of one ledger (`tabletop/model.ts`, `tally`), never a
   typed total: the limits are the Mission Deck's (`MISSIONS.vpCaps`: 45/45, 15 a round each, 20 per Fixed card, a card's own
