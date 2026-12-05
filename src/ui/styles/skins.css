@@ -65,3 +65,26 @@
 
 /* the Look picker beside the light / dark button on Home (every skin) */
 .skin-pick { min-height: 36px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font: 500 14px var(--font-ui); }
+
+/* Home: faction, chapter and detachment as separate pieces (owner, 5 Dec 2026: "show the detachment"; no joined lists).
+   In Classic they read as the old meta lines with a gap; the new skins draw them as chips. */
+.army-pieces { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 2px 0; }
+.army-pieces i { font-style: normal; font-size: 13px; color: var(--text-2); }
+.army-pieces i.det { color: var(--text); font-weight: 600; }
+:root[data-skin] .army-pieces i { padding: 1px 8px; border-radius: 6px; background: var(--sunk); }
+:root[data-skin] .army-pieces i.det { background: var(--accent-soft); color: var(--accent-2); }
+
+/* army screen: faction, chapter and battle size as pieces; the detachment on its own line, tappable (owner: "stress the detachment") */
+.ab-pieces { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.ab-pieces i { font-style: normal; font-size: 13px; color: var(--text-2); }
+:root[data-skin] .ab-pieces i { padding: 1px 8px; border-radius: 6px; background: var(--sunk); }
+.ab-det-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 0; width: 100%; padding: 6px 0; background: none; border: 0; color: var(--text); text-align: left; cursor: pointer; }
+.ab-det-btn small { font-size: 13px; color: var(--text-3); }
+.ab-det-btn b { font-size: 16px; font-weight: 700; }
+.ab-det-btn .num { font-size: 13px; color: var(--text-2); }
+
+/* the army header is a dark slate in both themes: its pieces use the slate's own light colours, not the theme's text */
+.ab-head.slate .ab-pieces i, .ab-head.slate .ab-det-btn .num { color: #cfd5da; }
+.ab-head.slate .ab-det-btn { color: #fff; }
+.ab-head.slate .ab-det-btn small, .ab-head.slate .ab-disp-label, .ab-head.slate .ab-disp { color: #b4bdc6; }
+:root[data-skin] .ab-head.slate .ab-pieces i { background: rgba(255, 255, 255, 0.14); }

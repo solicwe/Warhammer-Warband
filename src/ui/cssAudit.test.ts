@@ -4,14 +4,18 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { readStyles } from './styles/readStyles';
 
+const strip = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '');
+// colour values are allowed in the token files; everywhere else a raw colour is counted
+const nonTokenCss = strip(['index', 'base', 'lists', 'builder', 'battle', 'missions', 'misc', 'battle-layout', 'slates', 'mobile', 'panels', 'tabletop', 'lab'].map((n) => fs.readFileSync(`src/ui/styles/${n}.css`, 'utf8')).join('\n'));
+
 const css = readStyles().replace(/\/\*[\s\S]*?\*\//g, '');
 const tsx = fs.readdirSync('src/ui').filter((f) => f.endsWith('.tsx')).map((f) => fs.readFileSync(`src/ui/${f}`, 'utf8')).join('\n');
 const count = (s: string, re: RegExp) => (s.match(re) ?? []).length;
 
 const BASELINE = {
   important: 113,
-  hex: 415,
-  rgba: 113,
+  hex: 305, // outside tokens.css and skins.css
+  rgba: 97,
   fontSizes: 20,
   uppercase: 86,
   inlineStyles: 413,
@@ -20,8 +24,8 @@ const BASELINE = {
 describe('stylesheet audit (ratchet)', () => {
   const now = {
     important: count(css, /!important/g),
-    hex: count(css, /#[0-9a-fA-F]{3,8}\b/g),
-    rgba: count(css, /rgba\(/g),
+    hex: count(nonTokenCss, /#[0-9a-fA-F]{3,8}\b/g),
+    rgba: count(nonTokenCss, /rgba\(/g),
     fontSizes: new Set(css.match(/font-size:\s*[0-9.]+px/g) ?? []).size,
     uppercase: count(css, /uppercase/g),
     inlineStyles: count(tsx, /style=\{\{/g),

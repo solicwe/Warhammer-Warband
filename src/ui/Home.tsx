@@ -157,8 +157,11 @@ export function Home({
                   <Emblem factionId={a.factionId} sub={a.subfaction} />
                   <span className="army-text">
                     <span className="army-title">{armyTitle}</span>
-                    <span className="army-meta">{factionName(a.factionId)}{a.subfaction ? ` · ${titleCase(a.subfaction)}` : ''}</span>
-                    <span className="army-meta">{a.detachments.join(' + ') || 'No Detachment yet'}</span>
+                    <span className="army-pieces">
+                      <i>{factionName(a.factionId)}</i>
+                      {a.subfaction && <i>{titleCase(a.subfaction)}</i>}
+                      {a.detachments.length ? a.detachments.map((d) => <i key={d} className="det">{d}</i>) : <i className="det none">No Detachment yet</i>}
+                    </span>
                     <span className={`army-foot ${over ? 'over' : ''}`}>
                       <span className="meter" aria-hidden="true"><i style={{ width: `${Math.min(100, (pts / size.points) * 100)}%` }} /></span>
                       <span className="army-pts-val"><b className="num">{pts}</b><span className="num">/{size.points} pts</span></span>
