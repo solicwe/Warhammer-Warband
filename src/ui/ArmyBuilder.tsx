@@ -1831,8 +1831,12 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker }: Props) {
               <Emblem factionId={list.factionId} color={sub?.color} sub={list.subfaction} />
               <span className="grow ab-head-text">
                 <input className="ab-title ab-name-input" aria-label="Army name" value={list.name} placeholder="Army name" onChange={(e) => set({ name: e.target.value })} />
-                <span className="ab-faction">{factionName}{sub ? ` · ${sub.name}` : ''}</span>
-                <span className="ab-det-name">{list.detachments.join(' · ') || 'No Detachment selected'}</span>
+                <span className="ab-pieces"><i>{factionName}</i>{sub && <i>{sub.name}</i>}<i>{size.name}</i></span>
+                <button type="button" className="ab-det-name ab-det-btn" onClick={() => faction && faction.detachments.length > 0 && setDetPicker(true)} aria-label="Change Detachment">
+                  <small>Detachment</small>
+                  <b>{list.detachments.join(' + ') || 'No Detachment selected'}</b>
+                  {chosenDets.length > 0 && <span className="num">{chosenDets.reduce((x, d) => x + d.dp, 0)}/{size.dp} DP</span>}
+                </button>
               </span>
               {list.units.length > 0 && (
                 // the page runs where confirm() dialogs are blocked: tap once to arm, again to clear
