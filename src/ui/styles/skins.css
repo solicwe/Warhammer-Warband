@@ -188,3 +188,18 @@
   :root[data-skin] .unit-card .grow > .tiny { display: none; }
   :root[data-skin] .unit-card .grow > .statline { font-size: 13px; color: var(--text-2); }
 }
+
+/* The turn dial and the move sheet (mockup "move"): the stick on the left, the dial on the right */
+.turn-dial { display: none; }
+@media (max-width: 999px) {
+  :root[data-skin] .turn-dial { display: block; flex: none; width: 116px; height: 116px; }
+  :root[data-skin] .game-side.moving, :root[data-skin] .game-side.draggable-drawer.moving { max-height: 62vh !important; }
+  :root[data-skin] .game-side.moving .panel { max-height: none !important; }
+  :root[data-skin] .move-joy { flex-wrap: wrap; justify-content: space-around; background: none; border: 0; padding: 4px 0; }
+  :root[data-skin] .move-joy-info { order: -1; width: 100%; }
+  :root[data-skin] .game-side.moving .panel > .row:not(.unit-card) { order: 5; }
+  :root[data-skin] .game-side.moving .panel > .move-joy { order: 3; }
+  :root[data-skin] .turn-ring { position: relative; width: 100%; height: 100%; border-radius: 50%; border: 2px dashed var(--line-2); display: grid; place-items: center; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+  :root[data-skin] .turn-val { font-size: 20px; font-weight: 600; color: var(--text); }
+  :root[data-skin] .turn-knob { position: absolute; left: calc(50% - 9px); top: calc(50% - 9px); width: 18px; height: 18px; border-radius: 50%; background: var(--accent); }
+}
