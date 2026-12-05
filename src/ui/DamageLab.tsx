@@ -238,7 +238,7 @@ export function DamageLab({ armies: all, onBack }: Props) {
       {header}
       <main className="tt2-main">
         <Group label="Attackers" right={total ? plural(total, 'unit') : ''}>
-          <ArmyPick label="Attacking army" armies={armies} tag={tagOf} value={p.army} onPick={(id) => set({ army: id })} count={countIn} />
+          <ArmyPick label="Attacking army" armies={armies} tag={tagOf} sub={(a) => `${factionOf(a)?.name ?? a.factionId} · ${plural(a.units.length, 'unit')} · ${ptsOf(a)} pts`} value={p.army} onPick={(id) => set({ army: id })} count={countIn} />
           {aArmy && aPrep && (
             <div className="lab-grid">
               {roots(aArmy).map((u) => (
@@ -252,7 +252,7 @@ export function DamageLab({ armies: all, onBack }: Props) {
         </Group>
 
         <Group label="Target" right={targetRoot && tArmy ? plural(models(tArmy, targetRoot), 'model') : ''}>
-          <ArmyPick label="Target army" armies={armies} tag={tagOf} value={p.targetArmy} onPick={(id) => set({ targetArmy: id, targetUid: '' })} />
+          <ArmyPick label="Target army" armies={armies} tag={tagOf} sub={(a) => `${factionOf(a)?.name ?? a.factionId} · ${plural(a.units.length, 'unit')} · ${ptsOf(a)} pts`} value={p.targetArmy} onPick={(id) => set({ targetArmy: id, targetUid: '' })} />
           {preparedTarget && (
             <div className="lab-grid">
               {tRoots.map((u) => (
@@ -315,7 +315,7 @@ function UnitTile({ kind, lead, title, sub, on, onClick, onGear, gear }: { kind:
 }
 
 /** The roster chosen, as one button; tapping it opens the list of rosters (with their emblems) to scroll through. */
-function ArmyPick({ armies, tag, value, onPick, count, label }: { armies: Army[]; tag: (a: Army) => string; value: string; onPick: (id: string) => void; count?: (a: Army) => number; label: string }) {
+function ArmyPick({ armies, tag, sub, value, onPick, count, label }: { armies: Army[]; tag: (a: Army) => string; sub: (a: Army) => string; value: string; onPick: (id: string) => void; count?: (a: Army) => number; label: string }) {
   const [open, setOpen] = useState(false);
   const cur = armies.find((a) => a.id === value) ?? armies[0];
   const total = count ? armies.reduce((n, a) => n + count(a), 0) : 0;
@@ -324,16 +324,16 @@ function ArmyPick({ armies, tag, value, onPick, count, label }: { armies: Army[]
       <button type="button" className="lab-armypick" aria-haspopup="dialog" aria-label={`${label}: ${cur ? tag(cur) : ''}`} onClick={() => setOpen(true)}>
         {cur && <Emblem factionId={cur.factionId} sub={cur.subfaction} />}
         <span>{cur ? tag(cur) : ''}</span>
-        {count && total > (cur ? count(cur) : 0) ? <small>{total} units from {armies.filter((a) => count(a) > 0).length} armies</small> : null}
+        {count && total > (cur ? count(cur) : 0) ? <small>{plural(total, 'unit')} in the attack</small> : null}
         <Icon name="down" size={18} />
       </button>
       {open && (
         <Sheet title={label} onClose={() => setOpen(false)}>
-          <div className="lab-armies" role="radiogroup" aria-label={label}>
+          <div className="lab-armylist" role="radiogroup" aria-label={label}>
             {armies.map((a) => (
               <button key={a.id} type="button" role="radio" aria-checked={a.id === value} className={a.id === value ? 'on' : ''} onClick={() => { onPick(a.id); setOpen(false); }}>
                 <Emblem factionId={a.factionId} sub={a.subfaction} />
-                <span>{tag(a)}</span>
+                <span className="lab-armylist-text"><span>{tag(a)}</span><small>{sub(a)}</small></span>
                 {count && count(a) > 0 ? <b>{count(a)}</b> : null}
               </button>
             ))}
