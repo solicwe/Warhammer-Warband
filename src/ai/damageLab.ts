@@ -93,7 +93,6 @@ export interface LabResult {
   /** the share of trials where nothing of the unit is left */
   pWipe: number;
   /** trials that left the target with 0-10%, 10-20% ... 90-100% of its wounds lost; the last also holds 100% */
-  histogram: number[];
   perAttacker: LabAttackerResult[];
 }
 
@@ -431,8 +430,6 @@ export function summarize(input: LabInput, base: LabBase, runs: TrialResult[]): 
   const totals = runs.map((r) => Math.min(W, r.lost.reduce((a, b) => a + b, 0)));
   const killed = runs.map((r) => Math.min(T.models.length, r.killedBy.reduce((a, b) => a + b, 0)));
   const pcts = totals.map((x) => (100 * x) / W);
-  const histogram = Array.from({ length: 10 }, () => 0);
-  for (const p of pcts) histogram[Math.min(9, Math.floor(p / 10))]++;
   const n = runs.length || 1;
   const perAttacker: LabAttackerResult[] = [];
   base.groups.flatMap((g) => g.attackers).forEach((a, i) => {
@@ -451,7 +448,7 @@ export function summarize(input: LabInput, base: LabBase, runs: TrialResult[]): 
     avgPct: pcts.reduce((a, b) => a + b, 0) / n, medianPct: pct(pcts, 0.5), p10Pct: pct(pcts, 0.1), p90Pct: pct(pcts, 0.9),
     avgKilled: killed.reduce((a, b) => a + b, 0) / n,
     pWipe: pcts.filter((p) => p >= 99.99).length / n,
-    histogram, perAttacker,
+    perAttacker,
   };
 }
 
