@@ -2,8 +2,9 @@
 
 Status (5 Dec 2026): **proposal, nothing built yet. Nothing is built until the owner approves the mockups.** The owner
 chose the direction: one structure with two skins, P1 (iPhone) and A (Android), switched in Settings (section 2); B and
-C were dropped. Still open: the emblem style (E1 to E3), the default map (a tabletop mat or Plain), and whether a unit
-row's second line ("Warlord, plasma pistol, power fist") also loses its commas.
+C were dropped; the battle effects stay as they are; the map is the tabletop on the Ash wastes mat; the army emblem
+style is a Settings choice (E1 to E3, `emblems.jpg`). Still open: which emblem style is the default (E1 proposed) and
+whether a unit row's second line ("Warlord, plasma pistol, power fist") also loses its commas.
 Written so that a Sonnet session can carry it out phase by phase once the approval is recorded in the line below.
 
 Approved: _not yet_. Proposed: T1 (CSS), K1 (skill). Record it here, e.g. "P1 and A, E1, tabletop Ash wastes, T1, K1
@@ -79,7 +80,9 @@ These are the traits that Anthropic's `frontend-design` skill and Impeccable lis
 How it came to this (5 Dec 2026): the owner first saw three looks (A Native, B Datacard, C Imperial), then asked for
 one "like an app from Apple", drawn after two screenshots of iOS 27 Settings (**P1**). Then: "throw away the old ones,
 keep only the Apple one", "keep A", and "A and Apple like Android and iPhone, switchable in Settings", with everything
-themed: pictures, the map and every effect. B and C are dropped (git history has their mockups).
+themed: pictures, the map and every effect. B and C are dropped (git history has their mockups). After seeing the
+effects in the skins' colours the owner kept today's effects ("I like the old effects"), and picked Ash wastes as the
+map.
 
 So the app has **one structure and two skins**: **P1** (iPhone, after iOS) and **A** (Android, after Material 3).
 The skin changes colours, type, corners, bars and buttons, never where a thing is or what it does.
@@ -89,10 +92,13 @@ Mockups, in `docs/images/redesign/`, 1x (the review page has them at 2x): `<skin
 
 | Group | Screens |
 |---|---|
-| Lists and settings (light and dark) | `home` (and `home-*-e2`, `-e3`: emblem styles), `army`, `datasheet`, `setup`, `settings`, `photos`, `tabletop`, `lab`; `army-light-accent` (accent colour "Army"); owner tools on: `army-admin-light`, `datasheet-admin-light`, `settings-admin-light` |
-| One battle turn (dark; the board is the same in both themes) | `battle`, `move`, `target`, `weapons`, `dice`, `report`, `charge`, `fight`, `strat`, `command`, `mission`, `end`, `fx`, `map` |
-| Desktop, 1440 x 900 (light and dark) | `desk-army`, `desk-battle` |
-| Other | `fx-palette.jpg` (effect colours per skin), `p1-icons.jpg` (icon set I5) |
+| Lists and settings (light and dark) | `home` (and `home-*-e2`, `-e3`: emblem styles), `army`, `datasheet`, `setup`, `settings`, `emblem` (Settings > Army emblems), `photos`, `tabletop`, `lab`; `army-light-accent` (accent colour "Army"); owner tools on: `army-admin-light`, `datasheet-admin-light`, `settings-admin-light` |
+| Battles and the start of a battle (light and dark) | `history` (Battles tab), `formation` (Reserves declared before deployment), `deploy`, `menu` (the battle menu) |
+| One battle turn (dark; the board is the same in both themes) | `battle`, `move`, `target`, `weapons`, `dice`, `report`, `charge`, `fight`, `strat`, `command`, `mission`, `end`, `map` |
+| Rolls (dark) | `charge` (made), `charge-fail`, `advance`, `fight-dice`, `shock` (Battle-shock) |
+| Tablet, 768 x 1024 (light and dark) | `tab-army`, `tab-battle` |
+| Desktop, 1440 x 900 (light and dark) | `desk-home`, `desk-setup`, `desk-army`, `desk-battle`, `desk-settings` |
+| Other | `p1-icons.jpg` (icon set I5), `emblems.jpg` (E1, E2, E3 side by side) |
 
 Every datasheet mockup is the real Intercessor Squad (`SM.json`) in the official order. The battle mockups tell one
 turn with the engine's numbers (below, "One turn").
@@ -119,7 +125,16 @@ turn with the engine's numbers (below, "One turn").
   34 px. **No per-category points bar** (owner: "just the name and general info").
 - **Round army emblems**, no square box: E1 a circle in the army colour with the emblem white, E2 the emblem alone in
   the army colour, E3 a white circle with the emblem black (today). E1 and E2 need a cut-out (alpha = 255 minus
-  lightness) used as a CSS mask. The owner has not picked one yet.
+  lightness) used as a CSS mask. The emblem is the round faction symbol beside each army (army list, army screen
+  header, New battle, the score pill in battle): it tells the armies apart at a glance. **The player picks the style in
+  Settings > Look > Army emblems** (owner, 5 Dec 2026, "let me choose it in Settings"; `emblem` mockup); the default
+  is open (E1 proposed).
+- **The detachment is shown with the army** (owner, 5 Dec 2026: "Home should show the detachment"; "the army screen
+  should stress the detachment and the Force Disposition"): each Home row has the faction and the detachment as two
+  chips; the army screen has a Detachment group right under its header: the detachment with its DP (opens the
+  detachment picker), and the Force Disposition as a segmented control of the options the detachments give
+  (`listDispositionOptions`, stored in `list.disposition` as the builder does today), with the note "Sets your primary
+  mission and the maps". Gladius Task Force offers Priority Assets or Take and Hold.
 - **Unit photos keep their white backgrounds** (owner: "no need to cut the models out, keep them on white"): a 44 px
   picture with a 10 px corner (P1) or 12 px (A) on a white tile, in both themes.
 - **Portrait first** at 390 x 844; the installed app asks for portrait. Light and dark follow the phone (`theme.ts`).
@@ -127,16 +142,18 @@ turn with the engine's numbers (below, "One turn").
 ### Settings (new screen, a tab)
 
 - **Look**: Skin (iPhone, Android; the first start picks the phone's own kind from the user agent, then it is the
-  player's choice), Appearance (Automatic, Light, Dark: today's `theme.ts`), Map (below).
+  player's choice), Appearance (Automatic, Light, Dark: today's `theme.ts`), Map (below), Army emblems (Colour
+  circle, Emblem only, White circle: E1 to E3).
 - **Accent colour**: Blue (default), Army (the army's own colour on its screens), Indigo, Purple, Pink, Orange, Green,
   Graphite. White text on each passes 4.5:1 (Blue `#0071E3` 4.70, Indigo `#5856D6` 5.65, Purple `#8E44C9` 5.50, Pink
   `#D1235F` 5.10, Orange `#B84A00` 5.23, Green `#1E7A34` 5.40, Graphite `#5A5A5F` 6.86). On a dark cell none of them
   passes as text (2.1 to 3.6), so tinted text in dark mode is the accent mixed toward white until 4.5:1
   (`readableOnDark`), and light-mode Blue text uses `#0066CC`.
-- **Battle**: the rows of today's battle menu (`GameScreen.tsx`, the menu sheet) move here: Attack reports, Combat and
-  shooting resolution (shown as "Dice"), Tips for a first battle, AI difficulty, Sound. The mockup also shows a "Live
-  map" row: no such setting exists today, so it is not built unless the owner asks; AI difficulty is missing from
-  the mockup and stays. The Idle tactic stays in Settings (owner decision).
+- **Battle**: these rows of today's battle menu (`GameScreen.tsx`, the menu sheet) move here: Attack reports, Combat
+  and shooting resolution (shown as "Dice"), Tips for a first battle, Sound. AI difficulty stays with the battle, as
+  today: it is chosen in New battle (`prefs.level`) and can be changed in the battle menu. The battle menu (`menu`
+  mockup) keeps Undo, Tape measure, Mission rules, AI difficulty, a Settings row and Exit to home (the battle is
+  saved). There is no "Live map" row (no such setting exists). The Idle tactic stays in Settings (owner decision).
 - **Owner tools** (only with owner tools on): Photos. **The admin mode stays as it is**: `IS_ADMIN`, `PHOTO_EDIT`,
   `?admin`, the Photos page and its publish, `dt-emblem`, `Portrait`'s `editable`, `ModelPictures`, paste. Only its look
   follows the skin (`army-admin`, `datasheet-admin`, `settings-admin`, `photos`).
@@ -224,20 +241,38 @@ with "2 of 5 moved"; Stratagems (with CP), Mission, Undo, More), full (the datas
 | `weapons` | Bolt rifle (Saturation A2 S5 AP-1 D1 / Focused fire A1 S6 D2) and Grenade launcher (Frag / Krak) as chips; no Rapid Fire at 15.3"; Bolter Discipline: hit on 2+ |
 | `dice` | the three steps: 18 hit dice, 15 hits; 15 wound dice at 4+, 8 wounds (Command Re-roll 1CP on its own row); 8 saves at 6+, 2 saved |
 | `report` | 6 Boyz destroyed, 4 left; the dice per step |
-| `charge` | Boyz #1 at 7.0": needs 7, rolled 4 + 4 = 8 |
+| `charge` | 11e order: roll 2D6 first (4 + 4 = 8"), then the enemy units within 12" that the roll reaches (Boyz #1, 7.0" to its base; Boyz #2 is 15.3" away, so not listed) |
 | `fight` | Knives and fists x9 (27 attacks), Power fist x1 (Sergeant); [LANCE] from Might of Angels |
 | `strat` | Gladius (Armour of Contempt, Adaptive Strategy, A Worthy Death, Storm of Devastation, Might of Angels) and Core stratagems with their CP |
 | `command` | +1CP; the combat doctrine (Assault, Devastator, Tactical, each once a battle); Battle-shock tests; the two Secondary cards drawn (No Prisoners, Secure No Man's Land, as `missions.json` words them) |
-| `mission` | primary by pairing (Purge the Foe vs Take and Hold = Unstoppable Force; the bot has Immovable Object) with its four scoring rows; VP caps 45 total, 15 a round |
-| `end` | the result (hand-made numbers): Primary, Secondary, Battle Ready 10VP each, units destroyed, CP spent |
-| `fx` | the shooting effect in the skin's palette |
+| `mission` | primary by pairing: Gladius Task Force offers only Priority Assets or Take and Hold, so Priority Assets vs the Orks' Take and Hold = Secure Asset (the bot has Inescapable Dominion; `primaryFor`), with its four scoring rows as `missions.json` words them; VP caps 45 total, 15 a round |
+| `end` | a real bot game (Space Marines against Orks, the presets, seed 8, Tactical secondaries): 68 to 31; Primary 45 / 9, Secondary 13 / 12, Battle Ready 10 / 10, points destroyed 687 / 419, units destroyed 7 / 2, unit of the battle Redemptor Dreadnought (as `tally` in `Hud.tsx` counts them) |
 | `map` | the map picker: Ash wastes, Mars, City, Plain (below) |
 
+The 8 : 0 score on the battle screens is illustrative. The Damage Lab mockup is a real `runLab` (Intercessor Squad,
+bolt rifles and grenade launcher, against 10 Boyz at 12", stationary, 1000 trials): 46% of the Boyz' wounds on
+average, 5.5 Boyz, most often 25% to 67%.
+
+**Rolls** (owner, 5 Dec 2026: "the dice screens too: the charge roll and the like"): every roll a player makes gets
+the same sheet: big dice, the total in green (made) or red (failed), what it was rolled against, and the Command
+Re-roll as a button with its cost (a person spends their own CP: owner decision). Two dice that are added up are drawn
+plain; only the total is green or red.
+
+| Screen | What it shows |
+|---|---|
+| `charge-fail` | 3 + 2 = 5": Boyz #1 (7.0") too far; No charge, or Re-roll 1CP (a Command Re-roll throws both dice again) |
+| `advance` | Assault Intercessor Squad: M 6" plus one D6 rolled before it moves, 4: 10" this move; after an Advance it cannot charge or start an action, and shoots only [ASSAULT] weapons |
+| `fight-dice` | Knives and fists, 9 models x 3 = 27 attacks at WS 3+ against Boyz #1: 16 hits; the power fist (3 attacks) next |
+| `shock` | the Orks' Command phase: Boyz #2 at 4 of 10 models (below half strength) tests 2D6 against Ld 7: 2 + 3 = 5, battle-shocked (OC -, no stratagems on it, no actions, Fall Back only as a Desperate Escape) |
+
+The dice values of the roll screens are picked for the pictures, not from a game.
 **Joystick and turn dial (new)**: in Movement a picked unit shows a joystick (128 px; dragging moves the whole unit,
 the bar shows the farthest model's distance against its Move) and a turn dial (drag, or the +-15° buttons) beside it;
-Done commits, Cancel puts it back. Dragging on the board still works. Turning a formation needs a new engine call that
-rotates the unit's models about its centre and checks it like a move (each model's path counts; vehicles keep their
-facing as today); it does not exist yet.
+Done commits, Cancel puts it back. Dragging on the board still works. **Turning needs no new engine call**: a turn
+about the unit's centre is a move whose paths follow the arc, checked and made by `validateMove` / `commitMove` (kind
+'normal', each model's path counts). Checked on three games (seeds 3, 7, 11): an Intercessor Squad turned 15°, 28° and
+45° with 1.5" forward was valid every time, farthest model 1.97", 2.36" and 2.99"; the 28° turn committed and moved
+every model. Today's turn buttons (`rotateUnit`, `turnUnit`, 15° a press) stay for vehicles and single models.
 
 ### The map: a tabletop
 
@@ -251,23 +286,32 @@ The owner: "like a real tabletop, a pretty map, not empty; or let me choose the 
   (shadow, block, ribs, lit rim);
 - 40 mm objective tokens; a soft shadow under each model token; the table edge dark.
 
-Settings > Map opens the picker (`map` mockup) and sets the map for every battle. The mats are drawn once per battle
+Settings > Map opens the picker (`map` mockup) and sets the map for every battle; **Ash wastes is the default**
+(owner, 5 Dec 2026). The mats are drawn once per battle
 (a canvas, as `groundTexture` in `Board.tsx` draws the ground today), so the extra cost is the plate images: time a frame on a throttled phone-sized
-run (`verify`) before the tabletop map becomes the default.
+run (`verify`); Plain stays one tap away for a phone that lags.
+
+Measured (5 Dec 2026, headless Chromium, 390 x 844 at 2x, CPU slowed 4x): today's board while zooming 16.7 ms a frame,
+no frame over 33 ms (slowed 6x: 17 ms, 2 of 182 over); the mockup's tabletop redrawn every frame (SVG plates, walls,
+boxes and drop shadows) 18 to 19 ms, about 3% of frames over 33 ms; Plain 16.7 ms, none over. So: draw the mat and the
+plates once into an image, no SVG drop shadow redrawn per frame, Plain one tap away. Not a real phone, and iOS Safari
+was not checked (no WebKit in the test machine).
 
 ### Effects
 
-Every effect keeps its shape (the owner's effect decisions in `start-here` stand); only the colours follow the skin
-(`fx-palette.jpg`: every glow of `GLOWS` in `BattleFx.tsx`, today's Tailwind colour, then the P1 one from Apple's
-system colours and the A one from Material's, each shown on a dark and a light ground).
+The battle effects stay exactly as they are today in both skins: shapes, sizes, timing and colours (owner, 5 Dec 2026:
+"I like the old effects, the new ones not really", after mockups that drew them in each skin's colours). `BattleFx.tsx`
+is not touched by this plan.
 
 ### Desktop (1000 px and wider)
 
 - P1: a 232 px sidebar (as macOS apps) with the tab bar's items; A: a 96 px navigation rail with pill icons.
+- Home, New battle and Settings: a centred column (`desk-home`, `desk-setup`, `desk-settings`).
 - Army screen: the list in a 400 px column, the picked unit's full datasheet beside it (`desk-army`).
 - Battle: the board on the left, a 400 px panel on the right (phases, the picked unit, target chips, weapons, the
   Bolter Discipline tip, Fire, the battle log) (`desk-battle`). Keys (new): drag to move, Q and E turn 15°, wheel
   zooms, Esc cancels; shown as chips on the board.
+- Tablet (768 px, portrait): the phone layout, wider (`tab-army`, `tab-battle`).
 
 ### How the CSS is built (T1 proposed)
 
@@ -403,8 +447,6 @@ Done when: the pixel check is clean; `!important` is under 20; the raw hex count
    `Segmented`, `Toggle`, `Chip`. Each reads the skin only through tokens and the `data-skin` selector, never a prop.
    `backdrop-filter` (P1 only) is the one costly effect: measure a frame on a phone-sized throttled run (`verify`) and
    fall back to the solid `--cell` colour if it lags.
-7. Effects: the glow colours of `BattleFx.tsx` take the skin's values from `fx-palette.jpg`; shapes, sizes and timing
-   do not change (`vfx` skill, owner decisions).
 
 Done when: the audit shows `uppercase` 0 (or only where the owner kept it), no `·` in visible labels (grep the TSX),
 contrast of every token pair 4.5:1 in both skins (a small test that computes it from `tokens.css`), screenshots in
@@ -423,9 +465,11 @@ both skins and both themes.
 4. Undo, Idle and the stratagem prompts keep their rules (`ui` skill: undo, `stratReaction` waits).
 5. The tabletop map (section 2): the three mats and Plain in `Board.tsx`, the plates as `plateFor` lays them, walls
    and boxes from `buildTerrain`; Settings > Map. Time a frame with and without the plates on a throttled run.
-6. Joystick and turn dial (section 2): first the engine call that turns a formation (in `src/engine/`, with a test:
-   the same checks as a move, deterministic, vehicles keep their facing), then the controls. Stop and show the owner
-   the joystick on a real phone before polishing it.
+6. Joystick and turn dial (section 2): the dial builds arc paths about the unit's centre and sends them through
+   `validateMove` / `commitMove` (no new engine call; a test: a 28° turn of a 10-model unit is valid and moves every
+   model), then the controls. Stop and show the owner the joystick on a real phone before polishing it.
+7. The roll sheets (section 2, "Rolls"): charge, Advance, Battle-shock and the hit, wound and save tray, each with its
+   Command Re-roll button where the rules allow one.
 
 Done when: on a 390 x 844 screen every battle action is in the bottom 40% of the screen (measure the bounding boxes of
 the bar's buttons); nothing overlaps the primary button in any phase of a bot-vs-bot run (check each phase's
@@ -449,7 +493,7 @@ edge within `clientWidth`), every control 44 px or an owner-approved exception.
 At 1000 px and wider, as the `desk-army` and `desk-battle` mockups: the tab bar becomes a sidebar (P1) or a rail (A);
 the army screen shows the list and the picked unit's datasheet side by side; the battle screen puts the unit sheet's
 content in a 400 px right-hand panel beside the board, with the battle log under it; Home and setup are a centred
-column of at most 720 px. Keys on the board: Q and E turn the picked unit 15° (through the Phase 3 engine call), Esc
+column of at most 720 px. Keys on the board: Q and E turn the picked unit 15° (the same arc paths as the dial), Esc
 cancels. Container queries let the same unit card fit the column and the phone. Tablet gets its mockup first.
 
 Done when: screenshots at 768 x 1024 and 1366 x 768 with no empty half-screens and no stretched rows.

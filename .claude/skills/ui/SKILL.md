@@ -59,7 +59,10 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   give every SVG on a test page its own id prefix (two boards with the same `id`s took each other's fills and clip
   paths), and set `letter-spacing: 0` on SVG text (a page's negative tracking is applied in SVG user units and
   squashes the labels). Every rule word and number a mockup shows comes from the game data, not memory: a setup
-  mockup that named the primary from memory was wrong (`primaryFor(d0, d1)` gives it by the pairing).
+  mockup that named the primary from memory was wrong (`primaryFor(d0, d1)` gives it by the pairing), and the next
+  one gave the Space Marines Purge the Foe, which Gladius Task Force does not offer (Priority Assets or Take and Hold):
+  read the dispositions with `listDispositionOptions` (faction JSON) before calling `primaryFor`. A roll screen
+  follows the 11e order: the charge rolls 2D6 first, then lists only enemy units within 12" that the roll reaches.
 
 ## Pitfalls seen before
 
