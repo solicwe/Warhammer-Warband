@@ -175,3 +175,16 @@
   :root[data-skin] .game-top .phasebar { position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 20; background: var(--surface); border-top: 0; pointer-events: auto; }
   :root[data-skin] .game-side, :root[data-skin] .game-side.draggable-drawer { padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important; border-top: 0 !important; border-radius: 16px 16px 0 0 !important; }
 }
+
+/* The picked unit's sheet reads top to bottom as in the mockup: the unit (picture, name, stats), the Normal / Advance / Stay
+   control, then the primary button; the long lines under the name stay in the datasheet one tap away. */
+@media (max-width: 999px) {
+  :root[data-skin] .game-side .panel { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+  :root[data-skin] .game-side .panel > .unit-card { order: -2; align-items: center; gap: 12px; padding: 0 4px; }
+  :root[data-skin] .game-side .panel > .row.acts { order: -1; padding: 4px; border-radius: 12px; background: var(--surface-2); border: 0; gap: 4px; }
+  :root[data-skin] .game-side .panel > .row.acts .btn { border-radius: 9px; min-height: 40px; }
+  :root[data-skin] .unit-card .portrait { width: 48px; height: 48px; border-radius: 10px; flex: none; }
+  :root[data-skin] .unit-card .portrait img { border-radius: 10px; }
+  :root[data-skin] .unit-card .grow > .tiny { display: none; }
+  :root[data-skin] .unit-card .grow > .statline { font-size: 13px; color: var(--text-2); }
+}
