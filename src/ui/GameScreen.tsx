@@ -36,6 +36,7 @@ import { actionOptions, startAction } from '../engine/missions';
 import { Icon } from './Icon';
 import { DiceFace } from './DiceFace';
 import { Joystick } from './Joystick';
+import { TurnDial } from './TurnDial';
 import { RollOverlay, roundsText, SecondaryCard } from './RollOverlay';
 import { InlineErrorBoundary } from './InlineErrorBoundary';
 import { casters, RITUALS, ritualsLeft, reopenRituals, ritualsPending, ritualsReopenable, ritualTargets } from '../factions/rituals';
@@ -555,9 +556,13 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
   };
 
 
-  const setMode = (m: Mode | null, d: Paths | null = null) => { setModeRaw(m); setDraft(d); setCheck(null); joyOff.current = { x: 0, y: 0 }; };
+  const setMode = (m: Mode | null, d: Paths | null = null) => { setModeRaw(m); setDraft(d); setCheck(null); joyOff.current = { x: 0, y: 0 }; turnRef.current = 0; setTurnState(0); };
   // moving without a finger over the models: the joystick walks the unit (how far it has gone from where it stood)
   const joyOff = useRef<Pt>({ x: 0, y: 0 });
+  // the turn dial: the unit's formation is turned this far (radians) round its centre on top of the joystick's slide
+  const [turn, setTurnState] = useState(0);
+  const turnRef = useRef(0);
+  const setTurn = (v: number) => { turnRef.current = v; setTurnState(v); };
   // how far the player turned the moving unit's long bases, so Cancel can turn them back
   const turned = useRef(0);
   const recheck = useRef(false);
@@ -1017,9 +1022,22 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
     const L = Math.hypot(o.x, o.y);
     if (L > max) o = { x: (o.x / L) * max, y: (o.y / L) * max };
     joyOff.current = o;
-    const paths: Paths = new Map(alive(modeUnit).map((m) => [m.id, [{ x: m.x, y: m.y }, { x: m.x + o.x, y: m.y + o.y }]]));
-    setDraft(paths);
+    setDraft(slidePaths(o, turnRef.current));
     if (check) setCheck(null);
+  };
+  /** Every model slides by `o` and the formation turns `th` radians round the unit's centre; the path bends along the turn. */
+  const slidePaths = (o: Pt, th: number): Paths => {
+    const ms = modeUnit ? alive(modeUnit) : [];
+    const cx = ms.reduce((a, m) => a + m.x, 0) / (ms.length || 1), cy = ms.reduce((a, m) => a + m.y, 0) / (ms.length || 1);
+    const steps = th === 0 ? 1 : 5;
+    return new Map(ms.map((m) => {
+      const pts = [{ x: m.x, y: m.y }];
+      for (let k = 1; k <= steps; k++) {
+        const a = (th * k) / steps, c = Math.cos(a), sn = Math.sin(a), f = k / steps;
+        pts.push({ x: cx + (m.x - cx) * c - (m.y - cy) * sn + o.x * f, y: cy + (m.x - cx) * sn + (m.y - cy) * c + o.y * f });
+      }
+      return [m.id, pts];
+    }));
   };
   // the last committed move can be reopened ("move further / fix it") while nothing else has happened since
   const [lastMove, setLastMove] = useState<{ mode: Mode; paths: Paths; after: GameState; label: string } | null>(null);
@@ -1576,6 +1594,7 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
         <div className="move-joy-info">
           <span className="move-joy-d">{moved.toFixed(1)}" <span className="tiny muted">/ {max.toFixed(1)}"</span></span>
         </div>
+        <TurnDial value={turn} onChange={(v) => { setTurn(v); setDraft(slidePaths(joyOff.current, v)); if (check) setCheck(null); }} onEnd={() => { if (draftRef.current) onDragEnd(draftRef.current); }} />
       </div>
     );
   };
@@ -1585,7 +1604,7 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
       {/* Confirm / Cancel first: the sheet is short while moving, so anything below the stick can sit off screen */}
       <div className="row">
         <button className="btn" onClick={() => { unTurn(); setMode(null); }}>Cancel</button>
-        <button className="btn small" onClick={() => { unTurn(); setDraft(modeUnit ? startPaths(modeUnit) : null); setCheck(null); joyOff.current = { x: 0, y: 0 }; }}>Reset</button>
+        <button className="btn small" onClick={() => { unTurn(); setDraft(modeUnit ? startPaths(modeUnit) : null); setCheck(null); joyOff.current = { x: 0, y: 0 }; setTurn(0); }}>Reset</button>
         {turnButtons()}
         {extra}
         <button className="btn primary grow" onClick={onConfirm}><Icon name="check" /> Confirm {kind}</button>
