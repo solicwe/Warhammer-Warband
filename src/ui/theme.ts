@@ -105,3 +105,16 @@ export function applyAccent(a: Accent) {
   if (a === 'blue') document.documentElement.removeAttribute('data-accent');
   else document.documentElement.setAttribute('data-accent', a);
 }
+
+// The battlefield mat (Settings > Map): Ash wastes is the default (owner, 5 Dec 2026); Plain is the flat board.
+export type MapMat = 'ash' | 'mars' | 'city' | 'plain';
+const MAT_KEY = 'warhammer_map';
+const MATS: MapMat[] = ['ash', 'mars', 'city', 'plain'];
+
+export function getStoredMat(): MapMat {
+  try { const v = localStorage.getItem(MAT_KEY) as MapMat; return MATS.includes(v) ? v : 'ash'; } catch { return 'ash'; }
+}
+
+export function setStoredMat(m: MapMat) {
+  try { localStorage.setItem(MAT_KEY, m); } catch { /* no storage */ }
+}
