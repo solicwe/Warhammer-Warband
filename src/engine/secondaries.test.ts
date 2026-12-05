@@ -62,6 +62,25 @@ describe('Plunder and Beacon', () => {
     u.move = null; u.shotTurn = -10;
     expect(actionOptions(s, 0).some((o) => o.action === 'plunder' && o.unitId === u.id)).toBe(true);
   });
+  it('Plunder is offered when the base overlaps the terrain edge although the model centre is outside (as Booby Trap)', async () => {
+    const { actionOptions, territoryPoly } = await import('./missions');
+    const { formationAt, placeUnit } = await import('./game');
+    const { pointInPoly, polyCentroid } = await import('./geometry');
+    const s = setup();
+    s.players[0].secActive = ['plunder'];
+    s.phase = 'shooting';
+    const t = s.terrain.find((x) => x.kind !== 'objective-area' && !pointInPoly(polyCentroid(x.poly), territoryPoly(s, 0)) && x.poly.length > 3)!;
+    const u = s.units.find((x) => x.owner === 0 && alive(x).length === 1) ?? s.units.find((x) => x.owner === 0)!;
+    const c = polyCentroid(t.poly);
+    const a = t.poly[0], b = t.poly[1];
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const d = Math.hypot(mid.x - c.x, mid.y - c.y) || 1;
+    const out = { x: mid.x + ((mid.x - c.x) / d) * 0.15, y: mid.y + ((mid.y - c.y) / d) * 0.15 };
+    placeUnit(s, u, formationAt(u, out));
+    u.move = null; u.shotTurn = -10;
+    expect(alive(u).some((m) => pointInPoly(m, t.poly))).toBe(false);
+    expect(actionOptions(s, 0).some((o) => o.action === 'plunder' && o.unitId === u.id && o.terrainId === t.id)).toBe(true);
+  });
   it('Beacon: the player may select the beacon unit during the turn the card is drawn', async () => {
     const { beaconCandidates, setBeacon } = await import('./secondaries');
     const s = setup();

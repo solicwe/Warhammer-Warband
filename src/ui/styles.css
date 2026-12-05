@@ -2871,6 +2871,72 @@ div.tt2-radio { cursor: default; }
 .lab-armies span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lab-armies b { min-width: 20px; padding: 1px 6px; border-radius: 10px; background: var(--accent); color: var(--bg); font: 700 12px var(--font-cond); text-align: center; }
 .lab-opts { padding-left: 6px; }
-.lab .tt2-pill { min-height: 40px; }
-.lab .tt2-pillrow { justify-content: center; }
-.lab .tt2-pill { flex: none; width: 56px; min-height: 40px; }
+
+/* Damage Lab on one phone screen: units in sideways strips, swap in the Target label, result fills what is left */
+.lab .tt2-main { padding: 6px 10px 8px; gap: 10px; overflow-y: auto; }
+.lab .tt2-group { padding: 12px 4px 4px; gap: 4px; }
+.lab-armies { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lab-armies:has(button:nth-child(3)) { display: flex; overflow-x: auto; }
+.lab-armies:has(button:nth-child(3)) button { flex: none; width: 150px; }
+.lab-armies button { min-height: 40px; }
+.lab-armies .ab-emblem { width: 28px; height: 28px; }
+.lab-strip { display: flex; gap: 6px; overflow-x: auto; padding: 2px 4px 4px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.lab-tile { position: relative; flex: none; width: 92px; scroll-snap-align: start; border: 1.5px solid var(--line-2); border-radius: 10px; background: var(--surface); }
+.lab-tile.on { border-color: var(--accent); background: var(--accent-soft); }
+.lab-tile-main { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; padding: 6px 4px 4px; border: 0; background: none; color: var(--text); cursor: pointer; text-align: center; }
+.lab-tile-name { font: 600 12px/1.15 var(--font-ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 28px; }
+.lab-tile small { font: 400 10.5px var(--font-ui); color: var(--text-3); }
+.lab-tick { position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 6px; background: var(--accent); color: var(--bg); display: inline-flex; align-items: center; justify-content: center; }
+.lab-gear { position: absolute; top: 0; right: 0; width: 34px; height: 34px; border: 0; background: none; color: var(--accent); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.lab-swap { position: absolute; top: -17px; right: 78px; width: 40px; height: 32px; border: 1.5px solid var(--line-2); border-radius: 16px; background: var(--bg); color: var(--accent-2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; z-index: 2; }
+.lab-swap:disabled { opacity: 0.4; }
+.lab-share { padding: 0 2px 4px 40px; font-size: 11.5px; color: var(--text-3); }
+.lab .lab-row { border-top: 0; padding: 2px; }
+.lab-att { border-top: 1px solid var(--line); }
+.lab-hist { height: 44px; }
+.lab-big b { font-size: 24px; }
+.lab-range { font-size: 11.5px; }
+
+/* tighter again: every control in the Damage Lab is 34-40px, the result takes what is left */
+.lab .tt2-main { gap: 8px; }
+.lab .tt2-group { padding: 11px 4px 4px; gap: 4px; }
+.lab-armies { padding: 0 2px; gap: 4px; }
+.lab-armies button { min-height: 34px; padding: 2px 8px 2px 4px; font-size: 12.5px; border-radius: 8px; }
+.lab-armies .ab-emblem { width: 24px; height: 24px; }
+.lab-tile { width: 84px; }
+.lab-tile-main { padding: 4px 3px 3px; gap: 1px; }
+.lab-tile-name { font-size: 11.5px; min-height: 26px; }
+.lab-tile small { font-size: 10px; }
+.lab .tt2-seg button { min-height: 34px; font-size: 12px; }
+.lab .wg-chips button { min-height: 32px; padding: 0 10px; font-size: 12.5px; }
+.lab .lab-opts { padding: 0 2px; gap: 5px; }
+.lab-swap { top: -20px; right: 64px; width: 36px; height: 28px; }
+.lab .lab-result { flex: 1 0 170px; padding: 8px; gap: 6px; margin-top: 0; }
+
+/* Damage Lab: the page keeps to one phone screen, so its controls are 36px tall (the mobile rule above forces 44px with !important) */
+@media (max-width: 768px) {
+  .lab .lab-armies button, .lab .tt2-seg button, .lab .lab-opts button { min-height: 36px !important; min-width: 0; padding-top: 0; padding-bottom: 0; }
+  .lab .lab-swap { min-height: 30px !important; min-width: 0; padding: 0; }
+  .lab .lab-tile-main { min-height: 0 !important; min-width: 0; padding: 4px 3px 3px; }
+  .lab .lab-gear { min-height: 0 !important; min-width: 0; padding: 0; }
+}
+
+.lab-tile { width: 78px; }
+.lab-tile-main { gap: 0; }
+.lab-tile .portrait { width: 30px !important; height: 30px !important; }
+.lab-tile-name { -webkit-line-clamp: 1; min-height: 15px; font-size: 11px; }
+.lab-tile small { font-size: 9.5px; }
+.lab .tt2-main { gap: 6px; }
+.lab .tt2-group { padding: 10px 4px 3px; }
+.lab-swap { top: -18px; }
+@media (max-width: 768px) {
+  .lab .lab-armies button, .lab .tt2-seg button, .lab .lab-opts button { min-height: 32px !important; }
+}
+.lab .lab-result { flex: 1 1 0; min-height: 150px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.lab .lab-big { padding: 3px 2px; }
+.lab .lab-big b { font-size: 22px; }
+.lab .lab-big small { font-size: 10.5px; }
+.lab .lab-hist { height: 30px; padding-bottom: 12px; }
+.lab .lab-range { font-size: 11px; }
+.lab .lab-head, .lab .lab-range, .lab .lab-hist { flex: none; }
+.lab .lab-hist { height: 40px; }

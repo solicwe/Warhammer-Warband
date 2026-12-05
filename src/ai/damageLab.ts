@@ -10,6 +10,7 @@ import { groupOf, groupRoot } from '../engine/armyGroups';
 import { buildUnits, newUid } from '../engine/army';
 import { autoCharge, autoPileMove, createGame, formationAt, listDisposition, placeUnit } from '../engine/game';
 import { alive, lastRound, unitById, unitDistance } from '../engine/state';
+import { cond } from '../rules-engine/effects';
 import { actTargets, bestTarget, pressableActs, unitSelected, useAct, type ActDef, type ActSpec, type Action } from '../rules-engine/activations';
 import type { Effect } from '../rules-engine/effects';
 import { detChoices, pickDetChoice } from '../rules-engine/detachments';
@@ -219,7 +220,9 @@ const FIGHT_TIMED = ['selectedToFight', 'fightStartButton', 'fightEndButton', 'o
 const fightTimed = (d: ActDef) => FIGHT_TIMED.includes(d.spec.when);
 /** The buttons a unit has (once-per-battle boosts and the like), as the sheet lists them. */
 function abilitiesOf(s: GameState, u: UnitState): LabAbility[] {
-  return pressableActs(s, u).filter((d) => actHelps(d.spec)).map((d) => ({
+  // a button whose conditions do not hold on this table cannot be pressed in this test either, so it is not offered (fight-time ones depend on the melee, which is not set up yet)
+  const holds = (d: ActDef) => fightTimed(d) || (d.spec.if ?? []).every((c) => cond(c, { s, A: u, holder: u, bearers: d.bearers }));
+  return pressableActs(s, u).filter((d) => actHelps(d.spec) && holds(d)).map((d) => ({
     key: d.key, name: d.name, label: d.spec.label ?? '', limit: d.spec.limit, fight: fightTimed(d),
     why: !fightTimed(d) && d.spec.target && d.spec.target.side !== 'self' && !actTargets(s, d).length ? 'No target in range at this distance' : null,
   }));

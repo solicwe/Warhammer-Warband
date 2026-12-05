@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { buildShootPools, expectedDamage } from '../engine/attack';
 import { defaultWargear, pointsOptions } from '../engine/army';
 import { attackerList, labBase, runLab, unitWeapons, type LabInput, type LabRules } from './damageLab';
+import { pressableActs, useAct } from '../rules-engine/activations';
+import { unitById } from '../engine/state';
 import type { ArmyList, FactionData } from '../engine/types';
 
 const load = (id: string) => JSON.parse(fs.readFileSync(`public/data/factions/${id}.json`, 'utf8')) as FactionData;
@@ -161,6 +163,24 @@ describe('damage lab numbers', () => {
     expect(acts.find((a) => a.key === key)!.limit).toBe('battle');
     const run = (use?: string[]) => runLab({ ...input({ distance: 12, trials: 200 }), groups: [{ name: 'TS', list: cabal, faction: TS, picks: [{ uid: 'o', copies: 1 }], fire: use ? { o: { use } } : undefined, rules: { off: true } }], target: { list: marines, faction: SM, uid: 'i' } });
     expect(run([key]).avgPct).toBeGreaterThan(run().avgPct * 1.5);
+  });
+  it('several armies attack with every ability pressed: no crash, and no listed ability fails on its conditions on this table', () => {
+    const cabal: ArmyList = { name: 'TS', factionId: 'TS', battleSize: 'strike-force', detachments: ['Warpforged Cabal'], units: [{ uid: 'o', datasheet: 'Sorcerer', models: 1, pts: 100 }, { uid: 'r', datasheet: 'Rubric Marines', models: 10, pts: 190 }] };
+    const orks: ArmyList = { name: 'ORK', factionId: 'ORK', battleSize: 'strike-force', detachments: [], units: [{ uid: 'b', datasheet: 'Boyz', models: 20, pts: 160 }] };
+    const groups = [
+      { name: 'Marines', list: marines, faction: SM, picks: [{ uid: 'i', copies: 1 }, { uid: 'h', copies: 1 }] },
+      { name: 'Sons', list: cabal, faction: TS, picks: [{ uid: 'o', copies: 1 }, { uid: 'r', copies: 1 }] },
+    ];
+    const target = { list: orks, faction: ORK, uid: 'b' };
+    const base = labBase({ ...input({ distance: 12 }), groups, target });
+    const pressed = groups.map((g, gi) => ({ ...g, fire: Object.fromEntries(base.groups[gi].attackers.map((a, i) => [g.picks[i].uid, { use: a.acts.map((x) => x.key) }])) }));
+    const r = runLab({ ...input({ distance: 12, trials: 60 }), groups: pressed, target });
+    expect(Number.isFinite(r.avgPct)).toBe(true);
+    expect(r.perAttacker.length).toBe(4);
+    for (const g of base.groups) for (const a of g.attackers) for (const act of a.acts.filter((x) => !x.fight)) {
+      const def = pressableActs(g.s, unitById(g.s, a.id)).find((d) => d.key === act.key)!;
+      expect(useAct(structuredClone(g.s), def)).not.toBe('Conditions not met');
+    }
   });
   it('army rules of any faction run: WAAAGH! is called for the Orks (and helps an Ork target), a doctrine can be picked, Orders are issued', () => {
     const orks: ArmyList = { name: 'ORK', factionId: 'ORK', battleSize: 'strike-force', detachments: [], units: [{ uid: 'b', datasheet: 'Boyz', models: 20, pts: 160 }] };
