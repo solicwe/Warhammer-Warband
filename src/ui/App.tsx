@@ -1,4 +1,5 @@
 import { Component, useEffect, useState, type ReactNode } from 'react';
+import { Settings } from './Settings';
 import { newUid, syncList } from '../engine/army';
 import type { GameState } from '../engine/types';
 import { ArmyBuilder } from './ArmyBuilder';
@@ -20,7 +21,8 @@ type Screen =
   | { kind: 'battle' }
   | { kind: 'game'; state: GameState; replay?: { states: GameState[]; index: number } }
   | { kind: 'tabletop' }
-  | { kind: 'lab' };
+  | { kind: 'lab' }
+  | { kind: 'settings' };
 
 /** Keeps a rendering bug from taking the whole app down; the game itself is already saved. */
 class Guard extends Component<{ children: ReactNode; onReset: () => void }, { error: string | null }> {
@@ -111,6 +113,7 @@ export default function App() {
       </div>,
     );
   }
+  if (screen.kind === 'settings') return wrap(<Settings onBack={goHome} />);
   if (screen.kind === 'battle') {
     return wrap(<BattleSetup armies={armies} index={index} onBack={goHome} onUpdateArmy={update} onStart={(s) => setScreen({ kind: 'game', state: s })} />);
   }
@@ -138,6 +141,7 @@ export default function App() {
         onBattle={() => setScreen({ kind: 'battle' })}
         onTabletop={() => setScreen({ kind: 'tabletop' })}
         onLab={() => setScreen({ kind: 'lab' })}
+        onSettings={() => setScreen({ kind: 'settings' })}
         onLogs={() => setShowLogsModal(true)}
         onContinue={() => { if (saved) setScreen({ kind: 'game', state: withAutoRules(saved) }); }}
         onAbandon={() => { clearSaved(); setSaved(null); }}

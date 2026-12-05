@@ -51,6 +51,7 @@ export function initTheme(): ThemeMode {
   const current = getStoredTheme();
   applyTheme(current);
   applySkin(getStoredSkin());
+  applyEmblem(getStoredEmblem());
   return current;
 }
 
@@ -72,4 +73,18 @@ export function applySkin(skin: Skin) {
   if (typeof document === 'undefined') return;
   if (skin === 'classic') document.documentElement.removeAttribute('data-skin');
   else document.documentElement.setAttribute('data-skin', skin);
+}
+
+// Army emblem style (owner: "let me choose it in Settings"): E1 a circle in the army colour with the emblem white
+// (default), E3 the white circle with the black emblem as before. On <html data-emblem>.
+export type EmblemStyle = 'colour' | 'white';
+const EMBLEM_KEY = 'warhammer_emblem';
+
+export function getStoredEmblem(): EmblemStyle {
+  try { return localStorage.getItem(EMBLEM_KEY) === 'white' ? 'white' : 'colour'; } catch { return 'colour'; }
+}
+
+export function applyEmblem(style: EmblemStyle) {
+  try { localStorage.setItem(EMBLEM_KEY, style); } catch { /* no storage */ }
+  if (typeof document !== 'undefined') document.documentElement.setAttribute('data-emblem', style);
 }

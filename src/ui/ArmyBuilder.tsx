@@ -164,7 +164,8 @@ export function Emblem({ factionId, color, sub }: { factionId: string; color?: s
   usePortraitsVersion();
   // a picture uploaded for this army (its chapter first, then the whole faction), kept on the site for everyone
   const img = getPortrait(emblemKey(factionId, sub)) ?? getPortrait(emblemKey(factionId));
-  if (img) return <img className="ab-emblem ab-emblem-img" src={img} alt="" />;
+  // the wrapper is the circle the E1 style colours (an isolated backdrop for the blend); Classic draws the picture as before
+  if (img) return <span className="ab-emblem ab-emblem-wrap"><img className="ab-emblem-img" src={img} alt="" /></span>;
   return (
     <svg className="ab-emblem" viewBox="0 0 64 64" aria-hidden="true">
       <circle className="emb-ring" cx="32" cy="32" r="30" strokeWidth="3" />
