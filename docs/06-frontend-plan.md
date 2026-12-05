@@ -1,11 +1,13 @@
-# Frontend plan: one look, made for the phone
+# Frontend plan: two skins (iPhone and Android), made for the phone
 
 Status (5 Dec 2026): **proposal, nothing built yet. Nothing is built until the owner approves the mockups.** The owner
-chose the direction (Apple's iOS apps, section 2); the mockups of it (P1) and the icon set (I5) wait for approval.
+chose the direction: one structure with two skins, P1 (iPhone) and A (Android), switched in Settings (section 2); B and
+C were dropped. Still open: the emblem style (E1 to E3), the default map (a tabletop mat or Plain), and whether a unit
+row's second line ("Warlord, plasma pistol, power fist") also loses its commas.
 Written so that a Sonnet session can carry it out phase by phase once the approval is recorded in the line below.
 
-Chosen: direction "like an Apple app" (owner, 5 Dec 2026). Proposed and not yet approved: P1 (mockups), I5 (icons),
-T1 (CSS), K1 (skill). Record the approval here, e.g. "P1, I5, T1, K1 approved by the owner on <date>".
+Approved: _not yet_. Proposed: T1 (CSS), K1 (skill). Record it here, e.g. "P1 and A, E1, tabletop Ash wastes, T1, K1
+approved by the owner on <date>".
 
 The owner's ask (5 Dec 2026, in Thai, several messages): a frontend "more standard", that does not look AI-made, easy
 to use on every screen size, easy to keep developing; focus on the phone **held upright (portrait)**: convenient,
@@ -72,97 +74,200 @@ These are the traits that Anthropic's `frontend-design` skill and Impeccable lis
 - Home: the three secondary buttons (Tabletop, History, Damage Lab) look as important as each other and as the list.
 - Every screen has its own back button style (a boxed "<" in builder and setup, a bare arrow in Lab, an X in Tabletop).
 
-## 2. The look: Apple's iOS apps (owner, 5 Dec 2026)
+## 2. The design: one structure, two skins
 
-The owner first saw three looks (A Native, B Datacard, C Imperial) and then chose a direction of their own: "like an
-app from Apple", with two screenshots of the iPhone Settings app (iOS 27: grouped white lists on grey, coloured
-square icons, a round glass back button, a floating search bar). Looks A, B and C are dropped. The mockups of this
-look, called **P1**, are in `docs/images/redesign/` (`p1-<home|setup|army|battle|datasheet>-<light|dark>.jpg` at
-390 x 844 portrait, and `p1-icons.jpg`) and on the review page. They are drawn in HTML, apart from the datasheet inside
-the sheet, which is a screenshot of the game as it is. They wait for the owner's approval.
+How it came to this (5 Dec 2026): the owner first saw three looks (A Native, B Datacard, C Imperial), then asked for
+one "like an app from Apple", drawn after two screenshots of iOS 27 Settings (**P1**). Then: "throw away the old ones,
+keep only the Apple one", "keep A", and "A and Apple like Android and iPhone, switchable in Settings", with everything
+themed: pictures, the map and every effect. B and C are dropped (git history has their mockups).
 
-The structure, the same on every screen:
+So the app has **one structure and two skins**: **P1** (iPhone, after iOS) and **A** (Android, after Material 3).
+The skin changes colours, type, corners, bars and buttons, never where a thing is or what it does.
 
-- **A floating tab bar** at the bottom of the top-level screens (a glass pill, 64 px high, 16 px from the sides):
-  Armies (today's Home list), Battles (new battle, the battle in progress, history), Tabletop, Damage lab. Pushed
-  screens (an army, New battle, a battle) have a round glass back button instead.
-- **One primary button per screen, at the bottom** (Start battle, Add a unit, End movement), in the thumb's reach.
-- **Grouped inset lists** for everything that is a list or a setting: a row is a title, an optional grey second line,
-  a grey value on the right and a chevron; a setting opens its own screen or sheet (as in iOS Settings), not a row of
-  chips.
-- **Sheets from the bottom** for anything picked (a unit, a stratagem, a datasheet), with a grab handle, never a box
-  over the main button.
-- **Sentence case** everywhere, no dot-joined lines, numbers in tabular figures.
-- **Portrait first**: every screen is designed at 390 x 844 upright. Landscape on a phone shows the same layout (no
-  separate design); the installed app asks for portrait (`"orientation": "portrait"` in `manifest.webmanifest`).
-  Tablet and desktop come last (Phase 5) and only widen what exists.
-- **Light and dark follow the phone** (`theme.ts` already has auto / light / dark; auto stays the default).
+Mockups, in `docs/images/redesign/`, 1x (the review page has them at 2x): `<skin>-<screen>-<light|dark>.jpg`, skin
+`p1` or `a`.
 
-### Tokens of P1 (every pair checked: text 4.5:1 or better)
+| Group | Screens |
+|---|---|
+| Lists and settings (light and dark) | `home` (and `home-*-e2`, `-e3`: emblem styles), `army`, `datasheet`, `setup`, `settings`, `photos`, `tabletop`, `lab`; `army-light-accent` (accent colour "Army"); owner tools on: `army-admin-light`, `datasheet-admin-light`, `settings-admin-light` |
+| One battle turn (dark; the board is the same in both themes) | `battle`, `move`, `target`, `weapons`, `dice`, `report`, `charge`, `fight`, `strat`, `command`, `mission`, `end`, `fx`, `map` |
+| Desktop, 1440 x 900 (light and dark) | `desk-army`, `desk-battle` |
+| Other | `fx-palette.jpg` (effect colours per skin), `p1-icons.jpg` (icon set I5) |
+
+Every datasheet mockup is the real Intercessor Squad (`SM.json`) in the official order. The battle mockups tell one
+turn with the engine's numbers (below, "One turn").
+
+### The structure (both skins)
+
+- **A tab bar** at the bottom of the top-level screens: Armies (today's Home list), Battles (new battle, the battle in
+  progress, history), Tabletop, Damage lab, Settings. P1: a floating glass pill. A: Material's navigation bar with a
+  pill behind the picked icon. Pushed screens (an army, New battle, a battle) have a back button instead (P1: round
+  glass; A: a plain arrow in the top app bar).
+- **One primary button per screen, at the bottom** (Start battle, Add a unit, Done), in the thumb's reach.
+- **Grouped lists** for everything that is a list or a setting: a title, an optional grey second line, a grey value on
+  the right, a chevron (P1) or none (A); a setting opens its own screen or sheet, not a row of chips.
+- **Sheets from the bottom** for anything picked on the battle screen, with a grab handle, never over the main button.
+- **The datasheet opens in place** (owner: "not another page, it stays on the same page"): tapping a unit expands its
+  datasheet under it, tapping again closes it. In battle it is the unit sheet at full height. **It fits one phone
+  screen**: weapons with two profiles get one name row and a row per profile, abilities show three lines and open on
+  tap, keywords are chips.
+- **Each section of an army has its own "+"** (Characters, Battleline, Other; 44 px hit area), as the builder's `ab-add`.
+- **Nothing comma-joined** (owner: keywords "in boxes", faction and detachment "as separate pieces, not written
+  together with commas"): keywords are chips; the army header shows faction, detachment and battle size as separate
+  chips; no `·` or comma lists in labels. Sentence case, numbers in tabular figures.
+- **Points stand out**: a row's points are a 20 px number with "/ 1000 pts" under it; the army header shows them at
+  34 px. **No per-category points bar** (owner: "just the name and general info").
+- **Round army emblems**, no square box: E1 a circle in the army colour with the emblem white, E2 the emblem alone in
+  the army colour, E3 a white circle with the emblem black (today). E1 and E2 need a cut-out (alpha = 255 minus
+  lightness) used as a CSS mask. The owner has not picked one yet.
+- **Unit photos keep their white backgrounds** (owner: "no need to cut the models out, keep them on white"): a 44 px
+  picture with a 10 px corner (P1) or 12 px (A) on a white tile, in both themes.
+- **Portrait first** at 390 x 844; the installed app asks for portrait. Light and dark follow the phone (`theme.ts`).
+
+### Settings (new screen, a tab)
+
+- **Look**: Skin (iPhone, Android; the first start picks the phone's own kind from the user agent, then it is the
+  player's choice), Appearance (Automatic, Light, Dark: today's `theme.ts`), Map (below).
+- **Accent colour**: Blue (default), Army (the army's own colour on its screens), Indigo, Purple, Pink, Orange, Green,
+  Graphite. White text on each passes 4.5:1 (Blue `#0071E3` 4.70, Indigo `#5856D6` 5.65, Purple `#8E44C9` 5.50, Pink
+  `#D1235F` 5.10, Orange `#B84A00` 5.23, Green `#1E7A34` 5.40, Graphite `#5A5A5F` 6.86). On a dark cell none of them
+  passes as text (2.1 to 3.6), so tinted text in dark mode is the accent mixed toward white until 4.5:1
+  (`readableOnDark`), and light-mode Blue text uses `#0066CC`.
+- **Battle**: the rows of today's battle menu (`GameScreen.tsx`, the menu sheet) move here: Attack reports, Combat and
+  shooting resolution (shown as "Dice"), Tips for a first battle, AI difficulty, Sound. The mockup also shows a "Live
+  map" row: no such setting exists today, so it is not built unless the owner asks; AI difficulty is missing from
+  the mockup and stays. The Idle tactic stays in Settings (owner decision).
+- **Owner tools** (only with owner tools on): Photos. **The admin mode stays as it is**: `IS_ADMIN`, `PHOTO_EDIT`,
+  `?admin`, the Photos page and its publish, `dt-emblem`, `Portrait`'s `editable`, `ModelPictures`, paste. Only its look
+  follows the skin (`army-admin`, `datasheet-admin`, `settings-admin`, `photos`).
+
+### Tokens
+
+P1 (every pair checked: text 4.5:1 or better):
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | `--bg` | `#F2F2F7` | `#000000` | screen ground |
 | `--cell` | `#FFFFFF` | `#1C1C1E` | grouped lists, cards, sheets |
-| `--cell-2` | `#E9E9EB` | `#2C2C2E` | segmented control track, quick-action buttons, tab highlight |
+| `--cell-2` | `#E9E9EB` | `#2C2C2E` | segmented control track, quick-action buttons |
 | `--text` | `#000000` | `#FFFFFF` | |
-| `--text-2` | `#6C6C70` (5.23 on cell, 4.69 on bg) | `#98989F` (5.94 on cell) | second lines, values, section notes |
+| `--text-2` | `#6C6C70` (5.23 on cell, 4.69 on bg) | `#98989F` (5.94 on cell) | second lines, values, notes |
 | `--sep` | `#C6C6C8` | `#38383A` | hairlines (0.5 px), inset to the text |
 | `--chev` | `#B8B8BD` | `#5A5A5F` | chevrons (decoration; the row is the control) |
-| `--tint` | `#0066CC` (5.57 on white) | `#2997FF` (5.64 on cell) | links and tinted text, the picked tab |
+| `--tint` | `#0066CC` (5.57 on white) | `#2997FF` (5.64 on cell) | links, tinted text, the picked tab |
 | `--fill` | `#0071E3` | `#0071E3` | filled buttons, white text 4.70 |
 | `--danger` | `#D70015` | `#FF6961` | destructive rows, alert badges |
-| `--glass` | `rgba(255,255,255,.72)` | `rgba(44,44,46,.72)` | glass buttons and the tab bar, with `backdrop-filter: blur(20px) saturate(1.8)` and a 0.5 px line |
+| `--glass` | `rgba(255,255,255,.72)` | `rgba(44,44,46,.72)` | glass buttons and the tab bar, `backdrop-filter: blur(20px) saturate(1.8)` |
 
-Apple's own system blue `#007AFF` is not used for text or filled buttons: white on it, and it on white, is 4.02:1,
-under the project's 4.5:1 rule. Other colours appear only as the square icon tiles' backgrounds (white symbol on
-them): `#34C759`, `#FF9F0A`, `#5856D6`, `#8E8E93`, and the army colours.
+Apple's system blue `#007AFF` is not used for text or filled buttons (4.02:1 with white).
 
-Sizes: text 17 px (body), 15 px (second lines, values), 13 px (notes under a group), 20 px bold (group titles),
-28 px bold (a header card's title), 34 px bold (large screen titles), 11 to 12 px only for the tab bar and the phase
-stepper labels. Rows at least 52 px; groups inset 16 px with a 22 px radius; square icon tiles 30 px with an 8 px
-radius (64 px / 16 px in a header card); unit pictures 44 px with a 10 px radius; glass buttons 44 px round; filled
-buttons 52 px high, fully rounded; sheets 34 px radius; spacing on the 4 / 8 / 12 / 16 / 20 / 24 / 32 / 48 scale.
+A (Material 3, the blue seed scheme of the Material Theme Builder):
 
-Type: the phone's own font, with no download: `-apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans Thai",
-sans-serif` (SF Pro and the iOS Thai font on an iPhone, Roboto and Noto Sans Thai on Android). Apple's SF Pro may not
-be bundled in a web app (Apple licenses it for Apple platforms only), so it is never shipped, only asked of the system.
-The mockups use Inter as a stand-in because the machine that drew them has no SF Pro.
+| Token | Light | Dark |
+|---|---|---|
+| `--bg` | `#F9F9FF` | `#111318` |
+| `--cell` | `#EDEDF4` | `#1D2024` |
+| `--cell-2` | `#E2E2E9` | `#33353A` |
+| `--text` / `--text-2` | `#191C20` / `#44474E` | `#E2E2E9` / `#C4C6D0` |
+| `--sep` / outline | `#C4C6D0` / `#74777F` | `#44474E` / `#8E9099` |
+| `--tint` = `--fill` (primary) | `#415F91`, text on it `#FFFFFF` | `#AAC7FF`, text on it `#0A305F` |
+| secondary container / on it | `#DAE2F9` / `#3E4759` | `#3E4759` / `#DAE2F9` |
+| `--danger` | `#BA1A1A` | `#FFB4AB` |
 
-**Army colours:** the Tailwind colours in `factionColors.ts` are replaced by deeper colours taken from each army's
-own paint scheme, one per faction, e.g. Space Marines `#234C9A`, Orks `#4F7A28`, Thousand Sons `#1F6F78` (the three
-in the mockups). In P1 they are the background of the army's emblem tile (the emblem turned white) and the datasheet
-band. Rule for the rest: white on the colour must reach 4.5:1; two factions that often meet must differ in lightness,
-not only hue; the `glow` field is dropped. The board's own token colours (`Board.tsx`) follow the same values.
+Differences of A from P1, all in one override sheet: no glass (solid surfaces, Material elevation shadows); list rows
+are separate tiles 2 px apart, 20 px outer corners, 4 px inner, 56 px high, no chevrons; group titles 14 px in the
+primary colour; top app bars with the title on the left (22 px regular), large titles 28 px regular; buttons 40 px
+(56 px for the primary) fully round; the "+" is a 40 px secondary-container circle; chips outlined, 8 px corners.
 
-### Icons: I5, Framework7 Icons (proposed)
+Type: the phone's own font, nothing downloaded: `-apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans Thai",
+sans-serif` (SF Pro on an iPhone, Roboto on Android; SF Pro is never shipped: Apple licenses it for Apple platforms
+only). Barlow and Barlow Condensed go, the datasheet included. P1 sizes: body 17, second lines 15, notes 13, group
+titles 20 bold, header card 28 bold, large titles 34 bold, 11 to 12 only for the tab bar and the phase stepper. A: body
+16, second lines 14, titles 22 and 28 regular. Corners: groups and cards **12 px** (owner: the 22 px corners "looked
+odd"), pictures 10, the battle sheet 20; A as above. Rows at least 52 px (P1) / 56 px (A). Spacing on the 4 / 8 / 12 /
+16 / 20 / 24 / 32 / 48 scale.
 
-Apple's SF Symbols may only be used in apps on Apple platforms, so they cannot be in this web app. **Framework7
-Icons** (`github.com/framework7io/framework7-icons`, npm `framework7-icons`, MIT, 1,252 icons) are drawn after them
-and match the look. The 18 meanings in the mockups: back `chevron_left`, chevron `chevron_right`, armies
-`shield_lefthalf_fill`, battles `flag_fill`, tabletop `rectangle_stack_fill`, damage lab `chart_bar_fill`, history
-`clock_fill`, menu `line_horizontal_3`, undo `arrow_uturn_left`, stratagem `bolt_fill`, mission `doc_text_fill`, move
-`move`, shoot `scope`, charge `hare_fill`, fight `burst_fill`, dice `cube_fill` (the set has no die: the weakest
-match; draw one in the same style if the owner asks), objective `flag_circle_fill`, add `plus`, more `ellipsis`,
-settings `gear_alt_fill`, close `xmark`. The rest of the 79 names in `Icon.tsx` are mapped the same way (pick by meaning;
-list the mapping in the commit). Fallback if the owner prefers it: Phosphor (I1, MIT). Not Lucide (the default of
-shadcn/ui, reads as AI-made).
+**Army colours:** the Tailwind colours in `factionColors.ts` are replaced by deeper ones from each army's paint scheme,
+e.g. Space Marines `#234C9A`, Orks `#4F7A28`, Thousand Sons `#1F6F78`. White on each must reach 4.5:1; two factions that
+often meet must differ in lightness, not only hue; `glow` is dropped. On the board the token colours come from the
+dark palette in both themes (the mat is dark).
 
-How: keep the `Icon` component and its names (`<Icon name="shoot" />`, 79 names); replace each drawing in `ICONS`
-with the Framework7 SVG path (viewBox `0 0 56 56`, filled, `fill="currentColor"`), copied into the file (no npm
-dependency). `Icon` takes the viewBox per icon. Add `src/ui/icons/LICENSES.md` with the MIT notice. An icon in a
-button always has a text label or an `aria-label`. In lists the icon sits white in a coloured 30 px tile, as in iOS
-Settings; in buttons and the tab bar it is plain, tinted.
+### Icons (I5 for P1, Material Symbols for A)
 
-### The battle screen in P1
+P1: **Framework7 Icons** (`framework7-icons`, MIT), drawn after SF Symbols (which may only be used on Apple
+platforms): back `chevron_left`, chevron `chevron_right`, armies `shield_lefthalf_fill`, battles `flag_fill`,
+tabletop `rectangle_stack_fill`, damage lab `chart_bar_fill`, settings `gear_alt_fill`, history `clock_fill`, menu
+`line_horizontal_3`, undo `arrow_uturn_left`, stratagem `bolt_fill`, mission `doc_text_fill`, move `move`, shoot
+`scope`, charge `hare_fill`, fight `burst_fill`, dice `cube_fill` (no die in the set: the weakest match), objective
+`flag_circle_fill`, turn left / right `arrow_counterclockwise` / `arrow_clockwise`, map `map`, add `plus`, close
+`xmark`. A: **Material Symbols Rounded** (`@material-symbols/svg-400`, Apache-2.0) with the same meanings (`rotate_left`,
+`rotate_right`, `map`, a joystick, `keyboard`). Not Lucide (the shadcn/ui default).
 
-Like a map app: the board fills the whole screen. On top of it, in glass: a round menu button (left), a pill with the
-round and phase and "Your turn" (middle), a pill with the two scores and their colour dots (right). Everything to
-press is in one sheet at the bottom with three heights: peek (only the primary button and the phase), half (the
-picked unit: picture, name, models, wounds, Move; Move / Advance / Stay as an iOS segmented control; the one-line tip;
-the phase stepper; the primary button "End movement" with "2 of 5 moved"; four quick buttons Stratagems (with CP),
-Mission, Undo, More), full (the datasheet). The tip never covers a button. A strip of the phase's units (the old L2)
-can be added later inside the sheet if the owner asks; it is not in P1.
+How: keep `Icon` and its 79 names; `ICONS` holds two drawings per name (one per skin), copied into the file (no npm
+dependency); `Icon` reads the skin and the viewBox per drawing (Framework7 56, Material 960 with a -960 top). Add
+`src/ui/icons/LICENSES.md`. An icon in a button always has a text label or an `aria-label`.
+
+### The battle screen
+
+The board fills the screen, as a map app. On top, on the board: a menu button (left), a pill with round, phase and
+"Your turn" (middle), a pill with the two scores and their colour dots (right). Everything to press is in one sheet at
+the bottom with three heights: peek (the phase and the primary button), half (the picked unit: picture, name, models,
+wounds, Move; Normal / Advance / Stay as a segmented control; the one-line tip; the phase stepper; the primary button
+with "2 of 5 moved"; Stratagems (with CP), Mission, Undo, More), full (the datasheet). The tip never covers a button.
+
+**One turn** (the mockups `move` to `end`; every number is the engine's, 11e only):
+
+| Screen | What it shows |
+|---|---|
+| `move` | joystick and turn dial: the farthest model moved 5.7" of 6", the unit turned +28°; Cancel, Done |
+| `target` | both Boyz units ringed with their distances (Boyz #1 7.0", Boyz #2 15.3"); the list with T5, Sv5+, W1 |
+| `weapons` | Bolt rifle (Saturation A2 S5 AP-1 D1 / Focused fire A1 S6 D2) and Grenade launcher (Frag / Krak) as chips; no Rapid Fire at 15.3"; Bolter Discipline: hit on 2+ |
+| `dice` | the three steps: 18 hit dice, 15 hits; 15 wound dice at 4+, 8 wounds (Command Re-roll 1CP on its own row); 8 saves at 6+, 2 saved |
+| `report` | 6 Boyz destroyed, 4 left; the dice per step |
+| `charge` | Boyz #1 at 7.0": needs 7, rolled 4 + 4 = 8 |
+| `fight` | Knives and fists x9 (27 attacks), Power fist x1 (Sergeant); [LANCE] from Might of Angels |
+| `strat` | Gladius (Armour of Contempt, Adaptive Strategy, A Worthy Death, Storm of Devastation, Might of Angels) and Core stratagems with their CP |
+| `command` | +1CP; the combat doctrine (Assault, Devastator, Tactical, each once a battle); Battle-shock tests; the two Secondary cards drawn (No Prisoners, Secure No Man's Land, as `missions.json` words them) |
+| `mission` | primary by pairing (Purge the Foe vs Take and Hold = Unstoppable Force; the bot has Immovable Object) with its four scoring rows; VP caps 45 total, 15 a round |
+| `end` | the result (hand-made numbers): Primary, Secondary, Battle Ready 10VP each, units destroyed, CP spent |
+| `fx` | the shooting effect in the skin's palette |
+| `map` | the map picker: Ash wastes, Mars, City, Plain (below) |
+
+**Joystick and turn dial (new)**: in Movement a picked unit shows a joystick (128 px; dragging moves the whole unit,
+the bar shows the farthest model's distance against its Move) and a turn dial (drag, or the +-15° buttons) beside it;
+Done commits, Cancel puts it back. Dragging on the board still works. Turning a formation needs a new engine call that
+rotates the unit's models about its centre and checks it like a move (each model's path counts; vehicles keep their
+facing as today); it does not exist yet.
+
+### The map: a tabletop
+
+The owner: "like a real tabletop, a pretty map, not empty; or let me choose the map". The board draws:
+
+- the **mat** with the game's ground texture in three colours: Ash wastes (`#5B5446`), Mars (`#8C4A2C`), City
+  (`#3E4349`); or **Plain** (today's flat board, for slow phones);
+- the **official terrain plates** (the webp images `plateFor` uses) with a drop shadow, clipped to their outline;
+- **walls and boxes as `buildTerrain` builds them**, not as the raw layout traces them (owner, with a screenshot of a
+  stepped ruin: "make this a square box"): walls in stone colours per mat, boxes drawn as `Board.tsx` draws `t.box`
+  (shadow, block, ribs, lit rim);
+- 40 mm objective tokens; a soft shadow under each model token; the table edge dark.
+
+Settings > Map opens the picker (`map` mockup) and sets the map for every battle. The mats are drawn once per battle
+(a canvas, as `groundTexture` in `Board.tsx` draws the ground today), so the extra cost is the plate images: time a frame on a throttled phone-sized
+run (`verify`) before the tabletop map becomes the default.
+
+### Effects
+
+Every effect keeps its shape (the owner's effect decisions in `start-here` stand); only the colours follow the skin
+(`fx-palette.jpg`: every glow of `GLOWS` in `BattleFx.tsx`, today's Tailwind colour, then the P1 one from Apple's
+system colours and the A one from Material's, each shown on a dark and a light ground).
+
+### Desktop (1000 px and wider)
+
+- P1: a 232 px sidebar (as macOS apps) with the tab bar's items; A: a 96 px navigation rail with pill icons.
+- Army screen: the list in a 400 px column, the picked unit's full datasheet beside it (`desk-army`).
+- Battle: the board on the left, a 400 px panel on the right (phases, the picked unit, target chips, weapons, the
+  Bolter Discipline tip, Fire, the battle log) (`desk-battle`). Keys (new): drag to move, Q and E turn 15°, wheel
+  zooms, Esc cancels; shown as chips on the board.
 
 ### How the CSS is built (T1 proposed)
 
@@ -178,7 +283,7 @@ can be added later inside the sheet if the owner asks; it is not in P1.
 
 - **K1. Anthropic `frontend-design` skill + a project `DESIGN.md` (recommended).** Copy the skill (Apache-2.0, one
   file, `github.com/anthropics/skills/tree/main/skills/frontend-design`) into `.claude/skills/frontend-design/` with
-  its LICENSE; write `DESIGN.md` (P1's tokens, sizes and components from section 2, the do / do-not list) and make the
+  its LICENSE; write `DESIGN.md` (both skins' tokens, sizes and components from section 2, the do / do-not list) and make the
   `ui` skill read it.
   Works offline, nothing runs on its own.
 - **K2. Impeccable** (`github.com/pbakaus/impeccable`, Apache-2.0): 24 commands (critique, audit, polish, adapt ...),
@@ -193,19 +298,23 @@ can be added later inside the sheet if the owner asks; it is not in P1.
 
 ## 3. Rules every phase keeps
 
-- Build what the approved mockups show. A screen with no approved mockup yet (Tabletop, Damage Lab, History,
-  Settings, the stratagem and mission sheets, menus) gets one first, in P1, at 390 x 844 portrait, and the owner
-  approves it before it is built (the owner allowed the structure to be redone on 5 Dec 2026, pictures first).
-- **The datasheet keeps its structure, close to the official card** (owner, 5 Dec 2026: "keep the Datasheet as
-  before ... the structure about the same, because I want it like the official one"): `DatasheetView` and `UnitView`
-  in `src/ui/Sheet.tsx` keep their layout on every screen that shows them (builder, battle, Damage Lab): the stat row
-  M T SV W LD OC in boxes on the faction-coloured band with the invulnerable save shield, the ranged and melee weapon
-  tables with the RANGE A BS/WS S AP D columns and the weapon keywords in brackets, the ability sections in the card's
-  order. In P1 it stays exactly as now, its fonts (Barlow, Barlow Condensed) and colours included; only the army
-  colour on the band follows the new army colours, and the sheet around it changes (grab handle, round close button,
-  the unit's name centred). No section is moved, merged, dropped or turned into cards. Its styles move into
-  `src/ui/styles/datasheet.css`. Every phase that touches it shows a before / after screenshot of one datasheet
-  (builder: open a unit, "Datasheet Profile & Rules").
+- Build what the approved mockups show, in both skins. A screen with no mockup yet (History, deployment and
+  Reserves, the battle menu, tablet widths, desktop screens other than army and battle) gets one first, in both skins,
+  at 390 x 844 portrait, and the owner approves it before it is built (the owner allowed the structure to be redone on
+  5 Dec 2026, pictures first).
+- **11th edition only** (owner: "exactly 11e, no 10e rules mixed in"): every rule name, number and word a screen shows
+  comes from the game data the engine uses (`public/data/factions/*.json`, `data/missions.json`, `data/stratagems/`),
+  never from memory. The mockups were checked this way (section 2, "One turn").
+- **The datasheet keeps the official card's structure, in both skins** (owner, 5 Dec 2026: first "keep the
+  Datasheet as before ... the structure about the same, because I want it like the official one", then "adjust the
+  datasheet to match", then "it stays on the same page"): `DatasheetView` and `UnitView` in `src/ui/Sheet.tsx` keep
+  their order on every screen that shows them (builder, battle, Damage Lab): the stat row M T SV W LD OC (with the
+  invulnerable save when there is one), the ranged and melee weapon tables with the Range A BS/WS S AP D columns and
+  each weapon's keywords, the ability sections in the card's order, the keywords. Colours, type and boxes follow the
+  chosen skin (the `datasheet` mockups show how; two-profile weapons get a name row, abilities open on tap). No
+  section is moved, merged or dropped. It opens in place
+  under its unit (section 2). Its styles move into `src/ui/styles/datasheet.css`. Every phase that touches it shows a
+  before / after screenshot of one datasheet (builder: open a unit, "Datasheet Profile & Rules").
 - The owner decisions about behaviour in `.claude/skills/start-here/SKILL.md` stand (what a screen does, not how it
   looks): Damage Lab ticks units, Attackers before Target, result at the bottom, fits one phone screen; Tabletop scores
   from one ledger with the Mission Deck limits; the live map (`MapCam`) follows its last design unless the owner asks;
@@ -233,12 +342,11 @@ Each phase lists what to do, then **Done when** (the proof). Stop and ask the ow
 2. `src/ui/cssAudit.test.ts`: reads the stylesheet(s) and the TSX files and fails if a count rises above its baseline:
    raw hex outside the token files, `rgba(` literals, `!important`, distinct `font-size`, `uppercase`, inline
    `style={{`. Each later phase lowers the baseline numbers in the test to what it reached (a ratchet).
-3. Fonts: the interface uses the system font stack of section 2 (nothing to download). Only the datasheet keeps
-   Barlow and Barlow Condensed: put their woff2 files (OFL) in `public/fonts/`, `@font-face` with
-   `font-display: swap`, remove the Google Fonts `<link>`s from `index.html` and `fonts.googleapis.com` /
-   `fonts.gstatic.com` from `csp()` in `vite.config.ts`. Check the built `dist/index.html` CSP.
-4. Install the K1 skill and add `DESIGN.md` at the root: P1's tokens, sizes, type, icons and components (section 2),
-   and section 1's tells as the do-not list.
+3. Fonts: every screen, the datasheet included, uses the system font stack of section 2 (nothing to download).
+   Remove the Google Fonts `<link>`s from `index.html` and `fonts.googleapis.com` / `fonts.gstatic.com` from `csp()`
+   in `vite.config.ts`. Check the built `dist/index.html` CSP.
+4. Install the K1 skill and add `DESIGN.md` at the root: both skins' tokens, sizes, type, icons and components
+   (section 2), and section 1's tells as the do-not list.
 5. `DESIGN.md` links the mockups in `docs/images/redesign/` and says they were approved (date). They are the target
    every later phase compares its screenshots with.
 
@@ -256,8 +364,8 @@ request to Google (Playwright: list `page.on('request')` hosts).
    difference means a rule moved out of order).
 3. Delete rules no component uses (`docs/05-tech-debt.md` S14 describes the scan: every class name against `src`).
 4. Add the scales to `tokens.css` and use them in new and touched rules:
-   space `--sp-1..8` = 4, 8, 12, 16, 20, 24, 32, 48 px; radius 8 (tiles), 10 (pictures), 14 (quick buttons),
-   22 (groups), 34 (sheets), `--r-pill` 999;
+   space `--sp-1..8` = 4, 8, 12, 16, 20, 24, 32, 48 px; radius 8 (tiles), 10 (pictures), 12 (groups and cards),
+   20 (sheets), `--r-pill` 999 (the A skin sets its own values for the same names, section 2);
    type `--fs-*` = 11, 13, 15, 17, 20, 28, 34 px (body 17, large titles 34; 11 only for the tab bar and stepper);
    depth `--shadow-1` (glass buttons, tab bar) and `--shadow-2` (sheets), nothing else; `--z-*` for board, bars,
    sheets, overlays, toasts.
@@ -271,41 +379,53 @@ request to Google (Playwright: list `page.on('request')` hosts).
 Done when: the pixel check is clean; `!important` is under 20; the raw hex count is 0 outside `tokens.css` and
 `factionColors.ts`; the audit test's baselines are lowered to the new numbers.
 
-### Phase 2: the P1 look (tokens, type, the tells)
+### Phase 2: the two skins (tokens, type, the tells)
 
-1. Write P1's values (section 2) into `tokens.css`, light and dark, keeping existing token names where they mean
-   the same thing.
+1. Write P1's values (section 2) into `tokens.css`, light and dark, keeping existing token names where they mean the
+   same thing; A's values go in one block under `[data-skin="android"]`, overriding the same names (the mockups do
+   the same with one override sheet). The skin is a setting next to the theme in `theme.ts`: stored on the device,
+   first value from the user agent (Android or not), set on `<html data-skin>` before the first paint.
    Remove the "older names some screens still use" aliases (`--ink`, `--card`, `--serif` ...) by renaming their uses.
 2. The army's colour: the screen root of the builder, setup and battle sets `--army` from `getFactionTheme`
    (`factionColors.ts`); `--army-ink` is the same colour mixed toward `--text` until it passes 4.5:1
-   (`readableOnDark` exists for this). P1 uses it for the emblem tile and the datasheet band only, never as the
-   action colour (that is `--fill`).
+   (`readableOnDark` exists for this). Both skins use it for the emblem (E1 or E2), and as `--fill` / `--tint` only
+   when the player picks the accent "Army" in Settings.
 3. Remove the tells, screen by screen: `text-transform: uppercase` and tracked `letter-spacing` go (labels in sentence
    case, set in the display face or weight instead); dot-joined meta lines become two spans with a gap (no `·`);
    chamfer `clip-path`s, HUD corner brackets, slanted bars, dashed boxes, left colour bars, glows and the "VS" coin go.
 4. Army colours: replace the values in `factionColors.ts` (section 2, "Army colours"); drop `glow`; a test
    checks white on every `primary` is 4.5:1.
-5. Icons (I5): redraw every entry of `ICONS` in `Icon.tsx` from Framework7 Icons, keeping the 79 names; the icon
-   sheet (all 79 at 20 and 28 px, dark and light) is the screenshot to compare; the licence note.
-6. P1's shared components, each one file, each replacing what does the same job today (search first: `rows.tsx`,
-   the `.seg` and `.chip` classes, the sheets in `GameScreen.tsx`): `List` and `Row` (grouped inset list, row with
-   tile or picture, second line, value, chevron), `GlassButton` (44 px round), `TabBar` (floating), `BottomSheet`
-   (grab handle, three heights), `Segmented`, `Toggle`. `backdrop-filter` is the one costly effect: measure a frame
-   on a phone-sized throttled run (`verify`) and fall back to the solid `--cell` colour if it lags.
+5. Icons: give every entry of `ICONS` in `Icon.tsx` its Framework7 and its Material drawing, keeping the 79 names;
+   the icon sheet (all 79 at 20 and 28 px, both skins, dark and light) is the screenshot to compare; the licence notes.
+6. The shared components, each one file, each replacing what does the same job today (search first: `rows.tsx`, the
+   `.seg` and `.chip` classes, the sheets in `GameScreen.tsx`): `List` and `Row` (grouped list, row with tile or
+   picture, second line, value, chevron), `BackButton` (44 px), `TabBar`, `BottomSheet` (grab handle, three heights),
+   `Segmented`, `Toggle`, `Chip`. Each reads the skin only through tokens and the `data-skin` selector, never a prop.
+   `backdrop-filter` (P1 only) is the one costly effect: measure a frame on a phone-sized throttled run (`verify`) and
+   fall back to the solid `--cell` colour if it lags.
+7. Effects: the glow colours of `BattleFx.tsx` take the skin's values from `fx-palette.jpg`; shapes, sizes and timing
+   do not change (`vfx` skill, owner decisions).
 
 Done when: the audit shows `uppercase` 0 (or only where the owner kept it), no `·` in visible labels (grep the TSX),
-contrast of every token pair 4.5:1 (a small test that computes it from `tokens.css`), screenshots in both themes.
+contrast of every token pair 4.5:1 in both skins (a small test that computes it from `tokens.css`), screenshots in
+both skins and both themes.
 
-### Phase 3: the battle screen (P1)
+### Phase 3: the battle screen
 
 1. Extract from `GameScreen.tsx` (4,750 lines) only what this phase restyles, each to its own file:
    `BattleTopBar.tsx` (VP, round, menu), `BattleActionBar.tsx` (tip line, phase stepper, primary button, Strat,
    Mission, Undo, More). No game logic moves; props in, callbacks out (`docs/05-tech-debt.md` S7 asks for this split).
-2. Build P1's layout (section 2, "The battle screen in P1"). The coach tip (`Coach.tsx`) moves into the tip line in
-   the sheet: it may ring a control but never covers a button.
+2. Build the battle screen of section 2 in both skins, screen by screen as the "One turn" mockups show it (target,
+   weapons, dice, report, charge, fight, stratagems, command, mission, end). The coach tip (`Coach.tsx`) moves into
+   the tip line: it may ring a control but never covers a button.
 3. The unit sheet: three heights (peek, half, full) with a grab handle, dragged or tapped; the board stays usable above
    the peek height. Keep `isMobileScreen` behaviour for the army-buff cards (`ui` skill pitfalls).
 4. Undo, Idle and the stratagem prompts keep their rules (`ui` skill: undo, `stratReaction` waits).
+5. The tabletop map (section 2): the three mats and Plain in `Board.tsx`, the plates as `plateFor` lays them, walls
+   and boxes from `buildTerrain`; Settings > Map. Time a frame with and without the plates on a throttled run.
+6. Joystick and turn dial (section 2): first the engine call that turns a formation (in `src/engine/`, with a test:
+   the same checks as a move, deterministic, vehicles keep their facing), then the controls. Stop and show the owner
+   the joystick on a real phone before polishing it.
 
 Done when: on a 390 x 844 screen every battle action is in the bottom 40% of the screen (measure the bounding boxes of
 the bar's buttons); nothing overlaps the primary button in any phase of a bot-vs-bot run (check each phase's
@@ -315,19 +435,22 @@ screenshot); `npx vitest run src/ui` and `hooksOrder.test.ts` pass; a full bot g
 
 In this order, one commit each, screenshots before and after: the floating tab bar and the Armies tab (as the
 approved mockup), the army screen (approved mockup), New battle (approved mockup), then, each after its own mockup is
-approved: Battles (in progress, history), Tabletop, Damage Lab, Settings, sheets and menus. One back control
-everywhere: the round glass button with `chevron_left`, 44 px, top left, `aria-label="Back"`. `App.tsx` keeps its
-`screen` state; the tab bar only sets it. The army screen's points bar (coloured parts per role, like the iPhone
-storage bar) adds no rule: it sums the points the builder already shows.
+approved: Battles (in progress, history), Tabletop, Damage Lab, Settings (with the battle menu's settings moved
+into it and the admin Photos row), the map picker, sheets and menus. One back control everywhere: one icon button,
+44 px, top left, `aria-label="Back"` (P1 the round glass one, A the plain arrow). `App.tsx` keeps its
+`screen` state; the tab bar only sets it. The army screen keeps the section "+" buttons and opens a datasheet in
+place (section 2).
 
 Done when: each screen's screenshot at 390 px shows no text cut, no sideways scroll (script: every element's right
 edge within `clientWidth`), every control 44 px or an owner-approved exception.
 
 ### Phase 5: tablet and desktop
 
-At 1000 px and wider: the builder shows the list and the picked unit side by side; the battle screen puts the action
-bar and the unit sheet in a right-hand column beside the board; Home and setup are a centred column of at most 720 px.
-Container queries let the same unit card fit the column and the phone.
+At 1000 px and wider, as the `desk-army` and `desk-battle` mockups: the tab bar becomes a sidebar (P1) or a rail (A);
+the army screen shows the list and the picked unit's datasheet side by side; the battle screen puts the unit sheet's
+content in a 400 px right-hand panel beside the board, with the battle log under it; Home and setup are a centred
+column of at most 720 px. Keys on the board: Q and E turn the picked unit 15° (through the Phase 3 engine call), Esc
+cancels. Container queries let the same unit card fit the column and the phone. Tablet gets its mockup first.
 
 Done when: screenshots at 768 x 1024 and 1366 x 768 with no empty half-screens and no stretched rows.
 
