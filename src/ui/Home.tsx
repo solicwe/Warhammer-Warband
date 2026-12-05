@@ -214,6 +214,14 @@ export function Home({
         })()}
 
       </main>
+      {/* iPhone and Android skins: the modes live in a bottom tab bar (hidden in Classic by CSS) */}
+      <nav className="tabbar" aria-label="Main">
+        <button type="button" className="on" aria-current="page"><Icon name="cards" size={22} /><span>Armies</span></button>
+        <button type="button" onClick={onLogs}><Icon name="history" size={22} /><span>Battles</span></button>
+        <button type="button" onClick={onTabletop}><Icon name="tabletop" size={22} /><span>Tabletop</span></button>
+        <button type="button" onClick={onLab}><Icon name="target" size={22} /><span>Lab</span></button>
+        <button type="button" onClick={onSettings}><Icon name="gear" size={22} /><span>Settings</span></button>
+      </nav>
     </div>
   );
 }
