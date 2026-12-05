@@ -151,3 +151,27 @@
 :root[data-skin] .appbar-back-btn { background: none !important; border: 0 !important; color: var(--accent) !important; font: 600 24px/1 var(--font-ui); min-width: 44px; min-height: 44px; }
 :root[data-skin] .appbar-back-btn:hover { background: var(--accent-soft) !important; color: var(--accent) !important; }
 :root[data-skin] .tt2-group, :root[data-skin] .lab-empty { border-style: solid; border-width: 1px; border-color: var(--line); border-radius: 12px; }
+
+/* ---------- Battle screen, phone (docs/06-frontend-plan.md, "The battle screen"): the board fills the screen; the menu button,
+   the round pill and the score pill float on it; the phase stepper and the tools sit in a dock at the bottom ---------- */
+.score-pill { display: none; }
+@media (max-width: 999px) {
+  :root[data-skin] .game-top { position: absolute; top: 0; left: 0; right: 0; overflow: visible; container-type: normal; pointer-events: none; padding-top: env(safe-area-inset-top); }
+  :root[data-skin] .game-top > * { pointer-events: auto; }
+  :root[data-skin] .game-top .topbar { background: none; border: 0; padding: 8px 10px; gap: 8px; flex-wrap: nowrap; justify-content: space-between; align-items: center; pointer-events: none; }
+  :root[data-skin] .topbar .icon-btn, :root[data-skin] .round-box, :root[data-skin] .score-pill { position: relative; z-index: 15; pointer-events: auto; background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--line); border-radius: 999px; backdrop-filter: blur(12px); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); color: var(--text); }
+  :root[data-skin] .topbar .icon-btn { width: 44px; min-width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; padding: 0; }
+  :root[data-skin] .round-box { flex: 1 1 auto; min-width: 0; padding: 4px 14px; display: flex; flex-direction: column; align-items: center; border-radius: 22px; }
+  :root[data-skin] .rb-round { font-size: 15px; font-weight: 600; }
+  :root[data-skin] .rb-turn { font-size: 12px; }
+  :root[data-skin] .side-score { display: none; }
+  :root[data-skin] .score-pill { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; font: 600 16px var(--font-ui); cursor: pointer; }
+  :root[data-skin] .sp-dot { width: 10px; height: 10px; border-radius: 50%; }
+  :root[data-skin] .sp-dot.s0 { background: var(--p0); } :root[data-skin] .sp-dot.s1 { background: var(--p1); }
+  :root[data-skin] .game-top > .advantage { display: none; }
+  /* the tools and the phase stepper: a dock fixed under the sheet, which gets room for it */
+  :root[data-skin] .tb-tools { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0; padding: 6px 8px max(8px, env(safe-area-inset-bottom)); display: flex; justify-content: space-around; gap: 6px; background: var(--surface); border-top: 1px solid var(--line); pointer-events: auto; }
+  :root[data-skin] .tb-tool { flex: 1 1 0; min-height: 48px; border-radius: 12px; }
+  :root[data-skin] .game-top .phasebar { position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 20; background: var(--surface); border-top: 0; pointer-events: auto; }
+  :root[data-skin] .game-side, :root[data-skin] .game-side.draggable-drawer { padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important; border-top: 0 !important; border-radius: 16px 16px 0 0 !important; }
+}

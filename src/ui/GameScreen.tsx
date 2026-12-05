@@ -4117,6 +4117,10 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
             <span className={`rb-turn ${s.active ? 'p1' : 'p0'}`}>{turnText}</span>
           </div>
           <SideScore s={s} p={1} label={sideLabel(1)} onOpen={() => { setCardSide(1); setShowCards(true); }} />
+          {/* iPhone and Android skins: one pill with both scores (the two side scores above are hidden there) */}
+          <button className="score-pill" onClick={() => { setCardSide(null); setShowCards(true); }} aria-label={`Score: ${sideLabel(0)} ${s.players[0].vp + s.players[0].secVp}, ${sideLabel(1)} ${s.players[1].vp + s.players[1].secVp}. Open the mission cards`}>
+            <i className="sp-dot s0" aria-hidden="true" /><b className="num">{s.players[0].vp + s.players[0].secVp}</b><span aria-hidden="true">:</span><b className="num">{s.players[1].vp + s.players[1].secVp}</b><i className="sp-dot s1" aria-hidden="true" />
+          </button>
           {/* the tools stay together: when the bar is too narrow they take a second row instead of going off screen */}
           <div className="tb-tools">
           <button className="tb-tool" onClick={() => { setCardSide(null); setShowCards(true); }} aria-label="Mission cards">
