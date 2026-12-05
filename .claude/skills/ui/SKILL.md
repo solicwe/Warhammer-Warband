@@ -29,9 +29,10 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   text), touch targets 44 px where there is room and never under 24 px, no text under 11 px, page zoom left on.
 - Icons from `Icon.tsx`, never emoji.
 - The screen never blocks while the bot thinks: the bot runs in the worker (`lookWorker.ts`).
-- The redesign (owner, 5 Dec 2026: "like an app from Apple"): the spec, tokens and phases are in
-  `docs/06-frontend-plan.md`, the mockups in `docs/images/redesign/`. Until the owner approves them and a phase is
-  built, the app keeps today's look; do not start a phase, or restyle a screen toward it, without that approval.
+- The redesign (owner, 5 Dec 2026: two skins, iPhone and Android, switched in Settings): the spec, tokens and phases
+  are in `docs/06-frontend-plan.md`, the mockups in `docs/images/redesign/` (`p1-*` iPhone, `a-*` Android, phone and
+  desktop). Until the owner approves them and a phase is built, the app keeps today's look; do not start a phase, or
+  restyle a screen toward it, without that approval.
 
 ## Inventory first
 
@@ -54,7 +55,11 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   (`page.setContent`, a 390 x 844 `.phone` box, deviceScaleFactor 2), put a real screenshot inside where a part must
   stay as it is (the datasheet), check every colour pair with a contrast script, then show the pictures before any
   build. The style counts to quote (hex, `!important`, font sizes, `uppercase`, inline styles) are the commands in
-  section 1 of `docs/06-frontend-plan.md`.
+  section 1 of `docs/06-frontend-plan.md`. Draw both skins from one HTML structure (the A skin as one override sheet),
+  give every SVG on a test page its own id prefix (two boards with the same `id`s took each other's fills and clip
+  paths), and set `letter-spacing: 0` on SVG text (a page's negative tracking is applied in SVG user units and
+  squashes the labels). Every rule word and number a mockup shows comes from the game data, not memory: a setup
+  mockup that named the primary from memory was wrong (`primaryFor(d0, d1)` gives it by the pairing).
 
 ## Pitfalls seen before
 
@@ -144,6 +149,8 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   that cut a neighbour dropped). Measured over 666 plates: 394 equal, 178 boxes (owner decision), 90 merged faces, 4 extended. A
   doorway gap (ends 0.35" apart) was read as a tangle and the ruin became one long L; ends within a wall's width are now a corner
   (`JOIN`, only when the walls neither cross nor run side by side). To compare picture and board, build both and compare per plate.
+  A mockup of the board draws `buildTerrain` too: one drawn from raw `layouts.json` showed a stepped ruin as loose walls and
+  the owner asked for "a square box" (5 Dec 2026), which the game already draws.
 - Tabletop > Inspect Layout copies the gdmissions.app layout card (the layouts there are PNG images, our `data/layouts.json`
   was traced from them). Its "x + y" plate labels are our own: nearest long edge + nearest short edge to each terrain
   area's bounding box, checked against one label only ("14 + 6"); deployment depths come from `zones` (`zoneDepthAt`).
