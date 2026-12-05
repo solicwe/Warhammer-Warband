@@ -199,3 +199,10 @@ One session, one numbered item or one row group that touches the same files.
 - Unused code: a scan of every export for a reference in another file, a walk of the imports from `src/main.tsx`,
   every style class name against `src`, and `npx tsc --noEmit -p . --noUnusedLocals --noUnusedParameters`.
 - The suite before and after the removal: see the commit message of this audit for the counts.
+
+## Reported but not reproduced (5 December 2026)
+
+- **Rogue Trader charge** (a charge that stopped short in a crowded fight): about 3,700 wall positions were swept for Scarab and Rubric charges with no failure; only a Rhino stopped at a wall, as it should. Needs the owner's save file.
+- **Tanks at the back**: in three bot-vs-bot games (Space Marine gunline) the Land Raider stayed 13-21" from its own edge for five turns (role `anchor`, holding a home-side objective), while infantry went forward; long-gun vehicles get `firebase`. That is the role design, not a defect found; changing it needs the owner's choice. Needs a save file to look at a real case.
+- **Delaying Action wording**: the card text in `data/missions.json` could not be compared with the Wahapedia page (the host refused automated requests that day).
+- Plunder was a real fault, fixed: it needed a model centre inside the terrain area, Booby Trap needs the base to touch it (`unitInTerrain`); both use that now.

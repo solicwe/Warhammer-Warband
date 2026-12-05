@@ -296,7 +296,7 @@ function actionOptionsFor(s: GameState, p: PlayerId, id: string): ActionOption[]
       case 'plunder': {
         const mine = territoryPoly(s, p);
         for (const t of s.terrain) {
-          if (t.kind === 'objective-area' || pointInPoly(polyCentroid(t.poly), mine) || !alive(u).some((m) => pointInPoly(m, t.poly))) continue;
+          if (t.kind === 'objective-area' || pointInPoly(polyCentroid(t.poly), mine) || !unitInTerrain(u, t)) continue;
           out.push({ action: id, name: def.name, unitId: u.id, terrainId: t.id, label: nm('this terrain area') });
         }
         break;
