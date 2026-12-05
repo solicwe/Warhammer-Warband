@@ -7,8 +7,17 @@ style is a Settings choice (E1 to E3, `emblems.jpg`). Still open: which emblem s
 whether a unit row's second line ("Warlord, plasma pistol, power fist") also loses its commas.
 Written so that a Sonnet session can carry it out phase by phase once the approval is recorded in the line below.
 
-Approved: _not yet_. Proposed: T1 (CSS), K1 (skill). Record it here, e.g. "P1 and A, E1, tabletop Ash wastes, T1, K1
-approved by the owner on <date>".
+Approved (owner, 5 Dec 2026, "take E1, pieces without commas, keep the second line, and start now, but keep the old
+one too, just in case"): P1 and A, E1 as the default emblem, tabletop Ash wastes, a unit row keeps its second line but
+as separate pieces (no commas), T1, K1. **The old look stays as a third skin, Classic** (no `data-skin` on `<html>`),
+picked in the same place; it is the default until the new skins cover every screen, then the default follows the
+phone. Classic keeps its Google fonts (Barlow) for now, so Phase 0 step 3 waits until Classic is retired or the fonts
+are served locally.
+
+Progress: Phase 0 (audit ratchet `src/ui/cssAudit.test.ts`, screenshot harness in `src/zz/`), Phase 1 step 1 (the
+stylesheet split into `src/ui/styles/`, joined in order it is the old file byte for byte) and Phase 2's first step
+(`styles/skins.css`: both skins' colours, system fonts and no forced capitals through the existing tokens; the Look
+picker on Home, `theme.ts` `Skin`) are done. Next: Phase 1 steps 3 to 6, then Phase 2 steps 3 to 6.
 
 The owner's ask (5 Dec 2026, in Thai, several messages): a frontend "more standard", that does not look AI-made, easy
 to use on every screen size, easy to keep developing; focus on the phone **held upright (portrait)**: convenient,

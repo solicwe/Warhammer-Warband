@@ -8,6 +8,7 @@ import { useFactions, type FactionIndex } from './data';
 import { Icon, Logo } from './Icon';
 import { hasSavedMatch } from './tabletop/model';
 import { ThemeToggle } from './ThemeToggle';
+import { SkinPicker } from './SkinPicker';
 import { armyColor } from './Sheet';
 import type { Army } from './library';
 import { leaveAdmin, IS_ADMIN, PHOTO_EDIT, setPhotoEdit, getPublishToken, setPublishToken, publishPortraits, freshPortraitCount, usePortraitsVersion } from './portraits';
@@ -83,6 +84,7 @@ export function Home({
       <header className="appbar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span className="brand"><Logo size={30} />Warhammer Warband</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <SkinPicker />
           <ThemeToggle />
           <span className="appbar-note">Tournament Edition</span>
         </div>

@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { readStyles } from '../ui/styles/readStyles';
 import { describe, expect, it } from 'vitest';
 import { canCrossDense, blockingWalls } from './pathing';
 import { weaponFx } from './weaponFx';
@@ -245,7 +246,7 @@ describe('User Feedback Fixes Verification', () => {
   });
 
   it('Ability bar and disabled buttons use semantic theme variables for high contrast in light mode', () => {
-    const css = fs.readFileSync('src/ui/styles.css', 'utf8');
+    const css = readStyles();
     const gameScreenTsx = fs.readFileSync('src/ui/GameScreen.tsx', 'utf8');
 
     // .ab-bar uses var(--surface-2) instead of hardcoded dark rgba

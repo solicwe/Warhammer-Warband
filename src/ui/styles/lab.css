@@ -1,0 +1,102 @@
+/* Damage Lab: the result card on top of the setup rows */
+.lab-bar-pct { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; padding-right: 8px; }
+.lab-bar-pct b { font: 700 20px var(--font-cond); color: var(--accent); }
+.lab-bar-pct small { font-size: 10px; color: var(--text-3); text-transform: none; letter-spacing: 0; }
+.lab-result { border: 1px solid var(--line-2); border-radius: var(--tt-r); background: var(--surface); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.lab-head { display: flex; gap: 6px; }
+.lab-big { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 2px; border-radius: var(--tt-r); background: var(--accent-soft); }
+.lab-big b { font: 700 28px/1.1 var(--font-cond); color: var(--accent); }
+.lab-big small { font-size: 11px; line-height: 1.25; color: var(--text-2); }
+.lab-range { font-size: 12.5px; color: var(--text-2); text-align: center; }
+.lab-row { display: flex; align-items: baseline; gap: 8px; padding: 4px 2px; border-top: 1px solid var(--line); font-size: 14px; }
+.lab-row > span:not(.portrait) { flex: 1; min-width: 0; }
+.lab-row b { font: 700 16px var(--font-cond); }
+.lab-row small { color: var(--text-3); min-width: 70px; text-align: right; }
+.lab-progress { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.lab-progress i { display: block; height: 100%; background: var(--accent); }
+.mode-btn-lab { grid-column: 1 / -1; }
+
+.lab .tt2-main { gap: 14px; }
+
+.tt2-srow-lead { flex: none; display: inline-flex; margin-right: 10px; }
+.tt2-srow-main { gap: 0; }
+.lab-row { align-items: center; }
+.tt2-srow-main .tt2-srow-text, .tt2-srow > .tt2-srow-text { flex: 1; min-width: 0; text-align: left; }
+.lab-det { margin: 0 0 4px; font-size: 13px; }
+.lab-det summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; color: var(--accent); font: 600 13px var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; }
+.lab-edit { display: flex; flex-direction: column; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.lab-army { color: var(--text-3); font-size: 11px; }
+.tt2-srow > .tt2-link { flex: none; min-width: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
+
+.lab-wtotal { font-size: 13px; color: var(--text-2); }
+.lab-wtotal b { font: 700 20px var(--font-cond); color: var(--accent); margin-right: 4px; }
+.lab-wpct { font: 700 15px var(--font-cond); color: var(--accent); padding: 0 8px; white-space: nowrap; width: 64px; flex: none; text-align: right; align-self: center; }
+.lab-wpct.off { color: var(--text-3); font-weight: 400; }
+.lab-wh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.lab-wh small { font: 400 11px var(--font-ui); color: var(--text-3); text-transform: none; letter-spacing: 0; }
+.lab-wchips { padding: 4px 0 2px 12px; }
+.lab-wrow { display: flex; align-items: baseline; gap: 8px; padding: 1px 2px 1px 40px; font-size: 12.5px; color: var(--text-2); }
+.lab-wrow span { flex: 1; min-width: 0; }
+.lab-wrow b { font: 700 13px var(--font-cond); color: var(--text); }
+.lab-att + .lab-att { margin-top: 2px; }
+
+.lab-result { margin-top: 4px; }
+
+/* Damage Lab: the rosters as emblem buttons, options as chips, so the page stays short */
+.lab-opts { padding-left: 6px; }
+
+/* Damage Lab on one phone screen: units in a two-column grid (full names), options and Swap as chips, the result takes what is left */
+.lab .tt2-main { padding: 6px 10px 8px; gap: 6px; overflow-y: auto; }
+.lab .tt2-group { padding: 10px 4px 4px; gap: 4px; }
+.lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 0 2px; max-height: 108px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.lab-tile { position: relative; border: 1.5px solid var(--line-2); border-radius: 8px; background: var(--surface); }
+.lab-tile.on { border-color: var(--accent); background: var(--accent-soft); }
+.lab-tile-main { display: flex; align-items: center; gap: 6px; width: 100%; height: 50px; padding: 0 30px 0 5px; border: 0; background: none; color: var(--text); cursor: pointer; text-align: left; }
+.lab-tile-text { display: flex; flex-direction: column; min-width: 0; }
+.lab-tile-name { font: 600 12px/1.15 var(--font-ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lab-tile small { font: 400 10.5px var(--font-ui); color: var(--text-3); white-space: nowrap; }
+.lab-tile .portrait { flex: none; }
+.lab-tick { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 4px; background: var(--accent); color: var(--bg); display: inline-flex; align-items: center; justify-content: center; }
+.lab-gear { position: absolute; top: 0; right: 0; bottom: 0; width: 30px; border: 0; background: none; color: var(--accent); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.lab-swapchip { display: inline-flex; align-items: center; gap: 4px; }
+.lab-swapchip:disabled { opacity: 0.4; }
+.lab-empty { flex: 1 1 0; min-height: 120px; display: flex; align-items: center; justify-content: center; margin: 0; padding: 12px; border: 1px dashed var(--line-2); border-radius: var(--tt-r); color: var(--text-2); font-size: 14px; text-align: center; }
+.lab-share { padding: 0 2px 4px 40px; font-size: 11.5px; color: var(--text-3); }
+.lab .lab-row { border-top: 0; padding: 2px; }
+.lab-att { border-top: 1px solid var(--line); }
+.lab .lab-result { flex: 1 1 0; min-height: 150px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px; gap: 6px; margin-top: 0; }
+.lab .lab-head, .lab .lab-range { flex: none; }
+.lab .lab-big { padding: 3px 2px; }
+.lab .lab-big b { font-size: 22px; }
+.lab .lab-big small { font-size: 10.5px; }
+.lab .lab-range { font-size: 11px; }
+.lab .tt2-seg button { font-size: 12px; }
+.lab .wg-chips button { padding: 0 10px; font-size: 12.5px; }
+.lab .lab-opts { padding: 0 2px; gap: 5px; }
+/* the mobile block above forces every button to 44px with !important: the lab's compact controls need their own */
+@media (max-width: 768px) {
+  .lab .tt2-seg button, .lab .lab-opts button { min-height: 34px !important; min-width: 0; padding-top: 0; padding-bottom: 0; }
+  .lab .lab-tile-main { min-height: 0 !important; min-width: 0; padding: 0 30px 0 5px; }
+  .lab .lab-gear { min-height: 0 !important; min-width: 0; padding: 0; }
+}
+.lab .wg-chips button { padding: 0 9px; }
+.lab-swapchip { justify-content: center; width: 40px; padding: 0 !important; }
+.lab .lab-result { min-height: 106px; }
+/* a scroll shadow tells there are more units below the two rows */
+.lab-grid { background: linear-gradient(var(--bg) 30%, transparent) center top / 100% 12px no-repeat local, linear-gradient(transparent, var(--bg) 70%) center bottom / 100% 12px no-repeat local, radial-gradient(farthest-side at 50% 0, rgba(0,0,0,.45), transparent) center top / 100% 8px no-repeat scroll, radial-gradient(farthest-side at 50% 100%, rgba(0,0,0,.45), transparent) center bottom / 100% 8px no-repeat scroll; }
+/* the roster picker: one button, the list opens in a sheet (many rosters would not fit as buttons) */
+.lab-armypick { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 38px; padding: 2px 8px 2px 4px; border: 1.5px solid var(--line-2); border-radius: 8px; background: var(--surface); color: var(--text); font: 600 13px var(--font-ui); text-align: left; cursor: pointer; }
+.lab-armypick .ab-emblem { width: 26px; height: 26px; flex: none; }
+.lab-armypick span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-armypick small { color: var(--text-3); font-weight: 400; font-size: 11px; white-space: nowrap; }
+@media (max-width: 768px) { .lab .lab-armypick { min-height: 38px !important; min-width: 0; } }
+/* the list of rosters in the picker sheet: full-width boxes, one under the other */
+.lab-armylist { display: flex; flex-direction: column; gap: 6px; }
+.lab-armylist button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px !important; padding: 6px 12px 6px 8px; border: 1.5px solid var(--line-2); border-radius: 10px; background: var(--surface); color: var(--text); text-align: left; cursor: pointer; }
+.lab-armylist button.on { border-color: var(--accent); background: var(--accent-soft); }
+.lab-armylist .ab-emblem { width: 36px; height: 36px; flex: none; }
+.lab-armylist-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.lab-armylist-text > span { font: 600 15px var(--font-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-armylist button.on .lab-armylist-text > span { color: var(--accent-2); }
+.lab-armylist-text small { font: 400 12px var(--font-ui); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-armylist b { flex: none; min-width: 22px; padding: 1px 7px; border-radius: 11px; background: var(--accent); color: var(--bg); font: 700 12px var(--font-cond); text-align: center; }

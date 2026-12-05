@@ -1,0 +1,67 @@
+/* The two new skins (docs/06-frontend-plan.md, section 2): iPhone (data-skin="ios") and Android (data-skin="android").
+   Classic, the look before the redesign, has no data-skin and none of these rules apply to it (owner, 5 Dec 2026:
+   "keep the old one, just in case"). Phase 2 first step: the colours, the font and the tells (capitals, tracking)
+   on every screen through the existing tokens; layouts change in later phases. Imported last, so equal selectors win. */
+
+/* iPhone, light */
+:root[data-skin="ios"] {
+  --bg: #F2F2F7; --surface: #FFFFFF; --surface-2: #F2F2F7; --sunk: #E9E9EB; --line: #E5E5EA; --line-2: #C6C6C8;
+  --text: #000000; --text-2: #3C3C43; --text-3: #6C6C70;
+  --accent: #0066CC; --accent-2: #0058B0; --accent-soft: #E5F0FC; --on-fill: #FFFFFF;
+  --thumb: #C6C6C8;
+  --card-shadow: none;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", "Noto Sans Thai", sans-serif;
+  --font-cond: var(--font-ui);
+  color-scheme: light;
+}
+/* iPhone, dark (a blue that reads as text on the dark cells; dark text on it as a fill, 4.5:1 both ways) */
+:root[data-skin="ios"][data-theme="dark"] {
+  --bg: #000000; --surface: #1C1C1E; --surface-2: #2C2C2E; --sunk: #000000; --line: #38383A; --line-2: #48484A;
+  --text: #FFFFFF; --text-2: #EBEBF5; --text-3: #98989F;
+  --accent: #2997FF; --accent-2: #2997FF; --accent-soft: #0A2540; --on-fill: #001A33;
+  --thumb: #48484A;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="ios"]:not([data-theme="light"]) {
+    --bg: #000000; --surface: #1C1C1E; --surface-2: #2C2C2E; --sunk: #000000; --line: #38383A; --line-2: #48484A;
+    --text: #FFFFFF; --text-2: #EBEBF5; --text-3: #98989F;
+    --accent: #2997FF; --accent-2: #2997FF; --accent-soft: #0A2540; --on-fill: #001A33;
+    --thumb: #48484A;
+    color-scheme: dark;
+  }
+}
+
+/* Android (Material 3, the blue seed scheme), light */
+:root[data-skin="android"] {
+  --bg: #F9F9FF; --surface: #EDEDF4; --surface-2: #E2E2E9; --sunk: #E2E2E9; --line: #C4C6D0; --line-2: #74777F;
+  --text: #191C20; --text-2: #44474E; --text-3: #5C5F67;
+  --accent: #415F91; --accent-2: #415F91; --accent-soft: #D6E3FF; --on-fill: #FFFFFF;
+  --thumb: #C4C6D0;
+  --card-shadow: none;
+  --font-ui: Roboto, "Noto Sans Thai", system-ui, "Segoe UI", sans-serif;
+  --font-cond: var(--font-ui);
+  color-scheme: light;
+}
+:root[data-skin="android"][data-theme="dark"] {
+  --bg: #111318; --surface: #1D2024; --surface-2: #33353A; --sunk: #0C0E13; --line: #44474E; --line-2: #8E9099;
+  --text: #E2E2E9; --text-2: #C4C6D0; --text-3: #8E9099;
+  --accent: #AAC7FF; --accent-2: #AAC7FF; --accent-soft: #284777; --on-fill: #0A305F;
+  --thumb: #44474E;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="android"]:not([data-theme="light"]) {
+    --bg: #111318; --surface: #1D2024; --surface-2: #33353A; --sunk: #0C0E13; --line: #44474E; --line-2: #8E9099;
+    --text: #E2E2E9; --text-2: #C4C6D0; --text-3: #8E9099;
+    --accent: #AAC7FF; --accent-2: #AAC7FF; --accent-soft: #284777; --on-fill: #0A305F;
+    --thumb: #44474E;
+    color-scheme: dark;
+  }
+}
+
+/* the tells go in both new skins: no forced capitals, no wide tracking (the selector outranks one- and two-class rules) */
+:root[data-skin] * { text-transform: none; letter-spacing: normal; }
+
+/* the Look picker beside the light / dark button on Home (every skin) */
+.skin-pick { min-height: 36px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font: 500 14px var(--font-ui); }
