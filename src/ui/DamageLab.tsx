@@ -238,7 +238,7 @@ export function DamageLab({ armies: all, onBack }: Props) {
       {header}
       <main className="tt2-main">
         <Group label="Attackers" right={total ? plural(total, 'unit') : ''}>
-          <ArmyPick armies={armies} tag={tagOf} value={p.army} onPick={(id) => set({ army: id })} count={countIn} />
+          <ArmyPick label="Attacking army" armies={armies} tag={tagOf} value={p.army} onPick={(id) => set({ army: id })} count={countIn} />
           {aArmy && aPrep && (
             <div className="lab-grid">
               {roots(aArmy).map((u) => (
@@ -252,7 +252,7 @@ export function DamageLab({ armies: all, onBack }: Props) {
         </Group>
 
         <Group label="Target" right={targetRoot && tArmy ? plural(models(tArmy, targetRoot), 'model') : ''}>
-          <ArmyPick armies={armies} tag={tagOf} value={p.targetArmy} onPick={(id) => set({ targetArmy: id, targetUid: '' })} />
+          <ArmyPick label="Target army" armies={armies} tag={tagOf} value={p.targetArmy} onPick={(id) => set({ targetArmy: id, targetUid: '' })} />
           {preparedTarget && (
             <div className="lab-grid">
               {tRoots.map((u) => (
@@ -314,18 +314,33 @@ function UnitTile({ kind, lead, title, sub, on, onClick, onGear, gear }: { kind:
   );
 }
 
-/** The rosters as buttons with their emblem, one tap to choose (the number is how many units of it are in the attack). */
-function ArmyPick({ armies, tag, value, onPick, count }: { armies: Army[]; tag: (a: Army) => string; value: string; onPick: (id: string) => void; count?: (a: Army) => number }) {
+/** The roster chosen, as one button; tapping it opens the list of rosters (with their emblems) to scroll through. */
+function ArmyPick({ armies, tag, value, onPick, count, label }: { armies: Army[]; tag: (a: Army) => string; value: string; onPick: (id: string) => void; count?: (a: Army) => number; label: string }) {
+  const [open, setOpen] = useState(false);
+  const cur = armies.find((a) => a.id === value) ?? armies[0];
+  const total = count ? armies.reduce((n, a) => n + count(a), 0) : 0;
   return (
-    <div className="lab-armies" role="radiogroup" aria-label="Army">
-      {armies.map((a) => (
-        <button key={a.id} type="button" role="radio" aria-checked={a.id === value} className={a.id === value ? 'on' : ''} onClick={() => onPick(a.id)}>
-          <Emblem factionId={a.factionId} sub={a.subfaction} />
-          <span>{tag(a)}</span>
-          {count && count(a) > 0 ? <b>{count(a)}</b> : null}
-        </button>
-      ))}
-    </div>
+    <>
+      <button type="button" className="lab-armypick" aria-haspopup="dialog" aria-label={`${label}: ${cur ? tag(cur) : ''}`} onClick={() => setOpen(true)}>
+        {cur && <Emblem factionId={cur.factionId} sub={cur.subfaction} />}
+        <span>{cur ? tag(cur) : ''}</span>
+        {count && total > (cur ? count(cur) : 0) ? <small>{total} units from {armies.filter((a) => count(a) > 0).length} armies</small> : null}
+        <Icon name="down" size={18} />
+      </button>
+      {open && (
+        <Sheet title={label} onClose={() => setOpen(false)}>
+          <div className="lab-armies" role="radiogroup" aria-label={label}>
+            {armies.map((a) => (
+              <button key={a.id} type="button" role="radio" aria-checked={a.id === value} className={a.id === value ? 'on' : ''} onClick={() => { onPick(a.id); setOpen(false); }}>
+                <Emblem factionId={a.factionId} sub={a.subfaction} />
+                <span>{tag(a)}</span>
+                {count && count(a) > 0 ? <b>{count(a)}</b> : null}
+              </button>
+            ))}
+          </div>
+        </Sheet>
+      )}
+    </>
   );
 }
 
@@ -512,7 +527,6 @@ function UnitEditor({ list, faction, root, armyId, edits, onEdits, weapons, onCl
 }
 
 function Result({ r, done, trials, groupFaction, several }: { r: LabResult; done: number; trials: number; groupFaction: Record<string, FactionData>; several: boolean }) {
-  const max = Math.max(1, ...r.histogram);
   return (
     <section className="lab-result" aria-label="Result">
       <div className="lab-head">
@@ -521,9 +535,6 @@ function Result({ r, done, trials, groupFaction, several }: { r: LabResult; done
         <div className="lab-big"><b>{Math.round(r.pWipe * 100)}%</b><small>wiped out</small></div>
       </div>
       <div className="lab-range">Most often {Math.round(r.p10Pct)}% to {Math.round(r.p90Pct)}% (8 trials in 10 land there; median {Math.round(r.medianPct)}%, {r.trials} trials)</div>
-      <div className="lab-hist" role="img" aria-label="How often each amount of damage came up">
-        {r.histogram.map((h, i) => <div key={i} className="lab-bar" title={`${i * 10}-${i * 10 + 10}%: ${h} trials`}><i style={{ height: `${(100 * h) / max}%` }} /><span>{i * 10}</span></div>)}
-      </div>
       {r.perAttacker.map((a) => { const sum = r.perAttacker.reduce((n, x) => n + x.avgPct, 0); return (
         <div key={`${a.army}|${a.name}`} className="lab-att">
           <div className="lab-row"><UnitPic faction={groupFaction[a.army]} datasheet={a.name} owner={0} size={30} /><span>{a.name}{a.copies > 1 ? ` x${a.copies}` : ''}{several ? <small className="lab-army"> {a.army}</small> : null}</span><b>{a.avgPct.toFixed(1)}%</b><small>of the wounds</small></div>
