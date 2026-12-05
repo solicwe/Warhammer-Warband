@@ -29,6 +29,9 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   text), touch targets 44 px where there is room and never under 24 px, no text under 11 px, page zoom left on.
 - Icons from `Icon.tsx`, never emoji.
 - The screen never blocks while the bot thinks: the bot runs in the worker (`lookWorker.ts`).
+- The redesign (owner, 5 Dec 2026: "like an app from Apple"): the spec, tokens and phases are in
+  `docs/06-frontend-plan.md`, the mockups in `docs/images/redesign/`. Until the owner approves them and a phase is
+  built, the app keeps today's look; do not start a phase, or restyle a screen toward it, without that approval.
 
 ## Inventory first
 
@@ -47,6 +50,11 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   calls `createGame({ ..., deploymentId: '<layout id>' })` and renders `<Board s={s} viewer={0} />` full screen; open
   `http://localhost:5179/src/zz/board.html`. For all 45 layouts at once, a vitest in `src/zz/` that writes an SVG of
   `buildTerrain(id)` (plates, raw walls from `data/layouts.json` in red, built walls and boxes on top), then screenshot it.
+- A design review (the owner judges pictures, not words): draw each screen as plain HTML and render it with Playwright
+  (`page.setContent`, a 390 x 844 `.phone` box, deviceScaleFactor 2), put a real screenshot inside where a part must
+  stay as it is (the datasheet), check every colour pair with a contrast script, then show the pictures before any
+  build. The style counts to quote (hex, `!important`, font sizes, `uppercase`, inline styles) are the commands in
+  section 1 of `docs/06-frontend-plan.md`.
 
 ## Pitfalls seen before
 
