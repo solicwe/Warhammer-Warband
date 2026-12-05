@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Icon } from './Icon';
-import { applyEmblem, applySkin, applyTheme, getStoredEmblem, getStoredSkin, getStoredTheme, type EmblemStyle, type Skin, type ThemeMode } from './theme';
+import { applyAccent, applyEmblem, getStoredAccent, type Accent, applySkin, applyTheme, getStoredEmblem, getStoredSkin, getStoredTheme, type EmblemStyle, type Skin, type ThemeMode } from './theme';
 
 function Seg<T extends string>({ label, value, options, onPick }: { label: string; value: T; options: [T, string][]; onPick: (v: T) => void }) {
   return (
@@ -19,6 +19,7 @@ function Seg<T extends string>({ label, value, options, onPick }: { label: strin
 export function Settings({ onBack }: { onBack: () => void }) {
   const [skin, setSkin] = useState<Skin>(getStoredSkin);
   const [theme, setTheme] = useState<ThemeMode>(getStoredTheme);
+  const [acc, setAcc] = useState<Accent>(getStoredAccent);
   const [emb, setEmb] = useState<EmblemStyle>(getStoredEmblem);
   return (
     <div className="app settings">
@@ -31,6 +32,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
           <h2 className="set-head">Look</h2>
           <Seg label="Skin" value={skin} options={[['classic', 'Classic'], ['ios', 'iPhone'], ['android', 'Android']]} onPick={(v) => { setSkin(v); applySkin(v); }} />
           <Seg label="Appearance" value={theme} options={[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']]} onPick={(v) => { setTheme(v); applyTheme(v); }} />
+          <Seg label="Accent colour (iPhone and Android)" value={acc} options={[['blue', 'Blue'], ['green', 'Green'], ['orange', 'Orange'], ['purple', 'Purple'], ['red', 'Red']]} onPick={(v) => { setAcc(v); applyAccent(v); }} />
           <Seg label="Army emblems" value={emb} options={[['colour', 'Colour circle'], ['white', 'White circle']]} onPick={(v) => { setEmb(v); applyEmblem(v); }} />
         </section>
       </main>

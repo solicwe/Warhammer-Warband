@@ -115,3 +115,18 @@
 }
 .tabbar button { flex: 1; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; background: none; color: var(--text-2); font-size: 11px; cursor: pointer; }
 .tabbar button.on { color: var(--accent); }
+
+/* Accent colour (Settings): blue is the skin's own; the others replace --accent in light and dark, all pairs 4.5:1 or more */
+:root[data-skin][data-accent="green"] { --accent: #17692B; --accent-2: #17692B; --accent-soft: #DFF3E3; --on-fill: #FFFFFF; }
+:root[data-skin][data-accent="green"][data-theme="dark"] { --accent: #4CD964; --accent-2: #4CD964; --accent-soft: #0B3318; --on-fill: #00210A; }
+@media (prefers-color-scheme: dark) { :root[data-skin][data-accent="green"]:not([data-theme="light"]) { --accent: #4CD964; --accent-2: #4CD964; --accent-soft: #0B3318; --on-fill: #00210A; } }
+:root[data-skin][data-accent="orange"] { --accent: #9C4700; --accent-2: #9C4700; --accent-soft: #FBE9D6; --on-fill: #FFFFFF; }
+:root[data-skin][data-accent="orange"][data-theme="dark"] { --accent: #FF9F40; --accent-2: #FF9F40; --accent-soft: #3D2208; --on-fill: #331700; }
+@media (prefers-color-scheme: dark) { :root[data-skin][data-accent="orange"]:not([data-theme="light"]) { --accent: #FF9F40; --accent-2: #FF9F40; --accent-soft: #3D2208; --on-fill: #331700; } }
+:root[data-skin][data-accent="purple"] { --accent: #7B3FB5; --accent-2: #7B3FB5; --accent-soft: #EEE2F8; --on-fill: #FFFFFF; }
+:root[data-skin][data-accent="purple"][data-theme="dark"] { --accent: #BF8CFF; --accent-2: #BF8CFF; --accent-soft: #2D1A47; --on-fill: #1F0A3A; }
+@media (prefers-color-scheme: dark) { :root[data-skin][data-accent="purple"]:not([data-theme="light"]) { --accent: #BF8CFF; --accent-2: #BF8CFF; --accent-soft: #2D1A47; --on-fill: #1F0A3A; } }
+:root[data-skin][data-accent="red"] { --accent: #C0262D; --accent-2: #C0262D; --accent-soft: #FBE0E1; --on-fill: #FFFFFF; }
+:root[data-skin][data-accent="red"][data-theme="dark"] { --accent: #FF7A80; --accent-2: #FF7A80; --accent-soft: #4A1418; --on-fill: #3A0006; }
+@media (prefers-color-scheme: dark) { :root[data-skin][data-accent="red"]:not([data-theme="light"]) { --accent: #FF7A80; --accent-2: #FF7A80; --accent-soft: #4A1418; --on-fill: #3A0006; } }
+.settings .seg button { padding-inline: 6px; }
