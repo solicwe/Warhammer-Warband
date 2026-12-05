@@ -1,3 +1,4 @@
+import { getStoredMat, type MapMat } from './theme';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RULES, MISSIONS, TEST_RANGE_ID, deploymentById, primaryById } from '../engine/config';
 import { baseDist, bodyTouchesPoly, dist, pointInPoly, polyCentroid } from '../engine/geometry';
@@ -1101,7 +1102,7 @@ function BoardImpl(props: BoardProps) {
     return m;
   };
 
-  const ground = useMemo(() => groundTexture(), []);
+  const ground = useMemo(() => groundTexture(getStoredMat()), []);
   // terrain never changes during a battle: build it once, so redrawing moving units does not rebuild every wall
   const terrainKey = s.terrain.map((t) => t.id).join('|');
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2483,10 +2484,13 @@ function useBackdrop(
 }
 
 /** A grainy battlefield ground (dirt, ash patches, small stones, cracks), drawn once on a canvas. */
-let groundTex: string | null | undefined;
-function groundTexture(): string | null {
-  if (groundTex !== undefined) return groundTex;
-  groundTex = null;
+const MATS = { ash: ['#5b5446', '#7b725f', '#6a6252'], mars: ['#8c4a2c', '#a3603f', '#7f4129'], city: ['#3e4349', '#5a6168', '#4b5157'] } as const;
+const groundTex: Record<string, string | null> = {};
+function groundTexture(mat: MapMat): string | null {
+  if (mat === 'plain') return null; // the flat board, for slow phones
+  if (mat in groundTex) return groundTex[mat];
+  const [base, lit, dim] = MATS[mat];
+  groundTex[mat] = null;
   try {
     const N = 256, c = document.createElement('canvas');
     c.width = c.height = N;
@@ -2494,7 +2498,7 @@ function groundTexture(): string | null {
     if (!g) return null;
     let r = 12345;
     const rnd = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
-    g.fillStyle = '#5b5446'; g.fillRect(0, 0, N, N);
+    g.fillStyle = base; g.fillRect(0, 0, N, N);
     // soft patches of darker ash and lighter dust, wrapped so the tile repeats seamlessly
     const blob = (x: number, y: number, rad: number, col: string) => {
       for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) {
@@ -2512,7 +2516,7 @@ function groundTexture(): string | null {
     for (let i = 0; i < 70; i++) {
       const x = rnd() * N, y = rnd() * N, rad = 0.8 + rnd() * 2.6;
       g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(x + 0.8, y + 0.9, rad, rad * 0.8, 0, 0, 7); g.fill();
-      g.fillStyle = rnd() < 0.5 ? '#7b725f' : '#6a6252'; g.beginPath(); g.ellipse(x, y, rad, rad * 0.8, rnd() * 3, 0, 7); g.fill();
+      g.fillStyle = rnd() < 0.5 ? lit : dim; g.beginPath(); g.ellipse(x, y, rad, rad * 0.8, rnd() * 3, 0, 7); g.fill();
     }
     // hairline cracks
     g.strokeStyle = 'rgba(25,22,18,0.45)'; g.lineWidth = 0.8;
@@ -2522,9 +2526,9 @@ function groundTexture(): string | null {
       for (let k = 0; k < 7; k++) { a += (rnd() - 0.5) * 1.2; x += Math.cos(a) * 7; y += Math.sin(a) * 7; g.lineTo(x, y); }
       g.stroke();
     }
-    groundTex = c.toDataURL('image/png');
-  } catch { groundTex = null; }
-  return groundTex;
+    groundTex[mat] = c.toDataURL('image/png');
+  } catch { groundTex[mat] = null; }
+  return groundTex[mat];
 }
 
 export const Board = memo(BoardImpl);
