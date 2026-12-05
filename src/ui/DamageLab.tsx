@@ -98,7 +98,9 @@ function UnitPic({ faction, datasheet, owner, size = 40 }: { faction?: FactionDa
   return <Portrait kind={tokenKind(sheet?.keywords ?? [], sheet?.factionKeywords ?? [])} owner={owner} character={!!sheet?.keywords.includes('CHARACTER')} size={size} datasheet={datasheet} fallback={datasheet} />;
 }
 
-export function DamageLab({ armies, onBack }: Props) {
+export function DamageLab({ armies: all, onBack }: Props) {
+  // a roster with no units can be neither attacker nor target, so it is not offered
+  const armies = useMemo(() => all.filter((a) => a.units.length > 0), [all]);
   const [p, setP] = useState<Prefs>(() => loadPrefs(armies));
   const set = (patch: Partial<Prefs>) => setP((x) => ({ ...x, ...patch }));
   useEffect(() => { writeJSON(KEYS.lab, p); }, [p]);
@@ -238,10 +240,10 @@ export function DamageLab({ armies, onBack }: Props) {
         <Group label="Attackers" right={total ? plural(total, 'unit') : ''}>
           <ArmyPick armies={armies} tag={tagOf} value={p.army} onPick={(id) => set({ army: id })} count={countIn} />
           {aArmy && aPrep && (
-            <div className="lab-strip">
+            <div className="lab-grid">
               {roots(aArmy).map((u) => (
-                <UnitTile key={u.uid} kind="box" lead={<UnitPic faction={aFaction} datasheet={u.datasheet} owner={0} size={36} />} title={label(aPrep, u)}
-                  sub={`${models(aPrep, u)} · ${points(aPrep, u)} pts${edited(aArmy.id, u, aPrep) ? ' · changed' : ''}`}
+                <UnitTile key={u.uid} kind="box" lead={<UnitPic faction={aFaction} datasheet={u.datasheet} owner={0} size={32} />} title={label(aPrep, u)}
+                  sub={`${plural(models(aPrep, u), 'model')} · ${points(aPrep, u)} pts${edited(aArmy.id, u, aPrep) ? ' · changed' : ''}`}
                   on={!!(p.picks[aArmy.id] ?? {})[u.uid] && !(aArmy.id === p.targetArmy && u.uid === targetUid)} onClick={() => toggle(aArmy.id, u.uid)}
                   onGear={() => setEditing({ armyId: aArmy.id, uid: u.uid })} gear={`Weapons of ${u.datasheet}`} />
               ))}
@@ -250,13 +252,12 @@ export function DamageLab({ armies, onBack }: Props) {
         </Group>
 
         <Group label="Target" right={targetRoot && tArmy ? plural(models(tArmy, targetRoot), 'model') : ''}>
-          <button type="button" className="lab-swap" onClick={swap} disabled={!firstAttacker || !targetUid} aria-label="Swap sides: the target attacks" title="Swap sides: the target attacks"><Icon name="swap" size={20} /></button>
           <ArmyPick armies={armies} tag={tagOf} value={p.targetArmy} onPick={(id) => set({ targetArmy: id, targetUid: '' })} />
           {preparedTarget && (
-            <div className="lab-strip">
+            <div className="lab-grid">
               {tRoots.map((u) => (
-                <UnitTile key={u.uid} kind="radio" lead={<UnitPic faction={tFaction} datasheet={u.datasheet} owner={1} size={36} />} title={label(preparedTarget, u)}
-                  sub={`${models(preparedTarget, u)} · ${points(preparedTarget, u)} pts${edited(tArmy!.id, u, preparedTarget) ? ' · changed' : ''}`}
+                <UnitTile key={u.uid} kind="radio" lead={<UnitPic faction={tFaction} datasheet={u.datasheet} owner={1} size={32} />} title={label(preparedTarget, u)}
+                  sub={`${plural(models(preparedTarget, u), 'model')} · ${points(preparedTarget, u)} pts${edited(tArmy!.id, u, preparedTarget) ? ' · changed' : ''}`}
                   on={u.uid === targetUid} onClick={() => set({ targetUid: u.uid })}
                   onGear={() => setEditing({ armyId: tArmy!.id, uid: u.uid })} gear={`Change ${u.datasheet}`} />
               ))}
@@ -274,6 +275,7 @@ export function DamageLab({ armies, onBack }: Props) {
           <div className="wg-chips lab-wchips lab-opts" role="group" aria-label="Options">
             {([['In cover', p.cover, () => set({ cover: !p.cover }), 'The target stands in cover'], ...(p.mode !== 'charge' ? [['Stand still', p.stationary, () => set({ stationary: !p.stationary }), 'Heavy weapons shoot at their best']] : []), ['Stratagems', p.stratagems, () => set({ stratagems: !p.stratagems }), '6 Command points for the attackers, spent as the bot would']] as [string, boolean, () => void, string][]).map(([n, on, fn, t]) => <button key={n} type="button" className={on ? 'on' : ''} aria-pressed={on} title={t || n} onClick={fn}>{on && <Icon name="check" size={16} />}{n}</button>)}
             <button type="button" className={detChanged ? 'on' : ''} onClick={() => setSheet('rules')}>Rules</button>
+            <button type="button" className="lab-swapchip" onClick={swap} disabled={!firstAttacker || !targetUid} aria-label="Swap sides: the target attacks" title="Swap sides: the target attacks"><Icon name="swap" size={18} /></button>
           </div>
         </Group>
         {sheet === 'rules' && <Sheet title="Detachments and army rules" onClose={() => setSheet(null)}>
@@ -282,7 +284,7 @@ export function DamageLab({ armies, onBack }: Props) {
           </Group><ArmyRules attackers={ruleInfo.attackers} target={ruleInfo.target} targetId={p.targetArmy} targetName={tArmy ? tagOf(tArmy) : ''} rules={p.rules} onRules={setRules} /></Sheet>}
 
         {result ? <Result r={result} done={done} trials={trials} groupFaction={Object.fromEntries(groups.map((g) => [g.name, g.faction]))} several={several} />
-          : <p className="tt2-note">{error ?? (total ? 'Loading...' : 'Choose the units that attack, then the target.')}</p>}
+          : <p className="lab-empty">{error ?? (!total ? 'Tick the units that attack.' : !targetUid ? 'Choose the target unit.' : 'Working out the damage...')}</p>}
       </main>
 
       {editing && (() => {
@@ -304,7 +306,7 @@ function UnitTile({ kind, lead, title, sub, on, onClick, onGear, gear }: { kind:
   return (
     <div className={`lab-tile ${on ? 'on' : ''}`}>
       <button type="button" className="lab-tile-main" role={kind === 'radio' ? 'radio' : 'checkbox'} aria-checked={on} onClick={onClick}>
-        {lead}<span className="lab-tile-name">{title}</span><small>{sub}</small>
+        {lead}<span className="lab-tile-text"><span className="lab-tile-name">{title}</span><small>{sub}</small></span>
         {on && kind === 'box' && <i className="lab-tick"><Icon name="check" size={14} /></i>}
       </button>
       <button type="button" className="lab-gear" onClick={onGear} aria-label={gear}><Icon name="wargear" size={16} /></button>
