@@ -4154,7 +4154,7 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
             style={autoPlay ? { color: '#4ade80' } : undefined}
           >
             <span className="tb-ico"><Icon name="bot" size={20} /></span>
-            <span className="tb-lbl">{autoPlay ? 'IDLE ON' : 'IDLE'}</span>
+            <span className="tb-lbl">{autoPlay ? 'Idle on' : 'Idle'}</span>
           </button>
           {canUndo && (
             <button
