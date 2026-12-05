@@ -3,7 +3,7 @@ import { Em } from './Em';
 import { RuleText } from './RuleText';
 
 /** Rules shown the way you look them up mid-game: which phase, whose turn, what it gives. Phase colours come from
- *  the --ph-* tokens in styles.css. */
+ *  the --ph-* tokens in styles/panels.css. */
 export type PhaseKey = 'command' | 'movement' | 'shooting' | 'charge' | 'fight' | 'any';
 export const PHASE_ORDER: PhaseKey[] = ['command', 'movement', 'shooting', 'charge', 'fight', 'any'];
 export const PHASE_LABEL: Record<PhaseKey, string> = { command: 'Command', movement: 'Movement', shooting: 'Shooting', charge: 'Charge', fight: 'Fight', any: 'Any phase' };

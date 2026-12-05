@@ -1,0 +1,150 @@
+/* ---------- phone: the buttons first, nothing covering the shot ---------- */
+@media (max-width: 999px) {
+  .panel > .hint, .panel > .handoff { order: -3; }
+  .panel > .unit-strip { order: -2; }
+  .panel > .row.acts { order: -1; }
+  .acts > .btn:not(.small) { min-height: 46px; flex-direction: row; gap: 6px; font-size: 13.5px; }
+  .commander.quiet { display: none; }
+  .game-side { transition: max-height 0.25s ease; }
+  .game-side.tucked { max-height: 0; overflow: hidden; }
+  .game-side.tucked .commander { display: none; }
+  .atk-report { width: min(86%, 260px); top: 5px; }
+  .atk-report .slate-in { gap: 3px; padding: 4px 6px 5px; }
+  .atk-face, .atk-face .portrait, .atk-face > * { width: 22px; height: 22px; max-width: 22px; max-height: 22px; }
+  .atk-who { font-size: 11px; }
+  .atk-n { font-size: 13px !important; }
+  .atk-l { font-size: 8px; }
+  .atk-result { font-size: 12px; }
+}
+
+/* the bottom sheet handle only exists on phones */
+.drawer-handle { display: none; }
+
+/* ---------- Mobile-first Bottom Sheet Modal (< 768px) & Touch Targets ---------- */
+@media (max-width: 768px) {
+  /* Completely disable fixed side panels; convert to Bottom Sheet Modal drawer */
+  .game {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+  }
+  .game > .board-wrap {
+    flex: 1 1 auto;
+    height: 100%;
+    width: 100%;
+  }
+  .game-side,
+  .game-side.draggable-drawer {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-height: 60vh !important;
+    height: auto !important;
+    /* under the menu / mission trays (20) and pop-ups, over the board */
+    z-index: 19 !important;
+    background: var(--surface) !important;
+    border-top: 2px solid var(--accent) !important;
+    border-radius: 16px 16px 0 0 !important;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.35) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease !important;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  /* the handle folds the sheet down to a strip and back up (the board stays visible while moving) */
+  .drawer-handle {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; min-height: 32px !important; padding: 0; margin: 0;
+    background: transparent; border: none; flex: none; cursor: pointer;
+  }
+  .drawer-grip { display: block; width: 44px; height: 5px; border-radius: 2.5px; background: var(--muted, #888); }
+  .game-side.mini { max-height: calc(36px + env(safe-area-inset-bottom)) !important; overflow: hidden !important; }
+  .game-side.mini > :not(.drawer-handle) { display: none !important; }
+  .game-side.moving { max-height: 34vh !important; }
+  .game-side.moving .panel { max-height: calc(34vh - 36px) !important; }
+  .game-side.tucked {
+    transform: translateY(105%) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  .game-side .panel {
+    max-height: calc(60vh - 28px) !important;
+    overflow-y: auto !important;
+    border-top: none !important;
+    background: transparent !important;
+    padding: 6px 12px 16px !important;
+  }
+  /* Enforce minimum touch target sizes: 44x44px */
+  button, .btn, .icon-btn, .seg button, .unit-pill, .tb-tool {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    touch-action: manipulation;
+  }
+}
+.pill-face { display: inline-grid; place-items: center; width: 26px; height: 26px; flex: none; vertical-align: middle; margin: -4px 2px -4px -6px; }
+.pill-face > * { max-width: 26px; max-height: 26px; }
+
+/* army builder: each unit (a squad with its leader / support) is its own card, with a gap between cards */
+.ab-section > .ab-group, .ab-section > .ab-group + .ab-row, .ab-section > .ab-row + .ab-group { margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.ab-section > .ab-section-head + .ab-group { margin-top: 0; }
+.pact-row { padding: 6px 8px; border-radius: 8px; background: var(--bad-soft); } .pact-made { color: var(--bad); }
+.sel-ring { animation: sel-pulse 1.1s ease-in-out infinite; }
+@keyframes sel-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .sel-ring { animation: none; } }
+.movable-ring { opacity: 0.85; stroke-width: 0.14; }
+.faction-aura-glow { opacity: 0.85; stroke-width: 0.22; }
+.obj-inprogress-pulse { opacity: 0.9; }
+.obj-contested-pulse { opacity: 0.95; stroke: #f59e0b; }
+.obj-completed-glow { opacity: 0.9; stroke-width: 0.16; }
+
+/* datasheet abilities: one box each so they read apart */
+/* enhancements: a thin rule between the name, the text and the footer, like the datasheet */
+.enh-card .enh-text { border-top: 1px dotted var(--line); padding-top: 6px; }
+.enh-card .enh-foot { border-top: 1px dotted var(--line); padding-top: 6px; }
+/* the army builder and the army cards wear the army's own colour (Chapter colours for Space Marines) instead of brass */
+.ab .ab-top { box-shadow: inset 0 -2px 0 var(--accent); }
+.ab .slate { --brass: var(--accent); background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 55%, #fff), var(--accent) 35%, color-mix(in srgb, var(--accent) 35%, #000) 70%, var(--accent)); }
+.ab .slate-in::before, .ab .slate-in::after { border-color: var(--accent); }
+.ab .ab-head.slate .slate-in { box-shadow: inset 0 3px 0 var(--accent); }
+.ab .ab-head.slate .ab-faction { color: color-mix(in srgb, var(--accent) 70%, #fff); }
+.ab .ab-head.slate .emb-ring { stroke: var(--accent); }
+.ab .ab-head.slate .ab-name-input:focus, .ab .ab-head.slate .ab-reset:hover { border-color: var(--accent); }
+.ab .ab-section-head::before { background: var(--accent); }
+.army .emb-ring { stroke: var(--accent); }
+.army .meter i { background: var(--accent); }
+.army { box-shadow: inset 3px 0 0 var(--accent); }
+/* datasheet abilities, TableRoster style: crisp rows on dotted rules */
+.ds-sheet .ds-ab { margin: 0; padding: 6px 12px; border: 0; border-bottom: 1px dotted #b5b5b5; border-radius: 0; background: none; font-size: 13px; line-height: 1.45; color: #222; }
+.ds-sheet .ds-ab b { font-weight: 800; color: #000; letter-spacing: 0.01em; }
+.ds-sheet .ds-ab b.em { font-weight: 800; color: #000; }
+.ds-sheet .ds-ab + .ds-ab { margin-top: 0; }
+.ds-sheet .ds-line { font-size: 13px; padding: 5px 12px; }
+.ds-sheet .ds-sec { font-size: 13px; padding: 4px 12px; margin-top: 5px; font-weight: 800; letter-spacing: 0.08em; }
+/* riled-up Orks: green flames flicker on their models */
+.ork-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: ork-flicker 0.7s ease-in-out infinite alternate; }
+@keyframes ork-flicker { 0% { transform: scale(0.92, 0.85) skewX(-4deg); opacity: 0.8; } 100% { transform: scale(1.04, 1.08) skewX(4deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ork-flame { animation: none; } }
+.ab-tick { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; }
+.ab-tick.ok { background: var(--good-soft); color: var(--good); }
+.ab-tick.todo { background: var(--bad-soft, rgba(220, 60, 60, 0.15)); color: var(--bad); }
+/* Blessings of Khorne roll */
+.bk { display: grid; gap: 6px; }
+.bk-head { font: 700 15px var(--font-cond); letter-spacing: 0.04em; text-transform: uppercase; }
+.bk-dice { display: flex; flex-wrap: wrap; gap: 4px; }
+.bk-die { padding: 0; border: 2px solid transparent; border-radius: 10px; background: none; line-height: 0; cursor: pointer; }
+.bk-die:disabled { cursor: default; }
+.bk-die.sel { border-color: var(--bad); transform: translateY(-3px); }
+.bk-rr { display: flex; align-items: center; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
+.bk-pick { text-align: left; display: grid; gap: 1px; padding-block: 6px; min-height: 0; }
+.bk-pick-name { font-weight: 700; font-size: 14px; }
+.bk-pick-fx { font-size: 12px; opacity: 0.85; }
+.buffcard { flex: 0 0 min(240px, 72vw); max-height: 92px; overflow-y: auto; scroll-snap-align: start; display: flex; flex-direction: column; gap: 2px; padding: 6px 9px; border: 1px solid var(--line-2); border-left: 4px solid var(--p0); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 12px; line-height: 1.35; }
+.buffcard.p1 { border-left-color: var(--p1); }
+.dice-pool-row { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+.dice-list { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.dice-face { transition: transform 0.15s ease, filter 0.15s ease; cursor: default; }
+.dice-face:hover { transform: translateY(-1.5px) scale(1.08); }

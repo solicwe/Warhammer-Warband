@@ -21,7 +21,7 @@ The owner's rule from this day: there is no campaign / roguelike mode, and code 
 |---|---|---|
 | `createFactionTitan`, `makeUnitState`, `expandRoguelikeMap`, `polygonArea`, `fightingArmyPoints`, `isFightEvenlyMatched` (`game.ts`) | Roguelike leftovers. The "titan boss" units had invented profiles (a T12 W30 "Wraithlord Heavy Construct", a "Broadside Battlesuits Heavy Team" with TITANIC); nothing called them | 268 |
 | `screenShake` (state), `shake-expand` / `shake-titan` (styles) | Set by nothing since the roguelike map growth went | 20 |
-| Campaign styles in `styles.css` (`.campaign`, `.cmp-*`, `.relic*`, `.tree*`, reinforcement and garrison roads) | No component uses these class names | about 810 |
+| Campaign styles in `src/ui/styles/` (`.campaign`, `.cmp-*`, `.relic*`, `.tree*`, reinforcement and garrison roads) | No component uses these class names | about 810 |
 | `src/ui/AbilityBadgePopover.tsx` and `abilityBadge.test.ts` | Only its own test imported the component | 659 |
 | `src/ui/TabletopSetupGuide.tsx` | Imported by `TabletopScreen.tsx`, never rendered | 266 |
 | `src/ui/MapCam.tsx` | Two stubs returning null, imported by nothing | 10 |

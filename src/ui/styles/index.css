@@ -1,0 +1,17 @@
+/* The app's styles, split from the old styles.css in its original order (the cascade depends on it: a later file
+   overrides an earlier one). Some screens have rules in more than one file because the old file grew that way;
+   docs/06-frontend-plan.md, Phase 1, says how they are put in order. */
+@import './tokens.css';
+@import './base.css';
+@import './lists.css';
+@import './builder.css';
+@import './battle.css';
+@import './missions.css';
+@import './misc.css';
+@import './battle-layout.css';
+@import './slates.css';
+@import './mobile.css';
+@import './panels.css';
+@import './tabletop.css';
+@import './lab.css';
+@import './skins.css';
