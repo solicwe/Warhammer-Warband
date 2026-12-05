@@ -117,21 +117,21 @@ export function Home({
         <div className="home-modes" aria-label="Play modes">
           <button className="mode-btn-sub mode-btn-hero" onClick={onBattle} title="Play competitive tournament battle against AI or local opponent">
             <Icon name="fight" size={22} />
-            <span className="mode-sub-label">START BATTLE</span>
+            <span className="mode-sub-label">Start battle</span>
           </button>
 
           <nav className="modes-sub-grid" aria-label="Secondary play modes">
             <button className="mode-btn-sub" onClick={onTabletop} title="Physical 40k match scorekeeper, tactical deck, and 45 terrain maps">
               <Icon name="tabletop" size={18} />
-              <span className="mode-sub-label">{hasSavedMatch() ? 'TABLETOP · CONTINUE' : 'TABLETOP'}</span>
+              <span className="mode-sub-label">{hasSavedMatch() ? 'Tabletop · continue' : 'Tabletop'}</span>
             </button>
             <button className="mode-btn-sub" onClick={onLogs} title="Past battle history and replays">
               <Icon name="history" size={18} />
-              <span className="mode-sub-label">HISTORY</span>
+              <span className="mode-sub-label">History</span>
             </button>
             <button className="mode-btn-sub mode-btn-lab" onClick={onLab} title="Put a unit of your roster in front of any number of units and see the damage as a percentage">
               <Icon name="target" size={18} />
-              <span className="mode-sub-label">DAMAGE LAB</span>
+              <span className="mode-sub-label">Damage lab</span>
             </button>
           </nav>
         </div>
