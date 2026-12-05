@@ -8,7 +8,6 @@ import { useFactions, type FactionIndex } from './data';
 import { Icon, Logo } from './Icon';
 import { hasSavedMatch } from './tabletop/model';
 import { ThemeToggle } from './ThemeToggle';
-import { SkinPicker } from './SkinPicker';
 import { armyColor } from './Sheet';
 import type { Army } from './library';
 import { leaveAdmin, IS_ADMIN, PHOTO_EDIT, setPhotoEdit, getPublishToken, setPublishToken, publishPortraits, freshPortraitCount, usePortraitsVersion } from './portraits';
@@ -25,6 +24,7 @@ interface Props {
   onBattle: () => void;
   onTabletop: () => void;
   onLab: () => void;
+  onSettings: () => void;
   onLogs: () => void;
   onContinue: () => void;
   onAbandon: () => void;
@@ -67,6 +67,7 @@ export function Home({
   onBattle,
   onTabletop,
   onLab,
+  onSettings,
   onLogs,
   onContinue,
   onAbandon,
@@ -84,7 +85,7 @@ export function Home({
       <header className="appbar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span className="brand"><Logo size={30} />Warhammer Warband</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <SkinPicker />
+          <button type="button" className="theme-toggle-btn settings-btn" aria-label="Settings" onClick={onSettings}><Icon name="gear" size={18} /></button>
           <ThemeToggle />
           <span className="appbar-note">Tournament Edition</span>
         </div>

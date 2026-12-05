@@ -63,8 +63,13 @@
 /* the tells go in both new skins: no forced capitals, no wide tracking (the selector outranks one- and two-class rules) */
 :root[data-skin] * { text-transform: none; letter-spacing: normal; }
 
-/* the Look picker beside the light / dark button on Home (every skin) */
-.skin-pick { min-height: 36px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font: 500 14px var(--font-ui); }
+/* Settings screen */
+.settings .set-group { background: var(--surface); border-radius: 12px; padding: 4px 16px 12px; margin: 12px 0; }
+.settings .set-head { font: 600 13px var(--font-ui); color: var(--text-3); margin: 12px 0 4px; }
+.settings .set-row { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; }
+.settings .set-label { font-size: 15px; color: var(--text); }
+.settings .back { min-width: 44px; }
+.settings-btn { min-width: 36px; min-height: 36px; padding: 6px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text-2); cursor: pointer; }
 
 /* Home: faction, chapter and detachment as separate pieces (owner, 5 Dec 2026: "show the detachment"; no joined lists).
    In Classic they read as the old meta lines with a gap; the new skins draw them as chips. */
@@ -88,3 +93,14 @@
 .ab-head.slate .ab-det-btn { color: #fff; }
 .ab-head.slate .ab-det-btn small, .ab-head.slate .ab-disp-label, .ab-head.slate .ab-disp { color: #b4bdc6; }
 :root[data-skin] .ab-head.slate .ab-pieces i { background: rgba(255, 255, 255, 0.14); }
+
+/* the emblem picture sits in a wrapper circle so the style can colour it */
+.ab-emblem-wrap { display: block; border-radius: 50%; isolation: isolate; }
+.ab-emblem-wrap > img { width: 100%; height: 100%; display: block; }
+
+/* Army emblems, E1: a circle in the army colour with the emblem white. The picture is a white circle with a black
+   emblem: inverted (black circle, white emblem) and screened over the wrapper's army colour, black takes the colour,
+   white stays white. The army colour is --accent on an army row (the row sets it) and the theme accent elsewhere. */
+:root[data-skin][data-emblem="colour"] .ab-emblem-wrap { background: var(--accent); }
+:root[data-skin][data-emblem="colour"] .ab-emblem-wrap > img { filter: invert(1); mix-blend-mode: screen; background: none; border-color: transparent; }
+:root[data-skin][data-emblem="colour"] .emb-ring { stroke: var(--accent); }
