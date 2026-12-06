@@ -258,3 +258,4 @@
 .coach-acts { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .coach-acts .linkish { color: #98a1aa; font-weight: 500; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .coach-ring, .coach-tip { animation: none; transition: none; } }
+.move-bar, .lbl-done { display: none; }

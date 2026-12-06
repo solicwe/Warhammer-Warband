@@ -1481,6 +1481,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
         <Joystick onMove={joyMove} onEnd={() => { if (draftRef.current) onDragEnd(draftRef.current); }} />
         <div className="move-joy-info">
           <span className="move-joy-d">{moved.toFixed(1)}" <span className="tiny muted">/ {max.toFixed(1)}"</span></span>
+          <progress className="move-bar" value={Math.min(moved, max)} max={max} aria-label="Distance moved" />
         </div>
         <TurnDial value={turn} onChange={(v) => { setTurn(v); setDraft(slidePaths(joyOff.current, v)); if (check) setCheck(null); }} onEnd={() => { if (draftRef.current) onDragEnd(draftRef.current); }} />
       </div>
@@ -1495,7 +1496,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
         <button className="btn small" onClick={() => { unTurn(); setDraft(modeUnit ? startPaths(modeUnit) : null); setCheck(null); joyOff.current = { x: 0, y: 0 }; setTurn(0); }}>Reset</button>
         {turnButtons()}
         {extra}
-        <button className="btn primary grow" onClick={onConfirm}><Icon name="check" /> Confirm {kind}</button>
+        <button className="btn primary grow" onClick={onConfirm}><Icon name="check" /> <span className="lbl-full">Confirm {kind}</span><span className="lbl-done">Done</span></button>
       </div>
       {check && !check.ok && <div className="err">{check.errors.slice(0, 4).map((e) => <div key={e}>{e}</div>)}</div>}
       {joystick()}
