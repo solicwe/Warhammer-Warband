@@ -8,6 +8,7 @@ import { Icon } from './Icon';
 import { play } from './sfx';
 import { getPlayerFactionTheme } from './factionColors';
 import { ArmyEmblem } from './ResumeCard';
+import { pName } from './battle/shared';
 
 /** A number that counts up to its new value instead of jumping. */
 function useCount(value: number, ms = 450): number {
@@ -103,7 +104,8 @@ export function tally(s: GameState, round: number | null, vpAtStart: [number, nu
 
 /** Between battle rounds (and at the end): the round in numbers. Tap anywhere to go on. */
 export const RoundSummary = memo(function RoundSummary({ s, t, final, onClose, actions }: { s: GameState; t: RoundTally; final?: boolean; onClose: () => void; actions?: ReactNode }) {
-  const names = [s.players[0].name, s.players[1].name];
+  // the same names the board and the battle panel show (the roster name first)
+  const names = [pName(s, 0), pName(s, 1)];
   const win = s.winner;
   const theme0 = getPlayerFactionTheme(s, 0);
   const theme1 = getPlayerFactionTheme(s, 1);
