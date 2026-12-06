@@ -833,3 +833,26 @@
   :root[data-skin] .tabbed .screen { padding-bottom: 40px; }
   :root[data-skin] .tabbed .tt2 { bottom: 0; left: 220px; }
 }
+
+/* Battle screen, wide (p1-desk-battle mockup): the side panel opens with the round and whose turn on the left, the
+   score pill and the menu button on the right; the tools sit in one quiet row under them */
+@media (min-width: 1000px) {
+  :root[data-skin] .game-top .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px 6px; background: none; border: 0; }
+  :root[data-skin] .topbar .side-score { display: none; }
+  :root[data-skin] .topbar .round-box { order: 1; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; padding: 0; background: none; border: 0; }
+  :root[data-skin] .rb-round { font: 600 17px/1.2 var(--font-ui); color: var(--text); }
+  :root[data-skin] .rb-turn { font: 400 13px/1.2 var(--font-ui); color: var(--text-2); }
+  :root[data-skin] .topbar .score-pill { order: 2; display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: var(--surface-2); color: var(--text); font: 600 15px var(--font-ui); cursor: pointer; }
+  :root[data-skin] .sp-dot { width: 9px; height: 9px; border-radius: 50%; }
+  :root[data-skin] .sp-dot.s0 { background: var(--p0); } :root[data-skin] .sp-dot.s1 { background: var(--p1); }
+  :root[data-skin] .topbar > .icon-btn { order: 3; width: 36px; height: 36px; min-width: 36px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); }
+  :root[data-skin] .topbar .tb-tools { order: 4; width: 100%; display: flex; gap: 6px; margin: 2px 0 0; }
+  :root[data-skin] .topbar .tb-tool { flex: 1 1 0; min-height: 40px; border-radius: 10px; }
+  /* one phase stepper, under the header (the copy above the panel's button is for phones) */
+  :root[data-skin] .game-top > .adv, :root[data-skin] .game-side .phase-steps { display: none; }
+  :root[data-skin] .game-top, :root[data-skin] .game-top .topbar { border-bottom: 0; box-shadow: none; }
+  :root[data-skin] .game-top .phasebar { display: flex; gap: 4px; margin: 4px 14px 8px; padding: 0; background: none; border: 0; }
+  :root[data-skin] .game-top .phasebar span { flex: 1; padding: 7px 0 0; border: 0; border-top: 3px solid var(--line); border-radius: 0; background: none; text-align: center; font: 400 13px/1.2 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text-3); }
+  :root[data-skin] .game-top .phasebar span.done { border-top-color: var(--text-3); }
+  :root[data-skin] .game-top .phasebar span.on { border-top-color: var(--accent); color: var(--accent); font-weight: 600; }
+}

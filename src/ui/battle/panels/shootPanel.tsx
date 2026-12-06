@@ -221,6 +221,8 @@ export function shootPanel(g: Battle) {
                     <button type="button" className={mode.useCQ ? 'on' : ''} aria-pressed={!!mode.useCQ} onClick={() => setModeRaw({ ...mode, useCQ: true })}>Pistols</button>
                   </div>
                 )}
+                {/* [CLOSE-QUARTERS] (24.07): each model fires its pistols or its other guns, never both; a model whose only gun is a pistol fires it with the rest */}
+                {hasCQ && <div className="list-note wpn-cq-note">{mode.useCQ ? 'Pistols: every model fires its pistols, no other guns.' : 'A model fires its pistols or its other guns, not both. Pistols left on here belong to models with no other gun.'}</div>}
                 <div className="wpn-list">
                   {names.map((n) => {
                     const ps = pools.filter((p) => p.weapon === n);
@@ -237,7 +239,7 @@ export function shootPanel(g: Battle) {
                             ? <button type="button" className={`switch ${off ? '' : 'on'}`} role="switch" aria-checked={!off} aria-label={n} onClick={() => setModeRaw({ ...mode, skip: off ? (mode.skip ?? []).filter((x) => x !== n) : [...(mode.skip ?? []), n] })}><i /></button>
                             : <span className={`wpn-dot ${can && p ? 'on' : ''}`} aria-hidden="true" />}
                           <span className="grow wpn-name"><b>{n}{models ? <small> x{models}</small> : null}</b>
-                            <span>{!can ? (cqWeapons.has(n) ? 'Pistol, not with the other weapons' : 'Not in this fire mode') : off ? 'Not firing' : p ? attacksText(ps).replace(/^A (.*)$/, '$1 attacks') : 'Out of range or sight'}</span></span>
+                            <span>{!can ? (cqWeapons.has(n) ? 'Pistol, not with the other weapons' : 'Not in this fire mode') : off ? 'Not firing' : p ? attacksText(ps).replace(/^A (.*)$/, '$1 attacks') + (!mode.useCQ && cqWeapons.has(n) ? ', models with no other gun' : '') : 'Out of range or sight'}</span></span>
                         </div>
                         {w && can && !off && (
                           <div className="seg" role="group" aria-label={`${n} profile`}>
