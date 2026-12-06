@@ -63,9 +63,20 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   one gave the Space Marines Purge the Foe, which Gladius Task Force does not offer (Priority Assets or Take and Hold):
   read the dispositions with `listDispositionOptions` (faction JSON) before calling `primaryFor`. A roll screen
   follows the 11e order: the charge rolls 2D6 first, then lists only enemy units within 12" that the roll reaches.
+- Matching a mockup (6 Dec 2026): put the mockup and the screenshot side by side, both scaled to the same width (the
+  mockups are 390 x 844, an `iPhone 13` page is 390 x 664: compare by width, never by height), and read the pair before
+  saying it matches. A sheet deep in a battle is reached from a saved state: `createGame` + `botAct` until the phase in
+  `page.evaluate`, save to `w40k11-save`, reload, press Continue, then click through (`[data-unit="p0-a1"]`, a button by
+  name). Formation and deployment only appear through the real flow (Battles tab, New battle, Start battle); a saved
+  `gameover` state cannot be continued, so render `RoundSummary` alone in a `src/zz/*.html` page instead.
 
 ## Pitfalls seen before
 
+- Skins (iPhone / Android, `<html data-skin>`) change layout without touching Classic by drawing both versions:
+  `.sk-only` (hidden in Classic, base.css) and `.cl-only` (hidden in a skin, skins.css). A skin-only block that still
+  sat under an old Classic rule broke (the Battle-shock rows drew above their header: an old `order: -3` on
+  `.shock-row`); search styles.css for the class before styling it in skins.css. `.tt2` pages are `position: fixed`,
+  so in a skin they need bottom padding for the tab bar.
 - The Test range (`TEST_RANGE` in `config.ts`) is a layout outside `LAYOUTS` with its own `table` size (24 x 30). Anything that looks a layout up by id
   must use `layoutById`, not `LAYOUTS.find`; the board and the load-time clamp in `game.ts` skip the 44 x 60 minimum only for it.
 - Damage Lab (owner, 4 Dec 2026, "put units against one unit, show damage in %, kills, with enhancements and re-rolls, synced with
