@@ -278,3 +278,11 @@
   :root[data-skin] .ro-backdrop.light .ro-result { text-align: left; }
   :root[data-skin] .ro-backdrop.light .ro-hint { color: var(--text-3); }
 }
+
+/* Move sheet: a bar for the distance used and "Done" on the confirm button (p1-move mockup) */
+:root[data-skin] .move-bar { display: block; width: 100%; height: 6px; border: 0; border-radius: 3px; overflow: hidden; background: var(--sunk); appearance: none; }
+:root[data-skin] .move-bar::-webkit-progress-bar { background: var(--sunk); }
+:root[data-skin] .move-bar::-webkit-progress-value { background: var(--accent); border-radius: 3px; }
+:root[data-skin] .move-bar::-moz-progress-bar { background: var(--accent); border-radius: 3px; }
+:root[data-skin] .lbl-full { display: none; }
+:root[data-skin] .lbl-done { display: inline; }
