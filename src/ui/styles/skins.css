@@ -203,3 +203,33 @@
   :root[data-skin] .turn-val { font-size: 20px; font-weight: 600; color: var(--text); }
   :root[data-skin] .turn-knob { position: absolute; left: calc(50% - 9px); top: calc(50% - 9px); width: 18px; height: 18px; border-radius: 50%; background: var(--accent); }
 }
+
+/* Dice sheet on phones (p1-dice mockup): weapon and its target on top, a thin 3-step bar, "Needs 2+" large, the dice, one big button. */
+@media (max-width: 999px) {
+  :root[data-skin] .combat-modal { gap: 10px; border: 0; border-radius: 20px 20px 0 0; background: var(--surface); padding-top: 6px; }
+  :root[data-skin] .combat-modal > * { order: 5; }
+  :root[data-skin] .combat-weapon-card { order: 1; background: none; border: 0; padding: 4px 0 0; margin: 0 16px; }
+  :root[data-skin] .combat-weapon-name { font-size: 22px; font-weight: 700; }
+  :root[data-skin] .combat-sub { display: block; color: var(--text-2); font-size: 15px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :root[data-skin] .combat-stat-row { margin-top: 6px; gap: 4px 10px; }
+  :root[data-skin] .combat-stat-pill { background: none; border: 0; padding: 0; font-size: 12px; color: var(--text-2); }
+  :root[data-skin] .combat-stat-pill b { color: var(--text); }
+  :root[data-skin] .combat-stat-pill.accent { color: var(--accent); }
+  :root[data-skin] .combat-stepper { order: 2; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  :root[data-skin] .combat-step { background: none; border: 0; border-top: 3px solid var(--line); border-radius: 0; padding: 6px 0 0; justify-content: flex-start; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--text-2); }
+  :root[data-skin] .combat-step.active { border-top-color: var(--accent); color: var(--accent); background: none; }
+  :root[data-skin] .combat-step.done { border-top-color: var(--accent); color: var(--text-2); background: none; }
+  :root[data-skin] .combat-dice-section { order: 3; }
+  :root[data-skin] .combat-dice-box { background: none; border: 0; padding: 0; }
+  :root[data-skin] .combat-dice-box:not(.active-box) > .combat-requirement-bar, :root[data-skin] .combat-dice-box:not(.active-box) > .tiny { display: none; }
+  :root[data-skin] .combat-requirement-bar { background: none; border: 0; padding: 0; margin: 0; font-size: 16px; justify-content: flex-start; gap: 10px; }
+  :root[data-skin] .combat-requirement-bar > span:first-child { display: none; }
+  :root[data-skin] .combat-requirement-bar .need { font-size: 20px; font-weight: 700; }
+  /* the matchup header becomes a small row: the unit names are already in the line under the weapon */
+  :root[data-skin] .combat-header { order: 4; background: none; border: 0; padding: 0 16px; }
+  :root[data-skin] .combat-side-tag, :root[data-skin] .combat-phase-badge { display: none; }
+  :root[data-skin] .combat-header > .btn { background: none !important; border: 0 !important; color: var(--accent) !important; font-weight: 600 !important; flex: 0 0 auto; margin-left: auto; }
+  :root[data-skin] .combat-actions-dock { order: 4; }
+  :root[data-skin] .combat-actions-dock .btn { min-height: 36px; background: none; border: 0; color: var(--accent); font-weight: 600; padding-inline: 0; }
+  :root[data-skin] .tray-act { order: 9; }
+}

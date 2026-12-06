@@ -374,6 +374,8 @@
   gap: 8px;
 }
 
+.combat-sub { display: none; }
+
 .combat-actions-dock {
   display: flex;
   flex-wrap: wrap;
