@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 // Blessings of Khorne roll: re-roll dice, then select up to two Blessings individually.
 import { useState } from 'react';
 import { BLESSINGS, blessingNeed, type BlessingPick } from '../factions/blessings';
@@ -25,9 +26,17 @@ export function BlessingsPanel({ title, dice, picks, rerolls, rerollFrom, onRero
   const available = new Set(picks.flatMap((p) => p.ids));
   const selectedPick = reborn ? picks.find((p) => p.reborn) : findBlessingPick(picks, selectedIds);
 
+  // the title is "Player: Blessings of Khorne": the Blessing name is the heading, the player under it
+  const [who, what] = title.includes(': ') ? [title.slice(0, title.indexOf(': ')), title.slice(title.indexOf(': ') + 2)] : ['', title];
+  const row = (key: string, on: boolean, name: string, fx: string, onClick: () => void) => (
+    <button key={key} type="button" className={`form-row ${on ? 'on' : ''}`} aria-pressed={on} onClick={onClick}>
+      <span className="form-tick" aria-hidden="true">{on && <Icon name="check" size={16} />}</span>
+      <span className="grow form-text"><b>{name}</b><small>{fx}</small></span>
+    </button>
+  );
   return (
     <div className="bk">
-      <div className="bk-head">{title}</div>
+      <div className="sheet-head"><span className="grow sheet-title"><b>{what}</b><span>{who}</span></span></div>
       <div className="bk-dice">
         {dice.map((v, i) => (
           <button key={`${i}-${v}`} type="button" className={`bk-die ${sel.includes(i) ? 'sel' : ''}`} disabled={!rerolls} onClick={() => toggle(i)} aria-label={`Die ${v}${sel.includes(i) ? ', to re-roll' : ''}`}>
@@ -37,38 +46,30 @@ export function BlessingsPanel({ title, dice, picks, rerolls, rerollFrom, onRero
       </div>
       {rerolls > 0 && (
         <div className="bk-rr">
-          <span className="tiny muted">{rerollFrom}: tap up to {rerolls} dice</span>
-          <button type="button" className="btn small" disabled={!sel.length} onClick={() => { onReroll(sel); setSel([]); setSelectedIds([]); setReborn(false); }}>Re-roll {sel.length || ''}</button>
+          <span className="hint grow">{rerollFrom}: tap up to {rerolls} dice</span>
+          <button type="button" className="btn pill-tonal" disabled={!sel.length} onClick={() => { onReroll(sel); setSel([]); setSelectedIds([]); setReborn(false); }}>Re-roll {sel.length || ''}</button>
         </div>
       )}
       {picks.length ? (
         <>
-          <div className="tiny muted">Choose up to two Blessings one at a time, then confirm.</div>
-          {BLESSINGS.filter((b) => available.has(b.id)).map((b) => {
-            const chosen = selectedIds.includes(b.id);
-            return (
-              <button key={b.id} type="button" className={`btn bk-pick ${chosen ? 'primary' : ''}`} aria-pressed={chosen}
-                onClick={() => {
-                  setReborn(false);
-                  setSelectedIds((ids) => chosen ? ids.filter((id) => id !== b.id) : ids.length < 2 ? [...ids, b.id] : ids);
-                }}>
-                <span className="bk-pick-name">{b.name}</span>
-                <span className="bk-pick-fx">{b.short} · {blessingNeed(b)}</span>
-              </button>
-            );
-          })}
-          {picks.some((p) => p.reborn) && (
-            <button type="button" className={`btn bk-pick ${reborn ? 'primary' : ''}`} aria-pressed={reborn}
-              onClick={() => { setSelectedIds([]); setReborn(true); }}>
-              <span className="bk-pick-name">Reborn in Blood</span>
-              <span className="bk-pick-fx">Angron returns · three 6s</span>
-            </button>
-          )}
-          {selectedIds.length === 2 && !selectedPick && <div className="tiny muted">These two Blessings cannot be paid for by this roll.</div>}
-          <button type="button" className="btn primary" disabled={!selectedPick} onClick={() => selectedPick && onPick(selectedPick)}>Choose Blessing</button>
+          <div className="hint">Choose up to two Blessings, then confirm</div>
+          <div className="form-list">
+            {BLESSINGS.filter((b) => available.has(b.id)).map((b) => {
+              const chosen = selectedIds.includes(b.id);
+              return row(b.id, chosen, b.name, `${b.short}, ${blessingNeed(b)}`, () => {
+                setReborn(false);
+                setSelectedIds((ids) => chosen ? ids.filter((id) => id !== b.id) : ids.length < 2 ? [...ids, b.id] : ids);
+              });
+            })}
+            {picks.some((p) => p.reborn) && row('reborn', reborn, 'Reborn in Blood', 'Angron returns, three 6s', () => { setSelectedIds([]); setReborn(true); })}
+          </div>
+          {selectedIds.length === 2 && !selectedPick && <div className="hint">This roll cannot pay for these two Blessings together</div>}
         </>
-      ) : <div className="tiny muted">These dice pay for no Blessing{rerolls ? ' — re-roll some' : ''}.</div>}
-      <button type="button" className="btn ghost" onClick={() => onPick(null)}>No Blessing</button>
+      ) : <div className="hint">These dice pay for no Blessing{rerolls ? ': re-roll some' : ''}</div>}
+      <div className="prompt-acts">
+        <button type="button" className="btn prompt-no" onClick={() => onPick(null)}>No Blessing</button>
+        {picks.length > 0 && <button type="button" className="btn primary prompt-yes" disabled={!selectedPick} onClick={() => selectedPick && onPick(selectedPick)}>Choose</button>}
+      </div>
     </div>
   );
 }

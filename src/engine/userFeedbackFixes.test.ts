@@ -207,12 +207,11 @@ describe('User Feedback Fixes Verification', () => {
     const gameScreenTsx = readBattleSource();
     const stratUseTsx = fs.readFileSync('src/ui/StratUse.tsx', 'utf8');
 
-    // Risen Rubricae candidate cards display sub.enh, icon, No Enhancement fallback, and Bearer badge
+    // Risen Rubricae rows name the unit's Enhancement and the Bearer in their second line
     expect(gameScreenTsx).toContain('const cands = risenRubricaeCandidates(s, p);');
     expect(gameScreenTsx).toContain('const sub = unitSubDetails(c.unit);');
-    expect(gameScreenTsx).toContain('<Icon name="enhancement" size={13} />');
-    expect(gameScreenTsx).toContain('No Enhancement');
-    expect(gameScreenTsx).toContain('Bearer');
+    expect(gameScreenTsx).toContain("{sub.enh ? `, ${sub.enh}` : ''}");
+    expect(gameScreenTsx).toContain("c.bearer ? ', Bearer' : ''");
 
     // Unit pill displays enhancement badge when unit has enhancements
     expect(gameScreenTsx).toContain('u.enhancements?.length > 0 && (');
@@ -230,7 +229,9 @@ describe('User Feedback Fixes Verification', () => {
     // UI hides the card when all selected units are placed on the board
     expect(gameScreenTsx).toContain("sel.length > 0 && sel.every((c) => c.unit.status === 'board')");
     expect(gameScreenTsx).toContain('setRrCollapsed');
-    expect(gameScreenTsx).toContain('This unit is already deployed on the board');
+    // a unit already set up cannot be picked: its row is disabled and says so
+    expect(gameScreenTsx).toContain('disabled={placed}');
+    expect(gameScreenTsx).toContain("placed ? ', already set up' : ''");
 
     // Engine rejects toggling units already deployed on the board
     const s = {
@@ -268,8 +269,8 @@ describe('User Feedback Fixes Verification', () => {
     expect(css).toContain('background: var(--surface-2) !important;');
     expect(css).toContain('color: var(--text-3) !important;');
 
-    // Shooting weapon selection label uses readable theme color
-    expect(gameScreenTsx).toContain("color: 'var(--text-2)'");
+    // the battle sheets take their colours from the theme: no hard-coded colour in an inline style
+    expect(gameScreenTsx).not.toMatch(/style=\{\{[^}]*#[0-9a-fA-F]{3,6}\b/);
   });
 
   it('Thousand Sons embarkation restrictions: Terminators and Monsters cannot embark in Rhino', () => {

@@ -1,7 +1,7 @@
 // The flat rows of the Tabletop companion and the Damage Lab: dashed groups, tick rows, segmented choices (styles: `.tt2-*` in styles/tabletop.css).
 import { Icon } from './Icon';
 
-export function Group({ label, right, children }: { label: string; right?: string; children: React.ReactNode }) {
+export function Group({ label, right, children }: { label: string; right?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="tt2-group">
       <div className="tt2-group-label"><span>{label}</span>{right ? <small>{right}</small> : null}</div>

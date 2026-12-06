@@ -16,6 +16,7 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
 h2 { font: 600 21px/1.15 var(--font-cond); letter-spacing: 0.02em; }
 h3, .label { margin: 0; font: 600 13px/1.2 var(--font-cond); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); }
 .app { height: 100%; display: flex; flex-direction: column; max-width: 720px; margin: 0 auto; background: var(--bg); position: relative; }
+.app.game-app { max-width: none; }
 .screen { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 16px calc(32px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 16px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .replay-controls { display: grid; gap: 6px; width: 100%; }

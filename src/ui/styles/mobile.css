@@ -22,7 +22,7 @@
 .drawer-handle { display: none; }
 
 /* ---------- Mobile-first Bottom Sheet Modal (< 768px) & Touch Targets ---------- */
-@media (max-width: 768px) {
+@media (max-width: 999px) {
   /* Completely disable fixed side panels; convert to Bottom Sheet Modal drawer */
   .game {
     display: flex;
@@ -128,16 +128,12 @@
 .ab-tick.ok { background: var(--good-soft); color: var(--good); }
 .ab-tick.todo { background: var(--bad-soft, rgba(220, 60, 60, 0.15)); color: var(--bad); }
 /* Blessings of Khorne roll */
-.bk { display: grid; gap: 6px; }
-.bk-head { font: 700 15px var(--font-cond); letter-spacing: 0.04em; text-transform: uppercase; }
+.bk { display: grid; gap: 8px; }
 .bk-dice { display: flex; flex-wrap: wrap; gap: 4px; }
 .bk-die { padding: 0; border: 2px solid transparent; border-radius: 10px; background: none; line-height: 0; cursor: pointer; }
 .bk-die:disabled { cursor: default; }
 .bk-die.sel { border-color: var(--bad); transform: translateY(-3px); }
 .bk-rr { display: flex; align-items: center; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
-.bk-pick { text-align: left; display: grid; gap: 1px; padding-block: 6px; min-height: 0; }
-.bk-pick-name { font-weight: 700; font-size: 14px; }
-.bk-pick-fx { font-size: 12px; opacity: 0.85; }
 .buffcard { flex: 0 0 min(240px, 72vw); max-height: 92px; overflow-y: auto; scroll-snap-align: start; display: flex; flex-direction: column; gap: 2px; padding: 6px 9px; border: 1px solid var(--line-2); border-left: 4px solid var(--p0); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 12px; line-height: 1.35; }
 .buffcard.p1 { border-left-color: var(--p1); }
 .dice-pool-row { display: flex; align-items: center; gap: 6px; margin-top: 3px; }

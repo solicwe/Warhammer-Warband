@@ -297,15 +297,11 @@ export function GameScreen(props: GameScreenProps) {
           </div>
         )}
         {mode?.k === 'deathstrike-target' && (
-          <div className="tape-bar" style={{ background: '#1c1917', borderColor: '#ea580c' }}>
-            <span style={{ color: '#fdba74', fontWeight: 700 }}>Tap anywhere on battlefield to place Deathstrike target marker (6" blast)</span>
+          <div className="tape-bar">
+            <span>Deathstrike: tap the battlefield to place the target marker (6" blast)</span>
             <button className="btn small" onClick={() => setMode(null)}>Cancel</button>
           </div>
         )}
-
-
-
-
       </div>
       <aside className={`game-side draggable-drawer ${(reporting || rolling) && actingBot === null ? 'tucked' : ''} ${drawerMin ? 'mini' : ''} ${mode ? 'moving' : ''}`}>
         <button className="drawer-handle" aria-label={drawerMin ? 'Show the panel' : 'Fold the panel down'} aria-expanded={!drawerMin} onClick={() => setDrawerMin((v) => !v)}>

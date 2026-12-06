@@ -8,6 +8,7 @@ import { Icon } from './Icon';
 import { ResumeCard } from './ResumeCard';
 import { armyColor } from './Sheet';
 import type { Army } from './library';
+import { Toggle } from './SetRows';
 import { leaveAdmin, IS_ADMIN, PHOTO_EDIT, setPhotoEdit, getPublishToken, setPublishToken, publishPortraits, freshPortraitCount, usePortraitsVersion } from './portraits';
 
 interface Props {
@@ -26,21 +27,22 @@ function PhotoTools() {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   return (
-    <section className="group" aria-label="Photos">
-      <div className="group-head"><h3>Photos</h3><span className="group-count num">{PHOTO_EDIT ? freshPortraitCount() : 0}</span></div>
-      <label className="small" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 12px' }}>
-        <input type="checkbox" style={{ width: 20, height: 20, flex: 'none' }} checked={PHOTO_EDIT} onChange={(e) => setPhotoEdit(e.target.checked)} />
-        Photo editing (the page reloads)
-      </label>
-      <button type="button" className="btn small ghost" style={{ margin: '0 12px 8px' }} onClick={leaveAdmin}>Leave admin mode (hide this panel on this device)</button>
-      {PHOTO_EDIT && (
-        <>
-          <div className="tiny muted" style={{ padding: '0 12px' }}>Photos changed since the last publish: {freshPortraitCount()}. Publishing uploads them to the site's GitHub repository with your own token (repo contents write). The token stays on this device.</div>
-          <input type="password" aria-label="GitHub token" placeholder="GitHub token (github_pat_...)" autoComplete="off" style={{ display: 'block', width: 'calc(100% - 24px)', margin: '6px 12px', padding: '8px 10px', font: '400 14px var(--font-ui)', textTransform: 'none', letterSpacing: 0, borderRadius: 6 }} value={token} onChange={(e) => { setToken(e.target.value); setPublishToken(e.target.value); }} />
-          <button type="button" className="btn small" style={{ margin: '4px 12px 8px' }} disabled={busy || !freshPortraitCount()} onClick={async () => { setBusy(true); try { setMsg(await publishPortraits()); } catch (e) { setMsg(e instanceof Error ? e.message : 'Could not publish'); } setBusy(false); }}>{busy ? 'Publishing...' : 'Publish photos to the site'}</button>
-          {msg && <div className="tiny" style={{ padding: '0 12px 8px' }}>{msg}</div>}
-        </>
-      )}
+    <section className="admin-photos" aria-label="Photos">
+      <div className="sec-head"><b>Photos</b><span>{PHOTO_EDIT ? `${freshPortraitCount()} changed` : 'admin'}</span></div>
+      <div className="list-group setup-rows">
+        <Toggle label="Photo editing (the page reloads)" on={PHOTO_EDIT} onFlip={setPhotoEdit} />
+        {PHOTO_EDIT && (
+          <label className="set-line"><span className="grow">GitHub token</span>
+            <input className="set-input" type="password" aria-label="GitHub token" placeholder="github_pat_..." autoComplete="off" value={token} onChange={(e) => { setToken(e.target.value); setPublishToken(e.target.value); }} />
+          </label>
+        )}
+      </div>
+      {PHOTO_EDIT && <div className="hint">Publishing uploads the changed photos to the site's GitHub repository with your own token (repo contents write). The token stays on this device.</div>}
+      {msg && <div className="hint">{msg}</div>}
+      <div className="prompt-acts">
+        <button type="button" className="btn prompt-no" onClick={leaveAdmin}>Leave admin</button>
+        {PHOTO_EDIT && <button type="button" className="btn primary prompt-yes" disabled={busy || !freshPortraitCount()} onClick={async () => { setBusy(true); try { setMsg(await publishPortraits()); } catch (e) { setMsg(e instanceof Error ? e.message : 'Could not publish'); } setBusy(false); }}>{busy ? 'Publishing...' : 'Publish photos'}</button>}
+      </div>
     </section>
   );
 }

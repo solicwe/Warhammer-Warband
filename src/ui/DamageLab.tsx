@@ -138,7 +138,7 @@ export function DamageLab({ armies: all, onBack }: Props) {
 
   const [result, setResult] = useState<LabResult | null>(null);
   const [done, setDone] = useState(0);
-  const [sheet, setSheet] = useState<'det' | 'rules' | null>(null);
+  const [sheet, setSheet] = useState<'target' | 'rules' | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** what the army rules of each roster in the test offer to pick and what the bot did with the rest, read when the test starts */
   const [ruleInfo, setRuleInfo] = useState<{ attackers: { id: string; name: string; info: LabRuleInfo }[]; target: LabRuleInfo | null; acts: Record<string, LabAbility[]> }>({ attackers: [], target: null, acts: {} });
@@ -221,6 +221,8 @@ export function DamageLab({ armies: all, onBack }: Props) {
   /** the rosters whose detachments matter: the ones that attack, the target's, and the one being looked at */
   const detArmies = armies.filter((a) => a.id === p.targetArmy || a.id === p.army || countIn(a) > 0);
   const detChanged = detArmies.some((a) => !!p.dets[a.id]);
+  /** each attacker's weapons, read once per roster (the row under its name lists the ones that fire) */
+  const aWeapons = useMemo(() => (aArmy && aFaction ? Object.fromEntries(roots(aArmy).map((u) => [u.uid, unitWeapons(aArmy, aFaction, u.uid)])) : ({} as Record<string, ReturnType<typeof unitWeapons>>)), [aArmy, aFaction]);
 
   const header = (
     <header className="tt2-bar">
@@ -230,52 +232,65 @@ export function DamageLab({ armies: all, onBack }: Props) {
     </header>
   );
   if (!armies.length) {
-    return <div className="app tt2">{header}<main className="tt2-main"><p className="tt2-note">Make an army first (Home, Create new roster). The Damage Lab takes its units from your rosters.</p></main></div>;
+    return <div className="app tt2 tt lab">{header}<main className="tt2-main"><p className="tt2-note">Make an army first (Home, Create new roster). The Damage Lab takes its units from your rosters.</p></main></div>;
   }
+  const subOf = (a: Army) => `${factionOf(a)?.name ?? a.factionId} · ${plural(a.units.length, 'unit')} · ${ptsOf(a)} pts`;
+  /** the weapons that fire, as the row under an attacker's name shows them */
+  const firing = (armyId: string, uid: string) => {
+    const off = p.fire[editKey(armyId, uid)]?.off ?? [];
+    return (aWeapons[uid] ?? []).filter((w) => (p.mode === 'shoot' ? !w.melee : p.mode === 'charge' ? w.melee : true) && !off.includes(w.name)).map((w) => w.name).join(', ');
+  };
+  const gearBtn = (armyId: string, uid: string, name: string) => <button type="button" className="lab-gear" onClick={() => setEditing({ armyId, uid })} aria-label={name}><Icon name="wargear" size={18} /></button>;
 
   return (
-    <div className="app tt2 lab">
+    <div className="app tt2 tt lab">
       {header}
       <main className="tt2-main">
-        <Group label="Attackers" right={total ? plural(total, 'unit') : ''}>
-          <ArmyPick label="Attacking army" armies={armies} tag={tagOf} sub={(a) => `${factionOf(a)?.name ?? a.factionId} · ${plural(a.units.length, 'unit')} · ${ptsOf(a)} pts`} value={p.army} onPick={(id) => set({ army: id })} count={countIn} />
+        <Group label="Attackers" right={<ArmyPick label="Attacking army" armies={armies} tag={tagOf} sub={subOf} value={p.army} onPick={(id) => set({ army: id })} count={countIn} />}>
           {aArmy && aPrep && (
-            <div className="lab-grid">
-              {roots(aArmy).map((u) => (
-                <UnitTile key={u.uid} kind="box" lead={<UnitPic faction={aFaction} datasheet={u.datasheet} owner={0} size={32} />} title={label(aPrep, u)}
-                  sub={`${plural(models(aPrep, u), 'model')} · ${points(aPrep, u)} pts${edited(aArmy.id, u, aPrep) ? ' · changed' : ''}`}
-                  on={!!(p.picks[aArmy.id] ?? {})[u.uid] && !(aArmy.id === p.targetArmy && u.uid === targetUid)} onClick={() => toggle(aArmy.id, u.uid)}
-                  onGear={() => setEditing({ armyId: aArmy.id, uid: u.uid })} gear={`Weapons of ${u.datasheet}`} />
-              ))}
+            <div className="lab-units">
+              {roots(aArmy).map((u) => {
+                const fire = firing(aArmy.id, u.uid);
+                return (
+                  <ChoiceRow key={u.uid} kind="box" lead={<UnitPic faction={aFaction} datasheet={u.datasheet} owner={0} size={40} />} title={label(aPrep, u)}
+                    sub={`${plural(models(aPrep, u), 'model')}${fire ? `, ${fire}` : ''}${edited(aArmy.id, u, aPrep) ? ', changed' : ''}`}
+                    on={!!(p.picks[aArmy.id] ?? {})[u.uid] && !(aArmy.id === p.targetArmy && u.uid === targetUid)} onClick={() => toggle(aArmy.id, u.uid)}
+                    extra={gearBtn(aArmy.id, u.uid, `Weapons of ${u.datasheet}`)} />
+                );
+              })}
             </div>
           )}
         </Group>
 
-        <Group label="Target" right={targetRoot && tArmy ? plural(models(tArmy, targetRoot), 'model') : ''}>
-          <ArmyPick label="Target army" armies={armies} tag={tagOf} sub={(a) => `${factionOf(a)?.name ?? a.factionId} · ${plural(a.units.length, 'unit')} · ${ptsOf(a)} pts`} value={p.targetArmy} onPick={(id) => set({ targetArmy: id, targetUid: '' })} />
-          {preparedTarget && (
-            <div className="lab-grid">
-              {tRoots.map((u) => (
-                <UnitTile key={u.uid} kind="radio" lead={<UnitPic faction={tFaction} datasheet={u.datasheet} owner={1} size={32} />} title={label(preparedTarget, u)}
-                  sub={`${plural(models(preparedTarget, u), 'model')} · ${points(preparedTarget, u)} pts${edited(tArmy!.id, u, preparedTarget) ? ' · changed' : ''}`}
-                  on={u.uid === targetUid} onClick={() => set({ targetUid: u.uid })}
-                  onGear={() => setEditing({ armyId: tArmy!.id, uid: u.uid })} gear={`Change ${u.datasheet}`} />
-              ))}
+        <Group label="Target" right={<ArmyPick label="Target army" armies={armies} tag={tagOf} sub={subOf} value={p.targetArmy} onPick={(id) => set({ targetArmy: id, targetUid: '' })} />}>
+          {preparedTarget && targetRoot && (
+            <div className="tt2-srow">
+              <button type="button" className="tt2-srow-main" aria-haspopup="dialog" aria-label={`Target unit: ${label(preparedTarget, targetRoot)}`} onClick={() => setSheet('target')}>
+                <span className="tt2-srow-lead"><UnitPic faction={tFaction} datasheet={targetRoot.datasheet} owner={1} size={40} /></span>
+                <span className="tt2-srow-text"><span>{label(preparedTarget, targetRoot)}</span><small>{plural(models(preparedTarget, targetRoot), 'model')}{p.mode === 'charge' ? ', charged' : `, ${p.distance}" away`}{edited(tArmy!.id, targetRoot, preparedTarget) ? ', changed' : ''}</small></span>
+                <Icon name="next" size={18} />
+              </button>
             </div>
           )}
         </Group>
+        {sheet === 'target' && preparedTarget && <Sheet title="Target unit" onClose={() => setSheet(null)}>
+          <div className="lab-units lab-units-all" role="radiogroup" aria-label="Target unit">
+            {tRoots.map((u) => (
+              <ChoiceRow key={u.uid} lead={<UnitPic faction={tFaction} datasheet={u.datasheet} owner={1} size={40} />} title={label(preparedTarget, u)}
+                sub={`${plural(models(preparedTarget, u), 'model')} · ${points(preparedTarget, u)} pts${edited(tArmy!.id, u, preparedTarget) ? ' · changed' : ''}`}
+                on={u.uid === targetUid} onClick={() => { set({ targetUid: u.uid }); setSheet(null); }}
+                extra={gearBtn(tArmy!.id, u.uid, `Change ${u.datasheet}`)} />
+            ))}
+          </div>
+        </Sheet>}
 
         <Group label="How">
           <Segmented<LabMode> value={p.mode} onChange={(v) => set({ mode: v })} options={[{ v: 'shoot', label: 'Shoot' }, { v: 'charge', label: 'Charge' }, { v: 'both', label: 'Shoot + charge' }]} />
-          {p.mode !== 'charge' && (
-            <>
-              <Segmented<number> value={p.distance} onChange={(v) => set({ distance: v })} options={DISTANCES.map((d) => ({ v: d, label: `${d}"` }))} />
-            </>
-          )}
-          <div className="wg-chips lab-wchips lab-opts" role="group" aria-label="Options">
-            {([['In cover', p.cover, () => set({ cover: !p.cover }), 'The target stands in cover'], ...(p.mode !== 'charge' ? [['Stand still', p.stationary, () => set({ stationary: !p.stationary }), 'Heavy weapons shoot at their best']] : []), ['Stratagems', p.stratagems, () => set({ stratagems: !p.stratagems }), '6 Command points for the attackers, spent as the bot would']] as [string, boolean, () => void, string][]).map(([n, on, fn, t]) => <button key={n} type="button" className={on ? 'on' : ''} aria-pressed={on} title={t || n} onClick={fn}>{on && <Icon name="check" size={16} />}{n}</button>)}
-            <button type="button" className={detChanged ? 'on' : ''} onClick={() => setSheet('rules')}>Rules</button>
-            <button type="button" className="lab-swapchip" onClick={swap} disabled={!firstAttacker || !targetUid} aria-label="Swap sides: the target attacks" title="Swap sides: the target attacks"><Icon name="swap" size={18} /></button>
+          {p.mode !== 'charge' && <Segmented<number> value={p.distance} onChange={(v) => set({ distance: v })} options={DISTANCES.map((d) => ({ v: d, label: `${d}"` }))} />}
+          <div className="chip-picks lab-opts" role="group" aria-label="Options">
+            {([['In cover', p.cover, () => set({ cover: !p.cover }), 'The target stands in cover'], ...(p.mode !== 'charge' ? [['Stand still', p.stationary, () => set({ stationary: !p.stationary }), 'Heavy weapons shoot at their best']] : []), ['Stratagems', p.stratagems, () => set({ stratagems: !p.stratagems }), '6 Command points for the attackers, spent as the bot would']] as [string, boolean, () => void, string][]).map(([n, on, fn, t]) => <button key={n} type="button" className={`chip-pick${on ? ' on' : ''}`} aria-pressed={on} title={t || n} onClick={fn}>{on && <Icon name="check" size={16} />}{n}</button>)}
+            <button type="button" className={`chip-pick${detChanged ? ' on' : ''}`} onClick={() => setSheet('rules')}>Rules</button>
+            <button type="button" className="chip-pick lab-swapchip" onClick={swap} disabled={!firstAttacker || !targetUid} aria-label="Swap sides: the target attacks" title="Swap sides: the target attacks"><Icon name="swap" size={18} /></button>
           </div>
         </Group>
         {sheet === 'rules' && <Sheet title="Detachments and army rules" onClose={() => setSheet(null)}>
@@ -283,8 +298,10 @@ export function DamageLab({ armies: all, onBack }: Props) {
             {detArmies.map((a) => { const f = factionOf(a); return f ? <section key={a.id} className="lab-edit"><h3 className="tt2-h3">{tagOf(a)}{a.id === p.targetArmy ? ' (target)' : ''}</h3><DetPicker army={a} faction={f} value={p.dets[a.id]} onChange={(v) => setDets(a, v)} /></section> : null; })}
           </Group><ArmyRules attackers={ruleInfo.attackers} target={ruleInfo.target} targetId={p.targetArmy} targetName={tArmy ? tagOf(tArmy) : ''} rules={p.rules} onRules={setRules} /></Sheet>}
 
-        {result ? <Result r={result} done={done} trials={trials} groupFaction={Object.fromEntries(groups.map((g) => [g.name, g.faction]))} several={several} />
-          : <p className="lab-empty">{error ?? (!total ? 'Tick the units that attack.' : !targetUid ? 'Choose the target unit.' : 'Working out the damage...')}</p>}
+        <Group label="Result" right={result ? `${done} trials` : ''}>
+          {result ? <Result r={result} done={done} trials={trials} unit={targetRoot?.datasheet ?? ''} groupFaction={Object.fromEntries(groups.map((g) => [g.name, g.faction]))} several={several} />
+            : <p className="lab-empty">{error ?? (!total ? 'Tick the units that attack.' : !targetUid ? 'Choose the target unit.' : 'Working out the damage...')}</p>}
+        </Group>
       </main>
 
       {editing && (() => {
@@ -301,19 +318,6 @@ export function DamageLab({ armies: all, onBack }: Props) {
   );
 }
 
-/** A unit as a small tile in a sideways strip: tap to tick (or choose), the gun icon opens its weapons. */
-function UnitTile({ kind, lead, title, sub, on, onClick, onGear, gear }: { kind: 'box' | 'radio'; lead: React.ReactNode; title: string; sub: string; on: boolean; onClick: () => void; onGear: () => void; gear: string }) {
-  return (
-    <div className={`lab-tile ${on ? 'on' : ''}`}>
-      <button type="button" className="lab-tile-main" role={kind === 'radio' ? 'radio' : 'checkbox'} aria-checked={on} onClick={onClick}>
-        {lead}<span className="lab-tile-text"><span className="lab-tile-name">{title}</span><small>{sub}</small></span>
-        {on && kind === 'box' && <i className="lab-tick"><Icon name="check" size={14} /></i>}
-      </button>
-      <button type="button" className="lab-gear" onClick={onGear} aria-label={gear}><Icon name="wargear" size={16} /></button>
-    </div>
-  );
-}
-
 /** The roster chosen, as one button; tapping it opens the list of rosters (with their emblems) to scroll through. */
 function ArmyPick({ armies, tag, sub, value, onPick, count, label }: { armies: Army[]; tag: (a: Army) => string; sub: (a: Army) => string; value: string; onPick: (id: string) => void; count?: (a: Army) => number; label: string }) {
   const [open, setOpen] = useState(false);
@@ -321,11 +325,10 @@ function ArmyPick({ armies, tag, sub, value, onPick, count, label }: { armies: A
   const total = count ? armies.reduce((n, a) => n + count(a), 0) : 0;
   return (
     <>
-      <button type="button" className="lab-armypick" aria-haspopup="dialog" aria-label={`${label}: ${cur ? tag(cur) : ''}`} onClick={() => setOpen(true)}>
-        {cur && <Emblem factionId={cur.factionId} sub={cur.subfaction} />}
+      <button type="button" className="lab-armylink" aria-haspopup="dialog" aria-label={`${label}: ${cur ? tag(cur) : ''}`} onClick={() => setOpen(true)}>
         <span>{cur ? tag(cur) : ''}</span>
-        {count && total > (cur ? count(cur) : 0) ? <small>{plural(total, 'unit')} in the attack</small> : null}
-        <Icon name="down" size={18} />
+        {count && total > (cur ? count(cur) : 0) ? <small>+{total - (cur ? count(cur) : 0)}</small> : null}
+        <Icon name="down" size={16} />
       </button>
       {open && (
         <Sheet title={label} onClose={() => setOpen(false)}>
@@ -366,10 +369,10 @@ function ArmyRules({ attackers, target, targetId, targetName, rules, onRules }: 
               return (
                 <div key={c.rule}>
                   <div className="tt2-note">{c.label}{c.pick > 1 ? ` (pick ${c.pick})` : ''}</div>
-                  <div className="wg-chips lab-wchips" role="group" aria-label={c.label}>
+                  <div className="chip-picks lab-wchips" role="group" aria-label={c.label}>
                     {c.options.map((o) => {
                       const on = mine.includes(o.id);
-                      return <button key={o.id} type="button" className={on ? 'on' : ''} aria-pressed={on} disabled={!!o.why && !on} title={o.why ?? o.text} onClick={() => set(on ? mine.filter((x) => x !== o.id) : c.pick > 1 ? [...mine, o.id].slice(-c.pick) : [o.id])}>{on && <Icon name="check" size={16} />}{o.name}</button>;
+                      return <button key={o.id} type="button" className={`chip-pick${on ? ' on' : ''}`} aria-pressed={on} disabled={!!o.why && !on} title={o.why ?? o.text} onClick={() => set(on ? mine.filter((x) => x !== o.id) : c.pick > 1 ? [...mine, o.id].slice(-c.pick) : [o.id])}>{on && <Icon name="check" size={16} />}{o.name}</button>;
                     })}
                   </div>
                 </div>
@@ -378,10 +381,10 @@ function ArmyRules({ attackers, target, targetId, targetName, rules, onRules }: 
             {!use.off && rituals.length > 0 && (
               <div>
                 <div className="tt2-note">Rituals, at the start of the Shooting phase (each Psyker casts one)</div>
-                <div className="wg-chips lab-wchips" role="group" aria-label="Rituals">
+                <div className="chip-picks lab-wchips" role="group" aria-label="Rituals">
                   {rituals.map((x) => {
                     const on = !!use.rituals?.includes(x.id);
-                    return <button key={x.id} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={() => { const next = on ? (use.rituals ?? []).filter((y) => y !== x.id) : [...(use.rituals ?? []), x.id]; onRules(r.id, next.length ? { rituals: next } : { rituals: undefined, full: undefined }); }}>{on && <Icon name="check" size={16} />}{x.name}</button>;
+                    return <button key={x.id} type="button" className={`chip-pick${on ? ' on' : ''}`} aria-pressed={on} onClick={() => { const next = on ? (use.rituals ?? []).filter((y) => y !== x.id) : [...(use.rituals ?? []), x.id]; onRules(r.id, next.length ? { rituals: next } : { rituals: undefined, full: undefined }); }}>{on && <Icon name="check" size={16} />}{x.name}</button>;
                   })}
                 </div>
                 {use.rituals && <>
@@ -419,8 +422,8 @@ function WeaponPicker({ list, faction, root, w }: { list: ArmyList; faction: Fac
   const share = (name: string) => (w.row ? w.row.weapons.filter((x) => x.name === name || x.name.startsWith(`${name} (`)).reduce((a, x) => a + x.avgPct, 0) : undefined);
   const chosen = (x: { name: string; profiles: { name: string; stats: string }[] }) => x.profiles[Math.min(f.profile?.[x.name] ?? 0, x.profiles.length - 1)];
   const chips = (x: { name: string; profiles: { name: string; stats: string }[] }) => x.profiles.length > 1 && (
-    <div className="wg-chips lab-wchips" role="group" aria-label={`${x.name} profile`}>
-      {x.profiles.map((pr, i) => { const on = (f.profile?.[x.name] ?? 0) === i; return <button key={pr.name + i} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={() => put({ profile: { ...f.profile, [x.name]: i } })}>{on && <Icon name="check" size={16} />}{pr.name}</button>; })}
+    <div className="chip-picks lab-wchips" role="group" aria-label={`${x.name} profile`}>
+      {x.profiles.map((pr, i) => { const on = (f.profile?.[x.name] ?? 0) === i; return <button key={pr.name + i} type="button" className={`chip-pick${on ? ' on' : ''}`} aria-pressed={on} onClick={() => put({ profile: { ...f.profile, [x.name]: i } })}>{on && <Icon name="check" size={16} />}{pr.name}</button>; })}
     </div>
   );
   /** the share of the target's wounds, in a slot that is always there so the row does not move when a weapon is switched on */
@@ -526,25 +529,29 @@ function UnitEditor({ list, faction, root, armyId, edits, onEdits, weapons, onCl
   );
 }
 
-function Result({ r, done, trials, groupFaction, several }: { r: LabResult; done: number; trials: number; groupFaction: Record<string, FactionData>; several: boolean }) {
+function Result({ r, done, trials, unit, groupFaction, several }: { r: LabResult; done: number; trials: number; unit: string; groupFaction: Record<string, FactionData>; several: boolean }) {
+  const sum = r.perAttacker.reduce((n, x) => n + x.avgPct, 0);
+  const pct = (v: number) => `${v >= 10 ? Math.round(v) : v.toFixed(1)}%`;
   return (
     <section className="lab-result" aria-label="Result">
-      <div className="lab-head">
-        <div className="lab-big"><b>{Math.round(r.avgPct)}%</b><small>of the wounds</small></div>
-        <div className="lab-big"><b>{r.avgKilled.toFixed(1)}</b><small>of {r.targetModels} models killed</small></div>
-        <div className="lab-big"><b>{Math.round(r.pWipe * 100)}%</b><small>wiped out</small></div>
+      <div className="lab-sum">
+        <b>{Math.round(r.avgPct)}%</b>
+        <span>of the target's wounds</span>
+        <small>{r.avgKilled.toFixed(1)} of {r.targetModels} {unit} on average, most often {Math.round(r.p10Pct)}% to {Math.round(r.p90Pct)}%{r.pWipe > 0 ? `, wiped out in ${Math.round(r.pWipe * 100)}%` : ''}</small>
+        {done < trials && <div className="lab-progress"><i style={{ width: `${(100 * done) / trials}%` }} /></div>}
       </div>
-      <div className="lab-range">Most often {Math.round(r.p10Pct)}% to {Math.round(r.p90Pct)}% (8 trials in 10 land there; median {Math.round(r.medianPct)}%, {r.trials} trials)</div>
-      {r.perAttacker.map((a) => { const sum = r.perAttacker.reduce((n, x) => n + x.avgPct, 0); return (
+      {r.perAttacker.map((a) => (
         <div key={`${a.army}|${a.name}`} className="lab-att">
-          <div className="lab-row"><UnitPic faction={groupFaction[a.army]} datasheet={a.name} owner={0} size={30} /><span>{a.name}{a.copies > 1 ? ` x${a.copies}` : ''}{several ? <small className="lab-army"> {a.army}</small> : null}</span><b>{a.avgPct.toFixed(1)}%</b><small>of the wounds</small></div>
-          <div className="lab-share">{sum > 0 ? Math.round((100 * a.avgPct) / sum) : 0}% of the attackers' damage</div>
+          <div className="lab-row">
+            <UnitPic faction={groupFaction[a.army]} datasheet={a.name} owner={0} size={32} />
+            <span className="lab-row-text"><span>{a.name}{a.copies > 1 ? ` x${a.copies}` : ''}</span><small>{sum > 0 ? Math.round((100 * a.avgPct) / sum) : 0}% of the attackers' damage{several ? `, ${a.army}` : ''}</small></span>
+            <b>{pct(a.avgPct)}</b>
+          </div>
           {a.weapons.length > 1 && [...a.weapons].sort((x, y) => y.avgPct - x.avgPct).map((w) => (
-            <div key={w.name} className="lab-wrow"><span>{w.name}</span><b>{w.avgPct.toFixed(1)}%</b></div>
+            <div key={w.name} className="lab-wrow"><span>{w.name}</span><b>{pct(w.avgPct)}</b></div>
           ))}
         </div>
-      ); })}
-      {done < trials && <div className="lab-progress"><i style={{ width: `${(100 * done) / trials}%` }} /></div>}
+      ))}
     </section>
   );
 }

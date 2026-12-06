@@ -16,7 +16,7 @@
 .game-side .panel { flex: 1 1 auto; max-height: none; min-height: 0; }
 .topbar .icon-btn { margin-left: 0; width: 36px; min-width: 36px; flex: 0 0 36px; }
 @media (min-width: 1000px) {
-  .app.game-app { max-width: none; }
+
   .game { display: grid; grid-template-columns: minmax(0, 1fr) clamp(360px, 30vw, 440px); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "board top" "board side"; }
   .game-top { grid-area: top; border-left: 1px solid var(--line); }
   .game > .board-wrap { grid-area: board; }
