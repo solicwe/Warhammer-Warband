@@ -119,3 +119,8 @@ details summary { cursor: pointer; min-height: 44px; box-sizing: border-box; pad
 }
 .appbar-back-btn:hover { background: #d3a04a !important; color: #111418 !important; }
 .appbar-back-btn:active { transform: scale(0.96); }
+
+/* Pieces drawn only in one look: .sk-only in the iPhone and Android skins, .cl-only in Classic (skins.css flips them) */
+:root:not([data-skin]) .sk-only { display: none; }
+.home-bar { display: flex; align-items: center; justify-content: space-between; }
+.home-bar-acts { display: flex; align-items: center; gap: 10px; }

@@ -9,6 +9,8 @@ import { Emblem, titleCase } from './ArmyBuilder';
 import { loadFaction, useFactions, type FactionIndex } from './data';
 import { Icon } from './Icon';
 import { LayoutPreview } from './LayoutPreview';
+import { PickRow } from './SetRows';
+import { ArmyEmblem } from './ResumeCard';
 import { loadBattlePrefs, saveBattlePrefs, withAutoRules, type Army, type ArmyRef, type BattleMode, type BattlePrefs } from './library';
 
 interface Props {
@@ -52,6 +54,7 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
   const [allMaps, setAllMaps] = useState(false);
   const [allDeploy, setAllDeploy] = useState(''); // in All: the deployment whose maps are shown
   const [busy, setBusy] = useState(false);
+  const [mapSheet, setMapSheet] = useState(false); // iPhone / Android: the layouts open from the Layout row
   const [err, setErr] = useState<string | null>(null);
 
   // no army picked yet (none built): an empty stand-in, shown as "Choose an army"
@@ -168,17 +171,45 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
 
   return (
     <div className="app setup">
-      <header className="appbar">
+      <header className="appbar cl-only">
         <button className="appbar-back-btn" aria-label="Back" onClick={onBack}>&lt;</button>
         <span className="appbar-title">New battle</span>
+      </header>
+      <header className="nav-head sk-only">
+        <button type="button" className="round-btn" aria-label="Back" onClick={onBack}><Icon name="back" size={20} /></button>
+        <span className="nav-title">New battle</span>
+        <span className="round-gap" />
       </header>
       <main className="screen">
         <div className="seg" role="radiogroup" aria-label="Who plays">
           {MODES.map((m) => <button key={m.id} role="radio" aria-checked={prefs.mode === m.id} className={prefs.mode === m.id ? 'on' : ''} onClick={() => set({ mode: m.id })}>{m.label}</button>)}
         </div>
 
+        {/* iPhone / Android (p1-setup mockup): the same choices as rows */}
+        <div className="list-group sk-only setup-armies">
+          {([0, 1] as const).map((i) => (
+            <button key={i} type="button" className="list-row-main" onClick={() => setChoosing(i)}>
+              {missing(i) ? <span className="plus-dot"><Icon name="plus" size={20} /></span> : <ArmyEmblem factionId={lists[i].factionId} sub={lists[i].subfaction} />}
+              <span className="row-text">
+                <b>{missing(i) ? 'Choose an army' : lists[i].name || 'Untitled army'}</b>
+                <span>{bot(i) ? 'Bot' : prefs.mode === 'hotseat' ? `Player ${i + 1}` : 'You'}{dispOf(i) ? `, ${dispositionById(dispOf(i)!).name}` : ''}</span>
+              </span>
+              {!missing(i) && <span className="army-side"><b className="num">{ptsOf(lists[i])}</b><span>pts</span></span>}
+            </button>
+          ))}
+        </div>
+        <div className="list-group sk-only setup-rows">
+          {prefs.mode !== 'hotseat' && <PickRow label="Bot level" value={prefs.level} options={LEVELS.map((l) => [l.id, l.label])} onPick={(v) => set({ level: v })} />}
+          {d0 && d1 && <div className="set-line"><span className="grow">{bot(0) ? `${armyNameOf(0)} primary` : 'Your primary'}</span><span className="set-value">{primaryFor(d0, d1).name}</span></div>}
+          {d0 && d1 && <div className="set-line"><span className="grow">{bot(1) ? 'Bot primary' : `${armyNameOf(1)} primary`}</span><span className="set-value">{primaryFor(d1, d0).name}</span></div>}
+          <button type="button" className="set-line" onClick={() => setMapSheet(true)}><span className="grow">Layout</span><span className="set-value">{prefs.layoutPick ? (layoutById(prefs.layoutPick)?.id === TEST_RANGE.id ? 'Test range' : `${deploymentName(layoutById(prefs.layoutPick)!.deployment)} #${layoutById(prefs.layoutPick)!.number}`) : 'Random'}</span><span className="chev" aria-hidden="true" /></button>
+          <PickRow label="Secondary Missions" value={prefs.secMode} options={SEC_MODES.map((m) => [m.id, m.label])} onPick={(v) => set({ secMode: v })} />
+          <PickRow label="Battle length" value={String(prefs.rounds) as '5' | '3'} options={[['5', '5 rounds'], ['3', '3 rounds']]} onPick={(v) => set({ rounds: Number(v) as BattlePrefs['rounds'] })} />
+        </div>
+        <div className="list-note sk-only">{prefs.mode !== 'hotseat' ? `${LEVELS.find((l) => l.id === prefs.level)?.note} ` : ''}{prefs.secMode !== 'none' ? `${SEC_MODES.find((m) => m.id === prefs.secMode)?.label}: ` : ''}{SEC_MODES.find((m) => m.id === prefs.secMode)?.note.replace(/^D/, 'd')}.</div>
+
         {prefs.mode !== 'hotseat' && (
-          <div className="field">
+          <div className="field cl-only">
             <span id="bot-level">Bot level</span>
             <div className="seg" role="radiogroup" aria-labelledby="bot-level">
               {LEVELS.map((l) => <button key={l.id} type="button" role="radio" aria-checked={prefs.level === l.id} className={prefs.level === l.id ? 'on' : ''} onClick={() => set({ level: l.id })}>{l.label}</button>)}
@@ -187,13 +218,14 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
           </div>
         )}
 
-        <section className="sides" aria-label="Armies">
+        <section className="sides cl-only" aria-label="Armies">
           {side(0)}
           <div className="vs" aria-hidden="true"><span>vs</span></div>
           {side(1)}
         </section>
 
-        <section className="group pad" aria-label="Mission">
+        <section className={`group pad ${mapSheet ? 'map-sheet' : 'cl-only'}`} aria-label="Mission">
+          {mapSheet && <div className="tray-head sk-only"><span className="sheet-title grow">Layout</span><button type="button" className="link-btn" onClick={() => setMapSheet(false)}>Done</button></div>}
           <div className="group-head"><h3>Mission</h3><span className="group-note">Chapter Approved 2026–27</span></div>
           {d0 && d1 ? (
             <div className="prim-pair">
@@ -246,14 +278,14 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
               </>
             );
           })()}
-          <div className="field">
+          <div className="field cl-only">
             <span id="length">Battle length</span>
             <div className="seg" role="radiogroup" aria-labelledby="length">
               {LENGTHS.map((m) => <button key={m.id} type="button" role="radio" aria-checked={prefs.rounds === m.id} className={prefs.rounds === m.id ? 'on' : ''} onClick={() => set({ rounds: m.id })}>{m.label}</button>)}
             </div>
             <span className="field-note">{LENGTHS.find((m) => m.id === prefs.rounds)?.note}</span>
           </div>
-          <div className="field">
+          <div className="field cl-only">
             <span id="sec-mode">Secondary Missions</span>
             <div className="seg" role="radiogroup" aria-labelledby="sec-mode">
               {SEC_MODES.map((m) => <button key={m.id} type="button" role="radio" aria-checked={prefs.secMode === m.id} className={prefs.secMode === m.id ? 'on' : ''} onClick={() => set({ secMode: m.id })}>{m.label}</button>)}
