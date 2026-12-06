@@ -3,9 +3,10 @@ import { autoApproach, chargeEligibility, crushingImpact, heroicCandidates, rero
 import { alive, boardUnits, canUseStratagem, engagedEnemies, hasKw, isEngaged, other, unitById, unitDistance } from '../../../engine/state';
 import { startPaths, mergePaths } from '../shared';
 import type { Battle } from '../useBattle';
+import { Portrait, unitToken } from '../../Tokens';
 
 export function chargePanel(g: Battle) {
-  const { s, act, setSel, selUnit, mode, setModeRaw, setDraft, check, setCheck, fly, setFly, crushDeclined, setCrushDeclined, setMode, endButton, flash, U, modeUnit, chargeOpts, crushTargets, eligibleChargeUnits, onTapUnit, redoButton, confirmMove, unitCard, moveControls, abilityBar } = g;
+  const { s, act, setSel, selUnit, mode, setModeRaw, setDraft, check, setCheck, fly, setFly, crushDeclined, setCrushDeclined, setMode, endButton, flash, U, modeUnit, chargeOpts, crushTargets, eligibleChargeUnits, onTapUnit, redoButton, confirmMove, unitCard, moveControls, abilityBar, unitLeadModel, unitPortraitDatasheet } = g;
     if (mode?.k === 'charge' && modeUnit) {
       const roll = modeUnit.chargeRoll ?? 0;
       const nearest = boardUnits(s, other(modeUnit.owner))
@@ -20,7 +21,11 @@ export function chargePanel(g: Battle) {
       };
       return (
         <>
-          <div className="big-result"><span>Charge roll:</span> <b className="big-num">{roll}"</b></div>
+          <div className="sheet-head sk-only">
+            <Portrait kind={unitToken(modeUnit)} owner={modeUnit.owner} character={modeUnit.models.some((x) => x.isCharacter && !x.dead)} size={44} datasheet={unitPortraitDatasheet(modeUnit)} fallback={unitLeadModel(modeUnit)?.source} />
+            <span className="grow sheet-title"><b>{modeUnit.name}</b><span>{mode.heroic ? 'Heroic Intervention' : 'Charge roll, 2D6'}</span></span>
+          </div>
+          <div className="big-result"><span className="cl-only">Charge roll:</span><span className="sk-only">Charge distance</span> <b className="big-num">{roll}"</b></div>
           {mode.targets.map((t) => <div key={t} className="charge-picked">{unitCard(U(t))}</div>)}
           {chargeOpts.length > 0 && (
             <div className="pick-list" role="group" aria-label="Enemy units in reach">

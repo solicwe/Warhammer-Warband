@@ -12,12 +12,14 @@ import { pName } from '../shared';
 import type { Battle } from '../useBattle';
 
 export function commandPanel(g: Battle) {
-  const { s, act, bots, setSel, selUnit, orderOfficerId, setOrderOfficerId, orderTargetId, setOrderTargetId, setDraft, setCheck, setStratPick, setActPick, setMode, flash, U, setTape, abilityBar, detPanel } = g;
+  const { s, act, bots, setSel, selUnit, orderOfficerId, setOrderOfficerId, orderTargetId, setOrderTargetId, setDraft, setCheck, setStratPick, setActPick, setMode, flash, U, setTape, abilityBar, detPanel, phaseSteps } = g;
     const tests = s.shockTests;
     const pending = tests.filter((t) => t.passed === null);
     return (
       <>
-        <div className="handoff">Command phase · {pName(s, s.active)} · both players gain 1CP</div>
+        <div className="handoff cl-only">Command phase · {pName(s, s.active)} · both players gain 1CP</div>
+        <div className="sheet-head sk-only"><span className="grow sheet-title"><b>Command phase</b><span>{bots.includes(s.active) ? `${pName(s, s.active)}, ` : ''}both players gain 1CP, {s.active === 0 || bots.includes(1) ? 'you have' : `${pName(s, s.active)} has`} {s.players[s.active].cp}CP</span></span></div>
+        {phaseSteps()}
         {selUnit && hasDeathstrikeMissile(selUnit) && selUnit.owner === s.active && (
           <div className="card" style={{ padding: 10, background: 'rgba(234, 88, 12, 0.12)', border: '1.5px solid #ea580c', margin: '6px 0' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
@@ -241,7 +243,8 @@ export function commandPanel(g: Battle) {
           );
         })()}
         {detPanel(s.active)}
-        {tests.length === 0 && <div className="muted small">No Battle-shock tests needed</div>}
+        <div className="sec-head sk-only"><b>Battle-shock tests</b><span>{tests.length === 0 ? 'none needed' : pending.length ? `${pending.length} to roll` : 'all rolled'}</span></div>
+        {tests.length === 0 && <div className="muted small cl-only">No Battle-shock tests needed</div>}
         {tests.map((t) => {
           const u = U(t.unitId);
           const ib = canUseStratagem(s, u.owner, 'insane-bravery', u);

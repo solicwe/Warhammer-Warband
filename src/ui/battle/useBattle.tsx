@@ -89,6 +89,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const [coach, setCoachRaw] = useState(loadCoach);
   const setCoach = (c: ReturnType<typeof loadCoach>) => { setCoachRaw(c); saveCoach(c); };
   const [showMenu, setShowMenu] = useState(false);
+  const [menuSets, setMenuSets] = useState(false); // iPhone / Android: the battle settings fold under one Settings row
   const [pickedAct, setPickedAct] = useState<string | null>(null); // a mission action chosen but not yet confirmed (Plunder ...)
   const [showCards, setShowCards] = useState(false);
   const [cardSide, setCardSide] = useState<PlayerId | null>(null); // whose cards the card viewer shows
@@ -406,6 +407,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const taps = useRef<{ unitId?: string; modelId?: string; t: number[] }>({ t: [] });
   const [fly, setFly] = useState(false);
   const [showStrats, setShowStrats] = useState(false);
+  const [stratOpen, setStratOpen] = useState(''); // iPhone / Android: the stratagem row opened to its card
   const [crushDeclined, setCrushDeclined] = useState<Set<string>>(() => new Set());
   const [stratUnit, setStratUnit] = useState<string>('');
   const [stratPick, setStratPick] = useState<{ p: PlayerId; ids: string[] } | null>(null); // choosing a stratagem's unit on the map
@@ -459,13 +461,17 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   useEffect(() => { if (!armed) return; const tm = window.setTimeout(() => setArmed(null), 3500); return () => window.clearTimeout(tm); }, [armed]);
   const STEPS = [['command', 'Command'], ['movement', 'Move'], ['shooting', 'Shoot'], ['charge', 'Charge'], ['fight', 'Fight']] as const;
   /** The phase's way out: what is left undone shows under it, and ending with nothing done asks once more. */
+  // iPhone / Android: the five phases, the current one marked (p1-battle, p1-command mockups)
+  const phaseSteps = () => (
+    <div className="phase-steps sk-only" aria-label="Phases">
+      {STEPS.map(([ph, name], i) => <span key={ph} className={s.phase === ph ? 'on' : i < STEPS.findIndex(([x]) => x === s.phase) ? 'done' : ''}>{name}</span>)}
+    </div>
+  );
   const endButton = (key: string, label: string, idle: boolean, why: string, note?: string) => {
     return (
       <div className="sticky-act">
         {/* iPhone / Android: the phase stepper sits right above the way out (p1-battle mockup) */}
-        <div className="phase-steps sk-only" aria-label="Phases">
-          {STEPS.map(([ph, name], i) => <span key={ph} className={s.phase === ph ? 'on' : i < STEPS.findIndex(([x]) => x === s.phase) ? 'done' : ''}>{name}</span>)}
-        </div>
+        {phaseSteps()}
         <button
           className={`btn primary big wide end-btn ${armed === key ? 'armed' : ''}`}
           onClick={() => {
@@ -1644,10 +1650,22 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
           const pick = (ids: string[]) => { const e = act((g) => pickDetChoice(g, p, d.name, ids)); if (e) flash(e); else { setDetPick([]); flash(`${ch!.choice.name}: ${ids.map((id) => { const o = ch!.choice.options.find((x) => x.id === id); return o ? `${o.name} — ${o.text}` : id; }).join(' · ')}`); } };
           return (
             <div key={d.name} className="det-row">
-              <div className="small"><b>Detachment: {d.name}</b> <span className={`det-auto ${d.auto}`}>{AUTO_LABEL[d.auto]}</span></div>
-              {d.active.length > 0 && <div className="small"><span className="chip on">Active: {d.active.join(' + ')}</span>{(() => { const txt = d.active.map((n) => ch?.choice.options.find((o) => o.name === n)?.text).filter(Boolean); return txt.length ? <span className="tiny"> — {txt.join(' · ')}</span> : null; })()}</div>}
               {ch && ch.open && (
-                <div className="det-choice">
+                <div className="sk-only det-sk">
+                  <div className="sec-head"><b>{ch.choice.name}</b><span>{ch.choice.uses === 'eachOnce' ? 'each once per battle' : ch.choice.uses === 'limit' ? `${(ch.choice.limit ?? 1) - ch.state.count} uses left` : `pick ${need}`}</span></div>
+                  <div className="seg det-seg" role="group" aria-label={ch.choice.name}>
+                    {ch.options.map(({ o, why }) => (
+                      <button key={o.id} type="button" className={`${detPick.includes(o.id) || d.active.includes(o.name) ? 'on' : ''} ${why ? 'used' : ''}`} disabled={!!why} title={why ?? o.text}
+                        onClick={() => (need === 1 ? pick([o.id]) : setDetPick((cur) => (cur.includes(o.id) ? cur.filter((x) => x !== o.id) : [...cur, o.id].slice(-need))))}>{o.name}</button>
+                    ))}
+                  </div>
+                  {d.active.length > 0 && <div className="list-note">{d.active.map((n) => `${n}: ${ch.choice.options.find((o) => o.name === n)?.text ?? ''}`).join(' ')}</div>}
+                </div>
+              )}
+              <div className="small cl-only"><b>Detachment: {d.name}</b> <span className={`det-auto ${d.auto}`}>{AUTO_LABEL[d.auto]}</span></div>
+              {d.active.length > 0 && <div className="small cl-only"><span className="chip on">Active: {d.active.join(' + ')}</span>{(() => { const txt = d.active.map((n) => ch?.choice.options.find((o) => o.name === n)?.text).filter(Boolean); return txt.length ? <span className="tiny"> — {txt.join(' · ')}</span> : null; })()}</div>}
+              {ch && ch.open && (
+                <div className="det-choice cl-only">
                   <div className="tiny muted">{ch.choice.name} — select {need}{ch.choice.when === 'command' ? ' (until your next Command phase)' : ch.choice.when === 'round' ? ' (for the battle round)' : ' (for the battle)'}{ch.choice.uses === 'eachOnce' ? ' · each once per battle' : ch.choice.uses === 'limit' ? ` · ${ch.choice.limit} uses (${(ch.choice.limit ?? 1) - ch.state.count} left)` : ''}</div>
                   <div className="det-opts">
                     {ch.options.map(({ o, why }) => (
@@ -1818,6 +1836,8 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     setCoach,
     showMenu,
     setShowMenu,
+    menuSets,
+    setMenuSets,
     pickedAct,
     setPickedAct,
     showCards,
@@ -1893,6 +1913,8 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     fly,
     setFly,
     showStrats,
+    stratOpen,
+    setStratOpen,
     setShowStrats,
     crushDeclined,
     setCrushDeclined,
@@ -1999,6 +2021,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     onActOfFaith,
     unitLeadModel,
     unitPortraitDatasheet,
+    phaseSteps,
     unitPill,
     unitCard,
     joystick,

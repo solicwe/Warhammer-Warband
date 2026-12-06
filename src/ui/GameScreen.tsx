@@ -10,7 +10,7 @@ import { Icon } from './Icon';
 import { RollOverlay, roundsText, SecondaryCard } from './RollOverlay';
 import { InlineErrorBoundary } from './InlineErrorBoundary';
 import { beaconCandidates, guardOptions, objLocationDesc, secondaryDead, secondaryGoal, secondaryPreview, setBeacon, setGuard, setTemptingTarget, temptingTargetCandidates } from '../engine/secondaries';
-import { EFFECT_LABEL, stratagemBlock, stratagemsNow, applyDetachmentStratagem, stratCandidates } from '../rules-engine/stratagems';
+import { EFFECT_LABEL, stratagemBlock, stratagemsNow, applyDetachmentStratagem, stratCandidates, stratagemShortSummary } from '../rules-engine/stratagems';
 import { StratUseCard } from './StratUse';
 import { declineReroll, rerollAttackCount, setPrecisionTarget, toggleRerollPick, unfiredWeaponNames } from '../engine/attack';
 import { boardUnits, lastRound, onBoard, other, unitById } from '../engine/state';
@@ -50,6 +50,8 @@ export function GameScreen(props: GameScreenProps) {
     setCoach,
     showMenu,
     setShowMenu,
+    menuSets,
+    setMenuSets,
     showCards,
     setShowCards,
     cardSide,
@@ -87,6 +89,8 @@ export function GameScreen(props: GameScreenProps) {
     setSheet,
     sheetModel,
     showStrats,
+    stratOpen,
+    setStratOpen,
     setShowStrats,
     stratUnit,
     setStratUnit,
@@ -429,24 +433,50 @@ export function GameScreen(props: GameScreenProps) {
                 traySwipeStart.current = null;
                 if (start?.id === e.pointerId && e.clientY - start.y > 55) setShowCards(false);
               }} onPointerCancel={() => { traySwipeStart.current = null; }} />
-              <div className="row">
+              <div className="row cl-only">
                 <div className="sheet-title grow">Mission cards</div>
                 <button className="btn small ghost" onClick={() => setShowCards(false)}>Close</button>
               </div>
-              <div className="mc-tabs" role="tablist">
+              {/* iPhone / Android (p1-mission): the primary card as a list, both totals at the top; tap a side's total to read its cards */}
+              <div className="sk-only mc-sk">
+                <div className="sheet-head">
+                  <span className="grow sheet-title"><b>{prim.name}</b><span>{p === me ? 'Your primary' : `${P.name}'s primary`}, {disp.name}</span></span>
+                  <button type="button" className="round-btn uc-close" aria-label="Close" onClick={() => setShowCards(false)}><Icon name="close" size={16} /></button>
+                </div>
+                <div className="mc-totals">
+                  {([me, other(me)] as PlayerId[]).map((q, k) => (
+                    <button key={q} type="button" className={`mc-total ${q === p ? 'on' : ''} ${k ? 'r' : ''}`} aria-pressed={q === p} onClick={() => setCardSide(q)}>
+                      <b className="num">{s.players[q].vp + s.players[q].secVp}</b><span>{q === me && !bots.includes(me) ? 'You' : bots.includes(q) ? 'Bot' : s.players[q].name}</span>
+                    </button>
+                  ))}
+                  <span className="mc-part"><small>Primary</small><b className="num">{P.vp}</b><small>of 45</small></span>
+                  <span className="mc-part"><small>Secondary</small><b className="num">{P.secVp}</b><small>of 45</small></span>
+                </div>
+                <div className="mc-rows">
+                  {prim.scoring.map((r) => (
+                    <div key={r.text + r.rounds} className="mc-row">
+                      <span className="grow"><span>{r.text}{r.bonus ? ` (${r.bonusText ?? ''} +${r.bonus.vp})` : ''}</span><small>{(whenTh[r.when] ?? r.when).replace(/^e/, 'E')}, {rounds(r.rounds).toLowerCase().replace("–", " to ")}</small></span>
+                      {!r.tiers && r.vp > 0 && <b>{r.vp}VP</b>}
+                    </div>
+                  ))}
+                </div>
+                {act0 && <div className="list-note"><b>Action: {act0.name}.</b> {act0.text}</div>}
+                <div className="list-note">At most 15VP a round from the primary, 45 in the battle.</div>
+              </div>
+              <div className="mc-tabs cl-only" role="tablist">
                 {([me, other(me)] as PlayerId[]).map((q) => (
                   <button key={q} role="tab" aria-selected={q === p} className={`mc-tab ${q === p ? 'on' : ''} ${q ? 'p1' : 'p0'}`} onClick={() => setCardSide(q)}>
                     {s.players[q].name}<span className="mc-tab-vp">{s.players[q].vp + s.players[q].secVp} VP</span>
                   </button>
                 ))}
               </div>
-              <div className="mc-score">
+              <div className="mc-score cl-only">
                 <div><span>Primary</span><b>{P.vp}<small>/45</small></b></div>
                 <div><span>Secondary</span><b>{P.secVp}</b></div>
                 <div><span>CP</span><b>{P.cp}</b></div>
               </div>
 
-              <section className="mc-sec">
+              <section className="mc-sec cl-only">
                 <div className="mc-head">
                   <span className="mc-kicker">Primary Mission</span>
                   <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -640,8 +670,9 @@ export function GameScreen(props: GameScreenProps) {
       })()}
       {showMenu && (
         <div className="tray-backdrop" onClick={() => setShowMenu(false)}>
-          <div className="tray" onClick={(e) => e.stopPropagation()}>
+          <div className="tray menu-tray" onClick={(e) => e.stopPropagation()}>
             <SheetHeader title="Menu" label="Close menu" onClose={() => setShowMenu(false)} />
+            <div className="menu-sub sk-only">{s.phase === 'deploy' ? 'Deployment' : `Round ${s.round}, ${PHASE_TH[s.phase] ? PHASE_TH[s.phase][0] + PHASE_TH[s.phase].slice(1).toLowerCase() : s.phase}`}</div>
             <div className="menu-grid">
               <button className="menu-item" disabled={!canUndo} onClick={() => { undo(); setMode(null); setShowMenu(false); flash('Undone one step'); }}>
                 <Icon name="undo" size={22} /><span><b>Undo</b><small>Take back the last step{typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches ? ' · Ctrl+Z' : ''}</small></span>
@@ -656,6 +687,10 @@ export function GameScreen(props: GameScreenProps) {
                 <Icon name="objective" size={22} /><span><b>Mission rules</b><small>Scoring for both sides, manual scoring</small></span>
               </button>
             </div>
+            <button type="button" className="menu-item menu-sets-row sk-only" aria-expanded={menuSets} onClick={() => setMenuSets(!menuSets)}>
+              <span><b>Settings</b><small>Attack reports, dice, tips, sound</small></span>
+            </button>
+            <div className={`menu-sets ${menuSets ? 'open' : ''}`}>
             <div className="field">
               <span id="fx-level">Attack reports</span>
               <div className="seg" role="radiogroup" aria-labelledby="fx-level">
@@ -710,7 +745,15 @@ export function GameScreen(props: GameScreenProps) {
               </div>
             )}
             <div className="field">
-              <span id="bot-diff-menu">AI Difficulty Level</span>
+              <span id="snd">Sound</span>
+              <div className="seg" role="radiogroup" aria-labelledby="snd">
+                <button role="radio" aria-checked={sound} className={sound ? 'on' : ''} onClick={() => { setSoundOn(true); setSound(true); play('gem'); }}>On</button>
+                <button role="radio" aria-checked={!sound} className={!sound ? 'on' : ''} onClick={() => { setSoundOn(false); setSound(false); }}>Off</button>
+              </div>
+            </div>
+            </div>
+            <div className="field menu-ai">
+              <span id="bot-diff-menu"><span className="cl-only">AI Difficulty Level</span><span className="sk-only">AI difficulty</span></span>
               <div className="seg" role="radiogroup" aria-labelledby="bot-diff-menu">
                 {(['easy', 'normal', 'hard', 'expert'] as const).map((lvl) => (
                   <button
@@ -724,23 +767,15 @@ export function GameScreen(props: GameScreenProps) {
                       flash(`AI Level: ${lvl.toUpperCase()}`);
                     }}
                   >
-                    {lvl.toUpperCase()}
+                    <span className="cl-only">{lvl.toUpperCase()}</span><span className="sk-only">{lvl[0].toUpperCase() + lvl.slice(1)}</span>
                   </button>
                 ))}
               </div>
-              <span className="field-note">
+              <span className="field-note cl-only">
                 Tournament AI planning depth and lookahead tactical search budget.
               </span>
             </div>
-            <div className="field">
-              <span id="snd">Sound</span>
-              <div className="seg" role="radiogroup" aria-labelledby="snd">
-                <button role="radio" aria-checked={sound} className={sound ? 'on' : ''} onClick={() => { setSoundOn(true); setSound(true); play('gem'); }}>On</button>
-                <button role="radio" aria-checked={!sound} className={!sound ? 'on' : ''} onClick={() => { setSoundOn(false); setSound(false); }}>Off</button>
-              </div>
-            </div>
-
-            <button className="btn danger" onClick={onExit}>Exit to home <span className="muted small">· the battle is saved</span></button>
+            <button className="btn danger menu-exit" onClick={onExit}>Exit to home <span className="muted small"><span className="cl-only">· the battle is saved</span><span className="sk-only">The battle is saved</span></span></button>
           </div>
         </div>
       )}
@@ -768,10 +803,14 @@ export function GameScreen(props: GameScreenProps) {
         );
         return (
           <div className="tray-backdrop" onClick={() => setShowStrats(false)}>
-            <div className="tray" onClick={(e) => e.stopPropagation()}>
-              <div className="row">
+            <div className="tray strat-tray" onClick={(e) => e.stopPropagation()}>
+              <div className="row cl-only">
                 <div className="sheet-title grow"><span className={p ? 'p1' : 'p0'}>Stratagems</span></div>
                 <span className="chip">{P.cp} CP</span>
+              </div>
+              <div className="sheet-head sk-only">
+                <span className="grow sheet-title"><b>Stratagems</b><span>{[...new Set(all.map((r) => r.detachment))].join(', ') || P.name}, {P.cp}CP left</span></span>
+                <button type="button" className="round-btn uc-close" aria-label="Close" onClick={() => setShowStrats(false)}><Icon name="close" size={16} /></button>
               </div>
               {bots.length === 0 && (
                 <div className="seg">
@@ -786,6 +825,34 @@ export function GameScreen(props: GameScreenProps) {
                   </button>
                 </div>
               )}
+              {(() => {
+                // iPhone / Android (p1-strat): one row per stratagem, tapped open to its card (target and Use)
+                // the data writes names in capitals; the list reads them as words ("Armour of Contempt")
+                const words = (n: string) => n !== n.toUpperCase() ? n : n.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m) => m.toUpperCase()).replace(/ (Of|The|And|In|To|A|On|For)\b/g, (w) => w.toLowerCase());
+                const row = (r: typeof rows[number], off: boolean) => (
+                  <div key={r.st.id} className={`strat-item ${off ? 'off' : ''}`}>
+                    <button type="button" className="strat-row" aria-expanded={stratOpen === r.st.id} onClick={() => setStratOpen(stratOpen === r.st.id ? '' : r.st.id)}>
+                      <span className="grow"><b>{words(r.st.name)}</b><small>{stratagemShortSummary(r.st, r.rule)}</small></span>
+                      <span className="strat-cp">{r.st.cp}CP</span>
+                    </button>
+                    {stratOpen === r.st.id && card(r)}
+                  </div>
+                );
+                return (
+                  <div className="sk-only strat-list">
+                    <div className="sec-head"><b>Now</b><span>{PHASE_TH[s.phase] ? PHASE_TH[s.phase][0] + PHASE_TH[s.phase].slice(1).toLowerCase() : s.phase}, {s.active === p ? 'your turn' : "opponent's turn"}</span></div>
+                    {now.length ? <div className="strat-group">{now.map((r) => row(r, false))}</div> : <div className="list-note">No stratagem can be used right now</div>}
+                    {later.length > 0 && <><div className="sec-head"><b>Later</b><span>not usable now</span></div><div className="strat-group">{later.map((r) => row(r, true))}</div></>}
+                    <div className="sec-head"><b>Core</b><span>offered when the moment comes</span></div>
+                    <div className="strat-group">
+                      {RULES.coreStratagems.map((st) => (
+                        <div key={st.id} className="strat-item off"><div className="strat-row"><span className="grow"><b>{st.name}</b><small>{st.when}</small></span><span className="strat-cp">{st.cp}CP</span></div></div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+              <div className="cl-only strat-old">
               <div className="small muted">{PHASE_TH[s.phase] ?? s.phase} · {s.active === p ? 'your turn' : "opponent's turn"} — pick a unit and tap Use: the CP is spent and the effect applied for you (until the end of the phase / turn as written)</div>
               <div className="card-title">Usable now ({now.length})</div>
               {now.length ? now.map(card) : <div className="small muted">No Detachment Stratagems can be used right now</div>}
@@ -799,6 +866,7 @@ export function GameScreen(props: GameScreenProps) {
               <div className="tiny muted">Offered automatically when the moment comes (Command Re-roll in the dice tray, Fire Overwatch / Heroic Intervention / Smokescreen / Rapid Ingress at the end of a phase, Insane Bravery at Battle-shock …)</div>
               {RULES.coreStratagems.map((st) => <div key={st.id} className="small"><b>{st.name}</b> ({st.cp}CP) — {st.when}: <Em text={st.text} /></div>)}
               <button className="btn" onClick={() => setShowStrats(false)}>Close</button>
+              </div>
             </div>
           </div>
         );
