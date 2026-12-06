@@ -341,6 +341,8 @@ The owner: "like a real tabletop, a pretty map, not empty; or let me choose the 
   (shadow, block, ribs, lit rim);
   built (6 Dec 2026): `STONE` in `Board.tsx` gives the walls, boxes and low obstacles one stone colour set per mat
   (they were green walls and orange obstacles);
+- the logo (owner, 6 Dec 2026): a grey helmet with black glasses on a white tile; `public/icon.svg` (favicon, sidebar
+  brand; a 160 px picture inside the SVG) and `icon-48/96/180/192/512.png` are all made from the owner's picture.
 - 40 mm objective tokens; a soft shadow under each model token; the table edge dark.
 
 Settings > Map opens the picker (`map` mockup) and sets the map for every battle; **Ash wastes is the default**
