@@ -9,6 +9,7 @@ import { DiceFace } from './DiceFace';
 import { Icon } from './Icon';
 import { play } from './sfx';
 import { getPlayerFactionTheme } from './factionColors';
+import { ArmyEmblem } from './ResumeCard';
 
 /** A number that counts up to its new value instead of jumping. */
 function useCount(value: number, ms = 450): number {
@@ -209,7 +210,26 @@ export const RoundSummary = memo(function RoundSummary({ s, t, final, onClose, a
   return (
     <div className="tray-backdrop center" onClick={final ? undefined : onClose}>
       <div className={`round-card slate ${final ? 'final' : ''}`} role="dialog" aria-label={final ? 'Battle result' : `Round ${t.round} summary`} onClick={final ? undefined : onClose}>
-       <div className="slate-in">
+       {final && (
+        // iPhone / Android (p1-end): both emblems, who won, the score large, the totals as rows
+        <div className="sk-only end-sk">
+          <span className="emb-pair">{([0, 1] as const).map((p) => <ArmyEmblem key={p} factionId={s.players[p].factionId} />)}</span>
+          <h2>{win === 'draw' ? 'Draw' : `${names[win as number]} wins`}</h2>
+          <p>Battle over after {Math.min(s.round, lastRound(s))} rounds.</p>
+          <div className="end-score num"><b className="s0">{s.players[0].vp + s.players[0].secVp}</b><span>:</span><b className="s1">{s.players[1].vp + s.players[1].secVp}</b></div>
+          <div className="end-rows">
+            <div><span>Primary</span><b>{s.players[0].vp}</b><b>{s.players[1].vp}</b></div>
+            <div><span>Secondary</span><b>{s.players[0].secVp}</b><b>{s.players[1].secVp}</b></div>
+          </div>
+          <div className="end-rows">
+            <div><span>Points destroyed</span><b>{t.pts[0]}</b><b>{t.pts[1]}</b></div>
+            <div><span>Units destroyed</span><b>{t.units[0]}</b><b>{t.units[1]}</b></div>
+            {t.mvp && <div><span>Unit of the battle</span><b className="end-mvp">{t.mvp.name}</b></div>}
+          </div>
+          {actions && <div className="end-acts">{actions}</div>}
+        </div>
+       )}
+       <div className={`slate-in ${final ? 'cl-only' : ''}`}>
         <div className="rc-kicker">{final ? 'Battle over' : `Round ${t.round} of ${lastRound(s)} complete`}</div>
         {final && (
           <div

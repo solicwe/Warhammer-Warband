@@ -681,3 +681,26 @@
 :root[data-skin] .ds-equip .icon { display: none; }
 :root[data-skin] .ds-equip .chip { border: 0; border-radius: 8px; background: var(--surface-2); }
 :root[data-skin] .ds-equip .chip b { font-weight: 400; }
+
+/* End of the battle (p1-end): a full page with the winner, the score and the totals */
+:root[data-skin] .round-card.final { position: fixed; inset: 0; z-index: 60; max-width: none; width: auto; border-radius: 0; box-shadow: none; background: var(--bg); overflow-y: auto; }
+:root[data-skin] .end-sk { display: flex; flex-direction: column; align-items: stretch; gap: 12px; max-width: 480px; margin: 0 auto; padding: calc(40px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px)); text-align: center; color: var(--text); }
+:root[data-skin] .end-sk .emb-pair { align-self: center; }
+:root[data-skin] .end-sk h2 { margin: 0; font: 700 34px/1.15 var(--font-ui); }
+:root[data-skin] .end-sk p { margin: 0; color: var(--text-2); font-size: 16px; }
+:root[data-skin] .end-score { display: flex; justify-content: center; align-items: baseline; gap: 10px; font: 700 56px/1.1 var(--font-ui); }
+:root[data-skin] .end-score .s0 { color: var(--p0); }
+:root[data-skin] .end-score .s1 { color: var(--p1); }
+:root[data-skin] .end-score span { font-size: 28px; color: var(--text-3); }
+:root[data-skin] .end-rows { border-radius: 14px; overflow: hidden; background: var(--surface); text-align: left; }
+:root[data-skin] .end-rows > div { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; font-size: 18px; }
+:root[data-skin] .end-rows > div + div { border-top: 1px solid var(--line); }
+:root[data-skin] .end-rows span { flex: 1; }
+:root[data-skin] .end-rows b { min-width: 40px; text-align: right; font-weight: 400; color: var(--text-2); }
+:root[data-skin] .end-rows .end-mvp { min-width: 0; color: var(--text); }
+:root[data-skin] .end-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+:root[data-skin] .end-acts .btn { flex: 1 1 40%; min-height: 52px; border-radius: 26px; border: 0; background: var(--surface-2); color: var(--accent); font: 600 17px var(--font-ui); }
+:root[data-skin] .end-acts .btn.primary { order: -1; flex-basis: 100%; background: var(--accent); color: #FFFFFF; }
+:root[data-skin] .end-sk .emb-pair .ab-emblem { width: 60px; height: 60px; }
+:root[data-skin] .end-sk .emb-pair .emb-tint + .emb-tint { margin-left: -10px; }
+:root[data-skin] .round-card .end-sk p { color: var(--text-2); }
