@@ -3190,6 +3190,19 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
           )}
           <div className="small"><b>{modeUnit.name}</b> <span className="muted">· {mode.smode === 'snap' ? 'Snap Shooting' : mode.smode === 'normal' || mode.smode === 'assault' ? 'Shoot' : mode.smode === 'closeQuarters' ? 'Close-quarters' : mode.smode}{mode.target ? <> <Icon name="target" size={14} /> {U(mode.target).name}</> : targets.length ? ` · tap a target (${targets.length} in reach)` : ' · no enemy in range and sight'}</span></div>
           {mode.target && unitCard(U(mode.target))}
+          {!mode.target && shootTargets.length > 0 && (
+            <div className="pick-list" role="group" aria-label="Targets in range">
+              <div className="pick-list-head">Pick a target</div>
+              {shootTargets.map((id) => (
+                <button key={id} className="pick-row" onClick={() => onTapUnit(id)}>
+                  <b>{U(id).name}</b>
+                  <span className="pick-gap">{unitDistance(modeUnit, U(id)).toFixed(1)}" away</span>
+                  <span className="pick-chev" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          )}
+          <div className={mode.target ? '' : 'fire-early'}>
           <WeaponFireModePanel
             hasCQ={hasCQ}
             smode={mode.smode}
@@ -3207,6 +3220,7 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
               flash(`${weaponName} → ${profileName}`);
             }}
           />
+          </div>
           {!mode.overwatch && activeRemaining.length > 1 && (
             <div className="row wrap" style={{ alignItems: 'center', gap: '0.4rem', margin: '0.35rem 0' }}>
               <span className="label" style={{ fontSize: '0.78rem', color: 'var(--text-2)', fontWeight: 600 }}>Weapons shooting this target:</span>
@@ -3470,13 +3484,13 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
           <div className="big-result"><span>Charge roll:</span> <b className="big-num">{roll}"</b></div>
           {mode.targets.map((t) => <div key={t} className="charge-picked">{unitCard(U(t))}</div>)}
           {chargeOpts.length > 0 && (
-            <div className="charge-list" role="group" aria-label="Enemy units in reach">
-              <div className="charge-list-head">Enemy units in reach</div>
+            <div className="pick-list" role="group" aria-label="Enemy units in reach">
+              <div className="pick-list-head">Enemy units in reach</div>
               {chargeOpts.map((id) => (
-                <button key={id} className={`charge-row ${mode.targets.includes(id) ? 'on' : ''}`} aria-pressed={mode.targets.includes(id)} onClick={() => onTapUnit(id)}>
-                  <span className="charge-radio" />
+                <button key={id} className={`pick-row ${mode.targets.includes(id) ? 'on' : ''}`} aria-pressed={mode.targets.includes(id)} onClick={() => onTapUnit(id)}>
+                  <span className="pick-radio" />
                   <b>{U(id).name}</b>
-                  <span className="charge-gap">{unitDistance(modeUnit, U(id)).toFixed(1)}" to base</span>
+                  <span className="pick-gap">{unitDistance(modeUnit, U(id)).toFixed(1)}" to base</span>
                 </button>
               ))}
             </div>
