@@ -1,0 +1,18 @@
+name: Deploy the new version
+
+# A push to the branch next redeploys the site from main, which builds both versions (deploy.yml): the Pages
+# environment deploys from main, so the build of /next/ runs there.
+on:
+  push:
+    branches: [next]
+
+permissions:
+  actions: write
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run deploy.yml --ref main -R "${{ github.repository }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
