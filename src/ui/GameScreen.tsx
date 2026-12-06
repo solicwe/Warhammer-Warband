@@ -2,6 +2,7 @@ import { unitSubDetails } from './loadout';
 import { Em } from './Em';
 import { finishAttack, resolveAll, stepAttack } from '../engine/attack';
 import { dispositionById, MISSIONS, primaryById, RULES, type DispositionId } from '../engine/config';
+import { SheetHeader } from './SheetHeader';
 import { closeWindow, concludeFight, validatePlacement, swapSecondary } from '../engine/game';
 import { useFreeDie } from '../rules-engine/activations';
 import { advantage } from '../ai/botLook';
@@ -379,7 +380,7 @@ export function GameScreen(props: GameScreenProps) {
       {sheet && (
         <div className="tray-backdrop" onClick={() => setSheet(null)}>
           <div className="tray" onClick={(e) => e.stopPropagation()}>
-            <div className="tray-head"><span className="grow" /><button className="icon-btn" aria-label="Close" onClick={() => setSheet(null)}><Icon name="close" /></button></div>
+            <SheetHeader onClose={() => setSheet(null)} />
             {(() => {
               const targetU = U(sheet);
               const sameNameUnits = targetU ? s.units.filter((x) => x.owner === targetU.owner && x.name === targetU.name) : [];
@@ -624,7 +625,7 @@ export function GameScreen(props: GameScreenProps) {
       {showMenu && (
         <div className="tray-backdrop" onClick={() => setShowMenu(false)}>
           <div className="tray" onClick={(e) => e.stopPropagation()}>
-            <div className="tray-head"><span className="sheet-title grow">Menu</span><button className="icon-btn" aria-label="Close menu" onClick={() => setShowMenu(false)}><Icon name="close" /></button></div>
+            <SheetHeader title="Menu" label="Close menu" onClose={() => setShowMenu(false)} />
             <div className="menu-grid">
               <button className="menu-item" disabled={!canUndo} onClick={() => { undo(); setMode(null); setShowMenu(false); flash('Undone one step'); }}>
                 <Icon name="undo" size={22} /><span><b>Undo</b><small>Take back the last step{typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches ? ' · Ctrl+Z' : ''}</small></span>
