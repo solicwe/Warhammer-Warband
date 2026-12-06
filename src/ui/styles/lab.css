@@ -14,7 +14,6 @@
 .lab-row small { color: var(--text-3); min-width: 70px; text-align: right; }
 .lab-progress { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
 .lab-progress i { display: block; height: 100%; background: var(--accent); }
-.mode-btn-lab { grid-column: 1 / -1; }
 
 .lab .tt2-main { gap: 14px; }
 

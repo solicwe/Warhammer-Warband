@@ -11,7 +11,7 @@ import type { Battle } from '../useBattle';
 import { placePanel } from './placePanel';
 
 export function deployPanel(g: Battle) {
-  const { s, act, bots, sel, setSel, selUnit, mode, rrCollapsed, setRrCollapsed, focusUnit, setFocusUnit, groupUnits, setMode, flash, unitLeadModel, unitPortraitDatasheet, unitCard, resPick, setResPick } = g;
+  const { s, act, bots, sel, setSel, selUnit, mode, rrCollapsed, setRrCollapsed, setFocusUnit, groupUnits, setMode, flash, unitLeadModel, unitPortraitDatasheet, unitCard, resPick, setResPick } = g;
     if (mode?.k === 'place') return placePanel(g);
     const p = s.deployTurn;
     const pending = s.units.filter((u) => u.owner === p && u.status === 'pending');
@@ -117,13 +117,11 @@ export function deployPanel(g: Battle) {
     if (!bots.includes(p) && !(s.autoDeploy ?? []).includes(p) && !(s.reservesDeclared ?? []).includes(p) && pending.length) {
       const cap = Math.floor(armyPoints(s, p) * RULES.reserves.maxPointsFraction);
       const inRes = reservesPoints(s, p) + pending.filter((x) => resPick.includes(x.id) && !hasKw(x, 'AIRCRAFT')).reduce((a, x) => a + x.pts, 0);
-      const focusResUnit = pending.find((x) => x.id === (focusUnit ?? resPick[resPick.length - 1]));
       return (
         <>
-          <div className="handoff cl-only">{pName(s, p)}: which units start in Reserves?</div>
-          <div className="sheet-head sk-only"><span className="grow sheet-title"><b>Which units start in Reserves?</b><span>{pName(s, p)}</span></span></div>
+          <div className="sheet-head"><span className="grow sheet-title"><b>Which units start in Reserves?</b><span>{pName(s, p)}</span></span></div>
           {/* iPhone / Android (p1-formation): one row per unit, a tick, its points on the right */}
-          <div className="sk-only form-list" role="group" aria-label="Units in Reserves">
+          <div className="form-list" role="group" aria-label="Units in Reserves">
             {pending.map((x) => {
               const on = resPick.includes(x.id);
               const sub = unitSubDetails(x);
@@ -137,120 +135,8 @@ export function deployPanel(g: Battle) {
               );
             })}
           </div>
-          <div className={`sk-only form-sum ${inRes > cap ? 'err' : ''}`}><span>In Reserves</span><b>{inRes} of {cap} pts</b></div>
+          <div className={`form-sum ${inRes > cap ? 'err' : ''}`}><span>In Reserves</span><b>{inRes} of {cap} pts</b></div>
           <div className="small muted">Deep Strike and Strategic Reserves are declared now, before anything is set up, and cannot be changed later.</div>
-          <div className="unit-strip cl-only" style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
-            {pending.map((x) => {
-              const isSelected = resPick.includes(x.id);
-              const sub = unitSubDetails(x);
-              const dispName = unitDisplayName(x);
-              return (
-                <button
-                  key={x.id}
-                  className={`unit-pill ${isSelected ? 'res-active' : ''} ${sub.text ? 'has-sub' : ''}`}
-                  aria-pressed={isSelected}
-                  style={{
-                    width: '100%',
-                    maxWidth: '100%',
-                    boxSizing: 'border-box',
-                    textAlign: 'left',
-                    padding: '10px 14px',
-                    borderRadius: 8,
-                    border: isSelected ? '2px solid var(--accent)' : '1px solid var(--line-2)',
-                    borderLeft: isSelected ? '5px solid var(--accent)' : '1px solid var(--line-2)',
-                    background: isSelected ? 'var(--surface-2)' : 'var(--surface)',
-                    color: 'var(--text)',
-                    boxShadow: isSelected ? '0 2px 8px var(--accent-soft)' : undefined,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 4,
-                    cursor: 'pointer',
-                  }}
-                  onClick={() => {
-                    setFocusUnit(x.id);
-                    setResPick((cur) => (cur.includes(x.id) ? cur.filter((i) => i !== x.id) : [...cur, x.id]));
-                  }}
-                >
-                  <span className="unit-pill-main" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, flex: '1 1 auto', overflow: 'hidden' }}>
-                      <span style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {dispName}
-                      </span>
-                      <span className="muted" style={{ fontSize: 12, color: 'var(--text-2)', flexShrink: 0 }}>
-                        {x.pts} pts{x.core.deepStrike ? ' · Deep Strike' : ''}{x.reserve ? (x.reserve === 'deepstrike' ? ' · (Pre-set Deep Strike)' : ' · (Pre-set Reserves)') : ''}
-                      </span>
-                    </span>
-                    {isSelected ? (
-                      <span
-                        className="reserves-tag sel"
-                        style={{
-                          flexShrink: 0,
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 4,
-                          padding: '3px 10px',
-                          borderRadius: 4,
-                          background: 'var(--accent)',
-                          color: 'var(--on-fill)',
-                          fontSize: 11.5,
-                          fontWeight: 800,
-                          letterSpacing: '0.04em',
-                          boxShadow: '0 1px 4px var(--accent-soft)',
-                        }}
-                      >
-                        <Icon name="check" size={13} /> IN RESERVES
-                      </span>
-                    ) : (
-                      <span
-                        className="reserves-tag"
-                        style={{
-                          flexShrink: 0,
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 3,
-                          padding: '3px 8px',
-                          borderRadius: 4,
-                          border: '1px solid var(--line-2)',
-                          color: 'var(--text-3)',
-                          fontSize: 11,
-                          fontWeight: 600,
-                        }}
-                      >
-                        Deploy on board
-                      </span>
-                    )}
-                  </span>
-                  {sub.text && (
-                    <span
-                      className="unit-pill-sub"
-                      style={{
-                        fontSize: 12,
-                        lineHeight: 1.35,
-                        color: 'var(--text-2)',
-                        marginTop: 2,
-                        whiteSpace: 'normal',
-                        wordBreak: 'break-word',
-                        maxWidth: '100%',
-                      }}
-                    >
-                      {sub.enh && (
-                        <span className="pill-enh" style={{ color: 'var(--accent)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-                          <Icon name="enhancement" size={12} />
-                          {sub.enh}
-                        </span>
-                      )}
-                      {sub.enh && (sub.attached || sub.weapons) && <span> · </span>}
-                      {sub.attached && <span className="pill-att" style={{ color: 'var(--text)', fontWeight: 600 }}>{sub.attached}</span>}
-                      {sub.attached && sub.weapons && <span> · </span>}
-                      {sub.weapons && <span className="pill-wep" style={{ color: 'var(--text-2)' }}>{sub.weapons}</span>}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-          <div className={`small cl-only ${inRes > cap ? 'err' : 'muted'}`}>In Reserves: {inRes} / {cap} pts</div>
-          {focusResUnit && <div className="cl-only">{unitCard(focusResUnit)}</div>}
           <button className="btn primary form-go" disabled={inRes > cap} onClick={() => { const e = act((g) => declareReserves(g, p, resPick)); if (e) flash(e); else { setResPick([]); setSel(null); setFocusUnit(null); } }}>
             <Icon name="check" /> {resPick.length ? `Confirm: ${resPick.length} unit${resPick.length > 1 ? 's' : ''} in Reserves` : 'No Reserves: set everything up'}
           </button>

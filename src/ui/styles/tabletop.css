@@ -13,13 +13,6 @@
 .tt2-fab { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px 0 20px; border: 0; border-radius: 24px; background: var(--accent); color: var(--on-fill); font: 600 15px var(--font-ui); cursor: pointer; }
 .tt2-fab:disabled { opacity: 0.4; cursor: default; }
 
-.tt2-block { border-top: 1px solid var(--line-2); padding-top: 10px; display: flex; flex-direction: column; gap: 10px; }
-.tt2-block h2 { margin: 0; font: 600 17px/1.2 var(--font-ui); }
-.tt2-block h2 em { margin-left: 8px; font: 500 12px var(--font-ui); font-style: normal; color: var(--accent); }
-.tt2-block.s0 { border-top-color: var(--p0); border-top-width: 3px; }
-.tt2-block.s1 { border-top-color: var(--p1); border-top-width: 3px; }
-.tt2-block.active { background: var(--surface); margin: 0 -8px; padding: 10px 8px; }
-
 .tt2-field { display: flex; flex-direction: column; gap: 3px; font: 500 12px var(--font-ui); color: var(--text-2); }
 .tt2-field input, .tt2-field select { min-height: 44px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface); color: var(--text); font: 400 16px var(--font-ui); }
 .tt2-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 400 15px var(--font-ui); }
@@ -29,27 +22,8 @@
 .tt2-seg button { flex: 1; min-height: 44px; padding: 0 6px; border: 0; border-left: 1px solid var(--line-2); background: var(--surface); color: var(--text-2); font: 500 14px var(--font-ui); cursor: pointer; }
 .tt2-seg button:first-child { border-left: 0; }
 .tt2-seg button.on { background: var(--accent); color: var(--on-fill); font-weight: 600; }
-
-.tt2-list { display: flex; flex-direction: column; }
-.tt2-radio { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); text-align: left; font: 400 15px var(--font-ui); cursor: pointer; }
-.tt2-radio .dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--text-3); }
-.tt2-radio.check .dot { border-radius: 4px; }
-.tt2-radio.on .dot { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 45%, transparent 50%); }
-.tt2-radio.check.on .dot { background: var(--accent); }
-.tt2-radio b { display: block; font-weight: 600; }
-.tt2-radio small { display: block; font-size: 12px; color: var(--text-3); line-height: 1.3; }
-.tt2-radio-main { display: flex; align-items: center; gap: 12px; flex: 1; min-height: 44px; border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; padding: 0; }
-div.tt2-radio { cursor: default; }
 .tt2-link { border: 0; background: none; color: var(--accent); font: 600 13px var(--font-ui); min-height: 44px; padding: 0 8px; cursor: pointer; }
-.tt2-result { display: flex; flex-direction: column; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--surface); }
-.tt2-result small { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); }
-.tt2-result b { font: 600 16px var(--font-ui); }
 .tt2-map { display: flex; justify-content: center; padding: 4px 0; cursor: zoom-in; }
-
-.tt2-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface); color: var(--text); font: 500 14px var(--font-ui); cursor: pointer; }
-.tt2-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-fill); font-weight: 600; }
-.tt2-btn.ghost { border-color: transparent; background: none; color: var(--text-2); }
-.tt2-btn:disabled { opacity: 0.45; cursor: default; }
 .tt2-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .tt2-dice { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 6px 0; }
 .tt2-dice div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: var(--text-2); }
@@ -69,8 +43,6 @@ div.tt2-radio { cursor: default; }
 .tt2-cp-total { min-width: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 6px; background: var(--accent-soft); color: var(--accent-2); }
 .tt2-cp-total b { font: 700 20px var(--font-ui); }
 .tt2-cp-total span { font-size: 11px; }
-
-
 
 .tt2-banner { display: flex; flex-direction: column; align-items: center; padding: 14px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface); font: 700 24px var(--font-ui); }
 .tt2-banner small { font: 500 15px var(--font-ui); color: var(--text-2); }

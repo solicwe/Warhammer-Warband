@@ -1,5 +1,5 @@
 import { onAuto } from '../../../ai/autoPlay';
-import { WeaponFireModePanel } from '../../WeaponFireModePanel';
+import { WeaponChips } from '../../WeaponChips';
 import { buildFightPools, effectiveInSv, fightCanSplit, fightRemaining, finishAttack, meleeWeapons, resolveAll, startAttack } from '../../../engine/attack';
 import { autoPileMove, consolidateEligible, consolidateMode, concludeFight, endConsolidateStep, endPileInStep, markFought, openCounteroffensive, pileInEligible, pileDistance } from '../../../engine/game';
 import { Icon } from '../../Icon';
@@ -12,7 +12,7 @@ import { pilePanel } from './pilePanel';
 import { Portrait, unitToken } from '../../Tokens';
 
 export function fightPanel(g: Battle) {
-  const { s, act, bots, fastShooting, setSel, selUnit, mode, setModeRaw, setMode, flash, fc, modeUnit, fightTargets, unitPill, unitCard, abilityBar, pactRow, attacksText, unitLeadModel, unitPortraitDatasheet } = g;
+  const { s, act, bots, fastShooting, setSel, selUnit, mode, setModeRaw, setMode, fc, modeUnit, fightTargets, unitPill, unitCard, abilityBar, pactRow, attacksText, unitLeadModel, unitPortraitDatasheet } = g;
     const f = s.fight!;
     if (mode?.k === 'pile') return pilePanel(g);
     if (f.step === 'pileIn') {
@@ -92,7 +92,7 @@ export function fightPanel(g: Battle) {
             const groups = new Map<string, typeof cardPools>();
             for (const x of cardPools) groups.set(x.weapon, [...(groups.get(x.weapon) ?? []), x]);
             return (
-              <div className="sk-only wpn-sheet">
+              <div className="wpn-sheet">
                 <div className="sheet-head">
                   <Portrait kind={unitToken(u)} owner={u.owner} character={u.models.some((x) => x.isCharacter && !x.dead)} size={44} datasheet={unitPortraitDatasheet(u)} fallback={unitLeadModel(u)?.source} />
                   <span className="grow sheet-title"><b>{u.name}</b><span>{T ? `Fights ${T.name}` : fightTargets.length > 1 ? 'Tap a target' : 'Fight'}{u.chargedTurn === s.turn ? ', charged' : ''}</span></span>
@@ -119,12 +119,7 @@ export function fightPanel(g: Battle) {
                             {w.profiles.map((pr, i) => <button key={pr.name} type="button" className={(mode.profile?.[name] ?? 0) === i ? 'on' : ''} onClick={() => setModeRaw({ ...mode, profile: { ...mode.profile, [name]: i } })}>{pr.name.replace(name, '').replace(/^\s*[-–]\s*/, '') || pr.name}</button>)}
                           </div>
                         )}
-                        <div className="wpn-chips">
-                          <span>Hit <b>{p0.autoHit ? 'auto' : `${p0.skill}+`}</b></span>
-                          <span>Wound <b>{p0.woundNeed}+</b></span>
-                          {save !== null && <span>Save <b>{save > 6 ? 'none' : `${save}+`}</b></span>}
-                          <span>Damage <b>{p0.damage}</b></span>
-                        </div>
+                        <WeaponChips p={p0} save={save} />
                       </div>
                     );
                   })}
@@ -132,18 +127,12 @@ export function fightPanel(g: Battle) {
               </div>
             );
           })()}
-          <div className="small cl-only"><b>{u.name}</b>{fightTargets.length > 1 ? ' · tap a target' : ''}{weapons.length > 1 ? ' · pick the weapon for models that carry several' : ''}</div>
-          {mode.target && <div className="cl-only">{unitCard(unitById(s, mode.target))}</div>}
           {pactRow(u)}
           <div className="row">
-            {weapons.length > 1 && weapons.map((w) => <button key={w.name} className={`btn small cl-only ${mode.weapon === w.name ? 'on' : ''}`} onClick={() => setModeRaw({ ...mode, weapon: w.name })}>{w.name}</button>)}
             {mode.target && fightCanSplit(s, u, unitById(s, mode.target)) && <button className={`btn small ${mode.split ? 'on' : ''}`} onClick={() => setModeRaw({ ...mode, split: !mode.split })} title="Half of each such model's attacks go here, the rest to the next unit">Split attacks</button>}
             {chars.length > 0 && !ec && <button className={`btn small ${mode.epic ? 'on' : ''}`} onClick={() => setModeRaw({ ...mode, epic: !mode.epic })}>Epic Challenge 1CP</button>}
           </div>
-          <div className="cl-only"><WeaponFireModePanel hasCQ={false} smode="fight" firedAny={false} useCQ={false} nonCqWeapons={new Map()} cqWeapons={new Map()} multi={multi} plain={plain} pools={cardPools}
-            profileChoices={mode.profile ?? {}} onSelectProfile={(name, idx, pName) => { setModeRaw({ ...mode, profile: { ...mode.profile, [name]: idx } }); flash(`${name} → ${pName}`); }} onSelectCQ={() => {}} /></div>
           {abilityBar(u.owner, { unitId: u.id, whens: ['selectedToFight', 'fightStartButton'] })}
-          {res?.pools.map((p) => <div key={p.key} className="tiny cl-only">{p.weapon}: {p.attackNote} · Hit {p.skill}+ · Wound {p.woundNeed}+ ({p.woundNote}) · AP{p.ap} D{p.damage}</div>)}
           {res?.notes.map((n) => <div key={n} className="err">{n}</div>)}
           <div className="row">
             <button className="btn primary grow fire-btn" disabled={!res || !res.pools.length} onClick={() => {
@@ -161,7 +150,7 @@ export function fightPanel(g: Battle) {
               });
               setMode(null);
               if (skip) setSel(null);
-            }}><span className="cl-only">Fight!</span><span className="sk-only">Fight</span>{res && res.pools.length > 0 && <small className="sk-only">{attacksText(res.pools).replace(/^A (.*)$/, '$1 attacks')}</small>}</button>
+            }}>Fight{res && res.pools.length > 0 && <small >{attacksText(res.pools).replace(/^A (.*)$/, '$1 attacks')}</small>}</button>
             {/* nothing to hit (out of reach, no model engaged): the unit can still be passed over so the phase moves on */}
             {(!mode.target || !res?.pools.length) && <button className="btn small" onClick={() => { act((g) => markFought(g, unitById(g, u.id), false)); setMode(null); setSel(null); }}>Does not fight</button>}
           </div>

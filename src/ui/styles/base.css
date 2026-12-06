@@ -17,7 +17,6 @@ h2 { font: 600 21px/1.15 var(--font-cond); letter-spacing: 0.02em; }
 h3, .label { margin: 0; font: 600 13px/1.2 var(--font-cond); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); }
 .app { height: 100%; display: flex; flex-direction: column; max-width: 720px; margin: 0 auto; background: var(--bg); position: relative; }
 .screen { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 16px calc(32px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 16px; }
-.scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .replay-controls { display: grid; gap: 6px; width: 100%; }
 .replay-seek { width: 100%; margin: 0; accent-color: var(--accent); touch-action: pan-x; }
@@ -64,7 +63,7 @@ button, .btn, select, .unit-pill, .seg button { touch-action: manipulation; }
 .btn.small { min-height: 38px; padding: 0 12px; font-size: 14px; }
 .btn.big { min-height: 54px; font: 600 18px var(--font-cond); letter-spacing: 0.08em; text-transform: uppercase; }
 .btn.wide { width: 100%; }
-.btn.armed, .btn.on-armed { background: var(--warn) !important; border-color: var(--warn) !important; color: var(--on-fill) !important; }
+.btn.armed { background: var(--warn) !important; border-color: var(--warn) !important; color: var(--on-fill) !important; }
 .btn.cooling { opacity: 0.6; }
 .linkish { border: none; background: none; padding: 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
 .icon-btn { width: 44px; height: 44px; margin-left: -10px; border: none; border-radius: 6px; background: transparent; color: var(--text); display: grid; place-items: center; cursor: pointer; flex: none; }
@@ -85,7 +84,6 @@ input::placeholder { color: var(--text-3); }
 .chip.good { color: var(--good); background: var(--good-soft); border-color: transparent; font-weight: 600; }
 .tag { font: 600 11px/1.5 var(--font-cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); border: 1px solid var(--line-2); border-radius: 3px; padding: 0 5px; white-space: nowrap; }
 .card { background: var(--surface); border: 1px solid var(--line-2); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; color: var(--text); box-shadow: var(--card-shadow); }
-.card-title { font: 600 17px var(--font-cond); letter-spacing: 0.04em; text-transform: uppercase; }
 .sheet-title { font: 600 20px/1.2 var(--font-cond); letter-spacing: 0.04em; text-transform: uppercase; }
 .toast { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 30; background: var(--text); color: var(--bg); padding: 8px 14px; border-radius: 6px; font-size: 14px; max-width: calc(100% - 32px); text-align: center; pointer-events: none; box-shadow: var(--shadow); }
 .hint { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.4; color: var(--text); padding: 2px 0; }
@@ -96,31 +94,6 @@ details summary { cursor: pointer; min-height: 44px; box-sizing: border-box; pad
 .empty { padding: 14px 16px; color: var(--text-2); font-size: 14px; }
 
 /* ---------- app bar ---------- */
-.appbar { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 16px; background: var(--bg); border-bottom: 1px solid var(--line); flex: none; }
-.brand { display: inline-flex; align-items: center; gap: 10px; font: 700 clamp(18px, 5.6vw, 23px)/1 var(--font-cond); white-space: nowrap; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text); }
-.appbar-note { margin-left: auto; font: 500 12px var(--font-cond); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
-@media (max-width: 480px) { .appbar-note { display: none; } }
-.appbar-back-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 36px;
-  min-height: 36px;
-  padding: 0 10px;
-  border-radius: 6px;
-  background: #14171d !important;
-  border: 1.5px solid #d3a04a !important;
-  color: #fbbf24 !important;
-  font: 800 18px/1 var(--font-cond);
-  text-transform: uppercase;
-  cursor: pointer;
-  flex: none;
-  transition: all 0.12s ease;
-}
-.appbar-back-btn:hover { background: #d3a04a !important; color: #111418 !important; }
-.appbar-back-btn:active { transform: scale(0.96); }
 
-/* Pieces drawn only in one look: .sk-only in the iPhone and Android skins, .cl-only in Classic (skins.css flips them) */
-:root:not([data-skin]) .sk-only { display: none; }
 .home-bar { display: flex; align-items: center; justify-content: space-between; }
 .home-bar-acts { display: flex; align-items: center; gap: 10px; }

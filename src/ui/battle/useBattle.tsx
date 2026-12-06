@@ -5,12 +5,12 @@ import { compressReplayTimeline } from '../../services/replay';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { abilityRuleText, RuleText } from '../RuleText';
 import { modelPortraitKey, modelPortraitKeyFor } from '../portraits';
-import { unitAttachedSummary, unitKitSignature, unitWeaponsSummary } from '../loadout';
+import { unitKitSignature } from '../loadout';
 import { buildShootPools, fightRemaining, finishAttack, forceDie, rerollOne, resolveAll, shootingModes } from '../../engine/attack';
 import { performActOfFaith } from '../../factions/sororitas';
 import { useFateDie } from '../../factions/aeldari';
 import { RULES } from '../../engine/config';
-import { autoApproach, autoPileMove, bestLd, chargeEligibility, chargeTargetOptions, closeWindow, commitCharge, commitMove, consolidateEligible, consolidateMode, crushingImpact, concludeFight, deployUnit, endConsolidateStep, endPhase, endPileInStep, fightCandidates, findPlacement, formationAt, heroicCandidates, ingressUnit, maxMoveDistance, nudgePlacement, overwatchCandidates, overwatchTargets, pileInEligible, validateMove, validatePlacement, chargeReach, type MoveCheck, markRuleLabel, markRuleName, isRiledUp, disembarkMode, disembarkSpots, disembarkUnit, validateDisembark, scoutFromReserves, settleMove, beginMove, pileDistance, zoneOf, turnUnit, unitTouchedObjectives, assignedObjective, updateControl } from '../../engine/game';
+import { autoApproach, autoPileMove, chargeEligibility, chargeTargetOptions, closeWindow, commitCharge, commitMove, consolidateEligible, consolidateMode, crushingImpact, concludeFight, deployUnit, endConsolidateStep, endPhase, endPileInStep, fightCandidates, findPlacement, formationAt, heroicCandidates, ingressUnit, maxMoveDistance, nudgePlacement, overwatchCandidates, overwatchTargets, pileInEligible, validateMove, validatePlacement, chargeReach, type MoveCheck, markRuleLabel, markRuleName, isRiledUp, disembarkMode, disembarkSpots, disembarkUnit, validateDisembark, scoutFromReserves, settleMove, beginMove, pileDistance, zoneOf, turnUnit, unitTouchedObjectives, assignedObjective, updateControl } from '../../engine/game';
 import { manualActs, useActByKey, type Trigger } from '../../rules-engine/activations';
 import { effectsFor, isRiled, unitFlags, withRuleCache } from '../../rules-engine/effects';
 import { activeIds, BLESSINGS, blessingById } from '../../factions/blessings';
@@ -463,7 +463,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   /** The phase's way out: what is left undone shows under it, and ending with nothing done asks once more. */
   // iPhone / Android: the five phases, the current one marked (p1-battle, p1-command mockups)
   const phaseSteps = () => (
-    <div className="phase-steps sk-only" aria-label="Phases">
+    <div className="phase-steps" aria-label="Phases">
       {STEPS.map(([ph, name], i) => <span key={ph} className={s.phase === ph ? 'on' : i < STEPS.findIndex(([x]) => x === s.phase) ? 'done' : ''}>{name}</span>)}
     </div>
   );
@@ -488,9 +488,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
               act((g) => { if (g.phase === 'movement') autoEndMovement(g, g.active); endPhase(g); });
             }}
           >
-            <span className="end-l cl-only">{armed === key ? `Confirm ${label}?` : label} <Icon name="next" /></span>
-            {note && armed !== key && <span className="end-note cl-only">{note}</span>}
-            <span className="end-l sk-only">{armed === key ? `Confirm: ${label.toLowerCase()}?` : label[0] + label.split(' → ')[0].slice(1).toLowerCase()}{note && armed !== key && <small>{note.split(' · ')[0]}</small>}</span>
+            <span className="end-l">{armed === key ? `Confirm: ${label.toLowerCase()}?` : label[0] + label.split(' → ')[0].slice(1).toLowerCase()}{note && armed !== key && <small>{note.split(' · ')[0]}</small>}</span>
           </button>
       </div>
     );
@@ -1398,86 +1396,50 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       s.players[other(u.owner)].oathTarget === u.id && `${markRuleName(s, other(u.owner)) ?? 'Marked'} target`,
       ...u.buffs.map((b) => (b.label && !BUFFS.some((x) => x.kind === b.kind) ? `${EFFECT_LABEL[b.kind] ?? b.kind} (${b.label})` : BUFFS.find((x) => x.kind === b.kind)?.label ?? EFFECT_LABEL[b.kind] ?? b.kind)),
     ].filter(Boolean) as string[];
-    const attachedText = unitAttachedSummary(u);
-    const weaponsText = unitWeaponsSummary(u);
     return (
+      <>
       <div className="row unit-card" style={{ flexWrap: 'nowrap', gap: 10 }}>
-        <Portrait kind={unitToken(u)} owner={u.owner} character={u.models.some((x) => x.isCharacter && !x.dead)} size={40} datasheet={unitPortraitDatasheet(u)} fallback={[lead.name && lead.name !== lead.source ? modelPortraitKey(lead.source, lead.name) : lead.source, lead.source]} />
-        <button type="button" className="grow uc-head sk-only" onClick={() => setSheet(u.id)} aria-label={`${u.name}: datasheet`}>
-          <b>{u.name}</b>
-          <span>{alive(u).length} {alive(u).length === 1 ? 'model' : 'models'}, {alive(u).reduce((n, x) => n + x.wounds, 0)} wounds, Move {m.profile.M !== undefined && m.profile.M !== null ? m.profile.M + unitFlags(s, u).move : '-'}"{u.enhancements.length ? `, ${u.enhancements.map((e) => e.name).join(', ')}` : ''}</span>
-          {flags.length > 0 && <span className="uc-flags">{flags.join(' · ')}</span>}
-        </button>
-        <div className="grow cl-only">
-          <div style={{ fontWeight: 700, color: getPlayerFactionTheme(s, u.owner).primary }}>{u.name} <span className="muted tiny">{alive(u).length}/{u.startingStrength}</span></div>
-          {u.enhancements.length > 0 && (
-            <div className="tiny" style={{ color: '#eab308', fontWeight: 600, marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
-              <Icon name="enhancement" size={12} />
-              <span>{u.enhancements.map((e) => e.name).join(' · ')}</span>
-            </div>
-          )}
-          {attachedText && (
-            <div className="tiny muted" style={{ marginTop: 1 }}>
-              {attachedText}
-            </div>
-          )}
-          <div className="statline">
-            M <b>{m.profile.M !== undefined && m.profile.M !== null ? m.profile.M + unitFlags(s, u).move : '-'}"</b> · T <b>{m.profile.T}</b> · Sv <b>{m.profile.Sv}+</b>{m.profile.InSv ? <> · <b>{m.profile.InSv}++</b></> : null} · W <b>{m.wounds}/{m.profile.W}</b> · Ld <b>{bestLd(u, s)}+</b> · OC <b>{u.battleShocked ? '-' : m.profile.OC ?? '-'}</b>
-          </div>
-          {weaponsText && (
-            <div className="tiny" style={{ color: 'var(--text-2)', marginTop: 1 }}>
-              Weapons: <span style={{ color: 'var(--text)' }}>{weaponsText}</span>
-            </div>
-          )}
-          {flags.length > 0 && <div className="tiny" style={{ color: 'var(--warn)' }}>{flags.join(' · ')}</div>}
-          {(() => {
-            const touchedObjs = unitTouchedObjectives(s, u);
-            if (touchedObjs.length <= 1) return null;
-            const assignedObjId = assignedObjective(s, u);
-            return (
-              <div className="row wrap tiny" style={{ marginTop: 4, alignItems: 'center', gap: 6 }}>
-                <span style={{ fontWeight: 600, color: 'var(--accent)' }}>Contesting:</span>
-                {touchedObjs.map((t) => {
-                  const isChosen = assignedObjId === t.objective.id;
-                  const objIndex = s.objectives.findIndex((o) => o.id === t.objective.id);
-                  return (
-                    <button
-                      key={t.objective.id}
-                      type="button"
-                      className={`chip ${isChosen ? 'on' : ''}`}
-                      style={{ cursor: 'pointer', padding: '2px 8px', fontSize: 11 }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        act((g) => {
-                          const gu = unitById(g, u.id);
-                          gu.assignedObjective = t.objective.id;
-                          updateControl(g);
-                        });
-                      }}
-                    >
-                      OBJ {objIndex + 1} ({t.count} models)
-                    </button>
-                  );
-                })}
-              </div>
-            );
-          })()}
+          <Portrait kind={unitToken(u)} owner={u.owner} character={u.models.some((x) => x.isCharacter && !x.dead)} size={40} datasheet={unitPortraitDatasheet(u)} fallback={[lead.name && lead.name !== lead.source ? modelPortraitKey(lead.source, lead.name) : lead.source, lead.source]} />
+          <button type="button" className="grow uc-head" onClick={() => setSheet(u.id)} aria-label={`${u.name}: datasheet`}>
+            <b>{u.name}</b>
+            <span>{alive(u).length} {alive(u).length === 1 ? 'model' : 'models'}, {alive(u).reduce((n, x) => n + x.wounds, 0)} wounds, Move {m.profile.M !== undefined && m.profile.M !== null ? m.profile.M + unitFlags(s, u).move : '-'}"{u.enhancements.length ? `, ${u.enhancements.map((e) => e.name).join(', ')}` : ''}</span>
+            {flags.length > 0 && <span className="uc-flags">{flags.join(' · ')}</span>}
+          </button>
+          <button type="button" className="round-btn uc-close" aria-label="Close" onClick={(e) => { e.stopPropagation(); setSel(null); setMode(null); }}><Icon name="close" size={18} /></button>
         </div>
-        <button type="button" className="round-btn uc-close sk-only" aria-label="Close" onClick={(e) => { e.stopPropagation(); setSel(null); setMode(null); }}><Icon name="close" size={18} /></button>
-        <button
-          type="button"
-          className="icon-btn cl-only"
-          aria-label="View Datasheet"
-          title="View Datasheet"
-          style={{ padding: '6px 8px', alignSelf: 'center', color: 'var(--text-2)', fontSize: '18px', fontWeight: 700 }}
-          onClick={(e) => {
-            e.stopPropagation();
-            setSheet(u.id);
-          }}
-        >
-          ›
-        </button>
-      </div>
+        {(() => {
+          const touchedObjs = unitTouchedObjectives(s, u);
+          if (touchedObjs.length <= 1) return null;
+          const assignedObjId = assignedObjective(s, u);
+          return (
+            // on two objectives at once: the player says which one the unit counts for
+            <div className="uc-contest">
+              <span>Counts for</span>
+              {touchedObjs.map((t) => {
+                const isChosen = assignedObjId === t.objective.id;
+                const objIndex = s.objectives.findIndex((o) => o.id === t.objective.id);
+                return (
+                  <button
+                    key={t.objective.id}
+                    type="button"
+                    className={`chip ${isChosen ? 'on' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      act((g) => {
+                        const gu = unitById(g, u.id);
+                        gu.assignedObjective = t.objective.id;
+                        updateControl(g);
+                      });
+                    }}
+                  >
+                    Objective {objIndex + 1}, {t.count} {t.count === 1 ? 'model' : 'models'}
+                  </button>
+                );
+              })}
+            </div>
+          );
+        })()}
+      </>
     );
   };
 
@@ -1502,16 +1464,16 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       <div className="move-joy" data-coach="joy">
         <div className="joy-col">
           <Joystick onMove={joyMove} onEnd={() => { if (draftRef.current) onDragEnd(draftRef.current); }} />
-          <span className="joy-lbl sk-only">Move</span>
+          <span className="joy-lbl">Move</span>
         </div>
         <div className="move-joy-info">
-          <span className="move-joy-d">{moved.toFixed(1)}" <span className="tiny muted"><span className="cl-only">/ </span><span className="sk-only">of </span>{max.toFixed(1).replace(/\.0$/, '')}"</span></span>
+          <span className="move-joy-d">{moved.toFixed(1)}" <span className="tiny muted">of {max.toFixed(1).replace(/\.0$/, '')}"</span></span>
           <progress className="move-bar" value={Math.min(moved, max)} max={max} aria-label="Distance moved" />
-          <span className="move-note sk-only">Farthest model. Each model may move up to {max.toFixed(1).replace(/\.0$/, '')}".</span>
+          <span className="move-note">Farthest model. Each model may move up to {max.toFixed(1).replace(/\.0$/, '')}".</span>
         </div>
         <div className="joy-col">
           <TurnDial value={turn} onChange={(v) => { setTurn(v); setDraft(slidePaths(joyOff.current, v)); if (check) setCheck(null); }} onEnd={() => { if (draftRef.current) onDragEnd(draftRef.current); }} />
-          <span className="joy-lbl turn-row sk-only">
+          <span className="joy-lbl turn-row">
             <button type="button" className="round-btn" aria-label="Turn 15 degrees counter-clockwise" onClick={() => stepTurn(-1)}><Icon name="rotateCcw" size={16} /></button>
             Turn
             <button type="button" className="round-btn" aria-label="Turn 15 degrees clockwise" onClick={() => stepTurn(1)}><Icon name="rotateCw" size={16} /></button>
@@ -1527,8 +1489,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       {/* Confirm / Cancel first: the sheet is short while moving, so anything below the stick can sit off screen */}
       <div className="row">
         <button className="btn mv-cancel" onClick={cancelMove}>Cancel</button>
-        <button className="btn small cl-only" onClick={() => { unTurn(); setDraft(modeUnit ? startPaths(modeUnit) : null); setCheck(null); joyOff.current = { x: 0, y: 0 }; setTurn(0); }}>Reset</button>
-        {turnButtons() && <span className="cl-only turn-btns">{turnButtons()}</span>}
         {extra}
         <button className="btn primary grow mv-done" onClick={onConfirm}><Icon name="check" /> <span className="lbl-full">Confirm {kind}</span><span className="lbl-done">Done</span></button>
       </div>
@@ -1667,7 +1627,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
           return (
             <div key={d.name} className="det-row">
               {ch && ch.open && (
-                <div className="sk-only det-sk">
+                <div className="det-sk">
                   <div className="sec-head"><b>{ch.choice.name}</b><span>{ch.choice.uses === 'eachOnce' ? 'each once per battle' : ch.choice.uses === 'limit' ? `${(ch.choice.limit ?? 1) - ch.state.count} uses left` : `pick ${need}`}</span></div>
                   <div className="seg det-seg" role="group" aria-label={ch.choice.name}>
                     {ch.options.map(({ o, why }) => (
@@ -1675,23 +1635,8 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
                         onClick={() => (need === 1 ? pick([o.id]) : setDetPick((cur) => (cur.includes(o.id) ? cur.filter((x) => x !== o.id) : [...cur, o.id].slice(-need))))}>{o.name}</button>
                     ))}
                   </div>
+                  {need > 1 && <button className="btn small primary" disabled={detPick.length !== need} onClick={() => pick(detPick)}>Confirm ({detPick.length} of {need})</button>}
                   {d.active.length > 0 && <div className="list-note">{d.active.map((n) => `${n}: ${ch.choice.options.find((o) => o.name === n)?.text ?? ''}`).join(' ')}</div>}
-                </div>
-              )}
-              <div className="small cl-only"><b>Detachment: {d.name}</b> <span className={`det-auto ${d.auto}`}>{AUTO_LABEL[d.auto]}</span></div>
-              {d.active.length > 0 && <div className="small cl-only"><span className="chip on">Active: {d.active.join(' + ')}</span>{(() => { const txt = d.active.map((n) => ch?.choice.options.find((o) => o.name === n)?.text).filter(Boolean); return txt.length ? <span className="tiny"> — {txt.join(' · ')}</span> : null; })()}</div>}
-              {ch && ch.open && (
-                <div className="det-choice cl-only">
-                  <div className="tiny muted">{ch.choice.name} — select {need}{ch.choice.when === 'command' ? ' (until your next Command phase)' : ch.choice.when === 'round' ? ' (for the battle round)' : ' (for the battle)'}{ch.choice.uses === 'eachOnce' ? ' · each once per battle' : ch.choice.uses === 'limit' ? ` · ${ch.choice.limit} uses (${(ch.choice.limit ?? 1) - ch.state.count} left)` : ''}</div>
-                  <div className="det-opts">
-                    {ch.options.map(({ o, why }) => (
-                      <button key={o.id} className={`btn small ${detPick.includes(o.id) ? 'on' : ''}`} disabled={!!why} title={why ?? o.text}
-                        onClick={() => (need === 1 ? pick([o.id]) : setDetPick((cur) => (cur.includes(o.id) ? cur.filter((x) => x !== o.id) : [...cur, o.id].slice(-need))))}>
-                        <b>{o.name}</b><span className="tiny"> {why ?? (ch.state.used.includes(o.id) ? `extra use (${d.name}) — ${o.text}` : o.text)}</span>
-                      </button>
-                    ))}
-                  </div>
-                  {need > 1 && <button className="btn small primary" disabled={detPick.length !== need} onClick={() => pick(detPick)}>Confirm ({detPick.length}/{need})</button>}
                 </div>
               )}
               {d.manual && <div className="tiny muted">Manual: {d.manual}</div>}

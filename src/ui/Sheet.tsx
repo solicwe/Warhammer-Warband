@@ -30,8 +30,8 @@ function WeaponTable({ rows, melee, counted }: { rows: { w: WeaponData; p: Weapo
     <table className="wtable ds-wt">
       <thead>
         <tr>
-          <th><Icon name={melee ? 'fight' : 'shoot'} size={15} /> <span className="cl-only">{melee ? 'MELEE WEAPONS' : 'RANGED WEAPONS'}</span><span className="sk-only">{melee ? 'Melee weapons' : 'Ranged weapons'}</span></th>
-          <th><span className="cl-only">RANGE</span><span className="sk-only">Range</span></th><th>A</th><th>{melee ? 'WS' : 'BS'}</th><th>S</th><th>AP</th><th>D</th>
+          <th><Icon name={melee ? 'fight' : 'shoot'} size={15} /> {melee ? 'Melee weapons' : 'Ranged weapons'}</th>
+          <th>Range</th><th>A</th><th>{melee ? 'WS' : 'BS'}</th><th>S</th><th>AP</th><th>D</th>
         </tr>
       </thead>
       <tbody>

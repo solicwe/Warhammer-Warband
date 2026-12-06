@@ -220,16 +220,9 @@ describe('Full System & Gameplay Audit — End-to-End Player Experience', () => 
       }
     });
 
-    it('Global color audit: no rogue cyan blue colors in BattleLogs or DiceTray, with clean contrast across themes', () => {
-      const battleLogsTsx = fs.readFileSync('src/ui/BattleLogsModal.tsx', 'utf8');
+    it('Global color audit: no rogue cyan blue colors in DiceTray, with clean contrast across themes', () => {
       const diceTrayTsx = fs.readFileSync('src/ui/DiceTray.tsx', 'utf8');
       const stylesCss = readStyles();
-
-      // BattleLogsModal: uses theme semantic variables rather than hardcoded pastel colors on light background
-      expect(battleLogsTsx).not.toContain("color:\r\n                            log.mode === 'simulator'\r\n                              ? '#38bdf8'");
-      expect(battleLogsTsx).toContain("var(--p0)");
-      expect(battleLogsTsx).toContain("var(--good)");
-      expect(battleLogsTsx).toContain("var(--warn)");
 
       // DiceTray: re-roll instructions use theme accent
       expect(diceTrayTsx).toContain('tray-note strong');

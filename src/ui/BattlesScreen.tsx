@@ -6,9 +6,10 @@ import { Icon } from './Icon';
 import { ArmyEmblem, ResumeCard } from './ResumeCard';
 
 /** Battles tab of the iPhone and Android skins (p1-history mockup): the battle in progress, a new battle, the history.
- *  Classic keeps BattleLogsModal; both read the same records. */
-export function BattlesScreen({ live, index, onContinue, onNew, onReplay, replayError }: {
+ *  The finished battles are the records saved by the game and the Tabletop companion. */
+export function BattlesScreen({ live, index, onContinue, onAbandon, onNew, onReplay, replayError }: {
   live: GameState | null;
+  onAbandon: () => void;
   index: FactionIndex | null;
   onContinue: () => void;
   onNew: () => void;
@@ -18,6 +19,7 @@ export function BattlesScreen({ live, index, onContinue, onNew, onReplay, replay
   const [logs, setLogs] = useState<BattleRecord[]>(loadBattleLogs);
   const [filter, setFilter] = useState<'all' | 'simulator' | 'tabletop'>('all');
   const [editing, setEditing] = useState(false);
+  const [quit, setQuit] = useState(false); // abandoning the battle in progress takes a second tap
   useEffect(() => {
     const onUpdate = () => setLogs(loadBattleLogs());
     window.addEventListener('battle-logs-updated', onUpdate);
@@ -36,6 +38,7 @@ export function BattlesScreen({ live, index, onContinue, onNew, onReplay, replay
         <button type="button" className="round-btn" aria-label="New battle" onClick={onNew}><Icon name="plus" size={22} /></button>
       </header>
       {live && <ResumeCard live={live} onContinue={onContinue} />}
+      {live && <button type="button" className="link-btn danger-text quit-btn" onClick={() => { if (quit) { setQuit(false); onAbandon(); } else setQuit(true); }}>{quit ? 'Tap again to abandon the battle' : 'Abandon this battle'}</button>}
       <button type="button" className="list-row new-row" onClick={onNew}><span className="plus-dot"><Icon name="plus" size={20} /></span><span className="grow">New battle</span><span className="chev" aria-hidden="true" /></button>
       <div className="seg" role="tablist" aria-label="Show">
         {(['all', 'simulator', 'tabletop'] as const).map((m) => (

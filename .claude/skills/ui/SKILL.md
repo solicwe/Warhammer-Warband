@@ -78,13 +78,17 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 
 - New-skin traps (6 Dec 2026): a JSX comment put right after `&& (` broke the vite parse (put it on a line of its
   own outside the expression); the attack report's `atk-in` keyframes translate by -50%, so a skin that moves the card
-  needs its own keyframes; the Classic end-phase labels carry " → Fight" and wrap in the pill: the skins cut it.
+  needs its own keyframes; the end-phase labels carry " → Fight" and wrap in the pill: the button cuts it.
 
-- Skins (iPhone / Android, `<html data-skin>`) change layout without touching Classic by drawing both versions:
-  `.sk-only` (hidden in Classic, base.css) and `.cl-only` (hidden in a skin, skins.css). A skin-only block that still
-  sat under an old Classic rule broke (the Battle-shock rows drew above their header: an old `order: -3` on
-  `.shock-row`); search styles.css for the class before styling it in skins.css. `.tt2` pages are `position: fixed`,
-  so in a skin they need bottom padding for the tab bar.
+- Classic was retired (owner, 6 Dec 2026): there is one markup, and `<html data-skin>` is always `ios` or `android`.
+  When it went, features that only Classic drew were moved, not dropped: the objective chooser of a unit on two
+  objectives (`uc-contest`), the multi-pick Confirm of a detachment choice, player names and the disposition choice
+  in New battle, Abandon (Battles tab), each army's resources (mission sheet, `armyResources`), the score sounds
+  (`ScorePill`), a weapon's buffed values (`WeaponChips`). Before deleting markup, read what it shows. Old rules in the
+  other style files still apply under skins.css (the Battle-shock rows once drew above their header: an old
+  `order: -3` on `.shock-row`); search for the class before styling it. `.tt2` pages are `position: fixed`, so they
+  need bottom padding for the tab bar. A class no code uses can be listed by scanning the CSS class names against
+  every string literal in `src` (a template prefix like `p${n}` counts only with a digit suffix).
 - The Test range (`TEST_RANGE` in `config.ts`) is a layout outside `LAYOUTS` with its own `table` size (24 x 30). Anything that looks a layout up by id
   must use `layoutById`, not `LAYOUTS.find`; the board and the load-time clamp in `game.ts` skip the 44 x 60 minimum only for it.
 - Damage Lab (owner, 4 Dec 2026, "put units against one unit, show damage in %, kills, with enhancements and re-rolls, synced with
@@ -248,8 +252,7 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 - Pictures on unit choices (owner, 29 Nov 2026: "this panel, or anything like it, should show the unit's picture"): the Mission Actions list (Plunder: <unit> -> this terrain area) and its confirm row now show the unit's face (`Portrait` with `unitPortraitDatasheet`). Other lists that name units in text only should get the same; check before adding a new unit list. Checked on a phone-size screenshot of a real game state (a Chaos army, Plunder card, written to the save).
 - Export ZIP removed (owner, 29 Nov 2026: Publish photos to the site replaces it, "no need to press export"): the two Export ZIP buttons in the army builder (admin only), `exportPortraitsZip`, `download`, `makeZip` and the zip test are gone (git history has them). The owner's photo tool is now: tick Photo editing, set photos, `Publish photos to the site` in Home > Photos. `markPortraitsExported` stays: Publish calls it to clear the changed-photo count.
 
-- New skins (iPhone / Android, `src/ui/styles/skins.css`, owner redesign Dec 2026): the file is imported last and overrides tokens, and Classic is kept
-  unchanged by hiding anything new with CSS in Classic. Traps seen: (1) an absolutely positioned `.game-top` with a z-index makes a stacking context that traps
+- New skins (iPhone / Android, `src/ui/styles/skins.css`, owner redesign Dec 2026): the file is imported last and overrides tokens. Traps seen: (1) an absolutely positioned `.game-top` with a z-index makes a stacking context that traps
   its fixed children under the drawer; give the pill its own z-index instead. (2) A text-transform reset lost to `.field > span:first-child`: use
   `:root[data-skin][data-skin] *`. (3) `.row.card` is forced to `flex-direction: column` on phones: a row that must stay a row needs `!important`. (4) cssAudit counts
   `!important` outside skins.css and inline `style={{` in src/ui/*.tsx: a new component must set styles through a ref or a class. (5) To reach a sheet in the harness,

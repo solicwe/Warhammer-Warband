@@ -1,6 +1,6 @@
 import { autoSelectToShoot, autoShoot } from '../../../ai/autoPlay';
 import { modelPortraitKey } from '../../portraits';
-import { WeaponFireModePanel } from '../../WeaponFireModePanel';
+import { WeaponChips } from '../../WeaponChips';
 import { applyMortalWounds, buildShootPools, expectedDamage, shootingModes, startAttack } from '../../../engine/attack';
 import { MISSIONS } from '../../../engine/config';
 import { rollN } from '../../../engine/dice';
@@ -24,7 +24,7 @@ import { ritualPanel } from './ritualPanel';
 const fmtSlain = (n: number) => (n < 0.95 ? n.toFixed(1) : String(Math.round(n)));
 
 export function shootPanel(g: Battle) {
-  const { s, act, bots, pickedAct, setPickedAct, fastShooting, setSel, selUnit, mode, setModeRaw, setSheet, setMode, endButton, flash, U, modeUnit, shootTargets, ritualOn, targets, onTapUnit, unitLeadModel, unitPortraitDatasheet, unitCard, abilityBar, pactRow, attacksText } = g;
+  const { s, act, bots, pickedAct, setPickedAct, fastShooting, setSel, selUnit, mode, setModeRaw, setMode, endButton, flash, U, modeUnit, shootTargets, ritualOn, onTapUnit, unitLeadModel, unitPortraitDatasheet, unitCard, abilityBar, pactRow, attacksText } = g;
     if (ritualOn) return ritualPanel(g);
     if (mode?.k === 'explosives' && modeUnit) {
       const flags = unitFlags(s, modeUnit);
@@ -59,19 +59,10 @@ export function shootPanel(g: Battle) {
     if (mode?.k === 'shoot' && modeUnit) {
       const opt = { mode: mode.smode, useCloseQuarters: mode.useCQ, profile: mode.profile, skipWeapons: mode.skip };
       const remaining = unfiredWeaponNames(modeUnit);
-      const firedAny = (modeUnit.weaponsFired?.length ?? 0) > 0;
       const res = mode.target ? buildShootPools(s, modeUnit.id, mode.target, opt) : null;
-      // Collect all distinct ranged multi-profile weapons across ALL alive models
+      // every ranged weapon with more than one profile (its profile switch in the weapons sheet)
       const multiMap = new Map<string, WeaponData>();
-      for (const m of alive(modeUnit)) {
-        for (const w of m.weapons ?? []) {
-          if (!w.profiles?.length) continue;
-          if (!isMelee(w.profiles[0]) && w.profiles.length > 1 && !multiMap.has(w.name)) {
-            multiMap.set(w.name, w);
-          }
-        }
-      }
-      const allMulti = [...multiMap.values()];
+      for (const m of alive(modeUnit)) for (const w of m.weapons ?? []) if (w.profiles?.length > 1 && !isMelee(w.profiles[0]) && !multiMap.has(w.name)) multiMap.set(w.name, w);
 
       // Collect CQ (pistols) and non-CQ ranged weapons
       const cqWeapons = new Map<string, WeaponData>();
@@ -88,19 +79,7 @@ export function shootPanel(g: Battle) {
       }
       const hasCQ = cqWeapons.size > 0 && nonCqWeapons.size > 0;
 
-      // Filter multi-profile weapons relevant to current selection
-      const multi = allMulti.filter((w) => {
-        if (!w.profiles?.length) return false;
-        const isCq = hasAbility(w.profiles[0], 'close-quarters');
-        if (mode.useCQ) return isCq;
-        if (!isCq) return true;
-        return alive(modeUnit).some((m) => m.weapons?.some((mw) => mw.name === w.name) && !m.weapons?.some((mw) => mw.profiles?.length && !isMelee(mw.profiles[0]) && !hasAbility(mw.profiles[0], 'close-quarters')));
-      });
 
-      // Rules that change a weapon (an Enhancement's +1 Damage) show on its card: pools of the picked target, else of the first in reach
-      const previewTarget = mode.target ?? (targets.length ? targets[0] : undefined);
-      const previewPools = res?.pools ?? (previewTarget ? buildShootPools(s, modeUnit.id, previewTarget, opt).pools : undefined);
-      const plain = [...(mode.useCQ ? cqWeapons : nonCqWeapons).values()].filter((w) => w.profiles.length === 1);
 
       // Filter remaining weapons to only those that can actually fire in this mode
       const activeRemaining = remaining.filter((wName) => {
@@ -187,13 +166,11 @@ export function shootPanel(g: Battle) {
               )}
             </div>
           )}
-          {!mode.target && <div className="sheet-head sk-only">
+          {!mode.target && <div className="sheet-head">
             <Portrait kind={unitToken(modeUnit)} owner={modeUnit.owner} character={modeUnit.models.some((x) => x.isCharacter && !x.dead)} size={44} datasheet={unitPortraitDatasheet(modeUnit)} fallback={unitLeadModel(modeUnit)?.source} />
             <span className="grow sheet-title"><b>{modeUnit.name}</b><span>{mode.overwatch ? 'Overwatch' : mode.smode === 'snap' ? 'Snap Shooting' : mode.smode === 'closeQuarters' ? 'Close-quarters' : 'Shooting'}{mode.target ? `, at ${U(mode.target).name}` : ''}</span></span>
             <button type="button" className="round-btn uc-close" aria-label="Close" onClick={() => setMode(null)}><Icon name="close" size={16} /></button>
           </div>}
-          <div className="small cl-only"><b>{modeUnit.name}</b> <span className="muted">· {mode.smode === 'snap' ? 'Snap Shooting' : mode.smode === 'normal' || mode.smode === 'assault' ? 'Shoot' : mode.smode === 'closeQuarters' ? 'Close-quarters' : mode.smode}{mode.target ? <> <Icon name="target" size={14} /> {U(mode.target).name}</> : targets.length ? ` · tap a target (${targets.length} in reach)` : ' · no enemy in range and sight'}</span></div>
-          {mode.target && <div className="cl-only">{unitCard(U(mode.target))}</div>}
           {mode.target && (() => {
             // the iPhone / Android sheet (p1-weapons): the target, its numbers, one switch per weapon
             const T = U(mode.target);
@@ -202,7 +179,7 @@ export function shootPanel(g: Battle) {
             const pools = res && !res.error ? res.pools : [];
             const names = mode.overwatch ? [...new Set(pools.map((p) => p.weapon))] : remaining;
             return (
-              <div className="sk-only wpn-sheet">
+              <div className="wpn-sheet">
                 <div className="sheet-head">
                   <Portrait kind={unitToken(T)} owner={T.owner} character={T.models.some((x) => x.isCharacter && !x.dead)} size={44} datasheet={unitPortraitDatasheet(T)} fallback={unitLeadModel(T)?.source} />
                   <span className="grow sheet-title"><b>{T.name}</b><span>Target, {unitDistance(modeUnit, T).toFixed(1)}" away</span></span>
@@ -251,13 +228,9 @@ export function shootPanel(g: Battle) {
                           </div>
                         )}
                         {p && !off && (
-                          <div className="wpn-chips">
-                            <span>Hit <b>{p.autoHit ? 'auto' : p.hitOn6Only ? '6' : `${p.skill}+`}</b></span>
-                            <span>Wound <b>{p.woundNeed}+</b></span>
-                            {save !== null && <span>Save <b>{save > 6 ? 'none' : `${save}+`}</b></span>}
-                            <span>Damage <b>{p.damage}</b></span>
+                          <WeaponChips p={p} save={save}>
                             <span className="wpn-exp">≈ <b>{fmtSlain(ps.reduce((a, x) => a + expectedDamage(s, x, T).models, 0))}</b> slain</span>
-                          </div>
+                          </WeaponChips>
                         )}
                       </div>
                     );
@@ -279,137 +252,46 @@ export function shootPanel(g: Battle) {
           })()}
           {!mode.target && shootTargets.length > 0 && (
             <div className="pick-list" role="group" aria-label="Targets in range">
-              <div className="pick-list-head">Pick a target<span className="sk-only pick-count">{shootTargets.length} in range</span></div>
+              <div className="pick-list-head">Pick a target<span className="pick-count">{shootTargets.length} in range</span></div>
               {shootTargets.map((id) => {
                 const t = U(id);
                 const d = unitDistance(modeUnit, t);
                 const n = alive(t).length;
                 return (
                   <button key={id} className="pick-row" onClick={() => onTapUnit(id)}>
-                    <span className="sk-only pick-pic"><Portrait kind={unitToken(t)} owner={t.owner} character={t.models.some((x) => x.isCharacter && !x.dead)} size={44} datasheet={unitPortraitDatasheet(t)} fallback={unitLeadModel(t)?.source} /></span>
-                    <b className="cl-only">{t.name}</b>
-                    <span className="cl-only pick-gap">{d.toFixed(1)}" away</span>
-                    <span className="sk-only grow pick-text"><b>{t.name}</b><span>{n} {n === 1 ? 'model' : 'models'}, {d.toFixed(1)}" away</span></span>
+                    <span className="pick-pic"><Portrait kind={unitToken(t)} owner={t.owner} character={t.models.some((x) => x.isCharacter && !x.dead)} size={44} datasheet={unitPortraitDatasheet(t)} fallback={unitLeadModel(t)?.source} /></span>
+                    <span className="grow pick-text"><b>{t.name}</b><span>{n} {n === 1 ? 'model' : 'models'}, {d.toFixed(1)}" away</span></span>
                     <span className="pick-chev" aria-hidden="true" />
                   </button>
                 );
               })}
             </div>
           )}
-          {!mode.target && shootTargets.length > 0 && <div className="list-note sk-only">Or tap a ringed unit on the map.</div>}
-          <div className={mode.target ? 'cl-only' : 'fire-early'}>
-          <WeaponFireModePanel
-            hasCQ={hasCQ}
-            smode={mode.smode}
-            firedAny={firedAny}
-            useCQ={Boolean(mode.useCQ)}
-            nonCqWeapons={nonCqWeapons}
-            cqWeapons={cqWeapons}
-            multi={multi}
-            plain={plain}
-            pools={previewPools}
-            profileChoices={mode.profile ?? {}}
-            onSelectCQ={(useCQ) => setModeRaw({ ...mode, useCQ })}
-            onSelectProfile={(weaponName, idx, profileName) => {
-              setModeRaw({ ...mode, profile: { ...mode.profile, [weaponName]: idx } });
-              flash(`${weaponName} → ${profileName}`);
-            }}
-          />
-          </div>
-          {!mode.overwatch && activeRemaining.length > 1 && (
-            <div className="row wrap cl-only" style={{ alignItems: 'center', gap: '0.4rem', margin: '0.35rem 0' }}>
-              <span className="label" style={{ fontSize: '0.78rem', color: 'var(--text-2)', fontWeight: 600 }}>Weapons shooting this target:</span>
-              {activeRemaining.map((n) => {
-                const off = (mode.skip ?? []).includes(n);
-                return (
-                  <button
-                    key={n}
-                    type="button"
-                    className={`btn small ${off ? '' : 'on'}`}
-                    aria-pressed={!off}
-                    onClick={() => setModeRaw({ ...mode, skip: off ? (mode.skip ?? []).filter((x) => x !== n) : [...(mode.skip ?? []), n] })}
-                  >
-                    {!off && <Icon name="check" size={14} />}{n}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          {!mode.target && shootTargets.length > 0 && <div className="list-note">Or tap a ringed unit on the map.</div>}
           {!mode.overwatch && abilityBar(modeUnit.owner, { unitId: modeUnit.id, whens: ['selectedToShoot', 'shooting'] })}
           {res?.error && <div className="err">{res.error}</div>}
           {res && !res.error && (() => {
-            // one row per weapon profile; cover can differ per shooter, so pools are merged for display
+            // what changes the rolls (army rules, stratagems, abilities, the target's cover, Stealth or Lone Operative),
+            // then what the target saves with (p1-weapons: notes under the weapons)
             const T = U(mode.target!);
             const tFlags = unitFlags(s, T);
-            const tHasStealth = !!(T.core.stealth || tFlags.stealth || T.buffs?.some((b) => b.kind === 'smoke'));
-            const tHasLoneOp = !!((!T.sources || T.sources.length <= 1) && (T.core.loneOperative || loneOperativeNow(s, T) || tFlags.loneOperative));
-            const tHasCover = res.pools.some((p) => p.skillNote?.includes('Cover')) || !!(T.buffs?.some((b) => b.kind === 'cover' || b.kind === 'smoke'));
-            const groups = new Map<string, typeof res.pools>();
-            for (const p of res.pools) { const k = p.weapon + '|' + p.profile.name; groups.set(k, [...(groups.get(k) ?? []), p]); }
-            let total = 0, slain = 0;
-            const rows = [...groups.values()].map((ps) => {
-              const p = ps[0];
-              const ev = ps.reduce((a, x) => a + expectedDamage(s, x, T).unsaved, 0);
-              slain += ps.reduce((a, x) => a + expectedDamage(s, x, T).models, 0);
-              total += ev;
-              const models = ps.reduce((a, x) => a + x.models, 0);
-              const covered = ps.filter((x) => x.skillNote.includes('Cover')).reduce((a, x) => a + x.models, 0);
-              return (
-                <div key={p.key} className="small">
-                  <b>{p.weapon}{p.profile.name !== p.weapon ? ` – ${p.profile.name}` : ''}</b> <span className="muted">×{models}</span>
-                  <span className="muted"> · {attacksText(ps)}</span>
-                  <div className="statline">
-                    Hit <b>{p.autoHit ? 'auto' : p.hitOn6Only ? '6' : `${p.skill}+`}</b>{p.hitMod ? ` (${p.hitMod > 0 ? '+' : ''}${p.hitMod})` : ''} · Wound <b>{p.woundNeed}+</b>{p.woundMod ? ` (+${p.woundMod})` : ''} · AP <b>{p.ap}</b> · D <b>{p.damage}</b>
-                    {covered ? ` · cover ${covered}/${models}` : ''}
-                    {p.rerollAllHits && <span className="oath-tag" style={{ background: 'rgba(217,119,6,0.18)', borderColor: '#d97706', color: '#fbbf24', display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icon name="reroll" size={12} /> Re-roll Hits</span>}
-                    {p.rerollHits1 && !p.rerollAllHits && !(p.rerollHits1 && p.rerollWounds1) && <span className="oath-tag" style={{ background: 'rgba(217,119,6,0.18)', borderColor: '#d97706', color: '#fbbf24', display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icon name="reroll" size={12} /> Re-roll Hit 1s</span>}
-                    {p.skillNote?.includes('For the Greater Good +1 BS') && <span className="oath-tag guided-tag"><Icon name="crosshair" size={12} /> Guided +1 BS</span>}
-                    {p.skillNote?.includes('For the Greater Good (non-spotted)') && <span className="oath-tag" style={{ background: '#c62828' }}><Icon name="shock" size={12} /> Non-spotted −1 BS</span>}
-                    {p.rerollHits1 && p.rerollWounds1 && <span className="oath-tag observer-tag"><Icon name="radar" size={12} /> Spotter 1s</span>}
-                  </div>
-                  {(() => {
-                    // what changes this weapon's rolls: the army's rules, stratagems, abilities and the target's cover
-                    const lines = [...new Set(ps.flatMap((x) => [x.attackNote, x.skillNote, x.hitNote, x.woundNote]).flatMap((n) => (n ?? '').split(' · ')).map((n) => n.trim()).filter((n) => n && !/^\d+ models? × A/.test(n) && !/^S\d+ vs T\d+/.test(n)))];
-                    return lines.length ? <ul className="roll-notes">{lines.map((n) => <li key={n}>{n}</li>)}</ul> : null;
-                  })()}
-                </div>
-              );
-            });
-            // what the target saves with against this attack: its armour save and its invulnerable save, which can differ against ranged and melee
+            const flags = [
+              (T.core.stealth || tFlags.stealth || T.buffs?.some((b) => b.kind === 'smoke')) && 'Stealth: -1 to hit',
+              ((!T.sources || T.sources.length <= 1) && (T.core.loneOperative || loneOperativeNow(s, T) || tFlags.loneOperative)) && 'Lone Operative: only within 12"',
+            ].filter(Boolean) as string[];
+            const notes = [...new Set(res.pools.flatMap((x) => [x.attackNote, x.skillNote, x.hitNote, x.woundNote]).flatMap((n) => (n ?? '').split(' · ')).map((n) => n.trim()).filter((n) => n && !/^\d+ models? × A/.test(n) && !/^S\d+ vs T\d+/.test(n)))];
             const dm = alive(T)[0];
             const invR = dm ? effectiveInSv(s, T, dm, true, false, modeUnit) : null, invM = dm ? effectiveInSv(s, T, dm, false, false, modeUnit) : null;
-            const defLine = dm ? `Save ${dm.profile.Sv}+ · Invulnerable ${invR === null && invM === null ? 'none' : invR === invM ? `${invR}+` : `${invR === null ? 'none' : invR + '+'} vs ranged, ${invM === null ? 'none' : invM + '+'} vs melee`}` : '';
+            const defLine = dm ? `${T.name}: save ${dm.profile.Sv}+, invulnerable ${invR === null && invM === null ? 'none' : invR === invM ? `${invR}+` : `${invR === null ? 'none' : invR + '+'} against ranged, ${invM === null ? 'none' : invM + '+'} against melee`}` : '';
             return (
-              <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {defLine && <div className="small muted">{T.name}: {defLine}</div>}
-                {(tHasStealth || tHasCover || tHasLoneOp) && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, paddingBottom: 6, borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
-                    {tHasStealth && (
-                      <span className="oath-tag" style={{ background: 'var(--accent-soft)', borderColor: 'var(--accent)', color: 'var(--accent)', display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 800 }}>
-                        <Icon name="stealth" size={13} /> Stealth (−1 to Hit)
-                      </span>
-                    )}
-                    {tHasCover && (
-                      <span className="oath-tag" style={{ background: '#090d16', borderColor: '#4ade80', color: '#4ade80', display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 800 }}>
-                        <Icon name="shield" size={13} /> Benefit of Cover (−1 BS)
-                      </span>
-                    )}
-                    {tHasLoneOp && (
-                      <span className="oath-tag" style={{ background: '#090d16', borderColor: '#fbbf24', color: '#fbbf24', display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 800 }}>
-                        <Icon name="radar" size={13} /> Lone Operative (12")
-                      </span>
-                    )}
-                  </div>
-                )}
-                <div className="cl-only">{rows}</div>
-                <div className="expect"><b className="num">≈ {slain < 0.95 ? slain.toFixed(1) : Math.round(slain)}</b> of {alive(T).length} {alive(T).length === 1 ? 'model' : 'models'} slain on average <span className="muted">({total.toFixed(1)} wounds through the saves)</span></div>
+              <div className="roll-notes">
+                {[...flags, ...notes].map((n) => <div key={n} className="roll-note"><Icon name="flag" size={16} /><span>{n}</span></div>)}
+                {defLine && <div className="roll-note quiet"><Icon name="shield" size={16} /><span>{defLine}</span></div>}
               </div>
             );
           })()}
           {res && !res.error && res.notes.map((n) => <div key={n} className="err">{n}</div>)}
           <div className="row">
-            <button className="btn cl-only" onClick={() => setMode(null)}>Cancel</button>
-            {mode.target && <button className="btn cl-only" onClick={() => setSheet(mode.target!)}>Datasheet</button>}
             <button className="btn primary grow fire-btn" data-coach="fire" disabled={!res || !res.pools.length} onClick={() => {
               const skip = fastShooting || bots.includes(modeUnit.owner);
               act((g) => {
@@ -422,7 +304,7 @@ export function shootPanel(g: Battle) {
               // the unit has shot: its buttons go away so the board (and the shot) can be seen
               setMode(null);
               if (skip) setSel(null);
-            }}><span className="cl-only">Shoot!</span><span className="sk-only">Fire</span>{mode.overwatch ? ' (1CP)' : ''}{res && !res.error && res.pools.length > 0 && <small className="sk-only">{attacksText(res.pools).replace(/^A (.*)$/, '$1 attacks')}</small>}</button>
+            }}>Fire{mode.overwatch ? ' (1CP)' : ''}{res && !res.error && res.pools.length > 0 && <small >{attacksText(res.pools).replace(/^A (.*)$/, '$1 attacks')}</small>}</button>
           </div>
         </>
       );
@@ -455,7 +337,7 @@ export function shootPanel(g: Battle) {
         {actionOptions(s).length > 0 && (
           <div className="mact" style={{ background: 'rgba(37, 99, 235, 0.15)', border: '1px solid rgba(59, 130, 246, 0.5)', borderRadius: 8, padding: '8px 12px', margin: '6px 0' }}>
             <div className="mact-head" style={{ fontWeight: 700, color: '#93c5fd', fontSize: '0.85rem', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <Icon name="objective" size={15} /> <span className="cl-only">Mission Actions Available:</span><span className="sk-only">Mission actions</span>
+              <Icon name="objective" size={15} /> Mission actions
             </div>
             {/* the same choice the bot makes for itself: an action where it is worth more than that unit's shooting */}
             <button className="btn small mact-auto" style={{ marginBottom: 6 }} onClick={() => { const n = act((g) => autoActions(g, g.active)); flash(n ? `${n} mission action${n > 1 ? 's' : ''} started` : 'Shooting is worth more for every unit this turn'); }}>
