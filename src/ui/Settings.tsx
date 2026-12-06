@@ -5,7 +5,8 @@ import { Icon } from './Icon';
 import { PickRow, Toggle } from './SetRows';
 import { setSoundOn, soundOn } from './sfx';
 import { loadFxLevel, type FxLevel } from './battle/shared';
-import { setStoredMat, getStoredMat, type MapMat, applyAccent, applyEmblem, getStoredAccent, type Accent, applySkin, applyTheme, getStoredEmblem, getStoredSkin, getStoredTheme, type EmblemStyle, type Skin, type ThemeMode } from './theme';
+import { groundTexture } from './Board';
+import { getShowObjAreas, getShowZones, setShowObjAreas, setShowZones, setStoredMat, getStoredMat, type MapMat, applyAccent, applyEmblem, getStoredAccent, type Accent, applySkin, applyTheme, getStoredEmblem, getStoredSkin, getStoredTheme, type EmblemStyle, type Skin, type ThemeMode } from './theme';
 
 function Seg<T extends string>({ label, value, options, onPick }: { label: string; value: T; options: [T, string][]; onPick: (v: T) => void }) {
   return (
@@ -18,6 +19,8 @@ function Seg<T extends string>({ label, value, options, onPick }: { label: strin
     </div>
   );
 }
+
+const MATS: [MapMat, string][] = [['ash', 'Ash wastes'], ['mars', 'Mars'], ['city', 'City'], ['plain', 'Plain']];
 
 const NEXT = import.meta.env.VITE_CHANNEL === 'next';
 
@@ -34,6 +37,39 @@ export function Settings({ onBack }: { onBack: () => void }) {
   const [fast, setFast] = useState(() => readText(KEYS.fastShooting) === 'true');
   const [coach, setCoach] = useState(loadCoach);
   const [sound, setSound] = useState(soundOn);
+  const [page, setPage] = useState<'main' | 'map'>('main');
+  const [zones, setZones] = useState(getShowZones);
+  const [objAreas, setObjAreas] = useState(getShowObjAreas);
+  if (page === 'map') {
+    // the Map page of the new skins (p1-map mockup): the four mats as pictures, then what the board draws over them
+    return (
+      <div className="app settings">
+        <main className="screen">
+          <header className="nav-head">
+            <button type="button" className="round-btn" aria-label="Back" onClick={() => setPage('main')}><Icon name="back" size={20} /></button>
+            <span className="nav-title">Map</span>
+            <span className="round-gap" />
+          </header>
+          <div className="map-grid" role="radiogroup" aria-label="Map">
+            {MATS.map(([k, name]) => {
+              const tex = groundTexture(k);
+              return (
+                <button key={k} type="button" role="radio" aria-checked={mat === k} className={`map-tile ${mat === k ? 'on' : ''}`} onClick={() => { setMat(k); setStoredMat(k); }}>
+                  {tex ? <img className="map-swatch" src={tex} alt="" /> : <span className="map-swatch plain" />}
+                  <span>{name}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="set-note">Ash wastes, Mars and City: the official 11e ruin plates on a mat. Plain: flat shapes in the app's colours, the lightest for slow phones.</p>
+          <section className="set-group" aria-label="On the board">
+            <Toggle label="Deployment zones" on={zones} onFlip={(v) => { setZones(v); setShowZones(v); }} />
+            <Toggle label="Objective areas" on={objAreas} onFlip={(v) => { setObjAreas(v); setShowObjAreas(v); }} />
+          </section>
+        </main>
+      </div>
+    );
+  }
   return (
     <div className="app settings">
       <header className="appbar cl-only">
@@ -46,7 +82,12 @@ export function Settings({ onBack }: { onBack: () => void }) {
         <section className="set-group" aria-label="Look">
           <Seg label="Skin" value={skin} options={[['classic', 'Classic'], ['ios', 'iPhone'], ['android', 'Android']]} onPick={(v) => { setSkin(v); applySkin(v); }} />
           <Seg label="Appearance" value={theme} options={[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']]} onPick={(v) => { setTheme(v); applyTheme(v); }} />
-          <PickRow label="Map" value={mat} options={[['ash', 'Tabletop, Ash wastes'], ['mars', 'Mars'], ['city', 'City'], ['plain', 'Plain']]} onPick={(v) => { setMat(v); setStoredMat(v); }} />
+          <span className="cl-only"><PickRow label="Map" value={mat} options={[['ash', 'Tabletop, Ash wastes'], ['mars', 'Mars'], ['city', 'City'], ['plain', 'Plain']]} onPick={(v) => { setMat(v); setStoredMat(v); }} /></span>
+          <button type="button" className="set-line set-nav sk-only" onClick={() => setPage('map')}>
+            <span className="grow">Map</span>
+            <span className="set-value">{MATS.find(([k]) => k === mat)?.[1]}</span>
+            <span className="chev" aria-hidden="true" />
+          </button>
           <PickRow label="Army emblems" value={emb} options={[['colour', 'Colour circle'], ['white', 'White circle']]} onPick={(v) => { setEmb(v); applyEmblem(v); }} />
         </section>
         <div className="set-head-row"><h2 className="set-head">Accent colour</h2><span className="set-value">{ACCENTS.find(([k]) => k === acc)?.[1]}</span></div>
