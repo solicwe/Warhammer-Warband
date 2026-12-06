@@ -16,6 +16,8 @@
 /* the attackers: a few rows, the rest scroll inside, so the result stays on the screen */
 .lab-units { display: flex; flex-direction: column; max-height: 174px; overflow-y: auto; -webkit-overflow-scrolling: touch; border-radius: 14px; }
 .lab-units.lab-units-all { max-height: none; }
+/* rows keep their height and the list scrolls (a flex column would squeeze every row until the text overlapped) */
+.lab-units > * { flex: none; }
 
 /* the roster of each side: a link on the right of the section head; it opens the list of rosters */
 .lab-armylink { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 62%; padding: 0; border: 0; background: none; color: var(--text-2); font: 400 15px var(--font-ui); cursor: pointer; }

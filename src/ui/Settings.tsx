@@ -138,15 +138,12 @@ export function Settings({ onBack }: { onBack: () => void }) {
           )}
           <Toggle label="Sound" on={sound} onFlip={(v) => { setSound(v); setSoundOn(v); }} />
         </section>
-        {NEXT && (
-          <>
-            <h2 className="set-head">Version</h2>
-            <section className="set-group" aria-label="Version">
-              {/* the new version is served at /next/ beside the old one (deploy.yml); both share this device's saves */}
-              <a className="set-row set-link" href="../">New version (preview). Open the old version</a>
-            </section>
-          </>
-        )}
+        <h2 className="set-head">About</h2>
+        <section className="set-group" aria-label="About">
+          <div className="set-line"><span className="grow">Version</span><span className="set-value">{__APP_VERSION__}{NEXT ? ' (preview)' : ''}</span></div>
+          {/* /next/ serves the next update beside the released one (deploy.yml); both share this device's saves */}
+          {NEXT && <a className="set-line set-nav set-act" href="../"><span className="grow">Open the released version</span></a>}
+        </section>
       </main>
     </div>
   );

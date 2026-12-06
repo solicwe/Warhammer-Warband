@@ -209,6 +209,9 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   button (6 Dec 2026, found by looking at the sheet as a player): tests still to roll now come first and the big
   button rolls them all (`commandPanel.tsx`; Insane Bravery stays a button per row). Look at each sheet at 390 px
   as a player would: is the next thing to press on screen without scrolling?
+- A scrolling list built as `display: flex; flex-direction: column; max-height: ...` squeezes its rows instead of
+  scrolling (children shrink by default): the Damage Lab unit rows overlapped their text with four or more units. Give
+  the rows `flex: none` (`.lab-units > *`).
 - Feature audit after a redesign (6 Dec 2026, owner: "is any old feature missing a button?"): extract the old
   `src/ui` with `git archive <merge-base> src/ui` into the scratchpad (never under `src/`: tsc and vitest pick it up),
   list every `aria-label` and button text there, and grep each in the new `src/ui`. Of 59 hits only "Show every tip
