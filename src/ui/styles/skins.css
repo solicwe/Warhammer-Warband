@@ -269,3 +269,12 @@
 :root[data-skin] .pick-row .pick-gap { color: var(--text-2); }
 :root[data-skin] .pick-chev::before { content: '\203A'; color: var(--text-3); font-size: 22px; line-height: 1; }
 
+
+/* Single rolls (Advance, a test) rise from the bottom like the other sheets (p1-advance mockup), not a centred card */
+@media (max-width: 999px) {
+  :root[data-skin] .ro-backdrop.light { place-items: end stretch; padding: 0; }
+  :root[data-skin] .ro-backdrop.light .ro-card { max-width: none; width: 100%; border-radius: 22px 22px 0 0; align-items: flex-start; padding: 22px 20px calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--surface); color: var(--text); border: 0; border-top: 1px solid var(--line); animation: none; }
+  :root[data-skin] .ro-backdrop.light .ro-title { color: var(--text); text-align: left; text-transform: none; letter-spacing: 0; font: 700 20px var(--font-ui); }
+  :root[data-skin] .ro-backdrop.light .ro-result { text-align: left; }
+  :root[data-skin] .ro-backdrop.light .ro-hint { color: var(--text-3); }
+}
