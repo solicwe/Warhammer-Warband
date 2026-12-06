@@ -621,6 +621,7 @@
 /* Tabletop and Damage lab under the tab bar (p1-tabletop, p1-lab): the page ends above the bar, groups have a plain title */
 :root[data-skin] .tabbed .tt2 { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
 :root[data-skin] .tt2-group { border: 0 !important; padding: 0; gap: 6px; }
+:root[data-skin] .tt .tt2-group { gap: 0; }
 :root[data-skin] .tt2-group-label { position: static; padding: 8px 2px 2px; }
 :root[data-skin] .tt2-group-label span { padding: 0; background: none; font: 600 20px/1.3 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text); }
 :root[data-skin] .tt2-group-label small { padding: 0; background: none; font: 400 15px var(--font-ui); letter-spacing: 0; color: var(--text-2); }
@@ -863,8 +864,8 @@
 .roll-note.quiet .icon { color: var(--text-3); }
 /* Prompt windows (Overwatch, Heroic Intervention, a stratagem offer...): the sheet head, rows, then the answers as pills */
 .prompt-acts { display: flex; gap: 10px; margin-top: 10px; }
-.prompt-acts .btn { flex: 1 1 0; min-height: 50px; border-radius: 25px; border: 0; font: 600 17px var(--font-ui); letter-spacing: 0; text-transform: none; }
-.prompt-acts .prompt-no { background: var(--surface-2); color: var(--accent); }
+.prompt-acts .btn { white-space: nowrap; flex: 1 1 0; min-height: 50px; border-radius: 25px; border: 0; font: 600 17px var(--font-ui); letter-spacing: 0; text-transform: none; }
+.prompt-acts .btn.prompt-no { background: var(--surface-2); color: var(--accent); }
 .prompt-acts .prompt-yes { flex-grow: 2; }
 .form-row .form-text small .err { display: inline; padding: 0; background: none; }
 .heroic-row { flex-wrap: wrap; cursor: default; }
@@ -901,3 +902,18 @@
 .spec-wrap { display: flex; flex-direction: column; gap: 6px; width: 100%; }
 .btn.pill-tonal { min-height: 36px; padding: 0 16px; border: 0; border-radius: 18px; background: var(--surface-2); color: var(--accent); font: 600 15px var(--font-ui); letter-spacing: 0; text-transform: none; }
 .strat-details-accordion > summary { font: 500 14px var(--font-ui); color: var(--accent); }
+/* a row of chips to pick one (Ritual targets) */
+.chip-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-pick { min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--surface-2); color: var(--text); font: 500 15px var(--font-ui); cursor: pointer; }
+.chip-pick.on { background: var(--accent); color: var(--on-fill); }
+.form-row .rit-wc { font-size: 14px; line-height: 1.3; text-align: right; color: var(--text-3); }
+.oath-tag.bad-tag { background: var(--bad-soft); color: var(--bad); }
+.oath-tag.good-tag { background: var(--good-soft); color: var(--good); }
+.admin-photos { margin: 8px 0 18px; }
+/* tablet (p1-tab-battle): the sheet is a card of phone width in the middle, not a full-width drawer */
+@media (min-width: 641px) and (max-width: 999px) {
+  :root[data-skin] .game-side, :root[data-skin] .game-side.draggable-drawer { left: calc(50% - 280px) !important; right: auto !important; width: 560px !important; }
+  :root[data-skin] .tb-tools { left: calc(50% - 280px); right: auto; width: 560px; }
+  :root[data-skin] .round-box { flex: 0 1 320px; margin: 0 auto; }
+}
+.mact-row { justify-content: flex-start; }

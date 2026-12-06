@@ -146,7 +146,7 @@
 
 .tt2-h1.small { margin: 2px 0 0; font-size: 20px; }
 
-/* the Tabletop pages in the look of the rest of the app: condensed uppercase labels, bordered surface cards, amber for "on" and for the main action */
+/* the Damage Lab still uses this layer of the tt2 look (Tabletop overrides it below, scoped to .tt) */
 .tt2 { --tt-r: 8px; }
 .tt2-bar { background: var(--bg); border-bottom: 1px solid var(--line); }
 .tt2-bar-title { font: 700 16px/1.2 var(--font-cond); letter-spacing: 0.04em; text-transform: uppercase; }
@@ -190,6 +190,49 @@
 .tt2-table { font-family: var(--font-ui); }
 .tt2-log { background: var(--surface); border-radius: 0 var(--tt-r) var(--tt-r) 0; margin-bottom: 4px; }
 
+/* the Tabletop pages in the look of the rest of the app (p1-tabletop): grouped rounded rows, round ticks, pill buttons */
+.tt .tt2-bar { background: var(--bg); border-bottom: 0; }
+.tt .tt2-bar-title { font: 600 17px/1.2 var(--font-ui); }
+.tt .tt2-h1 { font: 700 30px/1.15 var(--font-ui); }
+.tt .tt2-h1.small { font-size: 22px; }
+.tt .tt2-group { gap: 0; }
+.tt .tt2-group > .tt2-note, .tt .tt2-group > .tt2-seg, .tt .tt2-group > .tt2-warn, .tt .tt2-group > .tt2-field, .tt .tt2-group > .tt2-pillrow, .tt .tt2-group > .tt2-cp-row, .tt .tt2-group > .tt2-dice { margin: 6px 0; }
+.tt .tt2-srow { background: var(--surface); border: 0; border-radius: 0; }
+.tt .tt2-srow + .tt2-srow { border-top: 1px solid var(--line); }
+.tt .tt2-srow:not(.tt2-srow + .tt2-srow) { border-top-left-radius: 14px; border-top-right-radius: 14px; }
+.tt .tt2-srow:not(:has(+ .tt2-srow)) { border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; }
+.tt .tt2-srow.on { background: var(--surface); box-shadow: none; }
+.tt .tt2-srow-text > span { font: 400 17px/1.3 var(--font-ui); }
+.tt .tt2-srow-text small { font-size: 14px; }
+.tt .tt2-box, .tt .tt2-box.radio { width: 26px; height: 26px; border: 2px solid var(--line-2); border-radius: 50%; }
+.tt .tt2-box.on, .tt .tt2-box.radio.on { background: var(--accent); border-color: var(--accent); color: var(--on-fill); }
+.tt .tt2-step { background: var(--surface); border: 0; border-radius: 14px; }
+.tt .tt2-cp-total { background: var(--surface); color: var(--text); border: 0; border-radius: 14px; }
+.tt .tt2-cp-total b { color: var(--accent); }
+.tt .tt2-pill { border: 0; border-radius: 24px; background: var(--surface-2); color: var(--accent); font: 600 16px var(--font-ui); }
+.tt .tt2-pill.bad { color: var(--bad); }
+.tt .tt2-pill.solid { background: var(--accent); color: var(--on-fill); }
+.tt .tt2-fab { border-radius: 26px; min-height: 50px; padding: 0 18px 0 22px; background: var(--accent); color: var(--on-fill); font: 600 17px var(--font-ui); }
+.tt .tt2-nav { background: var(--bg); border-top: 0; }
+.tt .tt2-nav-back { color: var(--accent); font: 400 17px var(--font-ui); }
+.tt .tt2-seg { background: var(--seg-bg, var(--surface-2)); border: 0; border-radius: 10px; padding: 2px; gap: 2px; }
+.tt .tt2-seg button { border-radius: 8px; background: none; color: var(--text); font: 500 15px var(--font-ui); }
+.tt .tt2-seg button.on { background: var(--seg-on, var(--surface)); color: var(--text); font-weight: 600; }
+.tt .tt2-field { gap: 4px; padding: 8px 14px; border-radius: 14px; background: var(--surface); }
+.tt .tt2-field > span { font: 400 13px var(--font-ui); color: var(--text-3); }
+.tt .tt2-field input, .tt .tt2-field select { min-height: 32px; padding: 0; border: 0; border-radius: 0; background: none; font: 400 17px var(--font-ui); }
+.tt .tt2-tabs { border-bottom: 1px solid var(--line); }
+.tt .tt2-tabs button { font: 500 16px var(--font-ui); }
+.tt .tt2-tabs button.on { color: var(--text); }
+.tt .tt2-tabs button.s0.on, .tt .tt2-tabs button.s1.on { border-bottom-color: var(--accent); }
+.tt .tt2-banner { background: var(--surface); border: 0; border-radius: 14px; font: 700 24px var(--font-ui); }
+.tt .tt2-sheet { background: var(--bg); border-radius: 16px 16px 0 0; }
+.tt .tt2-sheet-head { border-bottom: 0; font: 600 18px var(--font-ui); }
+.tt .tt2-row { background: var(--surface); border: 0; border-radius: 14px; margin-bottom: 6px; padding: 8px 14px; font: 400 17px var(--font-ui); }
+.tt .tt2-row.check.on b { color: var(--text); }
+.tt .tt2-link { font: 500 15px var(--font-ui); }
+.tt .tt2-log { background: var(--surface); border-radius: 0 12px 12px 0; margin-bottom: 4px; }
+
 /* Tabletop scrolling made robust on a phone (owner, 2 Dec 2026: "cannot scroll down"): the page fills the visible screen itself
    (fixed, not a percentage of a parent), the bottom bar is a row of the page instead of a bar laid over the list, and every list
    that scrolls says so (pan-y, min-height 0). */
@@ -198,3 +241,12 @@
 .tt2-nav { position: static; flex: none; }
 .tt2-sheet { min-height: 0; }
 .tt2-sheet-body { min-height: 0; flex: 1 1 auto; overflow-y: scroll; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; touch-action: pan-y; }
+
+/* the two players' scores as one card (p1-tabletop): name over a large number, the shown player in the accent colour */
+.tt .tt2-tabs { gap: 4px; padding: 6px; border: 0; border-radius: 14px; background: var(--surface); }
+.tt .tt2-tabs button { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 76px; padding: 6px 12px; border: 0; border-radius: 10px; color: var(--text-2); font: 400 15px var(--font-ui); }
+.tt .tt2-tabs button + button { align-items: flex-end; }
+.tt .tt2-tabs button b { font: 700 34px/1 var(--font-ui); color: var(--text); }
+.tt .tt2-tabs button.on { background: var(--surface-2); color: var(--accent); }
+/* .tt2 is fixed (its own stacking layer): an open sheet lifts the whole screen over the tab bar (z 30) */
+.tt2:has(.tt2-sheet-back) { z-index: 31; }

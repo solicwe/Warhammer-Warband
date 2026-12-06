@@ -1378,8 +1378,8 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       {s.ftggPairs?.some((p) => p.spottedId === u.id && p.turn === s.turn && p.phase === s.phase) && <span className="oath-tag spotted-tag">SPOTTED</span>}
       {s.ftggPairs?.some((p) => p.observerId === u.id && p.turn === s.turn && p.phase === s.phase) && <span className="oath-tag observer-tag">OBSERVER</span>}
       {s.ftggPairs?.some((p) => p.guidedId === u.id && p.turn === s.turn && p.phase === s.phase) && <span className="oath-tag guided-tag">GUIDED</span>}
-      {s.players[1 - u.owner].machineVengeanceTarget === u.id && <span className="oath-tag" style={{ background: '#7f1d1d', color: '#fca5a5' }}>MACHINE VENGEANCE</span>}
-      {s.players[u.owner].empoweredUnits?.includes(u.id) && <span className="oath-tag" style={{ background: '#134e4a', color: '#5eead4' }}>EMPOWERED</span>}
+      {s.players[1 - u.owner].machineVengeanceTarget === u.id && <span className="oath-tag bad-tag">Machine Vengeance</span>}
+      {s.players[u.owner].empoweredUnits?.includes(u.id) && <span className="oath-tag good-tag">Empowered</span>}
     </button>
   ); };
 
@@ -1766,7 +1766,9 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   };
   // army-wide buffs lie on the table beside the battlefield, next to each army's deployment zone; not on phones: the
   // strips would shrink the battlefield and iOS Safari draws the cards (HTML in the SVG) as empty boxes
-  const sideCards = s.phase === 'deploy' || isMobileScreen ? [] : ([0, 1] as PlayerId[]).map((p) => ({ p, at: buffSide(p), cards: buffCards(p) }));
+  // the buff cards sit beside the board only in the side-panel layout (1000px and up); below it the sheet and pills float over the board
+  const floating = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 999px)')?.matches;
+  const sideCards = s.phase === 'deploy' || floating ? [] : ([0, 1] as PlayerId[]).map((p) => ({ p, at: buffSide(p), cards: buffCards(p) }));
   const p0Theme = getPlayerFactionTheme(s, 0);
   const p1Theme = getPlayerFactionTheme(s, 1);
 

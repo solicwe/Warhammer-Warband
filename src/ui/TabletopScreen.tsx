@@ -110,7 +110,7 @@ export function TabletopScreen({ index, onBack }: Props) {
   };
 
   return (
-    <div className="app tt2">
+    <div className="app tt2 tt">
       <header className="tt2-bar">
         <button className="icon-btn" onClick={onBack} aria-label="Close (the match is kept)"><Icon name="close" size={20} /></button>
         <div className="tt2-bar-title">{t0.total}-{t1.total} {names[0]} vs {names[1]}</div>

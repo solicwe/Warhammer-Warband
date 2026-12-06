@@ -102,3 +102,5 @@ or run it on the old code), then pass.
   imports locally. Normalize separators to `/` before matching; otherwise Linux CI can catch violations Windows misses.
 - For controlled range inputs such as replay seek, use Playwright `locator.fill(...)` or a real pointer action; setting
   `.value` and dispatching generic input/change events did not update React state in the browser fixture.
+
+- A whole game played in the page must run against a production build (`npx vite build` then `npx vite preview`): on the dev server any file edit during the run hot-reloads the page back to Home.
