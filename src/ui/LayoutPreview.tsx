@@ -180,7 +180,8 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
   // =========================================================================
   // COMPACT MODE (Cards, Carousels, Dropdowns)
   // =========================================================================
-  if (!showMeasurements) {
+  // small thumbnails stay plain; a map big enough to read is drawn as the format draws it, measurements only on request
+  if (!showMeasurements && width < 200) {
     return (
       <svg
         viewBox="0 0 44 60"
@@ -236,10 +237,15 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
   }));
 
   // ViewBox with padding around table to allow depth callout lines
-  const vbX = -6;
-  const vbY = -4.5;
-  const vbW = 56;
-  const vbH = 70;
+  const m = showMeasurements;
+  // the swords / shield sit in the middle of their own zone (zones run along any edge)
+  const mid = (poly: number[][]) => [poly.reduce((a, q) => a + q[0], 0) / poly.length, poly.reduce((a, q) => a + q[1], 0) / poly.length];
+  const [ax, ay] = mid(layout.zones.attacker);
+  const [dx0, dy0] = mid(layout.zones.defender);
+  const vbX = m ? -6 : -0.4;
+  const vbY = m ? -4.5 : -0.4;
+  const vbW = m ? 56 : 44.8;
+  const vbH = m ? 70 : 60.8;
 
   return (
     <svg
@@ -247,7 +253,7 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
       width={width}
       height={(width * vbH) / vbW}
       className="layout-preview tournament-mode"
-      aria-label={`Official Layout ${layout.number} with Physical Tape Measurements`}
+      aria-label={m ? `Official Layout ${layout.number} with Physical Tape Measurements` : `Layout ${layout.number}`}
       style={{ filter: 'drop-shadow(0 4px 14px rgba(0,0,0,0.22))' }}
     >
       <defs>
@@ -321,13 +327,13 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
 
       {/* 2. Attacker Deployment Zone (Crimson Red with Crossed Swords Watermark) */}
       <polygon points={pts(layout.zones.attacker)} fill={ZONE_ATTACKER} stroke="#6b1315" strokeWidth={0.4} />
-      <g transform="translate(22, 10)">
+      <g transform={`translate(${ax}, ${ay})`}>
         <use href="#watermark-swords" />
       </g>
 
       {/* 3. Defender Deployment Zone (Steel Blue with Shield Watermark) */}
       <polygon points={pts(layout.zones.defender)} fill={ZONE_DEFENDER} stroke="#12334f" strokeWidth={0.4} />
-      <g transform="translate(22, 50)">
+      <g transform={`translate(${dx0}, ${dy0})`}>
         <use href="#watermark-shield" />
       </g>
 
@@ -492,7 +498,7 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
             )}
 
             {/* Objective Coordinates Pill: e.g. "10.5", 10.5"" */}
-            <g transform={`translate(${o.x}, ${o.y + badgeYOffset})`}>
+            {m && <g transform={`translate(${o.x}, ${o.y + badgeYOffset})`}>
               <rect
                 x="-3.8"
                 y="-0.9"
@@ -516,20 +522,20 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
               >
                 {o.x.toFixed(1)}", {o.y.toFixed(1)}"
               </text>
-            </g>
+            </g>}
           </g>
         );
       })}
 
       {/* 8. Table Outer Frame & Edge Ticks */}
       <rect x="0" y="0" width="44" height="60" fill="none" stroke="#0f172a" strokeWidth={0.7} />
-      {[0, 10, 20, 22, 30, 40, 44].map((x) => (
+      {m && [0, 10, 20, 22, 30, 40, 44].map((x) => (
         <g key={`tt${x}`}>
           <line x1={x} y1="0" x2={x} y2="-0.6" stroke="#0f172a" strokeWidth={0.3} />
           <line x1={x} y1="60" x2={x} y2="60.6" stroke="#0f172a" strokeWidth={0.3} />
         </g>
       ))}
-      {[0, 10, 20, 30, 40, 50, 60].map((y) => (
+      {m && [0, 10, 20, 30, 40, 50, 60].map((y) => (
         <g key={`ty${y}`}>
           <line x1="0" y1={y} x2="-0.6" y2={y} stroke="#0f172a" strokeWidth={0.3} />
           <line x1="44" y1={y} x2="44.6" y2={y} stroke="#0f172a" strokeWidth={0.3} />
@@ -540,7 +546,7 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
              and the deployment depths come from the zones themselves */}
       {/* one line, one distance, from the table edge to a terrain area; only for the bigger areas and only when the line
           reaches the area without passing through another one */}
-      {terrainBoxes.filter(({ bb }) => bb.w >= 3 || bb.h >= 3).flatMap(({ idx, bb }) => {
+      {m && terrainBoxes.filter(({ bb }) => bb.w >= 3 || bb.h >= 3).flatMap(({ idx, bb }) => {
         const toLeft = bb.minX <= 44 - bb.maxX;
         const toTop = bb.minY <= 60 - bb.maxY;
         // the line ends on the footprint's own nearest corner, so the number is the real distance to the shape
@@ -561,7 +567,7 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
         ];
       })}
       {/* deployment depths, from the zones themselves: across the table edges the zone starts from */}
-      {(['attacker', 'defender'] as const).flatMap((who) => {
+      {m && (['attacker', 'defender'] as const).flatMap((who) => {
         const edge = who === 'attacker' ? layout.attackerEdge : layout.defenderEdge;
         const poly = layout.zones[who];
         if (edge === 'top' || edge === 'bottom') {
