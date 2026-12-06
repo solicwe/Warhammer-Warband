@@ -1,4 +1,4 @@
-import { getStoredMat, type MapMat } from './theme';
+import { getShowObjAreas, getShowZones, getStoredMat, type MapMat } from './theme';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RULES, MISSIONS, TEST_RANGE_ID, deploymentById, primaryById } from '../engine/config';
 import { baseDist, bodyTouchesPoly, dist, pointInPoly, polyCentroid } from '../engine/geometry';
@@ -1103,6 +1103,8 @@ function BoardImpl(props: BoardProps) {
   };
 
   const ground = useMemo(() => groundTexture(getStoredMat()), []);
+  const showZones = useMemo(getShowZones, []);
+  const showObjAreas = useMemo(getShowObjAreas, []);
   // terrain never changes during a battle: build it once, so redrawing moving units does not rebuild every wall
   const terrainKey = s.terrain.map((t) => t.id).join('|');
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1559,7 +1561,7 @@ function BoardImpl(props: BoardProps) {
         ? <image href={backdrop} x={0} y={0} width={W} height={H} preserveAspectRatio="none" />
         : <rect x={0} y={0} width={W} height={H} fill={ground ? 'url(#ground)' : 'url(#ash)'} />}
       <rect x={0} y={0} width={W} height={H} fill="url(#grid)" />
-      {props.zones !== false && (
+      {props.zones !== false && showZones && (
         <g clipPath="url(#board-clip)">
           <polygon points={scaledPoly(dep.zones.attacker, W, H).map((p) => `${p.x},${p.y}`).join(' ')} fill={SOFT[attacker]} stroke={COLORS[attacker]} strokeWidth={0.1} strokeDasharray="0.5 0.3" />
           <polygon points={scaledPoly(dep.zones.defender, W, H).map((p) => `${p.x},${p.y}`).join(' ')} fill={SOFT[defender]} stroke={COLORS[defender]} strokeWidth={0.1} strokeDasharray="0.5 0.3" />
@@ -1689,10 +1691,10 @@ function BoardImpl(props: BoardProps) {
                 {polys.map((p, k) => <polygon key={'b' + k} points={p.map((q) => `${q.x},${q.y}`).join(' ')} fill="#000" />)}
               </mask>
             </defs>
-            {ctrl !== null && (
+            {showObjAreas && ctrl !== null && (
               <g opacity={0.22}>{polys.map((p, k) => <polygon key={'f' + k} points={p.map((q) => `${q.x},${q.y}`).join(' ')} fill={COLORS[ctrl]} />)}</g>
             )}
-            <rect x={0} y={0} width={W} height={H} fill={ctrl === null ? '#f5b83d' : COLORS[ctrl]} opacity={ctrl === null ? 0.75 : 1} mask={`url(#objm-${o.id})`} />
+            {showObjAreas && <rect x={0} y={0} width={W} height={H} fill={ctrl === null ? '#f5b83d' : COLORS[ctrl]} opacity={ctrl === null ? 0.75 : 1} mask={`url(#objm-${o.id})`} />}
 
             {/* effects on the objective itself (Secured, Blighted …) are named in its banner; only auras reaching
                 past it get a faint ring */}
@@ -2486,7 +2488,7 @@ function useBackdrop(
 /** A grainy battlefield ground (dirt, ash patches, small stones, cracks), drawn once on a canvas. */
 const MATS = { ash: ['#5b5446', '#7b725f', '#6a6252'], mars: ['#8c4a2c', '#a3603f', '#7f4129'], city: ['#3e4349', '#5a6168', '#4b5157'] } as const;
 const groundTex: Record<string, string | null> = {};
-function groundTexture(mat: MapMat): string | null {
+export function groundTexture(mat: MapMat): string | null {
   if (mat === 'plain') return null; // the flat board, for slow phones
   if (mat in groundTex) return groundTex[mat];
   const [base, lit, dim] = MATS[mat];

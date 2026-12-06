@@ -120,3 +120,13 @@ export function getStoredMat(): MapMat {
 export function setStoredMat(m: MapMat) {
   try { localStorage.setItem(MAT_KEY, m); } catch { /* no storage */ }
 }
+
+// What the board draws over the mat (Settings > Map): deployment zones and objective areas, both on unless switched off
+const ZONES_KEY = 'warhammer_zones';
+const OBJ_KEY = 'warhammer_obj_areas';
+const flagOn = (k: string) => { try { return localStorage.getItem(k) !== 'off'; } catch { return true; } };
+const setFlag = (k: string, on: boolean) => { try { localStorage.setItem(k, on ? 'on' : 'off'); } catch { /* no storage */ } };
+export const getShowZones = () => flagOn(ZONES_KEY);
+export const setShowZones = (on: boolean) => setFlag(ZONES_KEY, on);
+export const getShowObjAreas = () => flagOn(OBJ_KEY);
+export const setShowObjAreas = (on: boolean) => setFlag(OBJ_KEY, on);
