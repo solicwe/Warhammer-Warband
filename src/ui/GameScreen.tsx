@@ -3467,7 +3467,7 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
       };
       return (
         <>
-          <div className="big-result">Charge roll: {roll}"</div>
+          <div className="big-result"><span>Charge roll:</span> <b className="big-num">{roll}"</b></div>
           {mode.targets.map((t) => <div key={t}>{unitCard(U(t))}</div>)}
           {!chargeOpts.length && <div className="small">No target within the rolled distance: the charge fails{nearest !== undefined ? ` · nearest enemy ${nearest.toFixed(1)}" away; need ${nearest.toFixed(1)}" to touch bases` : ''}</div>}
           {mode.targets.length > 0 && moveControls('charge', () => confirmMove('charge', finish), <button className="btn small" onClick={() => {
