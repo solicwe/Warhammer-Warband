@@ -1368,7 +1368,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       })()} {u.name.length > 26 ? u.name.slice(0, 25) + '…' : u.name}
       <span className="muted"> {alive(u).length}/{u.startingStrength}</span>
       {u.enhancements?.length > 0 && (
-        <span className="pill-enh" style={{ color: 'var(--accent)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 2, marginLeft: 4 }}>
+        <span className="pill-enh pill-tag">
           <Icon name="enhancement" size={11} />{u.enhancements.map((e) => e.name).join(' · ')}
         </span>
       )}

@@ -3,6 +3,7 @@ import { autoApproach, chargeEligibility, crushingImpact, heroicCandidates, rero
 import { alive, boardUnits, canUseStratagem, engagedEnemies, hasKw, isEngaged, other, unitById, unitDistance } from '../../../engine/state';
 import { startPaths, mergePaths } from '../shared';
 import type { Battle } from '../useBattle';
+import type { UnitState as Unit } from '../../../engine/types';
 import { Portrait, unitToken } from '../../Tokens';
 
 export function chargePanel(g: Battle) {
@@ -64,49 +65,11 @@ export function chargePanel(g: Battle) {
       }
       const blocked = canUseStratagem(s, modeUnit.owner, 'crushing-impact', modeUnit);
       const tVal = alive(modeUnit)[0]?.profile.T ?? 4;
-      return (
-        <div style={{ padding: '0.4rem 0' }}>
-          <div className="small" style={{ marginBottom: '0.35rem' }}>
-            <b style={{ color: '#fca5a5' }}>Charge successful!</b> Use <b>Crushing Impact (1CP)</b>?
-          </div>
-          <div style={{ fontSize: '0.82rem', color: '#cbd5e1', marginBottom: '0.5rem' }}>
-            Roll {tVal}D6 for {modeUnit.name} (T{tVal}): each 5+ deals 1 mortal wound to target (max 6), each 1 deals 1 mortal wound to {modeUnit.name}.
-          </div>
-          {crushTargets.length > 0 && (
-            <div className="row wrap" style={{ gap: '0.4rem', marginBottom: '0.6rem' }}>
-              {crushTargets.map((id) => {
-                const target = U(id);
-                return (
-                  <button
-                    key={id}
-                    className="btn primary"
-                    disabled={!!blocked}
-                    onClick={() => {
-                      const rolls = act((g) => crushingImpact(g, unitById(g, modeUnit.id), id));
-                      flash(`Crushing Impact vs ${target.name}: [${rolls.join(' ')}]`);
-                      setMode(null);
-                    }}
-                  >
-                    Crush {target.name} ({tVal}D6)
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          {blocked && <div className="tiny muted" style={{ marginBottom: '0.4rem' }}>{blocked}</div>}
-          {!crushTargets.length && <div className="tiny muted" style={{ marginBottom: '0.4rem' }}>No engaged enemy unit can be targeted.</div>}
-          <div className="row" style={{ marginTop: '0.5rem' }}>
-            <button
-              type="button"
-              className="btn"
-              style={{ minWidth: '150px' }}
-              onClick={() => setMode(null)}
-            >
-              Cancel / Decline (Save 1CP)
-            </button>
-          </div>
-        </div>
-      );
+      return crushCard(modeUnit.name, tVal, crushTargets.map(U), blocked || (crushTargets.length ? '' : 'No engaged enemy unit can be targeted.'), (target) => {
+        const rolls = act((g) => crushingImpact(g, unitById(g, modeUnit.id), target.id));
+        flash(`Crushing Impact vs ${target.name}: [${rolls.join(' ')}]`);
+        setMode(null);
+      }, () => setMode(null));
     }
     const mine = boardUnits(s, s.active);
     const u = selUnit && mine.includes(selUnit) ? selUnit : null;
@@ -116,7 +79,7 @@ export function chargePanel(g: Battle) {
 
         {u && (
           <>
-            {why ? <div className="muted small" style={{ marginBottom: 6 }}>Cannot charge: {why}</div> : (
+            {why ? <div className="hint">Cannot charge: {why}</div> : (
               <div className="row sticky-action-bar">
                 <button className="btn primary" data-coach="charge" onClick={() => { act((g) => autoDeclareCharge(g, unitById(g, u.id), fly)); setMode({ k: 'charge', unitId: u.id, targets: [], fly }, startPaths(u)); }}>Declare charge (2D6)</button>
                 {hasKw(u, 'FLY') && <button className={`btn small ${fly ? 'on' : ''}`} onClick={() => setFly(!fly)}>Fly (−2")</button>}
@@ -127,44 +90,12 @@ export function chargePanel(g: Battle) {
               const blocked = canUseStratagem(s, u.owner, 'crushing-impact', u);
               const enemies = engagedEnemies(s, u);
               const tVal = alive(u)[0]?.profile.T ?? 4;
-              return (
-                <div style={{ marginTop: '0.5rem', padding: '0.6rem 0.8rem', background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.35)', borderRadius: 6 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                    <span style={{ fontWeight: 800, color: '#fca5a5', fontSize: '0.9rem' }}>Crushing Impact (1CP)</span>
-                    <span style={{ fontSize: '0.8rem', color: '#fecaca' }}>T{tVal} ({tVal}D6)</span>
-                  </div>
-                  <div style={{ fontSize: '0.8rem', color: '#cbd5e1', marginBottom: '0.45rem' }}>
-                    Roll {tVal}D6: each 5+ deals 1 mortal wound to target (max 6), each 1 deals 1 mortal wound to {u.name}.
-                  </div>
-                  {blocked ? (
-                    <div className="tiny muted">{blocked}</div>
-                  ) : (
-                    <div className="row wrap" style={{ gap: '0.4rem' }}>
-                      {enemies.map((t) => (
-                        <button
-                          key={t.id}
-                          className="btn small primary"
-                          onClick={() => {
-                            const rolls = act((g) => crushingImpact(g, unitById(g, u.id), t.id));
-                            flash(`Crushing Impact vs ${t.name}: [${rolls.join(' ')}]`);
-                            setCrushDeclined((previous) => new Set(previous).add(`${s.turn}:${u.id}`));
-                          }}
-                        >
-                          Crush {t.name}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    className="btn small"
-                    style={{ marginTop: '0.45rem' }}
-                    onClick={() => setCrushDeclined((previous) => new Set(previous).add(`${s.turn}:${u.id}`))}
-                  >
-                    Continue without Crushing Impact
-                  </button>
-                </div>
-              );
+              const done = () => setCrushDeclined((previous) => new Set(previous).add(`${s.turn}:${u.id}`));
+              return crushCard(u.name, tVal, enemies, blocked || '', (t) => {
+                const rolls = act((g) => crushingImpact(g, unitById(g, u.id), t.id));
+                flash(`Crushing Impact vs ${t.name}: [${rolls.join(' ')}]`);
+                done();
+              }, done);
             })()}
           </>
         )}
@@ -192,4 +123,18 @@ export function chargePanel(g: Battle) {
         })()}
       </>
     );
+}
+
+// the Crushing Impact offer after a charge, as a stratagem card (name, cost, what it does, one button per target)
+function crushCard(name: string, t: number, targets: Unit[], blocked: string, onCrush: (target: Unit) => void, onDecline: () => void) {
+  return (
+    <div className="strat-offer">
+      <div className="strat-row"><span className="grow"><b>Crushing Impact</b><small>Roll {t}D6 (T{t}): each 5+ is 1 mortal wound on the target (at most 6), each 1 is 1 mortal wound on {name}.</small></span><span className="strat-cp">1CP</span></div>
+      {blocked && <div className="hint">{blocked}</div>}
+      <div className="prompt-acts">
+        <button className="btn prompt-no" onClick={onDecline}>Decline</button>
+        {!blocked && targets.map((target) => <button key={target.id} className="btn primary prompt-yes" onClick={() => onCrush(target)}>Crush {target.name}</button>)}
+      </div>
+    </div>
+  );
 }

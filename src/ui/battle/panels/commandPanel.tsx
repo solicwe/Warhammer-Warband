@@ -20,12 +20,12 @@ export function commandPanel(g: Battle) {
         <div className="sheet-head"><span className="grow sheet-title"><b>Command phase</b><span>{bots.includes(s.active) ? `${pName(s, s.active)}, ` : ''}both players gain 1CP, {s.active === 0 || bots.includes(1) ? 'you have' : `${pName(s, s.active)} has`} {s.players[s.active].cp}CP</span></span></div>
         {phaseSteps()}
         {selUnit && hasDeathstrikeMissile(selUnit) && selUnit.owner === s.active && (
-          <div className="card" style={{ padding: 10, background: 'rgba(234, 88, 12, 0.12)', border: '1.5px solid #ea580c', margin: '6px 0' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-              <span style={{ fontWeight: 800, color: '#fb923c' }}><Icon name="objective" size={14} /> {selUnit.name} · Deathstrike Target Marker</span>
+          <div className="card opt-card">
+            <div className="opt-head">
+              <b className="grow">Deathstrike target marker</b>
               <span className="tiny muted">{selUnit.dsMarker ? `Marker: (${selUnit.dsMarker.x.toFixed(1)}", ${selUnit.dsMarker.y.toFixed(1)}")` : 'No marker on battlefield'}</span>
             </div>
-            <div className="tiny muted" style={{ marginBottom: 6 }}>
+            <div className="opt-text">
               Designate or adjust target coordinates anywhere on the battlefield during Command phase (6" blast radius).
             </div>
             <button
@@ -41,12 +41,12 @@ export function commandPanel(g: Battle) {
           </div>
         )}
         {!selUnit && boardUnits(s, s.active).some(hasDeathstrikeMissile) && (
-          <div className="tiny muted" style={{ margin: '4px 0 6px 0' }}>Tap a Deathstrike on the battlefield map to place or adjust its target marker.</div>
+          <div className="hint">Tap a Deathstrike on the battlefield map to place or adjust its target marker.</div>
         )}
         {markRuleName(s, s.active) && (
-          <div className="card" style={{ padding: 8 }}>
+          <div className="card opt-card">
             <div className="small"><b>{markRuleName(s, s.active)}</b> — select one enemy unit: attacks against it re-roll the Hit roll{s.players[s.active].oathWoundBonus ? ' and get +1 to wound' : ''}{markRuleName(s, s.active) !== 'Oath of Moment' ? ' (HERETIC ASTARTES, not DAMNED)' : ''} until your next Command phase</div>
-            <div className="unit-strip" style={{ marginTop: 6 }}>
+            <div className="unit-strip">
               {boardUnits(s, other(s.active)).map((e) => (
                 <button key={e.id} className={`unit-pill ${s.players[s.active].oathTarget === e.id ? 'sel' : ''}`} onClick={() => { act((g) => setOathTarget(g, g.active, e.id)); setSel(e.id); flash(`${markRuleName(s, s.active)} → ${e.name}`); }}>
                   <span className={`side-dot s${e.owner}`} aria-hidden="true" /> {e.name}
@@ -57,9 +57,9 @@ export function commandPanel(g: Battle) {
           </div>
         )}
         {hasArmyRule(s, s.active, 'Oath of Moment') && s.players[s.active].oathTarget && boardUnits(s, s.active).some((x) => unitFlags(s, x).oathBackup) && (
-          <div className="card" style={{ padding: 8 }}>
+          <div className="card opt-card">
             <div className="small"><b>Master of Battle</b> — backup target: if the Oath of Moment target is destroyed, this unit becomes the target</div>
-            <div className="unit-strip" style={{ marginTop: 6 }}>
+            <div className="unit-strip">
               {boardUnits(s, other(s.active)).filter((e) => e.id !== s.players[s.active].oathTarget).map((e) => (
                 <button key={e.id} className={`unit-pill ${s.players[s.active].oathBackup === e.id ? 'sel' : ''}`} onClick={() => act((g) => setOathBackup(g, g.active, e.id))}>
                   <span className={`side-dot s${e.owner}`} aria-hidden="true" /> {e.name}
@@ -69,7 +69,7 @@ export function commandPanel(g: Battle) {
           </div>
         )}
         {!bots.includes(s.active) && beaconCandidates(s, s.active).length > 0 && (
-          <div className="card" style={{ padding: 8, marginBottom: 8 }}>
+          <div className="card opt-card">
             <div className="small"><b>Beacon</b> — select the beacon unit (3VP outside your deployment zone, 5VP outside your territory)</div>
             <div className="unit-strip">
               {beaconCandidates(s, s.active).map((u) => {
@@ -83,7 +83,7 @@ export function commandPanel(g: Battle) {
                   >
                     {u.name}
                     {sub.enh && (
-                      <span className="pill-enh" style={{ color: 'var(--accent)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 2, marginLeft: 4 }}>
+                      <span className="pill-enh pill-tag">
                         <Icon name="enhancement" size={11} />{sub.enh}
                       </span>
                     )}
@@ -94,15 +94,15 @@ export function commandPanel(g: Battle) {
           </div>
         )}
         {!bots.includes(s.active) && s.players[s.active].secActive.includes('burden-of-trust') && (
-          <div className="card" style={{ padding: 8, marginBottom: 8 }}>
+          <div className="card opt-card">
             <div className="small"><b>Burden of Trust</b> — assign 1 guarding unit per objective (2VP per objective still guarded at end of opponent's turn)</div>
             {guardOptions(s, s.active).map((opt) => {
               if (opt.candidates.length === 0 && !opt.guardUnitId) return null;
               const assignedUnit = opt.guardUnitId ? s.units.find((u) => u.id === opt.guardUnitId) : null;
               return (
-                <div key={opt.objId} style={{ marginTop: 6, padding: '4px 6px', background: 'rgba(255,255,255,0.03)', borderRadius: 6 }}>
-                  <div className="tiny" style={{ fontWeight: 600, marginBottom: 4 }}>
-                    {opt.objName}: {assignedUnit ? <span style={{ color: 'var(--accent)' }}>Guarded by {assignedUnit.name}</span> : <span className="muted">No unit guarding</span>}
+                <div key={opt.objId} className="opt-sub">
+                  <div className="opt-text">
+                    {opt.objName}: {assignedUnit ? <span className="accent-text">Guarded by {assignedUnit.name}</span> : <span className="muted">No unit guarding</span>}
                   </div>
                   <div className="unit-strip">
                     {opt.candidates.map((u) => {
@@ -120,11 +120,11 @@ export function commandPanel(g: Battle) {
                         >
                           {u.name}
                           {sub.enh && (
-                            <span className="pill-enh" style={{ color: 'var(--accent)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 2, marginLeft: 4 }}>
+                            <span className="pill-enh pill-tag">
                               <Icon name="enhancement" size={11} />{sub.enh}
                             </span>
                           )}
-                          {isAssigned && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, marginLeft: 4 }}><Icon name="check" size={13} /> (Guarding)</span>}
+                          {isAssigned && <span className="pill-tag"><Icon name="check" size={13} /> Guarding</span>}
                         </button>
                       );
                     })}
@@ -135,11 +135,11 @@ export function commandPanel(g: Battle) {
           </div>
         )}
         {!bots.includes(s.active) && s.players[s.active].secActive.includes('a-tempting-target') && (
-          <div className="card" style={{ padding: '10px 12px', marginBottom: 8, border: '1.5px solid var(--accent)', background: 'var(--surface-2)' }}>
-            <div className="small" style={{ marginBottom: 6 }}>
+          <div className="card opt-card">
+            <div className="small">
               <b>A Tempting Target</b> — select the decoy objective in No Man's Land (5VP if controlled):
             </div>
-            <div className="unit-strip" style={{ gap: 6, flexWrap: 'wrap' }}>
+            <div className="unit-strip">
               {temptingTargetCandidates(s, s.active).map(({ obj, index }) => {
                 const isSel = s.players[s.active].sec.temptingTarget === obj.id;
                 const loc = objLocationDesc(s, obj);
@@ -147,7 +147,6 @@ export function commandPanel(g: Battle) {
                   <button
                     key={obj.id}
                     className={`unit-pill ${isSel ? 'sel' : ''}`}
-                    style={isSel ? { background: 'var(--accent)', borderColor: 'var(--accent)', color: 'var(--on-fill)', fontWeight: 700 } : {}}
                     aria-pressed={isSel}
                     onClick={() => {
                       const e = act((g) => setTemptingTarget(g, g.active, obj.id));
@@ -155,8 +154,8 @@ export function commandPanel(g: Battle) {
                       else flash(`Target set: Objective ${index + 1} (${loc})`);
                     }}
                   >
-                    <span>Objective {index + 1} <small style={{ opacity: 0.85 }}>({loc})</small></span>
-                    {isSel && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, marginLeft: 6, fontWeight: 800 }}><Icon name="crosshair" size={13} /> Target</span>}
+                    <span>Objective {index + 1} <small>({loc})</small></span>
+                    {isSel && <span className="pill-tag"><Icon name="crosshair" size={13} /> Target</span>}
                   </button>
                 );
               })}
@@ -164,7 +163,7 @@ export function commandPanel(g: Battle) {
           </div>
         )}
         {abilityChoices(s, s.active).filter((c) => onBoard(c.unit)).map((c) => (
-          <div key={c.unit.id + c.name} className="card" style={{ padding: 8 }}>
+          <div key={c.unit.id + c.name} className="card opt-card">
             <div className="small"><b>{c.name}</b> · {c.unit.name} — select {c.pick} (until your next Command phase)</div>
             <div className="det-opts">
               {c.options.map((o) => (
@@ -173,7 +172,7 @@ export function commandPanel(g: Battle) {
                   act((g) => pickAbilities(g, c.unit.id, on));
                 }}><span className={`radio-mark ${c.on.includes(o) ? 'on' : ''}`} aria-hidden="true" />{o}
                   {/* what the option does, from the datasheet, so the choice is not made blind */}
-                  {c.on.includes(o) && c.unit.abilities.find((a) => a.name === o)?.text && <span className="tiny" style={{ display: 'block', fontWeight: 400 }}>{c.unit.abilities.find((a) => a.name === o)!.text}</span>}
+                  {c.on.includes(o) && c.unit.abilities.find((a) => a.name === o)?.text && <span className="opt-desc">{c.unit.abilities.find((a) => a.name === o)!.text}</span>}
                 </button>
               ))}
             </div>
@@ -181,7 +180,7 @@ export function commandPanel(g: Battle) {
         ))}
         {selUnit && selUnit.owner === s.active && abilityBar(selUnit.owner, { unitId: selUnit.id, whens: ['command', 'anyCommand', 'battleStart', 'opponentTurnEnd', 'anyPhase'] })}
         {hasArmyRule(s, s.active, 'Waaagh!') && (
-          <div className="card row" style={{ padding: 8 }}>
+          <div className="card opt-card row">
             <div className="grow small"><b>WAAAGH!</b> (once per battle) — Orks are riled up: 5+ invulnerable save, ranged weapons have [ASSAULT], can charge after advancing, until the end of the next turn</div>
             {s.players[s.active].riledUntilTurn >= s.turn ? <span className="chip warn">WAAAGH! active</span>
               : <button className="btn small primary" disabled={s.players[s.active].waaaghUsed} onClick={() => act((g) => callWaaagh(g, g.active))}>{s.players[s.active].waaaghUsed ? 'Used' : 'WAAAGH!!!'}</button>}
@@ -195,9 +194,9 @@ export function commandPanel(g: Battle) {
           const activeTarget = targets.find((t) => t.id === orderTargetId) ?? targets[0];
           const allowed = activeOfficer ? officerAllowedOrders(activeOfficer, s) : [];
           return (
-            <div className="card" style={{ padding: 8 }}>
+            <div className="card opt-card">
               <div className="small"><b>Voice of Command</b> — select an Officer, an eligible friendly unit, and an Order to issue until your next Command phase</div>
-              <div style={{ marginTop: 6, marginBottom: 4 }} className="tiny muted">Officers:</div>
+              <div className="opt-label">Officers:</div>
               <div className="unit-strip">
                 {officers.map((o) => {
                   const rem = ordersRemaining(s, o);
@@ -210,7 +209,7 @@ export function commandPanel(g: Battle) {
               </div>
               {activeOfficer && ordersRemaining(s, activeOfficer) > 0 && targets.length > 0 && (
                 <>
-                  <div style={{ marginTop: 8, marginBottom: 4 }} className="tiny muted">Eligible Targets ({activeOfficer.name}):</div>
+                  <div className="opt-label">Eligible Targets ({activeOfficer.name}):</div>
                   <div className="unit-strip">
                     {targets.map((t) => {
                       const cur = currentOrders(t);
@@ -223,7 +222,7 @@ export function commandPanel(g: Battle) {
                   </div>
                   {activeTarget && (
                     <>
-                      <div style={{ marginTop: 8, marginBottom: 4 }} className="tiny muted">Issue Order to {activeTarget.name}:</div>
+                      <div className="opt-label">Issue Order to {activeTarget.name}:</div>
                       <div className="det-opts">
                         {allowed.map((ord) => (
                           <button key={ord} className="btn small" onClick={() => {
@@ -247,7 +246,7 @@ export function commandPanel(g: Battle) {
           const u = U(t.unitId);
           const ib = canUseStratagem(s, u.owner, 'insane-bravery', u);
           return (
-            <div key={t.unitId} className="row card shock-row" style={{ padding: 8 }}>
+            <div key={t.unitId} className="row card shock-row">
               <div className="grow small"><b>{u.name}</b><div className="tiny muted">{u.battleShocked ? 'Battle-shocked' : 'Below Half-strength'} · needs 2D6 ≥ {bestLd(u, s)}</div></div>
               {t.passed === null ? (
                 <>

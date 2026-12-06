@@ -22,6 +22,13 @@ picker on Home, `theme.ts` `Skin`) are done, and so are the pieces on Home (fact
 Progress, 6 Dec 2026 (the owner: "it does not look like the design; finish every screen"). Every top-level screen and
 battle sheet now has a layout of its own in the new skins. (Until Classic was retired the same day, the two looks were
 drawn side by side with `sk-only` / `cl-only`; that markup and about 380 lines of CSS no code used are gone.)
+After that, the prompts and panels that still had the old look were redrawn with the shared pieces: every prompt
+(`windowPanel.tsx`) is a sheet head, rows (`form-row`) and a pair of pill buttons (`prompt-acts`); the old handoff bars
+are sheet heads; army-rule and mission choices in the Command sheet (Oath of Moment, Beacon, Burden of Trust, Orders,
+WAAAGH!, Deathstrike) are grouped sections with chip picks (`opt-card`); Crushing Impact is one stratagem card
+(`crushCard` in `chargePanel.tsx`); redeploy and Risen Rubricae are tick rows; the stratagem card (`StratUse.tsx`) is a
+surface card with an accent pill button and a plain switch; the bot's turn bar has a tonal Faster pill. The cssAudit
+baselines went down with it: inline styles 342 to 135, `!important` outside skins.css 113 to 93, raw hex 305 to 260.
 - Top-level: the tab bar is on every top-level screen (`TabBar.tsx`, App's `tabbed()`): Armies, Battles
   (`BattlesScreen.tsx`: the battle in progress, New battle, History with a filter and Edit), Tabletop, Damage lab,
   Settings. Tabletop and Damage lab end above the bar. Home, New battle (`BattleSetup.tsx`: armies as rows, the

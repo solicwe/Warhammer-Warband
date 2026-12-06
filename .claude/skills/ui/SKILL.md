@@ -89,6 +89,11 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   `order: -3` on `.shock-row`); search for the class before styling it. `.tt2` pages are `position: fixed`, so they
   need bottom padding for the tab bar. A class no code uses can be listed by scanning the CSS class names against
   every string literal in `src` (a template prefix like `p${n}` counts only with a digit suffix).
+  For a prompt or a choice, use the shared pieces before writing a new block: `sheet-head`, `form-row` (tick rows),
+  `prompt-acts` with `prompt-no` / `prompt-yes`, `opt-card` (a grouped section with chip picks), `strat-card`. Inline
+  `style={{}}` with hex colours was the Classic way; with it gone, the `!important` in skins.css that fought those
+  inline styles can go too (the Mission actions block lost four). A screenshot of a bot's turn needs `s.bots = [1]`
+  and the state stopped on the bot's turn (`BOTS='[1]'` in the harness); `[0,1]` gives the spectator panel instead.
 - The Test range (`TEST_RANGE` in `config.ts`) is a layout outside `LAYOUTS` with its own `table` size (24 x 30). Anything that looks a layout up by id
   must use `layoutById`, not `LAYOUTS.find`; the board and the load-time clamp in `game.ts` skip the 44 x 60 minimum only for it.
 - Damage Lab (owner, 4 Dec 2026, "put units against one unit, show damage in %, kills, with enhancements and re-rolls, synced with

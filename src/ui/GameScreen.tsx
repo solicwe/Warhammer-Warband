@@ -750,7 +750,7 @@ export function GameScreen(props: GameScreenProps) {
               {!bots.includes(p) && (
                 <div className="row">
                   <span className="small grow">{tgtUnit ? <>Target: <b>{tgtUnit.name}</b></> : 'Select target unit'}</span>
-                  <button className="btn small" onClick={() => { setShowStrats(false); setStratPick({ p, ids: boardUnits(s, p).map((u) => u.id) }); }}>
+                  <button className="btn small pill-tonal" onClick={() => { setShowStrats(false); setStratPick({ p, ids: boardUnits(s, p).map((u) => u.id) }); }}>
                     {tgtUnit ? 'Change unit' : 'Pick a unit on the map'}
                   </button>
                 </div>

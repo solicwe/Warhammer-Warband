@@ -29,7 +29,7 @@ export function fightPanel(g: Battle) {
       }
       return (
         <>
-          <div className="handoff">{pName(s, p)} · Pile in: units that charged or are engaged may move up to 3" towards the enemy, then the fighting starts</div>
+          <div className="sheet-head"><span className="grow sheet-title"><b>Pile in</b><span>{pName(s, p)}: units that charged or are engaged may move up to 3" towards the enemy, then the fighting starts</span></span></div>
           <div className="unit-strip">{ready.map((u) => unitPill(u, false, () => { setSel(u.id); setMode({ k: 'pile', unitId: u.id, kind: 'pileIn' }, startPaths(u)); }))}</div>
           <div className="row">
             <button className="btn" onClick={() => act((g) => { for (const u of boardUnits(g, p).filter((x) => pileInEligible(g, x) && !g.fight!.movedThisStep.includes(x.id))) autoPileMove(g, u, 'pileIn'); endPileInStep(g); })}>Pile in all (auto)</button>
@@ -52,7 +52,7 @@ export function fightPanel(g: Battle) {
       }
       return (
         <>
-          <div className="handoff">{pName(s, p)} · Consolidate: units that fought may move up to 3" towards an enemy or an objective</div>
+          <div className="sheet-head"><span className="grow sheet-title"><b>Consolidate</b><span>{pName(s, p)}: units that fought may move up to 3" towards an enemy or an objective</span></span></div>
           <div className="unit-strip">{ready.map((u) => unitPill(u, false, () => { setSel(u.id); setMode({ k: 'pile', unitId: u.id, kind: 'consolidate' }, startPaths(u)); }))}</div>
           <button className="btn primary" onClick={() => act((g) => endConsolidateStep(g))}>Done <Icon name="next" /></button>
         </>
@@ -161,7 +161,7 @@ export function fightPanel(g: Battle) {
     const overrunReady = selUnit && cands.units.includes(selUnit) && !isEngaged(s, selUnit) && selUnit.chargedTurn !== s.turn;
     return (
       <>
-        {cands.player !== null && <div className="handoff">{pName(s, cands.player)} selects a unit to fight{cands.units.some((u) => u.chargedTurn === s.turn || u.core.fightsFirst || u.foughtFirstUntilTurn === s.turn) ? ' (Fights First units first)' : ''}</div>}
+        {cands.player !== null && <div className="sheet-head"><span className="grow sheet-title"><b>Pick a unit to fight</b><span>{pName(s, cands.player)}{cands.units.some((u) => u.chargedTurn === s.turn || u.core.fightsFirst || u.foughtFirstUntilTurn === s.turn) ? ', Fights First units first' : ''}</span></span></div>}
 
         {selUnit && cands.units.includes(selUnit) && unitCard(selUnit)}
         {selUnit && cands.units.includes(selUnit) && (isEngaged(s, selUnit) || selUnit.chargedTurn === s.turn) && selUnit.owner === cands.player && (

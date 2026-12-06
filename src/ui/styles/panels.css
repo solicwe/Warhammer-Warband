@@ -146,14 +146,6 @@ select option {
 .rl-row:first-child > .rl-label, .rl-row:first-child > .rl-text { border-top: none; }
 .rl-effect > .rl-label { color: var(--ph); }
 
-/* the in-game stratagem card is dark: the tables inside it use dark colours too */
-.strat-card {
-  --surface: #121417; --surface-2: #1c2026; --line: rgba(255, 255, 255, 0.12); --line-2: rgba(255, 255, 255, 0.22);
-  --text: #eceff1; --text-2: #cbd5e1; --text-3: #94a3b8; --p0: #60a5fa; --p1: #f87171; --bad: #f87171;
-  --ph-command: #fbbf24; --ph-movement: #4ade80; --ph-shooting: #fb923c; --ph-charge: #a78bfa; --ph-fight: #f87171;
-  --ph-any: #94a3b8; --ph-passive: #94a3b8;
-  border-left: 5px solid var(--ph, #262930) !important;
-}
 .strat-details-accordion { margin: 2px 0 6px; }
 .strat-details-accordion > summary { cursor: pointer; color: var(--text-2); font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; user-select: none; margin-bottom: 6px; }
 
@@ -275,10 +267,6 @@ select option {
   /* Translucent overlays allowing background and roster visibility */
   .tray-backdrop, .sheet-backdrop {
     background: rgba(11, 15, 25, 0.45) !important;
-  }
-
-  .panel, .action-bar {
-    background: #0f172a !important;
   }
 
   /* Enforce minimum touch target of 44px - 48px according to Apple HIG & Material Design 3 */

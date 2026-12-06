@@ -545,7 +545,8 @@
 :root[data-skin] .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 12px 0 6px; }
 :root[data-skin] .sec-head b { font: 600 18px/1.3 var(--font-ui); color: var(--text); }
 :root[data-skin] .sec-head span { font-size: 15px; color: var(--text-2); }
-:root[data-skin] .shock-row { background: var(--surface-2) !important; border: 0 !important; border-radius: 14px !important; padding: 10px 14px !important; align-items: center; gap: 8px; }
+:root[data-skin] .shock-row { background: var(--surface-2) !important; border: 0 !important; border-radius: 14px !important; padding: 10px 14px !important; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; text-align: left; }
+:root[data-skin] .shock-row .grow { flex: 1 1 0; min-width: 0; }
 :root[data-skin] .shock-row .btn { border-radius: 18px; }
 :root[data-skin] .det-card { background: none; border: 0; padding: 0; box-shadow: none; }
 :root[data-skin] .det-seg { display: flex; }
@@ -651,7 +652,6 @@
   :root[data-skin] .game-side .panel > .unit-strip .unit-pill-main > span:not(.pill-face) { max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
   :root[data-skin] .game-side .panel > .unit-strip .pill-face { zoom: 1.6; margin: 0; }
   :root[data-skin] .game-side .panel > .unit-strip .unit-pill-sub, :root[data-skin] .game-side .panel > .unit-strip .unit-pill-count { display: none; }
-  :root[data-skin] .game-side .panel > .handoff { font: 600 18px/1.3 var(--font-ui); letter-spacing: 0; }
 }
 :root[data-skin] .wpn-radio { width: 26px; height: 26px; flex: none; margin: 0 13px; padding: 0; border-radius: 50%; border: 2px solid var(--line-2); background: none; min-width: 26px !important; min-height: 26px !important; cursor: pointer; }
 :root[data-skin] .wpn-radio.on { border-color: var(--accent); box-shadow: inset 0 0 0 4px var(--surface-2), inset 0 0 0 13px var(--accent); }
@@ -838,11 +838,11 @@
 }
 
 /* Mission actions in the Shooting phase: a section with a list of rows instead of the blue box */
-:root[data-skin] .mact { background: none !important; border: 0 !important; padding: 0 !important; margin: 0 0 6px !important; }
-:root[data-skin] .mact-head { color: var(--text) !important; font: 600 17px/1.3 var(--font-ui) !important; margin-bottom: 8px !important; }
+:root[data-skin] .mact { margin: 0 0 6px; }
+:root[data-skin] .mact-head { display: flex; align-items: center; gap: 6px; color: var(--text); font: 600 17px/1.3 var(--font-ui); margin-bottom: 8px; }
 :root[data-skin] .mact-head .icon { color: var(--accent); }
 :root[data-skin] .mact-auto { align-self: flex-start; padding: 0 16px;  min-height: 36px; border: 0; border-radius: 18px; background: var(--surface-2); color: var(--accent); font-weight: 600; }
-:root[data-skin] .mact-list { flex-direction: column; flex-wrap: nowrap; gap: 0 !important; border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+:root[data-skin] .mact-list { flex-direction: column; flex-wrap: nowrap; gap: 0; border-radius: 12px; overflow: hidden; background: var(--surface-2); }
 :root[data-skin] .mact-row { width: 100%; min-height: 56px; border: 0; border-radius: 0; background: none; font: 400 15px/1.3 var(--font-ui); color: var(--text); }
 :root[data-skin] .mact-row + .mact-row { border-top: 1px solid var(--line); }
 :root[data-skin] .mact-row.primary { background: var(--accent-soft); color: var(--text); }
@@ -861,3 +861,43 @@
 .roll-note .icon { flex: none; margin-top: 2px; color: var(--warn); }
 .roll-note.quiet { color: var(--text-2); }
 .roll-note.quiet .icon { color: var(--text-3); }
+/* Prompt windows (Overwatch, Heroic Intervention, a stratagem offer...): the sheet head, rows, then the answers as pills */
+.prompt-acts { display: flex; gap: 10px; margin-top: 10px; }
+.prompt-acts .btn { flex: 1 1 0; min-height: 50px; border-radius: 25px; border: 0; font: 600 17px var(--font-ui); letter-spacing: 0; text-transform: none; }
+.prompt-acts .prompt-no { background: var(--surface-2); color: var(--accent); }
+.prompt-acts .prompt-yes { flex-grow: 2; }
+.form-row .form-text small .err { display: inline; padding: 0; background: none; }
+.heroic-row { flex-wrap: wrap; cursor: default; }
+.heroic-row .pill-btn { min-height: 40px; }
+.strat-offer { margin-top: 10px; padding-bottom: 12px; border-radius: 14px; background: var(--surface-2); }
+.strat-offer .strat-row { cursor: default; }
+.strat-offer .hint, .strat-offer .prompt-acts { margin: 0 16px; }
+.strat-offer .prompt-acts { flex-wrap: wrap; }
+/* army-rule and mission choices in a phase sheet: a grouped section with chip picks (Oath of Moment, Beacon, Orders...) */
+.panel .opt-card { gap: 8px; padding: 12px 16px; border: 0; border-radius: 14px; background: var(--surface-2); box-shadow: none; font: 400 15px/1.35 var(--font-ui); }
+.panel .opt-card .small { font: 400 15px/1.35 var(--font-ui); color: var(--text-2); }
+.panel .opt-card .small b, .opt-head b { color: var(--text); font-weight: 600; }
+.opt-head { display: flex; align-items: baseline; gap: 8px; }
+.opt-text, .opt-label { color: var(--text-3); font: 400 14px/1.35 var(--font-ui); }
+.opt-sub + .opt-sub { padding-top: 8px; border-top: 1px solid var(--line); }
+.opt-desc { display: block; font: 400 13px/1.3 var(--font-ui); }
+.accent-text { color: var(--accent); }
+.panel .opt-card .unit-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+.panel .opt-card .unit-pill { min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--bg); font: 500 15px var(--font-ui); white-space: normal; }
+.panel .opt-card .unit-pill.sel { background: var(--accent); color: var(--on-fill); }
+.panel .opt-card > .btn { align-self: flex-start; border-radius: 18px; }
+.pill-tag { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; font-weight: 600; }
+.panel .opt-card.row { flex-direction: row; align-items: center; }
+.form-row:disabled { opacity: 0.5; cursor: default; }
+.mact-auto { margin-bottom: 8px; }
+.mact-row { display: inline-flex; align-items: center; gap: 8px; text-align: left; max-width: 100%; }
+.mact-confirm { margin-top: 6px; gap: 6px; align-items: center; }
+.strat-summary { margin: 8px 0 6px; color: var(--text); font: 600 16px/1.35 var(--font-ui); }
+.strat-pick-group .unit-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+.strat-pick-group .unit-pill { min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--bg); font: 500 15px var(--font-ui); white-space: normal; }
+.strat-pick-group .unit-pill.sel, .strat-pick-group .unit-pill.sel2 { background: var(--accent); color: var(--on-fill); }
+.pill-tag.pill-enh { color: var(--accent); }
+.unit-pill.sel .pill-tag.pill-enh { color: var(--on-fill); }
+.spec-wrap { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.btn.pill-tonal { min-height: 36px; padding: 0 16px; border: 0; border-radius: 18px; background: var(--surface-2); color: var(--accent); font: 600 15px var(--font-ui); letter-spacing: 0; text-transform: none; }
+.strat-details-accordion > summary { font: 500 14px var(--font-ui); color: var(--accent); }
