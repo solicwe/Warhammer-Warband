@@ -206,6 +206,10 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   below the last hook; `src/ui/hooksOrder.test.ts` checks every component in `src/ui`.
 - A component file nothing imports can sit for weeks (`UnitActionBar.tsx`, with its CSS): before styling a screen,
   check the component is actually rendered (`grep -rn "<Name" src/ui`).
+- The Command sheet hid the Battle-shock tests below the detachment card, behind a disabled "Roll the tests first"
+  button (6 Dec 2026, found by looking at the sheet as a player): tests still to roll now come first and the big
+  button rolls them all (`commandPanel.tsx`; Insane Bravery stays a button per row). Look at each sheet at 390 px
+  as a player would: is the next thing to press on screen without scrolling?
 - The Fight phase is the one phase where the player who is not active acts (they fight back). A guard like
   `selUnit.owner !== s.active` (the quick actions in `GameScreen.tsx`) hid the Fight button from the defender; check
   `fightCandidates(s).player` there instead.
