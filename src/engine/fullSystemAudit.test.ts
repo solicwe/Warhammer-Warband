@@ -232,7 +232,8 @@ describe('Full System & Gameplay Audit — End-to-End Player Experience', () => 
       expect(battleLogsTsx).toContain("var(--warn)");
 
       // DiceTray: re-roll instructions use theme accent
-      expect(diceTrayTsx).toContain("color: 'var(--accent)', fontWeight: 700");
+      expect(diceTrayTsx).toContain('tray-note strong');
+      expect(readStyles()).toContain('.tray-note.strong { color: var(--accent);');
 
       // styles.css: unit-pill-count and combat modal steps use theme variables
       const normCss = stylesCss.replace(/\r\n/g, '\n');
