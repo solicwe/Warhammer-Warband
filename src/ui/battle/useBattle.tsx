@@ -1493,28 +1493,44 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     if (mode?.k !== 'move' || !modeUnit) return null;
     const max = slideMax();
     if (!Number.isFinite(max) || max <= 0) return null;
+    const stepTurn = (d: number) => {
+      const v = Math.max(-Math.PI, Math.min(Math.PI, turn + (d * Math.PI) / 12));
+      setTurn(v); const paths = slidePaths(joyOff.current, v); setDraft(paths); if (check) setCheck(null); if (paths) onDragEnd(paths);
+    };
     const moved = draft ? Math.max(0, ...[...draft.values()].map((p) => (p.length > 1 ? Math.hypot(p[p.length - 1].x - p[0].x, p[p.length - 1].y - p[0].y) : 0))) : 0;
     return (
       <div className="move-joy" data-coach="joy">
-        <Joystick onMove={joyMove} onEnd={() => { if (draftRef.current) onDragEnd(draftRef.current); }} />
-        <div className="move-joy-info">
-          <span className="move-joy-d">{moved.toFixed(1)}" <span className="tiny muted">/ {max.toFixed(1)}"</span></span>
-          <progress className="move-bar" value={Math.min(moved, max)} max={max} aria-label="Distance moved" />
+        <div className="joy-col">
+          <Joystick onMove={joyMove} onEnd={() => { if (draftRef.current) onDragEnd(draftRef.current); }} />
+          <span className="joy-lbl sk-only">Move</span>
         </div>
-        <TurnDial value={turn} onChange={(v) => { setTurn(v); setDraft(slidePaths(joyOff.current, v)); if (check) setCheck(null); }} onEnd={() => { if (draftRef.current) onDragEnd(draftRef.current); }} />
+        <div className="move-joy-info">
+          <span className="move-joy-d">{moved.toFixed(1)}" <span className="tiny muted"><span className="cl-only">/ </span><span className="sk-only">of </span>{max.toFixed(1).replace(/\.0$/, '')}"</span></span>
+          <progress className="move-bar" value={Math.min(moved, max)} max={max} aria-label="Distance moved" />
+          <span className="move-note sk-only">Farthest model. Each model may move up to {max.toFixed(1).replace(/\.0$/, '')}".</span>
+        </div>
+        <div className="joy-col">
+          <TurnDial value={turn} onChange={(v) => { setTurn(v); setDraft(slidePaths(joyOff.current, v)); if (check) setCheck(null); }} onEnd={() => { if (draftRef.current) onDragEnd(draftRef.current); }} />
+          <span className="joy-lbl turn-row sk-only">
+            <button type="button" className="round-btn" aria-label="Turn 15 degrees counter-clockwise" onClick={() => stepTurn(-1)}><Icon name="rotateCcw" size={16} /></button>
+            Turn
+            <button type="button" className="round-btn" aria-label="Turn 15 degrees clockwise" onClick={() => stepTurn(1)}><Icon name="rotateCw" size={16} /></button>
+          </span>
+        </div>
       </div>
     );
   };
 
+  const cancelMove = () => { unTurn(); setMode(null); };
   const moveControls = (kind: string, onConfirm: () => void, extra?: React.ReactNode) => (
     <>
       {/* Confirm / Cancel first: the sheet is short while moving, so anything below the stick can sit off screen */}
       <div className="row">
-        <button className="btn" onClick={() => { unTurn(); setMode(null); }}>Cancel</button>
-        <button className="btn small" onClick={() => { unTurn(); setDraft(modeUnit ? startPaths(modeUnit) : null); setCheck(null); joyOff.current = { x: 0, y: 0 }; setTurn(0); }}>Reset</button>
-        {turnButtons()}
+        <button className="btn mv-cancel" onClick={cancelMove}>Cancel</button>
+        <button className="btn small cl-only" onClick={() => { unTurn(); setDraft(modeUnit ? startPaths(modeUnit) : null); setCheck(null); joyOff.current = { x: 0, y: 0 }; setTurn(0); }}>Reset</button>
+        {turnButtons() && <span className="cl-only turn-btns">{turnButtons()}</span>}
         {extra}
-        <button className="btn primary grow" onClick={onConfirm}><Icon name="check" /> <span className="lbl-full">Confirm {kind}</span><span className="lbl-done">Done</span></button>
+        <button className="btn primary grow mv-done" onClick={onConfirm}><Icon name="check" /> <span className="lbl-full">Confirm {kind}</span><span className="lbl-done">Done</span></button>
       </div>
       {check && !check.ok && <div className="err">{check.errors.slice(0, 4).map((e) => <div key={e}>{e}</div>)}</div>}
       {joystick()}
@@ -2026,6 +2042,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     unitCard,
     joystick,
     moveControls,
+    cancelMove,
     optLabel,
     shortName,
     actRuleText,

@@ -399,7 +399,7 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
         {/* Stage 1: Hit Resolution */}
         {!done && (
           <div className="combat-dice-section">
-            <div className={`combat-dice-box ${st === 'hit' ? 'active-box' : ''}`}>
+            <div className={`combat-dice-box ${st === 'hit' ? 'active-box' : ''} ${st === 'hit' || st === 'wound' ? 'sk-cur' : ''}`}>
               <div className="combat-requirement-bar">
                 <span><b>1. Hit Stage</b></span>
                 <span className="need">
@@ -477,9 +477,9 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
               )}
             </div>
 
-            {/* Stage 2: Wound Resolution */}
+            {/* Stage 2: Wound Resolution (skins: shown once its dice are rolled; until then the hit dice stay the latest, p1-dice) */}
             {(st === 'wound' || st === 'save' || st === 'damage') && (
-              <div className={`combat-dice-box ${st === 'wound' ? 'active-box' : ''}`}>
+              <div className={`combat-dice-box ${st === 'wound' ? 'active-box sk-pre' : ''} ${st === 'save' ? 'sk-cur' : ''}`}>
                 <div className="combat-requirement-bar wound">
                   <span><b>2. Wound Stage</b></span>
                   <span className="need">
@@ -570,7 +570,7 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
             )}
 
             {st === 'damage' && (
-              <div className="combat-dice-box active-box">
+              <div className="combat-dice-box active-box sk-cur">
                 <div className="combat-requirement-bar save">
                   <span><b>3. Saving Throws ({s.players[T.owner].name})</b></span>
                   <span className="need">AP{p.ap} · Wounded models first</span>

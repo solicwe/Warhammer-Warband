@@ -207,7 +207,7 @@
 .turn-dial { display: none; }
 @media (max-width: 999px) {
   :root[data-skin] .turn-dial { display: block; flex: none; width: 116px; height: 116px; }
-  :root[data-skin] .game-side.moving, :root[data-skin] .game-side.draggable-drawer.moving { max-height: 62vh !important; }
+  :root[data-skin] .game-side.moving, :root[data-skin] .game-side.draggable-drawer.moving { max-height: 72vh !important; }
   :root[data-skin] .game-side.moving .panel { max-height: none !important; }
   :root[data-skin] .move-joy { flex-wrap: wrap; justify-content: space-around; background: none; border: 0; padding: 4px 0; }
   :root[data-skin] .move-joy-info { order: -1; width: 100%; }
@@ -215,6 +215,19 @@
   :root[data-skin] .game-side.moving .panel > .move-joy { order: 3; }
   :root[data-skin] .turn-ring { position: relative; width: 100%; height: 100%; border-radius: 50%; border: 2px dashed var(--line-2); display: grid; place-items: center; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
   :root[data-skin] .turn-val { font-size: 20px; font-weight: 600; color: var(--text); }
+  :root[data-skin] .joystick { background: var(--surface-2); border: 0; }
+  :root[data-skin] .joystick.held { box-shadow: 0 0 0 2px var(--accent); }
+  :root[data-skin] .joystick-ring { display: none; }
+  :root[data-skin] .joy-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  :root[data-skin] .joy-lbl { font: 500 15px/1.2 var(--font-ui); color: var(--text-2); }
+  :root[data-skin] .turn-row { display: flex; align-items: center; gap: 12px; }
+  :root[data-skin] .turn-row .round-btn { width: 36px; height: 36px; min-height: 36px !important; color: var(--accent); }
+  :root[data-skin] .move-joy-d { font: 700 30px/1.1 var(--font-ui); }
+  :root[data-skin] .move-joy-d .tiny { font: 400 17px/1 var(--font-ui); color: var(--text-2); }
+  :root[data-skin] .move-note { font: 400 13px/1.3 var(--font-ui); color: var(--text-2); }
+  :root[data-skin] .mv-cancel, :root[data-skin] .mv-done { flex: 1; min-height: 52px; border-radius: 26px; font: 600 18px/1 var(--font-ui); }
+  :root[data-skin] .mv-cancel { background: var(--surface-2); border: 0; color: var(--accent); }
+  :root[data-skin] .mv-done .icon, :root[data-skin] .mv-done svg { display: none; }
   :root[data-skin] .turn-knob { position: absolute; left: calc(50% - 9px); top: calc(50% - 9px); width: 18px; height: 18px; border-radius: 50%; background: var(--accent); }
 }
 
@@ -235,7 +248,10 @@
   :root[data-skin] .combat-step.done { border-top-color: var(--accent); color: var(--text-2); background: none; }
   :root[data-skin] .combat-dice-section { order: 3; }
   :root[data-skin] .combat-dice-box { background: none; border: 0; padding: 0; }
-  :root[data-skin] .combat-dice-box:not(.active-box) > .combat-requirement-bar, :root[data-skin] .combat-dice-box:not(.active-box) > .tiny { display: none; }
+  :root[data-skin] .combat-dice-box:not(.sk-cur) > .combat-requirement-bar, :root[data-skin] .combat-dice-box:not(.sk-cur) > .tiny { display: none; }
+  :root[data-skin] .combat-dice-box.sk-pre, :root[data-skin] .combat-stat-row { display: none; }
+  :root[data-skin] .combat-modal .tray-left { min-height: 36px; border: 0; border-radius: 18px; background: var(--surface-2); color: var(--accent); font-weight: 600; padding: 0 14px; }
+  :root[data-skin] .combat-modal .tray-left.on { background: var(--accent); color: var(--on-fill); }
   :root[data-skin] .combat-requirement-bar { background: none; border: 0; padding: 0; margin: 0; font-size: 16px; justify-content: flex-start; gap: 10px; }
   :root[data-skin] .combat-requirement-bar > span:first-child { display: none; }
   :root[data-skin] .combat-requirement-bar .need { font-size: 20px; font-weight: 700; }
@@ -246,6 +262,8 @@
   :root[data-skin] .combat-actions-dock { order: 4; }
   :root[data-skin] .combat-actions-dock .btn { min-height: 36px; background: none; border: 0; color: var(--accent); font-weight: 600; padding-inline: 0; }
   :root[data-skin] .tray-act { order: 9; }
+  :root[data-skin] .tray .sticky-act.tray-act { border-top: 0; background: var(--surface); }
+  :root[data-skin] .tray .tray-act .btn.primary.big { min-height: 52px; border-radius: 26px; letter-spacing: 0; font: 600 18px/1 var(--font-ui); }
 }
 
 /* Dice faces in the new skins: white tiles, a pass gets an amber ring, a miss goes dark (p1-dice mockup). */
@@ -746,3 +764,26 @@
 @media (prefers-color-scheme: dark) { :root[data-skin="ios"]:not([data-theme="light"]) { --seg-bg: #2C2C2E; --seg-on: #636366; } }
 :root[data-skin="ios"] .seg { background: var(--seg-bg) !important; }
 :root[data-skin="ios"] .seg button.on { background: var(--seg-on) !important; color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+
+/* Attack report (p1-report): a card at the foot of the board instead of the strip under the round pill, the result
+   first in large type, then the four counts */
+:root[data-skin] .atk-report.slate { position: fixed; z-index: 30; top: auto; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); left: 12px; right: 12px; transform: none; width: auto; max-width: 420px; margin: 0 auto; animation: sk-atk-in 0.2s ease-out; }
+:root[data-skin] .atk-report.out { animation: sk-atk-out 0.18s ease-in forwards; }
+@keyframes sk-atk-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes sk-atk-out { to { opacity: 0; transform: translateY(8px); } }
+:root[data-skin] .atk-report .slate-in { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; border-radius: 20px; clip-path: none; background: var(--surface); color: var(--text); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); backdrop-filter: none; }
+:root[data-skin] .atk-report .slate-in::before, :root[data-skin] .atk-report .slate-in::after { display: none; }
+:root[data-skin] .atk-vs { order: 1; }
+:root[data-skin] .atk-foot { order: 2; justify-content: flex-start; margin: 0; }
+:root[data-skin] .atk-stages { order: 3; gap: 8px; margin: 0; }
+:root[data-skin] .atk-who { font: 600 15px/1.2 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text); }
+:root[data-skin] .atk-who.right { color: var(--text-2); }
+:root[data-skin] .atk-arrow { color: var(--text-2); }
+:root[data-skin] .atk-result { justify-content: flex-start; gap: 10px; font: 700 22px/1.1 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text); text-shadow: none; }
+:root[data-skin] .atk-result .num { font: 800 36px/1 var(--font-ui); }
+:root[data-skin] .atk-result.kill .num, :root[data-skin] .atk-result.dead { color: #E5484D; }
+:root[data-skin] .atk-result small { font: 400 15px/1 var(--font-ui); color: var(--text-2); }
+:root[data-skin] .atk-stage { padding: 6px 0; border: 0; border-radius: 10px; background: var(--surface-2); opacity: 0.5; }
+:root[data-skin] .atk-stage.on { opacity: 1; background: var(--surface-2); }
+:root[data-skin] .atk-n { font: 700 18px/1.1 var(--font-ui); color: var(--text); }
+:root[data-skin] .atk-l { font: 500 12px/1.2 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text-2); }
