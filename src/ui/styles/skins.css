@@ -241,3 +241,8 @@
 :root[data-skin] .tray .die.hit, :root[data-skin] .tray .die.wound, :root[data-skin] .tray .die.saved { background: #F2F2F4; color: #1C1C1E; }
 :root[data-skin] .tray .die.crit, :root[data-skin] .tray .die.critWound { background: #F2F2F4; color: #1C1C1E; box-shadow: 0 0 0 3px #F5A623; }
 :root[data-skin] .tray .die.dmg { background: #F2F2F4; color: #B3261E; }
+
+/* Charge roll: the distance as one large figure (p1-charge mockup) */
+:root[data-skin] .big-result { text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 0; font: 500 15px var(--font-ui); color: var(--text-2); }
+:root[data-skin] .big-result > span { order: 2; }
+:root[data-skin] .big-result .big-num { font: 700 48px/1 var(--font-ui); color: var(--good); }
