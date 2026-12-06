@@ -19,7 +19,9 @@ function Seg<T extends string>({ label, value, options, onPick }: { label: strin
   );
 }
 
-const ACCENTS: [Accent, string][] = [['blue', 'Blue'], ['green', 'Green'], ['orange', 'Orange'], ['purple', 'Purple'], ['red', 'Red']];
+const NEXT = import.meta.env.VITE_CHANNEL === 'next';
+
+const ACCENTS:[Accent, string][] = [['blue', 'Blue'], ['green', 'Green'], ['orange', 'Orange'], ['purple', 'Purple'], ['red', 'Red']];
 
 /** Settings: how the app looks and how a battle shows its attacks. The battle menu keeps the battle's own switches too. */
 export function Settings({ onBack }: { onBack: () => void }) {
@@ -60,6 +62,15 @@ export function Settings({ onBack }: { onBack: () => void }) {
           <Toggle label="Tips for a first battle" on={!coach.off} onFlip={(v) => { const c = { ...coach, off: !v }; setCoach(c); saveCoach(c); }} />
           <Toggle label="Sound" on={sound} onFlip={(v) => { setSound(v); setSoundOn(v); }} />
         </section>
+        {NEXT && (
+          <>
+            <h2 className="set-head">Version</h2>
+            <section className="set-group" aria-label="Version">
+              {/* the new version is served at /next/ beside the old one (deploy.yml); both share this device's saves */}
+              <a className="set-row set-link" href="../">New version (preview). Open the old version</a>
+            </section>
+          </>
+        )}
       </main>
     </div>
   );
