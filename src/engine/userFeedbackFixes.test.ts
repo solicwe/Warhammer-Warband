@@ -9,6 +9,16 @@ import { secondaryDead } from './secondaries';
 import { embarkCheck, parseTransport } from './army';
 import type { GameState, ModelState, StratagemData, WeaponProfileData, FactionData, ArmyList } from './types';
 
+
+/** The battle screen is GameScreen.tsx plus src/ui/battle (hook, shared helpers, one file per sheet). */
+function readBattleSource(): string {
+  const files = ['src/ui/GameScreen.tsx'];
+  for (const dir of ['src/ui/battle', 'src/ui/battle/panels']) {
+    for (const f of fs.readdirSync(dir)) if (f.endsWith('.tsx') || f.endsWith('.ts')) files.push(dir + '/' + f);
+  }
+  return files.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+}
+
 describe('User Feedback Fixes Verification', () => {
   it('Beast keyword allows passing through dense walls', () => {
     const beastModel = {
@@ -194,7 +204,7 @@ describe('User Feedback Fixes Verification', () => {
   });
 
   it('candidate cards and unit pills explicitly display equipped enhancements to tell duplicate units apart', () => {
-    const gameScreenTsx = fs.readFileSync('src/ui/GameScreen.tsx', 'utf8');
+    const gameScreenTsx = readBattleSource();
     const stratUseTsx = fs.readFileSync('src/ui/StratUse.tsx', 'utf8');
 
     // Risen Rubricae candidate cards display sub.enh, icon, No Enhancement fallback, and Bearer badge
@@ -215,7 +225,7 @@ describe('User Feedback Fixes Verification', () => {
 
   it('Risen Rubricae automatically hides when all selected units are placed on the board, and prevents toggling deployed units', async () => {
     const { toggleRisenRubricae } = await import('../factions/thousandSons');
-    const gameScreenTsx = fs.readFileSync('src/ui/GameScreen.tsx', 'utf8');
+    const gameScreenTsx = readBattleSource();
 
     // UI hides the card when all selected units are placed on the board
     expect(gameScreenTsx).toContain("sel.length > 0 && sel.every((c) => c.unit.status === 'board')");
@@ -247,7 +257,7 @@ describe('User Feedback Fixes Verification', () => {
 
   it('Ability bar and disabled buttons use semantic theme variables for high contrast in light mode', () => {
     const css = readStyles();
-    const gameScreenTsx = fs.readFileSync('src/ui/GameScreen.tsx', 'utf8');
+    const gameScreenTsx = readBattleSource();
 
     // .ab-bar uses var(--surface-2) instead of hardcoded dark rgba
     expect(css).toContain('.ab-bar { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1.5px solid var(--line-2); border-radius: 8px; background: var(--surface-2);');
