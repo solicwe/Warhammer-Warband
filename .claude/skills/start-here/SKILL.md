@@ -151,7 +151,7 @@ Made in conversation, so they are not all visible in the code. A change that wou
 - **Terrain footprints stay where the layout traces them**: plates traced touching stay touching (a ruin and its
   small plate are one piece on the real table); never pull them apart.
 - **Small solid blocks are boxes, never an L**: every small traced outline (plain, stepped or cross-shaped, 1.5" to
-  5" a side) is the piece's sealed `box`, drawn as a green block.
+  5" a side) is the piece's sealed `box`, drawn as a solid block (stone-coloured per mat since 6 Dec 2026, owner: walls as the mockup).
 - **Big games must not freeze**: the bot's quick planning on big boards and the worker fallback stay.
 - **The bot plans by counts, not by the clock** (20 Nov 2026): a move weighs at most 7 aims (5 on a big board), an arrival 3 spots, so the same game gives the same moves on any machine. Only the app's look-ahead keeps a time budget.
 - **Tabletop companion scores from one ledger, saved, plain** (owner, 1 Dec 2026): VP are entries with the Mission Deck limits applied (never a typed total), the Primary rows come from the mission data the engine uses, the match is saved after every change and resumes from Home, and the look is flat list rows (the "Tabletop Battle" app style), not gradient cards.

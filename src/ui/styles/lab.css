@@ -87,3 +87,5 @@
 .lab .chip-pick:not(.on) { background: var(--surface); }
 .lab-armylist-text { align-items: flex-start; text-align: left; }
 @media (min-width: 1000px) { .lab-units { max-height: none; } }
+/* the weapons under an attacker's name: two lines, then cut */
+.lab .lab-units .tt2-srow-text small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

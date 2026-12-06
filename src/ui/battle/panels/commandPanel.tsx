@@ -15,10 +15,39 @@ export function commandPanel(g: Battle) {
   const { s, act, bots, setSel, selUnit, orderOfficerId, setOrderOfficerId, orderTargetId, setOrderTargetId, setDraft, setCheck, setStratPick, setActPick, setMode, flash, U, setTape, abilityBar, detPanel, phaseSteps } = g;
     const tests = s.shockTests;
     const pending = tests.filter((t) => t.passed === null);
+    // tests still to roll come first: the phase cannot end before them, so a player sees the Roll buttons without scrolling
+    const shock = (
+      <>
+        <div className="sec-head"><b>Battle-shock tests</b><span>{tests.length === 0 ? 'none needed' : pending.length ? `${pending.length} to roll` : 'all rolled'}</span></div>
+        {tests.map((t) => {
+          const u = U(t.unitId);
+          const ib = canUseStratagem(s, u.owner, 'insane-bravery', u);
+          return (
+            <div key={t.unitId} className="row card shock-row">
+              <div className="grow small"><b>{u.name}</b><div className="tiny muted">{u.battleShocked ? 'Battle-shocked' : 'Below Half-strength'} · needs 2D6 ≥ {bestLd(u, s)}</div></div>
+              {t.passed === null ? (
+                <>
+                  <button className="btn small" disabled={!!ib} onClick={() => act((g) => rollBattleShock(g, u.id, true))}>Insane Bravery 1CP</button>
+                  <button className="btn small primary" onClick={() => act((g) => rollBattleShock(g, u.id))}>Roll</button>
+                </>
+              ) : (
+                <>
+                  <span className={t.passed ? 'p0' : 'err'}>{t.auto ? 'Passed (Insane Bravery)' : `${t.result} ${t.passed ? 'Passed' : 'Battle-shocked!'}`}</span>
+                  {t.passed === false && !t.auto && !t.rerolled && !canUseStratagem(s, u.owner, 'command-reroll') && (
+                    <button className="btn small" onClick={() => { const e = act((g) => rerollBattleShock(g, u.id)); if (e) flash(e); }}>Command Re-roll 1CP</button>
+                  )}
+                </>
+              )}
+            </div>
+          );
+        })}
+      </>
+    );
     return (
       <>
         <div className="sheet-head"><span className="grow sheet-title"><b>Command phase</b><span>{bots.includes(s.active) ? `${pName(s, s.active)}, ` : ''}both players gain 1CP, {s.active === 0 || bots.includes(1) ? 'you have' : `${pName(s, s.active)} has`} {s.players[s.active].cp}CP</span></span></div>
         {phaseSteps()}
+        {pending.length > 0 && shock}
         {selUnit && hasDeathstrikeMissile(selUnit) && selUnit.owner === s.active && (
           <div className="card opt-card">
             <div className="opt-head">
@@ -241,30 +270,10 @@ export function commandPanel(g: Battle) {
           );
         })()}
         {detPanel(s.active)}
-        <div className="sec-head"><b>Battle-shock tests</b><span>{tests.length === 0 ? 'none needed' : pending.length ? `${pending.length} to roll` : 'all rolled'}</span></div>
-        {tests.map((t) => {
-          const u = U(t.unitId);
-          const ib = canUseStratagem(s, u.owner, 'insane-bravery', u);
-          return (
-            <div key={t.unitId} className="row card shock-row">
-              <div className="grow small"><b>{u.name}</b><div className="tiny muted">{u.battleShocked ? 'Battle-shocked' : 'Below Half-strength'} · needs 2D6 ≥ {bestLd(u, s)}</div></div>
-              {t.passed === null ? (
-                <>
-                  <button className="btn small" disabled={!!ib} onClick={() => act((g) => rollBattleShock(g, u.id, true))}>Insane Bravery 1CP</button>
-                  <button className="btn small primary" onClick={() => act((g) => rollBattleShock(g, u.id))}>Roll</button>
-                </>
-              ) : (
-                <>
-                  <span className={t.passed ? 'p0' : 'err'}>{t.auto ? 'Passed (Insane Bravery)' : `${t.result} ${t.passed ? 'Passed' : 'Battle-shocked!'}`}</span>
-                  {t.passed === false && !t.auto && !t.rerolled && !canUseStratagem(s, u.owner, 'command-reroll') && (
-                    <button className="btn small" onClick={() => { const e = act((g) => rerollBattleShock(g, u.id)); if (e) flash(e); }}>Command Re-roll 1CP</button>
-                  )}
-                </>
-              )}
-            </div>
-          );
-        })}
-        <div className="sticky-act"><button className="btn primary big wide" disabled={pending.length > 0} onClick={() => {
+        {!pending.length && shock}
+        <div className="sticky-act"><button className="btn primary big wide" onClick={() => {
+          // tests still to roll: one tap rolls them all (Insane Bravery stays a button on each row)
+          if (pending.length) { act((g) => { for (const t of pending) rollBattleShock(g, t.unitId); }); return; }
           setSel(null);
           setMode(null);
           setDraft(null);
@@ -274,7 +283,7 @@ export function commandPanel(g: Battle) {
           setTape({ on: false });
           play('turn');
           act((g) => endPhase(g));
-        }}>{pending.length ? `Roll the Battle-shock tests first (${pending.length})` : 'To Movement'}</button></div>
+        }}>{pending.length ? `Roll the Battle-shock tests (${pending.length})` : 'To Movement'}</button></div>
       </>
     );
 }

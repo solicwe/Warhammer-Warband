@@ -339,6 +339,8 @@ The owner: "like a real tabletop, a pretty map, not empty; or let me choose the 
 - **walls and boxes as `buildTerrain` builds them**, not as the raw layout traces them (owner, with a screenshot of a
   stepped ruin: "make this a square box"): walls in stone colours per mat, boxes drawn as `Board.tsx` draws `t.box`
   (shadow, block, ribs, lit rim);
+  built (6 Dec 2026): `STONE` in `Board.tsx` gives the walls, boxes and low obstacles one stone colour set per mat
+  (they were green walls and orange obstacles);
 - 40 mm objective tokens; a soft shadow under each model token; the table edge dark.
 
 Settings > Map opens the picker (`map` mockup) and sets the map for every battle; **Ash wastes is the default**
