@@ -66,7 +66,9 @@ export function getStoredSkin(): Skin {
     const v = localStorage.getItem(SKIN_KEY);
     if (v === 'classic' || v === 'ios' || v === 'android') return v;
   } catch { /* no storage */ }
-  return 'classic';
+  // nothing chosen yet: the skin of the device (owner, 6 Dec 2026: the new version opens in the new look; Classic
+  // stays in Settings, and the old version keeps it as its only look)
+  return typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent) ? 'android' : 'ios';
 }
 
 export function applySkin(skin: Skin) {

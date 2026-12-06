@@ -70,6 +70,7 @@
 .settings .set-head-row .set-value { margin-right: 4px; }
 .settings .set-row { padding: 8px 0; }
 .settings .set-row + .set-row, .settings .set-row + .set-line, .settings .set-line + .set-line { border-top: 1px solid var(--line); }
+.settings .set-link { display: flex; align-items: center; min-height: 44px; color: var(--accent); text-decoration: none; }
 .set-line { position: relative; display: flex; align-items: center; gap: 8px; min-height: 52px; font-size: 16px; color: var(--text); }
 .set-value { font-size: 16px; color: var(--text-3); }
 .set-select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
