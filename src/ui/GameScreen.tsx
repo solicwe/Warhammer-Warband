@@ -3468,7 +3468,19 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
       return (
         <>
           <div className="big-result"><span>Charge roll:</span> <b className="big-num">{roll}"</b></div>
-          {mode.targets.map((t) => <div key={t}>{unitCard(U(t))}</div>)}
+          {mode.targets.map((t) => <div key={t} className="charge-picked">{unitCard(U(t))}</div>)}
+          {chargeOpts.length > 0 && (
+            <div className="charge-list" role="group" aria-label="Enemy units in reach">
+              <div className="charge-list-head">Enemy units in reach</div>
+              {chargeOpts.map((id) => (
+                <button key={id} className={`charge-row ${mode.targets.includes(id) ? 'on' : ''}`} aria-pressed={mode.targets.includes(id)} onClick={() => onTapUnit(id)}>
+                  <span className="charge-radio" />
+                  <b>{U(id).name}</b>
+                  <span className="charge-gap">{unitDistance(modeUnit, U(id)).toFixed(1)}" to base</span>
+                </button>
+              ))}
+            </div>
+          )}
           {!chargeOpts.length && <div className="small">No target within the rolled distance: the charge fails{nearest !== undefined ? ` · nearest enemy ${nearest.toFixed(1)}" away; need ${nearest.toFixed(1)}" to touch bases` : ''}</div>}
           {mode.targets.length > 0 && moveControls('charge', () => confirmMove('charge', finish), <button className="btn small" onClick={() => {
             const add = autoApproach(s, modeUnit, mode.targets.map(U), roll);

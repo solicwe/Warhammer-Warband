@@ -243,6 +243,16 @@
 :root[data-skin] .tray .die.dmg { background: #F2F2F4; color: #B3261E; }
 
 /* Charge roll: the distance as one large figure (p1-charge mockup) */
-:root[data-skin] .big-result { text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 0; font: 500 15px var(--font-ui); color: var(--text-2); }
+:root[data-skin] .big-result { text-align: left; display: flex; align-items: baseline; gap: 12px; font: 500 15px var(--font-ui); color: var(--text-2); }
 :root[data-skin] .big-result > span { order: 2; }
-:root[data-skin] .big-result .big-num { font: 700 48px/1 var(--font-ui); color: var(--good); }
+:root[data-skin] .big-result { padding: 0; }
+:root[data-skin] .big-result .big-num { font: 700 40px/1 var(--font-ui); color: var(--good); }
+
+/* Charge: enemy units in reach as a list with a radio (p1-charge mockup); Classic taps the board only */
+:root[data-skin] .charge-list { display: block; background: var(--surface-2); border-radius: 12px; padding: 4px 14px; margin: 8px 0; }
+:root[data-skin] .charge-list-head { color: var(--text-2); font-size: 13px; padding: 8px 0 2px; }
+:root[data-skin] .charge-row { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 4px 0; min-height: 44px; color: var(--text); font-size: 16px; text-align: left; }
+:root[data-skin] .charge-radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--text-3); flex: none; }
+:root[data-skin] .charge-row.on .charge-radio { border-color: var(--accent); box-shadow: inset 0 0 0 4px var(--surface-2), inset 0 0 0 10px var(--accent); }
+:root[data-skin] .charge-gap { margin-left: auto; color: var(--good); font-size: 14px; }
+:root[data-skin] .charge-picked { display: none; }
