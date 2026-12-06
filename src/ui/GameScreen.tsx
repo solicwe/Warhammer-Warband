@@ -142,6 +142,27 @@ export function GameScreen(props: GameScreenProps) {
     onWatchReplay,
     replay,
   } = g;
+  /** Idle: the bot plays both sides until the player takes over again (a tool in Classic, in the menu in the new skins). */
+  const toggleIdle = () => {
+              const next = !autoPlay;
+              if (next) {
+                setSpeed(2);
+                setRush(true);
+                act((g) => {
+                  g.idleBots = g.bots ?? (g.botPlayer != null ? [g.botPlayer] : []);
+                  g.bots = [0, 1];
+                  if (g.phase === 'deploy') {
+                    g.autoDeploy = [0, 1];
+                    g.deployAllOnField = [0, 1];
+                  }
+                });
+                flash('Idle: AI bot takes over');
+              } else {
+                setRush(false);
+                act((g) => { g.bots = g.idleBots; delete g.idleBots; });
+                flash('Idle off: your turn to play');
+              }
+  };
   return (
     <div
       className={`game ${(reporting || rolling) && actingBot === null ? 'telling' : ''}`}
@@ -161,8 +182,10 @@ export function GameScreen(props: GameScreenProps) {
           <button className="icon-btn" onClick={() => setShowMenu(true)} aria-label="Menu"><Icon name="menu" size={24} /></button>
           <SideScore s={s} p={0} label={sideLabel(0)} onOpen={() => { setCardSide(0); setShowCards(true); }} />
           <div className="round-box" aria-label="Battle status">
-            <span className="rb-round">{s.phase === 'deploy' ? 'Deployment' : s.phase === 'scouts' ? 'Pre-battle' : `Round ${s.round}/${Math.max(s.round, lastRound(s))}`}</span>
-            <span className={`rb-turn ${s.active ? 'p1' : 'p0'}`}>{turnText}</span>
+            <span className="rb-round sk-only">{s.phase === 'deploy' ? 'Deployment' : s.phase === 'scouts' ? 'Pre-battle' : `Round ${s.round}${PHASE_TH[s.phase] ? `, ${PHASE_TH[s.phase][0]}${PHASE_TH[s.phase].slice(1).toLowerCase()}` : ''}`}</span>
+            <span className="rb-turn sk-only">{spectate ? turnText : bots.includes(s.active) ? `${s.players[s.active].name}'s turn` : 'Your turn'}</span>
+            <span className="rb-round cl-only">{s.phase === 'deploy' ? 'Deployment' : s.phase === 'scouts' ? 'Pre-battle' : `Round ${s.round}/${Math.max(s.round, lastRound(s))}`}</span>
+            <span className={`rb-turn cl-only ${s.active ? 'p1' : 'p0'}`}>{turnText}</span>
           </div>
           <SideScore s={s} p={1} label={sideLabel(1)} onOpen={() => { setCardSide(1); setShowCards(true); }} />
           {/* iPhone and Android skins: one pill with both scores (the two side scores above are hidden there) */}
@@ -170,37 +193,22 @@ export function GameScreen(props: GameScreenProps) {
             <i className="sp-dot s0" aria-hidden="true" /><b className="num">{s.players[0].vp + s.players[0].secVp}</b><span aria-hidden="true">:</span><b className="num">{s.players[1].vp + s.players[1].secVp}</b><i className="sp-dot s1" aria-hidden="true" />
           </button>
           {/* the tools stay together: when the bar is too narrow they take a second row instead of going off screen */}
-          <div className="tb-tools">
+          <div className={`tb-tools ${mode && mode.k !== 'move' ? 'tb-busy' : ''}`}>
+          <button className="tb-tool sk-only cp-tool" onClick={() => openStrats()} aria-label={`Stratagems, ${s.players[me].cp} Command points`}>
+            <span className="tb-ico"><Icon name="zap" size={20} /></span>
+            <span className="tb-lbl">{s.players[me].cp} CP</span>
+          </button>
           <button className="tb-tool" onClick={() => { setCardSide(null); setShowCards(true); }} aria-label="Mission cards">
             <span className="tb-ico"><Icon name="cards" size={20} />{s.players[me].secActive.length > 0 && <i className="tb-badge">{s.players[me].secActive.length}</i>}</span>
             <span className="tb-lbl">Mission</span>
           </button>
-          <button className="tb-tool" onClick={() => openStrats()} aria-label="Stratagems">
+          <button className="tb-tool cl-only" onClick={() => openStrats()} aria-label="Stratagems">
             <span className="tb-ico"><Icon name="strat" size={20} /></span>
             <span className="tb-lbl">Strat</span>
           </button>
           <button
-            className={`tb-tool idle-btn ${autoPlay ? 'active' : ''}`}
-            onClick={() => {
-              const next = !autoPlay;
-              if (next) {
-                setSpeed(2);
-                setRush(true);
-                act((g) => {
-                  g.idleBots = g.bots ?? (g.botPlayer != null ? [g.botPlayer] : []);
-                  g.bots = [0, 1];
-                  if (g.phase === 'deploy') {
-                    g.autoDeploy = [0, 1];
-                    g.deployAllOnField = [0, 1];
-                  }
-                });
-                flash('Idle: AI bot takes over');
-              } else {
-                setRush(false);
-                act((g) => { g.bots = g.idleBots; delete g.idleBots; });
-                flash('Idle off: your turn to play');
-              }
-            }}
+            className={`tb-tool idle-btn cl-only ${autoPlay ? 'active' : ''}`}
+            onClick={toggleIdle}
             aria-label="Toggle Idle Auto-Play"
             title="Toggle Autonomous Idle Mode"
             style={autoPlay ? { color: '#4ade80' } : undefined}
@@ -208,9 +216,17 @@ export function GameScreen(props: GameScreenProps) {
             <span className="tb-ico"><Icon name="bot" size={20} /></span>
             <span className="tb-lbl">{autoPlay ? 'Idle on' : 'Idle'}</span>
           </button>
+          <button className="tb-tool sk-only" disabled={!canUndo} onClick={() => { undo(); setMode(null); flash('Undone one step'); }} aria-label="Undo action">
+            <span className="tb-ico"><Icon name="undo" size={20} /></span>
+            <span className="tb-lbl">Undo</span>
+          </button>
+          <button className="tb-tool sk-only" onClick={() => setShowMenu(true)} aria-label="More: menu, Idle, settings">
+            <span className="tb-ico"><Icon name="more" size={20} /></span>
+            <span className="tb-lbl">More</span>
+          </button>
           {canUndo && (
             <button
-              className="tb-tool undo-tool"
+              className="tb-tool undo-tool cl-only"
               onClick={() => { undo(); setMode(null); flash('Undone one step'); }}
               aria-label="Undo action"
               title="Undo last action (Ctrl+Z)"
@@ -629,6 +645,9 @@ export function GameScreen(props: GameScreenProps) {
             <div className="menu-grid">
               <button className="menu-item" disabled={!canUndo} onClick={() => { undo(); setMode(null); setShowMenu(false); flash('Undone one step'); }}>
                 <Icon name="undo" size={22} /><span><b>Undo</b><small>Take back the last step{typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches ? ' · Ctrl+Z' : ''}</small></span>
+              </button>
+              <button className="menu-item sk-only" onClick={() => { setShowMenu(false); toggleIdle(); }}>
+                <Icon name="bot" size={22} /><span><b>{autoPlay ? 'Idle on' : 'Idle'}</b><small>{autoPlay ? 'Take the game back' : 'The bot plays on for you'}</small></span>
               </button>
               <button className="menu-item" onClick={() => { setShowMenu(false); setTape({ on: true }); }}>
                 <Icon name="ruler" size={22} /><span><b>Tape measure</b><small>Distance and line of sight</small></span>

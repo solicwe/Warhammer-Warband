@@ -457,10 +457,15 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   // ending a phase where nothing was done needs a second tap (protects against mis-taps)
   const [armed, setArmed] = useState<string | null>(null);
   useEffect(() => { if (!armed) return; const tm = window.setTimeout(() => setArmed(null), 3500); return () => window.clearTimeout(tm); }, [armed]);
+  const STEPS = [['command', 'Command'], ['movement', 'Move'], ['shooting', 'Shoot'], ['charge', 'Charge'], ['fight', 'Fight']] as const;
   /** The phase's way out: what is left undone shows under it, and ending with nothing done asks once more. */
   const endButton = (key: string, label: string, idle: boolean, why: string, note?: string) => {
     return (
       <div className="sticky-act">
+        {/* iPhone / Android: the phase stepper sits right above the way out (p1-battle mockup) */}
+        <div className="phase-steps sk-only" aria-label="Phases">
+          {STEPS.map(([ph, name], i) => <span key={ph} className={s.phase === ph ? 'on' : i < STEPS.findIndex(([x]) => x === s.phase) ? 'done' : ''}>{name}</span>)}
+        </div>
         <button
           className={`btn primary big wide end-btn ${armed === key ? 'armed' : ''}`}
           onClick={() => {
@@ -477,8 +482,9 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
               act((g) => { if (g.phase === 'movement') autoEndMovement(g, g.active); endPhase(g); });
             }}
           >
-            <span className="end-l">{armed === key ? `Confirm ${label}?` : label} <Icon name="next" /></span>
-            {note && armed !== key && <span className="end-note">{note}</span>}
+            <span className="end-l cl-only">{armed === key ? `Confirm ${label}?` : label} <Icon name="next" /></span>
+            {note && armed !== key && <span className="end-note cl-only">{note}</span>}
+            <span className="end-l sk-only">{armed === key ? `Confirm: ${label.toLowerCase()}?` : label[0] + label.slice(1).toLowerCase()}{note && armed !== key && <small>{note.split(' · ')[0]}</small>}</span>
           </button>
       </div>
     );
@@ -1391,7 +1397,12 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     return (
       <div className="row unit-card" style={{ flexWrap: 'nowrap', gap: 10 }}>
         <Portrait kind={unitToken(u)} owner={u.owner} character={u.models.some((x) => x.isCharacter && !x.dead)} size={40} datasheet={unitPortraitDatasheet(u)} fallback={[lead.name && lead.name !== lead.source ? modelPortraitKey(lead.source, lead.name) : lead.source, lead.source]} />
-        <div className="grow">
+        <button type="button" className="grow uc-head sk-only" onClick={() => setSheet(u.id)} aria-label={`${u.name}: datasheet`}>
+          <b>{u.name}</b>
+          <span>{alive(u).length} {alive(u).length === 1 ? 'model' : 'models'}, {alive(u).reduce((n, x) => n + x.wounds, 0)} wounds, Move {m.profile.M !== undefined && m.profile.M !== null ? m.profile.M + unitFlags(s, u).move : '-'}"{u.enhancements.length ? `, ${u.enhancements.map((e) => e.name).join(', ')}` : ''}</span>
+          {flags.length > 0 && <span className="uc-flags">{flags.join(' · ')}</span>}
+        </button>
+        <div className="grow cl-only">
           <div style={{ fontWeight: 700, color: getPlayerFactionTheme(s, u.owner).primary }}>{u.name} <span className="muted tiny">{alive(u).length}/{u.startingStrength}</span></div>
           {u.enhancements.length > 0 && (
             <div className="tiny" style={{ color: '#eab308', fontWeight: 600, marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -1446,9 +1457,10 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
             );
           })()}
         </div>
+        <button type="button" className="round-btn uc-close sk-only" aria-label="Close" onClick={(e) => { e.stopPropagation(); setSel(null); setMode(null); }}><Icon name="close" size={18} /></button>
         <button
           type="button"
-          className="icon-btn"
+          className="icon-btn cl-only"
           aria-label="View Datasheet"
           title="View Datasheet"
           style={{ padding: '6px 8px', alignSelf: 'center', color: 'var(--text-2)', fontSize: '18px', fontWeight: 700 }}

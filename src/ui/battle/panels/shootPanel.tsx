@@ -185,21 +185,103 @@ export function shootPanel(g: Battle) {
               )}
             </div>
           )}
-          <div className="small"><b>{modeUnit.name}</b> <span className="muted">· {mode.smode === 'snap' ? 'Snap Shooting' : mode.smode === 'normal' || mode.smode === 'assault' ? 'Shoot' : mode.smode === 'closeQuarters' ? 'Close-quarters' : mode.smode}{mode.target ? <> <Icon name="target" size={14} /> {U(mode.target).name}</> : targets.length ? ` · tap a target (${targets.length} in reach)` : ' · no enemy in range and sight'}</span></div>
-          {mode.target && unitCard(U(mode.target))}
+          {!mode.target && <div className="sheet-head sk-only">
+            <Portrait kind={unitToken(modeUnit)} owner={modeUnit.owner} character={modeUnit.models.some((x) => x.isCharacter && !x.dead)} size={44} datasheet={unitPortraitDatasheet(modeUnit)} fallback={unitLeadModel(modeUnit)?.source} />
+            <span className="grow sheet-title"><b>{modeUnit.name}</b><span>{mode.overwatch ? 'Overwatch' : mode.smode === 'snap' ? 'Snap Shooting' : mode.smode === 'closeQuarters' ? 'Close-quarters' : 'Shooting'}{mode.target ? `, at ${U(mode.target).name}` : ''}</span></span>
+            <button type="button" className="round-btn uc-close" aria-label="Close" onClick={() => setMode(null)}><Icon name="close" size={16} /></button>
+          </div>}
+          <div className="small cl-only"><b>{modeUnit.name}</b> <span className="muted">· {mode.smode === 'snap' ? 'Snap Shooting' : mode.smode === 'normal' || mode.smode === 'assault' ? 'Shoot' : mode.smode === 'closeQuarters' ? 'Close-quarters' : mode.smode}{mode.target ? <> <Icon name="target" size={14} /> {U(mode.target).name}</> : targets.length ? ` · tap a target (${targets.length} in reach)` : ' · no enemy in range and sight'}</span></div>
+          {mode.target && <div className="cl-only">{unitCard(U(mode.target))}</div>}
+          {mode.target && (() => {
+            // the iPhone / Android sheet (p1-weapons): the target, its numbers, one switch per weapon
+            const T = U(mode.target);
+            const dm = alive(T)[0];
+            const inv = dm ? effectiveInSv(s, T, dm, true, false, modeUnit) : null;
+            const pools = res && !res.error ? res.pools : [];
+            const names = mode.overwatch ? [...new Set(pools.map((p) => p.weapon))] : remaining;
+            return (
+              <div className="sk-only wpn-sheet">
+                <div className="sheet-head">
+                  <Portrait kind={unitToken(T)} owner={T.owner} character={T.models.some((x) => x.isCharacter && !x.dead)} size={44} datasheet={unitPortraitDatasheet(T)} fallback={unitLeadModel(T)?.source} />
+                  <span className="grow sheet-title"><b>{T.name}</b><span>Target, {unitDistance(modeUnit, T).toFixed(1)}" away</span></span>
+                  <button type="button" className="round-btn uc-close" aria-label="Close" onClick={() => setMode(null)}><Icon name="close" size={16} /></button>
+                </div>
+                {dm && (
+                  <div className="stat-tiles">
+                    <span><small>T</small><b>{dm.profile.T}</b></span>
+                    <span><small>Sv</small><b>{dm.profile.Sv}+</b></span>
+                    {inv !== null && <span><small>Inv</small><b>{inv}++</b></span>}
+                    <span><small>W</small><b>{dm.profile.W}</b></span>
+                    <span><small>Models</small><b>{alive(T).length}</b></span>
+                  </div>
+                )}
+                {hasCQ && (
+                  <div className="seg wpn-cq" role="group" aria-label="Fire mode">
+                    <button type="button" className={mode.useCQ ? '' : 'on'} aria-pressed={!mode.useCQ} onClick={() => setModeRaw({ ...mode, useCQ: false })}>Standard weapons</button>
+                    <button type="button" className={mode.useCQ ? 'on' : ''} aria-pressed={!!mode.useCQ} onClick={() => setModeRaw({ ...mode, useCQ: true })}>Pistols</button>
+                  </div>
+                )}
+                <div className="wpn-list">
+                  {names.map((n) => {
+                    const ps = pools.filter((p) => p.weapon === n);
+                    const can = mode.overwatch || activeRemaining.includes(n);
+                    const off = (mode.skip ?? []).includes(n);
+                    const p = ps[0];
+                    const models = ps.reduce((a, x) => a + x.models, 0);
+                    const w = multiMap.get(n);
+                    const save = p && dm ? Math.min(dm.profile.Sv - p.ap, inv ?? 7) : null;
+                    return (
+                      <div key={n} className={`wpn-row ${can && !off ? '' : 'off'}`}>
+                        <div className="wpn-line">
+                          {!mode.overwatch && activeRemaining.length > 1 && can
+                            ? <button type="button" className={`switch ${off ? '' : 'on'}`} role="switch" aria-checked={!off} aria-label={n} onClick={() => setModeRaw({ ...mode, skip: off ? (mode.skip ?? []).filter((x) => x !== n) : [...(mode.skip ?? []), n] })}><i /></button>
+                            : <span className={`wpn-dot ${can && p ? 'on' : ''}`} aria-hidden="true" />}
+                          <span className="grow wpn-name"><b>{n}{models ? <small> x{models}</small> : null}</b>
+                            <span>{!can ? (cqWeapons.has(n) ? 'Pistol, not with the other weapons' : 'Not in this fire mode') : off ? 'Not firing' : p ? attacksText(ps).replace(/^A (.*)$/, '$1 attacks') : 'Out of range or sight'}</span></span>
+                        </div>
+                        {w && can && !off && (
+                          <div className="seg" role="group" aria-label={`${n} profile`}>
+                            {w.profiles.map((pr, i) => (
+                              <button key={pr.name} type="button" className={(mode.profile?.[n] ?? 0) === i ? 'on' : ''} onClick={() => setModeRaw({ ...mode, profile: { ...mode.profile, [n]: i } })}>{pr.name.replace(n, '').replace(/^\s*[-–]\s*/, '') || pr.name}</button>
+                            ))}
+                          </div>
+                        )}
+                        {p && !off && (
+                          <div className="wpn-chips">
+                            <span>Hit <b>{p.autoHit ? 'auto' : p.hitOn6Only ? '6' : `${p.skill}+`}</b></span>
+                            <span>Wound <b>{p.woundNeed}+</b></span>
+                            {save !== null && <span>Save <b>{save > 6 ? 'none' : `${save}+`}</b></span>}
+                            <span>Damage <b>{p.damage}</b></span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
           {!mode.target && shootTargets.length > 0 && (
             <div className="pick-list" role="group" aria-label="Targets in range">
-              <div className="pick-list-head">Pick a target</div>
-              {shootTargets.map((id) => (
-                <button key={id} className="pick-row" onClick={() => onTapUnit(id)}>
-                  <b>{U(id).name}</b>
-                  <span className="pick-gap">{unitDistance(modeUnit, U(id)).toFixed(1)}" away</span>
-                  <span className="pick-chev" aria-hidden="true" />
-                </button>
-              ))}
+              <div className="pick-list-head">Pick a target<span className="sk-only pick-count">{shootTargets.length} in range</span></div>
+              {shootTargets.map((id) => {
+                const t = U(id);
+                const d = unitDistance(modeUnit, t);
+                const n = alive(t).length;
+                return (
+                  <button key={id} className="pick-row" onClick={() => onTapUnit(id)}>
+                    <span className="sk-only pick-pic"><Portrait kind={unitToken(t)} owner={t.owner} character={t.models.some((x) => x.isCharacter && !x.dead)} size={44} datasheet={unitPortraitDatasheet(t)} fallback={unitLeadModel(t)?.source} /></span>
+                    <b className="cl-only">{t.name}</b>
+                    <span className="cl-only pick-gap">{d.toFixed(1)}" away</span>
+                    <span className="sk-only grow pick-text"><b>{t.name}</b><span>{n} {n === 1 ? 'model' : 'models'}, {d.toFixed(1)}" away</span></span>
+                    <span className="pick-chev" aria-hidden="true" />
+                  </button>
+                );
+              })}
             </div>
           )}
-          <div className={mode.target ? '' : 'fire-early'}>
+          {!mode.target && shootTargets.length > 0 && <div className="list-note sk-only">Or tap a ringed unit on the map.</div>}
+          <div className={mode.target ? 'cl-only' : 'fire-early'}>
           <WeaponFireModePanel
             hasCQ={hasCQ}
             smode={mode.smode}
@@ -219,7 +301,7 @@ export function shootPanel(g: Battle) {
           />
           </div>
           {!mode.overwatch && activeRemaining.length > 1 && (
-            <div className="row wrap" style={{ alignItems: 'center', gap: '0.4rem', margin: '0.35rem 0' }}>
+            <div className="row wrap cl-only" style={{ alignItems: 'center', gap: '0.4rem', margin: '0.35rem 0' }}>
               <span className="label" style={{ fontSize: '0.78rem', color: 'var(--text-2)', fontWeight: 600 }}>Weapons shooting this target:</span>
               {activeRemaining.map((n) => {
                 const off = (mode.skip ?? []).includes(n);
@@ -303,16 +385,16 @@ export function shootPanel(g: Battle) {
                     )}
                   </div>
                 )}
-                {rows}
+                <div className="cl-only">{rows}</div>
                 <div className="expect"><b className="num">≈ {slain < 0.95 ? slain.toFixed(1) : Math.round(slain)}</b> of {alive(T).length} {alive(T).length === 1 ? 'model' : 'models'} slain on average <span className="muted">({total.toFixed(1)} wounds through the saves)</span></div>
               </div>
             );
           })()}
           {res && !res.error && res.notes.map((n) => <div key={n} className="err">{n}</div>)}
           <div className="row">
-            <button className="btn" onClick={() => setMode(null)}>Cancel</button>
-            {mode.target && <button className="btn" onClick={() => setSheet(mode.target!)}>Datasheet</button>}
-            <button className="btn primary grow" data-coach="fire" disabled={!res || !res.pools.length} onClick={() => {
+            <button className="btn cl-only" onClick={() => setMode(null)}>Cancel</button>
+            {mode.target && <button className="btn cl-only" onClick={() => setSheet(mode.target!)}>Datasheet</button>}
+            <button className="btn primary grow fire-btn" data-coach="fire" disabled={!res || !res.pools.length} onClick={() => {
               const skip = fastShooting || bots.includes(modeUnit.owner);
               act((g) => {
                 const gu = unitById(g, modeUnit.id);
@@ -324,7 +406,7 @@ export function shootPanel(g: Battle) {
               // the unit has shot: its buttons go away so the board (and the shot) can be seen
               setMode(null);
               if (skip) setSel(null);
-            }}>Shoot!{mode.overwatch ? ' (1CP)' : ''}</button>
+            }}><span className="cl-only">Shoot!</span><span className="sk-only">Fire</span>{mode.overwatch ? ' (1CP)' : ''}{res && !res.error && res.pools.length > 0 && <small className="sk-only">{attacksText(res.pools).replace(/^A (.*)$/, '$1 attacks')}</small>}</button>
           </div>
         </>
       );

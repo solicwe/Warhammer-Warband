@@ -451,3 +451,88 @@
 :root[data-skin] .ab-hero .ab-pieces i { background: var(--surface-2); color: var(--text); }
 .ab-nav .round-btn:last-child svg { transform: rotate(90deg); }
 :root[data-skin] .ab-add { width: 28px; height: 28px; font-size: 20px; }
+
+/* Battle sheet bottom (p1-battle mockup): phase steps over the end button, then four tiles */
+.phase-steps { display: flex; gap: 4px; margin: 0 0 10px; }
+.phase-steps span { flex: 1; padding-top: 7px; border-top: 3px solid var(--line); text-align: center; font-size: 13px; color: var(--text-3); }
+.phase-steps span.done { border-top-color: var(--text-3); }
+.phase-steps span.on { border-top-color: var(--accent); color: var(--accent); font-weight: 600; }
+@media (max-width: 999px) {
+  :root[data-skin] .game-top .phasebar { display: none; }
+  :root[data-skin] .end-btn { flex-direction: row; min-height: 52px; border-radius: 26px; }
+  :root[data-skin] .end-l { font: 600 18px var(--font-ui); gap: 10px; align-items: baseline; }
+  :root[data-skin] .end-l small { font: 400 15px var(--font-ui); opacity: 0.85; }
+  :root[data-skin] .tb-tools { background: var(--surface); border-top: 0; gap: 8px; padding: 6px 14px max(10px, env(safe-area-inset-bottom)); }
+  :root[data-skin] .tb-tool { min-height: 56px; border-radius: 12px; background: var(--surface-2); color: var(--accent); border: 0; flex-direction: column; gap: 2px; }
+  :root[data-skin] .tb-tool:disabled { color: var(--text-3); opacity: 1; }
+  :root[data-skin] .tb-tool .tb-lbl { font: 500 13px var(--font-ui); color: inherit; }
+  :root[data-skin] .game-side, :root[data-skin] .game-side.draggable-drawer { padding-bottom: calc(78px + env(safe-area-inset-bottom)) !important; }
+}
+:root[data-skin] .rb-turn.sk-only { color: var(--text-3); font-weight: 400; }
+
+/* Picked unit (p1-battle mockup): name, one line of counts, a close button; Normal / Advance / Stay as a segmented control */
+.uc-head { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; border: 0; background: none; padding: 0; color: var(--text); text-align: left; cursor: pointer; }
+.uc-head b { font: 700 20px/1.2 var(--font-ui); }
+.uc-head span { font-size: 15px; color: var(--text-3); }
+.uc-head .uc-flags { font-size: 13px; color: var(--warn); }
+.uc-close { width: 34px; height: 34px; flex: none; align-self: center; }
+@media (max-width: 999px) {
+  :root[data-skin] .game-side .panel > .row.acts { padding: 3px; border-radius: 18px; flex-wrap: nowrap; }
+  :root[data-skin] .game-side .panel > .row.acts .btn { flex: 1 1 auto; min-height: 36px; border-radius: 15px; border: 0; background: none; color: var(--text); font: 500 16px var(--font-ui); box-shadow: none; padding: 0 8px; white-space: nowrap; }
+  :root[data-skin] .game-side .panel > .row.acts .btn.primary { background: var(--line-2); color: var(--text); }
+  :root[data-skin] .game-side .panel > .row.acts .btn svg { display: none; }
+  /* the sheet floats over the map with a margin, as the mockup's card */
+  :root[data-skin] .game-side, :root[data-skin] .game-side.draggable-drawer { left: 8px !important; right: 8px !important; bottom: 8px !important; width: auto !important; border-radius: 22px !important; }
+  :root[data-skin] .tb-tools { left: 8px; right: 8px; bottom: 8px; border-radius: 0 0 22px 22px; }
+}
+:root[data-skin] .game-side .sticky-act { border-top: 0; box-shadow: none; }
+
+/* sheet header of a unit at work (p1-target, p1-weapons): picture, name, what it does, close */
+:root[data-skin] .sheet-head { display: flex; align-items: center; gap: 12px; padding: 4px 0 8px; }
+:root[data-skin] .sheet-title { display: flex; flex-direction: column; min-width: 0; }
+:root[data-skin] .sheet-title b { font: 700 20px/1.2 var(--font-ui); color: var(--text); }
+:root[data-skin] .sheet-title span { font-size: 15px; color: var(--text-2); }
+:root[data-skin] .sheet-head .portrait { border-radius: 10px; }
+:root[data-skin] .pick-list-head { display: flex; justify-content: space-between; color: var(--text); font: 600 18px/1.3 var(--font-ui); padding: 6px 0; }
+:root[data-skin] .pick-list:has(.pick-pic) { background: none; padding: 0; }
+:root[data-skin] .pick-list:has(.pick-pic) .pick-row { background: var(--surface-2); padding: 10px 14px; min-height: 64px; border-radius: 0; }
+:root[data-skin] .pick-list:has(.pick-pic) .pick-row + .pick-row { border-top: 1px solid var(--line); }
+:root[data-skin] .pick-list:has(.pick-pic) .pick-list-head + .pick-row { border-radius: 12px 12px 0 0; }
+:root[data-skin] .pick-list:has(.pick-pic) .pick-row:last-child { border-radius: 0 0 12px 12px; }
+:root[data-skin] .pick-list:has(.pick-pic) .pick-list-head + .pick-row:last-child { border-radius: 12px; }
+:root[data-skin] .pick-count { font: 400 15px/1.3 var(--font-ui); color: var(--text-2); }
+:root[data-skin] .pick-pic .portrait { border-radius: 8px; }
+:root[data-skin] .pick-text { display: flex; flex-direction: column; min-width: 0; }
+:root[data-skin] .pick-text b { font-weight: 500; }
+:root[data-skin] .pick-text span { font-size: 15px; color: var(--text-2); }
+/* the weapons of a shot (p1-weapons) */
+:root[data-skin] .wpn-sheet .sheet-head .portrait, :root[data-skin] .stat-tiles { flex: none; }
+:root[data-skin] .stat-tiles { display: flex; gap: 8px; margin: 2px 0 12px; }
+:root[data-skin] .stat-tiles span { display: flex; flex-direction: column; align-items: center; min-width: 56px; padding: 4px 8px; border-radius: 10px; background: var(--surface-2); }
+:root[data-skin] .stat-tiles small { font-size: 13px; color: var(--text-2); }
+:root[data-skin] .stat-tiles b { font: 600 18px/1.2 var(--font-ui); color: var(--text); }
+:root[data-skin] .wpn-cq { display: flex; margin-bottom: 10px; }
+:root[data-skin] .wpn-cq button { flex: 1; }
+:root[data-skin] .wpn-list { display: flex; flex-direction: column; gap: 8px; }
+:root[data-skin] .wpn-row { background: var(--surface-2); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+:root[data-skin] .wpn-row.off .wpn-name { opacity: 0.55; }
+:root[data-skin] .wpn-line { display: flex; align-items: center; gap: 14px; }
+:root[data-skin] .wpn-name { display: flex; flex-direction: column; min-width: 0; }
+:root[data-skin] .wpn-name b { font: 600 18px/1.25 var(--font-ui); color: var(--text); }
+:root[data-skin] .wpn-name b small { font-weight: 400; color: var(--text-2); }
+:root[data-skin] .wpn-name > span { font-size: 15px; color: var(--text-2); }
+:root[data-skin] .wpn-dot { width: 24px; height: 24px; margin: 0 14px; border-radius: 50%; background: var(--line-2); flex: none; }
+:root[data-skin] .wpn-dot.on { background: var(--text); }
+:root[data-skin] .wpn-row .seg { display: flex; }
+:root[data-skin] .wpn-row .seg button { flex: 1; }
+:root[data-skin] .wpn-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+:root[data-skin] .wpn-chips span { padding: 4px 8px; border-radius: 8px; background: var(--surface); color: var(--text-2); font-size: 15px; }
+:root[data-skin] .wpn-chips b { color: var(--text); }
+:root[data-skin] .fire-btn { min-height: 52px; border-radius: 26px; font: 600 18px/1 var(--font-ui); gap: 8px; }
+:root[data-skin] .fire-btn small { font-weight: 400; opacity: 0.85; }
+@media (max-width: 999px) {
+  /* a unit at work (shooting, charging, fighting): the sheet takes the bottom, as the mockups; the tools come back after */
+  :root[data-skin] .tb-tools.tb-busy { display: none; }
+  :root[data-skin] body:has(.tb-busy) .game-side { padding-bottom: 12px !important; }
+}
+:root[data-skin] .wpn-row .switch, :root[data-skin] .wpn-line .switch { min-height: 32px !important; min-width: 52px !important; }
