@@ -18,7 +18,7 @@ description: Change, measure or debug Warhammer Warband's bot (movement, roles, 
 | Choices | `src/ai/botPlus.ts`, `botRituals.ts` | doctrines, abilities with a decision, Rituals |
 | Deployment | `src/ai/deploy.ts` | where units start |
 | Idle / auto-play | `src/ai/autoPlay.ts`, `src/ui/GameScreen.tsx` (Idle button: `s.idleBots`, `s.bots = [0, 1]`) | the same bot plays the player's side |
-| In the browser | `src/ui/lookWorker.ts`, `GameScreen.tsx` | the bot thinks in a Web Worker; a step that takes over 90 s falls back to the main thread |
+| In the browser | `src/ui/lookWorker.ts`, `battle/useBattle.tsx` | the bot thinks in a Web Worker; a step that takes over 90 s falls back to the main thread |
 | Baseline | `src/ai/baseline/` | a frozen copy the live bot is measured against (`scripts/bot-baseline/snapshot.mjs`) |
 
 Both sides go through the same code: nothing is special to player 1. Difficulty (`s.botLevel`) sets how much the

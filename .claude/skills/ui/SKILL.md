@@ -13,7 +13,7 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 | Home (army library) | `src/ui/Home.tsx`, `library.ts` |
 | Army builder | `src/ui/ArmyBuilder.tsx`, `loadout.ts` |
 | Battle setup | `src/ui/BattleSetup.tsx` |
-| Battle | `src/ui/GameScreen.tsx` (phases, sheets, bot driving, idle), `Board.tsx` (SVG battlefield), `Hud.tsx`, `DiceTray.tsx`, `AttackReport.tsx` |
+| Battle | `src/ui/GameScreen.tsx` (layout only), `src/ui/battle/useBattle.tsx` (all state, effects and actions of the battle; returns one object `Battle`), `src/ui/battle/panels/*.tsx` (one file per sheet: `commandPanel`, `movementPanel`, `shootPanel`, `chargePanel`, `fightPanel`, `windowPanel`, `deployPanel`, `missionsSheet`; `panel.tsx` picks the one to show; each is `xPanel(g: Battle)` and destructures from `g`), `battle/shared.tsx` (old helpers, the `Mode` type); bot driving and idle are in `useBattle`, `Board.tsx` (SVG battlefield), `Hud.tsx`, `DiceTray.tsx`, `AttackReport.tsx` |
 | Effects | `src/ui/BattleFx.tsx` (load `vfx`) |
 | Damage Lab | `src/ui/DamageLab.tsx`, `src/ai/damageLab.ts` (the trials), `src/ui/rows.tsx` (rows shared with Tabletop) |
 | Tabletop companion | `src/ui/TabletopScreen.tsx`, `src/ui/tabletop/model.ts` (ledger, limits, cards, saving), `LayoutPreview.tsx` |
@@ -236,3 +236,4 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   `!important` outside skins.css and inline `style={{` in src/ui/*.tsx: a new component must set styles through a ref or a class. (5) To reach a sheet in the harness,
   write a save with the engine in the page (`createGame`, bot to the phase, then set the state you need: `startAttack`, `s.shockTests`, dead models) and press Continue;
   the vite server dies between calls, start it with `nohup` and a `sleep 7`; `pgrep -f "vitest run"` also matches its own wait loop, poll the log file instead.
+- Splitting `GameScreen.tsx` (6 Dec 2026): done by script, not by hand (`src/zz/split1.py`, `split2.py`, `prune.py` are scratch, gone): the component body became the hook `useBattle` (its closure names are the returned object), each sheet function moved to `battle/panels/` as `xPanel(g: Battle)` with `const { ... } = g;` on top and its calls to other sheets rewritten to `yPanel(g)`. TypeScript 7 has no JS API, so unused names were pruned from `tsc` TS6133 output, not an AST. Trap: a prune regex without `(?![\w])` turned `pickedAct` into `Act`. Proof that nothing moved: the screenshots of five phases (command, target list, move, dice) were byte-identical before and after; a charge screenshot differs between two runs of the same code because the dice roll. Do the same for any later split.
