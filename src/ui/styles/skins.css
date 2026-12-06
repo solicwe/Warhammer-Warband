@@ -269,15 +269,3 @@
 :root[data-skin] .pick-row .pick-gap { color: var(--text-2); }
 :root[data-skin] .pick-chev::before { content: '\203A'; color: var(--text-3); font-size: 22px; line-height: 1; }
 
-/* Weapon fire-mode panel: all its styles are inline gold-on-black, so the new skins override them (WeaponFireModePanel.tsx) */
-@media (max-width: 999px) {
-  :root[data-skin] .weapon-fire-mode-panel { background: none !important; border: 0 !important; padding: 0 !important; margin: 4px 0 !important; }
-  :root[data-skin] .weapon-fire-mode-panel * { text-transform: none !important; letter-spacing: normal !important; }
-  :root[data-skin] .weapon-fire-mode-panel b, :root[data-skin] .weapon-fire-mode-panel span { color: var(--text) !important; }
-  :root[data-skin] .weapon-fire-mode-panel [style*="height: 1px"] { display: none !important; }
-  :root[data-skin] .weapon-fire-mode-panel [role="button"] { background: var(--surface-2) !important; border: 2px solid transparent !important; border-radius: 14px !important; box-shadow: none !important; }
-  :root[data-skin] .weapon-fire-mode-panel [role="button"][style*="245, 158, 11"] { border-color: var(--accent) !important; background: var(--accent-soft) !important; }
-  :root[data-skin] .weapon-fire-mode-panel [style*="border-radius: 50%"] { background: var(--accent) !important; color: var(--on-fill) !important; }
-  :root[data-skin] .weapon-fire-mode-panel [style*="#0F1216"], :root[data-skin] .weapon-fire-mode-panel [style*="rgb(15, 18, 22)"] { background: none !important; border: 0 !important; padding: 0 !important; }
-  :root[data-skin] .weapon-fire-mode-panel [style*="rgb(254, 240, 138)"], :root[data-skin] .weapon-fire-mode-panel [style*="rgb(107, 114, 128)"], :root[data-skin] .weapon-fire-mode-panel [style*="rgb(156, 163, 175)"] { color: var(--text-2) !important; }
-}

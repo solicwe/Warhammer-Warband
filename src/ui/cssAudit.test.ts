@@ -6,7 +6,7 @@ import { readStyles } from './styles/readStyles';
 
 const strip = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '');
 // colour values are allowed in the token files; everywhere else a raw colour is counted
-const nonTokenCss = strip(['index', 'base', 'lists', 'builder', 'battle', 'missions', 'misc', 'battle-layout', 'slates', 'mobile', 'panels', 'tabletop', 'lab'].map((n) => fs.readFileSync(`src/ui/styles/${n}.css`, 'utf8')).join('\n'));
+const nonTokenCss = strip(['index', 'base', 'lists', 'builder', 'battle', 'missions', 'misc', 'battle-layout', 'slates', 'mobile', 'panels', 'tabletop', 'lab', 'weapons'].map((n) => fs.readFileSync(`src/ui/styles/${n}.css`, 'utf8')).join('\n'));
 
 const css = readStyles().replace(/\/\*[\s\S]*?\*\//g, '');
 const tsx = fs.readdirSync('src/ui').filter((f) => f.endsWith('.tsx')).map((f) => fs.readFileSync(`src/ui/${f}`, 'utf8')).join('\n');
