@@ -21,6 +21,8 @@ import { explosiveModels } from '../shared';
 import type { Battle } from '../useBattle';
 import { ritualPanel } from './ritualPanel';
 
+const fmtSlain = (n: number) => (n < 0.95 ? n.toFixed(1) : String(Math.round(n)));
+
 export function shootPanel(g: Battle) {
   const { s, act, bots, pickedAct, setPickedAct, fastShooting, setSel, selUnit, mode, setModeRaw, setSheet, setMode, endButton, flash, U, modeUnit, shootTargets, ritualOn, targets, onTapUnit, unitLeadModel, unitPortraitDatasheet, unitCard, abilityBar, pactRow, attacksText } = g;
     if (ritualOn) return ritualPanel(g);
@@ -254,12 +256,24 @@ export function shootPanel(g: Battle) {
                             <span>Wound <b>{p.woundNeed}+</b></span>
                             {save !== null && <span>Save <b>{save > 6 ? 'none' : `${save}+`}</b></span>}
                             <span>Damage <b>{p.damage}</b></span>
+                            <span className="wpn-exp">≈ <b>{fmtSlain(ps.reduce((a, x) => a + expectedDamage(s, x, T).models, 0))}</b> slain</span>
                           </div>
                         )}
                       </div>
                     );
                   })}
                 </div>
+                {pools.length > 0 && (() => {
+                  // the old version's estimate, kept (owner, 6 Dec 2026): models slain on average and the wounds through the saves
+                  const ex = pools.map((x) => expectedDamage(s, x, T));
+                  const slain = ex.reduce((a, x) => a + x.models, 0), through = ex.reduce((a, x) => a + x.unsaved, 0), n = alive(T).length;
+                  return (
+                    <div className="wpn-total">
+                      <b className="num">≈ {fmtSlain(slain)}</b>
+                      <span>of {n} {n === 1 ? 'model' : 'models'} slain on average, {Math.min(100, Math.round((slain / n) * 100))}% of the unit<small>{through.toFixed(1)} wounds through the saves</small></span>
+                    </div>
+                  );
+                })()}
               </div>
             );
           })()}
@@ -439,15 +453,15 @@ export function shootPanel(g: Battle) {
           <button className="btn small" style={{ marginBottom: 6 }} onClick={() => act((g) => reopenRituals(g, g.active))}>Rituals (psychic tests)</button>
         )}
         {actionOptions(s).length > 0 && (
-          <div style={{ background: 'rgba(37, 99, 235, 0.15)', border: '1px solid rgba(59, 130, 246, 0.5)', borderRadius: 8, padding: '8px 12px', margin: '6px 0' }}>
-            <div style={{ fontWeight: 700, color: '#93c5fd', fontSize: '0.85rem', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <Icon name="objective" size={15} /> Mission Actions Available:
+          <div className="mact" style={{ background: 'rgba(37, 99, 235, 0.15)', border: '1px solid rgba(59, 130, 246, 0.5)', borderRadius: 8, padding: '8px 12px', margin: '6px 0' }}>
+            <div className="mact-head" style={{ fontWeight: 700, color: '#93c5fd', fontSize: '0.85rem', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Icon name="objective" size={15} /> <span className="cl-only">Mission Actions Available:</span><span className="sk-only">Mission actions</span>
             </div>
             {/* the same choice the bot makes for itself: an action where it is worth more than that unit's shooting */}
-            <button className="btn small" style={{ marginBottom: 6 }} onClick={() => { const n = act((g) => autoActions(g, g.active)); flash(n ? `${n} mission action${n > 1 ? 's' : ''} started` : 'Shooting is worth more for every unit this turn'); }}>
+            <button className="btn small mact-auto" style={{ marginBottom: 6 }} onClick={() => { const n = act((g) => autoActions(g, g.active)); flash(n ? `${n} mission action${n > 1 ? 's' : ''} started` : 'Shooting is worth more for every unit this turn'); }}>
               <Icon name="objective" size={14} /> Pick the best actions for me
             </button>
-            <div className="row wrap" style={{ gap: 6 }}>
+            <div className="row wrap mact-list" style={{ gap: 6 }}>
               {actionOptions(s).map((o) => {
                 // the unit's picture first: the label names it, but several squads read alike and a face is found faster
                 const au = s.units.find((x) => x.id === o.unitId);
@@ -455,7 +469,7 @@ export function shootPanel(g: Battle) {
                 return (
                   <button
                     key={actKey(o)}
-                    className={`btn small ${pickedAct === actKey(o) ? 'primary' : ''}`}
+                    className={`btn small mact-row ${pickedAct === actKey(o) ? 'primary' : ''}`}
                     style={{ display: 'inline-flex', alignItems: 'center', gap: 8, textAlign: 'left', maxWidth: '100%' }}
                     onClick={() => { setPickedAct(actKey(o)); setSel(o.unitId); }}
                   >
