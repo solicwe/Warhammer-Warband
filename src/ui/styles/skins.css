@@ -704,3 +704,44 @@
 :root[data-skin] .end-sk .emb-pair .ab-emblem { width: 60px; height: 60px; }
 :root[data-skin] .end-sk .emb-pair .emb-tint + .emb-tint { margin-left: -10px; }
 :root[data-skin] .round-card .end-sk p { color: var(--text-2); }
+
+/* ---------- Android: the Material 3 shapes over the shared layout (a-* mockups) ---------- */
+/* a top app bar title, not an iOS large title */
+:root[data-skin="android"] .big-head h1, :root[data-skin="android"] .lab .tt2-bar-title { font: 400 22px/1.3 var(--font-ui); }
+:root[data-skin="android"] .big-head .round-btn { background: none; }
+:root[data-skin="android"] .sheet-title b, :root[data-skin="android"] .uc-head b { font-weight: 400; }
+/* a full-width navigation bar with a pill behind the active icon */
+:root[data-skin="android"] .tabbar { left: 0; right: 0; bottom: 0; border: 0; border-radius: 0; box-shadow: none; padding: 10px 4px calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--surface); }
+:root[data-skin="android"] .tabbar button { min-height: 60px; gap: 4px; font: 500 12px var(--font-ui); color: var(--text-2); background: none; }
+:root[data-skin="android"] .tabbar button .icon { width: 64px; height: 32px; padding: 5px 21px; box-sizing: border-box; border-radius: 16px; }
+:root[data-skin="android"] .tabbar button.on { color: var(--text); background: none; }
+:root[data-skin="android"] .tabbar button.on .icon { background: var(--accent-soft); color: var(--text); }
+/* lists are separate rounded cards, not one grouped table */
+:root[data-skin="android"] .home .army { margin: 0 0 6px; border-radius: 16px; }
+:root[data-skin="android"] .home .group-head h3 { font: 500 14px var(--font-ui); color: var(--accent); }
+/* segmented buttons: outlined, the chosen one filled with a tick */
+:root[data-skin="android"] .seg { background: none !important; border: 1px solid var(--line-2); border-radius: 20px; padding: 0; gap: 0; overflow: hidden; }
+:root[data-skin="android"] .seg button { border-radius: 0 !important; min-height: 40px; background: none; color: var(--text); font: 500 14px var(--font-ui); }
+:root[data-skin="android"] .seg button + button { border-left: 1px solid var(--line-2); }
+:root[data-skin="android"] .seg button.on { background: var(--accent-soft) !important; color: var(--text); box-shadow: none; }
+:root[data-skin="android"] .seg button.on::before { content: '\2713'; margin-right: 6px; }
+/* settings: small accent section labels, Material switches */
+:root[data-skin="android"] .settings .set-head { font: 500 14px var(--font-ui); color: var(--accent); margin: 16px 4px 6px; }
+:root[data-skin="android"] .settings .set-group { border-radius: 16px; }
+:root[data-skin="android"] .switch { background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--line-2); }
+:root[data-skin="android"] .switch i { top: 8px; left: 8px; width: 16px; height: 16px; background: var(--line-2); }
+:root[data-skin="android"] .switch.on { background: var(--accent); box-shadow: none; }
+:root[data-skin="android"] .switch.on i { top: 4px; left: 24px; width: 24px; height: 24px; background: var(--on-fill); }
+/* buttons: Material pills, the main one in the primary container colour */
+:root[data-skin="android"] .fire-btn, :root[data-skin="android"] .end-btn, :root[data-skin="android"] .form-go, :root[data-skin="android"] .pill-btn { border-radius: 26px; }
+:root[data-skin="android"] .wpn-row, :root[data-skin="android"] .strat-group, :root[data-skin="android"] .mc-rows, :root[data-skin="android"] .form-list, :root[data-skin="android"] .menu-tray .menu-grid, :root[data-skin="android"] .end-rows { border-radius: 16px; }
+:root[data-skin="android"] .ab-hero-name { font-weight: 400 !important; }
+:root[data-skin="android"] .ab-section-head, :root[data-skin="android"] .ab-section-head h3 { font: 500 14px var(--font-ui) !important; color: var(--accent) !important; }
+:root[data-skin="android"] .ab-add-bar .btn { background: var(--accent-soft) !important; color: var(--text) !important; }
+
+/* iPhone segmented control: a grey track with a raised pill (white in light, grey in dark) */
+:root[data-skin="ios"] { --seg-bg: #E3E3E8; --seg-on: #FFFFFF; }
+:root[data-skin="ios"][data-theme="dark"] { --seg-bg: #2C2C2E; --seg-on: #636366; }
+@media (prefers-color-scheme: dark) { :root[data-skin="ios"]:not([data-theme="light"]) { --seg-bg: #2C2C2E; --seg-on: #636366; } }
+:root[data-skin="ios"] .seg { background: var(--seg-bg) !important; }
+:root[data-skin="ios"] .seg button.on { background: var(--seg-on) !important; color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
