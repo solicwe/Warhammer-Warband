@@ -107,6 +107,7 @@ export const AttackReport = memo(function AttackReport({ s, quick, onShake, onBu
   const shown = (i: number) => Math.min(1, Math.max(0, (t - i * step) / Math.max(1, step * 0.9)));
   const vals = [r.shots, r.hits, r.wounds, r.unsaved];
   const labels = [fight ? 'Atk' : 'Shot', 'Hit', 'Wnd', 'Thru'];
+  const words = [fight ? 'Attacks' : 'Shots', 'Hits', 'Wounds', 'Unsaved'];
   const landed = t >= resultAt;
   const out = t > total - 200;
 
@@ -125,7 +126,7 @@ export const AttackReport = memo(function AttackReport({ s, quick, onShake, onBu
             {vals.map((v, i) => (
               <div key={labels[i]} className={`atk-stage ${at(i) ? 'on' : ''}`}>
                 <span className="atk-n num">{at(i) ? Math.round(v * shown(i)) : '–'}</span>
-                <span className="atk-l">{labels[i]}</span>
+                <span className="atk-l"><span className="cl-only">{labels[i]}</span><span className="sk-only">{words[i]}</span></span>
               </div>
             ))}
           </div>

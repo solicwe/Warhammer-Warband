@@ -197,7 +197,7 @@ export function GameScreen(props: GameScreenProps) {
             <i className="sp-dot s0" aria-hidden="true" /><b className="num">{s.players[0].vp + s.players[0].secVp}</b><span aria-hidden="true">:</span><b className="num">{s.players[1].vp + s.players[1].secVp}</b><i className="sp-dot s1" aria-hidden="true" />
           </button>
           {/* the tools stay together: when the bar is too narrow they take a second row instead of going off screen */}
-          <div className={`tb-tools ${mode && mode.k !== 'move' ? 'tb-busy' : ''}`}>
+          <div className={`tb-tools ${mode ? 'tb-busy' : ''}`}>
           <button className="tb-tool sk-only cp-tool" onClick={() => openStrats()} aria-label={`Stratagems, ${s.players[me].cp} Command points`}>
             <span className="tb-ico"><Icon name="zap" size={20} /></span>
             <span className="tb-lbl">{s.players[me].cp} CP</span>
