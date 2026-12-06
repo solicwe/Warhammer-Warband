@@ -131,6 +131,11 @@ export function Settings({ onBack }: { onBack: () => void }) {
           <PickRow label="Attack reports" value={fx} options={[['full', 'Full'], ['short', 'Result only'], ['off', 'Off']]} onPick={(v) => { setFx(v); writeText(KEYS.fx, v); }} />
           <PickRow label="Dice" value={fast ? 'fast' : 'tray'} options={[['tray', 'Dice tray'], ['fast', 'Fast / Skip']]} onPick={(v) => { setFast(v === 'fast'); writeText(KEYS.fastShooting, String(v === 'fast')); }} />
           <Toggle label="Tips for a first battle" on={!coach.off} onFlip={(v) => { const c = { ...coach, off: !v }; setCoach(c); saveCoach(c); }} />
+          {coach.seen.length > 0 && (
+            <button type="button" className="set-line set-nav set-act" onClick={() => { const c = { off: false, seen: [] }; setCoach(c); saveCoach(c); }}>
+              <span className="grow">Show every tip again</span>
+            </button>
+          )}
           <Toggle label="Sound" on={sound} onFlip={(v) => { setSound(v); setSoundOn(v); }} />
         </section>
         {NEXT && (

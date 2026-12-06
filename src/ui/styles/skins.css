@@ -691,6 +691,9 @@
 :root[data-skin] .end-rows .end-mvp { flex: 1 1 auto; min-width: 0; color: var(--text); }
 :root[data-skin] .end-rows > div:has(.end-mvp) > span { flex: none; white-space: nowrap; }
 :root[data-skin] .end-rows > div:has(.end-mvp) { padding-top: 8px; padding-bottom: 8px; }
+/* the board after the battle: who won on its own line, the three buttons in one row under it */
+:root[data-skin] .end-panel { display: flex; flex-direction: column; gap: 10px; }
+:root[data-skin] .end-panel .row .btn { flex: 1 1 0; }
 :root[data-skin] .end-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 :root[data-skin] .end-acts .btn { flex: 1 1 40%; min-height: 52px; border-radius: 26px; border: 0; background: var(--surface-2); color: var(--accent); font: 600 17px var(--font-ui); }
 :root[data-skin] .end-acts .btn.primary { order: -1; flex-basis: 100%; background: var(--accent); color: #FFFFFF; }
@@ -774,6 +777,7 @@
 .map-tile.on .map-swatch { border-color: var(--accent); }
 .map-tile.on { color: var(--accent); font-weight: 600; }
 .set-note { margin: 0 4px 14px; font: 400 13px/1.35 var(--font-ui); color: var(--text-2); }
+.set-act { color: var(--accent); }
 .set-nav { width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
 /* Android: a page's top bar is a plain back arrow and the title on the left (Material top app bar, a-photos mockup) */
 :root[data-skin="android"] .nav-head { justify-content: flex-start; gap: 12px; }

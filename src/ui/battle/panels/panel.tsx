@@ -1,6 +1,6 @@
 import { Icon } from '../../Icon';
 import { PlayerId } from '../../../engine/types';
-import { PHASE_TH, pName } from '../shared';
+import { pName } from '../shared';
 import type { Battle } from '../useBattle';
 import { chargePanel } from './chargePanel';
 import { shootPanel } from './shootPanel';
@@ -15,21 +15,10 @@ import { extraMovePanel } from './extraMovePanel';
 export function panel(g: Battle) {
   const { replayFrames, s, replayPlaying, setReplayPlaying, spectate, actingBot, speed, setSpeed, rush, setRush, abortThinkingRef, thinking, setFinalSeen, selUnit, mode, unitCard, onExit, onWatchReplay, replay, replayIndex, replayCount, onReplaySeek } = g;
     if (replay) return (
+      // a media player: what is shown, the scrubber, then back / play / next (History leaves the replay)
       <div className="replay-controls">
-        <div className="row wrap">
-          <div className="grow">Replay · Round {s.round} · {PHASE_TH[s.phase]}</div>
-          <button className="btn" disabled={replayIndex <= 0} onClick={() => onReplaySeek?.(Math.max(0, replayIndex - 1))} aria-label="Previous step">◀</button>
-          <button
-            className="btn primary"
-            aria-label={replayPlaying ? 'Pause replay' : 'Play replay'}
-            onClick={() => {
-              if (replayIndex + 1 >= replayCount) onReplaySeek?.(0);
-              setReplayPlaying((playing) => !playing);
-            }}
-          >
-            {replayPlaying ? 'Pause' : 'Play'}
-          </button>
-          <button className="btn" disabled={replayIndex + 1 >= replayCount} onClick={() => onReplaySeek?.(Math.min(replayCount - 1, replayIndex + 1))} aria-label="Next step">▶</button>
+        <div className="replay-head">
+          <div className="grow"><b>Replay</b><small>Step {replayIndex + 1} of {replayCount}</small></div>
           <button className="btn" onClick={onExit}>History</button>
         </div>
         <input
@@ -41,17 +30,32 @@ export function panel(g: Battle) {
           className="replay-seek"
           onChange={(e) => onReplaySeek?.(Number(e.currentTarget.value))}
         />
-        <div className="row tiny muted"><span>Action {replayIndex + 1} / {replayCount}</span><span>{PHASE_TH[s.phase]}</span></div>
+        <div className="replay-btns">
+          <button className="icon-btn" disabled={replayIndex <= 0} onClick={() => onReplaySeek?.(Math.max(0, replayIndex - 1))} aria-label="Previous step"><Icon name="stepBack" size={26} /></button>
+          <button
+            className="icon-btn replay-play"
+            aria-label={replayPlaying ? 'Pause replay' : 'Play replay'}
+            onClick={() => {
+              if (replayIndex + 1 >= replayCount) onReplaySeek?.(0);
+              setReplayPlaying((playing) => !playing);
+            }}
+          >
+            <Icon name={replayPlaying ? 'pause' : 'play'} size={30} />
+          </button>
+          <button className="icon-btn" disabled={replayIndex + 1 >= replayCount} onClick={() => onReplaySeek?.(Math.min(replayCount - 1, replayIndex + 1))} aria-label="Next step"><Icon name="stepNext" size={26} /></button>
+        </div>
       </div>
     );
     if (s.phase === 'gameover') return (
-      <div className="row">
-        <div className="sheet-title grow">{s.winner === 'draw' ? 'The battle ends in a draw' : `${pName(s, s.winner as PlayerId)} wins`}</div>
+      <div className="end-panel">
+        <div className="sheet-title">{s.winner === 'draw' ? 'The battle ends in a draw' : `${pName(s, s.winner as PlayerId)} wins`}</div>
+        <div className="row">
         {onWatchReplay && replayFrames.current.length > 0 && (
-          <button className="btn" onClick={() => onWatchReplay(replayFrames.current)}>Watch Replay</button>
+          <button className="btn" onClick={() => onWatchReplay(replayFrames.current)}>Replay</button>
         )}
         <button className="btn" onClick={() => setFinalSeen(false)}>Result</button>
         <button className="btn primary" onClick={onExit}>Home</button>
+        </div>
       </div>
     );
     if (spectate) return (

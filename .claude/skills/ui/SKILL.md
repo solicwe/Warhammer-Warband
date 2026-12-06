@@ -209,6 +209,13 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   button (6 Dec 2026, found by looking at the sheet as a player): tests still to roll now come first and the big
   button rolls them all (`commandPanel.tsx`; Insane Bravery stays a button per row). Look at each sheet at 390 px
   as a player would: is the next thing to press on screen without scrolling?
+- Feature audit after a redesign (6 Dec 2026, owner: "is any old feature missing a button?"): extract the old
+  `src/ui` with `git archive <merge-base> src/ui` into the scratchpad (never under `src/`: tsc and vitest pick it up),
+  list every `aria-label` and button text there, and grep each in the new `src/ui`. Of 59 hits only "Show every tip
+  again" was really gone (back in Settings); the rest were renamed. Then play the end for real: `src/zz/late.test.ts`
+  plays a bot game to round 5 shooting and saves it, `end2.cjs` finishes it on the preview and walks end screen,
+  Replay, History and a replay from History. It found `BattleRecord.turn` filled with player turns (History said
+  "9 rounds") and a History emblem looked up by faction name while the simulator stores the id.
 - The Fight phase is the one phase where the player who is not active acts (they fight back). A guard like
   `selUnit.owner !== s.active` (the quick actions in `GameScreen.tsx`) hid the Fight button from the defender; check
   `fightCandidates(s).player` there instead.
