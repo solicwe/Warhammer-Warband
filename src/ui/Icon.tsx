@@ -63,6 +63,8 @@ const ICONS = {
   collapse: <><path {...S} d="M4 14h6v6M20 10h-6V4M10 14L3 21M14 10l7-7" /></>,
   more: <><circle {...F} cx="12" cy="5" r="2" /><circle {...F} cx="12" cy="12" r="2" /><circle {...F} cx="12" cy="19" r="2" /></>,
   menu: <path {...S} d="M4 7h16M4 12h16M4 17h16" />,
+  flag: <><path {...S} d="M5 21V4" /><path {...S} d="M5 4h11l-2 4 2 4H5" /></>,
+  bars: <><path {...S} d="M5 20v-7M12 20V5M19 20v-10" /></>,
   hint: <><circle {...S} cx="12" cy="12" r="9" /><path {...S} d="M10 8l4 4-4 4" /></>,
   undo: <><path {...S} d="M9 14L4 9l5-5" /><path {...S} d="M4 9h10a6 6 0 0 1 0 12h-3" /></>,
   wait: <><circle {...S} cx="12" cy="12" r="9" /><path {...S} d="M12 7v5l3 2" /></>,

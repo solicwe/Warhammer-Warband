@@ -1,11 +1,15 @@
 import { useState } from 'react';
+import { KEYS, readText, writeText } from '../services/storage';
+import { loadCoach, saveCoach } from './Coach';
 import { Icon } from './Icon';
+import { PickRow, Toggle } from './SetRows';
+import { setSoundOn, soundOn } from './sfx';
+import { loadFxLevel, type FxLevel } from './battle/shared';
 import { setStoredMat, getStoredMat, type MapMat, applyAccent, applyEmblem, getStoredAccent, type Accent, applySkin, applyTheme, getStoredEmblem, getStoredSkin, getStoredTheme, type EmblemStyle, type Skin, type ThemeMode } from './theme';
 
 function Seg<T extends string>({ label, value, options, onPick }: { label: string; value: T; options: [T, string][]; onPick: (v: T) => void }) {
   return (
     <div className="set-row">
-      <span className="set-label">{label}</span>
       <div className="seg" role="radiogroup" aria-label={label}>
         {options.map(([k, name]) => (
           <button key={k} type="button" role="radio" aria-checked={value === k} className={value === k ? 'on' : ''} onClick={() => onPick(k)}>{name}</button>
@@ -15,30 +19,46 @@ function Seg<T extends string>({ label, value, options, onPick }: { label: strin
   );
 }
 
-/** Settings: how the app looks. The battle's own settings stay in the battle menu. */
+const ACCENTS: [Accent, string][] = [['blue', 'Blue'], ['green', 'Green'], ['orange', 'Orange'], ['purple', 'Purple'], ['red', 'Red']];
+
+/** Settings: how the app looks and how a battle shows its attacks. The battle menu keeps the battle's own switches too. */
 export function Settings({ onBack }: { onBack: () => void }) {
   const [skin, setSkin] = useState<Skin>(getStoredSkin);
   const [theme, setTheme] = useState<ThemeMode>(getStoredTheme);
   const [acc, setAcc] = useState<Accent>(getStoredAccent);
   const [mat, setMat] = useState<MapMat>(getStoredMat);
   const [emb, setEmb] = useState<EmblemStyle>(getStoredEmblem);
+  const [fx, setFx] = useState<FxLevel>(loadFxLevel);
+  const [fast, setFast] = useState(() => readText(KEYS.fastShooting) === 'true');
+  const [coach, setCoach] = useState(loadCoach);
+  const [sound, setSound] = useState(soundOn);
   return (
     <div className="app settings">
-      <header className="appbar">
+      <header className="appbar cl-only">
         <button type="button" className="btn ghost back" aria-label="Back" onClick={onBack}><Icon name="back" size={20} /></button>
         <span className="brand">Settings</span>
       </header>
       <main className="screen">
+        <header className="big-head sk-only"><h1>Settings</h1></header>
+        <h2 className="set-head">Look</h2>
         <section className="set-group" aria-label="Look">
-          <h2 className="set-head">Look</h2>
           <Seg label="Skin" value={skin} options={[['classic', 'Classic'], ['ios', 'iPhone'], ['android', 'Android']]} onPick={(v) => { setSkin(v); applySkin(v); }} />
           <Seg label="Appearance" value={theme} options={[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']]} onPick={(v) => { setTheme(v); applyTheme(v); }} />
-          <Seg label="Accent colour (iPhone and Android)" value={acc} options={[['blue', 'Blue'], ['green', 'Green'], ['orange', 'Orange'], ['purple', 'Purple'], ['red', 'Red']]} onPick={(v) => { setAcc(v); applyAccent(v); }} />
-          <Seg label="Army emblems" value={emb} options={[['colour', 'Colour circle'], ['white', 'White circle']]} onPick={(v) => { setEmb(v); applyEmblem(v); }} />
+          <PickRow label="Map" value={mat} options={[['ash', 'Tabletop, Ash wastes'], ['mars', 'Mars'], ['city', 'City'], ['plain', 'Plain']]} onPick={(v) => { setMat(v); setStoredMat(v); }} />
+          <PickRow label="Army emblems" value={emb} options={[['colour', 'Colour circle'], ['white', 'White circle']]} onPick={(v) => { setEmb(v); applyEmblem(v); }} />
         </section>
+        <div className="set-head-row"><h2 className="set-head">Accent colour</h2><span className="set-value">{ACCENTS.find(([k]) => k === acc)?.[1]}</span></div>
+        <section className="set-group set-dots" role="radiogroup" aria-label="Accent colour (iPhone and Android)">
+          {ACCENTS.map(([k, name]) => (
+            <button key={k} type="button" role="radio" aria-checked={acc === k} aria-label={name} className={`dot dot-${k} ${acc === k ? 'on' : ''}`} onClick={() => { setAcc(k); applyAccent(k); }} />
+          ))}
+        </section>
+        <h2 className="set-head">Battle</h2>
         <section className="set-group" aria-label="Battle">
-          <h2 className="set-head">Battle</h2>
-          <Seg label="Map" value={mat} options={[['ash', 'Ash wastes'], ['mars', 'Mars'], ['city', 'City'], ['plain', 'Plain']]} onPick={(v) => { setMat(v); setStoredMat(v); }} />
+          <PickRow label="Attack reports" value={fx} options={[['full', 'Full'], ['short', 'Result only'], ['off', 'Off']]} onPick={(v) => { setFx(v); writeText(KEYS.fx, v); }} />
+          <PickRow label="Dice" value={fast ? 'fast' : 'tray'} options={[['tray', 'Dice tray'], ['fast', 'Fast / Skip']]} onPick={(v) => { setFast(v === 'fast'); writeText(KEYS.fastShooting, String(v === 'fast')); }} />
+          <Toggle label="Tips for a first battle" on={!coach.off} onFlip={(v) => { const c = { ...coach, off: !v }; setCoach(c); saveCoach(c); }} />
+          <Toggle label="Sound" on={sound} onFlip={(v) => { setSound(v); setSoundOn(v); }} />
         </section>
       </main>
     </div>

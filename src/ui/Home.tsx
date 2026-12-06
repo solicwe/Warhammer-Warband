@@ -8,6 +8,7 @@ import { useFactions, type FactionIndex } from './data';
 import { Icon, Logo } from './Icon';
 import { hasSavedMatch } from './tabletop/model';
 import { ThemeToggle } from './ThemeToggle';
+import { ResumeCard } from './ResumeCard';
 import { armyColor } from './Sheet';
 import type { Army } from './library';
 import { leaveAdmin, IS_ADMIN, PHOTO_EDIT, setPhotoEdit, getPublishToken, setPublishToken, publishPortraits, freshPortraitCount, usePortraitsVersion } from './portraits';
@@ -82,17 +83,22 @@ export function Home({
 
   return (
     <div className="app home">
-      <header className="appbar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <header className="appbar home-bar">
         <span className="brand"><Logo size={30} />Warhammer Warband</span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div className="home-bar-acts">
           <button type="button" className="theme-toggle-btn settings-btn" aria-label="Settings" onClick={onSettings}><Icon name="gear" size={18} /></button>
           <ThemeToggle />
           <span className="appbar-note">Tournament Edition</span>
         </div>
       </header>
       <main className="screen">
+        <header className="big-head sk-only">
+          <h1>Armies</h1>
+          <button type="button" className="round-btn" aria-label="New army" onClick={onNew}><Icon name="plus" size={22} /></button>
+        </header>
+        {live && <ResumeCard live={live} onContinue={onContinue} />}
         {live && (
-          <section className="resume slate" aria-label="Battle in progress">
+          <section className="resume slate cl-only" aria-label="Battle in progress">
            <div className="slate-in">
             <div className="resume-head">
               <span className="label">Battle in progress</span>
@@ -114,7 +120,7 @@ export function Home({
         )}
 
         {/* Play modes: START BATTLE hero button, Tabletop Companion and Match History */}
-        <div className="home-modes" aria-label="Play modes">
+        <div className="home-modes cl-only" aria-label="Play modes">
           <button className="mode-btn-sub mode-btn-hero" onClick={onBattle} title="Play competitive tournament battle against AI or local opponent">
             <Icon name="fight" size={22} />
             <span className="mode-sub-label">Start battle</span>
@@ -139,10 +145,10 @@ export function Home({
         {IS_ADMIN && <PhotoTools />}
         <section className="group" aria-label="Your armies">
           <div className="group-head">
-            <h3>Armies</h3>
+            <h3><span className="cl-only">Armies</span><span className="sk-only">Your armies</span></h3>
             <span className="group-count num">{armies.length}</span>
           </div>
-          <button className="list-new" onClick={onNew}><Icon name="plus" size={20} />Create New Roster</button>
+          <button className="list-new" onClick={onNew}><Icon name="plus" size={20} /><span className="cl-only">Create New Roster</span><span className="sk-only">New army</span></button>
           {armies.map((a) => {
             const size = RULES.battleSizes.find((b) => b.id === a.battleSize) ?? RULES.battleSizes[0];
             const pts = listPoints(a, facs[a.factionId]);
@@ -169,6 +175,7 @@ export function Home({
                       <span className="army-units">{a.units.length} {a.units.length === 1 ? 'unit' : 'units'}</span>
                     </span>
                   </span>
+                  <span className={`army-side sk-only ${over ? 'over' : ''}`}><b className="num">{pts}</b><span className="num">/ {size.points} pts</span></span>
                 </button>
                 <button
                   className="army-more"
@@ -214,14 +221,6 @@ export function Home({
         })()}
 
       </main>
-      {/* iPhone and Android skins: the modes live in a bottom tab bar (hidden in Classic by CSS) */}
-      <nav className="tabbar" aria-label="Main">
-        <button type="button" className="on" aria-current="page"><Icon name="cards" size={22} /><span>Armies</span></button>
-        <button type="button" onClick={onLogs}><Icon name="history" size={22} /><span>Battles</span></button>
-        <button type="button" onClick={onTabletop}><Icon name="tabletop" size={22} /><span>Tabletop</span></button>
-        <button type="button" onClick={onLab}><Icon name="target" size={22} /><span>Lab</span></button>
-        <button type="button" onClick={onSettings}><Icon name="gear" size={22} /><span>Settings</span></button>
-      </nav>
     </div>
   );
 }
