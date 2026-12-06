@@ -1,6 +1,7 @@
 /* ---------- phone: the buttons first, nothing covering the shot ---------- */
 @media (max-width: 999px) {
-  .panel > .hint, .panel > .handoff { order: -3; }
+  .panel > .sheet-head { order: -4; }
+  .panel > .hint { order: -3; }
   .panel > .unit-strip { order: -2; }
   .panel > .row.acts { order: -1; }
   .acts > .btn:not(.small) { min-height: 46px; flex-direction: row; gap: 6px; font-size: 13.5px; }

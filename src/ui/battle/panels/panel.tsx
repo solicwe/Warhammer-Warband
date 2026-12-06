@@ -13,7 +13,7 @@ import { deployPanel } from './deployPanel';
 import { extraMovePanel } from './extraMovePanel';
 
 export function panel(g: Battle) {
-  const { replayFrames, s, replayPlaying, setReplayPlaying, spectate, actingBot, speed, setSpeed, rush, setRush, abortThinkingRef, thinking, setFinalSeen, setSel, selUnit, mode, unitCard, onExit, onWatchReplay, replay, replayIndex, replayCount, onReplaySeek } = g;
+  const { replayFrames, s, replayPlaying, setReplayPlaying, spectate, actingBot, speed, setSpeed, rush, setRush, abortThinkingRef, thinking, setFinalSeen, selUnit, mode, unitCard, onExit, onWatchReplay, replay, replayIndex, replayCount, onReplaySeek } = g;
     if (replay) return (
       <div className="replay-controls">
         <div className="row wrap">
@@ -46,7 +46,7 @@ export function panel(g: Battle) {
     );
     if (s.phase === 'gameover') return (
       <div className="row">
-        <div className="handoff grow">{s.winner === 'draw' ? 'The battle ends in a draw' : `${pName(s, s.winner as PlayerId)} wins`}</div>
+        <div className="sheet-title grow">{s.winner === 'draw' ? 'The battle ends in a draw' : `${pName(s, s.winner as PlayerId)} wins`}</div>
         {onWatchReplay && replayFrames.current.length > 0 && (
           <button className="btn" onClick={() => onWatchReplay(replayFrames.current)}>Watch Replay</button>
         )}
@@ -55,20 +55,8 @@ export function panel(g: Battle) {
       </div>
     );
     if (spectate) return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, width: '100%' }}>
-        {selUnit && (
-          <div style={{ position: 'relative' }}>
-            {unitCard(selUnit)}
-            <button
-              className="btn icon-only small"
-              onClick={(e) => { e.stopPropagation(); setSel(null); }}
-              style={{ position: 'absolute', top: 4, right: 4, padding: '2px 6px', fontSize: 11, background: 'rgba(0,0,0,0.4)', borderRadius: 4, zIndex: 2 }}
-              title="Close inspection"
-            >
-              ✕
-            </button>
-          </div>
-        )}
+      <div className="spec-wrap">
+        {selUnit && unitCard(selUnit)}
         <div className="row">
           {/* idle and bot-vs-bot: what was just done, not only who is playing */}
           <div className="bot-act spec grow"><span className={`bot-dot s${actingBot ?? 0}`} /><span className="spec-text"><b>{actingBot !== null ? pName(s, actingBot) : 'Between turns'}</b>{s.log.length ? <span>{s.log[s.log.length - 1].text}</span> : null}</span></div>
@@ -86,9 +74,8 @@ export function panel(g: Battle) {
       <div className="bot-act">
         <span className={`bot-dot s${actingBot}`} />
         <span
-          className="grow"
+          className={`grow ${thinking ? 'bot-skip' : ''}`}
           onClick={() => { if (thinking && abortThinkingRef.current) abortThinkingRef.current(); }}
-          style={{ cursor: thinking ? 'pointer' : 'default' }}
           title={thinking ? 'Tap to skip thinking and move now' : undefined}
         >
           {thinking ? `${pName(s, actingBot)} is weighing its turn… (tap to move)` : `${pName(s, actingBot)} is playing…`}
@@ -98,7 +85,6 @@ export function panel(g: Battle) {
             className="btn small primary"
             onClick={() => { if (abortThinkingRef.current) abortThinkingRef.current(); }}
             title="Force bot to move immediately without waiting"
-            style={{ fontWeight: 700 }}
           >
             Move Now
           </button>

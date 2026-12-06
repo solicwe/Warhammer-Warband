@@ -24,8 +24,6 @@
 .panel.s1 { border-top-color: var(--p1); }
 .panel > * { flex-shrink: 0; }
 .panel .card { background: var(--surface-2); border-color: var(--line); padding: 10px; max-width: 100%; box-sizing: border-box; overflow: hidden; }
-.handoff { font: 600 18px/1.25 var(--font-cond); letter-spacing: 0.02em; }
-.handoff .muted { font: 400 14px var(--font-ui); letter-spacing: 0; }
 .unit-strip { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 2px; width: 100%; max-width: 100%; box-sizing: border-box; }
 .unit-pill { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 42px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface); color: var(--text); font-size: 14px; white-space: nowrap; max-width: 100%; box-sizing: border-box; cursor: pointer; transition: transform 0.08s, background 0.15s; }
 .unit-pill .muted { color: var(--text-3); }
@@ -378,325 +376,42 @@
   padding: 0 14px;
 }
 
-/* ---------- Modern Warhammer 40k Stratagem Card ---------- */
-.strat-card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid #262930;
-  border-radius: 10px;
-  background: #121417;
-  color: #eceff1;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
-  position: relative;
-  transition: opacity 0.2s, border-color 0.2s;
-}
-
-.strat-card.off {
-  opacity: 0.5;
-  filter: grayscale(0.2);
-}
-
-/* Header & Metadata */
-.strat-head {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.strat-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.strat-title {
-  font-family: var(--font-cond);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--accent);
-  line-height: 1.2;
-}
-
-.strat-cp-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 9px;
-  border-radius: 6px;
-  background: #2A2012;
-  color: #F59E0B;
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  font-family: var(--font-cond);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  flex-shrink: 0;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-}
-
-.strat-cp-orig {
-  text-decoration: line-through;
-  opacity: 0.6;
-  font-size: 11px;
-}
-
-.strat-meta-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 10px;
-}
-
-.strat-badges-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.strat-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.25;
-}
-
-.strat-pill.auto {
-  background: #064E3B;
-  color: #34D399;
-  border: 1px solid rgba(52, 211, 153, 0.25);
-}
-
-.strat-pill.partial {
-  background: #2E220D;
-  color: #FBBF24;
-  border: 1px solid rgba(251, 191, 36, 0.25);
-}
-
-.strat-pill.manual {
-  background: #1F242D;
-  color: #9CA3AF;
-  border: 1px solid rgba(156, 163, 175, 0.2);
-}
-
-.strat-pill.buff {
-  background: #142336;
-  color: #93C5FD;
-  border: 1px solid rgba(147, 197, 253, 0.25);
-}
-
-.strat-note {
-  font-size: 11.5px;
-  color: #9CA3AF;
-  font-style: italic;
-  line-height: 1.35;
-}
-
-/* Collapsible Rules Section */
-
-@keyframes strat-rule-fade {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* Pickers & Selectors */
-.strat-pick-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.strat-pick-label {
-  font-size: 12px;
-  color: #9CA3AF;
-  font-weight: 500;
-}
-
-/* Primary Action Button (CTA) */
-.strat-cta-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  width: 100%;
-  min-height: 48px;
-  padding: 8px 16px;
-  border-radius: 8px;
-  border: none;
-  background: #D49A35;
-  color: #111827;
-  cursor: pointer;
-  text-align: center;
-  box-shadow: 0 2px 10px rgba(212, 154, 53, 0.25);
-  transition: background 0.15s, box-shadow 0.15s, transform 0.08s;
-  user-select: none;
-}
-
-.strat-cta-btn:hover:not(:disabled) {
-  background: #E5A93C;
-  box-shadow: 0 4px 14px rgba(229, 169, 60, 0.35);
-}
-
-.strat-cta-btn:active:not(:disabled) {
-  background: #C28A2C;
-  transform: scale(0.99);
-}
-
-.strat-cta-btn:focus-visible {
-  outline: 2px solid #F59E0B;
-  outline-offset: 2px;
-}
-
-.strat-cta-btn:disabled {
-  background: #1F242D;
-  color: #6B7280;
-  box-shadow: none;
-  cursor: not-allowed;
-  opacity: 0.75;
-}
-
-.strat-cta-primary {
-  font-family: var(--font-cond);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  line-height: 1.2;
-}
-
-.strat-cta-secondary {
-  font-size: 12px;
-  font-weight: 500;
-  color: rgba(17, 24, 39, 0.85);
-  line-height: 1.25;
-  max-width: 100%;
-  /* the target and the enemy may be long names: wrap them (a nowrap flex row centred its overflow and cut both ends) */
-  white-space: normal;
-  overflow-wrap: anywhere;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 2px 4px;
-}
-
-.strat-cta-btn:disabled .strat-cta-secondary {
-  color: #9CA3AF;
-}
-
+/* ---------- the stratagem card (opened from the Stratagems list, or offered in a reaction prompt) ---------- */
+.strat-card { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 14px; border-radius: 14px; background: var(--surface-2); color: var(--text); }
+.strat-card.off { opacity: 0.5; }
+.strat-head { display: flex; flex-direction: column; gap: 6px; }
+.strat-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.strat-title { font: 600 18px/1.25 var(--font-ui); color: var(--text); }
+.strat-cp-badge { display: inline-flex; align-items: baseline; gap: 4px; flex: none; color: var(--accent); font: 600 16px var(--font-ui); white-space: nowrap; }
+.strat-cp-orig { text-decoration: line-through; color: var(--text-3); font-size: 14px; }
+.strat-meta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.strat-badges-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.strat-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 12px; background: var(--bg); color: var(--text-2); font: 500 13px/1.4 var(--font-ui); }
+.strat-pill.buff { color: var(--accent); }
+.strat-note { font: 400 14px/1.35 var(--font-ui); color: var(--text-3); }
+.strat-pick-group { display: flex; flex-direction: column; gap: 6px; }
+.strat-pick-label { font: 400 14px var(--font-ui); color: var(--text-3); }
+/* the button that uses it: a full-width accent pill, the target under the name */
+.strat-cta-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; min-height: 52px; padding: 8px 16px; border: 0; border-radius: 26px; background: var(--accent); color: var(--on-fill); cursor: pointer; text-align: center; user-select: none; }
+.strat-cta-btn:disabled { background: var(--bg); color: var(--text-3); cursor: not-allowed; }
+.strat-cta-primary { font: 600 17px/1.2 var(--font-ui); }
+.strat-cta-secondary { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 4px; max-width: 100%; font: 400 14px/1.25 var(--font-ui); white-space: normal; overflow-wrap: anywhere; opacity: 0.9; }
 .strat-cta-target .strat-cta-sub { margin-left: 4px; }
-.strat-cta-arrow {
-  flex-shrink: 0;
-  opacity: 0.85;
-}
-
-/* Footer Auto-Use Setting */
-.strat-footer-auto {
-  padding-top: 10px;
-  margin-top: 4px;
-  border-top: 1px solid #1F242D;
-}
-
-.strat-auto-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  cursor: pointer;
-  user-select: none;
-}
-
-.strat-auto-text {
-  font-size: 13px;
-  color: #9CA3AF;
-  line-height: 1.35;
-  transition: color 0.15s;
-}
-
-.strat-auto-label:hover .strat-auto-text {
-  color: #D1D5DB;
-}
-
-.strat-switch-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.strat-switch-input {
-  position: absolute !important;
-  opacity: 0 !important;
-  width: 0 !important;
-  height: 0 !important;
-  min-height: 0 !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  pointer-events: none;
-}
-
-.strat-switch-track {
-  width: 38px;
-  height: 22px;
-  border-radius: 9999px;
-  background: #1F242D;
-  border: 1px solid #374151;
-  position: relative;
-  display: inline-block;
-  transition: background 0.2s, border-color 0.2s;
-}
-
-.strat-switch-track.checked {
-  background: #D99B26;
-  border-color: #F59E0B;
-}
-
-.strat-switch-thumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.strat-switch-track.checked .strat-switch-thumb {
-  transform: translateX(16px);
-}
-
-.strat-switch-input:focus-visible + .strat-switch-track {
-  outline: 2px solid #F59E0B;
-  outline-offset: 2px;
-}
-
-.strat-bot-hint {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: #9CA3AF;
-  padding: 6px 10px;
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 6px;
-  border: 1px dashed #262930;
-}
+.strat-cta-arrow { flex-shrink: 0; }
+.strat-footer-auto { padding-top: 10px; border-top: 1px solid var(--line); }
+.strat-auto-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; cursor: pointer; user-select: none; }
+.strat-auto-text { font: 400 15px/1.35 var(--font-ui); color: var(--text-2); }
+.strat-switch-wrap { position: relative; display: inline-flex; align-items: center; flex-shrink: 0; }
+.strat-switch-input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; pointer-events: none; }
+.strat-switch-track { position: relative; display: inline-block; width: 52px; height: 32px; border-radius: 16px; background: var(--line-2); transition: background 0.15s; }
+.strat-switch-track.checked { background: var(--good); }
+.strat-switch-thumb { position: absolute; top: 2px; left: 2px; width: 28px; height: 28px; border-radius: 50%; background: var(--on-fill); transition: transform 0.15s; }
+.strat-switch-track.checked .strat-switch-thumb { transform: translateX(20px); }
+.strat-switch-input:focus-visible + .strat-switch-track { outline: 2px solid var(--accent); outline-offset: 2px; }
+.strat-bot-hint { display: flex; align-items: center; gap: 6px; font: 400 14px var(--font-ui); color: var(--text-3); }
+/* inside the Stratagems list the row above already shows the name and cost */
+.strat-item .strat-card { padding-top: 0; background: none; }
+.strat-item .strat-title-row, .strat-item .strat-summary { display: none; }
 
 /* the big dice roll: a dark card over the battlefield in both themes */
 .ro-backdrop { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: rgba(8, 10, 12, 0.55); animation: ro-fade 0.2s ease-out; }

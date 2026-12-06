@@ -93,55 +93,26 @@ export function shootPanel(g: Battle) {
         <>
           {pactRow(modeUnit)}
           {hasDeathstrikeMissile(modeUnit) && (
-            <div className="card deathstrike-control-panel" style={{
-              background: 'linear-gradient(135deg, rgba(234, 88, 12, 0.18) 0%, rgba(15, 23, 42, 0.95) 100%)',
-              border: '1.5px solid #f97316',
-              borderRadius: 8,
-              padding: '10px 14px',
-              margin: '8px 0',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 8,
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, flexWrap: 'wrap' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800, color: '#fb923c', fontSize: '13.5px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  <Icon name="objective" size={16} /> Deathstrike Missile System
-                </div>
-                {modeUnit.dsMarker ? (
-                  <span style={{ background: 'rgba(234, 88, 12, 0.25)', border: '1px solid #f97316', color: '#fed7aa', padding: '2px 8px', borderRadius: 4, fontSize: '11px', fontWeight: 700 }}>
-                    Target: ({modeUnit.dsMarker.x.toFixed(1)}", {modeUnit.dsMarker.y.toFixed(1)}")
-                  </span>
-                ) : (
-                  <span style={{ background: 'rgba(239, 68, 68, 0.2)', border: '1px solid #ef4444', color: '#fca5a5', padding: '2px 8px', borderRadius: 4, fontSize: '11px', fontWeight: 700 }}>
-                    No Target Marker
-                  </span>
-                )}
-              </div>
-              <div style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: 1.4 }}>
+            <div className="card opt-card">
+              <div className="opt-head"><b className="grow">Deathstrike Missile</b><span className="opt-text">{modeUnit.dsMarker ? `Target at ${modeUnit.dsMarker.x.toFixed(1)}", ${modeUnit.dsMarker.y.toFixed(1)}"` : 'No target marker'}</span></div>
+              <div className="opt-text">
                 {modeUnit.dsMarker
-                  ? 'Target marker active. If this unit Remained Stationary this turn and did not designate/adjust this phase, launch the Plasma Warhead to hit every unit within 6"!'
-                  : 'Place a Deathstrike Target marker anywhere on the battlefield. When launched, the Plasma Warhead deals 2D6 + Blast attacks to every unit within 6"!'}
+                  ? 'If this unit Remained Stationary and did not place or move the marker this phase, launch the Plasma Warhead: it hits every unit within 6".'
+                  : 'Place a target marker anywhere on the battlefield. The Plasma Warhead hits every unit within 6" of it (2D6, Blast).'}
               </div>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <div className="prompt-acts">
                 <button
                   type="button"
-                  className="btn small"
-                  style={{ background: '#1e293b', borderColor: '#475569', color: '#f8fafc', fontWeight: 700 }}
+                  className="btn prompt-no"
                   disabled={!canDesignateDeathstrike(s, modeUnit)}
                   onClick={() => setMode({ k: 'deathstrike-target', unitId: modeUnit.id })}
                 >
                   <Icon name="objective" size={14} />
-                  {modeUnit.dsMarker ? 'Adjust Target Marker' : 'Designate Target Marker'}
+                  {modeUnit.dsMarker ? 'Move marker' : 'Place marker'}
                 </button>
                 <button
                   type="button"
-                  className="btn small primary"
-                  style={{
-                    background: canFireDeathstrike(s, modeUnit) ? 'linear-gradient(180deg, #ea580c 0%, #c2410c 100%)' : undefined,
-                    borderColor: canFireDeathstrike(s, modeUnit) ? '#f97316' : undefined,
-                    color: '#fff',
-                    fontWeight: 800,
-                  }}
+                  className="btn primary prompt-yes"
                   disabled={!canFireDeathstrike(s, modeUnit)}
                   onClick={() => {
                     act((g) => {
@@ -152,11 +123,11 @@ export function shootPanel(g: Battle) {
                   }}
                 >
                   <Icon name="shoot" size={14} />
-                  Launch Warhead (6" Blast)
+                  Launch
                 </button>
               </div>
               {!canFireDeathstrike(s, modeUnit) && (
-                <div style={{ fontSize: '11px', color: '#94a3b8' }}>
+                <div className="opt-text">
                   {!hasDeathstrikeMissile(modeUnit) ? 'Warhead already spent this battle.'
                     : !modeUnit.dsMarker ? 'Place a target marker on the battlefield first.'
                     : (modeUnit.used ?? {})['dsDesignated'] === `${s.turn}:${s.phase}` ? 'Target designated/adjusted this phase — can launch in a later phase.'
@@ -317,7 +288,7 @@ export function shootPanel(g: Battle) {
       const au = s.units.find((x) => x.id === o.unitId);
       const lead = au ? unitLeadModel(au) : undefined;
       return (
-        <div className="row" style={{ marginTop: 6, gap: 6, alignItems: 'center' }}>
+        <div className="row mact-confirm">
           {au && lead && <Portrait kind={unitToken(au)} owner={au.owner} character={au.models.some((m) => m.isCharacter && !m.dead)} size={34} datasheet={unitPortraitDatasheet(au)} fallback={[lead.name && lead.name !== lead.source ? modelPortraitKey(lead.source, lead.name) : lead.source, lead.source]} />}
           <span className="small grow">{o.label}</span>
           <button className="btn primary small" onClick={() => { act((g) => startAction(g, o)); flash(`${o.name}: started`); setPickedAct(null); setSel(o.unitId); }}>Confirm</button>
@@ -332,18 +303,18 @@ export function shootPanel(g: Battle) {
     return (
       <>
         {!bots.includes(s.active) && ritualsReopenable(s, s.active) && (
-          <button className="btn small" style={{ marginBottom: 6 }} onClick={() => act((g) => reopenRituals(g, g.active))}>Rituals (psychic tests)</button>
+          <button className="btn small mact-auto" onClick={() => act((g) => reopenRituals(g, g.active))}>Rituals (psychic tests)</button>
         )}
         {actionOptions(s).length > 0 && (
-          <div className="mact" style={{ background: 'rgba(37, 99, 235, 0.15)', border: '1px solid rgba(59, 130, 246, 0.5)', borderRadius: 8, padding: '8px 12px', margin: '6px 0' }}>
-            <div className="mact-head" style={{ fontWeight: 700, color: '#93c5fd', fontSize: '0.85rem', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div className="mact">
+            <div className="mact-head">
               <Icon name="objective" size={15} /> Mission actions
             </div>
             {/* the same choice the bot makes for itself: an action where it is worth more than that unit's shooting */}
-            <button className="btn small mact-auto" style={{ marginBottom: 6 }} onClick={() => { const n = act((g) => autoActions(g, g.active)); flash(n ? `${n} mission action${n > 1 ? 's' : ''} started` : 'Shooting is worth more for every unit this turn'); }}>
+            <button className="btn small mact-auto" onClick={() => { const n = act((g) => autoActions(g, g.active)); flash(n ? `${n} mission action${n > 1 ? 's' : ''} started` : 'Shooting is worth more for every unit this turn'); }}>
               <Icon name="objective" size={14} /> Pick the best actions for me
             </button>
-            <div className="row wrap mact-list" style={{ gap: 6 }}>
+            <div className="row wrap mact-list">
               {actionOptions(s).map((o) => {
                 // the unit's picture first: the label names it, but several squads read alike and a face is found faster
                 const au = s.units.find((x) => x.id === o.unitId);
@@ -352,7 +323,6 @@ export function shootPanel(g: Battle) {
                   <button
                     key={actKey(o)}
                     className={`btn small mact-row ${pickedAct === actKey(o) ? 'primary' : ''}`}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 8, textAlign: 'left', maxWidth: '100%' }}
                     onClick={() => { setPickedAct(actKey(o)); setSel(o.unitId); }}
                   >
                     {au && lead && <Portrait kind={unitToken(au)} owner={au.owner} character={au.models.some((m) => m.isCharacter && !m.dead)} size={34} datasheet={unitPortraitDatasheet(au)} fallback={[lead.name && lead.name !== lead.source ? modelPortraitKey(lead.source, lead.name) : lead.source, lead.source]} />}
@@ -380,12 +350,6 @@ export function shootPanel(g: Battle) {
                   type="button"
                   className="btn primary"
                   disabled={!canFireDeathstrike(s, u)}
-                  style={{
-                    background: canFireDeathstrike(s, u) ? 'linear-gradient(180deg, #ea580c 0%, #c2410c 100%)' : undefined,
-                    borderColor: canFireDeathstrike(s, u) ? '#f97316' : undefined,
-                    color: '#fff',
-                    fontWeight: 800,
-                  }}
                   onClick={() => {
                     act((g) => fireDeathstrikeWarhead(g, unitById(g, u.id)));
                     play('plasma');
@@ -413,8 +377,8 @@ export function shootPanel(g: Battle) {
               {u.weaponsFired.length > 0 && !u.selectedToShoot && <button className="btn small ghost" onClick={() => act((g) => endUnitShooting(unitById(g, u.id)))}>Done shooting with this unit</button>}
             </div>
             {hasDeathstrikeMissile(u) && u.dsMarker && (
-              <div className="tiny muted" style={{ margin: '4px 0 6px 0', display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Icon name="objective" size={13} /> Target Marker: ({u.dsMarker.x.toFixed(1)}", {u.dsMarker.y.toFixed(1)}") · 6" Blast Zone
+              <div className="hint">
+                <Icon name="objective" size={13} /> Target marker: ({u.dsMarker.x.toFixed(1)}", {u.dsMarker.y.toFixed(1)}") · 6" Blast Zone
               </div>
             )}
             {unitCard(u)}

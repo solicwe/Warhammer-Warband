@@ -72,7 +72,7 @@ export function RitualPanel({ s, act, flash, setSel, rit, setRit, casters: cs, c
   }
   return (
     <>
-      <div className="handoff">Rituals · start of the Shooting phase</div>
+      <div className="sheet-head"><span className="grow sheet-title"><b>Rituals</b><span>Start of the Shooting phase: pick a caster, then a Ritual</span></span></div>
       <div className="unit-strip rit-casters">
         {cs.map((x) => (
           <button key={x.model.id} className={`unit-pill ${rit.model === x.model.id ? 'sel' : ''}`} onClick={() => { setRit({ model: x.model.id }); setSel(x.unit.id); }}>

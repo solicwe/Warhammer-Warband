@@ -221,8 +221,10 @@
 @media (min-width: 600px) { .menu-grid { grid-template-columns: 1fr 1fr; column-gap: 16px; } }
 
 .atk-report.slate { position: absolute; }
-.bot-act .ff { flex: none; gap: 4px; }
-.bot-act .ff.on { background: var(--accent); border-color: var(--accent); color: var(--on-fill); }
+.bot-act .btn { flex: none; gap: 4px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; font: 600 15px var(--font-ui); letter-spacing: 0; text-transform: none; }
+.bot-act .ff { background: var(--surface-2); color: var(--accent); }
+.bot-skip { cursor: pointer; }
+.bot-act .ff.on { background: var(--accent); color: var(--on-fill); }
 
 /* ---------- first-battle tips: a brass ring round the control to use, the tip on a slate beside it ---------- */
 .coach-ring { position: fixed; z-index: 70; pointer-events: none; border: 2px solid #e2bb6c; border-radius: 10px;

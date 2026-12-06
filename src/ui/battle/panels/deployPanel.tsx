@@ -21,94 +21,27 @@ export function deployPanel(g: Battle) {
       const selCand = sel ? candidates.find((c) => c.id === sel) : null;
       return (
         <>
-          <div className="handoff">{rd.source}: {pName(s, p)} can redeploy {rd.left} more unit(s){rd.infantryOnly ? ' (INFANTRY)' : ''}</div>
+          <div className="sheet-head"><span className="grow sheet-title"><b>{rd.source}</b><span>{pName(s, p)} can redeploy {rd.left} more {rd.left === 1 ? 'unit' : 'units'}{rd.infantryOnly ? ', INFANTRY only' : ''}</span></span></div>
           <div className="small muted">Pick a unit on the board or list to set it up again, or move it into Strategic Reserves, then tap Done</div>
-          {selCand && rd.left > 0 && (
-            <div className="card redeploy-sel-card" style={{ padding: 10, border: '2px solid var(--accent)', background: 'var(--surface, rgba(255,255,255,0.06))', borderRadius: 8, margin: '8px 0' }}>
-              <div className="row" style={{ alignItems: 'flex-start', gap: 10 }}>
-                <Portrait kind={unitToken(selCand)} owner={selCand.owner} character={selCand.models.some((m) => m.isCharacter)} size={38} datasheet={unitPortraitDatasheet(selCand)} fallback={unitLeadModel(selCand)?.source} />
-                <div className="grow" style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text)' }}>
-                    {unitDisplayName(selCand)}
-                  </div>
-                  <div className="small muted">
-                    {selCand.status === 'reserves' ? 'In Strategic Reserves' : 'Deployed on battlefield'} · {alive(selCand).length} model(s) · {selCand.pts} pts
-                  </div>
-                  {unitSubDetails(selCand).text && (
-                    <div className="tiny muted" style={{ marginTop: 2 }}>{unitSubDetails(selCand).text}</div>
-                  )}
-                </div>
-              </div>
-              {selCand.status === 'board' && (
-                <div className="row" style={{ marginTop: 10, gap: 8 }}>
-                  <button className="btn primary grow" onClick={() => {
-                    const e = act((g) => redeployUnit(g, selCand.id, false));
-                    if (e) flash(e);
-                  }}>
-                    <Icon name="move" /> Set up again
-                  </button>
-                  <button className="btn grow" onClick={() => {
-                    const e = act((g) => redeployUnit(g, selCand.id, true));
-                    if (e) flash(e);
-                    setSel(null);
-                  }}>
-                    <Icon name="reserves" /> To Reserves
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, margin: '6px 0 10px 0' }}>
+          <div className="form-list" role="group" aria-label="Units that can be set up again">
             {rd.left > 0 && candidates.map((x) => {
-              const isSel = sel === x.id;
+              const n = alive(x).length;
               const sub = unitSubDetails(x);
-              const dispName = unitDisplayName(x);
               return (
-                <div
-                  key={x.id}
-                  className={`card-row ${isSel ? 'sel' : ''}`}
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    padding: '8px 10px',
-                    borderRadius: 6,
-                    border: isSel ? '2px solid var(--accent)' : '1px solid var(--line-2, rgba(255,255,255,0.1))',
-                    background: isSel ? 'var(--accent-soft)' : 'var(--surface)',
-                    cursor: 'pointer',
-                  }}
-                  onClick={() => {
-                    setSel(x.id);
-                    setFocusUnit(x.id);
-                  }}
-                >
-                  <div className="row" style={{ alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                    <div className="row" style={{ alignItems: 'center', gap: 8, minWidth: 0, flex: '1 1 auto' }}>
-                      <Portrait kind={unitToken(x)} owner={x.owner} character={x.models.some((m) => m.isCharacter)} size={32} datasheet={unitPortraitDatasheet(x)} fallback={unitLeadModel(x)?.source} />
-                      <div className="grow" style={{ minWidth: 0 }}>
-                        <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>
-                          {dispName}{x.status === 'reserves' ? ' (Reserves)' : ''}
-                        </div>
-                        <div className="tiny muted">
-                          {x.status === 'reserves' ? 'In Reserves' : 'On battlefield'} · {alive(x).length} model(s) · {x.pts} pts
-                          {sub.text ? ` · ${sub.text}` : ''}
-                        </div>
-                      </div>
-                    </div>
-                    {x.status === 'board' && (
-                      <div className="row" style={{ gap: 4, flexShrink: 0 }} onClick={(e) => e.stopPropagation()}>
-                        <button className="btn small" onClick={() => { const e = act((g) => redeployUnit(g, x.id, false)); if (e) flash(e); }}>
-                          Set up again
-                        </button>
-                        <button className="btn small" onClick={() => { const e = act((g) => redeployUnit(g, x.id, true)); if (e) flash(e); setSel(null); }}>
-                          To Reserves
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </div>
+                <button key={x.id} type="button" className={`form-row ${sel === x.id ? 'on' : ''}`} aria-pressed={sel === x.id} onClick={() => { setSel(x.id); setFocusUnit(x.id); }}>
+                  <Portrait kind={unitToken(x)} owner={x.owner} character={x.models.some((m) => m.isCharacter)} size={36} datasheet={unitPortraitDatasheet(x)} fallback={unitLeadModel(x)?.source} />
+                  <span className="grow form-text"><b>{unitDisplayName(x)}</b><small>{x.status === 'reserves' ? 'In Reserves' : 'On the battlefield'}, {n} {n === 1 ? 'model' : 'models'}{sub.enh ? `, ${sub.enh}` : ''}</small></span>
+                  <span className="form-pts">{x.pts} pts</span>
+                </button>
               );
             })}
           </div>
+          {selCand && rd.left > 0 && selCand.status === 'board' && (
+            <div className="prompt-acts">
+              <button className="btn prompt-no" onClick={() => { const e = act((g) => redeployUnit(g, selCand.id, true)); if (e) flash(e); setSel(null); }}><Icon name="reserves" /> To Reserves</button>
+              <button className="btn primary prompt-yes" onClick={() => { const e = act((g) => redeployUnit(g, selCand.id, false)); if (e) flash(e); }}><Icon name="move" /> Set up again</button>
+            </div>
+          )}
           <button className="btn primary" onClick={() => { const e = act((g) => endRedeploy(g)); if (e) flash(e); }}><Icon name="check" /> Done</button>
         </>
       );
@@ -146,7 +79,7 @@ export function deployPanel(g: Battle) {
     const u = selUnit && pending.includes(selUnit) ? selUnit : null;
     return (
       <>
-        <div className="handoff">{pName(s, p)} ({s.players[p].role === 'attacker' ? 'Attacker' : 'Defender'}) deploys: players alternate one unit at a time</div>
+        <div className="sheet-head"><span className="grow sheet-title"><b>Deployment</b><span>{pName(s, p)}, {s.players[p].role === 'attacker' ? 'Attacker' : 'Defender'}: players set up one unit at a time</span></span></div>
         {(() => {
           if (!hasRisenRubricae(s, p)) return null;
           const cands = risenRubricaeCandidates(s, p);
@@ -166,224 +99,34 @@ export function deployPanel(g: Battle) {
           const countText = selOth > 0 ? '1 / 1 Terminators selected' : `${selBl} / 2 Rubric Marines selected`;
 
           return (
-            <div
-              className="card"
-              style={{
-                padding: '10px 12px',
-                marginBottom: 8,
-                border: '1.5px solid var(--accent)',
-                background: 'var(--surface-2)',
-                borderRadius: 8,
-                boxSizing: 'border-box',
-                maxWidth: '100%',
-                overflow: 'hidden',
-              }}
-            >
-              <div className="row" style={{ alignItems: 'center', justifyContent: 'space-between', marginBottom: rrCollapsed ? 0 : 6 }}>
-                <div className="small" style={{ color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <b style={{ color: 'var(--accent)' }}>Risen Rubricae (Infiltrators)</b>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span className="tiny" style={{ fontWeight: 700, color: 'var(--text-2)' }}>
-                    {countText}
-                  </span>
-                  <button
-                    type="button"
-                    className="btn ghost small"
-                    style={{ minHeight: 24, padding: '2px 8px', fontSize: 11, fontWeight: 700 }}
-                    onClick={() => setRrCollapsed((v) => !v)}
-                  >
-                    {rrCollapsed ? 'Show' : 'Hide'}
-                  </button>
-                </div>
-              </div>
+            <>
+              <div className="sec-head"><b>Risen Rubricae</b><span>{countText} <button type="button" className="link-btn" onClick={() => setRrCollapsed((v) => !v)}>{rrCollapsed ? 'Show' : 'Hide'}</button></span></div>
               {!rrCollapsed && (
                 <>
-                  <div className="tiny muted" style={{ marginBottom: 8, lineHeight: 1.35 }}>
-                    Select either <b>2 Rubric Marines</b> (Battleline) or <b>1 Scarab Occult Terminators</b> to gain Infiltrators:
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
+                  <div className="hint">Pick 2 Rubric Marines units (Battleline) or 1 Scarab Occult Terminators unit: they gain Infiltrators</div>
+                  <div className="form-list" role="group" aria-label="Risen Rubricae">
                     {cands.map((c) => {
-                      const isSel = c.selected;
-                      const isPlaced = c.unit.status === 'board';
+                      const placed = c.unit.status === 'board';
                       const sub = unitSubDetails(c.unit);
-                      const lead = unitLeadModel(c.unit);
                       return (
                         <button
                           key={c.unit.id}
-                          className={`unit-pill ${isSel ? 'sel' : ''}`}
-                          aria-pressed={isSel}
-                          disabled={isPlaced}
-                          style={{
-                            width: '100%',
-                            maxWidth: '100%',
-                            minHeight: 52,
-                            padding: '10px 12px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            gap: 10,
-                            whiteSpace: 'normal',
-                            textAlign: 'left',
-                            boxSizing: 'border-box',
-                            borderRadius: 8,
-                            background: isSel ? 'var(--accent)' : 'var(--surface)',
-                            borderColor: isSel ? 'var(--accent)' : 'var(--line-2)',
-                            color: isSel ? 'var(--on-fill)' : 'var(--text)',
-                            opacity: isPlaced ? 0.65 : 1,
-                            cursor: isPlaced ? 'default' : 'pointer',
-                          }}
-                          onClick={() => {
-                            if (isPlaced) {
-                              flash('This unit is already deployed on the board');
-                              return;
-                            }
-                            const e = act((g) => toggleRisenRubricae(g, p, c.unit.id));
-                            if (e) flash(e);
-                          }}
+                          type="button"
+                          className={`form-row ${c.selected ? 'on' : ''}`}
+                          aria-pressed={c.selected}
+                          disabled={placed}
+                          onClick={() => { const e = act((g) => toggleRisenRubricae(g, p, c.unit.id)); if (e) flash(e); }}
                         >
-                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, minWidth: 0, flex: '1 1 auto' }}>
-                            <Portrait
-                              kind={unitToken(c.unit)}
-                              owner={c.unit.owner}
-                              character={c.unit.models.some((m) => m.isCharacter)}
-                              size={36}
-                              datasheet={unitPortraitDatasheet(c.unit)}
-                              fallback={lead?.source}
-                            />
-                            <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: '1 1 auto' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 4 }}>
-                                <span style={{ fontWeight: 700, fontSize: 13.5, lineHeight: 1.3, wordBreak: 'break-word', color: isSel ? 'var(--on-fill)' : 'var(--text)' }}>
-                                  {c.unit.name}
-                                </span>
-                                {c.bearer && (
-                                  <span
-                                    style={{
-                                      display: 'inline-flex',
-                                      alignItems: 'center',
-                                      gap: 2,
-                                      padding: '1px 6px',
-                                      borderRadius: 4,
-                                      background: isSel ? 'rgba(0,0,0,0.3)' : 'var(--accent-soft)',
-                                      color: isSel ? 'var(--on-fill)' : 'var(--accent)',
-                                      fontSize: 10.5,
-                                      fontWeight: 800,
-                                      textTransform: 'uppercase',
-                                      letterSpacing: '0.04em',
-                                    }}
-                                  >
-                                    Bearer
-                                  </span>
-                                )}
-                              </div>
-                              <span className="tiny" style={{ color: isSel ? 'var(--on-fill)' : 'var(--text-3)', opacity: isSel ? 0.85 : 1, marginTop: 2 }}>
-                                {c.kind === 'other' ? 'Terminators' : 'Battleline'} · {alive(c.unit).length} model(s) · {c.unit.pts} pts
-                              </span>
-                              {sub.enh ? (
-                                <div
-                                  style={{
-                                    color: isSel ? 'var(--on-fill)' : 'var(--accent)',
-                                    fontWeight: 800,
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: 4,
-                                    marginTop: 3,
-                                    fontSize: 12,
-                                  }}
-                                >
-                                  <Icon name="enhancement" size={13} />
-                                  <span>{sub.enh}</span>
-                                </div>
-                              ) : (
-                                <div
-                                  style={{
-                                    color: isSel ? 'var(--on-fill)' : 'var(--text-3)',
-                                    fontStyle: 'italic',
-                                    fontSize: 11.5,
-                                    marginTop: 3,
-                                    opacity: isSel ? 0.85 : 0.8,
-                                  }}
-                                >
-                                  No Enhancement
-                                </div>
-                              )}
-                              {sub.weapons && (
-                                <span
-                                  className="tiny"
-                                  style={{
-                                    color: isSel ? 'var(--on-fill)' : 'var(--text-2)',
-                                    opacity: isSel ? 0.85 : 0.9,
-                                    marginTop: 2,
-                                    whiteSpace: 'normal',
-                                    wordBreak: 'break-word',
-                                  }}
-                                >
-                                  {sub.weapons}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                          {isPlaced ? (
-                            <span
-                              style={{
-                                flexShrink: 0,
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: 4,
-                                padding: '4px 9px',
-                                borderRadius: 4,
-                                border: '1px solid var(--line-2)',
-                                color: isSel ? 'var(--on-fill)' : 'var(--text-3)',
-                                background: isSel ? 'rgba(0,0,0,0.2)' : 'var(--surface-2)',
-                                fontSize: 11,
-                                fontWeight: 700,
-                              }}
-                            >
-                              <Icon name="check" size={12} /> Placed
-                            </span>
-                          ) : isSel ? (
-                            <span
-                              style={{
-                                flexShrink: 0,
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: 4,
-                                padding: '4px 9px',
-                                borderRadius: 4,
-                                background: 'rgba(0,0,0,0.25)',
-                                color: 'var(--on-fill)',
-                                fontSize: 11.5,
-                                fontWeight: 800,
-                                textTransform: 'uppercase',
-                              }}
-                            >
-                              <Icon name="check" size={13} /> Infiltrator
-                            </span>
-                          ) : (
-                            <span
-                              style={{
-                                flexShrink: 0,
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: 4,
-                                padding: '4px 9px',
-                                borderRadius: 4,
-                                border: '1px solid var(--line-2)',
-                                color: 'var(--text-3)',
-                                fontSize: 11.5,
-                                fontWeight: 600,
-                              }}
-                            >
-                              Select
-                            </span>
-                          )}
+                          <span className="form-tick" aria-hidden="true">{c.selected && <Icon name="check" size={16} />}</span>
+                          <span className="grow form-text"><b>{c.unit.name}{c.bearer ? ', Bearer' : ''}</b><small>{c.kind === 'other' ? 'Terminators' : 'Battleline'}, {alive(c.unit).length} models{sub.enh ? `, ${sub.enh}` : ''}{placed ? ', already set up' : ''}</small></span>
+                          <span className="form-pts">{c.unit.pts} pts</span>
                         </button>
                       );
                     })}
                   </div>
                 </>
               )}
-            </div>
+            </>
           );
         })()}
         <div className="unit-strip">

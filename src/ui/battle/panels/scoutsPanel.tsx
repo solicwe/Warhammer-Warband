@@ -21,7 +21,7 @@ export function scoutsPanel(g: Battle) {
     const reserved = scoutReserves(s, p);
     return (
       <>
-        <div className="handoff">Pre-battle · Scouts · {pName(s, p)}</div>
+        <div className="sheet-head"><span className="grow sheet-title"><b>Scout moves</b><span>Before the battle, {pName(s, p)}</span></span></div>
         <div className="unit-strip">{list.map((u) => unitPill(u, false, () => { setSel(u.id); setMode({ k: 'move', unitId: u.id, kind: 'scout', fly: false }, startPaths(u)); }))}</div>
         {reserved.length > 0 && <div className="small muted">In Reserves with Scouts: set up in your deployment zone</div>}
         <div className="unit-strip">{reserved.map((u) => unitPill(u, false, () => { setSel(u.id); setMode({ k: 'place', unitId: u.id, how: 'deploy' }); }))}</div>
