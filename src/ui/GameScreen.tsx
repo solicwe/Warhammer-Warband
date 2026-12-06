@@ -186,7 +186,7 @@ export function GameScreen(props: GameScreenProps) {
           <button className="icon-btn" onClick={() => setShowMenu(true)} aria-label="Menu"><Icon name="menu" size={24} /></button>
           <SideScore s={s} p={0} label={sideLabel(0)} onOpen={() => { setCardSide(0); setShowCards(true); }} />
           <div className="round-box" aria-label="Battle status">
-            <span className="rb-round sk-only">{s.phase === 'deploy' ? 'Deployment' : s.phase === 'scouts' ? 'Pre-battle' : `Round ${s.round}${PHASE_TH[s.phase] ? `, ${PHASE_TH[s.phase][0]}${PHASE_TH[s.phase].slice(1).toLowerCase()}` : ''}`}</span>
+            <span className="rb-round sk-only">{s.phase === 'deploy' ? ((s.reservesDeclared ?? []).includes(me) ? 'Deployment' : 'Battle formation') : s.phase === 'scouts' ? 'Pre-battle' : `Round ${s.round}${PHASE_TH[s.phase] ? `, ${PHASE_TH[s.phase][0]}${PHASE_TH[s.phase].slice(1).toLowerCase()}` : ''}`}</span>
             <span className="rb-turn sk-only">{spectate ? turnText : bots.includes(s.active) ? `${s.players[s.active].name}'s turn` : 'Your turn'}</span>
             <span className="rb-round cl-only">{s.phase === 'deploy' ? 'Deployment' : s.phase === 'scouts' ? 'Pre-battle' : `Round ${s.round}/${Math.max(s.round, lastRound(s))}`}</span>
             <span className={`rb-turn cl-only ${s.active ? 'p1' : 'p0'}`}>{turnText}</span>

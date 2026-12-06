@@ -120,9 +120,26 @@ export function deployPanel(g: Battle) {
       const focusResUnit = pending.find((x) => x.id === (focusUnit ?? resPick[resPick.length - 1]));
       return (
         <>
-          <div className="handoff">{pName(s, p)}: which units start in Reserves?</div>
+          <div className="handoff cl-only">{pName(s, p)}: which units start in Reserves?</div>
+          <div className="sheet-head sk-only"><span className="grow sheet-title"><b>Which units start in Reserves?</b><span>{pName(s, p)}</span></span></div>
+          {/* iPhone / Android (p1-formation): one row per unit, a tick, its points on the right */}
+          <div className="sk-only form-list" role="group" aria-label="Units in Reserves">
+            {pending.map((x) => {
+              const on = resPick.includes(x.id);
+              const sub = unitSubDetails(x);
+              const n = alive(x).length;
+              return (
+                <button key={x.id} type="button" className={`form-row ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => { setFocusUnit(x.id); setResPick((cur) => (cur.includes(x.id) ? cur.filter((i) => i !== x.id) : [...cur, x.id])); }}>
+                  <span className="form-tick" aria-hidden="true">{on && <Icon name="check" size={16} />}</span>
+                  <span className="grow form-text"><b>{unitDisplayName(x)}</b><small>{n} {n === 1 ? 'model' : 'models'}{x.core.deepStrike ? ', Deep Strike' : ''}{sub.enh ? `, ${sub.enh}` : ''}</small></span>
+                  <span className="form-pts">{x.pts} pts</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className={`sk-only form-sum ${inRes > cap ? 'err' : ''}`}><span>In Reserves</span><b>{inRes} of {cap} pts</b></div>
           <div className="small muted">Deep Strike and Strategic Reserves are declared now, before anything is set up, and cannot be changed later.</div>
-          <div className="unit-strip" style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
+          <div className="unit-strip cl-only" style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
             {pending.map((x) => {
               const isSelected = resPick.includes(x.id);
               const sub = unitSubDetails(x);
@@ -232,9 +249,9 @@ export function deployPanel(g: Battle) {
               );
             })}
           </div>
-          <div className={`small ${inRes > cap ? 'err' : 'muted'}`}>In Reserves: {inRes} / {cap} pts</div>
-          {focusResUnit && unitCard(focusResUnit)}
-          <button className="btn primary" disabled={inRes > cap} onClick={() => { const e = act((g) => declareReserves(g, p, resPick)); if (e) flash(e); else { setResPick([]); setSel(null); setFocusUnit(null); } }}>
+          <div className={`small cl-only ${inRes > cap ? 'err' : 'muted'}`}>In Reserves: {inRes} / {cap} pts</div>
+          {focusResUnit && <div className="cl-only">{unitCard(focusResUnit)}</div>}
+          <button className="btn primary form-go" disabled={inRes > cap} onClick={() => { const e = act((g) => declareReserves(g, p, resPick)); if (e) flash(e); else { setResPick([]); setSel(null); setFocusUnit(null); } }}>
             <Icon name="check" /> {resPick.length ? `Confirm: ${resPick.length} unit${resPick.length > 1 ? 's' : ''} in Reserves` : 'No Reserves: set everything up'}
           </button>
         </>
