@@ -9,7 +9,8 @@ const strip = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '');
 const nonTokenCss = strip(['index', 'base', 'lists', 'builder', 'battle', 'missions', 'misc', 'battle-layout', 'slates', 'mobile', 'panels', 'tabletop', 'lab', 'weapons'].map((n) => fs.readFileSync(`src/ui/styles/${n}.css`, 'utf8')).join('\n'));
 
 const css = readStyles().replace(/\/\*[\s\S]*?\*\//g, '');
-const tsx = fs.readdirSync('src/ui').filter((f) => f.endsWith('.tsx')).map((f) => fs.readFileSync(`src/ui/${f}`, 'utf8')).join('\n');
+// every .tsx under src/ui, the battle/ folder included (the GameScreen split moved most of its styles there)
+const tsx = (fs.readdirSync('src/ui', { recursive: true }) as string[]).filter((f) => f.endsWith('.tsx')).map((f) => fs.readFileSync(`src/ui/${f}`, 'utf8')).join('\n');
 const count = (s: string, re: RegExp) => (s.match(re) ?? []).length;
 
 const BASELINE = {
@@ -18,7 +19,7 @@ const BASELINE = {
   rgba: 97,
   fontSizes: 20,
   uppercase: 86,
-  inlineStyles: 413,
+  inlineStyles: 342,
 };
 
 describe('stylesheet audit (ratchet)', () => {

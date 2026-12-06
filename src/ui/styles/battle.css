@@ -732,3 +732,30 @@
 .ro-side.lost { opacity: 0.45; }
 .ro-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 16px var(--font-cond); letter-spacing: 0.04em; }
 .ro-hint { font-size: 12.5px; color: #8b949c; }
+
+/* Dice tray pieces that used to be inline styles (DiceTray.tsx) */
+.combat-dice-box .combat-requirement-bar { margin: 0; }
+.combat-dice-box .combat-requirement-bar.wound { border-left-color: var(--warn); }
+.combat-dice-box .combat-requirement-bar.save { border-left-color: var(--bad); }
+.tray .sticky-act.tray-act { padding: 12px 14px; }
+.tray-keep { margin-bottom: 8px; }
+.tray .tray-act .btn.primary.big { font-weight: 800; letter-spacing: 0.04em; }
+.tray-boons { display: flex; flex-direction: column; gap: 4px; align-self: flex-start; margin: 4px 0; }
+.tray-boon-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.tray-boon-name { display: flex; align-items: center; gap: 4px; font-weight: 800; }
+.tray-boon-name.faith, .tray-boon-hint.faith { color: var(--warn); }
+.tray-boon-name.fate, .tray-boon-hint.fate { color: var(--accent); }
+.tray-boon { min-width: 26px; padding: 1px 6px; font-weight: 800; }
+.tray-boon.faith { border-color: var(--warn); }
+.tray-boon.fate { border-color: var(--p0); }
+.tray-boon.faith.on { background: var(--warn); color: var(--on-fill); }
+.tray-boon.fate.on { background: var(--p0); color: var(--on-fill); }
+.combat-side-text { min-width: 0; }
+.combat-group { font-size: 11px; color: var(--text-3); }
+.tray-skip { font-weight: 800; background: var(--warn); border-color: var(--warn); color: var(--on-fill); }
+.tray-note { padding: 0 14px; color: var(--text-3); }
+.tray-note.strong { color: var(--accent); font-weight: 700; }
+.tray-tally { display: flex; gap: 12px; align-items: center; }
+.tally-crit { color: var(--warn); }
+.tally-dev { color: var(--accent); }
+.tray-left { align-self: flex-start; }
