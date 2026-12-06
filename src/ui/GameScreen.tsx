@@ -2786,7 +2786,7 @@ export function GameScreen({ initial, onExit, onWatchReplay, replay = false, rep
           const u = U(t.unitId);
           const ib = canUseStratagem(s, u.owner, 'insane-bravery', u);
           return (
-            <div key={t.unitId} className="row card" style={{ padding: 8 }}>
+            <div key={t.unitId} className="row card shock-row" style={{ padding: 8 }}>
               <div className="grow small"><b>{u.name}</b><div className="tiny muted">{u.battleShocked ? 'Battle-shocked' : 'Below Half-strength'} · needs 2D6 ≥ {bestLd(u, s)}</div></div>
               {t.passed === null ? (
                 <>
