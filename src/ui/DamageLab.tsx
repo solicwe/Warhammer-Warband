@@ -474,7 +474,7 @@ function WeaponPicker({ list, faction, root, w }: { list: ArmyList; faction: Fac
       {acts.length > 0 && (
         <>
           <h3 className="tt2-h3">Abilities</h3>
-          <p className="tt2-note">Tick one to use it in the test. One left unticked is used only when the bot would use it.</p>
+          <p className="tt2-note">Only the abilities ticked here are used in the test.</p>
           {acts.map((a) => (
             <ChoiceRow key={a.key} kind="box" title={a.name} sub={[a.label, once(a.limit), a.why].filter(Boolean).join(' · ')}
               on={use.includes(a.key)} onClick={() => put({ use: use.includes(a.key) ? use.filter((k) => k !== a.key) : [...use, a.key] })} />

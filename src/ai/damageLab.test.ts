@@ -24,6 +24,20 @@ const input = (over: Partial<LabInput> = {}, picks = [{ uid: 'i', copies: 1 }]):
 });
 
 describe('attackers of the lab', () => {
+  it('what is not ticked does not count: a weapon switched off adds nothing, and no ability is used unless ticked', () => {
+    const ws = unitWeapons(marines, SM, 'i').filter((w) => !w.melee).map((w) => w.name);
+    const keep = ws[0];
+    const r = runLab({ ...input({ trials: 40, distance: 12 }), groups: [{ name: 'Marines', list: marines, faction: SM, picks: [{ uid: 'i', copies: 1 }], fire: { i: { off: ws.filter((n) => n !== keep) } } }] });
+    const fired = r.perAttacker.flatMap((a) => a.weapons).filter((w) => w.avgPct > 0).map((w) => w.name);
+    expect(fired.every((n) => n === keep || n.startsWith(`${keep} (`))).toBe(true);
+    // the Sorcerer's once-per-battle Twisted Sorceries: left unticked, the bot does not press it for the player
+    const cabal: ArmyList = { name: 'TS', factionId: 'TS', battleSize: 'strike-force', detachments: ['Warpforged Cabal'], units: [{ uid: 'o', datasheet: 'Sorcerer', models: 1, pts: 100 }] };
+    const run = () => runLab({ ...input({ distance: 12, trials: 60 }), groups: [{ name: 'TS', list: cabal, faction: TS, picks: [{ uid: 'o', copies: 1 }], rules: { off: true } }], target: { list: marines, faction: SM, uid: 'i' } });
+    const base = labBase({ ...input({ distance: 12 }), groups: [{ name: 'TS', list: cabal, faction: TS, picks: [{ uid: 'o', copies: 1 }] }] });
+    const key = base.groups[0].attackers[0].acts.find((a) => a.name.startsWith('Twisted Sorceries') && !a.fight)!.key;
+    const ticked = runLab({ ...input({ distance: 12, trials: 60 }), groups: [{ name: 'TS', list: cabal, faction: TS, picks: [{ uid: 'o', copies: 1 }], fire: { o: { use: [key] } }, rules: { off: true } }], target: { list: marines, faction: SM, uid: 'i' } });
+    expect(ticked.avgPct).toBeGreaterThan(run().avgPct * 1.5);
+  });
   it('a unit comes with its joined Leader, copies get their own ids and only one Warlord is kept', () => {
     const { list, roots } = attackerList(marines, [{ uid: 'i', copies: 3 }]);
     expect(list.units.length).toBe(6); // 3 x (squad + Captain)
@@ -151,8 +165,8 @@ describe('damage lab numbers', () => {
     // Full: the stronger result (Doombolt D3+3 instead of D3), and no dice: it always manifests
     const full = run({ rituals: ['doombolt'], full: true });
     expect(full.avgPct).toBeGreaterThan(bolt.avgPct + 3);
-    // the bot's own choice (nothing picked) also casts
-    expect(run().avgPct).toBeGreaterThan(none.avgPct + 2);
+    // nothing ticked, nothing cast (owner, 6 Dec 2026: what is not ticked does not count)
+    expect(run().avgPct).toBeCloseTo(none.avgPct, 5);
     expect(labBase(input({ groups: [{ name: 'TS', list: cabal, faction: TS, picks: [{ uid: 'a', copies: 1 }] }] })).groups[0].rules.rituals.map((r) => r.id)).toEqual(expect.arrayContaining(['doombolt', 'twist-of-fate', 'destinys-ruin']));
   });
   it('an ability can be pressed for the test: a Sorcerer\'s once-per-battle Twisted Sorceries adds +3 S and +3 A to its psychic weapon', () => {

@@ -3,7 +3,6 @@
 // a few hundred times with different dice, so the numbers are as honest as the game itself, not a hand-made formula.
 import { buildFightPools, buildShootPools, finishAttack, meleeWeapons, startAttack, stepAttack, type ShootOptions } from '../engine/attack';
 import { botCommandChoices } from './bot';
-import { botRituals } from './botRituals';
 import { botOffensiveStratagem } from './botStrats';
 import { botAfterShootStratagems } from './botPlus';
 import { groupOf, groupRoot } from '../engine/armyGroups';
@@ -15,7 +14,6 @@ import { actTargets, bestTarget, pressableActs, unitSelected, useAct, type ActDe
 import type { Effect } from '../rules-engine/effects';
 import { detChoices, pickDetChoice } from '../rules-engine/detachments';
 import { casters, endRituals, manifestRitual, ritualsLeft, ritualTargets, RITUALS } from '../factions/rituals';
-import { autoSelectToShoot } from './autoPlay';
 import type { ArmyList, ArmyUnitEntry, FactionData, GameState, ModelState, PlayerId, UnitState, WeaponProfileData } from '../engine/types';
 
 export type LabMode = 'shoot' | 'charge' | 'both';
@@ -274,18 +272,13 @@ function armyRules(s: GameState, p: PlayerId, use: LabRules | undefined, side: '
   return { choices, rituals, log };
 }
 
-/** Rituals at the start of the Shooting phase: the ones picked manifest (each by the first caster that can reach the target, normal or full), or the bot's own choice, rolled. */
+/** Rituals at the start of the Shooting phase: the ones picked manifest (each by the first caster that can reach the target, normal or full); none picked, none cast. */
 function castRituals(s: GameState, use: LabRules, targetId: string, target: () => UnitState, credit: (unitId: string, what: string, lost: number, killed: number) => void) {
   const keep = { phase: s.phase, active: s.active };
   s.phase = 'shooting'; s.active = 0;
-  const first = casters(s, 0)[0];
-  if (!use.rituals) {
-    // the bot's casts are put down to its first caster, as one line
-    const w0 = woundsLeft(target()), m0 = alive(target()).length;
-    botRituals(s, 0);
-    if (first) credit(first.unit.id, 'Rituals (bot picks)', w0 - woundsLeft(target()), m0 - alive(target()).length);
-  } else {
-    for (const id of use.rituals) {
+  // only the Rituals ticked are cast (owner, 6 Dec 2026: a Ritual left unticked must not count)
+  {
+    for (const id of use.rituals ?? []) {
       const r = RITUALS.find((x) => x.id === id);
       if (!r) continue;
       for (const c of casters(s, 0)) {
@@ -394,7 +387,8 @@ export function playTrial(base: LabBase, mode: LabMode, seed: number): TrialResu
         const u = unitById(s, a.id);
         const before = { w: woundsLeft(T(gi)), m: alive(T(gi)).length };
         if (kind === 'shoot') {
-          autoSelectToShoot(s, u);
+          // selected without the bot's own ability presses: only the abilities ticked in the lab are used (pressAbilities above)
+          unitSelected(s, u, 'shoot');
           const opt = { mode: 'normal' as const, skipWeapons: a.fire?.off, profile: a.fire?.profile };
           // the attack is played step by step so each weapon's share can be written down (autoShoot would roll it all at once)
           if (!startShoot(s, u.id, base.targetId, opt)) return;
