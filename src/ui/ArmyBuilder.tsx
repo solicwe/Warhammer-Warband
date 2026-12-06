@@ -12,7 +12,7 @@ import { Icon } from './Icon';
 import { loadFaction, loadIndex, type FactionIndex } from './data';
 import { listDisposition, listDispositionOptions } from '../engine/game';
 import { DET_RULES } from '../rules-engine/detachments';
-import { armyColor, dsColor, DatasheetView, weaponCounts } from './Sheet';
+import { armyColor, DatasheetView, weaponCounts } from './Sheet';
 import { datasheetVariants } from './loadout';
 import { tokenKind } from './Tokens';
 import { EnhTable, RuleCards, StratTable } from './RuleTable';
@@ -1077,7 +1077,6 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
     if (!faction) return null;
     const sheet = sheetOf(u.datasheet);
     const enh = enhancementOptions(list, faction, u);
-    const dsCol = dsColor(faction.id, list.subfaction);
 
     const isSheetOpen = panelCollapse[u.uid]?.sheet !== false;
     const isEnhOpen = panelCollapse[u.uid]?.enh !== false;
@@ -1094,15 +1093,11 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
     };
 
     return (
-      <div className="ab-inline" key={`panel-${u.uid}`} style={{
-        ['--accent' as string]: dsCol,
-        ['--ds-band' as string]: dsCol,
-        ['--accent-soft' as string]: `color-mix(in srgb, ${dsCol} 25%, transparent)`,
-      }}>
+      <div className="ab-inline" key={`panel-${u.uid}`}>
         <div className="ab-inline-body">
           <div className="ab-collapsible-section">
             <button type="button" className="ab-section-toggle" onClick={() => toggleSection('sheet')}>
-              <span className="row gap-2" style={{ alignItems: 'center' }}>
+              <span className="ab-toggle-in">
                 <Icon name={isSheetOpen ? "down" : "next"} size={16} />
                 <span>Datasheet Profile & Rules</span>
               </span>
@@ -1121,7 +1116,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
           {(enh.length > 0 || u.enhancement) && (
             <div className="ab-collapsible-section field">
               <button type="button" className="ab-section-toggle" onClick={() => toggleSection('enh')}>
-                <span className="row gap-2" style={{ alignItems: 'center' }}>
+                <span className="ab-toggle-in">
                   <Icon name={isEnhOpen ? "down" : "next"} size={16} />
                   <Icon name="enhancement" size={15} />
                   <span>Enhancement</span>
@@ -1196,7 +1191,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
           {sheet && Boolean((sheet.wargearOptions?.length ?? 0) > 0 || addonLines(sheet).length > 0 || loadoutLines(sheet).length > 0) && (
             <div className="ab-collapsible-section field">
               <button type="button" className="ab-section-toggle" onClick={() => toggleSection('wargear')}>
-                <span className="row gap-2" style={{ alignItems: 'center' }}>
+                <span className="ab-toggle-in">
                   <Icon name={isWargearOpen ? "down" : "next"} size={16} />
                   <Icon name="wargear" size={15} />
                   <b>Wargear Options</b>

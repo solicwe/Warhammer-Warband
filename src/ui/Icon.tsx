@@ -35,7 +35,8 @@ const ICONS = {
   delete: <><circle {...S} cx="12" cy="12" r="9" /><path {...S} d="M9 9l6 6M15 9l-6 6" /></>,
   gear: <><circle {...S} cx="12" cy="12" r="3.2" /><path {...S} d="M12 2.5l1.6 2.6 3-.8.6 3 2.8 1.4-1.4 2.8 1.4 2.8-2.8 1.4-.6 3-3-.8L12 21.5l-1.6-2.6-3 .8-.6-3-2.8-1.4 1.4-2.8-1.4-2.8 2.8-1.4.6-3 3 .8z" /></>,
   leave: <><circle {...S} cx="12" cy="12" r="9" /><path {...S} d="M7.5 12h9" /></>,
-  wargear: <><path {...S} d="M2.5 10.5h15v3h-4.2l-1.5 5.5H8.6l1.2-5.5H2.5z" /><path {...S} d="M17.5 11.6h4M5.5 10.5V9h3.5v1.5" /></>,
+  // wargear and loadout options: three sliders (the old rifle outline read as a gun, not as "options")
+  wargear: <><path {...S} d="M3 6h9M16 6h5M3 12h3M10 12h11M3 18h11M18 18h3" /><circle {...S} cx="14" cy="6" r="2" /><circle {...S} cx="8" cy="12" r="2" /><circle {...S} cx="16" cy="18" r="2" /></>,
   enhancement: <><path {...S} d="M12 5.5l3 4.5-3 7-3-7z" /><path {...S} d="M9 9.5C6.5 8.5 4.5 9.5 2.5 7.5c.8 3 3 5.2 6.8 5.2M15 9.5c2.5-1 4.5 0 6.5-2-.8 3-3 5.2-6.8 5.2" /><path {...S} d="M12 19.5v1.5" /></>,
   // general
   ability: <><path {...S} d="M12 3.5l6.5 8.5-6.5 8.5L5.5 12z" /><path {...S} d="M12 8v8M9.3 12h5.4" /><path {...S} d="M12 1.5v1M12 21.5v1M2 12h1.5M20.5 12H22" /></>,

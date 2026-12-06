@@ -102,7 +102,6 @@
 .obj-contested-pulse { opacity: 0.95; stroke: #f59e0b; }
 .obj-completed-glow { opacity: 0.9; stroke-width: 0.16; }
 
-/* datasheet abilities: one box each so they read apart */
 /* enhancements: a thin rule between the name, the text and the footer, like the datasheet */
 .enh-card .enh-text { border-top: 1px dotted var(--line); padding-top: 6px; }
 .enh-card .enh-foot { border-top: 1px dotted var(--line); padding-top: 6px; }
@@ -113,13 +112,6 @@
 .army .emb-ring { stroke: var(--accent); }
 .army .meter i { background: var(--accent); }
 .army { box-shadow: inset 3px 0 0 var(--accent); }
-/* datasheet abilities, TableRoster style: crisp rows on dotted rules */
-.ds-sheet .ds-ab { margin: 0; padding: 6px 12px; border: 0; border-bottom: 1px dotted #b5b5b5; border-radius: 0; background: none; font-size: 13px; line-height: 1.45; color: #222; }
-.ds-sheet .ds-ab b { font-weight: 800; color: #000; letter-spacing: 0.01em; }
-.ds-sheet .ds-ab b.em { font-weight: 800; color: #000; }
-.ds-sheet .ds-ab + .ds-ab { margin-top: 0; }
-.ds-sheet .ds-line { font-size: 13px; padding: 5px 12px; }
-.ds-sheet .ds-sec { font-size: 13px; padding: 4px 12px; margin-top: 5px; font-weight: 800; letter-spacing: 0.08em; }
 /* riled-up Orks: green flames flicker on their models */
 .ork-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: ork-flicker 0.7s ease-in-out infinite alternate; }
 @keyframes ork-flicker { 0% { transform: scale(0.92, 0.85) skewX(-4deg); opacity: 0.8; } 100% { transform: scale(1.04, 1.08) skewX(4deg); opacity: 1; } }
