@@ -19,7 +19,15 @@ h3, .label { margin: 0; font: 600 13px/1.2 var(--font-cond); letter-spacing: 0.1
 .app.game-app { max-width: none; }
 .screen { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 16px calc(32px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 16px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.replay-controls { display: grid; gap: 6px; width: 100%; }
+.replay-controls { display: grid; gap: 8px; width: 100%; }
+.replay-head { display: flex; align-items: center; gap: 10px; }
+.replay-head .grow { display: flex; flex-direction: column; min-width: 0; }
+.replay-head b { font: 600 17px var(--font-ui, inherit); }
+.replay-head small { color: var(--text-2, var(--muted)); font-size: 13px; }
+.replay-btns { display: flex; justify-content: center; align-items: center; gap: 28px; }
+.replay-btns .icon-btn { width: 48px; height: 48px; border-radius: 50%; border: 0; background: none; color: var(--text); display: grid; place-items: center; }
+.replay-btns .icon-btn:disabled { opacity: 0.3; }
+.replay-btns .replay-play { width: 60px; height: 60px; background: var(--accent); color: #fff; }
 .replay-seek { width: 100%; margin: 0; accent-color: var(--accent); touch-action: pan-x; }
 .row.wrap { flex-wrap: wrap; }
 .grow { flex: 1; min-width: 0; }

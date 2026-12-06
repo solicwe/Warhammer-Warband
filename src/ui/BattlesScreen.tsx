@@ -26,7 +26,7 @@ export function BattlesScreen({ live, index, onContinue, onAbandon, onNew, onRep
     return () => window.removeEventListener('battle-logs-updated', onUpdate);
   }, []);
   const shown = filter === 'all' ? logs : logs.filter((l) => l.mode === filter);
-  const facId = (name?: string) => index?.factions.find((f) => f.name === name)?.id ?? '';
+  const facId = (name?: string) => index?.factions.find((f) => f.id === name || f.name === name)?.id ?? '';
   const when = (ts: number) => {
     const d = new Date(ts);
     return d.toDateString() === new Date().toDateString() ? 'today' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
@@ -53,7 +53,9 @@ export function BattlesScreen({ live, index, onContinue, onAbandon, onNew, onRep
             const [a, b] = log.players;
             const winner = log.players.find((p) => p.isWinner) ?? (a && b && a.score !== b.score ? (a.score > b.score ? a : b) : undefined);
             const other = winner === a ? b : a;
-            const rounds = log.turn ? `${log.turn} ${log.turn === 1 ? 'round' : 'rounds'}` : '';
+            // simulator records before 6 Dec 2026 kept player turns (up to 10): never show more rounds than the battle had
+            const n = Math.min(log.turn, log.maxTurns || log.turn);
+            const rounds = n ? `${n} ${n === 1 ? 'round' : 'rounds'}` : '';
             return (
               <div key={log.id} className="list-row">
                 <button type="button" className="list-row-main" disabled={!log.replayState?.timeline} onClick={() => onReplay(log)}>

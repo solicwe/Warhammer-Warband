@@ -28,7 +28,7 @@ import { EFFECT_LABEL } from '../../rules-engine/stratagems';
 import { unfiredWeaponNames } from '../../engine/attack';
 import { dist, polyCentroid } from '../../engine/geometry';
 import { smartPlacement } from '../../ai/deploy';
-import { alive, boardUnits, canUseStratagem, engagedEnemies, hasKw, isEngaged, onBoard, other, spendStratagem, strength, unitById, unitDistance } from '../../engine/state';
+import { alive, boardUnits, canUseStratagem, engagedEnemies, hasKw, isEngaged, lastRound, onBoard, other, spendStratagem, strength, unitById, unitDistance } from '../../engine/state';
 import { GameState, ModelState, MoveKind, PlayerId, Pool, Pt, UnitState } from '../../engine/types';
 import { hasCover, hasLos, isHidden, modelVisible, unitVisibleTo } from '../../engine/visibility';
 import { baseDist } from '../../engine/geometry';
@@ -331,7 +331,8 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
           cp: s.players[p].cp,
           isWinner: s.winner === p,
         })),
-        turn: s.turn,
+        // `turn` holds battle rounds (the History list shows it as rounds; s.turn counts player turns)
+        turn: Math.min(s.round, lastRound(s)),
         maxTurns: s.maxRounds ?? 5,
         layoutName: s.deploymentId ? ('Layout ' + s.deploymentId) : 'Standard Layout',
         summary: 'Final VP: ' + (s.players[0].vp + (s.players[0].secVp ?? 0)) + ' - ' + (s.players[1].vp + (s.players[1].secVp ?? 0)),
