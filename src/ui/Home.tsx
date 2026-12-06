@@ -67,6 +67,13 @@ export function Home({ armies, index, saved, onOpen, onNew, onContinue }: Props)
             <span className="group-count num">{armies.length}</span>
           </div>
           <button className="list-new" onClick={onNew}><Icon name="plus" size={20} /><span>New army</span></button>
+          {armies.length === 0 && (
+            // first visit: what the app is for, in two lines (also the text a search engine reads once the app runs)
+            <p className="list-note">
+              Build an army list for any of the 23 factions, then play it against the bot in Battles, see what its weapons
+              really do in the Damage lab, or keep score of a game on a real table in Tabletop.
+            </p>
+          )}
           {armies.map((a) => {
             const size = RULES.battleSizes.find((b) => b.id === a.battleSize) ?? RULES.battleSizes[0];
             const pts = listPoints(a, facs[a.factionId]);
