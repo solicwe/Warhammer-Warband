@@ -802,3 +802,12 @@
 :root[data-skin="android"] .nav-head .round-btn { background: none; }
 :root[data-skin="android"] .nav-head .round-gap { display: none; }
 :root[data-skin="android"] .nav-title { font: 400 22px/1.3 var(--font-ui); }
+
+/* Settings > Army emblems (p1-emblem mockup) */
+.emb-opt { gap: 14px; min-height: 60px; }
+.emb-opt-t { display: flex; flex-direction: column; min-width: 0; }
+.emb-opt-t b { font: 400 17px/1.25 var(--font-ui); color: var(--text); }
+.emb-opt-t span { font: 400 14px/1.3 var(--font-ui); color: var(--text-2); }
+.emb-prev { gap: 14px; min-height: 60px; }
+.emb-prev .emb-tint, .emb-prev .ab-emblem-wrap { width: 40px; height: 40px; flex: none; }
+.settings .emb-opt.on .form-tick { background: var(--accent); border-color: var(--accent); }
