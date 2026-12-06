@@ -104,3 +104,7 @@ or run it on the old code), then pass.
   `.value` and dispatching generic input/change events did not update React state in the browser fixture.
 
 - A whole game played in the page must run against a production build (`npx vite build` then `npx vite preview`): on the dev server any file edit during the run hot-reloads the page back to Home.
+- Text that overflows downwards over the next row (a row squeezed by its flex-column list) is not caught by a width
+  check. `src/zz/go.cjs` with `OVF=1` reports `overhang`: text taller than a box it sits in, up to five levels up, with
+  nothing clipping on the way. Prove a detector before trusting a clean sweep: `INJECT='<css that brings the bug back>'`
+  must make it fire (6 Dec 2026: the Damage Lab unit rows overlapped at 4+ units and the old sweep said clean).

@@ -1,18 +1,18 @@
 # Frontend plan: two skins (iPhone and Android), made for the phone
 
-Status (5 Dec 2026): **proposal, nothing built yet. Nothing is built until the owner approves the mockups.** The owner
-chose the direction: one structure with two skins, P1 (iPhone) and A (Android), switched in Settings (section 2); B and
-C were dropped; the battle effects stay as they are; the map is the tabletop on the Ash wastes mat; the army emblem
-style is a Settings choice (E1 to E3, `emblems.jpg`). Still open: which emblem style is the default (E1 proposed) and
-whether a unit row's second line ("Warlord, plasma pistol, power fist") also loses its commas.
-Written so that a Sonnet session can carry it out phase by phase once the approval is recorded in the line below.
+Status (6 Dec 2026): **built and released as 0.1.0-alpha** (see `CHANGELOG.md`). Every screen and battle sheet is in
+the two skins, Classic is retired, and the old features were checked one by one against the code before the redesign
+(only "Show every tip again" was missing; it is back in Settings). Left open, by phase: Phase 1 layers (`@layer`) are
+not used and the `!important` and hex counts are above the target (the cssAudit ratchet only lets them go down);
+Phase 2 per-skin icon sets (both skins use the same filled icons). The sections below are the plan as approved; the
+progress notes under them say what was built and when.
 
 Approved (owner, 5 Dec 2026, "take E1, pieces without commas, keep the second line, and start now, but keep the old
 one too, just in case"): P1 and A, E1 as the default emblem, tabletop Ash wastes, a unit row keeps its second line but
 as separate pieces (no commas), T1, K1. The old look was kept as a third skin, Classic, at first;
 it was retired on 6 Dec 2026 (owner: "take the old look out completely, front end only"). There is one markup now,
-`<html data-skin>` is `ios` or `android` (an unset or old `classic` value takes the phone's own), and the old version of
-the site (main) keeps the old look until `next` replaces it.
+`<html data-skin>` is `ios` or `android` (an unset or old `classic` value takes the phone's own), and the released site
+(main) has the new look since 0.1.0-alpha; `next` (served at /next/) previews the next update.
 
 Progress: Phase 0 (audit ratchet `src/ui/cssAudit.test.ts`, screenshot harness in `src/zz/`), Phase 1 step 1 (the
 stylesheet split into `src/ui/styles/`, joined in order it is the old file byte for byte) and Phase 2's first step
