@@ -383,6 +383,7 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
             <div className="combat-weapon-name">
               {p.weapon}{p.profile.name !== p.weapon ? ` - ${p.profile.name}` : ''}
             </div>
+            <div className="combat-sub">{A.name} at {T.name}</div>
             <div className="combat-stat-row">
               <span className="combat-stat-pill">RNG <b>{p.profile.range === 'Melee' ? 'Melee' : `${p.profile.range}"`}</b></span>
               <span className="combat-stat-pill">A <b>{p.profile.A}</b></span>
