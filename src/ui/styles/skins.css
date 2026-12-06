@@ -811,3 +811,25 @@
 .emb-prev { gap: 14px; min-height: 60px; }
 .emb-prev .emb-tint, .emb-prev .ab-emblem-wrap { width: 40px; height: 40px; flex: none; }
 .settings .emb-opt.on .form-tick { background: var(--accent); border-color: var(--accent); }
+
+/* Wide screens (p1-desk / a-desk mockups): the tab bar is a sidebar on the left, the page beside it */
+.tabbar-brand { display: none; }
+@media (min-width: 1000px) {
+  :root[data-skin] .tabbar, :root[data-skin="android"] .tabbar { top: 0; bottom: 0; left: 0; right: auto; width: 220px; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 2px; padding: 14px 12px; border: 0; border-right: 1px solid var(--line); border-radius: 0; box-shadow: none; background: var(--surface); }
+  :root[data-skin] .tabbar button, :root[data-skin="android"] .tabbar button { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: 10px; font: 500 15px/1 var(--font-ui); color: var(--text); background: none; }
+  :root[data-skin] .tabbar button .icon, :root[data-skin="android"] .tabbar button .icon { width: 20px; height: 20px; padding: 0; color: var(--accent); background: none; }
+  :root[data-skin] .tabbar button.on, :root[data-skin="android"] .tabbar button.on { background: var(--surface-2); color: var(--text); }
+  /* Android: a Material navigation rail, the icons above their names */
+  :root[data-skin="android"] .tabbar { width: 88px; align-items: center; gap: 10px; padding: 16px 4px; }
+  :root[data-skin="android"] .tabbar button { width: 80px; flex-direction: column; justify-content: center; gap: 4px; padding: 0; min-height: 56px; font: 500 12px/1.2 var(--font-ui); color: var(--text-2); }
+  :root[data-skin="android"] .tabbar button .icon { width: 56px; height: 32px; padding: 6px 18px; box-sizing: border-box; border-radius: 16px; color: var(--text); }
+  :root[data-skin="android"] .tabbar button.on { background: none; color: var(--text); }
+  :root[data-skin="android"] .tabbar button.on .icon { background: var(--accent-soft); }
+  :root[data-skin="android"] .tabbar .tabbar-brand { padding: 0 0 12px; font-size: 0; gap: 0; }
+  :root[data-skin="android"] .tabbed { padding-left: 88px; }
+  :root[data-skin="android"] .tabbed .tt2 { left: 88px; }
+  :root[data-skin] .tabbar-brand { display: flex; align-items: center; gap: 10px; padding: 2px 12px 16px; font: 700 17px/1 var(--font-ui); color: var(--text); }
+  :root[data-skin] .tabbed { padding-left: 220px; }
+  :root[data-skin] .tabbed .screen { padding-bottom: 40px; }
+  :root[data-skin] .tabbed .tt2 { bottom: 0; left: 220px; }
+}
