@@ -69,8 +69,16 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   `page.evaluate`, save to `w40k11-save`, reload, press Continue, then click through (`[data-unit="p0-a1"]`, a button by
   name). Formation and deployment only appear through the real flow (Battles tab, New battle, Start battle); a saved
   `gameover` state cannot be continued, so render `RoundSummary` alone in a `src/zz/*.html` page instead.
+  A game played by the bot for one side stalls at round 1 on a window for the other side (Heroic Intervention): let
+  the bot play both (`s.bots = [0, 1]`) until the phase, then set `s.bots = [1]` before saving. Armies whose name ends
+  "(Quick)" are dropped by `loadArmies`: rename the presets. Click a board unit with `{ force: true }` (the SVG layers
+  above it intercept the click), and scroll a sheet with `el.scrollTop = 1e5` on `.game-side *` to see its bottom.
 
 ## Pitfalls seen before
+
+- New-skin traps (6 Dec 2026): a JSX comment put right after `&& (` broke the vite parse (put it on a line of its
+  own outside the expression); the attack report's `atk-in` keyframes translate by -50%, so a skin that moves the card
+  needs its own keyframes; the Classic end-phase labels carry " → Fight" and wrap in the pill: the skins cut it.
 
 - Skins (iPhone / Android, `<html data-skin>`) change layout without touching Classic by drawing both versions:
   `.sk-only` (hidden in Classic, base.css) and `.cl-only` (hidden in a skin, skins.css). A skin-only block that still

@@ -169,7 +169,7 @@ export function chargePanel(g: Battle) {
           </>
         )}
         {onAuto(s, s.active) && eligibleChargeUnits.size > 0 && (
-          <button className="btn" onClick={() => {
+          <button className="btn mact-auto" onClick={() => {
             // what happened, unit by unit: who made it in, who rolled too short
             const res = act((g) => {
               const before = new Set(boardUnits(g, g.active).filter((x) => x.declaredCharge).map((x) => x.id));

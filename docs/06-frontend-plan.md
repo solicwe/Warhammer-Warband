@@ -38,6 +38,17 @@ skins.css hide them). Shared state stays in one place: both versions call the sa
   rows, AI difficulty, the settings folded under one Settings row, Exit in red), stratagems (Now / Later / Core rows
   with the cost, a row opens its card), mission card (both totals, the primary as rows with VP), datasheet (plain
   titles, one stat strip), end of battle (a full page: winner, score, totals). The tools hide while a unit is at work.
+- Later the same day: Settings > Map (the mats as pictures, switches for deployment zones and objective areas) and
+  Settings > Army emblems (a radio list with a preview) are pages of their own in the skins; the move sheet has the
+  Move and Turn controls side by side; the dice tray marks the current step; the attack report is a card at the
+  bottom; icons in the skins are Framework7 Icons (MIT, filled, `iconsF7.ts`; Classic keeps its line icons); from
+  1000px the tab bar is a left sidebar (iPhone) or rail (Android) and the battle header is one row. The weapons sheet
+  shows the old version's estimate again: each weapon's average models slain and a total above Fire (share of the
+  unit, wounds through the saves). Pistols: a note says a model fires its pistols or its other guns, not both (24.07).
+- Versions: branch `next` holds the new version; `deploy.yml` on main builds it to `/next/` (`VITE_CHANNEL=next`,
+  which adds a link back to the old version in Settings) beside main at the root, and `deploy-next.yml` re-runs that
+  deploy on every push to `next`. Both share the device's saves (same origin). An unset skin opens as iPhone, or
+  Android on an Android phone.
 - Android: Material 3 shapes over the same layout (navigation bar with the active pill, outlined segmented buttons with
   a tick, Material switches, small accent section labels, separate cards). iPhone light: the segmented pill is white.
 - Classic changes: the battle menu's Sound row now sits above AI difficulty; Settings is the new screen for every skin.
