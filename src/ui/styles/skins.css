@@ -83,7 +83,6 @@
 .dot.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
 .dot-blue { background: #0A84FF; } .dot-green { background: #30A04B; } .dot-orange { background: #E86A10; } .dot-purple { background: #A050D8; } .dot-red { background: #E0245E; }
 .settings .back { min-width: 44px; }
-.settings-btn { min-width: 36px; min-height: 36px; padding: 6px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text-2); cursor: pointer; }
 
 /* Home: faction, chapter and detachment as separate pieces (owner, 5 Dec 2026: "show the detachment"; no joined lists).
    In Classic they read as the old meta lines with a gap; the new skins draw them as chips. */
@@ -97,16 +96,8 @@
 .ab-pieces { display: flex; flex-wrap: wrap; gap: 4px 6px; }
 .ab-pieces i { font-style: normal; font-size: 13px; color: var(--text-2); }
 :root[data-skin] .ab-pieces i { padding: 1px 8px; border-radius: 6px; background: var(--sunk); }
-.ab-det-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 0; width: 100%; padding: 6px 0; background: none; border: 0; color: var(--text); text-align: left; cursor: pointer; }
-.ab-det-btn small { font-size: 13px; color: var(--text-3); }
-.ab-det-btn b { font-size: 16px; font-weight: 700; }
-.ab-det-btn .num { font-size: 13px; color: var(--text-2); }
 
 /* the army header is a dark slate in both themes: its pieces use the slate's own light colours, not the theme's text */
-.ab-head.slate .ab-pieces i, .ab-head.slate .ab-det-btn .num { color: #cfd5da; }
-.ab-head.slate .ab-det-btn { color: #fff; }
-.ab-head.slate .ab-det-btn small, .ab-head.slate .ab-disp-label, .ab-head.slate .ab-disp { color: #b4bdc6; }
-:root[data-skin] .ab-head.slate .ab-pieces i { background: rgba(255, 255, 255, 0.14); }
 
 /* the emblem picture sits in a wrapper circle so the style can colour it */
 .ab-emblem-wrap { display: block; border-radius: 50%; isolation: isolate; }
@@ -121,7 +112,6 @@
 
 /* Bottom tab bar (Home): only in the new skins; they drop the secondary mode buttons and the header gear. */
 .tabbar { display: none; }
-:root[data-skin] .modes-sub-grid, :root[data-skin] .settings-btn { display: none; }
 :root[data-skin] .tabbar {
   display: flex; position: sticky; bottom: 0; z-index: 5;
   border-top: 1px solid var(--line); background: var(--surface);
@@ -150,10 +140,8 @@
 :root[data-skin] .slate { clip-path: none; filter: none; background: none; border-radius: 14px; padding: 0; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28); }
 :root[data-skin] .slate-in { clip-path: none; background: #1D2024; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.08); }
 :root[data-skin] .slate-in::before, :root[data-skin] .slate-in::after { display: none; }
-:root[data-skin] .mode.main .slate-in, :root[data-skin] .resume.slate .slate-in, :root[data-skin] .ab-head.slate .slate-in { box-shadow: none; }
-:root[data-skin] .resume.slate .label, :root[data-skin] .ab-head.slate .ab-faction, :root[data-skin] .coach-head { color: #8DBCF0; }
-:root[data-skin] .ab-head.slate .ab-name-input:focus, :root[data-skin] .ab-head.slate .ab-reset:hover { border-color: #8DBCF0; }
-:root[data-skin] .ab-head.slate .emb-ring { stroke: #8DBCF0; }
+:root[data-skin] .mode.main .slate-in { box-shadow: none; }
+:root[data-skin] .coach-head { color: #8DBCF0; }
 :root[data-skin] .coach-ring { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18); animation: none; border-radius: 12px; }
 
 /* New battle: the two sides are a plain grouped card, "vs" a small pill, the back button a plain chevron, no brass lines */
@@ -161,9 +149,6 @@
 :root[data-skin] .setup .vs { height: 1px; background: var(--line); }
 :root[data-skin] .setup .vs span { width: auto; height: auto; padding: 2px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); font: 600 13px var(--font-ui); box-shadow: none; }
 :root[data-skin] .setup .cta-bar .btn.primary { clip-path: none; border-radius: 12px; }
-:root[data-skin] .setup .appbar, :root[data-skin] .home .appbar { border-bottom: 1px solid var(--line); }
-:root[data-skin] .appbar-back-btn { background: none !important; border: 0 !important; color: var(--accent) !important; font: 600 24px/1 var(--font-ui); min-width: 44px; min-height: 44px; }
-:root[data-skin] .appbar-back-btn:hover { background: var(--accent-soft) !important; color: var(--accent) !important; }
 :root[data-skin] .tt2-group, :root[data-skin] .lab-empty { border-style: solid; border-width: 1px; border-color: var(--line); border-radius: 12px; }
 
 /* ---------- Battle screen, phone (docs/06-frontend-plan.md, "The battle screen"): the board fills the screen; the menu button,
@@ -297,10 +282,8 @@
 }
 
 /* Shoot: target list (p1-target mockup) and the fire-mode cards only after a target is picked */
-:root[data-skin] .fire-early { display: none; }
 :root[data-skin] .pick-row .pick-gap { color: var(--text-2); }
 :root[data-skin] .pick-chev::before { content: '\203A'; color: var(--text-3); font-size: 22px; line-height: 1; }
-
 
 /* Single rolls (Advance, a test) rise from the bottom like the other sheets (p1-advance mockup), not a centred card */
 @media (max-width: 999px) {
@@ -320,8 +303,6 @@
 :root[data-skin] .lbl-done { display: inline; }
 
 /* ---------- Top-level screens, iPhone and Android (p1-home, p1-history mockups) ---------- */
-:root[data-skin] .cl-only { display: none !important; }
-:root[data-skin] .home .appbar, :root[data-skin] .home .home-modes { display: none !important; }
 :root[data-skin] body, :root[data-skin] .app { background: var(--bg); }
 :root[data-skin] .tabbed .screen { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 
@@ -353,7 +334,6 @@
 :root[data-skin] .home .army-main { display: flex; align-items: center; gap: 14px; padding: 10px 14px; }
 :root[data-skin] .home .army-main .ab-emblem { width: 40px; height: 40px; flex: none; }
 :root[data-skin] .home .army-title { font: 400 17px/1.3 var(--font-ui); color: var(--text); }
-:root[data-skin] .home .army-foot, :root[data-skin] .home .army-more { display: none; }
 :root[data-skin] .home .army-pieces i { font-size: 13px; padding: 1px 7px; border-radius: 5px; background: var(--surface-2); color: var(--text-3); }
 :root[data-skin] .home .army-pieces i.det { background: var(--surface-2); color: var(--text); font-weight: 400; }
 :root[data-skin] .home .army-text { flex: 1; min-width: 0; }
@@ -488,7 +468,7 @@
   :root[data-skin] .tb-tool .tb-lbl { font: 500 13px var(--font-ui); color: inherit; }
   :root[data-skin] .game-side, :root[data-skin] .game-side.draggable-drawer { padding-bottom: calc(78px + env(safe-area-inset-bottom)) !important; }
 }
-:root[data-skin] .rb-turn.sk-only { color: var(--text-3); font-weight: 400; }
+:root[data-skin] .rb-turn { color: var(--text-3); font-weight: 400; }
 
 /* Picked unit (p1-battle mockup): name, one line of counts, a close button; Normal / Advance / Stay as a segmented control */
 .uc-head { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; border: 0; background: none; padding: 0; color: var(--text); text-align: left; cursor: pointer; }
@@ -604,7 +584,6 @@
 :root[data-skin] .tray-head .icon-btn { width: 34px; height: 34px; min-width: 34px !important; min-height: 34px !important; border-radius: 50%; background: var(--surface-2); border: 0; color: var(--text-2); }
 
 /* Stratagems (p1-strat): rows by when they can be used, the cost on the right; a row opens to its card */
-.strat-old { display: flex; flex-direction: column; gap: 12px; }
 :root[data-skin] .strat-group { border-radius: 14px; overflow: hidden; background: var(--surface-2); }
 :root[data-skin] .strat-item + .strat-item { border-top: 1px solid var(--line); }
 :root[data-skin] .strat-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 16px; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
@@ -874,4 +853,11 @@
 .wpn-total > .num { font: 700 28px/1 var(--font-ui); color: var(--text); white-space: nowrap; }
 .wpn-total > span { display: flex; flex-direction: column; font: 400 15px/1.3 var(--font-ui); color: var(--text); }
 .wpn-total small { font: 400 13px/1.3 var(--font-ui); color: var(--text-2); }
-:root[data-skin] .game-side .expect { display: none; }
+.quit-btn { align-self: flex-start; margin: -4px 0 4px; padding: 6px 4px; }
+.set-input { width: 50%; min-height: 36px; border: 0; background: transparent; color: var(--text-2); font: 400 17px var(--font-ui); text-align: right; }
+.uc-contest { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 2px; font: 400 14px var(--font-ui); color: var(--text-2); }
+.roll-notes { display: flex; flex-direction: column; gap: 6px; margin: 4px 2px; list-style: none; padding: 0; }
+.roll-note { display: flex; gap: 8px; align-items: flex-start; font: 400 15px/1.35 var(--font-ui); color: var(--text); }
+.roll-note .icon { flex: none; margin-top: 2px; color: var(--warn); }
+.roll-note.quiet { color: var(--text-2); }
+.roll-note.quiet .icon { color: var(--text-3); }

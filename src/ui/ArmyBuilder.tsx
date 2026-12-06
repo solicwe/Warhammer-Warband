@@ -674,9 +674,9 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
             </span>
             {line && <span className="ab-sub">{line}</span>}
             {wg && <span className="ab-sub ab-wg"><Icon name="wargear" size={13} /> {wg}</span>}
-            <span className="ab-sub-line sk-only">{[line, wg?.toLowerCase(), u.enhancement].filter(Boolean).join(', ')}</span>
+            <span className="ab-sub-line">{[line, wg?.toLowerCase(), u.enhancement].filter(Boolean).join(', ')}</span>
           </span>
-          <span className="army-side ab-row-side sk-only"><b className="num">{ptsOf(u)}</b><span>pts</span></span>
+          <span className="army-side ab-row-side"><b className="num">{ptsOf(u)}</b><span>pts</span></span>
         </button>
         <button type="button" className="ab-kebab" aria-label={`Options for ${u.datasheet}`} onClick={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
@@ -1801,7 +1801,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
 
   return (
     <div className="ab" style={{ ['--accent' as string]: armyColor(list.factionId, list.subfaction), ['--accent-2' as string]: armyColor(list.factionId, list.subfaction) }}>
-      <header className="nav-head sk-only ab-nav">
+      <header className="nav-head ab-nav">
         <button type="button" className="round-btn" aria-label="Back" onClick={() => (tab === 'detachment' ? setTab('list') : onDone())}><Icon name="back" size={20} /></button>
         <span className="nav-title">{tab === 'detachment' ? 'Detachment' : ''}</span>
         <button type="button" className="round-btn" aria-label="More" aria-expanded={moreOpen} onClick={() => { setMoreOpen(!moreOpen); setDelArmed(false); }}><Icon name="more" size={20} /></button>
@@ -1820,47 +1820,17 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
           </div>
         </div>
       )}
-      <header className="ab-top cl-only">
-        <button type="button" className="appbar-back-btn" aria-label="Back" onClick={onDone}>&lt;</button>
-        <div className="ab-tabs" role="tablist">
-          <button role="tab" aria-selected={tab === 'list'} className={tab === 'list' ? 'on' : ''} onClick={() => setTab('list')}>List</button>
-          <button role="tab" aria-selected={tab === 'detachment'} className={tab === 'detachment' ? 'on' : ''} onClick={() => setTab('detachment')}>Detachment</button>
-        </div>
-        <div className="ab-top-right">
-          {visibleSubPoints.length > 0 && (
-            <div className="ab-sub-totals" aria-label="Allied and detachment point caps">
-              {visibleSubPoints.map((sp) => (
-                <div key={sp.id} className={`ab-sub-total ${sp.over ? 'over' : ''}`} title={sp.title}>
-                  <span className="ab-sub-name-full">{sp.label}:</span>
-                  <span className="ab-sub-name-short">{sp.shortLabel ?? sp.label}:</span>
-                  <span className="ab-sub-name-tiny">{sp.tinyLabel ?? sp.shortLabel?.[0] ?? ''}:</span>
-                  <span className="ab-sub-val">
-                    <b>{sp.spent}</b>/{sp.cap}
-                    <small className="ab-sub-unit"> {sp.unit ?? 'pts'}</small>
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-          <div className={`ab-total ${pts > size.points ? 'over' : ''}`}>{pts}/{size.points}<small> pts</small></div>
-          <button type="button" className="ab-icon" aria-label="Share army list" onClick={share}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
-            </svg>
-          </button>
-        </div>
-      </header>
       <div className="ab-body">
         {tab === 'list' && (
           <>
-            <div className="ab-hero sk-only">
+            <div className="ab-hero">
               <Emblem factionId={list.factionId} color={sub?.color} sub={list.subfaction} />
               <input className="ab-hero-name" aria-label="Army name" value={list.name} placeholder="Army name" onChange={(e) => set({ name: e.target.value })} />
               <span className="ab-pieces"><i>{factionName}</i>{sub && <i>{sub.name}</i>}<i>{size.name}</i></span>
               <span className={`ab-hero-pts ${pts > size.points ? 'over' : ''}`}><b className="num">{pts}</b> / {size.points} pts</span>
               {visibleSubPoints.map((sp) => <span key={sp.id} className={`ab-hero-sub ${sp.over ? 'over' : ''}`}>{sp.label}: <b>{sp.spent}</b>/{sp.cap} {sp.unit ?? 'pts'}</span>)}
             </div>
-            <div className="list-group ab-det-card sk-only">
+            <div className="list-group ab-det-card">
               <button type="button" className="ab-det-line" onClick={() => faction && faction.detachments.length > 0 && setDetPicker(true)} aria-label="Change Detachment">
                 <span className="row-text"><span>Detachment</span><b>{list.detachments.join(' + ') || 'No Detachment selected'}</b></span>
                 {chosenDets.length > 0 && <span className="set-value num">{chosenDets.reduce((x, d) => x + d.dp, 0)} DP</span>}
@@ -1881,35 +1851,9 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
                 );
               })()}
             </div>
-          <div className="ab-head slate cl-only">
-           <div className="slate-in">
-            <div className="ab-head-main">
-              <Emblem factionId={list.factionId} color={sub?.color} sub={list.subfaction} />
-              <span className="grow ab-head-text">
-                <input className="ab-title ab-name-input" aria-label="Army name" value={list.name} placeholder="Army name" onChange={(e) => set({ name: e.target.value })} />
-                <span className="ab-pieces"><i>{factionName}</i>{sub && <i>{sub.name}</i>}<i>{size.name}</i></span>
-                <button type="button" className="ab-det-name ab-det-btn" onClick={() => faction && faction.detachments.length > 0 && setDetPicker(true)} aria-label="Change Detachment">
-                  <small>Detachment</small>
-                  <b>{list.detachments.join(' + ') || 'No Detachment selected'}</b>
-                  {chosenDets.length > 0 && <span className="num">{chosenDets.reduce((x, d) => x + d.dp, 0)}/{size.dp} DP</span>}
-                </button>
-              </span>
-              {list.units.length > 0 && (
-                // the page runs where confirm() dialogs are blocked: tap once to arm, again to clear
-                <button type="button" className={`ab-reset ${resetArmed ? 'armed' : ''}`} onClick={() => {
-                  if (!resetArmed) { setResetArmed(true); window.setTimeout(() => setResetArmed(false), 3000); return; }
-                  setResetArmed(false);
-                  set({ units: [], detachments: [] });
-                  setNote('Roster reset');
-                }}><Icon name="delete" size={15} /> {resetArmed ? 'Tap again' : 'Reset'}</button>
-              )}
-            </div>
-            {dispositionChips()}
-           </div>
-          </div>
           </>
         )}
-        {tab === 'list' && faction && <div className="ab-add-bar sk-only"><button type="button" className="btn primary big wide" onClick={() => { setQ(''); setAdding('characters'); }}><Icon name="plus" size={20} /> Add a unit</button></div>}
+        {tab === 'list' && faction && <div className="ab-add-bar"><button type="button" className="btn primary big wide" onClick={() => { setQ(''); setAdding('characters'); }}><Icon name="plus" size={20} /> Add a unit</button></div>}
         {!faction && <div className="ab-empty">Loading…</div>}
         {faction && (tab === 'list' ? listTab() : detachmentTab())}
       </div>

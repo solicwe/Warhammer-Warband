@@ -453,7 +453,7 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
                   )}
                   <div className="small tray-tally">
                     <span>Hits: <b>{p.hits.filter((h) => h.o !== 'miss').length}</b></span>
-                    <span className="sk-only">Misses <b>{p.hits.filter((h) => h.o === 'miss').length}</b></span>
+                    <span>Misses <b>{p.hits.filter((h) => h.o === 'miss').length}</b></span>
                     {p.hits.some((h) => h.o === 'crit') && (
                       <span className="tally-crit">
                         Critical: <b>{p.hits.filter((h) => h.o === 'crit').length}</b>

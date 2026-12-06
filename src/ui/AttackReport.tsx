@@ -126,7 +126,7 @@ export const AttackReport = memo(function AttackReport({ s, quick, onShake, onBu
             {vals.map((v, i) => (
               <div key={labels[i]} className={`atk-stage ${at(i) ? 'on' : ''}`}>
                 <span className="atk-n num">{at(i) ? Math.round(v * shown(i)) : '–'}</span>
-                <span className="atk-l"><span className="cl-only">{labels[i]}</span><span className="sk-only">{words[i]}</span></span>
+                <span className="atk-l">{words[i]}</span>
               </div>
             ))}
           </div>

@@ -103,24 +103,18 @@ export function Settings({ onBack }: { onBack: () => void }) {
   }
   return (
     <div className="app settings">
-      <header className="appbar cl-only">
-        <button type="button" className="btn ghost back" aria-label="Back" onClick={onBack}><Icon name="back" size={20} /></button>
-        <span className="brand">Settings</span>
-      </header>
       <main className="screen">
-        <header className="big-head sk-only"><h1>Settings</h1></header>
+        <header className="big-head"><h1>Settings</h1></header>
         <h2 className="set-head">Look</h2>
         <section className="set-group" aria-label="Look">
-          <Seg label="Skin" value={skin} options={[['classic', 'Classic'], ['ios', 'iPhone'], ['android', 'Android']]} onPick={(v) => { setSkin(v); applySkin(v); }} />
+          <Seg label="Skin" value={skin} options={[['ios', 'iPhone'], ['android', 'Android']]} onPick={(v) => { setSkin(v); applySkin(v); }} />
           <Seg label="Appearance" value={theme} options={[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']]} onPick={(v) => { setTheme(v); applyTheme(v); }} />
-          <span className="cl-only"><PickRow label="Map" value={mat} options={[['ash', 'Tabletop, Ash wastes'], ['mars', 'Mars'], ['city', 'City'], ['plain', 'Plain']]} onPick={(v) => { setMat(v); setStoredMat(v); }} /></span>
-          <button type="button" className="set-line set-nav sk-only" onClick={() => setPage('map')}>
+          <button type="button" className="set-line set-nav" onClick={() => setPage('map')}>
             <span className="grow">Map</span>
             <span className="set-value">{MATS.find(([k]) => k === mat)?.[1]}</span>
             <span className="chev" aria-hidden="true" />
           </button>
-          <span className="cl-only"><PickRow label="Army emblems" value={emb} options={[['colour', 'Colour circle'], ['white', 'White circle']]} onPick={(v) => { setEmb(v); applyEmblem(v); }} /></span>
-          <button type="button" className="set-line set-nav sk-only" onClick={() => setPage('emblem')}>
+          <button type="button" className="set-line set-nav" onClick={() => setPage('emblem')}>
             <span className="grow">Army emblems</span>
             <span className="set-value">{EMBLEMS.find(([k]) => k === emb)?.[1]}</span>
             <span className="chev" aria-hidden="true" />

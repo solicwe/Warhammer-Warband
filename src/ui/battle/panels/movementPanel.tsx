@@ -16,8 +16,7 @@ export function movementPanel(g: Battle) {
       const advRR = mode.kind === 'advance' ? canUseStratagem(s, modeUnit.owner, 'command-reroll', modeUnit) : 'x';
       return (
         <>
-          <div className="cl-only" style={{ fontWeight: 700, padding: '4px 0', color: 'var(--text)' }}><b>{modeUnit.name}</b> · {mode.kind === 'normal' ? 'Normal Move' : mode.kind === 'advance' ? `Advance (M + ${modeUnit.advanceRoll})` : 'Fall Back'}</div>
-          <div className="sheet-head sk-only">
+          <div className="sheet-head">
             <Portrait kind={unitToken(modeUnit)} owner={modeUnit.owner} character={modeUnit.models.some((x) => x.isCharacter && !x.dead)} size={44} datasheet={unitPortraitDatasheet(modeUnit)} fallback={unitLeadModel(modeUnit)?.source} />
             <span className="grow sheet-title"><b>{modeUnit.name}</b><span>{mode.kind === 'normal' ? 'Normal move' : mode.kind === 'advance' ? `Advance, M + ${modeUnit.advanceRoll}"` : 'Fall back'}</span></span>
             <button type="button" className="round-btn" aria-label="Cancel the move" onClick={cancelMove}><Icon name="close" size={18} /></button>

@@ -21,11 +21,11 @@ export function chargePanel(g: Battle) {
       };
       return (
         <>
-          <div className="sheet-head sk-only">
+          <div className="sheet-head">
             <Portrait kind={unitToken(modeUnit)} owner={modeUnit.owner} character={modeUnit.models.some((x) => x.isCharacter && !x.dead)} size={44} datasheet={unitPortraitDatasheet(modeUnit)} fallback={unitLeadModel(modeUnit)?.source} />
             <span className="grow sheet-title"><b>{modeUnit.name}</b><span>{mode.heroic ? 'Heroic Intervention' : 'Charge roll, 2D6'}</span></span>
           </div>
-          <div className="big-result"><span className="cl-only">Charge roll:</span><span className="sk-only">Charge distance</span> <b className="big-num">{roll}"</b></div>
+          <div className="big-result">Charge distance <b className="big-num">{roll}"</b></div>
           {mode.targets.map((t) => <div key={t} className="charge-picked">{unitCard(U(t))}</div>)}
           {chargeOpts.length > 0 && (
             <div className="pick-list" role="group" aria-label="Enemy units in reach">

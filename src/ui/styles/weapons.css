@@ -1,28 +1,3 @@
 /* Weapon cards of the shooting and fight sheets (WeaponFireModePanel.tsx): tokens only, no colour of its own. */
-.weapon-fire-mode-panel { display: flex; flex-direction: column; gap: 12px; margin: 10px 0; padding: 12px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); }
-.wsection { display: flex; flex-direction: column; gap: 8px; }
-.wsection-head { display: block; padding-bottom: 6px; border-bottom: 1px solid var(--line); font-size: 12.5px; font-weight: 700; color: var(--text-2); }
-.wsection-note { font-weight: 400; color: var(--text-3); }
-.wcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
-.wcard { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); cursor: pointer; outline: none; }
-.wcard.on { border: 2px solid var(--accent); background: var(--accent-soft); }
-.wcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.wcard-tick { position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--accent); color: var(--on-fill); }
-.wcard-title { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text); }
-.wtag { font-size: 11px; font-weight: 700; padding: 1px 5px; border-radius: 3px; background: var(--sunk); color: var(--text-2); border: 1px solid var(--line); }
-.wblock { padding: 6px 8px; border-radius: 6px; background: var(--sunk); border: 1px solid var(--line); font-size: 12px; color: var(--text-2); line-height: 1.35; }
-.wblock-name { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--text); }
-.wblock-label { display: block; font-size: 11px; color: var(--text-3); margin-bottom: 2px; }
-.wstats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: 100%; margin-top: 6px; }
-.wstat { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 4px 2px; text-align: center; display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.wstat-label { font-size: 11px; font-weight: 600; line-height: 1; color: var(--text-3); }
-.wstat-value { font-size: 12px; font-weight: 700; margin-top: 2px; line-height: 1.1; color: var(--text); }
-.wstat-value.stat-better { color: var(--good); }
-.wstat-value.stat-worse { color: var(--bad); }
 .wstat-was { font-size: 11px; line-height: 1; color: var(--text-3); }
-.wkeys { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .wkey { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; line-height: 1.2; letter-spacing: 0.03em; border: 1px solid var(--line); background: var(--sunk); color: var(--text-2); }
-.wk-bad { color: var(--bad); border-color: var(--bad); background: var(--bad-soft); }
-.wk-good { color: var(--good); border-color: var(--good); background: var(--good-soft); }
-.wk-warn { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
-.wk-info { color: var(--accent-2); border-color: var(--accent-2); background: var(--accent-soft); }

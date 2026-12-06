@@ -12,7 +12,7 @@ export function ResumeCard({ live, onContinue }: { live: GameState; onContinue: 
   const deploying = live.phase === 'deploy' || live.phase === 'scouts';
   const yours = !(live.bots ?? []).includes(live.active);
   return (
-    <section className="resume-card sk-only" aria-label="Battle in progress">
+    <section className="resume-card" aria-label="Battle in progress">
       <span className="emb-pair">
         <ArmyEmblem factionId={live.players[0].factionId} />
         <ArmyEmblem factionId={live.players[1].factionId} />

@@ -9,10 +9,10 @@ Written so that a Sonnet session can carry it out phase by phase once the approv
 
 Approved (owner, 5 Dec 2026, "take E1, pieces without commas, keep the second line, and start now, but keep the old
 one too, just in case"): P1 and A, E1 as the default emblem, tabletop Ash wastes, a unit row keeps its second line but
-as separate pieces (no commas), T1, K1. **The old look stays as a third skin, Classic** (no `data-skin` on `<html>`),
-picked in the same place; it is the default until the new skins cover every screen, then the default follows the
-phone. Classic keeps its Google fonts (Barlow) for now, so Phase 0 step 3 waits until Classic is retired or the fonts
-are served locally.
+as separate pieces (no commas), T1, K1. The old look was kept as a third skin, Classic, at first;
+it was retired on 6 Dec 2026 (owner: "take the old look out completely, front end only"). There is one markup now,
+`<html data-skin>` is `ios` or `android` (an unset or old `classic` value takes the phone's own), and the old version of
+the site (main) keeps the old look until `next` replaces it.
 
 Progress: Phase 0 (audit ratchet `src/ui/cssAudit.test.ts`, screenshot harness in `src/zz/`), Phase 1 step 1 (the
 stylesheet split into `src/ui/styles/`, joined in order it is the old file byte for byte) and Phase 2's first step
@@ -20,9 +20,8 @@ stylesheet split into `src/ui/styles/`, joined in order it is the old file byte 
 picker on Home, `theme.ts` `Skin`) are done, and so are the pieces on Home (faction, chapter and detachment as separate chips) and the army screen's Detachment line (name, DP, tap to change) next to the Force Disposition chips that were already there. Also done: the Settings screen (reached from the gear on Home: Skin, Appearance, Army emblems) and the E1 emblem (a wrapper circle in the army colour; E2 is not built yet; Classic keeps the white circle). The Home bottom tab bar (Armies, Battles, Tabletop, Lab, Settings; new skins only, the secondary mode buttons and the header gear are hidden there) is done too. Accent colour and the Map row (Ash wastes default, Mars, City, Plain: three ground colours drawn once per battle, Plain is the flat board) are done too. The battle screen on phones in the new skins is built as in the mockup (board full screen, menu, round and score pills floating on it, the sheet with the phase stepper and the tools dock under it; CSS plus one score-pill button). The picked-unit sheet order and the move sheet with the turn dial (the formation turns round its centre on top of the stick; the path bends along the turn, so the distance counts the arc) are done too. The shooting dice sheet is restyled too (weapon name and "attacker at target" on top, a thin 3-step bar, "Needs 4+" large, the dice, one big button; CSS plus one hidden-in-Classic line). The dice are white tiles with an amber ring on a critical, and the charge sheet shows the distance as one large figure and the enemy units in reach as a tap list with a radio (same call as tapping the board). The Battle-shock tests come first in the Command sheet (CSS order, the detachment card goes below). Shooting now starts with a "Pick a target" list (distance, tap = the same call as tapping the map) and the fire-mode cards come after a target is picked, in the accent colour instead of gold (`WeaponFireModePanel.tsx` now uses classes from `styles/weapons.css`, made of tokens; the `!important` overrides in `skins.css` are gone). `DiceTray.tsx` also lost its inline styles but two (the side colours); the cssAudit ratchet now counts `.tsx` under `src/ui/battle/` too (inline styles 342, it had missed the split files). The move sheet has a distance bar and "Done" in the new skins (`.move-bar`, `.lbl-done`). Single rolls (Advance, a test) rise from the bottom in the new skins (`.ro-backdrop.light` in `skins.css`); the mockup's Move and Re-roll buttons inside that sheet are not built yet. Phase 3 step 1 is done in another form (6 Dec 2026): `GameScreen.tsx` is layout only (800 lines), the state and actions are `src/ui/battle/useBattle.tsx`, and every sheet is a file in `src/ui/battle/panels/` (`BattleTopBar` and `BattleActionBar` as named in the plan are still inside `GameScreen.tsx`). Not yet: the Advance sheet as a bottom sheet (it is still the centred dice card), the fight roll sheet, the tab bar on the other screens, the map picker with previews, the battle screen. Next: Phase 1 steps 3 to 6, then Phase 2 steps 3 to 6.
 
 Progress, 6 Dec 2026 (the owner: "it does not look like the design; finish every screen"). Every top-level screen and
-battle sheet now has a layout of its own in the new skins; Classic is unchanged (a few exceptions below). How it is
-built: a part only the new skins show has the class `sk-only`; a part only Classic shows has `cl-only` (base.css and
-skins.css hide them). Shared state stays in one place: both versions call the same handlers.
+battle sheet now has a layout of its own in the new skins. (Until Classic was retired the same day, the two looks were
+drawn side by side with `sk-only` / `cl-only`; that markup and about 380 lines of CSS no code used are gone.)
 - Top-level: the tab bar is on every top-level screen (`TabBar.tsx`, App's `tabbed()`): Armies, Battles
   (`BattlesScreen.tsx`: the battle in progress, New battle, History with a filter and Edit), Tabletop, Damage lab,
   Settings. Tabletop and Damage lab end above the bar. Home, New battle (`BattleSetup.tsx`: armies as rows, the
@@ -41,7 +40,7 @@ skins.css hide them). Shared state stays in one place: both versions call the sa
 - Later the same day: Settings > Map (the mats as pictures, switches for deployment zones and objective areas) and
   Settings > Army emblems (a radio list with a preview) are pages of their own in the skins; the move sheet has the
   Move and Turn controls side by side; the dice tray marks the current step; the attack report is a card at the
-  bottom; icons in the skins are Framework7 Icons (MIT, filled, `iconsF7.ts`; Classic keeps its line icons); from
+  bottom; icons are Framework7 Icons (MIT, filled, `iconsF7.ts`; the line set in `Icon.tsx` covers the names it lacks); from
   1000px the tab bar is a left sidebar (iPhone) or rail (Android) and the battle header is one row. The weapons sheet
   shows the old version's estimate again: each weapon's average models slain and a total above Fire (share of the
   unit, wounds through the saves). Pistols: a note says a model fires its pistols or its other guns, not both (24.07).
@@ -51,7 +50,6 @@ skins.css hide them). Shared state stays in one place: both versions call the sa
   Android on an Android phone.
 - Android: Material 3 shapes over the same layout (navigation bar with the active pill, outlined segmented buttons with
   a tick, Material switches, small accent section labels, separate cards). iPhone light: the segmented pill is white.
-- Classic changes: the battle menu's Sound row now sits above AI difficulty; Settings is the new screen for every skin.
 - Not built (differs from the mockups): the board does not zoom to the picked unit and there is no "Objective in
   reach" hint line on it; the Advance roll keeps the short centred dice and its Move / Re-roll buttons stay in the
   move sheet; dice faces in the attack tray show numbers, not pips; the charge sheet shows the total, not the two dice

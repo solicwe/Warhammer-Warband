@@ -1,11 +1,9 @@
-// What sits round the board and tells the player how the battle stands, at a glance and as it changes:
-// each side's VP (a "+5 VP" rises when they score) and CP as gems (a gem pops in when gained, shatters when spent),
-// who has the upper hand (the advantage bar), and the summaries between rounds.
+// What tells the player how the battle stands, at a glance and as it changes: the score pill (a "+5 VP" rises when a
+// side scores), each army's own resources, who has the upper hand (the advantage bar), and the summaries between rounds.
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { GameState, PlayerId } from '../engine/types';
 import { lastRound } from '../engine/state';
 import { flowAreas, isThousandSonsArmy } from '../factions/flow';
-import { DiceFace } from './DiceFace';
 import { Icon } from './Icon';
 import { play } from './sfx';
 import { getPlayerFactionTheme } from './factionColors';
@@ -30,133 +28,46 @@ function useCount(value: number, ms = 450): number {
   return shown;
 }
 
-/** One side's score: label, VP (counting up, with a rising "+N VP"), and CP as gems. Tapping opens their cards. */
-export const SideScore = memo(function SideScore({ s, p, label, onOpen }: { s: GameState; p: PlayerId; label: string; onOpen: () => void }) {
-  const P = s.players[p];
-  const vp = P.vp + P.secVp;
-  const shown = useCount(vp);
-  const [gain, setGain] = useState<{ n: number; k: number } | null>(null);
-  const prevVp = useRef(vp);
+/** Both scores in one pill (opens the mission cards): each counts up to its new value, a rising "+N" and a sound when a
+ *  side scores, a sound when Command points are gained or spent. */
+export const ScorePill = memo(function ScorePill({ s, labels, onOpen }: { s: GameState; labels: [string, string]; onOpen: () => void }) {
+  const vp = [s.players[0].vp + s.players[0].secVp, s.players[1].vp + s.players[1].secVp] as const;
+  const shown = [useCount(vp[0]), useCount(vp[1])];
+  const [gain, setGain] = useState<{ p: number; n: number; k: number } | null>(null);
+  const prev = useRef({ vp: [...vp], cp: s.players[0].cp + s.players[1].cp });
   useEffect(() => {
-    const d = vp - prevVp.current;
-    prevVp.current = vp;
-    if (d > 0) { setGain({ n: d, k: Date.now() }); play('vp'); }
-  }, [vp]);
+    for (const p of [0, 1]) { const d = vp[p] - prev.current.vp[p]; if (d > 0) { setGain({ p, n: d, k: Date.now() }); play('vp'); } }
+    const cp = s.players[0].cp + s.players[1].cp;
+    if (cp !== prev.current.cp) play(cp > prev.current.cp ? 'gem' : 'spend');
+    prev.current = { vp: [...vp], cp };
+  }, [vp[0], vp[1], s.players]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!gain) return; const t = setTimeout(() => setGain(null), 1600); return () => clearTimeout(t); }, [gain]);
-  const miracleDice = P.miracleDice ?? [];
-  const fateDice = P.fateDice ?? [];
   return (
-    <button className={`side-score s${p}`} onClick={onOpen} aria-label={`${label}: ${vp} VP, ${P.cp} CP${miracleDice.length ? `, ${miracleDice.length} Miracle Dice` : ''}${fateDice.length ? `, ${fateDice.length} Fate Dice` : ''} — open mission cards`}>
-      <span className="ss-label">{label}</span>
-      <span className="ss-vp num">{shown}<small>VP</small></span>
-      <CpGems cp={P.cp} />
-      {miracleDice.length > 0 && (
-        <span className="miracle-pool" title={`Miracle Dice pool: ${miracleDice.slice().sort((a, b) => b - a).join(', ')}`}>
-          {miracleDice.slice().sort((a, b) => b - a).slice(0, 4).map((d, i) => (
-            <DiceFace key={i} value={d} size={15} variant="miracle" />
-          ))}
-          {miracleDice.length > 4 && <b className="miracle-more">+{miracleDice.length - 4}</b>}
-        </span>
-      )}
-      {fateDice.length > 0 && (
-        <span className="miracle-pool fate-pool" title={`Fate Dice pool: ${fateDice.slice().sort((a, b) => b - a).join(', ')}`}>
-          {fateDice.slice().sort((a, b) => b - a).slice(0, 4).map((d, i) => (
-            <DiceFace key={i} value={d} size={15} variant="fate" />
-          ))}
-          {fateDice.length > 4 && <b className="miracle-more fate-more">+{fateDice.length - 4}</b>}
-        </span>
-      )}
-      {P.votannAbility && (
-        <span className="miracle-pool votann-pool" title={`Prioritised Efficiency: ${P.votannAbility} (${P.yieldPoints ?? 0} YP)`}>
-          <Icon name="radar" size={11} />
-          <b className="miracle-more" style={{ color: '#ffb347' }}>{P.yieldPoints ?? 0}YP</b>
-          <small style={{ fontSize: 11, opacity: 0.85, marginLeft: 2 }}>{P.votannAbility === 'Hostile Acquisition' ? 'Hostile' : 'Fortify'}</small>
-        </span>
-      )}
-      {P.admechImperative && (
-        <span className="miracle-pool admech-pool" title={`Doctrina Imperatives: ${P.admechImperative}`}>
-          <Icon name="gear" size={11} />
-          <b className="miracle-more" style={{ color: '#e74c3c' }}>
-            {P.admechImperative.startsWith('Protector') ? 'Protector' : 'Conqueror'}
-          </b>
-        </span>
-      )}
-      {P.painTokens !== undefined && (
-        <span className="miracle-pool drukhari-pool" title={`Power from Pain: ${P.painTokens} Pain token${P.painTokens === 1 ? '' : 's'}`}>
-          <Icon name="skull" size={11} />
-          <b className="miracle-more" style={{ color: '#2dd4bf' }}>{P.painTokens} Pain</b>
-        </span>
-      )}
-      {P.fluxTokens !== undefined && (
-        <span className="miracle-pool cd-pool" title={`Fates in Flux: ${P.fluxTokens} Flux token${P.fluxTokens === 1 ? '' : 's'}`}>
-          <Icon name="sparkles" size={11} />
-          <b className="miracle-more" style={{ color: '#ec4899' }}>{P.fluxTokens} Flux</b>
-        </span>
-      )}
-      {P.resurgencePoints !== undefined && (
-        <span className="miracle-pool gc-pool" title={`Cult Ambush: ${P.resurgencePoints} Resurgence point${P.resurgencePoints === 1 ? '' : 's'}`}>
-          <Icon name="reserves" size={11} />
-          <b className="miracle-more" style={{ color: '#a855f7' }}>{P.resurgencePoints} RP</b>
-        </span>
-      )}
-      {isThousandSonsArmy(s, p) && (() => {
-        const flow = flowAreas(s, p);
-        const zones: string[] = ['Own'];
-        if (flow.nml) zones.push('NML');
-        if (flow.opp) zones.push('Enemy');
-        const summary = zones.join('+');
-        return (
-          <span className="miracle-pool ts-flow-pool" title={`Flow of Magic: Psychic attacks re-roll 1s to wound (+1 to wound if wholly within Flow). Active zones: ${zones.join(', ')}`}>
-            <Icon name="sparkles" size={11} />
-            <b className="miracle-more" style={{ color: '#22d3ee' }}>Flow: {summary}</b>
-          </span>
-        );
-      })()}
-      {P.waaaghMomentum !== undefined && (
-        <span className="miracle-pool" title={`WAAAGH! Momentum: ${P.waaaghMomentum}% (Tier ${P.waaaghMomentum >= 67 ? '3: Da Biggest' : P.waaaghMomentum >= 34 ? '2: Proper Killy' : '1: Rowdy'})`}>
-          <Icon name="skull" size={11} />
-          <b className="miracle-more" style={{ color: '#84cc16' }}>{P.waaaghMomentum}% Waaagh</b>
-        </span>
-      )}
-      {P.dynasticGridMode && (
-        <span className="miracle-pool" title={`Dynastic Grid: ${P.dynasticGridMode === 'resurrection' ? 'Resurrection Protocol (+1 wound reanimated)' : 'Detonation Protocol (5+ Crit & +1 AP)'}`}>
-          <Icon name="gear" size={11} />
-          <b className="miracle-more" style={{ color: '#22c55e' }}>{P.dynasticGridMode === 'resurrection' ? 'Grid: Reanim' : 'Grid: Deton'}</b>
-        </span>
-      )}
-      {P.tithe !== undefined && (
-        <span className="miracle-pool" title={`Blood Tithe: ${P.tithe} / 8 points (fuels Khorne Blessings)`}>
-          <Icon name="skull" size={11} />
-          <b className="miracle-more" style={{ color: '#f43f5e' }}>{P.tithe} Tithe</b>
-        </span>
-      )}
-      {gain && <span key={gain.k} className="ss-gain">+{gain.n} VP</span>}
+    <button className="score-pill" onClick={onOpen} aria-label={`Score: ${labels[0]} ${vp[0]}, ${labels[1]} ${vp[1]}. Open the mission cards`}>
+      <i className="sp-dot s0" aria-hidden="true" /><b className="num">{shown[0]}</b><span aria-hidden="true">:</span><b className="num">{shown[1]}</b><i className="sp-dot s1" aria-hidden="true" />
+      {gain && <span key={gain.k} className={`ss-gain g${gain.p}`}>+{gain.n} VP</span>}
     </button>
   );
 });
 
-/** Command points as gems: a new one pops in with a glint, a spent one shatters. */
-export const CpGems = memo(function CpGems({ cp }: { cp: number }) {
-  const prev = useRef(cp);
-  const [burst, setBurst] = useState<{ kind: 'gain' | 'spend'; n: number; k: number } | null>(null);
-  useEffect(() => {
-    const d = cp - prev.current;
-    prev.current = cp;
-    if (!d) return;
-    setBurst({ kind: d > 0 ? 'gain' : 'spend', n: Math.abs(d), k: Date.now() });
-    play(d > 0 ? 'gem' : 'spend');
-  }, [cp]);
-  useEffect(() => { if (!burst) return; const t = setTimeout(() => setBurst(null), 700); return () => clearTimeout(t); }, [burst]);
-  const shown = Math.min(cp, 6);
-  return (
-    <span className="cp-gems" aria-hidden="true">
-      {Array.from({ length: shown }, (_, i) => <i key={i} className={`gem ${burst?.kind === 'gain' && i >= shown - burst.n ? 'new' : ''}`} />)}
-      {burst?.kind === 'spend' && Array.from({ length: Math.min(burst.n, 3) }, (_, i) => <i key={`x${burst.k}${i}`} className="gem gone" />)}
-      {cp > 6 && <b className="gem-more">+{cp - 6}</b>}
-      {cp === 0 && !burst && <b className="gem-zero">0 CP</b>}
-    </span>
-  );
-});
+/** An army's own resources (Miracle Dice, Yield Points, Pain tokens...) as label and value, for the mission sheet. */
+export function armyResources(s: GameState, p: PlayerId): [string, string][] {
+  const P = s.players[p];
+  const dice = (d: number[]) => d.slice().sort((a, b) => b - a).join(', ');
+  const out: [string, string][] = [];
+  if (P.miracleDice?.length) out.push(['Miracle Dice', dice(P.miracleDice)]);
+  if (P.fateDice?.length) out.push(['Fate Dice', dice(P.fateDice)]);
+  if (P.votannAbility) out.push([`Prioritised Efficiency, ${P.votannAbility}`, `${P.yieldPoints ?? 0} YP`]);
+  if (P.admechImperative) out.push(['Doctrina Imperative', P.admechImperative]);
+  if (P.painTokens !== undefined) out.push(['Pain tokens', String(P.painTokens)]);
+  if (P.fluxTokens !== undefined) out.push(['Flux tokens', String(P.fluxTokens)]);
+  if (P.resurgencePoints !== undefined) out.push(['Resurgence points', String(P.resurgencePoints)]);
+  if (isThousandSonsArmy(s, p)) { const f = flowAreas(s, p); out.push(['Flow of Magic', ['own zone', f.nml && 'No Man\'s Land', f.opp && 'enemy zone'].filter(Boolean).join(', ')]); }
+  if (P.waaaghMomentum !== undefined) out.push(['WAAAGH! Momentum', `${P.waaaghMomentum}%, tier ${P.waaaghMomentum >= 67 ? 3 : P.waaaghMomentum >= 34 ? 2 : 1}`]);
+  if (P.dynasticGridMode) out.push(['Dynastic Grid', P.dynasticGridMode === 'resurrection' ? 'Resurrection Protocol' : 'Detonation Protocol']);
+  if (P.tithe !== undefined) out.push(['Blood Tithe', `${P.tithe} of 8`]);
+  return out;
+}
 
 /** Who has the upper hand, as the bot weighs it (VP, objectives held, army left): player 0's share, 0..1. */
 export const AdvantageBar = memo(function AdvantageBar({ share, names, colors }: { share: number; names: [string, string]; colors?: [string, string] }) {
@@ -196,7 +107,6 @@ export const RoundSummary = memo(function RoundSummary({ s, t, final, onClose, a
   const win = s.winner;
   const theme0 = getPlayerFactionTheme(s, 0);
   const theme1 = getPlayerFactionTheme(s, 1);
-  const winTheme = typeof win === 'number' ? getPlayerFactionTheme(s, win as PlayerId) : null;
 
   // Auto-dismiss between rounds after a brief delay, allowing gameplay to continue smoothly
   useEffect(() => {
@@ -212,7 +122,7 @@ export const RoundSummary = memo(function RoundSummary({ s, t, final, onClose, a
       <div className={`round-card slate ${final ? 'final' : ''}`} role="dialog" aria-label={final ? 'Battle result' : `Round ${t.round} summary`} onClick={final ? undefined : onClose}>
        {final && (
         // iPhone / Android (p1-end): both emblems, who won, the score large, the totals as rows
-        <div className="sk-only end-sk">
+        <div className="end-sk">
           <span className="emb-pair">{([0, 1] as const).map((p) => <ArmyEmblem key={p} factionId={s.players[p].factionId} />)}</span>
           <h2>{win === 'draw' ? 'Draw' : `${names[win as number]} wins`}</h2>
           <p>Battle over after {Math.min(s.round, lastRound(s))} rounds.</p>
@@ -229,39 +139,30 @@ export const RoundSummary = memo(function RoundSummary({ s, t, final, onClose, a
           {actions && <div className="end-acts">{actions}</div>}
         </div>
        )}
-       <div className={`slate-in ${final ? 'cl-only' : ''}`}>
-        <div className="rc-kicker">{final ? 'Battle over' : `Round ${t.round} of ${lastRound(s)} complete`}</div>
-        {final && (
-          <div
-            className="rc-title"
-            style={{
-              color: winTheme ? winTheme.primary : undefined,
-              textShadow: winTheme ? `0 0 16px ${winTheme.glow}` : undefined,
-            }}
-          >
-            <Icon name="trophy" size={26} /> {win === 'draw' ? 'Draw' : `${names[win as number]} wins`}
-          </div>
-        )}
+       {!final && (
+       <div className="slate-in">
+        <div className="rc-kicker">{`Round ${t.round} of ${lastRound(s)} complete`}</div>
         <div className="rc-grid">
           <span />
           <b style={{ color: theme0.primary }}>{names[0]}</b>
           <b style={{ color: theme1.primary }}>{names[1]}</b>
-          <span className="rc-l">{final ? 'Final score' : 'VP this round'}</span>
-          <span className="num rc-v">{final ? s.players[0].vp + s.players[0].secVp : `+${t.vp[0]}`}</span>
-          <span className="num rc-v">{final ? s.players[1].vp + s.players[1].secVp : `+${t.vp[1]}`}</span>
+          <span className="rc-l">VP this round</span>
+          <span className="num rc-v">{`+${t.vp[0]}`}</span>
+          <span className="num rc-v">{`+${t.vp[1]}`}</span>
           <span className="rc-l">Destroyed</span>
           <span className="num">{t.pts[0]} pts{t.units[0] ? ` · ${t.units[0]} unit${t.units[0] > 1 ? 's' : ''}` : ''}</span>
           <span className="num">{t.pts[1]} pts{t.units[1] ? ` · ${t.units[1]} unit${t.units[1] > 1 ? 's' : ''}` : ''}</span>
         </div>
         {t.mvp && (
           <div className="rc-mvp">
-            <Icon name="trophy" size={16} /> {final ? 'Unit of the battle' : 'Unit of the round'}:{' '}
+            <Icon name="trophy" size={16} /> Unit of the round:{' '}
             <b style={{ color: t.mvp.owner === 1 ? theme1.primary : theme0.primary }}>{t.mvp.name}</b>{' '}
             <span className="muted">· {t.mvp.pts} pts destroyed</span>
           </div>
         )}
-        {actions ? <div className="rc-acts">{actions}</div> : <div className="rc-tap">{final ? 'Tap to continue' : 'Auto-continuing · Tap to skip'}</div>}
+        {actions ? <div className="rc-acts">{actions}</div> : <div className="rc-tap">Auto-continuing · Tap to skip</div>}
        </div>
+       )}
       </div>
     </div>
   );

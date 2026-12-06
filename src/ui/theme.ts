@@ -56,26 +56,24 @@ export function initTheme(): ThemeMode {
   return current;
 }
 
-// The skin: Classic (the look before the redesign, kept on purpose), iPhone or Android (docs/06-frontend-plan.md).
-// Stored on the device, set on <html data-skin> before the first paint; Classic sets no attribute.
-export type Skin = 'classic' | 'ios' | 'android';
+// The skin: iPhone or Android (docs/06-frontend-plan.md). Classic, the look before the redesign, was retired
+// (owner, 6 Dec 2026). Stored on the device, set on <html data-skin> before the first paint.
+export type Skin = 'ios' | 'android';
 const SKIN_KEY = 'warhammer_skin';
 
 export function getStoredSkin(): Skin {
   try {
     const v = localStorage.getItem(SKIN_KEY);
-    if (v === 'classic' || v === 'ios' || v === 'android') return v;
+    if (v === 'ios' || v === 'android') return v;
   } catch { /* no storage */ }
-  // nothing chosen yet: the skin of the device (owner, 6 Dec 2026: the new version opens in the new look; Classic
-  // stays in Settings, and the old version keeps it as its only look)
+  // nothing chosen yet (or Classic, retired): the skin of the device
   return typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent) ? 'android' : 'ios';
 }
 
 export function applySkin(skin: Skin) {
   try { localStorage.setItem(SKIN_KEY, skin); } catch { /* no storage */ }
   if (typeof document === 'undefined') return;
-  if (skin === 'classic') document.documentElement.removeAttribute('data-skin');
-  else document.documentElement.setAttribute('data-skin', skin);
+  document.documentElement.setAttribute('data-skin', skin);
 }
 
 // Army emblem style (owner: "let me choose it in Settings"): E1 a circle in the army colour with the emblem white
