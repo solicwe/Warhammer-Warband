@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { readStyles } from '../ui/styles/readStyles';
 import { describe, expect, it } from 'vitest';
 import { canCrossDense, blockingWalls } from './pathing';
 import { weaponFx } from './weaponFx';
@@ -7,6 +8,16 @@ import { discardCards } from './game';
 import { secondaryDead } from './secondaries';
 import { embarkCheck, parseTransport } from './army';
 import type { GameState, ModelState, StratagemData, WeaponProfileData, FactionData, ArmyList } from './types';
+
+
+/** The battle screen is GameScreen.tsx plus src/ui/battle (hook, shared helpers, one file per sheet). */
+function readBattleSource(): string {
+  const files = ['src/ui/GameScreen.tsx'];
+  for (const dir of ['src/ui/battle', 'src/ui/battle/panels']) {
+    for (const f of fs.readdirSync(dir)) if (f.endsWith('.tsx') || f.endsWith('.ts')) files.push(dir + '/' + f);
+  }
+  return files.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+}
 
 describe('User Feedback Fixes Verification', () => {
   it('Beast keyword allows passing through dense walls', () => {
@@ -193,15 +204,14 @@ describe('User Feedback Fixes Verification', () => {
   });
 
   it('candidate cards and unit pills explicitly display equipped enhancements to tell duplicate units apart', () => {
-    const gameScreenTsx = fs.readFileSync('src/ui/GameScreen.tsx', 'utf8');
+    const gameScreenTsx = readBattleSource();
     const stratUseTsx = fs.readFileSync('src/ui/StratUse.tsx', 'utf8');
 
-    // Risen Rubricae candidate cards display sub.enh, icon, No Enhancement fallback, and Bearer badge
+    // Risen Rubricae rows name the unit's Enhancement and the Bearer in their second line
     expect(gameScreenTsx).toContain('const cands = risenRubricaeCandidates(s, p);');
     expect(gameScreenTsx).toContain('const sub = unitSubDetails(c.unit);');
-    expect(gameScreenTsx).toContain('<Icon name="enhancement" size={13} />');
-    expect(gameScreenTsx).toContain('No Enhancement');
-    expect(gameScreenTsx).toContain('Bearer');
+    expect(gameScreenTsx).toContain("{sub.enh ? `, ${sub.enh}` : ''}");
+    expect(gameScreenTsx).toContain("c.bearer ? ', Bearer' : ''");
 
     // Unit pill displays enhancement badge when unit has enhancements
     expect(gameScreenTsx).toContain('u.enhancements?.length > 0 && (');
@@ -214,12 +224,14 @@ describe('User Feedback Fixes Verification', () => {
 
   it('Risen Rubricae automatically hides when all selected units are placed on the board, and prevents toggling deployed units', async () => {
     const { toggleRisenRubricae } = await import('../factions/thousandSons');
-    const gameScreenTsx = fs.readFileSync('src/ui/GameScreen.tsx', 'utf8');
+    const gameScreenTsx = readBattleSource();
 
     // UI hides the card when all selected units are placed on the board
     expect(gameScreenTsx).toContain("sel.length > 0 && sel.every((c) => c.unit.status === 'board')");
     expect(gameScreenTsx).toContain('setRrCollapsed');
-    expect(gameScreenTsx).toContain('This unit is already deployed on the board');
+    // a unit already set up cannot be picked: its row is disabled and says so
+    expect(gameScreenTsx).toContain('disabled={placed}');
+    expect(gameScreenTsx).toContain("placed ? ', already set up' : ''");
 
     // Engine rejects toggling units already deployed on the board
     const s = {
@@ -245,8 +257,8 @@ describe('User Feedback Fixes Verification', () => {
   });
 
   it('Ability bar and disabled buttons use semantic theme variables for high contrast in light mode', () => {
-    const css = fs.readFileSync('src/ui/styles.css', 'utf8');
-    const gameScreenTsx = fs.readFileSync('src/ui/GameScreen.tsx', 'utf8');
+    const css = readStyles();
+    const gameScreenTsx = readBattleSource();
 
     // .ab-bar uses var(--surface-2) instead of hardcoded dark rgba
     expect(css).toContain('.ab-bar { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1.5px solid var(--line-2); border-radius: 8px; background: var(--surface-2);');
@@ -257,8 +269,8 @@ describe('User Feedback Fixes Verification', () => {
     expect(css).toContain('background: var(--surface-2) !important;');
     expect(css).toContain('color: var(--text-3) !important;');
 
-    // Shooting weapon selection label uses readable theme color
-    expect(gameScreenTsx).toContain("color: 'var(--text-2)'");
+    // the battle sheets take their colours from the theme: no hard-coded colour in an inline style
+    expect(gameScreenTsx).not.toMatch(/style=\{\{[^}]*#[0-9a-fA-F]{3,6}\b/);
   });
 
   it('Thousand Sons embarkation restrictions: Terminators and Monsters cannot embark in Rhino', () => {

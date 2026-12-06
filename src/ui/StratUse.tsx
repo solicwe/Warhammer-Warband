@@ -124,18 +124,13 @@ export function StratUseCard({ s, p, st, rule, detachment, units, ctx, react, bo
         {rule.note && <div className="strat-note">{rule.note}</div>}
       </div>
 
-      {/* Quick Summary in bold Amber text */}
-      <div className="strat-summary-banner" style={{ margin: '8px 0 6px', padding: '6px 10px', background: 'rgba(245, 158, 11, 0.1)', borderLeft: '3px solid #F59E0B', borderRadius: '4px' }}>
-        <div style={{ color: '#F59E0B', fontWeight: 800, fontSize: '13.5px', letterSpacing: '0.01em' }}>
-          {stratagemShortSummary(st, rule)}
-        </div>
-      </div>
+      <div className="strat-summary">{stratagemShortSummary(st, rule)}</div>
 
       {/* 2. Collapsible <details> Accordion for verbose WHEN, TARGET, EFFECT text */}
       <details className="strat-details-accordion">
         <summary>
           <Icon name="down" size={12} />
-          <span>Rules Detail (WHEN / TARGET / EFFECT)</span>
+          <span>Full rule</span>
         </summary>
         <StratRows text={st.text} />
       </details>
@@ -154,9 +149,9 @@ export function StratUseCard({ s, p, st, rule, detachment, units, ctx, react, bo
           {units.length > 1 && (
             <div className="strat-pick-group">
               {putsInReserves && (
-                <div className={`tiny ${curRes >= resCap ? 'err' : 'muted'}`} style={{ marginBottom: 4 }}>
+                <div className={`strat-pick-label ${curRes >= resCap ? 'err' : ''}`}>
                   Strategic Reserves: <b>{curRes} / {resCap} pts</b>
-                  {curRes >= resCap && <span style={{ color: '#ef4444', marginLeft: 6 }}><b>(Full)</b></span>}
+                  {curRes >= resCap && <b> (Full)</b>}
                 </div>
               )}
               <div className="strat-pick-label">Select friendly target unit:</div>
@@ -183,7 +178,7 @@ export function StratUseCard({ s, p, st, rule, detachment, units, ctx, react, bo
                     >
                       <span className={`side-dot s${u.owner}`} aria-hidden="true" /> {short(u.name)}
                       {u.enhancements?.length > 0 && (
-                        <span className="pill-enh" style={{ color: 'var(--accent)', fontWeight: 700, marginLeft: 4, display: 'inline-flex', alignItems: 'center', gap: 2 }}>
+                        <span className="pill-enh pill-tag">
                           <Icon name="enhancement" size={11} />{u.enhancements.map((e) => e.name).join(' · ')}
                         </span>
                       )}

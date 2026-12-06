@@ -1,3 +1,4 @@
+import { getShowObjAreas, getShowZones, getStoredMat, type MapMat } from './theme';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RULES, MISSIONS, TEST_RANGE_ID, deploymentById, primaryById } from '../engine/config';
 import { baseDist, bodyTouchesPoly, dist, pointInPoly, polyCentroid } from '../engine/geometry';
@@ -1101,7 +1102,10 @@ function BoardImpl(props: BoardProps) {
     return m;
   };
 
-  const ground = useMemo(() => groundTexture(), []);
+  const ground = useMemo(() => groundTexture(getStoredMat()), []);
+  const stone = STONE[getStoredMat()];
+  const showZones = useMemo(getShowZones, []);
+  const showObjAreas = useMemo(getShowObjAreas, []);
   // terrain never changes during a battle: build it once, so redrawing moving units does not rebuild every wall
   const terrainKey = s.terrain.map((t) => t.id).join('|');
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1152,7 +1156,7 @@ function BoardImpl(props: BoardProps) {
             <polygon points={pts} fill={plate && backdropReady ? 'none' : t.category === 'dense' ? 'url(#tiles)' : 'rgba(170,158,128,0.55)'} stroke="#1c1712" strokeWidth={0.14} />
             <polygon points={inner} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth={0.06} />
             {t.box && (() => {
-              // a solid block standing on the plate, in the ruin walls' green: shadow, top with ribs, lit rim
+              // a solid block standing on the plate, in the walls' stone: shadow, top with ribs, lit rim
               const bp = t.box.map((p) => `${p.x},${p.y}`).join(' ');
               const sp = t.box.map((p) => `${p.x + 0.3},${p.y + 0.42}`).join(' ');
               const bc = polyCentroid(t.box);
@@ -1165,13 +1169,13 @@ function BoardImpl(props: BoardProps) {
               return (
                 <g>
                   <polygon points={sp} fill="rgba(0,0,0,0.45)" />
-                  <polygon points={bp} fill="#3e7a58" stroke="#14261c" strokeWidth={0.14} strokeLinejoin="round" />
+                  <polygon points={bp} fill={stone.box} stroke={stone.edge} strokeWidth={0.14} strokeLinejoin="round" />
                   {Array.from({ length: ribs - 1 }, (_, k) => {
                     const f = (k + 1) / ribs - 0.5;
                     const c0 = { x: bc.x + (u.x * f), y: bc.y + (u.y * f) };
-                    return <line key={k} x1={c0.x - across.x * 0.45} y1={c0.y - across.y * 0.45} x2={c0.x + across.x * 0.45} y2={c0.y + across.y * 0.45} stroke="#24503a" strokeWidth={0.07} />;
+                    return <line key={k} x1={c0.x - across.x * 0.45} y1={c0.y - across.y * 0.45} x2={c0.x + across.x * 0.45} y2={c0.y + across.y * 0.45} stroke={stone.rib} strokeWidth={0.07} />;
                   })}
-                  <polygon points={t.box.map((p) => `${bc.x + (p.x - bc.x) * 0.9},${bc.y + (p.y - bc.y) * 0.9}`).join(' ')} fill="none" stroke="rgba(200,255,220,0.3)" strokeWidth={0.06} />
+                  <polygon points={t.box.map((p) => `${bc.x + (p.x - bc.x) * 0.9},${bc.y + (p.y - bc.y) * 0.9}`).join(' ')} fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth={0.06} />
                 </g>
               );
             })()}
@@ -1181,8 +1185,8 @@ function BoardImpl(props: BoardProps) {
             })}
             {(t.obstacles ?? []).map((ob, i) => (
               <g key={`o${i}`}>
-                <line x1={ob.a.x} y1={ob.a.y} x2={ob.b.x} y2={ob.b.y} stroke="#3a2a12" strokeWidth={0.5} strokeLinecap="round" />
-                <line x1={ob.a.x} y1={ob.a.y} x2={ob.b.x} y2={ob.b.y} stroke="#d98b1f" strokeWidth={0.3} strokeLinecap="round" strokeDasharray="0.45 0.15" />
+                <line x1={ob.a.x} y1={ob.a.y} x2={ob.b.x} y2={ob.b.y} stroke={stone.edge} strokeWidth={0.5} strokeLinecap="round" />
+                <line x1={ob.a.x} y1={ob.a.y} x2={ob.b.x} y2={ob.b.y} stroke={stone.low} strokeWidth={0.3} strokeLinecap="round" strokeDasharray="0.45 0.15" />
               </g>
             ))}
             {t.walls.filter((wl) => !onBoxEdge(t, wl)).map((wl, i) => (
@@ -1194,11 +1198,11 @@ function BoardImpl(props: BoardProps) {
               const n = Math.max(1, Math.floor(len / 2));
               return (
                 <g key={i}>
-                  <line x1={wl.a.x} y1={wl.a.y} x2={wl.b.x} y2={wl.b.y} stroke="#14261c" strokeWidth={0.6} strokeLinecap="square" />
-                  <line x1={wl.a.x} y1={wl.a.y} x2={wl.b.x} y2={wl.b.y} stroke="#3e7a58" strokeWidth={0.32} strokeLinecap="square" />
+                  <line x1={wl.a.x} y1={wl.a.y} x2={wl.b.x} y2={wl.b.y} stroke={stone.edge} strokeWidth={0.6} strokeLinecap="square" />
+                  <line x1={wl.a.x} y1={wl.a.y} x2={wl.b.x} y2={wl.b.y} stroke={stone.wall} strokeWidth={0.32} strokeLinecap="square" />
                   {Array.from({ length: n }, (_, k) => {
                     const f = (k + 0.5) / n;
-                    return <circle key={k} cx={wl.a.x + (wl.b.x - wl.a.x) * f} cy={wl.a.y + (wl.b.y - wl.a.y) * f} r={0.13} fill="#0d1a12" />;
+                    return <circle key={k} cx={wl.a.x + (wl.b.x - wl.a.x) * f} cy={wl.a.y + (wl.b.y - wl.a.y) * f} r={0.13} fill={stone.rib} />;
                   })}
                 </g>
               );
@@ -1558,7 +1562,7 @@ function BoardImpl(props: BoardProps) {
         ? <image href={backdrop} x={0} y={0} width={W} height={H} preserveAspectRatio="none" />
         : <rect x={0} y={0} width={W} height={H} fill={ground ? 'url(#ground)' : 'url(#ash)'} />}
       <rect x={0} y={0} width={W} height={H} fill="url(#grid)" />
-      {props.zones !== false && (
+      {props.zones !== false && showZones && (
         <g clipPath="url(#board-clip)">
           <polygon points={scaledPoly(dep.zones.attacker, W, H).map((p) => `${p.x},${p.y}`).join(' ')} fill={SOFT[attacker]} stroke={COLORS[attacker]} strokeWidth={0.1} strokeDasharray="0.5 0.3" />
           <polygon points={scaledPoly(dep.zones.defender, W, H).map((p) => `${p.x},${p.y}`).join(' ')} fill={SOFT[defender]} stroke={COLORS[defender]} strokeWidth={0.1} strokeDasharray="0.5 0.3" />
@@ -1688,10 +1692,10 @@ function BoardImpl(props: BoardProps) {
                 {polys.map((p, k) => <polygon key={'b' + k} points={p.map((q) => `${q.x},${q.y}`).join(' ')} fill="#000" />)}
               </mask>
             </defs>
-            {ctrl !== null && (
+            {showObjAreas && ctrl !== null && (
               <g opacity={0.22}>{polys.map((p, k) => <polygon key={'f' + k} points={p.map((q) => `${q.x},${q.y}`).join(' ')} fill={COLORS[ctrl]} />)}</g>
             )}
-            <rect x={0} y={0} width={W} height={H} fill={ctrl === null ? '#f5b83d' : COLORS[ctrl]} opacity={ctrl === null ? 0.75 : 1} mask={`url(#objm-${o.id})`} />
+            {showObjAreas && <rect x={0} y={0} width={W} height={H} fill={ctrl === null ? '#f5b83d' : COLORS[ctrl]} opacity={ctrl === null ? 0.75 : 1} mask={`url(#objm-${o.id})`} />}
 
             {/* effects on the objective itself (Secured, Blighted …) are named in its banner; only auras reaching
                 past it get a faint ring */}
@@ -2483,10 +2487,20 @@ function useBackdrop(
 }
 
 /** A grainy battlefield ground (dirt, ash patches, small stones, cracks), drawn once on a canvas. */
-let groundTex: string | null | undefined;
-function groundTexture(): string | null {
-  if (groundTex !== undefined) return groundTex;
-  groundTex = null;
+/** Ruin walls, boxes and low obstacles in stone colours that suit each mat (the mockup's tabletop, owner 6 Dec 2026). */
+const STONE: Record<MapMat, { wall: string; edge: string; box: string; rib: string; low: string }> = {
+  ash: { wall: '#bdb7aa', edge: '#2b2924', box: '#8e8a80', rib: '#66625a', low: '#a39a86' },
+  mars: { wall: '#c9b09a', edge: '#33231a', box: '#94806f', rib: '#6b5747', low: '#b08f72' },
+  city: { wall: '#b3b8be', edge: '#22262b', box: '#868c93', rib: '#5d636a', low: '#9aa0a6' },
+  plain: { wall: '#aeb2b6', edge: '#24272b', box: '#80858b', rib: '#5a5f65', low: '#979ca1' },
+};
+const MATS = { ash: ['#5b5446', '#7b725f', '#6a6252'], mars: ['#8c4a2c', '#a3603f', '#7f4129'], city: ['#3e4349', '#5a6168', '#4b5157'] } as const;
+const groundTex: Record<string, string | null> = {};
+export function groundTexture(mat: MapMat): string | null {
+  if (mat === 'plain') return null; // the flat board, for slow phones
+  if (mat in groundTex) return groundTex[mat];
+  const [base, lit, dim] = MATS[mat];
+  groundTex[mat] = null;
   try {
     const N = 256, c = document.createElement('canvas');
     c.width = c.height = N;
@@ -2494,7 +2508,7 @@ function groundTexture(): string | null {
     if (!g) return null;
     let r = 12345;
     const rnd = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
-    g.fillStyle = '#5b5446'; g.fillRect(0, 0, N, N);
+    g.fillStyle = base; g.fillRect(0, 0, N, N);
     // soft patches of darker ash and lighter dust, wrapped so the tile repeats seamlessly
     const blob = (x: number, y: number, rad: number, col: string) => {
       for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) {
@@ -2512,7 +2526,7 @@ function groundTexture(): string | null {
     for (let i = 0; i < 70; i++) {
       const x = rnd() * N, y = rnd() * N, rad = 0.8 + rnd() * 2.6;
       g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(x + 0.8, y + 0.9, rad, rad * 0.8, 0, 0, 7); g.fill();
-      g.fillStyle = rnd() < 0.5 ? '#7b725f' : '#6a6252'; g.beginPath(); g.ellipse(x, y, rad, rad * 0.8, rnd() * 3, 0, 7); g.fill();
+      g.fillStyle = rnd() < 0.5 ? lit : dim; g.beginPath(); g.ellipse(x, y, rad, rad * 0.8, rnd() * 3, 0, 7); g.fill();
     }
     // hairline cracks
     g.strokeStyle = 'rgba(25,22,18,0.45)'; g.lineWidth = 0.8;
@@ -2522,9 +2536,9 @@ function groundTexture(): string | null {
       for (let k = 0; k < 7; k++) { a += (rnd() - 0.5) * 1.2; x += Math.cos(a) * 7; y += Math.sin(a) * 7; g.lineTo(x, y); }
       g.stroke();
     }
-    groundTex = c.toDataURL('image/png');
-  } catch { groundTex = null; }
-  return groundTex;
+    groundTex[mat] = c.toDataURL('image/png');
+  } catch { groundTex[mat] = null; }
+  return groundTex[mat];
 }
 
 export const Board = memo(BoardImpl);

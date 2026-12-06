@@ -127,10 +127,10 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
     if (!isAOF && !isFate) return null;
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignSelf: 'flex-start', margin: '4px 0' }}>
+      <div className="tray-boons">
         {isAOF && mPool.length > 0 && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, alignItems: 'center' }}>
-            <span className="tiny" style={{ color: '#ffd700', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 4 }}>
+          <div className="tray-boon-row">
+            <span className="tiny tray-boon-name faith">
               <Icon name="ability" size={14} /> Act of Faith:
             </span>
             {mPool.map((v, idx) => {
@@ -139,8 +139,7 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
                 <button
                   key={idx}
                   type="button"
-                  className={`btn small ${active ? 'on' : ''}`}
-                  style={{ minWidth: 26, padding: '1px 6px', fontWeight: 800, borderColor: '#eab308', background: active ? '#854d0e' : undefined }}
+                  className={`btn small tray-boon faith ${active ? 'on' : ''}`}
                   onClick={() => {
                     setRr(null);
                     setFd(null);
@@ -153,14 +152,14 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
               );
             })}
             {actFaith?.stage === stage && actFaith.isDefender === isDefender && !actFaith.isFate && (
-              <span className="tiny" style={{ color: '#ffd700' }}>Tap a die to substitute</span>
+              <span className="tiny tray-boon-hint faith">Tap a die to substitute</span>
             )}
           </div>
         )}
 
         {isFate && fPool.length > 0 && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, alignItems: 'center' }}>
-            <span className="tiny" style={{ color: 'var(--accent)', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 4 }}>
+          <div className="tray-boon-row">
+            <span className="tiny tray-boon-name fate">
               <Icon name="dice" size={14} /> Strands of Fate:
             </span>
             {fPool.map((v, idx) => {
@@ -169,8 +168,7 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
                 <button
                   key={idx}
                   type="button"
-                  className={`btn small ${active ? 'on' : ''}`}
-                  style={{ minWidth: 26, padding: '1px 6px', fontWeight: 800, borderColor: '#0284c7', background: active ? '#0369a1' : undefined }}
+                  className={`btn small tray-boon fate ${active ? 'on' : ''}`}
                   onClick={() => {
                     setRr(null);
                     setFd(null);
@@ -183,7 +181,7 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
               );
             })}
             {actFaith?.stage === stage && actFaith.isDefender === isDefender && actFaith.isFate && (
-              <span className="tiny" style={{ color: '#38bdf8' }}>Tap a die to substitute</span>
+              <span className="tiny tray-boon-hint fate">Tap a die to substitute</span>
             )}
           </div>
         )}
@@ -296,7 +294,7 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
                 fallback={aLead.source}
               />
             )}
-            <div style={{ minWidth: 0 }}>
+            <div className="combat-side-text">
               <div className="combat-unit-title" style={{ color: pATheme.primary }}>{A.name}</div>
               <div className="combat-faction-sub">{s.players[A.owner].name}</div>
             </div>
@@ -307,14 +305,14 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
               {at.kind === 'fight' ? 'Melee' : at.kind === 'overwatch' ? 'Overwatch' : 'Ranged'}
             </span>
             {at.pools.length > 1 && (
-              <span style={{ fontSize: '11px', color: '#94a3b8' }}>
+              <span className="combat-group">
                 Group {Math.min(at.idx + 1, at.pools.length)}/{at.pools.length}
               </span>
             )}
           </div>
 
           <div className="combat-side-tag right">
-            <div style={{ minWidth: 0 }}>
+            <div className="combat-side-text">
               <div className="combat-unit-title" style={{ color: pTTheme.primary }}>{T.name}</div>
               <div className="combat-faction-sub">{s.players[T.owner].name}</div>
             </div>
@@ -331,7 +329,7 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
           </div>
 
           {!done && (
-            <button className="btn small primary" onClick={onSkip} style={{ background: '#d99b26', borderColor: '#f59e0b', color: '#0f172a', fontWeight: 800 }} title="Instantly resolve all rolls and calculate damage">
+            <button className="btn small primary tray-skip" onClick={onSkip} title="Instantly resolve all rolls and calculate damage">
               Fast Skip / Resolve
             </button>
           )}
@@ -351,7 +349,7 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
         </div>
 
         {auto && !done && (
-          <div className="tiny" style={{ padding: '0 14px', color: '#94a3b8' }}>
+          <div className="tiny tray-note">
             <Icon name="bot" size={13} /> Bot attacking: it rolls its own attacks. You roll saving throws and Command Re-roll{hold ? ' (paused)' : ''}.
           </div>
         )}
@@ -372,7 +370,7 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
         )}
 
         {pending && (
-          <div className="tiny" style={{ padding: '0 14px', color: 'var(--accent)', fontWeight: 700 }}>
+          <div className="tiny tray-note strong">
             <Icon name="dice" size={13} /> {pending.which === 'all' ? 'Re-roll all (ability)' : 'Re-roll 1s (ability)'}: tap dice to select/deselect (failed dice pre-selected).
           </div>
         )}
@@ -383,6 +381,7 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
             <div className="combat-weapon-name">
               {p.weapon}{p.profile.name !== p.weapon ? ` - ${p.profile.name}` : ''}
             </div>
+            <div className="combat-sub">{A.name} at {T.name}</div>
             <div className="combat-stat-row">
               <span className="combat-stat-pill">RNG <b>{p.profile.range === 'Melee' ? 'Melee' : `${p.profile.range}"`}</b></span>
               <span className="combat-stat-pill">A <b>{p.profile.A}</b></span>
@@ -400,8 +399,8 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
         {/* Stage 1: Hit Resolution */}
         {!done && (
           <div className="combat-dice-section">
-            <div className={`combat-dice-box ${st === 'hit' ? 'active-box' : ''}`}>
-              <div className="combat-requirement-bar" style={{ margin: 0 }}>
+            <div className={`combat-dice-box ${st === 'hit' ? 'active-box' : ''} ${st === 'hit' || st === 'wound' ? 'sk-cur' : ''}`}>
+              <div className="combat-requirement-bar">
                 <span><b>1. Hit Stage</b></span>
                 <span className="need">
                   {p.autoHit ? 'Torrent: Automatic Hit' : p.hitOn6Only ? 'Needs a 6' : <>
@@ -416,7 +415,7 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
               <div className="tiny muted">{p.attackNote}{p.skillNote ? ` · ${p.skillNote}` : ''}{p.hitNote ? ` · ${p.hitNote}` : ''}</div>
 
               {st === 'hit' && !p.hits.length && !attackerBot && onCR && p.attackRolls?.some((r) => !r.rerolled) && (
-                <button className="btn small" disabled={!!attackerCR} onClick={() => onCR('attacks')} style={{ alignSelf: 'flex-start' }}>
+                <button className="btn small tray-left" disabled={!!attackerCR} onClick={() => onCR('attacks')}>
                   <Icon name="dice" size={16} /> Command Re-roll Attacks 1CP ({p.attackRolls.filter((r) => !r.rerolled).map((r) => `${r.expr}=${r.total}`).join(', ')}){attackerCR ? ` (${attackerCR})` : ''}
                 </button>
               )}
@@ -452,10 +451,11 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
                       }}
                     />
                   )}
-                  <div className="small" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                  <div className="small tray-tally">
                     <span>Hits: <b>{p.hits.filter((h) => h.o !== 'miss').length}</b></span>
+                    <span>Misses <b>{p.hits.filter((h) => h.o === 'miss').length}</b></span>
                     {p.hits.some((h) => h.o === 'crit') && (
-                      <span style={{ color: '#fbbf24' }}>
+                      <span className="tally-crit">
                         Critical: <b>{p.hits.filter((h) => h.o === 'crit').length}</b>
                         {p.sustained ? ` (Sustained +${p.sustained})` : ''}
                         {p.lethal ? ' (Lethal Hits)' : ''}
@@ -466,10 +466,9 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
                   {st === 'wound' && !pending && !p.autoHit && !attackerBot && freeButtons('hit')}
                   {st === 'wound' && !pending && !p.autoHit && !p.noHitReroll && !attackerBot && (
                     <button
-                      className={`btn small ${rr === 'hit' ? 'on' : ''}`}
+                      className={`btn small tray-left ${rr === 'hit' ? 'on' : ''}`}
                       disabled={!!attackerCR || !p.hits.some((d) => d.o === 'miss' && !d.rerolled)}
                       onClick={() => { setActFaith(null); setRr(rr === 'hit' ? null : 'hit'); }}
-                      style={{ alignSelf: 'flex-start' }}
                     >
                       Command Re-roll 1CP {attackerCR ? `(${attackerCR})` : rr === 'hit' ? '- tap any die' : ''}
                     </button>
@@ -478,10 +477,10 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
               )}
             </div>
 
-            {/* Stage 2: Wound Resolution */}
+            {/* Stage 2: Wound Resolution (skins: shown once its dice are rolled; until then the hit dice stay the latest, p1-dice) */}
             {(st === 'wound' || st === 'save' || st === 'damage') && (
-              <div className={`combat-dice-box ${st === 'wound' ? 'active-box' : ''}`}>
-                <div className="combat-requirement-bar" style={{ margin: 0, borderLeftColor: '#f59e0b' }}>
+              <div className={`combat-dice-box ${st === 'wound' ? 'active-box sk-pre' : ''} ${st === 'save' ? 'sk-cur' : ''}`}>
+                <div className="combat-requirement-bar wound">
                   <span><b>2. Wound Stage</b></span>
                   <span className="need">
                     Needs {p.woundNeed}+{p.woundMod ? ` (${sign(p.woundMod)})` : ''}{p.critWoundOn < 6 ? ` · Anti: ${p.critWoundOn}+ Critical` : ''}
@@ -520,10 +519,10 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
                         }}
                       />
                     )}
-                    <div className="small" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                    <div className="small tray-tally">
                       <span>Wounds: <b>{p.wounds.filter((w) => w.o !== 'fail').length + p.autoWounds}</b>{p.autoWounds ? ` (incl. ${p.autoWounds} Lethal)` : ''}</span>
                       {p.devastating && p.wounds.some((w) => w.o === 'critWound') && (
-                        <span style={{ color: '#c084fc' }}>
+                        <span className="tally-dev">
                           Devastating: <b>{p.wounds.filter((w) => w.o === 'critWound').length}</b> (Mortal Wounds)
                         </span>
                       )}
@@ -547,10 +546,9 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
                     })()}
                     {st === 'save' && !pending && !attackerBot && (
                       <button
-                        className={`btn small ${rr === 'wound' ? 'on' : ''}`}
+                        className={`btn small tray-left ${rr === 'wound' ? 'on' : ''}`}
                         disabled={!!attackerCR || !p.wounds.some((d) => d.o === 'fail' && !d.rerolled)}
                         onClick={() => { setActFaith(null); setRr(rr === 'wound' ? null : 'wound'); }}
-                        style={{ alignSelf: 'flex-start' }}
                       >
                         Command Re-roll 1CP {attackerCR ? `(${attackerCR})` : rr === 'wound' ? '- tap any die' : ''}
                       </button>
@@ -563,18 +561,17 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
             {/* Stage 3: Saving Throws */}
             {(st === 'save' || st === 'damage') && !attackerBot && onCR && /d/i.test(p.damage) && (
               <button
-                className={`btn small ${p.crDamage ? 'on' : ''}`}
+                className={`btn small tray-left ${p.crDamage ? 'on' : ''}`}
                 disabled={!!attackerCR && !p.crDamage}
                 onClick={() => onCR('damage')}
-                style={{ alignSelf: 'flex-start' }}
               >
                 <Icon name="dice" size={16} /> Command Re-roll Damage 1CP: {p.crDamage ? 'Low damage roll will be re-rolled' : 'Re-roll low Damage roll'}{attackerCR && !p.crDamage ? ` (${attackerCR})` : ''}
               </button>
             )}
 
             {st === 'damage' && (
-              <div className="combat-dice-box active-box">
-                <div className="combat-requirement-bar" style={{ margin: 0, borderLeftColor: '#ef4444' }}>
+              <div className="combat-dice-box active-box sk-cur">
+                <div className="combat-requirement-bar save">
                   <span><b>3. Saving Throws ({s.players[T.owner].name})</b></span>
                   <span className="need">AP{p.ap} · Wounded models first</span>
                 </div>
@@ -605,10 +602,9 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
                   <>
                     {renderFaithButtons('save', true)}
                     <button
-                      className={`btn small ${rr === 'save' ? 'on' : ''}`}
+                      className={`btn small tray-left ${rr === 'save' ? 'on' : ''}`}
                       disabled={!!defenderCR || !p.saves.length}
                       onClick={() => { setActFaith(null); setRr(rr === 'save' ? null : 'save'); }}
-                      style={{ alignSelf: 'flex-start' }}
                     >
                       {s.players[T.owner].name}: Command Re-roll Save 1CP {defenderCR ? `(${defenderCR})` : rr === 'save' ? '- tap any die' : ''}
                     </button>
@@ -620,16 +616,15 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
         )}
 
         {/* Sticky Action Footer */}
-        <div className="sticky-act tray-act" style={{ padding: '12px 14px' }}>
+        <div className="sticky-act tray-act">
           {pending && onKeep && !botSides.includes(A.owner) && (
-            <button className="btn big wide" onClick={onKeep} title="Do not re-roll: keep every die as rolled" style={{ marginBottom: '8px' }}>
+            <button className="btn big wide tray-keep" onClick={onKeep} title="Do not re-roll: keep every die as rolled">
               Keep dice (skip re-roll)
             </button>
           )}
           <button
             className={`btn primary big wide ${cool ? 'cooling' : ''}`}
             onClick={done ? onClose : guarded(onStep)}
-            style={{ fontWeight: 800, letterSpacing: '0.04em' }}
           >
             {done ? 'Done / Close' : nextLabel}
           </button>

@@ -30,8 +30,8 @@ function WeaponTable({ rows, melee, counted }: { rows: { w: WeaponData; p: Weapo
     <table className="wtable ds-wt">
       <thead>
         <tr>
-          <th><Icon name={melee ? 'fight' : 'shoot'} size={15} /> {melee ? 'MELEE WEAPONS' : 'RANGED WEAPONS'}</th>
-          <th>RANGE</th><th>A</th><th>{melee ? 'WS' : 'BS'}</th><th>S</th><th>AP</th><th>D</th>
+          <th><Icon name={melee ? 'fight' : 'shoot'} size={15} /> {melee ? 'Melee weapons' : 'Ranged weapons'}</th>
+          <th>Range</th><th>A</th><th>{melee ? 'WS' : 'BS'}</th><th>S</th><th>AP</th><th>D</th>
         </tr>
       </thead>
       <tbody>
@@ -465,7 +465,7 @@ export function UnitView({ u, model, squadNum, sub }: { u: UnitState; model?: st
         }
         if (!allWeps.size) return null;
         return (
-          <div className="sheet" style={{ background: 'rgba(255,255,255,0.03)', borderRadius: 6, padding: '8px 10px' }}>
+          <div className="sheet ds-equip" style={{ background: 'rgba(255,255,255,0.03)', borderRadius: 6, padding: '8px 10px' }}>
             <div className="small muted" style={{ fontWeight: 700, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: 6 }}>
               <Icon name="shoot" size={14} /> Equipped Weapons & Wargear
             </div>

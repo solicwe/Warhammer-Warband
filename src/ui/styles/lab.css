@@ -1,0 +1,91 @@
+/* Damage Lab (p1-lab / a-lab): Attackers, Target and Result as grouped rows on the Tabletop look (.tt), the result a card at the bottom */
+.lab-bar-pct { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; padding-right: 8px; }
+.lab-bar-pct b { font: 700 20px var(--font-ui); color: var(--accent); }
+.lab-bar-pct small { font-size: 11px; color: var(--text-3); }
+
+/* the shared rows: picture first, the tick on the left as the mockup draws it, the wargear button last */
+.tt2-srow-lead { flex: none; display: inline-flex; margin-right: 12px; }
+.tt2-srow-main { gap: 0; }
+.tt2-srow-main .tt2-srow-text, .tt2-srow > .tt2-srow-text { flex: 1; min-width: 0; text-align: left; }
+.lab .tt2-srow { padding: 6px 4px 6px 14px; }
+.lab .tt2-srow-main > .tt2-box { order: -1; margin-right: 14px; flex: none; }
+.lab .tt2-srow-main > .icon { flex: none; color: var(--text-3); margin-left: 6px; }
+.lab .tt2-srow-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-gear { flex: none; width: 40px; align-self: stretch; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--accent); cursor: pointer; }
+.lab .tt2-group-label { pointer-events: auto; align-items: baseline; }
+/* the attackers: a few rows, the rest scroll inside, so the result stays on the screen */
+.lab-units { display: flex; flex-direction: column; max-height: 174px; overflow-y: auto; -webkit-overflow-scrolling: touch; border-radius: 14px; }
+.lab-units.lab-units-all { max-height: none; }
+
+/* the roster of each side: a link on the right of the section head; it opens the list of rosters */
+.lab-armylink { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 62%; padding: 0; border: 0; background: none; color: var(--text-2); font: 400 15px var(--font-ui); cursor: pointer; }
+:root[data-skin] .lab .lab-armylink span { padding: 0; background: none; font: 400 15px var(--font-ui); color: var(--text-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-armylink small { flex: none; color: var(--accent); font: 600 13px var(--font-ui); }
+.lab-armylink .icon { flex: none; color: var(--text-3); }
+.lab-armylist { display: flex; flex-direction: column; gap: 0; border-radius: 14px; overflow: hidden; }
+.lab-armylist button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px !important; padding: 8px 14px; border: 0; border-radius: 0; background: var(--surface); color: var(--text); text-align: left; cursor: pointer; }
+.lab-armylist button + button { border-top: 1px solid var(--line); }
+.lab-armylist button.on { background: var(--surface-2); }
+.lab-armylist .ab-emblem { width: 36px; height: 36px; flex: none; }
+.lab-armylist-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.lab-armylist-text > span { font: 400 17px var(--font-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-armylist button.on .lab-armylist-text > span { color: var(--accent); font-weight: 600; }
+.lab-armylist-text small { font: 400 13px var(--font-ui); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-armylist b { flex: none; min-width: 22px; padding: 1px 7px; border-radius: 11px; background: var(--accent); color: var(--on-fill); font: 700 12px var(--font-ui); text-align: center; }
+
+/* How: the segmented controls and the option chips */
+.lab .tt2-group > .tt2-seg { margin: 3px 0; }
+.lab .tt2-seg button { white-space: nowrap; font-size: 14px; }
+.lab-opts { margin-top: 4px; }
+.lab-swapchip { justify-content: center; }
+.lab-swapchip:disabled { opacity: 0.4; }
+
+/* the result card: the big share, the line under it, then each attacker and its weapons */
+.lab-result { display: flex; flex-direction: column; border-radius: 14px; background: var(--surface); overflow: hidden; }
+.lab-sum { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 12px; }
+.lab-sum > b { font: 700 46px/1.05 var(--font-ui); color: var(--text); }
+.lab-sum > span { font: 600 15px var(--font-ui); color: var(--text); }
+.lab-sum > small { font: 400 13px/1.35 var(--font-ui); color: var(--text-2); }
+.lab-progress { height: 3px; margin-top: 8px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.lab-progress i { display: block; height: 100%; background: var(--accent); }
+.lab-att { border-top: 1px solid var(--line); padding: 8px 16px; }
+.lab-row { display: flex; align-items: center; gap: 12px; }
+.lab-row .portrait { flex: none; }
+.lab-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.lab-row-text > span { font: 400 17px/1.3 var(--font-ui); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-row-text small { font: 400 13px/1.3 var(--font-ui); color: var(--text-2); }
+.lab-row > b, .lab-wrow b { flex: none; font: 400 17px var(--font-ui); color: var(--text); }
+.lab-wrow { display: flex; align-items: baseline; gap: 8px; padding: 3px 0 0 44px; font: 400 14px var(--font-ui); color: var(--text-2); }
+.lab-wrow span { flex: 1; min-width: 0; }
+.lab-wrow b { font-size: 14px; color: var(--text-2); }
+.lab-empty { margin: 0; min-height: 96px; display: flex; align-items: center; justify-content: center; padding: 12px; border-radius: 14px; background: var(--surface); color: var(--text-2); font-size: 15px; text-align: center; }
+.lab-army { color: var(--text-3); font-size: 11px; }
+.tt2-srow > .tt2-link { flex: none; min-width: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
+
+/* the weapon sheet of one unit */
+.lab-det { margin: 0 0 4px; font-size: 13px; }
+.lab-det summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; color: var(--accent); font: 600 15px var(--font-ui); }
+.lab-edit { display: flex; flex-direction: column; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.lab-wtotal { font-size: 13px; color: var(--text-2); }
+.lab-wtotal b { font: 700 20px var(--font-ui); color: var(--accent); margin-right: 4px; }
+.lab-wpct { font: 600 15px var(--font-ui); color: var(--accent); padding: 0 8px; white-space: nowrap; width: 64px; flex: none; text-align: right; align-self: center; }
+.lab-wpct.off { color: var(--text-3); font-weight: 400; }
+.lab-wh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.lab-wh small { font: 400 11px var(--font-ui); color: var(--text-3); text-transform: none; letter-spacing: 0; }
+.lab-wchips { padding: 4px 0 2px 12px; }
+
+/* the phone block forces every button to 44px with !important: the links in the section heads stay text-sized */
+@media (max-width: 999px) {
+  .lab .lab-armylink { min-height: 32px !important; min-width: 0 !important; }
+  .lab .lab-gear { min-height: 0 !important; }
+  .lab .tt2-seg button { min-height: 36px !important; min-width: 0 !important; }
+  .lab .chip-pick { min-height: 36px !important; }
+}
+/* the head's right slot holds the roster link: let it take the room the title leaves */
+:root[data-skin] .lab .tt2-group-label small { flex: 1; min-width: 0; display: flex; justify-content: flex-end; }
+.lab .lab-armylink { max-width: 100%; }
+.lab .chip-pick:not(.on) { background: var(--surface); }
+.lab-armylist-text { align-items: flex-start; text-align: left; }
+@media (min-width: 1000px) { .lab-units { max-height: none; } }
+/* the weapons under an attacker's name: two lines, then cut */
+.lab .lab-units .tt2-srow-text small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
