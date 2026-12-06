@@ -660,22 +660,13 @@
 :root[data-skin] .wpn-dot.on { border-color: var(--accent); background: none; box-shadow: inset 0 0 0 4px var(--surface-2), inset 0 0 0 13px var(--accent); }
 :root[data-skin] .wpn-chips span { font: 400 14px/1.3 var(--font-ui); padding: 4px 7px; }
 
-/* Datasheet (p1-datasheet): plain section titles, one rounded stat strip, weapon rows without capitals or brackets */
-:root[data-skin] .ds-sec { margin: 14px 14px 4px; padding-top: 0; border-top: 0; font: 600 18px var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text); }
-:root[data-skin] .ds-sec .icon, :root[data-skin] .wtable th .icon { display: none; }
-:root[data-skin] .wtable th { font: 400 13px var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text-2); border-bottom: 1px solid var(--line); }
-:root[data-skin] .wtable th:first-child { font: 600 18px var(--font-ui); color: var(--text); }
-:root[data-skin] .wtable td { font-size: 16px; }
-:root[data-skin] .ds-wkw { display: inline-block; margin: 2px 2px 0 0; padding: 0 6px; border-radius: 6px; background: var(--surface-2); font: 400 13px/1.6 var(--font-ui); letter-spacing: 0; color: var(--text-2); }
-:root[data-skin] .ds-stat { border: 0; border-radius: 0; background: none; font: 400 13px var(--font-ui); letter-spacing: 0; }
-:root[data-skin] .ds-stat b { font: 600 22px/1.1 var(--font-ui); }
-:root[data-skin] .ds-stats, :root[data-skin] .ds-statrow { background: var(--surface-2); border-radius: 12px; gap: 0; }
-:root[data-skin] .ds-stat + .ds-stat { border-left: 1px solid var(--line); }
+/* weapon tables outside the datasheet card: plain heads; the card keeps the printed layout (misc.css, owner 6 Dec 2026) */
+:root[data-skin] .wtable:not(.ds-wt) th .icon { display: none; }
+:root[data-skin] .wtable:not(.ds-wt) th { font: 400 13px var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text-2); border-bottom: 1px solid var(--line); }
+:root[data-skin] .wtable:not(.ds-wt) th:first-child { font: 600 18px var(--font-ui); color: var(--text); }
+:root[data-skin] .wtable:not(.ds-wt) td { font-size: 16px; }
 :root[data-skin] .ds-kit-item { border: 0; border-radius: 8px; background: var(--surface-2); padding: 3px 10px; font-size: 15px; }
 :root[data-skin] .ds-kit-item .icon { display: none; }
-:root[data-skin] .ds-sheet .ds-head { background: var(--surface); }
-:root[data-skin] .ds-sheet .ds-head h2 { color: var(--text); font: 700 22px/1.2 var(--font-ui); }
-:root[data-skin] .ds-statband { background: none; }
 :root[data-skin] .ds-equip { background: none !important; padding: 0 !important; }
 :root[data-skin] .ds-equip > div:first-child { text-transform: none !important; letter-spacing: 0 !important; font: 600 18px var(--font-ui) !important; color: var(--text) !important; }
 :root[data-skin] .ds-equip .icon { display: none; }
@@ -725,6 +716,10 @@
 :root[data-skin="android"] .seg button + button { border-left: 1px solid var(--line-2); }
 :root[data-skin="android"] .seg button.on { background: var(--accent-soft) !important; color: var(--text); box-shadow: none; }
 :root[data-skin="android"] .seg button.on::before { content: '\2713'; margin-right: 6px; }
+:root[data-skin="android"] .tt .tt2-seg { background: none; border: 1px solid var(--line-2); border-radius: 20px; padding: 0; gap: 0; overflow: hidden; }
+:root[data-skin="android"] .tt .tt2-seg button { border-radius: 0; background: none; color: var(--text); font: 500 14px var(--font-ui); }
+:root[data-skin="android"] .tt .tt2-seg button + button { border-left: 1px solid var(--line-2); }
+:root[data-skin="android"] .tt .tt2-seg button.on { background: var(--accent-soft); font-weight: 500; }
 /* settings: small accent section labels, Material switches */
 :root[data-skin="android"] .settings .set-head { font: 500 14px var(--font-ui); color: var(--accent); margin: 16px 4px 6px; }
 :root[data-skin="android"] .settings .set-group { border-radius: 16px; }
