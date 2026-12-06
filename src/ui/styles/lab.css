@@ -77,7 +77,7 @@
 /* the phone block forces every button to 44px with !important: the links in the section heads stay text-sized */
 @media (max-width: 999px) {
   .lab .lab-armylink { min-height: 32px !important; min-width: 0 !important; }
-  .lab .lab-gear { min-height: 0 !important; }
+  .lab .lab-gear { min-height: 44px !important; }
   .lab .tt2-seg button { min-height: 36px !important; min-width: 0 !important; }
   .lab .chip-pick { min-height: 36px !important; }
 }
