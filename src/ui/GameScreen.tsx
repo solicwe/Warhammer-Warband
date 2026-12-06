@@ -24,9 +24,12 @@ import { play, setSoundOn } from './sfx';
 import { getPlayerFactionTheme } from './factionColors';
 import { designateDeathstrikeTarget } from '../factions/deathstrike';
 import { PHASE_TH, lastPos, pName } from './battle/shared';
+import { panel } from './battle/panels/panel';
+import { missionsSheet } from './battle/panels/missionsSheet';
 import { useBattle, type GameScreenProps } from './battle/useBattle';
 
 export function GameScreen(props: GameScreenProps) {
+  const g = useBattle(props);
   const {
     replayFrames,
     s,
@@ -126,8 +129,6 @@ export function GameScreen(props: GameScreenProps) {
     onReroll,
     onActOfFaith,
     abilityBar,
-    missionsSheet,
-    panel,
     draftUnit,
     sideLabel,
     turnText,
@@ -139,7 +140,7 @@ export function GameScreen(props: GameScreenProps) {
     onExit,
     onWatchReplay,
     replay,
-  } = useBattle(props);
+  } = g;
   return (
     <div
       className={`game ${(reporting || rolling) && actingBot === null ? 'telling' : ''}`}
@@ -325,7 +326,7 @@ export function GameScreen(props: GameScreenProps) {
         <div className={`panel ${actor ? 's1' : ''}`}>
           {bots.length === 0 && s.phase !== 'deploy' && s.phase !== 'gameover' && !s.window && <div className="label"><span className={`side-dot s${actor}`} aria-hidden="true" /> {pName(s, actor)} to act</div>}
           <InlineErrorBoundary name={`Phase: ${s.phase}`} onRecover={() => { setSel(null); setMode(null); setDraft(null); setCheck(null); }}>
-            {panel()}
+            {panel(g)}
           </InlineErrorBoundary>
         </div>
       </aside>
@@ -390,7 +391,7 @@ export function GameScreen(props: GameScreenProps) {
         </div>
       )}
 
-      {showMissions && missionsSheet()}
+      {showMissions && missionsSheet(g)}
       {showCards && (() => {
         const p = cardSide ?? me;
         const P = s.players[p];
