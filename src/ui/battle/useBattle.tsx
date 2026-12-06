@@ -490,7 +490,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
           >
             <span className="end-l cl-only">{armed === key ? `Confirm ${label}?` : label} <Icon name="next" /></span>
             {note && armed !== key && <span className="end-note cl-only">{note}</span>}
-            <span className="end-l sk-only">{armed === key ? `Confirm: ${label.toLowerCase()}?` : label[0] + label.slice(1).toLowerCase()}{note && armed !== key && <small>{note.split(' · ')[0]}</small>}</span>
+            <span className="end-l sk-only">{armed === key ? `Confirm: ${label.toLowerCase()}?` : label[0] + label.split(' → ')[0].slice(1).toLowerCase()}{note && armed !== key && <small>{note.split(' · ')[0]}</small>}</span>
           </button>
       </div>
     );
