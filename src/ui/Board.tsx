@@ -755,7 +755,9 @@ function BoardImpl(props: BoardProps) {
   // the whole table: the battlefield plus the strips the side cards lie on
   const sides = (props.side ?? []).filter((x) => x.cards.length);
   const padL = sides.some((x) => x.at !== 'right') ? SIDE : 0, padR = sides.some((x) => x.at === 'right') ? SIDE : 0;
-  const home = useMemo(() => ({ x: -1 - padL, y: -1, w: W + 2 + padL + padR, h: H + 2 }), [padL, padR, W, H]);
+  // the table's edge sits almost at the screen's edge on a phone (owner, 7 Dec 2026: "the play screen keeps a margin")
+  const EDGE = FIT.startsWith('xMidYMin') ? 0.2 : 1;
+  const home = useMemo(() => ({ x: -EDGE - padL, y: -EDGE, w: W + 2 * EDGE + padL + padR, h: H + 2 * EDGE }), [padL, padR, W, H, EDGE]);
   const [vb, setVb] = useState(home);
   // zooming out stops when the whole table is in view and panning stays on it: the board can't shrink into a corner
   const homeRef = useRef(home);
@@ -838,11 +840,11 @@ function BoardImpl(props: BoardProps) {
     const cy = ms.reduce((sum, m) => sum + m.y, 0) / ms.length;
     setVb(() => {
       const cur = vbLive.current;
-      const nx = Math.max(-1 - padL, Math.min(W + 1 + padR - cur.w, cx - cur.w / 2));
-      const ny = Math.max(-1, Math.min(H + 1 - cur.h, cy - cur.h / 2));
+      const nx = Math.max(-EDGE - padL, Math.min(W + EDGE + padR - cur.w, cx - cur.w / 2));
+      const ny = Math.max(-EDGE, Math.min(H + EDGE - cur.h, cy - cur.h / 2));
       return { ...cur, x: nx, y: ny };
     });
-  }, [props.focusUnit, s.units, padL, padR, W, H]);
+  }, [props.focusUnit, s.units, padL, padR, W, H, EDGE]);
 
   // screen point -> table point for a given view box, from the element's box and the fit rule alone: getScreenCTM can
   // lag behind a view box set directly during a gesture, which anchored the pinch in the wrong place (it drifted up-left)
