@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Damage Lab: Swap sides between Attackers and Target; Rules opens straight on the army rules (no detachment picker, the roster's detachments are used) and Combat Doctrines can be picked; the summary says the damage in wounds; pictures sit on the page's grey, not a white disc.
 - Army page: the roster and the Army rules sit side by side in one pager; both follow the finger and nothing blank shows between them.
 - End of a round and the Roll Off are iPhone sheets from the bottom (numbers as rows, no brass plate).
 - Roll sheet (Advance, charge...) is an iPhone sheet: centred, flat die, readable result colours. Unit tiles (Overwatch, Rapid Ingress) centre and clip long names.

@@ -9,7 +9,7 @@ import { groupOf, groupRoot } from '../engine/armyGroups';
 import { buildUnits, newUid } from '../engine/army';
 import { autoCharge, autoPileMove, createGame, formationAt, listDisposition, placeUnit } from '../engine/game';
 import { alive, lastRound, unitById, unitDistance } from '../engine/state';
-import { cond } from '../rules-engine/effects';
+import { cond, DOCTRINES } from '../rules-engine/effects';
 import { actTargets, bestTarget, pressableActs, unitSelected, useAct, type ActDef, type ActSpec, type Action } from '../rules-engine/activations';
 import type { Effect } from '../rules-engine/effects';
 import { detChoices, pickDetChoice } from '../rules-engine/detachments';
@@ -262,7 +262,7 @@ function armyRules(s: GameState, p: PlayerId, use: LabRules | undefined, side: '
   const keep = { phase: s.phase, active: s.active };
   s.phase = 'command'; s.active = p;
   // only the rules whose options add damage or help the attacks (for the target: soften them); doctrines about moving are not shown
-  const choices = detChoices(s, p).filter((c) => c.open && c.options.some(({ o }) => o.effects.some((e) => helps(e, side)))).map((c) => ({ rule: c.rule, label: c.choice.name || c.rule, pick: c.choice.pick ?? 1, options: c.options.map(({ o, why }) => ({ id: o.id, name: o.name, text: o.text, why })) }));
+  const choices = detChoices(s, p).filter((c) => c.open && (c.rule === DOCTRINES || c.options.some(({ o }) => o.effects.some((e) => helps(e, side))))).map((c) => ({ rule: c.rule, label: c.choice.name || c.rule, pick: c.choice.pick ?? 1, options: c.options.map(({ o, why }) => ({ id: o.id, name: o.name, text: o.text, why })) }));
   const rituals = casters(s, p).length ? RITUALS.filter((r) => r.side === 'enemy').map(({ id, name, text }) => ({ id, name, text })) : [];
   const from = s.log.length;
   if (!use?.off) {
