@@ -16,7 +16,11 @@
 .army { display: flex; flex-wrap: wrap; align-items: stretch; border-bottom: 1px solid var(--line); }
 .army:last-of-type { border-bottom: none; }
 .army-main { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 14px; padding: 14px 4px 14px 16px; border: none; background: transparent; color: inherit; text-align: left; cursor: pointer; }
-.army-main:hover { background: var(--surface-2); }
+/* hover only where there is a pointer: on a phone the tapped row kept the hover colour and hid its chips */
+@media (hover: hover) { .army-main:hover { background: var(--surface-2); } }
+.group-edit { margin-left: auto; border: 0; background: none; padding: 4px 0 4px 12px; min-height: 0; color: var(--accent); font: 400 17px var(--font-ui); cursor: pointer; }
+.army-del { flex: none; align-self: center; display: grid; place-items: center; min-width: 44px; height: 44px; margin-right: 10px; padding: 0 10px; border: 0; border-radius: 22px; background: var(--bad-soft); color: var(--bad); font: 600 15px var(--font-ui); cursor: pointer; }
+.army-del.armed { background: var(--bad); color: #fff; }
 .army .ab-emblem, .pick-row .ab-emblem { width: 44px; height: 44px; }
 .army-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .army-title { font-weight: 600; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
@@ -61,3 +65,7 @@ button.disp-chip:disabled { cursor: default; opacity: 1; }
 .layout-opt span { text-align: center; }
 .layout-random { width: 64px; height: 87px; display: grid; place-items: center; background: var(--sunk); border-radius: 3px; font: 600 30px var(--font-cond); color: var(--text-3); }
 .layout-preview { display: block; border-radius: 3px; }
+.group-head:has(.group-edit) .group-count { margin-left: auto; }
+.group-head:has(.group-edit) .group-edit { margin-left: 0; }
+/* editing: the points and the chevron make room for the delete button */
+.army.editing .army-side, .army.editing .army-main::after { display: none; }

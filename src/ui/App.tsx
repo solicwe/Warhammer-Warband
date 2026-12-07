@@ -156,6 +156,7 @@ export default function App() {
           setScreen({ kind: 'build', id, fresh: true });
         }}
         onContinue={() => { if (saved) setScreen({ kind: 'game', state: withAutoRules(saved) }); }}
+        onDelete={(id) => setArmies((xs) => xs.filter((x) => x.id !== id))}
       />
       {err && <div className="toast" role="alert">{err}</div>}
     </>,

@@ -69,6 +69,8 @@ export function panel(g: Battle) {
             <button role="radio" aria-checked={speed === 1} className={speed === 1 ? 'on' : ''} onClick={() => setSpeed(1)}>Normal</button>
             <button role="radio" aria-checked={speed === 2} className={speed === 2 ? 'on' : ''} onClick={() => setSpeed(2)}>Fast</button>
           </div>
+          {/* watching two bots: leave in one tap, the battle stays saved */}
+          <button className="icon-btn spec-exit" onClick={onExit} aria-label="Exit to home (the battle is saved)"><Icon name="close" size={20} /></button>
         </div>
       </div>
     );

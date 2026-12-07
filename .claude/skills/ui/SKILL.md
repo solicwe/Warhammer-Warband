@@ -212,6 +212,17 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 - A scrolling list built as `display: flex; flex-direction: column; max-height: ...` squeezes its rows instead of
   scrolling (children shrink by default): the Damage Lab unit rows overlapped their text with four or more units. Give
   the rows `flex: none` (`.lab-units > *`).
+- Owner, 7 Dec 2026, on a real iPhone: "every army is the same colour" (the Select Faction sheet) and "bot vs bot has
+  no button to leave". The E1 emblem circle reads `--accent`, and only rows that set it (Home army rows,
+  `ArmyEmblem`) were coloured: everywhere else it was the theme blue. `Emblem` now sets its own `--accent` from
+  `armyColor`. The battle menu's "Exit to home" sat below the fold (half under Safari's bar): it is sticky at the
+  sheet's bottom, and the bot-vs-bot bar has its own close button (`.spec-exit`). Check: `$$eval` the computed colour
+  of every emblem in a list (23 factions, 23 colours), and the exit button's rect against `innerHeight`.
+  Same day, more from the iPhone: the army builder's list popups (`pop.mode` and `sizePickerMenu`) were positioned
+  popovers that spilled off a phone; they are bottom sheets now (`.ab-pop-sheet`), only the no-mode action menu stays a
+  popover. `.army-main:hover` stuck on touch after a tap: wrap hover styles in `@media (hover: hover)`. The "..." icon
+  was a rotated vertical icon and sat off-centre: use `moreH`. The Damaged band printed "1-1-9" because the data
+  `w` is already a range: prefix "1-" only when it is a bare number. Check the sheets by their rect (0 px spilled).
 - Feature audit after a redesign (6 Dec 2026, owner: "is any old feature missing a button?"): extract the old
   `src/ui` with `git archive <merge-base> src/ui` into the scratchpad (never under `src/`: tsc and vitest pick it up),
   list every `aria-label` and button text there, and grep each in the new `src/ui`. Of 59 hits only "Show every tip
