@@ -10,10 +10,9 @@
   "..." instead of being cut. The "..." button is centred.
 - Datasheets are coloured and split into bands like a printed card (stat band, weapon table heads, section bars,
   keywords); the Damaged line reads "1-9 WOUNDS REMAINING" (it showed "1-1-9").
-- Army page: the top card is one compact row (emblem, name, faction and battle size, points), so the list starts
-  higher on the screen.
-- Army page: the Detachment card is shorter, and tapping it opens the Detachment and army rules (they were only in
-  the ... menu); that page has a "Change Detachment" button instead of a bare gear. The Force Disposition buttons no longer cut "Reconnaissance" off on a phone.
+- Army page: the top is one smaller card: emblem, name, faction and battle size, points, then the Detachment and the
+  Force Disposition. The gear on it opens the Detachment and army rules (they were only in the ... menu); that page
+  has a "Change Detachment" button. The Force Disposition buttons no longer cut "Reconnaissance" off on a phone.
 - Motion in the iPhone style: sheets slide up from the bottom, menus grow out of their button, a pressed row or
   button dips a little, and a new page fades in.
 - Tabletop: the mission sheets (Select, Discard) are drawn above the bottom bar on every phone; on an iPhone a tap on

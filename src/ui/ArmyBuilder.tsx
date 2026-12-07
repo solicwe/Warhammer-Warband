@@ -1810,29 +1810,23 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
               <span className="ab-pieces"><i>{factionName}</i>{sub && <i>{sub.name}</i>}<i>{size.name}</i></span>
               <span className={`ab-hero-pts ${pts > size.points ? 'over' : ''}`}><b className="num">{pts}</b> / {size.points} pts</span>
               {visibleSubPoints.map((sp) => <span key={sp.id} className={`ab-hero-sub ${sp.over ? 'over' : ''}`}>{sp.label}: <b>{sp.spent}</b>/{sp.cap} {sp.unit ?? 'pts'}</span>)}
-            </div>
-            <div className="list-group ab-det-card">
-              {/* one tap for everything (owner, 7 Dec 2026): the Detachment opens its rules page (Detachment, Enhancements,
-                  Stratagems, Army Rule), whose gear changes the Detachment; with none chosen yet, the picker */}
-              <button type="button" className="ab-det-line" onClick={() => (chosenDets.length ? setTab('detachment') : faction && faction.detachments.length > 0 && setDetPicker(true))} aria-label="Detachment and army rules">
-                <span className="row-text"><span>Detachment</span><b>{list.detachments.join(' + ') || 'No Detachment selected'}</b></span>
-                {chosenDets.length > 0 && <span className="set-value num">{chosenDets.reduce((x, d) => x + d.dp, 0)} DP</span>}
-                <span className="chev" aria-hidden="true" />
-              </button>
-              {faction && chosenDets.length > 0 && (() => {
-                const opts = listDispositionOptions(list, faction);
-                const cur = listDisposition(list, faction);
-                return (
-                  <div className="ab-disp-line">
-                    <span className="row-text"><span>Force Disposition</span></span>
-                    {opts.length < 2 ? <b>{dispositionById(cur).name}</b> : (
-                      <div className="seg" role="radiogroup" aria-label="Force Disposition">
-                        {opts.map((d) => <button key={d} type="button" role="radio" aria-checked={cur === d} className={cur === d ? 'on' : ''} onClick={() => set({ disposition: dispositionById(d).name })}>{dispositionById(d).name}</button>)}
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
+              {/* the old gear: one small button for the Detachment and army rules page (owner, 7 Dec 2026) */}
+              <button type="button" className="ab-hero-gear" aria-label="Detachment and army rules" onClick={() => setTab('detachment')}><Icon name="gear" size={22} /></button>
+              {/* the Detachment and Force Disposition sit in the same card (owner: "one card, smaller") */}
+              <div className="ab-hero-det">
+                {chosenDets.length > 0
+                  ? <span className="ab-hero-det-name">{list.detachments.join(' + ')} <span className="num">{chosenDets.reduce((x, d) => x + d.dp, 0)} DP</span></span>
+                  : <button type="button" className="ab-hero-det-pick" onClick={() => faction && faction.detachments.length > 0 && setDetPicker(true)}>Choose a Detachment</button>}
+                {faction && chosenDets.length > 0 && (() => {
+                  const opts = listDispositionOptions(list, faction);
+                  const cur = listDisposition(list, faction);
+                  return opts.length < 2 ? <span className="ab-hero-disp">Force Disposition: <b>{dispositionById(cur).name}</b></span> : (
+                    <div className="seg ab-disp-seg" role="radiogroup" aria-label="Force Disposition">
+                      {opts.map((d) => <button key={d} type="button" role="radio" aria-checked={cur === d} className={cur === d ? 'on' : ''} onClick={() => set({ disposition: dispositionById(d).name })}>{dispositionById(d).name}</button>)}
+                    </div>
+                  );
+                })()}
+              </div>
             </div>
           </>
         )}

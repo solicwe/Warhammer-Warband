@@ -405,30 +405,31 @@
 :root[data-skin] .ab { background: var(--bg); }
 .ab-nav { padding: 8px 16px 4px; flex: none; }
 .ab-nav .nav-title { flex: 1; text-align: center; }
-.ab-hero { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; align-items: center; padding: 12px 16px; border-radius: 16px; background: var(--surface); }
+.ab-hero { display: grid; grid-template-columns: 48px minmax(0, 1fr) 40px; column-gap: 12px; row-gap: 1px; align-items: center; padding: 12px 12px 12px 14px; border-radius: 16px; background: var(--surface); }
 .ab-hero > * { grid-column: 2; min-width: 0; }
-.ab-hero > .ab-emblem, .ab-hero > .ab-emblem-wrap { grid-column: 1; grid-row: 1 / span 4; align-self: center; width: 56px; height: 56px; margin: 0; }
-.ab-hero-name { width: 100%; border: 0; background: none; padding: 0; color: var(--text); font: 700 20px/1.25 var(--font-ui); text-overflow: ellipsis; }
+.ab-hero > .ab-emblem, .ab-hero > .ab-emblem-wrap { grid-column: 1; grid-row: 1 / span 3; align-self: center; width: 48px; height: 48px; margin: 0; }
+.ab-hero-name { width: 100%; border: 0; background: none; padding: 0; color: var(--text); font: 700 18px/1.25 var(--font-ui); text-overflow: ellipsis; }
 .ab-hero-name:focus { outline: none; box-shadow: inset 0 -2px 0 var(--accent); }
-.ab-hero .ab-pieces { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; color: var(--text-2); }
+.ab-hero .ab-pieces { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--text-2); }
 :root[data-skin] .ab-hero .ab-pieces i { font-style: normal; font-size: inherit; padding: 0; border-radius: 0; background: none; color: inherit; }
 .ab-hero .ab-pieces i + i::before { content: ' · '; }
-.ab-hero-pts { font-size: 15px; color: var(--text-3); }
-.ab-hero-pts b { font: 600 15px var(--font-ui); color: var(--text); }
+.ab-hero-pts { font-size: 14px; color: var(--text-3); }
+.ab-hero-pts b { font: 600 14px var(--font-ui); color: var(--text); }
 .ab-hero-pts.over b, .ab-hero-sub.over { color: var(--bad); }
+.ab-hero > .ab-hero-gear { grid-column: 3; grid-row: 1 / span 3; align-self: start; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text-2); cursor: pointer; }
+.ab-hero > .ab-hero-det { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.ab-hero-det-name { font: 600 15px/1.3 var(--font-ui); color: var(--text); }
+.ab-hero-det-name .num { margin-left: 4px; font-weight: 400; color: var(--text-3); white-space: nowrap; }
+.ab-hero-det-pick { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--accent); font: 500 15px var(--font-ui); cursor: pointer; min-height: 32px; }
+.ab-hero-disp { font-size: 14px; color: var(--text-2); }
+.ab-hero-disp b { color: var(--text); font-weight: 600; }
 .ab-hero-sub { font-size: 13px; color: var(--text-3); }
-.ab-det-card { border-radius: 16px; background: var(--surface); }
-.ab-det-line { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 16px; border: 0; background: none; color: var(--text); cursor: pointer; text-align: left; }
-.ab-det-card .row-text span { font-size: 13px; }
-.ab-det-card .row-text b { font: 600 17px/1.3 var(--font-ui); }
 .dt-top .ab-emblem { width: 52px; height: 52px; }
 .dt-det { font: 600 17px/1.3 var(--font-ui); letter-spacing: 0; }
 .dt-change { min-height: 46px; border-radius: 14px; }
-.ab-disp-line { display: flex; flex-direction: column; gap: 6px; padding: 8px 16px 12px; }
-.ab-disp-line .seg { background: var(--surface-2); }
+.ab-disp-seg { background: var(--surface-2); }
 /* "Reconnaissance" is one long word: each choice takes the width its text needs, the others wrap (it spilled past the edge) */
-:root[data-skin] .ab-disp-line .seg button { flex: 1 1 0; min-width: min-content !important; padding: 4px 6px; line-height: 1.2; }
-.ab-disp-line > b { font-size: 16px; color: var(--text); }
+:root[data-skin] .ab-disp-seg button { flex: 1 1 0; min-width: min-content !important; padding: 4px 6px; line-height: 1.2; }
 :root[data-skin] .ab-body { gap: 16px; padding-bottom: 100px; }
 :root[data-skin] .ab-section-head { padding: 6px 4px 8px; font: 700 22px var(--font-ui); color: var(--text); }
 :root[data-skin] .ab-section-head::before { display: none; }
@@ -948,9 +949,9 @@
 :root[data-skin] .app:not(.game-app) .tray, :root[data-skin] .tt2-sheet, :root[data-skin] .ab-pop.ab-pop-sheet { animation: ios-sheet 0.44s var(--ease-ios) backwards; }
 :root[data-skin] .ab-pop:not(.ab-pop-sheet) { transform-origin: top right; animation: ios-pop 0.3s var(--ease-ios-spring) backwards; }
 :root[data-skin] .app:not(.game-app) :is(.screen, .tt2-main, .ab-body) { animation: ios-page 0.32s var(--ease-ios) backwards; }
-:root[data-skin] :is(.btn, .round-btn, .army-main, .list-new, .ab-fcard, .tt2-row, .tt2-pill, .tt2-fab, .tt2-fpick, .ab-det-line, .ab-pop > button, .group-edit, .army-del) {
+:root[data-skin] :is(.btn, .round-btn, .army-main, .list-new, .ab-fcard, .tt2-row, .tt2-pill, .tt2-fab, .tt2-fpick, .ab-hero-gear, .ab-pop > button, .group-edit, .army-del) {
   transition: transform 0.18s var(--ease-ios), opacity 0.18s var(--ease-ios), background-color 0.2s ease;
 }
-:root[data-skin] :is(.btn, .round-btn, .army-main, .list-new, .ab-fcard, .tt2-row, .tt2-pill, .tt2-fab, .tt2-fpick, .ab-det-line, .ab-pop > button, .group-edit, .army-del):active:not(:disabled) {
+:root[data-skin] :is(.btn, .round-btn, .army-main, .list-new, .ab-fcard, .tt2-row, .tt2-pill, .tt2-fab, .tt2-fpick, .ab-hero-gear, .ab-pop > button, .group-edit, .army-del):active:not(:disabled) {
   transform: scale(0.97); opacity: 0.75; transition-duration: 0.06s;
 }
