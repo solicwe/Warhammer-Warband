@@ -1043,3 +1043,15 @@ button.dtp-primary { color: var(--accent); cursor: pointer; }
 /* Damage Lab: All on / All off stay visible and swap which one is faded */
 .lab-fade { transition: opacity 0.25s var(--ease-ios); }
 .lab-fade.dim { opacity: 0.4; }
+
+/* Change Detachment: each detachment carries its Force Disposition's colour; one that cannot be picked stays grey (owner, 7 Dec 2026) */
+.dtp-item { position: relative; }
+.dtp-item::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--dc, var(--accent)); }
+.dtp-item.first::before { border-top-left-radius: 12px; }
+.dtp-item.last::before { border-bottom-left-radius: 12px; }
+.dtp-item .dtp-check { border-color: var(--dc, var(--accent)); }
+.dtp-item.on .dtp-check { border-color: var(--dc, var(--accent)); background: var(--dc, var(--accent)); }
+.dtp-disp { color: color-mix(in srgb, var(--dc, var(--accent)) 70%, var(--text)); font-weight: 600; }
+.dtp-item.blocked { --dc: var(--text-3); }
+.dtp-item.blocked .dtp-name, .dtp-item.blocked .dtp-meta { color: var(--text-3); }
+.dtp-item.blocked .dtp-disp { color: var(--text-3); font-weight: 400; }
