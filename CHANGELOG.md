@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Watching bots: the CP / Mission / Undo / More tools stay at the bottom while a unit shoots (they were hidden, leaving
+  an empty block under the speed buttons).
 - Army builder: borders and picture frames take the army's colour instead of grey. Change Detachment: each
   detachment carries its Force Disposition's colour; one that cannot be picked stays grey. Add / Embark lists are one
   row per unit, the name opens the datasheet, Embark has All / Characters / Other units. A unit with two sizes shows
