@@ -1,5 +1,5 @@
 /* ---------- army builder ---------- */
-.ab { flex: 1; display: flex; flex-direction: column; min-height: 0; background: var(--bg); position: relative; }
+.ab { flex: 1; display: flex; flex-direction: column; min-height: 0; background: var(--bg); position: relative; overflow-x: clip; }
 
 .ab-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 16px 32px; display: flex; flex-direction: column; gap: 20px; }
 .ab-emblem { width: 56px; height: 56px; flex: none; }

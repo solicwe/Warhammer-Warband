@@ -1,11 +1,9 @@
 import { useState } from 'react';
 import { RULES } from '../engine/config';
 import { listPoints } from '../engine/army';
-import type { GameState } from '../engine/types';
 import { Emblem, titleCase } from './ArmyBuilder';
 import { useFactions, type FactionIndex } from './data';
 import { Icon } from './Icon';
-import { ResumeCard } from './ResumeCard';
 import { armyColor } from './Sheet';
 import type { Army } from './library';
 import { Toggle } from './SetRows';
@@ -14,10 +12,8 @@ import { leaveAdmin, IS_ADMIN, PHOTO_EDIT, setPhotoEdit, getPublishToken, setPub
 interface Props {
   armies: Army[];
   index: FactionIndex | null;
-  saved: GameState | null;
   onOpen: (id: string) => void;
   onNew: () => void;
-  onContinue: () => void;
   onDelete: (id: string) => void;
   onDuplicate: (id: string) => void;
 }
@@ -49,13 +45,12 @@ function PhotoTools() {
   );
 }
 
-export function Home({ armies, index, saved, onOpen, onNew, onContinue, onDelete, onDuplicate }: Props) {
+export function Home({ armies, index, onOpen, onNew, onDelete, onDuplicate }: Props) {
   // Edit shows a delete button on each army; the first tap arms it, the second deletes (owner, 7 Dec 2026)
   const [editing, setEditing] = useState(false);
   const [armed, setArmed] = useState<string | null>(null);
   const facs = useFactions(armies.map((a) => a.factionId)); // points with the duplicate tax, as in the army builder
   const factionName = (id: string) => index?.factions.find((f) => f.id === id)?.name ?? id;
-  const live = saved && saved.phase !== 'gameover' ? saved : null;
 
   return (
     <div className="app home">
@@ -64,7 +59,6 @@ export function Home({ armies, index, saved, onOpen, onNew, onContinue, onDelete
           <h1 className="home-brand"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={40} height={40} />Warhammer Warband</h1>
           {/* one way to make an army: the "New army" row below (owner, 7 Dec 2026: "two + buttons, keep one") */}
         </header>
-        {live && <ResumeCard live={live} onContinue={onContinue} />}
         {IS_ADMIN && <PhotoTools />}
         <section className="group" aria-label="Your armies">
           <div className="group-head">

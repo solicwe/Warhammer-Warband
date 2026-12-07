@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Home: the saved-battle card is gone from the Armies page; Continue lives in Battles only.
+- Army page: a swipe to Army rules carries the page off the screen and the other page slides in from the side, like an iPhone page change.
 - Damage Lab > Rules: each Detachment and army rule row has a > and starts folded; tapping a rule option or a Ritual shows its
   rule text under it, also when it is not picked.
 - Battle: the Primary and Secondary Mission shown at the start (and when cards are drawn) is a sheet from the bottom with a
