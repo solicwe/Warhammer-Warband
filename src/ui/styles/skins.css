@@ -468,6 +468,8 @@
 .ab-more-pop { position: fixed; top: 64px; right: 16px; width: 240px; }
 :root[data-skin] .ab-body > * { flex: none; }
 :root[data-skin] .ab-add { width: 28px; height: 28px; font-size: 20px; }
+/* over the points: a grey +, not red (owner, 7 Dec 2026: a red + read as an error); "over your points" says why */
+:root[data-skin] .ab-add.over { color: var(--text-3); background: var(--surface-2); }
 
 /* Battle sheet bottom (p1-battle mockup): phase steps over the end button, then four tiles */
 .phase-steps { display: flex; gap: 4px; margin: 0 0 10px; }
@@ -1000,3 +1002,12 @@
 button.dtp-primary { color: var(--accent); cursor: pointer; }
 .dtp-body { display: flex; flex-direction: column; gap: 8px; padding: 6px 14px 12px 50px; border-top: 1px solid var(--line); }
 .dtp-note { font: 400 13px/1.4 var(--font-ui); color: var(--text-2); }
+
+/* Army page <-> Army rules: a sideways slide, as an iPhone page push; rule texts and datasheets that open under a
+   row drop in softly (owner, 7 Dec 2026: "animations everywhere") */
+:root[data-skin] .ab-body.from-right { animation: ab-from-right 0.32s var(--ease-ios) backwards; }
+:root[data-skin] .ab-body.from-left { animation: ab-from-left 0.32s var(--ease-ios) backwards; }
+:root[data-skin] :is(.dtp-body, .ab-inline, .lab-act-text, .rl-table) { animation: ab-drop 0.24s var(--ease-ios) backwards; }
+@keyframes ab-from-right { from { opacity: 0; transform: translateX(48px); } }
+@keyframes ab-from-left { from { opacity: 0; transform: translateX(-48px); } }
+@keyframes ab-drop { from { opacity: 0; transform: translateY(-6px); } }

@@ -246,7 +246,6 @@
 .ab-over-tag { font: 400 13px var(--font-ui); color: var(--bad); margin-left: 8px; white-space: nowrap; }
 .ab-row.over-pts { opacity: 0.72; }
 .ab-row.over-pts:hover { opacity: 0.9; }
-.ab-add.over { border-color: rgba(239, 68, 68, 0.5) !important; color: #ef4444 !important; background: rgba(239, 68, 68, 0.1) !important; }
 
 /* faction chooser */
 .ab-fgroup { display: flex; flex-direction: column; gap: 8px; }
