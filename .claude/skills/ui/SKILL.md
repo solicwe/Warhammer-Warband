@@ -328,3 +328,10 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   write a save with the engine in the page (`createGame`, bot to the phase, then set the state you need: `startAttack`, `s.shockTests`, dead models) and press Continue;
   the vite server dies between calls, start it with `nohup` and a `sleep 7`; `pgrep -f "vitest run"` also matches its own wait loop, poll the log file instead.
 - Splitting `GameScreen.tsx` (6 Dec 2026): done by script, not by hand (`src/zz/split1.py`, `split2.py`, `prune.py` are scratch, gone): the component body became the hook `useBattle` (its closure names are the returned object), each sheet function moved to `battle/panels/` as `xPanel(g: Battle)` with `const { ... } = g;` on top and its calls to other sheets rewritten to `yPanel(g)`. TypeScript 7 has no JS API, so unused names were pruned from `tsc` TS6133 output, not an AST. Trap: a prune regex without `(?![\w])` turned `pickedAct` into `Act`. Proof that nothing moved: the screenshots of five phases (command, target list, move, dice) were byte-identical before and after; a charge screenshot differs between two runs of the same code because the dice roll. Do the same for any later split.
+- Tabletop turns (owner, 7 Dec 2026): `Match.turn` is the player's turn inside a round (0 = the one who goes first);
+  Next / Back and the player tabs both move it (`nextStep`, `prevStep`, `showPlayer`), the round changes only after turn 1.
+  Going back to a setup page and forward again must not call `startBattle` (it deals again and empties the scores):
+  use `isStarted`.
+- A page's own colour is cheapest by overriding tokens on its root (`--line`, `--thumb` on `.ab`), not by restyling each
+  card. The Lab "tap does nothing" report was not reproduced (every tap changed something, 0 page errors); collapsed
+  `<details>` rows that showed nothing were the likeliest cause, so the Rules sheet opens everything now.

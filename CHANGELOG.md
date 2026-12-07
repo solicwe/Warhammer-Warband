@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Army builder: borders and picture frames take the army's colour instead of grey. Change Detachment: each
+  detachment carries its Force Disposition's colour; one that cannot be picked stays grey. Add / Embark lists are one
+  row per unit, the name opens the datasheet, Embark has All / Characters / Other units. A unit with two sizes shows
+  red only on the size that does not fit.
+- Home: Edit has a Duplicate button next to Delete (it left the army's gear menu).
+- New battle: the labels say "Your" and "Bot" only against the bot; bot against bot and two players use the armies' names.
+- Battle: the table edge sits almost at the screen edge on a phone.
 - Tabletop: Next goes to the other player's turn first and only then to the next round; the player tabs and the
   Next / Back buttons are one thing, so they always agree. Going back to Roll Offs or another setup page and forward
   again resumes the battle with its scores (it used to deal everything again).
