@@ -29,6 +29,7 @@
   the Settings colour's pale fill); the army's colour stays on its emblem. A unit over your points has a grey +, not a
   red one. Swipe left to open the Army rules, swipe right to come back; the page slides like an iPhone page, and rules
   and datasheets that open under a row fade in.
+- Text is one step smaller everywhere (body 16 instead of 17, large titles 28 instead of 34), so more fits on a phone.
 - Settings > Accent colour has an "Army colour" choice: each army's page takes that army's standard colour (in light
   and dark), the other pages stay blue.
 - Add a unit looks like the rest of the app: section pills, a grey search field, the segmented Categories / Keywords
