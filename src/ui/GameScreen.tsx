@@ -191,7 +191,7 @@ export function GameScreen(props: GameScreenProps) {
           {/* both scores in one pill; it opens the mission cards */}
           <ScorePill s={s} labels={[sideLabel(0), sideLabel(1)]} onOpen={() => { setCardSide(null); setShowCards(true); }} />
           {/* the tools stay together: when the bar is too narrow they take a second row instead of going off screen */}
-          <div className={`tb-tools ${mode ? 'tb-busy' : ''}`}>
+          <div className={`tb-tools ${mode && !spectate ? 'tb-busy' : ''}`}>
           <button className="tb-tool cp-tool" onClick={() => openStrats()} aria-label={`Stratagems, ${s.players[me].cp} Command points`}>
             <span className="tb-ico"><Icon name="zap" size={20} /></span>
             <span className="tb-lbl">{s.players[me].cp} CP</span>
