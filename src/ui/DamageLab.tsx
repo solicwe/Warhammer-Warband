@@ -4,7 +4,7 @@
 // for the test (one or several); an attacker's ranged weapons are ticked on or off or set to another profile (to see what a part of the shooting is
 // worth), and a unit can be given another Enhancement for the test without touching the roster. The numbers come from the real attack sequence played a few hundred times (src/ai/damageLab.ts), so the detachments, Enhancements,
 // abilities, Auras, re-rolls and stratagems count as they do in a game.
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { enhancementFits, enhancementOptions, fitKeywords, listPoints } from '../engine/army';
 import { groupOf, groupRoot } from '../engine/armyGroups';
 import { labBase, playTrial, summarize, unitWeapons, type LabAttackerResult, type LabAbility, type LabFire, type LabGroup, type LabInput, type LabMode, type LabResult, type LabRuleInfo, type LabRules } from '../ai/damageLab';
@@ -429,6 +429,7 @@ function WeaponPicker({ list, faction, root, w }: { list: ArmyList; faction: Fac
   /** the share of the target's wounds, in a slot that is always there so the row does not move when a weapon is switched on */
   const pct = (name: string, on: boolean) => { const v = share(name); return <b className={`lab-wpct${on && v !== undefined ? '' : ' off'}`}>{on && v !== undefined ? `${v.toFixed(1)}%` : '-'}</b>; };
   const use = f.use ?? [];
+  const [reading, setReading] = useState<string | null>(null);
   const once = (l?: string) => (l ? `Once per ${l}` : '');
   const acts = w.acts.filter((a) => !(w.mode === 'shoot' && a.fight));
   const ranged = ws.filter((x) => !x.melee);
@@ -476,8 +477,13 @@ function WeaponPicker({ list, faction, root, w }: { list: ArmyList; faction: Fac
           <h3 className="tt2-h3">Abilities</h3>
           <p className="tt2-note">Only the abilities ticked here are used in the test.</p>
           {acts.map((a) => (
-            <ChoiceRow key={a.key} kind="box" title={a.name} sub={[a.label, once(a.limit), a.why].filter(Boolean).join(' · ')}
-              on={use.includes(a.key)} onClick={() => put({ use: use.includes(a.key) ? use.filter((k) => k !== a.key) : [...use, a.key] })} />
+            <Fragment key={a.key}>
+              {/* the > reads the whole ability; the row itself still ticks it (owner, 7 Dec 2026) */}
+              <ChoiceRow kind="box" title={a.name} sub={[a.label, once(a.limit), a.why].filter(Boolean).join(' · ')}
+                on={use.includes(a.key)} onClick={() => put({ use: use.includes(a.key) ? use.filter((k) => k !== a.key) : [...use, a.key] })}
+                extra={a.text ? <button type="button" className={`lab-more${reading === a.key ? ' open' : ''}`} aria-expanded={reading === a.key} aria-label={`Read ${a.name}`} onClick={() => setReading(reading === a.key ? null : a.key)}><Icon name="next" size={18} /></button> : undefined} />
+              {reading === a.key && a.text && <p className="lab-act-text"><Em text={a.text} /></p>}
+            </Fragment>
           ))}
         </>
       )}

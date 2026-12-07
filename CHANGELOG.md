@@ -15,6 +15,7 @@
   has a "Change Detachment" button. The Force Disposition buttons no longer cut "Reconnaissance" off on a phone.
 - Motion in the iPhone style: sheets slide up from the bottom, menus grow out of their button, a pressed row or
   button dips a little, and a new page fades in.
+- Damage Lab: each ability in a unit's settings has a > that opens its full rule text under it.
 - Damage Lab: the settings of the unit that is the target say why there are no weapons to pick (the sheet was empty).
 - Tabletop: the mission sheets (Select, Discard) are drawn above the bottom bar on every phone; on an iPhone a tap on
   a card to discard could land on the bar instead.

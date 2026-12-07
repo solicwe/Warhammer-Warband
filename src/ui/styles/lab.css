@@ -91,3 +91,9 @@
 @media (min-width: 1000px) { .lab-units { max-height: none; } }
 /* the weapons under an attacker's name: two lines, then cut */
 .lab .lab-units .tt2-srow-text small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* the > on an ability row opens its full text under it */
+.lab-more { flex: none; display: grid; place-items: center; width: 44px; align-self: stretch; padding: 0; border: 0; border-left: 1px solid var(--line); background: none; color: var(--text-3); cursor: pointer; }
+.lab-more .icon { transition: transform 0.2s var(--ease-ios, ease); }
+.lab-more.open .icon { transform: rotate(90deg); color: var(--accent); }
+.lab-act-text { margin: -2px 0 6px; padding: 10px 14px; border-radius: 12px; background: var(--surface-2); color: var(--text-2); font-size: 14px; line-height: 1.45; }
