@@ -218,9 +218,10 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   `armyColor`. The battle menu's "Exit to home" sat below the fold (half under Safari's bar): it is sticky at the
   sheet's bottom, and the bot-vs-bot bar has its own close button (`.spec-exit`). Check: `$$eval` the computed colour
   of every emblem in a list (23 factions, 23 colours), and the exit button's rect against `innerHeight`.
-  Same day, more from the iPhone: the army builder's list popups (`pop.mode` and `sizePickerMenu`) were positioned
-  popovers that spilled off a phone; they are bottom sheets now (`.ab-pop-sheet`), only the no-mode action menu stays a
-  popover. `.army-main:hover` stuck on touch after a tap: wrap hover styles in `@media (hover: hover)`. The "..." icon
+  Same day, more from the iPhone: the army builder's list popups (Add Squad / Leader, Embark) were positioned
+  popovers that spilled off a phone; they are bottom sheets now (`.ab-pop-sheet`). Unit size (`pop.mode === 'size'`
+  and `sizePickerMenu`) I made a sheet too, and the owner wanted it back as the box by the button: it stays a box,
+  300-320 px wide so "N pts over" and the + fit (measure each button's scrollWidth - clientWidth = 0). `.army-main:hover` stuck on touch after a tap: wrap hover styles in `@media (hover: hover)`. The "..." icon
   was a rotated vertical icon and sat off-centre: use `moreH`. The Damaged band printed "1-1-9" because the data
   `w` is already a range: prefix "1-" only when it is a bare number. Check the sheets by their rect (0 px spilled).
 - Feature audit after a redesign (6 Dec 2026, owner: "is any old feature missing a button?"): extract the old

@@ -1295,7 +1295,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
       && faction.datasheets.some((d) => allowed(d) && !supportIn(list, d) && canLeaderAttach(d, bodySheet) && pointsOptions(d).length);
     const squadsFor = (sheet?.leads.length || sheet?.keywords.includes('LOYAL PROTECTOR')) && !body ? faction.datasheets.filter((d) => allowed(d) && pointsOptions(d).length > 0 && canLeaderAttach(sheet, d)) : [];
     const close = () => { setPop(null); setPeek(null); };
-    const w = pop.mode && pop.mode !== 'size' ? Math.min(340, window.innerWidth - 16) : 260;
+    const w = pop.mode && pop.mode !== 'size' ? Math.min(340, window.innerWidth - 16) : Math.min(300, window.innerWidth - 16);
     const left = Math.max(8, Math.min(window.innerWidth - w - 8, pop.x - w));
     const top = pop.mode && pop.mode !== 'size' ? Math.max(8, Math.min(pop.y + 4, window.innerHeight * 0.15)) : Math.max(8, Math.min(pop.y + 4, window.innerHeight * 0.45));
     const maxHeight = window.innerHeight - top - 8;
@@ -1667,8 +1667,8 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
     }
     return (
       <div className="ab-pop-backdrop" onClick={close}>
-        {/* lists to pick from (Add Squad, Add Leader, Embark, Unit size) are a bottom sheet; the short action menu stays by the row */}
-        <div className={`ab-pop ${pop.mode ? 'ab-pop-sheet' : ''}`} style={pop.mode ? undefined : { left, top, width: w, maxHeight }} onClick={(e) => e.stopPropagation()}>{content}</div>
+        {/* lists to pick from (Add Squad, Add Leader, Embark) are a bottom sheet; the action menu and Unit size stay boxes by the row (owner, 7 Dec 2026) */}
+        <div className={`ab-pop ${pop.mode && pop.mode !== 'size' ? 'ab-pop-sheet' : ''}`} style={pop.mode && pop.mode !== 'size' ? undefined : { left, top, width: w, maxHeight }} onClick={(e) => e.stopPropagation()}>{content}</div>
         {peek && sheetOf(peek) && (
           <div className="tray-backdrop" onClick={(e) => { e.stopPropagation(); setPeek(null); }}>
             <div className="tray" role="dialog" aria-label={`${peek} datasheet`} onClick={(e) => e.stopPropagation()}>
@@ -1687,13 +1687,25 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
    */
   const sizePickerMenu = () => {
     if (!addSizePop || !faction) return null;
-    const { d } = addSizePop; // a bottom sheet now; the tap position is no longer used
+    const { d, x, y, top: btnTop } = addSizePop;
     const opts = pointsOptions(d);
     if (!opts.length) return null;
 
+    // a box next to the + that was tapped (owner, 7 Dec 2026: "keep unit size where it was, as boxes")
+    const w = Math.min(320, window.innerWidth - 16); // room for "N pts over" and the +
+    const left = Math.max(8, Math.min(window.innerWidth - w - 8, x - w));
+    const estH = 46 + opts.length * 52;
+
+    let top = y + 4;
+    if (top + estH > window.innerHeight - 16) {
+      const aboveTop = (btnTop ?? y - 40) - estH - 4;
+      top = Math.max(8, aboveTop >= 8 ? aboveTop : window.innerHeight - estH - 16);
+    }
+    const maxHeight = Math.max(120, window.innerHeight - top - 16);
+
     return (
       <div className="ab-pop-backdrop" onClick={() => setAddSizePop(null)}>
-        <div className="ab-pop ab-pop-sheet" onClick={(e) => e.stopPropagation()}>
+        <div className="ab-pop" style={{ left, top, width: w, maxHeight }} onClick={(e) => e.stopPropagation()}>
           <div className="ab-pop-head">Unit size · {d.name}</div>
           {opts.map((o) => {
             const over = pts + o.pts > size.points;
