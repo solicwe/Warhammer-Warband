@@ -67,3 +67,4 @@ button.disp-chip:disabled { cursor: default; opacity: 1; }
 .group-head:has(.group-edit) .group-edit { margin-left: 0; }
 /* editing: the points and the chevron make room for the delete button */
 .army.editing .army-side, .army.editing .army-main::after { display: none; }
+.army-del.army-dup { margin-right: 0; background: var(--accent-soft); color: var(--accent); }

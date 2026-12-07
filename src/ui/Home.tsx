@@ -19,6 +19,7 @@ interface Props {
   onNew: () => void;
   onContinue: () => void;
   onDelete: (id: string) => void;
+  onDuplicate: (id: string) => void;
 }
 
 /** Photo tools: switch photo editing on or off, and publish the changed photos to the site with the player's own GitHub token. */
@@ -48,7 +49,7 @@ function PhotoTools() {
   );
 }
 
-export function Home({ armies, index, saved, onOpen, onNew, onContinue, onDelete }: Props) {
+export function Home({ armies, index, saved, onOpen, onNew, onContinue, onDelete, onDuplicate }: Props) {
   // Edit shows a delete button on each army; the first tap arms it, the second deletes (owner, 7 Dec 2026)
   const [editing, setEditing] = useState(false);
   const [armed, setArmed] = useState<string | null>(null);
@@ -102,6 +103,9 @@ export function Home({ armies, index, saved, onOpen, onNew, onContinue, onDelete
                   </span>
                   <span className={`army-side ${over ? 'over' : ''}`}><b className="num">{pts}</b><span className="num">/ {size.points} pts</span></span>
                 </button>
+                {editing && armed !== a.id && (
+                  <button type="button" className="army-del army-dup" aria-label={`Duplicate ${armyTitle}`} onClick={() => onDuplicate(a.id)}><Icon name="duplicate" size={20} /></button>
+                )}
                 {editing && (
                   <button type="button" className={`army-del ${armed === a.id ? 'armed' : ''}`} aria-label={armed === a.id ? `Delete ${armyTitle} now` : `Delete ${armyTitle}`}
                     onClick={() => { if (armed === a.id) { onDelete(a.id); setArmed(null); } else setArmed(a.id); }}>

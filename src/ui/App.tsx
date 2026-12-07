@@ -125,7 +125,6 @@ export default function App() {
       <div className="app">
         {/* the list keeps its id whatever the builder does to it (a faction change starts it from a ready-made list) */}
         <ArmyBuilder list={a} startPicker={screen.fresh} onChange={(l) => update({ ...l, id: a.id })}
-          onDuplicate={() => { setArmies((xs) => [...xs, { ...structuredClone(a), id: newUid('a'), name: `${a.name || 'Army'} (copy)`, updatedAt: Date.now() }]); goHome(); }}
           onDelete={() => { setArmies((xs) => xs.filter((x) => x.id !== a.id)); goHome(); }}
           onDone={() => {
           // backing out of "New army" before picking anything leaves no empty army behind
@@ -150,6 +149,7 @@ export default function App() {
         index={index}
         saved={saved}
         onOpen={(id) => setScreen({ kind: 'build', id })}
+        onDuplicate={(id) => setArmies((xs) => { const a = xs.find((x) => x.id === id); return a ? [...xs, { ...structuredClone(a), id: newUid('a'), name: `${a.name || 'Army'} (copy)`, updatedAt: Date.now() }] : xs; })}
         onNew={() => {
           const id = newUid('a');
           setArmies((xs) => [...xs, { id, name: 'New army', factionId: 'SM', battleSize: 'strike-force', detachments: [], units: [], updatedAt: Date.now() }]);
