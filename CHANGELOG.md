@@ -10,6 +10,8 @@
   "..." instead of being cut. The "..." button is centred.
 - Datasheets are coloured and split into bands like a printed card (stat band, weapon table heads, section bars,
   keywords); the Damaged line reads "1-9 WOUNDS REMAINING" (it showed "1-1-9").
+- Tabletop: a Tactical mission that scored is discarded by itself when you go to the next round; going back a round
+  brings it back. The red "VP over a limit do not count" line is gone (the totals already stop at the limits).
 - Home: Edit next to Your armies shows a delete button on each army (tap twice to delete). One "New army" button
   instead of two. A tapped army no longer stays highlighted on a phone.
 
