@@ -224,6 +224,9 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   300-320 px wide so "N pts over" and the + fit (measure each button's scrollWidth - clientWidth = 0). `.army-main:hover` stuck on touch after a tap: wrap hover styles in `@media (hover: hover)`. The "..." icon
   was a rotated vertical icon and sat off-centre: use `moreH`. The Damaged band printed "1-1-9" because the data
   `w` is already a range: prefix "1-" only when it is a bare number. Check the sheets by their rect (0 px spilled).
+  "Reconnaissance" spilled out of the Force Disposition `.seg`: `mobile.css` forces `min-width: 44px !important` on
+  every `.seg button`, which beats `min-width: min-content`; the fix needs its own `!important`. Measure each button's
+  scrollWidth - clientWidth at 390, 360 and 320 px with the three choices (presets have two: set three detachments).
 - Feature audit after a redesign (6 Dec 2026, owner: "is any old feature missing a button?"): extract the old
   `src/ui` with `git archive <merge-base> src/ui` into the scratchpad (never under `src/`: tsc and vitest pick it up),
   list every `aria-label` and button text there, and grep each in the new `src/ui`. Of 59 hits only "Show every tip

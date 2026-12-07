@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { LAYOUTS, MISSIONS, RULES, deploymentName, dispositionById, mapsPerDeployment, primaryFor, secondaryById, type LayoutDef } from '../engine/config';
 import { saveBattleLog } from '../services/storage';
 import { type FactionIndex } from './data';
+import { Emblem } from './ArmyBuilder';
 import { Icon } from './Icon';
 import { ChoiceRow, Group, Segmented, Sheet, Stepper } from './rows';
 import { LayoutPreview } from './LayoutPreview';
@@ -44,7 +45,7 @@ export function TabletopScreen({ index, onBack }: Props) {
   useEffect(() => { saveMatch(m); }, [m]);
   const set = (f: (x: Match) => Match) => setM((x) => f(x));
 
-  const factions = useMemo(() => (index?.factions?.length ? index.factions.map((f) => ({ id: f.id, name: f.name })) : DEFAULT_FACTIONS), [index]);
+  const factions = useMemo(() => (index?.factions?.length ? index.factions.map((f) => ({ id: f.id, name: f.name, group: f.group })) : DEFAULT_FACTIONS), [index]);
   const t0 = tally(m, 0), t1 = tally(m, 1);
   const names = [m.players[0].name || 'Player 1', m.players[1].name || 'Player 2'];
 
@@ -169,7 +170,9 @@ type SetFn = (f: (x: Match) => Match) => void;
 
 /** A row with a tick or a round dot on the right: the same look as the scoring rows of the round page. */
 
-function PlayersPage({ m, set, factions }: { m: Match; set: SetFn; factions: { id: string; name: string }[] }) {
+function PlayersPage({ m, set, factions }: { m: Match; set: SetFn; factions: { id: string; name: string; group?: string }[] }) {
+  const [picking, setPicking] = useState<PlayerIdx | null>(null);
+  const nameOf = (id: string) => factions.find((f) => f.id === id)?.name ?? id;
   return (
     <>
       {([0, 1] as PlayerIdx[]).map((p) => (
@@ -177,14 +180,34 @@ function PlayersPage({ m, set, factions }: { m: Match; set: SetFn; factions: { i
           <label className="tt2-field"><span>Name</span>
             <input value={m.players[p].name} onChange={(e) => set((x) => patchPlayer(x, p, { name: e.target.value }))} placeholder={`Player ${p + 1}`} maxLength={24} />
           </label>
-          <label className="tt2-field"><span>Faction</span>
-            <select value={m.players[p].faction} onChange={(e) => set((x) => patchPlayer(x, p, { faction: e.target.value }))}>
-              {factions.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
-            </select>
-          </label>
+          {/* each army by its emblem, as the army builder picks one (owner, 7 Dec 2026) */}
+          <button type="button" className="tt2-field tt2-fpick" onClick={() => setPicking(p)}>
+            <span>Faction</span>
+            <span className="tt2-fpick-val"><Emblem factionId={m.players[p].faction} /><b>{nameOf(m.players[p].faction)}</b><Icon name="next" size={18} /></span>
+          </button>
           <ChoiceRow kind="box" title="Army is Battle Ready" sub={`${RULES.battleReadyVp}VP`} on={m.players[p].battleReady} onClick={() => set((x) => patchPlayer(x, p, { battleReady: !x.players[p].battleReady }))} />
         </Group>
       ))}
+      {picking !== null && (
+        <Sheet title={`Faction: ${m.players[picking].name || `Player ${picking + 1}`}`} onClose={() => setPicking(null)}>
+          {['Imperium', 'Chaos', 'Xenos', 'Other'].map((g) => {
+            const fs = factions.filter((f) => (f.group ?? 'Other') === g);
+            return fs.length ? (
+              <div key={g} className="ab-fgroup">
+                <div className="ab-fgroup-title">{g}</div>
+                <div className="ab-fgrid">
+                  {fs.map((f) => (
+                    <button key={f.id} type="button" className={`ab-fcard ${m.players[picking].faction === f.id ? 'on' : ''}`}
+                      onClick={() => { set((x) => patchPlayer(x, picking, { faction: f.id })); setPicking(null); }}>
+                      <Emblem factionId={f.id} /><span className="ab-fname">{f.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null;
+          })}
+        </Sheet>
+      )}
     </>
   );
 }

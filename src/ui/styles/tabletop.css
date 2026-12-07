@@ -250,3 +250,10 @@
 .tt .tt2-tabs button.on { background: var(--surface-2); color: var(--accent); }
 /* .tt2 is fixed (its own stacking layer): an open sheet lifts the whole screen over the tab bar (z 30) */
 .tt2:has(.tt2-sheet-back) { z-index: 31; }
+
+/* the faction is picked by its emblem (a sheet of cards), not a plain list */
+.tt .tt2-fpick { width: 100%; border: 0; text-align: left; cursor: pointer; color: var(--text); }
+.tt2-field.tt2-fpick > .tt2-fpick-val { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 400 17px var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text); }
+.tt2-fpick-val b { flex: 1; min-width: 0; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tt2-fpick-val .ab-emblem { width: 34px; height: 34px; flex: none; }
+.tt2-fpick-val .icon { color: var(--text-3); flex: none; }
