@@ -79,20 +79,36 @@ function DetPicker({ army, faction, value, onChange }: { army: Army; faction: Fa
   const options = faction.detachments.filter((d) => !d.subfaction || d.subfaction === army.subfaction || cur.includes(d.name));
   const chosen = cur.map((n) => faction.detachments.find((d) => d.name === n)).filter((d): d is NonNullable<typeof d> => !!d);
   return (
-    <details className="lab-det">
+    <details className="lab-det" open>
       <summary>{cur.length ? cur.join(' + ') : 'No Detachment'} · {used}/{size.dp} DP{same ? '' : ' · changed'}</summary>
       {options.map((d) => {
         const on = cur.includes(d.name);
         const blocked = !on && cur.length > 0 && used + d.dp > size.dp;
         return <ChoiceRow key={d.id} kind="box" title={d.name} sub={`${d.dp} DP · ${d.forceDisposition}${blocked ? ' · over the DP: tap to use only this one' : ''}`} on={on} onClick={() => change(on ? cur.filter((n) => n !== d.name) : blocked ? [d.name] : [...cur, d.name])} />;
       })}
-      {chosen.map((d) => d.rules.length > 0 && <details key={d.name} className="lab-det"><summary>What {d.name} gives</summary><RuleCards rules={d.rules} /></details>)}
+      {faction.armyRules.length > 0 && <details className="lab-det" open><summary>{faction.name} army rules</summary><RuleCards rules={faction.armyRules} /></details>}
+      {chosen.map((d) => d.rules.length > 0 && <details key={d.name} className="lab-det" open><summary>What {d.name} gives</summary><RuleCards rules={d.rules} /></details>)}
       {!same && <button className="tt2-pill bad" onClick={() => onChange(undefined)}>Back to the roster's detachments</button>}
     </details>
   );
 }
 
 /** The unit's picture (the same one the army builder and the board use; a drawn token while it has none). */
+/** The unit's picture with its Leaders' pictures overlapping it (owner, 7 Dec 2026). */
+function UnitStack({ faction, list, root, owner, size = 40 }: { faction?: FactionData; list: ArmyList; root: ArmyUnitEntry; owner: 0 | 1; size?: number }) {
+  const group = groupOf(list, root);
+  const small = Math.round(size * 0.7);
+  return (
+    <span className="lab-stack" style={{ minWidth: group.length > 1 ? size + (group.length - 1) * small * 0.6 : size }}>
+      <UnitPic faction={faction} datasheet={root.datasheet} owner={owner} size={size} />
+      {group.slice(1).map((x, i) => <span key={x.uid} className="lab-stack-lead" style={{ left: size * 0.6 + i * small * 0.6 }}><UnitPic faction={faction} datasheet={x.datasheet} owner={owner} size={small} /></span>)}
+    </span>
+  );
+}
+
+/** The Enhancements a unit (and whoever leads it) carries, as a line. */
+const enhOf = (l: ArmyList, root: ArmyUnitEntry) => groupOf(l, root).map((x) => x.enhancement).filter(Boolean).join(', ');
+
 function UnitPic({ faction, datasheet, owner, size = 40 }: { faction?: FactionData; datasheet: string; owner: 0 | 1; size?: number }) {
   const sheet = faction?.datasheets.find((d) => d.name === datasheet);
   return <Portrait kind={tokenKind(sheet?.keywords ?? [], sheet?.factionKeywords ?? [])} owner={owner} character={!!sheet?.keywords.includes('CHARACTER')} size={size} datasheet={datasheet} fallback={datasheet} />;
@@ -252,8 +268,8 @@ export function DamageLab({ armies: all, onBack }: Props) {
               {roots(aArmy).map((u) => {
                 const fire = firing(aArmy.id, u.uid);
                 return (
-                  <ChoiceRow key={u.uid} kind="box" lead={<UnitPic faction={aFaction} datasheet={u.datasheet} owner={0} size={40} />} title={label(aPrep, u)}
-                    sub={`${plural(models(aPrep, u), 'model')}${fire ? `, ${fire}` : ''}${edited(aArmy.id, u, aPrep) ? ', changed' : ''}`}
+                  <ChoiceRow key={u.uid} kind="box" lead={<UnitStack faction={aFaction} list={aPrep} root={u} owner={0} size={40} />} title={label(aPrep, u)}
+                    sub={`${plural(models(aPrep, u), 'model')}${enhOf(aPrep, u) ? `, ${enhOf(aPrep, u)}` : ''}${fire ? `, ${fire}` : ''}${edited(aArmy.id, u, aPrep) ? ', changed' : ''}`}
                     on={!!(p.picks[aArmy.id] ?? {})[u.uid] && !(aArmy.id === p.targetArmy && u.uid === targetUid)} onClick={() => toggle(aArmy.id, u.uid)}
                     extra={gearBtn(aArmy.id, u.uid, `Weapons of ${u.datasheet}`)} />
                 );
@@ -276,7 +292,7 @@ export function DamageLab({ armies: all, onBack }: Props) {
         {sheet === 'target' && preparedTarget && <Sheet title="Target unit" onClose={() => setSheet(null)}>
           <div className="lab-units lab-units-all" role="radiogroup" aria-label="Target unit">
             {tRoots.map((u) => (
-              <ChoiceRow key={u.uid} lead={<UnitPic faction={tFaction} datasheet={u.datasheet} owner={1} size={40} />} title={label(preparedTarget, u)}
+              <ChoiceRow key={u.uid} lead={<UnitStack faction={tFaction} list={preparedTarget} root={u} owner={1} size={40} />} title={label(preparedTarget, u)}
                 sub={`${plural(models(preparedTarget, u), 'model')} · ${points(preparedTarget, u)} pts${edited(tArmy!.id, u, preparedTarget) ? ' · changed' : ''}`}
                 on={u.uid === targetUid} onClick={() => { set({ targetUid: u.uid }); setSheet(null); }}
                 extra={gearBtn(tArmy!.id, u.uid, `Change ${u.datasheet}`)} />
@@ -567,9 +583,21 @@ function Result({ r, done, trials, unit, groupFaction, several }: { r: LabResult
             <span className="lab-row-text"><span>{a.name}{a.copies > 1 ? ` x${a.copies}` : ''}</span><small>{sum > 0 ? Math.round((100 * a.avgPct) / sum) : 0}% of the attackers' damage{several ? `, ${a.army}` : ''}</small></span>
             <b>{pct(a.avgPct)}</b>
           </div>
-          {a.weapons.length > 1 && [...a.weapons].sort((x, y) => y.avgPct - x.avgPct).map((w) => (
-            <div key={w.name} className="lab-wrow"><span>{w.name}</span><b>{pct(w.avgPct)}</b></div>
-          ))}
+          {/* a unit with a Leader: the Leader's weapons and the squad's are told apart (owner, 7 Dec 2026) */}
+          {(() => {
+            const owners = [...new Set(a.weapons.map((w) => w.owner ?? ''))];
+            const split = owners.filter(Boolean).length > 1;
+            if (!split && a.weapons.length < 2) return null;
+            return owners.map((o) => {
+              const ws = a.weapons.filter((w) => (w.owner ?? '') === o).sort((x, y) => y.avgPct - x.avgPct);
+              return (
+                <Fragment key={o}>
+                  {split && <div className="lab-wrow lab-wown"><b>{o || 'Rituals'}</b><b>{pct(ws.reduce((n, w) => n + w.avgPct, 0))}</b></div>}
+                  {ws.map((w) => <div key={w.name} className="lab-wrow"><span>{w.name}</span><b>{pct(w.avgPct)}</b></div>)}
+                </Fragment>
+              );
+            });
+          })()}
         </div>
       ))}
     </section>
