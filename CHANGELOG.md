@@ -10,6 +10,8 @@
   "..." instead of being cut. The "..." button is centred.
 - Datasheets are coloured and split into bands like a printed card (stat band, weapon table heads, section bars,
   keywords); the Damaged line reads "1-9 WOUNDS REMAINING" (it showed "1-1-9").
+- Army page: the top card is one compact row (emblem, name, faction and battle size, points), so the list starts
+  higher on the screen.
 - Army page: a "Detachment and army rules" button under the Detachment (it was only in the ... menu). The Force
   Disposition buttons no longer cut "Reconnaissance" off on a phone.
 - Tabletop: each player picks a faction by its emblem instead of a plain list.

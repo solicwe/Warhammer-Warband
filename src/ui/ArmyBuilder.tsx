@@ -1820,6 +1820,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
         {tab === 'list' && (
           <>
             <div className="ab-hero">
+              {/* one compact row, as an iOS contact card: the list starts higher (owner, 7 Dec 2026: "the top takes too much") */}
               <Emblem factionId={list.factionId} color={sub?.color} sub={list.subfaction} />
               <input className="ab-hero-name" aria-label="Army name" value={list.name} placeholder="Army name" onChange={(e) => set({ name: e.target.value })} />
               <span className="ab-pieces"><i>{factionName}</i>{sub && <i>{sub.name}</i>}<i>{size.name}</i></span>
