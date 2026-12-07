@@ -81,6 +81,8 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
   const factionName = (id: string) => index?.factions.find((f) => f.id === id)?.name ?? id;
   const armyNameOf = (i: 0 | 1) => lists[i]?.name?.trim() || factionName(lists[i]?.factionId) || (i ? 'Side 2' : 'Side 1');
   const role = (i: 0 | 1) => armyNameOf(i);
+  // "Your" and "Bot" only against the bot; two bots or two people are told apart by their army (owner, 7 Dec 2026)
+  const side = (i: 0 | 1) => (prefs.mode === 'bot' ? (i === 0 ? 'Your' : 'Bot') : armyNameOf(i));
   const playerName = (i: 0 | 1) => {
     const custom = prefs.names[i] && !/^Player [12]$/i.test(prefs.names[i]) ? prefs.names[i] : null;
     const base = custom || armyNameOf(i);
@@ -160,10 +162,10 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
           {prefs.mode !== 'hotseat' && <PickRow label="Bot level" value={prefs.level} options={LEVELS.map((l) => [l.id, l.label])} onPick={(v) => set({ level: v })} />}
           {/* a side whose detachment allows two Force Dispositions picks one here (also set in the army screen) */}
           {([0, 1] as const).map((i) => !missing(i) && dispOptions(i).length > 1 && dispOf(i) && (
-            <PickRow key={`disp${i}`} label={i === 0 ? (bot(0) ? `${armyNameOf(0)} disposition` : 'Your disposition') : bot(1) ? 'Bot disposition' : `${armyNameOf(1)} disposition`} value={dispOf(i)!} options={dispOptions(i).map((d) => [d, dispositionById(d).name])} onPick={(v) => pickDisp(i, v)} />
+            <PickRow key={`disp${i}`} label={`${side(i)} disposition`} value={dispOf(i)!} options={dispOptions(i).map((d) => [d, dispositionById(d).name])} onPick={(v) => pickDisp(i, v)} />
           ))}
-          {d0 && d1 && <div className="set-line"><span className="grow">{bot(0) ? `${armyNameOf(0)} primary` : 'Your primary'}</span><span className="set-value">{primaryFor(d0, d1).name}</span></div>}
-          {d0 && d1 && <div className="set-line"><span className="grow">{bot(1) ? 'Bot primary' : `${armyNameOf(1)} primary`}</span><span className="set-value">{primaryFor(d1, d0).name}</span></div>}
+          {d0 && d1 && <div className="set-line"><span className="grow">{side(0)} primary</span><span className="set-value">{primaryFor(d0, d1).name}</span></div>}
+          {d0 && d1 && <div className="set-line"><span className="grow">{side(1)} primary</span><span className="set-value">{primaryFor(d1, d0).name}</span></div>}
           <button type="button" className="set-line" onClick={() => setMapSheet(true)}><span className="grow">Layout</span><span className="set-value">{prefs.layoutPick ? (layoutById(prefs.layoutPick)?.id === TEST_RANGE.id ? 'Test range' : `${deploymentName(layoutById(prefs.layoutPick)!.deployment)} #${layoutById(prefs.layoutPick)!.number}`) : 'Random'}</span><span className="chev" aria-hidden="true" /></button>
           <PickRow label="Secondary Missions" value={prefs.secMode} options={SEC_MODES.map((m) => [m.id, m.label])} onPick={(v) => set({ secMode: v })} />
           <PickRow label="Battle length" value={String(prefs.rounds) as '5' | '3'} options={[['5', '5 rounds'], ['3', '3 rounds']]} onPick={(v) => set({ rounds: Number(v) as BattlePrefs['rounds'] })} />

@@ -408,3 +408,16 @@ b.em { font-weight: 700; color: var(--text); }
 .ab-pop-sheet > button:not(.ab-pop-card):not(.ab-pop-ride) { margin: 0 12px; border-radius: 0; background: var(--surface-2); min-height: 56px; }
 .ab-pop-sheet > .ab-pop-head + button:not(.ab-pop-card):not(.ab-pop-ride) { border-top-left-radius: 12px; border-top-right-radius: 12px; }
 .ab-pop-sheet > button:not(.ab-pop-card):not(.ab-pop-ride):last-child { border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
+.ab-size-over { color: var(--bad); }
+
+/* the lists in the Add / Embark sheets: one row per unit (owner, 7 Dec 2026) */
+.ab-pop-sheet .ab-pop-card.one .ab-pop-card-head { align-items: center; padding: 6px 8px; gap: 10px; }
+.ab-pop-sheet .ab-pop-card.one .ab-art, .ab-pop-sheet .ab-pop-card.one .ab-pop-art .ab-art { width: 40px; min-height: 40px; height: 40px; border-radius: 8px; }
+.ab-pop-card.one .ab-pop-card-text { padding: 0; }
+.ab-pop-card .ab-pop-link { all: unset; box-sizing: border-box; cursor: pointer; font: 600 15px/1.25 var(--font-ui); color: var(--text); padding: 2px 0; }
+.ab-pop-sizes { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
+.ab-pop-sheet .ab-pop-card.one button.ab-pop-size { min-height: 36px !important; padding: 0 0 0 8px; border: 0; }
+.ab-pop-sheet .ab-pop-card.one button.ab-pop-size + button.ab-pop-size { border-top: 0; }
+.ab-pop-kinds { padding: 0 12px 8px; }
+.ab-pop-kinds .chip-pick { color: var(--text) !important; flex: none; }
+.ab-pop-kinds .chip-pick.on { background: var(--accent) !important; color: var(--on-fill) !important; }
