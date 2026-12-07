@@ -174,7 +174,7 @@
   :root[data-skin] .tb-tools { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0; padding: 6px 8px max(8px, env(safe-area-inset-bottom)); display: flex; justify-content: space-around; gap: 6px; background: var(--surface); border-top: 1px solid var(--line); pointer-events: auto; }
   :root[data-skin] .tb-tool { flex: 1 1 0; min-height: 48px; border-radius: 12px; }
   :root[data-skin] .game-top .phasebar { position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 20; background: var(--surface); border-top: 0; pointer-events: auto; }
-  :root[data-skin] .game-side, :root[data-skin] .game-side.draggable-drawer { padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important; border-top: 0 !important; border-radius: 16px 16px 0 0 !important; }
+  :root[data-skin] .game-side, :root[data-skin] .game-side.draggable-drawer { padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important; border-top: 0 !important; border-radius: 16px 16px 0 0 !important; }
 }
 
 /* The picked unit's sheet reads top to bottom as in the mockup: the unit (picture, name, stats), the Normal / Advance / Stay
@@ -489,7 +489,7 @@
   :root[data-skin] .tb-tool { min-height: 56px; border-radius: 12px; background: var(--surface-2); color: var(--accent); border: 0; flex-direction: column; gap: 2px; }
   :root[data-skin] .tb-tool:disabled { color: var(--text-3); opacity: 1; }
   :root[data-skin] .tb-tool .tb-lbl { font: 500 13px var(--font-ui); color: inherit; }
-  :root[data-skin] .game-side, :root[data-skin] .game-side.draggable-drawer { padding-bottom: calc(78px + env(safe-area-inset-bottom)) !important; }
+  :root[data-skin] .game-side, :root[data-skin] .game-side.draggable-drawer { padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important; }
 }
 :root[data-skin] .rb-turn { color: var(--text-3); font-weight: 400; }
 
@@ -555,8 +555,6 @@
 :root[data-skin] .fire-btn small { font-weight: 400; opacity: 0.85; }
 @media (max-width: 999px) {
   /* a unit at work (shooting, charging, fighting): the sheet takes the bottom, as the mockups; the tools come back after */
-  :root[data-skin] .tb-tools.tb-busy { display: none; }
-  :root[data-skin] body:has(.tb-busy) .game-side { padding-bottom: 12px !important; }
 }
 :root[data-skin] .wpn-row .switch, :root[data-skin] .wpn-line .switch { min-height: 32px !important; min-width: 52px !important; }
 /* a message on the board sits under the round pill, not on it */
@@ -1055,3 +1053,13 @@ button.dtp-primary { color: var(--accent); cursor: pointer; }
 .dtp-item.blocked { --dc: var(--text-3); }
 .dtp-item.blocked .dtp-name, .dtp-item.blocked .dtp-meta { color: var(--text-3); }
 .dtp-item.blocked .dtp-disp { color: var(--text-3); font-weight: 400; }
+
+/* phone: CP / Mission / Undo / More live inside the sheet, always on screen (the fixed bar is not drawn) */
+.st-row { display: none; }
+@media (max-width: 999px) {
+  :root[data-skin] .game-top .tb-tools { display: none; }
+  :root[data-skin] .st-row { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 8px; flex: none; margin-top: auto; padding: 8px 0 4px; background: var(--surface); }
+  :root[data-skin] .st-row .tb-tool { flex: 1 1 0; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--accent); }
+  :root[data-skin] .st-row .tb-tool:disabled { color: var(--text-3); }
+  :root[data-skin] .st-row .tb-lbl { font: 500 13px var(--font-ui); color: inherit; }
+}

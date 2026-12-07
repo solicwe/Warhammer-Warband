@@ -314,6 +314,21 @@ export function GameScreen(props: GameScreenProps) {
             {panel(g)}
           </InlineErrorBoundary>
         </div>
+        {/* the tools sit inside the sheet on a phone (a fixed bar under it went missing on some phones; owner, 7 Dec 2026: "no way to see Mission or CP") */}
+        <div className="st-row">
+          <button className="tb-tool cp-tool" onClick={() => openStrats()} aria-label={`Stratagems, ${s.players[me].cp} Command points`}>
+            <span className="tb-ico"><Icon name="zap" size={20} /></span><span className="tb-lbl">{s.players[me].cp} CP</span>
+          </button>
+          <button className="tb-tool" onClick={() => { setCardSide(null); setShowCards(true); }} aria-label="Mission cards">
+            <span className="tb-ico"><Icon name="cards" size={20} />{s.players[me].secActive.length > 0 && <i className="tb-badge">{s.players[me].secActive.length}</i>}</span><span className="tb-lbl">Mission</span>
+          </button>
+          <button className="tb-tool" disabled={!canUndo} onClick={() => { undo(); setMode(null); flash('Undone one step'); }} aria-label="Undo action">
+            <span className="tb-ico"><Icon name="undo" size={20} /></span><span className="tb-lbl">Undo</span>
+          </button>
+          <button className="tb-tool" onClick={() => setShowMenu(true)} aria-label="More: menu, Idle, settings">
+            <span className="tb-ico"><Icon name="more" size={20} /></span><span className="tb-lbl">More</span>
+          </button>
+        </div>
       </aside>
 
       <Coach tip={tip} onSeen={(id) => setCoachRaw((c) => { if (c.seen.includes(id)) return c; const n = { ...c, seen: [...c.seen, id] }; saveCoach(n); return n; })} onOff={() => setCoach({ ...coach, off: true })} />
