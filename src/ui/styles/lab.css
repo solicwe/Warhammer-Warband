@@ -97,3 +97,8 @@
 .lab-more .icon { transition: transform 0.2s var(--ease-ios, ease); }
 .lab-more.open .icon { transform: rotate(90deg); color: var(--accent); }
 .lab-act-text { margin: -2px 0 6px; padding: 10px 14px; border-radius: 12px; background: var(--surface-2); color: var(--text-2); font-size: 14px; line-height: 1.45; }
+
+/* a unit's picture with its Leaders' pictures overlapping it */
+.lab-stack { position: relative; display: inline-block; height: 40px; flex: none; }
+.lab-stack-lead { position: absolute; bottom: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
+.lab-wown b { color: var(--text); font-weight: 600; }
