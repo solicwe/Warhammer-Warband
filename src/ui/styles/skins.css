@@ -445,10 +445,16 @@
 :root[data-skin] .ab-kebab { width: 36px; color: var(--text-3); }
 .ab-add-bar { position: fixed; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 20; }
 .ab-add-bar .btn { border-radius: 26px; min-height: 52px; font: 600 17px var(--font-ui); gap: 8px; }
+/* the army total stays in sight next to Add a unit */
+.ab-add-bar { display: flex; align-items: center; gap: 10px; }
+.ab-add-bar .btn { flex: 1; min-width: 0; }
+.ab-bar-pts { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 76px; min-height: 52px; padding: 0 12px; border-radius: 26px; background: var(--surface-2); box-shadow: var(--shadow); line-height: 1.1; }
+.ab-bar-pts b { font: 700 18px var(--font-ui); color: var(--text); }
+.ab-bar-pts span { font-size: 12px; color: var(--text-2); }
+.ab-bar-pts.over b, .ab-sheet-pts.over { color: var(--bad) !important; }
 .ab-more-pop { position: fixed; top: 64px; right: 16px; width: 240px; }
 :root[data-skin] .ab-body > * { flex: none; }
 :root[data-skin] .ab-hero .ab-pieces i { background: var(--surface-2); color: var(--text); }
-.ab-nav .round-btn:last-child svg { transform: rotate(90deg); }
 :root[data-skin] .ab-add { width: 28px; height: 28px; font-size: 20px; }
 
 /* Battle sheet bottom (p1-battle mockup): phase steps over the end button, then four tiles */
@@ -580,6 +586,8 @@
 :root[data-skin] .menu-sets .seg, :root[data-skin] .menu-ai .seg { background: var(--surface-2); }
 :root[data-skin] .menu-tray .menu-exit { order: 4; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 64px; padding: 10px 16px; border: 0; border-radius: 14px; background: var(--surface-2); color: var(--bad); font: 400 18px var(--font-ui); }
 :root[data-skin] .menu-tray .menu-exit .muted { color: var(--text-3); font-size: 15px; }
+/* the menu can be taller than the screen: Exit stays in sight at the bottom instead of below the fold */
+:root[data-skin] .menu-tray .menu-exit { position: sticky; bottom: 0; z-index: 1; box-shadow: 0 -12px 16px var(--surface); }
 /* the bottom sheets themselves: one radius, a close button as a round grey disc */
 :root[data-skin] .tray { border-radius: 22px 22px 0 0; }
 :root[data-skin] .tray-head .icon-btn { width: 34px; height: 34px; min-width: 34px !important; min-height: 34px !important; border-radius: 50%; background: var(--surface-2); border: 0; color: var(--text-2); }

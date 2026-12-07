@@ -262,9 +262,9 @@ export function renderAbilitiesContent(
   // 5. Damaged profile (if any)
   if (damaged) {
     out.push(
-      <div key="sec-damaged" className="ds-ab">
-        <b>DAMAGED: 1-{damaged.w} WOUNDS REMAINING:</b> <Em text={damaged.text} />
-      </div>
+      // the data holds the range ("1-9"); older data a bare number
+      <div key="sec-damaged-h" className="ds-sec ds-sec-dmg"><Icon name="skull" size={15} /> DAMAGED: {/^\d+$/.test(String(damaged.w)) ? `1-${damaged.w}` : damaged.w} WOUNDS REMAINING</div>,
+      <div key="sec-damaged" className="ds-ab"><Em text={damaged.text} /></div>,
     );
   }
 

@@ -168,9 +168,11 @@ export function Emblem({ factionId, color, sub }: { factionId: string; color?: s
   // a picture uploaded for this army (its chapter first, then the whole faction), kept on the site for everyone
   const img = getPortrait(emblemKey(factionId, sub)) ?? getPortrait(emblemKey(factionId));
   // the wrapper is the circle the E1 style colours (an isolated backdrop for the blend); Classic draws the picture as before
-  if (img) return <span className="ab-emblem ab-emblem-wrap"><img className="ab-emblem-img" src={img} alt="" /></span>;
+  // the E1 circle reads --accent: each emblem carries its own army colour, so a list of factions is not all one colour
+  const tint = { ['--accent' as string]: armyColor(factionId, sub) } as React.CSSProperties;
+  if (img) return <span className="ab-emblem ab-emblem-wrap" style={tint}><img className="ab-emblem-img" src={img} alt="" /></span>;
   return (
-    <svg className="ab-emblem" viewBox="0 0 64 64" aria-hidden="true">
+    <svg className="ab-emblem" viewBox="0 0 64 64" aria-hidden="true" style={tint}>
       <circle className="emb-ring" cx="32" cy="32" r="30" strokeWidth="3" />
       {factionId === 'ORK' ? (
         <g fill="#8fc04a" stroke="#0d1a05" strokeWidth="2" strokeLinejoin="round">
@@ -926,7 +928,8 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
       <div className="tray-backdrop" onClick={() => setAdding(null)}>
         <div className="tray" onClick={(e) => e.stopPropagation()}>
           <div className="row">
-            <div className="sheet-title grow">Add {title}</div>
+            {/* the army's total while adding (owner, 7 Dec 2026: "I can't see how many points") */}
+            <div className="sheet-title grow"><b>Add {title}</b><span className={`num ab-sheet-pts ${pts > size.points ? 'over' : ''}`}>{pts} / {size.points} pts</span></div>
             <button className="btn small ghost" onClick={() => setAdding(null)}>Close</button>
           </div>
 
@@ -1029,7 +1032,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
                       <span className="ab-name">{d.name}{count ? <span className="ab-count"> ×{count}</span> : null}</span>
                       <span className={`ab-pts ${overPts ? 'over' : ''}`}>
                         {pointsOptions(d).map((o) => `${o.models}: ${o.pts}`).join(' / ')} pts
-                        {overPts && <span className="ab-over-tag">Over Limit</span>}
+                        {overPts && <span className="ab-over-tag">over your points</span>}
                       </span>
                       <span className="ab-sub">
                         {d.subfaction && <span className="ab-chip">{subTag(d.subfaction)}</span>}
@@ -1337,7 +1340,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
               return (
                 <button key={o.models} type="button" className={`ab-pop-size ${over ? 'over' : ''}`} disabled={!!fit && !fit.ok} onClick={() => onNew(o.models)}>
                   <span className={`ab-pop-pts ${over ? 'over' : ''}`}>{o.pts} pts</span> <span className="muted">({o.models})</span>
-                  {over && <span className="ab-over-tag">Over Limit</span>}
+                  {over && <span className="ab-over-tag">{pts + o.pts - size.points} pts over</span>}
                   <span className={`ab-pop-plus ${over ? 'over' : ''}`}>+</span>
                 </button>
               );
@@ -1537,7 +1540,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
             return (
               <button key={o.models} type="button" className={`ab-pop-size ${u.models === o.models ? 'on' : ''} ${over ? 'over' : ''}`} onClick={() => { setUnit(u.uid, { models: o.models, pts: o.pts }); close(); }}>
                 <span className={`ab-pop-pts ${over ? 'over' : ''}`}>{o.pts} pts</span> <span className="muted">({o.models})</span>
-                {over && <span className="ab-over-tag">Over Limit</span>}
+                {over && <span className="ab-over-tag">{pts + delta - size.points} pts over</span>}
                 <span className="ab-pop-plus">{u.models === o.models ? <Icon name="check" size={18} /> : '+'}</span>
               </button>
             );
@@ -1664,7 +1667,8 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
     }
     return (
       <div className="ab-pop-backdrop" onClick={close}>
-        <div className="ab-pop" style={{ left, top, width: w, maxHeight }} onClick={(e) => e.stopPropagation()}>{content}</div>
+        {/* lists to pick from (Add Squad, Add Leader, Embark, Unit size) are a bottom sheet; the short action menu stays by the row */}
+        <div className={`ab-pop ${pop.mode ? 'ab-pop-sheet' : ''}`} style={pop.mode ? undefined : { left, top, width: w, maxHeight }} onClick={(e) => e.stopPropagation()}>{content}</div>
         {peek && sheetOf(peek) && (
           <div className="tray-backdrop" onClick={(e) => { e.stopPropagation(); setPeek(null); }}>
             <div className="tray" role="dialog" aria-label={`${peek} datasheet`} onClick={(e) => e.stopPropagation()}>
@@ -1683,28 +1687,13 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
    */
   const sizePickerMenu = () => {
     if (!addSizePop || !faction) return null;
-    const { d, x, y, top: btnTop } = addSizePop;
+    const { d } = addSizePop; // a bottom sheet now; the tap position is no longer used
     const opts = pointsOptions(d);
     if (!opts.length) return null;
 
-    const w = Math.min(280, window.innerWidth - 16);
-    const left = Math.max(8, Math.min(window.innerWidth - w - 8, x - w));
-    const estH = 46 + opts.length * 52;
-
-    let top = y + 4;
-    if (top + estH > window.innerHeight - 16) {
-      const aboveTop = (btnTop ?? y - 40) - estH - 4;
-      top = Math.max(8, aboveTop >= 8 ? aboveTop : window.innerHeight - estH - 16);
-    }
-    const maxHeight = Math.max(120, window.innerHeight - top - 16);
-
     return (
       <div className="ab-pop-backdrop" onClick={() => setAddSizePop(null)}>
-        <div
-          className="ab-pop"
-          style={{ left, top, width: w, maxHeight }}
-          onClick={(e) => e.stopPropagation()}
-        >
+        <div className="ab-pop ab-pop-sheet" onClick={(e) => e.stopPropagation()}>
           <div className="ab-pop-head">Unit size · {d.name}</div>
           {opts.map((o) => {
             const over = pts + o.pts > size.points;
@@ -1720,7 +1709,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
               >
                 <span className="ab-pop-models">{o.models} {o.models === 1 ? 'model' : 'models'}</span>
                 <span className={`ab-pop-pts ${over ? 'over' : ''}`}>{o.pts} pts</span>
-                {over && <span className="ab-over-tag">Over Limit</span>}
+                {over && <span className="ab-over-tag">{pts + o.pts - size.points} pts over</span>}
                 <span className={`ab-pop-plus ${over ? 'over' : ''}`}>+</span>
               </button>
             );
@@ -1799,7 +1788,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
       <header className="nav-head ab-nav">
         <button type="button" className="round-btn" aria-label="Back" onClick={() => (tab === 'detachment' ? setTab('list') : onDone())}><Icon name="back" size={20} /></button>
         <span className="nav-title">{tab === 'detachment' ? 'Detachment' : ''}</span>
-        <button type="button" className="round-btn" aria-label="More" aria-expanded={moreOpen} onClick={() => { setMoreOpen(!moreOpen); setDelArmed(false); }}><Icon name="more" size={20} /></button>
+        <button type="button" className="round-btn" aria-label="More" aria-expanded={moreOpen} onClick={() => { setMoreOpen(!moreOpen); setDelArmed(false); }}><Icon name="moreH" size={20} /></button>
       </header>
       {moreOpen && (
         <div className="ab-pop-backdrop" onClick={() => setMoreOpen(false)}>
@@ -1848,7 +1837,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
             </div>
           </>
         )}
-        {tab === 'list' && faction && <div className="ab-add-bar"><button type="button" className="btn primary big wide" onClick={() => { setQ(''); setAdding('characters'); }}><Icon name="plus" size={20} /> Add a unit</button></div>}
+        {tab === 'list' && faction && <div className="ab-add-bar"><span className={`ab-bar-pts num ${pts > size.points ? 'over' : ''}`} aria-label={`${pts} of ${size.points} points`}><b>{pts}</b><span>/ {size.points}</span></span><button type="button" className="btn primary big wide" onClick={() => { setQ(''); setAdding('characters'); }}><Icon name="plus" size={20} /> Add a unit</button></div>}
         {!faction && <div className="ab-empty">Loading…</div>}
         {faction && (tab === 'list' ? listTab() : detachmentTab())}
       </div>

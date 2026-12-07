@@ -93,6 +93,11 @@
 .spec-text span { font-size: 13.5px; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .seg.spec-speed { flex: none; min-width: 0; }
 .seg.spec-speed button { padding: 0 10px; }
+.spec-exit { flex: none; margin-left: 0; }
+/* what was just done gets its own line; speed and exit sit under it */
+.spec-wrap > .row { flex-wrap: wrap; }
+.spec-wrap > .row > .bot-act.spec { flex: 1 0 100%; }
+.spec-wrap > .row > .spec-speed { flex: 1; }
 .bot-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--p1); animation: pulse 1.2s ease-in-out infinite; }
 .bot-dot.s0 { background: var(--p0); }
 @keyframes pulse { 50% { opacity: 0.35; transform: scale(0.8); } }

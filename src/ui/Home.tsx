@@ -18,6 +18,7 @@ interface Props {
   onOpen: (id: string) => void;
   onNew: () => void;
   onContinue: () => void;
+  onDelete: (id: string) => void;
 }
 
 /** Photo tools: switch photo editing on or off, and publish the changed photos to the site with the player's own GitHub token. */
@@ -47,7 +48,10 @@ function PhotoTools() {
   );
 }
 
-export function Home({ armies, index, saved, onOpen, onNew, onContinue }: Props) {
+export function Home({ armies, index, saved, onOpen, onNew, onContinue, onDelete }: Props) {
+  // Edit shows a delete button on each army; the first tap arms it, the second deletes (owner, 7 Dec 2026)
+  const [editing, setEditing] = useState(false);
+  const [armed, setArmed] = useState<string | null>(null);
   const facs = useFactions(armies.map((a) => a.factionId)); // points with the duplicate tax, as in the army builder
   const factionName = (id: string) => index?.factions.find((f) => f.id === id)?.name ?? id;
   const live = saved && saved.phase !== 'gameover' ? saved : null;
@@ -57,7 +61,7 @@ export function Home({ armies, index, saved, onOpen, onNew, onContinue }: Props)
       <main className="screen">
         <header className="big-head">
           <h1>Armies</h1>
-          <button type="button" className="round-btn" aria-label="New army" onClick={onNew}><Icon name="plus" size={22} /></button>
+          {/* one way to make an army: the "New army" row below (owner, 7 Dec 2026: "two + buttons, keep one") */}
         </header>
         {live && <ResumeCard live={live} onContinue={onContinue} />}
         {IS_ADMIN && <PhotoTools />}
@@ -65,6 +69,7 @@ export function Home({ armies, index, saved, onOpen, onNew, onContinue }: Props)
           <div className="group-head">
             <h3>Your armies</h3>
             <span className="group-count num">{armies.length}</span>
+            {armies.length > 0 && <button type="button" className="group-edit" onClick={() => { setEditing(!editing); setArmed(null); }}>{editing ? 'Done' : 'Edit'}</button>}
           </div>
           <button className="list-new" onClick={onNew}><Icon name="plus" size={20} /><span>New army</span></button>
           {armies.length === 0 && (
@@ -84,7 +89,7 @@ export function Home({ armies, index, saved, onOpen, onNew, onContinue }: Props)
               ? (a.subfaction ? `${titleCase(a.subfaction)} Force` : `${factionName(a.factionId)} Army`)
               : a.name;
             return (
-              <div key={a.id} className="army" style={{ ['--accent' as string]: armyColor(a.factionId, a.subfaction), ['--accent-2' as string]: armyColor(a.factionId, a.subfaction) }}>
+              <div key={a.id} className={`army ${editing ? 'editing' : ''}`} style={{ ['--accent' as string]: armyColor(a.factionId, a.subfaction), ['--accent-2' as string]: armyColor(a.factionId, a.subfaction) }}>
                 <button className="army-main" onClick={() => onOpen(a.id)}>
                   <Emblem factionId={a.factionId} sub={a.subfaction} />
                   <span className="army-text">
@@ -97,6 +102,12 @@ export function Home({ armies, index, saved, onOpen, onNew, onContinue }: Props)
                   </span>
                   <span className={`army-side ${over ? 'over' : ''}`}><b className="num">{pts}</b><span className="num">/ {size.points} pts</span></span>
                 </button>
+                {editing && (
+                  <button type="button" className={`army-del ${armed === a.id ? 'armed' : ''}`} aria-label={armed === a.id ? `Delete ${armyTitle} now` : `Delete ${armyTitle}`}
+                    onClick={() => { if (armed === a.id) { onDelete(a.id); setArmed(null); } else setArmed(a.id); }}>
+                    {armed === a.id ? 'Delete' : <Icon name="delete" size={20} />}
+                  </button>
+                )}
               </div>
             );
           })}

@@ -43,3 +43,17 @@
 .ds-sheet .ds-more { color: var(--text-2); align-self: flex-end; margin-right: 8px; }
 .ds-sheet details, .ds-sheet > .small, .ds-sheet .ds-body { padding: 4px 12px; margin: 0; }
 .ds-sheet .ds-pics { padding: 8px 12px 0; }
+
+/* Datasheet in the tableroster look (owner, 7 Dec 2026, a tableroster screenshot: "colours and sections like this"):
+   a solid band in the faction colour, light stat boxes with dark figures, bold section bars, dashed rule lines and a
+   dark keyword bar. The band is lifted a little toward white so it reads as a colour, white text stays 4.5:1. */
+.ds-sheet { --ds-hi: color-mix(in srgb, var(--ds-band) 86%, #fff); --ds-lo: color-mix(in srgb, var(--ds-band) 55%, #000); }
+.ds-sheet .ds-statband, .ds-sheet .ds-wt th, .ds-sheet .ds-sec { background: var(--ds-hi); }
+.ds-sheet .ds-stat b { border-radius: 6px; background: #f3f3ef; color: #16181a; font: 700 21px var(--font-ui); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(0, 0, 0, 0.25); }
+.ds-sheet .ds-shield { background: #f3f3ef; color: #16181a; }
+.ds-sheet .ds-sec { margin-top: 0; padding: 7px 12px; font: 800 14px var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; }
+.ds-sheet .ds-wt th { font: 800 13px var(--font-cond); letter-spacing: 0.05em; text-transform: uppercase; }
+.ds-sheet .ds-line, .ds-sheet .ds-ab { border-bottom: 1px dashed var(--line-2); }
+.ds-sheet .ds-kw { margin-top: 0; background: var(--ds-lo); color: #fff; text-transform: uppercase; }
+.ds-sheet .ds-kw b, .ds-sheet .ds-kw span { color: rgba(255, 255, 255, 0.8); }
+.ds-sheet .ds-sec-dmg { display: flex; align-items: center; gap: 6px; }
