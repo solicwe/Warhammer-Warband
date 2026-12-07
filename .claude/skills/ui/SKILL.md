@@ -92,6 +92,10 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   iPhone answer is a grouped list: rows in one rounded card with hairlines, a round check on the left, the facts in grey
   under the name, a > for details (Change Detachment, `.dtp-*` in skins.css, 7 Dec 2026). A `linkish` button inside a
   sentence is 44 px tall on a phone (the mobile rule) and breaks the line: point to the row that does it instead.
+- Two colours on one button (owner, 7 Dec 2026: "the + does not match when I change the colour"): the army page set
+  `--accent` to the army's colour, but `--accent-soft` and `--on-fill` still came from the Settings accent. Set either
+  all accent tokens or none; the army page now uses the Settings accent and the army colour only tints its `Emblem`.
+  A red "over the points" + read as an error: it is grey now (`:root[data-skin] .ab-add.over`).
 - A rule written for the add list's rows (`.ab-row-text > .ab-pts`) also hit the roster rows (same classes), and the
   points showed twice; the roster rows are the ones with `.ab-art-wrap`. Screenshot both lists after touching `.ab-row`.
 

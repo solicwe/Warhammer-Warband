@@ -473,6 +473,25 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
   const [rawFaction, setFaction] = useState<FactionData | null>(null);
   const faction = useMemo(() => rawFaction && forChapter(rawFaction, list.subfaction), [rawFaction, list.subfaction]);
   const [tab, setTab] = useState<'list' | 'detachment'>('list');
+  // the rules page sits to the right of the list: it slides in from the right, the list comes back from the left
+  const [slide, setSlide] = useState<'' | 'from-right' | 'from-left'>('');
+  const goTab = (t: 'list' | 'detachment') => { if (t === tab) return; setSlide(t === 'detachment' ? 'from-right' : 'from-left'); setTab(t); };
+  // a sideways swipe switches page (owner, 7 Dec 2026): to the left opens the rules, to the right comes back
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const onSwipeStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    // not from the screen's left edge (the browser's own back swipe) or inside a field or a sideways scroller
+    const el = e.target as HTMLElement;
+    swipe.current = t.clientX < 24 || el.closest('input, select, textarea, .ab-section-tabs, .chips, .seg') ? null : { x: t.clientX, y: t.clientY };
+  };
+  const onSwipeEnd = (e: React.TouchEvent) => {
+    const st = swipe.current; swipe.current = null;
+    if (!st || e.changedTouches.length === 0) return;
+    const dx = e.changedTouches[0].clientX - st.x, dy = e.changedTouches[0].clientY - st.y;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
+    if (dx < 0 && tab === 'list') goTab('detachment');
+    else if (dx > 0 && tab === 'detachment') goTab('list');
+  };
   const [adding, setAdding] = useState<Section | null>(null);
   const [q, setQ] = useState('');
   const [menu, setMenu] = useState<string | null>(null); // uid of the unit whose datasheet + settings panel is open
@@ -1791,9 +1810,11 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
   };
 
   return (
-    <div className="ab" style={{ ['--accent' as string]: armyColor(list.factionId, list.subfaction), ['--accent-2' as string]: armyColor(list.factionId, list.subfaction) }}>
+    // buttons use the colour chosen in Settings, as on every other page; the army's colour stays on its emblem
+    // (owner, 7 Dec 2026: the + was the army's blue on the Settings colour's pale fill)
+    <div className="ab">
       <header className="nav-head ab-nav">
-        <button type="button" className="round-btn" aria-label="Back" onClick={() => (tab === 'detachment' ? setTab('list') : onDone())}><Icon name="back" size={20} /></button>
+        <button type="button" className="round-btn" aria-label="Back" onClick={() => (tab === 'detachment' ? goTab('list') : onDone())}><Icon name="back" size={20} /></button>
         <span className="nav-title">{tab === 'detachment' ? 'Army rules' : ''}</span>
         {/* no ··· here (the gear on the army card opens that menu); the army's points stay in sight while the list scrolls (owner, 7 Dec 2026) */}
         {tab === 'list' && faction
@@ -1807,7 +1828,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
             const g = gearRef.current?.getBoundingClientRect();
             if (el && g) el.style.top = `${Math.max(8, Math.min(g.bottom + 6, innerHeight - el.offsetHeight - 8))}px`;
           }}>
-            <button type="button" onClick={() => { setMoreOpen(false); setTab('detachment'); }}><Icon name="info" size={22} /><span>Army rules</span></button>
+            <button type="button" onClick={() => { setMoreOpen(false); goTab('detachment'); }}><Icon name="info" size={22} /><span>Army rules</span></button>
             <button type="button" onClick={() => { setMoreOpen(false); void share(); }}><Icon name="upload" size={22} /><span>Share army list</span></button>
             {onDuplicate && <button type="button" onClick={() => { setMoreOpen(false); onDuplicate(); }}><Icon name="duplicate" size={22} /><span>Duplicate</span></button>}
             {list.units.length > 0 && <button type="button" className={resetArmed ? 'danger' : ''} onClick={() => {
@@ -1818,7 +1839,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
           </div>
         </div>
       )}
-      <div className="ab-body">
+      <div key={tab} className={`ab-body ${slide}`} onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
         {tab === 'list' && (
           <>
             <div className="ab-hero">

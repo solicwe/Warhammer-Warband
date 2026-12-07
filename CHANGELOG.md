@@ -25,6 +25,10 @@
   button at the top is gone. Tap the Detachment's name to change it. "Detachment rules" is now "Army rules".
 - Army page: no bottom bar any more; each section's + adds a unit. The army's points sit at the top right and stay
   there while you scroll.
+- Army page: the buttons use the colour chosen in Settings, like every other page (the + was the army's colour on
+  the Settings colour's pale fill); the army's colour stays on its emblem. A unit over your points has a grey +, not a
+  red one. Swipe left to open the Army rules, swipe right to come back; the page slides like an iPhone page, and rules
+  and datasheets that open under a row fade in.
 - Change Detachment is an iPhone-style list: Faction and Battle size rows, the points used in a grey line, then each
   Detachment with a round tick, its DP and Force Disposition in grey, and a > for its rules (no coloured boxes).
 - Add a unit: no more pop-up text after each change; the + of the unit you add pops and the points jump.
