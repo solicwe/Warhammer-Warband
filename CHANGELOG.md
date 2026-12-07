@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Battle (phone): CP, Mission, Undo and More are a row inside the sheet, always on screen, instead of a bar fixed under it
+  (on some phones it was not drawn, leaving an empty block and no way to see the Mission or the Command points).
 - Army page: the page follows your finger when you swipe to Army rules (and back), fading a little, and springs back if you let go early; the new page slides in further.
 - Watching bots: the CP / Mission / Undo / More tools stay at the bottom while a unit shoots (they were hidden, leaving
   an empty block under the speed buttons).
