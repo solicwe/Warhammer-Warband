@@ -151,6 +151,7 @@ export function unitWeapons(list: ArmyList, faction: FactionData, uid: string): 
     for (const w of m.weapons) {
       const row = out.get(w.name) ?? { name: w.name, melee: melee.has(w.name), pistol: w.profiles.some((p) => /close-quarters/i.test(p.abilities.join(' '))), mv: (m.keywords ?? []).some((k) => k === 'MONSTER' || k === 'VEHICLE'), owner: m.source, models: 0, profiles: w.profiles.map((p) => ({ name: p.name, stats: stats(p) })) };
       row.models++;
+      if (!row.owner.split(' + ').includes(m.source)) row.owner += ` + ${m.source}`; // the same weapon on a Captain and a Lieutenant: both are named
       out.set(w.name, row);
     }
   }
@@ -437,7 +438,7 @@ export function summarize(input: LabInput, base: LabBase, runs: TrialResult[]): 
     const avgKilled = runs.reduce((acc, r) => acc + r.killedBy[i], 0) / n;
     const names = [...new Set(runs.flatMap((r) => Object.keys(r.weapons[i])))];
     const carried = new Map<string, string>();
-    for (const m of unitById(base.groups.find((g) => g.attackers.includes(a))!.s, a.id).models) for (const w of m.weapons) if (!carried.has(w.name)) carried.set(w.name, m.source);
+    for (const m of unitById(base.groups.find((g) => g.attackers.includes(a))!.s, a.id).models) for (const w of m.weapons) { const c = carried.get(w.name); if (!c) carried.set(w.name, m.source); else if (!c.split(' + ').includes(m.source)) carried.set(w.name, `${c} + ${m.source}`); }
     const weapons = names.map((name) => ({ name, owner: carried.get(name) ?? carried.get(name.replace(/ \(.*\)$/, '')), avgPct: (100 * runs.reduce((acc, r) => acc + (r.weapons[i][name]?.lost ?? 0), 0)) / n / W, avgKilled: runs.reduce((acc, r) => acc + (r.weapons[i][name]?.killed ?? 0), 0) / n }));
     const existing = perAttacker.find((x) => x.name === a.name && x.army === a.army);
     if (existing) {
