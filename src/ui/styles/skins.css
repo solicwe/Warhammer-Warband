@@ -157,10 +157,9 @@
    the round pill and the score pill float on it; the phase stepper and the tools sit in a dock at the bottom ---------- */
 .score-pill { display: none; }
 @media (max-width: 999px) {
-  :root[data-skin] .game-top { position: absolute; top: 0; left: 0; right: 0; overflow: visible; container-type: normal; pointer-events: none; padding-top: env(safe-area-inset-top); }
-  :root[data-skin] .game-top > * { pointer-events: auto; }
-  :root[data-skin] .game-top .topbar { background: none; border: 0; padding: 8px 10px; gap: 8px; flex-wrap: nowrap; justify-content: space-between; align-items: center; pointer-events: none; }
-  :root[data-skin] .topbar .icon-btn, :root[data-skin] .round-box, :root[data-skin] .score-pill { position: relative; z-index: 15; pointer-events: auto; background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--line); border-radius: 999px; backdrop-filter: blur(12px); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); color: var(--text); }
+  :root[data-skin] .game-top { position: relative; z-index: 15; flex: none; overflow: visible; container-type: normal; background: var(--surface); padding-top: env(safe-area-inset-top); }
+    :root[data-skin] .game-top .topbar { background: none; border: 0; padding: 6px 10px; gap: 8px; flex-wrap: nowrap; justify-content: space-between; align-items: center; }
+  :root[data-skin] .topbar .icon-btn, :root[data-skin] .round-box, :root[data-skin] .score-pill { position: relative; z-index: 15; background: var(--surface-2); border: 0; border-radius: 999px; color: var(--text); }
   :root[data-skin] .topbar .icon-btn { width: 44px; min-width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; padding: 0; }
   :root[data-skin] .round-box { flex: 1 1 auto; min-width: 0; padding: 4px 14px; display: flex; flex-direction: column; align-items: center; border-radius: 22px; }
   :root[data-skin] .rb-round { font-size: 15px; font-weight: 600; }
@@ -291,9 +290,15 @@
 /* Single rolls (Advance, a test) rise from the bottom like the other sheets (p1-advance mockup), not a centred card */
 @media (max-width: 999px) {
   :root[data-skin] .ro-backdrop.light { place-items: end stretch; padding: 0; }
-  :root[data-skin] .ro-backdrop.light .ro-card { max-width: none; width: 100%; border-radius: 22px 22px 0 0; align-items: flex-start; padding: 22px 20px calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--surface); color: var(--text); border: 0; border-top: 1px solid var(--line); animation: none; }
-  :root[data-skin] .ro-backdrop.light .ro-title { color: var(--text); text-align: left; text-transform: none; letter-spacing: 0; font: 700 18px var(--font-ui); }
-  :root[data-skin] .ro-backdrop.light .ro-result { text-align: left; }
+  :root[data-skin] .ro-backdrop.light .ro-card { max-width: none; width: 100%; border-radius: 22px 22px 0 0; align-items: flex-start; padding: 22px 20px calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--surface); color: var(--text); border: 0; border-top: 1px solid var(--line); animation: ios-sheet 0.44s var(--ease-ios) backwards; }
+  :root[data-skin] .ro-backdrop.light .ro-title { color: var(--text); text-transform: none; letter-spacing: 0; font: 700 18px var(--font-ui); }
+  :root[data-skin] .ro-backdrop.light .ro-card { align-items: center; }
+  :root[data-skin] .ro-backdrop.light .ro-title, :root[data-skin] .ro-backdrop.light .ro-result { text-align: center; }
+  :root[data-skin] .ro-backdrop.light .ro-die { filter: none; }
+  :root[data-skin] .ro-backdrop.light .ro-result { font: 700 24px var(--font-ui); letter-spacing: 0; }
+  :root[data-skin] .ro-backdrop.light .ro-result.good { color: var(--good); }
+  :root[data-skin] .ro-backdrop.light .ro-result.bad { color: var(--bad); }
+  :root[data-skin] .ro-backdrop.light .ro-sum { color: var(--text-2); font-family: var(--font-ui); }
   :root[data-skin] .ro-backdrop.light .ro-hint { color: var(--text-3); }
 }
 
@@ -500,9 +505,11 @@
 .uc-head .uc-flags { font-size: 13px; color: var(--warn); }
 .uc-close { width: 34px; height: 34px; flex: none; align-self: center; }
 @media (max-width: 999px) {
-  :root[data-skin] .game-side .panel > .row.acts { padding: 3px; border-radius: 18px; flex-wrap: nowrap; }
-  :root[data-skin] .game-side .panel > .row.acts .btn { flex: 1 1 auto; min-height: 36px; border-radius: 15px; border: 0; background: none; color: var(--text); font: 500 16px var(--font-ui); box-shadow: none; padding: 0 8px; white-space: nowrap; }
-  :root[data-skin] .game-side .panel > .row.acts .btn.primary { background: var(--line-2); color: var(--text); }
+  /* the unit's actions (Move, Advance, Fall back ...): real buttons, each its own shape (owner, 7 Dec 2026: "they look like plain text") */
+  :root[data-skin] .game-side .panel > .row.acts { padding: 0; border-radius: 0; background: none; flex-wrap: wrap; gap: 8px; }
+  :root[data-skin] .game-side .panel > .row.acts .btn { flex: 1 1 0; min-width: 88px; min-height: 48px; border-radius: 12px; border: 0; background: var(--accent-soft); color: var(--accent); font: 600 16px var(--font-ui); box-shadow: none; padding: 0 10px; white-space: nowrap; }
+  :root[data-skin] .game-side .panel > .row.acts .btn.primary { background: var(--accent); color: var(--on-fill); }
+  :root[data-skin] .game-side .panel > .row.acts .btn:disabled { background: var(--surface-2); color: var(--text-3); opacity: 1; }
   :root[data-skin] .game-side .panel > .row.acts .btn svg { display: none; }
   /* the sheet floats over the map with a margin, as the mockup's card */
   :root[data-skin] .game-side, :root[data-skin] .game-side.draggable-drawer { left: 8px !important; right: 8px !important; bottom: 8px !important; width: auto !important; border-radius: 22px !important; }
@@ -1058,10 +1065,12 @@ button.dtp-primary { color: var(--accent); cursor: pointer; }
 .st-row { display: none; }
 @media (max-width: 999px) {
   :root[data-skin] .game-top .tb-tools { display: none; }
-  :root[data-skin] .st-row { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 8px; flex: none; margin-top: auto; padding: 8px 0 4px; background: var(--surface); }
-  :root[data-skin] .st-row .tb-tool { flex: 1 1 0; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--accent); }
+  /* an iPhone tool bar: no tiles, a hairline above, small icons with a short label under them */
+  :root[data-skin] .st-row { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 0; flex: none; margin-top: auto; padding: 4px 0 2px; border-top: 1px solid var(--line); background: var(--surface); }
+  :root[data-skin] .st-row .tb-tool { flex: 1 1 0; min-width: 0; min-height: 44px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--accent); }
   :root[data-skin] .st-row .tb-tool:disabled { color: var(--text-3); }
-  :root[data-skin] .st-row .tb-lbl { font: 500 13px var(--font-ui); color: inherit; }
+  :root[data-skin] .st-row .tb-lbl { font: 500 12px var(--font-ui); color: inherit; }
+}
 }
 
 /* The Primary / Secondary Mission reveal: a sheet from the bottom with a flat card for each player, not parchment cards that flip
@@ -1085,3 +1094,24 @@ button.dtp-primary { color: var(--accent); cursor: pointer; }
 :root[data-skin] .sec-draw .disp-chip { border-radius: 999px; font: 600 13px var(--font-ui); text-transform: none; letter-spacing: 0; padding: 3px 10px; }
 :root[data-skin] .sec-draw .ro-hint { text-align: center; color: var(--text-3); }
 @keyframes sk-card-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* the pick-one rule of the Command phase: what each choice does, the picked one marked */
+.det-opts { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.det-opts li { font: 400 14px/1.35 var(--font-ui); color: var(--text-2); }
+.det-opts li b { color: var(--text); }
+.det-opts li.on { color: var(--text); }
+.det-opts li.on b { color: var(--accent); }
+
+/* every button in a battle dips when pressed and its sheet's new content fades in, so a tap always shows it was taken (owner, 7 Dec 2026) */
+:root[data-skin] .game button { transition: transform 0.18s var(--ease-ios), opacity 0.18s var(--ease-ios), background-color 0.2s ease; -webkit-tap-highlight-color: transparent; }
+:root[data-skin] .game button:active:not(:disabled) { transform: scale(0.94); opacity: 0.7; transition-duration: 0.05s; }
+:root[data-skin] .game-side .panel > :not(.unit-card) { animation: sk-card-in 0.28s var(--ease-ios) backwards; }
+
+/* a unit tile (Overwatch, Rapid Ingress, the unit strip): picture, name, count and tags centred, long text cut with an ellipsis, never over the edge (owner, 7 Dec 2026) */
+:root[data-skin] .unit-strip .unit-pill { overflow: hidden; text-align: center; }
+:root[data-skin] .unit-strip .unit-pill .pill-name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-skin] .unit-strip .unit-pill .pill-tag { display: inline-flex; justify-content: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 999px) {
+  :root[data-skin] .game-side .panel > .unit-strip .unit-pill { align-items: center; justify-content: center; }
+  :root[data-skin] .game-side .panel > .unit-strip .unit-pill .pill-name { max-width: 84px; font-size: 13px; }
+}

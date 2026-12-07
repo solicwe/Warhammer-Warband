@@ -14,3 +14,6 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+
+// iOS Safari draws :active (the pressed look of a button) only when the page listens for touches
+document.addEventListener('touchstart', () => {}, { passive: true });

@@ -183,6 +183,7 @@ export function GameScreen(props: GameScreenProps) {
     >
       <header className="game-top">
         <div className="topbar">
+          <button className="icon-btn" onClick={onExit} aria-label="Back to home (the battle is saved)"><Icon name="back" size={22} /></button>
           <button className="icon-btn" onClick={() => setShowMenu(true)} aria-label="Menu"><Icon name="menu" size={24} /></button>
           <div className="round-box" aria-label="Battle status">
             <span className="rb-round">{s.phase === 'deploy' ? ((s.reservesDeclared ?? []).includes(me) ? 'Deployment' : 'Battle formation') : s.phase === 'scouts' ? 'Pre-battle' : `Round ${s.round}${PHASE_TH[s.phase] ? `, ${PHASE_TH[s.phase][0]}${PHASE_TH[s.phase].slice(1).toLowerCase()}` : ''}`}</span>

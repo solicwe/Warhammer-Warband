@@ -1366,7 +1366,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
         return lead ? <span className="pill-face" aria-hidden="true"><Portrait kind={unitToken(u)} owner={u.owner} character={u.models.some((m) => m.isCharacter)} size={26}
           datasheet={unitPortraitDatasheet(u)} fallback={lead.source} /></span>
           : <span className={`side-dot s${u.owner}`} aria-hidden="true" />;
-      })()} {u.name.length > 26 ? u.name.slice(0, 25) + '…' : u.name}
+      })()} <span className="pill-name">{u.name}</span>
       <span className="muted"> {alive(u).length}/{u.startingStrength}</span>
       {u.enhancements?.length > 0 && (
         <span className="pill-enh pill-tag">
@@ -1619,7 +1619,9 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const detPanel = (p: PlayerId) => {
     // only a detachment rule that needs a pick now (a Combat Doctrine...) is shown: the rest just run
     const choices = detChoices(s, p);
-    const summary = detSummary(s, p).filter((d) => choices.some((c) => c.rule === d.name && c.open));
+    // after the pick the card stays, with the pick marked, until the Command phase ends (owner, 7 Dec 2026: "it vanished when I tapped")
+    const shown = (c: (typeof choices)[number]) => c.open || (s.phase === 'command' && s.active === p && c.state.active.length > 0);
+    const summary = detSummary(s, p).filter((d) => choices.some((c) => c.rule === d.name && shown(c)));
     if (!summary.length) return null;
     return (
       <div className="card det-card">
@@ -1629,17 +1631,20 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
           const pick = (ids: string[]) => { const e = act((g) => pickDetChoice(g, p, d.name, ids)); if (e) flash(e); else { setDetPick([]); flash(`${ch!.choice.name}: ${ids.map((id) => { const o = ch!.choice.options.find((x) => x.id === id); return o ? `${o.name} — ${o.text}` : id; }).join(' · ')}`); } };
           return (
             <div key={d.name} className="det-row">
-              {ch && ch.open && (
+              {ch && (ch.open || d.active.length > 0) && (
                 <div className="det-sk">
                   <div className="sec-head"><b>{ch.choice.name}</b><span>{ch.choice.uses === 'eachOnce' ? 'each once per battle' : ch.choice.uses === 'limit' ? `${(ch.choice.limit ?? 1) - ch.state.count} uses left` : `pick ${need}`}</span></div>
                   <div className="seg det-seg" role="group" aria-label={ch.choice.name}>
                     {ch.options.map(({ o, why }) => (
-                      <button key={o.id} type="button" className={`${detPick.includes(o.id) || d.active.includes(o.name) ? 'on' : ''} ${why ? 'used' : ''}`} disabled={!!why} title={why ?? o.text}
+                      <button key={o.id} type="button" className={`${detPick.includes(o.id) || d.active.includes(o.name) ? 'on' : ''} ${why ? 'used' : ''}`} disabled={!!why || !ch.open} title={why ?? o.text}
                         onClick={() => (need === 1 ? pick([o.id]) : setDetPick((cur) => (cur.includes(o.id) ? cur.filter((x) => x !== o.id) : [...cur, o.id].slice(-need))))}>{o.name}</button>
                     ))}
                   </div>
-                  {need > 1 && <button className="btn small primary" disabled={detPick.length !== need} onClick={() => pick(detPick)}>Confirm ({detPick.length} of {need})</button>}
-                  {d.active.length > 0 && <div className="list-note">{d.active.map((n) => `${n}: ${ch.choice.options.find((o) => o.name === n)?.text ?? ''}`).join(' ')}</div>}
+                  {/* what each choice does, always on screen (owner, 7 Dec 2026: "it does not say what the ability does") */}
+                  <ul className="det-opts">
+                    {ch.options.map(({ o }) => <li key={o.id} className={d.active.includes(o.name) ? 'on' : ''}><b>{o.name}</b> {o.text}</li>)}
+                  </ul>
+                  {need > 1 && ch.open && <button className="btn small primary" disabled={detPick.length !== need} onClick={() => pick(detPick)}>Confirm ({detPick.length} of {need})</button>}
                 </div>
               )}
               {d.manual && <div className="tiny muted">Manual: {d.manual}</div>}

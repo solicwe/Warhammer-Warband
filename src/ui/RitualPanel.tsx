@@ -71,34 +71,40 @@ export function RitualPanel({ s, act, flash, setSel, rit, setRit, casters: cs, c
       </div>
     );
   }
+  // one page per step (caster, Ritual, target), so nothing has to be scrolled; Back goes one page up
+  const step = !c ? 0 : !r ? 1 : 2;
+  const back = () => setRit(step === 2 ? { model: rit.model } : {});
+  const sub = step === 0 ? 'Pick a caster' : step === 1 ? `${c!.model.name}: pick a Ritual` : `${r!.name}: pick a target`;
   return (
     <>
-      <div className="sheet-head"><span className="grow sheet-title"><b>Rituals</b><span>Start of the Shooting phase: pick a caster, then a Ritual</span></span></div>
-      <div className="form-list" role="radiogroup" aria-label="Caster">
-        {cs.map((x) => (
-          <button key={x.model.id} type="button" role="radio" aria-checked={rit.model === x.model.id} className={`form-row ${rit.model === x.model.id ? 'on' : ''}`} onClick={() => { setRit({ model: x.model.id }); setSel(x.unit.id); }}>
-            <span className="form-tick" aria-hidden="true">{rit.model === x.model.id && <Icon name="check" size={16} />}</span>
-            <span className="grow form-text"><b>{x.model.name}</b><small>{x.unit.name}{x.bonus ? `, +${x.bonus} to the test` : ''}{x.tries > 1 ? `, ${x.tries} Rituals` : ''}</small></span>
-          </button>
-        ))}
+      <div className="sheet-head">
+        {step > 0 && <button type="button" className="icon-btn" aria-label="Back" onClick={back}><Icon name="back" size={20} /></button>}
+        <span className="grow sheet-title"><b>Rituals</b><span>{sub}</span></span>
       </div>
-      {c && (
-        <>
-          <div className="sec-head"><b>Ritual</b><span>{c.model.name}</span></div>
-          <div className="form-list" role="radiogroup" aria-label="Ritual">
-            {left.map((x) => (
-              <button key={x.id} type="button" role="radio" aria-checked={rit.ritual === x.id} className={`form-row ${rit.ritual === x.id ? 'on' : ''}`} onClick={() => setRit({ ...rit, ritual: x.id, target: undefined })}>
-                <span className="form-tick" aria-hidden="true">{rit.ritual === x.id && <Icon name="check" size={16} />}</span>
-                <span className="grow form-text"><b>{x.name}</b><small>{x.text}</small></span>
-                <span className="form-pts rit-wc">WC {x.wc}<br />{x.strong}+</span>
-              </button>
-            ))}
-          </div>
-        </>
+      {step === 0 && (
+        <div className="form-list" role="radiogroup" aria-label="Caster">
+          {cs.map((x) => (
+            <button key={x.model.id} type="button" role="radio" aria-checked={rit.model === x.model.id} className="form-row" onClick={() => { setRit({ model: x.model.id }); setSel(x.unit.id); }}>
+              <span className="form-tick" aria-hidden="true" />
+              <span className="grow form-text"><b>{x.model.name}</b><small>{x.unit.name}{x.bonus ? `, +${x.bonus} to the test` : ''}{x.tries > 1 ? `, ${x.tries} Rituals` : ''}</small></span>
+            </button>
+          ))}
+        </div>
       )}
-      {r && (
+      {step === 1 && (
+        <div className="form-list" role="radiogroup" aria-label="Ritual">
+          {left.map((x) => (
+            <button key={x.id} type="button" role="radio" aria-checked={rit.ritual === x.id} className="form-row" onClick={() => setRit({ ...rit, ritual: x.id, target: undefined })}>
+              <span className="form-tick" aria-hidden="true" />
+              <span className="grow form-text"><b>{x.name}</b><small>{x.text}</small></span>
+              <span className="form-pts rit-wc">WC {x.wc}<br />{x.strong}+</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {step === 2 && (
         <>
-          <div className="sec-head"><b>{r.side === 'enemy' ? 'Enemy target' : 'Friendly unit'}</b><span>within {c!.range}"</span></div>
+          <div className="sec-head"><b>{r!.side === 'enemy' ? 'Enemy target' : 'Friendly unit'}</b><span>within {c!.range}"</span></div>
           {targets.length ? (
             <div className="chip-picks">{targets.map((t) => <button key={t.id} type="button" className={`chip-pick ${rit.target === t.id ? 'on' : ''}`} aria-pressed={rit.target === t.id} onClick={() => setRit({ ...rit, target: t.id })}>{t.name}</button>)}</div>
           ) : <div className="hint">No unit in range and in sight (a ruin or wall in between blocks sight; a ruin your unit stands in does not)</div>}
@@ -106,11 +112,13 @@ export function RitualPanel({ s, act, flash, setSel, rit, setRit, casters: cs, c
       )}
       <div className="prompt-acts">
         <button className="btn prompt-no" onClick={() => { act((g) => endRituals(g, p)); setRit({}); }}>Done</button>
-        <button className="btn primary prompt-yes" disabled={!c || !r || !rit.target} onClick={() => {
-          const res = act((g) => beginRitual(g, p, c!.model.id, r!.id, rit.target));
-          if (res?.error) flash(res.error);
-          else setRit({});
-        }}>Roll 2D6{r ? `, ${r.name}` : ''}</button>
+        {step === 2 && (
+          <button className="btn primary prompt-yes" disabled={!rit.target} onClick={() => {
+            const res = act((g) => beginRitual(g, p, c!.model.id, r!.id, rit.target));
+            if (res?.error) flash(res.error);
+            else setRit({});
+          }}>Roll 2D6, {r!.name}</button>
+        )}
       </div>
     </>
   );
