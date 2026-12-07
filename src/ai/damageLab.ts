@@ -154,7 +154,7 @@ export function unitWeapons(list: ArmyList, faction: FactionData, uid: string): 
 }
 
 /** An ability a player presses (the page lists them for each attacker). */
-export interface LabAbility { key: string; name: string; label: string; /** once per battle / round / turn */ limit?: string; /** used in the Fight phase (else before it shoots) */ fight: boolean; /** why it does nothing at this distance, when known */ why: string | null }
+export interface LabAbility { key: string; name: string; label: string; /** the ability's full rule text, when the unit's datasheet has it */ text?: string; /** once per battle / round / turn */ limit?: string; /** used in the Fight phase (else before it shoots) */ fight: boolean; /** why it does nothing at this distance, when known */ why: string | null }
 export interface LabAttacker { id: string; name: string; army: string; copy: number; /** the unit's uid in its roster */ src: string; fire?: LabFire; acts: LabAbility[] }
 /** One game state per roster of attackers, each with the target and that roster's attackers laid out on a flat, empty table. Every trial starts from copies of them. */
 export interface LabBase { groups: { s: GameState; attackers: LabAttacker[]; rules: LabRuleInfo; use: LabRules }[]; targetId: string; targetRules: LabRuleInfo }
@@ -220,7 +220,7 @@ function abilitiesOf(s: GameState, u: UnitState): LabAbility[] {
   // a button whose conditions do not hold on this table cannot be pressed in this test either, so it is not offered (fight-time ones depend on the melee, which is not set up yet)
   const holds = (d: ActDef) => fightTimed(d) || (d.spec.if ?? []).every((c) => cond(c, { s, A: u, holder: u, bearers: d.bearers }));
   return pressableActs(s, u).filter((d) => actHelps(d.spec) && holds(d)).map((d) => ({
-    key: d.key, name: d.name, label: d.spec.label ?? '', limit: d.spec.limit, fight: fightTimed(d),
+    key: d.key, name: d.name, label: d.spec.label ?? '', text: u.abilities.find((a) => a.name === d.name)?.text, limit: d.spec.limit, fight: fightTimed(d),
     why: !fightTimed(d) && d.spec.target && d.spec.target.side !== 'self' && !actTargets(s, d).length ? 'No target in range at this distance' : null,
   }));
 }
