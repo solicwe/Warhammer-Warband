@@ -83,7 +83,7 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 - A swipe test that starts on a fixed bar (the Tabletop "Home / Mission" bar, the tab bar) shows a page as "stuck" when
   it is not: start the swipe in the middle of the content (`src/zz/sweep.cjs` pattern: y 450 to 150 on a 664 px phone).
 - The army builder gives feedback by animation, not toasts (owner, 7 Dec 2026: "take the white text out"): `added`
-  in `ArmyBuilder.tsx` turns the row's + into a tick and bumps the points (a changing `key` restarts the CSS animation).
+  in `ArmyBuilder.tsx` pops the row's + (no tick: owner) and bumps the points (a changing `key` restarts the CSS animation).
   `note` stays for errors only (could not load / share / save).
 - A rule written for the add list's rows (`.ab-row-text > .ab-pts`) also hit the roster rows (same classes), and the
   points showed twice; the roster rows are the ones with `.ab-art-wrap`. Screenshot both lists after touching `.ab-row`.
