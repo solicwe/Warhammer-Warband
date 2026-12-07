@@ -8,7 +8,7 @@ import {
 import { RuleText } from './RuleText';
 import { ALLIES, detachmentAllyOf, subPointsList } from '../engine/allies';
 import { Em } from './Em';
-import { dispositionById, RULES } from '../engine/config';
+import { dispositionById, MISSIONS, RULES } from '../engine/config';
 import type { ArmyList, ArmyUnitEntry, DatasheetData, FactionData, SubfactionData, WargearOption, WargearPick } from '../engine/types';
 import { Icon } from './Icon';
 import { loadFaction, loadIndex, type FactionIndex } from './data';
@@ -837,6 +837,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
     const used = list.detachments.reduce((a, n) => a + dpOf(n), 0);
     const fits = (d: { dp: number }) => !list.detachments.length || used + d.dp <= size.dp;
     const dispOf = (d: { forceDisposition?: string | null }) => d.forceDisposition ?? '';
+    const dispColor = (d: { forceDisposition?: string | null }) => MISSIONS.forceDispositions.find((x) => x.name === d.forceDisposition)?.color;
     // an iPhone settings list (owner, 7 Dec 2026: "not AI style"): one card, a round check, grey details, > for the rules
     return (
       <div className="tray-backdrop" onClick={() => setDetPicker(false)}>
@@ -875,14 +876,14 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
             return (
               <Fragment key={d.id}>
               {first && dets.some((x) => x.subfaction) && <div className="dtp-head">{groupName(d.subfaction)}</div>}
-              <div className={`dtp-item ${first ? 'first' : ''} ${last ? 'last' : ''} ${on ? 'on' : ''}`}>
+              <div className={`dtp-item ${first ? 'first' : ''} ${last ? 'last' : ''} ${on ? 'on' : ''} ${blocked ? 'blocked' : ''}`} style={{ ['--dc' as string]: dispColor(d) ?? 'var(--accent)' }}>
                 <div className="dtp-item-row">
                   <button type="button" className="dtp-pick" role="checkbox" aria-checked={on} onClick={toggle}>
                     <span className="dtp-check">{on && <Icon name="check" size={15} />}</span>
                     <span className="dtp-text">
                       <span className="dtp-name">{d.name}</span>
                       <span className="dtp-meta">
-                        {d.dp} DP · {dispOf(d)}
+                        {d.dp} DP · <span className="dtp-disp">{dispOf(d)}</span>
                         {d.subfaction && !allowed(d) && ` · ${subTag(d.subfaction)} only`}
                         {blocked && ' · replaces your choice'}
                       </span>
@@ -1826,7 +1827,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
   return (
     // buttons use the colour chosen in Settings, as on every other page; the army's colour stays on its emblem
     // (owner, 7 Dec 2026: the + was the army's blue on the Settings colour's pale fill)
-    <div className="ab" style={armyTint}>
+    <div className="ab" style={{ ...armyTint, ['--line' as string]: `color-mix(in srgb, ${armyColor(list.factionId, list.subfaction)} 42%, var(--line))`, ['--thumb' as string]: `color-mix(in srgb, ${armyColor(list.factionId, list.subfaction)} 30%, var(--surface))` }}>
       <header className="nav-head ab-nav">
         <button type="button" className="round-btn" aria-label="Back" onClick={() => (tab === 'detachment' ? goTab('list') : onDone())}><Icon name="back" size={20} /></button>
         <span className="nav-title">{tab === 'detachment' ? 'Army rules' : ''}</span>
