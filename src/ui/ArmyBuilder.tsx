@@ -1832,6 +1832,12 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
                 {chosenDets.length > 0 && <span className="set-value num">{chosenDets.reduce((x, d) => x + d.dp, 0)} DP</span>}
                 <span className="chev" aria-hidden="true" />
               </button>
+              {/* the rule text in one tap, not only from the ... menu (owner, 7 Dec 2026) */}
+              {chosenDets.length > 0 && (
+                <button type="button" className="ab-det-rules" onClick={() => setTab('detachment')}>
+                  <Icon name="info" size={20} /><span>Detachment and army rules</span><span className="chev" aria-hidden="true" />
+                </button>
+              )}
               {faction && chosenDets.length > 0 && (() => {
                 const opts = listDispositionOptions(list, faction);
                 const cur = listDisposition(list, faction);
