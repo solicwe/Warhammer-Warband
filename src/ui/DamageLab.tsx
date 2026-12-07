@@ -79,15 +79,15 @@ function DetPicker({ army, faction, value, onChange }: { army: Army; faction: Fa
   const options = faction.detachments.filter((d) => !d.subfaction || d.subfaction === army.subfaction || cur.includes(d.name));
   const chosen = cur.map((n) => faction.detachments.find((d) => d.name === n)).filter((d): d is NonNullable<typeof d> => !!d);
   return (
-    <details className="lab-det" open>
+    <details className="lab-det">
       <summary>{cur.length ? cur.join(' + ') : 'No Detachment'} · {used}/{size.dp} DP{same ? '' : ' · changed'}</summary>
       {options.map((d) => {
         const on = cur.includes(d.name);
         const blocked = !on && cur.length > 0 && used + d.dp > size.dp;
         return <ChoiceRow key={d.id} kind="box" title={d.name} sub={`${d.dp} DP · ${d.forceDisposition}${blocked ? ' · over the DP: tap to use only this one' : ''}`} on={on} onClick={() => change(on ? cur.filter((n) => n !== d.name) : blocked ? [d.name] : [...cur, d.name])} />;
       })}
-      {faction.armyRules.length > 0 && <details className="lab-det" open><summary>{faction.name} army rules</summary><RuleCards rules={faction.armyRules} /></details>}
-      {chosen.map((d) => d.rules.length > 0 && <details key={d.name} className="lab-det" open><summary>What {d.name} gives</summary><RuleCards rules={d.rules} /></details>)}
+      {faction.armyRules.length > 0 && <details className="lab-det"><summary>{faction.name} army rules</summary><RuleCards rules={faction.armyRules} /></details>}
+      {chosen.map((d) => d.rules.length > 0 && <details key={d.name} className="lab-det"><summary>What {d.name} gives</summary><RuleCards rules={d.rules} /></details>)}
       {!same && <button className="tt2-pill bad" onClick={() => onChange(undefined)}>Back to the roster's detachments</button>}
     </details>
   );
@@ -365,6 +365,7 @@ function ArmyPick({ armies, tag, sub, value, onPick, count, label }: { armies: A
 
 /** The army rules of the rosters in the test (every faction): the bot uses them as it does on automatic rules; what a player chooses can be set here. */
 function ArmyRules({ attackers, target, targetId, targetName, rules, onRules }: { attackers: { id: string; name: string; info: LabRuleInfo }[]; target: LabRuleInfo | null; targetId: string; targetName: string; rules: Record<string, LabRules>; onRules: (armyId: string, patch: Partial<LabRules>) => void }) {
+  const [reading, setReading] = useState<string | null>(null); // the option or Ritual last tapped: its rule text shows under its chips
   const rows = [...attackers.map((a) => ({ ...a, side: 'attack' as const })), ...(target ? [{ id: targetId, name: targetName, info: target, side: 'target' as const }] : [])]
     .filter((r, i, all) => all.findIndex((x) => x.id === r.id && x.side === r.side) === i)
     .filter((r) => r.info.choices.length || (r.side === 'attack' && r.info.rituals.length));
@@ -388,9 +389,10 @@ function ArmyRules({ attackers, target, targetId, targetName, rules, onRules }: 
                   <div className="chip-picks lab-wchips" role="group" aria-label={c.label}>
                     {c.options.map((o) => {
                       const on = mine.includes(o.id);
-                      return <button key={o.id} type="button" className={`chip-pick${on ? ' on' : ''}`} aria-pressed={on} disabled={!!o.why && !on} title={o.why ?? o.text} onClick={() => set(on ? mine.filter((x) => x !== o.id) : c.pick > 1 ? [...mine, o.id].slice(-c.pick) : [o.id])}>{on && <Icon name="check" size={16} />}{o.name}</button>;
+                      return <button key={o.id} type="button" className={`chip-pick${on ? ' on' : ''}`} aria-pressed={on} disabled={!!o.why && !on} title={o.why ?? o.text} onClick={() => { setReading(`${r.id}${r.side}|${c.rule}|${o.id}`); set(on ? mine.filter((x) => x !== o.id) : c.pick > 1 ? [...mine, o.id].slice(-c.pick) : [o.id]); }}>{on && <Icon name="check" size={16} />}{o.name}</button>;
                     })}
                   </div>
+                  {c.options.filter((o) => reading === `${r.id}${r.side}|${c.rule}|${o.id}`).map((o) => <p key={o.id} className="tt2-note lab-opt-text"><b>{o.name}:</b> {o.text}{o.why ? ` (${o.why})` : ''}</p>)}
                 </div>
               );
             })}
@@ -400,11 +402,12 @@ function ArmyRules({ attackers, target, targetId, targetName, rules, onRules }: 
                 <div className="chip-picks lab-wchips" role="group" aria-label="Rituals">
                   {rituals.map((x) => {
                     const on = !!use.rituals?.includes(x.id);
-                    return <button key={x.id} type="button" className={`chip-pick${on ? ' on' : ''}`} aria-pressed={on} onClick={() => { const next = on ? (use.rituals ?? []).filter((y) => y !== x.id) : [...(use.rituals ?? []), x.id]; onRules(r.id, next.length ? { rituals: next } : { rituals: undefined, full: undefined }); }}>{on && <Icon name="check" size={16} />}{x.name}</button>;
+                    return <button key={x.id} type="button" className={`chip-pick${on ? ' on' : ''}`} aria-pressed={on} onClick={() => { setReading(`${r.id}${r.side}|ritual|${x.id}`); const next = on ? (use.rituals ?? []).filter((y) => y !== x.id) : [...(use.rituals ?? []), x.id]; onRules(r.id, next.length ? { rituals: next } : { rituals: undefined, full: undefined }); }}>{on && <Icon name="check" size={16} />}{x.name}</button>;
                   })}
                 </div>
+                {rituals.filter((x) => reading === `${r.id}${r.side}|ritual|${x.id}` && !use.rituals?.includes(x.id)).map((x) => <p key={x.id} className="tt2-note lab-opt-text"><b>{x.name}:</b> {x.text}</p>)}
                 {use.rituals && <>
-                  {use.rituals.map((id) => <p key={id} className="tt2-note">{rituals.find((x) => x.id === id)?.name}: {rituals.find((x) => x.id === id)?.text}</p>)}
+                  {use.rituals.map((id) => <p key={id} className="tt2-note lab-opt-text"><b>{rituals.find((x) => x.id === id)?.name}:</b> {rituals.find((x) => x.id === id)?.text}</p>)}
                   {use.rituals.length > 0 && <>
                     <Segmented<'normal' | 'full'> value={use.full ? 'full' : 'normal'} onChange={(v) => onRules(r.id, { full: v === 'full' })} options={[{ v: 'normal', label: 'Not full' }, { v: 'full', label: 'Full' }]} />
                     <p className="tt2-note">Not full: the normal effect. Full: the stronger one (the 10+ line). The Ritual always manifests, no dice.</p>
