@@ -512,9 +512,12 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
     const dx = e.changedTouches[0].clientX - st.x, dy = e.changedTouches[0].clientY - st.y;
     const go = Math.abs(dx) >= 70 && Math.abs(dx) >= Math.abs(dy) * 2 && (dx < 0) === (tab === 'list');
     if (!go) { dragBody(e, null); return; }
+    // the page carries on off the screen with the finger, then the other page slides in from the opposite side
     const el = e.currentTarget as HTMLElement;
-    el.style.transition = 'none'; el.style.transform = ''; el.style.opacity = ''; // the new page slides in by its own animation
-    goTab(tab === 'list' ? 'detachment' : 'list');
+    const to = tab === 'list' ? 'detachment' : 'list';
+    el.style.transition = 'transform 0.2s var(--ease-ios), opacity 0.2s var(--ease-ios)';
+    el.style.transform = `translateX(${dx < 0 ? '-100%' : '100%'})`; el.style.opacity = '0';
+    window.setTimeout(() => goTab(to), 180);
   };
   const [adding, setAdding] = useState<Section | null>(null);
   const [q, setQ] = useState('');

@@ -147,7 +147,6 @@ export default function App() {
       <Home
         armies={[...armies].sort((x, y) => (y.updatedAt ?? 0) - (x.updatedAt ?? 0))}
         index={index}
-        saved={saved}
         onOpen={(id) => setScreen({ kind: 'build', id })}
         onDuplicate={(id) => setArmies((xs) => { const a = xs.find((x) => x.id === id); return a ? [...xs, { ...structuredClone(a), id: newUid('a'), name: `${a.name || 'Army'} (copy)`, updatedAt: Date.now() }] : xs; })}
         onNew={() => {
@@ -155,7 +154,6 @@ export default function App() {
           setArmies((xs) => [...xs, { id, name: 'New army', factionId: 'SM', battleSize: 'strike-force', detachments: [], units: [], updatedAt: Date.now() }]);
           setScreen({ kind: 'build', id, fresh: true });
         }}
-        onContinue={() => { if (saved) setScreen({ kind: 'game', state: withAutoRules(saved) }); }}
         onDelete={(id) => setArmies((xs) => xs.filter((x) => x.id !== id))}
       />
       {err && <div className="toast" role="alert">{err}</div>}
