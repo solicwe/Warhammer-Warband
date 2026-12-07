@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Damage Lab > Rules: each Detachment and army rule row has a > and starts folded; tapping a rule option or a Ritual shows its
+  rule text under it, also when it is not picked.
 - Battle: the Primary and Secondary Mission shown at the start (and when cards are drawn) is a sheet from the bottom with a
   flat card for each player, in the app's colours, instead of parchment cards that flip.
 - Battle (phone): CP, Mission, Undo and More are a row inside the sheet, always on screen, instead of a bar fixed under it
