@@ -23,6 +23,15 @@ const input = (over: Partial<LabInput> = {}, picks = [{ uid: 'i', copies: 1 }]):
   mode: 'shoot', distance: 24, cover: false, stationary: true, stratagems: false, trials: 150, ...over,
 });
 
+describe('extras added by hand', () => {
+  it('+1 to hit and +1 to wound raise the damage, Feel No Pain on the target lowers it', () => {
+    const run = (extras?: LabInput['extras']) => runLab({ ...input({ trials: 250, distance: 12 }), ...(extras ? { extras } : {}) }).avgPct;
+    const none = run();
+    expect(run({ attack: ['hit+1', 'wound+1'], defend: [] })).toBeGreaterThan(none + 2);
+    expect(run({ attack: [], defend: ['fnp4'] })).toBeLessThan(none - 2);
+  });
+});
+
 describe('attackers of the lab', () => {
   it('what is not ticked does not count: a weapon switched off adds nothing, and no ability is used unless ticked', () => {
     const ws = unitWeapons(marines, SM, 'i').filter((w) => !w.melee).map((w) => w.name);
@@ -204,8 +213,8 @@ describe('damage lab numbers', () => {
     expect(shoot().avgPct).toBeLessThan(shoot({ off: true }).avgPct - 2); // the riled Orks have a 5+ invulnerable save
     const picked = labBase(input({ groups: [{ name: 'Marines', list: marines, faction: SM, picks: [{ uid: 'i', copies: 1 }], rules: { picks: { 'Combat Doctrines': ['devastator'] } } }] }));
     expect(picked.groups[0].rules.log.join(' ')).toMatch(/Devastator/);
-    // a rule that only moves (doctrines: charge after Advancing, [ASSAULT], fall back) is not offered; one that adds damage or helps is (Doctrina Imperatives)
-    expect(picked.groups[0].rules.choices.map((c) => c.rule)).not.toContain('Combat Doctrines');
+    // Combat Doctrines are offered although most of their options only move: some abilities depend on the doctrine (owner, 8 Dec 2026)
+    expect(picked.groups[0].rules.choices.map((c) => c.rule)).toContain('Combat Doctrines');
     const mech: ArmyList = { name: 'AdM', factionId: 'AdM', battleSize: 'strike-force', detachments: [], units: [{ uid: 's', datasheet: 'Skitarii Rangers', models: 10, pts: 80 }] };
     const adm = labBase({ ...input(), groups: [{ name: 'AdM', list: mech, faction: load('AdM'), picks: [{ uid: 's', copies: 1 }] }] });
     expect(adm.groups[0].rules.choices.map((c) => c.rule)).toContain('Doctrina Imperatives');

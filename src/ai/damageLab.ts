@@ -14,7 +14,7 @@ import { actTargets, bestTarget, pressableActs, unitSelected, useAct, type ActDe
 import type { Effect } from '../rules-engine/effects';
 import { detChoices, pickDetChoice } from '../rules-engine/detachments';
 import { casters, endRituals, manifestRitual, ritualsLeft, ritualTargets, RITUALS } from '../factions/rituals';
-import type { ArmyList, ArmyUnitEntry, FactionData, GameState, ModelState, PlayerId, UnitState, WeaponProfileData } from '../engine/types';
+import type { ArmyList, ArmyUnitEntry, BuffKind, FactionData, GameState, ModelState, PlayerId, UnitState, WeaponProfileData } from '../engine/types';
 
 export type LabMode = 'shoot' | 'charge' | 'both';
 
@@ -74,6 +74,8 @@ export interface LabInput {
   stationary: boolean;
   /** the bot's stratagems and Command Re-rolls are on (Command points given to the attackers) */
   stratagems: boolean;
+  /** effects the player adds by hand (owner, 8 Dec 2026: "+1 to hit, +1 to wound ... as extra options"): buffs on every attacker, and on the target */
+  extras?: { attack: BuffKind[]; defend: BuffKind[] };
   trials: number;
 }
 
@@ -208,6 +210,8 @@ function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: La
     u.move = input.stationary ? 'stationary' : 'normal';
   });
   if (input.cover) T.buffs.push({ kind: 'cover', until: 'phase' } as never);
+  for (const k of input.extras?.defend ?? []) T.buffs.push({ kind: k, until: 'battle' });
+  for (const u of mine) for (const k of input.extras?.attack ?? []) u.buffs.push({ kind: k, until: 'battle' });
   // the army rules of both rosters, once the units stand where they will fight (an Oath of Moment target is chosen by what is near)
   const rules = armyRules(s, 0, g.rules, 'attack');
   const targetRules = armyRules(s, 1, input.target.rules, 'defend');

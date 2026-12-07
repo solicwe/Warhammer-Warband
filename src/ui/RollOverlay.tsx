@@ -20,8 +20,8 @@ const PIPS: Record<number, [number, number][]> = {
 export function Die({ v, color, size = 76 }: { v: number; color?: string; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-label={`Die ${v}`}>
-      <rect x="5" y="5" width="90" height="90" rx="18" fill="#f7f4ee" stroke={color ?? '#1a1a1a'} strokeWidth="6" />
-      {(PIPS[v] ?? []).map(([x, y], i) => <circle key={i} cx={x} cy={y} r={v === 1 ? 11 : 8.5} fill={v === 1 ? '#b22222' : '#1a1a1a'} />)}
+      <rect x="5" y="5" width="90" height="90" rx="18" fill="var(--die-face, #f7f4ee)" stroke={color ?? 'var(--die-pip, #1a1a1a)'} strokeWidth="6" />
+      {(PIPS[v] ?? []).map(([x, y], i) => <circle key={i} cx={x} cy={y} r={v === 1 ? 11 : 8.5} fill={v === 1 ? 'var(--die-one, #b22222)' : 'var(--die-pip, #1a1a1a)'} />)}
     </svg>
   );
 }
