@@ -1,4 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { getStoredAccent } from './theme';
+import { armyAccentTokens } from './factionColors';
 import { hasFactionRules } from '../rules-engine/effects';
 import {
   addonLines, distributeModels, loadoutLines, supportIn, attachOptions, buildUnits, deepStrikeGap, canLeaderAttach, CHAOS_MARKS, bestMark, markable, chapterRules, defaultWargear, dupTaxes, embarkCheck, riderSpace, extremisPoints, forChapter, enhancementFits, enhancementOptions, fitKeywords, listPoints, newUid, optPerItem, optRequires, optRequiresNot, parseTransport, pointsOptions, splitRuleOf, syncList, syncWargear, transportFit, transportLoads, unitPoints, validateList, wargearMax, wargearSummary, wkey, isBattlelineUnit, effectiveKeywords,
@@ -473,6 +475,11 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
   const [rawFaction, setFaction] = useState<FactionData | null>(null);
   const faction = useMemo(() => rawFaction && forChapter(rawFaction, list.subfaction), [rawFaction, list.subfaction]);
   const [tab, setTab] = useState<'list' | 'detachment'>('list');
+  // Settings > Accent colour > Army colour: this page takes the army's own colour (every accent token, so the + and its
+  // pale fill match); otherwise the Settings colour, as on every page
+  const armyTint = getStoredAccent() === 'army'
+    ? armyAccentTokens(armyColor(list.factionId, list.subfaction), document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) as React.CSSProperties
+    : undefined;
   // the rules page sits to the right of the list: it slides in from the right, the list comes back from the left
   const [slide, setSlide] = useState<'' | 'from-right' | 'from-left'>('');
   const goTab = (t: 'list' | 'detachment') => { if (t === tab) return; setSlide(t === 'detachment' ? 'from-right' : 'from-left'); setTab(t); };
@@ -949,7 +956,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
 
     return (
       <div className="tray-backdrop" onClick={() => setAdding(null)}>
-        <div className="tray" onClick={(e) => e.stopPropagation()}>
+        <div className="tray ab-addsheet" onClick={(e) => e.stopPropagation()}>
           <div className="row ab-add-head">
             {/* the army's total while adding, pinned to the top of the sheet (owner, 7 Dec 2026: "always see the points") */}
             <div className="sheet-title grow"><b>Add {title}</b><span key={added ? `p${added.n}` : 'p'} className={`num ab-sheet-pts ${added ? 'bump' : ''} ${pts > size.points ? 'over' : ''}`}>{pts} / {size.points} pts</span></div>
@@ -973,23 +980,23 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
             ))}
           </div>
 
-          <input placeholder="Search datasheets…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input className="ab-search" type="search" placeholder="Search" aria-label="Search datasheets" value={q} onChange={(e) => setQ(e.target.value)} />
 
           <div className="ab-filter-bar">
-            <div className="ab-filter-mode-toggle" role="group" aria-label="Filter Mode">
+            <div className="seg ab-filter-mode-toggle" role="group" aria-label="Filter Mode">
               <button
                 type="button"
-                className={`ab-filter-mode-btn ${filterMode === 'kind' ? 'active' : ''}`}
+                className={filterMode === 'kind' ? 'on' : ''}
                 onClick={() => { setFilterMode('kind'); setSelectedTag(null); }}
               >
                 Categories
               </button>
               <button
                 type="button"
-                className={`ab-filter-mode-btn ${filterMode === 'keyword' ? 'active' : ''}`}
+                className={filterMode === 'keyword' ? 'on' : ''}
                 onClick={() => { setFilterMode('keyword'); setSelectedKind(null); }}
               >
-                Tactical Keywords {availableTags.length ? `(${availableTags.length})` : ''}
+                Keywords {availableTags.length ? `(${availableTags.length})` : ''}
               </button>
             </div>
 
@@ -1812,7 +1819,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
   return (
     // buttons use the colour chosen in Settings, as on every other page; the army's colour stays on its emblem
     // (owner, 7 Dec 2026: the + was the army's blue on the Settings colour's pale fill)
-    <div className="ab">
+    <div className="ab" style={armyTint}>
       <header className="nav-head ab-nav">
         <button type="button" className="round-btn" aria-label="Back" onClick={() => (tab === 'detachment' ? goTab('list') : onDone())}><Icon name="back" size={20} /></button>
         <span className="nav-title">{tab === 'detachment' ? 'Army rules' : ''}</span>

@@ -29,6 +29,14 @@
   the Settings colour's pale fill); the army's colour stays on its emblem. A unit over your points has a grey +, not a
   red one. Swipe left to open the Army rules, swipe right to come back; the page slides like an iPhone page, and rules
   and datasheets that open under a row fade in.
+- Settings > Accent colour has an "Army colour" choice: each army's page takes that army's standard colour (in light
+  and dark), the other pages stay blue.
+- Add a unit looks like the rest of the app: section pills, a grey search field, the segmented Categories / Keywords
+  switch, grey filter chips, and each group of units in its own rounded card.
+- Battle: leaving a battle while Idle was on and pressing Continue gave the bot both sides; Idle now ends when you
+  leave, and switching Idle off during deployment stops the bot setting up your units.
+- Battle: the picked unit in deployment had white text on a light tile in the light theme; the Reserves button stays
+  at the bottom of its sheet while the list scrolls; setting a unit up shows a smaller stick with its hint beside it.
 - Change Detachment is an iPhone-style list: Faction and Battle size rows, the points used in a grey line, then each
   Detachment with a round tick, its DP and Force Disposition in grey, and a > for its rules (no coloured boxes).
 - Add a unit: no more pop-up text after each change; the + of the unit you add pops and the points jump.

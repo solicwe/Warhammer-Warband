@@ -1,3 +1,4 @@
+import { endIdle } from './library';
 import { unitSubDetails } from './loadout';
 import { finishAttack, resolveAll, stepAttack } from '../engine/attack';
 import { dispositionById, MISSIONS, primaryById, RULES, type DispositionId } from '../engine/config';
@@ -162,7 +163,7 @@ export function GameScreen(props: GameScreenProps) {
                 flash('Idle: AI bot takes over');
               } else {
                 setRush(false);
-                act((g) => { g.bots = g.idleBots; delete g.idleBots; });
+                act((g) => { endIdle(g); });
                 flash('Idle off: your turn to play');
               }
   };

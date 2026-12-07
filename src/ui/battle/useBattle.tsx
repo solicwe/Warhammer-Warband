@@ -1448,8 +1448,10 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     if (mode?.k === 'place' && modeUnit && mode.how !== 'disembark') {
       if (!draft) return <div className="tiny muted">Tap the map to set the unit down, then fine-tune it with the stick.</div>;
       return (
-        <div className="move-joy" data-coach="joy">
-          <Joystick onMove={joyMove} onEnd={() => { if (draftRef.current) onDragEnd(draftRef.current); }} />
+        // a smaller stick with its hint beside it: the sheet stays short and the map shows (owner, 7 Dec 2026)
+        <div className="move-joy place-joy" data-coach="joy">
+          <Joystick size={88} onMove={joyMove} onEnd={() => { if (draftRef.current) onDragEnd(draftRef.current); }} />
+          <span className="tiny muted">Push the stick to nudge the unit, or tap the map again. Then Confirm.</span>
         </div>
       );
     }

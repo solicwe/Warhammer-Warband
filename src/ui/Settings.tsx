@@ -27,7 +27,7 @@ const EMBLEMS: [EmblemStyle, string, string][] = [['colour', 'Colour circle', 'T
 
 const NEXT = import.meta.env.VITE_CHANNEL === 'next';
 
-const ACCENTS:[Accent, string][] = [['blue', 'Blue'], ['green', 'Green'], ['orange', 'Orange'], ['purple', 'Purple'], ['red', 'Red']];
+const ACCENTS:[Accent, string][] = [['blue', 'Blue'], ['green', 'Green'], ['orange', 'Orange'], ['purple', 'Purple'], ['red', 'Red'], ['army', 'Army colour']];
 
 /** Settings: how the app looks and how a battle shows its attacks. The battle menu keeps the battle's own switches too. */
 export function Settings({ onBack }: { onBack: () => void }) {
