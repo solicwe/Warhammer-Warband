@@ -76,6 +76,13 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 
 ## Pitfalls seen before
 
+- "Settings won't scroll" (owner, 7 Dec 2026, every tab page): `.tabbed` (the wrapper `tabbed()` in `App.tsx` puts round a page
+  and the TabBar) had no height, so `.app { height: 100% }` grew to its content inside `.app-frame { overflow: hidden }` and
+  nothing could scroll. Fixed with `.tabbed { height: 100% }` (base.css). Check: the `.screen`'s scrollHeight > clientHeight
+  and a CDP touch swipe moves its scrollTop; a mouse wheel in headless Chromium is not proof.
+- A rule written for the add list's rows (`.ab-row-text > .ab-pts`) also hit the roster rows (same classes), and the
+  points showed twice; the roster rows are the ones with `.ab-art-wrap`. Screenshot both lists after touching `.ab-row`.
+
 - New-skin traps (6 Dec 2026): a JSX comment put right after `&& (` broke the vite parse (put it on a line of its
   own outside the expression); the attack report's `atk-in` keyframes translate by -50%, so a skin that moves the card
   needs its own keyframes; the end-phase labels carry " → Fight" and wrap in the pill: the button cuts it.

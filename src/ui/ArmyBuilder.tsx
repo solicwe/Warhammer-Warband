@@ -1015,7 +1015,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
                     <span className="ab-row-text">
                       <span className="ab-name">{d.name}{count ? <span className="ab-count"> ×{count}</span> : null}</span>
                       <span className={`ab-pts ${overPts ? 'over' : ''}`}>
-                        {pointsOptions(d).map((o) => `${o.models}: ${o.pts}`).join(' / ')} pts
+                        {pointsOptions(d).length === 1 ? `${pointsOptions(d)[0].pts} pts` : pointsOptions(d).map((o) => `${o.models} models ${o.pts}`).join(' · ') + ' pts'}
                         {overPts && <span className="ab-over-tag">over your points</span>}
                       </span>
                       <span className="ab-sub">
