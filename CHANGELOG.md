@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New units take every free weapon option the tournament lists take together (Rubric Marines now get the soulreaper cannon as well as the warpflamers); a weapon that a Captain and a Lieutenant both carry names both.
 - Damage Lab: Extras (+1 to hit, +1 to wound, re-rolls, Lethal / Sustained / Devastating, Feel No Pain and more) added by hand for the attackers or the target.
 - Weapons sheet of a battle names whose weapon it is when a Leader is attached; the rolled dice follow the theme; the Mission sheet's secondary cards are flat iPhone rows.
 - Damage Lab: Swap sides between Attackers and Target; Rules opens straight on the army rules (no detachment picker, the roster's detachments are used) and Combat Doctrines can be picked; the summary says the damage in wounds; pictures sit on the page's grey, not a white disc.
