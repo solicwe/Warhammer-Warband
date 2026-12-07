@@ -18,7 +18,7 @@
 - Damage Lab: the settings of the unit that is the target say why there are no weapons to pick (the sheet was empty).
 - Tabletop: the mission sheets (Select, Discard) are drawn above the bottom bar on every phone; on an iPhone a tap on
   a card to discard could land on the bar instead.
-- Tabletop: each player picks a faction by its emblem instead of a plain list.
+- Tabletop: each player picks a faction by its emblem instead of a plain list (the same armies as the army builder).
 - Tabletop: a Tactical mission that scored is discarded by itself when you go to the next round; going back a round
   brings it back. The red "VP over a limit do not count" line is gone (the totals already stop at the limits).
 - Army page: the gear on the army card opens the army's menu (Army rules, Share, Duplicate, Reset, Delete); the "..."

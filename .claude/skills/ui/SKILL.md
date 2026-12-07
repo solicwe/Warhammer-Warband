@@ -85,6 +85,9 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 - The army builder gives feedback by animation, not toasts (owner, 7 Dec 2026: "take the white text out"): `added`
   in `ArmyBuilder.tsx` pops the row's + (no tick: owner) and bumps the points (a changing `key` restarts the CSS animation).
   `note` stays for errors only (could not load / share / save).
+- `public/data/index.json` also lists two helper factions that are not armies: Unbound Adversaries (UA, no units) and
+  Adeptus Titanicus (TL, allies only, no Detachments). A new faction list must filter as the army builder does
+  (`datasheets > 0 && detachments > 0`); the Tabletop picker showed both until the owner asked (7 Dec 2026).
 - A rule written for the add list's rows (`.ab-row-text > .ab-pts`) also hit the roster rows (same classes), and the
   points showed twice; the roster rows are the ones with `.ab-art-wrap`. Screenshot both lists after touching `.ab-row`.
 
