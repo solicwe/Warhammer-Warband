@@ -6,7 +6,7 @@ import {
 import { RuleText } from './RuleText';
 import { ALLIES, detachmentAllyOf, subPointsList } from '../engine/allies';
 import { Em } from './Em';
-import { dispositionById, dispositionId, RULES } from '../engine/config';
+import { dispositionById, RULES } from '../engine/config';
 import type { ArmyList, ArmyUnitEntry, DatasheetData, FactionData, SubfactionData, WargearOption, WargearPick } from '../engine/types';
 import { Icon } from './Icon';
 import { loadFaction, loadIndex, type FactionIndex } from './data';
@@ -810,53 +810,69 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
     const dpOf = (n: string) => faction.detachments.find((x) => x.name === n)?.dp ?? 0;
     const used = list.detachments.reduce((a, n) => a + dpOf(n), 0);
     const fits = (d: { dp: number }) => !list.detachments.length || used + d.dp <= size.dp;
+    const dispOf = (d: { forceDisposition?: string | null }) => d.forceDisposition ?? '';
+    // an iPhone settings list (owner, 7 Dec 2026: "not AI style"): one card, a round check, grey details, > for the rules
     return (
       <div className="tray-backdrop" onClick={() => setDetPicker(false)}>
-        <div className="tray dt-picker" onClick={(e) => e.stopPropagation()}>
+        <div className="tray dtp" onClick={(e) => e.stopPropagation()}>
           <div className="row">
-            <div className="sheet-title grow">Army Detachment</div>
-            <button className="btn small ghost" onClick={() => setDetPicker(false)}>Close</button>
+            <div className="sheet-title grow"><b>Detachment</b></div>
+            <button className="btn small ghost" onClick={() => setDetPicker(false)}>Done</button>
           </div>
-          <div className="row" style={{ gap: 8 }}>
-            <button type="button" className="ab-pick-btn grow" onClick={() => setPicker({ factionId: subs ? list.factionId : null })}>
-              <span className="grow">{factionName}{subs ? ` · ${sub?.name ?? `No ${subs.label}`}` : ''}</span><span className="muted">Change <Icon name="next" size={14} /></span>
+          <div className="dtp-list">
+            <button type="button" className="dtp-row" onClick={() => setPicker({ factionId: subs ? list.factionId : null })}>
+              <span className="dtp-label">Faction</span>
+              <span className="dtp-value">{factionName}{subs ? ` · ${sub?.name ?? `No ${subs.label}`}` : ''}</span>
+              <Icon name="next" size={16} />
             </button>
-            <select value={list.battleSize} onChange={(e) => set({ battleSize: e.target.value })}>
-              {RULES.battleSizes.map((b) => <option key={b.id} value={b.id}>{b.name} ({b.points} pts)</option>)}
-            </select>
+            <label className="dtp-row">
+              <span className="dtp-label">Battle size</span>
+              <select className="dtp-select" value={list.battleSize} onChange={(e) => set({ battleSize: e.target.value })}>
+                {RULES.battleSizes.map((b) => <option key={b.id} value={b.id}>{b.name} ({b.points} pts)</option>)}
+              </select>
+            </label>
           </div>
-          <div className="dt-dp-bar">Detachment Points: <b>{used}/{size.dp} DP</b> · pick as many as fit the DP{list.detachments.length > 1 && <> · the army's Force Disposition is the one marked <Icon name="leader" size={14} /> (tap a disposition to change it)</>}</div>
-          {subs && !sub && <div className="small muted">No {subs.label} selected: only generic Detachments are shown <button type="button" className="linkish" onClick={() => setPicker({ factionId: list.factionId })}>Select {subs.label}</button></div>}
+          <p className="dtp-foot">
+            {used} of {size.dp} Detachment Points used. Pick as many Detachments as fit.
+            {list.detachments.length > 1 && ' The army uses the Force Disposition of the first one; tap "Use its Force Disposition" to change it.'}
+            {subs && !sub && ` Only generic Detachments are shown until you choose a ${subs.label} (Faction, above).`}
+          </p>
           {dets.map((d, i) => {
             const on = list.detachments.includes(d.name);
-            const head = (i === 0 || dets[i - 1].subfaction !== d.subfaction) && dets.some((x) => x.subfaction);
-            const tint = armyColor(faction.id, d.subfaction);
+            const first = i === 0 || dets[i - 1].subfaction !== d.subfaction;
+            const last = i === dets.length - 1 || dets[i + 1].subfaction !== d.subfaction;
             const blocked = !on && !fits(d);
             const primary = on && list.detachments[0] === d.name;
             const open = openDet === d.name;
             const sec = (k: string) => openSecs.includes(`${d.name}:${k}`);
+            const toggle = () => setDets(on ? list.detachments.filter((n) => n !== d.name) : blocked ? [d.name] : [...list.detachments, d.name]);
             return (
               <Fragment key={d.id}>
-              {head && <div className="dt-group" style={{ ['--tint' as string]: tint }}>{groupName(d.subfaction)}</div>}
-              <div className={`dt-item ${on ? 'on' : ''} ${blocked ? 'blocked' : ''}`} style={{ ['--tint' as string]: tint }}>
-                <div className="dt-item-head">
-                  <div className="grow">
-                    <button type="button" className="dt-item-name" onClick={() => setOpenDet(open ? null : d.name)}>
-                      {d.name}{d.subfaction && !allowed(d) && <span className="ab-chip bad">{subTag(d.subfaction)}</span>}
-                    </button>
-                    <button type="button" className={`dt-disp ${primary && list.detachments.length > 1 ? 'primary' : ''}`} style={{ background: dispositionById(dispositionId(d.forceDisposition) ?? 'take-and-hold').color, color: '#fff' }} disabled={!on || primary || list.detachments.length < 2}
-                      onClick={() => setDets([d.name, ...list.detachments.filter((n) => n !== d.name)])}>
-                      {primary && list.detachments.length > 1 && <Icon name="leader" size={13} />}{d.forceDisposition}{blocked ? ` · over the DP (${Math.max(0, size.dp - used)} left): tick to switch to this one instead` : ''}
-                    </button>
-                  </div>
-                  <span className="dt-dp">{d.dp} DP</span>
-                  <button type="button" className={`dt-chev ${open ? 'up' : ''}`} aria-label="Details" onClick={() => setOpenDet(open ? null : d.name)}><Icon name="down" size={18} /></button>
-                  <button type="button" className={`dt-box ${on ? 'on' : ''}`} aria-label={on ? 'Selected' : 'Select'} onClick={() => setDets(on ? list.detachments.filter((n) => n !== d.name) : blocked ? [d.name] : [...list.detachments, d.name])}>{on && <Icon name="check" size={18} />}</button>
+              {first && dets.some((x) => x.subfaction) && <div className="dtp-head">{groupName(d.subfaction)}</div>}
+              <div className={`dtp-item ${first ? 'first' : ''} ${last ? 'last' : ''} ${on ? 'on' : ''}`}>
+                <div className="dtp-item-row">
+                  <button type="button" className="dtp-pick" role="checkbox" aria-checked={on} onClick={toggle}>
+                    <span className="dtp-check">{on && <Icon name="check" size={15} />}</span>
+                    <span className="dtp-text">
+                      <span className="dtp-name">{d.name}</span>
+                      <span className="dtp-meta">
+                        {d.dp} DP · {dispOf(d)}
+                        {d.subfaction && !allowed(d) && ` · ${subTag(d.subfaction)} only`}
+                        {blocked && ' · replaces your choice'}
+                      </span>
+                    </span>
+                  </button>
+                  <button type="button" className={`dtp-more ${open ? 'up' : ''}`} aria-label={`${d.name} rules`} aria-expanded={open} onClick={() => setOpenDet(open ? null : d.name)}><Icon name="next" size={16} /></button>
                 </div>
+                {on && list.detachments.length > 1 && (
+                  primary
+                    ? <div className="dtp-primary"><Icon name="leader" size={14} /> The army's Force Disposition</div>
+                    : <button type="button" className="dtp-primary linkish" onClick={() => setDets([d.name, ...list.detachments.filter((n) => n !== d.name)])}>Use its Force Disposition</button>
+                )}
                 {open && (
-                  <div className="dt-item-body">
+                  <div className="dtp-body">
                     <RuleCards rules={d.rules} names={ruleNames} />
-                    <div className="tiny">Force Disposition: <b>{d.forceDisposition}</b> · <span className={`det-auto ${DET_RULES[d.name]?.auto ?? 'none'}`}>{{ full: 'Fully automated', partial: 'Mostly automated', manual: 'Manual' }[DET_RULES[d.name]?.auto ?? 'manual'] ?? 'Read only'}</span></div>
+                    <div className="dtp-note">Force Disposition: {dispOf(d)} · {{ full: 'Runs by itself in a battle', partial: 'Mostly runs by itself', manual: 'You apply it yourself' }[DET_RULES[d.name]?.auto ?? 'manual'] ?? 'Read only'}</div>
                     <button type="button" className="dt-sub" onClick={() => toggleSec(`${d.name}:enh`)}>Enhancements ({d.enhancements.length})<span className={`dt-chev ${sec('enh') ? 'up' : ''}`}><Icon name="down" size={16} /></span></button>
                     {sec('enh') && <EnhTable enh={d.enhancements} names={ruleNames} />}
                     <button type="button" className="dt-sub" onClick={() => toggleSec(`${d.name}:strat`)}>Stratagems ({d.stratagems.length})<span className={`dt-chev ${sec('strat') ? 'up' : ''}`}><Icon name="down" size={16} /></span></button>
@@ -1779,8 +1795,10 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
       <header className="nav-head ab-nav">
         <button type="button" className="round-btn" aria-label="Back" onClick={() => (tab === 'detachment' ? setTab('list') : onDone())}><Icon name="back" size={20} /></button>
         <span className="nav-title">{tab === 'detachment' ? 'Army rules' : ''}</span>
-        {/* no ··· here: the gear on the army card opens the same menu (owner, 7 Dec 2026) */}
-        <span className="nav-spacer" />
+        {/* no ··· here (the gear on the army card opens that menu); the army's points stay in sight while the list scrolls (owner, 7 Dec 2026) */}
+        {tab === 'list' && faction
+          ? <span className={`ab-nav-pts num ${pts > size.points ? 'over' : ''}`} aria-label={`${pts} of ${size.points} points`}><b>{pts}</b> / {size.points}</span>
+          : <span className="nav-spacer" />}
       </header>
       {moreOpen && (
         <div className="ab-pop-backdrop" onClick={() => setMoreOpen(false)}>
@@ -1830,7 +1848,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
             </div>
           </>
         )}
-        {tab === 'list' && faction && <div className="ab-add-bar"><span className={`ab-bar-pts num ${pts > size.points ? 'over' : ''}`} aria-label={`${pts} of ${size.points} points`}><b>{pts}</b><span>/ {size.points}</span></span><button type="button" className="btn primary big wide" onClick={() => { setQ(''); setAdding('characters'); }}><Icon name="plus" size={20} /> Add a unit</button></div>}
+        {/* no bottom bar: units are added with the + of each section (owner, 7 Dec 2026) */}
         {!faction && <div className="ab-empty">Loading…</div>}
         {faction && (tab === 'list' ? listTab() : detachmentTab())}
       </div>

@@ -125,7 +125,7 @@ select option {
 .ph-passive, .ph-edge-passive { --ph: var(--ph-passive); }
 
 .rl-table { display: flex; flex-direction: column; }
-.dt-sec-body > .rl-table, .dt-item-body > .rl-table { padding: 0; }
+.dt-sec-body > .rl-table, .dtp-body > .rl-table { padding: 0; }
 .rl-seg { margin: 10px 12px 4px; overflow-x: auto; scrollbar-width: none; }
 .rl-seg button { flex: none; min-height: 36px; padding: 0 10px; font: 600 13px var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
 .rl-seg .rl-ph { color: inherit; }
@@ -234,8 +234,6 @@ select option {
 @keyframes reinf-edge { 0% { opacity: 0; } 15% { opacity: 1; } 35% { opacity: 0.55; } 55% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { @keyframes reinf-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } } }
 /* detachments grouped by Chapter: a coloured heading, and the same colour down each card's edge */
-.dt-group { margin-top: 10px; padding: 4px 0 4px 10px; border-left: 4px solid var(--tint, var(--accent)); font-family: var(--font-cond); font-weight: 700; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tint, var(--accent)); }
-.dt-item { border-left: 4px solid var(--tint, var(--line)); }
 
 /* a narrow top bar (a phone, or the PC side column): row one the two scores and the round, row two the tools */
 .game-top { container-type: inline-size; }

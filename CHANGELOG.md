@@ -6,7 +6,7 @@
 - Watching two bots: a close button next to Pause / Normal / Fast takes you home (the battle stays saved), and the
   battle menu's "Exit to home" always stays on screen instead of sitting under the browser bar.
 - Army builder: Add as Leader and Start embarked open as sheets from the bottom of the screen; Unit size stays a box
-  next to the button. "Over Limit" became "N pts over". The points total sits next to "Add a unit" and in the add sheet's title. Long army names end in
+  next to the button. "Over Limit" became "N pts over". The points total sits in the add sheet's title, pinned while you scroll. Long army names end in
   "..." instead of being cut. The "..." button is centred.
 - Datasheets are coloured and split into bands like a printed card (stat band, weapon table heads, section bars,
   keywords); the Damaged line reads "1-9 WOUNDS REMAINING" (it showed "1-1-9").
@@ -23,6 +23,10 @@
   brings it back. The red "VP over a limit do not count" line is gone (the totals already stop at the limits).
 - Army page: the gear on the army card opens the army's menu (Army rules, Share, Duplicate, Reset, Delete); the "..."
   button at the top is gone. Tap the Detachment's name to change it. "Detachment rules" is now "Army rules".
+- Army page: no bottom bar any more; each section's + adds a unit. The army's points sit at the top right and stay
+  there while you scroll.
+- Change Detachment is an iPhone-style list: Faction and Battle size rows, the points used in a grey line, then each
+  Detachment with a round tick, its DP and Force Disposition in grey, and a > for its rules (no coloured boxes).
 - Add a unit: no more pop-up text after each change; the + of the unit you add pops and the points jump.
   The points stay at the top of the add sheet while you scroll.
 - Home: the page is titled with the logo and "Warhammer Warband" instead of "Armies".
