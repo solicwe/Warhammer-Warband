@@ -227,6 +227,12 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   "Reconnaissance" spilled out of the Force Disposition `.seg`: `mobile.css` forces `min-width: 44px !important` on
   every `.seg button`, which beats `min-width: min-content`; the fix needs its own `!important`. Measure each button's
   scrollWidth - clientWidth at 390, 360 and 320 px with the three choices (presets have two: set three detachments).
+  Motion (end of skins.css, owner wants it "smooth like an iPhone"): entrance animations use fill mode `backwards`,
+  never `both`. A page fade held with `both` kept a stacking context on `.tt2-main`, and the Tabletop sheet inside it
+  went under `.tt2-nav`: the Discard row could not be tapped (`elementFromPoint` at the row gave `tt2-nav`). The
+  Tabletop / Lab `Sheet` (`rows.tsx`) is now portaled into `.app.tt2`, outside the scroller, so nothing inside the
+  page can trap it (likely the owner's "Discard does nothing" on iPhone; inferred, owner to confirm). After a CSS
+  change to a page, check a sheet row with `elementFromPoint`, not only a screenshot.
 - Feature audit after a redesign (6 Dec 2026, owner: "is any old feature missing a button?"): extract the old
   `src/ui` with `git archive <merge-base> src/ui` into the scratchpad (never under `src/`: tsc and vitest pick it up),
   list every `aria-label` and button text there, and grep each in the new `src/ui`. Of 59 hits only "Show every tip
