@@ -13,8 +13,8 @@ import { Die } from './RollOverlay';
 import { play } from './sfx';
 import type { Army } from './library';
 import {
-  END_OF_BATTLE, addEntry, adjustCp, cardTotal, cpOf, discardCard, drawCard, dropCard, loadMatch, newMatch, nextRound, patchPlayer, pickCard,
-  prevRound, primaryRows, removeEntry, removeLast, saveMatch, secondaryOpts, startBattle, tally, winner, SECONDARY_SCORING,
+  END_OF_BATTLE, addEntry, adjustCp, cardTotal, cpOf, discardCard, drawCard, dropCard, loadMatch, newMatch, isStarted, nextStep, patchPlayer, pickCard,
+  prevStep, showPlayer, turnPlayer, primaryRows, removeEntry, removeLast, saveMatch, secondaryOpts, startBattle, tally, winner, SECONDARY_SCORING,
   type Match, type PlayerIdx, type PrimaryRow, type SecMode, type Stage,
 } from './tabletop/model';
 
@@ -66,14 +66,14 @@ export function TabletopScreen({ index, onBack }: Props) {
   const goStage = (s: Stage) => set((x) => ({ ...x, stage: s }));
   const next = () => {
     play('tick');
-    if (inSetup) { if (m.stage === 'rolloffs') set(startBattle); else goStage(SETUP[setupIdx + 1]); }
-    else set(nextRound);
+    if (inSetup) { if (m.stage === 'rolloffs') set((x) => (isStarted(x) ? { ...x, stage: x.round >= END_OF_BATTLE ? 'result' : 'round' } : startBattle(x))); else goStage(SETUP[setupIdx + 1]); }
+    else set(nextStep);
   };
   const back = () => {
     play('tick');
     if (inSetup) { if (setupIdx > 0) goStage(SETUP[setupIdx - 1]); else onBack(); }
-    else if (m.stage === 'round' && m.round === 1) goStage('rolloffs');
-    else set(prevRound);
+    else if (m.stage === 'round' && m.round === 1 && m.turn === 0) goStage('rolloffs');
+    else set(prevStep);
   };
 
   const canNext = m.stage === 'rolloffs' ? m.attacker !== null && m.first !== null
@@ -81,10 +81,12 @@ export function TabletopScreen({ index, onBack }: Props) {
       : true;
 
   const title = inSetup ? SETUP_TITLE[m.stage] : m.stage === 'result' ? 'Result' : `Round ${m.round} of 5`;
-  const navNext = inSetup ? (m.stage === 'rolloffs' ? 'Start round 1' : SETUP_TITLE[SETUP[setupIdx + 1]])
-    : m.stage === 'result' ? '' : m.round >= 5 ? 'Result' : `Round ${m.round + 1}`;
+  const who = (t: 0 | 1) => names[(m.first ?? 0) === (t === 0 ? 0 : 1) ? 0 : 1];
+  const turnName = (r: number, t: 0 | 1) => `${who(t)}, round ${r}`;
+  const navNext = inSetup ? (m.stage === 'rolloffs' ? (isStarted(m) ? 'Back to the battle' : 'Start round 1') : SETUP_TITLE[SETUP[setupIdx + 1]])
+    : m.stage === 'result' ? '' : m.turn === 0 ? `${who(1)}'s turn` : m.round >= 5 ? 'Result' : `Round ${m.round + 1}`;
   const navBack = inSetup ? (setupIdx > 0 ? SETUP_TITLE[SETUP[setupIdx - 1]] : 'Home')
-    : m.stage === 'result' ? 'Round 5' : m.round > 1 ? `Round ${m.round - 1}` : 'Roll Offs';
+    : m.stage === 'result' ? turnName(5, 1) : m.turn === 1 ? `${who(0)}'s turn` : m.round > 1 ? turnName(m.round - 1, 1) : 'Roll Offs';
 
   const finish = () => {
     const l = layout;
@@ -317,12 +319,13 @@ function Dice({ a, b, names }: { a: number; b: number; names: string[] }) {
 // ---------- the round page: compact rows, the way a phone score sheet reads ----------
 
 function RoundPage({ m, set, names }: { m: Match; set: SetFn; names: string[] }) {
-  const [shown, setShown] = useState<PlayerIdx>(0);
+  // the tabs and the Next / Back buttons are one thing: the turn (owner, 7 Dec 2026)
+  const shown = turnPlayer(m);
   return (
     <>
       <div className="tt2-tabs" role="tablist">
         {([0, 1] as PlayerIdx[]).map((p) => (
-          <button key={p} role="tab" aria-selected={shown === p} className={`s${p} ${shown === p ? 'on' : ''}`} onClick={() => setShown(p)}>
+          <button key={p} role="tab" aria-selected={shown === p} className={`s${p} ${shown === p ? 'on' : ''}`} onClick={() => set((x) => showPlayer(x, p))}>
             <span>{names[p]}</span><b>{tally(m, p).total} VP</b>
           </button>
         ))}

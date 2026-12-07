@@ -56,6 +56,8 @@ export interface Match {
   cp: [TtCp, TtCp];
   nextId: number;
   saved: boolean;
+  /** round 1 has begun: going back to a setup page and forward again resumes it instead of dealing again */
+  started?: boolean;
   updatedAt: number;
   /** each player's cards as they stood at the end of a round, before the scored ones were discarded: going back restores them */
   cardsAt?: Record<number, [TtCards, TtCards]>;
@@ -333,8 +335,29 @@ export function startBattle(m: Match): Match {
     ? { ...x, active: [...x.fixed], deck: [], discarded: [] }
     : { ...x, deck: shuffled(MISSIONS.secondaries.map((s) => s.id)), active: [], discarded: [] });
   const players: [TtPlayer, TtPlayer] = [deal(m.players[0]), deal(m.players[1])];
-  return touch({ ...m, players, stage: 'round', round: 1, turn: 0, entries: [], nextId: 1 });
+  return touch({ ...m, players, stage: 'round', round: 1, turn: 0, entries: [], nextId: 1, started: true });
 }
+
+/** Has the battle begun (a saved match from before the flag counts by what it holds). */
+export const isStarted = (m: Match): boolean => !!m.started || m.entries.length > 0 || m.round > 1 || m.stage === 'result';
+
+/** The player whose turn it is: turn 0 is the one who goes first. */
+export const turnPlayer = (m: Match): PlayerIdx => ((m.first ?? 0) === 0) === (m.turn === 0) ? 0 : 1;
+
+/** The next step of the battle: the other player's turn in the same round, and only after both have played the next round (owner, 7 Dec 2026). */
+export function nextStep(m: Match): Match {
+  if (m.turn === 0 && m.round < END_OF_BATTLE) return touch({ ...m, turn: 1 });
+  return nextRound(m);
+}
+
+/** One step back: the first player's turn of the same round, then the second player's turn of the round before. */
+export function prevStep(m: Match): Match {
+  if (m.stage !== 'result' && m.turn === 1) return touch({ ...m, turn: 0 });
+  return prevRound(m);
+}
+
+/** Show a player's turn (the tabs of the round page): the same state the Next and Back buttons move. */
+export const showPlayer = (m: Match, p: PlayerIdx): Match => touch({ ...m, turn: (m.first ?? 0) === p ? 0 : 1 });
 
 const cardsOf = (x: TtPlayer): TtCards => ({ deck: x.deck, active: x.active, discarded: x.discarded });
 
@@ -353,11 +376,11 @@ export function nextRound(m: Match): Match {
 }
 
 export function prevRound(m: Match): Match {
-  if (m.stage === 'result') return touch({ ...m, stage: 'round', round: 5, turn: 0 });
+  if (m.stage === 'result') return touch({ ...m, stage: 'round', round: 5, turn: 1 });
   if (m.round <= 1) return m;
   const round = m.round - 1, was = m.cardsAt?.[round];
   const players = was ? [{ ...m.players[0], ...was[0] }, { ...m.players[1], ...was[1] }] as [TtPlayer, TtPlayer] : m.players;
-  return touch({ ...m, players, round, turn: 0 });
+  return touch({ ...m, players, round, turn: 1 });
 }
 
 export const winner = (m: Match): PlayerIdx | null => {

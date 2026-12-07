@@ -22,6 +22,8 @@ export type LabMode = 'shoot' | 'charge' | 'both';
 export interface LabFire {
   /** ranged weapons that do not fire in the test (by weapon name) */
   off?: string[];
+  /** a unit that is not a Monster or Vehicle fires either its pistols or its other guns (24.07): true = the pistols, else the other guns */
+  pistols?: boolean;
   /** the melee weapon the unit fights with (a model fights with one; 04.01), by weapon name; else the best for the target */
   melee?: string;
   /** the unit does not attack: it stays on the table for its Auras and abilities (a Psyker next to Sekhetar Robots) */
@@ -75,7 +77,7 @@ export interface LabInput {
   trials: number;
 }
 
-export interface LabWeaponResult { name: string; avgPct: number; avgKilled: number }
+export interface LabWeaponResult { name: string; avgPct: number; avgKilled: number; /** the datasheet that carries it (a Leader or the squad), when known */ owner?: string }
 export interface LabAttackerResult { name: string; army: string; copies: number; avgPct: number; avgKilled: number; weapons: LabWeaponResult[] }
 export interface LabResult {
   trials: number;
@@ -135,7 +137,7 @@ export function attackerList(list: ArmyList, picks: { uid: string; copies: numbe
   return { list: { ...list, units, name: list.name || 'Attackers' }, roots };
 }
 
-export interface LabWeapon { name: string; melee: boolean; /** how many models of the unit carry it */ models: number; profiles: { name: string; stats: string }[] }
+export interface LabWeapon { name: string; melee: boolean; /** a [CLOSE-QUARTERS] (pistol) ranged weapon */ pistol: boolean; /** carried by a Monster or Vehicle, which fires pistols and guns together */ mv: boolean; /** the datasheet of the models that carry it */ owner: string; /** how many models of the unit carry it */ models: number; profiles: { name: string; stats: string }[] }
 const stats = (p: WeaponProfileData) => `${p.range === 'Melee' || p.range === null ? '' : `${p.range}" `}A${p.A} ${p.skill ? `${p.skill}+ ` : ''}S${p.S ?? '-'} AP${p.AP} D${p.D}${p.abilities.length ? ` · ${p.abilities.join(', ')}` : ''}`;
 /** The weapons a unit of the roster (with whoever is joined to it) brings, as the game would give them to its models: what the test may turn off. */
 export function unitWeapons(list: ArmyList, faction: FactionData, uid: string): LabWeapon[] {
@@ -145,7 +147,7 @@ export function unitWeapons(list: ArmyList, faction: FactionData, uid: string): 
   for (const m of u?.models ?? []) {
     const melee = new Set(meleeWeapons(m).map((w) => w.name));
     for (const w of m.weapons) {
-      const row = out.get(w.name) ?? { name: w.name, melee: melee.has(w.name), models: 0, profiles: w.profiles.map((p) => ({ name: p.name, stats: stats(p) })) };
+      const row = out.get(w.name) ?? { name: w.name, melee: melee.has(w.name), pistol: w.profiles.some((p) => /close-quarters/i.test(p.abilities.join(' '))), mv: (m.keywords ?? []).some((k) => k === 'MONSTER' || k === 'VEHICLE'), owner: m.source, models: 0, profiles: w.profiles.map((p) => ({ name: p.name, stats: stats(p) })) };
       row.models++;
       out.set(w.name, row);
     }
@@ -389,7 +391,7 @@ export function playTrial(base: LabBase, mode: LabMode, seed: number): TrialResu
         if (kind === 'shoot') {
           // selected without the bot's own ability presses: only the abilities ticked in the lab are used (pressAbilities above)
           unitSelected(s, u, 'shoot');
-          const opt = { mode: 'normal' as const, skipWeapons: a.fire?.off, profile: a.fire?.profile };
+          const opt = { mode: 'normal' as const, skipWeapons: a.fire?.off, profile: a.fire?.profile, useCloseQuarters: a.fire?.pistols };
           // the attack is played step by step so each weapon's share can be written down (autoShoot would roll it all at once)
           if (!startShoot(s, u.id, base.targetId, opt)) return;
           resolveTracked(s, () => T(gi), weapons[idx]);
@@ -430,7 +432,9 @@ export function summarize(input: LabInput, base: LabBase, runs: TrialResult[]): 
     const avgPct = (100 * runs.reduce((acc, r) => acc + r.lost[i], 0)) / n / W;
     const avgKilled = runs.reduce((acc, r) => acc + r.killedBy[i], 0) / n;
     const names = [...new Set(runs.flatMap((r) => Object.keys(r.weapons[i])))];
-    const weapons = names.map((name) => ({ name, avgPct: (100 * runs.reduce((acc, r) => acc + (r.weapons[i][name]?.lost ?? 0), 0)) / n / W, avgKilled: runs.reduce((acc, r) => acc + (r.weapons[i][name]?.killed ?? 0), 0) / n }));
+    const carried = new Map<string, string>();
+    for (const m of unitById(base.groups.find((g) => g.attackers.includes(a))!.s, a.id).models) for (const w of m.weapons) if (!carried.has(w.name)) carried.set(w.name, m.source);
+    const weapons = names.map((name) => ({ name, owner: carried.get(name) ?? carried.get(name.replace(/ \(.*\)$/, '')), avgPct: (100 * runs.reduce((acc, r) => acc + (r.weapons[i][name]?.lost ?? 0), 0)) / n / W, avgKilled: runs.reduce((acc, r) => acc + (r.weapons[i][name]?.killed ?? 0), 0) / n }));
     const existing = perAttacker.find((x) => x.name === a.name && x.army === a.army);
     if (existing) {
       existing.copies++; existing.avgPct += avgPct; existing.avgKilled += avgKilled;
