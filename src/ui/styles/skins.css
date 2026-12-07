@@ -1063,3 +1063,25 @@ button.dtp-primary { color: var(--accent); cursor: pointer; }
   :root[data-skin] .st-row .tb-tool:disabled { color: var(--text-3); }
   :root[data-skin] .st-row .tb-lbl { font: 500 13px var(--font-ui); color: inherit; }
 }
+
+/* The Primary / Secondary Mission reveal: a sheet from the bottom with a flat card for each player, not parchment cards that flip
+   (owner, 7 Dec 2026: "the old-style pages in play: the missions") */
+:root[data-skin] .ro-backdrop:has(.sec-draw) { place-items: end stretch; padding: 0; }
+:root[data-skin] .ro-card.sec-draw { width: 100%; max-width: none; max-height: 88vh; overflow-y: auto; align-items: stretch; gap: 12px; padding: 22px 16px calc(18px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 22px 22px 0 0; background: var(--surface); color: var(--text); animation: ios-sheet 0.44s var(--ease-ios) backwards; }
+:root[data-skin] .sec-draw .ro-title { text-align: left; text-transform: none; letter-spacing: 0; font: 700 20px var(--font-ui); color: var(--text); }
+:root[data-skin] .sec-draw .sec-hand { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 10px; width: 100%; }
+:root[data-skin] .sec-draw .sec-card, :root[data-skin] .sec-draw .sec-card.up, :root[data-skin] .sec-draw .prim-hand .sec-card.prim-card { position: static; width: 100%; height: auto; animation: sk-card-in 0.4s var(--ease-ios) backwards; }
+:root[data-skin] .sec-draw .sec-back { display: none; }
+:root[data-skin] .sec-draw .sec-face { position: static; inset: auto; border-radius: 14px; }
+:root[data-skin] .sec-draw .sec-card .sec-front, :root[data-skin] .sec-draw .sec-card.up .sec-front { visibility: visible; animation: none; gap: 6px; padding: 14px; border: 0; background: var(--surface-2); color: var(--text); --text-2: var(--text-2); }
+:root[data-skin] .sec-draw .sec-name { padding: 0; border: 0; text-transform: none; letter-spacing: 0; font: 600 17px/1.3 var(--font-ui); }
+:root[data-skin] .sec-draw .sec-card-header { border: 0; padding: 0; }
+:root[data-skin] .sec-draw .sec-when { text-transform: none; letter-spacing: 0; font: 400 13px/1.3 var(--font-ui); color: var(--text-2); }
+:root[data-skin] .sec-draw .sec-text { max-height: none; overflow: visible; font: 400 15px/1.4 var(--font-ui); }
+:root[data-skin] .sec-draw .prim-who { text-transform: none; letter-spacing: 0; font: 600 13px var(--font-ui); color: var(--text-2); }
+:root[data-skin] .sec-draw .prim-who.p0 { color: var(--p0); }
+:root[data-skin] .sec-draw .prim-who.p1 { color: var(--p1); }
+:root[data-skin] .sec-draw .prim-rule, :root[data-skin] .sec-draw .prim-hand .prim-rule { padding: 8px 0 0; margin: 0; border: 0; border-top: 1px solid var(--line); }
+:root[data-skin] .sec-draw .disp-chip { border-radius: 999px; font: 600 13px var(--font-ui); text-transform: none; letter-spacing: 0; padding: 3px 10px; }
+:root[data-skin] .sec-draw .ro-hint { text-align: center; color: var(--text-3); }
+@keyframes sk-card-in { from { opacity: 0; transform: translateY(14px); } }

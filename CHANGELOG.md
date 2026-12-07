@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Battle: the Primary and Secondary Mission shown at the start (and when cards are drawn) is a sheet from the bottom with a
+  flat card for each player, in the app's colours, instead of parchment cards that flip.
 - Battle (phone): CP, Mission, Undo and More are a row inside the sheet, always on screen, instead of a bar fixed under it
   (on some phones it was not drawn, leaving an empty block and no way to see the Mission or the Command points).
 - Army page: the page follows your finger when you swipe to Army rules (and back), fading a little, and springs back if you let go early; the new page slides in further.
