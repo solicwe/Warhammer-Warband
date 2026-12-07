@@ -499,6 +499,8 @@ function UnitEditor({ list, faction, root, armyId, edits, onEdits, weapons, onCl
   return (
     <Sheet title={root.datasheet} onClose={onClose}>
       {weapons && <WeaponPicker list={list} faction={faction} root={root} w={weapons} />}
+      {/* the target never attacks itself, so it has no weapons to pick: say so (an empty sheet looked broken, owner 7 Dec 2026) */}
+      {!weapons && <p className="tt2-note">This unit is the target, so it does not attack. Choose another target to pick its weapons{enhancements.length ? '; an Enhancement still counts for its defence' : ''}.</p>}
       {enhancements.length > 0 && (
         <details className="lab-det" open={!weapons}><summary>Enhancement for this test</summary>
           {enhancements.map(({ e, sheet, enh }) => (
