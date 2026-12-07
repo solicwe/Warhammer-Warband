@@ -5,8 +5,8 @@
 - Army emblems show each army's own colour everywhere, also in the Select Faction list (they were all blue there).
 - Watching two bots: a close button next to Pause / Normal / Fast takes you home (the battle stays saved), and the
   battle menu's "Exit to home" always stays on screen instead of sitting under the browser bar.
-- Army builder: Add as Leader, Start embarked and Unit size open as sheets from the bottom of the screen; "Over Limit"
-  became "N pts over". The points total sits next to "Add a unit" and in the add sheet's title. Long army names end in
+- Army builder: Add as Leader and Start embarked open as sheets from the bottom of the screen; Unit size stays a box
+  next to the button. "Over Limit" became "N pts over". The points total sits next to "Add a unit" and in the add sheet's title. Long army names end in
   "..." instead of being cut. The "..." button is centred.
 - Datasheets are coloured and split into bands like a printed card (stat band, weapon table heads, section bars,
   keywords); the Damaged line reads "1-9 WOUNDS REMAINING" (it showed "1-1-9").
