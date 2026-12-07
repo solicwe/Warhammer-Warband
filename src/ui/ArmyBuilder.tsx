@@ -1827,18 +1827,18 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
               <span className={`ab-hero-pts ${pts > size.points ? 'over' : ''}`}><b className="num">{pts}</b> / {size.points} pts</span>
               {visibleSubPoints.map((sp) => <span key={sp.id} className={`ab-hero-sub ${sp.over ? 'over' : ''}`}>{sp.label}: <b>{sp.spent}</b>/{sp.cap} {sp.unit ?? 'pts'}</span>)}
             </div>
+            {/* all the rules behind one button of its own, as the old Detachment tab (owner, 7 Dec 2026) */}
+            {faction && (
+              <button type="button" className="ab-det-rules" onClick={() => setTab('detachment')}>
+                <Icon name="info" size={22} /><span>Detachment and army rules</span><span className="chev" aria-hidden="true" />
+              </button>
+            )}
             <div className="list-group ab-det-card">
               <button type="button" className="ab-det-line" onClick={() => faction && faction.detachments.length > 0 && setDetPicker(true)} aria-label="Change Detachment">
                 <span className="row-text"><span>Detachment</span><b>{list.detachments.join(' + ') || 'No Detachment selected'}</b></span>
                 {chosenDets.length > 0 && <span className="set-value num">{chosenDets.reduce((x, d) => x + d.dp, 0)} DP</span>}
                 <span className="chev" aria-hidden="true" />
               </button>
-              {/* the rule text in one tap, not only from the ... menu (owner, 7 Dec 2026) */}
-              {chosenDets.length > 0 && (
-                <button type="button" className="ab-det-rules" onClick={() => setTab('detachment')}>
-                  <Icon name="info" size={20} /><span>Detachment and army rules</span><span className="chev" aria-hidden="true" />
-                </button>
-              )}
               {faction && chosenDets.length > 0 && (() => {
                 const opts = listDispositionOptions(list, faction);
                 const cur = listDisposition(list, faction);

@@ -12,8 +12,12 @@
   keywords); the Damaged line reads "1-9 WOUNDS REMAINING" (it showed "1-1-9").
 - Army page: the top card is one compact row (emblem, name, faction and battle size, points), so the list starts
   higher on the screen.
-- Army page: a "Detachment and army rules" button under the Detachment (it was only in the ... menu). The Force
-  Disposition buttons no longer cut "Reconnaissance" off on a phone.
+- Army page: a "Detachment and army rules" button of its own above the Detachment (it was only in the ... menu).
+  The Force Disposition buttons no longer cut "Reconnaissance" off on a phone.
+- Motion in the iPhone style: sheets slide up from the bottom, menus grow out of their button, a pressed row or
+  button dips a little, and a new page fades in.
+- Tabletop: the mission sheets (Select, Discard) are drawn above the bottom bar on every phone; on an iPhone a tap on
+  a card to discard could land on the bar instead.
 - Tabletop: each player picks a faction by its emblem instead of a plain list.
 - Tabletop: a Tactical mission that scored is discarded by itself when you go to the next round; going back a round
   brings it back. The red "VP over a limit do not count" line is gone (the totals already stop at the limits).

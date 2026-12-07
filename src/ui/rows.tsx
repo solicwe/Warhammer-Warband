@@ -1,4 +1,5 @@
 // The flat rows of the Tabletop companion and the Damage Lab: dashed groups, tick rows, segmented choices (styles: `.tt2-*` in styles/tabletop.css).
+import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
 
 export function Group({ label, right, children }: { label: string; right?: React.ReactNode; children: React.ReactNode }) {
@@ -43,7 +44,10 @@ export function Stepper({ label, value, onChange }: { label: string; value: numb
 }
 
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  return (
+  // drawn in the screen's root, not inside the scrolling page: there iOS Safari could keep it under the bottom nav,
+  // so a row in it could not be tapped (the owner's "Discard does nothing", 7 Dec 2026)
+  const host = typeof document !== 'undefined' ? document.querySelector('.app.tt2') : null;
+  const sheet = (
     <div className="tt2-sheet-back" onClick={onClose} role="dialog" aria-modal="true" aria-label={title}>
       <div className="tt2-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="tt2-sheet-head"><b>{title}</b><button className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="close" size={20} /></button></div>
@@ -51,4 +55,5 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       </div>
     </div>
   );
+  return host ? createPortal(sheet, host) : sheet;
 }
