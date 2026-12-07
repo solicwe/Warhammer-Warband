@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Army page: the page follows your finger when you swipe to Army rules (and back), fading a little, and springs back if you let go early; the new page slides in further.
 - Watching bots: the CP / Mission / Undo / More tools stay at the bottom while a unit shoots (they were hidden, leaving
   an empty block under the speed buttons).
 - Army builder: borders and picture frames take the army's colour instead of grey. Change Detachment: each

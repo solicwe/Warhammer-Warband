@@ -1015,8 +1015,8 @@ button.dtp-primary { color: var(--accent); cursor: pointer; }
 :root[data-skin] .ab-body.from-right { animation: ab-from-right 0.32s var(--ease-ios) backwards; }
 :root[data-skin] .ab-body.from-left { animation: ab-from-left 0.32s var(--ease-ios) backwards; }
 :root[data-skin] :is(.dtp-body, .ab-inline, .lab-act-text, .rl-table) { animation: ab-drop 0.24s var(--ease-ios) backwards; }
-@keyframes ab-from-right { from { opacity: 0; transform: translateX(48px); } }
-@keyframes ab-from-left { from { opacity: 0; transform: translateX(-48px); } }
+@keyframes ab-from-right { from { opacity: 0; transform: translateX(72px); } }
+@keyframes ab-from-left { from { opacity: 0; transform: translateX(-72px); } }
 @keyframes ab-drop { from { opacity: 0; transform: translateY(-6px); } }
 
 /* Add a unit, iPhone style (owner, 7 Dec 2026: "still the old look"): pills for the sections, a grey search field, the

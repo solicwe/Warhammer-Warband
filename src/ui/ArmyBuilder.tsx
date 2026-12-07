@@ -490,13 +490,31 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
     const el = e.target as HTMLElement;
     swipe.current = t.clientX < 24 || el.closest('input, select, textarea, .ab-section-tabs, .chips, .seg') ? null : { x: t.clientX, y: t.clientY };
   };
+  // the page follows the finger while it is held (owner, 7 Dec 2026: "smooth, with animation"), and springs back if it is let go early
+  const dragBody = (e: React.TouchEvent, dx: number | null) => {
+    const el = e.currentTarget as HTMLElement;
+    if (dx === null) { el.style.transition = 'transform 0.28s var(--ease-ios), opacity 0.28s var(--ease-ios)'; el.style.transform = ''; el.style.opacity = ''; return; }
+    el.style.transition = 'none';
+    el.style.transform = `translateX(${dx}px)`;
+    el.style.opacity = String(1 - Math.min(0.5, Math.abs(dx) / 500));
+  };
+  const onSwipeMove = (e: React.TouchEvent) => {
+    const st = swipe.current;
+    if (!st) return;
+    const dx = e.touches[0].clientX - st.x, dy = e.touches[0].clientY - st.y;
+    // only toward the other page, and only once the move is clearly sideways
+    if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.5 || (dx < 0) !== (tab === 'list')) return;
+    dragBody(e, dx * 0.85);
+  };
   const onSwipeEnd = (e: React.TouchEvent) => {
     const st = swipe.current; swipe.current = null;
     if (!st || e.changedTouches.length === 0) return;
     const dx = e.changedTouches[0].clientX - st.x, dy = e.changedTouches[0].clientY - st.y;
-    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
-    if (dx < 0 && tab === 'list') goTab('detachment');
-    else if (dx > 0 && tab === 'detachment') goTab('list');
+    const go = Math.abs(dx) >= 70 && Math.abs(dx) >= Math.abs(dy) * 2 && (dx < 0) === (tab === 'list');
+    if (!go) { dragBody(e, null); return; }
+    const el = e.currentTarget as HTMLElement;
+    el.style.transition = 'none'; el.style.transform = ''; el.style.opacity = ''; // the new page slides in by its own animation
+    goTab(tab === 'list' ? 'detachment' : 'list');
   };
   const [adding, setAdding] = useState<Section | null>(null);
   const [q, setQ] = useState('');
@@ -1853,7 +1871,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
           </div>
         </div>
       )}
-      <div key={tab} className={`ab-body ${slide}`} onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
+      <div key={tab} className={`ab-body ${slide}`} onTouchStart={onSwipeStart} onTouchMove={onSwipeMove} onTouchEnd={onSwipeEnd} onTouchCancel={(e) => { swipe.current = null; dragBody(e, null); }}>
         {tab === 'list' && (
           <>
             <div className="ab-hero">
