@@ -45,7 +45,8 @@ export function TabletopScreen({ index, onBack }: Props) {
   useEffect(() => { saveMatch(m); }, [m]);
   const set = (f: (x: Match) => Match) => setM((x) => f(x));
 
-  const factions = useMemo(() => (index?.factions?.length ? index.factions.map((f) => ({ id: f.id, name: f.name, group: f.group })) : DEFAULT_FACTIONS), [index]);
+  // only real armies, as the army builder's list: not Unbound Adversaries (no units) or Adeptus Titanicus (allies only)
+  const factions = useMemo(() => (index?.factions?.length ? index.factions.filter((f) => f.datasheets > 0 && f.detachments > 0).map((f) => ({ id: f.id, name: f.name, group: f.group })) : DEFAULT_FACTIONS), [index]);
   const t0 = tally(m, 0), t1 = tally(m, 1);
   const names = [m.players[0].name || 'Player 1', m.players[1].name || 'Player 2'];
 
