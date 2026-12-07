@@ -149,6 +149,11 @@ export function shootPanel(g: Battle) {
             const inv = dm ? effectiveInSv(s, T, dm, true, false, modeUnit) : null;
             const pools = res && !res.error ? res.pools : [];
             const names = mode.overwatch ? [...new Set(pools.map((p) => p.weapon))] : remaining;
+            const owners = (wn: string) => { // whose weapon: the datasheet of the models carrying it, shown when the unit has more than one (a Leader and its squad)
+              const all = new Set(alive(modeUnit).map((x) => x.source));
+              if (all.size < 2) return '';
+              return [...new Set(alive(modeUnit).filter((x) => x.weapons?.some((w) => w.name === wn)).map((x) => x.source))].join(' + ');
+            };
             return (
               <div className="wpn-sheet">
                 <div className="sheet-head">
@@ -189,6 +194,7 @@ export function shootPanel(g: Battle) {
                             ? <button type="button" className={`switch ${off ? '' : 'on'}`} role="switch" aria-checked={!off} aria-label={n} onClick={() => setModeRaw({ ...mode, skip: off ? (mode.skip ?? []).filter((x) => x !== n) : [...(mode.skip ?? []), n] })}><i /></button>
                             : <span className={`wpn-dot ${can && p ? 'on' : ''}`} aria-hidden="true" />}
                           <span className="grow wpn-name"><b>{n}{models ? <small> x{models}</small> : null}</b>
+                            {owners(n) && <small className="wpn-own">{owners(n)}</small>}
                             <span>{!can ? (cqWeapons.has(n) ? 'Pistol, not with the other weapons' : 'Not in this fire mode') : off ? 'Not firing' : p ? attacksText(ps).replace(/^A (.*)$/, '$1 attacks') + (!mode.useCQ && cqWeapons.has(n) ? ', models with no other gun' : '') : 'Out of range or sight'}</span></span>
                         </div>
                         {w && can && !off && (
