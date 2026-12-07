@@ -487,7 +487,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
   const [resetArmed, setResetArmed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false); // the gear's menu (it was a ··· button in the header)
   const gearRef = useRef<HTMLButtonElement>(null);
-  // the unit just added: its + turns into a tick and the points jump, in place of the old toast (owner, 7 Dec 2026)
+  // the unit just added: its + pops and the points jump, in place of the old toast (owner, 7 Dec 2026)
   const [added, setAdded] = useState<{ name: string; n: number } | null>(null);
   const [delArmed, setDelArmed] = useState(false);
   const [panelCollapse, setPanelCollapse] = useState<{ [uid: string]: { sheet?: boolean; enh?: boolean; wargear?: boolean } }>({});
@@ -1044,7 +1044,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDuplicate, 
                       } else {
                         addUnit(d);
                       }
-                    }}>{added?.name === d.name ? <Icon name="check" size={16} /> : '+'}</button>
+                    }}>+</button>
                 </div>,
                 // the datasheet opens under its row, like in the list
                 open && (

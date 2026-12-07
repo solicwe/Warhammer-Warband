@@ -23,7 +23,7 @@
   brings it back. The red "VP over a limit do not count" line is gone (the totals already stop at the limits).
 - Army page: the gear on the army card opens the army's menu (Army rules, Share, Duplicate, Reset, Delete); the "..."
   button at the top is gone. Tap the Detachment's name to change it. "Detachment rules" is now "Army rules".
-- Add a unit: no more pop-up text after each change; the + of the unit you add turns into a tick and the points jump.
+- Add a unit: no more pop-up text after each change; the + of the unit you add pops and the points jump.
   The points stay at the top of the add sheet while you scroll.
 - Home: the page is titled with the logo and "Warhammer Warband" instead of "Armies".
 - Settings (and every page under the tab bar) scrolls again on a phone.

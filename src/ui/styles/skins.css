@@ -965,7 +965,7 @@
   transform: scale(0.97); opacity: 0.75; transition-duration: 0.06s;
 }
 
-/* Add a unit: the + of the unit just added pops into a tick and the points in the title jump (owner, 7 Dec 2026:
+/* Add a unit: the + of the unit just added pops (no tick: owner, 7 Dec 2026) and the points in the title jump (owner, 7 Dec 2026:
    "show that the tap worked"); the title stays pinned while the list scrolls */
 .ab-add-head { position: sticky; top: -22px; z-index: 2; margin: -22px -16px 0; padding: 22px 16px 8px; background: var(--surface); }
 :root[data-skin] .ab-add.just-added { background: var(--accent); color: var(--on-fill); animation: ab-added 0.5s var(--ease-ios-spring); }
