@@ -7,8 +7,6 @@
 .emb-ring { fill: var(--thumb); stroke: var(--line-2); }
 .ab-title { width: 100%; min-height: 0; text-overflow: ellipsis; border: none; border-bottom: 1px dashed transparent; border-radius: 0; background: transparent; padding: 0; margin: 0; color: var(--text); font: 600 22px/1.2 var(--font-cond); letter-spacing: 0.02em; }
 .ab-title:focus { outline: none; border-bottom-color: var(--text-3); }
-.ab-disp { font-size: 13px; color: var(--text-2); }
-.ab-disp-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 2px; }
 .ab-errors { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 6px; background: var(--bad-soft); color: var(--bad); font-size: 14px; flex: none; }
 
 /* sections: one framed list each, rows divided by hairlines */
@@ -333,12 +331,9 @@
 .dt-emblem { position: relative; display: block; flex: none; cursor: pointer; }
 .dt-emblem-cam { position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); color: var(--text); border: 1px solid var(--line-2); display: grid; place-items: center; }
 .dt-top-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.dt-name { text-align: left; }
 .dt-faction { font-size: 13px; color: var(--text-2); }
 .dt-top-text .dt-faction.linkish { display: block; color: var(--accent); font-weight: 600; text-align: left; }
 .dt-det { font: 600 17px var(--font-cond); letter-spacing: 0.02em; }
-.dt-gear { flex: none; border: none; background: transparent; color: var(--text-2); padding: 8px; border-radius: 6px; cursor: pointer; }
-.dt-gear:hover { color: var(--text); background: var(--surface-2); }
 .dt-sec { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex: none; }
 .dt-sec-head { width: 100%; display: flex; align-items: center; gap: 8px; padding: 14px 16px; border: none; background: transparent; color: inherit; font: 600 16px var(--font-cond); letter-spacing: 0.08em; text-transform: uppercase; text-align: left; cursor: pointer; }
 .dt-sec-head .muted { color: var(--text-3); }
