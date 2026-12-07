@@ -101,6 +101,8 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   `endIdle` in `library.ts`, which also drops the person's side from `autoDeploy` / `deployAllOnField`; `idle.test.ts`.
 - A picked tile that keeps a grey fill must set its own text colour: the base `.unit-pill.sel` paints `--on-fill`
   (white in light), which vanished on `--surface-2` (deployment strip, 7 Dec 2026).
+- Type scale (owner, 7 Dec 2026: "the text is too big, it takes the space"): the skins use one step under iOS's
+  own sizes in a browser tab (body 16, headings 17-20, large title 28); 13-15 px stay. Do not put 17 px or 34 px back.
 - A rule written for the add list's rows (`.ab-row-text > .ab-pts`) also hit the roster rows (same classes), and the
   points showed twice; the roster rows are the ones with `.ab-art-wrap`. Screenshot both lists after touching `.ab-row`.
 

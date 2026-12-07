@@ -65,7 +65,7 @@
 
 /* Settings screen (grouped rows, p1-settings mockup; Classic gets the same screen with its own colours) */
 .settings .set-group { background: var(--surface); border-radius: 12px; padding: 4px 14px; margin: 0 0 18px; }
-.settings .set-head { font: 700 20px var(--font-ui); color: var(--text); margin: 14px 2px 8px; }
+.settings .set-head { font: 700 18px var(--font-ui); color: var(--text); margin: 14px 2px 8px; }
 .settings .set-head-row { display: flex; align-items: baseline; justify-content: space-between; }
 .settings .set-head-row .set-value { margin-right: 4px; }
 .settings .set-row { padding: 8px 0; }
@@ -202,7 +202,7 @@
   :root[data-skin] .game-side.moving .panel > .row:not(.unit-card) { order: 5; }
   :root[data-skin] .game-side.moving .panel > .move-joy { order: 3; }
   :root[data-skin] .turn-ring { position: relative; width: 100%; height: 100%; border-radius: 50%; border: 2px dashed var(--line-2); display: grid; place-items: center; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
-  :root[data-skin] .turn-val { font-size: 20px; font-weight: 600; color: var(--text); }
+  :root[data-skin] .turn-val { font-size: 18px; font-weight: 600; color: var(--text); }
   :root[data-skin] .joystick { background: var(--surface-2); border: 0; }
   :root[data-skin] .joystick.held { box-shadow: 0 0 0 2px var(--accent); }
   :root[data-skin] .joystick-ring { display: none; }
@@ -210,10 +210,10 @@
   :root[data-skin] .joy-lbl { font: 500 15px/1.2 var(--font-ui); color: var(--text-2); }
   :root[data-skin] .turn-row { display: flex; align-items: center; gap: 12px; }
   :root[data-skin] .turn-row .round-btn { width: 36px; height: 36px; min-height: 36px !important; color: var(--accent); }
-  :root[data-skin] .move-joy-d { font: 700 30px/1.1 var(--font-ui); }
-  :root[data-skin] .move-joy-d .tiny { font: 400 17px/1 var(--font-ui); color: var(--text-2); }
+  :root[data-skin] .move-joy-d { font: 700 26px/1.1 var(--font-ui); }
+  :root[data-skin] .move-joy-d .tiny { font: 400 16px/1 var(--font-ui); color: var(--text-2); }
   :root[data-skin] .move-note { font: 400 13px/1.3 var(--font-ui); color: var(--text-2); }
-  :root[data-skin] .mv-cancel, :root[data-skin] .mv-done { flex: 1; min-height: 52px; border-radius: 26px; font: 600 18px/1 var(--font-ui); }
+  :root[data-skin] .mv-cancel, :root[data-skin] .mv-done { flex: 1; min-height: 52px; border-radius: 26px; font: 600 17px/1 var(--font-ui); }
   :root[data-skin] .mv-cancel { background: var(--surface-2); border: 0; color: var(--accent); }
   :root[data-skin] .mv-done .icon, :root[data-skin] .mv-done svg { display: none; }
   :root[data-skin] .turn-knob { position: absolute; left: calc(50% - 9px); top: calc(50% - 9px); width: 18px; height: 18px; border-radius: 50%; background: var(--accent); }
@@ -224,7 +224,7 @@
   :root[data-skin] .combat-modal { gap: 10px; border: 0; border-radius: 20px 20px 0 0; background: var(--surface); padding-top: 6px; }
   :root[data-skin] .combat-modal > * { order: 5; }
   :root[data-skin] .combat-weapon-card { order: 1; background: none; border: 0; padding: 4px 0 0; margin: 0 16px; }
-  :root[data-skin] .combat-weapon-name { font-size: 22px; font-weight: 700; }
+  :root[data-skin] .combat-weapon-name { font-size: 20px; font-weight: 700; }
   :root[data-skin] .combat-sub { display: block; color: var(--text-2); font-size: 15px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   :root[data-skin] .combat-stat-row { margin-top: 6px; gap: 4px 10px; }
   :root[data-skin] .combat-stat-pill { background: none; border: 0; padding: 0; font-size: 12px; color: var(--text-2); }
@@ -242,7 +242,7 @@
   :root[data-skin] .combat-modal .tray-left.on { background: var(--accent); color: var(--on-fill); }
   :root[data-skin] .combat-requirement-bar { background: none; border: 0; padding: 0; margin: 0; font-size: 16px; justify-content: flex-start; gap: 10px; }
   :root[data-skin] .combat-requirement-bar > span:first-child { display: none; }
-  :root[data-skin] .combat-requirement-bar .need { font-size: 20px; font-weight: 700; }
+  :root[data-skin] .combat-requirement-bar .need { font-size: 18px; font-weight: 700; }
   /* the matchup header becomes a small row: the unit names are already in the line under the weapon */
   :root[data-skin] .combat-header { order: 4; background: none; border: 0; padding: 0 16px; }
   :root[data-skin] .combat-side-tag, :root[data-skin] .combat-phase-badge { display: none; }
@@ -251,12 +251,12 @@
   :root[data-skin] .combat-actions-dock .btn { min-height: 36px; background: none; border: 0; color: var(--accent); font-weight: 600; padding-inline: 0; }
   :root[data-skin] .tray-act { order: 9; }
   :root[data-skin] .tray .sticky-act.tray-act { border-top: 0; background: var(--surface); }
-  :root[data-skin] .tray .tray-act .btn.primary.big { min-height: 52px; border-radius: 26px; letter-spacing: 0; font: 600 18px/1 var(--font-ui); }
+  :root[data-skin] .tray .tray-act .btn.primary.big { min-height: 52px; border-radius: 26px; letter-spacing: 0; font: 600 17px/1 var(--font-ui); }
 }
 
 /* Dice faces in the new skins: white tiles, a pass gets an amber ring, a miss goes dark (p1-dice mockup). */
 :root[data-skin] .tray .dice { gap: 8px; margin: 2px 0 6px; }
-:root[data-skin] .tray .die { width: 34px; height: 34px; border-radius: 8px; background: #F2F2F4; color: #1C1C1E; border: 0; font-size: 18px; }
+:root[data-skin] .tray .die { width: 34px; height: 34px; border-radius: 8px; background: #F2F2F4; color: #1C1C1E; border: 0; font-size: 17px; }
 :root[data-skin] .tray .die.miss, :root[data-skin] .tray .die.fail { background: #3A3A3C; color: #8E8E93; }
 :root[data-skin] .tray .die.hit, :root[data-skin] .tray .die.wound, :root[data-skin] .tray .die.saved { background: #F2F2F4; color: #1C1C1E; }
 :root[data-skin] .tray .die.crit, :root[data-skin] .tray .die.critWound { background: #F2F2F4; color: #1C1C1E; box-shadow: 0 0 0 3px #F5A623; }
@@ -266,7 +266,7 @@
 :root[data-skin] .big-result { text-align: left; display: flex; align-items: baseline; gap: 12px; font: 500 15px var(--font-ui); color: var(--text-2); }
 :root[data-skin] .big-result > span { order: 2; }
 :root[data-skin] .big-result { padding: 0; }
-:root[data-skin] .big-result .big-num { font: 700 40px/1 var(--font-ui); color: var(--good); }
+:root[data-skin] .big-result .big-num { font: 700 34px/1 var(--font-ui); color: var(--good); }
 
 /* Charge: enemy units in reach as a list with a radio (p1-charge mockup); Classic taps the board only */
 :root[data-skin] .pick-list { display: block; background: var(--surface-2); border-radius: 12px; padding: 4px 14px; margin: 8px 0; }
@@ -286,13 +286,13 @@
 
 /* Shoot: target list (p1-target mockup) and the fire-mode cards only after a target is picked */
 :root[data-skin] .pick-row .pick-gap { color: var(--text-2); }
-:root[data-skin] .pick-chev::before { content: '\203A'; color: var(--text-3); font-size: 22px; line-height: 1; }
+:root[data-skin] .pick-chev::before { content: '\203A'; color: var(--text-3); font-size: 20px; line-height: 1; }
 
 /* Single rolls (Advance, a test) rise from the bottom like the other sheets (p1-advance mockup), not a centred card */
 @media (max-width: 999px) {
   :root[data-skin] .ro-backdrop.light { place-items: end stretch; padding: 0; }
   :root[data-skin] .ro-backdrop.light .ro-card { max-width: none; width: 100%; border-radius: 22px 22px 0 0; align-items: flex-start; padding: 22px 20px calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--surface); color: var(--text); border: 0; border-top: 1px solid var(--line); animation: none; }
-  :root[data-skin] .ro-backdrop.light .ro-title { color: var(--text); text-align: left; text-transform: none; letter-spacing: 0; font: 700 20px var(--font-ui); }
+  :root[data-skin] .ro-backdrop.light .ro-title { color: var(--text); text-align: left; text-transform: none; letter-spacing: 0; font: 700 18px var(--font-ui); }
   :root[data-skin] .ro-backdrop.light .ro-result { text-align: left; }
   :root[data-skin] .ro-backdrop.light .ro-hint { color: var(--text-3); }
 }
@@ -310,9 +310,9 @@
 :root[data-skin] .tabbed .screen { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 
 .big-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 4px 4px; }
-.big-head h1 { margin: 0; font: 700 34px/1.15 var(--font-ui); color: var(--text); }
+.big-head h1 { margin: 0; font: 700 28px/1.15 var(--font-ui); color: var(--text); }
 /* Home: the site name and logo instead of "Armies" (owner, 7 Dec 2026) */
-.big-head h1.home-brand { display: flex; align-items: center; gap: 10px; font-size: 26px; }
+.big-head h1.home-brand { display: flex; align-items: center; gap: 10px; font-size: 22px; }
 .home-brand img { flex: none; border-radius: 9px; }
 .round-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--text); display: grid; place-items: center; cursor: pointer; }
 
@@ -321,16 +321,16 @@
 .emb-pair .ab-emblem { width: 30px; height: 30px; }
 
 .row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; }
-.row-text b { font: 500 17px/1.25 var(--font-ui); color: var(--text); }
+.row-text b { font: 500 16px/1.25 var(--font-ui); color: var(--text); }
 .row-text span { font-size: 15px; color: var(--text-3); line-height: 1.3; }
-.chev::before { content: '\203A'; font: 400 26px/1 var(--font-ui); color: var(--text-3); }
+.chev::before { content: '\203A'; font: 400 22px/1 var(--font-ui); color: var(--text-3); }
 .pill-btn { flex: none; min-height: 36px; padding: 0 16px; border: 0; border-radius: 18px; background: var(--accent); color: var(--on-fill); font: 600 16px var(--font-ui); cursor: pointer; }
 .resume-card { display: flex; align-items: center; gap: 12px; margin: 8px 0 4px; padding: 12px 14px; border-radius: 14px; background: var(--surface); }
 
 /* Home armies: a grouped list (no meter, no coloured edge); points on the right */
 :root[data-skin] .home .group { background: none; border: 0; box-shadow: none; display: flex; flex-direction: column; padding: 0; margin-top: 18px; }
 :root[data-skin] .home .group-head { order: 0; padding: 0 16px 6px; background: none; border: 0; }
-:root[data-skin] .home .group-head h3 { font: 700 22px var(--font-ui); color: var(--text); }
+:root[data-skin] .home .group-head h3 { font: 700 20px var(--font-ui); color: var(--text); }
 :root[data-skin] .home .group-count { color: var(--text-3); background: none; }
 :root[data-skin] .home .army { order: 1; border: 0; border-radius: 0; background: var(--surface); box-shadow: none; margin: 0; position: relative; }
 :root[data-skin] .home .army::before { display: none; }
@@ -339,31 +339,31 @@
 :root[data-skin] .home .army + .army::after { content: ''; position: absolute; top: 0; left: 70px; right: 0; border-top: 1px solid var(--line); }
 :root[data-skin] .home .army-main { display: flex; align-items: center; gap: 14px; padding: 10px 14px; }
 :root[data-skin] .home .army-main .ab-emblem { width: 40px; height: 40px; flex: none; }
-:root[data-skin] .home .army-title { font: 400 17px/1.3 var(--font-ui); color: var(--text); }
+:root[data-skin] .home .army-title { font: 400 16px/1.3 var(--font-ui); color: var(--text); }
 :root[data-skin] .home .army-pieces i { font-size: 13px; padding: 1px 7px; border-radius: 5px; background: var(--surface-2); color: var(--text-3); }
 :root[data-skin] .home .army-pieces i.det { background: var(--surface-2); color: var(--text); font-weight: 400; }
 :root[data-skin] .home .army-text { flex: 1; min-width: 0; }
 .army-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; margin-left: auto; padding-right: 22px; position: relative; }
-.army-side b { font: 600 20px/1.1 var(--font-ui); color: var(--text); }
+.army-side b { font: 600 18px/1.1 var(--font-ui); color: var(--text); }
 .army-side span { font-size: 13px; color: var(--text-3); }
 .army-side.over b { color: var(--bad); }
-.army-side::after { content: '\203A'; position: absolute; right: 0; top: 50%; transform: translateY(-50%); font: 400 26px/1 var(--font-ui); color: var(--text-3); }
-:root[data-skin] .home .list-new { order: 2; margin: 22px 0 0; justify-content: flex-start; gap: 14px; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--surface); color: var(--accent); font: 400 17px var(--font-ui); }
+.army-side::after { content: '\203A'; position: absolute; right: 0; top: 50%; transform: translateY(-50%); font: 400 22px/1 var(--font-ui); color: var(--text-3); }
+:root[data-skin] .home .list-new { order: 2; margin: 22px 0 0; justify-content: flex-start; gap: 14px; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--surface); color: var(--accent); font: 400 16px var(--font-ui); }
 :root[data-skin] .home .list-new svg, .plus-dot { width: 36px; height: 36px; padding: 7px; border-radius: 50%; background: var(--accent); color: var(--on-fill); box-sizing: border-box; flex: none; display: grid; place-items: center; }
 
 /* Battles tab */
 .battles { display: flex; flex-direction: column; gap: 0; }
 .list-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; background: var(--surface); color: var(--text); text-align: left; cursor: pointer; }
-.new-row { margin-top: 18px; border-radius: 14px; color: var(--accent); font: 400 17px var(--font-ui); }
+.new-row { margin-top: 18px; border-radius: 14px; color: var(--accent); font: 400 16px var(--font-ui); }
 .battles .seg { margin: 22px 0 10px; }
 .list-head { display: flex; align-items: center; gap: 10px; padding: 8px 16px 6px; }
-.list-head h3 { flex: 1; margin: 0; font: 700 22px var(--font-ui); color: var(--text); }
+.list-head h3 { flex: 1; margin: 0; font: 700 20px var(--font-ui); color: var(--text); }
 .list-group { border-radius: 14px; overflow: hidden; background: var(--surface); }
 .list-group .list-row { padding: 0; }
 .list-group .list-row + .list-row { border-top: 1px solid var(--line); }
 .list-row-main { flex: 1; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 0; background: none; color: inherit; cursor: pointer; min-width: 0; }
 .list-row-main:disabled { cursor: default; opacity: 1; }
-.row-score { font: 600 20px var(--font-ui); color: var(--text); white-space: nowrap; }
+.row-score { font: 600 18px var(--font-ui); color: var(--text); white-space: nowrap; }
 .list-note { padding: 10px 16px; font-size: 13px; color: var(--text-3); }
 .link-btn { border: 0; background: none; color: var(--accent); font: 400 16px var(--font-ui); cursor: pointer; min-height: 36px; }
 .danger-text { color: var(--bad); }
@@ -378,7 +378,7 @@
 :root[data-skin] .seg button.on { background: var(--line-2); color: var(--text); box-shadow: none; }
 :root[data-skin] .tabbar button span { white-space: nowrap; }
 :root[data-skin] .tabbar button { padding: 0 2px; }
-.row-score { font-size: 18px; }
+.row-score { font-size: 17px; }
 :root[data-skin] .seg { border-radius: 18px; }
 :root[data-skin] .seg button { border-radius: 15px; min-height: 34px; font-size: 15px; }
 :root[data-skin] .set-group .seg { background: var(--surface-2); }
@@ -390,7 +390,7 @@
 /* New battle (p1-setup mockup) */
 .nav-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 0 10px; }
 .nav-spacer { width: 44px; height: 44px; }
-.nav-title { font: 600 17px var(--font-ui); color: var(--text); }
+.nav-title { font: 600 16px var(--font-ui); color: var(--text); }
 .round-gap { width: 44px; }
 :root[data-skin] .setup .screen { display: flex; flex-direction: column; gap: 14px; }
 :root[data-skin] .setup .screen > .seg { margin: 0; }
@@ -402,7 +402,7 @@
 .setup-armies .army-side { padding-right: 22px; }
 .setup-armies .army-side span { font-size: 13px; }
 :root[data-skin] .setup .cta-bar { margin-top: auto; background: none; border: 0; box-shadow: none; }
-:root[data-skin] .setup .cta-bar .btn { border-radius: 26px; min-height: 52px; font: 600 17px var(--font-ui); }
+:root[data-skin] .setup .cta-bar .btn { border-radius: 26px; min-height: 52px; font: 600 16px var(--font-ui); }
 :root[data-skin] .setup .map-sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 85vh; overflow-y: auto; z-index: 40; margin: 0; border-radius: 22px 22px 0 0; background: var(--surface); box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5); padding: 14px 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
 :root[data-skin] .setup .screen > * { flex: none; }
 :root[data-skin] .setup .screen > .cta-bar { margin-top: auto; }
@@ -415,7 +415,7 @@
 .ab-hero { display: grid; grid-template-columns: 48px minmax(0, 1fr) 40px; column-gap: 12px; row-gap: 1px; align-items: center; padding: 12px 12px 12px 14px; border-radius: 16px; background: var(--surface); }
 .ab-hero > * { grid-column: 2; min-width: 0; }
 .ab-hero > .ab-emblem, .ab-hero > .ab-emblem-wrap { grid-column: 1; grid-row: 1 / span 3; align-self: center; width: 48px; height: 48px; margin: 0; }
-.ab-hero-name { width: 100%; border: 0; background: none; padding: 0; color: var(--text); font: 700 18px/1.25 var(--font-ui); text-overflow: ellipsis; }
+.ab-hero-name { width: 100%; border: 0; background: none; padding: 0; color: var(--text); font: 700 17px/1.25 var(--font-ui); text-overflow: ellipsis; }
 .ab-hero-name:focus { outline: none; box-shadow: inset 0 -2px 0 var(--accent); }
 .ab-hero .ab-pieces { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--text-2); }
 :root[data-skin] .ab-hero .ab-pieces i { font-style: normal; font-size: inherit; padding: 0; border-radius: 0; background: none; color: inherit; }
@@ -433,15 +433,15 @@
 .ab-hero-disp b { color: var(--text); font-weight: 600; }
 .ab-hero-sub { font-size: 13px; color: var(--text-3); }
 .dt-top .ab-emblem { width: 52px; height: 52px; }
-.dt-det { font: 600 17px/1.3 var(--font-ui); letter-spacing: 0; }
+.dt-det { font: 600 16px/1.3 var(--font-ui); letter-spacing: 0; }
 .dt-change { min-height: 46px; border-radius: 14px; }
 .ab-disp-seg { background: var(--surface-2); }
 /* "Reconnaissance" is one long word: each choice takes the width its text needs, the others wrap (it spilled past the edge) */
 :root[data-skin] .ab-disp-seg button { flex: 1 1 0; min-width: min-content !important; padding: 4px 6px; line-height: 1.2; }
 :root[data-skin] .ab-body { gap: 16px; padding-bottom: 32px; }
-:root[data-skin] .ab-section-head { padding: 6px 4px 8px; font: 700 22px var(--font-ui); color: var(--text); }
+:root[data-skin] .ab-section-head { padding: 6px 4px 8px; font: 700 20px var(--font-ui); color: var(--text); }
 :root[data-skin] .ab-section-head::before { display: none; }
-:root[data-skin] .ab-add { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font: 400 22px/1 var(--font-ui); }
+:root[data-skin] .ab-add { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font: 400 20px/1 var(--font-ui); }
 :root[data-skin] .ab-section { border-radius: 0; }
 :root[data-skin] .ab-section > .ab-row, :root[data-skin] .ab-section > .ab-group { background: var(--surface); }
 :root[data-skin] .ab-section > .ab-section-head + * { border-radius: 14px 14px 0 0; }
@@ -452,7 +452,7 @@
 :root[data-skin] .ab-row-main { padding: 10px 0 10px 14px; gap: 14px; }
 :root[data-skin] .ab-art-wrap img, :root[data-skin] .ab-art-wrap svg { width: 44px; height: 44px; border-radius: 8px; }
 :root[data-skin] .ab-row-text { flex: 1; }
-:root[data-skin] .ab-name { font: 400 17px/1.3 var(--font-ui); }
+:root[data-skin] .ab-name { font: 400 16px/1.3 var(--font-ui); }
 :root[data-skin] .ab-count, :root[data-skin] .ab-row-text > .ab-sub { display: none; }
 /* the points under each name in the add list (owner, 7 Dec 2026: "show how many points") */
 :root[data-skin] .ab-row-text > .ab-pts { display: block; margin-top: 2px; font: 400 15px/1.3 var(--font-ui); letter-spacing: 0; color: var(--text-3); }
@@ -466,11 +466,11 @@
 /* the add sheet's total turns red over the battle size */
 .ab-sheet-pts.over { color: var(--bad) !important; }
 .ab-nav-pts { flex: none; display: flex; align-items: center; gap: 3px; height: 36px; padding: 0 14px; border-radius: 18px; line-height: 1; background: var(--surface-2); font: 400 14px var(--font-ui); color: var(--text-2); }
-.ab-nav-pts b { font: 700 17px var(--font-ui); color: var(--text); }
+.ab-nav-pts b { font: 700 16px var(--font-ui); color: var(--text); }
 .ab-nav-pts.over b { color: var(--bad); }
 .ab-more-pop { position: fixed; top: 64px; right: 16px; width: 240px; }
 :root[data-skin] .ab-body > * { flex: none; }
-:root[data-skin] .ab-add { width: 28px; height: 28px; font-size: 20px; }
+:root[data-skin] .ab-add { width: 28px; height: 28px; font-size: 18px; }
 /* over the points: a grey +, not red (owner, 7 Dec 2026: a red + read as an error); "over your points" says why */
 :root[data-skin] .ab-add.over { color: var(--text-3); background: var(--surface-2); }
 
@@ -482,7 +482,7 @@
 @media (max-width: 999px) {
   :root[data-skin] .game-top .phasebar { display: none; }
   :root[data-skin] .end-btn { flex-direction: row; min-height: 52px; border-radius: 26px; }
-  :root[data-skin] .end-l { font: 600 18px var(--font-ui); gap: 10px; align-items: baseline; }
+  :root[data-skin] .end-l { font: 600 17px var(--font-ui); gap: 10px; align-items: baseline; }
   :root[data-skin] .end-l { white-space: nowrap; }
   :root[data-skin] .end-l small { font: 400 15px var(--font-ui); opacity: 0.85; white-space: normal; }
   :root[data-skin] .tb-tools { background: var(--surface); border-top: 0; gap: 8px; padding: 6px 14px max(10px, env(safe-area-inset-bottom)); }
@@ -495,7 +495,7 @@
 
 /* Picked unit (p1-battle mockup): name, one line of counts, a close button; Normal / Advance / Stay as a segmented control */
 .uc-head { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; border: 0; background: none; padding: 0; color: var(--text); text-align: left; cursor: pointer; }
-.uc-head b { font: 700 20px/1.2 var(--font-ui); }
+.uc-head b { font: 700 18px/1.2 var(--font-ui); }
 .uc-head span { font-size: 15px; color: var(--text-3); }
 .uc-head .uc-flags { font-size: 13px; color: var(--warn); }
 .uc-close { width: 34px; height: 34px; flex: none; align-self: center; }
@@ -513,10 +513,10 @@
 /* sheet header of a unit at work (p1-target, p1-weapons): picture, name, what it does, close */
 :root[data-skin] .sheet-head { display: flex; align-items: center; gap: 12px; padding: 4px 0 8px; }
 :root[data-skin] .sheet-title { display: flex; flex-direction: column; min-width: 0; }
-:root[data-skin] .sheet-title b { font: 700 20px/1.2 var(--font-ui); color: var(--text); }
+:root[data-skin] .sheet-title b { font: 700 18px/1.2 var(--font-ui); color: var(--text); }
 :root[data-skin] .sheet-title span { font-size: 15px; color: var(--text-2); }
 :root[data-skin] .sheet-head .portrait { border-radius: 10px; }
-:root[data-skin] .pick-list-head { display: flex; justify-content: space-between; color: var(--text); font: 600 18px/1.3 var(--font-ui); padding: 6px 0; }
+:root[data-skin] .pick-list-head { display: flex; justify-content: space-between; color: var(--text); font: 600 17px/1.3 var(--font-ui); padding: 6px 0; }
 :root[data-skin] .pick-list:has(.pick-pic) { background: none; padding: 0; }
 :root[data-skin] .pick-list:has(.pick-pic) .pick-row { background: var(--surface-2); padding: 10px 14px; min-height: 64px; border-radius: 0; }
 :root[data-skin] .pick-list:has(.pick-pic) .pick-row + .pick-row { border-top: 1px solid var(--line); }
@@ -533,7 +533,7 @@
 :root[data-skin] .stat-tiles { display: flex; gap: 8px; margin: 2px 0 12px; }
 :root[data-skin] .stat-tiles span { display: flex; flex-direction: column; align-items: center; min-width: 56px; padding: 4px 8px; border-radius: 10px; background: var(--surface-2); }
 :root[data-skin] .stat-tiles small { font-size: 13px; color: var(--text-2); }
-:root[data-skin] .stat-tiles b { font: 600 18px/1.2 var(--font-ui); color: var(--text); }
+:root[data-skin] .stat-tiles b { font: 600 17px/1.2 var(--font-ui); color: var(--text); }
 :root[data-skin] .wpn-cq { display: flex; margin-bottom: 10px; }
 :root[data-skin] .wpn-cq button { flex: 1; }
 :root[data-skin] .wpn-list { display: flex; flex-direction: column; gap: 8px; }
@@ -541,7 +541,7 @@
 :root[data-skin] .wpn-row.off .wpn-name { opacity: 0.55; }
 :root[data-skin] .wpn-line { display: flex; align-items: center; gap: 14px; }
 :root[data-skin] .wpn-name { display: flex; flex-direction: column; min-width: 0; }
-:root[data-skin] .wpn-name b { font: 600 18px/1.25 var(--font-ui); color: var(--text); }
+:root[data-skin] .wpn-name b { font: 600 17px/1.25 var(--font-ui); color: var(--text); }
 :root[data-skin] .wpn-name b small { font-weight: 400; color: var(--text-2); }
 :root[data-skin] .wpn-name > span { font-size: 15px; color: var(--text-2); }
 :root[data-skin] .wpn-dot { width: 24px; height: 24px; margin: 0 14px; border-radius: 50%; background: var(--line-2); flex: none; }
@@ -551,7 +551,7 @@
 :root[data-skin] .wpn-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 :root[data-skin] .wpn-chips span { padding: 4px 8px; border-radius: 8px; background: var(--surface); color: var(--text-2); font-size: 15px; }
 :root[data-skin] .wpn-chips b { color: var(--text); }
-:root[data-skin] .fire-btn { min-height: 52px; border-radius: 26px; font: 600 18px/1 var(--font-ui); gap: 8px; }
+:root[data-skin] .fire-btn { min-height: 52px; border-radius: 26px; font: 600 17px/1 var(--font-ui); gap: 8px; }
 :root[data-skin] .fire-btn small { font-weight: 400; opacity: 0.85; }
 @media (max-width: 999px) {
   /* a unit at work (shooting, charging, fighting): the sheet takes the bottom, as the mockups; the tools come back after */
@@ -566,7 +566,7 @@
 :root[data-skin] .game-side .phase-steps + * { margin-top: 4px; }
 /* a section of a sheet: a bold title, a quiet note on the right (p1-command) */
 :root[data-skin] .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 12px 0 6px; }
-:root[data-skin] .sec-head b { font: 600 18px/1.3 var(--font-ui); color: var(--text); }
+:root[data-skin] .sec-head b { font: 600 17px/1.3 var(--font-ui); color: var(--text); }
 :root[data-skin] .sec-head span { font-size: 15px; color: var(--text-2); }
 :root[data-skin] .shock-row { background: var(--surface-2) !important; border: 0 !important; border-radius: 14px !important; padding: 10px 14px !important; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; text-align: left; }
 :root[data-skin] .shock-row .grow { flex: 1 1 0; min-width: 0; }
@@ -582,18 +582,18 @@
 /* Battle menu (p1-menu): grouped rows with a chevron, AI difficulty, the settings folded under one row, Exit in red */
 :root[data-skin] .menu-tray > * { order: 0; }
 :root[data-skin] .menu-tray .tray-head { margin-bottom: -10px; }
-:root[data-skin] .menu-tray .tray-head .sheet-title { font: 700 22px/1.2 var(--font-ui); }
+:root[data-skin] .menu-tray .tray-head .sheet-title { font: 700 20px/1.2 var(--font-ui); }
 :root[data-skin] .menu-sub { color: var(--text-2); font-size: 15px; }
 :root[data-skin] .menu-tray .menu-grid { display: flex; flex-direction: column; gap: 0; border: 0; border-radius: 14px; overflow: hidden; background: var(--surface-2); }
 :root[data-skin] .menu-tray .menu-item { min-height: 64px; padding: 10px 16px; border: 0; border-radius: 0; background: var(--surface-2); }
 :root[data-skin] .menu-tray .menu-grid .menu-item + .menu-item { border-top: 1px solid var(--line); }
 :root[data-skin] .menu-tray .menu-item .icon { display: none; }
 :root[data-skin] .menu-tray .menu-item > span { flex: 1; }
-:root[data-skin] .menu-tray .menu-item b { font: 400 18px/1.25 var(--font-ui); }
+:root[data-skin] .menu-tray .menu-item b { font: 400 17px/1.25 var(--font-ui); }
 :root[data-skin] .menu-tray .menu-item small { font: 400 15px/1.3 var(--font-ui); color: var(--text-3); }
-:root[data-skin] .menu-tray .menu-item::after { content: '\203A'; color: var(--text-3); font-size: 22px; }
+:root[data-skin] .menu-tray .menu-item::after { content: '\203A'; color: var(--text-3); font-size: 20px; }
 :root[data-skin] .menu-tray .menu-ai { order: 1; }
-:root[data-skin] .menu-tray .menu-ai > span:first-child { font: 600 18px var(--font-ui); color: var(--text); }
+:root[data-skin] .menu-tray .menu-ai > span:first-child { font: 600 17px var(--font-ui); color: var(--text); }
 :root[data-skin] .menu-tray .menu-ai .seg { display: flex; padding: 6px; border-radius: 14px; }
 :root[data-skin] .menu-tray .menu-ai .seg button { flex: 1; }
 :root[data-skin] .menu-tray .menu-sets-row { order: 2; border-radius: 14px; }
@@ -601,7 +601,7 @@
 :root[data-skin] .menu-sets { order: 3; display: none; flex-direction: column; gap: 12px; }
 :root[data-skin] .menu-sets.open { display: flex; }
 :root[data-skin] .menu-sets .seg, :root[data-skin] .menu-ai .seg { background: var(--surface-2); }
-:root[data-skin] .menu-tray .menu-exit { order: 4; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 64px; padding: 10px 16px; border: 0; border-radius: 14px; background: var(--surface-2); color: var(--bad); font: 400 18px var(--font-ui); }
+:root[data-skin] .menu-tray .menu-exit { order: 4; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 64px; padding: 10px 16px; border: 0; border-radius: 14px; background: var(--surface-2); color: var(--bad); font: 400 17px var(--font-ui); }
 :root[data-skin] .menu-tray .menu-exit .muted { color: var(--text-3); font-size: 15px; }
 /* the menu can be taller than the screen: Exit stays in sight at the bottom instead of below the fold */
 :root[data-skin] .menu-tray .menu-exit { position: sticky; bottom: 0; z-index: 1; box-shadow: 0 -12px 16px var(--surface); }
@@ -614,7 +614,7 @@
 :root[data-skin] .strat-item + .strat-item { border-top: 1px solid var(--line); }
 :root[data-skin] .strat-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 16px; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
 :root[data-skin] .strat-row .grow { display: flex; flex-direction: column; min-width: 0; }
-:root[data-skin] .strat-row b { font: 400 18px/1.25 var(--font-ui); }
+:root[data-skin] .strat-row b { font: 400 17px/1.25 var(--font-ui); }
 :root[data-skin] .strat-row small { font: 400 15px/1.3 var(--font-ui); color: var(--text-3); }
 :root[data-skin] .strat-cp { flex: none; color: var(--accent); font: 600 16px var(--font-ui); }
 :root[data-skin] .strat-item.off .strat-row { opacity: 0.5; }
@@ -628,17 +628,17 @@
 :root[data-skin] .mc-totals .mc-total.r { grid-column: 4; grid-row: 1; }
 :root[data-skin] .mc-total { display: flex; flex-direction: column; align-items: flex-start; min-width: 52px; border: 0; background: none; color: var(--text-2); padding: 4px 2px; cursor: pointer; }
 :root[data-skin] .mc-total.r { align-items: flex-end; }
-:root[data-skin] .mc-total b { font: 700 26px/1.1 var(--font-ui); color: var(--text); }
+:root[data-skin] .mc-total b { font: 700 22px/1.1 var(--font-ui); color: var(--text); }
 :root[data-skin] .mc-total span { font-size: 13px; }
 :root[data-skin] .mc-total.on span { color: var(--accent); }
 :root[data-skin] .mc-part { display: flex; flex-direction: column; align-items: center; color: var(--text-2); }
 :root[data-skin] .mc-part small { font-size: 13px; }
-:root[data-skin] .mc-part b { font: 600 22px/1.1 var(--font-ui); color: var(--text); }
+:root[data-skin] .mc-part b { font: 600 20px/1.1 var(--font-ui); color: var(--text); }
 :root[data-skin] .mc-rows { border-radius: 14px; overflow: hidden; background: var(--surface-2); }
 :root[data-skin] .mc-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
 :root[data-skin] .mc-row + .mc-row { border-top: 1px solid var(--line); }
 :root[data-skin] .mc-row .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-:root[data-skin] .mc-row .grow > span { font: 400 18px/1.3 var(--font-ui); color: var(--text); }
+:root[data-skin] .mc-row .grow > span { font: 400 17px/1.3 var(--font-ui); color: var(--text); }
 :root[data-skin] .mc-row small { font: 400 15px/1.3 var(--font-ui); color: var(--text-3); }
 :root[data-skin] .mc-row > b { flex: none; color: var(--text-2); font: 600 16px var(--font-ui); }
 :root[data-skin] .mc-sk .list-note { padding: 0 4px; }
@@ -648,11 +648,11 @@
 :root[data-skin] .tt2-group { border: 0 !important; padding: 0; gap: 6px; }
 :root[data-skin] .tt .tt2-group { gap: 0; }
 :root[data-skin] .tt2-group-label { position: static; padding: 8px 2px 2px; }
-:root[data-skin] .tt2-group-label span { padding: 0; background: none; font: 600 20px/1.3 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text); }
+:root[data-skin] .tt2-group-label span { padding: 0; background: none; font: 600 18px/1.3 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text); }
 :root[data-skin] .tt2-group-label small { padding: 0; background: none; font: 400 15px var(--font-ui); letter-spacing: 0; color: var(--text-2); }
 :root[data-skin] .tt2-bar { border-bottom: 0; }
 :root[data-skin] .lab .tt2-bar > button:first-child { display: none; }
-:root[data-skin] .lab .tt2-bar-title { font: 700 34px/1.2 var(--font-ui); }
+:root[data-skin] .lab .tt2-bar-title { font: 700 28px/1.2 var(--font-ui); }
 
 /* Battle formation (p1-formation): which units start in Reserves, as a ticked list */
 :root[data-skin] .form-list { border-radius: 14px; overflow: hidden; background: var(--surface-2); }
@@ -661,13 +661,13 @@
 :root[data-skin] .form-tick { width: 26px; height: 26px; flex: none; border-radius: 50%; border: 2px solid var(--line-2); display: grid; place-items: center; color: #FFFFFF; }
 :root[data-skin] .form-row.on .form-tick { background: var(--accent); border-color: var(--accent); }
 :root[data-skin] .form-text { display: flex; flex-direction: column; min-width: 0; }
-:root[data-skin] .form-text b { font: 400 18px/1.25 var(--font-ui); }
+:root[data-skin] .form-text b { font: 400 17px/1.25 var(--font-ui); }
 :root[data-skin] .form-text small { font: 400 15px/1.3 var(--font-ui); color: var(--text-3); }
-:root[data-skin] .form-pts { flex: none; color: var(--text-2); font: 400 18px var(--font-ui); }
+:root[data-skin] .form-pts { flex: none; color: var(--text-2); font: 400 17px var(--font-ui); }
 :root[data-skin] .form-sum { display: flex; justify-content: space-between; padding: 4px 4px 0; color: var(--text-2); font-size: 16px; }
-:root[data-skin] .form-sum b { color: var(--text); font: 600 18px var(--font-ui); }
+:root[data-skin] .form-sum b { color: var(--text); font: 600 17px var(--font-ui); }
 :root[data-skin] .form-sum.err b { color: var(--bad); }
-:root[data-skin] .form-go { min-height: 52px; border-radius: 26px; font: 600 18px var(--font-ui); }
+:root[data-skin] .form-go { min-height: 52px; border-radius: 26px; font: 600 17px var(--font-ui); }
 /* the Reserves button stays at the bottom of the sheet while the unit list scrolls (owner, 7 Dec 2026: it was cut off) */
 :root[data-skin] .form-go { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 0 0 16px var(--surface); }
 
@@ -692,12 +692,12 @@
 /* weapon tables outside the datasheet card: plain heads; the card keeps the printed layout (misc.css, owner 6 Dec 2026) */
 :root[data-skin] .wtable:not(.ds-wt) th .icon { display: none; }
 :root[data-skin] .wtable:not(.ds-wt) th { font: 400 13px var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text-2); border-bottom: 1px solid var(--line); }
-:root[data-skin] .wtable:not(.ds-wt) th:first-child { font: 600 18px var(--font-ui); color: var(--text); }
+:root[data-skin] .wtable:not(.ds-wt) th:first-child { font: 600 17px var(--font-ui); color: var(--text); }
 :root[data-skin] .wtable:not(.ds-wt) td { font-size: 16px; }
 :root[data-skin] .ds-kit-item { border: 0; border-radius: 8px; background: var(--surface-2); padding: 3px 10px; font-size: 15px; }
 :root[data-skin] .ds-kit-item .icon { display: none; }
 :root[data-skin] .ds-equip { background: none !important; padding: 0 !important; }
-:root[data-skin] .ds-equip > div:first-child { text-transform: none !important; letter-spacing: 0 !important; font: 600 18px var(--font-ui) !important; color: var(--text) !important; }
+:root[data-skin] .ds-equip > div:first-child { text-transform: none !important; letter-spacing: 0 !important; font: 600 17px var(--font-ui) !important; color: var(--text) !important; }
 :root[data-skin] .ds-equip .icon { display: none; }
 :root[data-skin] .ds-equip .chip { border: 0; border-radius: 8px; background: var(--surface-2); }
 :root[data-skin] .ds-equip .chip b { font-weight: 400; }
@@ -706,14 +706,14 @@
 :root[data-skin] .round-card.final { position: fixed; inset: 0; z-index: 60; max-width: none; width: auto; border-radius: 0; box-shadow: none; background: var(--bg); overflow-y: auto; }
 :root[data-skin] .end-sk { display: flex; flex-direction: column; align-items: stretch; gap: 12px; max-width: 480px; margin: 0 auto; padding: calc(40px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px)); text-align: center; color: var(--text); }
 :root[data-skin] .end-sk .emb-pair { align-self: center; }
-:root[data-skin] .end-sk h2 { margin: 0; font: 700 34px/1.15 var(--font-ui); }
+:root[data-skin] .end-sk h2 { margin: 0; font: 700 28px/1.15 var(--font-ui); }
 :root[data-skin] .end-sk p { margin: 0; color: var(--text-2); font-size: 16px; }
 :root[data-skin] .end-score { display: flex; justify-content: center; align-items: baseline; gap: 10px; font: 700 56px/1.1 var(--font-ui); }
 :root[data-skin] .end-score .s0 { color: var(--p0); }
 :root[data-skin] .end-score .s1 { color: var(--p1); }
-:root[data-skin] .end-score span { font-size: 28px; color: var(--text-3); }
+:root[data-skin] .end-score span { font-size: 24px; color: var(--text-3); }
 :root[data-skin] .end-rows { border-radius: 14px; overflow: hidden; background: var(--surface); text-align: left; }
-:root[data-skin] .end-rows > div { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; font-size: 18px; }
+:root[data-skin] .end-rows > div { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; font-size: 17px; }
 :root[data-skin] .end-rows > div + div { border-top: 1px solid var(--line); }
 :root[data-skin] .end-rows span { flex: 1; }
 :root[data-skin] .end-rows b { min-width: 40px; text-align: right; font-weight: 400; color: var(--text-2); }
@@ -724,7 +724,7 @@
 :root[data-skin] .end-panel { display: flex; flex-direction: column; gap: 10px; }
 :root[data-skin] .end-panel .row .btn { flex: 1 1 0; }
 :root[data-skin] .end-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
-:root[data-skin] .end-acts .btn { flex: 1 1 40%; min-height: 52px; border-radius: 26px; border: 0; background: var(--surface-2); color: var(--accent); font: 600 17px var(--font-ui); }
+:root[data-skin] .end-acts .btn { flex: 1 1 40%; min-height: 52px; border-radius: 26px; border: 0; background: var(--surface-2); color: var(--accent); font: 600 16px var(--font-ui); }
 :root[data-skin] .end-acts .btn.primary { order: -1; flex-basis: 100%; background: var(--accent); color: #FFFFFF; }
 :root[data-skin] .end-sk .emb-pair .ab-emblem { width: 60px; height: 60px; }
 :root[data-skin] .end-sk .emb-pair .emb-tint + .emb-tint { margin-left: -10px; }
@@ -732,7 +732,7 @@
 
 /* ---------- Android: the Material 3 shapes over the shared layout (a-* mockups) ---------- */
 /* a top app bar title, not an iOS large title */
-:root[data-skin="android"] .big-head h1, :root[data-skin="android"] .lab .tt2-bar-title { font: 400 22px/1.3 var(--font-ui); }
+:root[data-skin="android"] .big-head h1, :root[data-skin="android"] .lab .tt2-bar-title { font: 400 20px/1.3 var(--font-ui); }
 :root[data-skin="android"] .big-head .round-btn { background: none; }
 :root[data-skin="android"] .sheet-title b, :root[data-skin="android"] .uc-head b { font-weight: 400; }
 /* a full-width navigation bar with a pill behind the active icon */
@@ -788,13 +788,13 @@
 :root[data-skin] .atk-who { font: 600 15px/1.2 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text); }
 :root[data-skin] .atk-who.right { color: var(--text-2); }
 :root[data-skin] .atk-arrow { color: var(--text-2); }
-:root[data-skin] .atk-result { justify-content: flex-start; gap: 10px; font: 700 22px/1.1 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text); text-shadow: none; }
-:root[data-skin] .atk-result .num { font: 800 36px/1 var(--font-ui); }
+:root[data-skin] .atk-result { justify-content: flex-start; gap: 10px; font: 700 20px/1.1 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text); text-shadow: none; }
+:root[data-skin] .atk-result .num { font: 800 30px/1 var(--font-ui); }
 :root[data-skin] .atk-result.kill .num, :root[data-skin] .atk-result.dead { color: #E5484D; }
 :root[data-skin] .atk-result small { font: 400 15px/1 var(--font-ui); color: var(--text-2); }
 :root[data-skin] .atk-stage { padding: 6px 0; border: 0; border-radius: 10px; background: var(--surface-2); opacity: 0.5; }
 :root[data-skin] .atk-stage.on { opacity: 1; background: var(--surface-2); }
-:root[data-skin] .atk-n { font: 700 18px/1.1 var(--font-ui); color: var(--text); }
+:root[data-skin] .atk-n { font: 700 17px/1.1 var(--font-ui); color: var(--text); }
 :root[data-skin] .atk-l { font: 500 12px/1.2 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text-2); }
 
 /* Settings > Map (p1-map mockup): the mats as pictures in two columns, the picked one ringed in the accent */
@@ -811,12 +811,12 @@
 :root[data-skin="android"] .nav-head { justify-content: flex-start; gap: 12px; }
 :root[data-skin="android"] .nav-head .round-btn { background: none; }
 :root[data-skin="android"] .nav-head .round-gap { display: none; }
-:root[data-skin="android"] .nav-title { font: 400 22px/1.3 var(--font-ui); }
+:root[data-skin="android"] .nav-title { font: 400 20px/1.3 var(--font-ui); }
 
 /* Settings > Army emblems (p1-emblem mockup) */
 .emb-opt { gap: 14px; min-height: 60px; }
 .emb-opt-t { display: flex; flex-direction: column; min-width: 0; }
-.emb-opt-t b { font: 400 17px/1.25 var(--font-ui); color: var(--text); }
+.emb-opt-t b { font: 400 16px/1.25 var(--font-ui); color: var(--text); }
 .emb-opt-t span { font: 400 14px/1.3 var(--font-ui); color: var(--text-2); }
 .emb-prev { gap: 14px; min-height: 60px; }
 .emb-prev .emb-tint, .emb-prev .ab-emblem-wrap { width: 40px; height: 40px; flex: none; }
@@ -838,7 +838,7 @@
   :root[data-skin="android"] .tabbar .tabbar-brand { padding: 0 0 12px; font-size: 0; gap: 0; }
   :root[data-skin="android"] .tabbed { padding-left: 88px; }
   :root[data-skin="android"] .tabbed .tt2 { left: 88px; }
-  :root[data-skin] .tabbar-brand { display: flex; align-items: center; gap: 10px; padding: 2px 12px 16px; font: 700 17px/1 var(--font-ui); color: var(--text); }
+  :root[data-skin] .tabbar-brand { display: flex; align-items: center; gap: 10px; padding: 2px 12px 16px; font: 700 16px/1 var(--font-ui); color: var(--text); }
   :root[data-skin] .tabbed { padding-left: 220px; }
   :root[data-skin] .tabbed .screen { padding-bottom: 40px; }
   :root[data-skin] .tabbed .tt2 { bottom: 0; left: 220px; }
@@ -850,7 +850,7 @@
   :root[data-skin] .game-top .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px 6px; background: none; border: 0; }
   :root[data-skin] .topbar .side-score { display: none; }
   :root[data-skin] .topbar .round-box { order: 1; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; padding: 0; background: none; border: 0; }
-  :root[data-skin] .rb-round { font: 600 17px/1.2 var(--font-ui); color: var(--text); }
+  :root[data-skin] .rb-round { font: 600 16px/1.2 var(--font-ui); color: var(--text); }
   :root[data-skin] .rb-turn { font: 400 13px/1.2 var(--font-ui); color: var(--text-2); }
   :root[data-skin] .topbar .score-pill { order: 2; display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: var(--surface-2); color: var(--text); font: 600 15px var(--font-ui); cursor: pointer; }
   :root[data-skin] .sp-dot { width: 9px; height: 9px; border-radius: 50%; }
@@ -869,7 +869,7 @@
 
 /* Mission actions in the Shooting phase: a section with a list of rows instead of the blue box */
 :root[data-skin] .mact { margin: 0 0 6px; }
-:root[data-skin] .mact-head { display: flex; align-items: center; gap: 6px; color: var(--text); font: 600 17px/1.3 var(--font-ui); margin-bottom: 8px; }
+:root[data-skin] .mact-head { display: flex; align-items: center; gap: 6px; color: var(--text); font: 600 16px/1.3 var(--font-ui); margin-bottom: 8px; }
 :root[data-skin] .mact-head .icon { color: var(--accent); }
 :root[data-skin] .mact-auto { align-self: flex-start; padding: 0 16px;  min-height: 36px; border: 0; border-radius: 18px; background: var(--surface-2); color: var(--accent); font-weight: 600; }
 :root[data-skin] .mact-list { flex-direction: column; flex-wrap: nowrap; gap: 0; border-radius: 12px; overflow: hidden; background: var(--surface-2); }
@@ -880,11 +880,11 @@
 /* The estimate under the weapons (the old version's "slain on average"): per weapon in its chips, the total above Fire */
 :root[data-skin] .wpn-chips .wpn-exp { color: var(--accent); }
 .wpn-total { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; background: var(--surface-2); }
-.wpn-total > .num { font: 700 28px/1 var(--font-ui); color: var(--text); white-space: nowrap; }
+.wpn-total > .num { font: 700 24px/1 var(--font-ui); color: var(--text); white-space: nowrap; }
 .wpn-total > span { display: flex; flex-direction: column; font: 400 15px/1.3 var(--font-ui); color: var(--text); }
 .wpn-total small { font: 400 13px/1.3 var(--font-ui); color: var(--text-2); }
 .quit-btn { align-self: flex-start; margin: -4px 0 4px; padding: 6px 4px; }
-.set-input { width: 50%; min-height: 36px; border: 0; background: transparent; color: var(--text-2); font: 400 17px var(--font-ui); text-align: right; }
+.set-input { width: 50%; min-height: 36px; border: 0; background: transparent; color: var(--text-2); font: 400 16px var(--font-ui); text-align: right; }
 .uc-contest { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 2px; font: 400 14px var(--font-ui); color: var(--text-2); }
 .roll-notes { display: flex; flex-direction: column; gap: 6px; margin: 4px 2px; list-style: none; padding: 0; }
 .roll-note { display: flex; gap: 8px; align-items: flex-start; font: 400 15px/1.35 var(--font-ui); color: var(--text); }
@@ -893,7 +893,7 @@
 .roll-note.quiet .icon { color: var(--text-3); }
 /* Prompt windows (Overwatch, Heroic Intervention, a stratagem offer...): the sheet head, rows, then the answers as pills */
 .prompt-acts { display: flex; gap: 10px; margin-top: 10px; }
-.prompt-acts .btn { white-space: nowrap; flex: 1 1 0; min-height: 50px; border-radius: 25px; border: 0; font: 600 17px var(--font-ui); letter-spacing: 0; text-transform: none; }
+.prompt-acts .btn { white-space: nowrap; flex: 1 1 0; min-height: 50px; border-radius: 25px; border: 0; font: 600 16px var(--font-ui); letter-spacing: 0; text-transform: none; }
 .prompt-acts .btn.prompt-no { background: var(--surface-2); color: var(--accent); }
 .prompt-acts .prompt-yes { flex-grow: 2; }
 .form-row .form-text small .err { display: inline; padding: 0; background: none; }
@@ -982,12 +982,12 @@
 :root[data-skin] .tray.dtp { gap: 0; }
 .dtp > .row { margin-bottom: 14px; }
 .dtp-list { flex: none; border-radius: 12px; background: var(--surface-2); overflow: hidden; }
-.dtp-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 14px; border: 0; background: none; color: var(--text); font: 400 17px/1.3 var(--font-ui); text-align: left; cursor: pointer; }
+.dtp-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 14px; border: 0; background: none; color: var(--text); font: 400 16px/1.3 var(--font-ui); text-align: left; cursor: pointer; }
 .dtp-row + .dtp-row { border-top: 1px solid var(--line); }
 .dtp-label { flex: 1; }
 .dtp-value { min-width: 0; max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
 .dtp-row > .icon { flex: none; color: var(--text-3); }
-.dtp-select { min-width: 0; max-width: 62%; padding: 0; border: 0; background: none; color: var(--text-2); font: 400 17px/1.3 var(--font-ui); text-align: right; appearance: none; }
+.dtp-select { min-width: 0; max-width: 62%; padding: 0; border: 0; background: none; color: var(--text-2); font: 400 16px/1.3 var(--font-ui); text-align: right; appearance: none; }
 .dtp-foot { flex: none; margin: 8px 14px 22px; font: 400 13px/1.4 var(--font-ui); color: var(--text-2); }
 .dtp-head { flex: none; margin: 0 14px 6px; font: 600 13px/1.3 var(--font-ui); color: var(--text-2); }
 .dtp-item { flex: none; background: var(--surface-2); }
@@ -1000,7 +1000,7 @@
 .dtp-check { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--text-3); border-radius: 50%; color: var(--on-fill); }
 .dtp-item.on .dtp-check { border-color: var(--accent); background: var(--accent); }
 .dtp-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.dtp-name { font: 400 17px/1.3 var(--font-ui); }
+.dtp-name { font: 400 16px/1.3 var(--font-ui); }
 .dtp-meta { font: 400 14px/1.3 var(--font-ui); color: var(--text-2); }
 .dtp-more { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--text-3); cursor: pointer; }
 .dtp-more svg { transition: transform 0.25s var(--ease-ios); }
@@ -1025,7 +1025,7 @@ button.dtp-primary { color: var(--accent); cursor: pointer; }
 .ab-addsheet .ab-section-tabs::-webkit-scrollbar { display: none; }
 .ab-addsheet .ab-sec-tab { min-height: 34px; padding: 0 14px; border-radius: 17px; background: var(--surface-2); color: var(--text); font: 500 15px/1 var(--font-ui); letter-spacing: 0; text-transform: none; }
 .ab-addsheet .ab-sec-tab.active { background: var(--accent); color: var(--on-fill); font-weight: 600; }
-.ab-addsheet .ab-search { min-height: 38px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--text); font: 400 17px var(--font-ui); }
+.ab-addsheet .ab-search { min-height: 38px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--text); font: 400 16px var(--font-ui); }
 .ab-addsheet .ab-filter-bar { margin: 0; }
 .ab-addsheet .ab-filter-mode-toggle { display: flex; background: var(--surface-2); }
 .ab-addsheet .ab-filter-mode-toggle button { flex: 1 1 0; }
