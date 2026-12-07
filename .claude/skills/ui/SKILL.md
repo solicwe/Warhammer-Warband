@@ -96,6 +96,11 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   `--accent` to the army's colour, but `--accent-soft` and `--on-fill` still came from the Settings accent. Set either
   all accent tokens or none; the army page now uses the Settings accent and the army colour only tints its `Emblem`.
   A red "over the points" + read as an error: it is grey now (`:root[data-skin] .ab-add.over`).
+- Idle (the battle menu: the bot plays on for you) writes `bots: [0, 1]` and `idleBots` into the save; leaving and
+  pressing Continue looked like bot against bot (owner, 7 Dec 2026). `withAutoRules` (every load of a battle) calls
+  `endIdle` in `library.ts`, which also drops the person's side from `autoDeploy` / `deployAllOnField`; `idle.test.ts`.
+- A picked tile that keeps a grey fill must set its own text colour: the base `.unit-pill.sel` paints `--on-fill`
+  (white in light), which vanished on `--surface-2` (deployment strip, 7 Dec 2026).
 - A rule written for the add list's rows (`.ab-row-text > .ab-pts`) also hit the roster rows (same classes), and the
   points showed twice; the roster rows are the ones with `.ab-art-wrap`. Screenshot both lists after touching `.ab-row`.
 

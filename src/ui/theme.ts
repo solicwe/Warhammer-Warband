@@ -91,9 +91,10 @@ export function applyEmblem(style: EmblemStyle) {
 }
 
 // Accent colour for the new skins (Settings). Blue is each skin's own and sets no attribute. On <html data-accent>.
-export type Accent = 'blue' | 'green' | 'orange' | 'purple' | 'red';
+export type Accent = 'blue' | 'green' | 'orange' | 'purple' | 'red' | 'army';
 const ACCENT_KEY = 'warhammer_accent';
-const ACCENTS: Accent[] = ['blue', 'green', 'orange', 'purple', 'red'];
+// 'army': each army page takes its army's standard colour; the other pages stay blue (owner, 7 Dec 2026)
+const ACCENTS: Accent[] = ['blue', 'green', 'orange', 'purple', 'red', 'army'];
 
 export function getStoredAccent(): Accent {
   try { const v = localStorage.getItem(ACCENT_KEY) as Accent; return ACCENTS.includes(v) ? v : 'blue'; } catch { return 'blue'; }

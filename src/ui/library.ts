@@ -65,8 +65,21 @@ export function saveBattlePrefs(p: BattlePrefs) {
   writeJSON(KEYS.battlePrefs, p);
 }
 
+/** Idle ends: the bots are the ones from before it, and a person's units are no longer set up for them. */
+export function endIdle(s: GameState) {
+  if (!s.idleBots) return;
+  s.bots = s.idleBots;
+  delete s.idleBots;
+  const bots = s.bots ?? [];
+  if (s.autoDeploy) s.autoDeploy = s.autoDeploy.filter((p) => bots.includes(p));
+  if (s.deployAllOnField) s.deployAllOnField = s.deployAllOnField.filter((p) => bots.includes(p));
+}
+
 /** Every player who is not a bot plays with automatic rules: they only move and pick shooting targets. */
 export function withAutoRules(s: GameState): GameState {
+  // Idle does not outlive leaving the battle: a person who left and comes back plays their own side again (owner,
+  // 7 Dec 2026: "I played, left, pressed Continue and it was bot against bot")
+  endIdle(s);
   if (!s.autoRules) s.autoRules = ([0, 1] as PlayerId[]).filter((p) => !(s.bots ?? []).includes(p));
   // people make every choice themselves (stratagem prompts, reactions, Rituals, Blessings); bots make their own
   s.decides = ([0, 1] as PlayerId[]).filter((p) => !(s.bots ?? []).includes(p));

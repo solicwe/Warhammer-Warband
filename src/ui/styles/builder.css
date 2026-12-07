@@ -79,34 +79,6 @@
   gap: 8px;
   margin-bottom: 6px;
 }
-.ab-filter-mode-toggle {
-  display: flex;
-  border: 1px solid var(--line-2);
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--surface-2);
-}
-.ab-filter-mode-btn {
-  flex: 1;
-  padding: 8px 12px;
-  border: none;
-  background: transparent;
-  color: var(--text-2);
-  font: 600 13px var(--font-cond);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-.ab-filter-mode-btn.active {
-  background: var(--accent);
-  color: var(--on-fill);
-  font-weight: 700;
-}
 .ab-chips-scroll {
   display: flex;
   align-items: center;
