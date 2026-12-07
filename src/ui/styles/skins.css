@@ -966,7 +966,7 @@
 :root[data-skin] .app:not(.game-app) .tray-backdrop, :root[data-skin] .tt2-sheet-back, :root[data-skin] .ab-pop-backdrop { animation: ios-fade 0.25s ease-out backwards; }
 :root[data-skin] .app:not(.game-app) .tray, :root[data-skin] .tt2-sheet, :root[data-skin] .ab-pop.ab-pop-sheet { animation: ios-sheet 0.44s var(--ease-ios) backwards; }
 :root[data-skin] .ab-pop:not(.ab-pop-sheet) { transform-origin: top right; animation: ios-pop 0.3s var(--ease-ios-spring) backwards; }
-:root[data-skin] .app:not(.game-app) :is(.screen, .tt2-main, .ab-body) { animation: ios-page 0.32s var(--ease-ios) backwards; }
+:root[data-skin] .app:not(.game-app) :is(.screen, .tt2-main) { animation: ios-page 0.32s var(--ease-ios) backwards; }
 :root[data-skin] :is(.btn, .round-btn, .army-main, .list-new, .ab-fcard, .tt2-row, .tt2-pill, .tt2-fab, .tt2-fpick, .ab-hero-gear, .ab-pop > button, .group-edit, .army-del) {
   transition: transform 0.18s var(--ease-ios), opacity 0.18s var(--ease-ios), background-color 0.2s ease;
 }
@@ -1017,11 +1017,7 @@ button.dtp-primary { color: var(--accent); cursor: pointer; }
 
 /* Army page <-> Army rules: a sideways slide, as an iPhone page push; rule texts and datasheets that open under a
    row drop in softly (owner, 7 Dec 2026: "animations everywhere") */
-:root[data-skin] .ab-body.from-right { animation: ab-from-right 0.32s var(--ease-ios) backwards; }
-:root[data-skin] .ab-body.from-left { animation: ab-from-left 0.32s var(--ease-ios) backwards; }
 :root[data-skin] :is(.dtp-body, .ab-inline, .lab-act-text, .rl-table) { animation: ab-drop 0.24s var(--ease-ios) backwards; }
-@keyframes ab-from-right { from { opacity: 0; transform: translateX(100%); } }
-@keyframes ab-from-left { from { opacity: 0; transform: translateX(-100%); } }
 @keyframes ab-drop { from { opacity: 0; transform: translateY(-6px); } }
 
 /* Add a unit, iPhone style (owner, 7 Dec 2026: "still the old look"): pills for the sections, a grey search field, the
@@ -1131,3 +1127,12 @@ button.dtp-primary { color: var(--accent); cursor: pointer; }
 :root[data-skin] .round-card:not(.final) .rc-v { font: 700 20px/1 var(--font-ui); }
 :root[data-skin] .round-card:not(.final) .rc-mvp { padding: 12px 16px; border: 0; border-radius: 14px; background: var(--surface-2); font-size: 15px; }
 :root[data-skin] .round-card:not(.final) .rc-tap { color: var(--text-3); }
+
+/* the two army pages side by side: both follow the finger, nothing blank between them */
+.ab-pager { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.ab-pager .ab-pane { position: absolute; inset: 0; transition: transform 0.32s var(--ease-ios); will-change: transform; }
+.ab-pager.drag .ab-pane { transition: none; }
+.ab-pane-list { transform: translateX(var(--dx, 0px)); }
+.ab-pane-det { transform: translateX(calc(100% + var(--dx, 0px))); }
+.ab-pager.on-det .ab-pane-list { transform: translateX(calc(-100% + var(--dx, 0px))); }
+.ab-pager.on-det .ab-pane-det { transform: translateX(var(--dx, 0px)); }

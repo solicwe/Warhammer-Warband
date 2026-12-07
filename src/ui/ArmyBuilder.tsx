@@ -480,9 +480,9 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
     ? armyAccentTokens(armyColor(list.factionId, list.subfaction), document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) as React.CSSProperties
     : undefined;
   // the rules page sits to the right of the list: it slides in from the right, the list comes back from the left
-  const [slide, setSlide] = useState<'' | 'from-right' | 'from-left'>('');
-  const goTab = (t: 'list' | 'detachment') => { if (t === tab) return; setSlide(t === 'detachment' ? 'from-right' : 'from-left'); setTab(t); };
-  // a sideways swipe switches page (owner, 7 Dec 2026): to the left opens the rules, to the right comes back
+  const goTab = (t: 'list' | 'detachment') => { if (t !== tab) setTab(t); };
+  // the two pages sit side by side in one pager; a sideways swipe drags both with the finger and the next one is already there
+  // (owner, 7 Dec 2026: "can the pages be joined?"). The CSS variable --dx is the finger's distance; the panes move by it.
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const onSwipeStart = (e: React.TouchEvent) => {
     const t = e.touches[0];
@@ -490,13 +490,9 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
     const el = e.target as HTMLElement;
     swipe.current = t.clientX < 24 || el.closest('input, select, textarea, .ab-section-tabs, .chips, .seg') ? null : { x: t.clientX, y: t.clientY };
   };
-  // the page follows the finger while it is held (owner, 7 Dec 2026: "smooth, with animation"), and springs back if it is let go early
-  const dragBody = (e: React.TouchEvent, dx: number | null) => {
-    const el = e.currentTarget as HTMLElement;
-    if (dx === null) { el.style.transition = 'transform 0.28s var(--ease-ios), opacity 0.28s var(--ease-ios)'; el.style.transform = ''; el.style.opacity = ''; return; }
-    el.style.transition = 'none';
-    el.style.transform = `translateX(${dx}px)`;
-    el.style.opacity = String(1 - Math.min(0.5, Math.abs(dx) / 500));
+  const dragPager = (el: HTMLElement, dx: number | null) => {
+    if (dx === null) { el.classList.remove('drag'); el.style.removeProperty('--dx'); return; }
+    el.classList.add('drag'); el.style.setProperty('--dx', `${dx}px`);
   };
   const onSwipeMove = (e: React.TouchEvent) => {
     const st = swipe.current;
@@ -504,20 +500,16 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
     const dx = e.touches[0].clientX - st.x, dy = e.touches[0].clientY - st.y;
     // only toward the other page, and only once the move is clearly sideways
     if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.5 || (dx < 0) !== (tab === 'list')) return;
-    dragBody(e, dx * 0.85);
+    const w = (e.currentTarget as HTMLElement).clientWidth;
+    dragPager(e.currentTarget as HTMLElement, tab === 'list' ? Math.max(dx, -w) : Math.min(dx, w));
   };
   const onSwipeEnd = (e: React.TouchEvent) => {
     const st = swipe.current; swipe.current = null;
+    const el = e.currentTarget as HTMLElement;
+    dragPager(el, null); // the panes glide to where they belong (the CSS transition)
     if (!st || e.changedTouches.length === 0) return;
     const dx = e.changedTouches[0].clientX - st.x, dy = e.changedTouches[0].clientY - st.y;
-    const go = Math.abs(dx) >= 70 && Math.abs(dx) >= Math.abs(dy) * 2 && (dx < 0) === (tab === 'list');
-    if (!go) { dragBody(e, null); return; }
-    // the page carries on off the screen with the finger, then the other page slides in from the opposite side
-    const el = e.currentTarget as HTMLElement;
-    const to = tab === 'list' ? 'detachment' : 'list';
-    el.style.transition = 'transform 0.2s var(--ease-ios), opacity 0.2s var(--ease-ios)';
-    el.style.transform = `translateX(${dx < 0 ? '-100%' : '100%'})`; el.style.opacity = '0';
-    window.setTimeout(() => goTab(to), 180);
+    if (Math.abs(dx) >= 70 && Math.abs(dx) >= Math.abs(dy) * 2 && (dx < 0) === (tab === 'list')) goTab(tab === 'list' ? 'detachment' : 'list');
   };
   const [adding, setAdding] = useState<Section | null>(null);
   const [q, setQ] = useState('');
@@ -1874,8 +1866,9 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
           </div>
         </div>
       )}
-      <div key={tab} className={`ab-body ${slide}`} onTouchStart={onSwipeStart} onTouchMove={onSwipeMove} onTouchEnd={onSwipeEnd} onTouchCancel={(e) => { swipe.current = null; dragBody(e, null); }}>
-        {tab === 'list' && (
+      <div className={`ab-pager ${tab === 'detachment' ? 'on-det' : ''}`} onTouchStart={onSwipeStart} onTouchMove={onSwipeMove} onTouchEnd={onSwipeEnd} onTouchCancel={(e) => { swipe.current = null; dragPager(e.currentTarget as HTMLElement, null); }}>
+      <div className="ab-body ab-pane ab-pane-list" inert={tab !== 'list'}>
+        {(
           <>
             <div className="ab-hero">
               {/* one compact row, as an iOS contact card: the list starts higher (owner, 7 Dec 2026: "the top takes too much") */}
@@ -1906,7 +1899,9 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
         )}
         {/* no bottom bar: units are added with the + of each section (owner, 7 Dec 2026) */}
         {!faction && <div className="ab-empty">Loading…</div>}
-        {faction && (tab === 'list' ? listTab() : detachmentTab())}
+        {faction && listTab()}
+      </div>
+      <div className="ab-body ab-pane ab-pane-det" inert={tab !== 'detachment'}>{faction && detachmentTab()}</div>
       </div>
       {note && <div className="toast ab-toast">{note}</div>}
       {addSheet()}

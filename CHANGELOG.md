@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Army page: the roster and the Army rules sit side by side in one pager; both follow the finger and nothing blank shows between them.
 - End of a round and the Roll Off are iPhone sheets from the bottom (numbers as rows, no brass plate).
 - Roll sheet (Advance, charge...) is an iPhone sheet: centred, flat die, readable result colours. Unit tiles (Overwatch, Rapid Ingress) centre and clip long names.
 - Battle: the top bar (back, menu, round, score) and the tool row (CP, Mission, Undo, More) are in normal page flow, with a Back button; the tool row looks like an iPhone toolbar.
