@@ -435,7 +435,7 @@
 .ab-disp-seg { background: var(--surface-2); }
 /* "Reconnaissance" is one long word: each choice takes the width its text needs, the others wrap (it spilled past the edge) */
 :root[data-skin] .ab-disp-seg button { flex: 1 1 0; min-width: min-content !important; padding: 4px 6px; line-height: 1.2; }
-:root[data-skin] .ab-body { gap: 16px; padding-bottom: 100px; }
+:root[data-skin] .ab-body { gap: 16px; padding-bottom: 32px; }
 :root[data-skin] .ab-section-head { padding: 6px 4px 8px; font: 700 22px var(--font-ui); color: var(--text); }
 :root[data-skin] .ab-section-head::before { display: none; }
 :root[data-skin] .ab-add { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font: 400 22px/1 var(--font-ui); }
@@ -460,15 +460,11 @@
 .ab-row-side { align-self: center; padding-right: 4px; }
 .ab-row-side::after { display: none; }
 :root[data-skin] .ab-kebab { width: 36px; color: var(--text-3); }
-.ab-add-bar { position: fixed; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 20; }
-.ab-add-bar .btn { border-radius: 26px; min-height: 52px; font: 600 17px var(--font-ui); gap: 8px; }
-/* the army total stays in sight next to Add a unit */
-.ab-add-bar { display: flex; align-items: center; gap: 10px; }
-.ab-add-bar .btn { flex: 1; min-width: 0; }
-.ab-bar-pts { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 76px; min-height: 52px; padding: 0 12px; border-radius: 26px; background: var(--surface-2); box-shadow: var(--shadow); line-height: 1.1; }
-.ab-bar-pts b { font: 700 18px var(--font-ui); color: var(--text); }
-.ab-bar-pts span { font-size: 12px; color: var(--text-2); }
-.ab-bar-pts.over b, .ab-sheet-pts.over { color: var(--bad) !important; }
+/* the add sheet's total turns red over the battle size */
+.ab-sheet-pts.over { color: var(--bad) !important; }
+.ab-nav-pts { flex: none; display: flex; align-items: center; gap: 3px; height: 36px; padding: 0 14px; border-radius: 18px; line-height: 1; background: var(--surface-2); font: 400 14px var(--font-ui); color: var(--text-2); }
+.ab-nav-pts b { font: 700 17px var(--font-ui); color: var(--text); }
+.ab-nav-pts.over b { color: var(--bad); }
 .ab-more-pop { position: fixed; top: 64px; right: 16px; width: 240px; }
 :root[data-skin] .ab-body > * { flex: none; }
 :root[data-skin] .ab-add { width: 28px; height: 28px; font-size: 20px; }
@@ -761,7 +757,6 @@
 :root[data-skin="android"] .wpn-row, :root[data-skin="android"] .strat-group, :root[data-skin="android"] .mc-rows, :root[data-skin="android"] .form-list, :root[data-skin="android"] .menu-tray .menu-grid, :root[data-skin="android"] .end-rows { border-radius: 16px; }
 :root[data-skin="android"] .ab-hero-name { font-weight: 400 !important; }
 :root[data-skin="android"] .ab-section-head, :root[data-skin="android"] .ab-section-head h3 { font: 500 14px var(--font-ui) !important; color: var(--accent) !important; }
-:root[data-skin="android"] .ab-add-bar .btn { background: var(--accent-soft) !important; color: var(--text) !important; }
 
 /* iPhone segmented control: a grey track with a raised pill (white in light, grey in dark) */
 :root[data-skin="ios"] { --seg-bg: #E3E3E8; --seg-on: #FFFFFF; }
@@ -972,3 +967,36 @@
 .ab-sheet-pts.bump { display: inline-block; transform-origin: left center; animation: ab-bump 0.5s var(--ease-ios); }
 @keyframes ab-added { 0% { transform: scale(0.6); } 55% { transform: scale(1.25); } 100% { transform: scale(1); } }
 @keyframes ab-bump { 0% { transform: scale(1); color: var(--text-2); } 40% { transform: scale(1.12); color: var(--accent); } 100% { transform: scale(1); } }
+
+/* Change Detachment as an iPhone settings list (owner, 7 Dec 2026: "not AI style"): grouped cards, hairlines, a round
+   check, grey details, a > for the rules; no coloured badges or square boxes */
+:root[data-skin] .tray.dtp { gap: 0; }
+.dtp > .row { margin-bottom: 14px; }
+.dtp-list { flex: none; border-radius: 12px; background: var(--surface-2); overflow: hidden; }
+.dtp-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 14px; border: 0; background: none; color: var(--text); font: 400 17px/1.3 var(--font-ui); text-align: left; cursor: pointer; }
+.dtp-row + .dtp-row { border-top: 1px solid var(--line); }
+.dtp-label { flex: 1; }
+.dtp-value { min-width: 0; max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+.dtp-row > .icon { flex: none; color: var(--text-3); }
+.dtp-select { min-width: 0; max-width: 62%; padding: 0; border: 0; background: none; color: var(--text-2); font: 400 17px/1.3 var(--font-ui); text-align: right; appearance: none; }
+.dtp-foot { flex: none; margin: 8px 14px 22px; font: 400 13px/1.4 var(--font-ui); color: var(--text-2); }
+.dtp-head { flex: none; margin: 0 14px 6px; font: 600 13px/1.3 var(--font-ui); color: var(--text-2); }
+.dtp-item { flex: none; background: var(--surface-2); }
+.dtp-item.first { border-radius: 12px 12px 0 0; }
+.dtp-item.last { margin-bottom: 22px; border-radius: 0 0 12px 12px; }
+.dtp-item.first.last { border-radius: 12px; }
+.dtp-item:not(.first) { box-shadow: inset 50px 1px 0 var(--surface-2), inset 0 1px 0 var(--line); }
+.dtp-item-row { display: flex; align-items: center; }
+.dtp-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 11px 0 11px 14px; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
+.dtp-check { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--text-3); border-radius: 50%; color: var(--on-fill); }
+.dtp-item.on .dtp-check { border-color: var(--accent); background: var(--accent); }
+.dtp-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.dtp-name { font: 400 17px/1.3 var(--font-ui); }
+.dtp-meta { font: 400 14px/1.3 var(--font-ui); color: var(--text-2); }
+.dtp-more { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--text-3); cursor: pointer; }
+.dtp-more svg { transition: transform 0.25s var(--ease-ios); }
+.dtp-more.up svg { transform: rotate(90deg); }
+.dtp-primary { display: flex; align-items: center; gap: 6px; margin: -6px 0 0 50px; padding: 0 0 10px; border: 0; background: none; font: 400 14px/1.3 var(--font-ui); color: var(--text-2); text-align: left; }
+button.dtp-primary { color: var(--accent); cursor: pointer; }
+.dtp-body { display: flex; flex-direction: column; gap: 8px; padding: 6px 14px 12px 50px; border-top: 1px solid var(--line); }
+.dtp-note { font: 400 13px/1.4 var(--font-ui); color: var(--text-2); }

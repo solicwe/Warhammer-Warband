@@ -88,6 +88,10 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 - `public/data/index.json` also lists two helper factions that are not armies: Unbound Adversaries (UA, no units) and
   Adeptus Titanicus (TL, allies only, no Detachments). A new faction list must filter as the army builder does
   (`datasheets > 0 && detachments > 0`); the Tabletop picker showed both until the owner asked (7 Dec 2026).
+- "Looks AI-made" (owner) meant coloured badges, square tick boxes and bordered cards with tinted left edges. The
+  iPhone answer is a grouped list: rows in one rounded card with hairlines, a round check on the left, the facts in grey
+  under the name, a > for details (Change Detachment, `.dtp-*` in skins.css, 7 Dec 2026). A `linkish` button inside a
+  sentence is 44 px tall on a phone (the mobile rule) and breaks the line: point to the row that does it instead.
 - A rule written for the add list's rows (`.ab-row-text > .ab-pts`) also hit the roster rows (same classes), and the
   points showed twice; the roster rows are the ones with `.ab-art-wrap`. Screenshot both lists after touching `.ab-row`.
 
