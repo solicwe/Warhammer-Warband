@@ -39,8 +39,11 @@
 .lab .tt2-group > .tt2-seg { margin: 3px 0; }
 .lab .tt2-seg button { white-space: nowrap; font-size: 14px; }
 .lab-opts { margin-top: 4px; }
-.lab-swapchip { justify-content: center; }
-.lab-swapchip:disabled { opacity: 0.4; }
+/* swap sides sits between the Attackers and the Target; pictures sit on the page's grey, not a white disc */
+.lab-swaprow { display: flex; justify-content: center; margin: -4px 0; }
+.lab-swap { display: inline-flex; align-items: center; gap: 6px; min-height: 36px !important; padding: 0 16px; border: 0; border-radius: 18px; background: var(--surface); color: var(--accent); font: 500 15px var(--font-ui); cursor: pointer; }
+.lab-swap:disabled { color: var(--text-3); opacity: 0.6; }
+.lab { --thumb: var(--surface-2); }
 
 /* the result card: the big share, the line under it, then each attacker and its weapons */
 .lab-result { display: flex; flex-direction: column; border-radius: 14px; background: var(--surface); overflow: hidden; }
