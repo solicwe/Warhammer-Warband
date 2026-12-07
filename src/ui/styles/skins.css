@@ -1071,7 +1071,6 @@ button.dtp-primary { color: var(--accent); cursor: pointer; }
   :root[data-skin] .st-row .tb-tool:disabled { color: var(--text-3); }
   :root[data-skin] .st-row .tb-lbl { font: 500 12px var(--font-ui); color: inherit; }
 }
-}
 
 /* The Primary / Secondary Mission reveal: a sheet from the bottom with a flat card for each player, not parchment cards that flip
    (owner, 7 Dec 2026: "the old-style pages in play: the missions") */
@@ -1115,3 +1114,20 @@ button.dtp-primary { color: var(--accent); cursor: pointer; }
   :root[data-skin] .game-side .panel > .unit-strip .unit-pill { align-items: center; justify-content: center; }
   :root[data-skin] .game-side .panel > .unit-strip .unit-pill .pill-name { max-width: 84px; font-size: 13px; }
 }
+
+/* the end of a round: an iPhone sheet from the bottom, the numbers as plain rows, no brass plate (owner, 7 Dec 2026, "the end-of-round page did not change") */
+:root[data-skin] .tray-backdrop.center:has(.round-card:not(.final)) { align-items: flex-end; padding: 0; }
+:root[data-skin] .round-card.slate:not(.final) { width: 100%; max-width: none; padding: 0; background: var(--surface); clip-path: none; filter: none; color: var(--text); border-radius: 22px 22px 0 0; box-shadow: none; animation: ios-sheet 0.44s var(--ease-ios) backwards; }
+:root[data-skin] .round-card:not(.final) .slate-in { gap: 14px; padding: 22px 16px calc(18px + env(safe-area-inset-bottom, 0px)); background: none; clip-path: none; }
+:root[data-skin] .round-card:not(.final) .slate-in::before, :root[data-skin] .round-card:not(.final) .slate-in::after { display: none; }
+:root[data-skin] .round-card:not(.final) .rc-kicker { font: 700 20px/1.2 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text); text-align: left; }
+:root[data-skin] .round-card:not(.final) .rc-grid { grid-template-columns: 1fr auto auto; gap: 0; padding: 4px 16px; border-radius: 14px; background: var(--surface-2); font-size: 17px; align-items: center; }
+:root[data-skin] .round-card:not(.final) .rc-grid > * { padding: 11px 0; border-top: 1px solid var(--line); text-align: right; }
+:root[data-skin] .round-card:not(.final) .rc-grid > :nth-child(-n+3) { border-top: 0; }
+:root[data-skin] .round-card:not(.final) .rc-grid > :nth-child(3n+1) { text-align: left; }
+:root[data-skin] .round-card:not(.final) .rc-grid > b { font: 600 14px var(--font-ui); letter-spacing: 0; text-transform: none; max-width: 110px; padding-left: 12px; }
+:root[data-skin] .round-card:not(.final) .rc-grid > .num { padding-left: 12px; }
+:root[data-skin] .round-card:not(.final) .rc-l { font: 400 17px var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text-2); }
+:root[data-skin] .round-card:not(.final) .rc-v { font: 700 20px/1 var(--font-ui); }
+:root[data-skin] .round-card:not(.final) .rc-mvp { padding: 12px 16px; border-radius: 14px; font-size: 15px; }
+:root[data-skin] .round-card:not(.final) .rc-tap { color: var(--text-3); }

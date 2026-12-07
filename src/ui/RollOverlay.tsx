@@ -128,7 +128,7 @@ export function RollOverlay({ s, onBusy, quick }: { s: GameState; onBusy?: (busy
   }
   if (cur.kind === 'rolloff') {
     return (
-      <div className="ro-backdrop" onClick={skip} role="dialog" aria-label={cur.title}>
+      <div className="ro-backdrop light" onClick={skip} role="dialog" aria-label={cur.title}>
         <div className={`ro-card ${landed ? 'hit' : ''}`}>
           <div className="ro-title">{cur.title}</div>
           <div className="ro-versus">
