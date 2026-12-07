@@ -11,8 +11,7 @@
 - Datasheets are coloured and split into bands like a printed card (stat band, weapon table heads, section bars,
   keywords); the Damaged line reads "1-9 WOUNDS REMAINING" (it showed "1-1-9").
 - Army page: the top is one smaller card: emblem, name, faction and battle size, points, then the Detachment and the
-  Force Disposition. The gear on it opens the Detachment and army rules (they were only in the ... menu); that page
-  has a "Change Detachment" button. The Force Disposition buttons no longer cut "Reconnaissance" off on a phone.
+  Force Disposition. That page has a "Change Detachment" button. The Force Disposition buttons no longer cut "Reconnaissance" off on a phone.
 - Motion in the iPhone style: sheets slide up from the bottom, menus grow out of their button, a pressed row or
   button dips a little, and a new page fades in.
 - Damage Lab: each ability in a unit's settings has a > that opens its full rule text under it.
@@ -22,6 +21,10 @@
 - Tabletop: each player picks a faction by its emblem instead of a plain list.
 - Tabletop: a Tactical mission that scored is discarded by itself when you go to the next round; going back a round
   brings it back. The red "VP over a limit do not count" line is gone (the totals already stop at the limits).
+- Army page: the gear on the army card opens the army's menu (Army rules, Share, Duplicate, Reset, Delete); the "..."
+  button at the top is gone. Tap the Detachment's name to change it. "Detachment rules" is now "Army rules".
+- Add a unit: no more pop-up text after each change; the + of the unit you add turns into a tick and the points jump.
+  The points stay at the top of the add sheet while you scroll.
 - Home: the page is titled with the logo and "Warhammer Warband" instead of "Armies".
 - Settings (and every page under the tab bar) scrolls again on a phone.
 - Battles: one "New battle" button instead of two.
