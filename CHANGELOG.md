@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Tabletop: Next goes to the other player's turn first and only then to the next round; the player tabs and the
+  Next / Back buttons are one thing, so they always agree. Going back to Roll Offs or another setup page and forward
+  again resumes the battle with its scores (it used to deal everything again).
+- Damage Lab: a unit that is not a Monster or Vehicle picks Pistols or Other guns (it cannot fire both); All on and
+  All off both stay on screen and the one that matches the present state is faded; the result names the weapons of a
+  Leader apart from the squad's.
 - Army emblems show each army's own colour everywhere, also in the Select Faction list (they were all blue there).
 - Watching two bots: a close button next to Pause / Normal / Fast takes you home (the battle stays saved), and the
   battle menu's "Exit to home" always stays on screen instead of sitting under the browser bar.

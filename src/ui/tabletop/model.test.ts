@@ -189,3 +189,20 @@ describe('tabletop companion: tactical cards, Command points, turns, saving', ()
     m = back;
   });
 });
+
+describe('turn stepping', () => {
+  it('goes to the other player before the next round, and back the same way', async () => {
+    const { newMatch, startBattle, nextStep, prevStep, turnPlayer, showPlayer, isStarted } = await import('./model');
+    let m = startBattle({ ...newMatch(), first: 1 });
+    expect([m.round, m.turn, turnPlayer(m)]).toEqual([1, 0, 1]);
+    m = nextStep(m);
+    expect([m.round, m.turn, turnPlayer(m)]).toEqual([1, 1, 0]);
+    m = nextStep(m);
+    expect([m.round, m.turn]).toEqual([2, 0]);
+    m = prevStep(m);
+    expect([m.round, m.turn]).toEqual([1, 1]);
+    expect(turnPlayer(showPlayer(m, 1))).toBe(1);
+    expect(isStarted(m)).toBe(true);
+    expect(isStarted(newMatch())).toBe(false);
+  });
+});

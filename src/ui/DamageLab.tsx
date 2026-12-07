@@ -414,10 +414,11 @@ function WeaponPicker({ list, faction, root, w }: { list: ArmyList; faction: Fac
     const n = { ...f, ...patch };
     if (n.profile) { n.profile = Object.fromEntries(Object.entries(n.profile).filter(([, v]) => v > 0)); if (!Object.keys(n.profile).length) delete n.profile; }
     if (!n.off?.length) delete n.off;
+    if (!n.pistols) delete n.pistols;
     if (!n.melee) delete n.melee;
     if (!n.support) delete n.support;
     if (!n.use?.length) delete n.use;
-    w.onFire(n.off || n.melee || n.profile || n.support || n.use ? n : undefined);
+    w.onFire(n.off || n.pistols || n.melee || n.profile || n.support || n.use ? n : undefined);
   };
   const share = (name: string) => (w.row ? w.row.weapons.filter((x) => x.name === name || x.name.startsWith(`${name} (`)).reduce((a, x) => a + x.avgPct, 0) : undefined);
   const chosen = (x: { name: string; profiles: { name: string; stats: string }[] }) => x.profiles[Math.min(f.profile?.[x.name] ?? 0, x.profiles.length - 1)];
@@ -432,7 +433,12 @@ function WeaponPicker({ list, faction, root, w }: { list: ArmyList; faction: Fac
   const [reading, setReading] = useState<string | null>(null);
   const once = (l?: string) => (l ? `Once per ${l}` : '');
   const acts = w.acts.filter((a) => !(w.mode === 'shoot' && a.fight));
-  const ranged = ws.filter((x) => !x.melee);
+  const allRanged = ws.filter((x) => !x.melee);
+  // a model fires its pistols or its other guns, never both (24.07), except a Monster or Vehicle: the owner picks which (7 Dec 2026)
+  const split = allRanged.some((x) => x.pistol && !x.mv) && allRanged.some((x) => !x.pistol && !x.mv);
+  const ranged = split ? allRanged.filter((x) => x.mv || x.pistol === !!f.pistols) : allRanged;
+  const allOn = ranged.every((x) => !off.includes(x.name));
+  const allOff = ranged.every((x) => off.includes(x.name));
   const melee = ws.filter((x) => x.melee);
   const title = (x: { name: string; models: number }) => `${x.name}${x.models > 1 ? ` x${x.models}` : ''}`;
   return (
@@ -442,6 +448,11 @@ function WeaponPicker({ list, faction, root, w }: { list: ArmyList; faction: Fac
       {!f.support && w.mode !== 'charge' && ranged.length > 0 && (
         <>
           <h3 className="tt2-h3 lab-wh"><span>Shooting: weapons that fire</span><small>% of target's wounds</small></h3>
+          {split && (
+            <div className="chip-picks" role="group" aria-label="Which guns fire">
+              {([['Other guns', false], ['Pistols', true]] as const).map(([n, v]) => { const on = !!f.pistols === v; return <button key={n} type="button" className={`chip-pick${on ? ' on' : ''}`} aria-pressed={on} onClick={() => put({ pistols: v })}>{on && <Icon name="check" size={16} />}{n}</button>; })}
+            </div>
+          )}
           {ranged.map((x) => {
             const on = !off.includes(x.name);
             return (
@@ -452,8 +463,9 @@ function WeaponPicker({ list, faction, root, w }: { list: ArmyList; faction: Fac
             );
           })}
           <div className="tt2-pillrow">
-            <button className="tt2-pill" onClick={() => put({ off: [] })} disabled={!off.length}>All on</button>
-            {ranged.length > 1 && <button className="tt2-pill" onClick={() => put({ off: ranged.map((x) => x.name) })} disabled={off.length === ranged.length}>All off</button>}
+            {/* both stay on screen; the one that matches the present state is faded (owner, 7 Dec 2026) */}
+            <button className={`tt2-pill lab-fade${allOn ? ' dim' : ''}`} onClick={() => put({ off: off.filter((n) => !ranged.some((x) => x.name === n)) })} aria-disabled={allOn}>All on</button>
+            {ranged.length > 1 && <button className={`tt2-pill lab-fade${allOff ? ' dim' : ''}`} onClick={() => put({ off: [...new Set([...off, ...ranged.map((x) => x.name)])] })} aria-disabled={allOff}>All off</button>}
           </div>
         </>
       )}

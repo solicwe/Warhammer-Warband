@@ -1039,3 +1039,7 @@ button.dtp-primary { color: var(--accent); cursor: pointer; }
 .ab-addsheet .ab-kind + .ab-row { border-radius: 12px 12px 0 0; }
 .ab-addsheet .ab-row:has(+ .ab-kind), .ab-addsheet .ab-pick > .ab-row:last-child { border-radius: 0 0 12px 12px; }
 .ab-addsheet .ab-kind + .ab-row:has(+ .ab-kind), .ab-addsheet .ab-kind + .ab-row:last-child { border-radius: 12px; }
+
+/* Damage Lab: All on / All off stay visible and swap which one is faded */
+.lab-fade { transition: opacity 0.25s var(--ease-ios); }
+.lab-fade.dim { opacity: 0.4; }
