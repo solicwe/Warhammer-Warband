@@ -108,7 +108,7 @@ export function RollOverlay({ s, onBusy, quick }: { s: GameState; onBusy?: (busy
           <div className="sec-hand">
             {cur.ids.map((id, i) => <SecondaryCard key={id} id={id} faceUp={landed} delay={i * 260} owner={cur.owner} />)}
           </div>
-          <div className="ro-hint">{landed ? 'Tap to close · the Cards button at the top shows them any time' : 'Tap to reveal now'}</div>
+          <div className="ro-hint">Tap to close · Mission in the bar shows them any time</div>
         </div>
       </div>
     );
@@ -121,7 +121,7 @@ export function RollOverlay({ s, onBusy, quick }: { s: GameState; onBusy?: (busy
           <div className="sec-hand prim-hand">
             {([0, 1] as const).map((p, i) => <PrimaryCard key={p} s={s} owner={p} faceUp={landed} delay={i * 260} />)}
           </div>
-          <div className="ro-hint">{landed ? 'Tap to close · the Cards button at the top shows them any time' : 'Tap to reveal now'}</div>
+          <div className="ro-hint">Tap to close · Mission in the bar shows them any time</div>
         </div>
       </div>
     );
