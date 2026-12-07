@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Roll sheet (Advance, charge...) is an iPhone sheet: centred, flat die, readable result colours. Unit tiles (Overwatch, Rapid Ingress) centre and clip long names.
+- Battle: the top bar (back, menu, round, score) and the tool row (CP, Mission, Undo, More) are in normal page flow, with a Back button; the tool row looks like an iPhone toolbar.
+- Command phase: a pick-one rule (e.g. Grand Coven) stays on the card, with the picked option marked and what each option does.
+- Move / Advance and the other action buttons look like buttons and dip when pressed (also on iPhone).
+- Rituals: one page for the caster, one for the Ritual, one for the target, with a Back button, no scrolling.
 - Home: the saved-battle card is gone from the Armies page; Continue lives in Battles only.
 - Army page: a swipe to Army rules carries the page off the screen and the other page slides in from the side, like an iPhone page change.
 - Damage Lab > Rules: each Detachment and army rule row has a > and starts folded; tapping a rule option or a Ritual shows its

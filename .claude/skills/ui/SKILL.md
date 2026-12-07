@@ -335,3 +335,4 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 - A page's own colour is cheapest by overriding tokens on its root (`--line`, `--thumb` on `.ab`), not by restyling each
   card. The Lab "tap does nothing" report was not reproduced (every tap changed something, 0 page errors); collapsed
   `<details>` rows that showed nothing were the likeliest cause, so the Rules sheet opens everything now.
+- Battle HUD and tool row missing on the owner's iPhone (a fixed bar was never drawn, cause not found): both are in normal flow now (`.game-top`, `.st-row`), not `position: fixed`. iOS `:active` only fires with a `touchstart` listener on the document (`main.tsx`). The Rituals sheet is one page per step (caster, Ritual, target) with Back. Unit tiles (`.unit-pill`) need the name in `.pill-name` so long names and tags clip and centre.
