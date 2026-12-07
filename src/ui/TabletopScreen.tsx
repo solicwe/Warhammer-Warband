@@ -360,7 +360,7 @@ function PlayerBlock({ m, p, set, name, active, round }: { m: Match; p: PlayerId
       </Group>
 
       {!ending && <SecondaryGroup m={m} p={p} set={set} />}
-      {t.ignored > 0 && <p className="tt2-warn">{t.ignored} VP over a limit do not count.</p>}
+      {/* no red "over a limit" line: the totals already stop at the limits (owner, 7 Dec 2026) */}
     </section>
   );
 }

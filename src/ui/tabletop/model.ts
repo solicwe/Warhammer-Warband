@@ -57,7 +57,11 @@ export interface Match {
   nextId: number;
   saved: boolean;
   updatedAt: number;
+  /** each player's cards as they stood at the end of a round, before the scored ones were discarded: going back restores them */
+  cardsAt?: Record<number, [TtCards, TtCards]>;
 }
+
+export type TtCards = Pick<TtPlayer, 'deck' | 'active' | 'discarded'>;
 
 // ---------- secondary cards: what each scores, as printed in the Mission Deck ----------
 
@@ -332,16 +336,28 @@ export function startBattle(m: Match): Match {
   return touch({ ...m, players, stage: 'round', round: 1, turn: 0, entries: [], nextId: 1 });
 }
 
-/** Next battle round (after round 5 the result). The players press their own turns: the sheet only knows rounds. */
+const cardsOf = (x: TtPlayer): TtCards => ({ deck: x.deck, active: x.active, discarded: x.discarded });
+
+/** Next battle round (after round 5 the result). The players press their own turns: the sheet only knows rounds.
+ *  A Tactical card that scored this round is discarded by itself (owner, 7 Dec 2026); going back brings it back. */
 export function nextRound(m: Match): Match {
   if (m.round >= 5) return touch({ ...m, stage: 'result', round: END_OF_BATTLE, turn: 0 });
-  return touch({ ...m, round: m.round + 1, turn: 0 });
+  const cardsAt = { ...m.cardsAt, [m.round]: [cardsOf(m.players[0]), cardsOf(m.players[1])] as [TtCards, TtCards] };
+  const done = (x: TtPlayer, p: PlayerIdx) => {
+    if (x.mode !== 'tactical') return x;
+    const scored = x.active.filter((id) => m.entries.some((e) => e.p === p && e.kind === 'secondary' && e.key === id && e.round === m.round));
+    return scored.length ? { ...x, active: x.active.filter((id) => !scored.includes(id)), discarded: [...x.discarded.filter((id) => !scored.includes(id)), ...scored] } : x;
+  };
+  const players: [TtPlayer, TtPlayer] = [done(m.players[0], 0), done(m.players[1], 1)];
+  return touch({ ...m, players, cardsAt, round: m.round + 1, turn: 0 });
 }
 
 export function prevRound(m: Match): Match {
   if (m.stage === 'result') return touch({ ...m, stage: 'round', round: 5, turn: 0 });
-  if (m.round > 1) return touch({ ...m, round: m.round - 1, turn: 0 });
-  return m;
+  if (m.round <= 1) return m;
+  const round = m.round - 1, was = m.cardsAt?.[round];
+  const players = was ? [{ ...m.players[0], ...was[0] }, { ...m.players[1], ...was[1] }] as [TtPlayer, TtPlayer] : m.players;
+  return touch({ ...m, players, round, turn: 0 });
 }
 
 export const winner = (m: Match): PlayerIdx | null => {
