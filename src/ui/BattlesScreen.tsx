@@ -35,7 +35,7 @@ export function BattlesScreen({ live, index, onContinue, onAbandon, onNew, onRep
     <main className="screen battles">
       <header className="big-head">
         <h1>Battles</h1>
-        <button type="button" className="round-btn" aria-label="New battle" onClick={onNew}><Icon name="plus" size={22} /></button>
+        {/* one way to start: the "New battle" row below, as on Armies (owner, 7 Dec 2026) */}
       </header>
       {live && <ResumeCard live={live} onContinue={onContinue} />}
       {live && <button type="button" className="link-btn danger-text quit-btn" onClick={() => { if (quit) { setQuit(false); onAbandon(); } else setQuit(true); }}>{quit ? 'Tap again to abandon the battle' : 'Abandon this battle'}</button>}

@@ -60,7 +60,7 @@ export function Home({ armies, index, saved, onOpen, onNew, onContinue, onDelete
     <div className="app home">
       <main className="screen">
         <header className="big-head">
-          <h1>Armies</h1>
+          <h1 className="home-brand"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={40} height={40} />Warhammer Warband</h1>
           {/* one way to make an army: the "New army" row below (owner, 7 Dec 2026: "two + buttons, keep one") */}
         </header>
         {live && <ResumeCard live={live} onContinue={onContinue} />}

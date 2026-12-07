@@ -22,6 +22,10 @@
 - Tabletop: each player picks a faction by its emblem instead of a plain list.
 - Tabletop: a Tactical mission that scored is discarded by itself when you go to the next round; going back a round
   brings it back. The red "VP over a limit do not count" line is gone (the totals already stop at the limits).
+- Home: the page is titled with the logo and "Warhammer Warband" instead of "Armies".
+- Settings (and every page under the tab bar) scrolls again on a phone.
+- Battles: one "New battle" button instead of two.
+- Add a unit: each unit shows its points under its name (each size when it has several).
 - Home: Edit next to Your armies shows a delete button on each army (tap twice to delete). One "New army" button
   instead of two. A tapped army no longer stays highlighted on a phone.
 
