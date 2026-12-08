@@ -641,7 +641,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
   const addUnit = (d: DatasheetData, chosen?: { models: number; pts: number }) => {
     const opt = chosen ?? pointsOptions(d)[0];
     if (!opt) return;
-    set({ units: [...list.units, syncWargear(d, defaultWargear(d, { uid: newUid('e'), datasheet: d.name, models: opt.models, pts: opt.pts }))] });
+    set({ units: withUnit(list.units, syncWargear(d, defaultWargear(d, { uid: newUid('e'), datasheet: d.name, models: opt.models, pts: opt.pts }))) });
     setView(null); // adding closes the datasheet open in the add list
     setAdded((a) => ({ name: d.name, n: (a?.n ?? 0) + 1 }));
     setAddSizePop(null);
@@ -1266,6 +1266,15 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
   };
 
   /** Add a new unit from a datasheet (with a chosen size) and return its uid. */
+  /** A new unit goes in beside the ones of its own datasheet (first come, first placed); a datasheet not in the roster yet goes last (owner, 8 Dec 2026). */
+  const withUnit = (units: ArmyUnitEntry[], e: ArmyUnitEntry): ArmyUnitEntry[] => {
+    if (e.attachTo) return [...units, e];
+    let at = -1;
+    units.forEach((x, i) => { if (x.datasheet === e.datasheet && !x.attachTo) at = i; });
+    if (at < 0) return [...units, e];
+    while (at + 1 < units.length && units[at + 1].attachTo === units[at].uid) at++; // after the leaders joined to it
+    return [...units.slice(0, at + 1), e, ...units.slice(at + 1)];
+  };
   const newEntry = (d: DatasheetData, models?: number, patch: Partial<ArmyUnitEntry> = {}): ArmyUnitEntry | null => {
     const opt = pointsOptions(d).find((o) => o.models === models) ?? pointsOptions(d)[0];
     if (!opt) return null;
@@ -1437,7 +1446,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
           {mainNew.map((d) => newCard(d, (models) => {
             const b = newEntry(d, models);
             if (!b) return;
-            set({ units: [...list.units.map((x) => (x.uid === u.uid ? { ...x, attachTo: b.uid, embarkIn: undefined } : x)), b] });
+            set({ units: withUnit(list.units.map((x) => (x.uid === u.uid ? { ...x, attachTo: b.uid, embarkIn: undefined } : x)), b) });
             close();
           }))}
           {(allyExisting.length > 0 || allyNew.length > 0) && (
@@ -1447,7 +1456,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
           {allyNew.map((d) => newCard(d, (models) => {
             const b = newEntry(d, models);
             if (!b) return;
-            set({ units: [...list.units.map((x) => (x.uid === u.uid ? { ...x, attachTo: b.uid, embarkIn: undefined } : x)), b] });
+            set({ units: withUnit(list.units.map((x) => (x.uid === u.uid ? { ...x, attachTo: b.uid, embarkIn: undefined } : x)), b) });
             close();
           }))}
         </>
@@ -1515,7 +1524,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
                 newCard(d, (models) => {
                   const entry = newEntry(d, models, { embarkIn: u.uid });
                   if (!entry) return;
-                  set({ units: [...list.units, entry] });
+                  set({ units: withUnit(list.units, entry) });
                   close();
                 })
               ))}
@@ -1702,7 +1711,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
               <Icon name={u.warlord ? 'check' : 'leader'} size={22} />{u.warlord ? 'Warlord' : 'Make Warlord'}
             </button>
           )}
-          <button type="button" onClick={() => { set({ units: [...list.units, { ...u, uid: newUid('e'), warlord: false, enhancement: undefined, enhancementPts: undefined, attachTo: undefined }] }); close(); }}>
+          <button type="button" onClick={() => { set({ units: withUnit(list.units, { ...u, uid: newUid('e'), warlord: false, enhancement: undefined, enhancementPts: undefined, attachTo: undefined }) }); close(); }}>
             <Icon name="duplicate" size={22} />Duplicate
           </button>
           <button type="button" onClick={() => { removeUnit(u.uid); close(); }}>
