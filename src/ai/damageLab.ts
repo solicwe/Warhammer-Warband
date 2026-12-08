@@ -3,7 +3,8 @@
 // a few hundred times with different dice, so the numbers are as honest as the game itself, not a hand-made formula.
 import { buildFightPools, buildShootPools, finishAttack, meleeWeapons, startAttack, stepAttack, type ShootOptions } from '../engine/attack';
 import { botCommandChoices } from './bot';
-import { botOffensiveStratagem } from './botStrats';
+import { attackStratagems, botOffensiveStratagem } from './botStrats';
+import { applyDetachmentStratagem } from '../rules-engine/stratagems';
 import { botAfterShootStratagems } from './botPlus';
 import { groupOf, groupRoot } from '../engine/armyGroups';
 import { buildUnits, newUid } from '../engine/army';
@@ -99,9 +100,10 @@ export interface LabResult {
 }
 
 /** What `autoShoot` does up to the dice: the bot's stratagem for the attack, the pools, the start of the attack. False when nothing can fire. */
-function startShoot(s: GameState, attackerId: string, targetId: string, opt: ShootOptions): boolean {
+function startShoot(s: GameState, attackerId: string, targetId: string, opt: ShootOptions, own: boolean): boolean {
   const u = unitById(s, attackerId);
-  botOffensiveStratagem(s, u, 'shoot', [unitById(s, targetId)]);
+  // stratagems ticked in the lab replace the bot's own pick for this unit
+  if (!own) botOffensiveStratagem(s, u, 'shoot', [unitById(s, targetId)]);
   const r = buildShootPools(s, attackerId, targetId, opt);
   if (r.error || !r.pools.length) return false;
   startAttack(s, 'shoot', attackerId, targetId, r.pools);
@@ -160,7 +162,9 @@ export function unitWeapons(list: ArmyList, faction: FactionData, uid: string): 
 
 /** An ability a player presses (the page lists them for each attacker). */
 export interface LabAbility { key: string; name: string; label: string; /** the ability's full rule text, when the unit's datasheet has it */ text?: string; /** once per battle / round / turn */ limit?: string; /** used in the Fight phase (else before it shoots) */ fight: boolean; /** why it does nothing at this distance, when known */ why: string | null }
-export interface LabAttacker { id: string; name: string; army: string; copy: number; /** the unit's uid in its roster */ src: string; fire?: LabFire; acts: LabAbility[] }
+/** An attack stratagem the unit could use: ticked by its key in `LabFire.use`. */
+export interface LabStratagem { key: string; name: string; cp: number; label: string; text: string }
+export interface LabAttacker { id: string; name: string; army: string; copy: number; /** the unit's uid in its roster */ src: string; fire?: LabFire; acts: LabAbility[]; stratagems: LabStratagem[] }
 /** One game state per roster of attackers, each with the target and that roster's attackers laid out on a flat, empty table. Every trial starts from copies of them. */
 export interface LabBase { groups: { s: GameState; attackers: LabAttacker[]; rules: LabRuleInfo; use: LabRules }[]; targetId: string; targetRules: LabRuleInfo }
 
@@ -196,7 +200,7 @@ function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: La
   const step = mine.length > 1 ? Math.min(8 / R0, (Math.PI * 2) / mine.length) : 0;
   mine.forEach((u, i) => {
     const root = roots.find((r) => `p0-${r.uid}` === u.id);
-    attackers.push({ id: u.id, name: root?.name ?? u.name, army: g.name, copy: root?.copy ?? 1, src: root?.src ?? '', fire: g.fire?.[root?.src ?? ''], acts: [] });
+    attackers.push({ id: u.id, name: root?.name ?? u.name, army: g.name, copy: root?.copy ?? 1, src: root?.src ?? '', fire: g.fire?.[root?.src ?? ''], acts: [], stratagems: [] });
     const ang = Math.PI / 2 + (i - (mine.length - 1) / 2) * step;
     const at = (d: number) => ({ x: RANGE_TABLE.x + Math.cos(ang) * d, y: RANGE_TABLE.y + Math.sin(ang) * d });
     // the unit's front rank faces the target (a grid left as it is would give an off-centre unit one corner model in range)
@@ -216,8 +220,34 @@ function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: La
   // the army rules of both rosters, once the units stand where they will fight (an Oath of Moment target is chosen by what is near)
   const rules = armyRules(s, 0, g.rules, 'attack');
   const targetRules = armyRules(s, 1, input.target.rules, 'defend');
-  for (const a of attackers) a.acts = abilitiesOf(s, unitById(s, a.id));
+  for (const a of attackers) { a.acts = abilitiesOf(s, unitById(s, a.id)); a.stratagems = stratagemsOf(s, unitById(s, a.id)); }
   return { s, attackers, targetId: T.id, rules, targetRules };
+}
+
+const stKey = (id: string, choice?: number) => `st|${id}|${choice ?? ''}`;
+/** The attack stratagems a unit can use, as the sheet lists them (the points are lent for the listing: the table starts with none). */
+function stratagemsOf(s: GameState, u: UnitState): LabStratagem[] {
+  const cp = s.players[0].cp;
+  s.players[0].cp = 99;
+  try {
+    return attackStratagems(s, u).map(({ st, rule, choice }) => ({
+      key: stKey(st.id, choice), name: st.name, cp: st.cp, label: choice === undefined ? '' : rule.choice?.[choice]?.label ?? '', text: st.text,
+    }));
+  } finally { s.players[0].cp = cp; }
+}
+
+/** Plays the stratagems ticked for a unit before it attacks, paying their points. True when any were ticked (the bot then adds none of its own). */
+function pressStratagems(s: GameState, a: LabAttacker, targetId: string): boolean {
+  const ticked = (a.fire?.use ?? []).filter((k) => k.startsWith('st|'));
+  if (!ticked.length) return false;
+  const u = unitById(s, a.id);
+  for (const k of ticked) {
+    s.players[0].cp += 99;
+    const hit = attackStratagems(s, u).find((x) => stKey(x.st.id, x.choice) === k);
+    if (hit) applyDetachmentStratagem(s, 0, hit.st, u.id, { choice: hit.choice, enemyId: targetId });
+    s.players[0].cp -= 99;
+  }
+  return true;
 }
 
 const FIGHT_TIMED = ['selectedToFight', 'fightStartButton', 'fightEndButton', 'opponentFightEnd'];
@@ -398,12 +428,13 @@ export function playTrial(base: LabBase, mode: LabMode, seed: number): TrialResu
           unitSelected(s, u, 'shoot');
           const opt = { mode: 'normal' as const, skipWeapons: a.fire?.off, profile: a.fire?.profile, useCloseQuarters: a.fire?.pistols };
           // the attack is played step by step so each weapon's share can be written down (autoShoot would roll it all at once)
-          if (!startShoot(s, u.id, base.targetId, opt)) return;
+          if (!startShoot(s, u.id, base.targetId, opt, pressStratagems(s, a, base.targetId))) return;
           resolveTracked(s, () => T(gi), weapons[idx]);
           finishAttack(s);
           if (!s.window && !s.attack) botAfterShootStratagems(s, unitById(s, a.id));
         } else {
           unitSelected(s, u, 'fight');
+          pressStratagems(s, a, base.targetId);
           const r = buildFightPools(s, u.id, base.targetId, { profile: a.fire?.profile, weapon: a.fire?.melee });
           if (r.error || !r.pools.length) return;
           startAttack(s, 'fight', u.id, base.targetId, r.pools);

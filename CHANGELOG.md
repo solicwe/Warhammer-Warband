@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Damage Lab: each attacker's sheet lists the attack stratagems of its roster's detachments (with their Command point cost and options); tick the ones to play before that unit attacks, and the points are paid. With any ticked, the bot adds none of its own for that unit.
+- Roster: a unit's Enhancement is a coloured (amber) tag with its icon, easy to tell from the points and the other tags.
 - Army builder: a unit you add (or duplicate) goes in beside the ones of its own datasheet, after any leaders joined to them; a datasheet that is not in the roster yet goes last.
 - Add sheet: a size that would take the roster over its points is red, the duplicate tax of the next copy counted (and shown in its price); in the Add Leader / Add Squad sheets a unit that is already joined is greyed with its note in red.
 - Roster: a unit that is in the roster more than once shows x2, x3 on its rows; the Add sheet says how many of a unit are already in (x1 already in the roster).

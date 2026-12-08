@@ -52,6 +52,20 @@ describe('extras added by hand', () => {
   });
 });
 
+describe('stratagems picked one by one', () => {
+  it('lists the attack stratagems of the roster, and a ticked one is played and raises the damage', () => {
+    const tac: ArmyList = { ...marines, detachments: ['Tacticus Attack Force'] };
+    const base = labBase({ ...input({ distance: 12 }), groups: [{ name: 'Marines', list: tac, faction: SM, picks: [{ uid: 'i', copies: 1 }] }] });
+    const list = base.groups[0].attackers[0].stratagems;
+    expect(list.length).toBeGreaterThan(0);
+    expect(base.groups[0].s.players[0].cp).toBe(0); // the points are only lent for the listing
+    const run = (use?: string[]) => runLab({ ...input({ trials: 250, distance: 12 }), groups: [{ name: 'Marines', list: tac, faction: SM, picks: [{ uid: 'i', copies: 1 }], ...(use ? { fire: { i: { use } } } : {}) }] }).avgPct;
+    const none = run();
+    const gains = list.map((x) => run([x.key]) - none);
+    expect(Math.max(...gains)).toBeGreaterThan(5); // Relentless Assault, first option: +10 points of the target's wounds measured
+  });
+});
+
 describe('attackers of the lab', () => {
   it('what is not ticked does not count: a weapon switched off adds nothing, and no ability is used unless ticked', () => {
     const ws = unitWeapons(marines, SM, 'i').filter((w) => !w.melee).map((w) => w.name);

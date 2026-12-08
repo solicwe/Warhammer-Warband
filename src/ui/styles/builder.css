@@ -32,7 +32,7 @@
 .ab-name { font-weight: 600; font-size: 15.5px; line-height: 1.25; }
 .ab-count { font-weight: 400; font-size: 14px; color: var(--text-3); }
 .ab-pts { font: 600 15px var(--font-cond); letter-spacing: 0.02em; color: var(--text); font-variant-numeric: tabular-nums; }
-.ab-enh { font: 500 13px var(--font-ui); color: var(--accent); margin-left: 6px; }
+.ab-enh { display: inline-flex; align-items: center; gap: 3px; font: 600 12px var(--font-ui); color: var(--warn); background: var(--warn-soft); border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
 .ab-sub { font-size: 12.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ab-sub.ab-wg { white-space: normal; }
 .ab-cap { color: var(--text-2); font-weight: 500; }
@@ -265,7 +265,7 @@
 .ab-ride-art { position: relative; flex: 0 0 auto; }
 .ab-ride-leads { position: absolute; right: -6px; bottom: -4px; display: flex; gap: 2px; }
 .ab-pop-ride .ab-ride-leads .ab-art { width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
-.ab-ride-enh { color: var(--accent); }
+.ab-ride-enh { color: var(--warn); }
 .ab-pop button.ab-pop-ride.full .ab-art { opacity: 0.45; }
 
 /* wargear choices */

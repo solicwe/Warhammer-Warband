@@ -706,7 +706,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
             </span>
             <span className="ab-pts">
               {ptsOf(u)} pts{taxes.get(u.uid) ? <span className="tiny muted"> (duplicate +{taxes.get(u.uid)})</span> : null}
-              {u.enhancement && <span className="ab-enh"> {u.enhancement}</span>}
+              {u.enhancement && <span className="ab-enh"><Icon name="enhancement" size={12} />{u.enhancement}</span>}
               {sheet?.subfaction && (
                 <span className={`ab-chip ${wrong ? 'bad' : ''}`}>
                   {subTag(sheet.subfaction)}
