@@ -76,6 +76,8 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 
 ## Pitfalls seen before
 
+- Owner, 8 Dec 2026, "a unit cannot be moved when deploying, the stick does not work": on a phone the bottom sheet (fixed, 25-45% of the screen) covered the lower table, often the player's own zone, so a tap landed outside it and nothing happened. `Board` prop `placing` fits the whole table above the sheet (`xMidYMin` fit, view box taller than the table; the sheet is taller once the stick shows, so the fit uses `min(sheet top, 52% of the window)`). Checked by Playwright (iPhone 13): zone visible, tap places the unit, stick pushed 30px moved it. Not seen on a real phone.
+
 - "Settings won't scroll" (owner, 7 Dec 2026, every tab page): `.tabbed` (the wrapper `tabbed()` in `App.tsx` puts round a page
   and the TabBar) had no height, so `.app { height: 100% }` grew to its content inside `.app-frame { overflow: hidden }` and
   nothing could scroll. Fixed with `.tabbed { height: 100% }` (base.css). Check: the `.screen`'s scrollHeight > clientHeight
