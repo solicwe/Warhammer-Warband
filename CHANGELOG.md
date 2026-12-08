@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Setting a unit down on a phone: the whole table is fitted into the part of the screen above the bottom sheet, so the player's own deployment zone (which the sheet used to cover) can be tapped and the stick is in reach.
 - Damage Lab: each attacker's sheet lists the attack stratagems of its roster's detachments (with their Command point cost and options); tick the ones to play before that unit attacks, and the points are paid. With any ticked, the bot adds none of its own for that unit.
 - Roster: a unit's Enhancement is a coloured (amber) tag with its icon, easy to tell from the points and the other tags.
 - Army builder: a unit you add (or duplicate) goes in beside the ones of its own datasheet, after any leaders joined to them; a datasheet that is not in the roster yet goes last.
