@@ -195,6 +195,7 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   listed (`LabAttacker.acts`); both are in `damageLab.ts`. The "Decided for the test" line was dropped from the page (`LabRuleInfo.log` stays
   for tests). A rule that is hidden still runs (the bot picks). If an ability or rule that should show is missing, add its effect key to
   `OFFENCE` / `DAMAGE_ACTIONS` rather than listing everything again.
+  Stratagems one by one (owner, 8 Dec 2026): `LabAttacker.stratagems` (from `attackStratagems`, the bot's own usable list, points lent for the listing since the table starts with 0 CP) are ticked in `LabFire.use` as `st|<id>|<choice>`; `pressStratagems` plays them with `applyDetachmentStratagem` before the unit attacks (shoot and fight) and replaces the bot's pick for that unit. Checked: Tacticus Attack Force Relentless Assault option 1 took Intercessors vs Rubrics from 42% to 52%; Gladius Storm of Devastation shows no change (it only helps with a doctrine). Listed stratagems are the ones the bot flags `bot: attack`: one that is not flagged cannot be ticked.
   UX trap: `ChoiceRow`'s `extra` slot only drew the percent when a weapon was on, so the row's box moved; the slot is now always there
   (`.lab-wpct`, 64px wide, "-" when off) with a "% of target's wounds" column head, and the bar number says "of the wounds".
 - Tabletop companion (rewritten 1 Dec 2026, owner: the old one "looked too AI", scoring unchecked, lost on exit): a flat list-row
