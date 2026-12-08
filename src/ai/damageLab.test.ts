@@ -23,6 +23,26 @@ const input = (over: Partial<LabInput> = {}, picks = [{ uid: 'i', copies: 1 }]):
   mode: 'shoot', distance: 24, cover: false, stationary: true, stratagems: false, trials: 150, ...over,
 });
 
+describe('a Leader gives its unit Lethal Hits', () => {
+  it('Galvanic Field: a Tech-priest Manipulus (the Imperial Knights\' and the Mechanicus\' copy) gives the Skitarii it leads [LETHAL HITS]', () => {
+    for (const fid of ['AdM', 'QI']) {
+      const F = load(fid);
+      const body = F.datasheets.find((d) => d.name === 'Skitarii Rangers')!;
+      const run = (leader: boolean) => {
+        const units = [{ uid: 'b', datasheet: 'Skitarii Rangers', models: 10, pts: 80 }, ...(leader ? [{ uid: 'l', datasheet: 'Tech-priest Manipulus', models: 1, pts: 60, attachTo: 'b' }] : [])];
+        const list: ArmyList = { name: 'A', factionId: fid, battleSize: 'strike-force', detachments: [], units } as ArmyList;
+        const base = labBase({ ...input({ distance: 6 }), groups: [{ name: 'A', list, faction: F, picks: [{ uid: 'b', copies: 1 }] }] });
+        const g = base.groups[0];
+        return buildShootPools(g.s, g.attackers[0].id, base.targetId, { mode: 'normal' } as never).pools.filter((p) => !/arc pistol|arc rifle/i.test('') && body.weapons.some((w) => w.name === p.weapon));
+      };
+      expect(run(false).every((p) => !p.lethal), fid).toBe(true);
+      const withLeader = run(true);
+      expect(withLeader.length, fid).toBeGreaterThan(0);
+      expect(withLeader.every((p) => p.lethal), fid).toBe(true);
+    }
+  });
+});
+
 describe('extras added by hand', () => {
   it('+1 to hit and +1 to wound raise the damage, Feel No Pain on the target lowers it', () => {
     const run = (extras?: LabInput['extras']) => runLab({ ...input({ trials: 250, distance: 12 }), ...(extras ? { extras } : {}) }).avgPct;
