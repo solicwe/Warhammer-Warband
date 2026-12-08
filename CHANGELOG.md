@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Roster: a unit that is in the roster more than once shows x2, x3 on its rows; the Add sheet says how many of a unit are already in (x1 already in the roster).
 - New units take every free weapon option the tournament lists take together (Rubric Marines now get the soulreaper cannon as well as the warpflamers); a weapon that a Captain and a Lieutenant both carry names both.
 - Damage Lab: Extras (+1 to hit, +1 to wound, re-rolls, Lethal / Sustained / Devastating, Feel No Pain and more) added by hand for the attackers or the target.
 - Weapons sheet of a battle names whose weapon it is when a Leader is attached; the rolled dice follow the theme; the Mission sheet's secondary cards are flat iPhone rows.
