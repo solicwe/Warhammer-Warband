@@ -1360,7 +1360,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
     };
     /** A unit already in the roster (white): tap to use it. */
     const rosterCard = (x: ArmyUnitEntry, onPick: (x: ArmyUnitEntry) => void) => (
-      <button key={`has-${x.uid}`} type="button" className="ab-pop-card has" onClick={() => onPick(x)}>
+      <button key={`has-${x.uid}`} type="button" className={`ab-pop-card has${x.attachTo || list.units.some((c) => c.attachTo === x.uid) ? ' joined' : ''}`} onClick={() => onPick(x)}>
         <span className="ab-pop-card-head">
           {peekArt(x.datasheet)}
           <span className="ab-pop-card-text">
@@ -1385,10 +1385,12 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
           </div>
           <div className="ab-pop-sizes">
             {pointsOptions(d).map((o) => {
-              const over = pts + o.pts > size.points;
+              // the price of one more copy, duplicate tax included (the Nth copy of some datasheets costs more)
+              const tax = faction ? (dupTaxes({ ...list, units: [...list.units, { uid: '_new', datasheet: d.name, models: o.models, pts: o.pts } as ArmyUnitEntry] }, faction).get('_new') ?? 0) : 0;
+              const over = pts + o.pts + tax > size.points;
               return (
                 <button key={o.models} type="button" className={`ab-pop-size ${over ? 'over' : ''}`} disabled={!!fit && !fit.ok} aria-label={`Add ${d.name}, ${o.models} models, ${o.pts} points${over ? `, ${pts + o.pts - size.points} over` : ''}`} onClick={() => onNew(o.models)}>
-                  <span className={`ab-pop-pts ${over ? 'over' : ''}`}>{o.pts}</span><span className="muted">{pointsOptions(d).length > 1 ? ` (${o.models})` : ' pts'}</span>
+                  <span className={`ab-pop-pts ${over ? 'over' : ''}`}>{o.pts + tax}</span><span className="muted">{pointsOptions(d).length > 1 ? ` (${o.models})` : ' pts'}</span>
                   <span className={`ab-pop-plus ${over ? 'over' : ''}`}>+</span>
                 </button>
               );
