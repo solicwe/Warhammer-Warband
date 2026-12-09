@@ -588,35 +588,6 @@
   "note": "One Hit, Wound or Damage roll (the card: Hit or Wound)",
   "status": "auto"
  },
- "Puretide's Teachings": {
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "*"
-     ],
-     "cp": 1,
-     "limit": "round"
-    }
-   }
-  ],
-  "status": "auto"
- },
- "War Leader": {
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "*"
-     ],
-     "cp": 1,
-     "limit": "round",
-     "perArmy": true
-    }
-   }
-  ],
-  "status": "auto"
- },
  "SUPREME COMMANDER": {
   "code": true,
   "status": "auto",

@@ -178,25 +178,6 @@
    }
   ]
  },
- "Direct the Slaughter": {
-  "effects": [
-   {
-    "scope": "aura",
-    "range": 12,
-    "units": [
-     "WORLD EATERS"
-    ],
-    "stratDiscount": {
-     "ids": [
-      "*"
-     ],
-     "cp": 1,
-     "limit": "round",
-     "perArmy": true
-    }
-   }
-  ]
- },
  "Aggressive Advance": {
   "effects": [
    {

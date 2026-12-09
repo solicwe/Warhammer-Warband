@@ -1,1 +1,4 @@
-{ "rules": {} }
+{ "rules": {
+  "Strategic Commander": { "act": { "when": "roundStart", "auto": true, "if": ["warlord"], "do": [{ "cp": 1 }] } },
+  "Tactical Leader": { "effects": [{ "stratDiscount": { "ids": ["core"], "cp": 1, "limit": "round", "perArmy": true } }] }
+} }

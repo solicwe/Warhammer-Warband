@@ -65,20 +65,6 @@
    }
   ]
  },
- "Devious Mastermind": {
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "*"
-     ],
-     "cp": 1,
-     "limit": "round",
-     "perArmy": true
-    }
-   }
-  ]
- },
  "Shadowfield": {
   "code": true,
   "status": "auto",

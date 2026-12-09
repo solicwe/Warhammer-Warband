@@ -11,6 +11,10 @@
     {
       "name": "Kill Team",
       "text": "Each time an attack targets this unit, if it contains models with different Toughness characteristics, until the attacking unit has finished making its attacks, use the Toughness characteristic of the majority of the models in that unit when determining what roll is required for that attack to successfully wound. If two or more Toughness characteristics are tied for majority, use the highest value.\nFor the purposes of determining which models in this unit can embark within a Transport, Kill Team Terminator models, Kill Team Outrider models, Kill Team Biker models and models equipped with a jump pack each take up the space of 2 models, but can otherwise embark within any TRANSPORT their unit can embark within, even though similar models in other units have the Terminator, Mounted or Jump Pack keywords.\nFor the purposes of interacting with terrain features, all models in units with this ability are considered INFANTRY models, even though similar models in other units may have the MOUNTED or JUMP PACK keywords.\nDesigner’s Note: While the abstractions in the above rule cause some models to behave differently to similar models in other units, they are designed to minimise complicated movement, TRANSPORT and Benefit of Cover rules."
+    },
+    {
+      "name": "Strategic Commander",
+      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
     }
   ],
   "detachments": [
@@ -1266,6 +1270,11 @@
           "name": "No Mercy",
           "type": "Datasheet",
           "text": "While this model is leading a unit, each time a model in that unit makes an attack that targets a unit that is Below Half-strength, add 1 to the Hit roll."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -1425,14 +1434,19 @@
           "text": "While this model is leading a unit, models in that unit have a 6+ invulnerable save, and a 4+ invulnerable save against Psychic Attacks and attacks made by DAEMON models."
         },
         {
-          "name": "Spy Network",
-          "type": "Datasheet",
-          "text": "Each time your opponent gains a CP as the result of an ability, roll one D6: on a 2+, you also gain 1CP."
-        },
-        {
           "name": "Glovodan Psyber-eagle",
           "type": "Wargear",
           "text": "In your Command phase, you can select one enemy unit within 18\" of the bearer. Until the start of your next Command phase, that unit cannot have the Benefit of Cover.\nDesigner’s Note: Place a Glovodan Psyber-eagle token next to the selected unit to remind you."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "Tactical Leader",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
@@ -1672,11 +1686,6 @@
           "text": "While this model is leading a unit, it can embark within any Transport that its Bodyguard unit can embark within."
         },
         {
-          "name": "Power of the Rosette",
-          "type": "Datasheet",
-          "text": "Each time you target this model’s unit with a Stratagem, roll one D6: on a 3+, you gain 1CP."
-        },
-        {
           "name": "Blessed Wardings",
           "type": "Wargear",
           "text": "While this model is leading a unit, models in that unit have the 6+ invulnerable save."
@@ -1685,6 +1694,16 @@
           "name": "Psychic Gifts",
           "type": "Wargear",
           "text": "The bearer has the PSYKER keyword."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "Tactical Leader",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
@@ -1855,6 +1874,11 @@
           "name": "Psychic Veil (Psychic)",
           "type": "Datasheet",
           "text": "In your Command phase, this PSYKER can use this ability. If it does, roll one D6: on a 1, this PSYKER’s unit suffers D3 mortal wounds; on a 2+, until the start of your next Command phase, this PSYKER’s unit can only be selected as the target of a ranged attack if the attacking model is within 18\"."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -4667,6 +4691,11 @@
           "name": "Unstoppable Champion (Once per battle, per army)",
           "type": "Datasheet",
           "text": "At the end of a phase in which this model is destroyed, roll one D6:\n• On a 2+, set this model back up on the battlefield as close as possible to where it was destroyed, unengaged with 3 wounds remaining."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -4784,6 +4813,11 @@
           "name": "Purgatus Quarry",
           "type": "Datasheet",
           "text": "At the start of the first battle round, select up to one enemy unit to be this unit’s hunted: \n• This unit’s attacks that target this unit’s hunted unit can re-roll wound rolls of 1. \n• Each time this unit’s hunted is destroyed, select up to one enemy unit to be this unit’s hunted."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -7814,6 +7848,11 @@
           "name": "Tox-cycler",
           "type": "Datasheet",
           "text": "In your Shooting phase, after this unit has shot, if this model scored a hit with its Jindarii tox-cycler, until the end of the battle, add 2 to the Strength and Damage characteristics of that weapon (to a maximum Damage characteristic of 6)."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],

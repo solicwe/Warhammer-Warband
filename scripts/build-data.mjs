@@ -20,6 +20,8 @@ const OUT = process.env.BUILD_OUT ? path.resolve(process.env.BUILD_OUT) : path.j
 // the last step: data/overrides/final/<ID>.json, patches made by scripts/capture-overrides.mjs (SKIP_FINAL=1 leaves them out)
 const FINAL = path.join(ROOT, 'data/overrides/final');
 const finalPatch = (name) => { const f = path.join(FINAL, name); return !process.env.SKIP_FINAL && fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; };
+const ERRATA = path.join(ROOT, 'data/errata');
+const erratas = fs.existsSync(ERRATA) ? fs.readdirSync(ERRATA).filter((n) => n.endsWith('.json')).sort().map((n) => JSON.parse(fs.readFileSync(path.join(ERRATA, n), 'utf8'))) : [];
 const BASE_URL = 'https://wahapedia.ru/wh40k11ed/';
 const FILES = [
   'Factions', 'Source', 'Datasheets', 'Datasheets_abilities', 'Datasheets_keywords',
@@ -613,6 +615,9 @@ function build() {
     // hand corrections made after the import, kept as a patch so a rebuild gives the same file
     const fin = finalPatch(`${f.id}.json`);
     if (fin) faction = applyPatch(faction, fin);
+    // published errata (data/errata/*.json, { "<ID>": patch }, read in name order): applied last, so they reach the
+    // pack-built datasheets too and win over every earlier step
+    for (const e of erratas) if (e[f.id]) faction = applyPatch(faction, e[f.id]);
     // written the way the file in public/data already is (indented or on one line), so a rebuild changes no layout
     const prev = path.join(ROOT, 'public/data/factions', `${f.id}.json`);
     const indented = fs.existsSync(prev) ? /^\{\r?\n/.test(fs.readFileSync(prev, 'utf8')) : true;

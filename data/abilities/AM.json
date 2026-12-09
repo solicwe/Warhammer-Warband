@@ -835,17 +835,6 @@
    ]
   }
  },
- "The Lord Solar": {
-  "act": {
-   "when": "commandStart",
-   "auto": true,
-   "do": [
-    {
-     "cp": 1
-    }
-   ]
-  }
- },
  "The Collegiate Astrolex": {
   "code": true,
   "status": "auto",
@@ -859,25 +848,6 @@
   "code": true,
   "status": "auto",
   "note": "The unit can have two Orders at once"
- },
- "Tactical Genius": {
-  "effects": [
-   {
-    "scope": "aura",
-    "range": 12,
-    "units": [
-     "REGIMENT"
-    ],
-    "stratDiscount": {
-     "ids": [
-      "*"
-     ],
-     "cp": 1,
-     "limit": "round",
-     "perArmy": true
-    }
-   }
-  ]
  },
  "Senior Officer": {
   "effects": [

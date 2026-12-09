@@ -11,6 +11,10 @@
     {
       "name": "Cult of the Dark Gods",
       "text": "If your Army Faction is HERETIC ASTARTES, you can include any of the following units in your army, and when you do so their Faction keywords are replaced with HERETIC ASTARTES:\n• Khorne Berzerkers (see World Eaters)\n• Rubric Marines (see Thousand Sons)\n• Plague Marines (see Death Guard)\n• Noise Marines (see Emperor’s Children)\nThe combined points value of such units you can include in your army depends on the battle size, as follows:\n• Incursion: Up to 250 pts\n• Strike Force: Up to 500 pts\n• Onslaught: Up to 750 pts"
+    },
+    {
+      "name": "Strategic Commander",
+      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
     }
   ],
   "detachments": [
@@ -1691,11 +1695,6 @@
           "text": "In your Command phase, select one Warmaster ability (see left). Until the start of your next Command phase, this model has that ability."
         },
         {
-          "name": "Dark Destiny",
-          "type": "Datasheet",
-          "text": "Each time this model’s unit makes a Dark Pact and does not fail the resulting leadership roll, if the result of that roll was 7+, you gain 1CP."
-        },
-        {
           "name": "SUPREME COMMANDER",
           "type": "Special (правая колонка)",
           "text": "If this model is in your army, it must be your Warlord."
@@ -1714,6 +1713,16 @@
           "name": "Lord of the Traitor Legions (Aura)",
           "type": "Primarch",
           "text": "While a friendly HERETIC ASTARTES unit (excluding DAMNED units) is within 6\" of this model, you can re-roll Leadership and Battle-shock tests taken for that unit."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "Tactical Leader",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
@@ -1853,6 +1862,11 @@
           "name": "Hamadrya’s Knowledge (Psychic)",
           "type": "Datasheet",
           "text": "Once per battle round, when an enemy unit ends a Normal, Advance or Fall Back move within 8\" of this model’s unit, if this model’s unit is not within Engagement Range of one or more enemy units, it can make a Normal move of up to D3+3\"."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -2410,14 +2424,19 @@
           "text": "If your Army Faction is HERETIC ASTARTES, each time a unit with this ability is selected to shoot or fight, it can make a Dark Pact. If it does, it must first take a Leadership test before any effects of that Dark Pact are resolved; if that test is failed, that unit suffers D3 mortal wounds. Then, select one of the following abilities for that unit’s weapons to gain until the end of the phase:\n• [LETHAL HITS]\n• [SUSTAINED HITS 1]"
         },
         {
-          "name": "Lord of Chaos",
-          "type": "Datasheet",
-          "text": "Once per battle round, one unit from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
-        },
-        {
           "name": "Chance for Glory",
           "type": "Datasheet",
           "text": "Once per battle, at the start of the Fight phase, this model can use this ability. If it does, until the end of the phase, improve the Strength, Attacks, Armour Penetration and Damage characteristics of melee weapons equipped by this model by 1."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "Tactical Leader",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
@@ -2657,14 +2676,19 @@
           "text": "If your Army Faction is HERETIC ASTARTES, each time a unit with this ability is selected to shoot or fight, it can make a Dark Pact. If it does, it must first take a Leadership test before any effects of that Dark Pact are resolved; if that test is failed, that unit suffers D3 mortal wounds. Then, select one of the following abilities for that unit’s weapons to gain until the end of the phase:\n• [LETHAL HITS]\n• [SUSTAINED HITS 1]"
         },
         {
-          "name": "Lord of Chaos",
-          "type": "Datasheet",
-          "text": "Once per battle round, one unit from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
-        },
-        {
           "name": "Formidably Resilient",
           "type": "Datasheet",
           "text": "Each time an attack is allocated to this model, halve the Damage characteristic of that attack."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "Tactical Leader",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
@@ -2997,6 +3021,11 @@
           "name": "Slaanesh",
           "type": "Primarch",
           "text": "Add 2\" to its Move characteristic."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -8630,6 +8659,11 @@
           "name": "Herald of the Apocalypse (Aura)",
           "type": "Datasheet",
           "text": "While an enemy unit is within 6\" of this model, in the Battle-shock step of your opponent’s Command phase, if that enemy unit is below its Starting Strength, it must take a Battle-shock test. This ability cannot cause a unit to take two Battle-shock tests in the same phase."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -9033,6 +9067,11 @@
           "name": "Spirit Thief",
           "type": "Datasheet",
           "text": "At the start of your Shooting phase, select one visible enemy VEHICLE unit. Until the end of the phase, each time a friendly HERETIC ASTARTES model makes an attack that targets that unit, re-roll a Wound roll of 1."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -11545,6 +11584,11 @@
           "name": "Indentured Daemon Engines",
           "type": "Datasheet",
           "text": "While this model is within 3\" of one or more friendly Daemon Vehicle units, this model has the Lone Operative ability."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -11709,6 +11753,11 @@
           "name": "Slaanesh",
           "type": "Primarch",
           "text": "Add 2\" to its Move characteristic."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -12970,14 +13019,19 @@
           "text": "If your Army Faction is HERETIC ASTARTES, each time a unit with this ability is selected to shoot or fight, it can make a Dark Pact. If it does, it must first take a Leadership test before any effects of that Dark Pact are resolved; if that test is failed, that unit suffers D3 mortal wounds. Then, select one of the following abilities for that unit’s weapons to gain until the end of the phase:\n• [LETHAL HITS]\n• [SUSTAINED HITS 1]"
         },
         {
-          "name": "Lord of Chaos",
-          "type": "Datasheet",
-          "text": "Once per battle round, one unit from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
-        },
-        {
           "name": "Cruel Hunter",
           "type": "Datasheet",
           "text": "While this model is leading a unit, each time that unit Piles In or Consolidates, each model in that unit can move up to 6\" instead of up to 3\"."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "Tactical Leader",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
@@ -14615,6 +14669,11 @@
           "name": "Raider’s Due",
           "type": "Datasheet",
           "text": "When this unit declares a charge, If an enemy unit within range of an objective is within 12\" of this unit, you can use this ability. If you do:\n• This unit can re-roll that charge roll.\n• This unit must end that charge move engaged with one or more of those enemy units."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -14789,6 +14848,11 @@
           "name": "Architect of Ruin",
           "type": "Datasheet",
           "text": "At the start of the battle, select one unit in your opponent’s army to be this model’s hated foe. Each time this model makes an attack that targets its hated foe, you can re-roll the Wound roll. Each time this model’s hated foe is destroyed, you can select a new unit from your opponent’s army to be its hated foe."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [

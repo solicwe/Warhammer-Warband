@@ -173,25 +173,6 @@
    }
   ]
  },
- "Fevered Strategist": {
-  "effects": [
-   {
-    "scope": "aura",
-    "range": 12,
-    "units": [
-     "DEATH GUARD"
-    ],
-    "stratDiscount": {
-     "ids": [
-      "*"
-     ],
-     "cp": 1,
-     "limit": "round",
-     "perArmy": true
-    }
-   }
-  ]
- },
  "Miasma of Pestilence (Aura)": {
   "effects": [
    {

@@ -11,6 +11,10 @@
     {
       "name": "Pact of Blood",
       "text": "When mustering your army, unless specifically stated otherwise, you cannot select Blood Legions as your Army Faction."
+    },
+    {
+      "name": "Strategic Commander",
+      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
     }
   ],
   "detachments": [
@@ -806,6 +810,11 @@
           "name": "Driven by Ultimate Rage (Aura)",
           "type": "Primarch",
           "text": "While a friendly WORLD EATERS unit is within 6\" of this unit, that unit’s melee attacks can:\n• Re-roll hit rolls of 1.\n• Re-roll wound rolls of 1."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -1106,6 +1115,11 @@
           "name": "Bloody Stampede",
           "type": "Datasheet",
           "text": "Each time this model’s unit ends a Charge move, select one enemy unit within Engagement Range of this model, then roll one D6: on a 2-3, that enemy unit suffers 1 mortal wound; on a 4-5, that enemy unit suffers D3 mortal wounds; on a 6, that enemy unit suffers D3+3 mortal wounds."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -1245,9 +1259,14 @@
           "text": "Each time this model makes a Charge move, until the end of the turn, its melee weapons have the [DEVASTATING WOUNDS] ability."
         },
         {
-          "name": "Direct the Slaughter",
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "Tactical Leader",
           "type": "Datasheet",
-          "text": "Once per battle round, one model from your army with this ability can use it when a friendly World Eaters unit within 12\" of that model is targeted with a Stratagem. If it does, reduce the CP cost of that usage of that Stratagem by 1CP."
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [],
@@ -1401,6 +1420,11 @@
           "name": "Crush All Who Stand Before Us",
           "type": "Datasheet",
           "text": "Each time this model’s unit is selected to fight, you can use this ability. When determining which models in this unit are eligible to fight, any models in it that are within 3\" of one or more enemy models are eligible to fight. When resolving those attacks, such models can target one of those enemy units that is within 3\" of them and within Engagement Range of their unit."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -4963,6 +4987,11 @@
           "name": "Swooping Predator",
           "type": "Datasheet",
           "text": "Each time this model ends a Normal move, you can select one enemy unit that it moved over during that move and roll six D6: for each 4+, that enemy unit suffers 1 mortal wound."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -5413,6 +5442,11 @@
           "name": "Murderlust",
           "type": "Datasheet",
           "text": "This unit is eligible to declare a charge in a turn in which it Advanced."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -5637,6 +5671,11 @@
           "name": "Relentless Carnage",
           "type": "Datasheet",
           "text": "At the end of the Fight phase, you can select one enemy unit within Engagement Range of this model and roll eight D6: for each 4+, that enemy unit suffers 1 mortal wound."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],

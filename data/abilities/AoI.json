@@ -693,10 +693,6 @@
   ],
   "note": "The 6-inch Deep Strike distance is available; the optional no-charge choice is not separately tracked when the unit sets up more than 9 inches away."
  },
- "Spy Network": {
-  "code": true,
-  "status": "auto"
- },
  "Gheistskull": {
   "status": "auto",
   "effects": [
@@ -1117,13 +1113,6 @@
      "targetKw:PSYKER"
     ],
     "attacksTo": 6
-   }
-  ]
- },
- "Power of the Rosette": {
-  "effects": [
-   {
-    "stratCpChance": 3
    }
   ]
  },

@@ -11,6 +11,10 @@
     {
       "name": "Pact of Sorcery",
       "text": "When mustering your army, unless specifically stated otherwise, you cannot select Scintillating Legions as your Army Faction."
+    },
+    {
+      "name": "Strategic Commander",
+      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
     }
   ],
   "detachments": [
@@ -3881,6 +3885,11 @@
           "name": "SUPREME COMMANDER",
           "type": "Fortification (левая колонка)",
           "text": "If this model is in your army, it must be your WARLORD."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -4031,6 +4040,11 @@
           "name": "Arch-Sorcerer of Tzeentch (Psychic)",
           "type": "Datasheet",
           "text": "Each time this model attempts a Ritual, add 1 to the Psychic test result."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -4209,6 +4223,11 @@
           "name": "Rebind Rubricae (Psychic)",
           "type": "Datasheet",
           "text": "In your Command phase, if this model is leading a unit, you can roll one D6: on a 1, that unit suffers D3 mortal wounds; on a 2-5, you can return 1 destroyed Bodyguard model to that unit; on a 6, you can return up to 2 destroyed Bodyguard models to that unit."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -4859,6 +4878,11 @@
           "name": "Glamour of Tzeentch (Aura, Psychic)",
           "type": "Datasheet",
           "text": "While a friendly Thousand Sons Infantry unit is within 6\" of this model, models in that unit have the Stealth ability."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -5915,6 +5939,11 @@
           "name": "Binding Tendrils (Psychic)",
           "type": "Datasheet",
           "text": "In your Shooting phase, after this model has shot, select one enemy INFANTRY unit hit by one or more of those attacks made with Arcane Fire. Until the start of your next turn, that unit is ensnared. While a unit is ensnared, subtract 2\" from its Move characteristic and subtract 2 from Charge rolls made for it."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -6083,6 +6112,11 @@
           "name": "Aetherstride (Psychic)",
           "type": "Datasheet",
           "text": "In your Movement phase, when this model is set up on the battlefield using the Deep Strike ability, it can perform an aetherstride. If it does:\n• It can be set up anywhere on the battlefield that is more than 6\" horizontally away from all enemy units.\n• Until the end of the turn, its Dark Blessing has the [SUSTAINED HITS D3] ability.\n• Until the end of the turn, it is not eligible to declare a charge."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -6573,14 +6607,19 @@
           "text": "When mustering your army, unless specifically stated otherwise, you cannot select Scintillating Legions as your Army Faction."
         },
         {
-          "name": "One Head Looks Forward",
-          "type": "Datasheet",
-          "text": "At the end of your Command phase, if this model is on the battlefield, take a Leadership test for this model; if that test is passed, you gain 1CP."
-        },
-        {
           "name": "One Head Looks Back (Aura)",
           "type": "Datasheet",
           "text": "Once per turn, when your opponent targets a unit from their army within 12\" of this model with a Stratagem, you can use this ability. If you do, increase the CP cost of that use of that Stratagem by 1CP."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "Tactical Leader",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [],
@@ -6782,6 +6821,11 @@
           "name": "Master of Magicks (Psychic)",
           "type": "Datasheet",
           "text": "In your Shooting phase, select one of the following abilities: [IGNORES COVER]; [LETHAL HITS]; [SUSTAINED HITS D3]. Until the end of the phase, this model’s Bolt of Change has that ability."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],

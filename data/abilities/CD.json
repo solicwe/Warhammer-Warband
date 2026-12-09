@@ -281,19 +281,6 @@
    ]
   }
  },
- "One Head Looks Forward": {
-  "act": {
-   "when": "commandEnd",
-   "auto": true,
-   "ldTest": true,
-   "pass": [
-    {
-     "cp": 1
-    }
-   ],
-   "fail": []
-  }
- },
  "One Head Looks Back": {
   "effects": [
    {
