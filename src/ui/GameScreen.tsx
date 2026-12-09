@@ -228,7 +228,6 @@ export function GameScreen(props: GameScreenProps) {
             viewer={actor}
             selected={sel}
             focusUnit={focusUnit}
-            placing={mode?.k === 'place'}
             movable={
               s.phase === 'movement' && !mode ? s.units.filter((u) => u.owner === s.active && onBoard(u) && !u.move).map((u) => u.id)
               : (!mode && s.window?.kind === 'fireOverwatch' && s.window.player === actor) ? owNow.map((u) => u.id)

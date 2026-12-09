@@ -62,7 +62,14 @@ export function deployPanel(g: Battle) {
               return (
                 <button key={x.id} type="button" className={`form-row ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => { setFocusUnit(x.id); setResPick((cur) => (cur.includes(x.id) ? cur.filter((i) => i !== x.id) : [...cur, x.id])); }}>
                   <span className="form-tick" aria-hidden="true">{on && <Icon name="check" size={16} />}</span>
-                  <span className="grow form-text"><b>{unitDisplayName(x)}</b><small>{n} {n === 1 ? 'model' : 'models'}{x.core.deepStrike ? ', Deep Strike' : ''}{sub.enh ? `, ${sub.enh}` : ''}</small></span>
+                  {/* the unit's picture, weapons and Enhancement (owner, 9 Dec 2026), as in the roster */}
+                  {(() => { const lead = unitLeadModel(x); return lead ? <Portrait kind={unitToken(x)} owner={x.owner} character={x.models.some((m) => m.isCharacter)} size={40} datasheet={unitPortraitDatasheet(x)} fallback={lead.source} /> : null; })()}
+                  <span className="grow form-text">
+                    <b>{unitDisplayName(x)}</b>
+                    <small>{n} {n === 1 ? 'model' : 'models'}{x.core.deepStrike ? ', Deep Strike' : ''}{sub.attached ? `, ${sub.attached}` : ''}</small>
+                    {sub.weapons && <small className="form-weapons">{sub.weapons}</small>}
+                    {sub.enh && <span className="ab-enh form-enh"><Icon name="enhancement" size={12} />{sub.enh}</span>}
+                  </span>
                   <span className="form-pts">{x.pts} pts</span>
                 </button>
               );

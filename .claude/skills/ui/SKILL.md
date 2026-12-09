@@ -81,7 +81,10 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   pick list. Proof of no change: every faction's datasheet sizes compared against the old function (848, 0 different). The
   "x already in the roster" count was hidden by `:root[data-skin] .ab-count { display: none }`: before adding a span, grep the
   class in skins.css. The army's settings are on the Army rules tab (no Settings page; owner, 9 Dec 2026).
-- Owner, 8 Dec 2026, "a unit cannot be moved when deploying, the stick does not work": on a phone the bottom sheet (fixed, 25-45% of the screen) covered the lower table, often the player's own zone, so a tap landed outside it and nothing happened. `Board` prop `placing` fits the whole table above the sheet (`xMidYMin` fit, view box taller than the table; the sheet is taller once the stick shows, so the fit uses `min(sheet top, 52% of the window)`). Checked by Playwright (iPhone 13): zone visible, tap places the unit, stick pushed 30px moved it. Not seen on a real phone.
+- Deploying on a phone: the bottom sheet covers the lower table, sometimes the player's own zone (owner, 8 Dec 2026: "the stick
+  does not work"). A fit that zoomed the whole table out above the sheet was added on 8 Dec and taken out on 9 Dec at the
+  owner's word ("take the zoom-out away when placing a unit"); do not add it back. The board's pan clamp lets the view hang
+  off the table, so the player drags the map. Checked 9 Dec by Playwright: a tap in the zone sets the unit down, Confirm on.
 
 - "Settings won't scroll" (owner, 7 Dec 2026, every tab page): `.tabbed` (the wrapper `tabbed()` in `App.tsx` puts round a page
   and the TabBar) had no height, so `.app { height: 100% }` grew to its content inside `.app-frame { overflow: hidden }` and
