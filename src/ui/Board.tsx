@@ -36,8 +36,6 @@ export interface BoardProps {
   selected?: string | null;
   /** Focus / center camera on this unit */
   focusUnit?: string | null;
-  /** a unit is being set down: on a phone the table is fitted into the part of the screen the bottom sheet leaves free */
-  placing?: boolean;
   /** unit IDs eligible to move this phase: highlighted so the player sees who can move */
   movable?: string[];
   draftUnit?: string | null;
@@ -826,22 +824,6 @@ function BoardImpl(props: BoardProps) {
     if (!el) return;
     setVb(home);
   }, [home]);
-
-  // Setting a unit down on a phone: the bottom sheet covers the lower part of the table, often the player's own deployment
-  // zone, so the whole table is fitted above the sheet (owner, 8 Dec 2026: "cannot move the unit, the joystick does not work")
-  useEffect(() => {
-    if (!props.placing || !window.matchMedia?.('(max-width: 999px)').matches) return;
-    const tm = window.setTimeout(() => {
-      const el = svgRef.current, side = document.querySelector('.game-side');
-      if (!el || !side) return;
-      // the sheet grows once the unit is down (the stick appears): fit above that taller sheet so the map does not jump again
-      const r = el.getBoundingClientRect(), free = Math.min(side.getBoundingClientRect().top, window.innerHeight * 0.52) - r.top, hm = homeRef.current;
-      if (free < 120 || free >= r.height) return;
-      const k = Math.min(r.width / hm.w, free / hm.h), w = r.width / k, h = r.height / k;
-      liveVb({ x: hm.x + hm.w / 2 - w / 2, y: hm.y, w, h });
-    }, 400);
-    return () => window.clearTimeout(tm);
-  }, [props.placing, liveVb]);
 
   // Camera focus on selected or next-ready unit
   const lastFocusRef = useRef<string | null>(null);

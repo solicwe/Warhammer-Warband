@@ -620,6 +620,9 @@
 :root[data-skin] .form-text { display: flex; flex-direction: column; min-width: 0; }
 :root[data-skin] .form-text b { font: 400 17px/1.25 var(--font-ui); }
 :root[data-skin] .form-text small { font: 400 15px/1.3 var(--font-ui); color: var(--text-3); }
+/* Reserves rows: the weapons in two lines at most, the Enhancement as the roster's amber tag */
+:root[data-skin] .form-text small.form-weapons { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.form-enh { align-self: flex-start; margin-top: 4px; }
 :root[data-skin] .form-pts { flex: none; color: var(--text-2); font: 400 17px var(--font-ui); }
 :root[data-skin] .form-sum { display: flex; justify-content: space-between; padding: 4px 4px 0; color: var(--text-2); font-size: 16px; }
 :root[data-skin] .form-sum b { color: var(--text); font: 600 17px var(--font-ui); }
