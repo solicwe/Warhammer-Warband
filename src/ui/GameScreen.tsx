@@ -414,7 +414,7 @@ export function GameScreen(props: GameScreenProps) {
                 traySwipeStart.current = null;
                 if (start?.id === e.pointerId && e.clientY - start.y > 55) setShowCards(false);
               }} onPointerCancel={() => { traySwipeStart.current = null; }} />
-              {/* iPhone / Android (p1-mission): the primary card as a list, both totals at the top; tap a side's total to read its cards */}
+              {/* iPhone (p1-mission): the primary card as a list, both totals at the top; tap a side's total to read its cards */}
               <div className="mc-sk">
                 <div className="sheet-head">
                   <span className="grow sheet-title"><b>{prim.name}</b><span>{p === me ? 'Your primary' : `${P.name}'s primary`}, {disp.name}</span></span>
@@ -770,7 +770,7 @@ export function GameScreen(props: GameScreenProps) {
                 </div>
               )}
               {(() => {
-                // iPhone / Android (p1-strat): one row per stratagem, tapped open to its card (target and Use)
+                // iPhone (p1-strat): one row per stratagem, tapped open to its card (target and Use)
                 // the data writes names in capitals; the list reads them as words ("Armour of Contempt")
                 const words = (n: string) => n !== n.toUpperCase() ? n : n.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m) => m.toUpperCase()).replace(/ (Of|The|And|In|To|A|On|For)\b/g, (w) => w.toLowerCase());
                 const row = (r: typeof rows[number], off: boolean) => (

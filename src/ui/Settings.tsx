@@ -7,7 +7,7 @@ import { setSoundOn, soundOn } from './sfx';
 import { loadFxLevel, type FxLevel } from './battle/shared';
 import { groundTexture } from './Board';
 import { ArmyEmblem } from './ResumeCard';
-import { getShowObjAreas, getShowZones, setShowObjAreas, setShowZones, setStoredMat, getStoredMat, type MapMat, applyAccent, applyEmblem, getStoredAccent, type Accent, applySkin, applyTheme, getStoredEmblem, getStoredSkin, getStoredTheme, type EmblemStyle, type Skin, type ThemeMode } from './theme';
+import { getShowObjAreas, getShowZones, setShowObjAreas, setShowZones, setStoredMat, getStoredMat, type MapMat, applyEmblem, applyTheme, getStoredEmblem, getStoredTheme, type EmblemStyle, type ThemeMode } from './theme';
 
 function Seg<T extends string>({ label, value, options, onPick }: { label: string; value: T; options: [T, string][]; onPick: (v: T) => void }) {
   return (
@@ -23,17 +23,13 @@ function Seg<T extends string>({ label, value, options, onPick }: { label: strin
 
 const MATS: [MapMat, string][] = [['ash', 'Ash wastes'], ['mars', 'Mars'], ['city', 'City'], ['plain', 'Plain']];
 
-const EMBLEMS: [EmblemStyle, string, string][] = [['colour', 'Colour circle', 'The emblem white in the army colour'], ['white', 'White circle', 'The emblem black on white, as before']];
+const EMBLEMS: [EmblemStyle, string, string][] = [['white', 'White circle', 'The emblem black on white'], ['colour', 'Colour circle', 'The emblem white in the army colour']];
 
 const NEXT = import.meta.env.VITE_CHANNEL === 'next';
 
-const ACCENTS:[Accent, string][] = [['blue', 'Blue'], ['green', 'Green'], ['orange', 'Orange'], ['purple', 'Purple'], ['red', 'Red'], ['army', 'Army colour']];
-
 /** Settings: how the app looks and how a battle shows its attacks. The battle menu keeps the battle's own switches too. */
 export function Settings({ onBack }: { onBack: () => void }) {
-  const [skin, setSkin] = useState<Skin>(getStoredSkin);
   const [theme, setTheme] = useState<ThemeMode>(getStoredTheme);
-  const [acc, setAcc] = useState<Accent>(getStoredAccent);
   const [mat, setMat] = useState<MapMat>(getStoredMat);
   const [emb, setEmb] = useState<EmblemStyle>(getStoredEmblem);
   const [fx, setFx] = useState<FxLevel>(loadFxLevel);
@@ -107,7 +103,6 @@ export function Settings({ onBack }: { onBack: () => void }) {
         <header className="big-head"><h1>Settings</h1></header>
         <h2 className="set-head">Look</h2>
         <section className="set-group" aria-label="Look">
-          <Seg label="Skin" value={skin} options={[['ios', 'iPhone'], ['android', 'Android']]} onPick={(v) => { setSkin(v); applySkin(v); }} />
           <Seg label="Appearance" value={theme} options={[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']]} onPick={(v) => { setTheme(v); applyTheme(v); }} />
           <button type="button" className="set-line set-nav" onClick={() => setPage('map')}>
             <span className="grow">Map</span>
@@ -119,12 +114,6 @@ export function Settings({ onBack }: { onBack: () => void }) {
             <span className="set-value">{EMBLEMS.find(([k]) => k === emb)?.[1]}</span>
             <span className="chev" aria-hidden="true" />
           </button>
-        </section>
-        <div className="set-head-row"><h2 className="set-head">Accent colour</h2><span className="set-value">{ACCENTS.find(([k]) => k === acc)?.[1]}</span></div>
-        <section className="set-group set-dots" role="radiogroup" aria-label="Accent colour (iPhone and Android)">
-          {ACCENTS.map(([k, name]) => (
-            <button key={k} type="button" role="radio" aria-checked={acc === k} aria-label={name} className={`dot dot-${k} ${acc === k ? 'on' : ''}`} onClick={() => { setAcc(k); applyAccent(k); }} />
-          ))}
         </section>
         <h2 className="set-head">Battle</h2>
         <section className="set-group" aria-label="Battle">

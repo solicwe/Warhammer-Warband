@@ -9,7 +9,7 @@ import { botAfterShootStratagems } from './botPlus';
 import { groupOf, groupRoot } from '../engine/armyGroups';
 import { buildUnits, newUid } from '../engine/army';
 import { autoCharge, autoPileMove, createGame, formationAt, listDisposition, placeUnit } from '../engine/game';
-import { alive, lastRound, unitById, unitDistance } from '../engine/state';
+import { alive, lastRound, phaseKey, unitById, unitDistance } from '../engine/state';
 import { cond, DOCTRINES } from '../rules-engine/effects';
 import { actTargets, bestTarget, pressableActs, unitSelected, useAct, type ActDef, type ActSpec, type Action } from '../rules-engine/activations';
 import type { Effect } from '../rules-engine/effects';
@@ -73,8 +73,11 @@ export interface LabInput {
   cover: boolean;
   /** the shooters did not move (Heavy) */
   stationary: boolean;
-  /** the bot's stratagems and Command Re-rolls are on (Command points given to the attackers) */
+  /** the bot's detachment stratagems are on (Command points given to the attackers) */
   stratagems: boolean;
+  /** Command Re-rolls are on: the bot re-rolls a failed roll for 1CP (owner, 9 Dec 2026: "choose re-rolling to pass, or the
+   *  Detachment's stratagems"); undefined = as `stratagems`, the one switch of before */
+  rerolls?: boolean;
   /** effects the player adds by hand (owner, 8 Dec 2026: "+1 to hit, +1 to wound ... as extra options"): buffs on every attacker, and on the target */
   extras?: { attack: BuffKind[]; defend: BuffKind[] };
   trials: number;
@@ -87,7 +90,9 @@ export interface LabResult {
   targetName: string;
   targetModels: number;
   targetWounds: number;
-  /** damage as a share of the unit's wounds (0-100): the average, the middle and the spread of the trials */
+  /** damage as a share of the unit's wounds (0-100): the average, the middle and the spread of the trials; `margin`: the
+   *  average is this close to the true one 95 times in 100 (dice luck: two results closer than that are not different) */
+  margin: number;
   avgPct: number;
   medianPct: number;
   p10Pct: number;
@@ -166,7 +171,7 @@ export interface LabAbility { key: string; name: string; label: string; /** the 
 export interface LabStratagem { key: string; name: string; cp: number; label: string; text: string }
 export interface LabAttacker { id: string; name: string; army: string; copy: number; /** the unit's uid in its roster */ src: string; fire?: LabFire; acts: LabAbility[]; stratagems: LabStratagem[] }
 /** One game state per roster of attackers, each with the target and that roster's attackers laid out on a flat, empty table. Every trial starts from copies of them. */
-export interface LabBase { groups: { s: GameState; attackers: LabAttacker[]; rules: LabRuleInfo; use: LabRules }[]; targetId: string; targetRules: LabRuleInfo }
+export interface LabBase { groups: { s: GameState; attackers: LabAttacker[]; rules: LabRuleInfo; use: LabRules }[]; targetId: string; targetRules: LabRuleInfo; /** the bot's own detachment stratagems */ dets: boolean; /** Command Re-rolls */ rerolls: boolean }
 
 function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: LabAttacker[]; targetId: string; rules: LabRuleInfo; targetRules: LabRuleInfo } {
   const { list: aList, roots } = attackerList(g.list, g.picks);
@@ -183,10 +188,11 @@ function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: La
   s.objectives = [];
   s.round = 2; s.turn = 2; s.active = 0; s.phase = input.mode === 'shoot' ? 'shooting' : 'fight';
   s.bots = [0, 1]; s.botPlayer = null; s.decides = []; s.autoRules = [0, 1];
-  s.players[0].cp = input.stratagems ? CP_FOR_STRATAGEMS : 0;
+  const rerolls = input.rerolls ?? input.stratagems;
+  s.players[0].cp = input.stratagems || rerolls ? CP_FOR_STRATAGEMS : 0;
   // the bot spends a Command point on a stratagem only when it is worth more than the point is worth later: on the last turn of the
   // battle a point not spent is lost, so the stratagems that add damage are all used (the most a person could do with the points)
-  if (input.stratagems) { s.round = lastRound(s); s.firstPlayer = 1; }
+  if (input.stratagems || rerolls) { s.round = lastRound(s); s.firstPlayer = 1; }
   s.players[1].cp = 0;
   const T = s.units.find((u) => u.owner === 1)!;
   placeUnit(s, T, formationAt(T, RANGE_TABLE, false));
@@ -335,7 +341,7 @@ export function labBase(input: LabInput): LabBase {
   const used = input.groups.filter((g) => g.picks.length);
   const built = used.map((g) => groupState(input, g));
   if (!built.length) throw new Error('Pick at least one attacker');
-  return { groups: built.map((b, i) => ({ s: b.s, attackers: b.attackers, rules: b.rules, use: used[i].rules ?? {} })), targetId: built[0].targetId, targetRules: built[0].targetRules };
+  return { groups: built.map((b, i) => ({ s: b.s, attackers: b.attackers, rules: b.rules, use: used[i].rules ?? {} })), targetId: built[0].targetId, targetRules: built[0].targetRules, dets: input.stratagems, rerolls: input.rerolls ?? input.stratagems };
 }
 
 /** A formation turned about its centre by `a` radians. */
@@ -415,6 +421,8 @@ export function playTrial(base: LabBase, mode: LabMode, seed: number): TrialResu
         keep(gi);
       }
       s.phase = kind === 'shoot' ? 'shooting' : 'fight';
+      // Command Re-rolls off: the stratagem counts as used this phase, so the bot cannot spend a point on one
+      if (!base.rerolls) (s.players[0].stratagemsUsed ??= []).push(`${phaseKey(s)}:command-reroll`);
       if (kind === 'fight' && alive(T(gi)).length) engage(s, base.groups[gi].attackers, base.targetId, true);
       // abilities first, all of the roster's (a supporting unit's boost is on before the others attack)
       for (const a of base.groups[gi].attackers) pressAbilities(s, a, kind, pressed);
@@ -428,13 +436,14 @@ export function playTrial(base: LabBase, mode: LabMode, seed: number): TrialResu
           unitSelected(s, u, 'shoot');
           const opt = { mode: 'normal' as const, skipWeapons: a.fire?.off, profile: a.fire?.profile, useCloseQuarters: a.fire?.pistols };
           // the attack is played step by step so each weapon's share can be written down (autoShoot would roll it all at once)
-          if (!startShoot(s, u.id, base.targetId, opt, pressStratagems(s, a, base.targetId))) return;
+          if (!startShoot(s, u.id, base.targetId, opt, pressStratagems(s, a, base.targetId) || !base.dets)) return;
           resolveTracked(s, () => T(gi), weapons[idx]);
           finishAttack(s);
-          if (!s.window && !s.attack) botAfterShootStratagems(s, unitById(s, a.id));
+          if (base.dets && !s.window && !s.attack) botAfterShootStratagems(s, unitById(s, a.id));
         } else {
           unitSelected(s, u, 'fight');
-          pressStratagems(s, a, base.targetId);
+          // the bot's own fight stratagem, as in a game (it was only used for the shooting)
+          if (!pressStratagems(s, a, base.targetId) && base.dets) botOffensiveStratagem(s, u, 'fight', [T(gi)]);
           const r = buildFightPools(s, u.id, base.targetId, { profile: a.fire?.profile, weapon: a.fire?.melee });
           if (r.error || !r.pools.length) return;
           startAttack(s, 'fight', u.id, base.targetId, r.pools);
@@ -453,6 +462,12 @@ export function playTrial(base: LabBase, mode: LabMode, seed: number): TrialResu
   return { lost, killedBy: killed, weapons };
 }
 
+/** How far the average of these trials may be from the true one by the luck of the dice (95%: twice the standard error). */
+const margin95 = (xs: number[]) => {
+  if (xs.length < 2) return 0;
+  const m = xs.reduce((a, b) => a + b, 0) / xs.length;
+  return 1.96 * Math.sqrt(xs.reduce((a, x) => a + (x - m) ** 2, 0) / (xs.length - 1) / xs.length);
+};
 const pct = (xs: number[], q: number) => { const a = [...xs].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(q * a.length))] ?? 0; };
 
 /** Sums the trials up. */
@@ -480,6 +495,7 @@ export function summarize(input: LabInput, base: LabBase, runs: TrialResult[]): 
   return {
     trials: runs.length, targetName: T.name, targetModels: T.models.length, targetWounds: W,
     avgPct: pcts.reduce((a, b) => a + b, 0) / n, medianPct: pct(pcts, 0.5), p10Pct: pct(pcts, 0.1), p90Pct: pct(pcts, 0.9),
+    margin: margin95(pcts),
     avgKilled: killed.reduce((a, b) => a + b, 0) / n,
     pWipe: pcts.filter((p) => p >= 99.99).length / n,
     perAttacker,

@@ -270,3 +270,15 @@ describe('damage lab numbers', () => {
     expect(r.medianPct).toBeLessThanOrEqual(r.p90Pct);
   });
 });
+
+// owner, 9 Dec 2026: "choose between re-rolling to pass and the Detachment's stratagems"
+describe('Command Re-roll and the Detachment stratagems are separate switches', () => {
+  it('Command Re-roll alone adds damage (hazard and damage rolls re-rolled), and the result says how big the dice luck is', () => {
+    const list: ArmyList = { name: 'SM', factionId: 'SM', battleSize: 'strike-force', detachments: ['Gladius Task Force'], units: [{ uid: 'e', datasheet: 'Eradicator Squad with Melta Rifles', models: 3, pts: 110 }, { uid: 'h', datasheet: 'Hellblaster Squad', models: 10, pts: 220 }] };
+    const run = (rerolls: boolean) => runLab({ ...input({ mode: 'both', distance: 9, trials: 120 }), groups: [{ name: 'A', list, faction: SM, picks: [{ uid: 'e', copies: 1 }, { uid: 'h', copies: 1 }] }], rerolls });
+    const off = run(false), on = run(true);
+    expect(on.avgPct).toBeGreaterThan(off.avgPct);
+    expect(off.margin).toBeGreaterThan(0);
+    expect(off.margin).toBeLessThan(5);
+  });
+});

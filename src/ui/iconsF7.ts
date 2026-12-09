@@ -1,4 +1,4 @@
-// Filled icons of the iPhone and Android skins (p1-icons mockup): paths of Framework7 Icons, drawn after Apple's.
+// Filled icons of the iPhone look (p1-icons mockup): paths of Framework7 Icons, drawn after Apple's.
 // Generated from the framework7-icons package (svg/*.svg, viewBox 0 0 56 56); Classic keeps the line icons of Icon.tsx.
 /*
  * The MIT License (MIT)

@@ -85,7 +85,7 @@ export function fightPanel(g: Battle) {
       return (
         <>
           {(() => {
-            // iPhone / Android (p1-fight): the unit, its target, one row per melee weapon with the rolls it needs
+            // iPhone (p1-fight): the unit, its target, one row per melee weapon with the rolls it needs
             const T = mode.target ? unitById(s, mode.target) : null;
             const dm = T ? alive(T)[0] : undefined;
             const inv = T && dm ? effectiveInSv(s, T, dm, false, false, u) : null;

@@ -392,17 +392,6 @@ export function readableOnDark(hex: string): string {
   for (let k = 0; k <= 1; k += 0.05) { const c = mix(k); if ((lum(c) + 0.05) / (bg + 0.05) >= 4.5) return c; }
   return '#ffffff';
 }
-/** Settings > Accent colour > Army colour: the accent tokens an army page uses. In a light theme the colour is taken
- * towards black until it reads on white (4.5:1); the text on a filled button is black or white, whichever reads. */
-export function armyAccentTokens(hex: string, dark: boolean): Record<string, string> {
-  let c = hex;
-  if (!dark && /^#[0-9a-f]{6}$/i.test(hex)) {
-    const toBlack = (k: number) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, '0')).join('');
-    for (let k = 0; k <= 1; k += 0.05) { c = toBlack(k); if (1.05 / (lum(c) + 0.05) >= 4.5) break; }
-  }
-  const onFill = /^#[0-9a-f]{6}$/i.test(c) && (lum(c) + 0.05) / 0.05 > 1.05 / (lum(c) + 0.05) ? '#000000' : '#ffffff';
-  return { '--accent': c, '--accent-2': c, '--accent-soft': `color-mix(in srgb, ${c} 18%, var(--surface))`, '--on-fill': onFill };
-}
 const legible = (t: FactionTheme): FactionTheme => ({ ...t, primary: readableOnDark(t.primary), secondary: readableOnDark(t.secondary) });
 
 export function getFactionTheme(factionId?: unknown, subfaction?: unknown, isAlternate?: boolean): FactionTheme {

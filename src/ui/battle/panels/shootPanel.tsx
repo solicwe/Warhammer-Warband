@@ -143,7 +143,7 @@ export function shootPanel(g: Battle) {
             <button type="button" className="round-btn uc-close" aria-label="Close" onClick={() => setMode(null)}><Icon name="close" size={16} /></button>
           </div>}
           {mode.target && (() => {
-            // the iPhone / Android sheet (p1-weapons): the target, its numbers, one switch per weapon
+            // the iPhone sheet (p1-weapons): the target, its numbers, one switch per weapon
             const T = U(mode.target);
             const dm = alive(T)[0];
             const inv = dm ? effectiveInSv(s, T, dm, true, false, modeUnit) : null;

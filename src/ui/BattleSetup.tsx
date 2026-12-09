@@ -49,7 +49,7 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
   const [allMaps, setAllMaps] = useState(false);
   const [allDeploy, setAllDeploy] = useState(''); // in All: the deployment whose maps are shown
   const [busy, setBusy] = useState(false);
-  const [mapSheet, setMapSheet] = useState(false); // iPhone / Android: the layouts open from the Layout row
+  const [mapSheet, setMapSheet] = useState(false); // iPhone: the layouts open from the Layout row
   const [err, setErr] = useState<string | null>(null);
 
   // no army picked yet (none built): an empty stand-in, shown as "Choose an army"
@@ -136,7 +136,7 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
           {MODES.map((m) => <button key={m.id} role="radio" aria-checked={prefs.mode === m.id} className={prefs.mode === m.id ? 'on' : ''} onClick={() => set({ mode: m.id })}>{m.label}</button>)}
         </div>
 
-        {/* iPhone / Android (p1-setup mockup): the same choices as rows */}
+        {/* iPhone (p1-setup mockup): the same choices as rows */}
         <div className="list-group setup-armies">
           {([0, 1] as const).map((i) => (
             <button key={i} type="button" className="list-row-main" onClick={() => setChoosing(i)}>
