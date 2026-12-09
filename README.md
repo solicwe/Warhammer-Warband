@@ -24,7 +24,7 @@ plays every faction: it goes for objectives, hides in ruins, picks targets by ex
 its army rules. Easy to Expert. You can also play a friend on one phone, or sit back and watch two bots play.
 
 **Build and check your army.** Datasheets, points, detachments, enhancements and wargear for 23 factions, with the
-checks the rules ask for (Leaders, unit limits, enhancements, allies). Incursion up to Apocalypse, all on the 44" x 60"
+checks the rules ask for (Leaders, unit limits, enhancements, allies, Detachment Points and unique tags). Incursion up to Apocalypse, all on the 44" x 60"
 table. A new unit starts with the loadout most people take in tournament lists.
 
 **Play by the real rules.** Movement, Advance and Fall Back, Deep Strike and Reserves, transports, line of sight and

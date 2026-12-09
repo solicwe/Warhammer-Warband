@@ -1032,6 +1032,25 @@
         }
       ],
       "status": "auto"
+    },
+    "THREAT‑COGITATION TARGETERS": {
+      "targetKw": [
+        "SKITARII",
+        "VEHICLE"
+      ],
+      "effects": [
+        {
+          "attack": "ranged",
+          "if": [
+            "targetMV"
+          ],
+          "reroll": "damage"
+        }
+      ],
+      "until": "phase",
+      "bot": "attack",
+      "status": "auto",
+      "note": "Re-roll Damage against MONSTER / VEHICLE targets"
     }
   }
 }

@@ -186,7 +186,8 @@
           "phase": "Movement phase",
           "text": "WHEN: Your opponent's Movement phase, when an enemy unit ends a fall-back move.\nTARGET: One friendly ADEPTUS CUSTODES INFANTRY unit that was engaged with that enemy unit at the start of the phase.\nEFFECT: Your unit shoots using normal shooting, but while doing so your unit can only target that enemy unit."
         }
-      ]
+      ],
+      "unique": "SHIELD HOST"
     },
     {
       "id": "d-emperors-chosen",
@@ -246,7 +247,8 @@
           "phase": "Movement phase",
           "text": "WHEN: End of your Movement phase.\nTARGET: One friendly ADEPTUS CUSTODES unit (excluding MONSTER/VEHICLE units).\nEFFECT: Select one objective your unit is controlling. That objective is secured."
         }
-      ]
+      ],
+      "unique": "SHIELD HOST"
     },
     {
       "id": "d-emissaries-imperatus",
@@ -306,7 +308,8 @@
           "phase": "Charge phase",
           "text": "WHEN: End of your opponent's Charge phase.\nTARGET: One friendly unengaged ADEPTUS CUSTODES unit within 6\" of an enemy unit. You can only select a VEHICLE unit if it is a CHARACTER/WALKER unit.\nEFFECT: Declare a charge with your unit:\n- When making the charge roll, if the result is greater than 6 (after modifiers), change it to 6.\n- When selecting charge targets, you can select only enemy units that are within 6\" of your unit and within the maximum distance."
         }
-      ]
+      ],
+      "unique": "SHIELD HOST"
     },
     {
       "id": "d-dread-host",
@@ -366,7 +369,8 @@
           "phase": "Movement phase",
           "text": "WHEN: Your Movement phase, when a friendly ADEPTUS CUSTODES unit ends an advance move.\nTARGET: That ADEPTUS CUSTODES unit.\nEFFECT: That advance move does not prevent your unit from being eligible to declare a charge."
         }
-      ]
+      ],
+      "unique": "SHIELD HOST"
     },
     {
       "id": "d-shadowkeepers",
@@ -426,7 +430,8 @@
           "phase": "Fight phase",
           "text": "WHEN: Your opponent's Fight phase, when an enemy unit has fought.\nTARGET: One friendly ADEPTUS CUSTODES unit that is within range of an objective and is eligible to fight.\nEFFECT: Your unit has Fights First and must be the next unit you select to fight."
         }
-      ]
+      ],
+      "unique": "SHIELD HOST"
     },
     {
       "id": "d-solar-watch",
@@ -486,7 +491,8 @@
           "phase": "Charge phase",
           "text": "WHEN: Start of your opponent's Charge phase.\nTARGET: One friendly unengaged ADEPTUS CUSTODES unit.\nEFFECT: Select one visible enemy unit within 12\" of your unit. When that enemy unit declares a charge, that enemy unit has -1 to charge rolls."
         }
-      ]
+      ],
+      "unique": "SHIELD HOST"
     },
     {
       "id": "d-auric-champions",

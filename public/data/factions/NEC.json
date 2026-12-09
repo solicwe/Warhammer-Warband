@@ -110,7 +110,8 @@
           "phase": "Shooting or Fight phase",
           "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has resolved its attacks.\nTARGET: One NECRONS unit from your army that had one or more of its models destroyed as a result of the attacking unit’s attacks.\nEFFECT: Your unit activates its Reanimation Protocols and reanimates D3 wounds (or D3+1 wounds if a NECRONS CHARACTER is leading your unit]."
         }
-      ]
+      ],
+      "unique": "DYNASTY"
     },
     {
       "id": "000000815",
@@ -502,7 +503,8 @@
           "phase": "Shooting or Fight phase",
           "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One NECRONS VEHICLE unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, models in your unit have a 4+ invulnerable save."
         }
-      ]
+      ],
+      "unique": "HYPERCRYPT"
     },
     {
       "id": "000000985",
@@ -951,7 +953,8 @@
           "phase": "Shooting phase",
           "text": "WHEN: Your opponent’s Shooting phase, when an enemy unit that targeted a friendly IMMORTALS/NECRON WARRIORS unit has shot.\nTARGET: That IMMORTALS/NECRON WARRIORS unit.\nEFFECT: Your unit shoots using snap shooting, but while doing so your unit can only target that enemy unit."
         }
-      ]
+      ],
+      "unique": "DYNASTY"
     },
     {
       "id": "000001192",
@@ -1065,7 +1068,8 @@
           "phase": "Shooting or Fight phase",
           "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, when an enemy unit targets a friendly NECRONS TITANIC FLY unit.\nTARGET: That NECRONS TITANIC FLY unit.\nEFFECT: Attacks that target your unit have -1 AP until that enemy unit has attacked."
         }
-      ]
+      ],
+      "unique": "HYPERCRYPT"
     }
   ],
   "datasheets": [
@@ -2847,7 +2851,7 @@
           "name": "Scouts",
           "type": "Core",
           "param": "8\"",
-          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move."
+          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.\nSCOUT MOVE24.32\nMAXIMUM DISTANCE: The X\" in Scouts X\".\nELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.\nEFFECT: Your unit moves as described in Moving (03).\nAFTER MOVING: Your unit must be more than 8\" horizontally from all enemy units."
         },
         {
           "name": "Reanimation Protocols",
@@ -3926,7 +3930,7 @@
           "name": "Scouts",
           "type": "Core",
           "param": "9\"",
-          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move."
+          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.\nSCOUT MOVE24.32\nMAXIMUM DISTANCE: The X\" in Scouts X\".\nELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.\nEFFECT: Your unit moves as described in Moving (03).\nAFTER MOVING: Your unit must be more than 8\" horizontally from all enemy units."
         },
         {
           "name": "Reanimation Protocols",
@@ -8359,7 +8363,7 @@
           "name": "Scouts",
           "type": "Core",
           "param": "8\"",
-          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move."
+          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.\nSCOUT MOVE24.32\nMAXIMUM DISTANCE: The X\" in Scouts X\".\nELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.\nEFFECT: Your unit moves as described in Moving (03).\nAFTER MOVING: Your unit must be more than 8\" horizontally from all enemy units."
         },
         {
           "name": "Reanimation Protocols",

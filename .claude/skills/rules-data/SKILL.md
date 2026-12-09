@@ -39,6 +39,12 @@ skill is the checklist around them.
 
 ## Pitfalls seen before
 
+- Stratagems missing from a detachment (owner, 9 Dec 2026, "abilities not updated, e.g. Defiler TS"): `data/raw/*.csv` has line
+  breaks inside some fields (a stratagem's flavour text), and `readCsv` read one line as one record, so those rows lost their
+  `detachment_id` (Auxiliary Cadre had 0 stratagems, Eradication Cohort lost one) and core ability texts were cut. `readCsv`
+  now joins lines until a record has every column. To audit errata against the cards, parse the update log's "Ability Change
+  to:" lines and compare the text on the built sheet (the TS Defiler still had the old Destroyer of Futures); a detachment with
+  fewer than 2 Enhancements or 3 Stratagems is worth a look against the raw CSV.
 - A pack-built sheet (SM, AC: `data/packs`) never gets `data/overrides/<ID>.json` abilities, which are merged into
   the Wahapedia sheet before the pack replaces it: Lion El'Jonson lost the three abilities Primarch of the First Legion
   picks from, and fealty.test failed. Put such a fix in `data/errata/` (applied last), not in overrides.

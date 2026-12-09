@@ -21,7 +21,7 @@ That a rule runs does not prove its numbers match the card: see "Accuracy" below
 |---|---|---|
 | Adepta Sororitas (AS) | 71 / 20 / 3 | 36 / 0 / 0 |
 | Adeptus Custodes (AC) | 65 / 3 / 1 | 41 / 0 / 0 |
-| Adeptus Mechanicus (AdM) | 90 / 3 / 5 | 50 / 0 / 0 |
+| Adeptus Mechanicus (AdM) | 90 / 3 / 5 | 51 / 0 / 0 |
 | Adeptus Titanicus (TL) | 5 / 2 / 0 | 0 / 0 / 0 |
 | Aeldari (AE) | 156 / 20 / 6 | 78 / 0 / 0 |
 | Astra Militarum (AM) | 117 / 30 / 12 | 57 / 0 / 0 |
@@ -39,12 +39,12 @@ That a rule runs does not prove its numbers match the card: see "Accuracy" below
 | Necrons (NEC) | 123 / 14 / 8 | 63 / 0 / 0 |
 | Orks (ORK) | 127 / 13 / 0 | 40 / 0 / 0 |
 | Space Marines (SM) | 396 / 35 / 11 | 141 / 0 / 0 |
-| T’au Empire (TAU) | 83 / 17 / 8 | 28 / 0 / 0 |
-| Thousand Sons (TS) | 74 / 22 / 1 | 45 / 0 / 0 |
+| T’au Empire (TAU) | 83 / 17 / 8 | 31 / 0 / 0 |
+| Thousand Sons (TS) | 73 / 22 / 1 | 45 / 0 / 0 |
 | Tyranids (TYR) | 94 / 20 / 2 | 51 / 0 / 0 |
 | Unbound Adversaries (UA) | 0 / 0 / 0 | 0 / 0 / 0 |
 | World Eaters (WE) | 69 / 14 / 0 | 39 / 0 / 0 |
-| **All** | 2578 / 397 / 98 | 1198 / 0 / 0 |
+| **All** | 2577 / 397 / 98 | 1202 / 0 / 0 |
 <!-- status:end -->
 
 ## Known bugs (engine work needed)

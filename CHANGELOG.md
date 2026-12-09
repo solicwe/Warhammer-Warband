@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Detachments: each Detachment's unique tag from the Munitorum Field Manual v1.7 (48 of them, e.g. Phobos, Gravis, Doctrines, Rubricae) is shown in the Detachments sheet; two with the same tag cannot be in one army (the builder flags it, and picking one swaps out the other).
+- Rules: the Auxiliary Cadre (T'au) had no stratagems and Eradication Cohort (Adeptus Mechanicus) missed Threat-Cogitation Targeters: line breaks in the source text dropped them in the data build. They are back and run in the game (Alien Expertise and Experimental Modifications with their v1.7 errata; Guided by Unity gives Lethal Hits only against targets within 9" of a friendly Kroot or Vespid unit). Core abilities such as Scouts now show their whole text.
+- Rules: the Thousand Sons Defiler's Destroyer of Futures follows v1.7 (Fire Overwatch or Counteroffensive on it costs 1CP less).
 - One look (owner, 9 Dec 2026): the Android skin and the accent colour choice are gone; the app always has the iPhone look in one blue, and an army's colour is only on its emblem, which is a white circle by default.
 - Army builder: the gear opens the army's Settings page (name, faction, battle size, Detachment, Army rules, Share, Reset, Delete; these left the top-right menu). The Detachments sheet lists only Detachments in one grouped card: tap a name to open its rules and a "Use this Detachment" button, tap the circle to pick it; a Detachment that does not fit the points left has its DP struck through. Prices that do not fit the army's points are struck through as well as red. The Force Disposition buttons are smaller.
 - Armies: swipe a roster from right to left to show its Duplicate and Delete buttons.

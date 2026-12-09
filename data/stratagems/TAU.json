@@ -567,6 +567,55 @@
       ],
       "bot": "never",
       "status": "auto"
+    },
+    "ALIEN EXPERTISE": {
+      "targetKw": [
+        "KROOT|VESPID STINGWINGS"
+      ],
+      "unitIf": [
+        "advanced"
+      ],
+      "effects": [
+        {
+          "eligible": [
+            "chargeAfterAdvance"
+          ]
+        }
+      ],
+      "until": "turn",
+      "bot": "never",
+      "status": "auto",
+      "note": "After its Advance move (v1.7: when it ends an advance move)"
+    },
+    "GUIDED BY UNITY": {
+      "targetKw": [
+        "T’AU EMPIRE",
+        "!KROOT",
+        "!VESPID STINGWINGS"
+      ],
+      "effects": [
+        {
+          "attack": "ranged",
+          "if": [
+            "targetNearFriendly:9:KROOT"
+          ],
+          "abilities": [
+            "lethal hits"
+          ]
+        },
+        {
+          "attack": "ranged",
+          "if": [
+            "targetNearFriendly:9:VESPID STINGWINGS"
+          ],
+          "abilities": [
+            "lethal hits"
+          ]
+        }
+      ],
+      "until": "phase",
+      "bot": "attack",
+      "status": "auto"
     }
   }
 }

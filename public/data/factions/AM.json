@@ -559,7 +559,8 @@
           "phase": "Charge phase",
           "text": "WHEN: Start of your opponent’s Charge phase.\nTARGET: One ASTRA MILITARUM GRENADES unit from your army.\nEFFECT: Select one visible enemy unit within 12\" of your unit. When that enemy unit declares a charge, that enemy unit has -1 to charge rolls."
         }
-      ]
+      ],
+      "unique": "RECON"
     },
     {
       "id": "000001121",
@@ -657,7 +658,8 @@
           "phase": "Shooting phase",
           "text": "WHEN: Your Shooting phase.\nTARGET: One Astra Militarum Infantry unit from your army affected by the First Rank, Fire! Second Rank, Fire! Order.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack, improve the Strength characteristic of that attack by 1."
         }
-      ]
+      ],
+      "unique": "ABHUMAN"
     },
     {
       "id": "000001149",
@@ -910,7 +912,8 @@
           "phase": "Shooting or Fight phase",
           "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, when an enemy unit targets a friendly BULLGRYN SQUAD/OGRYN SQUAD unit that is within range of an objective.\nTARGET: That BULLGRYN SQUAD/OGRYN SQUAD unit.\nEFFECT: Attacks that target your unit have -1 AP until that enemy unit has attacked."
         }
-      ]
+      ],
+      "unique": "ABHUMAN"
     },
     {
       "id": "000001163",
@@ -967,7 +970,8 @@
           "phase": "Shooting phase",
           "text": "WHEN: Start of your opponent’s Shooting phase\nTARGET: One friendly ASTRA MILITARUM INFANTRY SMOKE unit.\nEFFECT: When an attack targets either your unit, or a unit that is not fully visible to the attacking model because of one or more models in your unit, the target has the benefit of cover against that attack."
         }
-      ]
+      ],
+      "unique": "RECON"
     }
   ],
   "datasheets": [
@@ -1996,7 +2000,7 @@
           "name": "Scouts",
           "type": "Core",
           "param": "9\"",
-          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move."
+          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.\nSCOUT MOVE24.32\nMAXIMUM DISTANCE: The X\" in Scouts X\".\nELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.\nEFFECT: Your unit moves as described in Moving (03).\nAFTER MOVING: Your unit must be more than 8\" horizontally from all enemy units."
         },
         {
           "name": "Daring Recon",
@@ -12056,7 +12060,7 @@
           "name": "Scouts",
           "type": "Core",
           "param": "6\"",
-          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move."
+          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.\nSCOUT MOVE24.32\nMAXIMUM DISTANCE: The X\" in Scouts X\".\nELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.\nEFFECT: Your unit moves as described in Moving (03).\nAFTER MOVING: Your unit must be more than 8\" horizontally from all enemy units."
         },
         {
           "name": "Jungle Fighters",
@@ -12512,7 +12516,7 @@
           "name": "Scouts",
           "type": "Core",
           "param": "6\"",
-          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move."
+          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.\nSCOUT MOVE24.32\nMAXIMUM DISTANCE: The X\" in Scouts X\".\nELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.\nEFFECT: Your unit moves as described in Moving (03).\nAFTER MOVING: Your unit must be more than 8\" horizontally from all enemy units."
         },
         {
           "name": "Warrior Elite",
@@ -17056,7 +17060,7 @@
           "name": "Scouts",
           "type": "Core",
           "param": "6\"",
-          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move."
+          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.\nSCOUT MOVE24.32\nMAXIMUM DISTANCE: The X\" in Scouts X\".\nELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.\nEFFECT: Your unit moves as described in Moving (03).\nAFTER MOVING: Your unit must be more than 8\" horizontally from all enemy units."
         },
         {
           "name": "Voice of Command",
@@ -17784,7 +17788,7 @@
           "name": "Scouts",
           "type": "Core",
           "param": "6\"",
-          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move."
+          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.\nSCOUT MOVE24.32\nMAXIMUM DISTANCE: The X\" in Scouts X\".\nELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.\nEFFECT: Your unit moves as described in Moving (03).\nAFTER MOVING: Your unit must be more than 8\" horizontally from all enemy units."
         },
         {
           "name": "Grenadiers",
@@ -18044,7 +18048,7 @@
           "name": "Scouts",
           "type": "Core",
           "param": "6\"",
-          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move."
+          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.\nSCOUT MOVE24.32\nMAXIMUM DISTANCE: The X\" in Scouts X\".\nELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.\nEFFECT: Your unit moves as described in Moving (03).\nAFTER MOVING: Your unit must be more than 8\" horizontally from all enemy units."
         },
         {
           "name": "Bring it Down!",

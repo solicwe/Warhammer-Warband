@@ -1057,7 +1057,8 @@
           "phase": "Shooting or Fight phase",
           "text": "WHEN: Your Shooting phase or the Fight phase.\nTARGET: One Heretic Astartes Infantry unit from your army that has not been selected to shoot or fight this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack that targets a unit that is Battle-shocked and/or Below Half-strength, improve the Armour Penetration characteristic of that attack by 1."
         }
-      ]
+      ],
+      "unique": "NIGHTMARE"
     },
     {
       "id": "000001133",
@@ -1571,7 +1572,8 @@
           "phase": "Movement phase",
           "text": "WHEN: Your Movement phase, when a friendly HERETIC ASTARTES INFANTRY FLY unit is selected to make a fall-back move.\nTARGET: That HERETIC ASTARTES INFANTRY FLY unit.\nEFFECT: That move does not prevent your unit from being eligible to declare a charge."
         }
-      ]
+      ],
+      "unique": "NIGHTMARE"
     }
   ],
   "datasheets": [
@@ -10627,7 +10629,7 @@
           "name": "Scouts",
           "type": "Core",
           "param": "6\"",
-          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move."
+          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.\nSCOUT MOVE24.32\nMAXIMUM DISTANCE: The X\" in Scouts X\".\nELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.\nEFFECT: Your unit moves as described in Moving (03).\nAFTER MOVING: Your unit must be more than 8\" horizontally from all enemy units."
         },
         {
           "name": "Dark Pacts",

@@ -1793,6 +1793,12 @@ export function deepStrikeGap(list: ArmyList, faction: FactionData, root: ArmyUn
   });
 }
 
+/** Detachments already in `names` that share a unique tag with `name` (MFM: two with the same tag cannot be taken). */
+export function uniqueClash(faction: FactionData, names: string[], name: string): string[] {
+  const tag = faction.detachments.find((d) => d.name === name)?.unique;
+  return tag ? names.filter((n) => n !== name && faction.detachments.find((d) => d.name === n)?.unique === tag) : [];
+}
+
 export function validateList(list: ArmyList, faction: FactionData, size: { points: number; dp: number; unitLimit: number; enhancements: number }): string[] {
   const errs: string[] = [];
   const pts = listPoints(list, faction);
@@ -1801,6 +1807,10 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
   if (dp > size.dp && !(list.detachments.length === 1 && size.dp === 2 && dp === 3)) errs.push(`Too many Detachment Points: ${dp}/${size.dp}`);
   for (const u of list.units) if (!faction.datasheets.some((d) => d.name === u.datasheet)) errs.push(`${u.datasheet}: not in 11th edition (Legends or removed) — remove it from the army`);
   for (const n of list.detachments) if (!faction.detachments.some((d) => d.name === n)) errs.push(`Detachment "${n}" is not in 11th edition — remove it`);
+  list.detachments.forEach((n, i) => {
+    const clash = uniqueClash(faction, list.detachments.slice(0, i), n)[0];
+    if (clash) errs.push(`${clash} and ${n} are both ${faction.detachments.find((d) => d.name === n)!.unique}: an army can take only one`);
+  });
   // sub-faction (Chapter): units and detachments must be generic or from the chosen one
   const subName = (k: string) => faction.subfactions?.options.find((o) => o.keyword === k)?.name ?? k;
   for (const n of list.detachments) {
