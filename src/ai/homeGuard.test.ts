@@ -11,7 +11,7 @@ const list = (f: string): ArmyList => ({ name: 't', factionId: f, battleSize: 'i
   { uid: 'a', datasheet: 'Redemptor Dreadnought', models: 1, pts: 195 }, { uid: 'b', datasheet: 'Intercessor Squad', models: 5, pts: 80 },
 ] });
 
-it.each([['battlefield-dominance', true], ['meatgrinder', false], ['determined-acquisition', true]] as [string, boolean][])(
+it.each([['battlefield-dominance', true], ['meatgrinder', false], ['determined-acquisition', false]] as [string, boolean][])( // Determined Acquisition: home excluded since MFM v1.7
   'home counts for %s: %s', (primaryId, scores) => {
     const s = createGame({ lists: [list('SM'), list('SM')], factions: [load('SM'), load('SM')], names: ['A', 'B'], seed: 3, primaryId } as Parameters<typeof createGame>[0]);
     s.players[0].primaryId = primaryId;
@@ -82,4 +82,17 @@ it('smartPlacement prioritizes deploying a sticky unit on home from the start', 
     const onHome = bss.models.some((m) => Math.hypot(m.x - homeObj.x, m.y - homeObj.y) <= 3 + 1e-3);
     expect(onHome).toBe(true);
   }
+});
+
+it('Determined Acquisition (MFM v1.7) scores neither its newly taken nor its held objectives on your own home', async () => {
+  const { evalCondition } = await import('../engine/missions');
+  const s = createGame({ lists: [list('SM'), list('SM')], factions: [load('SM'), load('SM')], names: ['A', 'B'], seed: 3 } as Parameters<typeof createGame>[0]);
+  const home = s.objectives.find((o) => o.type === 'home' && o.owner === 0)!;
+  const theirHome = s.objectives.find((o) => o.type === 'home' && o.owner === 1)!;
+  const mid = s.objectives.find((o) => o.type !== 'home')!;
+  for (const o of s.objectives) o.controller = null as never;
+  home.controller = 0; theirHome.controller = 0; mid.controller = 0;
+  s.controlAtTurnStart = s.objectives.map(() => null as never);
+  expect(evalCondition(s, 0, 'perObjectiveControlledExclHome')).toBe(2);
+  expect(evalCondition(s, 0, 'perNewObjectiveThisTurnExclHome')).toBe(2);
 });

@@ -644,7 +644,7 @@
           "type": "Lions of the Emperor – Battle Tactic Stratagem",
           "turn": "Your turn",
           "phase": "Command phase",
-          "text": "WHEN: Your Command phase.\nTARGET: One friendly ADEPTUS CUSTODES TERMINATOR unit that has 2+ models.\nEFFECT: Your unit is split into separate units, each containing one model. These new units each have a starting strength of 1."
+          "text": "WHEN: Your Command phase.\nTARGET: One friendly ADEPTUS CUSTODES TERMINATOR unit that has 2+ models.\nEFFECT: One model remains in your unit (that model must be a CHARACTER model if your unit is an attached unit), and the remaining models in your unit are split into separate new units, each containing one model. These units (including your original unit) each have a starting strength of 1. Any 'once per battle' abilities your original unit has already used cannot be used again by the new units.\nThe new units do not have any of the persisting effects of your original unit (e.g. if your unit was selected as an enemy Blade Champion's mark, only your original unit is that unit's mark). Models from your original unit that had lost any wounds do not regain any lost wounds, models with enhancements still have those enhancements, and if one of those models was your WARLORD, that model is still your WARLORD."
         },
         {
           "id": "Lions of the Emperor-furyoftheemperor",

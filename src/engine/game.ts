@@ -2513,8 +2513,19 @@ export function endConsolidateStep(s: GameState) {
     if (!f.consolidated.includes(id)) f.consolidated.push(id);
     f.step = 'fight';
     f.movedThisStep = [];
+    // 12.08 (MFM v1.7): an engaged enemy unit that has not fought this phase is selected to fight now
+    const waiting = engagedEnemies(s, unitById(s, id)).find((e) => fightEligibleNow(s, e));
+    if (waiting) f.forcedNext = waiting.id;
     if (!fightCandidates(s).units.length) startConsolidate(s);
     else openCounteroffensive(s, unitById(s, id).owner);
+    return;
+  }
+  // 12.08 (MFM v1.7): enemy units a consolidation engaged that have not fought this phase are selected to fight
+  const waiting = fightCandidates(s).units;
+  if (waiting.length) {
+    f.step = 'fight';
+    f.forcedNext = waiting[0].id;
+    f.movedThisStep = [];
     return;
   }
   if (f.stepPlayer === s.active) { f.stepPlayer = other(s.active); f.movedThisStep = []; return; }
@@ -2575,7 +2586,8 @@ export function rapidIngressCandidates(s: GameState, p: PlayerId): UnitState[] {
   // abilities such as Deff from the Shadows arrive at the end of the opponent's Movement phase for free
   const free = s.units.filter((u) => u.owner === p && u.status === 'reserves' && !u.move && unitFlags(s, u).oppMoveIngress && s.round >= arrivalRound(s, u));
   if (s.round < 2 || canUseStratagem(s, p, 'rapid-ingress')) return free;
-  return [...new Set([...s.units.filter((u) => u.owner === p && u.status === 'reserves' && !hasKw(u, 'AIRCRAFT')), ...free])];
+  // units in Cult Ambush cannot be targeted with Rapid Ingress (MFM v1.7)
+  return [...new Set([...s.units.filter((u) => u.owner === p && u.status === 'reserves' && !hasKw(u, 'AIRCRAFT') && !u.cultAmbush), ...free])];
 }
 
 function openWindow(s: GameState, at: 'endOfMovement' | 'startOfShooting' | 'endOfCharge') {
@@ -2999,7 +3011,8 @@ export function disembarkUnit(s: GameState, u: UnitState, t: UnitState, pos: Map
 /** Emergency disembark when a transport is destroyed (18.05). */
 export function emergencyDisembark(s: GameState, t: UnitState, tm: ModelState) {
   for (const u of embarkedIn(s, t)) {
-    const { fails } = hazardTest(s, u, alive(u).length, 'Emergency Disembark', 0, false); // in the middle of an attack: no window
+    // Acrobatic Escape (Starweaver, MFM v1.7): +1 to those hazard rolls
+    const { fails } = hazardTest(s, u, alive(u).length, 'Emergency Disembark', t.abilities.some((a) => a.name === 'Acrobatic Escape') ? -1 : 0, false); // in the middle of an attack: no window
     // 18.05: unengaged, wholly within 6" and as close as possible; only if that is not possible, engaged (still within 6"); else destroyed
     let placed: Map<string, Pt> | null = null;
     for (const unengaged of [true, false]) {

@@ -104,8 +104,8 @@ describe('Tyranids Shadow in the Warp', () => {
 });
 
 describe('Tyranids Datasheet Coverage', () => {
-  it('contains all 50 currently priced datasheets with required properties', () => {
-    expect(TYR_FACTION.datasheets.length).toBe(50);
+  it('contains all 52 currently priced datasheets (MFM v1.7) with required properties', () => {
+    expect(TYR_FACTION.datasheets.length).toBe(52);
 
     const names = TYR_FACTION.datasheets.map((d: { name: string }) => d.name);
     expect(names).toContain('The Red Terror');

@@ -13,13 +13,14 @@ export function isCultArmy(s: GameState, p: PlayerId): boolean {
 }
 
 
-/** Resurgence points to bring a destroyed unit back: by datasheet and Starting Strength (without attached characters). */
+/** Resurgence points to bring a destroyed unit back: by datasheet and Starting Strength (without attached characters).
+ *  MFM v1.7 (9 Dec 2026). */
 const COST: [RegExp, Record<number, number>][] = [
-  [/aberrant/i, { 5: 4, 10: 8 }],
-  [/acolyte hybrid|hybrid metamorph/i, { 5: 2, 10: 4 }],
-  [/atalan jackal/i, { 5: 2, 10: 6 }],
-  [/neophyte hybrid/i, { 10: 3, 20: 6 }],
-  [/purestrain genestealer/i, { 5: 2, 10: 6 }],
+  [/aberrant/i, { 5: 3, 10: 6 }],
+  [/acolyte hybrid|hybrid metamorph/i, { 5: 2, 10: 3 }],
+  [/atalan jackal/i, { 5: 2, 9: 5, 10: 5 }],
+  [/neophyte hybrid/i, { 10: 2, 20: 5 }],
+  [/purestrain genestealer/i, { 5: 2, 10: 5 }],
 ];
 export function cultAmbushCost(u: UnitState): number | null {
   const body = u.models.filter((m) => !m.isCharacter);

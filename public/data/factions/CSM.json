@@ -252,7 +252,7 @@
           "name": "Soul Link",
           "pts": 5,
           "upgrade": false,
-          "text": "HERETIC ASTARTES INFANTRY model only. At the start of your Command phase, you can select one other HERETIC ASTARTES INFANTRY CHARACTER model from your army (excluding EPIC HEROES). Until the start of your next Command phase, the bearer gains the PSYKER keyword, and replace the bearer’s datasheet abilities with the datasheet abilities of the CHARACTER you selected."
+          "text": "HERETIC ASTARTES INFANTRY model only. (Once per battle, per army) At the start of the first battle round, you can use this ability. If you do, select one other friendly HERETIC ASTARTES CHARACTER model: that model is soul-linked until the end of the battle. When this model is destroyed, if a friendly soul-linked model is on the battlefield, at the end of the phase, set this model back up on the battlefield as close as possible to where it was destroyed, unengaged, with 3 wounds remaining, and that friendly model is no longer soul-linked."
         }
       ],
       "stratagems": [
@@ -299,7 +299,7 @@
           "type": "Deceptors – Strategic Ploy Stratagem",
           "turn": "Opponent’s turn",
           "phase": "Movement phase",
-          "text": "WHEN: Start of the Reinforcements step of your opponent’s Movement phase.\nTARGET: One HERETIC ASTARTES unit from your army.\nEFFECT: Until the end of the phase, enemy units that are set up on the battlefield from Reserves cannot be set up within 12\" horizontally of your unit."
+          "text": "WHEN: Start of your opponent's Movement phase.\nTARGET: One HERETIC ASTARTES unit from your army.\nEFFECT: Until the end of the phase, enemy units that are set up on the battlefield from Reserves cannot be set up within 12\" horizontally of your unit."
         },
         {
           "id": "000008965002",
@@ -602,7 +602,7 @@
           "type": "Fellhammer Siege-Host – Strategic Ploy Stratagem",
           "turn": "Opponent’s turn",
           "phase": "Charge phase",
-          "text": "WHEN: Start of your opponents Charge phase.\nTARGET: One HERETIC ASTARTES unit from your army.\nEFFECT: Until the end of the phase, each time an enemy unit selects your unit as a target of a charge, subtract 2 from the Charge roll (this is not cumulative with any other negative modifiers to that Charge roll)."
+          "text": "WHEN: Start of your opponents Charge phase.\nTARGET: One HERETIC ASTARTES unit from your army.\nEFFECT: Until the end of the phase, each time an enemy unit selects your unit as a target of a charge, subtract 1 from the Charge roll (this is not cumulative with any other negative modifiers to that Charge roll)."
         }
       ]
     },
@@ -5261,8 +5261,8 @@
               "range": 24,
               "A": "1",
               "skill": 4,
-              "S": 4,
-              "AP": 0,
+              "S": 5,
+              "AP": -1,
               "D": "1",
               "abilities": [
                 "anti-infantry 4+",
@@ -13571,7 +13571,7 @@
               "range": "Melee",
               "A": "3",
               "skill": 3,
-              "S": 4,
+              "S": 5,
               "AP": 0,
               "D": "1",
               "abilities": []

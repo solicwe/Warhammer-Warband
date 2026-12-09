@@ -138,3 +138,19 @@ it('lets a fought unit consolidate toward an objective after all enemies are des
 
   expect(consolidateMode(s, u)).toMatchObject({ mode: 'objective', objective });
 });
+
+it('12.08 (MFM v1.7): an enemy unit a consolidation engaged that has not fought this phase is selected to fight', () => {
+  const s = game([['Intercessor Squad', 5, 80]], [['Boyz', 10, 90]]);
+  const a = put(s, 'p0-x0', { x: 22, y: 26.4 });
+  const boyz = put(s, 'p1-x0', { x: 22, y: 40 });
+  s.fight = { step: 'consolidate', stepPlayer: 0, chooser: 0, eligible: [a.id], fought: [a.id], consolidated: [], pendingConsolidate: null, forcedNext: null, movedThisStep: [] };
+  // the consolidation ends with the Boyz engaged: they have not fought this phase
+  while (unitDistance(a, boyz) > 1.5) for (const m of boyz.models) m.y -= 0.1;
+  endConsolidateStep(s);
+  expect(s.fight.step).toBe('fight');
+  expect(fightCandidates(s).units.map((u) => u.id)).toEqual([boyz.id]);
+  markFought(s, boyz);
+  expect(s.fight.step).toBe('consolidate');
+  endConsolidateStep(s); endConsolidateStep(s);
+  expect(s.phase).not.toBe('fight');
+});

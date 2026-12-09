@@ -373,7 +373,8 @@ describe('Support / Leader Attachments and Detachment Buff Targets', () => {
     // 7. Space Marines: Deathwatch Support
     const smDW: ArmyList = { name: 'SM', factionId: 'SM', battleSize: 'strike_force', detachments: ['Deathwatch Support'], units: [] };
     const smDWSub = subPointsList(smDW, SM, 2000);
-    expect(smDWSub.find((s) => s.id === 'deathwatch-allies')?.cap).toBe(500);
+    expect(smDWSub.find((s) => s.id === 'deathwatch-kill-team')?.cap).toBe(1); // MFM v1.7: one Kill Team, one Character
+    expect(smDWSub.find((s) => s.id === 'deathwatch-character')?.cap).toBe(1);
 
     // 8. Thousand Sons: Changehost of Deceit
     const tsChangehost: ArmyList = { name: 'TS', factionId: 'TS', battleSize: 'strike_force', detachments: ['Changehost of Deceit'], units: [] };

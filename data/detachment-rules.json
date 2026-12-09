@@ -7,7 +7,7 @@
     "    battleShocked, notBattleShocked, inTerrain, onObjective, targetOnObjective, objectiveEitherWay, riled, setUpThisTurn,",
     "    chargedOrArrived, disembarkedThisTurn, heavyWeapon, plasmaWeapon, outnumberOrGangUp.",
     "offence: hit, wound, ap, strength, attacks (numbers to add), reroll: hits1 | hits | wounds1 | wounds, abilities: weapon abilities.",
-    "defend: woundMinusIfStronger, coverUnless12, inv + rangedOnly, enemyStrengthMinus (when this army's unit is attacked).",
+    "defend: woundMinusIfStronger, stealthBeyond (Stealth against shooters more than X\" away), inv + rangedOnly, enemyStrengthMinus (when this army's unit is attacked).",
     "eligible: shootAfterAdvance, shootAfterFallBack, chargeAfterAdvance, chargeAfterFallBack.",
     "rolls: rerollAdvance, rerollCharge, advanceSix, advanceBonus, chargeBonus, move (+M), oc (+OC), shockedOc (OC while battle-shocked).",
     "choice: when = command (start of your Command phase, lasts until your next one) | round (each battle round) | battle (start of the battle, lasts all game);",
@@ -1216,7 +1216,9 @@
           "units": [
             "ADEPTUS ASTARTES"
           ],
-          "stealth": true
+          "defend": {
+            "stealthBeyond": 12
+          }
         },
         {
           "units": [
@@ -1289,7 +1291,7 @@
       "effects": [
         {
           "units": [
-            "BLOOD ANGELS",
+            "ADEPTUS ASTARTES",
             "CHARACTER"
           ],
           "reroll": [
@@ -2454,7 +2456,19 @@
         },
         {
           "units": [
-            "THOUSAND SONS"
+            "THOUSAND SONS",
+            "VEHICLE"
+          ],
+          "if": [
+            "psychicWeapon",
+            "inFlow"
+          ],
+          "reroll": "wounds1"
+        },
+        {
+          "units": [
+            "THOUSAND SONS",
+            "!VEHICLE"
           ],
           "if": [
             "psychicWeapon",
@@ -4699,8 +4713,8 @@
         "when": "round",
         "rounds": [
           1,
-          3,
-          5
+          2,
+          4
         ],
         "uses": "eachOnce",
         "keep": true,
@@ -4708,8 +4722,8 @@
         "options": [
           {
             "id": "despair",
-            "name": "Despair (Aura)",
-            "text": "Enemy units within 9\": -1 Leadership (on top of Deathly Terror)",
+            "name": "Despair",
+            "text": "In your Command phase, one enemy unit within 12\" of a friendly CHARACTER unit with this ability makes a Battle-shock roll",
             "effects": []
           },
           {
@@ -4733,7 +4747,7 @@
           {
             "id": "darkness",
             "name": "Darkness",
-            "text": "Stealth",
+            "text": "Stealth against shooting units more than 12\" away",
             "effects": [
               {
                 "units": [
@@ -4743,7 +4757,9 @@
                 "if": [
                   "dread:darkness"
                 ],
-                "stealth": true
+                "defend": {
+                  "stealthBeyond": 12
+                }
               }
             ]
           },
@@ -4756,7 +4772,7 @@
           {
             "id": "delirium",
             "name": "Delirium (Aura)",
-            "text": "Below Half-strength enemy units within 9\" that fail a Battle-shock test suffer D3 mortal wounds",
+            "text": "Enemy units within 9\" that fail a Battle-shock test suffer D3 mortal wounds",
             "effects": []
           },
           {
@@ -4768,7 +4784,7 @@
           {
             "id": "random",
             "name": "Randomly select two (roll 2D6)",
-            "text": "Roll two D6: each result 1-6 becomes active (Despair, Doom, Darkness, Dismay, Delirium, Dominion)",
+            "text": "Roll two D6, re-rolling duplicates: each result 1-6 becomes active (Despair, Doom, Darkness, Dismay, Delirium, Dominion)",
             "effects": [],
             "random": 2
           }
@@ -4794,20 +4810,30 @@
         {
           "units": [
             "CHAOS KNIGHTS",
-            "WALKER"
+            "CHARACTER"
           ],
-          "name": "Despair (Aura)",
+          "name": "Despair",
           "rule": {
-            "effects": [
-              {
-                "scope": "enemyAura",
-                "range": 9,
-                "ld": -1,
-                "if": [
-                  "dread:despair"
-                ]
-              }
-            ]
+            "act": {
+              "when": "command",
+              "limit": "phase",
+              "per": "army",
+              "if": [
+                "dread:despair"
+              ],
+              "label": "Despair: an enemy unit within 12\" makes a Battle-shock roll",
+              "botUse": "always",
+              "target": {
+                "side": "enemy",
+                "range": 12
+              },
+              "do": [
+                {
+                  "on": "target",
+                  "shock": 0
+                }
+              ]
+            }
           }
         },
         {
@@ -4828,11 +4854,11 @@
           }
         }
       ],
-      "manual": "Deathly Terror is active from the start; at the start of battle rounds 1, 3 and 5 select one more Dread ability or roll two at random (knights.ts: Delirium, Dominion)"
+      "manual": "Deathly Terror is active from the start; at the start of battle rounds 1, 2 and 4 select one more Dread ability or roll two at random (knights.ts: Delirium, Dominion)"
     },
     "Traitoris Lance": {
       "auto": "full",
-      "manual": "Paragons of Terror: in the first battle round, one more Dread ability (selected, not rolled)"
+      "manual": "Paragons of Terror: every Dread ability is active from the first battle round (knights.ts)"
     },
     "Iconoclast Fiefdom": {
       "auto": "full",
@@ -4911,11 +4937,11 @@
           ]
         }
       ],
-      "manual": "Start of your Command phase: the most dangerous enemy unit becomes the Marked Prey; three WAR DOG units are CHARACTERS (Enhancements, Warlord) — knights.ts"
+      "manual": "Start of your Command phase: the most dangerous enemy unit becomes the Marked Prey (the game always takes [SUSTAINED HITS 1], not [LETHAL HITS]); three WAR DOG units are CHARACTERS (Enhancements, Warlord) — knights.ts"
     },
     "Helhunt Lance": {
       "auto": "full",
-      "manual": "Masters of the Pack: a TITANIC Chaos Knight is affected by its own War Dog auras while two or more War Dog models are within range of them"
+      "manual": "Masters of the Pack: a TITANIC Chaos Knight is affected by its own War Dog auras while one or more War Dog models are within range of them (effects.ts)"
     },
     "Bastions of Tyranny": {
       "auto": "full",
@@ -4925,7 +4951,7 @@
             "KNIGHT TYRANT"
           ],
           "if": [
-            "targetBattleShocked"
+            "targetBelowStarting"
           ],
           "hit": 1
         }
@@ -4933,7 +4959,7 @@
     },
     "Hunting Warpack": {
       "auto": "full",
-      "manual": "Scenting Fear: once per battle round, start of your Shooting phase: the visible enemy unit within 12\" of a War Dog it would most like to shoot gets +6\" detection range (knights.ts)"
+      "manual": "Scenting Fear: start of your Shooting phase: each War Dog unit scents the most valuable visible enemy unit within 24\" (+3\" detection range until the end of the phase; knights.ts)"
     },
     "Combined Arms": {
       "auto": "full",
@@ -4987,7 +5013,9 @@
             "ASTRA MILITARUM",
             "!TITANIC"
           ],
-          "stealth": true
+          "defend": {
+            "stealthBeyond": 12
+          }
         }
       ]
     },
@@ -5028,6 +5056,50 @@
             "setUpThisTurn"
           ],
           "hit": 1
+        },
+        {
+          "units": [
+            "ASTRA MILITARUM"
+          ],
+          "attack": "ranged",
+          "if": [
+            "targetMarked:Enemy Position Identified"
+          ],
+          "abilities": [
+            "ignores cover"
+          ]
+        }
+      ],
+      "grants": [
+        {
+          "units": [
+            "MILITARUM TEMPESTUS COMMAND SQUAD"
+          ],
+          "name": "Enemy Position Identified",
+          "rule": {
+            "act": {
+              "when": "shooting",
+              "limit": "phase",
+              "per": "army",
+              "label": "Enemy Position Identified: a visible enemy unit within 18\": ASTRA MILITARUM ranged attacks against it have [IGNORES COVER] this phase",
+              "botUse": "always",
+              "target": {
+                "side": "enemy",
+                "range": 18,
+                "visible": true
+              },
+              "do": [
+                {
+                  "on": "target",
+                  "buff": [
+                    {}
+                  ],
+                  "until": "phase",
+                  "mark": "Enemy Position Identified"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -5075,6 +5147,50 @@
           "addKeywords": [
             "ABHUMAN"
           ]
+        },
+        {
+          "units": [
+            "ASTRA MILITARUM"
+          ],
+          "attack": "ranged",
+          "if": [
+            "targetMarked:Enemy Position Identified"
+          ],
+          "abilities": [
+            "ignores cover"
+          ]
+        }
+      ],
+      "grants": [
+        {
+          "units": [
+            "COMMISSAR|RATLINGS"
+          ],
+          "name": "Enemy Position Identified",
+          "rule": {
+            "act": {
+              "when": "shooting",
+              "limit": "phase",
+              "per": "army",
+              "label": "Enemy Position Identified: a visible enemy unit within 18\": ASTRA MILITARUM ranged attacks against it have [IGNORES COVER] this phase",
+              "botUse": "always",
+              "target": {
+                "side": "enemy",
+                "range": 18,
+                "visible": true
+              },
+              "do": [
+                {
+                  "on": "target",
+                  "buff": [
+                    {}
+                  ],
+                  "until": "phase",
+                  "mark": "Enemy Position Identified"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -5090,11 +5206,11 @@
             "act": {
               "when": "shooting",
               "limit": "phase",
-              "label": "Signal Flares: an enemy unit within 12\" is designated (+3\" detection range)",
+              "label": "Signal Flares: an enemy unit within 24\" is designated (+3\" detection range)",
               "botUse": "always",
               "target": {
                 "side": "enemy",
-                "range": 12,
+                "range": 24,
                 "visible": true
               },
               "do": [
@@ -5111,9 +5227,53 @@
               ]
             }
           }
+        },
+        {
+          "units": [
+            "SCOUT SENTINEL|SMOKE"
+          ],
+          "name": "Enemy Position Identified",
+          "rule": {
+            "act": {
+              "when": "shooting",
+              "limit": "phase",
+              "per": "army",
+              "label": "Enemy Position Identified: a visible enemy unit within 18\": ASTRA MILITARUM ranged attacks against it have [IGNORES COVER] this phase",
+              "botUse": "always",
+              "target": {
+                "side": "enemy",
+                "range": 18,
+                "visible": true
+              },
+              "do": [
+                {
+                  "on": "target",
+                  "buff": [
+                    {}
+                  ],
+                  "until": "phase",
+                  "mark": "Enemy Position Identified"
+                }
+              ]
+            }
+          }
         }
       ],
-      "manual": "SMOKE units must be ASTRA MILITARUM INFANTRY (not checked)"
+      "manual": "SMOKE units must be ASTRA MILITARUM INFANTRY (not checked)",
+      "effects": [
+        {
+          "units": [
+            "ASTRA MILITARUM"
+          ],
+          "attack": "ranged",
+          "if": [
+            "targetMarked:Enemy Position Identified"
+          ],
+          "abilities": [
+            "ignores cover"
+          ]
+        }
+      ]
     },
     "Siege Regiment": {
       "auto": "full",
@@ -6447,7 +6607,7 @@
             "focusReady:starEngines",
             "kw:VEHICLE"
           ],
-          "label": "Star Engines: ranged weapons [ASSAULT] this turn (1 token)",
+          "label": "Star Engines: +D6+1\" Move this phase (1 token)",
           "botUse": "never",
           "do": [
             {
@@ -6456,15 +6616,12 @@
             },
             {
               "on": "self",
-              "buff": [
-                {
-                  "attack": "ranged",
-                  "abilities": [
-                    "assault"
-                  ]
-                }
-              ],
-              "until": "turn"
+              "buffRoll": {
+                "expr": "D6+1",
+                "fields": [
+                  "move"
+                ]
+              }
             }
           ]
         },
@@ -6966,7 +7123,9 @@
           "units": [
             "TZEENTCH"
           ],
-          "stealth": true
+          "defend": {
+            "stealthBeyond": 12
+          }
         },
         {
           "units": [
@@ -7133,7 +7292,9 @@
           "if": [
             "charged"
           ],
-          "attacks": 1
+          "abilities": [
+            "sustained hits 1"
+          ]
         }
       ]
     },
@@ -7394,7 +7555,29 @@
           "ap": 1
         }
       ],
-      "manual": "+1 to the Charge roll when a target of the charge is Below Half-strength (not automated)"
+      "manual": "+1 to the Charge roll when a target of the charge is Below Half-strength (not automated)",
+      "grants": [
+        {
+          "units": [
+            "NEKROSOR AMMENTAR"
+          ],
+          "name": "Strategic Commander",
+          "rule": {
+            "act": {
+              "when": "roundStart",
+              "auto": true,
+              "if": [
+                "warlord"
+              ],
+              "do": [
+                {
+                  "cp": 1
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "Canoptek Court": {
       "auto": "full",
@@ -7695,7 +7878,29 @@
           ]
         }
       ],
-      "manual": "Also when a DESTROYER CULT unit leaves an enemy unit Below Half-strength (only a destroyed unit is tracked)"
+      "manual": "Also when a DESTROYER CULT unit leaves an enemy unit Below Half-strength (only a destroyed unit is tracked)",
+      "grants": [
+        {
+          "units": [
+            "NEKROSOR AMMENTAR"
+          ],
+          "name": "Strategic Commander",
+          "rule": {
+            "act": {
+              "when": "roundStart",
+              "auto": true,
+              "if": [
+                "warlord"
+              ],
+              "do": [
+                {
+                  "cp": 1
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "Pantheon of Woe": {
       "auto": "full",
@@ -8261,11 +8466,11 @@
           ],
           "per": "army",
           "limit": "phase",
-          "label": "Lethal Intent: Normal move of up to D6+1\"",
+          "label": "Lethal Intent: Normal move of up to 7\"",
           "do": [
             {
               "on": "self",
-              "move": "D6+1"
+              "move": "7"
             }
           ],
           "auto": true
@@ -8405,7 +8610,7 @@
       "auto": "full",
       "armyRule": true,
       "code": true,
-      "manual": "Pain tokens: 1 each Command phase, enemy unit destroyed or failed Battle-shock test; each Pain ability's button spends one to Empower"
+      "manual": "Pain tokens: 2 at the start of the battle, then 1 each Command phase, enemy unit destroyed or failed Battle-shock test; each Pain ability's button spends one to Empower"
     },
     "Corsairs and Travelling Players": {
       "auto": "full",
@@ -8588,6 +8793,16 @@
           "abilities": [
             "lethal hits: non-monster/vehicle"
           ]
+        },
+        {
+          "units": [
+            "WYCH CULT"
+          ],
+          "attack": "melee",
+          "if": [
+            "charged"
+          ],
+          "strength": 1
         }
       ]
     },
@@ -8602,6 +8817,16 @@
           "abilities": [
             "sustained hits 1: non-monster/vehicle"
           ]
+        },
+        {
+          "units": [
+            "BLADES FOR HIRE|KABAL"
+          ],
+          "attack": "melee",
+          "if": [
+            "charged"
+          ],
+          "strength": 1
         }
       ]
     },
@@ -8612,9 +8837,17 @@
           "units": [
             "CRONOS|TALOS"
           ],
-          "defend": {
-            "woundIfStronger": -1
-          }
+          "toughness": 2
+        },
+        {
+          "units": [
+            "HAEMONCULUS COVENS"
+          ],
+          "attack": "melee",
+          "if": [
+            "charged"
+          ],
+          "strength": 1
         }
       ]
     },
@@ -8803,13 +9036,17 @@
             "SKITARII",
             "INFANTRY|MOUNTED"
           ],
-          "stealth": true
+          "defend": {
+            "stealthBeyond": 12
+          }
         },
         {
           "units": [
             "IRONSTRIDER BALLISTARII"
           ],
-          "stealth": true
+          "defend": {
+            "stealthBeyond": 12
+          }
         }
       ]
     },
@@ -9204,37 +9441,19 @@
       "auto": "full",
       "acts": [
         {
-          "when": "selectedToShoot",
+          "when": "afterShooting",
           "units": [
-            "LEAGUES OF VOTANN"
+            "HERNKYN"
           ],
+          "auto": true,
           "limit": "phase",
-          "label": "Guerrilla Adepts: shoot one enemy unit (no MONSTER / VEHICLE); hit, it becomes assailed (assailed again: pinned)",
-          "botUse": "always",
+          "label": "Guerrilla Adepts: one enemy unit hit becomes assailed",
           "target": {
             "side": "enemy",
-            "visible": true,
-            "units": [
-              "!MONSTER",
-              "!VEHICLE"
-            ],
+            "hit": true,
             "closest": true
           },
           "do": [
-            {
-              "on": "target",
-              "if": [
-                "targetMarked:assailed"
-              ],
-              "buff": [
-                {
-                  "move": -2,
-                  "chargeBonus": -2
-                }
-              ],
-              "until": "nextTurnStart",
-              "mark": "pinned"
-            },
             {
               "on": "target",
               "buff": [],
@@ -9244,7 +9463,20 @@
           ]
         }
       ],
-      "manual": "The unit is marked when it is picked (the card: after the attacks, if one of them hit) and the shots are not limited to it"
+      "effects": [
+        {
+          "units": [
+            "LEAGUES OF VOTANN"
+          ],
+          "attack": "ranged",
+          "if": [
+            "targetMarked:assailed"
+          ],
+          "abilities": [
+            "ignores cover"
+          ]
+        }
+      ]
     },
     "Dêlve Assault Shift": {
       "auto": "full",
@@ -9296,7 +9528,7 @@
         {
           "when": "selectedToShoot",
           "units": [
-            "BRÔKHYR|IRONKIN STEELJACKS|ARKANYST EVALUATOR"
+            "LEAGUES OF VOTANN"
           ],
           "if": [
             "yp"
@@ -9311,13 +9543,6 @@
             },
             {
               "on": "self",
-              "if": [
-                "hasAbility:Mantle of Elders"
-              ],
-              "lovRefund": 2
-            },
-            {
-              "on": "self",
               "buff": [
                 {
                   "reroll": "hits1"
@@ -9328,7 +9553,15 @@
           ]
         }
       ],
-      "manual": "YP for objectives held by Iron-masters / Memnyr Strategists (votann.ts)"
+      "manual": "End of your Command phase: 1YP for each objective marker you control outside your deployment zone (votann.ts)",
+      "effects": [
+        {
+          "units": [
+            "BRÔKHYR|IRONKIN STEELJACKS|ARKANYST EVALUATOR"
+          ],
+          "reroll": "hits1"
+        }
+      ]
     },
     "Mercenary Oathband": {
       "auto": "full",
@@ -9427,10 +9660,10 @@
           ],
           "limit": "phase",
           "botUse": "always",
-          "label": "Harnessed Alien Instincts: prey-mark an enemy unit within 12\" (+3\" detection range)",
+          "label": "Harnessed Alien Instincts: prey-mark an enemy unit within 24\" (+3\" detection range)",
           "target": {
             "side": "enemy",
-            "range": 12,
+            "range": 24,
             "visible": true
           },
           "do": [
@@ -9453,7 +9686,7 @@
             "KROOT|VESPID STINGWINGS"
           ],
           "if": [
-            "any:near:6:GHOSTKEEL BATTLESUIT||near:6:STEALTH BATTLESUITS"
+            "any:near:9:GHOSTKEEL BATTLESUIT||near:9:STEALTH BATTLESUITS||near:9:PATHFINDER TEAM"
           ],
           "do": [
             {

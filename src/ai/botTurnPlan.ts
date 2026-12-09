@@ -173,7 +173,7 @@ function objectiveValue(s: GameState, p: PlayerId, o: ObjectiveState, planned: O
         add = withIt && !without ? v : 0.2 * v;
         break;
       }
-      case 'perNewObjectiveThisTurnExclHome': add = now && o.type !== 'home' && s.controlAtTurnStart?.[s.objectives.indexOf(o)] !== p ? v : 0; break;
+      case 'perNewObjectiveThisTurnExclHome': add = now && !ownHome(o) && s.controlAtTurnStart?.[s.objectives.indexOf(o)] !== p ? v : 0; break;
       default: add = 0;
     }
     if (add > 0 && !now) hold = true;

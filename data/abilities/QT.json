@@ -446,7 +446,7 @@
      "WAR DOG"
     ],
     "defend": {
-     "cover": true
+     "fnp": 6
     }
    }
   ]
@@ -676,9 +676,13 @@
   "note": "The objective stays yours until your opponent controls it (its Deathly Terror aura is not added)"
  },
  "Malevolent Heraldry": {
-  "status": "auto",
-  "note": "When the two Dread dice show the same result, one is re-rolled (bearer on the battlefield)",
-  "code": true
+  "effects": [
+   {
+    "scope": "enemyAura",
+    "range": 9,
+    "ld": -1
+   }
+  ]
  },
  "Veil of Medrengard": {
   "effects": [
@@ -922,9 +926,16 @@
   ]
  },
  "Aspect of the Beast": {
-  "code": true,
-  "status": "auto",
-  "note": "Start of your Command phase: one more Dread ability for the bearer (knights.ts)"
+  "effects": [
+   {
+    "scope": "aura",
+    "range": 9,
+    "units": [
+     "WAR DOG"
+    ],
+    "reroll": "wounds1"
+   }
+  ]
  },
  "Hunter’s Helm": {
   "effects": [
@@ -1039,5 +1050,10 @@
     }
    ]
   }
+ },
+ "A Class of Their Own": {
+  "status": "auto",
+  "code": true,
+  "note": "The army builder gives this unit no Enhancement (army.ts)"
  }
 }

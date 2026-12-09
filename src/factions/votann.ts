@@ -22,7 +22,7 @@ import { alive, boardUnits, engagedEnemies, extractToReserves, log, other, pushF
 import { setBackUp } from '../rules-engine/activations';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
 import { zonePoly } from '../engine/missions';
-import { pointInPoly, ptGap } from '../engine/geometry';
+import { pointInPoly } from '../engine/geometry';
 
 export function isVotannArmy(s: GameState, p: PlayerId): boolean {
   return !!s.players[p]?.armyRules?.some((r) => r.name === 'Prioritised Efficiency');
@@ -88,13 +88,9 @@ export function votannCommandEnd(s: GameState, commandPlayer: PlayerId) {
       if (myTotal > enemyTotal) gained += 1;
     }
 
-    // Detachment: Hearthfyre Arsenal (Optimal Application)
+    // Detachment: Hearthfyre Arsenal (Optimal Application, MFM v1.7): 1YP per objective you control outside your deployment zone
     const isHearthfyre = (s.players[p].detachments ?? []).some((d) => d.name.toLowerCase().includes('hearthfyre'));
-    if (isHearthfyre && p === commandPlayer) {
-      const optObjs = s.objectives.filter((o) => o.controller === p && !pointInPoly(o, z) && boardUnits(s, p).some((u) => alive(u).some((m) => (m.keywords.includes('IRON-MASTER') || m.keywords.includes('MEMNYR STRATEGIST') || u.name.includes('Iron-master') || u.name.includes('Memnyr Strategist')) && ptGap(m, o) <= 3 + 1e-6)));
-      const optGained = Math.min(2, optObjs.length);
-      if (optGained > 0) gained += optGained;
-    }
+    if (isHearthfyre && p === commandPlayer) gained += s.objectives.filter((o) => o.controller === p && !pointInPoly(o, z)).length;
 
     if (gained > 0) {
       gainYieldPoints(s, p, gained, 'End of Command phase');

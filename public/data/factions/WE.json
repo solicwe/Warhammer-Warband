@@ -4419,7 +4419,7 @@
         {
           "name": "Meet Any Challenge",
           "type": "Datasheet",
-          "text": "In your opponent’s Movement phase, each time an enemy unit is set up or ends a Normal, Advance or Fall Back move within 8\" of this model, any units embarked within it can disembark."
+          "text": "In your opponent's Movement phase, when an enemy unit ends a move within 8\" of this model, units embarked within this model can make a disembark move using the rapid disembark mode."
         }
       ],
       "leads": [],
@@ -6534,7 +6534,7 @@
         {
           "name": "Unleash Wrath",
           "type": "Datasheet",
-          "text": "At the end of your opponent’s Movement phase, you can select one enemy unit that was set up on the battlefield within 12\" of this model; this model can then either:\n• Shoot at that unit, but only if it is an eligible target.\n• Declare a charge. This unit must end that charge move engaged with the enemy unit you selected (note that even if this charge is successful, this unit does not receive any Charge bonus this turn)."
+          "text": "At the end of your opponent’s Movement phase, you can select one enemy unit that was set up on the battlefield within 12\" of this model this phase; this model can then either:\n• Shoot at that unit, but only if it is an eligible target.\n• Declare a charge. This unit must end that charge move engaged with the enemy unit you selected."
         }
       ],
       "leads": [],

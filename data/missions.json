@@ -139,9 +139,9 @@
       5
      ],
      "when": "endOfYourCommandPhase",
-     "condition": "perObjectiveControlled",
+     "condition": "perObjectiveControlledExclHome",
      "vp": 3,
-     "text": "3VP per objective controlled",
+     "text": "3VP per objective controlled (excluding home)",
      "round5When": "endOfYourTurn",
      "bonus": {
       "condition": "perControlledInEnemyTerritory",

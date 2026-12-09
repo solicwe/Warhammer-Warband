@@ -4,6 +4,34 @@
   "status": "auto",
   "note": "Orders up to 12\" away"
  },
+ "Rush Them!": {
+  "act": {
+   "when": "movement",
+   "limit": "phase",
+   "label": "Rush Them!: a visible REGIMENT unit within 9\" has +1 to Advance and Charge rolls this turn",
+   "botUse": "always",
+   "target": {
+    "side": "friendly",
+    "range": 9,
+    "visible": true,
+    "units": [
+     "REGIMENT"
+    ]
+   },
+   "do": [
+    {
+     "on": "target",
+     "buff": [
+      {
+       "advanceBonus": 1,
+       "chargeBonus": 1
+      }
+     ],
+     "until": "turn"
+    }
+   ]
+  }
+ },
  "Death Befitting An Officer": {
   "code": true,
   "status": "auto",
@@ -1237,8 +1265,7 @@
     "if": [
      "kw:OFFICER"
     ],
-    "stratsWhileShocked": true,
-    "ordersStayShocked": true
+    "stratsWhileShocked": true
    }
   ]
  },
@@ -1471,27 +1498,15 @@
    ]
   }
  },
- "Hero of Hades Hive": {
-  "choice": {
-   "name": "Hero of Hades Hive",
-   "pick": 1,
-   "when": "command",
-   "options": [
-    "Counterstrategist",
-    "Decisive Command",
-    "Inspiring Hero (Aura)"
-   ]
-  }
- },
  "Counterstrategist": {
   "code": true,
   "status": "auto",
-  "note": "A REGIMENT unit within 6\" snap-shoots the enemy unit that moved within 8\"; when no snap shot is worth it, one that cannot shoot them surges D6\""
+  "note": "When an enemy unit ends a move within 8\", Yarrick's unit snap-shoots it, or surges D6\" when no snap shot is worth it (the D3+3\" move is left to a person)"
  },
  "Decisive Command": {
   "code": true,
   "status": "auto",
-  "note": "Its first Order each turn reaches 12\"; if it is the army's first Order that phase it also affects every eligible unit within 6\" of the target"
+  "note": "Once per battle round, per army: the Order also goes to every eligible unit within 6\" of its target"
  },
  "Inspiring Hero (Aura)": {
   "effects": [
@@ -1676,16 +1691,9 @@
   "note": "While Battle-shocked: -1 OC instead of 0"
  },
  "Drill Commander": {
-  "effects": [
-   {
-    "scope": "led",
-    "attack": "ranged",
-    "if": [
-     "stationary"
-    ],
-    "critHitOn": 5
-   }
-  ]
+  "code": true,
+  "status": "auto",
+  "note": "One more Order, and Orders to REGIMENT, SQUADRON and TITANIC units (orders.ts, MFM v1.7)"
  },
  "Grand Strategist": {
   "code": true,

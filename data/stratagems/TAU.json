@@ -111,7 +111,7 @@
       ],
       "enemyEffects": [
         {
-          "chargeBonus": -2
+          "chargeBonus": -1
         }
       ],
       "botReact": "always",

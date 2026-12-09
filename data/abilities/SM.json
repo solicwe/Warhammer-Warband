@@ -1117,7 +1117,7 @@
     "scope": "aura",
     "range": 6,
     "units": [
-     "DARK ANGELS"
+     "ADEPTUS ASTARTES"
     ],
     "stealth": true
    }
@@ -1200,7 +1200,7 @@
    "target": {
     "side": "friendly",
     "units": [
-     "SPACE WOLVES"
+     "ADEPTUS ASTARTES"
     ],
     "inReserves": true
    },
@@ -1319,7 +1319,7 @@
    {
     "loneOperative": true,
     "if": [
-     "near:3:SPACE WOLVES+VEHICLE"
+     "near:3:ADEPTUS ASTARTES+VEHICLE"
     ]
    }
   ]
@@ -1332,7 +1332,7 @@
     "side": "friendly",
     "range": 3,
     "units": [
-     "SPACE WOLVES",
+     "ADEPTUS ASTARTES",
      "VEHICLE"
     ]
    },
@@ -1447,7 +1447,7 @@
   "effects": [
    {
     "if": [
-     "nearModels:6:SPACE WOLVES+CHARACTER!WULFEN",
+     "nearModels:6:ADEPTUS ASTARTES+CHARACTER!WULFEN",
      "notBattleShocked"
     ],
     "ocSet": 1
@@ -1458,7 +1458,7 @@
   "effects": [
    {
     "if": [
-     "nearModels:6:SPACE WOLVES+CHARACTER!WULFEN",
+     "nearModels:6:ADEPTUS ASTARTES+CHARACTER!WULFEN",
      "notBattleShocked",
      "modelName:Hunting Wol"
     ],
@@ -1470,7 +1470,7 @@
   "effects": [
    {
     "if": [
-     "nearModels:6:SPACE WOLVES+CHARACTER!WULFEN",
+     "nearModels:6:ADEPTUS ASTARTES+CHARACTER!WULFEN",
      "notBattleShocked",
      "modelName:Hunting Wol"
     ],
@@ -2015,7 +2015,7 @@
     "scope": "aura",
     "range": 6,
     "units": [
-     "DARK ANGELS"
+     "ADEPTUS ASTARTES"
     ],
     "reroll": [
      "hits1",
@@ -2030,7 +2030,7 @@
     "scope": "aura",
     "range": 6,
     "units": [
-     "DARK ANGELS"
+     "ADEPTUS ASTARTES"
     ],
     "defend": {
      "fnp": 5,
@@ -2604,7 +2604,7 @@
     "scope": "aura",
     "range": 6,
     "units": [
-     "SPACE WOLVES"
+     "ADEPTUS ASTARTES"
     ],
     "advanceBonus": 1,
     "chargeBonus": 1
@@ -3175,7 +3175,7 @@
     "scope": "model",
     "if": [
      "notBattleShocked",
-     "any:nearModels:6:SPACE WOLVES+CHARACTER!WULFEN||nearModels:12:Wolf Priest",
+     "any:nearModels:6:ADEPTUS ASTARTES+CHARACTER!WULFEN||nearModels:12:Wolf Priest",
      "modelKw:INFANTRY"
     ],
     "oc": 1
@@ -3184,7 +3184,7 @@
     "scope": "model",
     "if": [
      "notBattleShocked",
-     "any:nearModels:6:SPACE WOLVES+CHARACTER!WULFEN||nearModels:12:Wolf Priest",
+     "any:nearModels:6:ADEPTUS ASTARTES+CHARACTER!WULFEN||nearModels:12:Wolf Priest",
      "modelKw:VEHICLE"
     ],
     "oc": 3
@@ -4789,10 +4789,55 @@
  "The Emperor's Shield": {
   "effects": [
    {
-    "scope": "model",
     "defend": {
      "woundIfStronger": -1
     }
+   }
+  ],
+  "act": [
+   {
+    "when": "anyPhase",
+    "limit": "battle",
+    "per": "army",
+    "label": "3+ invulnerable save until end of phase",
+    "botUse": "never",
+    "do": [
+     {
+      "on": "self",
+      "bearerOnly": true,
+      "buff": [
+       {
+        "defend": {
+         "inv": 3
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "when": "attacked",
+    "auto": true,
+    "botOnly": true,
+    "limit": "battle",
+    "per": "army",
+    "if": [
+     "dangerousAttack",
+     "!fightPhase"
+    ],
+    "do": [
+     {
+      "on": "self",
+      "bearerOnly": true,
+      "buff": [
+       {
+        "defend": {
+         "inv": 3
+        }
+       }
+      ]
+     }
+    ]
    }
   ]
  },
@@ -4845,16 +4890,6 @@
       "mark": "doctrine:tactical"
      }
     ]
-   }
-  ]
- },
- "The Watchers": {
-  "effects": [
-   {
-    "defend": {
-     "fnp": 4,
-     "fnpVs": "mortalPsychic"
-    }
    }
   ]
  },
@@ -5007,7 +5042,7 @@
  "Servitors": {
   "code": true,
   "status": "auto",
-  "note": "When Grimaldus dies, the Cenobyte Servitors die too"
+  "note": "Cenobyte Servitors take no transport space (MFM v1.7 removed: they no longer die with Grimaldus)"
  },
  "Sigismund's Heir": {
   "effects": [

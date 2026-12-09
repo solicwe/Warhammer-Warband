@@ -58,6 +58,15 @@ skill is the checklist around them.
   offered to a player: only `react: "targeted"` cards were, and that moment was sync-only. Now `reactionOffers` also asks
   cards with `bot: "defend"` and that WHEN text, in their own phase; the attack stays open while the window is up
   (`handleReact`, `botAttack`, `autoShoot`). The bot is not asked through this path.
+- Errata (Munitorum Field Manual rules changes) go in `data/errata/*.json` ({FID: patch}, applied last). A generator
+  that reads `public/data/factions/` must read it built WITHOUT its own errata file (move the file out, build, write it,
+  build again): run on already-patched data it fails on deleted abilities or adds duplicates. A patch ability name must
+  match exactly ("Ion Aegis (Aura)", not "Ion Aegis"), or a second ability is added next to the old one. Weapon names
+  differ from the update log ("Stranglethorn", "Twin heavy venom cannon"): let the script raise on a missing name.
+- The card text and the engine rule are two places: an errata usually needs both (`data/errata` for the text,
+  `data/abilities` / `data/stratagems` / `data/detachment-rules.json` or `src/factions` for what runs). After v1.7, check
+  the old code a changed rule leaves behind (Dark Destiny, Spy Network, Labyrinthine Cunning's CP, Soul Link's copy,
+  Mantle of Elders' refund were removed) and the tests that count datasheets or army rules (Tyranids 52, CSM army rules).
 - A rule with `"status": "auto"` and no `effects` or `act` does nothing.
 - A field on a timed effect is not always read the same way as on an ability (keywords such as MOBILE are only
   applied from abilities; use `throughTerrain` for a timed effect).

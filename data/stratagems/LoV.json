@@ -370,25 +370,20 @@
     },
     "DISPERSED FORMATION": {
       "targetKw": [
-        "LEAGUES OF VOTANN",
-        "INFANTRY|MOUNTED"
+        "LEAGUES OF VOTANN"
       ],
-      "react": "targeted",
       "unitIf": [
-        "shootingPhase"
+        "shotThisTurn"
       ],
       "effects": [
         {
-          "stealth": true
-        },
-        {
-          "defend": {
-            "vs": "ranged",
-            "cover": true
-          }
+          "eligible": [
+            "actionAfterShooting"
+          ]
         }
       ],
-      "botReact": "always",
+      "until": "turn",
+      "bot": "never",
       "status": "auto"
     },
     "ADAPTABLE AVARICE": {
@@ -703,16 +698,16 @@
     },
     "UNWAVERING ACCURACY": {
       "targetKw": [
-        "BRÔKHYR THUNDERKYN"
+        "BRÔKHYR|IRONKIN STEELJACKS"
       ],
       "effects": [
         {
-          "ignoreHitMods": true,
-          "ignoreWoundMods": true
+          "ignoreHitMods": true
         }
       ],
       "bot": "attack",
-      "status": "auto"
+      "status": "auto",
+      "note": "The 1YP option (wound roll modifiers too) is not offered"
     },
     "WALL OF STEEL": {
       "targetKw": [
@@ -741,19 +736,21 @@
     },
     "FIRST CONCERN": {
       "targetKw": [
-        "BRÔKHYR|IRONKIN STEELJACKS|ARKANYST EVALUATOR"
+        "BRÔKHYR|IRONKIN STEELJACKS"
       ],
       "unitIf": [
         "shotThisTurn",
-        "stationary"
+        "!engaged"
       ],
       "do": [
         {
-          "move": "M"
+          "move": 5,
+          "noCharge": true
         }
       ],
       "bot": "never",
-      "status": "auto"
+      "status": "auto",
+      "note": "The move must end within range of an objective marker: the player places it"
     },
     "COGITATED NEED": {
       "targetKw": [

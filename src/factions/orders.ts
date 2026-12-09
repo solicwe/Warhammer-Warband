@@ -1,4 +1,4 @@
-import { addTimed, type Effect, activeRules, unitFlags } from '../rules-engine/effects';
+import { addTimed, type Effect, activeRules } from '../rules-engine/effects';
 import { alive, boardUnits, centreOf, log, onBoard, pushFx, unitById, unitDistance } from '../engine/state';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
 
@@ -59,6 +59,7 @@ export function officerOrderCapacity(u: UnitState, s?: GameState): number {
   else if (name.includes('Castellan') || name.includes('Gaunt') || name.includes('Yarrick') || name.includes('Commander')) n = 2;
   else if (name.includes('Militarum Tempestus Command Squad') && u.abilities.some((a) => a.name.toLowerCase().includes('command rod'))) n = 2;
   if (hasEnh(u, 'Battalion Commander')) n = Math.max(n, 2);
+  if (hasEnh(u, 'Drill Commander')) n += 1;
   if (u.enhancements?.some((e) => e.name === 'Grand Strategist' && e.text?.includes('additional Order'))) n += 1;
   // Ruthless Discipline (Grizzled Company): one more Order
   if (s && activeRules(s, u.owner).includes('Grizzled Company')) n += 1;
@@ -74,16 +75,16 @@ export function officerAllowedOrders(u: UnitState, s?: GameState): OrderName[] {
   return s && activeRules(s, u.owner).some((r) => r === 'Squadron Command' || r === 'Armoured Infantry') ? [...ORDER_NAMES, 'On My Signal'] : ORDER_NAMES;
 }
 
-const decisive = (s: GameState | undefined, u: UnitState) => !!s && u.abilities.some((a) => a.name === 'Decisive Command') && (s.decisiveTurn ?? -1) !== s.turn;
+// Decisive Command (MFM v1.7): once per battle round, per army, the Order also goes to every eligible unit within 6" of its target
+const decisive = (s: GameState | undefined, u: UnitState) => !!s && u.abilities.some((a) => a.name === 'Decisive Command') && (s.decisiveTurn ?? -1) !== s.round;
 
 export function officerOrderRange(u: UnitState, s?: GameState): number {
-  if (decisive(s, u)) return 12;
   if (u.abilities.some((a) => a.name.toLowerCase() === 'master vox')) return 24;
   if (hasEnh(u, 'Laud Hailer')) return 12;
   return u.abilities.some((a) => a.name === 'Vox-net') ? 12 : 6;
 }
 
-export function canOfficerTarget(officer: UnitState, target: UnitState, s?: GameState): boolean {
+export function canOfficerTarget(officer: UnitState, target: UnitState, s?: GameState, anyRange = false): boolean {
   if (officer.owner !== target.owner) return false;
   if (!onBoard(target) || !alive(target).length) return false;
   if (target.battleShocked) return false;
@@ -94,7 +95,7 @@ export function canOfficerTarget(officer: UnitState, target: UnitState, s?: Game
   // Vox-relay Beacon: a REGIMENT unit within 6" of the token is in range of every Officer
   const beacon = s?.players[officer.owner].voxBeacon;
   const byBeacon = !!beacon && target.keywords.includes('REGIMENT') && alive(target).some((m) => Math.hypot(m.x - beacon.x, m.y - beacon.y) <= 6 + m.r);
-  if (!relay && !byBeacon && unitDistance(from, target) > officerOrderRange(officer, s) + 1e-6) return false;
+  if (!anyRange && !relay && !byBeacon && unitDistance(from, target) > officerOrderRange(officer, s) + 1e-6) return false;
 
   const det = s ? activeRules(s, officer.owner) : [];
   const armouredInfantry = det.includes('Squadron Command') || det.includes('Armoured Infantry');
@@ -104,6 +105,7 @@ export function canOfficerTarget(officer: UnitState, target: UnitState, s?: Game
   if (name.startsWith('Commissar') && (hasEnh(officer, 'Abhuman Detail') ? hasKwAny(target, ['OGRYN', 'BULLGRYN']) : false)) return true;
   if (name.startsWith('Commissar') && det.includes('Absolutist Principles') && hasKwAny(target, ['OGRYN SQUAD', 'BULLGRYN SQUAD', 'RATLINGS', 'OGRYN', 'BULLGRYN'])) return true;
   if (hasEnh(officer, 'Battalion Commander')) return target.keywords.includes('TITANIC') || target.keywords.includes('SQUADRON');
+  if (hasEnh(officer, 'Drill Commander') && hasKwAny(target, ['REGIMENT', 'SQUADRON', 'TITANIC'])) return true;
   if (name.includes('Lord Solar') || name.includes('Yarrick')) {
     return target.keywords.includes('REGIMENT') || target.keywords.includes('SQUADRON') || target.keywords.includes('TITANIC');
   }
@@ -152,14 +154,12 @@ export function issueOrder(s: GameState, officerId: string, targetId: string, or
     target.timed = (target.timed ?? []).filter((t) => !t.label.startsWith('Order: '));
   }
 
-  const firstOfArmy = !boardUnits(s, officer.owner).some((u) => (s.ordersUsed ?? {})[u.id]);
   const dc = decisive(s, officer);
   (s.ordersUsed ??= {})[officer.id] = ((s.ordersUsed ?? {})[officer.id] ?? 0) + 1;
   applyOrder(s, officer, target, order);
-  // Decisive Command: the first Order of the army this phase also affects every eligible unit within 6" of the target
   if (dc) {
-    if (firstOfArmy) boardUnits(s, officer.owner).filter((u) => u.id !== target.id && !u.battleShocked && unitDistance(u, target) <= 6 + 1e-6 && canOfficerTarget(officer, u, s) && !currentOrders(u).length).forEach((u) => applyOrder(s, officer, u, order));
-    s.decisiveTurn = s.turn;
+    boardUnits(s, officer.owner).filter((u) => u.id !== target.id && !u.battleShocked && unitDistance(u, target) <= 6 + 1e-6 && canOfficerTarget(officer, u, s, true) && !currentOrders(u).length).forEach((u) => applyOrder(s, officer, u, order));
+    s.decisiveTurn = s.round;
   }
   // the same Order to more units: Exemplary Officer (own unit → two PLATOON units within 3"), Calm Under Fire
   // (once per turn, SQUADRON → another SQUADRON), Bombast-class Vox-array (Master Vox: up to three REGIMENT units)
@@ -199,12 +199,6 @@ export function copyOrders(s: GameState, u: UnitState, kw: string) {
 }
 
 /** A unit that becomes Battle-shocked loses its Orders (not with Grim Determination). */
-export function ordersShockFailed(s: GameState, u: UnitState) {
-  if (!u.timed?.some((t) => t.label.startsWith('Order: ')) || unitFlags(s, u).ordersStayShocked) return;
-  u.timed = u.timed.filter((t) => !t.label.startsWith('Order: '));
-  log(s, `${u.name} is Battle-shocked: its Orders end`, 'info', u.owner);
-}
-
 /** Auto-issues orders for a player (called for AI bot during Command phase). */
 export function autoIssueOrders(s: GameState, p: PlayerId) {
   for (const officer of officersOf(s, p)) autoIssueFor(s, officer);

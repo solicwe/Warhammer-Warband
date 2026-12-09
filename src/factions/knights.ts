@@ -1,13 +1,14 @@
 // Imperial Knights (Faction Pack v1.2): Code Chivalric (Oaths, Honoured), Bondsman, Super-heavy Walker and the Gate
-// Warden defensive line. Chaos Knights (Faction Pack v1.2): Harbingers of Dread (Delirium, Dominion, Paragons of Terror,
-// Aspect of the Beast), Malefic Surge (Infernal Lance), Marked Prey (Houndpack Lance), Scenting Fear (Hunting Warpack).
+// Warden defensive line. Chaos Knights (Faction Pack v1.2, MFM v1.7): Harbingers of Dread (Delirium, Dominion, Paragons of
+// Terror), Malefic Surge (Infernal Lance), Marked Prey (Houndpack Lance), Scenting Fear (Hunting Warpack).
 // The rest of both armies' rules are data: data/detachment-rules.json, data/abilities/QI.json, QT.json.
-import { activeRules, addTimed, bondOf, DET_RULES, type DetChoiceOption, type Effect } from '../rules-engine/effects';
+import { activeRules, addTimed, bondOf, DET_RULES, type Effect } from '../rules-engine/effects';
 import { applyMortalWounds } from '../engine/attack';
 import { onCrTestDone, openCrTest } from './crTests';
 import { rollExpr, rollN } from '../engine/dice';
 import { baseDist, girth, polyCentroid, segSegDist } from '../engine/geometry';
-import { gainCp, alive, boardUnits, crTest, hasKw, log, onBoard, other, strength, unitById, unitDistance } from '../engine/state';
+import { unitVisibleTo } from '../engine/visibility';
+import { gainCp, alive, boardUnits, crTest, hasKw, log, onBoard, other, unitById, unitDistance } from '../engine/state';
 import type { GameState, PlayerId, Pt, UnitState } from '../engine/types';
 
 export const CODE = 'Code Chivalric';
@@ -23,7 +24,7 @@ const enemyDestroyed = (s: GameState, p: PlayerId) => s.units.filter((u) => u.ow
 
 // ---------- conditions (effects.ts cond() asks here first) ----------
 
-/** The Knights conditions of effects.ts cond(): quality:X, honoured, dread:X (the holder's army or the holder itself),
+/** The Knights conditions of effects.ts cond(): quality:X, honoured, dread:X (active for the holder's army),
  *  onLine / holderOnLine / lineClear / targetOnLine (Gate Warden Lance), bonded / bondedTo / twoBonded / bondQuarry
  *  (Bondsman), fresh:X (Valour's Reward), knightAdvanced, empowered, warlordOnBoard, enemyFly. Undefined: not one of them. */
 export function knightsCond(c: string, x: { s: GameState; A: UnitState; T?: UnitState; holder?: UnitState }): boolean | undefined {
@@ -54,21 +55,15 @@ export function expend(s: GameState, p: PlayerId, name: string) {
   K.expended = [...new Set([...(K.expended ?? []), name])];
 }
 
-/** A Dread ability active for unit u: the army's (Harbingers of Dread), or its own (Aspect of the Beast). */
+/** A Dread ability active for unit u (Harbingers of Dread). */
 export function dreadActive(s: GameState, u: UnitState, id: string): boolean {
-  return (s.players[u.owner].det?.[DREAD]?.active ?? []).includes(id) || marked(u, `dread:${id}`);
+  return (s.players[u.owner].det?.[DREAD]?.active ?? []).includes(id);
 }
 
 /** Dominion: +3" to the range of the Aura abilities of a unit with Harbingers of Dread. */
 export const auraBonus = (s: GameState, h: UnitState) => (hasAb(h, DREAD) && dreadActive(s, h, 'dominion') ? 3 : 0);
 
 // ---------- the Oath and the Dread abilities (picked with the detachment choices) ----------
-
-/** Why an option can't be picked now (Paragons of Terror's extra Dread ability cannot be rolled). */
-export function choiceWhy(s: GameState, p: PlayerId, rule: string, o: DetChoiceOption): string | null {
-  if (rule === DREAD && s.players[p].dreadBonus && o.random) return 'Paragons of Terror: select one';
-  return null;
-}
 
 export function choicePicked(s: GameState, p: PlayerId, rule: string, ids: string[], randomly: boolean) {
   if (rule === CODE) {
@@ -85,20 +80,10 @@ export function choicePicked(s: GameState, p: PlayerId, rule: string, ids: strin
       log(s, t ? `We vow to lay low the tyrant: ${t.name}` : 'We vow to lay low the tyrant: the enemy has no CHARACTER', 'info', p);
     }
   }
-  if (rule === DREAD) {
-    const P = s.players[p];
-    if (P.dreadBonus) { P.dreadBonus = false; return; }
-    // Paragons of Terror: one more Dread ability in the first battle round, selected (not rolled)
-    if (s.round === 1 && activeRules(s, p).includes('Traitoris Lance')) {
-      P.dreadBonus = true;
-      const st = P.det?.[DREAD];
-      if (st) st.round = 0;
-      log(s, 'Paragons of Terror: select one more Dread ability', 'info', p);
-    }
-  }
 }
 
-/** The current Oath's Deed is done: Honoured, CP (2, or 3 when rolled; an additional Oath 1), Enhancements back. */
+/** The current Oath's Deed is done: Honoured, CP, Enhancements back. MFM v1.7: 1CP, or 2CP when the Deed and/or Quality
+ *  was rolled, and those CP are an exception to the 1CP-per-battle-round limit; an additional Oath gives 1CP as before. */
 function fulfil(s: GameState, p: PlayerId, why: string) {
   const K = kn(s, p);
   const extra = K.fulfilled > 0;
@@ -106,8 +91,8 @@ function fulfil(s: GameState, p: PlayerId, why: string) {
   K.honoured = true;
   K.expended = [];
   K.done = true;
-  const cp = extra ? 1 : K.random ? 3 : 2;
-  const got = gainCp(s, p, cp);
+  const got = extra ? gainCp(s, p, 1) : K.random ? 2 : 1;
+  if (!extra) s.players[p].cp += got;
   log(s, `Oath fulfilled (${why}): the army is Honoured, +${got}CP`, 'cp', p);
   // no Spy Network / Autodivinator: Code Chivalric is an army rule, not an ability (Necrons FAQ, Canoptek Court)
 }
@@ -152,6 +137,11 @@ export function knightsRoundStart(s: GameState) {
   for (const p of [0, 1] as PlayerId[]) {
     if (s.players[p].knights) { s.players[p].knights!.roundBase = enemyDestroyed(s, p); s.players[p].knights!.roundKills = 0; }
     if (s.round === 1 && activeRules(s, p).includes('Gate Warden Lance')) pickFoundations(s, p);
+    if (s.round === 1 && activeRules(s, p).includes('Traitoris Lance')) {
+      const all = ['despair', 'doom', 'darkness', 'dismay', 'delirium', 'dominion'];
+      s.players[p].det = { ...s.players[p].det, [DREAD]: { active: all, used: all, count: 1, round: 1 } };
+      log(s, 'Paragons of Terror: every Dread ability is active', 'info', p);
+    }
   }
 }
 
@@ -220,10 +210,6 @@ export function knightsCommandStart(s: GameState) {
   for (const u of boardUnits(s, p).filter((x) => hasEnh(x, 'Throne Tyrannicus'))) {
     const c = boardUnits(s, p).filter((x) => x.id !== u.id && hasKw(x, 'CHARACTER') && x.factionKeywords.includes('CHAOS KNIGHTS') && unitDistance(u, x) <= 9 + 1e-6).sort((a, b) => unitDistance(u, a) - unitDistance(u, b))[0];
     if (c) { addTimed(s, c, { e: {}, label: 'Throne Tyrannicus', until: 'nextCommand', by: p, mark: `tyrannicus:${u.id}` }); log(s, `Throne Tyrannicus: ${c.name} is affected by ${u.name}’s War Dog auras`, 'info', p); }
-  }
-  for (const u of boardUnits(s, p).filter((x) => hasEnh(x, 'Aspect of the Beast'))) {
-    const id = ['darkness', 'doom', 'despair', 'dominion', 'dismay', 'delirium'].find((d) => !dreadActive(s, u, d));
-    if (id) { addTimed(s, u, { e: {}, label: 'Aspect of the Beast', until: 'nextCommand', by: p, mark: `dread:${id}` }); log(s, `Aspect of the Beast: ${u.name} has ${id[0].toUpperCase()}${id.slice(1)}`, 'info', p); }
   }
 }
 
@@ -295,17 +281,19 @@ function markedPrey(s: GameState, p: PlayerId) {
   log(s, `Marked Prey: ${t.name}`, 'info', p);
 }
 
-/** Start of the active player's Shooting phase: Scenting Fear (once per battle round). */
+/** Start of the active player's Shooting phase: Scenting Fear (MFM v1.7): each War Dog unit can scent one visible enemy
+ *  unit within 24" (+3" detection range); the game picks the most valuable one not yet scented. */
 export function knightsShootingStart(s: GameState) {
   const p = s.active;
-  const P = s.players[p];
-  if (!activeRules(s, p).includes('Hunting Warpack') || (P.abilityUsed ??= {})['Scenting Fear'] === `r${s.round}`) return;
-  const dogs = boardUnits(s, p).filter((u) => hasKw(u, 'WAR DOG'));
-  const t = boardUnits(s, other(p)).filter((e) => dogs.some((d) => unitDistance(d, e) <= 12 + 1e-6)).sort((a, b) => b.pts - a.pts)[0];
-  if (!t) return;
-  P.abilityUsed['Scenting Fear'] = `r${s.round}`;
-  addTimed(s, t, { e: { detection: 6 }, label: 'Scenting Fear', until: 'phase', by: p });
-  log(s, `Scenting Fear: ${t.name} has +6" detection range`, 'info', p);
+  if (!activeRules(s, p).includes('Hunting Warpack')) return;
+  for (const d of boardUnits(s, p).filter((u) => hasKw(u, 'WAR DOG'))) {
+    const t = boardUnits(s, other(p))
+      .filter((e) => !(e.timed ?? []).some((x) => x.label === 'Scenting Fear') && unitDistance(d, e) <= 24 + 1e-6 && alive(d).some((m) => unitVisibleTo(s, m, e)))
+      .sort((a, b) => b.pts - a.pts)[0];
+    if (!t) continue;
+    addTimed(s, t, { e: { detection: 3 }, label: 'Scenting Fear', until: 'phase', by: p });
+    log(s, `Scenting Fear: ${d.name} scents ${t.name} (+3" detection range)`, 'info', p);
+  }
 }
 
 // ---------- effects worked out here (Malefic Surge) ----------
@@ -342,7 +330,7 @@ export function knightsAttackDone(s: GameState, attacker: UnitState, target: Uni
 
 /** A unit failed a Battle-shock test: Delirium (Below Half-strength, within 9" of a Chaos Knight: D3 mortal wounds). */
 export function knightsShockFailed(s: GameState, u: UnitState) {
-  if (!onBoard(u) || strength(u) !== 'belowHalf') return;
+  if (!onBoard(u)) return;
   const src = boardUnits(s, other(u.owner)).find((h) => hasAb(h, DREAD) && dreadActive(s, h, 'delirium') && unitDistance(h, u) <= 9 + auraBonus(s, h) + 1e-6);
   if (!src) return;
   const n = rollExpr(s, 'D3').total;
@@ -350,19 +338,19 @@ export function knightsShockFailed(s: GameState, u: UnitState) {
   applyMortalWounds(s, u, n, 'Delirium');
 }
 
-/** Super-heavy Walker: moving through terrain taller than 4" — one D6 per model that did, on a 1 the unit is Battle-shocked. */
+/** Super-heavy Walker (MFM v1.7): terrain up to 4" tall is free; a move that went through taller terrain used the MOBILE
+ * option, so one D6 is rolled when it ends: on a 1 the unit suffers D3 mortal wounds. */
 export function knightsMoved(s: GameState, u: UnitState, paths: Map<string, Pt[]>) {
-  if (!superHeavy(u) || u.battleShocked) return;
+  if (!superHeavy(u)) return;
   const tall = s.terrain.filter((t) => t.height > 4);
-  for (const m of alive(u)) {
+  const crossed = alive(u).some((m) => {
     const p = paths.get(m.id);
-    if (!p || p.length < 2) continue;
-    const crossed = tall.some((t) => t.walls.some((w) => p.slice(1).some((q, i) => segSegDist({ a: p[i], b: q }, w) < 1e-6)));
-    if (!crossed) continue;
-    const r = rollN(s, 1)[0];
-    log(s, `Super-heavy Walker: ${u.name} moved through tall terrain, rolled ${r}${r === 1 ? ' → Battle-shocked' : ''}`, 'roll', u.owner);
-    if (r === 1) { u.battleShocked = true; return; }
-  }
+    return !!p && p.length > 1 && tall.some((t) => t.walls.some((w) => p.slice(1).some((q, i) => segSegDist({ a: p[i], b: q }, w) < 1e-6)));
+  });
+  if (!crossed) return;
+  const r = rollN(s, 1)[0];
+  log(s, `Super-heavy Walker: ${u.name} moved as MOBILE through tall terrain, rolled ${r}${r === 1 ? ' → D3 mortal wounds' : ''}`, 'roll', u.owner);
+  if (r === 1) applyMortalWounds(s, u, rollExpr(s, 'D3').total, 'Super-heavy Walker');
 }
 
 /** A Long Leash: up to two War Dog units count as within range of this ABHORRENT unit's auras until your next Command phase. */

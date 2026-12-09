@@ -5,7 +5,7 @@
 import './rituals';
 import './thousandSons';
 import { deathstrikeShooting, officerDeath, sigilOfExigence } from './deathstrike';
-import { copyOrders, extraOrder, ordersShockFailed, orderTo, isOfficer } from './orders';
+import { copyOrders, extraOrder, orderTo, isOfficer } from './orders';
 import { amOppMovementEnd, disembarkOne, shootFrom, shootWith } from './amTransports';
 import { addCombatMods, addPoolFinisher } from '../engine/combatMods';
 import { emit, addActionHandler, addChoiceHooks, addCondition, addDieRescue, addEffectSource, addModifier, addStratSpecial, addTargetFilter, on } from '../engine/events';
@@ -25,7 +25,7 @@ import './crTests';
 import { autoPact } from './darkPacts';
 import { destroyedThisRound, ecUnitWiped, initFavoured, noteTarget, pledgeRoundEnd, pledgeRoundStart, poisonTick, raisePledge, sensationalBlock, sensationalOk, snapshotEngaged, thrillBlock } from './emperorsChildren';
 import { attachNear, blightedLand, dgBattleStart, dgCommandEnd, dgCommandStart, dgEffects, dgPhaseEnd, dgRoundStart, dsKeep, extraPlague, eyestingerStorm, inContagionOf, isAfflicted, leechspore, PLAGUE_IDS, putridHit, setPlague, signalPox, stinkBlocks } from './deathGuard';
-import { auraBonus, bondAgain, choicePicked, choiceWhy, expend, knightsAttackDone, knightsBattleStart, knightsCommandStart, knightsCond, knightsEffects, knightsMoved, knightsRoundEnd, knightsUnitDestroyed, knightsRoundStart, knightsShockFailed, knightsShootingStart, knightsTurnEnd, knightsTurnStart, longLeash, maleficSurge, superHeavy } from './knights';
+import { auraBonus, bondAgain, choicePicked, expend, knightsAttackDone, knightsBattleStart, knightsCommandStart, knightsCond, knightsEffects, knightsMoved, knightsRoundEnd, knightsUnitDestroyed, knightsRoundStart, knightsShockFailed, knightsShootingStart, knightsTurnEnd, knightsTurnStart, longLeash, maleficSurge, superHeavy } from './knights';
 import { discardMiracle, gainMiracleDice, resetPhaseActsOfFaith, sororitasCommandEnd, sororitasCommandStart, sororitasTurnStart, sororitasUnitDestroyed, tryActOfFaith } from './sororitas';
 import { aeldariBattleStart, aeldariRoundStart, canFocus, lucidEye, noteVibro, relentlessRaiders, resetPhaseStrandsOfFate, seerDiscounts, shadowFieldCheck, sonicDestruction, spendFocus, tryFateDie, voidThieves } from './aeldari';
 import { delvwerkeNavigator, nomadStrategist, gainYieldPoints, spendYieldPoints, tryUtharAncestralFortune, votannBattleStart, votannTurnEnd, votannCommandEnd, votannUnitDestroyed } from './votann';
@@ -114,14 +114,13 @@ addModifier('auraRange', (s, u) => auraBonus(s, u));
 on('attackDone', (s, e) => knightsAttackDone(s, e.A, e.T)); // Malefic Surge: Diabolic Power / Unnatural Fortitude used
 addStratSpecial('maleficSurge', (s, x) => maleficSurge(s, x.u));
 // Code Chivalric's Oath, Harbingers of Dread
-addChoiceHooks({ why: (s, p, rule, o) => choiceWhy(s, p, rule, o), picked: (s, p, rule, ids, randomly) => choicePicked(s, p, rule, ids, randomly) });
+addChoiceHooks({ picked: (s, p, rule, ids, randomly) => choicePicked(s, p, rule, ids, randomly) });
 addActionHandler((s, a, x) => { if (a.order) extraOrder(s, x.u, a.order); if (a.copyOrders) copyOrders(s, x.u, a.copyOrders); if (a.shootWith) shootWith(s, x.u, a.shootWith, 'Servo-sentry'); });
-on('shockResult', (s, e) => { if (!e.passed) ordersShockFailed(s, e.u); });
 on('movementEnd', (s, e) => amOppMovementEnd(s, other(e.p)));
 // Mechanised Spearhead: a REGIMENT unit getting out of a transport near this Commissar gets an Order at once
 on('disembarked', (s, { u, t }) => {
   if (s.phase !== 'movement' || u.owner !== s.active || !u.keywords.includes('REGIMENT')) return;
-  const o = boardUnits(s, u.owner).find((x) => isOfficer(x) && x.abilities.some((a) => a.name === 'Mechanised Spearhead') && unitDistance(x, t) <= 6 + 1e-6);
+  const o = boardUnits(s, u.owner).find((x) => isOfficer(x) && x.abilities.some((a) => a.name === 'Mechanised Spearhead') && unitDistance(x, t) <= 12 + 1e-6); // 12" since MFM v1.7
   if (o) orderTo(s, o, u);
 });
 // Reactive Command: an enemy unit set up within 8" of the bearer's unit → one more Order
@@ -205,7 +204,6 @@ addActionHandler((s, a, x) => {
   log(s, `${x.label}: Leagues of Votann units have Hostile Acquisition`, 'info', p);
 });
 addCondition('fortifyTakeover', (_c, { s, A }) => s.players[A.owner].votannAbility === 'Fortify Takeover');
-addActionHandler((s, a, x) => { if (a.lovRefund && rollN(s, 1)[0] >= a.lovRefund) gainYieldPoints(s, x.u.owner, 1, 'Mantle of Elders'); });
 addDieRescue('Ancestral Fortune', 'YP', (s, u, stage, x) => (stage === 'hit' || stage === 'wound' || stage === 'save' ? tryUtharAncestralFortune(s, u, stage, x) : null));
 
 // Adeptus Mechanicus: the active Doctrina Imperative shown on the HUD

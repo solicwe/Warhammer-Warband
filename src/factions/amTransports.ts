@@ -32,22 +32,20 @@ export function amOppMovementEnd(s: GameState, p: PlayerId) {
   }
 }
 
-/** Counterstrategist (Yarrick): a REGIMENT unit within 6" snap-shoots (hits on 6s only) an enemy unit that ended a
- *  move or arrived within 8" of him, the one it hurts most; when no snap shot is worth it, a unit that cannot shoot them surges. */
+/** Counterstrategist (Yarrick, MFM v1.7): when an enemy unit ends a move within 8" of his unengaged unit, his unit
+ *  snap-shoots it (hits on 6s only) or, when no snap shot is worth it, surges D6" at it. (The D3+3" normal move option is
+ *  left to a person: the bot does not use it.) */
 function counterstrategist(s: GameState, p: PlayerId) {
-  for (const y of boardUnits(s, p).filter((x) => has(x, 'Counterstrategist'))) {
+  for (const y of boardUnits(s, p).filter((x) => has(x, 'Counterstrategist') && !isEngaged(s, x))) {
     const foes = boardUnits(s, other(p)).filter((e) => unitDistance(y, e) <= 8 + 1e-6 && (e.move !== 'stationary' || e.setUpTurn === s.turn));
-    let best: { u: UnitState; e: UnitState; v: number } | null = null;
-    for (const u of boardUnits(s, p).filter((x) => x.keywords.includes('REGIMENT') && unitDistance(x, y) <= 6 + 1e-6 && !isEngaged(s, x))) for (const e of foes) {
-      const r = buildShootPools(s, u.id, e.id, { mode: 'snap' });
+    let best: { e: UnitState; v: number } | null = null;
+    for (const e of foes) {
+      const r = buildShootPools(s, y.id, e.id, { mode: 'snap' });
       const v = r.error ? 0 : r.pools.reduce((a, q) => a + expectedDamage(s, q, e).models, 0);
-      if (v > (best?.v ?? 0)) best = { u, e, v };
+      if (v > (best?.v ?? 0)) best = { e, v };
     }
-    if (best && best.v >= 0.3) { shootNow(s, best.u, best.e, 'Counterstrategist', 'snap'); continue; }
-    // nothing worth a snap shot: a unit that can't shoot them surges D6" at the closest enemy instead
-    const surger = boardUnits(s, p).find((x) => x.keywords.includes('REGIMENT') && unitDistance(x, y) <= 6 + 1e-6 && !isEngaged(s, x) && !x.extraMove
-      && foes.some((e) => unitDistance(x, e) <= 9) && foes.every((e) => !!buildShootPools(s, x.id, e.id, { mode: 'snap' }).error));
-    if (surger) runActions(s, 'Counterstrategist', surger, [{ on: 'self', surge: 'D6' }], null);
+    if (best && best.v >= 0.3) { shootNow(s, y, best.e, 'Counterstrategist', 'snap'); continue; }
+    if (!y.extraMove && foes.some((e) => unitDistance(y, e) <= 9)) runActions(s, 'Counterstrategist', y, [{ on: 'self', surge: 'D6' }], null);
   }
 }
 

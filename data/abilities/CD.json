@@ -965,7 +965,9 @@
     "units": [
      "LEGIONES DAEMONICA"
     ],
-    "stealth": true
+    "defend": {
+     "stealthBeyond": 12
+    }
    }
   ]
  },

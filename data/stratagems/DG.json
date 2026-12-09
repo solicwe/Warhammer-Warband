@@ -491,7 +491,7 @@
     }
    ],
    "botReact": "always",
-   "note": "Each attack allocated to the unit destroys Poxwalkers within 3\" equal to its Damage instead (no save)",
+   "note": "End of the Wound roll step: each wound on your unit destroys Poxwalkers within 3\" (visible to the attackers) equal to its Damage instead, until they are gone (attack.ts)",
    "status": "auto"
   },
   "GRIP OF THE WALKING POX": {
