@@ -657,7 +657,9 @@ export function metaWargear(sheet: DatasheetData, e: ArmyUnitEntry): ArmyUnitEnt
   if (!m || !sheet.wargearOptions?.length) return null;
   const want = new Map<string, number>();
   for (const [k, n] of Object.entries(m.items)) want.set(wkey(k), Math.round((n * e.models) / m.models));
-  const miss = (picks: WargearPick[]) => {
+  // the search below meets the same pick list many times (10 Raptors: 1.3 s on a laptop before these caches)
+  const memo = <T,>(fn: (picks: WargearPick[]) => T) => { const c = new Map<string, T>(); return (picks: WargearPick[]) => { const k = JSON.stringify(picks); if (!c.has(k)) c.set(k, fn(picks)); return c.get(k)!; }; };
+  const miss = memo((picks: WargearPick[]) => {
     const plans = planModels(sheet, e.models, e.addons, e.comp);
     applyWargear(sheet, plans, picks);
     const have = new Map<string, number>();
@@ -666,16 +668,17 @@ export function metaWargear(sheet: DatasheetData, e: ArmyUnitEntry): ArmyUnitEnt
     let d = 0;
     for (const [k, n] of want) d += Math.abs((have.get(k) ?? 0) - n);
     return d;
-  };
+  });
   // what costs points is the player's choice: never taken here
   const costs = (items: string[]) => items.some((n) => sheet.wargearCosts?.some((c) => wkey(c.name) === wkey(n) && c.pts > 0));
   const taken = (n: string) => (want.get(wkey(n)) ?? 0) > 0;
   const opts = sheet.wargearOptions ?? [];
-  const legal = (picks: WargearPick[]) => !wargearProblems(sheet, { ...e, wargear: picks }).length;
+  const legal = memo((picks: WargearPick[]) => !wargearProblems(sheet, { ...e, wargear: picks }).length);
   // every legal one-step change of a pick list: one more or fewer of a choice, or one moved from another choice
   const neighbours = (picks: WargearPick[]): WargearPick[][] => {
     const out: WargearPick[][] = [];
-    const add = (next: WargearPick[]) => { const kept = next.filter((p) => p.count > 0); if (legal(kept)) out.push(kept); };
+    // legality is checked by the caller, and only for a change worth taking: the check is the slow part
+    const add = (next: WargearPick[]) => { out.push(next.filter((p) => p.count > 0)); };
     opts.forEach((o, i) => {
       if (o.minModels && e.models < o.minModels) return;
       const mine = picks.filter((p) => p.opt === i);
@@ -707,16 +710,19 @@ export function metaWargear(sheet: DatasheetData, e: ArmyUnitEntry): ArmyUnitEnt
     const near: { picks: WargearPick[]; v: number }[] = [];
     for (const next of neighbours(picks)) {
       const v = miss(next);
-      if (v < (best?.v ?? now)) best = { picks: next, v };
-      else if (v <= now + 2) near.push({ picks: next, v });
+      if (v < (best?.v ?? now)) { if (legal(next)) best = { picks: next, v }; } else if (v <= now + 2) near.push({ picks: next, v });
     }
     // stuck: a step that frees what the next step needs (a chainsword given back so a lascannon has a boltgun to replace)
     if (!best) {
       near.sort((x, y) => x.v - y.v);
-      for (const mid of near.slice(0, 24)) {
+      let tried = 0;
+      for (const mid of near) {
+        if (tried >= 24) break;
+        if (!legal(mid.picks)) continue;
+        tried++;
         for (const next of neighbours(mid.picks)) {
           const v = miss(next);
-          if (v < (best?.v ?? now)) best = { picks: next, v };
+          if (v < (best?.v ?? now) && legal(next)) best = { picks: next, v };
         }
       }
     }

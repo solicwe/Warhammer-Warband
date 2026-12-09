@@ -519,7 +519,6 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
   const [resetArmed, setResetArmed] = useState(false);
   // the gear opens the army's Settings page: name, faction, battle size, Army rules, Share, Reset, Delete (owner, 9 Dec
   // 2026: "make the gear a Settings page"; Share / Reset / Delete moved off the top-right menu)
-  const [armySettings, setArmySettings] = useState(false);
   // the unit just added: its + pops and the points jump, in place of the old toast (owner, 7 Dec 2026)
   const [added, setAdded] = useState<{ name: string; n: number } | null>(null);
   const [delArmed, setDelArmed] = useState(false);
@@ -807,7 +806,32 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
           {chosenDets.length > 0 && <div className="tiny muted">{chosenDets.reduce((x, d) => x + d.dp, 0)}/{size.dp} Detachment Points</div>}
         </div>
       </div>
-      {faction.detachments.length > 0 && <button type="button" className="btn wide dt-change" onClick={() => setDetPicker(true)}>Change Detachment</button>}
+      {/* the army's settings are on this page; the gear comes here (owner, 9 Dec 2026: "no separate page") */}
+      <section className="ab-set-group dt-set" aria-label="Army">
+        <label className="ab-set-row">
+          <span className="ab-set-label">Name</span>
+          <input className="ab-set-input" value={list.name} placeholder="Army name" onChange={(e) => set({ name: e.target.value })} />
+        </label>
+        <button type="button" className="ab-set-row" onClick={() => setPicker({ factionId: subs ? list.factionId : null })}>
+          <span className="ab-set-label">Faction</span>
+          <span className="ab-set-value">{factionName}{subs ? ` · ${sub?.name ?? `No ${subs.label}`}` : ''}</span>
+          <Icon name="next" size={16} />
+        </button>
+        <label className="ab-set-row">
+          <span className="ab-set-label">Battle size</span>
+          <select className="ab-set-select" value={list.battleSize} onChange={(e) => set({ battleSize: e.target.value })}>
+            {RULES.battleSizes.map((b) => <option key={b.id} value={b.id}>{b.name} ({b.points} pts)</option>)}
+          </select>
+          <Icon name="next" size={16} />
+        </label>
+        {faction.detachments.length > 0 && (
+          <button type="button" className="ab-set-row" onClick={() => setDetPicker(true)}>
+            <span className="ab-set-label">Detachment</span>
+            <span className="ab-set-value">{list.detachments.join(' + ') || 'None'}</span>
+            <Icon name="next" size={16} />
+          </button>
+        )}
+      </section>
       {chosenDets.length > 0 && dSection('rule', 'Detachment Rule', chosenDets.map((d) => <div key={d.name} className="rl-det">{chosenDets.length > 1 && <div className="rl-det-head">{d.name}</div>}<RuleCards rules={d.rules} names={ruleNames} /></div>))}
       {chosenDets.length > 0 && dSection('enh', 'Enhancements', chosenDets.map((d) => <div key={d.name} className="rl-det">{chosenDets.length > 1 && <div className="rl-det-head">{d.name}</div>}<EnhTable enh={d.enhancements} names={ruleNames} /></div>), chosenDets.reduce((a, d) => a + d.enhancements.length, 0))}
       {chosenDets.length > 0 && dSection('strat', 'Stratagems', <StratTable strats={chosenDets.flatMap((d) => d.stratagems)} names={ruleNames} source={chosenDets.length > 1 ? (st) => chosenDets.find((d) => d.stratagems.some((x) => x.name === st.name))?.name ?? '' : undefined} />, chosenDets.reduce((a, d) => a + d.stratagems.length, 0))}
@@ -818,8 +842,20 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
           <div className="dt-card-text rt-wrap"><RuleText text={r.text} names={ruleNames} /></div>
         </div>
       )))}
-      <div className="dt-actions">
-      </div>
+      <section className="ab-set-group dt-set" aria-label="List">
+        <button type="button" className="ab-set-row ab-set-act" onClick={() => void share()}><Icon name="upload" size={20} /><span className="ab-set-label">Share army list</span></button>
+        {list.units.length > 0 && (
+          <button type="button" className="ab-set-row ab-set-act danger" onClick={() => {
+            if (!resetArmed) { setResetArmed(true); return; }
+            setResetArmed(false); set({ units: [], detachments: [] });
+          }}><Icon name="clean" size={20} /><span className="ab-set-label">{resetArmed ? 'Tap again to empty the roster' : 'Reset roster'}</span></button>
+        )}
+        {onDelete && (
+          <button type="button" className="ab-set-row ab-set-act danger" onClick={() => { if (!delArmed) { setDelArmed(true); return; } setDelArmed(false); onDelete(); }}>
+            <Icon name="delete" size={20} /><span className="ab-set-label">{delArmed ? 'Tap again to delete this army' : 'Delete army'}</span>
+          </button>
+        )}
+      </section>
     </>
   );
 
@@ -920,69 +956,6 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
               </div>
             </Fragment>
           ))}
-        </div>
-      </div>
-    );
-  };
-
-  /** The army's Settings page (the gear): what the army is, the rules page, and Share / Reset / Delete. */
-  const armySettingsPage = () => {
-    if (!armySettings) return null;
-    const close = () => { setArmySettings(false); setDelArmed(false); setResetArmed(false); };
-    return (
-      <div className="ab-set">
-        <header className="nav-head">
-          <button type="button" className="round-btn" aria-label="Back" onClick={close}><Icon name="back" size={20} /></button>
-          <span className="nav-title">Army settings</span>
-          <span className="round-gap" />
-        </header>
-        <div className="ab-set-body">
-          <section className="ab-set-group" aria-label="Army">
-            <label className="ab-set-row">
-              <span className="ab-set-label">Name</span>
-              <input className="ab-set-input" value={list.name} placeholder="Army name" onChange={(e) => set({ name: e.target.value })} />
-            </label>
-            <button type="button" className="ab-set-row" onClick={() => setPicker({ factionId: subs ? list.factionId : null })}>
-              <span className="ab-set-label">Faction</span>
-              <span className="ab-set-value">{factionName}{subs ? ` · ${sub?.name ?? `No ${subs.label}`}` : ''}</span>
-              <Icon name="next" size={16} />
-            </button>
-            <label className="ab-set-row">
-              <span className="ab-set-label">Battle size</span>
-              <select className="ab-set-select" value={list.battleSize} onChange={(e) => set({ battleSize: e.target.value })}>
-                {RULES.battleSizes.map((b) => <option key={b.id} value={b.id}>{b.name} ({b.points} pts)</option>)}
-              </select>
-              <Icon name="next" size={16} />
-            </label>
-            {faction && faction.detachments.length > 0 && (
-              <button type="button" className="ab-set-row" onClick={() => setDetPicker(true)}>
-                <span className="ab-set-label">Detachment</span>
-                <span className="ab-set-value">{list.detachments.join(' + ') || 'None'}</span>
-                <Icon name="next" size={16} />
-              </button>
-            )}
-          </section>
-          <section className="ab-set-group" aria-label="Rules">
-            <button type="button" className="ab-set-row" onClick={() => { close(); goTab('detachment'); }}>
-              <span className="ab-set-label">Army rules</span>
-              <span className="ab-set-value">Detachment, Stratagems, Army Rule</span>
-              <Icon name="next" size={16} />
-            </button>
-          </section>
-          <section className="ab-set-group" aria-label="List">
-            <button type="button" className="ab-set-row ab-set-act" onClick={() => void share()}><Icon name="upload" size={20} /><span className="ab-set-label">Share army list</span></button>
-            {list.units.length > 0 && (
-              <button type="button" className="ab-set-row ab-set-act danger" onClick={() => {
-                if (!resetArmed) { setResetArmed(true); return; }
-                setResetArmed(false); set({ units: [], detachments: [] }); close();
-              }}><Icon name="clean" size={20} /><span className="ab-set-label">{resetArmed ? 'Tap again to empty the roster' : 'Reset roster'}</span></button>
-            )}
-            {onDelete && (
-              <button type="button" className="ab-set-row ab-set-act danger" onClick={() => { if (!delArmed) { setDelArmed(true); return; } close(); onDelete(); }}>
-                <Icon name="delete" size={20} /><span className="ab-set-label">{delArmed ? 'Tap again to delete this army' : 'Delete army'}</span>
-              </button>
-            )}
-          </section>
         </div>
       </div>
     );
@@ -1133,12 +1106,13 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
                   <button type="button" className="ab-row-main" onClick={() => setView(open ? null : d.name)}>
                     <UnitArt sheet={d} />
                     <span className="ab-row-text">
-                      <span className="ab-name">{d.name}{count ? <span className="ab-count"> ×{count}</span> : null}</span>
+                      <span className="ab-name">{d.name}</span>
                       <span className={`ab-pts ${overPts && pointsOptions(d).length === 1 ? 'over' : ''}`}>
                         {/* with several sizes only the size that does not fit is red (owner, 7 Dec 2026) */}
                         {pointsOptions(d).length === 1 ? `${pointsOptions(d)[0].pts} pts` : <>{pointsOptions(d).map((o, k) => <Fragment key={o.models}>{k > 0 && ' · '}<span className={pts + o.pts > size.points ? 'ab-size-over' : undefined}>{o.models} models {o.pts}</span></Fragment>)} pts</>}
                         {overPts && <span className="ab-over-tag">over your points</span>}
                       </span>
+                      {count > 0 && <span className="ab-have">x{count} already in the roster</span>}
                       <span className="ab-sub">
                         {d.subfaction && <span className="ab-chip">{subTag(d.subfaction)}</span>}
                         {d.keywords.includes('EPIC HERO') && <span className="ab-chip gold">Epic Hero</span>}
@@ -1931,8 +1905,8 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
               <span className="ab-pieces"><i>{factionName}</i>{sub && <i>{sub.name}</i>}<i>{size.name}</i></span>
               <span className={`ab-hero-pts ${pts > size.points ? 'over' : ''}`}><b className="num">{pts}</b> / {size.points} pts</span>
               {visibleSubPoints.map((sp) => <span key={sp.id} className={`ab-hero-sub ${sp.over ? 'over' : ''}`}>{sp.label}: <b>{sp.spent}</b>/{sp.cap} {sp.unit ?? 'pts'}</span>)}
-              {/* the gear opens the army's Settings page (owner, 9 Dec 2026) */}
-              <button type="button" className="ab-hero-gear" aria-label="Army settings" onClick={() => setArmySettings(true)}><Icon name="gear" size={22} /></button>
+              {/* the gear opens the Army rules page, where the army's settings are (owner, 9 Dec 2026) */}
+              <button type="button" className="ab-hero-gear" aria-label="Army rules and settings" onClick={() => goTab('detachment')}><Icon name="gear" size={22} /></button>
               {/* the Detachment and Force Disposition sit in the same card (owner: "one card, smaller") */}
               <div className="ab-hero-det">
                 {chosenDets.length > 0
@@ -1961,7 +1935,6 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
       {addSheet()}
       {quickMenu()}
       {sizePickerMenu()}
-      {armySettingsPage()}
       {detPickerPage()}
       {pickerSheet()}
     </div>
