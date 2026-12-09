@@ -1912,26 +1912,49 @@
   ]
  },
  "Soul Link": {
-  "act": {
-   "when": "command",
-   "limit": "turn",
-   "target": {
-    "side": "friendly",
-    "units": [
-     "HERETIC ASTARTES",
-     "INFANTRY",
-     "CHARACTER",
-     "!EPIC HERO"
-    ],
-    "notSelf": true
+  "act": [
+   {
+    "when": "battleStart",
+    "auto": true,
+    "limit": "battle",
+    "target": {
+     "side": "friendly",
+     "units": [
+      "HERETIC ASTARTES",
+      "CHARACTER"
+     ],
+     "notSelf": true,
+     "anywhere": true
+    },
+    "do": [
+     {
+      "on": "target",
+      "mark": "soul-linked",
+      "until": "battle",
+      "buff": []
+     }
+    ]
    },
-   "do": [
-    {
-     "on": "target",
-     "soulLink": true
-    }
-   ]
-  }
+   {
+    "when": "onDeath",
+    "auto": true,
+    "modelDeath": true,
+    "limit": "battle",
+    "if": [
+     "friendMarked:soul-linked"
+    ],
+    "do": [
+     {
+      "on": "self",
+      "bearerOnly": true,
+      "reviveLater": {
+       "on": 1,
+       "wounds": 3
+      }
+     }
+    ]
+   }
+  ]
  },
  "Despot’s Claim": {
   "act": {

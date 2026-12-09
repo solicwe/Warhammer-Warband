@@ -6,7 +6,7 @@
   "armyRules": [
     {
       "name": "Reanimation Protocols",
-      "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+      "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
     },
     {
       "name": "Strategic Commander",
@@ -120,7 +120,7 @@
       "rules": [
         {
           "name": "Annihilation Protocol",
-          "text": "Each time a DESTROYER CULT or FLAYED ONES unit from your army declares a charge, you can re-roll the Charge roll. If one or more targets of that charge are Below Half-strength, add 1 to the Charge roll as well.\nEach time a DESTROYER CULT unit from your army makes a ranged attack that targets the closest eligible target, add 1 to the Armour Penetration characteristic of that attack."
+          "text": "Each time a DESTROYER CULT or FLAYED ONES unit from your army declares a charge, you can re-roll the Charge roll. If one or more targets of that charge are Below Half-strength, add 1 to the Charge roll as well.\nEach time a DESTROYER CULT unit from your army makes a ranged attack that targets the closest eligible target, add 1 to the Armour Penetration characteristic of that attack.\nFriendly NEKROSOR AMMENTAR models have Strategic Commander."
         }
       ],
       "enhancements": [
@@ -708,7 +708,7 @@
       "rules": [
         {
           "name": "Cold Fervour",
-          "text": "• Add 2 to the Strength characteristic of weapons equipped by Destroyer Cult models from your army.\n• The first time each turn that a DESTROYER CULT unit from your army makes attacks that destroy a unit or cause it to become Below Half-strength, after that unit has finished resolving its attacks, until the end of the turn, add 2 to the Strength characteristic of weapons equipped by friendly NECRONS models (excluding DESTROYER CULT, Monster and Titanic models)."
+          "text": "• Add 2 to the Strength characteristic of weapons equipped by Destroyer Cult models from your army.\n• The first time each turn that a DESTROYER CULT unit from your army makes attacks that destroy a unit or cause it to become Below Half-strength, after that unit has finished resolving its attacks, until the end of the turn, add 2 to the Strength characteristic of weapons equipped by friendly NECRONS models (excluding DESTROYER CULT, Monster and Titanic models).\nFriendly NEKROSOR AMMENTAR models have Strategic Commander."
         }
       ],
       "enhancements": [

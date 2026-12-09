@@ -7,7 +7,7 @@
       ],
       "effects": [
         {
-          "critHitOn": 5
+          "strength": 1
         }
       ],
       "bot": "attack",
@@ -336,7 +336,8 @@
             "targetWithin:18"
           ],
           "abilities": [
-            "lethal hits"
+            "lethal hits",
+            "sustained hits 1"
           ]
         }
       ],

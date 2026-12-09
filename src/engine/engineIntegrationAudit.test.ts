@@ -240,6 +240,12 @@ describe('Engine Functional & Integration Audit Suite', () => {
       const ignoresCoverShoot = buildShootPools(s, smUnit.id, orkTarget.id, { mode: 'normal' });
       expect(ignoresCoverShoot.pools.some((p) => p.skillNote.toLowerCase().includes('cover'))).toBe(false);
 
+      // 24.18 (MFM v1.7): against a unit with Stealth, [IGNORES COVER] has no effect
+      orkTarget.core.stealth = true;
+      const vsStealth = buildShootPools(s, smUnit.id, orkTarget.id, { mode: 'normal' });
+      expect(vsStealth.pools.some((p) => p.skillNote.toLowerCase().includes('cover'))).toBe(true);
+      orkTarget.core.stealth = undefined;
+
       // Best save cap
       expect(RULES.modifierCaps.bestSave).toBe(2);
     });

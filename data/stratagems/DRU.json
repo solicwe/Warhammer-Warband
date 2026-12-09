@@ -680,26 +680,11 @@
       ],
       "effects": [
         {
-          "thralls": true,
           "thrallsKw": "DRUKHARI"
         }
       ],
       "bot": "never",
-      "note": "Wound rolls against your unit hit a DRUKHARI unit within 3\" instead, as mortal wounds",
-      "status": "auto"
-    },
-    "ACROBATIC DISPLAY@Exhibition of Slaughter": {
-      "targetKw": [
-        "WYCH CULT"
-      ],
-      "effects": [
-        {
-          "defend": {
-            "inv": 5
-          }
-        }
-      ],
-      "bot": "defend",
+      "note": "End of the Wound roll step: each wound on your unit becomes mortal wounds equal to its Damage on a DRUKHARI unit engaged with the attackers, until it is destroyed (attack.ts)",
       "status": "auto"
     },
     "SCULPTING THE STAGE": {
@@ -781,23 +766,6 @@
       "bot": "attack",
       "status": "auto"
     },
-    "SALTING THE WOUND": {
-      "targetKw": [
-        "CRONOS|TALOS"
-      ],
-      "effects": [
-        {
-          "if": [
-            "targetBattleShocked"
-          ],
-          "abilities": [
-            "devastating wounds"
-          ]
-        }
-      ],
-      "bot": "attack",
-      "status": "auto"
-    },
     "URGENT METAMORPHOSIS": {
       "targetKw": [
         "HAEMONCULUS COVENS"
@@ -808,6 +776,7 @@
       "effects": [
         {
           "eligible": [
+            "shootAfterFallBack",
             "chargeAfterFallBack"
           ]
         }
@@ -834,6 +803,43 @@
         }
       ],
       "bot": "never",
+      "status": "auto"
+    },
+    "ARCHDISRUPTOR DARTS": {
+      "targetKw": [
+        "WYCH CULT"
+      ],
+      "react": "chargeMoveEnd",
+      "enemy": {
+        "engaged": true,
+        "kw": [
+          "MONSTER|VEHICLE"
+        ]
+      },
+      "do": [
+        {
+          "on": "target",
+          "mortalRoll": {
+            "on": 4,
+            "n": 6
+          }
+        }
+      ],
+      "botReact": "always",
+      "status": "auto"
+    },
+    "SACRIFICIAL SLOUGHSKIN": {
+      "targetKw": [
+        "HAEMONCULUS COVENS"
+      ],
+      "effects": [
+        {
+          "defend": {
+            "ap": 1
+          }
+        }
+      ],
+      "bot": "defend",
       "status": "auto"
     }
   }

@@ -103,13 +103,13 @@ describe('Genestealer Cults mechanics', () => {
 
   it('calculates resurgence point cost correctly', () => {
     const neo = makeMockUnit('u1', 0, 'Neophyte Hybrids', ['INFANTRY'], ['GENESTEALER CULTS'], 20);
-    expect(cultAmbushCost(neo)).toBe(6);
+    expect(cultAmbushCost(neo)).toBe(5); // MFM v1.7
 
     const neoSmall = makeMockUnit('u2', 0, 'Neophyte Hybrids', ['INFANTRY'], ['GENESTEALER CULTS'], 10);
-    expect(cultAmbushCost(neoSmall)).toBe(3);
+    expect(cultAmbushCost(neoSmall)).toBe(2);
 
     const aberrants = makeMockUnit('u3', 0, 'Aberrants', ['INFANTRY'], ['GENESTEALER CULTS'], 5);
-    expect(cultAmbushCost(aberrants)).toBe(4);
+    expect(cultAmbushCost(aberrants)).toBe(3);
   });
 
   it('handles cult ambush when a unit is destroyed', () => {
@@ -124,7 +124,7 @@ describe('Genestealer Cults mechanics', () => {
 
     cultAmbushUnitDestroyed(s, neo);
 
-    expect(s.players[0].resurgencePoints).toBe(initialPts - 3);
+    expect(s.players[0].resurgencePoints).toBe(initialPts - 2);
     expect(neo.status).toBe('reserves');
     expect(neo.models.every((m) => !m.dead)).toBe(true);
     expect(s.players[0].cultAmbushMarkers?.length).toBe(1);

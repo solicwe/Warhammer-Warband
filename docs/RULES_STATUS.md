@@ -85,6 +85,14 @@ Two bot-vs-bot games per faction with its quick-play list. Only the list's own d
 
 Hand-written factions (SM, ORK, CSM, WE, EC, TS, DG, AC, QI, QT, AoI) were checked rule by rule when they were added. The other factions were filled in by generator scripts (since deleted), and many of their entries only carry the card text; those count as "text only" in the summary.
 
+Munitorum Field Manual v1.7 (9 Dec 2026) errata are in `data/errata/` (card text, weapons, keywords) and in the rule
+data and faction code. Parts of v1.7 the game does not run as written: Marked Prey always gives [SUSTAINED HITS 1]
+(no [LETHAL HITS] choice); Unwavering Accuracy has no 1YP wound option; First Concern does not force the move to end
+on an objective; Scenting Fear and prey-marked last until the end of the phase / turn; Counterstrategist has no D3+3"
+move option; Deathwatch per-model keywords (TACTICUS / GRAVIS) and the Talonstrike composition, Company Heroes'
+Ancient CHARACTER keyword and the chapter "no other Chapter" restrictions are not changed; the Auxiliary Cadre
+stratagems are not in the data.
+
 ## Owner-approved rule variations
 
 - Thousand Sons: a failed Ritual remains available to another eligible caster that still has an attempt.

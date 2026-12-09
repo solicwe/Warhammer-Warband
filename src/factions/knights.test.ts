@@ -5,13 +5,13 @@ import { describe, expect, it } from 'vitest';
 import { allySources, withAllies } from '../engine/allies';
 import { actTargets, actsOfUnit, useAct } from '../rules-engine/activations';
 import { botAct } from '../ai/bot';
-import { abilityRule, abilityStatus, effectsFor, unitFlags } from '../rules-engine/effects';
+import { abilityRule, abilityStatus, effectsFor, targetHasStealth, unitFlags } from '../rules-engine/effects';
 import { buildUnits, validateList } from '../engine/army';
 import { pickDetChoice } from '../rules-engine/detachments';
 import { createGame, formationAt, placeUnit, settleMove } from '../engine/game';
 import { killModel } from '../engine/attack';
 import { canUseStratagem } from '../engine/state';
-import { knightsCommandStart, knightsTurnEnd } from './knights';
+import { knightsCommandStart, knightsMoved, knightsRoundStart, knightsTurnEnd } from './knights';
 import { stratRuleFor } from '../rules-engine/stratagems';
 import { placementRings } from '../ui/Board';
 import { PRESETS } from '../ui/presets';
@@ -83,7 +83,7 @@ describe('Imperial Knights', () => {
     const alliedCastellan = unit(withCastellan, 0, 'Knight Castellan');
     const aegis = alliedCastellan.abilities.find((a) => a.name === 'Ion Aegis (Aura)')!;
     expect(abilityStatus(alliedCastellan, { ...aegis, faction: 'SM' }).status).toBe('auto');
-    expect(abilityRule(alliedCastellan, { ...aegis, faction: 'SM' })?.effects?.[0].defend?.cover).toBe(true);
+    expect(abilityRule(alliedCastellan, { ...aegis, faction: 'SM' })?.effects?.[0].defend?.fnp).toBe(6); // MFM v1.7: Feel No Pain 6+
   });
   it('every Imperial Knight datasheet ability resolves on an ally datasheet preview', () => {
     const source = allySources('SM', 'Imperium').find((a) => a.id === 'QI')!;
@@ -182,6 +182,23 @@ describe('Imperial Knights', () => {
     const path = settleMove(s, pal, 'normal', new Map([[m.id, [{ x: m.x, y: m.y }, { x: 40, y: 30 }]]]), { maxFor: () => 30 }).get(m.id)!;
     expect(path[path.length - 1].x).toBeGreaterThan(36);
   });
+  it('Super-heavy Walker (MFM v1.7): through tall terrain as MOBILE, one D6 after the move, a 1 costs D3 mortal wounds, never Battle-shock', () => {
+    const results = new Set<string>();
+    for (let seed = 1; seed <= 30; seed++) {
+      const s = game(with_(PRESETS.QI, 'Valourstrike Lance'), QI, seed);
+      const pal = unit(s, 0, 'Knight Paladin');
+      placeUnit(s, pal, formationAt(pal, { x: 20, y: 30 }));
+      s.terrain = [{ ...s.terrain[0], height: 6, walls: [{ a: { x: 25, y: 20 }, b: { x: 25, y: 40 } }] }];
+      const m = pal.models[0];
+      const w = m.wounds;
+      knightsMoved(s, pal, new Map([[m.id, [{ x: 20, y: 30 }, { x: 30, y: 30 }]]]));
+      expect(pal.battleShocked).toBe(false);
+      const roll = s.log.find((l) => l.text.includes('Super-heavy Walker'));
+      expect(roll).toBeTruthy();
+      results.add(roll!.text.includes('mortal') ? `hit:${w - m.wounds >= 1 && w - m.wounds <= 3}` : 'safe');
+    }
+    expect(results).toEqual(new Set(['safe', 'hit:true']));
+  });
   it('Mechanicus Allies only with Questor Forgepact, up to 500 points', () => {
     const tp: ArmyList['units'] = [{ uid: 't1', datasheet: 'Tech-priest Dominus', models: 1, pts: 60 }];
     expect(validateList(with_(PRESETS.QI, 'Valourstrike Lance', tp), QI, size).join()).toMatch(/Questor Forgepact/);
@@ -211,12 +228,15 @@ describe('Chaos Knights', () => {
     placeUnit(s, e, formationAt(e, { x: 20, y: 38 }));
     expect(unitFlags(s, e).ld).toBe(-1);
     s.phase = 'command'; s.active = 0; s.round = 1;
-    expect(pickDetChoice(s, 0, 'Harbingers of Dread', ['darkness'])).toBeNull();
-    expect(unitFlags(s, d).stealth).toBe(true);
-    // Paragons of Terror: one more in the first battle round, not rolled
-    expect(pickDetChoice(s, 0, 'Harbingers of Dread', ['random'])).toMatch(/Paragons/);
-    expect(pickDetChoice(s, 0, 'Harbingers of Dread', ['despair'])).toBeNull();
-    expect(unitFlags(s, e).ld).toBe(-2);
+    // Paragons of Terror (MFM v1.7): every Dread ability is active from the first battle round, none is picked later
+    knightsRoundStart(s);
+    expect(s.players[0].det!['Harbingers of Dread'].active).toHaveLength(6);
+    expect(pickDetChoice(s, 0, 'Harbingers of Dread', ['random'])).toBe('Cannot be selected now');
+    s.round = 2;
+    expect(pickDetChoice(s, 0, 'Harbingers of Dread', ['random'])).toBe('Cannot be selected now');
+    // Darkness: Stealth only against a shooter more than 12" away
+    expect(targetHasStealth(s, d, 13)).toBe(true);
+    expect(targetHasStealth(s, d, 10)).toBe(false);
   });
   it('Malefic Surge: Chaos Knights are Empowered in the Command phase (Infernal Lance)', () => {
     const s = game(with_(PRESETS.QT, 'Infernal Lance'), QT);

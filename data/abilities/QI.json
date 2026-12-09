@@ -455,8 +455,7 @@
      "ARMIGER"
     ],
     "defend": {
-     "cover": true,
-     "vs": "ranged"
+     "fnp": 6
     }
    }
   ]
@@ -1178,5 +1177,10 @@
   "code": true,
   "status": "auto",
   "note": "When Canis Rex is destroyed, Sir Hekhtur performs an Emergency Disembarkation; Canis Rex unit is not destroyed until Sir Hekhtur is also destroyed (Core Stratagems only)"
+ },
+ "A Class of Their Own": {
+  "status": "auto",
+  "code": true,
+  "note": "The army builder gives this unit no Enhancement (army.ts)"
  }
 }

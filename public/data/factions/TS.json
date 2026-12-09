@@ -26,7 +26,7 @@
       "rules": [
         {
           "name": "Flow of Magic",
-          "text": "Certain areas of the battlefield are within your army’s Flow of Magic, as follows:\n• Your deployment zone is always within your army’s Flow of Magic.\n• At the start of any phase, if you control at least half of the objective markers within No Man’s Land, until the end of that phase, No Man’s Land is within your army’s Flow of Magic.\n• At the start of any phase, if you control at least half of the objective markers within your opponent’s deployment zone, until the end of that phase, your opponent’s deployment zone is within your army’s Flow of Magic.\nEach time a THOUSAND SONS model from your army makes a Psychic Attack, re-roll a Wound roll of 1. If such a model is wholly within your army’s Flow of Magic, each time it makes a Psychic Attack, add 1 to the Wound roll instead."
+          "text": "Certain areas of the battlefield are within your army’s Flow of Magic, as follows:\n• Your deployment zone is always within your army’s Flow of Magic.\n• At the start of any phase, if you control at least half of the objective markers within No Man’s Land, until the end of that phase, No Man’s Land is within your army’s Flow of Magic.\n• At the start of any phase, if you control at least half of the objective markers within your opponent’s deployment zone, until the end of that phase, your opponent’s deployment zone is within your army’s Flow of Magic.\nEach time a THOUSAND SONS model from your army makes a Psychic Attack, re-roll a Wound roll of 1. If a THOUSAND SONS model (excluding VEHICLE models) is wholly within your army’s Flow of Magic, each time it makes a Psychic Attack, add 1 to the Wound roll instead."
         }
       ],
       "enhancements": [
@@ -147,7 +147,7 @@
           "name": "Umbralefic Crystal",
           "pts": 30,
           "upgrade": false,
-          "text": "THOUSAND SONS model only. (Once per battle, per army) In your Command phase, if this unit is unengaged, you can use this ability. If you do:\n• Place this unit in strategic reserves.\n• This unit has Deep Strike until the start of your next Shooting phase.\n• This unit must make an ingress move in your next Movement phase (including in your first turn)."
+          "text": "THOUSAND SONS model only. (Once per battle, per army) In your Command phase, if this unit is unengaged, you can use this ability. If you do:\n• If this unit is on the battlefield, place this unit in strategic reserves.\n• This unit has Deep Strike until the start of your next Shooting phase.\n• This unit must make an ingress move in your next Movement phase (including in your first turn)."
         },
         {
           "id": "000010193005",
@@ -4877,7 +4877,7 @@
         {
           "name": "Glamour of Tzeentch (Aura, Psychic)",
           "type": "Datasheet",
-          "text": "While a friendly Thousand Sons Infantry unit is within 6\" of this model, models in that unit have the Stealth ability."
+          "text": "While a friendly THOUSAND SONS INFANTRY unit is within 6\" of this unit, that unit is shrouded:\n• When an enemy unit is selected to shoot, friendly shrouded units more than 12\" from that enemy unit have Stealth until that enemy unit has shot."
         },
         {
           "name": "Strategic Commander",

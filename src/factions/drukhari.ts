@@ -1,11 +1,11 @@
 // Drukhari army rule Power from Pain, and the detachment rules that keep state (Faction Pack v1.2).
 //
-// Pain tokens: 1 at the start of your Command phase, 1 each time an enemy unit is destroyed, 1 each time an enemy
+// Pain tokens (MFM v1.7): 2 at the start of the battle, 1 at the start of your Command phase, 1 each time an enemy unit is destroyed, 1 each time an enemy
 // unit fails a Battle-shock test. Each Pain ability says when you can spend 1 token to Empower its unit until the end
 // of the phase: those are `act` buttons in data/abilities/DRU.json (condition `painReady`, action `dru: "empower"`)
 // and the abilities' effects check `painEmpowered`.
 import { d6 } from '../engine/dice';
-import { gainCp, alive, boardUnits, hasKw, log, other, unitDistance } from '../engine/state';
+import { alive, boardUnits, hasKw, log, other, unitDistance } from '../engine/state';
 import type { CombatMods } from '../engine/combatMods';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
 
@@ -57,11 +57,12 @@ export const painReady = (s: GameState, u: UnitState) => !isUnitEmpowered(s, u) 
 
 // ---------- battle start, Command phase, phase end ----------
 
-/** Alliance of Agony (Realspace Raiders): 2 Pain tokens per character / unit pair; Reaper's Wager: Drukhari start winning. */
+/** 2 Pain tokens at the start of the battle; Alliance of Agony (Realspace Raiders): 2 Pain tokens per character / unit pair; Reaper's Wager: Drukhari start winning. */
 export function drukhariBattleStart(s: GameState) {
   for (const p of [0, 1] as PlayerId[]) {
     if (!isDrukhariArmy(s, p)) continue;
     s.players[p].painTokens ??= 0;
+    gainPainToken(s, p, 2, 'start of the battle'); // MFM v1.7
     if (hasDet(s, p, 'Realspace Raiders')) {
       const mine = s.units.filter((u) => u.owner === p);
       const has = (k: string) => mine.some((u) => u.models.some((m) => m.keywords.includes(k) || m.source === k) || u.sources.includes(k));
@@ -169,13 +170,12 @@ export function drugPicked(s: GameState, p: PlayerId, rule: string, ids: string[
 
 // ---------- Pain actions ----------
 
-/** `dru` actions: "empower" (spend 1 token on the unit), "spend" / "gain" (1 token), "wager" (Conductor of Torment), "spendCp" (Labyrinthine Cunning). */
+/** `dru` actions: "empower" (spend 1 token on the unit), "spend" / "gain" (1 token), "wager" (Conductor of Torment). */
 export function drukhariAction(s: GameState, what: string, u: UnitState, label: string) {
   if (what === 'empower') empowerUnit(s, u);
   if (what === 'gain') gainPainToken(s, u.owner, 1, label);
   if (what === 'spend') spendPainToken(s, u.owner, 1, label);
   if (what === 'newContract') { const P = s.players[u.owner]; P.contract = undefined; pickContract(s, u.owner); }
-  if (what === 'spendCp' && spendPainToken(s, u.owner, 1, label)) { if (gainCp(s, u.owner, 1)) log(s, `${label}: +1CP`, 'cp', u.owner); }
   if (what === 'wager') {
     const P = s.players[u.owner];
     if ((P.drukhariWagerWinning ?? 'Drukhari') === 'Drukhari') {

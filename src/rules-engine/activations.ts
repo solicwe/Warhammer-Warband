@@ -126,7 +126,6 @@ export interface Action {
   seed?: { name: string; n: string; range: number; noShoot?: boolean }; // a new unit of this datasheet (n: a number, D3, or 'models' = this unit's models) set up within range, more than 9" from enemies (Seed Spore Mines)
   regenNear?: number; // Feed the Swarm's Regenerate on one friendly TYRANIDS unit within X" (RECLAIM BIOMASS)
   armyFlag?: string; // a lasting flag on the army (faction code reads it: YOUR TIME IS NIGH)
-  lovRefund?: number; // roll a D6: on X+ gain 1 Yield Point back (Mantle of Elders)
   hexReprisal?: boolean; // a D6 per mortal wound the unit suffered this phase: each 2+ is a mortal wound on the target (max 6)
   shootWith?: string; // this unit shoots now with only the weapons whose name has this text, at the enemy unit it hurts most (Servo-sentry)
   shootBack?: boolean; // after the enemy unit has finished its attacks, this unit shoots it (as if it were your Shooting phase)
@@ -189,12 +188,11 @@ export interface Action {
   cd?: 'flux' | 'eclipseNml' | 'eclipseOpp' | 'eclipseBoth'; // Chaos Daemons: spend a Flux token; IMPOSSIBLE ECLIPSE areas in the Shadow this phase (daemons.ts)
   gc?: 'parasitism'; // Genestealer Cults: Psionic Parasitism (cult.ts)
   nec?: 'reanimate' | 'resurrect'; // Necrons: the target unit's Reanimation Protocols activate (resurrect: D6, one unit per turn)
-  dru?: string; // Drukhari: 'empower' / 'gain' / 'spendCp' / 'wager' (drukhari.ts)
+  dru?: string; // Drukhari: 'empower' / 'gain' / 'wager' (drukhari.ts)
   ae?: string; // Aeldari: 'focus:<manoeuvre>' spends a Battle Focus token (aeldari.ts)
   jumpToDeath?: boolean; // the unit (one model) is set up again where the destroyed model was (Inevitable Death)
   embarkNear?: number; // the target embarks within a friendly TRANSPORT it is wholly within this many inches of (Accomplished Tactician)
   addWounds?: number; // +X to the Wounds characteristic for the rest of the battle (the ability's models; Living Carapace)
-  soulLink?: boolean; // the bearer copies the datasheet abilities of a CHARACTER in the target unit and gains PSYKER (Soul Link)
   falsehood?: boolean; // one model of the target unit is replaced by this unit's model, which joins it as its Leader (Falsehood)
 }
 
@@ -384,13 +382,17 @@ function showHeroSkill(s: GameState, def: ActDef) {
   heroFx(s, def.holder, def.name, defensive, chars, def.spec.limit === 'battle');
 }
 
-/** Unleash the Lions: every model but the first becomes a unit of its own (starting strength 1). */
+/** Unleash the Lions (MFM v1.7): one model stays in the unit (a CHARACTER if it is an attached unit), every other model
+ *  becomes a unit of its own (starting strength 1) without the original unit's persisting effects; once-per-battle uses
+ *  already spent stay spent (the clone keeps them). */
 export function splitSingles(s: GameState, u: UnitState, label: string) {
   const ms = alive(u);
   if (ms.length < 2) return;
   const made: string[] = [];
-  ms.slice(1).forEach((m, i) => {
+  const first = ms.find((m) => m.isCharacter) ?? ms[0];
+  ms.filter((m) => m.id !== first.id).forEach((m, i) => {
     const n: UnitState = structuredClone(u);
+    n.timed = [];
     n.id = `${u.id}~${i + 1}`;
     n.models = n.models.filter((x) => x.id === m.id);
     n.sources = [m.source];
@@ -402,7 +404,6 @@ export function splitSingles(s: GameState, u: UnitState, label: string) {
     s.units.push(n);
     made.push(n.name);
   });
-  const first = ms[0];
   u.models = u.models.filter((x) => x.id === first.id);
   u.sources = [first.source];
   u.name = first.source;
@@ -628,18 +629,6 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
     }
     if (a.ldFailMortals && !ldTest(s, on, def.name, a.ldMod && (a.ldModIf ?? []).every((c) => cond(c, { s, A: u, T: on, holder: u })) ? a.ldMod : 0)) { const n = rollExpr(s, a.ldFailMortals).total; log(s, `${def.name}: ${on.name} suffers ${n} mortal wound(s)`, 'roll', u.owner); applyMortalWounds(s, on, n, def.name); }
     if (a.addWounds) for (const m of (def.bearers?.length ? def.bearers : alive(on)).filter((m) => !m.dead)) { m.profile = { ...m.profile, W: m.profile.W + a.addWounds }; m.wounds += a.addWounds; }
-    if (a.soulLink && target) {
-      const bs = def.bearers?.[0]?.source;
-      const ch = alive(target).find((m) => m.isCharacter && m.keywords.includes('INFANTRY') && !m.keywords.includes('EPIC HERO') && m.source !== bs);
-      if (bs && ch) {
-        u.soulOwn ??= u.abilities.filter((x) => x.sheet === bs && x.type === 'Datasheet');
-        const copied = target.abilities.filter((x) => x.sheet === ch.source && x.type === 'Datasheet').map((x) => ({ ...x, sheet: bs }));
-        u.abilities = [...u.abilities.filter((x) => !(x.sheet === bs && x.type === 'Datasheet')), ...copied];
-        for (const m of def.bearers ?? []) if (!m.keywords.includes('PSYKER')) m.keywords = [...m.keywords, 'PSYKER'];
-        if (!u.keywords.includes('PSYKER')) u.keywords.push('PSYKER');
-        log(s, `${def.name}: ${u.name} takes on the abilities of ${ch.name} (${copied.map((x) => x.name).join(', ') || 'none'})`, 'info', u.owner);
-      }
-    }
     if (a.falsehood && target && u.status === 'reserves') {
       const foes = boardUnits(s, other(u.owner)).flatMap(alive);
       const gap = (m: ModelState) => Math.min(99, ...foes.map((e) => baseDist(m, e)));

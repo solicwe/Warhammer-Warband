@@ -313,7 +313,9 @@
     "units": [
      "TYRANIDS"
     ],
-    "stealth": true
+    "defend": {
+     "stealthBeyond": 12
+    }
    }
   ],
   "status": "auto"
@@ -1538,7 +1540,7 @@
   "effects": [
    {
     "scope": "model",
-    "fightOnDeath": 3
+    "fightOnDeath": 2
    }
   ],
   "status": "auto"
@@ -1933,5 +1935,13 @@
   "code": true,
   "status": "auto",
   "note": "Talons of the Norn Queen: a Command phase button picks a new Singular Purpose enemy once the first is gone"
+ },
+ "Enhanced Senses": {
+  "effects": [
+   {
+    "attack": "ranged",
+    "skill": 1
+   }
+  ]
  }
 }

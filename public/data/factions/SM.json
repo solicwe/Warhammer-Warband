@@ -26,7 +26,7 @@
     },
     {
       "name": "The Deathwing",
-      "text": "If your Chapter is Dark Angels, the following ADEPTUS ASTARTES units gain the DEATHWING keyword:\n• TERMINATOR units\n• BLADEGUARD ANCIENT, BLADEGUARD VETERAN SQUAD, STERNGUARD VETERAN SQUAD, and VANGUARD VETERAN SQUAD WITH JUMP PACKS units\n• LAND RAIDER, LAND RAIDER CRUSADER, LAND RAIDER REDEEMER, REPULSOR, and REPULSOR EXECUTIONER units\n• DREADNOUGHT units"
+      "text": "If your Chapter is Dark Angels, the following ADEPTUS ASTARTES units gain the DEATHWING keyword:\n• TERMINATOR units (excluding DEATHWATCH TERMINATOR SQUAD)\n• BLADEGUARD ANCIENT, BLADEGUARD VETERAN SQUAD, STERNGUARD VETERAN SQUAD, and VANGUARD VETERAN SQUAD WITH JUMP PACKS units\n• LAND RAIDER, LAND RAIDER CRUSADER, LAND RAIDER REDEEMER, REPULSOR, and REPULSOR EXECUTIONER units\n• DREADNOUGHT units"
     },
     {
       "name": "The Ravenwing",
@@ -1382,7 +1382,7 @@
       "rules": [
         {
           "name": "Masters of Shadow",
-          "text": "- Friendly ADEPTUS ASTARTES units have Stealth.\n- Friendly PHOBOS/SCOUT SQUAD units have -3\" detection range.\n- Friendly AETHON SHAAN units have the following ability: Unparalleled Tactician (Once per battle round, per army): When you use the Into Darkness stratagem, that use is -1 CP."
+          "text": "In your opponent's Shooting phase, when an enemy unit is selected to shoot, friendly ADEPTUS ASTARTES units more than 12\" from that enemy unit have Stealth until that unit has shot.\nFriendly PHOBOS/SCOUT SQUAD units have -3\" detection range.\nFriendly AETHON SHAAN units have the following ability:\nUnparalleled Tactician: (Once per battle round, per army) When you use the Into Darkness stratagem, that use is -1CP.\nRestrictions: Your army can include RAVEN GUARD units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter."
         }
       ],
       "enhancements": [
@@ -1584,7 +1584,7 @@
       "rules": [
         {
           "name": "Legacy of the Angel",
-          "text": "Friendly BLOOD ANGELS CHARACTER units' attacks can re-roll hit rolls of 1 and wound rolls of 1."
+          "text": "Friendly ADEPTUS ASTARTES CHARACTER units' attacks can re-roll hit rolls of 1 and wound rolls of 1."
         }
       ],
       "enhancements": [
@@ -1902,7 +1902,7 @@
       "rules": [
         {
           "name": "Mission Tactics and Deathwatch Allies",
-          "text": "MISSION TACTICS\n- Furor Tactics: While the devastator doctrine is active for a friendly KILL TEAM unit, that unit's attacks have [SUSTAINED HITS 1].\n- Malleus Tactics: While the tactical doctrine is active for a friendly KILL TEAM unit, that unit's attacks have [LETHAL HITS].\n- Purgatus Tactics: While the assault doctrine is active for a friendly KILL TEAM unit, that unit's attacks that target a unit within 9\" have [PRECISION].\n\nDEATHWATCH ALLIES\n- Your army can include DEATHWATCH units with a combined points value of up to 500 points, even if it includes units from another Chapter (this ignores the Space Marine Chapters rule).\n- DEATHWATCH models cannot be your WARLORD.\n- KILL TEAM units can only be given Enhancements from this detachment."
+          "text": "MISSION TACTICS\n- Furor Tactics: While the devastator doctrine is active for a friendly KILL TEAM unit, that unit's attacks have [SUSTAINED HITS 1].\n- Malleus Tactics: While the tactical doctrine is active for a friendly KILL TEAM unit, that unit's attacks have [LETHAL HITS].\n- Purgatus Tactics: While the assault doctrine is active for a friendly KILL TEAM unit, that unit's attacks that target a unit within 9\" have [PRECISION].\n\nDEATHWATCH ALLIES\nYou can include up to one DEATHWATCH KILL TEAM unit and up to one DEATHWATCH CHARACTER unit in your army, even though they do not have the same Chapter faction keyword as other units in your army.\nWhen mustering your army, unless otherwise stated, you cannot select a DEATHWATCH model to be your WARLORD. In addition DEATHWATCH units can only contain enhancements taken from this detachment.\nThis is an exception to the Space Marine Chapters army rule, as well as to the specific Chapter restrictions listed in detachments."
         }
       ],
       "enhancements": [
@@ -2469,7 +2469,7 @@
           "name": "Wolf-Touched",
           "pts": 25,
           "upgrade": false,
-          "text": "ADEPTUS ASTARTES model only. This unit has:\n- The WULFEN keyword.\n- +2\" M.\nThis model can be attached to a WULFEN or WULFEN WITH STORM SHIELDS unit."
+          "text": "ADEPTUS ASTARTES INFANTRY model only. This model has:\n• The WULFEN keyword.\n• +2\" M."
         }
       ],
       "stratagems": [
@@ -3881,7 +3881,8 @@
         "PSYKER",
         "EXPLOSIVES",
         "TACTICUS",
-        "CHIEF LIBRARIAN TIGURIUS"
+        "CHIEF LIBRARIAN TIGURIUS",
+        "IMPERIUM"
       ],
       "factionKeywords": [
         "ADEPTUS ASTARTES",
@@ -5000,7 +5001,8 @@
         "EXPLOSIVES",
         "TACTICUS",
         "SUPPORT",
-        "KAIUS KONORIUS"
+        "KAIUS KONORIUS",
+        "IMPERIUM"
       ],
       "factionKeywords": [
         "ADEPTUS ASTARTES",
@@ -9109,7 +9111,8 @@
               "D": "1",
               "abilities": [
                 "rapid fire 2",
-                "twin-linked"
+                "twin-linked",
+                "assault"
               ]
             }
           ]
@@ -14669,7 +14672,7 @@
               "name": "Twin Bolt Rifle",
               "range": 24,
               "A": "2",
-              "skill": 2,
+              "skill": 3,
               "S": 5,
               "AP": -1,
               "D": "1",
@@ -15283,7 +15286,6 @@
               "AP": -1,
               "D": "1",
               "abilities": [
-                "close-quarters",
                 "twin-linked"
               ]
             }
@@ -17768,7 +17770,7 @@
               "skill": 3,
               "S": 10,
               "AP": -3,
-              "D": "D3+3",
+              "D": "D3+2",
               "abilities": [
                 "melta 3"
               ]
@@ -23774,7 +23776,8 @@
       "leads": [
         "Deathwing Knights",
         "Deathwing Terminator Squad",
-        "Terminator Squad"
+        "Terminator Squad",
+        "Terminator Assault Squad"
       ],
       "isSupport": false,
       "points": [
@@ -25087,7 +25090,7 @@
           "M": 8,
           "T": 10,
           "Sv": 2,
-          "InSv": 3,
+          "InSv": 4,
           "W": 16,
           "Ld": 5,
           "OC": 4,
@@ -25199,12 +25202,12 @@
         {
           "name": "Primarch of the First Legion",
           "type": "Datasheet",
-          "text": "At the start of your Command phase, select two of the following abilities. Until the start of your next Command phase, this model has those abilities:\n- Martial Exemplar (Aura): While a friendly DARK ANGELS unit is within 6\" of this model, that unit's attacks can re-roll hit rolls of 1 and wound rolls of 1.\n- No Hiding From the Watchers (Aura): While a friendly DARK ANGELS unit is within 6\" of this model, that unit has Feel No Pain 5+ against psychic attacks and mortal wounds.\n- Fealty to the Lion: In your Movement phase, you can remove this model from the battlefield and set it up again anywhere on the battlefield that is more than 9\" horizontally away from all enemy models."
+          "text": "At the start of your Command phase, select two of the following abilities. Until the start of your next Command phase, this model has those abilities:\n- Martial Exemplar (Aura): While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, that unit's attacks can re-roll hit rolls of 1 and wound rolls of 1.\n- No Hiding From the Watchers (Aura): While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, that unit has Feel No Pain 5+ against psychic attacks and mortal wounds.\n- Fealty to the Lion: In your Movement phase, you can remove this model from the battlefield and set it up again anywhere on the battlefield that is more than 9\" horizontally away from all enemy models."
         },
         {
           "name": "The Emperor's Shield",
           "type": "Datasheet",
-          "text": "Each time an attack is allocated to this model, if the Strength characteristic of that attack is greater than the Toughness characteristic of this model, subtract 1 from the Wound roll."
+          "text": "Attacks that target this unit with a S greater than this unit's T have -1 to wound rolls.\n(Once per battle, per army) When attacks are allocated to this model, you can use this ability. If you do, this model has 3+ InSv."
         },
         {
           "name": "Dark Angels Bodyguard",
@@ -25215,11 +25218,6 @@
           "name": "Master Strategist",
           "type": "Datasheet",
           "text": "In your Command phase, you can select one combat doctrine. That combat doctrine is active for this unit in addition to any other combat doctrine until the start of your next Command phase."
-        },
-        {
-          "name": "The Watchers",
-          "type": "Datasheet",
-          "text": "This model has Feel No Pain 4+ against psychic attacks and mortal wounds."
         }
       ],
       "leads": [],
@@ -26174,7 +26172,7 @@
         {
           "name": "Icon of Old Caliban (Aura)",
           "type": "Datasheet",
-          "text": "While a friendly DARK ANGELS unit is within 6\" of this unit, that unit has Stealth."
+          "text": "While a friendly ADEPTUS ASTARTES unit is within 6\" of this unit, that unit has Stealth."
         }
       ],
       "leads": [],
@@ -27173,7 +27171,7 @@
         {
           "name": "Hunting Hounds",
           "type": "Datasheet",
-          "text": "While this unit is within 6\" of one or more SPACE WOLVES CHARACTER models (excluding WULFEN models), if this unit is not Battle-shocked, models in it have an Objective Control characteristic of 1"
+          "text": "While this unit is within 6\" of one or more ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models), if this unit is not Battle-shocked, models in it have an Objective Control characteristic of 1"
         }
       ],
       "leads": [],
@@ -27560,17 +27558,17 @@
         {
           "name": "Iron Priest",
           "type": "Datasheet",
-          "text": "While this model is within 3\" of one or more friendly SPACE WOLVES VEHICLE units, this model has the Lone Operative ability"
+          "text": "While this model is within 3\" of one or more friendly ADEPTUS ASTARTES VEHICLE units, this model has the Lone Operative ability"
         },
         {
           "name": "Gift of the Iron Wolf",
           "type": "Datasheet",
-          "text": "In your Movement phase, at the start or end of this unit's move, you can select one friendly SPACE WOLVES VEHICLE model within 3\" of this model:\n- That VEHICLE model heals D3 wounds.\n- That VEHICLE model's attacks can ignore modifiers to hit rolls and wound rolls until the start of your next Movement phase."
+          "text": "In your Movement phase, at the start or end of this unit's move, you can select one friendly ADEPTUS ASTARTES VEHICLE model within 3\" of this model:\n- That VEHICLE model heals D3 wounds.\n- That VEHICLE model's attacks can ignore modifiers to hit rolls and wound rolls until the start of your next Movement phase."
         },
         {
           "name": "Judgement of the Omnissiah",
           "type": "Datasheet",
-          "text": "This model's melee attacks that target an enemy unit engaged with one or more friendly SPACE WOLVES VEHICLE units can re-roll wound rolls."
+          "text": "This model's melee attacks that target an enemy unit engaged with one or more friendly ADEPTUS ASTARTES VEHICLE units can re-roll wound rolls."
         }
       ],
       "leads": [
@@ -27919,7 +27917,7 @@
         {
           "name": "Curse of the Wulfen",
           "type": "Datasheet",
-          "text": "While this unit is within 6\" of one or more friendly SPACE WOLVES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
+          "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
         }
       ],
       "leads": [],
@@ -29039,7 +29037,7 @@
         {
           "name": "Fervour of the Ancients (Aura)",
           "type": "Datasheet",
-          "text": "While a friendly SPACE WOLVES unit is within 6\" of this model, add 1 to Advance and Charge rolls made for that unit."
+          "text": "While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, add 1 to Advance and Charge rolls made for that unit."
         }
       ],
       "leads": [],
@@ -29487,7 +29485,7 @@
         {
           "name": "Hunting Hounds",
           "type": "Datasheet",
-          "text": "While this unit is within 6\" of one or more friendly SPACE WOLVES CHARACTER models (excluding WULFEN models), if this unit is not Battle-shocked, HUNTING WOLVES models in it have an Objective Control characteristic of 1"
+          "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models), if this unit is not Battle-shocked, HUNTING WOLVES models in it have an Objective Control characteristic of 1"
         }
       ],
       "leads": [],
@@ -30229,7 +30227,7 @@
               "range": "Melee",
               "A": "4",
               "skill": 3,
-              "S": 4,
+              "S": 5,
               "AP": -1,
               "D": "1",
               "abilities": []
@@ -30506,7 +30504,7 @@
         {
           "name": "Curse of the Wulfen",
           "type": "Datasheet",
-          "text": "While this unit is within 6\" of one or more friendly SPACE WOLVES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
+          "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
         },
         {
           "name": "Death Totem",
@@ -30727,7 +30725,7 @@
         {
           "name": "Curse of the Wulfen",
           "type": "Datasheet",
-          "text": "While this unit is within 6\" of one or more friendly SPACE WOLVES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
+          "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
         }
       ],
       "leads": [],
@@ -30892,7 +30890,7 @@
         {
           "name": "Curse of the Wulfen",
           "type": "Datasheet",
-          "text": "While this unit is within 6\" of one or more friendly SPACE WOLVES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
+          "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
         },
         {
           "name": "Death Totem",
@@ -31326,7 +31324,7 @@
         {
           "name": "Servitors",
           "type": "Datasheet",
-          "text": "If this unit's Chaplain Grimaldus model is ever destroyed, all of this units remaining Cenobyte Servitor models are also destroyed. While embarking within a TRANSPORT and while embarked within a TRANSPORT, each Cenobyte Servitor model in this unit takes up the space of 0 models."
+          "text": "While embarking within a TRANSPORT and while embarked within a TRANSPORT, each Cenobyte Servitor model in this unit takes up the space of 0 models."
         }
       ],
       "leads": [
@@ -33491,7 +33489,7 @@
               "range": 36,
               "A": "3",
               "skill": 3,
-              "S": 9,
+              "S": 7,
               "AP": -2,
               "D": "2",
               "abilities": [
@@ -33503,7 +33501,7 @@
               "range": 36,
               "A": "3",
               "skill": 3,
-              "S": 10,
+              "S": 8,
               "AP": -3,
               "D": "3",
               "abilities": [
@@ -33818,7 +33816,9 @@
               "S": 9,
               "AP": -3,
               "D": "D3+2",
-              "abilities": []
+              "abilities": [
+                "melta 2"
+              ]
             },
             {
               "name": "Infernus",
@@ -33841,9 +33841,7 @@
               "S": 7,
               "AP": -2,
               "D": "2",
-              "abilities": [
-                "melta 2"
-              ]
+              "abilities": []
             }
           ]
         },
@@ -35594,7 +35592,6 @@
               "AP": -1,
               "D": "1",
               "abilities": [
-                "close-quarters",
                 "twin-linked"
               ]
             }

@@ -1,1360 +1,1342 @@
 {
-  "Prioritised Efficiency": {
-    "code": true,
-    "status": "auto",
-    "note": "Hostile Acquisition / Fortify Takeover (army rule)"
-  },
-  "Ancestral Fortune": {
-    "code": true,
-    "status": "auto",
-    "note": "Once per turn, 1YP turns a failed Hit / Wound roll needing 5+ or a save needing 4+ into a 6"
-  },
-  "Rampart Crest": {
-    "gear": true,
-    "effects": [
-      {
-        "scope": "led",
-        "defend": {
-          "inv": 5
-        }
-      }
-    ]
-  },
-  "Kindred Hero": {
-    "effects": [
-      {
-        "scope": "led",
-        "abilities": [
-          "lethal hits"
-        ]
-      }
-    ]
-  },
-  "Seized Opportunity": {
-    "act": [
-      {
-        "when": "afterShooting",
-        "auto": true,
-        "if": [
-          "destroyedUnitThisPhase"
-        ],
-        "limit": "phase",
-        "per": "army",
-        "do": [
-          {
-            "on": "self",
-            "lov": -1
-          }
-        ]
-      },
-      {
-        "when": "afterFighting",
-        "auto": true,
-        "if": [
-          "destroyedUnitThisPhase"
-        ],
-        "limit": "phase",
-        "per": "army",
-        "do": [
-          {
-            "on": "self",
-            "lov": -1
-          }
-        ]
-      }
-    ]
-  },
-  "Teleport Crest": {
-    "gear": true,
-    "effects": [
-      {
-        "scope": "led",
-        "deepStrike": true
-      }
-    ]
-  },
-  "Teleport Crest@Einhyr Hearthguard": {
-    "gear": true,
-    "effects": [
-      {
-        "deepStrike": true
-      }
-    ]
-  },
-  "Exemplar of the Einhyr": {
-    "effects": [
-      {
-        "scope": "led",
-        "advanceBonus": 1,
-        "chargeBonus": 1
-      }
-    ]
-  },
-  "Mass Driver Accelerators": {
-    "act": {
-      "when": "endOfCharge",
-      "auto": true,
-      "limit": "phase",
-      "target": {
-        "side": "enemy",
-        "engaged": true,
-        "closest": true
-      },
-      "roll": "D6",
-      "table": [
-        {
-          "min": 2,
-          "max": 5,
-          "do": [
-            {
-              "on": "target",
-              "mortals": "D3"
-            }
-          ]
-        },
-        {
-          "min": 6,
-          "do": [
-            {
-              "on": "target",
-              "mortals": "D3+3"
-            }
-          ]
-        }
-      ]
+ "Prioritised Efficiency": {
+  "code": true,
+  "status": "auto",
+  "note": "Hostile Acquisition / Fortify Takeover (army rule)"
+ },
+ "Ancestral Fortune": {
+  "code": true,
+  "status": "auto",
+  "note": "Once per turn, 1YP turns a failed Hit / Wound roll needing 5+ or a save needing 4+ into a 6"
+ },
+ "Rampart Crest": {
+  "gear": true,
+  "effects": [
+   {
+    "scope": "led",
+    "defend": {
+     "inv": 5
     }
-  },
-  "Weavefield Crest": {
-    "gear": true,
-    "effects": [
-      {
-        "scope": "model",
-        "defend": {
-          "inv": 4
-        }
-      }
+   }
+  ]
+ },
+ "Kindred Hero": {
+  "effects": [
+   {
+    "scope": "led",
+    "abilities": [
+     "lethal hits"
     ]
-  },
-  "Weavefield Crest@Hearthkyn Warriors": {
-    "gear": true,
-    "effects": [
-      {
-        "defend": {
-          "inv": 5
-        }
-      }
-    ]
-  },
-  "Weavefield Crest@Einhyr Hearthguard": {
-    "gear": true,
-    "effects": [
-      {
-        "defend": {
-          "inv": 5
-        }
-      }
-    ]
-  },
-  "Fortify (Psychic)": {
-    "effects": [
-      {
-        "scope": "led",
-        "defend": {
-          "fnp": 5
-        }
-      }
-    ]
-  },
-  "Grimnyr’s Regard": {
-    "act": {
-      "when": "anyPhase",
-      "limit": "battle",
-      "label": "Grimnyr's Regard: a Battle-shocked LEAGUES OF VOTANN unit within 12\" recovers",
-      "botUse": "always",
-      "target": {
-        "side": "friendly",
-        "range": 12,
-        "shocked": true,
-        "units": [
-          "LEAGUES OF VOTANN"
-        ]
-      },
-      "do": [
-        {
-          "on": "target",
-          "unshock": true
-        }
-      ]
-    }
-  },
-  "Brôkhyr Guild Support": {
-    "effects": [
-      {
-        "if": [
-          "near:3:LEAGUES OF VOTANN+VEHICLE",
-          "!leaderAttached"
-        ],
-        "loneOperative": true
-      }
+   }
+  ]
+ },
+ "Seized Opportunity": {
+  "act": [
+   {
+    "when": "afterShooting",
+    "auto": true,
+    "if": [
+     "destroyedUnitThisPhase"
     ],
-    "note": "Also next to IRONKIN STEELJACKS (not checked)"
-  },
-  "Multispectral Visor": {
-    "gear": true,
-    "effects": [
-      {
-        "attack": "ranged",
-        "reroll": "wounds1"
-      }
+    "limit": "phase",
+    "per": "army",
+    "do": [
+     {
+      "on": "self",
+      "lov": -1
+     }
     ]
-  },
-  "Forgewrought Expertise": {
-    "act": {
-      "when": "movementEnd",
-      "auto": true,
-      "limit": "phase",
-      "target": {
-        "side": "friendly",
-        "range": 3,
-        "damaged": true,
-        "units": [
-          "LEAGUES OF VOTANN",
-          "VEHICLE|EXOFRAME|IRONKIN STEELJACKS"
-        ],
-        "closest": true
-      },
-      "do": [
-        {
-          "on": "target",
-          "if": [
-            "!contains:Ironkin Assistant"
-          ],
-          "heal": "D3"
-        },
-        {
-          "on": "target",
-          "if": [
-            "contains:Ironkin Assistant"
-          ],
-          "heal": "3"
-        },
-        {
-          "on": "target",
-          "if": [
-            "enh:Signature Restoration"
-          ],
-          "heal": "1"
-        }
-      ]
-    }
-  },
-  "Luck Has. Need Keeps. Toil Earns": {
-    "act": {
-      "when": "commandEnd",
-      "auto": true,
-      "if": [
-        "onControlledObjective"
-      ],
-      "do": [
-        {
-          "on": "self",
-          "secure": true
-        }
-      ]
-    }
-  },
-  "Panspectral Scanning": {
-    "effects": [
-      {
-        "attack": "ranged",
-        "reroll": "hits1"
-      }
-    ]
-  },
-  "Decisive Destruction": {
-    "effects": [
-      {
-        "attack": "ranged",
-        "if": [
-          "targetClosest"
-        ],
-        "reroll": "hits1"
-      }
-    ]
-  },
-  "Cyberstimms": {
-    "effects": [
-      {
-        "attack": "melee",
-        "if": [
-          "!fortify"
-        ],
-        "fightOnDeath": 4
-      },
-      {
-        "attack": "melee",
-        "if": [
-          "fortify"
-        ],
-        "fightOnDeath": 3
-      }
-    ]
-  },
-  "Subterranean Explosives": {
-    "act": {
-      "when": "afterShooting",
-      "auto": true,
-      "limit": "phase",
-      "target": {
-        "side": "enemy",
-        "hit": true,
-        "hitWeapon": "mole grenade launcher",
-        "units": [
-          "!MONSTER",
-          "!VEHICLE"
-        ]
-      },
-      "do": [
-        {
-          "on": "target",
-          "buff": [
-            {
-              "noSnapTarget": true
-            }
-          ],
-          "until": "nextTurnStart",
-          "mark": "Mole Grenade"
-        }
-      ]
-    }
-  },
-  "Outflanking Mag-riders": {
-    "act": {
-      "when": "opponentTurnEnd",
-      "if": [
-        "notEngaged",
-        "nearEdge:9"
-      ],
-      "label": "Outflanking Mag-riders: into Strategic Reserves",
-      "botUse": "never",
-      "do": [
-        {
-          "on": "self",
-          "reserves": true
-        }
-      ]
-    }
-  },
-  "Multiwave Comms Array": {
-    "effects": [
-      {
-        "stratCpChance": 5
-      }
+   },
+   {
+    "when": "afterFighting",
+    "auto": true,
+    "if": [
+     "destroyedUnitThisPhase"
     ],
-    "gear": true
-  },
-  "Panspectral Scanner": {
-    "gear": true,
-    "effects": [
-      {
-        "attack": "ranged",
-        "reroll": "hits1"
-      }
+    "limit": "phase",
+    "per": "army",
+    "do": [
+     {
+      "on": "self",
+      "lov": -1
+     }
     ]
-  },
-  "Rollbar Searchlight": {
-    "gear": true,
-    "effects": [
+   }
+  ]
+ },
+ "Teleport Crest": {
+  "gear": true,
+  "effects": [
+   {
+    "scope": "led",
+    "deepStrike": true
+   }
+  ]
+ },
+ "Teleport Crest@Einhyr Hearthguard": {
+  "gear": true,
+  "effects": [
+   {
+    "deepStrike": true
+   }
+  ]
+ },
+ "Exemplar of the Einhyr": {
+  "effects": [
+   {
+    "scope": "led",
+    "advanceBonus": 1,
+    "chargeBonus": 1
+   }
+  ]
+ },
+ "Mass Driver Accelerators": {
+  "act": {
+   "when": "endOfCharge",
+   "auto": true,
+   "limit": "phase",
+   "target": {
+    "side": "enemy",
+    "engaged": true,
+    "closest": true
+   },
+   "roll": "D6",
+   "table": [
+    {
+     "min": 2,
+     "max": 5,
+     "do": [
       {
-        "attack": "ranged",
-        "ignoreHitMods": true
+       "on": "target",
+       "mortals": "D3"
       }
-    ]
-  },
-  "Blistering Advance": {
-    "effects": [
-      {
-        "disembarkAfterAdvance": true
-      }
-    ],
-    "note": "The shock disembark move is not applied"
-  },
-  "Breaching Fire": {
-    "act": {
-      "when": "afterShooting",
-      "auto": true,
-      "limit": "phase",
-      "target": {
-        "side": "enemy",
-        "hit": true
-      },
-      "do": [
-        {
-          "on": "target",
-          "incoming": {
-            "noCover": true
-          },
-          "until": "nextTurnStart",
-          "mark": "Breaching Fire"
-        }
-      ]
-    }
-  },
-  "Conversion": {
-    "effects": [
-      {
-        "if": [
-          "!targetWithin:12",
-          "weaponHas:conversion"
-        ],
-        "critHitOn": 4
-      }
-    ],
-    "note": "Weapons with [CONVERSION]"
-  },
-  "MultiCOG Targeting": {
-    "effects": [
-      {
-        "attack": "ranged",
-        "ignoreHitMods": true
-      }
-    ]
-  },
-  "One Shot": {
-    "code": true,
-    "status": "auto",
-    "note": "[ONE SHOT] weapons fire once per battle"
-  },
-  "Pragmatic Hunters": {
-    "act": {
-      "when": "enemyMovedNear",
-      "range": 8,
-      "limit": "phase",
-      "if": [
-        "unengaged"
-      ],
-      "do": [
-        {
-          "on": "self",
-          "move": "D6"
-        }
-      ]
-    }
-  },
-  "Grudge-fuelled Fortitude": {
-    "act": {
-      "when": "onDeath",
-      "auto": true,
-      "modelDeath": true,
-      "limit": "battle",
-      "do": [
-        {
-          "on": "self",
-          "bearerOnly": true,
-          "reviveLater": {
-            "on": 2,
-            "wounds": 99
-          }
-        }
-      ]
-    }
-  },
-  "Unhinged Vengeance": {
-    "act": {
-      "when": "shotByEnemy",
-      "if": [
-        "notEngaged"
-      ],
-      "limit": "phase",
-      "label": "Unhinged Vengeance: surge move of up to D6+2\"",
-      "do": [
-        {
-          "on": "self",
-          "surge": "D6+2"
-        }
-      ]
+     ]
     },
-    "note": "Offered after the unit is shot (check it lost wounds)"
-  },
-  "Computational Mastermind": {
-    "act": [
+    {
+     "min": 6,
+     "do": [
       {
-        "when": "commandEnd",
-        "auto": true,
-        "if": [
-          "onControlledObjective"
-        ],
-        "limit": "phase",
-        "do": [
-          {
-            "on": "self",
-            "lov": -1
-          }
-        ]
+       "on": "target",
+       "mortals": "D3+3"
       }
-    ],
-    "note": "Always gains 1YP (spending instead is not offered)"
-  },
-  "Predictive Guidance": {
-    "effects": [
-      {
-        "stratDiscount": {
-          "ids": [
-            "fire-overwatch",
-            "heroic-intervention"
-          ],
-          "cp": 1,
-          "limit": "round"
-        }
-      }
-    ]
-  },
-  "Science Guild Support": {
-    "effects": [
-      {
-        "if": [
-          "near:3:LEAGUES OF VOTANN+INFANTRY"
-        ],
-        "loneOperative": true
-      }
-    ]
-  },
-  "Resource Transmutation": {
-    "act": {
-      "when": "selectedToShoot",
-      "if": [
-        "yp"
-      ],
-      "limit": "turn",
-      "per": "army",
-      "label": "Resource Transmutation: spend 1YP, [SUSTAINED HITS 1] this phase",
-      "botUse": "valuable",
-      "do": [
-        {
-          "on": "self",
-          "lov": 1
-        },
-        {
-          "on": "self",
-          "bearerOnly": true,
-          "buff": [
-            {
-              "attack": "ranged",
-              "abilities": [
-                "sustained hits 1"
-              ]
-            }
-          ],
-          "until": "phase"
-        }
-      ]
-    },
-    "note": "Gaining 2YP after destroying a unit is not applied"
-  },
-  "Overcharge": {
-    "code": true,
-    "status": "auto",
-    "note": "Subtract 2 from its Hazardous test results"
-  },
-  "Purge Response": {
-    "effects": [
-      {
-        "if": [
-          "!fortify"
-        ],
-        "overwatchHitOn": 5
-      },
-      {
-        "if": [
-          "fortify"
-        ],
-        "overwatchHitOn": 4
-      }
-    ]
-  },
-  "Preymark Crest": {
-    "gear": true,
-    "effects": [
-      {
-        "if": [
-          "targetInRangeOfObjective"
-        ],
-        "abilities": [
-          "precision"
-        ]
-      }
-    ],
-    "note": "[PRECISION] on every attack (the card: on Critical Wounds)"
-  },
-  "Merciless Eradication": {
-    "effects": [
-      {
-        "forceDesperate": true
-      },
-      {
-        "if": [
-          "targetBattleShocked"
-        ],
-        "desperateMinus": 1
-      }
-    ]
-  },
-  "Destabilising Quakes": {
-    "act": {
-      "when": "afterShooting",
-      "auto": true,
-      "limit": "phase",
-      "target": {
-        "side": "enemy",
-        "hit": true,
-        "hitWeapon": "tremor shells"
-      },
-      "do": [
-        {
-          "on": "target",
-          "shock": -1
-        }
-      ]
+     ]
     }
-  },
-  "Geomantic Hunters": {
-    "act": {
-      "when": "selectedToShoot",
-      "limit": "battle",
-      "battleUses": 2,
-      "label": "Geomantic Hunters: re-roll Wound rolls with breacher ordnance",
-      "botUse": "valuable",
-      "do": [
-        {
-          "on": "self",
-          "buff": [
-            {
-              "weapon": "breacher ordnance",
-              "reroll": "wounds"
-            }
-          ],
-          "until": "phase"
-        }
-      ]
-    }
-  },
-  "Opportunistic Manoeuvre": {
-    "act": {
-      "when": "afterShootingButton",
-      "if": [
-        "notEngaged"
-      ],
-      "label": "Opportunistic Manoeuvre: Normal move of up to D6\" (no charge)",
-      "botUse": "never",
-      "do": [
-        {
-          "on": "self",
-          "move": "D6",
-          "noCharge": true
-        }
-      ]
-    }
-  },
-  "Smoke Launcher": {
-    "gear": true,
-    "effects": [
-      {
-        "addKeywords": [
-          "SMOKE"
-        ]
-      }
-    ]
-  },
-  "Scanner Uplinks": {
-    "act": {
-      "when": "afterShooting",
-      "auto": true,
-      "limit": "phase",
-      "target": {
-        "side": "enemy",
-        "hit": true,
-        "units": [
-          "!MONSTER",
-          "!VEHICLE"
-        ]
-      },
-      "do": [
-        {
-          "on": "target",
-          "buff": [
-            {
-              "hit": -1
-            }
-          ],
-          "until": "nextTurnStart",
-          "mark": "suppressed"
-        }
-      ]
-    }
-  },
-  "Break the Foe": {
-    "effects": [
-      {
-        "attack": "melee",
-        "abilities": [
-          "sustained hits 1"
-        ]
-      }
-    ]
-  },
-  "Relentless Avalanche": {
-    "effects": [
-      {
-        "stratDiscount": {
-          "ids": [
-            "heroic-intervention"
-          ],
-          "cp": 1
-        },
-        "stratRepeat": {
-          "ids": [
-            "heroic-intervention"
-          ],
-          "limit": "phase"
-        }
-      }
-    ]
-  },
-  "Bastion Shield": {
-    "effects": [
-      {
-        "if": [
-          "targetWithin:12"
-        ],
-        "defend": {
-          "vs": "ranged",
-          "ap": 1
-        }
-      }
-    ],
-    "note": "Spending 1YP for 18\" is not offered"
-  },
-  "Quake Multigenerator": {
-    "act": {
-      "when": "afterShooting",
-      "auto": true,
-      "ask": true,
-      "limit": "phase",
-      "target": {
-        "side": "enemy",
-        "hit": true,
-        "units": [
-          "!TITANIC"
-        ]
-      },
-      "do": [
-        {
-          "on": "target",
-          "buff": [
-            {
-              "hit": -1
-            }
-          ],
-          "until": "nextTurnStart",
-          "mark": "suppressed"
-        }
-      ]
-    }
-  },
-  "Ironskein": {
-    "effects": [
-      {
-        "scope": "model",
-        "statW": 2
-      }
-    ]
-  },
-  "High Kâhl": {
-    "effects": [
-      {
-        "attack": "melee",
-        "fightOnDeath": 4
-      }
-    ]
-  },
-  "Oathbound Speculator": {
-    "effects": [
-      {
-        "reroll": "wounds1"
-      }
-    ],
-    "act": [
-      {
-        "when": "selectedToShoot",
-        "if": [
-          "yp:3"
-        ],
-        "limit": "phase",
-        "label": "Oathbound Speculator: spend 3YP, +1 to Wound this phase",
-        "botUse": "valuable",
-        "do": [
-          {
-            "on": "self",
-            "lov": 3
-          },
-          {
-            "on": "self",
-            "buff": [
-              {
-                "wound": 1
-              }
-            ],
-            "until": "phase"
-          }
-        ]
-      },
-      {
-        "when": "selectedToFight",
-        "if": [
-          "yp:3"
-        ],
-        "limit": "phase",
-        "label": "Oathbound Speculator: spend 3YP, +1 to Wound this phase",
-        "botUse": "valuable",
-        "do": [
-          {
-            "on": "self",
-            "lov": 3
-          },
-          {
-            "on": "self",
-            "buff": [
-              {
-                "wound": 1
-              }
-            ],
-            "until": "phase"
-          }
-        ]
-      }
-    ]
-  },
-  "Dead Reckoning": {
-    "code": true,
-    "status": "auto",
-    "note": "End of a turn with no YP spent: +1YP"
-  },
-  "Iron Ambassador": {
-    "act": {
-      "when": "selectedToShoot",
-      "if": [
-        "yp:3"
-      ],
-      "limit": "battle",
-      "label": "Iron Ambassador: spend 3YP, +3 Damage for the bearer's ranged weapons",
-      "botUse": "valuable",
-      "do": [
-        {
-          "on": "self",
-          "lov": 3
-        },
-        {
-          "on": "self",
-          "bearerOnly": true,
-          "buff": [
-            {
-              "attack": "ranged",
-              "damage": 3
-            }
-          ],
-          "until": "phase"
-        }
-      ]
-    },
-    "note": "Always 3YP (the card: up to 3)"
-  },
-  "Ancestral Crest": {
-    "effects": [
-      {
-        "stratDiscount": {
-          "ids": [
-            "command-reroll"
-          ],
-          "cp": 1,
-          "limit": "turn",
-          "yp": 1
-        }
-      }
-    ]
-  },
-  "Eye for Weakness": {
-    "effects": [
-      {
-        "if": [
-          "targetMarked:assailed"
-        ],
-        "wound": 1
-      }
-    ]
-  },
-  "Writ of Acquisition": {
-    "act": {
-      "when": "afterShooting",
-      "auto": true,
-      "limit": "phase",
-      "target": {
-        "side": "enemy",
-        "hit": true,
-        "each": true,
-        "count": 3
-      },
-      "do": [
-        {
-          "on": "self",
-          "if": [
-            "targetMarked:assailed"
-          ],
-          "lov": -1
-        }
-      ]
-    }
-  },
-  "Surgical Saboteur": {
-    "act": {
-      "when": "afterShooting",
-      "auto": true,
-      "limit": "phase",
-      "target": {
-        "side": "enemy",
-        "hit": true,
-        "units": [
-          "MONSTER|VEHICLE"
-        ],
-        "closest": true
-      },
-      "do": [
-        {
-          "on": "target",
-          "buff": [
-            {
-              "move": -2,
-              "chargeBonus": -2
-            }
-          ],
-          "until": "nextTurnStart",
-          "mark": "pinned"
-        }
-      ]
-    }
-  },
-  "Nomad Strategist": {
-    "code": true,
-    "status": "auto",
-    "note": "End of the opponent's Fight phase: threatened HERNKYN units go into Strategic Reserves (1 + 1 per 2YP)"
-  },
-  "Dêlvwerke Navigator": {
-    "code": true,
-    "status": "auto",
-    "note": "Start of your Movement phase: a CTHONIAN BESERKS model returns (one more for 2YP)"
-  },
-  "Multiwave System Jammer": {
-    "act": {
-      "when": "movement",
-      "limit": "battle",
-      "target": {
-        "side": "friendly",
-        "inReserves": true,
-        "units": [
-          "CTHONIAN"
-        ]
-      },
-      "label": "A CTHONIAN unit in Reserves can arrive as if a round later",
-      "do": [
-        {
-          "on": "target",
-          "earlyArrival": true
-        }
-      ]
-    }
-  },
-  "Quake Supervisor": {
-    "effects": [
-      {
-        "if": [
-          "near:3:LEAGUES OF VOTANN+ARTILLERY"
-        ],
-        "loneOperative": true
-      },
-      {
-        "scope": "aura",
-        "range": 3,
-        "units": [
-          "LEAGUES OF VOTANN",
-          "ARTILLERY"
-        ],
-        "attack": "ranged",
-        "hit": 1
-      }
-    ],
-    "note": "+1 to Hit for any target (the card: targets visible to the bearer)"
-  },
-  "Piledriver": {
-    "act": {
-      "when": "selectedToFight",
-      "if": [
-        "yp:2"
-      ],
-      "limit": "phase",
-      "label": "Piledriver: spend 2YP, +2 Damage for the bearer's melee weapons",
-      "botUse": "valuable",
-      "do": [
-        {
-          "on": "self",
-          "lov": 2
-        },
-        {
-          "on": "self",
-          "bearerOnly": true,
-          "buff": [
-            {
-              "attack": "melee",
-              "damage": 2
-            }
-          ],
-          "until": "phase"
-        }
-      ]
-    },
-    "note": "Always 2YP (the card: up to 2)"
-  },
-  "Tactical Alchemy": {
-    "act": {
-      "when": "command",
-      "if": [
-        "yp",
-        "onControlledObjective",
-        "!whollyInOwnDz"
-      ],
-      "limit": "phase",
-      "label": "Tactical Alchemy: spend 1YP, 4+ for 1CP",
-      "botUse": "always",
-      "do": [
-        {
-          "on": "self",
-          "lov": 1
-        }
-      ],
-      "roll": "D6",
-      "table": [
-        {
-          "min": 4,
-          "do": [
-            {
-              "cp": 1
-            }
-          ]
-        }
-      ]
-    }
-  },
-  "Trivärg Cyber Implant": {
-    "effects": [
-      {
-        "attack": "ranged",
-        "if": [
-          "disembarkedThisTurn"
-        ],
-        "abilities": [
-          "sustained hits 2"
-        ]
-      }
-    ],
-    "act": {
-      "when": "selectedToShoot",
-      "if": [
-        "yp:2",
-        "!disembarkedThisTurn"
-      ],
-      "limit": "phase",
-      "label": "Trivärg Cyber Implant: spend 2YP, [SUSTAINED HITS 2] this phase",
-      "botUse": "valuable",
-      "do": [
-        {
-          "on": "self",
-          "lov": 2
-        },
-        {
-          "on": "self",
-          "buff": [
-            {
-              "attack": "ranged",
-              "abilities": [
-                "sustained hits 2"
-              ]
-            }
-          ],
-          "until": "phase"
-        }
-      ]
-    }
-  },
-  "Precursive Judgement": {
-    "effects": [
-      {
-        "if": [
-          "near:6:LEAGUES OF VOTANN+TRANSPORT"
-        ],
-        "overwatchHitOn": 5,
-        "stratDiscount": {
-          "ids": [
-            "fire-overwatch"
-          ],
-          "cp": 9
-        },
-        "stratRepeat": {
-          "ids": [
-            "fire-overwatch"
-          ],
-          "limit": "phase"
-        }
-      }
-    ]
-  },
-  "Signature Restoration": {
-    "code": true,
-    "status": "auto",
-    "note": "Forgewrought Expertise repairs 1 more wound"
-  },
-  "Fârstrydr Node": {
-    "effects": [
-      {
-        "deepStrike": true
-      }
-    ]
-  },
-  "Calculated Tenacity": {
-    "effects": [
-      {
-        "scope": "led",
-        "oc": 1
-      }
-    ]
-  },
-  "Mantle of Elders": {
-    "code": true,
-    "status": "auto",
-    "note": "After Optimal Application is paid: a D6, on 2+ the YP comes back"
-  },
-  "Graviton Vault": {
-    "act": [
-      {
-        "when": "afterShooting",
-        "auto": true,
-        "limit": "phase",
-        "target": {
-          "side": "enemy",
-          "hit": true,
-          "units": [
-            "MONSTER|VEHICLE"
-          ],
-          "closest": true
-        },
-        "do": [
-          {
-            "on": "target",
-            "buff": [
-              {
-                "hit": -1
-              }
-            ],
-            "until": "nextTurnStart",
-            "mark": "suppressed"
-          }
-        ]
-      },
-      {
-        "when": "afterFighting",
-        "auto": true,
-        "limit": "phase",
-        "target": {
-          "side": "enemy",
-          "hit": true,
-          "units": [
-            "MONSTER|VEHICLE"
-          ],
-          "closest": true
-        },
-        "do": [
-          {
-            "on": "target",
-            "buff": [
-              {
-                "hit": -1
-              }
-            ],
-            "until": "nextTurnStart",
-            "mark": "suppressed"
-          }
-        ]
-      }
-    ]
-  },
-  "Mercenary Prospector": {
-    "code": true,
-    "status": "auto",
-    "note": "+2YP each time the bearer's unit destroys an enemy unit"
-  },
-  "Metaphysical Brokerage": {
-    "code": true,
-    "status": "auto",
-    "note": "End of your turn: YP gained that turn is topped up to 3"
-  },
-  "Etacarn SB9 Targeting Implant": {
-    "effects": [
-      {
-        "reroll": "hits1"
-      }
-    ],
-    "act": [
-      {
-        "when": "selectedToShoot",
-        "if": [
-          "yp:3"
-        ],
-        "limit": "phase",
-        "label": "Etacarn SB9: spend 3YP, [SUSTAINED HITS 1] this phase",
-        "botUse": "valuable",
-        "do": [
-          {
-            "on": "self",
-            "lov": 3
-          },
-          {
-            "on": "self",
-            "buff": [
-              {
-                "abilities": [
-                  "sustained hits 1"
-                ]
-              }
-            ],
-            "until": "phase"
-          }
-        ]
-      },
-      {
-        "when": "selectedToFight",
-        "if": [
-          "yp:3"
-        ],
-        "limit": "phase",
-        "label": "Etacarn SB9: spend 3YP, [SUSTAINED HITS 1] this phase",
-        "botUse": "valuable",
-        "do": [
-          {
-            "on": "self",
-            "lov": 3
-          },
-          {
-            "on": "self",
-            "buff": [
-              {
-                "abilities": [
-                  "sustained hits 1"
-                ]
-              }
-            ],
-            "until": "phase"
-          }
-        ]
-      }
-    ]
-  },
-  "Asset Manipulator": {
-    "act": {
-      "when": "anyCommand",
-      "if": [
-        "yp:3"
-      ],
-      "limit": "turn",
-      "label": "Asset Manipulator: spend 3YP, -1 OC for enemy units within 3\"",
-      "botUse": "never",
-      "do": [
-        {
-          "on": "self",
-          "lov": 3
-        },
-        {
-          "on": "self",
-          "buff": [
-            {
-              "scope": "enemyAura",
-              "range": 3,
-              "oc": -1
-            }
-          ],
-          "until": "turn"
-        }
-      ]
-    }
-  },
-  "Saturation Rounds": {
-    "effects": [
-      {
-        "attack": "ranged",
-        "abilities": [
-          "ignores cover"
-        ]
-      }
-    ]
-  },
-  "Optimised Attack Lines": {
-    "effects": [
-      {
-        "mobile": true
-      }
-    ]
-  },
-  "Pan-Spectral Lockons": {
-    "act": {
-      "when": "shooting",
-      "limit": "phase",
-      "label": "Pan-Spectral Lockons: an enemy unit within 12\" is spotted (+3\" detection range)",
-      "botUse": "always",
-      "target": {
-        "side": "enemy",
-        "range": 12,
-        "visible": true
-      },
-      "do": [
-        {
-          "on": "target",
-          "buff": [
-            {
-              "detection": 3
-            }
-          ],
-          "until": "turn",
-          "mark": "spotted"
-        }
-      ]
-    }
-  },
-  "Shroudwërke Talismans": {
-    "effects": [
-      {
-        "detection": -3
-      }
-    ]
-  },
-  "High Kâhl@Hearthguard Covenant": {
-    "effects": [
-      {
-        "fightOnDeath": 4
-      }
-    ]
-  },
-  "Ironskein@Hearthguard Covenant": {
-    "effects": [
-      {
-        "scope": "model",
-        "statW": 2
-      }
-    ]
+   ]
   }
+ },
+ "Weavefield Crest": {
+  "gear": true,
+  "effects": [
+   {
+    "scope": "model",
+    "defend": {
+     "inv": 4
+    }
+   }
+  ]
+ },
+ "Weavefield Crest@Hearthkyn Warriors": {
+  "gear": true,
+  "effects": [
+   {
+    "defend": {
+     "inv": 5
+    }
+   }
+  ]
+ },
+ "Weavefield Crest@Einhyr Hearthguard": {
+  "gear": true,
+  "effects": [
+   {
+    "defend": {
+     "inv": 5
+    }
+   }
+  ]
+ },
+ "Fortify (Psychic)": {
+  "effects": [
+   {
+    "scope": "led",
+    "defend": {
+     "fnp": 5
+    }
+   }
+  ]
+ },
+ "Grimnyr’s Regard": {
+  "act": {
+   "when": "anyPhase",
+   "limit": "battle",
+   "label": "Grimnyr's Regard: a Battle-shocked LEAGUES OF VOTANN unit within 12\" recovers",
+   "botUse": "always",
+   "target": {
+    "side": "friendly",
+    "range": 12,
+    "shocked": true,
+    "units": [
+     "LEAGUES OF VOTANN"
+    ]
+   },
+   "do": [
+    {
+     "on": "target",
+     "unshock": true
+    }
+   ]
+  }
+ },
+ "Brôkhyr Guild Support": {
+  "effects": [
+   {
+    "if": [
+     "near:3:LEAGUES OF VOTANN+VEHICLE",
+     "!leaderAttached"
+    ],
+    "loneOperative": true
+   }
+  ],
+  "note": "Also next to IRONKIN STEELJACKS (not checked)"
+ },
+ "Multispectral Visor": {
+  "gear": true,
+  "effects": [
+   {
+    "attack": "ranged",
+    "reroll": "wounds1"
+   }
+  ]
+ },
+ "Forgewrought Expertise": {
+  "act": {
+   "when": "movementEnd",
+   "auto": true,
+   "limit": "phase",
+   "target": {
+    "side": "friendly",
+    "range": 3,
+    "damaged": true,
+    "units": [
+     "LEAGUES OF VOTANN",
+     "VEHICLE|EXOFRAME|IRONKIN STEELJACKS"
+    ],
+    "closest": true
+   },
+   "do": [
+    {
+     "on": "target",
+     "if": [
+      "!contains:Ironkin Assistant"
+     ],
+     "heal": "D3"
+    },
+    {
+     "on": "target",
+     "if": [
+      "contains:Ironkin Assistant"
+     ],
+     "heal": "3"
+    },
+    {
+     "on": "target",
+     "if": [
+      "enh:Signature Restoration"
+     ],
+     "heal": "1"
+    }
+   ]
+  }
+ },
+ "Luck Has. Need Keeps. Toil Earns": {
+  "act": {
+   "when": "commandEnd",
+   "auto": true,
+   "if": [
+    "onControlledObjective"
+   ],
+   "do": [
+    {
+     "on": "self",
+     "secure": true
+    }
+   ]
+  }
+ },
+ "Panspectral Scanning": {
+  "effects": [
+   {
+    "attack": "ranged",
+    "reroll": "hits1"
+   }
+  ]
+ },
+ "Decisive Destruction": {
+  "effects": [
+   {
+    "attack": "ranged",
+    "if": [
+     "targetClosest"
+    ],
+    "reroll": "hits1"
+   }
+  ]
+ },
+ "Cyberstimms": {
+  "effects": [
+   {
+    "attack": "melee",
+    "if": [
+     "!fortify"
+    ],
+    "fightOnDeath": 4
+   },
+   {
+    "attack": "melee",
+    "if": [
+     "fortify"
+    ],
+    "fightOnDeath": 3
+   }
+  ]
+ },
+ "Subterranean Explosives": {
+  "act": {
+   "when": "afterShooting",
+   "auto": true,
+   "limit": "phase",
+   "target": {
+    "side": "enemy",
+    "hit": true,
+    "hitWeapon": "mole grenade launcher",
+    "units": [
+     "!MONSTER",
+     "!VEHICLE"
+    ]
+   },
+   "do": [
+    {
+     "on": "target",
+     "buff": [
+      {
+       "noSnapTarget": true
+      }
+     ],
+     "until": "nextTurnStart",
+     "mark": "Mole Grenade"
+    }
+   ]
+  }
+ },
+ "Outflanking Mag-riders": {
+  "act": {
+   "when": "opponentTurnEnd",
+   "if": [
+    "notEngaged",
+    "nearEdge:9"
+   ],
+   "label": "Outflanking Mag-riders: into Strategic Reserves",
+   "botUse": "never",
+   "do": [
+    {
+     "on": "self",
+     "reserves": true
+    }
+   ]
+  }
+ },
+ "Multiwave Comms Array": {
+  "effects": [
+   {
+    "stratCpChance": 5
+   }
+  ],
+  "gear": true
+ },
+ "Panspectral Scanner": {
+  "gear": true,
+  "effects": [
+   {
+    "attack": "ranged",
+    "reroll": "hits1"
+   }
+  ]
+ },
+ "Rollbar Searchlight": {
+  "gear": true,
+  "effects": [
+   {
+    "attack": "ranged",
+    "ignoreHitMods": true
+   }
+  ]
+ },
+ "Blistering Advance": {
+  "effects": [
+   {
+    "disembarkAfterAdvance": true
+   }
+  ],
+  "note": "The shock disembark move is not applied"
+ },
+ "Breaching Fire": {
+  "act": {
+   "when": "afterShooting",
+   "auto": true,
+   "limit": "phase",
+   "target": {
+    "side": "enemy",
+    "hit": true
+   },
+   "do": [
+    {
+     "on": "target",
+     "incoming": {
+      "noCover": true
+     },
+     "until": "nextTurnStart",
+     "mark": "Breaching Fire"
+    }
+   ]
+  }
+ },
+ "Conversion": {
+  "effects": [
+   {
+    "if": [
+     "!targetWithin:12",
+     "weaponHas:conversion"
+    ],
+    "critHitOn": 4
+   }
+  ],
+  "note": "Weapons with [CONVERSION]"
+ },
+ "MultiCOG Targeting": {
+  "effects": [
+   {
+    "attack": "ranged",
+    "ignoreHitMods": true
+   }
+  ]
+ },
+ "One Shot": {
+  "code": true,
+  "status": "auto",
+  "note": "[ONE SHOT] weapons fire once per battle"
+ },
+ "Pragmatic Hunters": {
+  "act": {
+   "when": "enemyMovedNear",
+   "range": 8,
+   "limit": "phase",
+   "if": [
+    "unengaged"
+   ],
+   "do": [
+    {
+     "on": "self",
+     "move": "D6"
+    }
+   ]
+  }
+ },
+ "Grudge-fuelled Fortitude": {
+  "act": {
+   "when": "onDeath",
+   "auto": true,
+   "modelDeath": true,
+   "limit": "battle",
+   "do": [
+    {
+     "on": "self",
+     "bearerOnly": true,
+     "reviveLater": {
+      "on": 2,
+      "wounds": 99
+     }
+    }
+   ]
+  }
+ },
+ "Unhinged Vengeance": {
+  "act": {
+   "when": "shotByEnemy",
+   "if": [
+    "notEngaged"
+   ],
+   "limit": "phase",
+   "label": "Unhinged Vengeance: surge move of up to D6+2\"",
+   "do": [
+    {
+     "on": "self",
+     "surge": "D6+2"
+    }
+   ]
+  },
+  "note": "Offered after the unit is shot (check it lost wounds)"
+ },
+ "Computational Mastermind": {
+  "act": [
+   {
+    "when": "commandEnd",
+    "auto": true,
+    "if": [
+     "onControlledObjective"
+    ],
+    "limit": "phase",
+    "do": [
+     {
+      "on": "self",
+      "lov": -1
+     }
+    ]
+   }
+  ],
+  "note": "Always gains 1YP (spending instead is not offered)"
+ },
+ "Predictive Guidance": {
+  "effects": [
+   {
+    "stratDiscount": {
+     "ids": [
+      "fire-overwatch",
+      "heroic-intervention"
+     ],
+     "cp": 1,
+     "limit": "round"
+    }
+   }
+  ]
+ },
+ "Science Guild Support": {
+  "effects": [
+   {
+    "if": [
+     "near:3:LEAGUES OF VOTANN+INFANTRY"
+    ],
+    "loneOperative": true
+   }
+  ]
+ },
+ "Resource Transmutation": {
+  "act": {
+   "when": "selectedToShoot",
+   "if": [
+    "yp"
+   ],
+   "limit": "turn",
+   "per": "army",
+   "label": "Resource Transmutation: spend 1YP, [SUSTAINED HITS 1] this phase",
+   "botUse": "valuable",
+   "do": [
+    {
+     "on": "self",
+     "lov": 1
+    },
+    {
+     "on": "self",
+     "bearerOnly": true,
+     "buff": [
+      {
+       "attack": "ranged",
+       "abilities": [
+        "sustained hits 1"
+       ]
+      }
+     ],
+     "until": "phase"
+    }
+   ]
+  },
+  "note": "Gaining 2YP after destroying a unit is not applied"
+ },
+ "Overcharge": {
+  "code": true,
+  "status": "auto",
+  "note": "Subtract 2 from its Hazardous test results"
+ },
+ "Purge Response": {
+  "effects": [
+   {
+    "if": [
+     "!fortify"
+    ],
+    "overwatchHitOn": 5
+   },
+   {
+    "if": [
+     "fortify"
+    ],
+    "overwatchHitOn": 4
+   }
+  ]
+ },
+ "Preymark Crest": {
+  "gear": true,
+  "effects": [
+   {
+    "if": [
+     "targetInRangeOfObjective"
+    ],
+    "abilities": [
+     "precision"
+    ]
+   }
+  ],
+  "note": "[PRECISION] on every attack (the card: on Critical Wounds)"
+ },
+ "Merciless Eradication": {
+  "effects": [
+   {
+    "forceDesperate": true
+   },
+   {
+    "if": [
+     "targetBattleShocked"
+    ],
+    "desperateMinus": 1
+   }
+  ]
+ },
+ "Destabilising Quakes": {
+  "act": {
+   "when": "afterShooting",
+   "auto": true,
+   "limit": "phase",
+   "target": {
+    "side": "enemy",
+    "hit": true,
+    "hitWeapon": "tremor shells"
+   },
+   "do": [
+    {
+     "on": "target",
+     "shock": -1
+    }
+   ]
+  }
+ },
+ "Geomantic Hunters": {
+  "act": {
+   "when": "selectedToShoot",
+   "limit": "battle",
+   "battleUses": 2,
+   "label": "Geomantic Hunters: re-roll Wound rolls with breacher ordnance",
+   "botUse": "valuable",
+   "do": [
+    {
+     "on": "self",
+     "buff": [
+      {
+       "weapon": "breacher ordnance",
+       "reroll": "wounds"
+      }
+     ],
+     "until": "phase"
+    }
+   ]
+  }
+ },
+ "Opportunistic Manoeuvre": {
+  "act": {
+   "when": "afterShootingButton",
+   "if": [
+    "notEngaged"
+   ],
+   "label": "Opportunistic Manoeuvre: Normal move of up to D6\" (no charge)",
+   "botUse": "never",
+   "do": [
+    {
+     "on": "self",
+     "move": "D6",
+     "noCharge": true
+    }
+   ]
+  }
+ },
+ "Smoke Launcher": {
+  "gear": true,
+  "effects": [
+   {
+    "addKeywords": [
+     "SMOKE"
+    ]
+   }
+  ]
+ },
+ "Scanner Uplinks": {
+  "act": {
+   "when": "afterShooting",
+   "auto": true,
+   "limit": "phase",
+   "target": {
+    "side": "enemy",
+    "hit": true,
+    "units": [
+     "!MONSTER",
+     "!VEHICLE"
+    ]
+   },
+   "do": [
+    {
+     "on": "target",
+     "buff": [
+      {
+       "hit": -1
+      }
+     ],
+     "until": "nextTurnStart",
+     "mark": "suppressed"
+    }
+   ]
+  }
+ },
+ "Break the Foe": {
+  "effects": [
+   {
+    "attack": "melee",
+    "abilities": [
+     "sustained hits 1"
+    ]
+   }
+  ]
+ },
+ "Relentless Avalanche": {
+  "effects": [
+   {
+    "stratDiscount": {
+     "ids": [
+      "heroic-intervention"
+     ],
+     "cp": 1
+    },
+    "stratRepeat": {
+     "ids": [
+      "heroic-intervention"
+     ],
+     "limit": "phase"
+    }
+   }
+  ]
+ },
+ "Bastion Shield": {
+  "effects": [
+   {
+    "if": [
+     "targetWithin:12"
+    ],
+    "defend": {
+     "vs": "ranged",
+     "ap": 1
+    }
+   }
+  ],
+  "note": "Spending 1YP for 18\" is not offered"
+ },
+ "Quake Multigenerator": {
+  "act": {
+   "when": "afterShooting",
+   "auto": true,
+   "ask": true,
+   "limit": "phase",
+   "target": {
+    "side": "enemy",
+    "hit": true,
+    "units": [
+     "!TITANIC"
+    ]
+   },
+   "do": [
+    {
+     "on": "target",
+     "buff": [
+      {
+       "hit": -1
+      }
+     ],
+     "until": "nextTurnStart",
+     "mark": "suppressed"
+    }
+   ]
+  }
+ },
+ "Ironskein": {
+  "effects": [
+   {
+    "scope": "model",
+    "statW": 2
+   }
+  ]
+ },
+ "High Kâhl": {
+  "effects": [
+   {
+    "attack": "melee",
+    "fightOnDeath": 4
+   }
+  ]
+ },
+ "Oathbound Speculator": {
+  "effects": [
+   {
+    "reroll": "wounds1"
+   }
+  ],
+  "act": [
+   {
+    "when": "selectedToShoot",
+    "if": [
+     "yp:3"
+    ],
+    "limit": "phase",
+    "label": "Oathbound Speculator: spend 3YP, +1 to Wound this phase",
+    "botUse": "valuable",
+    "do": [
+     {
+      "on": "self",
+      "lov": 3
+     },
+     {
+      "on": "self",
+      "buff": [
+       {
+        "wound": 1
+       }
+      ],
+      "until": "phase"
+     }
+    ]
+   },
+   {
+    "when": "selectedToFight",
+    "if": [
+     "yp:3"
+    ],
+    "limit": "phase",
+    "label": "Oathbound Speculator: spend 3YP, +1 to Wound this phase",
+    "botUse": "valuable",
+    "do": [
+     {
+      "on": "self",
+      "lov": 3
+     },
+     {
+      "on": "self",
+      "buff": [
+       {
+        "wound": 1
+       }
+      ],
+      "until": "phase"
+     }
+    ]
+   }
+  ]
+ },
+ "Dead Reckoning": {
+  "code": true,
+  "status": "auto",
+  "note": "End of a turn with no YP spent: +1YP"
+ },
+ "Iron Ambassador": {
+  "act": {
+   "when": "selectedToShoot",
+   "if": [
+    "yp:3"
+   ],
+   "limit": "battle",
+   "label": "Iron Ambassador: spend 3YP, +3 Damage for the bearer's ranged weapons",
+   "botUse": "valuable",
+   "do": [
+    {
+     "on": "self",
+     "lov": 3
+    },
+    {
+     "on": "self",
+     "bearerOnly": true,
+     "buff": [
+      {
+       "attack": "ranged",
+       "damage": 3
+      }
+     ],
+     "until": "phase"
+    }
+   ]
+  },
+  "note": "Always 3YP (the card: up to 3)"
+ },
+ "Ancestral Crest": {
+  "effects": [
+   {
+    "stratDiscount": {
+     "ids": [
+      "command-reroll"
+     ],
+     "cp": 1,
+     "limit": "turn",
+     "yp": 1
+    }
+   }
+  ]
+ },
+ "Eye for Weakness": {
+  "effects": [
+   {
+    "if": [
+     "targetMarked:assailed"
+    ],
+    "wound": 1
+   }
+  ]
+ },
+ "Writ of Acquisition": {
+  "effects": [
+   {
+    "attack": "ranged",
+    "if": [
+     "hostile"
+    ],
+    "abilities": [
+     "assault"
+    ]
+   }
+  ]
+ },
+ "Surgical Saboteur": {
+  "act": {
+   "when": "afterShooting",
+   "auto": true,
+   "limit": "phase",
+   "target": {
+    "side": "enemy",
+    "hit": true,
+    "closest": true
+   },
+   "do": [
+    {
+     "on": "target",
+     "buff": [],
+     "until": "nextTurnStart",
+     "mark": "assailed"
+    }
+   ]
+  }
+ },
+ "Nomad Strategist": {
+  "code": true,
+  "status": "auto",
+  "note": "End of the opponent's Fight phase: threatened HERNKYN units go into Strategic Reserves (1 + 1 per 2YP)"
+ },
+ "Dêlvwerke Navigator": {
+  "code": true,
+  "status": "auto",
+  "note": "Start of your Movement phase: a CTHONIAN BESERKS model returns (one more for 2YP)"
+ },
+ "Multiwave System Jammer": {
+  "act": {
+   "when": "movement",
+   "limit": "battle",
+   "target": {
+    "side": "friendly",
+    "inReserves": true,
+    "units": [
+     "CTHONIAN"
+    ]
+   },
+   "label": "A CTHONIAN unit in Reserves can arrive as if a round later",
+   "do": [
+    {
+     "on": "target",
+     "earlyArrival": true
+    }
+   ]
+  }
+ },
+ "Quake Supervisor": {
+  "effects": [
+   {
+    "if": [
+     "near:3:LEAGUES OF VOTANN+ARTILLERY"
+    ],
+    "loneOperative": true
+   },
+   {
+    "scope": "aura",
+    "range": 3,
+    "units": [
+     "LEAGUES OF VOTANN",
+     "ARTILLERY"
+    ],
+    "attack": "ranged",
+    "hit": 1
+   }
+  ],
+  "note": "+1 to Hit for any target (the card: targets visible to the bearer)"
+ },
+ "Piledriver": {
+  "act": {
+   "when": "selectedToFight",
+   "if": [
+    "yp:2"
+   ],
+   "limit": "phase",
+   "label": "Piledriver: spend 2YP, +2 Damage for the bearer's melee weapons",
+   "botUse": "valuable",
+   "do": [
+    {
+     "on": "self",
+     "lov": 2
+    },
+    {
+     "on": "self",
+     "bearerOnly": true,
+     "buff": [
+      {
+       "attack": "melee",
+       "damage": 2
+      }
+     ],
+     "until": "phase"
+    }
+   ]
+  },
+  "note": "Always 2YP (the card: up to 2)"
+ },
+ "Tactical Alchemy": {
+  "act": {
+   "when": "command",
+   "if": [
+    "yp",
+    "onControlledObjective",
+    "!whollyInOwnDz"
+   ],
+   "limit": "phase",
+   "label": "Tactical Alchemy: spend 1YP, 4+ for 1CP",
+   "botUse": "always",
+   "do": [
+    {
+     "on": "self",
+     "lov": 1
+    }
+   ],
+   "roll": "D6",
+   "table": [
+    {
+     "min": 4,
+     "do": [
+      {
+       "cp": 1
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "Trivärg Cyber Implant": {
+  "effects": [
+   {
+    "attack": "ranged",
+    "if": [
+     "disembarkedThisTurn"
+    ],
+    "abilities": [
+     "sustained hits 2"
+    ]
+   }
+  ],
+  "act": {
+   "when": "selectedToShoot",
+   "if": [
+    "yp:2",
+    "!disembarkedThisTurn"
+   ],
+   "limit": "phase",
+   "label": "Trivärg Cyber Implant: spend 2YP, [SUSTAINED HITS 2] this phase",
+   "botUse": "valuable",
+   "do": [
+    {
+     "on": "self",
+     "lov": 2
+    },
+    {
+     "on": "self",
+     "buff": [
+      {
+       "attack": "ranged",
+       "abilities": [
+        "sustained hits 2"
+       ]
+      }
+     ],
+     "until": "phase"
+    }
+   ]
+  }
+ },
+ "Precursive Judgement": {
+  "effects": [
+   {
+    "if": [
+     "near:6:LEAGUES OF VOTANN+TRANSPORT"
+    ],
+    "overwatchHitOn": 5,
+    "stratDiscount": {
+     "ids": [
+      "fire-overwatch"
+     ],
+     "cp": 9
+    },
+    "stratRepeat": {
+     "ids": [
+      "fire-overwatch"
+     ],
+     "limit": "phase"
+    }
+   }
+  ]
+ },
+ "Signature Restoration": {
+  "code": true,
+  "status": "auto",
+  "note": "Forgewrought Expertise repairs 1 more wound"
+ },
+ "Fârstrydr Node": {
+  "effects": [
+   {
+    "deepStrike": true
+   }
+  ]
+ },
+ "Calculated Tenacity": {
+  "effects": [
+   {
+    "scope": "led",
+    "oc": 1
+   }
+  ]
+ },
+ "Mantle of Elders": {
+  "effects": [
+   {
+    "attack": "ranged",
+    "abilities": [
+     "ignores cover"
+    ]
+   }
+  ]
+ },
+ "Graviton Vault": {
+  "act": [
+   {
+    "when": "afterShooting",
+    "auto": true,
+    "limit": "phase",
+    "target": {
+     "side": "enemy",
+     "hit": true,
+     "closest": true
+    },
+    "do": [
+     {
+      "on": "target",
+      "buff": [
+       {
+        "hit": -1
+       }
+      ],
+      "until": "nextCommand",
+      "mark": "suppressed"
+     }
+    ]
+   },
+   {
+    "when": "afterFighting",
+    "auto": true,
+    "limit": "phase",
+    "target": {
+     "side": "enemy",
+     "hit": true,
+     "closest": true
+    },
+    "do": [
+     {
+      "on": "target",
+      "buff": [
+       {
+        "hit": -1
+       }
+      ],
+      "until": "nextCommand",
+      "mark": "suppressed"
+     }
+    ]
+   }
+  ]
+ },
+ "Mercenary Prospector": {
+  "code": true,
+  "status": "auto",
+  "note": "+2YP each time the bearer's unit destroys an enemy unit"
+ },
+ "Metaphysical Brokerage": {
+  "code": true,
+  "status": "auto",
+  "note": "End of your turn: YP gained that turn is topped up to 3"
+ },
+ "Etacarn SB9 Targeting Implant": {
+  "effects": [
+   {
+    "reroll": "hits1"
+   }
+  ],
+  "act": [
+   {
+    "when": "selectedToShoot",
+    "if": [
+     "yp:3"
+    ],
+    "limit": "phase",
+    "label": "Etacarn SB9: spend 3YP, [SUSTAINED HITS 1] this phase",
+    "botUse": "valuable",
+    "do": [
+     {
+      "on": "self",
+      "lov": 3
+     },
+     {
+      "on": "self",
+      "buff": [
+       {
+        "abilities": [
+         "sustained hits 1"
+        ]
+       }
+      ],
+      "until": "phase"
+     }
+    ]
+   },
+   {
+    "when": "selectedToFight",
+    "if": [
+     "yp:3"
+    ],
+    "limit": "phase",
+    "label": "Etacarn SB9: spend 3YP, [SUSTAINED HITS 1] this phase",
+    "botUse": "valuable",
+    "do": [
+     {
+      "on": "self",
+      "lov": 3
+     },
+     {
+      "on": "self",
+      "buff": [
+       {
+        "abilities": [
+         "sustained hits 1"
+        ]
+       }
+      ],
+      "until": "phase"
+     }
+    ]
+   }
+  ]
+ },
+ "Asset Manipulator": {
+  "act": {
+   "when": "anyCommand",
+   "if": [
+    "yp:3"
+   ],
+   "limit": "turn",
+   "label": "Asset Manipulator: spend 3YP, -1 OC for enemy units within 3\"",
+   "botUse": "never",
+   "do": [
+    {
+     "on": "self",
+     "lov": 3
+    },
+    {
+     "on": "self",
+     "buff": [
+      {
+       "scope": "enemyAura",
+       "range": 3,
+       "oc": -1
+      }
+     ],
+     "until": "turn"
+    }
+   ]
+  }
+ },
+ "Saturation Rounds": {
+  "effects": [
+   {
+    "attack": "ranged",
+    "abilities": [
+     "ignores cover"
+    ]
+   }
+  ]
+ },
+ "Optimised Attack Lines": {
+  "effects": [
+   {
+    "mobile": true
+   }
+  ]
+ },
+ "Pan-Spectral Lockons": {
+  "act": {
+   "when": "shooting",
+   "limit": "phase",
+   "label": "Pan-Spectral Lockons: an enemy unit within 12\" is spotted (+3\" detection range)",
+   "botUse": "always",
+   "target": {
+    "side": "enemy",
+    "range": 12,
+    "visible": true
+   },
+   "do": [
+    {
+     "on": "target",
+     "buff": [
+      {
+       "detection": 3
+      }
+     ],
+     "until": "turn",
+     "mark": "spotted"
+    }
+   ]
+  }
+ },
+ "Shroudwërke Talismans": {
+  "effects": [
+   {
+    "detection": -3
+   }
+  ]
+ },
+ "High Kâhl@Hearthguard Covenant": {
+  "effects": [
+   {
+    "fightOnDeath": 4
+   }
+  ]
+ },
+ "Ironskein@Hearthguard Covenant": {
+  "effects": [
+   {
+    "scope": "model",
+    "statW": 2
+   }
+  ]
+ }
 }

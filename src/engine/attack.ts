@@ -16,7 +16,7 @@ import { hasCover, modelVisible, unitVisibleTo } from './visibility';
 /** A free "re-roll one hit, wound or damage roll" still unused (set by activations.ts): takes it and returns true. */
 let freeDamageHook: ((s: GameState) => boolean) | null = null;
 export const setFreeDamageHook = (h: (s: GameState) => boolean) => { freeDamageHook = h; };
-import { addToExpr, applyAttackEffects, applyLateEffects, canDo, fxKey, grants, incomingFor, effectsFor, isRiled, killDemiseOn, demiseSure, woundsGoTo, modelDefence, offenceFor, targetHasCover, unitFlags, unitGrants, untargetableAt, useNegate, weaponRangeFor } from '../rules-engine/effects';
+import { addToExpr, applyAttackEffects, applyLateEffects, canDo, fxKey, grants, incomingFor, effectsFor, isRiled, killDemiseOn, demiseSure, woundsGoTo, modelDefence, offenceFor, targetHasCover, targetHasStealth, unitFlags, unitGrants, untargetableAt, useNegate, weaponRangeFor } from '../rules-engine/effects';
 
 export type ShootMode = 'normal' | 'assault' | 'closeQuarters' | 'indirect' | 'snap';
 
@@ -236,7 +236,8 @@ export function buildShootPools(s: GameState, attackerId: string, targetId: stri
       const p = w.profiles[pi];
       if (hasAbility(p, 'one-shot') && A.oneShotUsed.includes(w.name)) continue;
       const baseRange = typeof p.range === 'number' ? p.range : 0;
-      const range = (aFlags.rangeMinus ? Math.max(Math.min(baseRange, 12), baseRange - aFlags.rangeMinus) : baseRange) + (baseRange > 0 ? aFlags.rangeBonus + weaponRangeFor(s, A, m, T, w, p) : 0);
+      const range0 = (aFlags.rangeMinus ? Math.max(Math.min(baseRange, 12), baseRange - aFlags.rangeMinus) : baseRange) + (baseRange > 0 ? aFlags.rangeBonus + weaponRangeFor(s, A, m, T, w, p) : 0);
+      const range = aFlags.rangeBonus < 0 ? Math.max(range0, Math.min(baseRange, 6)) : range0; // a Range penalty stops at 6" (hallucinating)
       const d = Math.min(...tModels.map((t) => baseDist(m, t)));
       const fx = offenceFor(s, A, m, T, w, p, 'ranged', d);
       const psy = hasAbility(p, 'psychic') || grants(fx, [], 'psychic');
@@ -258,7 +259,8 @@ export function buildShootPools(s: GameState, attackerId: string, targetId: stri
       if (indirect && T.core.loneOperative && T.sources.length === 1 && d > T.core.loneOperative) continue;
 
       const mods: Mods = { skillDelta: -cm.skillBonus, skillNotes: [...cm.skillNotes], hit: cm.hitMod, hitNotes: [...cm.hitNotes], skillBad: cm.skillBad, hitBad: cm.hitBad };
-      const ignoresCover = cm.ignoresCover || hasAbility(p, 'ignores-cover', T.keywords) || A.buffs.some((b) => b.kind === 'ignoresCover') || grants(fx, inc, 'ignores cover') || inc.some((i) => i.noCover);
+      // 24.18 (MFM v1.7): [IGNORES COVER] has no effect against a unit with Stealth
+      const ignoresCover = !targetHasStealth(s, T, d) && (cm.ignoresCover || hasAbility(p, 'ignores-cover', T.keywords) || A.buffs.some((b) => b.kind === 'ignoresCover') || grants(fx, inc, 'ignores cover') || inc.some((i) => i.noCover));
       const cover = indirect || aFlags.givesCover || (!ignoresCover && (coverOf(m) || targetHasCover(s, T, d)));
       if (cover) { mods.skillDelta += 1; mods.skillBad += 1; mods.skillNotes.push('Cover −1 BS'); }
       if (leech && deck.includes(m)) { mods.skillDelta -= 1; mods.skillNotes.push('Cartographic Data-leech +1 BS'); }
@@ -804,26 +806,18 @@ export function rollWounds(s: GameState) {
   const grots = (auto || rolls) && at.kind === 'shoot' && !p.autoHit && hasKw(Tg, 'INFANTRY') && !hasKw(Tg, 'GRETCHIN') && Tg.factionKeywords.includes('ORKS')
     ? boardUnits(s, Tg.owner).find((g) => g.id !== Tg.id && unitFlags(s, g).shieldsNear > 0 && unitDistance(g, Tg) <= unitFlags(s, g).shieldsNear + 1e-6) : undefined;
   if (grots) {
+    // MFM v1.7: one hit at a time becomes 1 mortal wound on the Gretchin; once they are destroyed the other hits go on
     const n = auto + rolls;
-    log(s, `Grot Shields: ${grots.name} takes ${n} hit(s) meant for ${Tg.name} → ${n} mortal wounds`, 'info', Tg.owner);
-    applyMortalWounds(s, grots, n, 'Grot Shields');
-    auto = 0; rolls = 0;
-  }
-  // Shambling Wall: each attack is taken by the Poxwalkers nearby instead (Damage = Poxwalkers destroyed, no save)
-  const wall = (auto || rolls) && at.kind === 'shoot' && unitFlags(s, Tg).poxWall
-    ? boardUnits(s, Tg.owner).find((x) => x.sources.includes('Poxwalkers') && unitDistance(x, Tg) <= 3 + 1e-6 && alive(unitById(s, at.attackerId)).some((m) => unitVisibleTo(s, m, x))) : undefined;
-  if (wall) {
-    let n = 0;
-    for (let i = 0; i < auto + rolls; i++) n += rollExpr(s, p.damage ?? p.profile.D).total;
-    const dead = alive(wall).filter((m) => m.source === 'Poxwalkers').slice(0, n);
-    for (const m of dead) killModel(s, wall, m);
-    log(s, `Shambling Wall: ${auto + rolls} attack(s) on ${Tg.name} are taken by ${wall.name} → ${dead.length} Poxwalker(s) destroyed`, 'info', Tg.owner);
-    auto = 0; rolls = 0;
+    let taken = 0;
+    while (taken < n && alive(grots).length) { applyMortalWounds(s, grots, 1, 'Grot Shields'); taken++; }
+    log(s, `Grot Shields: ${grots.name} takes ${taken} of ${n} hit(s) meant for ${Tg.name}`, 'info', Tg.owner);
+    const fromAuto = Math.min(auto, taken);
+    auto -= fromAuto; rolls -= taken - fromAuto;
   }
   // Mortal Thralls: no Wound roll; the DAMNED unit within 3" (visible to the attackers) takes the Damage as mortal wounds
   const T0 = unitById(s, at.targetId), A0 = unitById(s, at.attackerId);
   const thrall = rolls && unitFlags(s, T0).thralls
-    ? boardUnits(s, T0.owner).find((d) => d.id !== T0.id && hasKw(d, unitFlags(s, T0).thrallsKw ?? 'DAMNED') && unitDistance(d, T0) <= 3 + 1e-6 && alive(A0).some((m) => unitVisibleTo(s, m, d))) : undefined;
+    ? boardUnits(s, T0.owner).find((d) => d.id !== T0.id && hasKw(d, 'DAMNED') && unitDistance(d, T0) <= 3 + 1e-6 && alive(A0).some((m) => unitVisibleTo(s, m, d))) : undefined;
   if (thrall) {
     let mw = 0;
     for (let i = 0; i < rolls; i++) mw += rollExpr(s, p.profile.D).total;
@@ -957,8 +951,6 @@ export function killModel(s: GameState, u: UnitState, m: ModelState, killer?: st
       if (f.abilities.some((a) => a.name === 'Vengeance for the Omnissiah') && alive(f).some((fm) => gap(fm, m) <= 12 + 1e-6)) (f.triggered ??= []).push('avengeVehicle');
     }
   }
-  // Servitors: the Cenobyte Servitors are destroyed with Chaplain Grimaldus
-  if (/grimaldus/i.test(m.name) && u.abilities.some((a) => a.name === 'Servitors')) for (const x of alive(u).filter((n) => /servitor/i.test(n.name))) { x.dead = true; x.wounds = 0; }
   // Crewed Platform: the weapon platforms go when the last crew model does
   if (u.abilities.some((a) => a.name === 'Crewed Platform') && !alive(u).some((n) => !/platform/i.test(n.name))) for (const x of alive(u)) { x.dead = true; x.wounds = 0; }
   if (!alive(u).length) {
@@ -1049,6 +1041,31 @@ export function applyMortalWounds(s: GameState, u: UnitState, n: number, source:
   return killed;
 }
 
+/** End of the Wound roll step (MFM v1.7): Shambling Wall (Poxwalkers within 3" the attackers see: D Poxwalkers destroyed
+ *  per wound) and Double-cross (a DRUKHARI unit engaged with the attackers: D mortal wounds per wound) take the wounds
+ *  one by one until that unit is destroyed; damage beyond it is lost. [DEVASTATING WOUNDS] critical wounds are not taken.
+ *  Returns how many wounds were taken (the last ones, so non-devastating critical wounds stay first). */
+function woundsTakenByOthers(s: GameState, at: AttackSession, p: Pool, n: number): number {
+  if (!n) return 0;
+  const T = unitById(s, at.targetId), A = unitById(s, at.attackerId), f = unitFlags(s, T);
+  const wall = f.poxWall && at.kind === 'shoot'
+    ? boardUnits(s, T.owner).find((x) => x.sources.includes('Poxwalkers') && unitDistance(x, T) <= f.poxWall! + 1e-6 && alive(A).some((m) => unitVisibleTo(s, m, x))) : undefined;
+  const cross = !wall && f.thrallsKw && at.kind === 'fight'
+    ? boardUnits(s, T.owner).find((x) => x.id !== T.id && hasKw(x, f.thrallsKw!) && engagedEnemies(s, x).some((e) => e.id === A.id)) : undefined;
+  const by = wall ?? cross;
+  if (!by) return 0;
+  let taken = 0;
+  while (taken < n && alive(by).length) {
+    const d = rollExpr(s, p.damage ?? p.profile.D).total;
+    taken++;
+    if (wall) for (const m of alive(wall).filter((x) => x.source === 'Poxwalkers').slice(0, d)) killModel(s, wall, m);
+    else applyMortalWounds(s, by, d, 'Double-cross');
+    if (wall && !alive(wall).some((x) => x.source === 'Poxwalkers')) break;
+  }
+  log(s, `${wall ? 'Shambling Wall' : 'Double-cross'}: ${by.name} takes ${taken} wound(s) meant for ${T.name}`, 'info', T.owner);
+  return taken;
+}
+
 export function rollSavesAndDamage(s: GameState) {
   const at = s.attack!;
   const p = at.pools[at.idx];
@@ -1056,7 +1073,7 @@ export function rollSavesAndDamage(s: GameState) {
   const normalCrits = !p.devastating ? p.wounds.filter((d) => d.o === 'critWound').length : 0;
   const normalWounds = p.wounds.filter((d) => d.o === 'wound').length + p.autoWounds;
   const normal = normalCrits + normalWounds;
-  const rolls = rollN(s, normal);
+  const rolls = rollN(s, normal - woundsTakenByOthers(s, at, p, normal));
   p.saves = rolls.map((v, idx) => ({ v, o: 'pass' as const, ...(idx < normalCrits ? { crit: true } : {}) }));
   at.stage = 'damage';
   p.mortalFromDev = Array.from({ length: devCrits }, () => 0);

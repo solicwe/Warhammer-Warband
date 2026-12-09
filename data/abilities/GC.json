@@ -181,7 +181,7 @@
   "effects": [
    {
     "scope": "led",
-    "hit": 1
+    "reroll": "hits"
    }
   ]
  },
@@ -690,7 +690,27 @@
     "attack": "ranged",
     "skillSet": 3
    }
-  ]
+  ],
+  "act": {
+   "when": "selectedToShoot",
+   "limit": "phase",
+   "target": {
+    "side": "enemy",
+    "range": 24
+   },
+   "label": "Spotter: +6\" detection range",
+   "do": [
+    {
+     "on": "target",
+     "buff": [
+      {
+       "detection": 6
+      }
+     ],
+     "until": "phase"
+    }
+   ]
+  }
  },
  "Survey Augur": {
   "gear": true,
@@ -1151,8 +1171,7 @@
     "if": [
      "kw:OFFICER"
     ],
-    "stratsWhileShocked": true,
-    "ordersStayShocked": true
+    "stratsWhileShocked": true
    }
   ]
  },
@@ -2542,7 +2561,10 @@
  "Talons of the Sire": {
   "effects": [
    {
-    "reroll": "wounds1"
+    "reroll": [
+     "hits1",
+     "wounds1"
+    ]
    }
   ]
  },
@@ -2784,8 +2806,7 @@
     "if": [
      "kw:OFFICER"
     ],
-    "stratsWhileShocked": true,
-    "ordersStayShocked": true
+    "stratsWhileShocked": true
    }
   ]
  },
@@ -3984,6 +4005,25 @@
    {
     "transport": {
      "disembarkAfterNormal": true
+    }
+   }
+  ]
+ },
+ "Grinding Line-breaker": {
+  "effects": [
+   {
+    "stratDiscount": {
+     "ids": [
+      "crushing-impact"
+     ],
+     "cp": 1,
+     "limit": "phase"
+    },
+    "stratRepeat": {
+     "ids": [
+      "crushing-impact"
+     ],
+     "limit": "phase"
     }
    }
   ]

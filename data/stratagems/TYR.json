@@ -223,27 +223,6 @@
       "note": "-1 to Hit for all its attacks this phase",
       "status": "auto"
     },
-    "MASSIVE IMPACT": {
-      "targetKw": [
-        "TYRANIDS",
-        "MONSTER"
-      ],
-      "react": "chargeMoveEnd",
-      "enemy": {
-        "engaged": true
-      },
-      "do": [
-        {
-          "on": "target",
-          "mortalRoll": {
-            "on": 4,
-            "n": 6
-          }
-        }
-      ],
-      "botReact": "always",
-      "status": "auto"
-    },
     "CORROSIVE VISCERA": {
       "targetKw": [
         "TYRANIDS",
@@ -1010,6 +989,21 @@
         }
       ],
       "bot": "never",
+      "status": "auto"
+    },
+    "SUBDERMAL CYSTS": {
+      "targetKw": [
+        "TYRANIDS",
+        "MONSTER"
+      ],
+      "effects": [
+        {
+          "defend": {
+            "damage": 1
+          }
+        }
+      ],
+      "bot": "defend",
       "status": "auto"
     }
   }

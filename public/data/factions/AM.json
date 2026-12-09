@@ -6,7 +6,7 @@
   "armyRules": [
     {
       "name": "Voice of Command",
-      "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+      "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
     },
     {
       "name": "Strategic Commander",
@@ -38,7 +38,7 @@
           "name": "Drill Commander",
           "pts": 20,
           "upgrade": false,
-          "text": "Officer model only. While the bearer is leading a unit, each time a model in that unit makes a ranged attack, if that unit Remained Stationary this turn, a Critical Hit is scored on a successful unmodified Hit roll of 5+."
+          "text": "OFFICER model only. Add 1 to the number of Orders this OFFICER can issue and this OFFICER can issue Orders to:\n• REGIMENT units.\n• SQUADRON units.\n• TITANIC units."
         },
         {
           "id": "000008380004",
@@ -120,7 +120,7 @@
       "rules": [
         {
           "name": "Fire Zone Purge",
-          "text": "• If a friendly MILITARUM TEMPESTUS OFFICER model is your WARLORD, friendly TEMPESTUS SCIONS units have:\n• BATTLELINE.\n• +1 OC.\n• When a friendly MILITARUM TEMPESTUS unit is selected to shoot, if that unit was set up this turn, that unit’s ranged attacks have +1 to hit rolls."
+          "text": "• If a friendly MILITARUM TEMPESTUS OFFICER model is your WARLORD, friendly TEMPESTUS SCIONS units have:\n• BATTLELINE.\n• +1 OC.\n• When a friendly MILITARUM TEMPESTUS unit is selected to shoot, if that unit was set up this turn, that unit’s ranged attacks have +1 to hit rolls.\nFriendly MILITARUM TEMPESTUS COMMAND SQUAD units have the following ability:\nEnemy Position Identified (Once per phase, per army): In your Shooting phase, you can select one visible enemy unit within 18\" of this unit. Friendly ASTRA MILITARUM units’ ranged attacks that target that enemy unit have [IGNORES COVER]."
         }
       ],
       "enhancements": [
@@ -471,7 +471,7 @@
       "rules": [
         {
           "name": "Masters of Camouflage",
-          "text": "Friendly ASTRA MILITARUM units (excluding TITANIC units) have Stealth."
+          "text": "In your opponent's Shooting phase, when an enemy unit is selected to shoot, friendly ASTRA MILITARUM units (excluding TITANIC units) more than 12\" from that enemy unit have Stealth until that unit has shot."
         }
       ],
       "enhancements": [
@@ -863,7 +863,7 @@
       "rules": [
         {
           "name": "Absolutist Principles",
-          "text": "• Friendly BULLGRYN SQUAD/OGRYN SQUAD/RATLINGS units have ABHUMAN.\n• Friendly COMMISSAR models can:\n• Issue the Take Aim! Order.\n• Issue 1 Order to a friendly ABHUMAN unit.\nThis detachment has the ABHUMAN tag and cannot be taken with another ABHUMAN detachment."
+          "text": "• Friendly BULLGRYN SQUAD/OGRYN SQUAD/RATLINGS units have ABHUMAN.\n• Friendly COMMISSAR models can:\n• Issue the Take Aim! Order.\n• Issue 1 Order to a friendly ABHUMAN unit.\nThis detachment has the ABHUMAN tag and cannot be taken with another ABHUMAN detachment.\nFriendly COMMISSAR/RATLINGS units have the following ability:\nEnemy Position Identified (Once per phase, per army): In your Shooting phase, you can select one visible enemy unit within 18\" of this unit. Friendly ASTRA MILITARUM units’ ranged attacks that target that enemy unit have [IGNORES COVER]."
         }
       ],
       "enhancements": [
@@ -920,7 +920,7 @@
       "rules": [
         {
           "name": "Designated Targets",
-          "text": "Friendly SCOUT SENTINEL/ASTRA MILITARUM INFANTRY SMOKE units have the following ability:\nSignal Flares: In your Shooting phase, this unit can select one visible enemy unit within 12\". That enemy unit is designated:\n• While a unit is designated, that unit has +3\" detection range.\nThis detachment has the RECON tag and cannot be taken with another RECON detachment."
+          "text": "Friendly SCOUT SENTINEL/ASTRA MILITARUM INFANTRY SMOKE units have the following abilities:\nSignal Flares: In your Shooting phase, this unit can select one visible enemy unit within 24\". That enemy unit is designated:\n• While a unit is designated, that unit has +3\" detection range.\nEnemy Position Identified (Once per phase, per army): In your Shooting phase, you can select one visible enemy unit within 18\" of this unit. Friendly ASTRA MILITARUM units’ ranged attacks that target that enemy unit have [IGNORES COVER].\nThis detachment has the RECON tag and cannot be taken with another RECON detachment."
         }
       ],
       "enhancements": [
@@ -18858,7 +18858,8 @@
         "IMPERIUM",
         "EPIC HERO",
         "CHARACTER",
-        "INFANTRY"
+        "INFANTRY",
+        "COMMISSAR"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -19002,29 +19003,24 @@
           "text": "The first time this model is destroyed, remove it from play, then, at the end of the phase, roll one D6: on a 2+, set this model back up on the battlefield as close as possible to where it was destroyed and not within Engagement Range of one or more enemy units, with 3 wounds remaining."
         },
         {
-          "name": "Hero of Hades Hive",
-          "type": "Datasheet",
-          "text": "In your Command phase, you can select one of the abilities in the Hero of Hades Hive section (see below). Until the start of your next Command phase, this model has that ability."
-        },
-        {
           "name": "ORDERS",
           "type": "Fortification (левая колонка)",
           "text": "This OFFICER can issue up to 2 Orders to Regiment, Squadron or Titanic units."
         },
         {
           "name": "Counterstrategist",
-          "type": "Primarch",
-          "text": "At the end of your opponent’s Movement phase, you can select one enemy unit that was set up or ended a move within 8\" of this model, and one friendly Regiment unit within 6\" of and visible to this model that has not made a Normal move or been targeted with the Fire Overwatch Stratagem this phase. That REGIMENT unit can then either:\n• Make a Normal move of up to D6\".\n• Shoot at that enemy unit, but only if it is an eligible target. Until the end of the phase, each time a model in that unit makes a ranged attack, an unmodified Hit roll of 6 is required to score a hit, irrespective of the attacking weapon’s Ballistic Skill or any modifiers.\n• Declare a charge. That REGIMENT unit must end that charge move engaged with the enemy unit you selected (note that even if this charge is successful, the charging unit does not receive any Charge bonus this turn)."
+          "type": "Datasheet",
+          "text": "In your opponent’s Movement phase, if this unit is unengaged, when an enemy unit ends a move within 8\" of this unit, you can use this ability. If you do, this unit can:\n• Make a normal move of up to D3+3\".\n• Or: Make a surge move of up to D6\".\n• Or: Shoot at that enemy unit using snap shooting."
         },
         {
           "name": "Decisive Command",
-          "type": "Primarch",
-          "text": "The next Order issued by this model can be issued to one eligible friendly unit within 12\" of this model; if this is the first Order issued by a unit from your army this Command phase, that Order affects not only that eligible unit, but every other eligible friendly unit within 6\" of that eligible unit."
+          "type": "Datasheet",
+          "text": "Decisive Command (Once per battle round, per army): When this model issues an Order to a friendly unit, you can use this ability. If you do, that Order is also issued to each eligible unit within 6\" of that friendly unit."
         },
         {
           "name": "Inspiring Hero (Aura)",
-          "type": "Primarch",
-          "text": "While a friendly Astra Militarum unit is within 6\" of this model, you can re-roll Battle-shock and Leadership tests taken for that unit."
+          "type": "Datasheet",
+          "text": "Friendly ASTRA MILITARUM units within 6\" of this model can re-roll leadership rolls."
         },
         {
           "name": "Strategic Commander",
@@ -19067,7 +19063,8 @@
         "CHARACTER",
         "SQUADRON",
         "EPIC HERO",
-        "FRAME"
+        "FRAME",
+        "COMMISSAR"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -19213,7 +19210,7 @@
         {
           "name": "Mechanised Spearhead",
           "type": "Datasheet",
-          "text": "In your Movement phase, each time a friendly Astra Militarum Regiment unit disembarks from a Transport that is within 6\" of this model, after that unit has been set up, this model can issue 1 Order to that Regiment unit, regardless of how many Orders this model has already issued this turn."
+          "text": "In your Movement phase, each time a friendly Astra Militarum Regiment unit disembarks from a Transport that is within 12\" of this model, after that unit has been set up, this model can issue 1 Order to that Regiment unit, regardless of how many Orders this model has already issued this turn."
         },
         {
           "name": "Brutal Disciplinarian",
@@ -19229,6 +19226,16 @@
           "name": "ORDERS",
           "type": "Fortification (левая колонка)",
           "text": "This OFFICER can issue 1 Order to Regiment or Squadron units. This OFFICER can only issue the Move! Move! Move!, Duty and Honour! and Fix Bayonets! Orders."
+        },
+        {
+          "name": "Rush Them!",
+          "type": "Datasheet",
+          "text": "In your Movement phase, select up to one visible friendly REGIMENT unit within 9\" of this model. That unit has +1 to advance/charge rolls until the end of the turn."
+        },
+        {
+          "name": "Vox-net",
+          "type": "Datasheet",
+          "text": "Each time this model issues an Order, it can issue that Order to an eligible unit up to 12\" away."
         }
       ],
       "leads": [],
@@ -19257,7 +19264,8 @@
         "CHARACTER",
         "EPIC HERO",
         "IMPERIUM",
-        "OFFICER"
+        "OFFICER",
+        "COMMISSAR"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -19362,6 +19370,11 @@
           "name": "USING COMMISSAR GRAVES",
           "type": "Fortification (левая колонка)",
           "text": "Your army can only include one Commissar Graves or Commissar Graves on Foot unit."
+        },
+        {
+          "name": "Rush Them!",
+          "type": "Datasheet",
+          "text": "In your Movement phase, select up to one visible friendly REGIMENT unit within 9\" of this model. That unit has +1 to advance/charge rolls until the end of the turn."
         }
       ],
       "leads": [

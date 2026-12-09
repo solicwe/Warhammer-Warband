@@ -235,7 +235,7 @@
    "status": "auto"
   },
   "CLAIMED FOR THE DARK GODS": {
-   "react": "commandStart",
+   "react": "anyPhaseEnd",
    "targetKw": [
     "CHARACTER"
    ],
@@ -354,7 +354,7 @@
     {
      "on": "self",
      "buffNear": {
-      "range": 6,
+      "range": 9,
       "units": [
        "WAR DOG"
       ],

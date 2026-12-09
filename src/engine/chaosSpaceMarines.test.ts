@@ -54,8 +54,8 @@ describe('Chaos Space Marines: every rule has data', () => {
     }
     expect([...missing]).toEqual([]);
   });
-  it('army rules: Dark Pacts and Cult of the Dark Gods (no Oath of Moment)', () => {
-    expect(CSM.armyRules.map((r) => r.name).sort()).toEqual(['Cult of the Dark Gods', 'Dark Pacts']);
+  it('army rules: Dark Pacts and Cult of the Dark Gods and Strategic Commander (MFM v1.7; no Oath of Moment)', () => {
+    expect(CSM.armyRules.map((r) => r.name).sort()).toEqual(['Cult of the Dark Gods', 'Dark Pacts', 'Strategic Commander']);
   });
   it('detachment rules, enhancements and stratagems', () => {
     expect(CSM.detachments.map((d) => d.name).filter((n) => !DET_RULES[n])).toEqual([]);

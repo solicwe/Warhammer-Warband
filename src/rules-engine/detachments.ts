@@ -23,7 +23,8 @@ export function detChoices(s: GameState, p: PlayerId): DetChoiceNow[] {
     const inCommand = s.phase === 'command' && s.active === p;
     let open = inCommand;
     if (ch.when === 'command') open = inCommand && st.pickedTurn !== s.turn && (ch.uses !== 'limit' || st.count < (ch.limit ?? 1));
-    if (ch.when === 'round') open = inCommand && st.round !== s.round && (!ch.rounds || ch.rounds.includes(s.round));
+    if (ch.when === 'round') open = inCommand && st.round !== s.round && (!ch.rounds || ch.rounds.includes(s.round))
+      && !(ch.uses === 'eachOnce' && ch.options.every((o) => o.random || st.used.includes(o.id))); // all used (Paragons of Terror)
     if (ch.when === 'battle') open = inCommand && st.count === 0 && (ch.keep || st.active.length < (ch.pick ?? 1));
     const tithe = s.players[p].tithe ?? 0;
     if (ch.when === 'tithe') open = s.phase === 'command' && st.pickedTurn !== s.turn && ch.options.some((o) => !st.active.includes(o.id) && (o.cost ?? 0) <= tithe);
@@ -60,10 +61,10 @@ export function pickDetChoice(s: GameState, p: PlayerId, rule: string, ids: stri
     const pool = now.choice.options.filter((o) => !o.random && o.group === rnd.group);
     const dice = rollN(s, rnd.random!);
     log(s, `${rnd.name}: rolled [${dice.join(' ')}]`, 'roll', p);
-    // Malevolent Heraldry (bearer on the battlefield): a result that repeats the other is re-rolled
-    if (dice.length === 2 && dice[0] === dice[1] && s.units.some((u) => u.owner === p && u.status === 'board' && u.enhancements.some((e) => e.name === 'Malevolent Heraldry'))) {
+    // Harbingers of Dread (MFM v1.7): duplicate results are re-rolled
+    while (rule === 'Harbingers of Dread' && dice.length === 2 && dice[0] === dice[1]) {
       dice[1] = rollN(s, 1)[0];
-      log(s, `Malevolent Heraldry: re-rolled one die → [${dice.join(' ')}]`, 'roll', p);
+      log(s, `Duplicate re-rolled → [${dice.join(' ')}]`, 'roll', p);
     }
     // a D6 table of fewer options (Code Chivalric: 1-2, 3-4, 5-6); six options: one each
     // … a result already sworn (Heroes of Legend) becomes one that was not
@@ -93,7 +94,7 @@ export function detOnCommandStart(s: GameState, p: PlayerId, newRound: boolean) 
       const st = s.players[pl].det?.[d.name];
       if (!ch || !st) continue;
       if (ch.when === 'command' && pl === p) st.active = [];
-      if (ch.when === 'round' && newRound) st.active = [];
+      if (ch.when === 'round' && newRound && !ch.keep) st.active = []; // keep: active until the end of the battle (Harbingers of Dread)
     }
   }
 }

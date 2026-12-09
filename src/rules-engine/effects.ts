@@ -60,7 +60,7 @@ export interface Defend {
   reflect6?: boolean; // each unmodified saving throw of 6 against a ranged attack: 1 mortal wound to the attacking unit after it has shot (Repulsor Grid)
   fnpVs?: 'mortal' | 'psychic' | 'mortalPsychic' | 'damage1'; // damage1: only attacks with an unmodified Damage of 1 (WARDING CHANT)
   cover?: boolean;
-  coverUnless12?: boolean;
+  stealthBeyond?: number; // Stealth against ranged attacks from more than this many inches ("units more than 12\" from that enemy unit have Stealth")
   coverUnlessWithin?: number; // the Benefit of Cover against ranged attacks unless the attacker is within this range (Rune of Mists: 18)
   untargetableBeyond12?: boolean;
   strengthMinus?: number;
@@ -135,7 +135,6 @@ export interface Effect {
   coverBehind?: { friendly?: boolean; units?: string[] }; // units it hides (partly) have the Benefit of Cover (Ramshackle Cover, STALWART PROTECTOR)
   ignoreLdMods?: boolean; // modifiers to its Leadership (and Battle-shock tests) are ignored (Vexilla)
   stratsWhileShocked?: boolean; // can be targeted by Stratagems while Battle-shocked (Grim Determination)
-  ordersStayShocked?: boolean; // Orders on it do not end when it becomes Battle-shocked (Grim Determination)
   blastProof?: boolean; // the unit counts as fewer than five models for [BLAST] (Preservation Imperative)
   halfRangeAlways?: boolean; // the target always counts as within half range of the weapon (Close-range Titan Killer)
   killDemiseOn?: number; // an enemy model this weapon destroys has Deadly Demise on X+ instead of a 6 (Armour Obliteration)
@@ -263,7 +262,7 @@ export interface Effect {
   autoPassShock?: boolean; // its Battle-shock tests are passed automatically (Mob Mentality)
   shieldsNear?: number; // Grot Shields: hits against a friendly ORKS INFANTRY unit within X" become 1 mortal wound on this unit each
   thralls?: boolean; // Mortal Thralls: wound rolls against this unit hit a DAMNED unit within 3" instead (mortal wounds = Damage)
-  thrallsKw?: string; // … a unit with this keyword instead of DAMNED (Double-Cross: DRUKHARI)
+  thrallsKw?: string; // Double-cross: wounds on this unit go to an engaged unit with this keyword (attack.ts woundsTakenByOthers)
   arriveShock?: number; // set up on the battlefield: one enemy INFANTRY / MOUNTED unit this close and visible takes a Battle-shock test
   arriveShockAll?: number; // … every enemy unit this close takes one (Dread Reputation)
   deathRetaliate?: number; // each model of this unit destroyed by an attack: on X+ the attacking unit suffers 1 mortal wound
@@ -565,12 +564,12 @@ function ruleEffects(s: GameState, u: UnitState, h: UnitState, effects: Effect[]
       if (!bs.length) continue;
       const r = (e.range ?? 6) + (e.rangeBonusIf && h.abilities.some((x) => x.name === e.rangeBonusIf!.ability) ? e.rangeBonusIf.add : 0) + auraRangeBonus(s, h);
       const near = (x: UnitState) => alive(x).some((m) => bs.some((b) => baseDist(b, m) <= r + 1e-6));
-      // Chaos Knights: auras for War Dogs also reach the Knight itself (Masters of the Pack: two War Dog models in range)
+      // Chaos Knights: auras for War Dogs also reach the Knight itself (Masters of the Pack, MFM v1.7: one or more War Dog models in range)
       // and a CHARACTER marked by Throne Tyrannicus; A Long Leash puts War Dogs in range of an ABHORRENT unit's auras
       const dogAura = scope === 'aura' && (e.units ?? []).some((k) => k.includes('WAR DOG'));
       const tied = dogAura && (u.timed ?? []).some((t) => t.mark === `tyrannicus:${h.id}`);
       const master = dogAura && h.id === u.id && hasKw(h, 'TITANIC') && activeRules(s, h.owner).includes('Helhunt Lance')
-        && boardUnits(s, h.owner).filter((x) => hasKw(x, 'WAR DOG')).flatMap((x) => alive(x).filter((m) => bs.some((b) => baseDist(b, m) <= r + 1e-6))).length >= 2;
+        && boardUnits(s, h.owner).filter((x) => hasKw(x, 'WAR DOG')).flatMap((x) => alive(x).filter((m) => bs.some((b) => baseDist(b, m) <= r + 1e-6))).length >= 1;
       if (!unitMatches(u, e.units) && !tied && !master) continue;
       const leashed = (u.timed ?? []).some((t) => t.mark === `leash:${h.id}`);
       if (h.id !== u.id && !near(u) && !leashed && !tied) continue;
@@ -1281,8 +1280,13 @@ export function defencesFor(s: GameState, T: UnitState, kind: 'melee' | 'ranged'
   }).map((a) => ({ ...a }));
 }
 
-export const targetHasCover = (s: GameState, T: UnitState, d: number) => defencesFor(s, T, 'ranged').some((a) => a.e.defend!.cover || (a.e.defend!.coverUnless12 && d > 12 + 1e-6) || (!!a.e.defend!.coverUnlessWithin && d > a.e.defend!.coverUnlessWithin + 1e-6))
-  || effectsFor(s, T).some((a) => a.e.stealth && holds(a, { s, A: T }));
+export const targetHasCover = (s: GameState, T: UnitState, d: number) => defencesFor(s, T, 'ranged').some((a) => a.e.defend!.cover || (!!a.e.defend!.coverUnlessWithin && d > a.e.defend!.coverUnlessWithin + 1e-6))
+  || targetHasStealth(s, T, d);
+
+/** Stealth against a ranged attack from d" away: the unit's own, granted by a rule, or only beyond a range (stealthBeyond). */
+export const targetHasStealth = (s: GameState, T: UnitState, d: number) => !!T.core.stealth
+  || effectsFor(s, T).some((a) => a.e.stealth && holds(a, { s, A: T }))
+  || defencesFor(s, T, 'ranged').some((a) => !!a.e.defend!.stealthBeyond && d > a.e.defend!.stealthBeyond + 1e-6);
 
 /** "Cannot be targeted by ranged attacks unless the attacking model is within 12"". */
 export const untargetableAt = (s: GameState, T: UnitState, d: number) => d > 12 + 1e-6 && defencesFor(s, T, 'ranged').some((a) => a.e.defend!.untargetableBeyond12);
@@ -1398,7 +1402,6 @@ export function unitFlags(s: GameState, u: UnitState) {
   const list = unitFx(s, u);
   const es = list.map((a) => a.e);
   return {
-    ordersStayShocked: es.some((e) => e.ordersStayShocked),
     blastProof: es.some((e) => e.blastProof),
     ignoreLdMods: es.some((e) => e.ignoreLdMods),
     disembarkRange: Math.max(0, ...es.map((e) => e.disembarkRange ?? 0)),

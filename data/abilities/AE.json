@@ -328,26 +328,35 @@
   }
  },
  "Herald of Ynnead": {
-  "act": {
-   "when": "fightStart",
-   "auto": true,
-   "limit": "phase",
-   "target": {
-    "side": "enemy",
-    "engaged": true
-   },
-   "do": [
-    {
-     "incoming": {
-      "units": [
-       "AELDARI"
-      ],
-      "reroll": "wounds1"
+   "act": {
+     "when": "fightStart",
+     "auto": true,
+     "limit": "phase",
+     "target": {
+       "side": "enemy",
+       "engaged": true
      },
-     "until": "phase"
-    }
-   ]
-  }
+     "do": [
+       {
+         "incoming": {
+           "units": [
+             "AELDARI"
+           ],
+           "reroll": "hits1"
+         },
+         "until": "phase"
+       },
+       {
+         "incoming": {
+           "units": [
+             "AELDARI"
+           ],
+           "reroll": "wounds1"
+         },
+         "until": "phase"
+       }
+     ]
+   }
  },
  "Yvraine’s Champion": {
   "effects": [
@@ -869,11 +878,11 @@
   ]
  },
  "Runes of Fortune (Psychic)": {
-  "effects": [
-   {
-    "chargedMinus": 2
-   }
-  ]
+   "effects": [
+     {
+       "chargedMinus": 1
+     }
+   ]
  },
  "Runes of Battle (Psychic)": {
   "effects": [
@@ -1058,27 +1067,25 @@
   ]
  },
  "Harassment Fire": {
-  "act": {
-   "when": "afterShooting",
-   "auto": true,
-   "limit": "phase",
-   "target": {
-    "side": "enemy",
-    "hit": true
-   },
-   "do": [
-    {
-     "on": "target",
-     "buff": [
-      {
-       "hit": -1
-      }
+   "act": {
+     "when": "afterShooting",
+     "limit": "phase",
+     "if": [
+       "!engaged"
      ],
-     "until": "nextTurnStart",
-     "mark": "suppressed"
-    }
-   ]
-  }
+     "label": "Harassment Fire: Normal move of up to D6\", no charge this turn",
+     "botUse": "never",
+     "do": [
+       {
+         "on": "self",
+         "move": "D6"
+       },
+       {
+         "on": "self",
+         "noCharge": true
+       }
+     ]
+   }
  },
  "Mindshock Pod (Aura, Psychic)": {
   "effects": [
@@ -1217,6 +1224,20 @@
     "rerollAttackRolls": true
    }
   ]
+ },
+ "Relentless Fusillade": {
+   "effects": [
+     {
+       "eligible": [
+         "shootAfterFallBack"
+       ]
+     }
+   ]
+ },
+ "Acrobatic Escape": {
+   "code": true,
+   "status": "auto",
+   "note": "+1 to the hazard rolls of an Emergency Disembark from this transport"
  },
  "Reavers of the Void": {
   "effects": [
@@ -1870,31 +1891,31 @@
   }
  },
  "Hallucinogen Grenades": {
-  "act": {
-   "when": "oppShootingStart",
-   "auto": true,
-   "limit": "phase",
-   "target": {
-    "side": "friendly",
-    "range": 36,
-    "visible": true,
-    "units": [
-     "AELDARI",
-     "INFANTRY"
-    ]
-   },
-   "do": [
-    {
-     "on": "target",
-     "buff": [
-      {
-       "stealth": true
-      }
-     ],
-     "until": "phase"
-    }
-   ]
-  }
+   "act": {
+     "when": "afterShooting",
+     "auto": true,
+     "limit": "phase",
+     "target": {
+       "side": "enemy",
+       "hit": true,
+       "units": [
+         "!MONSTER",
+         "!VEHICLE"
+       ]
+     },
+     "do": [
+       {
+         "on": "target",
+         "buff": [
+           {
+             "rangeBonus": -6
+           }
+         ],
+         "until": "nextTurnStart",
+         "mark": "hallucinating"
+       }
+     ]
+   }
  },
  "Raid and Run": {
   "act": {

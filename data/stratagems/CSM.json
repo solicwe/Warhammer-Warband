@@ -305,12 +305,12 @@
   "SIEGECRAFT": {
    "effects": [
     {
-     "chargedMinus": 2
+     "chargedMinus": 1
     }
    ],
    "bot": "defend",
    "status": "auto",
-   "note": "Every enemy charge declared within 12\" of your unit gets -2"
+   "note": "Every enemy charge that targets your unit gets -1 (not cumulative with other negative modifiers)"
   },
   "INFERNAL SACRIFICE": {
    "targetKw": [

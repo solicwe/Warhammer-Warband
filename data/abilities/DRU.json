@@ -2292,54 +2292,21 @@
   "note": "The bearer's unit is always Empowered"
  },
  "Labyrinthine Cunning": {
-  "act": [
+  "effects": [
    {
-    "when": "commandStart",
-    "auto": true,
-    "botOnly": true,
-    "limit": "phase",
-    "roll": "D6",
-    "table": [
-     {
-      "min": 4,
-      "do": [
-       {
-        "cp": 1
-       }
-      ]
-     }
+    "attack": "ranged",
+    "abilities": [
+     "assault"
     ]
    },
    {
-    "when": "command",
-    "limit": "phase",
-    "botUse": "never",
-    "if": [
-     "painToken"
-    ],
-    "label": "Spend 1 Pain token: +1CP",
-    "do": [
-     {
-      "on": "self",
-      "dru": "spendCp"
-     }
-    ]
-   },
-   {
-    "when": "command",
-    "limit": "phase",
-    "botUse": "never",
-    "label": "Roll one D6: 4+ = +1CP",
-    "roll": "D6",
-    "table": [
-     {
-      "min": 4,
-      "do": [
-       {
-        "cp": 1
-       }
-      ]
-     }
+    "eligible": [
+     "shootAfterAdvance",
+     "chargeAfterAdvance",
+     "actionAfterAdvance",
+     "shootAfterFallBack",
+     "chargeAfterFallBack",
+     "actionAfterFallBack"
     ]
    }
   ]
@@ -2575,13 +2542,6 @@
     }
    ]
   }
- },
- "Periapt of Torments": {
-  "effects": [
-   {
-    "noSnapTarget": true
-   }
-  ]
  },
  "Morghenna’s Curse": {
   "effects": [
@@ -2819,5 +2779,19 @@
    }
   ],
   "note": "Bladevanes AP -1 becomes -2"
+ },
+ "Prelude Performer": {
+  "effects": [
+   {
+    "scouts": 8
+   }
+  ]
+ },
+ "Periapt of Torments": {
+  "effects": [
+   {
+    "noSnapTarget": true
+   }
+  ]
  }
 }

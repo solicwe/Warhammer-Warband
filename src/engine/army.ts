@@ -13,6 +13,8 @@ import type { ArmyList, ArmyUnitEntry, CoreAbilities, DatasheetData, FactionData
  * (Black Templars Impulsor, Repulsor, Terminator Squad …), only the Chapter's when that Chapter is chosen, else only
  * the generic one. Lookups by name then always find the right card.
  */
+const classOfTheirOwn = (d: DatasheetData) => d.abilities.some((a) => a.name === 'A Class of Their Own');
+
 export function forChapter(faction: FactionData, subfaction?: string): FactionData {
   // datasheets a Chapter can't take (Black Templars: no Librarians; Space Wolves: their own Apothecaries …)
   if (subfaction && faction.datasheets.some((d) => d.hiddenFor?.includes(subfaction))) faction = { ...faction, datasheets: faction.datasheets.filter((d) => !d.hiddenFor?.includes(subfaction)) };
@@ -628,7 +630,7 @@ function weaponPower(w: WeaponData): number {
   ];
   // a weapon with several profiles (frag / krak) uses the best one for each target
   return targets.reduce((sum, t) => sum + t.share * Math.max(0, ...w.profiles.map((p) => {
-    const blast = p.abilities.some((a) => a === 'blast') ? (t.W === 1 ? 1.5 : 1.1) : 1;
+    const blast = p.abilities.some((a) => a === 'blast' || a.startsWith('blast ')) ? (t.W === 1 ? 1.5 : 1.1) : 1;
     const a = exprAverage(p.A) * blast;
     const hit = p.skill === null ? 1 : Math.max(1, 7 - p.skill) / 6;
     const S = p.S ?? 3;
@@ -1458,7 +1460,8 @@ export function enhancementOptions(list: ArmyList, faction: FactionData, entry: 
 
   // An EPIC HERO takes no enhancement, except Officio Assassinorum in Veiled Blade Elimination Force and an enhancement
   // whose own line names that datasheet (Pantheon of Woe: "C’tan Shard of the Deceiver model only", Prince Yriel).
-  const epic = sheet.keywords.includes('EPIC HERO') && !isOfficioVeiled;
+  // A Class of Their Own (Acastus Knights, MFM v1.7): no Enhancement unless otherwise stated, as an EPIC HERO
+  const epic = (sheet.keywords.includes('EPIC HERO') && !isOfficioVeiled) || classOfTheirOwn(sheet);
   const fitWords = fitKeywords(sheet, list, faction, entry.mark, isChar && !sheet.keywords.includes('CHARACTER'));
   return allDetEnhancements.filter((e) => {
     const fit = enhancementFits(e.text, fitWords);
@@ -1735,7 +1738,8 @@ export function effectiveKeywords(
       'Repulsor',
       'Repulsor Executioner',
     ];
-    const isDeathwing = base.includes('TERMINATOR')
+    // MFM v1.7: TERMINATOR units excluding the Deathwatch Terminator Squad
+    const isDeathwing = (base.includes('TERMINATOR') && sheet.name !== 'Deathwatch Terminator Squad')
       || base.includes('DREADNOUGHT')
       || deathwingNames.includes(sheet.name);
 
@@ -1957,6 +1961,7 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
     if (sheet?.keywords.includes('EPIC HERO') && !isAllowedEpic && !namesIt) {
       errs.push(`${u.datasheet} is an EPIC HERO and cannot take Enhancements`);
     }
+    if (sheet && classOfTheirOwn(sheet) && !namesIt) errs.push(`${u.datasheet}: A Class of Their Own, it cannot be given Enhancements`);
     const isAlliedDaemon = !!sheet && sheet.factionKeywords.includes('LEGIONES DAEMONICA') && faction.id !== 'CD' && !list.detachments.includes('Tallyband Summoners');
     if (sheet?.ally || isAlliedDaemon) {
       errs.push(`${u.datasheet} is an allied unit and cannot take Enhancements`);

@@ -387,16 +387,12 @@ export function subPointsList(
     return d && (d.factionKeywords.includes('DEATHWATCH') || d.keywords.includes('DEATHWATCH'));
   });
   if ((faction.id === 'SM' && list.detachments.includes('Deathwatch Support')) || (faction.id === 'SM' && hasDeathwatch)) {
-    add(
-      'deathwatch-allies',
-      'Deathwatch Allies',
-      'Deathwatch',
-      'DW',
-      500,
-      (_u, d) => !!d && (d.factionKeywords.includes('DEATHWATCH') || d.keywords.includes('DEATHWATCH')),
-      `Deathwatch Allies: Deathwatch units in Deathwatch Support (up to 500 pts)`,
-      'Deathwatch Support'
-    );
+    // MFM v1.7: up to one DEATHWATCH KILL TEAM unit and up to one DEATHWATCH CHARACTER unit (no points cap)
+    const dw = (d?: DatasheetData) => !!d && (d.factionKeywords.includes('DEATHWATCH') || d.keywords.includes('DEATHWATCH'));
+    for (const [id, label, kw] of [['deathwatch-kill-team', 'Deathwatch Kill Team', 'KILL TEAM'], ['deathwatch-character', 'Deathwatch Character', 'CHARACTER']] as const) {
+      const spent = list.units.filter((u) => { const d = sheetOf(u); return dw(d) && d!.keywords.includes(kw); }).length;
+      items.push({ id, label, shortLabel: label, tinyLabel: 'DW', spent, cap: 1, over: spent > 1, unit: 'unit', title: `Deathwatch Allies: ${label} ${spent}/1`, fromDetachment: 'Deathwatch Support' });
+    }
   }
 
   // 14. Dynamic fallback for any other detachment rules with points caps

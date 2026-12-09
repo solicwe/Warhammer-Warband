@@ -1,0 +1,2643 @@
+{
+ "SM": {
+  "datasheets": [
+   {
+    "name": "Aggressor Squad",
+    "weapons": [
+     {
+      "name": "Auto Boltstorm Gauntlets",
+      "profiles": [
+       {
+        "name": "Auto Boltstorm Gauntlets",
+        "abilities": [
+         "twin-linked"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Indomitor Kill Team",
+    "weapons": [
+     {
+      "name": "Auto Boltstorm Gauntlets",
+      "profiles": [
+       {
+        "name": "Auto Boltstorm Gauntlets",
+        "abilities": [
+         "twin-linked"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Chaplain On Bike",
+    "weapons": [
+     {
+      "name": "Twin Bolt Rifle",
+      "profiles": [
+       {
+        "name": "Twin Bolt Rifle",
+        "abilities": [
+         "rapid fire 2",
+         "twin-linked",
+         "assault"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Chief Librarian Tigurius",
+    "keywords": [
+     "INFANTRY",
+     "CHARACTER",
+     "EPIC HERO",
+     "PSYKER",
+     "EXPLOSIVES",
+     "TACTICUS",
+     "CHIEF LIBRARIAN TIGURIUS",
+     "IMPERIUM"
+    ]
+   },
+   {
+    "name": "Kaius Konorius",
+    "keywords": [
+     "INFANTRY",
+     "CHARACTER",
+     "EPIC HERO",
+     "EXPLOSIVES",
+     "TACTICUS",
+     "SUPPORT",
+     "KAIUS KONORIUS",
+     "IMPERIUM"
+    ]
+   },
+   {
+    "name": "Land Raider Crusader",
+    "weapons": [
+     {
+      "name": "Multi-melta",
+      "profiles": [
+       {
+        "name": "Multi-melta",
+        "D": "D3+2"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Outrider Squad",
+    "weapons": [
+     {
+      "name": "Twin Bolt Rifle",
+      "profiles": [
+       {
+        "name": "Twin Bolt Rifle",
+        "skill": 3
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Chaplain Grimaldus",
+    "abilities": [
+     {
+      "name": "Servitors",
+      "text": "While embarking within a TRANSPORT and while embarked within a TRANSPORT, each Cenobyte Servitor model in this unit takes up the space of 0 models."
+     }
+    ]
+   },
+   {
+    "name": "Lion El’jonson",
+    "abilities": [
+     {
+      "name": "The Emperor's Shield",
+      "text": "Attacks that target this unit with a S greater than this unit's T have -1 to wound rolls.\n(Once per battle, per army) When attacks are allocated to this model, you can use this ability. If you do, this model has 3+ InSv."
+     },
+     {
+      "name": "The Watchers",
+      "_delete": true
+     },
+     {
+      "name": "Primarch of the First Legion",
+      "text": "At the start of your Command phase, select two of the following abilities. Until the start of your next Command phase, this model has those abilities:\n- Martial Exemplar (Aura): While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, that unit's attacks can re-roll hit rolls of 1 and wound rolls of 1.\n- No Hiding From the Watchers (Aura): While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, that unit has Feel No Pain 5+ against psychic attacks and mortal wounds.\n- Fealty to the Lion: In your Movement phase, you can remove this model from the battlefield and set it up again anywhere on the battlefield that is more than 9\" horizontally away from all enemy models."
+     }
+    ],
+    "models": [
+     {
+      "name": "Lion El'Jonson",
+      "InSv": 4
+     }
+    ]
+   },
+   {
+    "name": "Deathwatch Veterans",
+    "weapons": [
+     {
+      "name": "Combi-weapon",
+      "profiles": [
+       {
+        "name": "Damnatus",
+        "abilities": [
+         "melta 2"
+        ]
+       },
+       {
+        "name": "Purgatus",
+        "abilities": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Deathwatch Terminator Squad",
+    "weapons": [
+     {
+      "name": "Plasma Cannon",
+      "profiles": [
+       {
+        "name": "standard",
+        "S": 7
+       },
+       {
+        "name": "supercharge",
+        "S": 8
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Wolf Scouts",
+    "weapons": [
+     {
+      "name": "Combat Knife",
+      "profiles": [
+       {
+        "name": "Combat Knife",
+        "S": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Ravenwing Darkshroud",
+    "abilities": [
+     {
+      "name": "Icon of Old Caliban (Aura)",
+      "text": "While a friendly ADEPTUS ASTARTES unit is within 6\" of this unit, that unit has Stealth."
+     }
+    ]
+   },
+   {
+    "name": "Fenrisian Wolves",
+    "abilities": [
+     {
+      "name": "Hunting Hounds",
+      "text": "While this unit is within 6\" of one or more ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models), if this unit is not Battle-shocked, models in it have an Objective Control characteristic of 1"
+     }
+    ]
+   },
+   {
+    "name": "Iron Priest",
+    "abilities": [
+     {
+      "name": "Iron Priest",
+      "text": "While this model is within 3\" of one or more friendly ADEPTUS ASTARTES VEHICLE units, this model has the Lone Operative ability"
+     },
+     {
+      "name": "Gift of the Iron Wolf",
+      "text": "In your Movement phase, at the start or end of this unit's move, you can select one friendly ADEPTUS ASTARTES VEHICLE model within 3\" of this model:\n- That VEHICLE model heals D3 wounds.\n- That VEHICLE model's attacks can ignore modifiers to hit rolls and wound rolls until the start of your next Movement phase."
+     },
+     {
+      "name": "Judgement of the Omnissiah",
+      "text": "This model's melee attacks that target an enemy unit engaged with one or more friendly ADEPTUS ASTARTES VEHICLE units can re-roll wound rolls."
+     }
+    ]
+   },
+   {
+    "name": "Murderfang",
+    "abilities": [
+     {
+      "name": "Curse of the Wulfen",
+      "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
+     }
+    ]
+   },
+   {
+    "name": "Venerable Dreadnought",
+    "abilities": [
+     {
+      "name": "Fervour of the Ancients (Aura)",
+      "text": "While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, add 1 to Advance and Charge rolls made for that unit."
+     }
+    ]
+   },
+   {
+    "name": "Wolf Guard Headtakers",
+    "abilities": [
+     {
+      "name": "Hunting Hounds",
+      "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models), if this unit is not Battle-shocked, HUNTING WOLVES models in it have an Objective Control characteristic of 1"
+     }
+    ]
+   },
+   {
+    "name": "Wulfen",
+    "abilities": [
+     {
+      "name": "Curse of the Wulfen",
+      "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
+     }
+    ]
+   },
+   {
+    "name": "Wulfen Dreadnought",
+    "abilities": [
+     {
+      "name": "Curse of the Wulfen",
+      "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
+     }
+    ]
+   },
+   {
+    "name": "Wulfen with Storm Shields",
+    "abilities": [
+     {
+      "name": "Curse of the Wulfen",
+      "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
+     }
+    ]
+   },
+   {
+    "name": "Belial",
+    "leads": [
+     "Deathwing Knights",
+     "Deathwing Terminator Squad",
+     "Terminator Squad",
+     "Terminator Assault Squad"
+    ]
+   }
+  ],
+  "detachments": [
+   {
+    "name": "Angelic Inheritors",
+    "rules": [
+     {
+      "name": "Legacy of the Angel",
+      "text": "Friendly ADEPTUS ASTARTES CHARACTER units' attacks can re-roll hit rolls of 1 and wound rolls of 1."
+     }
+    ]
+   },
+   {
+    "name": "Deathwatch Support",
+    "rules": [
+     {
+      "name": "Mission Tactics and Deathwatch Allies",
+      "text": "MISSION TACTICS\n- Furor Tactics: While the devastator doctrine is active for a friendly KILL TEAM unit, that unit's attacks have [SUSTAINED HITS 1].\n- Malleus Tactics: While the tactical doctrine is active for a friendly KILL TEAM unit, that unit's attacks have [LETHAL HITS].\n- Purgatus Tactics: While the assault doctrine is active for a friendly KILL TEAM unit, that unit's attacks that target a unit within 9\" have [PRECISION].\n\nDEATHWATCH ALLIES\nYou can include up to one DEATHWATCH KILL TEAM unit and up to one DEATHWATCH CHARACTER unit in your army, even though they do not have the same Chapter faction keyword as other units in your army.\nWhen mustering your army, unless otherwise stated, you cannot select a DEATHWATCH model to be your WARLORD. In addition DEATHWATCH units can only contain enhancements taken from this detachment.\nThis is an exception to the Space Marine Chapters army rule, as well as to the specific Chapter restrictions listed in detachments."
+     }
+    ]
+   },
+   {
+    "name": "Saga of the Beastslayer",
+    "enhancements": [
+     {
+      "name": "Wolf-Touched",
+      "text": "ADEPTUS ASTARTES INFANTRY model only. This model has:\n• The WULFEN keyword.\n• +2\" M."
+     }
+    ]
+   },
+   {
+    "name": "Shadowmark Talon",
+    "rules": [
+     {
+      "name": "Masters of Shadow",
+      "text": "In your opponent's Shooting phase, when an enemy unit is selected to shoot, friendly ADEPTUS ASTARTES units more than 12\" from that enemy unit have Stealth until that unit has shot.\nFriendly PHOBOS/SCOUT SQUAD units have -3\" detection range.\nFriendly AETHON SHAAN units have the following ability:\nUnparalleled Tactician: (Once per battle round, per army) When you use the Into Darkness stratagem, that use is -1CP.\nRestrictions: Your army can include RAVEN GUARD units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter."
+     }
+    ]
+   }
+  ],
+  "armyRules": [
+   {
+    "name": "The Deathwing",
+    "text": "If your Chapter is Dark Angels, the following ADEPTUS ASTARTES units gain the DEATHWING keyword:\n• TERMINATOR units (excluding DEATHWATCH TERMINATOR SQUAD)\n• BLADEGUARD ANCIENT, BLADEGUARD VETERAN SQUAD, STERNGUARD VETERAN SQUAD, and VANGUARD VETERAN SQUAD WITH JUMP PACKS units\n• LAND RAIDER, LAND RAIDER CRUSADER, LAND RAIDER REDEEMER, REPULSOR, and REPULSOR EXECUTIONER units\n• DREADNOUGHT units"
+   }
+  ]
+ },
+ "AM": {
+  "detachments": [
+   {
+    "name": "Abhuman Auxiliaries",
+    "rules": [
+     {
+      "name": "Absolutist Principles",
+      "text": "• Friendly BULLGRYN SQUAD/OGRYN SQUAD/RATLINGS units have ABHUMAN.\n• Friendly COMMISSAR models can:\n• Issue the Take Aim! Order.\n• Issue 1 Order to a friendly ABHUMAN unit.\nThis detachment has the ABHUMAN tag and cannot be taken with another ABHUMAN detachment.\nFriendly COMMISSAR/RATLINGS units have the following ability:\nEnemy Position Identified (Once per phase, per army): In your Shooting phase, you can select one visible enemy unit within 18\" of this unit. Friendly ASTRA MILITARUM units’ ranged attacks that target that enemy unit have [IGNORES COVER]."
+     }
+    ]
+   },
+   {
+    "name": "Bridgehead Strike",
+    "rules": [
+     {
+      "name": "Fire Zone Purge",
+      "text": "• If a friendly MILITARUM TEMPESTUS OFFICER model is your WARLORD, friendly TEMPESTUS SCIONS units have:\n• BATTLELINE.\n• +1 OC.\n• When a friendly MILITARUM TEMPESTUS unit is selected to shoot, if that unit was set up this turn, that unit’s ranged attacks have +1 to hit rolls.\nFriendly MILITARUM TEMPESTUS COMMAND SQUAD units have the following ability:\nEnemy Position Identified (Once per phase, per army): In your Shooting phase, you can select one visible enemy unit within 18\" of this unit. Friendly ASTRA MILITARUM units’ ranged attacks that target that enemy unit have [IGNORES COVER]."
+     }
+    ]
+   },
+   {
+    "name": "Designation Force",
+    "rules": [
+     {
+      "name": "Designated Targets",
+      "text": "Friendly SCOUT SENTINEL/ASTRA MILITARUM INFANTRY SMOKE units have the following abilities:\nSignal Flares: In your Shooting phase, this unit can select one visible enemy unit within 24\". That enemy unit is designated:\n• While a unit is designated, that unit has +3\" detection range.\nEnemy Position Identified (Once per phase, per army): In your Shooting phase, you can select one visible enemy unit within 18\" of this unit. Friendly ASTRA MILITARUM units’ ranged attacks that target that enemy unit have [IGNORES COVER].\nThis detachment has the RECON tag and cannot be taken with another RECON detachment."
+     }
+    ]
+   },
+   {
+    "name": "Recon Element",
+    "rules": [
+     {
+      "name": "Masters of Camouflage",
+      "text": "In your opponent's Shooting phase, when an enemy unit is selected to shoot, friendly ASTRA MILITARUM units (excluding TITANIC units) more than 12\" from that enemy unit have Stealth until that unit has shot."
+     }
+    ]
+   },
+   {
+    "name": "Combined Arms",
+    "enhancements": [
+     {
+      "name": "Drill Commander",
+      "text": "OFFICER model only. Add 1 to the number of Orders this OFFICER can issue and this OFFICER can issue Orders to:\n• REGIMENT units.\n• SQUADRON units.\n• TITANIC units."
+     }
+    ]
+   }
+  ],
+  "datasheets": [
+   {
+    "name": "Commissar Graves",
+    "abilities": [
+     {
+      "name": "Rush Them!",
+      "type": "Datasheet",
+      "text": "In your Movement phase, select up to one visible friendly REGIMENT unit within 9\" of this model. That unit has +1 to advance/charge rolls until the end of the turn."
+     },
+     {
+      "name": "Vox-net",
+      "type": "Datasheet",
+      "text": "Each time this model issues an Order, it can issue that Order to an eligible unit up to 12\" away."
+     },
+     {
+      "name": "Mechanised Spearhead",
+      "text": "In your Movement phase, each time a friendly Astra Militarum Regiment unit disembarks from a Transport that is within 12\" of this model, after that unit has been set up, this model can issue 1 Order to that Regiment unit, regardless of how many Orders this model has already issued this turn."
+     }
+    ],
+    "keywords": [
+     "IMPERIUM",
+     "OFFICER",
+     "COMMISSAR GRAVES",
+     "VEHICLE",
+     "CHARACTER",
+     "SQUADRON",
+     "EPIC HERO",
+     "FRAME",
+     "COMMISSAR"
+    ]
+   },
+   {
+    "name": "Commissar Graves on Foot",
+    "abilities": [
+     {
+      "name": "Rush Them!",
+      "type": "Datasheet",
+      "text": "In your Movement phase, select up to one visible friendly REGIMENT unit within 9\" of this model. That unit has +1 to advance/charge rolls until the end of the turn."
+     }
+    ],
+    "keywords": [
+     "COMMISSAR GRAVES ON FOOT",
+     "INFANTRY",
+     "CHARACTER",
+     "EPIC HERO",
+     "IMPERIUM",
+     "OFFICER",
+     "COMMISSAR"
+    ]
+   },
+   {
+    "name": "Commissar Yarrick",
+    "abilities": [
+     {
+      "name": "Hero of Hades Hive",
+      "_delete": true
+     },
+     {
+      "name": "Counterstrategist",
+      "text": "In your opponent’s Movement phase, if this unit is unengaged, when an enemy unit ends a move within 8\" of this unit, you can use this ability. If you do, this unit can:\n• Make a normal move of up to D3+3\".\n• Or: Make a surge move of up to D6\".\n• Or: Shoot at that enemy unit using snap shooting.",
+      "type": "Datasheet"
+     },
+     {
+      "name": "Decisive Command",
+      "text": "Decisive Command (Once per battle round, per army): When this model issues an Order to a friendly unit, you can use this ability. If you do, that Order is also issued to each eligible unit within 6\" of that friendly unit.",
+      "type": "Datasheet"
+     },
+     {
+      "name": "Inspiring Hero (Aura)",
+      "text": "Friendly ASTRA MILITARUM units within 6\" of this model can re-roll leadership rolls.",
+      "type": "Datasheet"
+     }
+    ],
+    "keywords": [
+     "COMMISSAR YARRICK",
+     "OFFICER",
+     "IMPERIUM",
+     "EPIC HERO",
+     "CHARACTER",
+     "INFANTRY",
+     "COMMISSAR"
+    ]
+   }
+  ],
+  "armyRules": [
+   {
+    "name": "Voice of Command",
+    "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+   }
+  ]
+ },
+ "AE": {
+  "datasheets": [
+   {
+    "name": "Wraithknight",
+    "weapons": [
+     {
+      "name": "Heavy wraithcannon",
+      "profiles": [
+       {
+        "name": "Heavy wraithcannon",
+        "range": 36,
+        "A": "2",
+        "skill": 3,
+        "S": 20,
+        "AP": -4,
+        "D": "D6+4",
+        "abilities": [
+         "devastating wounds"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "Suncannon",
+      "profiles": [
+       {
+        "name": "Suncannon",
+        "range": 48,
+        "A": "8",
+        "skill": 3,
+        "S": 10,
+        "AP": -3,
+        "D": "3",
+        "abilities": [
+         "blast 2"
+        ]
+       }
+      ]
+     }
+    ],
+    "abilities": [
+     {
+      "name": "Point-blank Devastation",
+      "_delete": true
+     },
+     {
+      "name": "Relentless Fusillade",
+      "type": "Datasheet",
+      "text": "When this unit is selected to make a fall-back move, that fall-back move does not prevent this unit from being eligible to shoot."
+     }
+    ]
+   },
+   {
+    "name": "Wraithknight with Ghostglaive",
+    "weapons": [
+     {
+      "name": "Heavy wraithcannon",
+      "profiles": [
+       {
+        "name": "Heavy wraithcannon",
+        "range": 36,
+        "A": "2",
+        "skill": 3,
+        "S": 20,
+        "AP": -4,
+        "D": "D6+4",
+        "abilities": [
+         "devastating wounds"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "Titanic ghostglaive",
+      "profiles": {
+       "_replace": [
+        {
+         "name": "Titanic ghostglaive",
+         "range": "Melee",
+         "A": "8",
+         "skill": 3,
+         "S": 14,
+         "AP": -3,
+         "D": "5",
+         "abilities": [
+          "cleave 2",
+          "devastating wounds"
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "abilities": [
+     {
+      "name": "Relentless Fusillade",
+      "type": "Datasheet",
+      "text": "When this unit is selected to make a fall-back move, that fall-back move does not prevent this unit from being eligible to shoot."
+     }
+    ]
+   },
+   {
+    "name": "Ynnari Incubi",
+    "weapons": [
+     {
+      "name": "Demiklaives",
+      "profiles": [
+       {
+        "name": "single blade",
+        "range": "Melee",
+        "A": "4",
+        "skill": 3,
+        "S": 5,
+        "AP": -2,
+        "D": "2",
+        "abilities": []
+       },
+       {
+        "name": "dual blades",
+        "range": "Melee",
+        "A": "6",
+        "skill": 3,
+        "S": 4,
+        "AP": -2,
+        "D": "1",
+        "abilities": [
+         "twin-linked"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "Klaive",
+      "profiles": [
+       {
+        "name": "Klaive",
+        "range": "Melee",
+        "A": "3",
+        "skill": 3,
+        "S": 5,
+        "AP": -2,
+        "D": "2",
+        "abilities": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Starfangs",
+    "abilities": [
+     {
+      "name": "Hallucinogen Grenades",
+      "text": "In your Shooting phase, when this unit has shot, select up to one enemy unit (excluding MONSTER/VEHICLE units) hit by those Starfang Grenade Launcher attacks. That enemy unit is hallucinating until the start of your next turn:\n• While a unit is hallucinating, that unit’s ranged attacks have -6\" R (to a minimum of 6\" R)."
+     }
+    ]
+   },
+   {
+    "name": "Starweaver",
+    "abilities": [
+     {
+      "name": "Acrobatic Escape",
+      "type": "Datasheet",
+      "text": "When a unit embarked within this unit is selected to make an emergency disembark move, +1 to those hazard rolls."
+     }
+    ]
+   },
+   {
+    "name": "Vypers",
+    "abilities": [
+     {
+      "name": "Harassment Fire",
+      "text": "In your Shooting phase, when this unit has shot, if this unit is unengaged, you can use this ability. If you do:\n• This unit can make a normal move of up to D6\".\n• This unit is not eligible to declare a charge until the end of the turn."
+     }
+    ]
+   },
+   {
+    "name": "Warlock",
+    "abilities": [
+     {
+      "name": "Runes of Fortune (Psychic)",
+      "text": "Each time an enemy unit declares a charge, if one or more units with this ability are selected as a target of that charge, subtract 1 from the Charge roll."
+     }
+    ]
+   },
+   {
+    "name": "Yvraine",
+    "abilities": [
+     {
+      "name": "Herald of Ynnead",
+      "text": "At the start of the Fight phase, select one enemy unit within Engagement Range of this model. Until the end of the phase, each time a friendly AELDARI model makes an attack that targets that unit, that model’s attacks can:\n• Re-roll hit rolls of 1.\n• Re-roll wound rolls of 1."
+     }
+    ]
+   },
+   {
+    "name": "Wave Serpent",
+    "transport": "This model has a transport capacity of 12 AELDARI INFANTRY models. Each Wraith Construct model takes the space of 2 models. It cannot transport Jump Pack models or Ynnari models (excluding Asuryani, Yvraine and The Visarch models)."
+   }
+  ],
+  "detachments": [
+   {
+    "name": "Devoted of Ynnead",
+    "stratagems": [
+     {
+      "name": "PARTING THE VEIL",
+      "cp": 1
+     }
+    ],
+    "rules": [
+     {
+      "name": "Strength from Death",
+      "text": "You can use the following rules:\nLethal Intent\nAt the end of your opponent’s Shooting phase, if one or more YNNARI units from your army were destroyed this phase, select one YNNARI INFANTRY or YNNARI MOUNTED unit from your army that was within 6\" of your destroyed unit. That unit can make a normal move of up to 7\".\nLethal Surge\nOnce per turn, when a YNNARI unit from your army performs the Fade Back Agile Manouvre, it can make a surge move of up to D6+1\" instead of a normal move.\nLethal Reprisal\nAt the start of the Fight phase, select one YNNARI unit from your army (excluding TITANIC units) that is below its Starting Strength. Until the end of the phase, that unit has the Fights First ability.\nSERVANTS OF THE WHISPERING GOD\n• You can include Ynnari units in your army, even though they do not have the ASURYANI Faction keyword.\n• Asuryani units (excluding Epic Heroes) from your army gain the YNNARI keyword.\n• You must include Yvraine and/or The Yncarne in your army, and one of those models must be your WARLORD."
+     }
+    ]
+   }
+  ],
+  "armyRules": [
+   {
+    "name": "Agile Manoeuvres",
+    "text": "SWIFT AS THE WIND\nTRIGGER: When an eligible unit from your army is selected to make a Normal, Advance or Fall Back move. You can trigger this Agile Manoeuvre more than once per phase (provided a different unit performs it each time).\nEFFECT: Until the end of the phase, add 2\" to the Move characteristic of models in that unit.\nFLITTING SHADOWS\nTRIGGER: When an eligible unit from your army is selected to make a Normal, Advance or Fall Back move, is set up on the battlefield, or declares a charge.\nEFFECT: Until the end of the turn, enemy units cannot use the Fire Overwatch Stratagem to shoot at that unit.\nSTAR ENGINES\nTRIGGER: When an eligible VEHICLE unit from your army is selected to make a Normal move.\nEFFECT: Until the end of the phase, add D6+1\" to the Move characteristic of models in that unit.\nSUDDEN STRIKE\nTRIGGER: When an eligible unit from your army ends a charge move.\nEFFECT: Until the end of the turn, each time a model in that unit makes a Pile-in or Consolidation move, it can move up to 6\" instead of up to 3\".\nOPPORTUNITY SEIZED\nTRIGGER: When an enemy unit ends a Fall Back move.\nEFFECT: One eligible unit from your army (excluding TITANIC units) that started the phase within Engagement Range of that enemy unit can make a Normal move of up to D6+1\".\nFADE BACK\nTRIGGER: In your opponent’s Shooting phase, just after an enemy unit has shot.\nEFFECT: One eligible unit from your army (excluding TITANIC units) that was hit by one or more of those attacks can make a Normal move of up to D6+1\"."
+   }
+  ]
+ },
+ "DRU": {
+  "datasheets": [
+   {
+    "name": "Starfangs",
+    "abilities": [
+     {
+      "name": "Hallucinogen Grenades",
+      "text": "In your Shooting phase, when this unit has shot, select up to one enemy unit (excluding MONSTER/VEHICLE units) hit by those Starfang Grenade Launcher attacks. That enemy unit is hallucinating until the start of your next turn:\n• While a unit is hallucinating, that unit’s ranged attacks have -6\" R (to a minimum of 6\" R)."
+     }
+    ]
+   },
+   {
+    "name": "Starweaver",
+    "abilities": [
+     {
+      "name": "Acrobatic Escape",
+      "type": "Datasheet",
+      "text": "When a unit embarked within this unit is selected to make an emergency disembark move, +1 to those hazard rolls."
+     }
+    ]
+   }
+  ],
+  "detachments": [
+   {
+    "name": "Kabalite Cartel",
+    "stratagems": [
+     {
+      "name": "DOUBLE-CROSS",
+      "text": "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Kabal or Blades for Hire unit from your army that was selected as the target of one or more of the attacking unit’s attacks, and one friendly Drukhari unit (excluding Vehicles).\nEFFECT: When an enemy unit is making attacks, at the end of the Wound Rolls step, if those attacks target that KABAL or BLADES FOR HIRE unit and if your DRUKHARI unit is engaged with the attacking unit, your opponent does the following:\n• Select one wound.\n• End the attack sequence for that wound.\n• Your DRUKHARI unit suffers a number of mortal wounds equal to that attack's D.\nYour opponent repeats these steps until there are no wounds to resolve, or until your DRUKHARI unit is destroyed (whichever happens first). When your DRUKHARI unit is destroyed, the attack sequence continues for any remaining attacks."
+     }
+    ]
+   },
+   {
+    "name": "Exhibition of Slaughter",
+    "stratagems": [
+     {
+      "name": "ACROBATIC DISPLAY",
+      "_delete": true
+     },
+     {
+      "type": "Exhibition of Slaughter Stratagem",
+      "turn": "Opponent’s turn",
+      "phase": "Shooting phase",
+      "name": "ARCHDISRUPTOR DARTS",
+      "cp": 1,
+      "text": "WHEN: Your Charge phase, when a friendly WYCH CULT unit ends a charge move.\nTARGET: That WYCH CULT unit.\nEFFECT: Select one enemy MONSTER/VEHICLE unit engaged with your unit and roll six D6:\n• For each 4+, that enemy unit suffers 1 mortal wound.",
+      "id": "000011033004-v17"
+     }
+    ],
+    "rules": [
+     {
+      "name": "Exacting Cruelty",
+      "text": "Friendly WYCH CULT units' melee attacks have [LETHAL HITS: non-MONSTER/VEHICLE].\nIf a friendly WYCH CULT unit made a charge move this turn, that unit’s melee attacks have +1 S."
+     }
+    ],
+    "enhancements": [
+     {
+      "name": "Periapt of Torments",
+      "_delete": true
+     },
+     {
+      "id": "000011032002-v17",
+      "pts": 20,
+      "upgrade": false,
+      "text": "SUCCUBUS model only. This unit has Scouts 8\".",
+      "name": "Prelude Performer"
+     }
+    ]
+   },
+   {
+    "name": "Kabalite Agonysts",
+    "rules": [
+     {
+      "name": "Contracted Harvest",
+      "text": "Friendly BLADES FOR HIRE/KABAL units’ ranged attacks have [SUSTAINED HITS 1: non-MONSTER/VEHICLE].\nIf a friendly BLADES FOR HIRE/KABAL unit made a charge move this turn, that unit’s melee attacks have +1 S."
+     }
+    ]
+   },
+   {
+    "name": "Realspace Raiders",
+    "enhancements": [
+     {
+      "name": "Labyrinthine Cunning",
+      "text": "ARCHON model only.\nThis unit’s ranged attacks have [ASSAULT].\nWhen this unit is selected to make an advance/fall-back move, that advance/fall-back move does not prevent this unit from being:\n• Eligible to shoot.\n• Eligible to declare a charge.\n• Eligible to start an action."
+     }
+    ]
+   },
+   {
+    "name": "Tools of Torment",
+    "rules": [
+     {
+      "name": "Darkest Artifice",
+      "text": "Friendly CRONOS/TALOS units have +2 T.\nIf a friendly HAEMONCULUS COVENS unit made a charge move this turn, that unit’s melee attacks have +1 S."
+     }
+    ],
+    "stratagems": [
+     {
+      "name": "SALTING THE WOUND",
+      "_delete": true
+     },
+     {
+      "type": "Tools of Torment Stratagem",
+      "turn": "Either player’s turn",
+      "phase": "Fight phase",
+      "name": "SACRIFICIAL SLOUGHSKIN",
+      "cp": 1,
+      "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, when an enemy unit targets a friendly HAEMONCULUS COVENS unit.\nTARGET: That HAEMONCULUS COVENS unit.\nEFFECT: Attacks that target your unit have -1 AP until that enemy unit has attacked.",
+      "id": "000011041002-v17"
+     },
+     {
+      "name": "URGENT METAMORPHOSIS",
+      "text": "WHEN: Your Movement phase, when a friendly HAEMONCULUS COVENS unit is selected to make a fall-back move.\nTARGET: That HAEMONCULUS COVENS unit.\nEFFECT: That move does not prevent your unit from being eligible to shoot and eligible to declare a charge."
+     }
+    ]
+   }
+  ],
+  "armyRules": [
+   {
+    "name": "Power from Pain",
+    "text": "Pain Abilities\nAll Drukhari units have a Pain ability, tagged with the word ‘Pain’. Pain abilities only apply to a unit while it is Empowered. If your Army Faction is DRUKHARI, you can Empower units from your army with Pain abilities by spending Pain tokens (see below).\nDesigner’s Note: You can also spend Pain tokens to activate additional effects in certain other rules such as Enhancements and Stratagems.\nGaining Pain Tokens\nIf your Army Faction is DRUKHARI, you gain Pain tokens as follows:\n• 2 Pain tokens at the start of the battle.\n• 1 Pain token at the start of your Command phase.\n• 1 Pain token each time an enemy unit is destroyed.\n• 1 Pain token each time an enemy unit fails a Battle-shock test.\nEach time you gain a Pain token, keep it to one side - this is your Pain token pool. Each time you spend a Pain token, reduce your Pain token pool by the same amount.\nEmpowered Through Pain\nEach Pain ability will state when you can spend Pain tokens to Empower that unit. When you do, until the end of the phase, that unit is Empowered and all Pain abilities it has take effect. While an Attached unit is Empowered, the Pain abilities of all Leader and Bodyguard units in that unit take effect - you do not need to spend additional Pain tokens to activate each of those Pain abilities.\nExample: At the start of your Charge phase, you spend 1 Pain token to Empower a unit of Wyches. The unit becomes Empowered, and so its Acrobatic Gladiators ability takes effect until the end of the phase. A Succubus is leading the unit, and so its Lithe Agility ability also takes effect until the end of the phase (no additional Pain token is required to activate that ability as well)."
+   }
+  ]
+ },
+ "QT": {
+  "datasheets": [
+   {
+    "name": "Knight Desecrator",
+    "weapons": [
+     {
+      "name": "Reaper chainsword",
+      "profiles": [
+       {
+        "name": "strike",
+        "range": "Melee",
+        "A": "5",
+        "skill": 3,
+        "S": 14,
+        "AP": -4,
+        "D": "6",
+        "abilities": []
+       },
+       {
+        "name": "sweep",
+        "range": "Melee",
+        "A": "15",
+        "skill": 3,
+        "S": 9,
+        "AP": -3,
+        "D": "2",
+        "abilities": []
+       }
+      ]
+     },
+     {
+      "name": "Warpstrike claw",
+      "profiles": [
+       {
+        "name": "strike",
+        "range": "Melee",
+        "A": "5",
+        "skill": 3,
+        "S": 20,
+        "AP": -3,
+        "D": "8",
+        "abilities": []
+       },
+       {
+        "name": "sweep",
+        "range": "Melee",
+        "A": "10",
+        "skill": 3,
+        "S": 10,
+        "AP": -2,
+        "D": "3",
+        "abilities": []
+       }
+      ]
+     }
+    ],
+    "abilities": [
+     {
+      "name": "Obsessive Ruthlessness",
+      "text": "This unit's ranged attacks that target a MONSTER/VEHICLE unit can ignore modifiers to this unit's:\n• BS and WS.\n• Hit rolls and wound rolls."
+     }
+    ]
+   },
+   {
+    "name": "Knight Despoiler",
+    "weapons": [
+     {
+      "name": "Reaper chainsword",
+      "profiles": [
+       {
+        "name": "strike",
+        "range": "Melee",
+        "A": "5",
+        "skill": 3,
+        "S": 14,
+        "AP": -4,
+        "D": "6",
+        "abilities": []
+       },
+       {
+        "name": "sweep",
+        "range": "Melee",
+        "A": "15",
+        "skill": 3,
+        "S": 9,
+        "AP": -3,
+        "D": "2",
+        "abilities": []
+       }
+      ]
+     },
+     {
+      "name": "Warpstrike claw",
+      "profiles": [
+       {
+        "name": "strike",
+        "range": "Melee",
+        "A": "5",
+        "skill": 3,
+        "S": 20,
+        "AP": -3,
+        "D": "8",
+        "abilities": []
+       },
+       {
+        "name": "sweep",
+        "range": "Melee",
+        "A": "10",
+        "skill": 3,
+        "S": 10,
+        "AP": -2,
+        "D": "3",
+        "abilities": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Knight Ruinator",
+    "weapons": [
+     {
+      "name": "Darkflame lance",
+      "profiles": [
+       {
+        "name": "Darkflame lance",
+        "range": 18,
+        "A": "D6+6",
+        "skill": null,
+        "S": 8,
+        "AP": -2,
+        "D": "2",
+        "abilities": [
+         "torrent"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "Terrorpulse missiles",
+      "profiles": [
+       {
+        "name": "Terrorpulse missiles",
+        "range": 18,
+        "A": "D6+6",
+        "skill": 3,
+        "S": 10,
+        "AP": -2,
+        "D": "2",
+        "abilities": [
+         "blast"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "Fellbore",
+      "profiles": [
+       {
+        "name": "strike",
+        "range": "Melee",
+        "A": "5",
+        "skill": 3,
+        "S": 14,
+        "AP": -3,
+        "D": "6",
+        "abilities": [
+         "anti-monster 2+",
+         "anti-vehicle 2+"
+        ]
+       },
+       {
+        "name": "sweep",
+        "range": "Melee",
+        "A": "10",
+        "skill": 3,
+        "S": 10,
+        "AP": -2,
+        "D": "2",
+        "abilities": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Knight Tyrant",
+    "weapons": [
+     {
+      "name": "Darkflame cannon",
+      "profiles": [
+       {
+        "name": "Darkflame cannon",
+        "range": 18,
+        "A": "D6+6",
+        "skill": null,
+        "S": 10,
+        "AP": -2,
+        "D": "2",
+        "abilities": [
+         "torrent"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "Ectoplasma decimator",
+      "profiles": [
+       {
+        "name": "standard",
+        "range": 36,
+        "A": "D6+3",
+        "skill": 3,
+        "S": 9,
+        "AP": -3,
+        "D": "2",
+        "abilities": [
+         "blast"
+        ]
+       },
+       {
+        "name": "supercharge",
+        "range": 36,
+        "A": "D6+3",
+        "skill": 3,
+        "S": 10,
+        "AP": -4,
+        "D": "3",
+        "abilities": [
+         "blast",
+         "hazardous"
+        ]
+       }
+      ]
+     }
+    ],
+    "abilities": [
+     {
+      "name": "Infernal Aegis (Aura)",
+      "text": "Friendly WAR DOG units within 6\" of this unit have Feel No Pain 6+."
+     }
+    ]
+   },
+   {
+    "name": "Chaos Acastus Knight Asterius",
+    "abilities": [
+     {
+      "name": "A Class of Their Own",
+      "type": "Datasheet",
+      "text": "This unit cannot be given an enhancement, unless otherwise stated."
+     }
+    ],
+    "keywords": [
+     "TOWERING",
+     "FRAME",
+     "VEHICLE",
+     "WALKER",
+     "TITANIC",
+     "CHAOS",
+     "ACASTUS",
+     "KNIGHT ASTERIUS",
+     "CHARACTER"
+    ]
+   },
+   {
+    "name": "Chaos Acastus Knight Porphyrion",
+    "abilities": [
+     {
+      "name": "A Class of Their Own",
+      "type": "Datasheet",
+      "text": "This unit cannot be given an enhancement, unless otherwise stated."
+     }
+    ],
+    "keywords": [
+     "KNIGHT PORPHYRION",
+     "ACASTUS",
+     "CHAOS",
+     "FRAME",
+     "TOWERING",
+     "TITANIC",
+     "WALKER",
+     "VEHICLE",
+     "CHARACTER"
+    ]
+   },
+   {
+    "name": "Chaos Cerastus Knight Acheron",
+    "weapons": [
+     {
+      "name": "Acheron flame cannon",
+      "profiles": [
+       {
+        "name": "Acheron flame cannon",
+        "range": 18,
+        "A": "D6+6",
+        "skill": null,
+        "S": 10,
+        "AP": -2,
+        "D": "2",
+        "abilities": [
+         "torrent"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "Reaper chainfist",
+      "profiles": [
+       {
+        "name": "strike",
+        "range": "Melee",
+        "A": "5",
+        "skill": 3,
+        "S": 14,
+        "AP": -4,
+        "D": "6",
+        "abilities": []
+       },
+       {
+        "name": "sweep",
+        "range": "Melee",
+        "A": "15",
+        "skill": 3,
+        "S": 9,
+        "AP": -3,
+        "D": "2",
+        "abilities": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Chaos Cerastus Knight Castigator",
+    "weapons": [
+     {
+      "name": "Castigator bolt cannon",
+      "profiles": [
+       {
+        "name": "Castigator bolt cannon",
+        "range": 36,
+        "A": "18",
+        "skill": 3,
+        "S": 6,
+        "AP": -2,
+        "D": "2",
+        "abilities": [
+         "ignores cover",
+         "twin-linked"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "Tempest warblade",
+      "profiles": [
+       {
+        "name": "strike",
+        "range": "Melee",
+        "A": "5",
+        "skill": 3,
+        "S": 14,
+        "AP": -4,
+        "D": "6",
+        "abilities": []
+       },
+       {
+        "name": "sweep",
+        "range": "Melee",
+        "A": "15",
+        "skill": 3,
+        "S": 9,
+        "AP": -3,
+        "D": "2",
+        "abilities": []
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "armyRules": [
+   {
+    "name": "Super-heavy Walker",
+    "text": "Each time a unit with this ability makes a normal, advance or fall-back move:\n• Models in that unit can move through enemy models (including MONSTER/VEHICLE models, but excluding TITANIC models) and can move horizontally through sections of terrain features that are 4\" or less in height.\n• Before moving that unit, you can select for all models in that unit to have the MOBILE keyword until that move ends. If you do, when that move ends, roll one D6: on a 1, that unit suffers D3 mortal wounds."
+   },
+   {
+    "name": "Harbingers of Dread",
+    "text": "If your Army Faction is CHAOS KNIGHTS, each unit from your army with this ability has Dread abilities, depending which are active for your army. The Deathly Terror ability is active for your army from the start of the battle. In addition, at the start of the first, second and fourth battle rounds, you can either select one of the other Dread abilities or randomly select two Dread abilities to be active for your army by rolling two D6, re-rolling duplicate results, and applying the results rolled, from those numbered 1-6 below.\nAny Dread abilities that have been selected are active for your army until the end of the battle. You cannot select the same Dread ability more than once per battle.\nDeathly Terror (Aura): While an enemy unit is within 9\" of this unit, worsen the Leadership characteristic of models in that unit by 1.\n1. Despair: In your Command phase, you can select one enemy unit within 12\" of a friendly CHARACTER unit with this ability. That enemy unit makes a battle-shock roll.\n2. Doom: Each time a model in this unit makes an attack that targets a Battle-shocked unit, add 1 to the Wound roll.\n3. Darkness: In your opponent's Shooting phase, when an enemy unit is selected to shoot, friendly CHAOS KNIGHTS units more than 12\" from that enemy unit have Stealth until that unit has shot.\n4. Dismay (Aura): In the Battle-shock step of your opponent's Command phase, for each enemy unit that is below its Starting Strength and within 9\" of this model, that enemy unit must take a Battle-shock test.\n5. Delirium (Aura): While an enemy unit is within 9\" of this model, each time that unit fails a Battle-shock test, it suffers D3 mortal wounds.\n6. Dominion: Add 3\" to the range of this model's Aura abilities."
+   }
+  ],
+  "detachments": [
+   {
+    "name": "Bastions of Tyranny",
+    "rules": [
+     {
+      "name": "Annihilate the Unworthy",
+      "text": "Friendly KNIGHT TYRANT units’ attacks that target a unit below starting strength have +1 to hit rolls."
+     }
+    ]
+   },
+   {
+    "name": "Traitoris Lance",
+    "rules": [
+     {
+      "name": "Paragons of Terror",
+      "text": "Instead of selecting Dread abilities as part of the Harbingers of Dread army rule, at the start of the first battle round, all Dread abilities are active for your army."
+     }
+    ],
+    "enhancements": [
+     {
+      "name": "Malevolent Heraldry",
+      "text": "CHAOS KNIGHTS model only. While an enemy unit is within 9\" of this unit, that enemy unit has -1 Ld."
+     }
+    ]
+   },
+   {
+    "name": "Helhunt Lance",
+    "rules": [
+     {
+      "name": "Masters of the Pack",
+      "text": "If a TITANIC CHAOS KNIGHTS unit from your army has an Aura ability that affects friendly WAR DOG units, while one or more friendly WAR DOG models are within range of that TITANIC CHAOS KNIGHTS unit’s Aura ability, that TITANIC CHAOS KNIGHTS unit is affected by that Aura ability as well."
+     }
+    ],
+    "enhancements": [
+     {
+      "name": "Aspect of the Beast",
+      "text": "CHAOS KNIGHTS model only. The bearer has the following ability:\nAspect of the Beast (Aura): While a friendly WAR DOG unit is within 9\" of this unit, that unit’s attacks can re-roll wound rolls of 1."
+     }
+    ],
+    "stratagems": [
+     {
+      "name": "FLUSH THE QUARRY",
+      "text": "WHEN: Start of your Movement phase.\nTARGET: One TITANIC CHAOS KNIGHTS unit from your army and up to three friendly WAR DOG units within 9\" of that TITANIC CHAOS KNIGHTS unit.\nEFFECT: Your WAR DOG units have MOBILE."
+     },
+     {
+      "name": "MERCILESS FUSILLADE",
+      "text": "WHEN: Start of your Shooting phase or the start of the Fight phase.\nTARGET: One Titanic Chaos Knights unit from your army, and up to two friendly War Dog units, that have not been selected to shoot or fight this phase.\nEFFECT: Select one enemy unit that is an eligible target for each of those CHAOS KNIGHTS units. Until the end of the phase, each time one of those CHAOS KNIGHTS units is selected to shoot or fight, attacks that target that enemy unit have [SUSTAINED HITS 1]."
+     }
+    ]
+   },
+   {
+    "name": "Houndpack Lance",
+    "rules": [
+     {
+      "name": "Marked Prey",
+      "text": "In your Command phase, select up to one enemy unit. That enemy unit is marked prey until the end of the turn:\n• When a friendly WAR DOGS unit is selected to attack, that unit’s attacks that target a marked prey unit have:\n  • [LETHAL HITS].\n  • Or: [SUSTAINED HITS 1]."
+     }
+    ]
+   },
+   {
+    "name": "Hunting Warpack",
+    "rules": [
+     {
+      "name": "Scenting Fear",
+      "text": "Friendly WAR DOG units have the following ability:\nScenting Fear: In your Shooting phase, you can select one visible enemy unit within 24\" of this unit. That unit is scented:\n• While a unit is scented, that unit has +3\" detection range."
+     }
+    ]
+   },
+   {
+    "name": "Lords of Dread",
+    "stratagems": [
+     {
+      "name": "CLAIMED FOR THE DARK GODS",
+      "text": "WHEN: End of your Movement phase.\nTARGET: One Chaos Knights Character unit from your army that is within range of one or more objective markers you control.\nEFFECT: Select one of those objective markers. That objective marker remains under your control, with a Level of Control of 5 (unless it would otherwise be higher), until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase."
+     }
+    ]
+   }
+  ]
+ },
+ "QI": {
+  "datasheets": [
+   {
+    "name": "Acastus Knight Asterius",
+    "abilities": [
+     {
+      "name": "A Class of Their Own",
+      "type": "Datasheet",
+      "text": "This unit cannot be given an enhancement, unless otherwise stated."
+     }
+    ],
+    "keywords": [
+     "TITANIC",
+     "TOWERING",
+     "ACASTUS",
+     "IMPERIUM",
+     "KNIGHT ASTERIUS",
+     "FRAME",
+     "WALKER",
+     "VEHICLE",
+     "CHARACTER"
+    ]
+   },
+   {
+    "name": "Acastus Knight Porphyrion",
+    "abilities": [
+     {
+      "name": "A Class of Their Own",
+      "type": "Datasheet",
+      "text": "This unit cannot be given an enhancement, unless otherwise stated."
+     }
+    ],
+    "keywords": [
+     "VEHICLE",
+     "WALKER",
+     "TITANIC",
+     "TOWERING",
+     "IMPERIUM",
+     "ACASTUS",
+     "KNIGHT PORPHYRION",
+     "FRAME",
+     "CHARACTER"
+    ]
+   },
+   {
+    "name": "Cerastus Knight Acheron",
+    "weapons": [
+     {
+      "name": "Acheron flame cannon",
+      "profiles": [
+       {
+        "name": "Acheron flame cannon",
+        "range": 18,
+        "A": "D6+6",
+        "skill": null,
+        "S": 10,
+        "AP": -2,
+        "D": "2",
+        "abilities": [
+         "torrent"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "Reaper chainfist",
+      "profiles": [
+       {
+        "name": "strike",
+        "range": "Melee",
+        "A": "5",
+        "skill": 3,
+        "S": 14,
+        "AP": -4,
+        "D": "6",
+        "abilities": []
+       },
+       {
+        "name": "sweep",
+        "range": "Melee",
+        "A": "15",
+        "skill": 3,
+        "S": 9,
+        "AP": -3,
+        "D": "2",
+        "abilities": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Cerastus Knight Castigator",
+    "weapons": [
+     {
+      "name": "Castigator bolt cannon",
+      "profiles": [
+       {
+        "name": "Castigator bolt cannon",
+        "range": 36,
+        "A": "18",
+        "skill": 3,
+        "S": 6,
+        "AP": -2,
+        "D": "2",
+        "abilities": [
+         "ignores cover",
+         "twin-linked"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "Tempest warblade",
+      "profiles": [
+       {
+        "name": "strike",
+        "range": "Melee",
+        "A": "5",
+        "skill": 3,
+        "S": 14,
+        "AP": -4,
+        "D": "6",
+        "abilities": []
+       },
+       {
+        "name": "sweep",
+        "range": "Melee",
+        "A": "15",
+        "skill": 3,
+        "S": 9,
+        "AP": -3,
+        "D": "2",
+        "abilities": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Knight Errant",
+    "weapons": [
+     {
+      "name": "Reaper chainsword",
+      "profiles": [
+       {
+        "name": "strike",
+        "range": "Melee",
+        "A": "5",
+        "skill": 3,
+        "S": 14,
+        "AP": -4,
+        "D": "6",
+        "abilities": []
+       },
+       {
+        "name": "sweep",
+        "range": "Melee",
+        "A": "15",
+        "skill": 3,
+        "S": 9,
+        "AP": -3,
+        "D": "2",
+        "abilities": []
+       }
+      ]
+     },
+     {
+      "name": "Thunderstrike gauntlet",
+      "profiles": [
+       {
+        "name": "strike",
+        "range": "Melee",
+        "A": "5",
+        "skill": 3,
+        "S": 20,
+        "AP": -3,
+        "D": "8",
+        "abilities": []
+       },
+       {
+        "name": "sweep",
+        "range": "Melee",
+        "A": "10",
+        "skill": 3,
+        "S": 10,
+        "AP": -2,
+        "D": "3",
+        "abilities": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Knight Paladin",
+    "weapons": [
+     {
+      "name": "Reaper chainsword",
+      "profiles": [
+       {
+        "name": "strike",
+        "range": "Melee",
+        "A": "5",
+        "skill": 3,
+        "S": 14,
+        "AP": -4,
+        "D": "6",
+        "abilities": []
+       },
+       {
+        "name": "sweep",
+        "range": "Melee",
+        "A": "15",
+        "skill": 3,
+        "S": 9,
+        "AP": -3,
+        "D": "2",
+        "abilities": []
+       }
+      ]
+     },
+     {
+      "name": "Thunderstrike gauntlet",
+      "profiles": [
+       {
+        "name": "strike",
+        "range": "Melee",
+        "A": "5",
+        "skill": 3,
+        "S": 20,
+        "AP": -3,
+        "D": "8",
+        "abilities": []
+       },
+       {
+        "name": "sweep",
+        "range": "Melee",
+        "A": "10",
+        "skill": 3,
+        "S": 10,
+        "AP": -2,
+        "D": "3",
+        "abilities": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Knight Preceptor",
+    "weapons": [
+     {
+      "name": "Reaper chainsword",
+      "profiles": [
+       {
+        "name": "strike",
+        "range": "Melee",
+        "A": "5",
+        "skill": 3,
+        "S": 14,
+        "AP": -4,
+        "D": "6",
+        "abilities": []
+       },
+       {
+        "name": "sweep",
+        "range": "Melee",
+        "A": "15",
+        "skill": 3,
+        "S": 9,
+        "AP": -3,
+        "D": "2",
+        "abilities": []
+       }
+      ]
+     },
+     {
+      "name": "Thunderstrike gauntlet",
+      "profiles": [
+       {
+        "name": "strike",
+        "range": "Melee",
+        "A": "5",
+        "skill": 3,
+        "S": 20,
+        "AP": -3,
+        "D": "8",
+        "abilities": []
+       },
+       {
+        "name": "sweep",
+        "range": "Melee",
+        "A": "10",
+        "skill": 3,
+        "S": 10,
+        "AP": -2,
+        "D": "3",
+        "abilities": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Knight Warden",
+    "weapons": [
+     {
+      "name": "Reaper chainsword",
+      "profiles": [
+       {
+        "name": "strike",
+        "range": "Melee",
+        "A": "5",
+        "skill": 3,
+        "S": 14,
+        "AP": -4,
+        "D": "6",
+        "abilities": []
+       },
+       {
+        "name": "sweep",
+        "range": "Melee",
+        "A": "15",
+        "skill": 3,
+        "S": 9,
+        "AP": -3,
+        "D": "2",
+        "abilities": []
+       }
+      ]
+     },
+     {
+      "name": "Thunderstrike gauntlet",
+      "profiles": [
+       {
+        "name": "strike",
+        "range": "Melee",
+        "A": "5",
+        "skill": 3,
+        "S": 20,
+        "AP": -3,
+        "D": "8",
+        "abilities": []
+       },
+       {
+        "name": "sweep",
+        "range": "Melee",
+        "A": "10",
+        "skill": 3,
+        "S": 10,
+        "AP": -2,
+        "D": "3",
+        "abilities": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Knight Castellan",
+    "weapons": [
+     {
+      "name": "Plasma decimator",
+      "profiles": [
+       {
+        "name": "standard",
+        "range": 36,
+        "A": "D6+3",
+        "skill": 3,
+        "S": 9,
+        "AP": -3,
+        "D": "2",
+        "abilities": [
+         "blast"
+        ]
+       },
+       {
+        "name": "supercharge",
+        "range": 36,
+        "A": "D6+3",
+        "skill": 3,
+        "S": 10,
+        "AP": -4,
+        "D": "3",
+        "abilities": [
+         "blast",
+         "hazardous"
+        ]
+       }
+      ]
+     }
+    ],
+    "abilities": [
+     {
+      "name": "Ion Aegis (Aura)",
+      "text": "Friendly ARMIGER units within 6\" of this unit have Feel No Pain 6+."
+     }
+    ]
+   },
+   {
+    "name": "Knight Defender",
+    "weapons": [
+     {
+      "name": "Plasma executor",
+      "profiles": [
+       {
+        "name": "standard",
+        "range": 36,
+        "A": "D6+3",
+        "skill": 3,
+        "S": 9,
+        "AP": -2,
+        "D": "2",
+        "abilities": [
+         "blast"
+        ]
+       },
+       {
+        "name": "supercharge",
+        "range": 36,
+        "A": "D6+3",
+        "skill": 3,
+        "S": 10,
+        "AP": -3,
+        "D": "3",
+        "abilities": [
+         "blast",
+         "hazardous"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Knight Valiant",
+    "weapons": [
+     {
+      "name": "Conflagration cannon",
+      "profiles": [
+       {
+        "name": "Conflagration cannon",
+        "range": 18,
+        "A": "D6+6",
+        "skill": null,
+        "S": 10,
+        "AP": -2,
+        "D": "2",
+        "abilities": [
+         "torrent"
+        ]
+       }
+      ]
+     }
+    ],
+    "abilities": [
+     {
+      "name": "Ion Aegis (Aura)",
+      "text": "Friendly ARMIGER units within 6\" of this unit have Feel No Pain 6+."
+     }
+    ]
+   }
+  ],
+  "armyRules": [
+   {
+    "name": "Super-heavy Walker",
+    "text": "Each time a unit with this ability makes a normal, advance or fall-back move:\n• Models in that unit can move through enemy models (including MONSTER/VEHICLE models, but excluding TITANIC models) and can move horizontally through sections of terrain features that are 4\" or less in height.\n• Before moving that unit, you can select for all models in that unit to have the MOBILE keyword until that move ends. If you do, when that move ends, roll one D6: on a 1, that unit suffers D3 mortal wounds."
+   },
+   {
+    "name": "Code Chivalric",
+    "text": "If your Army Faction is IMPERIAL KNIGHTS, at the end of the Read Mission Objectives step, you must determine your army’s Oath for the coming battle. An Oath consists of two parts - one Deed and one Quality. There are three options for each part, shown below.\nTo determine your army’s Deed, you can either select one Deed or you can randomly select one Deed by rolling a D6 and consulting the relevant table below. The selected Deed will describe what needs to be achieved in order to complete that Deed.\nTo determine your army’s Quality, you can either select one Quality or you can randomly select one Quality by rolling a D6 and consulting the relevant table below. Until the end of the battle, the ability described in the Quality selected applies to all models in your army with this ability.\nThe first time your selected Deed is completed your Oath is fulfilled and, until the end of the battle, your army becomes Honoured and you gain 1CP, or 2CP if you randomly selected your Deed and/or Quality (CP gained in this way are an exemption to the Core Rules that limit the maximum number of CP you can gain per battle round to 1).\nDeed\nD6\nWe vow to lay low the tyrant...\nAt the start of the battle, select one CHARACTER model in your opponent’s army. This Deed is completed at the end of a turn if that CHARACTER is destroyed.\nWe swear to reclaim the realm...\nThis deed is completed at the end of your opponent’s turn if you control more objective markers than your opponent.\nWe pledge to reap a great tally...\nThis deed is completed at the end of the battle round if the number of enemy units destroyed this battle round is greater than the battle round number even if those units are subsequently returned to the battlefield (for example, two destroyed enemy units in the first battle round).\nQuality\nD6\n...with our martial valour risen over all.\nEach time this model is selected to shoot or fight, you can re-roll one Hit roll and you can re-roll one Wound roll.\n...and we are eager for the challenge.\nAdd 2\" to this model’s Move characteristic and add 1 to Advance and Charge rolls made for this model.\n...yet shall our legacy be unsullied.\nImprove this model’s Objective Control characteristic by 2 and its Leadership characteristic by 1."
+   }
+  ]
+ },
+ "DG": {
+  "detachments": [
+   {
+    "name": "Shamblerot Vectorium",
+    "stratagems": [
+     {
+      "name": "SHAMBLING WALL",
+      "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One Death Guard unit from your army that was selected as the target of one or more of the attacking unit’s attacks, and one friendly Poxwalkers unit within 3\" of your unit and visible to both your unit and the attacking unit.\nEFFECT: When an enemy unit is making attacks, at the end of the Wound Rolls step, if those attacks target that DEATH GUARD unit and if your POXWALKERS unit is visible to the attacking unit, your opponent does the following:\n• Select one wound.\n• End the attack sequence for that wound.\n• A number of models in your POXWALKERS unit equal to that attack's D are destroyed.\nYour opponent repeats these steps until there are no wounds to resolve, or until your POXWALKERS unit is destroyed (whichever happens first). When your POXWALKERS unit is destroyed, the attack sequence continues for any remaining attacks."
+     }
+    ]
+   }
+  ],
+  "datasheets": [
+   {
+    "name": "Lord of Contagion",
+    "abilities": [
+     {
+      "name": "Unholy Resilience",
+      "text": "(Once per battle, per unit) When a friendly model with this ability is destroyed, roll one D6 at the end of the phase. On a 2+, set that model back up on the battlefield, as close as possible to where it was destroyed, unengaged, with 3 wounds remaining."
+     }
+    ]
+   }
+  ]
+ },
+ "GC": {
+  "datasheets": [
+   {
+    "name": "Aberrants",
+    "weapons": [
+     {
+      "name": "Aberrant weapons",
+      "profiles": [
+       {
+        "name": "Aberrant weapons",
+        "range": "Melee",
+        "A": "4",
+        "skill": 3,
+        "S": 7,
+        "AP": -2,
+        "D": "2",
+        "abilities": [
+         "lance"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Abominant",
+    "weapons": [
+     {
+      "name": "Power sledgehammer",
+      "profiles": [
+       {
+        "name": "Power sledgehammer",
+        "range": "Melee",
+        "A": "4",
+        "skill": 3,
+        "S": 12,
+        "AP": -2,
+        "D": "D3+3",
+        "abilities": [
+         "lance"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Acolyte Hybrids With Autopistols",
+    "weapons": [
+     {
+      "name": "Heavy mining tool",
+      "profiles": [
+       {
+        "name": "Heavy mining tool",
+        "range": "Melee",
+        "A": "3",
+        "skill": 3,
+        "S": 5,
+        "AP": -2,
+        "D": "3",
+        "abilities": [
+         "anti-monster/vehicle 4+"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "Leader’s bio-weapons",
+      "profiles": [
+       {
+        "name": "Leader’s bio-weapons",
+        "range": "Melee",
+        "A": "5",
+        "skill": 3,
+        "S": 5,
+        "AP": -2,
+        "D": "1",
+        "abilities": [
+         "anti-monster/vehicle 4+"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Patriarch",
+    "weapons": [
+     {
+      "name": "Patriarch’s claws",
+      "profiles": [
+       {
+        "name": "Patriarch’s claws",
+        "range": "Melee",
+        "A": "5",
+        "skill": 2,
+        "S": 6,
+        "AP": -2,
+        "D": "3",
+        "abilities": [
+         "devastating wounds",
+         "twin-linked"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Purestrain Genestealers",
+    "weapons": [
+     {
+      "name": "Cult claws and talons",
+      "profiles": [
+       {
+        "name": "Cult claws and talons",
+        "range": "Melee",
+        "A": "4",
+        "skill": 2,
+        "S": 6,
+        "AP": -2,
+        "D": "1",
+        "abilities": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Achilles Ridgerunners",
+    "abilities": [
+     {
+      "name": "Crossfire",
+      "text": "In your Shooting phase, after this unit has shot, select one enemy unit targeted by one or more ranged weapons this model has. Until the end of the turn, each time a friendly GENESTEALER CULTS unit makes an attack that targets that enemy unit, improve the Armour Penetration characteristic of that attack by 1. The same enemy unit can only be affected by this ability once per turn."
+     },
+     {
+      "name": "Spotter",
+      "text": "The bearer’s ranged weapons have a Ballistic Skill characteristic of 3+. In your Shooting phase, when this unit is selected to shoot, select up to one enemy unit within 24\" of this unit. That enemy unit has +6\" detection range until this unit has shot."
+     },
+     {
+      "name": "Survey Augur",
+      "text": "In your Shooting phase, after this unit has shot, select one enemy unit targeted by one or more ranged weapons this model has. Until the end of the phase, each time a friendly GENESTEALER CULTS model makes an attack against that unit, that attack has the [IGNORES COVER] ability."
+     }
+    ]
+   },
+   {
+    "name": "Goliath Rockgrinder",
+    "abilities": [
+     {
+      "name": "Grinding Line-breaker",
+      "text": "Grinding Line-breaker (Once per phase, per unit): You can target this unit with the Crushing Impact stratagem, regardless of any other uses of that stratagem this phase. If you do:\n• That use is -1 CP.\n• That use does not prevent any uses of that stratagem on other units this phase."
+     }
+    ]
+   },
+   {
+    "name": "Primus",
+    "abilities": [
+     {
+      "name": "Cult Demagogue",
+      "text": "While this model is leading a unit, each time a model in that unit makes an attack, you can re-roll the Hit roll."
+     }
+    ]
+   },
+   {
+    "name": "Benefictus",
+    "abilities": [
+     {
+      "name": "Leader",
+      "_delete": true
+     },
+     {
+      "name": "Support",
+      "type": "Core",
+      "text": "SUPPORT24.34\nSpecialist combatants may be assigned to front-line squads to bolster their fighting effectiveness.\nBefore the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.\nUnless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it."
+     }
+    ]
+   }
+  ],
+  "detachments": [
+   {
+    "name": "Biosanctic Broodsurge",
+    "rules": [
+     {
+      "name": "Hypermorphic Fury",
+      "text": "Add 1 to Charge rolls made for Aberrants, Biophagus and Purestrain Genestealers units from your army. In addition, each time such a unit is selected to fight, if it made a Charge move this turn, until the end of the phase, that unit’s melee attacks have [SUSTAINED HITS 1]."
+     }
+    ]
+   },
+   {
+    "name": "Purestrain Broodswarm",
+    "enhancements": [
+     {
+      "name": "Talons of the Sire",
+      "text": "PATRIARCH model only. This unit’s attacks can:\n• Re-roll hit rolls of 1.\n• Re-roll wound rolls of 1."
+     }
+    ]
+   },
+   {
+    "name": "Host of Ascension",
+    "stratagems": [
+     {
+      "name": "PRIMED AND READIED",
+      "cp": 1,
+      "text": "WHEN: Your Shooting phase or the Fight phase, when a friendly GENESTEALER CULTS unit is selected to attack.\nTARGET: That GENESTEALER CULTS unit.\nEFFECT: Your unit’s attacks have +1 S."
+     }
+    ]
+   },
+   {
+    "name": "Outlander Claw",
+    "stratagems": [
+     {
+      "name": "CLOSE-RANGE SHOOT-OUT",
+      "text": "WHEN: Your Shooting phase, when a friendly GENESTEALER CULTS MOUNTED/VEHICLE unit is selected to shoot.\nTARGET: That GENESTEALER CULTS MOUNTED/VEHICLE unit.\nEFFECT: Your unit’s ranged attacks that target an enemy unit within 18\" have:\n• [LETHAL HITS].\n• [SUSTAINED HITS 1]."
+     }
+    ]
+   }
+  ],
+  "armyRules": [
+   {
+    "name": "Cult Ambush",
+    "text": "If your Army Faction is GENESTEALER CULTS, you start the battle with a number of Resurgence points, depending on the battle size, as shown below.\n• Incursion: 6 Resurgence points\n• Strike Force: 10 Resurgence points\n• Onslaught: 14 Resurgence points\nEach time a unit from your army is destroyed, if every model (excluding CHARACTER models) in that unit has this ability, you can spend the relevant number of Resurgence points shown below based on that unit’s Starting Strength (not including attached CHARACTER models).\nAberrants\n5 models ¦ 3 Resurgence points\n10 models ¦ 6 Resurgence points\nAcolyte Hybrids with Autopistols, Acolyte Hybrids with Hand Flamers, Hybrid Metamorphs\n5 models ¦ 2 Resurgence points\n10 models ¦ 3 Resurgence points\nAtalan Jackals\n5 models ¦ 2 Resurgence points\n9 models ¦ 5 Resurgence points\n10 models ¦ 5 Resurgence points\nNeophyte Hybrids\n10 models ¦ 2 Resurgence points\n20 models ¦ 5 Resurgence points\nPurestrain Genestealers\n5 models ¦ 2 Resurgence points\n10 models ¦ 5 Resurgence points\nIf you do:\n• Add a new unit to your army identical to your destroyed unit (excluding CHARACTER models), in Cult Ambush, at its Starting Strength, with all of its wounds remaining and any [ONE SHOT] weapons those models are equipped with considered as not having been shot.\n• Place one Cult Ambush marker (see below) anywhere on the battlefield that is more than 8\" horizontally away from all enemy units (if this is not possible, no marker is placed).\nUnits in Cult Ambush\nCult Ambush is a type of Strategic Reserves. Units in Cult Ambush cannot be targeted with the Rapid Ingress Stratagem, but can be set up on the battlefield using a Cult Ambush marker as described below, or by following the rules for Strategic Reserves in a subsequent turn (including in your first turn). Units in Cult Ambush are not automatically destroyed at the end of the third battle round.\nCult Ambush Markers\nUse a circular 32mm diameter marker for Cult Ambush markers. If an enemy model (excluding AIRCRAFT) ends any kind of move within 8\" of a Cult Ambush marker you placed, that Cult Ambush marker is removed from the battlefield. At the end of your opponent’s next Movement phase, for each of your Cult Ambush markers still on the battlefield, you can select one unit from your army that is in Cult Ambush to make an ingress move. For that ingress move, set that unit up with at least one model in that unit in base contact with that Cult Ambush marker and all other models placed wholly within 3\" of that Cult Ambush marker (that Cult Ambush marker is then removed from the battlefield). Units in Cult Ambush can make an ingress move in the first battle round using this rule."
+   }
+  ]
+ },
+ "AC": {
+  "detachments": [
+   {
+    "name": "Lions of the Emperor",
+    "stratagems": [
+     {
+      "name": "UNLEASH THE LIONS",
+      "text": "WHEN: Your Command phase.\nTARGET: One friendly ADEPTUS CUSTODES TERMINATOR unit that has 2+ models.\nEFFECT: One model remains in your unit (that model must be a CHARACTER model if your unit is an attached unit), and the remaining models in your unit are split into separate new units, each containing one model. These units (including your original unit) each have a starting strength of 1. Any 'once per battle' abilities your original unit has already used cannot be used again by the new units.\nThe new units do not have any of the persisting effects of your original unit (e.g. if your unit was selected as an enemy Blade Champion's mark, only your original unit is that unit's mark). Models from your original unit that had lost any wounds do not regain any lost wounds, models with enhancements still have those enhancements, and if one of those models was your WARLORD, that model is still your WARLORD."
+     }
+    ]
+   }
+  ]
+ },
+ "AdM": {
+  "detachments": [
+   {
+    "name": "Skitarii Hunter Cohort",
+    "rules": [
+     {
+      "name": "Stealth Optimisation",
+      "text": "In your opponent's Shooting phase, when an enemy unit is selected to shoot, friendly SKITARII INFANTRY/SKITARII MOUNTED/IRONSTRIDER BALLISTARII units more than 12\" from that enemy unit have Stealth until that unit has shot."
+     }
+    ]
+   }
+  ]
+ },
+ "AoI": {
+  "armyRules": [
+   {
+    "name": "Assigned Agents",
+    "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+   }
+  ]
+ },
+ "CSM": {
+  "datasheets": [
+   {
+    "name": "Nemesis Claw",
+    "weapons": [
+     {
+      "name": "Close combat weapon",
+      "profiles": [
+       {
+        "name": "Close combat weapon",
+        "S": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Chaos Bikers",
+    "weapons": [
+     {
+      "name": "Combi-weapon",
+      "profiles": [
+       {
+        "name": "Combi-weapon",
+        "S": 5,
+        "AP": -1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "detachments": [
+   {
+    "name": "Deceptors",
+    "stratagems": [
+     {
+      "name": "SCRAMBLED COORDINATES",
+      "text": "WHEN: Start of your opponent's Movement phase.\nTARGET: One HERETIC ASTARTES unit from your army.\nEFFECT: Until the end of the phase, enemy units that are set up on the battlefield from Reserves cannot be set up within 12\" horizontally of your unit."
+     }
+    ],
+    "enhancements": [
+     {
+      "name": "Soul Link",
+      "text": "HERETIC ASTARTES INFANTRY model only. (Once per battle, per army) At the start of the first battle round, you can use this ability. If you do, select one other friendly HERETIC ASTARTES CHARACTER model: that model is soul-linked until the end of the battle. When this model is destroyed, if a friendly soul-linked model is on the battlefield, at the end of the phase, set this model back up on the battlefield as close as possible to where it was destroyed, unengaged, with 3 wounds remaining, and that friendly model is no longer soul-linked."
+     }
+    ]
+   },
+   {
+    "name": "Fellhammer Siege-host",
+    "stratagems": [
+     {
+      "name": "SIEGECRAFT",
+      "text": "WHEN: Start of your opponents Charge phase.\nTARGET: One HERETIC ASTARTES unit from your army.\nEFFECT: Until the end of the phase, each time an enemy unit selects your unit as a target of a charge, subtract 1 from the Charge roll (this is not cumulative with any other negative modifiers to that Charge roll)."
+     }
+    ]
+   }
+  ]
+ },
+ "LoV": {
+  "detachments": [
+   {
+    "name": "Hearthfyre Arsenal",
+    "stratagems": [
+     {
+      "name": "FIRST CONCERN",
+      "text": "WHEN: Your Shooting phase, when a friendly BRÔKHYR/IRONKIN STEELJACKS unit has shot.\nTARGET: That BRÔKHYR/IRONKIN STEELJACKS unit.\nEFFECT: If your unit is unengaged, your unit can make a normal move of up to 5\", and must end that move within range of an objective. Your unit is not eligible to declare a charge or embark within a TRANSPORT until the end of the turn."
+     },
+     {
+      "name": "UNWAVERING ACCURACY",
+      "cp": 1,
+      "text": "WHEN: Your Shooting phase, when a friendly BRÔKHYR/IRONKIN STEELJACKS unit is selected to shoot.\nTARGET: That BRÔKHYR/IRONKIN STEELJACKS unit.\nEFFECT: Your unit’s attacks can ignore modifiers to:\n• BS.\n• Hit rolls.\n• If you spend 1YP, wound rolls."
+     }
+    ],
+    "enhancements": [
+     {
+      "name": "Graviton Vault",
+      "text": "LEAGUES OF VOTANN model only. In any phase, when this unit has attacked, you can select one enemy unit hit by those attacks. That enemy unit is suppressed until the start of your next Command phase:\n• While a unit is suppressed, that unit has -1 to hit rolls."
+     },
+     {
+      "name": "Mantle of Elders",
+      "text": "IRON-MASTER/MEMNYR STRATEGIST model only. This unit’s ranged attacks have [IGNORES COVER]."
+     }
+    ],
+    "rules": [
+     {
+      "name": "Optimal Application",
+      "text": "At the end of your Command phase, you gain 1YP for each objective marker you control that is not within your deployment zone.\nFriendly BRÔKHYR/IRONKIN STEELJACKS/ARKANYST EVALUATOR units’ attacks can re-roll hit rolls of 1.\nIn your Shooting phase, when a friendly LEAGUES OF VOTANN unit is selected to shoot, you can spend 1YP. If you do, that unit’s attacks can re-roll hit rolls of 1."
+     }
+    ]
+   },
+   {
+    "name": "Persecution Prospect",
+    "rules": [
+     {
+      "name": "Assailed From Every Angle",
+      "text": "Friendly HERNKYN units have the following ability:\nGuerrilla Adepts: In your Shooting phase, when this unit has shot, select one enemy unit hit by those attacks. That enemy unit is assailed:\n• Friendly LEAGUES OF VOTANN units’ ranged attacks that target an assailed enemy unit have [IGNORES COVER]."
+     }
+    ],
+    "enhancements": [
+     {
+      "name": "Surgical Saboteur",
+      "text": "LEAGUES OF VOTANN model only. In your Shooting phase, after the bearer’s unit has shot, select one enemy unit hit by those attacks. That enemy unit is assailed."
+     },
+     {
+      "name": "Writ of Acquisition",
+      "text": "LEAGUES OF VOTANN model only. While your army is in Hostile Acquisition, this unit’s ranged attacks have [ASSAULT]."
+     }
+    ],
+    "stratagems": [
+     {
+      "name": "DISPERSED FORMATION",
+      "text": "WHEN: Your Shooting phase, when a friendly LEAGUES OF VOTANN unit has shot.\nTARGET: That LEAGUES OF VOTANN unit.\nEFFECT: Those attacks do not prevent your unit from being eligible to start an action."
+     }
+    ]
+   }
+  ]
+ },
+ "CD": {
+  "datasheets": [
+   {
+    "name": "Daemon Prince of Chaos",
+    "abilities": [
+     {
+      "name": "Prince of Darkness (Aura)",
+      "text": "While a friendly LEGIONES DAEMONICA unit is within 6\" of this unit, that unit is shrouded:\n• While a unit is shrouded, when an enemy unit is selected to shoot, friendly shrouded units more than 12\" from that enemy unit have Stealth until that unit has shot."
+     }
+    ]
+   }
+  ],
+  "detachments": [
+   {
+    "name": "Shadow Legion",
+    "rules": [
+     {
+      "name": "First Prince of Chaos",
+      "text": "Units from your army have the relevant abilities presented below.\nMURDERER’S COWL\nThe most murderous seek not to hide in the Dark Master’s pall. The shadows extend before them, offering a rapid route to slaughter.\nSHADOW LEGION KHORNE units only. This unit is eligible to shoot and declare a charge in a turn in which it Advanced.\nPENUMBRAL PUPPETRY\nMutative agents of change, touched by the Dark Master’s umbral aura, summon illusory magicks to confound and confuse their desperate foes.\nSHADOW LEGION TZEENTCH units only.\nIn your opponent's Shooting phase, when an enemy unit is selected to shoot, friendly SHADOW LEGION TZEENTCH units more than 12\" from that enemy unit have Stealth until that unit has shot.\nMelee attacks that target this unit have -1 to hit rolls.\nGLOAM ROT\nBorne upon the gloaming wisp of Be’lakor’s shadow, this debilitating curse atrophies muscle and withers flesh, greatly weakening its victims.\nSHADOW LEGION NURGLE units only. Each time an attack targets this unit, if the Strength characteristic of that attack is greater than this unit’s Toughness characteristic, subtract 1 from the Wound roll.\nSHADOW’S CARESS\nThe Dark Master’s shadow falls across his thralls, masking their approach.\nSHADOW LEGION SLAANESH units only. Enemy units cannot target this unit with snap shooting attacks.\nDISCIPLES OF BE’LAKOR\nBe’lakor’s immortal ego draws into his orbit those as yet unclaimed by any one Chaos God. Their hate-filled pacts are made to the entire fell pantheon, and the dangerous boons they receive see them plunged along paths of perpetual night straight into the enemy’s midst.\nSHADOW LEGION UNDIVIDED units only.\n• This unit has the Dark Pacts army rule, and can use it as described in Codex: Chaos Space Marines, even though your Army Faction is not HERETIC ASTARTES. If this unit is BE’LAKOR, it automatically passes the Leadership test required for Dark Pacts.\n• SHADOW LEGION HERETIC ASTARTES models in this unit have the Deep Strike ability."
+     }
+    ]
+   }
+  ]
+ },
+ "NEC": {
+  "detachments": [
+   {
+    "name": "Annihilation Legion",
+    "rules": [
+     {
+      "name": "Annihilation Protocol",
+      "text": "Each time a DESTROYER CULT or FLAYED ONES unit from your army declares a charge, you can re-roll the Charge roll. If one or more targets of that charge are Below Half-strength, add 1 to the Charge roll as well.\nEach time a DESTROYER CULT unit from your army makes a ranged attack that targets the closest eligible target, add 1 to the Armour Penetration characteristic of that attack.\nFriendly NEKROSOR AMMENTAR models have Strategic Commander."
+     }
+    ]
+   },
+   {
+    "name": "Cursed Legion",
+    "rules": [
+     {
+      "name": "Cold Fervour",
+      "text": "• Add 2 to the Strength characteristic of weapons equipped by Destroyer Cult models from your army.\n• The first time each turn that a DESTROYER CULT unit from your army makes attacks that destroy a unit or cause it to become Below Half-strength, after that unit has finished resolving its attacks, until the end of the turn, add 2 to the Strength characteristic of weapons equipped by friendly NECRONS models (excluding DESTROYER CULT, Monster and Titanic models).\nFriendly NEKROSOR AMMENTAR models have Strategic Commander."
+     }
+    ]
+   }
+  ],
+  "armyRules": [
+   {
+    "name": "Reanimation Protocols",
+    "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+   }
+  ]
+ },
+ "TAU": {
+  "detachments": [
+   {
+    "name": "Kauyon",
+    "stratagems": [
+     {
+      "name": "PHOTON GRENADES",
+      "text": "WHEN: Your opponent's charge phase, just after an enemy unit has selected its charge target.\nTARGET: One T’AU EMPIRE GRENADES unit from your army that was selected as one of the targets of that charge.\nEFFECT: That enemy unit must immediately take a Battle-shock test, and until the end of the phase, subtract 1 from Charge rolls made for that enemy unit.\nRESTRICTION: You cannot target a unit that is within Engagement Range of one or more enemy units."
+     }
+    ]
+   },
+   {
+    "name": "Auxiliary Cadre",
+    "rules": [
+     {
+      "name": "Integrated Command Structure",
+      "text": "Friendly KROOT/VESPID STINGWINGS units have the following ability:\nHarnessed Alien Instincts: In your Shooting phase, this unit can select one visible enemy unit within 24\". That enemy unit is prey-marked:\n• While a unit is prey-marked, that unit has +3\" detection range.\nFriendly GHOSTKEEL BATTLESUIT/PATHFINDER TEAM/STEALTH BATTLESUITS units have the following ability:\nLocalised Stealth Projectors (Aura): When a friendly KROOT/VESPID STINGWINGS unit within 9\" of this unit has shot, those attacks do not prevent that unit from being hidden.\nThis detachment has the AUXILIARIES tag and cannot be taken with another AUXILIARIES detachment."
+     }
+    ]
+   }
+  ]
+ },
+ "TS": {
+  "datasheets": [
+   {
+    "name": "Daemon Prince of Tzeentch",
+    "abilities": [
+     {
+      "name": "Glamour of Tzeentch (Aura, Psychic)",
+      "text": "While a friendly THOUSAND SONS INFANTRY unit is within 6\" of this unit, that unit is shrouded:\n• When an enemy unit is selected to shoot, friendly shrouded units more than 12\" from that enemy unit have Stealth until that enemy unit has shot."
+     }
+    ]
+   }
+  ],
+  "detachments": [
+   {
+    "name": "Hexwarp Thrallband",
+    "rules": [
+     {
+      "name": "Flow of Magic",
+      "text": "Certain areas of the battlefield are within your army’s Flow of Magic, as follows:\n• Your deployment zone is always within your army’s Flow of Magic.\n• At the start of any phase, if you control at least half of the objective markers within No Man’s Land, until the end of that phase, No Man’s Land is within your army’s Flow of Magic.\n• At the start of any phase, if you control at least half of the objective markers within your opponent’s deployment zone, until the end of that phase, your opponent’s deployment zone is within your army’s Flow of Magic.\nEach time a THOUSAND SONS model from your army makes a Psychic Attack, re-roll a Wound roll of 1. If a THOUSAND SONS model (excluding VEHICLE models) is wholly within your army’s Flow of Magic, each time it makes a Psychic Attack, add 1 to the Wound roll instead."
+     }
+    ]
+   },
+   {
+    "name": "Grand Coven",
+    "enhancements": [
+     {
+      "name": "Umbralefic Crystal",
+      "text": "THOUSAND SONS model only. (Once per battle, per army) In your Command phase, if this unit is unengaged, you can use this ability. If you do:\n• If this unit is on the battlefield, place this unit in strategic reserves.\n• This unit has Deep Strike until the start of your next Shooting phase.\n• This unit must make an ingress move in your next Movement phase (including in your first turn)."
+     }
+    ]
+   }
+  ]
+ },
+ "TYR": {
+  "datasheets": [
+   {
+    "name": "Broodlord",
+    "weapons": [
+     {
+      "name": "Broodlord claws and talons",
+      "profiles": [
+       {
+        "name": "Broodlord claws and talons",
+        "range": "Melee",
+        "A": "5",
+        "skill": 2,
+        "S": 6,
+        "AP": -2,
+        "D": "3",
+        "abilities": [
+         "devastating wounds",
+         "twin-linked"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Carnifexes",
+    "weapons": [
+     {
+      "name": "Heavy venom cannon",
+      "profiles": [
+       {
+        "name": "Heavy venom cannon",
+        "range": 36,
+        "A": "2",
+        "skill": 4,
+        "S": 12,
+        "AP": -3,
+        "D": "D3+3",
+        "abilities": []
+       }
+      ]
+     },
+     {
+      "name": "Stranglethorn cannon",
+      "profiles": [
+       {
+        "name": "Stranglethorn cannon",
+        "range": 36,
+        "A": "4",
+        "skill": 4,
+        "S": 8,
+        "AP": -2,
+        "D": "2",
+        "abilities": [
+         "blast 2"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "Carnifex crushing claws",
+      "profiles": [
+       {
+        "name": "Carnifex crushing claws",
+        "range": "Melee",
+        "A": "4",
+        "skill": 3,
+        "S": 12,
+        "AP": -3,
+        "D": "D6+1",
+        "abilities": []
+       }
+      ]
+     },
+     {
+      "name": "Carnifex scything talons",
+      "profiles": [
+       {
+        "name": "Carnifex scything talons",
+        "range": "Melee",
+        "A": "6",
+        "skill": 3,
+        "S": 9,
+        "AP": -2,
+        "D": "3",
+        "abilities": []
+       }
+      ]
+     },
+     {
+      "name": "Carnifex extra scything talons",
+      "profiles": [
+       {
+        "name": "Carnifex extra scything talons",
+        "range": "Melee",
+        "A": "2",
+        "skill": 3,
+        "S": 9,
+        "AP": -2,
+        "D": "3",
+        "abilities": [
+         "extra attacks"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Exocrine",
+    "weapons": [
+     {
+      "name": "Bio-plasmic cannon",
+      "profiles": [
+       {
+        "name": "Bio-plasmic cannon",
+        "range": 36,
+        "A": "D6+3",
+        "skill": 3,
+        "S": 10,
+        "AP": -3,
+        "D": "3",
+        "abilities": [
+         "blast",
+         "heavy"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Genestealers",
+    "weapons": [
+     {
+      "name": "Genestealer claws and talons",
+      "profiles": [
+       {
+        "name": "Genestealer claws and talons",
+        "range": "Melee",
+        "A": "4",
+        "skill": 2,
+        "S": 6,
+        "AP": -2,
+        "D": "1",
+        "abilities": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Harpy",
+    "weapons": [
+     {
+      "name": "Twin heavy venom cannon",
+      "profiles": [
+       {
+        "name": "Twin heavy venom cannon",
+        "range": 36,
+        "A": "2",
+        "skill": 4,
+        "S": 12,
+        "AP": -3,
+        "D": "D3+3",
+        "abilities": [
+         "twin-linked"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "Twin stranglethorn cannon",
+      "profiles": [
+       {
+        "name": "Twin stranglethorn cannon",
+        "range": 36,
+        "A": "4",
+        "skill": 4,
+        "S": 8,
+        "AP": -2,
+        "D": "2",
+        "abilities": [
+         "blast 2",
+         "twin-linked"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Hive Tyrant",
+    "weapons": [
+     {
+      "name": "Heavy venom cannon",
+      "profiles": [
+       {
+        "name": "Heavy venom cannon",
+        "range": 36,
+        "A": "2",
+        "skill": 2,
+        "S": 12,
+        "AP": -3,
+        "D": "D3+3",
+        "abilities": []
+       }
+      ]
+     },
+     {
+      "name": "Stranglethorn cannon",
+      "profiles": [
+       {
+        "name": "Stranglethorn cannon",
+        "range": 36,
+        "A": "4",
+        "skill": 2,
+        "S": 8,
+        "AP": -2,
+        "D": "2",
+        "abilities": [
+         "blast 2"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Winged Hive Tyrant",
+    "weapons": [
+     {
+      "name": "Heavy venom cannon",
+      "profiles": [
+       {
+        "name": "Heavy venom cannon",
+        "range": 36,
+        "A": "2",
+        "skill": 2,
+        "S": 12,
+        "AP": -3,
+        "D": "D3+3",
+        "abilities": []
+       }
+      ]
+     },
+     {
+      "name": "Stranglethorn cannon",
+      "profiles": [
+       {
+        "name": "Stranglethorn cannon",
+        "range": 36,
+        "A": "4",
+        "skill": 2,
+        "S": 8,
+        "AP": -2,
+        "D": "2",
+        "abilities": [
+         "blast 2"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Old One Eye",
+    "weapons": [
+     {
+      "name": "Old One Eye’s claws and talons",
+      "profiles": [
+       {
+        "name": "strike",
+        "range": "Melee",
+        "A": "6",
+        "skill": 2,
+        "S": 14,
+        "AP": -3,
+        "D": "D6+1",
+        "abilities": []
+       },
+       {
+        "name": "sweep",
+        "range": "Melee",
+        "A": "12",
+        "skill": 2,
+        "S": 6,
+        "AP": -1,
+        "D": "2",
+        "abilities": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Venomthropes",
+    "abilities": [
+     {
+      "name": "Foul Spores (Aura)",
+      "text": "While a friendly TYRANIDS unit is within 6\" of this unit, that unit is shrouded:\n• While a unit is shrouded, when an enemy unit is selected to shoot, friendly shrouded units more than 12\" from that enemy unit have Stealth until that unit has shot."
+     }
+    ]
+   }
+  ],
+  "detachments": [
+   {
+    "name": "Crusher Stampede",
+    "enhancements": [
+     {
+      "name": "Enraged Reserves",
+      "text": "TYRANIDS MONSTER model only. If the bearer is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 2+, do not remove it from play. It can fight after the attacking model’s unit has finished making its attacks, and is then removed from play."
+     },
+     {
+      "name": "Null Nodules",
+      "_delete": true
+     },
+     {
+      "id": "000008404004-v17",
+      "pts": 10,
+      "upgrade": true,
+      "text": "CARNIFEXES unit only. This unit has +1 BS.",
+      "name": "Enhanced Senses"
+     }
+    ],
+    "stratagems": [
+     {
+      "name": "MASSIVE IMPACT",
+      "_delete": true
+     },
+     {
+      "type": "Crusher Stampede – Epic Deed Stratagem",
+      "turn": "Your turn",
+      "phase": "Charge phase",
+      "name": "SUBDERMAL CYSTS",
+      "cp": 2,
+      "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, when an enemy unit targets a friendly TYRANIDS MONSTER unit.\nTARGET: That TYRANIDS MONSTER unit.\nEFFECT: Attacks that target your unit have -1 D until that enemy unit has attacked.",
+      "id": "000008422007-v17"
+     },
+     {
+      "name": "UNTRAMMELLED FEROCITY",
+      "text": "WHEN: Your Movement/Charge phase, when a friendly TYRANIDS MONSTER unit is selected to move or declares a charge.\nTARGET: That TYRANIDS MONSTER unit.\nEFFECT: Your unit has MOBILE."
+     }
+    ]
+   }
+  ]
+ },
+ "WE": {
+  "datasheets": [
+   {
+    "name": "Chaos Rhino",
+    "abilities": [
+     {
+      "name": "Meet Any Challenge",
+      "text": "In your opponent's Movement phase, when an enemy unit ends a move within 8\" of this model, units embarked within this model can make a disembark move using the rapid disembark mode."
+     }
+    ]
+   },
+   {
+    "name": "Defiler",
+    "abilities": [
+     {
+      "name": "Unleash Wrath",
+      "text": "At the end of your opponent’s Movement phase, you can select one enemy unit that was set up on the battlefield within 12\" of this model this phase; this model can then either:\n• Shoot at that unit, but only if it is an eligible target.\n• Declare a charge. This unit must end that charge move engaged with the enemy unit you selected."
+     }
+    ]
+   }
+  ]
+ }
+}

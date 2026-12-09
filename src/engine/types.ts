@@ -268,7 +268,6 @@ export interface UnitState {
   lastStationaryTurn?: number; // turn the unit last Remained Stationary
   riledUntil?: number; // Orks: riled up by an ability until this turn index (inclusive)
   quarry?: string; // Headhunters: enemy unit id
-  soulOwn?: AbilityData[]; // Soul Link: the bearer's own datasheet abilities while it copies another character's
   readied?: boolean; // Adeptus Custodes Martial Ka'tah: the unit can use one ka'tah ability
   mark?: string; // Blade Champion's Sword of the Throne: enemy unit id
   cherubUses?: number; // Adepta Sororitas: Cherub (once per battle) / Cherubs (twice) used
@@ -381,7 +380,6 @@ export interface PlayerState {
   /** Imperial Knights: the Oaths sworn (Code Chivalric), Honoured, the Gate Warden defensive line, expended Enhancements */
   knights?: { deeds: string[]; qualities: string[]; random?: boolean; honoured?: boolean; done?: boolean; fulfilled: number; tyrant?: string; roundBase?: number; roundKills?: number; line?: string[]; expended?: string[] };
   /** Chaos Knights: Paragons of Terror's extra Dread ability can be selected now */
-  dreadBonus?: boolean;
   extraPlague?: string;
   blight?: { objId?: string; terrain?: number; untilTurn?: number }[];
   poxTemplate?: UnitState;
@@ -856,7 +854,7 @@ export interface GameState {
   splits?: { unitId: string; from: 'pink' | 'blue'; x: number; y: number }[];
   /** Astra Militarum Voice of Command: orders issued this turn by officer unit id */
   ordersUsed?: Record<string, number>;
-  decisiveTurn?: number; // Decisive Command was used this turn (Yarrick)
+  decisiveTurn?: number; // the battle round Decisive Command was last used (Yarrick)
   calmUnderFireTurn?: number; // Calm Under Fire: the turn its second Order was used
   /** T'au Empire For the Greater Good: Guided, Observer, and Spotted unit pairings this phase */
   ftggPairs?: { guidedId: string; observerId: string; spottedId: string; turn: number; phase: Phase }[];

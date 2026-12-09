@@ -487,7 +487,7 @@ export function evalCondition(s: GameState, p: PlayerId, c: string): number {
     case 'perControlledInEnemyTerritory': return mine.filter((o) => objInTerritory(s, o, other(p))).length;
     case 'newObjectiveThisTurnExclHome':
     case 'perNewObjectiveThisTurnExclHome': {
-      const n = s.objectives.filter((o, i) => o.type !== 'home' && o.controller === p && s.controlAtTurnStart[i] !== p).length;
+      const n = s.objectives.filter((o, i) => !isOwnHome(o, p) && o.controller === p && s.controlAtTurnStart[i] !== p).length;
       return c.startsWith('per') ? n : n ? 1 : 0;
     }
     case 'enemyUnitDestroyedThisTurn': return killsThisTurn.length ? 1 : 0;

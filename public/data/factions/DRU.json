@@ -6,7 +6,7 @@
   "armyRules": [
     {
       "name": "Power from Pain",
-      "text": "Pain Abilities\nAll Drukhari units have a Pain ability, tagged with the word ‘Pain’. Pain abilities only apply to a unit while it is Empowered. If your Army Faction is DRUKHARI, you can Empower units from your army with Pain abilities by spending Pain tokens (see below).\nDesigner’s Note: You can also spend Pain tokens to activate additional effects in certain other rules such as Enhancements and Stratagems.\nGaining Pain Tokens\nIf your Army Faction is DRUKHARI, you gain Pain tokens as follows:\n• 1 Pain token at the start of your Command phase.\n• 1 Pain token each time an enemy unit is destroyed.\n• 1 Pain token each time an enemy unit fails a Battle-shock test.\nEach time you gain a Pain token, keep it to one side - this is your Pain token pool. Each time you spend a Pain token, reduce your Pain token pool by the same amount.\nEmpowered Through Pain\nEach Pain ability will state when you can spend Pain tokens to Empower that unit. When you do, until the end of the phase, that unit is Empowered and all Pain abilities it has take effect. While an Attached unit is Empowered, the Pain abilities of all Leader and Bodyguard units in that unit take effect - you do not need to spend additional Pain tokens to activate each of those Pain abilities.\nExample: At the start of your Charge phase, you spend 1 Pain token to Empower a unit of Wyches. The unit becomes Empowered, and so its Acrobatic Gladiators ability takes effect until the end of the phase. A Succubus is leading the unit, and so its Lithe Agility ability also takes effect until the end of the phase (no additional Pain token is required to activate that ability as well)."
+      "text": "Pain Abilities\nAll Drukhari units have a Pain ability, tagged with the word ‘Pain’. Pain abilities only apply to a unit while it is Empowered. If your Army Faction is DRUKHARI, you can Empower units from your army with Pain abilities by spending Pain tokens (see below).\nDesigner’s Note: You can also spend Pain tokens to activate additional effects in certain other rules such as Enhancements and Stratagems.\nGaining Pain Tokens\nIf your Army Faction is DRUKHARI, you gain Pain tokens as follows:\n• 2 Pain tokens at the start of the battle.\n• 1 Pain token at the start of your Command phase.\n• 1 Pain token each time an enemy unit is destroyed.\n• 1 Pain token each time an enemy unit fails a Battle-shock test.\nEach time you gain a Pain token, keep it to one side - this is your Pain token pool. Each time you spend a Pain token, reduce your Pain token pool by the same amount.\nEmpowered Through Pain\nEach Pain ability will state when you can spend Pain tokens to Empower that unit. When you do, until the end of the phase, that unit is Empowered and all Pain abilities it has take effect. While an Attached unit is Empowered, the Pain abilities of all Leader and Bodyguard units in that unit take effect - you do not need to spend additional Pain tokens to activate each of those Pain abilities.\nExample: At the start of your Charge phase, you spend 1 Pain token to Empower a unit of Wyches. The unit becomes Empowered, and so its Acrobatic Gladiators ability takes effect until the end of the phase. A Succubus is leading the unit, and so its Lithe Agility ability also takes effect until the end of the phase (no additional Pain token is required to activate that ability as well)."
     },
     {
       "name": "Corsairs and Travelling Players",
@@ -238,7 +238,7 @@
           "name": "Labyrinthine Cunning",
           "pts": 25,
           "upgrade": false,
-          "text": "Archon model only. At the start of your Command phase, if the bearer is on the battlefield, you can do one of the following:\n• Spend 1 Pain token and gain 1CP.\n• Roll one D6: on a 4+, you gain 1CP."
+          "text": "ARCHON model only.\nThis unit’s ranged attacks have [ASSAULT].\nWhen this unit is selected to make an advance/fall-back move, that advance/fall-back move does not prevent this unit from being:\n• Eligible to shoot.\n• Eligible to declare a charge.\n• Eligible to start an action."
         },
         {
           "id": "000010574004",
@@ -593,7 +593,7 @@
           "type": "Kabalite Cartel – Strategic Ploy Stratagem",
           "turn": "Either player’s turn",
           "phase": "Fight phase",
-          "text": "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Kabal or Blades for Hire unit from your army that was selected as the target of one or more of the attacking unit’s attacks, and one friendly Drukhari unit (excluding Vehicles).\nEFFECT: Until the end of the phase, each time you would allocate an attack to a model in your KABAL or BLADES FOR HIRE unit, if your DRUKHARI unit is within Engagement Range of the attacking model, no saving throw is made for that attack; instead, your DRUKHARI unit suffers a number of mortal wounds equal to the Damage characteristic of that attack."
+          "text": "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Kabal or Blades for Hire unit from your army that was selected as the target of one or more of the attacking unit’s attacks, and one friendly Drukhari unit (excluding Vehicles).\nEFFECT: When an enemy unit is making attacks, at the end of the Wound Rolls step, if those attacks target that KABAL or BLADES FOR HIRE unit and if your DRUKHARI unit is engaged with the attacking unit, your opponent does the following:\n• Select one wound.\n• End the attack sequence for that wound.\n• Your DRUKHARI unit suffers a number of mortal wounds equal to that attack's D.\nYour opponent repeats these steps until there are no wounds to resolve, or until your DRUKHARI unit is destroyed (whichever happens first). When your DRUKHARI unit is destroyed, the attack sequence continues for any remaining attacks."
         },
         {
           "id": "000010589007",
@@ -614,35 +614,26 @@
       "rules": [
         {
           "name": "Exacting Cruelty",
-          "text": "Friendly WYCH CULT units’ melee attacks have [LETHAL HITS: non-MONSTER/VEHICLE].\nThis detachment has the WYCH CULT tag and cannot be taken with another WYCH CULT detachment."
+          "text": "Friendly WYCH CULT units' melee attacks have [LETHAL HITS: non-MONSTER/VEHICLE].\nIf a friendly WYCH CULT unit made a charge move this turn, that unit’s melee attacks have +1 S."
         }
       ],
       "enhancements": [
-        {
-          "id": "000011032002",
-          "name": "Periapt of Torments",
-          "pts": 20,
-          "upgrade": false,
-          "text": "SUCCUBUS model only. Enemy units cannot target this unit with snap shooting attacks."
-        },
         {
           "id": "000011032003",
           "name": "Hyperstimm Trafficker",
           "pts": 20,
           "upgrade": false,
           "text": "SUCCUBUS model only. This unit has +1 T."
+        },
+        {
+          "id": "000011032002-v17",
+          "pts": 20,
+          "upgrade": false,
+          "text": "SUCCUBUS model only. This unit has Scouts 8\".",
+          "name": "Prelude Performer"
         }
       ],
       "stratagems": [
-        {
-          "id": "000011033004",
-          "name": "ACROBATIC DISPLAY",
-          "cp": 1,
-          "type": "Exhibition of Slaughter Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your opponent’s Shooting phase, when an enemy unit targets a friendly WYCH CULT unit.\nTARGET: That WYCH CULT unit.\nEFFECT: Your unit has 5+ InSv."
-        },
         {
           "id": "000011033002",
           "name": "PLANNED STRIKES",
@@ -660,6 +651,15 @@
           "turn": "Your turn",
           "phase": "Movement phase",
           "text": "WHEN: Your Movement phase, when a friendly WYCH CULT unit is selected to make an advance/fall-back move.\nTARGET: That WYCH CULT unit.\nEFFECT: That move does not prevent your unit from being eligible to start an action."
+        },
+        {
+          "type": "Exhibition of Slaughter Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Shooting phase",
+          "name": "ARCHDISRUPTOR DARTS",
+          "cp": 1,
+          "text": "WHEN: Your Charge phase, when a friendly WYCH CULT unit ends a charge move.\nTARGET: That WYCH CULT unit.\nEFFECT: Select one enemy MONSTER/VEHICLE unit engaged with your unit and roll six D6:\n• For each 4+, that enemy unit suffers 1 mortal wound.",
+          "id": "000011033004-v17"
         }
       ]
     },
@@ -671,7 +671,7 @@
       "rules": [
         {
           "name": "Contracted Harvest",
-          "text": "Friendly BLADES FOR HIRE/KABAL units’ ranged attacks have [SUSTAINED HITS 1: non-MONSTER/VEHICLE].\nThis detachment has the KABAL tag and cannot be taken with another KABAL detachment."
+          "text": "Friendly BLADES FOR HIRE/KABAL units’ ranged attacks have [SUSTAINED HITS 1: non-MONSTER/VEHICLE].\nIf a friendly BLADES FOR HIRE/KABAL unit made a charge move this turn, that unit’s melee attacks have +1 S."
         }
       ],
       "enhancements": [
@@ -728,7 +728,7 @@
       "rules": [
         {
           "name": "Darkest Artifice",
-          "text": "Attacks that target friendly CRONOS/TALOS units with a S greater than that unit’s T have -1 to wound rolls.\nThis detachment has the COVENS tag and cannot be taken with another COVENS detachment."
+          "text": "Friendly CRONOS/TALOS units have +2 T.\nIf a friendly HAEMONCULUS COVENS unit made a charge move this turn, that unit’s melee attacks have +1 S."
         }
       ],
       "enhancements": [
@@ -755,16 +755,7 @@
           "type": "Tools of Torment Stratagem",
           "turn": "Your turn",
           "phase": "Movement phase",
-          "text": "WHEN: Your Movement phase, when a friendly HAEMONCULUS COVENS unit is selected to make a fall-back move.\nTARGET: That HAEMONCULUS COVENS unit.\nEFFECT: That move does not prevent your unit from being eligible to declare a charge."
-        },
-        {
-          "id": "000011041002",
-          "name": "SALTING THE WOUND",
-          "cp": 1,
-          "type": "Tools of Torment Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Fight phase",
-          "text": "WHEN: Fight phase, when a friendly CRONOS/TALOS unit is selected to fight.\nTARGET: That CRONOS/TALOS unit.\nEFFECT: Your unit’s attacks that target a battle-shocked unit have [DEVASTATING WOUNDS]."
+          "text": "WHEN: Your Movement phase, when a friendly HAEMONCULUS COVENS unit is selected to make a fall-back move.\nTARGET: That HAEMONCULUS COVENS unit.\nEFFECT: That move does not prevent your unit from being eligible to shoot and eligible to declare a charge."
         },
         {
           "id": "000011041003",
@@ -774,6 +765,15 @@
           "turn": "Either player’s turn",
           "phase": "Fight phase",
           "text": "WHEN: Fight phase, when a friendly HAEMONCULUS COVENS unit destroys an enemy unit.\nTARGET: That HAEMONCULUS COVENS unit.\nEFFECT: Select one visible enemy unit within 12\" of your unit. That enemy unit makes a battle-shock roll, with -1 to that battle-shock roll."
+        },
+        {
+          "type": "Tools of Torment Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Fight phase",
+          "name": "SACRIFICIAL SLOUGHSKIN",
+          "cp": 1,
+          "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, when an enemy unit targets a friendly HAEMONCULUS COVENS unit.\nTARGET: That HAEMONCULUS COVENS unit.\nEFFECT: Attacks that target your unit have -1 AP until that enemy unit has attacked.",
+          "id": "000011041002-v17"
         }
       ]
     }
@@ -6775,6 +6775,11 @@
           "name": "Rapid Embarkation",
           "type": "Datasheet",
           "text": "At the end of the Fight phase, if there are no models currently embarked within this TRANSPORT, you can select one friendly Harlequins Infantry unit that has 6 or fewer models that is wholly within 6\" of this TRANSPORT. Unless that unit is within Engagement Range of one or more enemy units, it can embark within this TRANSPORT. That unit can embark within this TRANSPORT in a turn it disembarked from this TRANSPORT."
+        },
+        {
+          "name": "Acrobatic Escape",
+          "type": "Datasheet",
+          "text": "When a unit embarked within this unit is selected to make an emergency disembark move, +1 to those hazard rolls."
         }
       ],
       "leads": [],
@@ -9064,7 +9069,7 @@
         {
           "name": "Hallucinogen Grenades",
           "type": "Datasheet",
-          "text": "At the start of your opponent’s Shooting phase, this unit can use this ability. If it does, select one Aeldari Infantry unit from your army visible to and within 36\" of this unit: until the end of the phase, that unit has the Stealth ability."
+          "text": "In your Shooting phase, when this unit has shot, select up to one enemy unit (excluding MONSTER/VEHICLE units) hit by those Starfang Grenade Launcher attacks. That enemy unit is hallucinating until the start of your next turn:\n• While a unit is hallucinating, that unit’s ranged attacks have -6\" R (to a minimum of 6\" R)."
         }
       ],
       "leads": [],
