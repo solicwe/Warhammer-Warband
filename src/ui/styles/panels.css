@@ -257,10 +257,9 @@ select option {
   }
 
   /* Translucent overlays allowing background and roster visibility */
-  .tray-backdrop, .sheet-backdrop {
+  .tray-backdrop {
     background: rgba(11, 15, 25, 0.45) !important;
   }
-
   /* Enforce minimum touch target of 44px - 48px according to Apple HIG & Material Design 3 */
   button, .btn, .seg button, .unit-pill, .disp-chip {
     min-height: 44px !important;
@@ -290,8 +289,6 @@ select option {
 .roll-notes { margin: 4px 0 0; padding: 0 0 0 16px; color: var(--text-2); font: 500 12px/1.4 var(--font-ui); }
 .roll-notes li { margin: 0; }
 /* end-of-turn discard: one block per active Tactical card, with what it asks for */
-.discard-card { border: 1px solid var(--line-2); border-radius: 6px; padding: 8px 10px; margin: 6px 0; background: var(--surface); display: grid; gap: 4px; }
-.discard-card.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 
 /* model pictures: small thumbnails in a wrapping row (was unstyled and filled the sheet) */
 .model-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; margin-top: 6px; }
