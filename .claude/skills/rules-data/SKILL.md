@@ -39,6 +39,11 @@ skill is the checklist around them.
 
 ## Pitfalls seen before
 
+- Chaos Legionaries (CSM, CD) gave the Aspiring Champion two plasma pistols and no special weapon: the datasheet
+  footnote "* Maximum 1 per model" (a separate `options` line, dropped by the parser) was not enforced, and the meta
+  loadout search (`metaWargear`) stopped at a local minimum (chainswords used up every boltgun a lascannon needs).
+  Now `wargearProblems` reads the footnote (starred items count as `unique`) and `metaWargear` tries two-step changes
+  when no single step helps. A footnote line on a datasheet is a rule: grep `options` for lines starting with `*`.
 - A defensive stratagem worded "just after an enemy unit has selected its targets" (Wrath of the Doomed) was never
   offered to a player: only `react: "targeted"` cards were, and that moment was sync-only. Now `reactionOffers` also asks
   cards with `bot: "defend"` and that WHEN text, in their own phase; the attack stays open while the window is up

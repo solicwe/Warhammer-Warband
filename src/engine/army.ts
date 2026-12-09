@@ -662,16 +662,10 @@ export function metaWargear(sheet: DatasheetData, e: ArmyUnitEntry): ArmyUnitEnt
   const taken = (n: string) => (want.get(wkey(n)) ?? 0) > 0;
   const opts = sheet.wargearOptions ?? [];
   const legal = (picks: WargearPick[]) => !wargearProblems(sheet, { ...e, wargear: picks }).length;
-  let picks: WargearPick[] = [];
-  let now = miss(picks);
-  for (let round = 0; round < 40 && now > 0; round++) {
-    let best: { picks: WargearPick[]; v: number } | null = null;
-    const tryOne = (next: WargearPick[]) => {
-      const kept = next.filter((p) => p.count > 0);
-      if (!legal(kept)) return;
-      const v = miss(kept);
-      if (v < (best?.v ?? now)) best = { picks: kept, v };
-    };
+  // every legal one-step change of a pick list: one more or fewer of a choice, or one moved from another choice
+  const neighbours = (picks: WargearPick[]): WargearPick[][] => {
+    const out: WargearPick[][] = [];
+    const add = (next: WargearPick[]) => { const kept = next.filter((p) => p.count > 0); if (legal(kept)) out.push(kept); };
     opts.forEach((o, i) => {
       if (o.minModels && e.models < o.minModels) return;
       const mine = picks.filter((p) => p.opt === i);
@@ -682,16 +676,38 @@ export function metaWargear(sheet: DatasheetData, e: ArmyUnitEntry): ArmyUnitEnt
         if (!items.length || costs(items) || !items.some(taken)) return;
         const cur = mine.find((p) => p.choice === ci)?.count ?? 0;
         const others = mine.filter((p) => p.choice !== ci);
-        tryOne([...rest, ...others, { opt: i, choice: ci, count: cur + 1 }]);
-        if (cur > 0) tryOne([...rest, ...others, { opt: i, choice: ci, count: cur - 1 }]);
-        for (const ot of others) tryOne([...rest, ...others.map((p) => (p === ot ? { ...p, count: p.count - 1 } : p)), { opt: i, choice: ci, count: cur + 1 }]);
-        if (max > cur + 1) tryOne([...rest, { opt: i, choice: ci, count: max }]); // a whole-unit swap in one step
+        add([...rest, ...others, { opt: i, choice: ci, count: cur + 1 }]);
+        if (cur > 0) add([...rest, ...others, { opt: i, choice: ci, count: cur - 1 }]);
+        for (const ot of others) add([...rest, ...others.map((p) => (p === ot ? { ...p, count: p.count - 1 } : p)), { opt: i, choice: ci, count: cur + 1 }]);
+        if (max > cur + 1) add([...rest, { opt: i, choice: ci, count: max }]); // a whole-unit swap in one step
       });
       if (o.pick && o.pickFrom?.length) {
         const top = o.pickFrom.filter((n) => !costs([n]) && taken(n)).sort((a, b) => (want.get(wkey(b)) ?? 0) - (want.get(wkey(a)) ?? 0)).slice(0, o.pick);
-        if (top.length === o.pick) tryOne([...rest, { opt: i, choice: -1, count: 1, picks: top }]);
+        if (top.length === o.pick) add([...rest, { opt: i, choice: -1, count: 1, picks: top }]);
       }
     });
+    return out;
+  };
+  let picks: WargearPick[] = [];
+  let now = miss(picks);
+  for (let round = 0; round < 40 && now > 0; round++) {
+    let best: { picks: WargearPick[]; v: number } | null = null;
+    const near: { picks: WargearPick[]; v: number }[] = [];
+    for (const next of neighbours(picks)) {
+      const v = miss(next);
+      if (v < (best?.v ?? now)) best = { picks: next, v };
+      else if (v <= now + 2) near.push({ picks: next, v });
+    }
+    // stuck: a step that frees what the next step needs (a chainsword given back so a lascannon has a boltgun to replace)
+    if (!best) {
+      near.sort((x, y) => x.v - y.v);
+      for (const mid of near.slice(0, 24)) {
+        for (const next of neighbours(mid.picks)) {
+          const v = miss(next);
+          if (v < (best?.v ?? now)) best = { picks: next, v };
+        }
+      }
+    }
     const b = best as { picks: WargearPick[]; v: number } | null;
     if (!b) break;
     picks = b.picks; now = b.v;
@@ -846,7 +862,11 @@ export function wargearProblems(sheet: DatasheetData, e: ArmyUnitEntry): string[
   const plans = planModels(sheet, e.models, e.addons, e.comp);
   out.push(...applyWargear(sheet, plans, e.wargear ?? []).map((p) => `${e.datasheet}: ${p}`));
   // "a model cannot be equipped with more than one electroscourge"
-  for (const u of new Set(opts.flatMap((o) => o.unique ?? []))) {
+  // datasheet footnote "* Maximum 1 per model": the starred items ("1 plasma pistol*") count like `unique`
+  const starred = (sheet.options ?? []).some((t) => /^\*\s*Maximum 1 per model/i.test(t.trim()))
+    ? opts.flatMap((o) => [...o.text.matchAll(/(?:\d+|an?)\s+([a-z][a-z' -]*?)\*/gi)].map((m) => m[1].trim()))
+    : [];
+  for (const u of new Set([...opts.flatMap((o) => o.unique ?? []), ...starred])) {
     if (plans.some((p) => p.items.filter((i) => wkey(i) === wkey(u)).length > 1)) out.push(`${e.datasheet}: a model cannot be equipped with more than one ${u}`);
   }
   return out;
