@@ -5,7 +5,7 @@ import type { FactionIndex } from './data';
 import { Icon } from './Icon';
 import { ArmyEmblem, ResumeCard } from './ResumeCard';
 
-/** Battles tab of the iPhone and Android skins (p1-history mockup): the battle in progress, a new battle, the history.
+/** Battles tab of the iPhone look (p1-history mockup): the battle in progress, a new battle, the history.
  *  The finished battles are the records saved by the game and the Tabletop companion. */
 export function BattlesScreen({ live, index, onContinue, onAbandon, onNew, onReplay, replayError }: {
   live: GameState | null;

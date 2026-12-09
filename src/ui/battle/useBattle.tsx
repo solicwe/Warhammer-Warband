@@ -89,7 +89,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const [coach, setCoachRaw] = useState(loadCoach);
   const setCoach = (c: ReturnType<typeof loadCoach>) => { setCoachRaw(c); saveCoach(c); };
   const [showMenu, setShowMenu] = useState(false);
-  const [menuSets, setMenuSets] = useState(false); // iPhone / Android: the battle settings fold under one Settings row
+  const [menuSets, setMenuSets] = useState(false); // iPhone: the battle settings fold under one Settings row
   const [pickedAct, setPickedAct] = useState<string | null>(null); // a mission action chosen but not yet confirmed (Plunder ...)
   const [showCards, setShowCards] = useState(false);
   const [cardSide, setCardSide] = useState<PlayerId | null>(null); // whose cards the card viewer shows
@@ -408,7 +408,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const taps = useRef<{ unitId?: string; modelId?: string; t: number[] }>({ t: [] });
   const [fly, setFly] = useState(false);
   const [showStrats, setShowStrats] = useState(false);
-  const [stratOpen, setStratOpen] = useState(''); // iPhone / Android: the stratagem row opened to its card
+  const [stratOpen, setStratOpen] = useState(''); // iPhone: the stratagem row opened to its card
   const [crushDeclined, setCrushDeclined] = useState<Set<string>>(() => new Set());
   const [stratUnit, setStratUnit] = useState<string>('');
   const [stratPick, setStratPick] = useState<{ p: PlayerId; ids: string[] } | null>(null); // choosing a stratagem's unit on the map
@@ -462,7 +462,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   useEffect(() => { if (!armed) return; const tm = window.setTimeout(() => setArmed(null), 3500); return () => window.clearTimeout(tm); }, [armed]);
   const STEPS = [['command', 'Command'], ['movement', 'Move'], ['shooting', 'Shoot'], ['charge', 'Charge'], ['fight', 'Fight']] as const;
   /** The phase's way out: what is left undone shows under it, and ending with nothing done asks once more. */
-  // iPhone / Android: the five phases, the current one marked (p1-battle, p1-command mockups)
+  // iPhone: the five phases, the current one marked (p1-battle, p1-command mockups)
   const phaseSteps = () => (
     <div className="phase-steps" aria-label="Phases">
       {STEPS.map(([ph, name], i) => <span key={ph} className={s.phase === ph ? 'on' : i < STEPS.findIndex(([x]) => x === s.phase) ? 'done' : ''}>{name}</span>)}
@@ -471,7 +471,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const endButton = (key: string, label: string, idle: boolean, why: string, note?: string) => {
     return (
       <div className="sticky-act">
-        {/* iPhone / Android: the phase stepper sits right above the way out (p1-battle mockup) */}
+        {/* iPhone: the phase stepper sits right above the way out (p1-battle mockup) */}
         {phaseSteps()}
         <button
           className={`btn primary big wide end-btn ${armed === key ? 'armed' : ''}`}

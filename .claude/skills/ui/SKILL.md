@@ -29,10 +29,10 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   text), touch targets 44 px where there is room and never under 24 px, no text under 11 px, page zoom left on.
 - Icons from `Icon.tsx`, never emoji.
 - The screen never blocks while the bot thinks: the bot runs in the worker (`lookWorker.ts`).
-- The redesign (owner, 5 Dec 2026: two skins, iPhone and Android, switched in Settings): the spec, tokens and phases
-  are in `docs/06-frontend-plan.md`, the mockups in `docs/images/redesign/` (`p1-*` iPhone, `a-*` Android, phone and
-  desktop). Until the owner approves them and a phase is built, the app keeps today's look; do not start a phase, or
-  restyle a screen toward it, without that approval.
+- One look, iPhone (owner, 9 Dec 2026: "design it like Apple; take Android out, delete it; take the colour system
+  out"): `<html data-skin="ios">` is fixed in `index.html`, there is no skin picker and no accent colour choice (one
+  blue). The army colour appears only on its emblem (`Emblem`; white circle by default). The old plan and the iPhone
+  mockups are in `docs/06-frontend-plan.md` and `docs/images/redesign/p1-*`. Do not add a per-army tint back.
 
 ## Inventory first
 
@@ -342,3 +342,11 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 - A stray `}` in skins.css (left by a scripted slice that stopped at the old rule's closing brace) passed `cssAudit` and the UI tests but broke the whole page in Vite ("Unexpected }"). After any scripted CSS edit load the page once (`npx vite build` or a screenshot), and count braces.
 - Army builder pages are two panes in `.ab-pager` (`--dx` = finger distance, panes move by CSS transform, the off page is `inert`): a swipe that moved one body and replaced it left a blank gap and, on the owner's phone, a page stuck half-way. Join pages as panes side by side, not by swapping one element.
 - Restyling a card that has two homes (the reveal sheet `.sec-draw` and the Mission sheet `.sec-list` both draw `SecondaryCard`) needs both selectors; the owner saw the old parchment cards in the Mission sheet after only the reveal had changed. `grep -rn "<Component"` before saying a screen is done. Damage Lab: manual Extras are `LabInput.extras` (buffs pushed on the attackers / target), added on the owner's request although an earlier note said a manual buff list would be a second rules system.
+- Damage Lab "charge only does more than shoot + charge" (owner, 9 Dec 2026): not a bug. Cleave / Blast give attacks per 5
+  models in the target, and shooting first leaves fewer (20 Boyz vs Rubrics: 86.9% against 83.1%; with the guns ticked off
+  both are 86.9%). Way to find such a cause: switch one part off (`fire.off`) and compare, then print the pools' `attackNote`.
+  The page runs 100 trials: `LabResult.margin` (95%, about 2-3 points) is the dice luck, shown on the result.
+- Army builder (owner, 9 Dec 2026): the gear opens `armySettingsPage` (a fixed `.ab-set` page, z 45, under the faction
+  sheet at z 50); the Detachments sheet has only Detachments (`.dtp-group` cards; the name opens, the circle picks). The
+  Armies rows swipe left to show Duplicate / Delete (`Home.tsx`; a click within 400 ms of a swipe is ignored). Check a
+  swipe with CDP `Input.dispatchTouchEvent`, not a mouse drag.

@@ -35,7 +35,7 @@ interface Prefs {
   fire: Record<string, LabFire>;
   /** what is picked in the army rules of a roster (Rituals, doctrines ...), by roster id; not set = the bot decides */
   rules: Record<string, LabRules>;
-  mode: LabMode; distance: number; cover: boolean; stationary: boolean; stratagems: boolean; extras: { attack: BuffKind[]; defend: BuffKind[] };
+  mode: LabMode; distance: number; cover: boolean; stationary: boolean; stratagems: boolean; /** Command Re-rolls (undefined in old saves: as `stratagems`) */ rerolls?: boolean; extras: { attack: BuffKind[]; defend: BuffKind[] };
 }
 const DISTANCES = [6, 12, 18, 24, 36];
 
@@ -140,13 +140,13 @@ export function DamageLab({ armies: all, onBack }: Props) {
   const total = groups.reduce((n, g) => n + g.picks.length, 0);
 
   // the same inputs always run the same trials; a change starts again after a short pause
-  const key = JSON.stringify([p.targetArmy, targetUid, p.picks, p.edits, p.fire, p.rules, p.mode, p.distance, p.cover, p.stationary, p.stratagems, p.extras, trials, armies.map((a) => a.updatedAt), !!tFaction, groups.map((g) => g.name)]);
+  const key = JSON.stringify([p.targetArmy, targetUid, p.picks, p.edits, p.fire, p.rules, p.mode, p.distance, p.cover, p.stationary, p.stratagems, p.rerolls, p.extras, trials, armies.map((a) => a.updatedAt), !!tFaction, groups.map((g) => g.name)]);
   useEffect(() => {
     if (!preparedTarget || !tFaction || !targetUid || !groups.length) { setResult(null); setDone(0); setError(null); setRuleInfo({ attackers: [], target: null, acts: {}, strats: {} }); return; }
     let live = true;
     const start = window.setTimeout(() => {
       try {
-        const input: LabInput = { groups, target: { list: preparedTarget, faction: tFaction, uid: targetUid, rules: p.rules[p.targetArmy] }, mode: p.mode, distance: p.distance, cover: p.cover, stationary: p.stationary, stratagems: p.stratagems, extras: p.extras, trials };
+        const input: LabInput = { groups, target: { list: preparedTarget, faction: tFaction, uid: targetUid, rules: p.rules[p.targetArmy] }, mode: p.mode, distance: p.distance, cover: p.cover, stationary: p.stationary, stratagems: p.stratagems, rerolls: p.rerolls ?? p.stratagems, extras: p.extras, trials };
         const base = labBase(input);
         setRuleInfo({
           attackers: base.groups.map((g, i) => ({ id: entries[i].id, name: groups[i].name, info: g.rules })), target: base.targetRules,
@@ -273,7 +273,7 @@ export function DamageLab({ armies: all, onBack }: Props) {
           <Segmented<LabMode> value={p.mode} onChange={(v) => set({ mode: v })} options={[{ v: 'shoot', label: 'Shoot' }, { v: 'charge', label: 'Charge' }, { v: 'both', label: 'Shoot + charge' }]} />
           {p.mode !== 'charge' && <Segmented<number> value={p.distance} onChange={(v) => set({ distance: v })} options={DISTANCES.map((d) => ({ v: d, label: `${d}"` }))} />}
           <div className="chip-picks lab-opts" role="group" aria-label="Options">
-            {([['In cover', p.cover, () => set({ cover: !p.cover }), 'The target stands in cover'], ...(p.mode !== 'charge' ? [['Stand still', p.stationary, () => set({ stationary: !p.stationary }), 'Heavy weapons shoot at their best']] : []), ['Stratagems', p.stratagems, () => set({ stratagems: !p.stratagems }), '6 Command points for the attackers, spent as the bot would; tick single ones on a unit']] as [string, boolean, () => void, string][]).map(([n, on, fn, t]) => <button key={n} type="button" className={`chip-pick${on ? ' on' : ''}`} aria-pressed={on} title={t || n} onClick={fn}>{on && <Icon name="check" size={16} />}{n}</button>)}
+            {([['In cover', p.cover, () => set({ cover: !p.cover }), 'The target stands in cover'], ...(p.mode !== 'charge' ? [['Stand still', p.stationary, () => set({ stationary: !p.stationary }), 'Heavy weapons shoot at their best']] : []), ['Command Re-roll', p.rerolls ?? p.stratagems, () => set({ rerolls: !(p.rerolls ?? p.stratagems) }), 'Re-roll a failed roll for 1CP, as the bot would'], ['Detachment stratagems', p.stratagems, () => set({ stratagems: !p.stratagems, rerolls: p.rerolls ?? p.stratagems }), 'The bot uses the Detachment stratagems that add damage; tick single ones on a unit']] as [string, boolean, () => void, string][]).map(([n, on, fn, t]) => <button key={n} type="button" className={`chip-pick${on ? ' on' : ''}`} aria-pressed={on} title={t || n} onClick={fn}>{on && <Icon name="check" size={16} />}{n}</button>)}
             <button type="button" className={`chip-pick${ruleOn ? ' on' : ''}`} onClick={() => setSheet('rules')}>Rules</button>
             <button type="button" className={`chip-pick${p.extras.attack.length + p.extras.defend.length ? ' on' : ''}`} onClick={() => setSheet('extras')}>Extras</button>
           </div>
@@ -569,7 +569,7 @@ function Result({ r, done, trials, unit, groupFaction, several }: { r: LabResult
       <div className="lab-sum">
         <b>{Math.round(r.avgPct)}%</b>
         <span>of the target's wounds</span>
-        <small>{(r.avgPct * r.targetWounds / 100).toFixed(1)} of {r.targetWounds} wounds of damage on average ({r.avgKilled.toFixed(1)} of {r.targetModels} {unit} killed), most often {Math.round(r.p10Pct)}% to {Math.round(r.p90Pct)}%{r.pWipe > 0 ? `, wiped out in ${Math.round(r.pWipe * 100)}%` : ''}</small>
+        <small>{(r.avgPct * r.targetWounds / 100).toFixed(1)} of {r.targetWounds} wounds of damage on average ({r.avgKilled.toFixed(1)} of {r.targetModels} {unit} killed), most often {Math.round(r.p10Pct)}% to {Math.round(r.p90Pct)}%{r.pWipe > 0 ? `, wiped out in ${Math.round(r.pWipe * 100)}%` : ''}. Dice luck over {r.trials} trials: about ±{Math.max(1, Math.round(r.margin))}%, so two results closer than that are the same.</small>
         {done < trials && <div className="lab-progress"><i style={{ width: `${(100 * done) / trials}%` }} /></div>}
       </div>
       {r.perAttacker.map((a) => (

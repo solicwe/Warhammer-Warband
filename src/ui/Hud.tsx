@@ -123,7 +123,7 @@ export const RoundSummary = memo(function RoundSummary({ s, t, final, onClose, a
     <div className="tray-backdrop center" onClick={final ? undefined : onClose}>
       <div className={`round-card slate ${final ? 'final' : ''}`} role="dialog" aria-label={final ? 'Battle result' : `Round ${t.round} summary`} onClick={final ? undefined : onClose}>
        {final && (
-        // iPhone / Android (p1-end): both emblems, who won, the score large, the totals as rows
+        // iPhone (p1-end): both emblems, who won, the score large, the totals as rows
         <div className="end-sk">
           <span className="emb-pair">{([0, 1] as const).map((p) => <ArmyEmblem key={p} factionId={s.players[p].factionId} />)}</span>
           <h2>{win === 'draw' ? 'Draw' : `${names[win as number]} wins`}</h2>

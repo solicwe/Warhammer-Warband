@@ -1,6 +1,6 @@
-/* The two new skins (docs/06-frontend-plan.md, section 2): iPhone (data-skin="ios") and Android (data-skin="android").
-   Classic, the look before the redesign, has no data-skin and none of these rules apply to it (owner, 5 Dec 2026:
-   "keep the old one, just in case"). Phase 2 first step: the colours, the font and the tells (capitals, tracking)
+/* The one look of the app, iPhone (docs/06-frontend-plan.md, section 2). <html data-skin="ios"> is set in index.html and
+   never changes: Classic (6 Dec 2026) and Android (9 Dec 2026) were removed by the owner, and so was the accent colour
+   choice (one blue). Phase 2 first step: the colours, the font and the tells (capitals, tracking)
    on every screen through the existing tokens; layouts change in later phases. Imported last, so equal selectors win. */
 
 /* iPhone, light */
@@ -32,35 +32,7 @@
   }
 }
 
-/* Android (Material 3, the blue seed scheme), light */
-:root[data-skin="android"] {
-  --bg: #F9F9FF; --surface: #EDEDF4; --surface-2: #E2E2E9; --sunk: #E2E2E9; --line: #C4C6D0; --line-2: #74777F;
-  --text: #191C20; --text-2: #44474E; --text-3: #5C5F67;
-  --accent: #415F91; --accent-2: #415F91; --accent-soft: #D6E3FF; --on-fill: #FFFFFF;
-  --thumb: #C4C6D0;
-  --card-shadow: none;
-  --font-ui: Roboto, "Noto Sans Thai", system-ui, "Segoe UI", sans-serif;
-  --font-cond: var(--font-ui);
-  color-scheme: light;
-}
-:root[data-skin="android"][data-theme="dark"] {
-  --bg: #111318; --surface: #1D2024; --surface-2: #33353A; --sunk: #0C0E13; --line: #44474E; --line-2: #8E9099;
-  --text: #E2E2E9; --text-2: #C4C6D0; --text-3: #8E9099;
-  --accent: #AAC7FF; --accent-2: #AAC7FF; --accent-soft: #284777; --on-fill: #0A305F;
-  --thumb: #44474E;
-  color-scheme: dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-skin="android"]:not([data-theme="light"]) {
-    --bg: #111318; --surface: #1D2024; --surface-2: #33353A; --sunk: #0C0E13; --line: #44474E; --line-2: #8E9099;
-    --text: #E2E2E9; --text-2: #C4C6D0; --text-3: #8E9099;
-    --accent: #AAC7FF; --accent-2: #AAC7FF; --accent-soft: #284777; --on-fill: #0A305F;
-    --thumb: #44474E;
-    color-scheme: dark;
-  }
-}
-
-/* the tells go in both new skins: no forced capitals, no wide tracking (the selector outranks one- and two-class rules) */
+/* the tells go in the skin: no forced capitals, no wide tracking (the selector outranks one- and two-class rules) */
 :root[data-skin][data-skin] * { text-transform: none; letter-spacing: normal; }
 
 /* Settings screen (grouped rows, p1-settings mockup; Classic gets the same screen with its own colours) */
@@ -78,12 +50,6 @@
 .switch i { position: absolute; top: 2px; left: 2px; width: 28px; height: 28px; border-radius: 50%; background: #FFFFFF; transition: left 0.15s; }
 .switch.on { background: #34C759; }
 .switch.on i { left: 22px; }
-.set-dots { display: flex; gap: 12px; padding: 12px 14px; }
-.dot { width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer; padding: 0; }
-.dot.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
-.dot-blue { background: #0A84FF; } .dot-green { background: #30A04B; } .dot-orange { background: #E86A10; } .dot-purple { background: #A050D8; } .dot-red { background: #E0245E; }
-/* Army colour: each army page in its own colour; the dot shows several */
-.dot-army { background: conic-gradient(var(--bad), var(--warn), var(--good), var(--accent), var(--bad)); }
 .settings .back { min-width: 44px; }
 
 /* Home: faction, chapter and detachment as separate pieces (owner, 5 Dec 2026: "show the detachment"; no joined lists).
@@ -122,19 +88,6 @@
 .tabbar button { flex: 1; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; background: none; color: var(--text-2); font-size: 11px; cursor: pointer; }
 .tabbar button.on { color: var(--accent); }
 
-/* Accent colour (Settings): blue is the skin's own; the others replace --accent in light and dark, all pairs 4.5:1 or more */
-:root[data-skin][data-accent="green"] { --accent: #17692B; --accent-2: #17692B; --accent-soft: #DFF3E3; --on-fill: #FFFFFF; }
-:root[data-skin][data-accent="green"][data-theme="dark"] { --accent: #4CD964; --accent-2: #4CD964; --accent-soft: #0B3318; --on-fill: #00210A; }
-@media (prefers-color-scheme: dark) { :root[data-skin][data-accent="green"]:not([data-theme="light"]) { --accent: #4CD964; --accent-2: #4CD964; --accent-soft: #0B3318; --on-fill: #00210A; } }
-:root[data-skin][data-accent="orange"] { --accent: #9C4700; --accent-2: #9C4700; --accent-soft: #FBE9D6; --on-fill: #FFFFFF; }
-:root[data-skin][data-accent="orange"][data-theme="dark"] { --accent: #FF9F40; --accent-2: #FF9F40; --accent-soft: #3D2208; --on-fill: #331700; }
-@media (prefers-color-scheme: dark) { :root[data-skin][data-accent="orange"]:not([data-theme="light"]) { --accent: #FF9F40; --accent-2: #FF9F40; --accent-soft: #3D2208; --on-fill: #331700; } }
-:root[data-skin][data-accent="purple"] { --accent: #7B3FB5; --accent-2: #7B3FB5; --accent-soft: #EEE2F8; --on-fill: #FFFFFF; }
-:root[data-skin][data-accent="purple"][data-theme="dark"] { --accent: #BF8CFF; --accent-2: #BF8CFF; --accent-soft: #2D1A47; --on-fill: #1F0A3A; }
-@media (prefers-color-scheme: dark) { :root[data-skin][data-accent="purple"]:not([data-theme="light"]) { --accent: #BF8CFF; --accent-2: #BF8CFF; --accent-soft: #2D1A47; --on-fill: #1F0A3A; } }
-:root[data-skin][data-accent="red"] { --accent: #C0262D; --accent-2: #C0262D; --accent-soft: #FBE0E1; --on-fill: #FFFFFF; }
-:root[data-skin][data-accent="red"][data-theme="dark"] { --accent: #FF7A80; --accent-2: #FF7A80; --accent-soft: #4A1418; --on-fill: #3A0006; }
-@media (prefers-color-scheme: dark) { :root[data-skin][data-accent="red"]:not([data-theme="light"]) { --accent: #FF7A80; --accent-2: #FF7A80; --accent-soft: #4A1418; --on-fill: #3A0006; } }
 .settings .seg button { padding-inline: 6px; }
 
 /* The dataslate look goes in the new skins: the cut corners, brass hairline, texture and corner brackets are the "tell".
@@ -442,7 +395,10 @@
 .dt-change { min-height: 46px; border-radius: 14px; }
 .ab-disp-seg { background: var(--surface-2); }
 /* "Reconnaissance" is one long word: each choice takes the width its text needs, the others wrap (it spilled past the edge) */
-:root[data-skin] .ab-disp-seg button { flex: 1 1 0; min-width: min-content !important; padding: 4px 6px; line-height: 1.2; }
+:root[data-skin] .ab-disp-seg button { flex: 1 1 0; min-width: min-content !important; padding: 2px 6px; line-height: 1.2; }
+/* smaller (owner, 9 Dec 2026: "the disposition buttons look too big") */
+@media (max-width: 999px) { :root[data-skin] .ab-disp-seg button { min-height: 32px !important; font-size: 14px; } }
+:root[data-skin] .ab-disp-seg { padding: 2px; border-radius: 9px; }
 :root[data-skin] .ab-body { gap: 16px; padding-bottom: 32px; }
 :root[data-skin] .ab-section-head { padding: 6px 4px 8px; font: 700 20px var(--font-ui); color: var(--text); }
 :root[data-skin] .ab-section-head::before { display: none; }
@@ -737,40 +693,11 @@
 
 /* ---------- Android: the Material 3 shapes over the shared layout (a-* mockups) ---------- */
 /* a top app bar title, not an iOS large title */
-:root[data-skin="android"] .big-head h1, :root[data-skin="android"] .lab .tt2-bar-title { font: 400 20px/1.3 var(--font-ui); }
-:root[data-skin="android"] .big-head .round-btn { background: none; }
-:root[data-skin="android"] .sheet-title b, :root[data-skin="android"] .uc-head b { font-weight: 400; }
 /* a full-width navigation bar with a pill behind the active icon */
-:root[data-skin="android"] .tabbar { left: 0; right: 0; bottom: 0; border: 0; border-radius: 0; box-shadow: none; padding: 10px 4px calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--surface); }
-:root[data-skin="android"] .tabbar button { min-height: 60px; gap: 4px; font: 500 12px var(--font-ui); color: var(--text-2); background: none; }
-:root[data-skin="android"] .tabbar button .icon { width: 64px; height: 32px; padding: 5px 21px; box-sizing: border-box; border-radius: 16px; }
-:root[data-skin="android"] .tabbar button.on { color: var(--text); background: none; }
-:root[data-skin="android"] .tabbar button.on .icon { background: var(--accent-soft); color: var(--text); }
 /* lists are separate rounded cards, not one grouped table */
-:root[data-skin="android"] .home .army { margin: 0 0 6px; border-radius: 16px; }
-:root[data-skin="android"] .home .group-head h3 { font: 500 14px var(--font-ui); color: var(--accent); }
 /* segmented buttons: outlined, the chosen one filled with a tick */
-:root[data-skin="android"] .seg { background: none !important; border: 1px solid var(--line-2); border-radius: 20px; padding: 0; gap: 0; overflow: hidden; }
-:root[data-skin="android"] .seg button { border-radius: 0 !important; min-height: 40px; background: none; color: var(--text); font: 500 14px var(--font-ui); }
-:root[data-skin="android"] .seg button + button { border-left: 1px solid var(--line-2); }
-:root[data-skin="android"] .seg button.on { background: var(--accent-soft) !important; color: var(--text); box-shadow: none; }
-:root[data-skin="android"] .seg button.on::before { content: '\2713'; margin-right: 6px; }
-:root[data-skin="android"] .tt .tt2-seg { background: none; border: 1px solid var(--line-2); border-radius: 20px; padding: 0; gap: 0; overflow: hidden; }
-:root[data-skin="android"] .tt .tt2-seg button { border-radius: 0; background: none; color: var(--text); font: 500 14px var(--font-ui); }
-:root[data-skin="android"] .tt .tt2-seg button + button { border-left: 1px solid var(--line-2); }
-:root[data-skin="android"] .tt .tt2-seg button.on { background: var(--accent-soft); font-weight: 500; }
 /* settings: small accent section labels, Material switches */
-:root[data-skin="android"] .settings .set-head { font: 500 14px var(--font-ui); color: var(--accent); margin: 16px 4px 6px; }
-:root[data-skin="android"] .settings .set-group { border-radius: 16px; }
-:root[data-skin="android"] .switch { background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--line-2); }
-:root[data-skin="android"] .switch i { top: 8px; left: 8px; width: 16px; height: 16px; background: var(--line-2); }
-:root[data-skin="android"] .switch.on { background: var(--accent); box-shadow: none; }
-:root[data-skin="android"] .switch.on i { top: 4px; left: 24px; width: 24px; height: 24px; background: var(--on-fill); }
 /* buttons: Material pills, the main one in the primary container colour */
-:root[data-skin="android"] .fire-btn, :root[data-skin="android"] .end-btn, :root[data-skin="android"] .form-go, :root[data-skin="android"] .pill-btn { border-radius: 26px; }
-:root[data-skin="android"] .wpn-row, :root[data-skin="android"] .strat-group, :root[data-skin="android"] .mc-rows, :root[data-skin="android"] .form-list, :root[data-skin="android"] .menu-tray .menu-grid, :root[data-skin="android"] .end-rows { border-radius: 16px; }
-:root[data-skin="android"] .ab-hero-name { font-weight: 400 !important; }
-:root[data-skin="android"] .ab-section-head, :root[data-skin="android"] .ab-section-head h3 { font: 500 14px var(--font-ui) !important; color: var(--accent) !important; }
 
 /* iPhone segmented control: a grey track with a raised pill (white in light, grey in dark) */
 :root[data-skin="ios"] { --seg-bg: #E3E3E8; --seg-on: #FFFFFF; }
@@ -813,10 +740,6 @@
 .set-act { color: var(--accent); }
 .set-nav { width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
 /* Android: a page's top bar is a plain back arrow and the title on the left (Material top app bar, a-photos mockup) */
-:root[data-skin="android"] .nav-head { justify-content: flex-start; gap: 12px; }
-:root[data-skin="android"] .nav-head .round-btn { background: none; }
-:root[data-skin="android"] .nav-head .round-gap { display: none; }
-:root[data-skin="android"] .nav-title { font: 400 20px/1.3 var(--font-ui); }
 
 /* Settings > Army emblems (p1-emblem mockup) */
 .emb-opt { gap: 14px; min-height: 60px; }
@@ -830,19 +753,10 @@
 /* Wide screens (p1-desk / a-desk mockups): the tab bar is a sidebar on the left, the page beside it */
 .tabbar-brand { display: none; }
 @media (min-width: 1000px) {
-  :root[data-skin] .tabbar, :root[data-skin="android"] .tabbar { top: 0; bottom: 0; left: 0; right: auto; width: 220px; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 2px; padding: 14px 12px; border: 0; border-right: 1px solid var(--line); border-radius: 0; box-shadow: none; background: var(--surface); }
-  :root[data-skin] .tabbar button, :root[data-skin="android"] .tabbar button { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: 10px; font: 500 15px/1 var(--font-ui); color: var(--text); background: none; }
-  :root[data-skin] .tabbar button .icon, :root[data-skin="android"] .tabbar button .icon { width: 20px; height: 20px; padding: 0; color: var(--accent); background: none; }
-  :root[data-skin] .tabbar button.on, :root[data-skin="android"] .tabbar button.on { background: var(--surface-2); color: var(--text); }
-  /* Android: a Material navigation rail, the icons above their names */
-  :root[data-skin="android"] .tabbar { width: 88px; align-items: center; gap: 10px; padding: 16px 4px; }
-  :root[data-skin="android"] .tabbar button { width: 80px; flex-direction: column; justify-content: center; gap: 4px; padding: 0; min-height: 56px; font: 500 12px/1.2 var(--font-ui); color: var(--text-2); }
-  :root[data-skin="android"] .tabbar button .icon { width: 56px; height: 32px; padding: 6px 18px; box-sizing: border-box; border-radius: 16px; color: var(--text); }
-  :root[data-skin="android"] .tabbar button.on { background: none; color: var(--text); }
-  :root[data-skin="android"] .tabbar button.on .icon { background: var(--accent-soft); }
-  :root[data-skin="android"] .tabbar .tabbar-brand { padding: 0 0 12px; font-size: 0; gap: 0; }
-  :root[data-skin="android"] .tabbed { padding-left: 88px; }
-  :root[data-skin="android"] .tabbed .tt2 { left: 88px; }
+  :root[data-skin] .tabbar{ top: 0; bottom: 0; left: 0; right: auto; width: 220px; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 2px; padding: 14px 12px; border: 0; border-right: 1px solid var(--line); border-radius: 0; box-shadow: none; background: var(--surface); }
+  :root[data-skin] .tabbar button{ flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: 10px; font: 500 15px/1 var(--font-ui); color: var(--text); background: none; }
+  :root[data-skin] .tabbar button .icon{ width: 20px; height: 20px; padding: 0; color: var(--accent); background: none; }
+  :root[data-skin] .tabbar button.on{ background: var(--surface-2); color: var(--text); }
   :root[data-skin] .tabbar-brand { display: flex; align-items: center; gap: 10px; padding: 2px 12px 16px; font: 700 16px/1 var(--font-ui); color: var(--text); }
   :root[data-skin] .tabbed { padding-left: 220px; }
   :root[data-skin] .tabbed .screen { padding-bottom: 40px; }
@@ -995,24 +909,27 @@
 .dtp-select { min-width: 0; max-width: 62%; padding: 0; border: 0; background: none; color: var(--text-2); font: 400 16px/1.3 var(--font-ui); text-align: right; appearance: none; }
 .dtp-foot { flex: none; margin: 8px 14px 22px; font: 400 13px/1.4 var(--font-ui); color: var(--text-2); }
 .dtp-head { flex: none; margin: 0 14px 6px; font: 600 13px/1.3 var(--font-ui); color: var(--text-2); }
-.dtp-item { flex: none; background: var(--surface-2); }
-.dtp-item.first { border-radius: 12px 12px 0 0; }
-.dtp-item.last { margin-bottom: 22px; border-radius: 0 0 12px 12px; }
-.dtp-item.first.last { border-radius: 12px; }
-.dtp-item:not(.first) { box-shadow: inset 50px 1px 0 var(--surface-2), inset 0 1px 0 var(--line); }
-.dtp-item-row { display: flex; align-items: center; }
-.dtp-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 11px 0 11px 14px; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
-.dtp-check { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--text-3); border-radius: 50%; color: var(--on-fill); }
+/* the picker (owner, 9 Dec 2026: "make the detachment box look better, it looks hard"): one grouped card per group,
+   hairlines between rows, the check on the left, the name opens the rules */
+.dtp-top { align-items: center; }
+.dtp-group { flex: none; margin: 0 0 22px; border-radius: 12px; background: var(--surface-2); overflow: hidden; }
+.dtp-item + .dtp-item { border-top: 1px solid var(--line); }
+.dtp-item-row { display: flex; align-items: stretch; min-height: 60px; }
+.dtp-check-btn { flex: none; display: grid; place-items: center; width: 52px; padding: 0 0 0 4px; border: 0; background: none; cursor: pointer; }
+.dtp-check { display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--text-3); border-radius: 50%; color: var(--on-fill); }
 .dtp-item.on .dtp-check { border-color: var(--accent); background: var(--accent); }
-.dtp-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.dtp-name { font: 400 16px/1.3 var(--font-ui); }
+.dtp-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 10px 14px 10px 0; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
+.dtp-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dtp-name { font: 600 16px/1.3 var(--font-ui); }
 .dtp-meta { font: 400 14px/1.3 var(--font-ui); color: var(--text-2); }
-.dtp-more { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--text-3); cursor: pointer; }
-.dtp-more svg { transition: transform 0.25s var(--ease-ios); }
-.dtp-more.up svg { transform: rotate(90deg); }
-.dtp-primary { display: flex; align-items: center; gap: 6px; margin: -6px 0 0 50px; padding: 0 0 10px; border: 0; background: none; font: 400 14px/1.3 var(--font-ui); color: var(--text-2); text-align: left; }
-button.dtp-primary { color: var(--accent); cursor: pointer; }
-.dtp-body { display: flex; flex-direction: column; gap: 8px; padding: 6px 14px 12px 50px; border-top: 1px solid var(--line); }
+.dtp-dp-over { text-decoration: line-through; color: var(--bad); }
+.dtp-item.blocked .dtp-name { color: var(--text-2); font-weight: 400; }
+.dtp-chev { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface); color: var(--text-2); }
+.dtp-chev svg { transition: transform 0.25s var(--ease-ios); }
+.dtp-chev.up svg { transform: rotate(180deg); }
+.dtp-primary { display: flex; align-items: center; gap: 4px; font: 400 13px/1.3 var(--font-ui); color: var(--accent); }
+.dtp-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 14px 14px; }
+.dtp-use { min-height: 44px; }
 .dtp-note { font: 400 13px/1.4 var(--font-ui); color: var(--text-2); }
 
 /* Army page <-> Army rules: a sideways slide, as an iPhone page push; rule texts and datasheets that open under a
@@ -1046,16 +963,6 @@ button.dtp-primary { color: var(--accent); cursor: pointer; }
 .lab-fade.dim { opacity: 0.4; }
 
 /* Change Detachment: each detachment carries its Force Disposition's colour; one that cannot be picked stays grey (owner, 7 Dec 2026) */
-.dtp-item { position: relative; }
-.dtp-item::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--dc, var(--accent)); }
-.dtp-item.first::before { border-top-left-radius: 12px; }
-.dtp-item.last::before { border-bottom-left-radius: 12px; }
-.dtp-item .dtp-check { border-color: var(--dc, var(--accent)); }
-.dtp-item.on .dtp-check { border-color: var(--dc, var(--accent)); background: var(--dc, var(--accent)); }
-.dtp-disp { color: color-mix(in srgb, var(--dc, var(--accent)) 70%, var(--text)); font-weight: 600; }
-.dtp-item.blocked { --dc: var(--text-3); }
-.dtp-item.blocked .dtp-name, .dtp-item.blocked .dtp-meta { color: var(--text-3); }
-.dtp-item.blocked .dtp-disp { color: var(--text-3); font-weight: 400; }
 
 /* phone: CP / Mission / Undo / More live inside the sheet, always on screen (the fixed bar is not drawn) */
 .st-row { display: none; }
@@ -1163,3 +1070,25 @@ button.dtp-primary { color: var(--accent); cursor: pointer; }
 :root[data-skin] .sec-list .sec-progress.dead { color: var(--bad); }
 :root[data-skin] .mc-sec .mc-map { min-height: 36px !important; border: 0; border-radius: 18px; background: var(--surface-2); color: var(--accent); font: 500 14px var(--font-ui); }
 :root[data-skin] .mc-sec .mc-map.on { background: var(--accent-soft); }
+
+/* Army settings page (the gear, owner 9 Dec 2026): a full page over the army, iPhone grouped rows */
+.ab-set { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; background: var(--bg); padding: 0 16px; overflow-y: auto; animation: ab-set-in 0.28s var(--ease-ios) backwards; }
+@keyframes ab-set-in { from { transform: translateX(30%); opacity: 0; } }
+.ab-set .nav-head { position: sticky; top: 0; z-index: 1; background: var(--bg); padding-top: calc(6px + env(safe-area-inset-top, 0px)); }
+.ab-set-body { display: flex; flex-direction: column; gap: 22px; padding: 8px 0 40px; }
+.ab-set-group { border-radius: 12px; background: var(--surface); overflow: hidden; }
+.ab-set-row { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 14px; border: 0; background: none; color: var(--text); font: 400 16px/1.3 var(--font-ui); text-align: left; cursor: pointer; }
+.ab-set-row + .ab-set-row { box-shadow: inset 14px 1px 0 var(--surface), inset 0 1px 0 var(--line); }
+.ab-set-label { flex: none; }
+.ab-set-act .ab-set-label { flex: 1; }
+.ab-set-value { flex: 1; min-width: 0; text-align: right; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ab-set-row > .icon { flex: none; color: var(--text-3); }
+.ab-set-input { flex: 1; min-width: 0; border: 0; background: none; color: var(--text-2); font: 400 16px/1.3 var(--font-ui); text-align: right; padding: 0; }
+.ab-set-input:focus { outline: none; color: var(--text); }
+.ab-set-select { flex: 1; min-width: 0; border: 0; background: none; color: var(--text-3); font: 400 16px/1.3 var(--font-ui); text-align: right; text-align-last: right; appearance: none; padding: 0; cursor: pointer; }
+.ab-set-act { color: var(--accent); }
+.ab-set-act.danger { color: var(--bad); }
+.ab-set-act > .icon { color: inherit; }
+/* Armies: a swipe from right to left shows the row's Duplicate and Delete (owner, 9 Dec 2026) */
+.army.swiped .army-del { animation: army-swipe 0.22s var(--ease-ios) backwards; }
+@keyframes army-swipe { from { transform: translateX(48px); opacity: 0; } }

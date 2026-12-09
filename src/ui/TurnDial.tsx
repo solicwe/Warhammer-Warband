@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-/** A dial that turns the moving unit as a formation (iPhone and Android skins; Classic hides it). Drag round the ring;
+/** A dial that turns the moving unit as a formation (iPhone look). Drag round the ring;
  *  the value is in radians, kept within a half turn either way. */
 const SIZE = 116; // matches .turn-dial in skins.css
 export function TurnDial({ value, onChange, onEnd }: { value: number; onChange: (rad: number) => void; onEnd: () => void }) {

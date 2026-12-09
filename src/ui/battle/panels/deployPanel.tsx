@@ -53,7 +53,7 @@ export function deployPanel(g: Battle) {
       return (
         <>
           <div className="sheet-head"><span className="grow sheet-title"><b>Which units start in Reserves?</b><span>{pName(s, p)}</span></span></div>
-          {/* iPhone / Android (p1-formation): one row per unit, a tick, its points on the right */}
+          {/* iPhone (p1-formation): one row per unit, a tick, its points on the right */}
           <div className="form-list" role="group" aria-label="Units in Reserves">
             {pending.map((x) => {
               const on = resPick.includes(x.id);

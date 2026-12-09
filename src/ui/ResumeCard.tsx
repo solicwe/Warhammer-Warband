@@ -7,7 +7,7 @@ export function ArmyEmblem({ factionId, sub }: { factionId: string; sub?: string
   return <span className="emb-tint" style={{ ['--accent' as string]: armyColor(factionId, sub) }}><Emblem factionId={factionId} sub={sub} /></span>;
 }
 
-/** The battle in progress as one row (iPhone and Android skins: Home and Battles, p1-home / p1-history mockups). */
+/** The battle in progress as one row (iPhone look: Home and Battles, p1-home / p1-history mockups). */
 export function ResumeCard({ live, onContinue }: { live: GameState; onContinue: () => void }) {
   const deploying = live.phase === 'deploy' || live.phase === 'scouts';
   const yours = !(live.bots ?? []).includes(live.active);

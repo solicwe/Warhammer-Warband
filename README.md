@@ -36,9 +36,10 @@ stratagem, a Command Re-roll, Heroic Intervention) the game stops and asks you. 
 | <img src="docs/images/lab.jpg" alt="Damage Lab" width="230" /> | <img src="docs/images/tabletop.jpg" alt="Tabletop companion" width="230" /> | <img src="docs/images/result.jpg" alt="Battle result" width="230" /> |
 
 **Damage Lab.** "Is one squad of Hellblasters enough for that Dreadnought?" Tick the units that attack, pick a target,
-set the distance and cover, and the lab plays the real attack sequence a few hundred times: average damage, models
-killed, the chance to wipe the unit, and what each weapon added. Your list's detachment, enhancements, auras and army
-rules all run, so the numbers match what happens in a game.
+set the distance and cover, and the lab plays the real attack sequence a hundred times: average damage, models
+killed, the chance to wipe the unit, and what each weapon added, with how much of it is dice luck (two results closer
+than the "about ±" are the same). Your list's detachment, enhancements, auras and army rules all run, so the numbers
+match what happens in a game; Command Re-rolls and the Detachment's stratagems are two separate switches.
 
 **Tabletop companion.** For a game on a real table: set up the mission and layout, then one page per turn with both
 players' CP, the primary scoring and the secondary cards. The official VP caps are applied for you, and the match is
@@ -47,11 +48,11 @@ saved after every tap.
 **Missions.** The 45 layouts of the 2026-27 mission deck, primary missions for every Force Disposition pairing, fixed
 or tactical secondaries. Every finished battle is kept in History, and you can watch it again as a replay.
 
-| Replay | Android look |
-| :---: | :---: |
-| <img src="docs/images/replay.jpg" alt="Replay" width="230" /> | <img src="docs/images/android.jpg" alt="Android skin, light mode" width="230" /> |
+| Replay |
+| :---: |
+| <img src="docs/images/replay.jpg" alt="Replay" width="230" /> |
 
-It comes in an iPhone look and an Android look, light or dark. Everything stays in your browser; nothing is sent
+It has one look, after the iPhone's, light or dark. Everything stays in your browser; nothing is sent
 anywhere.
 
 ## Factions
