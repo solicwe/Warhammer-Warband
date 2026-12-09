@@ -2,6 +2,7 @@
 // Command Re-roll a die and decide to Channel the Warp. The choice (`rit`) lives in GameScreen because a tap on the
 // board picks a caster or a target too.
 import type { Dispatch, SetStateAction } from 'react';
+import { Icon } from './Icon';
 import { canUseStratagem, unitById } from '../engine/state';
 import type { GameState, UnitState } from '../engine/types';
 import { beginRitual, endRituals, finishRitual, rerollRitualDie, RITUALS, type Caster, type Ritual } from '../factions/rituals';
@@ -63,48 +64,61 @@ export function RitualPanel({ s, act, flash, setSel, rit, setRit, casters: cs, c
         <div className="small">{score >= ritual.wc ? `Passes WC ${ritual.wc}.` : `Needs ${ritual.wc - score} more for WC ${ritual.wc}.`} {score >= ritual.strong ? `Already at the strongest effect (${ritual.strong}+).` : `Strongest effect at ${ritual.strong}+: needs ${ritual.strong - score} more.`}</div>
         <div className="small muted">{rrWhy === null && pending.rerolled === undefined ? 'Tap a die to Command Re-roll it (1CP).' : pending.rerolled !== undefined ? 'Command Re-roll used.' : `No Command Re-roll: ${rrWhy}`}</div>
         <div className="small">Choose whether to add a Channel die, even if the test already passes.</div>
-        <div className="row wrap">
-          <button className="btn primary" onClick={() => finish(true)}>Channel the Warp · roll 1D6</button>
-          <button className="btn" onClick={() => finish(false)}>Resolve with 2D6</button>
+        <div className="prompt-acts">
+          <button className="btn prompt-no" onClick={() => finish(false)}>Keep 2D6</button>
+          <button className="btn primary prompt-yes" onClick={() => finish(true)}>Channel the Warp, +1D6</button>
         </div>
       </div>
     );
   }
+  // one page per step (caster, Ritual, target), so nothing has to be scrolled; Back goes one page up
+  const step = !c ? 0 : !r ? 1 : 2;
+  const back = () => setRit(step === 2 ? { model: rit.model } : {});
+  const sub = step === 0 ? 'Pick a caster' : step === 1 ? `${c!.model.name}: pick a Ritual` : `${r!.name}: pick a target`;
   return (
     <>
-      <div className="handoff">Rituals · start of the Shooting phase</div>
-      <div className="unit-strip rit-casters">
-        {cs.map((x) => (
-          <button key={x.model.id} className={`unit-pill ${rit.model === x.model.id ? 'sel' : ''}`} onClick={() => { setRit({ model: x.model.id }); setSel(x.unit.id); }}>
-            <span className={`side-dot s${x.unit.owner}`} aria-hidden="true" /> {x.model.name}{x.bonus ? ` +${x.bonus}` : ''}{x.tries > 1 ? ` ×${x.tries}` : ''}
-          </button>
-        ))}
+      <div className="sheet-head">
+        {step > 0 && <button type="button" className="icon-btn" aria-label="Back" onClick={back}><Icon name="back" size={20} /></button>}
+        <span className="grow sheet-title"><b>Rituals</b><span>{sub}</span></span>
       </div>
-      {c && (
-        <div className="rit-list">
-          {left.map((x) => (
-            <button key={x.id} className={`rit-opt ${rit.ritual === x.id ? 'on' : ''}`} onClick={() => setRit({ ...rit, ritual: x.id, target: undefined })}>
-              <span className="rit-opt-head"><b>{x.name}</b><span className="rit-wc">WC {x.wc} · strong {x.strong}+</span></span>
-              <small>{x.text}</small>
+      {step === 0 && (
+        <div className="form-list" role="radiogroup" aria-label="Caster">
+          {cs.map((x) => (
+            <button key={x.model.id} type="button" role="radio" aria-checked={rit.model === x.model.id} className="form-row" onClick={() => { setRit({ model: x.model.id }); setSel(x.unit.id); }}>
+              <span className="form-tick" aria-hidden="true" />
+              <span className="grow form-text"><b>{x.model.name}</b><small>{x.unit.name}{x.bonus ? `, +${x.bonus} to the test` : ''}{x.tries > 1 ? `, ${x.tries} Rituals` : ''}</small></span>
             </button>
           ))}
         </div>
       )}
-      {r && (
+      {step === 1 && (
+        <div className="form-list" role="radiogroup" aria-label="Ritual">
+          {left.map((x) => (
+            <button key={x.id} type="button" role="radio" aria-checked={rit.ritual === x.id} className="form-row" onClick={() => setRit({ ...rit, ritual: x.id, target: undefined })}>
+              <span className="form-tick" aria-hidden="true" />
+              <span className="grow form-text"><b>{x.name}</b><small>{x.text}</small></span>
+              <span className="form-pts rit-wc">WC {x.wc}<br />{x.strong}+</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {step === 2 && (
         <>
-          <div className="label rit-target-head">{r.side === 'enemy' ? 'Enemy target' : 'Friendly unit'} · within {c!.range}"</div>
+          <div className="sec-head"><b>{r!.side === 'enemy' ? 'Enemy target' : 'Friendly unit'}</b><span>within {c!.range}"</span></div>
           {targets.length ? (
-            <div className="unit-strip rit-targets">{targets.map((t) => <button key={t.id} className={`unit-pill ${rit.target === t.id ? 'sel' : ''}`} onClick={() => setRit({ ...rit, target: t.id })}>{t.name}</button>)}</div>
-          ) : <div className="small muted">No unit in range and in sight (a ruin or wall in between blocks sight; a ruin your unit stands in does not)</div>}
+            <div className="chip-picks">{targets.map((t) => <button key={t.id} type="button" className={`chip-pick ${rit.target === t.id ? 'on' : ''}`} aria-pressed={rit.target === t.id} onClick={() => setRit({ ...rit, target: t.id })}>{t.name}</button>)}</div>
+          ) : <div className="hint">No unit in range and in sight (a ruin or wall in between blocks sight; a ruin your unit stands in does not)</div>}
         </>
       )}
-      <div className="row">
-        <button className="btn" onClick={() => { act((g) => endRituals(g, p)); setRit({}); }}>Done with Rituals</button>
-        <button className="btn primary grow" disabled={!c || !r || !rit.target} onClick={() => {
-          const res = act((g) => beginRitual(g, p, c!.model.id, r!.id, rit.target));
-          if (res?.error) flash(res.error);
-          else setRit({});
-        }}>Roll 2D6 · {r ? r.name : 'Ritual'}</button>
+      <div className="prompt-acts">
+        <button className="btn prompt-no" onClick={() => { act((g) => endRituals(g, p)); setRit({}); }}>Done</button>
+        {step === 2 && (
+          <button className="btn primary prompt-yes" disabled={!rit.target} onClick={() => {
+            const res = act((g) => beginRitual(g, p, c!.model.id, r!.id, rit.target));
+            if (res?.error) flash(res.error);
+            else setRit({});
+          }}>Roll 2D6, {r!.name}</button>
+        )}
       </div>
     </>
   );

@@ -20,8 +20,8 @@ const PIPS: Record<number, [number, number][]> = {
 export function Die({ v, color, size = 76 }: { v: number; color?: string; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-label={`Die ${v}`}>
-      <rect x="5" y="5" width="90" height="90" rx="18" fill="#f7f4ee" stroke={color ?? '#1a1a1a'} strokeWidth="6" />
-      {(PIPS[v] ?? []).map(([x, y], i) => <circle key={i} cx={x} cy={y} r={v === 1 ? 11 : 8.5} fill={v === 1 ? '#b22222' : '#1a1a1a'} />)}
+      <rect x="5" y="5" width="90" height="90" rx="18" fill="var(--die-face, #f7f4ee)" stroke={color ?? 'var(--die-pip, #1a1a1a)'} strokeWidth="6" />
+      {(PIPS[v] ?? []).map(([x, y], i) => <circle key={i} cx={x} cy={y} r={v === 1 ? 11 : 8.5} fill={v === 1 ? 'var(--die-one, #b22222)' : 'var(--die-pip, #1a1a1a)'} />)}
     </svg>
   );
 }
@@ -108,7 +108,7 @@ export function RollOverlay({ s, onBusy, quick }: { s: GameState; onBusy?: (busy
           <div className="sec-hand">
             {cur.ids.map((id, i) => <SecondaryCard key={id} id={id} faceUp={landed} delay={i * 260} owner={cur.owner} />)}
           </div>
-          <div className="ro-hint">{landed ? 'Tap to close · the Cards button at the top shows them any time' : 'Tap to reveal now'}</div>
+          <div className="ro-hint">Tap to close · Mission in the bar shows them any time</div>
         </div>
       </div>
     );
@@ -121,14 +121,14 @@ export function RollOverlay({ s, onBusy, quick }: { s: GameState; onBusy?: (busy
           <div className="sec-hand prim-hand">
             {([0, 1] as const).map((p, i) => <PrimaryCard key={p} s={s} owner={p} faceUp={landed} delay={i * 260} />)}
           </div>
-          <div className="ro-hint">{landed ? 'Tap to close · the Cards button at the top shows them any time' : 'Tap to reveal now'}</div>
+          <div className="ro-hint">Tap to close · Mission in the bar shows them any time</div>
         </div>
       </div>
     );
   }
   if (cur.kind === 'rolloff') {
     return (
-      <div className="ro-backdrop" onClick={skip} role="dialog" aria-label={cur.title}>
+      <div className="ro-backdrop light" onClick={skip} role="dialog" aria-label={cur.title}>
         <div className={`ro-card ${landed ? 'hit' : ''}`}>
           <div className="ro-title">{cur.title}</div>
           <div className="ro-versus">

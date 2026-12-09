@@ -137,6 +137,9 @@ function usable(s: GameState, p: PlayerId, u: UnitState, use: 'attack' | 'defend
     .flatMap(({ st, rule }) => (rule.choice?.length ? stratChoices(s, rule, u).filter(({ o }) => !o.shock).map(({ i }) => ({ st, rule: withChoice(rule, i) as StratRule, choice: i as number | undefined })) : [{ st, rule, choice: undefined as number | undefined }]));
 }
 
+/** The attack stratagems the bot may use for a unit (the Damage Lab lists them and plays the ones ticked). */
+export const attackStratagems = (s: GameState, u: UnitState) => usable(s, u.owner, u, 'attack');
+
 /** Before one of its units shoots or fights: the stratagem that adds the most expected damage, if it is worth the CP. */
 export function botOffensiveStratagem(s: GameState, u: UnitState, kind: 'shoot' | 'fight', targets: UnitState[]) {
   const p = u.owner;

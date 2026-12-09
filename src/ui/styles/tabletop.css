@@ -1,0 +1,259 @@
+/* ---------- Tabletop companion (tt2): a plain score sheet, flat rows, no gradients ---------- */
+.tt2 { height: 100%; max-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--text); }
+.tt2-bar { display: flex; align-items: center; gap: 4px; padding: 6px 8px; padding-top: calc(6px + env(safe-area-inset-top, 0px)); border-bottom: 1px solid var(--line); background: var(--surface); flex-shrink: 0; }
+.tt2-bar-title { flex: 1; min-width: 0; font: 600 15px/1.2 var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; }
+.tt2-main { flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; padding: 10px 14px 96px; display: flex; flex-direction: column; gap: 12px; }
+.tt2-h1 { margin: 6px 0 0; font: 700 24px/1.15 var(--font-ui); }
+.tt2-h3 { margin: 14px 0 4px; font: 600 14px/1.2 var(--font-ui); color: var(--text-2); }
+.tt2-note { margin: 0; font: 400 13px/1.4 var(--font-ui); color: var(--text-2); }
+.tt2-warn { margin: 0; font: 500 13px/1.4 var(--font-ui); color: var(--bad); }
+
+.tt2-nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--surface); border-top: 1px solid var(--line); z-index: 5; }
+.tt2-nav-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--text); font: 500 15px var(--font-ui); cursor: pointer; }
+.tt2-fab { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px 0 20px; border: 0; border-radius: 24px; background: var(--accent); color: var(--on-fill); font: 600 15px var(--font-ui); cursor: pointer; }
+.tt2-fab:disabled { opacity: 0.4; cursor: default; }
+
+.tt2-field { display: flex; flex-direction: column; gap: 3px; font: 500 12px var(--font-ui); color: var(--text-2); }
+.tt2-field input, .tt2-field select { min-height: 44px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface); color: var(--text); font: 400 16px var(--font-ui); }
+.tt2-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 400 15px var(--font-ui); }
+.tt2-check input { width: 20px; height: 20px; }
+
+.tt2-seg { display: flex; border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; }
+.tt2-seg button { flex: 1; min-height: 44px; padding: 0 6px; border: 0; border-left: 1px solid var(--line-2); background: var(--surface); color: var(--text-2); font: 500 14px var(--font-ui); cursor: pointer; }
+.tt2-seg button:first-child { border-left: 0; }
+.tt2-seg button.on { background: var(--accent); color: var(--on-fill); font-weight: 600; }
+.tt2-link { border: 0; background: none; color: var(--accent); font: 600 13px var(--font-ui); min-height: 44px; padding: 0 8px; cursor: pointer; }
+.tt2-map { display: flex; justify-content: center; padding: 4px 0; cursor: zoom-in; }
+.tt2-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tt2-dice { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 6px 0; }
+.tt2-dice div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: var(--text-2); }
+
+.tt2-player { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tt2-player small { font-size: 12px; color: var(--text-3); }
+.tt2-total { display: flex; align-items: baseline; gap: 4px; }
+.tt2-total b { font: 700 34px/1 var(--font-ui); }
+.tt2-total small { font-size: 13px; }
+.tt2-cp-row { display: flex; gap: 8px; align-items: stretch; }
+.tt2-step { flex: 1; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface); }
+.tt2-step button { width: 44px; min-height: 44px; border: 0; background: none; color: var(--text); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.tt2-step button:disabled { opacity: 0.3; }
+.tt2-step div { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.tt2-step b { font: 700 18px var(--font-ui); }
+.tt2-step span { font-size: 11px; color: var(--text-3); }
+.tt2-cp-total { min-width: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 6px; background: var(--accent-soft); color: var(--accent-2); }
+.tt2-cp-total b { font: 700 20px var(--font-ui); }
+.tt2-cp-total span { font-size: 11px; }
+
+.tt2-banner { display: flex; flex-direction: column; align-items: center; padding: 14px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface); font: 700 24px var(--font-ui); }
+.tt2-banner small { font: 500 15px var(--font-ui); color: var(--text-2); }
+
+.tt2-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); text-align: left; font: 400 15px var(--font-ui); cursor: pointer; }
+.tt2-row.bad { color: var(--bad); }
+.tt2-row small { display: block; font-size: 12px; color: var(--text-3); }
+.tt2-row:disabled { opacity: 0.4; }
+.tt2-sheet-back { position: fixed; inset: 0; z-index: 40; background: var(--overlay); display: flex; align-items: flex-end; justify-content: center; }
+.tt2-sheet { width: 100%; max-width: 560px; max-height: 88dvh; display: flex; flex-direction: column; background: var(--surface); color: var(--text); border-radius: 12px 12px 0 0; }
+.tt2-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--line); font: 600 16px var(--font-ui); }
+.tt2-sheet-body { overflow-y: auto; padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 8px; }
+.tt2-table { width: 100%; border-collapse: collapse; font: 400 14px var(--font-ui); }
+.tt2-table th, .tt2-table td { padding: 6px 4px; text-align: right; border-bottom: 1px solid var(--line); }
+.tt2-table th:first-child, .tt2-table td:first-child { text-align: left; }
+.tt2-table tr.sum td { font-weight: 600; }
+.tt2-table tr.total td { font: 700 16px var(--font-ui); border-bottom: 2px solid var(--line-2); }
+.tt2-log { display: flex; align-items: center; gap: 8px; padding: 6px 0 6px 8px; border-bottom: 1px solid var(--line); border-left: 3px solid var(--line-2); font: 400 13px/1.3 var(--font-ui); }
+.tt2-log.s0 { border-left-color: var(--p0); }
+.tt2-log.s1 { border-left-color: var(--p1); }
+.tt2-log > span:first-child { flex: 1; min-width: 0; }
+.tt2-log small { display: block; color: var(--text-3); font-size: 12px; }
+.tt2-log-vp { font: 700 15px var(--font-ui); }
+
+/* the round page: dashed groups with a legend, one row per thing that scores (the phone score sheet look) */
+.tt2-main { padding: 8px 12px 88px; gap: 8px; }
+.tt2-player-block { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+.tt2-player-block.active .tt2-player h2 { color: var(--accent); }
+.tt2-player-block .tt2-player { border-top: 3px solid var(--line-2); padding-top: 6px; }
+.tt2-player-block.s0 .tt2-player { border-top-color: var(--p0); }
+.tt2-player-block.s1 .tt2-player { border-top-color: var(--p1); }
+.tt2-player h2 { margin: 0; font: 600 18px/1.2 var(--font-ui); }
+.tt2-player h2 em { margin-left: 8px; font: 500 12px var(--font-ui); font-style: normal; color: var(--accent); }
+.tt2-total b { font-size: 26px; }
+.tt2-group { position: relative; border: 2px dashed var(--line-2); border-radius: 10px; padding: 14px 6px 6px; display: flex; flex-direction: column; gap: 6px; }
+.tt2-group-label { position: absolute; top: -9px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; }
+.tt2-group-label span { padding: 0 6px; background: var(--bg); font: 500 12px var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); }
+.tt2-group-label small { padding: 0 6px; background: var(--bg); font: 400 11px var(--font-ui); color: var(--text-3); }
+.tt2-cp-row { display: flex; gap: 6px; }
+.tt2-step { border: 0; background: var(--sunk); border-radius: 8px; }
+.tt2-step button { width: 40px; min-height: 48px; }
+.tt2-cp-total { background: var(--sunk); color: var(--text); border-radius: 8px; min-width: 52px; }
+.tt2-cp-total b { font-size: 22px; }
+
+.tt2-srow-head { padding: 2px 6px 0; font: 500 12px/1.3 var(--font-ui); color: var(--text-2); }
+.tt2-srow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 4px 6px 4px 12px; border-radius: 10px; background: var(--sunk); }
+.tt2-srow.on { background: var(--good-soft); box-shadow: inset 0 0 0 1px var(--good); }
+.tt2-srow-text { display: flex; flex-direction: column; min-width: 0; font: 500 15px/1.25 var(--font-ui); }
+.tt2-srow-text small { font: 400 12px/1.3 var(--font-ui); color: var(--text-3); }
+.tt2-count { flex: none; display: flex; align-items: center; }
+.tt2-count button { width: 40px; min-height: 48px; border: 0; background: none; color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.tt2-count button:disabled { opacity: 0.3; }
+.tt2-count b { min-width: 24px; text-align: center; font: 600 17px var(--font-ui); }
+.tt2-box { flex: none; width: 28px; height: 28px; margin: 0 8px; border: 2px solid var(--text-3); border-radius: 6px; background: none; color: var(--on-fill); display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+.tt2-box.on { background: var(--good); border-color: var(--good); }
+
+.tt2-pillrow { display: flex; gap: 8px; }
+.tt2-pill { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 24px; background: var(--sunk); color: var(--accent-2); font: 600 15px var(--font-ui); letter-spacing: 0.04em; cursor: pointer; }
+.tt2-pill.bad { color: var(--bad); }
+.tt2-pill:disabled { opacity: 0.4; cursor: default; }
+.tt2-card { display: flex; flex-direction: column; gap: 6px; }
+.tt2-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.tt2-card-head span { display: flex; flex-direction: column; }
+.tt2-card-head b { font: 600 16px var(--font-ui); }
+.tt2-card-head small { font: 400 12px var(--font-ui); color: var(--text-3); }
+.tt2-card-text { margin: 0; padding: 0 8px; font: 400 13px/1.45 var(--font-ui); color: var(--text-2); }
+.tt2-row.check { gap: 14px; }
+.tt2-row.check .tt2-box { margin: 0; }
+.tt2-row.check.on b { color: var(--good); }
+
+.tt2-tabs { display: flex; border-bottom: 1px solid var(--line-2); }
+.tt2-tabs button { flex: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-height: 48px; padding: 0 12px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--text-2); font: 500 15px var(--font-ui); cursor: pointer; }
+.tt2-tabs button b { font: 700 18px var(--font-ui); }
+.tt2-tabs button.on { color: var(--text); border-bottom-color: var(--text-3); }
+.tt2-tabs button.s0.on { border-bottom-color: var(--p0); }
+.tt2-tabs button.s1.on { border-bottom-color: var(--p1); }
+.tt2-main { gap: 6px; }
+.tt2-seg button { min-height: 40px; font-size: 13px; }
+.tt2-group { padding: 12px 5px 5px; gap: 5px; }
+.tt2-srow { min-height: 46px; padding: 2px 4px 2px 10px; }
+.tt2-srow-text { font-size: 14px; }
+.tt2-srow-text small { font-size: 11px; }
+.tt2-step button { min-height: 44px; }
+.tt2-pill { min-height: 44px; }
+.tt2-card-head { min-height: 38px; }
+.tt2-card-head b { font-size: 15px; }
+.tt2-count button { min-height: 44px; }
+
+/* one look for every Tabletop page: choice rows, dashed groups, pill buttons */
+.tt2-srow-main { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 46px; padding: 0; border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.tt2-srow-main:disabled { opacity: 0.4; }
+.tt2-box.radio { border-radius: 50%; }
+.tt2-box.radio.on { background: radial-gradient(circle, var(--good) 45%, transparent 50%); border-color: var(--good); }
+.tt2-pill.solid { background: var(--accent); color: var(--on-fill); }
+.tt2-field input, .tt2-field select { background: var(--sunk); border-color: transparent; border-radius: 10px; }
+.tt2-seg { border: 0; background: var(--sunk); border-radius: 24px; padding: 3px; gap: 3px; }
+.tt2-seg button { border: 0; border-radius: 21px; background: none; }
+.tt2-seg button.on { background: var(--accent); color: var(--on-fill); }
+.tt2-banner { background: var(--sunk); border: 0; border-radius: 10px; }
+.tt2-map { padding: 2px 0; }
+
+.tt2-h1.small { margin: 2px 0 0; font-size: 20px; }
+
+/* the Damage Lab still uses this layer of the tt2 look (Tabletop overrides it below, scoped to .tt) */
+.tt2 { --tt-r: 8px; }
+.tt2-bar { background: var(--bg); border-bottom: 1px solid var(--line); }
+.tt2-bar-title { font: 700 16px/1.2 var(--font-cond); letter-spacing: 0.04em; text-transform: uppercase; }
+.tt2-h1 { font: 700 24px/1.1 var(--font-cond); letter-spacing: 0.03em; text-transform: uppercase; }
+.tt2-h1.small { font-size: 19px; }
+.tt2-group { border-color: var(--line-2); }
+.tt2-group-label span { font: 600 13px var(--font-cond); letter-spacing: 0.12em; color: var(--text-2); background: var(--bg); }
+.tt2-group-label small { font-family: var(--font-cond); letter-spacing: 0.04em; }
+.tt2-srow { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--tt-r); }
+.tt2-srow.on { background: var(--accent-soft); border-color: var(--accent); box-shadow: none; }
+.tt2-srow-text > span { font-weight: 600; }
+.tt2-box { border-color: var(--text-3); }
+.tt2-box.on { background: var(--accent); border-color: var(--accent); color: var(--on-fill); }
+.tt2-box.radio.on { background: radial-gradient(circle, var(--accent) 45%, transparent 50%); border-color: var(--accent); }
+.tt2-step { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--tt-r); }
+.tt2-cp-total { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); border-radius: var(--tt-r); }
+.tt2-cp-total b { color: var(--accent); }
+.tt2-pill { border: 1px solid var(--line-2); border-radius: var(--tt-r); background: var(--surface); color: var(--text); font: 700 14px var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; }
+.tt2-pill:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.tt2-pill.bad { color: var(--bad); }
+.tt2-pill.solid { background: var(--accent); border-color: var(--accent); color: var(--on-fill); }
+.tt2-fab { border-radius: var(--tt-r); background: var(--accent); color: var(--on-fill); font: 700 15px var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; }
+.tt2-nav { background: var(--bg); }
+.tt2-nav-back { font: 600 14px var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; }
+.tt2-seg { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--tt-r); padding: 2px; gap: 2px; }
+.tt2-seg button { border-radius: 6px; font: 700 13px var(--font-cond); letter-spacing: 0.05em; text-transform: uppercase; }
+.tt2-seg button.on { background: var(--accent); color: var(--on-fill); }
+.tt2-field input, .tt2-field select { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--tt-r); }
+.tt2-field > span { font: 600 12px var(--font-cond); letter-spacing: 0.1em; text-transform: uppercase; }
+.tt2-tabs button { font: 600 15px var(--font-cond); letter-spacing: 0.04em; text-transform: uppercase; }
+.tt2-tabs button.on { color: var(--accent); }
+.tt2-tabs button.s0.on, .tt2-tabs button.s1.on { border-bottom-color: var(--accent); }
+.tt2-total b, .tt2-tabs button b, .tt2-count b { font-family: var(--font-cond); }
+.tt2-banner { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--tt-r); font-family: var(--font-cond); text-transform: uppercase; }
+.tt2-sheet { background: var(--bg); border-top: 2px solid var(--accent); }
+.tt2-sheet-head { font: 700 16px var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; }
+.tt2-row { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--tt-r); margin-bottom: 6px; padding: 6px 10px; }
+.tt2-row.check.on { border-color: var(--accent); background: var(--accent-soft); }
+.tt2-row.check.on b { color: var(--text); }
+.tt2-link { font-family: var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; }
+.tt2-table { font-family: var(--font-ui); }
+.tt2-log { background: var(--surface); border-radius: 0 var(--tt-r) var(--tt-r) 0; margin-bottom: 4px; }
+
+/* the Tabletop pages in the look of the rest of the app (p1-tabletop): grouped rounded rows, round ticks, pill buttons */
+.tt .tt2-bar { background: var(--bg); border-bottom: 0; }
+.tt .tt2-bar-title { font: 600 17px/1.2 var(--font-ui); }
+.tt .tt2-h1 { font: 700 30px/1.15 var(--font-ui); }
+.tt .tt2-h1.small { font-size: 22px; }
+.tt .tt2-group { gap: 0; }
+.tt .tt2-group > .tt2-note, .tt .tt2-group > .tt2-seg, .tt .tt2-group > .tt2-warn, .tt .tt2-group > .tt2-field, .tt .tt2-group > .tt2-pillrow, .tt .tt2-group > .tt2-cp-row, .tt .tt2-group > .tt2-dice { margin: 6px 0; }
+.tt .tt2-srow { background: var(--surface); border: 0; border-radius: 0; }
+.tt .tt2-srow + .tt2-srow { border-top: 1px solid var(--line); }
+.tt .tt2-srow:not(.tt2-srow + .tt2-srow) { border-top-left-radius: 14px; border-top-right-radius: 14px; }
+.tt .tt2-srow:not(:has(+ .tt2-srow)) { border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; }
+.tt .tt2-srow.on { background: var(--surface); box-shadow: none; }
+.tt .tt2-srow-text > span { font: 400 17px/1.3 var(--font-ui); }
+.tt .tt2-srow-text small { font-size: 14px; }
+.tt .tt2-box, .tt .tt2-box.radio { width: 26px; height: 26px; border: 2px solid var(--line-2); border-radius: 50%; }
+.tt .tt2-box.on, .tt .tt2-box.radio.on { background: var(--accent); border-color: var(--accent); color: var(--on-fill); }
+.tt .tt2-step { background: var(--surface); border: 0; border-radius: 14px; }
+.tt .tt2-cp-total { background: var(--surface); color: var(--text); border: 0; border-radius: 14px; }
+.tt .tt2-cp-total b { color: var(--accent); }
+.tt .tt2-pill { border: 0; border-radius: 24px; background: var(--surface-2); color: var(--accent); font: 600 16px var(--font-ui); }
+.tt .tt2-pill.bad { color: var(--bad); }
+.tt .tt2-pill.solid { background: var(--accent); color: var(--on-fill); }
+.tt .tt2-fab { border-radius: 26px; min-height: 50px; padding: 0 18px 0 22px; background: var(--accent); color: var(--on-fill); font: 600 17px var(--font-ui); }
+.tt .tt2-nav { background: var(--bg); border-top: 0; }
+.tt .tt2-nav-back { color: var(--accent); font: 400 17px var(--font-ui); }
+.tt .tt2-seg { background: var(--seg-bg, var(--surface-2)); border: 0; border-radius: 10px; padding: 2px; gap: 2px; }
+.tt .tt2-seg button { border-radius: 8px; background: none; color: var(--text); font: 500 15px var(--font-ui); }
+.tt .tt2-seg button.on { background: var(--seg-on, var(--surface)); color: var(--text); font-weight: 600; }
+.tt .tt2-field { gap: 4px; padding: 8px 14px; border-radius: 14px; background: var(--surface); }
+.tt .tt2-field > span { font: 400 13px var(--font-ui); color: var(--text-3); }
+.tt .tt2-field input, .tt .tt2-field select { min-height: 40px; padding: 0; border: 0; border-radius: 0; background: none; font: 400 17px var(--font-ui); }
+.tt .tt2-tabs { border-bottom: 1px solid var(--line); }
+.tt .tt2-tabs button { font: 500 16px var(--font-ui); }
+.tt .tt2-tabs button.on { color: var(--text); }
+.tt .tt2-tabs button.s0.on, .tt .tt2-tabs button.s1.on { border-bottom-color: var(--accent); }
+.tt .tt2-banner { background: var(--surface); border: 0; border-radius: 14px; font: 700 24px var(--font-ui); }
+.tt .tt2-sheet { background: var(--bg); border-radius: 16px 16px 0 0; }
+.tt .tt2-sheet-head { border-bottom: 0; font: 600 18px var(--font-ui); }
+.tt .tt2-row { background: var(--surface); border: 0; border-radius: 14px; margin-bottom: 6px; padding: 8px 14px; font: 400 17px var(--font-ui); }
+.tt .tt2-row.check.on b { color: var(--text); }
+.tt .tt2-link { font: 500 15px var(--font-ui); }
+.tt .tt2-log { background: var(--surface); border-radius: 0 12px 12px 0; margin-bottom: 4px; }
+
+/* Tabletop scrolling made robust on a phone (owner, 2 Dec 2026: "cannot scroll down"): the page fills the visible screen itself
+   (fixed, not a percentage of a parent), the bottom bar is a row of the page instead of a bar laid over the list, and every list
+   that scrolls says so (pan-y, min-height 0). */
+.tt2 { position: fixed; top: 0; bottom: 0; left: 0; right: 0; width: min(100%, 720px); height: auto; max-height: none; margin: 0 auto; }
+.tt2-main { overflow-y: scroll; touch-action: pan-y; padding-bottom: 20px; }
+.tt2-nav { position: static; flex: none; }
+.tt2-sheet { min-height: 0; }
+.tt2-sheet-body { min-height: 0; flex: 1 1 auto; overflow-y: scroll; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; touch-action: pan-y; }
+
+/* the two players' scores as one card (p1-tabletop): name over a large number, the shown player in the accent colour */
+.tt .tt2-tabs { gap: 4px; padding: 6px; border: 0; border-radius: 14px; background: var(--surface); }
+.tt .tt2-tabs button { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 76px; padding: 6px 12px; border: 0; border-radius: 10px; color: var(--text-2); font: 400 15px var(--font-ui); }
+.tt .tt2-tabs button + button { align-items: flex-end; }
+.tt .tt2-tabs button b { font: 700 34px/1 var(--font-ui); color: var(--text); }
+.tt .tt2-tabs button.on { background: var(--surface-2); color: var(--accent); }
+/* .tt2 is fixed (its own stacking layer): an open sheet lifts the whole screen over the tab bar (z 30) */
+.tt2:has(.tt2-sheet-back) { z-index: 31; }
+
+/* the faction is picked by its emblem (a sheet of cards), not a plain list */
+.tt .tt2-fpick { width: 100%; border: 0; text-align: left; cursor: pointer; color: var(--text); }
+.tt2-field.tt2-fpick > .tt2-fpick-val { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 400 17px var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text); }
+.tt2-fpick-val b { flex: 1; min-width: 0; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tt2-fpick-val .ab-emblem { width: 34px; height: 34px; flex: none; }
+.tt2-fpick-val .icon { color: var(--text-3); flex: none; }

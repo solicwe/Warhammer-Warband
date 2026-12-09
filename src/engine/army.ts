@@ -679,6 +679,8 @@ export function metaWargear(sheet: DatasheetData, e: ArmyUnitEntry): ArmyUnitEnt
         add([...rest, ...others, { opt: i, choice: ci, count: cur + 1 }]);
         if (cur > 0) add([...rest, ...others, { opt: i, choice: ci, count: cur - 1 }]);
         for (const ot of others) add([...rest, ...others.map((p) => (p === ot ? { ...p, count: p.count - 1 } : p)), { opt: i, choice: ci, count: cur + 1 }]);
+        // the same model cannot take two options: give one of another option's picks up for this one (Rubric Marines: a warpflamer less, a soulreaper cannon more)
+        for (const ot of rest) add([...rest.map((p) => (p === ot ? { ...p, count: p.count - 1 } : p)), ...others, { opt: i, choice: ci, count: cur + 1 }]);
         if (max > cur + 1) add([...rest, { opt: i, choice: ci, count: max }]); // a whole-unit swap in one step
       });
       if (o.pick && o.pickFrom?.length) {

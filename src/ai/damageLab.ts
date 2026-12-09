@@ -3,20 +3,19 @@
 // a few hundred times with different dice, so the numbers are as honest as the game itself, not a hand-made formula.
 import { buildFightPools, buildShootPools, finishAttack, meleeWeapons, startAttack, stepAttack, type ShootOptions } from '../engine/attack';
 import { botCommandChoices } from './bot';
-import { botRituals } from './botRituals';
-import { botOffensiveStratagem } from './botStrats';
+import { attackStratagems, botOffensiveStratagem } from './botStrats';
+import { applyDetachmentStratagem } from '../rules-engine/stratagems';
 import { botAfterShootStratagems } from './botPlus';
 import { groupOf, groupRoot } from '../engine/armyGroups';
 import { buildUnits, newUid } from '../engine/army';
 import { autoCharge, autoPileMove, createGame, formationAt, listDisposition, placeUnit } from '../engine/game';
 import { alive, lastRound, unitById, unitDistance } from '../engine/state';
-import { cond } from '../rules-engine/effects';
+import { cond, DOCTRINES } from '../rules-engine/effects';
 import { actTargets, bestTarget, pressableActs, unitSelected, useAct, type ActDef, type ActSpec, type Action } from '../rules-engine/activations';
 import type { Effect } from '../rules-engine/effects';
 import { detChoices, pickDetChoice } from '../rules-engine/detachments';
 import { casters, endRituals, manifestRitual, ritualsLeft, ritualTargets, RITUALS } from '../factions/rituals';
-import { autoSelectToShoot } from './autoPlay';
-import type { ArmyList, ArmyUnitEntry, FactionData, GameState, ModelState, PlayerId, UnitState, WeaponProfileData } from '../engine/types';
+import type { ArmyList, ArmyUnitEntry, BuffKind, FactionData, GameState, ModelState, PlayerId, UnitState, WeaponProfileData } from '../engine/types';
 
 export type LabMode = 'shoot' | 'charge' | 'both';
 
@@ -24,6 +23,8 @@ export type LabMode = 'shoot' | 'charge' | 'both';
 export interface LabFire {
   /** ranged weapons that do not fire in the test (by weapon name) */
   off?: string[];
+  /** a unit that is not a Monster or Vehicle fires either its pistols or its other guns (24.07): true = the pistols, else the other guns */
+  pistols?: boolean;
   /** the melee weapon the unit fights with (a model fights with one; 04.01), by weapon name; else the best for the target */
   melee?: string;
   /** the unit does not attack: it stays on the table for its Auras and abilities (a Psyker next to Sekhetar Robots) */
@@ -74,10 +75,12 @@ export interface LabInput {
   stationary: boolean;
   /** the bot's stratagems and Command Re-rolls are on (Command points given to the attackers) */
   stratagems: boolean;
+  /** effects the player adds by hand (owner, 8 Dec 2026: "+1 to hit, +1 to wound ... as extra options"): buffs on every attacker, and on the target */
+  extras?: { attack: BuffKind[]; defend: BuffKind[] };
   trials: number;
 }
 
-export interface LabWeaponResult { name: string; avgPct: number; avgKilled: number }
+export interface LabWeaponResult { name: string; avgPct: number; avgKilled: number; /** the datasheet that carries it (a Leader or the squad), when known */ owner?: string }
 export interface LabAttackerResult { name: string; army: string; copies: number; avgPct: number; avgKilled: number; weapons: LabWeaponResult[] }
 export interface LabResult {
   trials: number;
@@ -97,9 +100,10 @@ export interface LabResult {
 }
 
 /** What `autoShoot` does up to the dice: the bot's stratagem for the attack, the pools, the start of the attack. False when nothing can fire. */
-function startShoot(s: GameState, attackerId: string, targetId: string, opt: ShootOptions): boolean {
+function startShoot(s: GameState, attackerId: string, targetId: string, opt: ShootOptions, own: boolean): boolean {
   const u = unitById(s, attackerId);
-  botOffensiveStratagem(s, u, 'shoot', [unitById(s, targetId)]);
+  // stratagems ticked in the lab replace the bot's own pick for this unit
+  if (!own) botOffensiveStratagem(s, u, 'shoot', [unitById(s, targetId)]);
   const r = buildShootPools(s, attackerId, targetId, opt);
   if (r.error || !r.pools.length) return false;
   startAttack(s, 'shoot', attackerId, targetId, r.pools);
@@ -137,7 +141,7 @@ export function attackerList(list: ArmyList, picks: { uid: string; copies: numbe
   return { list: { ...list, units, name: list.name || 'Attackers' }, roots };
 }
 
-export interface LabWeapon { name: string; melee: boolean; /** how many models of the unit carry it */ models: number; profiles: { name: string; stats: string }[] }
+export interface LabWeapon { name: string; melee: boolean; /** a [CLOSE-QUARTERS] (pistol) ranged weapon */ pistol: boolean; /** carried by a Monster or Vehicle, which fires pistols and guns together */ mv: boolean; /** the datasheet of the models that carry it */ owner: string; /** how many models of the unit carry it */ models: number; profiles: { name: string; stats: string }[] }
 const stats = (p: WeaponProfileData) => `${p.range === 'Melee' || p.range === null ? '' : `${p.range}" `}A${p.A} ${p.skill ? `${p.skill}+ ` : ''}S${p.S ?? '-'} AP${p.AP} D${p.D}${p.abilities.length ? ` · ${p.abilities.join(', ')}` : ''}`;
 /** The weapons a unit of the roster (with whoever is joined to it) brings, as the game would give them to its models: what the test may turn off. */
 export function unitWeapons(list: ArmyList, faction: FactionData, uid: string): LabWeapon[] {
@@ -147,8 +151,9 @@ export function unitWeapons(list: ArmyList, faction: FactionData, uid: string): 
   for (const m of u?.models ?? []) {
     const melee = new Set(meleeWeapons(m).map((w) => w.name));
     for (const w of m.weapons) {
-      const row = out.get(w.name) ?? { name: w.name, melee: melee.has(w.name), models: 0, profiles: w.profiles.map((p) => ({ name: p.name, stats: stats(p) })) };
+      const row = out.get(w.name) ?? { name: w.name, melee: melee.has(w.name), pistol: w.profiles.some((p) => /close-quarters/i.test(p.abilities.join(' '))), mv: (m.keywords ?? []).some((k) => k === 'MONSTER' || k === 'VEHICLE'), owner: m.source, models: 0, profiles: w.profiles.map((p) => ({ name: p.name, stats: stats(p) })) };
       row.models++;
+      if (!row.owner.split(' + ').includes(m.source)) row.owner += ` + ${m.source}`; // the same weapon on a Captain and a Lieutenant: both are named
       out.set(w.name, row);
     }
   }
@@ -156,8 +161,10 @@ export function unitWeapons(list: ArmyList, faction: FactionData, uid: string): 
 }
 
 /** An ability a player presses (the page lists them for each attacker). */
-export interface LabAbility { key: string; name: string; label: string; /** once per battle / round / turn */ limit?: string; /** used in the Fight phase (else before it shoots) */ fight: boolean; /** why it does nothing at this distance, when known */ why: string | null }
-export interface LabAttacker { id: string; name: string; army: string; copy: number; /** the unit's uid in its roster */ src: string; fire?: LabFire; acts: LabAbility[] }
+export interface LabAbility { key: string; name: string; label: string; /** the ability's full rule text, when the unit's datasheet has it */ text?: string; /** once per battle / round / turn */ limit?: string; /** used in the Fight phase (else before it shoots) */ fight: boolean; /** why it does nothing at this distance, when known */ why: string | null }
+/** An attack stratagem the unit could use: ticked by its key in `LabFire.use`. */
+export interface LabStratagem { key: string; name: string; cp: number; label: string; text: string }
+export interface LabAttacker { id: string; name: string; army: string; copy: number; /** the unit's uid in its roster */ src: string; fire?: LabFire; acts: LabAbility[]; stratagems: LabStratagem[] }
 /** One game state per roster of attackers, each with the target and that roster's attackers laid out on a flat, empty table. Every trial starts from copies of them. */
 export interface LabBase { groups: { s: GameState; attackers: LabAttacker[]; rules: LabRuleInfo; use: LabRules }[]; targetId: string; targetRules: LabRuleInfo }
 
@@ -193,7 +200,7 @@ function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: La
   const step = mine.length > 1 ? Math.min(8 / R0, (Math.PI * 2) / mine.length) : 0;
   mine.forEach((u, i) => {
     const root = roots.find((r) => `p0-${r.uid}` === u.id);
-    attackers.push({ id: u.id, name: root?.name ?? u.name, army: g.name, copy: root?.copy ?? 1, src: root?.src ?? '', fire: g.fire?.[root?.src ?? ''], acts: [] });
+    attackers.push({ id: u.id, name: root?.name ?? u.name, army: g.name, copy: root?.copy ?? 1, src: root?.src ?? '', fire: g.fire?.[root?.src ?? ''], acts: [], stratagems: [] });
     const ang = Math.PI / 2 + (i - (mine.length - 1) / 2) * step;
     const at = (d: number) => ({ x: RANGE_TABLE.x + Math.cos(ang) * d, y: RANGE_TABLE.y + Math.sin(ang) * d });
     // the unit's front rank faces the target (a grid left as it is would give an off-centre unit one corner model in range)
@@ -208,11 +215,39 @@ function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: La
     u.move = input.stationary ? 'stationary' : 'normal';
   });
   if (input.cover) T.buffs.push({ kind: 'cover', until: 'phase' } as never);
+  for (const k of input.extras?.defend ?? []) T.buffs.push({ kind: k, until: 'battle' });
+  for (const u of mine) for (const k of input.extras?.attack ?? []) u.buffs.push({ kind: k, until: 'battle' });
   // the army rules of both rosters, once the units stand where they will fight (an Oath of Moment target is chosen by what is near)
   const rules = armyRules(s, 0, g.rules, 'attack');
   const targetRules = armyRules(s, 1, input.target.rules, 'defend');
-  for (const a of attackers) a.acts = abilitiesOf(s, unitById(s, a.id));
+  for (const a of attackers) { a.acts = abilitiesOf(s, unitById(s, a.id)); a.stratagems = stratagemsOf(s, unitById(s, a.id)); }
   return { s, attackers, targetId: T.id, rules, targetRules };
+}
+
+const stKey = (id: string, choice?: number) => `st|${id}|${choice ?? ''}`;
+/** The attack stratagems a unit can use, as the sheet lists them (the points are lent for the listing: the table starts with none). */
+function stratagemsOf(s: GameState, u: UnitState): LabStratagem[] {
+  const cp = s.players[0].cp;
+  s.players[0].cp = 99;
+  try {
+    return attackStratagems(s, u).map(({ st, rule, choice }) => ({
+      key: stKey(st.id, choice), name: st.name, cp: st.cp, label: choice === undefined ? '' : rule.choice?.[choice]?.label ?? '', text: st.text,
+    }));
+  } finally { s.players[0].cp = cp; }
+}
+
+/** Plays the stratagems ticked for a unit before it attacks, paying their points. True when any were ticked (the bot then adds none of its own). */
+function pressStratagems(s: GameState, a: LabAttacker, targetId: string): boolean {
+  const ticked = (a.fire?.use ?? []).filter((k) => k.startsWith('st|'));
+  if (!ticked.length) return false;
+  const u = unitById(s, a.id);
+  for (const k of ticked) {
+    s.players[0].cp += 99;
+    const hit = attackStratagems(s, u).find((x) => stKey(x.st.id, x.choice) === k);
+    if (hit) applyDetachmentStratagem(s, 0, hit.st, u.id, { choice: hit.choice, enemyId: targetId });
+    s.players[0].cp -= 99;
+  }
+  return true;
 }
 
 const FIGHT_TIMED = ['selectedToFight', 'fightStartButton', 'fightEndButton', 'opponentFightEnd'];
@@ -222,7 +257,7 @@ function abilitiesOf(s: GameState, u: UnitState): LabAbility[] {
   // a button whose conditions do not hold on this table cannot be pressed in this test either, so it is not offered (fight-time ones depend on the melee, which is not set up yet)
   const holds = (d: ActDef) => fightTimed(d) || (d.spec.if ?? []).every((c) => cond(c, { s, A: u, holder: u, bearers: d.bearers }));
   return pressableActs(s, u).filter((d) => actHelps(d.spec) && holds(d)).map((d) => ({
-    key: d.key, name: d.name, label: d.spec.label ?? '', limit: d.spec.limit, fight: fightTimed(d),
+    key: d.key, name: d.name, label: d.spec.label ?? '', text: u.abilities.find((a) => a.name === d.name)?.text, limit: d.spec.limit, fight: fightTimed(d),
     why: !fightTimed(d) && d.spec.target && d.spec.target.side !== 'self' && !actTargets(s, d).length ? 'No target in range at this distance' : null,
   }));
 }
@@ -262,7 +297,7 @@ function armyRules(s: GameState, p: PlayerId, use: LabRules | undefined, side: '
   const keep = { phase: s.phase, active: s.active };
   s.phase = 'command'; s.active = p;
   // only the rules whose options add damage or help the attacks (for the target: soften them); doctrines about moving are not shown
-  const choices = detChoices(s, p).filter((c) => c.open && c.options.some(({ o }) => o.effects.some((e) => helps(e, side)))).map((c) => ({ rule: c.rule, label: c.choice.name || c.rule, pick: c.choice.pick ?? 1, options: c.options.map(({ o, why }) => ({ id: o.id, name: o.name, text: o.text, why })) }));
+  const choices = detChoices(s, p).filter((c) => c.open && (c.rule === DOCTRINES || c.options.some(({ o }) => o.effects.some((e) => helps(e, side))))).map((c) => ({ rule: c.rule, label: c.choice.name || c.rule, pick: c.choice.pick ?? 1, options: c.options.map(({ o, why }) => ({ id: o.id, name: o.name, text: o.text, why })) }));
   const rituals = casters(s, p).length ? RITUALS.filter((r) => r.side === 'enemy').map(({ id, name, text }) => ({ id, name, text })) : [];
   const from = s.log.length;
   if (!use?.off) {
@@ -274,18 +309,13 @@ function armyRules(s: GameState, p: PlayerId, use: LabRules | undefined, side: '
   return { choices, rituals, log };
 }
 
-/** Rituals at the start of the Shooting phase: the ones picked manifest (each by the first caster that can reach the target, normal or full), or the bot's own choice, rolled. */
+/** Rituals at the start of the Shooting phase: the ones picked manifest (each by the first caster that can reach the target, normal or full); none picked, none cast. */
 function castRituals(s: GameState, use: LabRules, targetId: string, target: () => UnitState, credit: (unitId: string, what: string, lost: number, killed: number) => void) {
   const keep = { phase: s.phase, active: s.active };
   s.phase = 'shooting'; s.active = 0;
-  const first = casters(s, 0)[0];
-  if (!use.rituals) {
-    // the bot's casts are put down to its first caster, as one line
-    const w0 = woundsLeft(target()), m0 = alive(target()).length;
-    botRituals(s, 0);
-    if (first) credit(first.unit.id, 'Rituals (bot picks)', w0 - woundsLeft(target()), m0 - alive(target()).length);
-  } else {
-    for (const id of use.rituals) {
+  // only the Rituals ticked are cast (owner, 6 Dec 2026: a Ritual left unticked must not count)
+  {
+    for (const id of use.rituals ?? []) {
       const r = RITUALS.find((x) => x.id === id);
       if (!r) continue;
       for (const c of casters(s, 0)) {
@@ -394,15 +424,17 @@ export function playTrial(base: LabBase, mode: LabMode, seed: number): TrialResu
         const u = unitById(s, a.id);
         const before = { w: woundsLeft(T(gi)), m: alive(T(gi)).length };
         if (kind === 'shoot') {
-          autoSelectToShoot(s, u);
-          const opt = { mode: 'normal' as const, skipWeapons: a.fire?.off, profile: a.fire?.profile };
+          // selected without the bot's own ability presses: only the abilities ticked in the lab are used (pressAbilities above)
+          unitSelected(s, u, 'shoot');
+          const opt = { mode: 'normal' as const, skipWeapons: a.fire?.off, profile: a.fire?.profile, useCloseQuarters: a.fire?.pistols };
           // the attack is played step by step so each weapon's share can be written down (autoShoot would roll it all at once)
-          if (!startShoot(s, u.id, base.targetId, opt)) return;
+          if (!startShoot(s, u.id, base.targetId, opt, pressStratagems(s, a, base.targetId))) return;
           resolveTracked(s, () => T(gi), weapons[idx]);
           finishAttack(s);
           if (!s.window && !s.attack) botAfterShootStratagems(s, unitById(s, a.id));
         } else {
           unitSelected(s, u, 'fight');
+          pressStratagems(s, a, base.targetId);
           const r = buildFightPools(s, u.id, base.targetId, { profile: a.fire?.profile, weapon: a.fire?.melee });
           if (r.error || !r.pools.length) return;
           startAttack(s, 'fight', u.id, base.targetId, r.pools);
@@ -436,7 +468,9 @@ export function summarize(input: LabInput, base: LabBase, runs: TrialResult[]): 
     const avgPct = (100 * runs.reduce((acc, r) => acc + r.lost[i], 0)) / n / W;
     const avgKilled = runs.reduce((acc, r) => acc + r.killedBy[i], 0) / n;
     const names = [...new Set(runs.flatMap((r) => Object.keys(r.weapons[i])))];
-    const weapons = names.map((name) => ({ name, avgPct: (100 * runs.reduce((acc, r) => acc + (r.weapons[i][name]?.lost ?? 0), 0)) / n / W, avgKilled: runs.reduce((acc, r) => acc + (r.weapons[i][name]?.killed ?? 0), 0) / n }));
+    const carried = new Map<string, string>();
+    for (const m of unitById(base.groups.find((g) => g.attackers.includes(a))!.s, a.id).models) for (const w of m.weapons) { const c = carried.get(w.name); if (!c) carried.set(w.name, m.source); else if (!c.split(' + ').includes(m.source)) carried.set(w.name, `${c} + ${m.source}`); }
+    const weapons = names.map((name) => ({ name, owner: carried.get(name) ?? carried.get(name.replace(/ \(.*\)$/, '')), avgPct: (100 * runs.reduce((acc, r) => acc + (r.weapons[i][name]?.lost ?? 0), 0)) / n / W, avgKilled: runs.reduce((acc, r) => acc + (r.weapons[i][name]?.killed ?? 0), 0) / n }));
     const existing = perAttacker.find((x) => x.name === a.name && x.army === a.army);
     if (existing) {
       existing.copies++; existing.avgPct += avgPct; existing.avgKilled += avgKilled;
