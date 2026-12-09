@@ -439,3 +439,29 @@ describe('enhancements that name an EPIC HERO or an ability', () => {
     expect(never).toEqual([]);
   });
 });
+
+describe('units whose profile names several models', () => {
+  const build = (fid: string, name: string, models: number) => {
+    const F = JSON.parse(fs.readFileSync(`public/data/factions/${fid}.json`, 'utf8')) as FactionData;
+    const s = F.datasheets.find((d) => d.name === name)!;
+    const e = defaultWargear(s, { uid: 'u', datasheet: name, models, pts: 0 });
+    const u = buildUnits({ name: 'l', factionId: fid, battleSize: 'strikeForce', detachments: [], units: [e] } as ArmyList, F, 1)[0];
+    return u.models.map((m) => ({ name: m.name, W: m.profile.W, weapons: m.weapons.map((w) => w.name) }));
+  };
+
+  it('Masters of the Maelstrom: each hero has his own weapons and the right profile', () => {
+    const m = build('CSM', 'Masters of the Maelstrom', 5);
+    const by = (n: string) => m.find((x) => x.name.startsWith(n))!;
+    expect(by('Garlon').weapons).toEqual(['Mind Wrench', 'Force stave']);
+    expect(by('Katar').weapons).toEqual(['Bolt pistol', 'Axe of Ending']);
+    expect(by('Captain Sargotta').weapons).toEqual(['Laspistol', 'Power sabre']);
+    expect(by('The Enforcer').weapons).toEqual(['Londaxi maimer', 'Bionic gauntlet']);
+    expect([by('Garreon').W, by('Captain Sargotta').W, by('The Enforcer').W]).toEqual([4, 3, 3]);
+  });
+
+  it('a model with no profile of its own takes the OTHER MODELS profile', () => {
+    expect(build('CSM', 'Dark Commune', 5).map((x) => x.W)).toEqual([4, 1, 1, 1, 1]);
+    const servitors = build('AdM', 'Servitor Battleclade', 9).filter((x) => /Servitor$/.test(x.name) && x.name !== 'Servitor Underseer');
+    expect(servitors.every((x) => x.W === 1)).toBe(true);
+  });
+});

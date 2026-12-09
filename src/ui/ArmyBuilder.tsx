@@ -698,7 +698,6 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
           <span className="ab-row-text">
             <span className="ab-name">
               {u.datasheet} <span className="ab-count">({u.models})</span>
-              {list.units.filter((x) => x.datasheet === u.datasheet).length > 1 && <span className="ab-x" title="How many of this unit are in the roster">x{list.units.filter((x) => x.datasheet === u.datasheet).length}</span>}
               {isEpic && <span className="ab-badge-epic">Epic Hero</span>}
               {isAircraft && <span className="ab-badge-aircraft">Aircraft</span>}
               {groupReserve === 'deepstrike' && <span className="ab-badge-res">Deep Strike</span>}

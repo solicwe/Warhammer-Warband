@@ -214,9 +214,18 @@ const norm = (s: string) => s.toLowerCase().replace(/[’']/g, "'").replace(/\s+
 // word by word: "Sisters Novitiate" = "Sister Novitiate", "Shock Troopers" = "Shock Trooper"
 const singular = (s: string) => norm(s).replace(/\*+/g, '').split(' ').map((w) => w.replace(/ies$/, 'y').replace(/men$/, 'man').replace(/([^s])s$/, '$1')).join(' ');
 
+/** A model's line name without the Epic Hero tag and a leading "the": "The Enforcer – EPIC HERO" -> "enforcer". */
+const bare = (s: string) => singular(s.replace(/\s*[–-]\s*EPIC HERO\s*$/i, '').replace(/^the\s+/i, ''));
+
 function matchProfile(sheet: DatasheetData, name?: string): number {
   if (!name || sheet.models.length === 1) return 0;
-  const i = sheet.models.findIndex((m) => singular(m.name) === singular(name) || singular(name).includes(singular(m.name)));
+  // a profile can name several models ("Garlon Souleater, Garreon the Corpsemaster, Katar Garrix"; "Combat Servitors and
+  // Gun Servitors"); a model with no profile of its own takes the "OTHER MODELS" one
+  const n = bare(name);
+  const named = (m: { name: string }) => m.name.split(/,\s*|\s+and\s+/i).map(bare);
+  let i = sheet.models.findIndex((m) => named(m).includes(n));
+  if (i < 0) i = sheet.models.findIndex((m) => singular(m.name) === singular(name) || singular(name).includes(singular(m.name)));
+  if (i < 0) i = sheet.models.findIndex((m) => /^other models?$/i.test(m.name.trim()));
   return i >= 0 ? i : 0;
 }
 
@@ -274,7 +283,7 @@ function itemsOf(sheet: DatasheetData, key: string | undefined): string[] {
  *  Guardsman") go first, in the card's order; the rest carry the plain one ("other Voidsman", "other model"). */
 function loadoutItemsFor(sheet: DatasheetData, compName: string | undefined, profileName: string, count: number): string[][] {
   const keys = Object.keys(sheet.loadout);
-  const comp = compName ? singular(compName) : '';
+  const comp = compName ? bare(compName) : '';
   const prof = profileName ? singular(profileName) : '';
   const parsed = keys.map((k) => ({ k, ...loadoutKey(k) }));
 

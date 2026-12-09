@@ -423,7 +423,6 @@ b.em { font-weight: 700; color: var(--text); }
 .ab-pop-kinds .chip-pick.on { background: var(--accent) !important; color: var(--on-fill) !important; }
 
 /* how many of a unit the roster holds: x2 on its rows, and on the card in the Add sheet (owner, 8 Dec 2026) */
-.ab-x { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 12px var(--font-ui); }
 .ab-pop-have { color: var(--accent); font-weight: 500; }
 .ab-pop-card.has.joined { opacity: 0.6; }
 .ab-pop-card.has.joined .ab-pop-sub { color: var(--bad); font-weight: 500; }
