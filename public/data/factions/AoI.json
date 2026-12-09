@@ -2,7 +2,7 @@
   "id": "AoI",
   "name": "Imperial Agents",
   "link": "https://wahapedia.ru/wh40k11ed/factions/imperial-agents",
-  "lastUpdate": "2026-11-23 01:43:36",
+  "lastUpdate": "2026-12-04 20:51:58",
   "armyRules": [
     {
       "name": "Assigned Agents",
@@ -659,7 +659,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 110
+              "pts": 100
             }
           ]
         },
@@ -814,7 +814,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 100
+              "pts": 90
             }
           ]
         }
@@ -960,7 +960,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 100
+              "pts": 90
             }
           ]
         },
@@ -1123,7 +1123,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 85
+              "pts": 75
             }
           ]
         }
@@ -2517,7 +2517,7 @@
           "options": [
             {
               "models": 10,
-              "pts": 90
+              "pts": 80
             }
           ]
         }
@@ -2802,7 +2802,7 @@
           "options": [
             {
               "models": 11,
-              "pts": 85
+              "pts": 75
             }
           ]
         }
@@ -3329,7 +3329,7 @@
           "options": [
             {
               "models": 11,
-              "pts": 90
+              "pts": 80
             }
           ]
         },
@@ -6016,7 +6016,7 @@
           "options": [
             {
               "models": 10,
-              "pts": 100
+              "pts": 90
             }
           ]
         },
@@ -6253,7 +6253,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 90
+              "pts": 100
             }
           ]
         },
@@ -6262,7 +6262,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 100
+              "pts": 110
             }
           ]
         },

@@ -2,7 +2,7 @@
   "id": "TYR",
   "name": "Tyranids",
   "link": "https://wahapedia.ru/wh40k11ed/factions/tyranids",
-  "lastUpdate": "2026-11-23 01:43:36",
+  "lastUpdate": "2026-12-04 20:51:58",
   "armyRules": [
     {
       "name": "Synapse",
@@ -213,7 +213,7 @@
     {
       "id": "000000770",
       "name": "Unending Swarm",
-      "dp": 2,
+      "dp": 1,
       "forceDisposition": "Take and Hold",
       "rules": [
         {
@@ -1080,7 +1080,12 @@
           ]
         }
       ],
-      "wargearCosts": [],
+      "wargearCosts": [
+        {
+          "name": "Heavy Venom Cannon",
+          "pts": 10
+        }
+      ],
       "link": "https://wahapedia.ru/wh40k11ed/factions/tyranids/Hive-Tyrant"
     },
     {
@@ -1339,7 +1344,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 130
+              "pts": 140
             }
           ]
         }
@@ -1459,7 +1464,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 80
+              "pts": 85
             }
           ]
         }
@@ -1726,11 +1731,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 75
+              "pts": 80
             },
             {
               "models": 10,
-              "pts": 140
+              "pts": 150
             }
           ]
         },
@@ -1739,11 +1744,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 85
+              "pts": 90
             },
             {
               "models": 10,
-              "pts": 150
+              "pts": 160
             }
           ]
         }
@@ -3066,11 +3071,11 @@
           "options": [
             {
               "models": 3,
-              "pts": 55
+              "pts": 85
             },
             {
               "models": 6,
-              "pts": 110
+              "pts": 140
             }
           ]
         }
@@ -3886,7 +3891,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 185
+              "pts": 175
             }
           ]
         }
@@ -4728,7 +4733,12 @@
           ]
         }
       ],
-      "wargearCosts": [],
+      "wargearCosts": [
+        {
+          "name": "Heavy Venom Cannon",
+          "pts": 5
+        }
+      ],
       "link": "https://wahapedia.ru/wh40k11ed/factions/tyranids/Carnifexes"
     },
     {
@@ -5207,7 +5217,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 135
+              "pts": 145
             }
           ]
         },
@@ -5216,7 +5226,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 145
+              "pts": 155
             }
           ]
         }
@@ -5664,6 +5674,322 @@
       ],
       "wargearCosts": [],
       "link": "https://wahapedia.ru/wh40k11ed/factions/tyranids/Sporocyst"
+    },
+    {
+      "id": "000000504",
+      "name": "Harridan",
+      "role": "Monster",
+      "keywords": [
+        "TRANSPORT",
+        "MONSTER",
+        "GREAT DEVOURER",
+        "HARRIDAN",
+        "FLY",
+        "TITANIC"
+      ],
+      "factionKeywords": [
+        "TYRANIDS"
+      ],
+      "models": [
+        {
+          "name": "Harridan",
+          "M": 14,
+          "T": 10,
+          "Sv": 3,
+          "InSv": null,
+          "W": 30,
+          "Ld": 8,
+          "OC": 0,
+          "base": {
+            "w": 0,
+            "h": 0,
+            "text": "Unique"
+          }
+        }
+      ],
+      "composition": [
+        {
+          "name": "Harridan",
+          "min": 1,
+          "max": 1,
+          "text": "1 Harridan"
+        }
+      ],
+      "loadout": {
+        "*": [
+          "dire bio-cannons",
+          "dire bio-cannons",
+          "gargantuan scything talons"
+        ]
+      },
+      "loadoutText": "This model is equipped with: 2 dire bio-cannons; gargantuan scything talons.",
+      "options": [
+        "None"
+      ],
+      "wargearOptions": [],
+      "weapons": [
+        {
+          "name": "Dire bio-cannon",
+          "profiles": [
+            {
+              "name": "Dire bio-cannon",
+              "range": 48,
+              "A": "D6+6",
+              "skill": 3,
+              "S": 10,
+              "AP": -3,
+              "D": "3",
+              "abilities": [
+                "blast"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Gargantuan scything talons",
+          "profiles": [
+            {
+              "name": "Gargantuan scything talons",
+              "range": "Melee",
+              "A": "6",
+              "skill": 3,
+              "S": 14,
+              "AP": -2,
+              "D": "D6",
+              "abilities": []
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Deadly Demise",
+          "type": "Core",
+          "param": "2D6",
+          "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
+        },
+        {
+          "name": "Hover",
+          "type": "Core",
+          "text": "HOVER24.17\nSome airborne vehicles can use vectored thrusters or anti-gravity technology to hover and skim over the battlefield, the better to hunt their prey or deploy embarked troops.\nEach time this unit takes to the skies (21.03), do not subtract 2\" from the maximum distance."
+        },
+        {
+          "name": "Synapse",
+          "type": "Faction",
+          "text": "If your Army Faction is TYRANIDS, while a TYRANIDS unit from your army is within 6\" of one or more friendly Synapse models, that TYRANIDS unit is said to be within Synapse Range of that model and of your army. While a TYRANIDS unit from your army is within Synapse Range of your army: \n• Each time that unit takes a Battle-shock test, take that test on 3D6 instead of 2D6. \n• Each time a model in that unit makes a melee attack, add 1 to the Strength characteristic of that attack."
+        },
+        {
+          "name": "Frenzied Metabolism",
+          "type": "Datasheet",
+          "text": "Each time this model is selected to shoot, you can use this ability. If you do, until the end of the phase, each time this model makes an attack, add 1 to the Wound roll. After resolving those attacks, roll one D6: on a 2+, this model suffers D3 mortal wounds."
+        }
+      ],
+      "leads": [],
+      "isSupport": false,
+      "transport": "This model has a transport capacity of 20 Gargoyles models and 1 Winged Tyranid Prime model.",
+      "damaged": {
+        "w": "1-10",
+        "text": "While this model has 1-10 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll."
+      },
+      "points": [
+        {
+          "label": "YOUR 1ST UNIT COSTS",
+          "options": [
+            {
+              "models": 1,
+              "pts": 610
+            }
+          ]
+        },
+        {
+          "label": "YOUR 2ND + UNIT COSTS",
+          "options": [
+            {
+              "models": 1,
+              "pts": 660
+            }
+          ]
+        }
+      ],
+      "wargearCosts": [],
+      "link": "https://wahapedia.ru/wh40k11ed/factions/tyranids/Harridan"
+    },
+    {
+      "id": "000000505",
+      "name": "Hierophant",
+      "role": "Monster",
+      "keywords": [
+        "HIEROPHANT",
+        "GREAT DEVOURER",
+        "TRANSPORT",
+        "MONSTER",
+        "TITANIC",
+        "TOWERING",
+        "FRAME"
+      ],
+      "factionKeywords": [
+        "TYRANIDS"
+      ],
+      "models": [
+        {
+          "name": "Hierophant",
+          "M": 12,
+          "T": 14,
+          "Sv": 2,
+          "InSv": 5,
+          "W": 30,
+          "Ld": 8,
+          "OC": 12,
+          "base": {
+            "w": 0,
+            "h": 0,
+            "text": "Use model"
+          }
+        }
+      ],
+      "composition": [
+        {
+          "name": "Hierophant",
+          "min": 1,
+          "max": 1,
+          "text": "1 Hierophant"
+        }
+      ],
+      "loadout": {
+        "*": [
+          "bio-plasma torrent",
+          "dire bio-cannons",
+          "dire bio-cannons",
+          "lashwhip pods",
+          "titanic scything talons"
+        ]
+      },
+      "loadoutText": "This model is equipped with: bio-plasma torrent; 2 dire bio-cannons; lashwhip pods; titanic scything talons.",
+      "options": [
+        "None"
+      ],
+      "wargearOptions": [],
+      "weapons": [
+        {
+          "name": "Bio-plasma torrent",
+          "profiles": [
+            {
+              "name": "Bio-plasma torrent",
+              "range": 12,
+              "A": "3D6",
+              "skill": null,
+              "S": 7,
+              "AP": -2,
+              "D": "1",
+              "abilities": [
+                "assault",
+                "torrent"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Dire bio-cannon",
+          "profiles": [
+            {
+              "name": "Dire bio-cannon",
+              "range": 48,
+              "A": "D6+6",
+              "skill": 3,
+              "S": 10,
+              "AP": -3,
+              "D": "3",
+              "abilities": [
+                "blast"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Lashwhip pods",
+          "profiles": [
+            {
+              "name": "Lashwhip pods",
+              "range": "Melee",
+              "A": "10",
+              "skill": 3,
+              "S": 5,
+              "AP": -1,
+              "D": "1",
+              "abilities": [
+                "extra attacks"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Titanic scything talons",
+          "profiles": [
+            {
+              "name": "Titanic scything talons",
+              "range": "Melee",
+              "A": "8",
+              "skill": 3,
+              "S": 20,
+              "AP": -2,
+              "D": "D6+1",
+              "abilities": []
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Deadly Demise",
+          "type": "Core",
+          "param": "2D6",
+          "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
+        },
+        {
+          "name": "Synapse",
+          "type": "Faction",
+          "text": "If your Army Faction is TYRANIDS, while a TYRANIDS unit from your army is within 6\" of one or more friendly Synapse models, that TYRANIDS unit is said to be within Synapse Range of that model and of your army. While a TYRANIDS unit from your army is within Synapse Range of your army: \n• Each time that unit takes a Battle-shock test, take that test on 3D6 instead of 2D6. \n• Each time a model in that unit makes a melee attack, add 1 to the Strength characteristic of that attack."
+        },
+        {
+          "name": "Apex-beast",
+          "type": "Datasheet",
+          "text": "Each time this model makes an attack that targets a unit that is Battle-shocked, add 1 to the Hit roll."
+        },
+        {
+          "name": "Stalking Forward",
+          "type": "Datasheet",
+          "text": "Each time this model makes a Normal, Advance or Fall Back move, it can move over models (excluding TITANIC models) and terrain features that are 4\" or less in height as if they were not there."
+        }
+      ],
+      "leads": [],
+      "isSupport": false,
+      "transport": "This model has a transport capacity of 20 Tyranids Infantry models. Each model with a Wounds characteristic of more than 1 takes up the space of 3 models. This model cannot transport models that can Fly.",
+      "damaged": {
+        "w": "1-10",
+        "text": "While this model has 1-10 wounds remaining, subtract 6 from this model’s Objective Control characteristic and each time this model makes an attack, subtract 1 from the Hit roll."
+      },
+      "points": [
+        {
+          "label": "YOUR 1ST UNIT COSTS",
+          "options": [
+            {
+              "models": 1,
+              "pts": 810
+            }
+          ]
+        },
+        {
+          "label": "YOUR 2ND + UNIT COSTS",
+          "options": [
+            {
+              "models": 1,
+              "pts": 910
+            }
+          ]
+        }
+      ],
+      "wargearCosts": [],
+      "link": "https://wahapedia.ru/wh40k11ed/factions/tyranids/Hierophant"
     },
     {
       "id": "000002528",
@@ -6350,8 +6676,8 @@
         }
       ],
       "leads": [
-        "Tyrant Guard",
         "Zoanthropes",
+        "Tyrant Guard",
         "Neurogaunts"
       ],
       "isSupport": false,
@@ -7184,8 +7510,8 @@
         }
       ],
       "leads": [
-        "Gargoyles",
         "Tyranid Warriors With Ranged Bio-weapons",
+        "Gargoyles",
         "Tyranid Warriors With Melee Bio-weapons"
       ],
       "isSupport": false,
@@ -7379,7 +7705,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 270
+              "pts": 280
             }
           ]
         }
@@ -7535,7 +7861,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 270
+              "pts": 290
             }
           ]
         }
@@ -7999,10 +8325,10 @@
         }
       ],
       "leads": [
-        "Tyranid Warriors With Ranged Bio-weapons",
-        "Tyranid Warriors With Melee Bio-weapons",
+        "Hormagaunts",
         "Termagants",
-        "Hormagaunts"
+        "Tyranid Warriors With Ranged Bio-weapons",
+        "Tyranid Warriors With Melee Bio-weapons"
       ],
       "isSupport": false,
       "points": [

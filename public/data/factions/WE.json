@@ -2,7 +2,7 @@
   "id": "WE",
   "name": "World Eaters",
   "link": "https://wahapedia.ru/wh40k11ed/factions/world-eaters",
-  "lastUpdate": "2026-11-23 01:43:36",
+  "lastUpdate": "2026-12-04 20:51:58",
   "armyRules": [
     {
       "name": "Blessings of Khorne",
@@ -820,7 +820,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 330
+              "pts": 350
             }
           ]
         }
@@ -1258,7 +1258,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 200
+              "pts": 180
             }
           ]
         }
@@ -1415,7 +1415,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 95
+              "pts": 105
             }
           ]
         }
@@ -1775,11 +1775,11 @@
           "options": [
             {
               "models": 10,
-              "pts": 170
+              "pts": 180
             },
             {
               "models": 20,
-              "pts": 330
+              "pts": 340
             }
           ]
         }
@@ -2585,11 +2585,11 @@
           "options": [
             {
               "models": 3,
-              "pts": 130
+              "pts": 135
             },
             {
               "models": 6,
-              "pts": 260
+              "pts": 270
             }
           ]
         },
@@ -2598,11 +2598,11 @@
           "options": [
             {
               "models": 3,
-              "pts": 145
+              "pts": 150
             },
             {
               "models": 6,
-              "pts": 275
+              "pts": 285
             }
           ]
         }
@@ -4030,7 +4030,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 140
+              "pts": 150
             }
           ]
         },
@@ -4039,7 +4039,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 155
+              "pts": 165
             }
           ]
         }
@@ -4407,7 +4407,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 85
+              "pts": 80
             }
           ]
         },
@@ -4416,7 +4416,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 85
+              "pts": 90
             }
           ]
         }
@@ -4580,7 +4580,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 175
+              "pts": 155
             }
           ]
         }
@@ -5651,7 +5651,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 320
+              "pts": 310
             }
           ]
         },
@@ -5660,7 +5660,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 335
+              "pts": 325
             }
           ]
         }
@@ -6527,7 +6527,7 @@
       "wargearCosts": [
         {
           "name": "Hades lascannon",
-          "pts": 15
+          "pts": 10
         },
         {
           "name": "Heavy reaper autocannon",

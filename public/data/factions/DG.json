@@ -2,7 +2,7 @@
   "id": "DG",
   "name": "Death Guard",
   "link": "https://wahapedia.ru/wh40k11ed/factions/death-guard",
-  "lastUpdate": "2026-11-23 01:43:36",
+  "lastUpdate": "2026-12-04 20:51:58",
   "armyRules": [
     {
       "name": "Nurgle’s Gift (Aura)",
@@ -303,7 +303,7 @@
         {
           "id": "000010131005",
           "name": "Cornucophagus",
-          "pts": 35,
+          "pts": 20,
           "upgrade": false,
           "text": "Lord of Poxes only. In the Declare Battle Formations step select one Plague. Until the end of the battle, while an enemy unit is within Contagion Range of the bearer, that enemy unit has the effect of that Plague in addition to any other."
         }
@@ -731,14 +731,14 @@
         {
           "id": "000010948002",
           "name": "Rejuvenating Swarm",
-          "pts": 20,
+          "pts": 30,
           "upgrade": false,
           "text": "DEATH GUARD INFANTRY model only (excluding TERMINATOR models). Attacks that target this unit with a S greater than this unit’s T have -1 to wound rolls."
         },
         {
           "id": "000010948003",
           "name": "Host of the Hybridised Pox",
-          "pts": 40,
+          "pts": 25,
           "upgrade": false,
           "text": "DEATH GUARD INFANTRY model only. (Once per battle, per army) In your Command phase, you can use this ability. If you do, select one of the Plague listed in Nurgle’s Gift. Enemy units within Contagion Range of this unit also have the effect of that Plague in addition to your army’s chosen Plague until the end of the battle."
         }
@@ -1232,7 +1232,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 90
+              "pts": 100
             },
             {
               "models": 7,
@@ -1240,7 +1240,7 @@
             },
             {
               "models": 10,
-              "pts": 175
+              "pts": 190
             }
           ]
         }
@@ -1816,7 +1816,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 75
+              "pts": 85
             }
           ]
         },
@@ -1825,7 +1825,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 85
+              "pts": 95
             }
           ]
         }
@@ -2576,7 +2576,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 185
+              "pts": 170
             }
           ]
         }
@@ -2705,7 +2705,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 90
+              "pts": 105
             }
           ]
         }
@@ -2990,11 +2990,20 @@
       "isSupport": false,
       "points": [
         {
-          "label": "YOUR UNIT COSTS",
+          "label": "YOUR 1ST TO 2ND UNITS COST",
           "options": [
             {
               "models": 1,
-              "pts": 60
+              "pts": 75
+            }
+          ]
+        },
+        {
+          "label": "YOUR 3RD + UNIT COSTS",
+          "options": [
+            {
+              "models": 1,
+              "pts": 85
             }
           ]
         }
@@ -3103,7 +3112,7 @@
             },
             {
               "models": 20,
-              "pts": 130
+              "pts": 140
             }
           ]
         }
@@ -4480,7 +4489,7 @@
             },
             {
               "models": 10,
-              "pts": 370
+              "pts": 390
             }
           ]
         },
@@ -4497,7 +4506,7 @@
             },
             {
               "models": 10,
-              "pts": 400
+              "pts": 420
             }
           ]
         }
@@ -4660,15 +4669,28 @@
       "isSupport": false,
       "points": [
         {
-          "label": "YOUR UNIT COSTS",
+          "label": "YOUR 1ST TO 2ND UNITS COST",
           "options": [
             {
               "models": 1,
-              "pts": 95
+              "pts": 105
             },
             {
               "models": 2,
               "pts": 190
+            }
+          ]
+        },
+        {
+          "label": "YOUR 3RD + UNIT COSTS",
+          "options": [
+            {
+              "models": 1,
+              "pts": 115
+            },
+            {
+              "models": 2,
+              "pts": 200
             }
           ]
         }
@@ -5108,7 +5130,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 375
+              "pts": 390
             }
           ]
         }
@@ -6323,7 +6345,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 280
+              "pts": 270
             }
           ]
         }
@@ -6565,7 +6587,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 265
+              "pts": 255
             }
           ]
         },
@@ -6574,7 +6596,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 280
+              "pts": 270
             }
           ]
         }
@@ -6726,7 +6748,7 @@
           "options": [
             {
               "models": 10,
-              "pts": 115
+              "pts": 105
             }
           ]
         }
@@ -6916,11 +6938,11 @@
           "options": [
             {
               "models": 3,
-              "pts": 110
+              "pts": 100
             },
             {
               "models": 6,
-              "pts": 220
+              "pts": 200
             }
           ]
         }
@@ -7143,7 +7165,7 @@
           "options": [
             {
               "models": 3,
-              "pts": 45
+              "pts": 40
             },
             {
               "models": 6,
@@ -7543,7 +7565,7 @@
       "wargearCosts": [
         {
           "name": "Hades lascannon",
-          "pts": 15
+          "pts": 10
         },
         {
           "name": "Heavy reaper autocannon",

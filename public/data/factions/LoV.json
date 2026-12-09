@@ -2,7 +2,7 @@
   "id": "LoV",
   "name": "Leagues of Votann",
   "link": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann",
-  "lastUpdate": "2026-11-23 01:43:36",
+  "lastUpdate": "2026-12-04 20:51:58",
   "armyRules": [
     {
       "name": "Prioritised Efficiency",
@@ -228,7 +228,7 @@
         {
           "id": "000010439003",
           "name": "Writ of Acquisition",
-          "pts": 10,
+          "pts": 20,
           "upgrade": false,
           "text": "LEAGUES OF VOTANN model only. In your Shooting phase, after the bearer’s unit has shot, you gain 1YP for each assailed enemy unit hit by one or more of those attacks (to a maximum of 3YP)."
         },
@@ -529,14 +529,14 @@
         {
           "id": "000010451004",
           "name": "Mantle of Elders",
-          "pts": 10,
+          "pts": 15,
           "upgrade": false,
           "text": "Memnyr Strategist model only. Each time the bearer’s unit is selected to shoot, if you spend YP using the Optimal Application Detachment rule when doing so, you can roll one D6: on a 2+, you gain 1YP."
         },
         {
           "id": "000010451005",
           "name": "Graviton Vault",
-          "pts": 5,
+          "pts": 10,
           "upgrade": false,
           "text": "Iron-master model only. In your Shooting phase, after the bearer has shot, and in the Fight phase, after the bearer has fought, select one enemy MONSTER or VEHICLE unit hit by one or more of those attacks. Until the start of your next turn, that enemy unit is suppressed. While a unit is suppressed, each time a model in that unit makes an attack, subtract 1 from the Hit roll."
         }
@@ -992,7 +992,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 100
+              "pts": 80
             }
           ]
         }
@@ -1198,7 +1198,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 65
+              "pts": 75
             }
           ]
         }

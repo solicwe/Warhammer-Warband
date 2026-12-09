@@ -54,11 +54,11 @@ describe('Munitorum Field Manual pricing', () => {
   it('the 4th and later copies of a unit pay the later price tier; a saved list follows a points update', async () => {
     const { listPoints, syncList } = await import('./army');
     const TS = JSON.parse(fs.readFileSync('public/data/factions/TS.json', 'utf8')) as FactionData;
-    const rubric = (uid: string) => ({ uid, datasheet: 'Rubric Marines', models: 5, pts: 115 });
+    const rubric = (uid: string) => ({ uid, datasheet: 'Rubric Marines', models: 5, pts: 105 });
     const l: ArmyList = { name: 't', factionId: 'TS', battleSize: 'strike', detachments: [], units: [rubric('a'), rubric('b'), rubric('c'), rubric('d')] };
-    expect(listPoints(l, TS)).toBe(115 * 3 + 125);
+    expect(listPoints(l, TS)).toBe(105 * 3 + 115); // MFM v1.7: 105, the 4th and later copies 115
     const old: ArmyList = { ...l, units: [{ ...rubric('a'), pts: 100 }] };
-    expect(syncList(old, TS).units[0].pts).toBe(115);
+    expect(syncList(old, TS).units[0].pts).toBe(105);
   });
 });
 

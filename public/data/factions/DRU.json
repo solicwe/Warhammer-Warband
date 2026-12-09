@@ -2,7 +2,7 @@
   "id": "DRU",
   "name": "Drukhari",
   "link": "https://wahapedia.ru/wh40k11ed/factions/drukhari",
-  "lastUpdate": "2026-11-23 01:43:36",
+  "lastUpdate": "2026-12-04 20:51:58",
   "armyRules": [
     {
       "name": "Power from Pain",
@@ -115,8 +115,8 @@
     {
       "id": "000000993",
       "name": "Reaper’s Wager",
-      "dp": 3,
-      "forceDisposition": "Purge the Foe, Priority Assets",
+      "dp": 2,
+      "forceDisposition": "Priority Assets",
       "rules": [
         {
           "name": "Callous Competition",
@@ -1490,7 +1490,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 85
+              "pts": 80
             }
           ]
         }
@@ -1854,7 +1854,7 @@
           "options": [
             {
               "models": 10,
-              "pts": 110
+              "pts": 100
             }
           ]
         }
@@ -2406,11 +2406,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 80
+              "pts": 75
             },
             {
               "models": 10,
-              "pts": 160
+              "pts": 150
             }
           ]
         },
@@ -2419,11 +2419,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 90
+              "pts": 85
             },
             {
               "models": 10,
-              "pts": 170
+              "pts": 160
             }
           ]
         }
@@ -3828,7 +3828,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 170
+              "pts": 155
             }
           ]
         }
@@ -4031,7 +4031,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 245
+              "pts": 225
             }
           ]
         }
@@ -5696,7 +5696,7 @@
           "options": [
             {
               "models": 10,
-              "pts": 115
+              "pts": 110
             }
           ]
         }
@@ -5953,7 +5953,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 75
+              "pts": 70
             }
           ]
         },
@@ -5962,7 +5962,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 85
+              "pts": 80
             }
           ]
         }
@@ -6096,7 +6096,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 65
+              "pts": 60
             }
           ]
         }
@@ -6409,7 +6409,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 105
+              "pts": 95
             }
           ]
         }
@@ -6976,11 +6976,11 @@
           "options": [
             {
               "models": 2,
-              "pts": 90
+              "pts": 80
             },
             {
               "models": 4,
-              "pts": 180
+              "pts": 160
             }
           ]
         }
@@ -7239,19 +7239,19 @@
           "options": [
             {
               "models": 5,
-              "pts": 85
+              "pts": 75
             },
             {
               "models": 6,
-              "pts": 100
+              "pts": 90
             },
             {
               "models": 11,
-              "pts": 190
+              "pts": 175
             },
             {
               "models": 12,
-              "pts": 205
+              "pts": 180
             }
           ]
         }
@@ -7441,7 +7441,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 115
+              "pts": 105
             }
           ]
         }
@@ -8303,7 +8303,7 @@
             },
             {
               "models": 10,
-              "pts": 140
+              "pts": 125
             }
           ]
         }
@@ -8905,7 +8905,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 75
+              "pts": 70
             },
             {
               "models": 10,

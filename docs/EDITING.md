@@ -6,6 +6,7 @@
 | อยากแก้อะไร | ไฟล์ |
 |---|---|
 | ค่าบนการ์ด (M/T/Sv/W, อาวุธ, แต้ม, keyword) | `data/overrides/<FACTION>.json` (ดู `data/overrides/README.md`) — อย่าแก้ `public/data/factions/*.json` ตรง ๆ เพราะถูกสร้างใหม่จาก Wahapedia |
+| **แต้ม (Munitorum Field Manual)**: ราคา unit, ราคาตัวที่ 3/4 ขึ้นไป, ราคา enhancement, DP และ Force Disposition ของ detachment, ราคา wargear | `data/points/mfm-YYYY-MM.txt` (ไฟล์ใหม่ต่อการอัปเดตแต่ละครั้ง อ่านเรียงชื่อไฟล์ ไฟล์หลังทับไฟล์ก่อน) รูปแบบอยู่หัว "points updates" ใน `scripts/build-data.mjs` แล้วรัน `npm run data` (ดึง Wahapedia: `node scripts/build-data.mjs --fetch`) unit ที่ MFM ตั้งราคาจะถูกใส่ในเกมแม้มาจาก Forge World |
 | wargear เริ่มต้นของ unit ใหม่ (ตาม meta ทัวร์นาเมนต์) | `data/wargear-meta.json` สร้างด้วย `npm run data:meta` (ดึงลิสต์ GT จาก listhammer.info, แคชใน `node_modules/.cache/listhammer`); โค้ดคือ `metaWargear` ใน `src/engine/army.ts` ตัวเลือกที่เสีย point ไม่ใส่ให้ |
 | **Space Marines (Codex 2026)** | `data/packs/SM.listforge-pack.json` (ไฟล์ ListForge) + `data/packs/SM.cards.txt` (การ์ด stratagem) — `npm run data` สร้าง SM จาก pack นี้แทน Wahapedia (ดู `scripts/pack.mjs`) |
 | **Adeptus Custodes (Codex 2026)** | `data/packs/AC.listforge-pack.json` — Martial Ka'tah (readied) อยู่ใน `data/detachment-rules.json` key `Martial Ka'tah` |

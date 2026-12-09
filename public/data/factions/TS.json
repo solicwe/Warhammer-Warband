@@ -2,7 +2,7 @@
   "id": "TS",
   "name": "Thousand Sons",
   "link": "https://wahapedia.ru/wh40k11ed/factions/thousand-sons",
-  "lastUpdate": "2026-11-23 01:43:36",
+  "lastUpdate": "2026-12-04 20:51:58",
   "armyRules": [
     {
       "name": "Cabal of Sorcerers",
@@ -17,8 +17,8 @@
     {
       "id": "000000983",
       "name": "Hexwarp Thrallband",
-      "dp": 3,
-      "forceDisposition": "Take and Hold, Reconnaissance",
+      "dp": 2,
+      "forceDisposition": "Take and Hold",
       "rules": [
         {
           "name": "Flow of Magic",
@@ -116,7 +116,7 @@
       "id": "000001061",
       "name": "Grand Coven",
       "dp": 3,
-      "forceDisposition": "Priority Assets, Disruption",
+      "forceDisposition": "Priority Assets, Purge the Foe",
       "rules": [
         {
           "name": "Kindred Sorcery",
@@ -127,7 +127,7 @@
         {
           "id": "000010193002",
           "name": "Lord of Forbidden Lore",
-          "pts": 20,
+          "pts": 15,
           "upgrade": false,
           "text": "THOUSAND SONS model only. Each time the bearer manifests a Ritual, while resolving that Ritual, add 6\" to its range."
         },
@@ -232,7 +232,7 @@
         {
           "id": "000010197003",
           "name": "Diabolic Savant",
-          "pts": 20,
+          "pts": 15,
           "upgrade": false,
           "text": "Thousand Sons Infantry model only. While the bearer is within 6\" of one or more friendly Scintillating Legions units, each time the bearer Channels the Warp, add 1 to the Psychic test result."
         },
@@ -409,8 +409,8 @@
     {
       "id": "000001064",
       "name": "Rubricae Phalanx",
-      "dp": 3,
-      "forceDisposition": "Priority Assets, Take and Hold",
+      "dp": 2,
+      "forceDisposition": "Take and Hold",
       "rules": [
         {
           "name": "All is Dust",
@@ -606,7 +606,7 @@
       "id": "000001170",
       "name": "Ritual of Regeneration",
       "dp": 1,
-      "forceDisposition": "Take and Hold",
+      "forceDisposition": "Priority Assets",
       "rules": [
         {
           "name": "Sorcerous Invigoration",
@@ -624,7 +624,7 @@
         {
           "id": "000010964003",
           "name": "Curse of Life",
-          "pts": 20,
+          "pts": 30,
           "upgrade": false,
           "text": "INFANTRY/MOUNTED THOUSAND SONS PSYKER model only. When this model heals as a result of the Sorcerous Invigoration detachment rule, you can add 3 to the number of wounds healed."
         }
@@ -942,7 +942,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 100
+              "pts": 95
             }
           ]
         },
@@ -951,7 +951,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 110
+              "pts": 105
             }
           ]
         }
@@ -1455,11 +1455,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 115
+              "pts": 105
             },
             {
               "models": 10,
-              "pts": 210
+              "pts": 190
             }
           ]
         },
@@ -1468,11 +1468,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 125
+              "pts": 115
             },
             {
               "models": 10,
-              "pts": 220
+              "pts": 200
             }
           ]
         }
@@ -1831,7 +1831,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 110
+              "pts": 100
             }
           ]
         }
@@ -2278,7 +2278,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 175
+              "pts": 160
             }
           ]
         }
@@ -2962,7 +2962,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 185
+              "pts": 175
             }
           ]
         },
@@ -2971,7 +2971,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 195
+              "pts": 185
             }
           ]
         }
@@ -3706,7 +3706,7 @@
         },
         {
           "name": "Hades lascannon",
-          "pts": 15
+          "pts": 10
         }
       ],
       "link": "https://wahapedia.ru/wh40k11ed/factions/thousand-sons/Defiler"
@@ -3895,7 +3895,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 455
+              "pts": 440
             }
           ]
         }
@@ -4045,7 +4045,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 105
+              "pts": 95
             }
           ]
         }
@@ -4689,7 +4689,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 200
+              "pts": 190
             },
             {
               "models": 10,
@@ -4702,7 +4702,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 240
+              "pts": 230
             },
             {
               "models": 10,
@@ -4763,7 +4763,7 @@
           "hellforged weapons"
         ]
       },
-      "loadoutText": "This model is equipped with: Dark Blessing; infernal cannon; heliforged weapons.",
+      "loadoutText": "This model is equipped with: Dark Blessing; infernal cannon; hellforged weapons.",
       "options": [],
       "wargearOptions": [],
       "weapons": [
@@ -4869,7 +4869,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 170
+              "pts": 185
             }
           ]
         }
@@ -5492,7 +5492,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 105
+              "pts": 100
             }
           ]
         }
@@ -5929,7 +5929,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 95
+              "pts": 85
             }
           ]
         }
@@ -5987,7 +5987,7 @@
           "hellforged weapons"
         ]
       },
-      "loadoutText": "This model is equipped with: Dark Blessing; infernal cannon; heliforged weapons.",
+      "loadoutText": "This model is equipped with: Dark Blessing; infernal cannon; hellforged weapons.",
       "options": [],
       "wargearOptions": [],
       "weapons": [
@@ -6089,16 +6089,16 @@
       "isSupport": false,
       "points": [
         {
-          "label": "YOUR 1ST UNIT COSTS",
+          "label": "YOUR 1ST TO 2ND UNITS COST",
           "options": [
             {
               "models": 1,
-              "pts": 170
+              "pts": 160
             }
           ]
         },
         {
-          "label": "YOUR 2ND+ UNIT COSTS",
+          "label": "YOUR 3RD + UNIT COSTS",
           "options": [
             {
               "models": 1,
@@ -6595,7 +6595,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 305
+              "pts": 285
             }
           ]
         }
@@ -6796,7 +6796,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 320
+              "pts": 310
             }
           ]
         },
@@ -6805,7 +6805,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 340
+              "pts": 330
             }
           ]
         }
@@ -7302,7 +7302,7 @@
           "options": [
             {
               "models": 10,
-              "pts": 115
+              "pts": 105
             }
           ]
         }

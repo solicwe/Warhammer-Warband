@@ -1,7 +1,7 @@
 {
  "source": "Wahapedia 40k 11th edition data export",
  "sourceUrl": "https://wahapedia.ru/wh40k11ed/",
- "lastUpdate": "2026-11-23 01:43:36",
+ "lastUpdate": "2026-12-04 20:51:58",
  "factions": [
   {
    "id": "AS",
@@ -14,7 +14,7 @@
    "id": "AC",
    "name": "Adeptus Custodes",
    "group": "Imperium",
-   "datasheets": 27,
+   "datasheets": 28,
    "detachments": 13
   },
   {
@@ -35,14 +35,14 @@
    "id": "AE",
    "name": "Aeldari",
    "group": "Xenos",
-   "datasheets": 74,
+   "datasheets": 76,
    "detachments": 15
   },
   {
    "id": "AM",
    "name": "Astra Militarum",
    "group": "Imperium",
-   "datasheets": 70,
+   "datasheets": 72,
    "detachments": 11
   },
   {
@@ -91,14 +91,14 @@
    "id": "GC",
    "name": "Genestealer Cults",
    "group": "Xenos",
-   "datasheets": 89,
+   "datasheets": 90,
    "detachments": 9
   },
   {
    "id": "GK",
    "name": "Grey Knights",
    "group": "Imperium",
-   "datasheets": 25,
+   "datasheets": 26,
    "detachments": 9
   },
   {
@@ -126,7 +126,7 @@
    "id": "NEC",
    "name": "Necrons",
    "group": "Xenos",
-   "datasheets": 51,
+   "datasheets": 52,
    "detachments": 12
   },
   {
@@ -160,7 +160,7 @@
    "id": "TAU",
    "name": "T’au Empire",
    "group": "Xenos",
-   "datasheets": 39,
+   "datasheets": 41,
    "detachments": 7
   },
   {
@@ -174,7 +174,7 @@
    "id": "TYR",
    "name": "Tyranids",
    "group": "Xenos",
-   "datasheets": 50,
+   "datasheets": 52,
    "detachments": 10
   },
   {

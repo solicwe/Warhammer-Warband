@@ -1,0 +1,465 @@
+# Munitorum Field Manual v1.7, 9 December 2026 (40k-rules.warhammer-community.com)
+# Every price, detachment cost, Force Disposition and wargear cost that differs from the game data after mfm-2026-11.
+# Allied copies (Chaos Space Marines units in a Chaos Daemons army, Astra Militarum units in Genestealer Cults ...) take
+# the price of their home page. Format: see scripts/build-data.mjs (points updates).
+
+# --- Adepta Sororitas (AS) ---
+AS | Castigator | =175/195
+AS | Celestian Insidiants | =115/125 | from:3
+AS | Dialogus | =30
+AS | Dogmata | =35
+AS | Dominion Squad | =100/110
+AS | Exorcist | =180/220
+AS | Imagifier | =45
+AS | Immolator | =110/125
+AS | Intranzia Fraye | =155
+AS | Mortifiers | 1=70,2=140
+AS | Morvenn Vahl | =245
+AS | Paragon Warsuits | =185/195
+AS | Paragon Warsuits | wg:Multi-melta=5
+AS | Repentia Squad | 5=70/80,10=150/160 | from:3
+AS | Saint Celestine | =125
+AS | Sororitas Rhino | =75/85
+AS | Triumph Of Saint Katherine | =260
+AS | enh:Symphonic Payload | =15
+
+# --- Adeptus Custodes (AC) ---
+AC | Allarus Custodians | !2=180/210,3=270/300 | comp:Allarus Custodian=2-3
+AC | Aquilon Terminators with Solarite Power Gauntlets | =270/300
+AC | Aquilon Terminators with Solarite Power Talons | =260/290
+AC | Blade Champion | =165/185
+AC | Contemptor-Galatus Dreadnought | =230/260
+AC | Coronus Grav-carrier | =210/230
+AC | Custodian Guard Sodality | =230/260 | from:4
+AC | Custodian Wardens | !2=190/220,3=285/315 | from:3;comp:Custodian Warden=2-3
+AC | Gyrfalcon Jetbike Sodality | =250/280 | from:3
+AC | Pallas Grav-attack | =125/135 | from:3
+AC | Sentinel Guard Sodality | =230/260 | from:4
+AC | Shield-Captain | wg:Praesidium Shield=35
+AC | Shield-Captain in Allarus Terminator Armour | =175/195
+AC | Telemon Heavy Dreadnought | =290/320 | from:3
+AC | Trajann Valoris | =280
+AC | Venatari with Kinetic Destroyers | =230/255
+AC | Vertus Praetors | 2=220/240,3=330/350 | from:3
+AC | enh:Superior Creation | =35
+AC | det:Guardians of the Throne | 3DP | Priority Assets, Purge the Foe
+AC | enh:Augury Uplink | =40
+
+# --- Adeptus Mechanicus (AdM) ---
+AdM | Belisarius Cawl | =245
+AdM | Corpuscarii Electro-priests | 5=50,10=100
+AdM | Fulgurite Electro-priests | 5=55,10=110
+AdM | Hastarii Exterminators | =90/105
+AdM | Ironstrider Ballistarii | 1=85/100,2=170/185,3=265/280
+AdM | Ironstrider Ballistarii | wg:Twin cognis lascannon=5
+AdM | Kastelan Robots | 2=150/180,4=320/350
+AdM | Kataphron Breachers | 3=130,6=260
+AdM | Onager Dunecrawler | =160
+AdM | Skitarii Marshal | =30
+AdM | Skitarii Vanguard | =80
+AdM | Skorpius Disintegrator | =170
+AdM | Sydonian Dragoons With Radium Jezzails | 1=50,2=90,3=130
+AdM | Tech-priest Enginseer | =65
+AdM | Thulia Ghuld | =205
+AdM | enh:Necromechanic | =40
+
+# --- Aeldari (AE) ---
+AE | Asurmen | =125
+AE | Corsair Skyreavers | 5=70,10=140
+AE | Corsair Voidscarred | 5=70,10=125
+AE | Crimson Hunter | =145
+AE | Eldrad Ulthran | =110
+AE | Fire Prism | =140/150 | from:3
+AE | Hemlock Wraithfighter | =140
+AE | Maugan Ra | =90
+AE | Night Spinner | =155/185
+AE | Shroud Runners | 3=85,6=165
+AE | Striking Scorpions | 5=70,10=130
+AE | Swooping Hawks | 5=90/105,10=190/205
+AE | Warp Spiders | 5=100/120,10=190/210
+AE | Death Jester | =60
+AE | Skyweavers | 2=80,4=160
+AE | Solitaire | =95
+AE | Troupe | 5=75,6=90,11=175,12=180
+AE | Voidweaver | =105
+
+# --- Astra Militarum (AM) ---
+AM | Cadian Shock Troops | 10=65,20=130
+AM | Catachan Jungle Fighters | 10=65,20=120
+AM | Commissar Yarrick | =130
+AM | Death Korps Of Krieg | 10=65,20=130
+AM | Hellhound | =105/115
+AM | Hippogriff AFV | 1=70,2=130
+AM | Leman Russ Commander | =180/195
+AM | Militarum Tempestus Command Squad | =90/110
+AM | Rogal Dorn Battle Tank | =245/260
+AM | Rogal Dorn Commander | =275/290
+AM | Tempestus Scions | 5=70,10=150 | from:0
+AM | Ursula Creed | =70
+AM | det:Grizzled Company | 3DP | Take and Hold, Purge the Foe
+
+# --- Chaos Daemons (CD) ---
+CD | Bloodletters | =100
+CD | Bloodmaster | =55
+CD | Bloodthirster | =310/325
+CD | Blue Horrors | =115
+CD | Burning Chariot | =105
+CD | Contorted Epitome | =100/110
+CD | Daemonettes | =90
+CD | Daemon Prince of Chaos | =190
+CD | Daemon Prince Of Chaos With Wings | =175
+CD | Fiends | 3=90/115,6=180/205
+CD | Great Unclean One | =255/270
+CD | Kairos Fateweaver | =285
+CD | Lord of Change | =310/330
+CD | Nurglings | 3=40,6=90
+CD | Plaguebearers | =105
+CD | Plague Drones | 3=100,6=200
+CD | Rotigus | =270
+CD | The Changeling | =95
+CD | The Masque Of Slaanesh | =85
+CD | Chaos Lord with Jump Pack | =75
+CD | Chaos Terminator Squad | 5=185/225,10=390/430
+CD | Chosen | 5=130/140,10=260/270
+CD | Havocs | =125/135
+CD | Legionaries | 5=85,10=165
+CD | Possessed | 5=120/140,10=260/280
+CD | Raptors | 5=105/115,10=210/220
+CD | Warp Talons | 5=115/125,10=290/300
+
+# --- Chaos Knights (QT) ---
+QT | Knight Tyrant | =400/420
+QT | enh:Blasphemous Engine | =25
+QT | enh:Blade of Celerity | =25
+QT | enh:Blessing of the Dark Master | =30
+QT | enh:Malevolent Heraldry | =20
+
+# --- Chaos Space Marines (CSM) ---
+CSM | Chaos Bikers | 3=75,6=150
+CSM | Chaos Lord with Jump Pack | =75
+CSM | Chaos Predator Annihilator | =130/140
+CSM | Chaos Predator Destructor | =135/145
+CSM | Chaos Rhino | =75/85
+CSM | Chaos Terminator Squad | 5=185/225,10=390/430
+CSM | Chaos Vindicator | =170/180
+CSM | Chosen | 5=130/140,10=260/270
+CSM | Cypher | =90
+CSM | Defiler | wg:Hades lascannon=10
+CSM | Haarken Worldclaimer | =85
+CSM | Havocs | =125/135
+CSM | Heldrake | =155
+CSM | Legionaries | 5=85,10=165
+CSM | Master Of Executions | =65
+CSM | Masters of the Maelstrom | =140
+CSM | Obliterators | =150/160
+CSM | Possessed | 5=120/140,10=260/280
+CSM | Raptors | 5=105/115,10=210/220
+CSM | Red Corsairs Raiders | 5=110/120,10=200/210
+CSM | Warp Talons | 5=115/125,10=290/300
+CSM | det:Creations of Bile | 2DP | Purge the Foe
+CSM | det:Huron’s Marauders | 2DP | Purge the Foe
+CSM | det:Nightmare Hunt | 2DP | Reconnaissance
+CSM | det:Renegade Raiders | 2DP | Reconnaissance
+CSM | det:Warpstrike Champions | 2DP | Purge the Foe
+CSM | Khorne Berzerkers | 10=180,20=340
+CSM | Rubric Marines | 5=105/115,10=190/200
+CSM | Plague Marines | 5=100,7=125,10=190
+CSM | Noise Marines | =150/165
+
+# --- Death Guard (DG) ---
+DG | Blightlord Terminators | 3=115/145,5=185/215,10=390/420
+DG | Chaos Rhino | =85/95
+DG | Daemon Prince of Nurgle | =170
+DG | Defiler | wg:Hades lascannon=10
+DG | Malignant Plaguecaster | =75/85 | from:3
+DG | Mortarion | =390
+DG | Plague Marines | 5=100,7=125,10=190
+DG | Poxwalkers | 10=65,20=140
+DG | Typhus | =105
+DG | Great Unclean One | =255/270
+DG | Nurglings | 3=40,6=90
+DG | Plaguebearers | =105
+DG | Plague Drones | 3=100,6=200
+DG | Rotigus | =270
+DG | enh:Cornucophagus | =20
+DG | enh:Host of the Hybridised Pox | =25
+DG | enh:Rejuvenating Swarm | =30
+DG | Myphitic Blight-hauler | 1=105/115,2=190/200 | from:3
+
+# --- Drukhari (DRU) ---
+DRU | Drazhar | =80
+DRU | Hand of the Archon | =110
+DRU | Kabalite Warriors | =100
+DRU | Mandrakes | 5=75/85,10=150/160
+DRU | Razorwing Jetfighter | =155
+DRU | Scourges with Shardcarbines | =70/80
+DRU | Voidraven Bomber | =225
+DRU | det:Reaper’s Wager | 2DP | Priority Assets
+DRU | Death Jester | =60
+DRU | Solitaire | =95
+DRU | Skyweavers | 2=80,4=160
+DRU | Troupe | 5=75,6=90,11=175,12=180
+DRU | Voidweaver | =105
+DRU | Corsair Voidscarred | 5=70,10=125
+DRU | Corsair Skyreavers | 5=70,10=140
+
+# --- Emperor's Children (EC) ---
+EC | Chaos Rhino | =75/85
+EC | Daemon Prince of Slaanesh | =165/180
+EC | Daemon Prince of Slaanesh with Wings | =190/210
+EC | Defiler | wg:Hades lascannon=10
+EC | Fulgrim | =315
+EC | Heldrake | =155
+EC | Infractors | 5=90,10=175
+EC | Noise Marines | =150/165
+EC | Daemonettes | =90
+EC | Fiends | 3=90,6=180
+
+# --- Genestealer Cults (GC) ---
+GC | Aberrants | 5=150/160,10=300/310
+GC | Abominant | =95/105
+GC | Atalan Jackals | 5=85/95,10=150/160
+GC | Patriarch | =85
+GC | Primus | =75
+GC | Purestrain Genestealers | 5=80/90,10=150/160
+GC | Leman Russ Commander | =180/195
+GC | Rogal Dorn Commander | =275/290
+GC | Cadian Shock Troops | 10=65,20=130
+GC | Catachan Jungle Fighters | 10=65,20=120
+GC | Death Korps Of Krieg | 10=65,20=130
+GC | Hellhound | =105/115
+GC | Rogal Dorn Battle Tank | =245/260
+GC | Hippogriff AFV | 1=70,2=130
+
+# --- Grey Knights (GK) ---
+GK | Brotherhood Chaplain | =60
+GK | Brotherhood Librarian | =85/95
+GK | Grand Master Voldus | =120
+GK | Nemesis Dreadknight | =195/210
+GK | Paladin Squad | 4=185/225,5=230/270,8=370/410,10=460/500
+GK | Razorback | =80/90
+GK | Rhino | =75/85
+
+# --- Imperial Agents (AoI) ---
+AoI | Callidus Assassin | =90
+AoI | Culexus Assassin | =75
+AoI | Eversor Assassin | =90
+AoI | Exaction Squad | =80
+AoI | Grey Knights Terminator Squad | =175
+AoI | Imperial Navy Breachers | =80
+AoI | Inquisitor | =55
+AoI | Inquisitor Coteaz | =75
+AoI | Inquisitor Draxus | =75
+AoI | Inquisitorial Agents | 6=50,12=100
+AoI | Navigator | =60
+AoI | Rogue Trader Entourage | =75
+AoI | Sisters of Battle Immolator | =100/110
+AoI | Sisters of Battle Squad | =90
+AoI | Subductor Squad | =85
+AoI | Vigilant Squad | =75
+AoI | Vindicare Assassin | =100
+AoI | Voidsmen-at-arms | =50
+
+# --- Imperial Knights (QI) ---
+QI | Knight Castellan | =435/460
+QI | Knight Valiant | =400/415
+QI | det:Questoris Companions | 2DP | Take and Hold
+QI | Skitarii Marshal | =30
+QI | Skitarii Vanguard | =80
+
+# --- Leagues of Votann (LoV) ---
+LoV | Kâhl | =75
+LoV | Ûthar the Destined | =80
+LoV | enh:Graviton Vault | =10
+LoV | enh:Mantle of Elders | =15
+LoV | enh:Writ of Acquisition | =20
+
+# --- Necrons (NEC) ---
+NEC | Canoptek Doomstalker | =125
+NEC | Canoptek Spyders | 1=60,2=100
+NEC | Chronomancer | =60/70
+NEC | Geomancer | =65
+NEC | Hexmark Destroyer | =65
+NEC | Immortals | 5=65,10=120
+NEC | Necron Warriors | 10=80,20=180
+
+# --- Orks (ORK) ---
+ORK | Bannernob | =25
+ORK | Battlewagon | =170/190
+ORK | Big Mek Dakkarig | =165/190
+ORK | Breaka Boyz | =110/120
+ORK | Gorkanaut | =305/335
+ORK | Gretchin | 10=45,20=90
+ORK | Killa Kans | 3=130/170,6=285/325
+ORK | Kill Rig | =185/205
+ORK | Kommandos | =115
+ORK | Mek | =65
+ORK | Morkanaut | =325/355
+ORK | Nazdreg | =175
+ORK | Nobz | 5=110/130,10=220/240
+ORK | Squighog Boyz | 4=120/150,8=240/270
+ORK | Stormboyz | 5=65,10=130
+ORK | Tankbustas | =170/180
+ORK | Trukk | =70/80
+ORK | enh:Targetin' Gizmos | =35
+ORK | enh:Kaptin's Hat | =35
+
+# --- Space Marines (all Chapters) (SM) ---
+SM | Castellan | =65
+SM | Chaplain Grimaldus | =110
+SM | Gladiator Lancer | =165/185
+SM | Gladiator Lancer | wg:Multi-melta=10
+SM | Gladiator Reaper | wg:Multi-melta=10
+SM | Gladiator Valiant | =145/165
+SM | Gladiator Valiant | wg:Multi-melta=10
+SM | High Marshal Helbrecht | =115
+SM | Impulsor | =90/100
+SM | Impulsor | wg:Bellicatus Missile Array=5
+SM | Impulsor | wg:Multi-melta=10
+SM | Repulsor | =200/220
+SM | Repulsor | wg:Multi-melta=10
+SM | Repulsor Executioner | =270/290
+SM | Repulsor Executioner | wg:Multi-melta=10
+SM | Sword Brethren Squad | 4=105/125,5=130/150,9=235/255,10=260/280
+SM | Aggressor Squad | 3=95,6=190
+SM | Ancient In Terminator Armour | =95
+SM | Assault Intercessor Squad | 5=80,10=160
+SM | Assault Intercessors With Jump Packs | 5=90/100,10=180/190
+SM | Bladeguard Veteran Squad | 3=95/115,6=190/210
+SM | Chaplain On Bike | =85/95 | from:3
+SM | Company Heroes | =135/155 | from:2
+SM | Eliminator Squad | =85/95 | from:3
+SM | Eliminator Squad | wg:Las Fusil=5
+SM | Eradicator Squad with Melta Rifles | 3=110/130,6=200/220
+SM | Incursor Squad | 5=95/105,10=170/180
+SM | Intercessor Squad | 5=80,10=150
+SM | Invictor Tactical Warsuit | =145/160
+SM | Land Raider Crusader | =220/240
+SM | Land Raider Redeemer | =260/280
+SM | Land Speeder | =115/125 | from:3
+SM | Outrider Squad | 3=90,6=180
+SM | Redemptor Dreadnought | =180/200
+SM | Rhino | =75/85
+SM | Storm Speeder Hammerstrike | =140/155
+SM | Storm Speeder Thunderstrike | =155/170
+SM | Terminator Assault Squad | 5=170/210,10=360/400
+SM | Terminator Assault Squad | wg:Storm Shield=10
+SM | Terminator Squad | 5=190/230,10=400/440
+SM | Terminator Squad | wg:Chainfist=5
+SM | Vanguard Veteran Squad With Jump Packs | 5=100/120,10=210/230
+SM | enh:Furious Assault | =15
+SM | enh:Imperium's Sword | =30
+SM | det:Gladius Task Force | 3DP | Take and Hold, Priority Assets
+SM | Baal Predator | =145/160
+SM | Chief Librarian Mephiston | =160
+SM | Commander Dante | =130
+SM | Death Company Marines With Jump Packs | 5=120/150,10=240/270
+SM | Sanguinary Guard | 3=135/155,6=290/310
+SM | The Sanguinor | =110
+SM | Librarian In Phobos Armour | =85/95 | from:3
+SM | det:Angelic Inheritors | 3DP | Priority Assets, Purge the Foe
+SM | Deathwing Terminator Squad | 5=190/230,10=400/440
+SM | Deathwing Terminator Squad | wg:Chainfist=5
+SM | Land Speeder Vengeance | =160/175
+SM | Lion El’jonson | =385
+SM | Nephilim Jetfighter | =210
+SM | Ravenwing Command Squad | =135/155 | from:2
+SM | Ravenwing Darkshroud | =110
+SM | Deathwatch Terminator Squad | 5=190/230,10=400/440
+SM | Deathwatch Terminator Squad | wg:Storm Shield=10
+SM | Deathwatch Terminator Squad | wg:Chainfist=5
+SM | Deathwatch Terminator Squad | wg:Plasma cannon=10
+SM | det:Black Spear Task Force | 3DP | Priority Assets, Purge the Foe
+SM | Caanok Var | =110
+SM | Iron Father Feirros | =105
+SM | Marneus Calgar | =200
+SM | Roboute Guilliman | =430
+SM | Wardens of Ultramar | =135
+SM | det:Blade of Ultramar | 3DP | Take and Hold, Priority Assets
+SM | Logan Grimnar | =170
+SM | Thunderwolf Cavalry | 3=115/145,6=240/270
+SM | Thunderwolf Cavalry | wg:Storm Shield=10
+SM | Venerable Dreadnought | =140/150
+SM | Wolf Guard Terminators | 5=180/220,10=385/425
+SM | Wolf Guard Terminators | wg:Storm Shield=10
+SM | Wulfen with Storm Shields | 5=130/160,10=275/305
+SM | enh:Wolf-Touched | =25
+SM | Black Templars Impulsor | =90/100
+SM | Black Templars Impulsor | wg:Bellicatus Missile Array=5
+SM | Black Templars Repulsor | =200/220
+SM | Black Templars Repulsor Executioner | =270/290
+
+# --- T'au Empire (TAU) ---
+TAU | Cadre Fireblade | =40
+TAU | Ethereal | =40
+TAU | Riptide Battlesuit | =180/210
+TAU | Stormsurge | =360/385
+TAU | Strike Team | =65
+TAU | The Twin Lance | =250
+TAU | Tidewall Shieldline | 1=85
+
+# --- Thousand Sons (TS) ---
+TS | Ahriman | =95
+TS | Chaos Vindicator | =175/185
+TS | Daemon Prince of Tzeentch | =185
+TS | Daemon Prince of Tzeentch with Wings | =160/180 | from:3
+TS | Defiler | wg:Hades lascannon=10
+TS | Exalted Sorcerer on Disc of Tzeentch | =85
+TS | Helbrute | =100
+TS | Heldrake | =160
+TS | Infernal Master | =100
+TS | Magnus The Red | =440
+TS | Rubric Marines | 5=105/115,10=190/200
+TS | Scarab Occult Terminators | 5=190/230,10=425/465
+TS | Sorcerer | =95/105
+TS | Kairos Fateweaver | =285
+TS | Lord of Change | =310/330
+TS | Pink Horrors | =105
+TS | enh:Diabolic Savant | =15
+TS | det:Grand Coven | 3DP | Priority Assets, Purge the Foe
+TS | enh:Lord of Forbidden Lore | =15
+TS | det:Hexwarp Thrallband | 2DP | Take and Hold
+TS | det:Ritual of Regeneration | 1DP | Priority Assets
+TS | enh:Curse of Life | =30
+TS | det:Rubricae Phalanx | 2DP | Take and Hold
+
+# --- Tyranids (TYR) ---
+TYR | Broodlord | =85
+TYR | Carnifexes | wg:Heavy Venom Cannon=5
+TYR | Exocrine | =145/155
+TYR | Genestealers | 5=80/90,10=150/160
+TYR | Harpy | =175
+TYR | Hive Tyrant | wg:Heavy Venom Cannon=10
+TYR | Neurogaunts | 11=45,22=90
+TYR | Norn Assimilator | =250/290
+TYR | Norn Emissary | =250/280
+TYR | Old One Eye | =140
+TYR | Venomthropes | 3=85,6=140
+TYR | det:Unending Swarm | 1DP | Take and Hold
+
+# --- World Eaters (WE) ---
+WE | Angron | =350
+WE | Chaos Rhino | =80/90
+WE | Daemon Prince of Khorne | =180
+WE | Defiler | wg:Hades lascannon=10
+WE | Exalted Eightbound | 3=135/150,6=270/285
+WE | Forgefiend | =150/165
+WE | Heldrake | =155
+WE | Khorne Berzerkers | 10=180,20=340
+WE | Lord on Juggernaut | =105
+WE | Bloodthirster | =310/325
+# --- Forge World units the Munitorum Field Manual now prices (a priced unit is in the game) ---
+# Not added: Ares Gunship (AC), Tiger Shark and AX-1-0 Tiger Shark (TAU), priced 580/610, 395/445, 315/375: Wahapedia has
+# no M for them ("-"), and a unit that cannot move is not added until the number is checked.
+AC | Orion Assault Dropship | =690/740 | from:2
+AE | Phantom Titan | =2100
+AE | Revenant Titan | =1100
+AM | Avenger Strike Fighter | =130
+AM | Cyclops Demolition Vehicle | =40/45 | from:3
+GC | Cyclops Demolition Vehicle | =40/45 | from:3
+GK | Grey Knights Thunderhawk Gunship | =805/855 | from:2
+NEC | Seraptek Heavy Construct | =540/570 | from:2
+TAU | Manta | =2100
+TAU | Ta’unar Supremacy Armour | =790/890 | from:2
+TYR | Harridan | =610/660 | from:2
+TYR | Hierophant | =810/910 | from:2

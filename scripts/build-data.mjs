@@ -322,6 +322,9 @@ function deepMerge(target, patch) {
 // ---------- points updates (Munitorum Field Manual), data/points/*.txt ----------
 // "FACTION | Datasheet | 5=115/125,10=210/220" — models=cost on the first price tier / the later tier ("YOUR 3RD + UNIT
 // COSTS"); "t2:" only the later tier; "=95" or "=95/105" for a unit with one size; "enh:Name" for an enhancement.
+// A fourth column: "from:4" the later price starts at the 4th copy ("from:0" one price for every copy); "comp:…".
+// "FACTION | det:Detachment | 2DP | Purge the Foe, Take and Hold": a detachment's cost and Force Dispositions.
+// "FACTION | Datasheet | wg:Multi-melta=10": the points of a costed piece of wargear (added if new).
 const normName = (s) => s.toLowerCase().replace(/[’'`]/g, '').replace(/[^a-z0-9]+/g, '');
 const POINTS_DIR = path.join(path.dirname(OVERRIDES), 'points');
 const pointsLines = fs.existsSync(POINTS_DIR)
@@ -338,6 +341,13 @@ function applyPointsUpdates(faction, fid) {
     const m0 = /^t([12]):/.exec(spec);
     if (m0) { only = Number(m0[1]); spec = spec.slice(m0[0].length); }
     const vals = (v) => v.split('/').map((x) => (x.trim() === '' ? undefined : Number(x)));
+    if (name.startsWith('det:')) {
+      const D = faction.detachments.find((x) => normName(x.name) === normName(name.slice(4)));
+      if (!D) { pointsMisses.push(`${fid} ${name}: no such detachment`); continue; }
+      D.dp = Number(spec.replace(/DP$/i, ''));
+      if (extra) D.forceDisposition = extra;
+      continue;
+    }
     if (name.startsWith('enh:')) {
       const e = faction.detachments.flatMap((d) => d.enhancements).filter((x) => normName(x.name) === normName(name.slice(4)));
       if (!e.length) pointsMisses.push(`${fid} ${name}`);
@@ -346,6 +356,26 @@ function applyPointsUpdates(faction, fid) {
     }
     const d = faction.datasheets.find((x) => normName(x.name) === normName(name));
     if (!d || !d.points?.length) { pointsMisses.push(`${fid} ${name}: no such datasheet`); continue; }
+    if (spec.startsWith('wg:')) {
+      const [wn, wp] = spec.slice(3).split('=');
+      d.wargearCosts ??= [];
+      const c = d.wargearCosts.find((x) => normName(x.name) === normName(wn));
+      if (c) c.pts = Number(wp); else d.wargearCosts.push({ name: wn.trim(), pts: Number(wp) });
+      continue;
+    }
+    // "from:4": the later price tier starts at the 4th copy; "from:0": one price for every copy
+    const fm = /(?:^|;)\s*from:(\d+)/.exec(extra ?? '');
+    const ord = (n) => `${n}${n % 10 === 1 && n !== 11 ? 'ST' : n % 10 === 2 && n !== 12 ? 'ND' : n % 10 === 3 && n !== 13 ? 'RD' : 'TH'}`;
+    if (fm) {
+      const n = Number(fm[1]);
+      if (n === 0) { d.points = d.points.slice(0, 1); d.points[0].label = 'YOUR UNIT COSTS'; delete d.dupTax; }
+      else if (d.dupTax) d.dupTax = { ...d.dupTax, from: n };
+      else {
+        if (!d.points[1]) d.points[1] = { label: '', options: d.points[0].options.map((o) => ({ ...o })) };
+        d.points[0].label = n === 2 ? 'YOUR 1ST UNIT COSTS' : `YOUR 1ST TO ${ord(n - 1)} UNITS COST`;
+        d.points[1].label = `YOUR ${ord(n)} + UNIT COSTS`;
+      }
+    }
     const pairs = spec.startsWith('=') ? [[null, vals(spec.slice(1))]] : spec.split(',').map((x) => { const [m, v] = x.split('='); return [Number(m), vals(v)]; });
     // "!4=180/190,5=225/235": the unit now comes in these sizes (the later tier stays a flat extra on a pack's unit)
     if (replaceSizes) {
@@ -355,7 +385,7 @@ function applyPointsUpdates(faction, fid) {
       if (!d.dupTax && pairs.some(([, v]) => v[1] !== undefined)) d.points.push({ label: 'YOUR 3RD + UNIT COSTS', options: pairs.filter(([m, v]) => m !== null && v[1] !== undefined).map(([m, v]) => ({ models: m, pts: v[1] })) });
     }
     // "comp:Custodian Guard=4-5": how many of that model the unit has
-    const cm = /^comp:(.+)=(\d+)-(\d+)$/.exec(extra ?? '');
+    const cm = /(?:^|;)\s*comp:(.+)=(\d+)-(\d+)\s*$/.exec(extra ?? '');
     if (cm) {
       const c = d.composition.find((x) => normName(x.name ?? '') === normName(cm[1]));
       if (c) { c.min = +cm[2]; c.max = +cm[3]; c.text = `${c.min}-${c.max} ${c.name}`; } else pointsMisses.push(`${fid} ${name}: no model ${cm[1]}`);

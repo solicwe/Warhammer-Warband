@@ -2,7 +2,7 @@
   "id": "CD",
   "name": "Chaos Daemons",
   "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-daemons",
-  "lastUpdate": "2026-11-23 01:43:36",
+  "lastUpdate": "2026-12-04 20:51:58",
   "armyRules": [
     {
       "name": "The Shadow of Chaos",
@@ -1609,7 +1609,7 @@
           "options": [
             {
               "models": 10,
-              "pts": 110
+              "pts": 100
             }
           ]
         }
@@ -2089,7 +2089,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 305
+              "pts": 285
             }
           ]
         }
@@ -2243,7 +2243,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 105
+              "pts": 95
             }
           ]
         }
@@ -2562,7 +2562,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 320
+              "pts": 310
             }
           ]
         },
@@ -2571,7 +2571,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 340
+              "pts": 330
             }
           ]
         }
@@ -3116,7 +3116,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 115
+              "pts": 105
             }
           ]
         }
@@ -3477,7 +3477,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 265
+              "pts": 255
             }
           ]
         },
@@ -3486,7 +3486,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 280
+              "pts": 270
             }
           ]
         }
@@ -3637,7 +3637,7 @@
           "options": [
             {
               "models": 10,
-              "pts": 115
+              "pts": 105
             }
           ]
         }
@@ -3745,7 +3745,7 @@
           "options": [
             {
               "models": 3,
-              "pts": 45
+              "pts": 40
             },
             {
               "models": 6,
@@ -4056,11 +4056,11 @@
           "options": [
             {
               "models": 3,
-              "pts": 110
+              "pts": 100
             },
             {
               "models": 6,
-              "pts": 220
+              "pts": 200
             }
           ]
         }
@@ -4179,7 +4179,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 95
+              "pts": 85
             }
           ]
         }
@@ -4696,7 +4696,7 @@
           "options": [
             {
               "models": 10,
-              "pts": 100
+              "pts": 90
             }
           ]
         }
@@ -4808,7 +4808,7 @@
             },
             {
               "models": 6,
-              "pts": 190
+              "pts": 180
             }
           ]
         },
@@ -4821,7 +4821,7 @@
             },
             {
               "models": 6,
-              "pts": 215
+              "pts": 205
             }
           ]
         }
@@ -5517,7 +5517,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 165
+              "pts": 190
             }
           ]
         }
@@ -5891,7 +5891,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 65
+              "pts": 55
             }
           ]
         }
@@ -6655,7 +6655,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 280
+              "pts": 270
             }
           ]
         }
@@ -7679,7 +7679,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 115
+              "pts": 100
             }
           ]
         },
@@ -7688,7 +7688,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 125
+              "pts": 110
             }
           ]
         }
@@ -8292,7 +8292,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 320
+              "pts": 310
             }
           ]
         },
@@ -8301,7 +8301,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 335
+              "pts": 325
             }
           ]
         }
@@ -8475,7 +8475,7 @@
           "options": [
             {
               "models": 10,
-              "pts": 125
+              "pts": 115
             }
           ]
         }
@@ -8897,7 +8897,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 190
+              "pts": 175
             }
           ]
         }
@@ -9724,7 +9724,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 85
+              "pts": 75
             }
           ]
         }
@@ -10057,7 +10057,7 @@
             },
             {
               "models": 10,
-              "pts": 370
+              "pts": 390
             }
           ]
         },
@@ -10066,11 +10066,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 215
+              "pts": 225
             },
             {
               "models": 10,
-              "pts": 400
+              "pts": 430
             }
           ]
         }
@@ -10388,11 +10388,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 140
+              "pts": 130
             },
             {
               "models": 10,
-              "pts": 280
+              "pts": 260
             }
           ]
         },
@@ -10401,11 +10401,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 150
+              "pts": 140
             },
             {
               "models": 10,
-              "pts": 290
+              "pts": 270
             }
           ]
         }
@@ -12810,7 +12810,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 135
+              "pts": 125
             }
           ]
         },
@@ -12819,7 +12819,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 145
+              "pts": 135
             }
           ]
         }
@@ -13389,11 +13389,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 95
+              "pts": 85
             },
             {
               "models": 10,
-              "pts": 180
+              "pts": 165
             }
           ]
         }
@@ -13726,7 +13726,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 130
+              "pts": 120
             },
             {
               "models": 10,
@@ -13739,7 +13739,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 150
+              "pts": 140
             },
             {
               "models": 10,
@@ -14200,11 +14200,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 115
+              "pts": 105
             },
             {
               "models": 10,
-              "pts": 225
+              "pts": 210
             }
           ]
         },
@@ -14213,11 +14213,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 125
+              "pts": 115
             },
             {
               "models": 10,
-              "pts": 235
+              "pts": 220
             }
           ]
         }
@@ -14841,7 +14841,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 130
+              "pts": 115
             },
             {
               "models": 10,
@@ -14854,7 +14854,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 140
+              "pts": 125
             },
             {
               "models": 10,

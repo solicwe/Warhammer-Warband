@@ -30,7 +30,7 @@
       "id": "d-guardians-of-the-throne",
       "name": "Guardians of the Throne",
       "dp": 3,
-      "forceDisposition": "Priority Assets",
+      "forceDisposition": "Priority Assets, Purge the Foe",
       "forceDispositions": [
         "Priority Assets",
         "Purge the Foe"
@@ -517,7 +517,7 @@
         {
           "id": "e-superior-creation",
           "name": "Superior Creation",
-          "pts": 30,
+          "pts": 35,
           "upgrade": false,
           "text": "ADEPTUS CUSTODES INFANTRY model only. At the end of a phase in which this model is destroyed, roll one D6:\n- On a 2+, set this model back up on the battlefield as close as possible to where it was destroyed, unengaged, with 3 wounds remaining."
         }
@@ -679,7 +679,7 @@
         {
           "id": "e-augury-uplink",
           "name": "Augury Uplink",
-          "pts": 30,
+          "pts": 40,
           "upgrade": true,
           "text": "(One per army) ADEPTUS CUSTODES DREADNOUGHT model only. This model has Feel No Pain 5+."
         }
@@ -983,7 +983,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 265
+              "pts": 280
             }
           ]
         }
@@ -1235,6 +1235,10 @@
         {
           "name": "Eternity-pattern Paragon Blade",
           "pts": 25
+        },
+        {
+          "name": "Praesidium Shield",
+          "pts": 35
         }
       ],
       "maxPerArmy": 3,
@@ -1421,7 +1425,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 185
+              "pts": 175
             }
           ]
         }
@@ -1758,7 +1762,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 175
+              "pts": 165
             }
           ]
         }
@@ -1897,7 +1901,7 @@
           "options": [
             {
               "models": 3,
-              "pts": 240
+              "pts": 230
             }
           ]
         }
@@ -1919,7 +1923,7 @@
       "maxPerArmy": 3,
       "dupTax": {
         "pts": 30,
-        "from": 3
+        "from": 4
       },
       "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Sentinel-Guard-Sodality",
       "wargearCosts": [],
@@ -2045,7 +2049,7 @@
           "options": [
             {
               "models": 3,
-              "pts": 240
+              "pts": 230
             }
           ]
         }
@@ -2067,7 +2071,7 @@
       "maxPerArmy": 6,
       "dupTax": {
         "pts": 30,
-        "from": 3
+        "from": 4
       },
       "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Custodian-Guard-Sodality",
       "wargearCosts": [],
@@ -2121,9 +2125,9 @@
       "composition": [
         {
           "name": "Custodian Warden",
-          "min": 4,
-          "max": 5,
-          "text": "4-5 Custodian Warden"
+          "min": 2,
+          "max": 3,
+          "text": "2-3 Custodian Warden"
         },
         {
           "name": "Custodian Warden with Vexilla",
@@ -2245,12 +2249,12 @@
           "label": "",
           "options": [
             {
-              "models": 4,
-              "pts": 210
+              "models": 2,
+              "pts": 190
             },
             {
-              "models": 5,
-              "pts": 260
+              "models": 3,
+              "pts": 285
             }
           ]
         }
@@ -2285,8 +2289,8 @@
       ],
       "maxPerArmy": 3,
       "dupTax": {
-        "pts": 20,
-        "from": 2
+        "pts": 30,
+        "from": 3
       },
       "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Custodian-Wardens"
     },
@@ -2339,8 +2343,8 @@
         {
           "name": "Allarus Custodian",
           "min": 2,
-          "max": 6,
-          "text": "2-6 Allarus Custodian"
+          "max": 3,
+          "text": "2-3 Allarus Custodian"
         },
         {
           "name": "Allarus Custodian with Vexilla",
@@ -2488,14 +2492,6 @@
             {
               "models": 3,
               "pts": 270
-            },
-            {
-              "models": 5,
-              "pts": 300
-            },
-            {
-              "models": 6,
-              "pts": 360
             }
           ]
         }
@@ -2643,7 +2639,7 @@
           "options": [
             {
               "models": 3,
-              "pts": 285
+              "pts": 270
             }
           ]
         }
@@ -2788,7 +2784,7 @@
           "options": [
             {
               "models": 3,
-              "pts": 275
+              "pts": 260
             }
           ]
         }
@@ -2941,7 +2937,7 @@
           "options": [
             {
               "models": 3,
-              "pts": 255
+              "pts": 230
             }
           ]
         }
@@ -3311,7 +3307,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 280
+              "pts": 290
             }
           ]
         }
@@ -3348,7 +3344,7 @@
       "maxPerArmy": 3,
       "dupTax": {
         "pts": 30,
-        "from": 2
+        "from": 3
       },
       "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Telemon-Heavy-Dreadnought"
     },
@@ -3467,7 +3463,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 220
+              "pts": 230
             }
           ]
         }
@@ -3886,7 +3882,7 @@
       "maxPerArmy": 3,
       "dupTax": {
         "pts": 20,
-        "from": 2
+        "from": 3
       },
       "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Vertus-Praetors"
     },
@@ -4054,7 +4050,7 @@
           "options": [
             {
               "models": 2,
-              "pts": 260
+              "pts": 250
             }
           ]
         }
@@ -4082,8 +4078,8 @@
       ],
       "maxPerArmy": 3,
       "dupTax": {
-        "pts": 20,
-        "from": 2
+        "pts": 30,
+        "from": 3
       },
       "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Gyrfalcon-Jetbike-Sodality"
     },
@@ -4587,7 +4583,16 @@
       "isSupport": false,
       "points": [
         {
-          "label": "",
+          "label": "YOUR 1ST TO 2ND UNITS COST",
+          "options": [
+            {
+              "models": 1,
+              "pts": 125
+            }
+          ]
+        },
+        {
+          "label": "YOUR 3RD + UNIT COSTS",
           "options": [
             {
               "models": 1,
@@ -4783,7 +4788,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 225
+              "pts": 210
             }
           ]
         }
@@ -5526,6 +5531,180 @@
         "from": 4
       },
       "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Anathema-Psykana-Rhino"
+    },
+    {
+      "id": "000001564",
+      "name": "Orion Assault Dropship",
+      "role": "Transport",
+      "keywords": [
+        "IMPERIUM",
+        "FLY",
+        "VEHICLE",
+        "TRANSPORT"
+      ],
+      "factionKeywords": [
+        "ADEPTUS CUSTODES"
+      ],
+      "models": [
+        {
+          "name": "Orion Assault Dropship",
+          "M": 14,
+          "T": 12,
+          "Sv": 2,
+          "InSv": 5,
+          "W": 22,
+          "Ld": 6,
+          "OC": 0,
+          "base": {
+            "w": 160,
+            "h": 160,
+            "text": "160mm"
+          }
+        }
+      ],
+      "composition": [
+        {
+          "name": "Orion Assault Dropship",
+          "min": 1,
+          "max": 1,
+          "text": "1 Orion Assault Dropship model"
+        }
+      ],
+      "loadout": {
+        "*": [
+          "Arachnus Heavy Blaze Cannon",
+          "Arachnus Heavy Blaze Cannon",
+          "Armoured Hull",
+          "Spiculus Heavy Bolt Launcher",
+          "Spiculus Heavy Bolt Launcher",
+          "Twin Lastrum Bolt Cannon",
+          "Twin Lastrum Bolt Cannon"
+        ]
+      },
+      "loadoutText": "This model is equipped with: 2 Arachnus Heavy Blaze Cannon; 1 Armoured Hull; 2 Spiculus Heavy Bolt Launcher; 2 Twin Lastrum Bolt Cannon.",
+      "options": [],
+      "wargearOptions": [],
+      "weapons": [
+        {
+          "name": "Arachnus Heavy Blaze Cannon",
+          "profiles": [
+            {
+              "name": "Arachnus Heavy Blaze Cannon",
+              "range": 36,
+              "A": "4",
+              "skill": 2,
+              "S": 12,
+              "AP": -3,
+              "D": "D3+3",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Spiculus Heavy Bolt Launcher",
+          "profiles": [
+            {
+              "name": "Spiculus Heavy Bolt Launcher",
+              "range": 36,
+              "A": "8",
+              "skill": 2,
+              "S": 7,
+              "AP": -1,
+              "D": "2",
+              "abilities": [
+                "blast 2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Twin Lastrum Bolt Cannon",
+          "profiles": [
+            {
+              "name": "Twin Lastrum Bolt Cannon",
+              "range": 36,
+              "A": "3",
+              "skill": 2,
+              "S": 6,
+              "AP": -2,
+              "D": "2",
+              "abilities": [
+                "sustained hits 1",
+                "twin-linked"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Armoured Hull",
+          "profiles": [
+            {
+              "name": "Armoured Hull",
+              "range": "Melee",
+              "A": "9",
+              "skill": 4,
+              "S": 9,
+              "AP": 0,
+              "D": "1",
+              "abilities": []
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Damaged",
+          "type": "Core",
+          "param": "7",
+          "text": "DAMAGED24.39\nThis ability always takes the form Damaged X. While a model’s remaining wounds are equal to or less than X, that model is damaged: while damaged, that model’s attacks have -1 to hit rolls."
+        },
+        {
+          "name": "Deadly Demise",
+          "type": "Core",
+          "param": "D6",
+          "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
+        },
+        {
+          "name": "Hover",
+          "type": "Core",
+          "text": "HOVER24.17\nSome airborne vehicles can use vectored thrusters or anti-gravity technology to hover and skim over the battlefield, the better to hunt their prey or deploy embarked troops.\nEach time this unit takes to the skies (21.03), do not subtract 2\" from the maximum distance."
+        },
+        {
+          "name": "Aegis of the Emperor",
+          "type": "Faction",
+          "text": "Friendly Adeptus Custodes units with this ability have Feel No Pain 5+ against mortal wounds."
+        },
+        {
+          "name": "Assault Dropship",
+          "type": "Datasheet",
+          "text": "In your Movement phase, when a friendly Adeptus Custodes unit is selected to make a tactical disembark move from this unit, if that unit is then selected to make an advance move, that advance move does not prevent that unit from being eligible to declare a charge."
+        }
+      ],
+      "leads": [],
+      "isSupport": false,
+      "transport": "This model has a transport capacity of 12 Adeptus Custodes Infantry models. Or 1 Dreadnought models. While transporting 1 DREADNOUGHT unit, this unit also has a transport capacity of 6 ADEPTUS CUSTODES INFANTRY models.",
+      "points": [
+        {
+          "label": "YOUR 1ST UNIT COSTS",
+          "options": [
+            {
+              "models": 1,
+              "pts": 690
+            }
+          ]
+        },
+        {
+          "label": "YOUR 2ND + UNIT COSTS",
+          "options": [
+            {
+              "models": 1,
+              "pts": 740
+            }
+          ]
+        }
+      ],
+      "wargearCosts": [],
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Orion-Assault-Dropship"
     }
   ],
   "source": {
