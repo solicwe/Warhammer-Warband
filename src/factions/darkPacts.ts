@@ -72,11 +72,6 @@ function finishDarkPact(s: GameState, u: UnitState, pick: PactPick, r: number[])
     if (x > 1) addTimed(s, u, { e: { attack: 'melee', attacks: x - 1, strength: x - 1 }, label: 'Talisman of Burning Blood', until: 'phase', by: u.owner, models: ids.length ? ids : undefined });
     log(s, `Talisman of Burning Blood: +${x} A and S this phase`, 'info', u.owner);
   }
-  // Dark Destiny (Abaddon): a passed test of 7+ gives 1CP
-  if (passed && total >= 7 && u.abilities.some((a) => a.name === 'Dark Destiny')) {
-    const got = gainCp(s, u.owner, 1);
-    if (got) { log(s, `Dark Destiny: ${u.name} passed its Dark Pact test on ${total} → +1CP`, 'cp', u.owner); notifyAbilityCpGain(s, u.owner, got, 'Dark Destiny'); }
-  }
   return { passed, total };
 }
 

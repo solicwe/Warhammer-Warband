@@ -11,6 +11,10 @@
     {
       "name": "Daemonic Pact",
       "text": "If every model from your army has the Chaos Knights or Heretic Astartes keyword, you can include LEGIONES DAEMONICA units in your army, even if they do not have the Faction keyword you selected in the Select Army Faction step. The combined points cost of such units you can include depends on your battle size, as shown below.\nIncursion ¦ Up to 250 pts\nStrike Force ¦ Up to 500 pts\nOnslaught ¦ Up to 750 pts\nNone of these models can be your WARLORD, and they cannot be given Enhancements.\nIn addition, for each of the following keywords, the number of non-BATTLELINE units with that keyword you include in this way cannot be greater than the number of BATTLELINE units with that keyword you include in this way:\n• Khorne\n• Tzeentch\n• Nurgle\n• Slaanesh"
+    },
+    {
+      "name": "Strategic Commander",
+      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
     }
   ],
   "detachments": [
@@ -1058,6 +1062,11 @@
           "name": "Murderlust",
           "type": "Datasheet",
           "text": "This unit is eligible to declare a charge in a turn in which it Advanced."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -2067,14 +2076,19 @@
           "text": "While a friendly Tzeentch Legiones Daemonica unit is within 6\" of this model, that unit is within your army’s Shadow of Chaos."
         },
         {
-          "name": "One Head Looks Forward",
-          "type": "Datasheet",
-          "text": "At the end of your Command phase, if this model is on the battlefield, take a Leadership test for this model; if that test is passed, you gain 1CP."
-        },
-        {
           "name": "One Head Looks Back",
           "type": "Datasheet",
           "text": "Once per turn, when your opponent targets a unit from their army within 12\" of this model with a stratagem, you can use this ability. If you do, increase the CP cost of the use of that stratagem by 1CP."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "Tactical Leader",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [],
@@ -2548,6 +2562,11 @@
           "name": "Greater Daemon of Tzeentch (Aura)",
           "type": "Datasheet",
           "text": "While a friendly Tzeentch Legiones Daemonica unit is within 6\" of this model, that unit is within your army’s Shadow of Chaos."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -3463,6 +3482,11 @@
           "name": "Reverberating Summons",
           "type": "Wargear profile",
           "text": "Each time a model is destroyed by this weapon, you can select one friendly Plaguebearer’s unit within 12\" of the bearer and return 1 destroyed Plaguebearer model to that unit."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -4396,6 +4420,11 @@
           "name": "Greater Daemon of Slaanesh (Aura)",
           "type": "Datasheet",
           "text": "While a friendly Slaanesh Legiones Daemonica unit is within 6\" of this model, that unit is within your army’s Shadow of Chaos."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -5336,6 +5365,11 @@
           "name": "Shadow Lord (Aura, Psychic)",
           "type": "Primarch",
           "text": "While a friendly Legiones Daemonica or Shadow Legion unit is within 6\" of this model, each time a model in that unit makes an attack, re-roll a Hit roll of 1."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -6641,6 +6675,11 @@
           "name": "Deluge of Nurgle (Aura)",
           "type": "Datasheet",
           "text": "While an enemy unit is within 6\" of this model, subtract 2 from the Move characteristic and subtract 1 from the Objective Control characteristic of models in that unit."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -7869,6 +7908,11 @@
           "name": "Monarch of the Hunt",
           "type": "Datasheet",
           "text": "At the start of the first battle round, select one enemy unit to be this model’s quarry. Each time this model makes a melee attack that targets its quarry, you can re-roll the Hit roll and you can re-roll the Wound roll. Each time this model’s quarry is destroyed, select one new enemy unit to be this model’s quarry."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -8278,6 +8322,11 @@
           "name": "Greater Daemon of Khorne (Aura)",
           "type": "Datasheet",
           "text": "While a friendly Khorne Legiones Daemonica unit is within 6\" of this model, that unit is within your army’s Shadow of Chaos."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -9123,14 +9172,19 @@
           "text": "If your Army Faction is HERETIC ASTARTES, each time a unit with this ability is selected to shoot or fight, it can make a Dark Pact. If it does, it must first take a Leadership test before any effects of that Dark Pact are resolved; if that test is failed, that unit suffers D3 mortal wounds. Then, select one of the following abilities for that unit’s weapons to gain until the end of the phase:\n• [LETHAL HITS]\n• [SUSTAINED HITS 1]"
         },
         {
-          "name": "Lord of Chaos",
-          "type": "Datasheet",
-          "text": "Once per battle round, one unit from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
-        },
-        {
           "name": "Chance for Glory",
           "type": "Datasheet",
           "text": "Once per battle, at the start of the Fight phase, this model can use this ability. If it does, until the end of the phase, improve the Strength, Attacks, Armour Penetration and Damage characteristics of melee weapons equipped by this model by 1."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "Tactical Leader",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
@@ -9411,14 +9465,19 @@
           "text": "If your Army Faction is HERETIC ASTARTES, each time a unit with this ability is selected to shoot or fight, it can make a Dark Pact. If it does, it must first take a Leadership test before any effects of that Dark Pact are resolved; if that test is failed, that unit suffers D3 mortal wounds. Then, select one of the following abilities for that unit’s weapons to gain until the end of the phase:\n• [LETHAL HITS]\n• [SUSTAINED HITS 1]"
         },
         {
-          "name": "Lord of Chaos",
-          "type": "Datasheet",
-          "text": "Once per battle round, one unit from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
-        },
-        {
           "name": "Formidably Resilient",
           "type": "Datasheet",
           "text": "Each time an attack is allocated to this model, halve the Damage characteristic of that attack."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "Tactical Leader",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
@@ -9704,14 +9763,19 @@
           "text": "If your Army Faction is HERETIC ASTARTES, each time a unit with this ability is selected to shoot or fight, it can make a Dark Pact. If it does, it must first take a Leadership test before any effects of that Dark Pact are resolved; if that test is failed, that unit suffers D3 mortal wounds. Then, select one of the following abilities for that unit’s weapons to gain until the end of the phase:\n• [LETHAL HITS]\n• [SUSTAINED HITS 1]"
         },
         {
-          "name": "Lord of Chaos",
-          "type": "Datasheet",
-          "text": "Once per battle round, one unit from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
-        },
-        {
           "name": "Cruel Hunter",
           "type": "Datasheet",
           "text": "While this model is leading a unit, each time that unit Piles In or Consolidates, each model in that unit can move up to 6\" instead of up to 3\"."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "Tactical Leader",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [

@@ -11,6 +11,10 @@
     {
       "name": "Pact of Excess",
       "text": "When mustering your army, unless specifically stated otherwise, you cannot select Legions of Excess as your Army Faction."
+    },
+    {
+      "name": "Strategic Commander",
+      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
     }
   ],
   "detachments": [
@@ -1043,6 +1047,11 @@
           "name": "SUPREME COMMANDER",
           "type": "Fortification (левая колонка)",
           "text": "If this model is in your army, it must be your WARLORD."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -1326,6 +1335,11 @@
           "name": "LORD OF THE HOST",
           "type": "Fortification (левая колонка)",
           "text": "If this model is attached to an Emperor’s Children Battleline unit during the Declare Battle Formations step, this model has the Infiltrators and Scouts 6\" abilities."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -2599,6 +2613,11 @@
           "name": "Duellist’s Hubris",
           "type": "Datasheet",
           "text": "At the start of the Fight phase; if this model is not leading a unit, until the end of the phase, it has the Fights First ability."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -3056,6 +3075,11 @@
           "name": "Ecstatic Death",
           "type": "Datasheet",
           "text": "If this model is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 2+, do not remove it from play. This model can fight after the attacking unit has finished making its attacks, and is then removed from play."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -3202,6 +3226,11 @@
           "name": "Stimulated by Pain",
           "type": "Datasheet",
           "text": "Each time an attack is allocated to this model, subtract 1 from the Damage characteristic of that attack."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -4357,6 +4386,11 @@
           "name": "Monarch of the Hunt",
           "type": "Datasheet",
           "text": "At the start of the first battle round, select one enemy unit to be this model’s quarry. Each time this model makes a melee attack that targets its quarry, you can re-roll the Hit roll and you can re-roll the Wound roll. Each time this model’s quarry is destroyed, select one new enemy unit to be this model’s quarry."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -4852,6 +4886,11 @@
           "name": "Shining Aegis",
           "type": "Wargear",
           "text": "The bearer has a Save characteristic of 3+."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],

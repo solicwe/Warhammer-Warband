@@ -30,17 +30,6 @@
    ]
   }
  },
- "Diviner of Futures": {
-  "act": {
-   "when": "commandStart",
-   "auto": true,
-   "do": [
-    {
-     "cp": 1
-    }
-   ]
-  }
- },
  "Doom (Psychic)": {
   "act": {
    "when": "movementEnd",
@@ -799,20 +788,6 @@
    {
     "scope": "led",
     "rerollAdvance": true
-   }
-  ]
- },
- "Path of Command": {
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "*"
-     ],
-     "cp": 1,
-     "limit": "round",
-     "perArmy": true
-    }
    }
   ]
  },
@@ -1714,20 +1689,6 @@
      "belowStarting"
     ],
     "reroll": "wounds"
-   }
-  ]
- },
- "Reborn Mastermind": {
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "*"
-     ],
-     "cp": 1,
-     "limit": "round",
-     "perArmy": true
-    }
    }
   ]
  },

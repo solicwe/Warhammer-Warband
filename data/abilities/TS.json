@@ -918,22 +918,6 @@
    ]
   }
  },
- "One Head Looks Forward": {
-  "act": {
-   "when": "commandEnd",
-   "auto": true,
-   "if": [
-    "onBattlefield"
-   ],
-   "ldTest": true,
-   "pass": [
-    {
-     "on": "self",
-     "cp": 1
-    }
-   ]
-  }
- },
  "One Head Looks Back (Aura)": {
   "effects": [
    {

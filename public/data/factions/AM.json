@@ -7,6 +7,10 @@
     {
       "name": "Voice of Command",
       "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+    },
+    {
+      "name": "Strategic Commander",
+      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
     }
   ],
   "detachments": [
@@ -1417,6 +1421,11 @@
           "name": "One Shot",
           "type": "Wargear profile",
           "text": "The bearer can only shoot with this weapon once per battle."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -10073,11 +10082,6 @@
           "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
         },
         {
-          "name": "The Lord Solar",
-          "type": "Datasheet",
-          "text": "At the start of your Command phase, if this model is on the battlefield, you gain 1CP."
-        },
-        {
           "name": "The Collegiate Astrolex",
           "type": "Datasheet",
           "text": "After both players have deployed their armies, select up to three ASTRA MILITARUM units from your army and redeploy them. When doing so, you can set those units up in Strategic Reserves if you wish, regardless of how many units are already in Strategic Reserves."
@@ -10091,6 +10095,16 @@
           "name": "ORDERS",
           "type": "Special (правая колонка)",
           "text": "This OFFICER can issue up to 3 Orders to:\n• Regiment units\n• Squadron units\n• Titanic units"
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "Tactical Leader",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
@@ -10217,14 +10231,19 @@
           "text": "While this model is leading a unit, that unit can be affected by up to two different Orders at the same time."
         },
         {
-          "name": "Tactical Genius",
-          "type": "Datasheet",
-          "text": "Once per battle round, one friendly Regiment unit within 12\" of this model can be targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
-        },
-        {
           "name": "ORDERS",
           "type": "Special (правая колонка)",
           "text": "This OFFICER can issue up to 3 Orders to Regiment units."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "name": "Tactical Leader",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
@@ -10503,6 +10522,11 @@
           "name": "ORDERS",
           "type": "Special (правая колонка)",
           "text": "This OFFICER can issue 2 Orders to Regiment units."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -16522,6 +16546,11 @@
           "name": "ORDERS",
           "type": "Special (правая колонка)",
           "text": "This OFFICER can issue up to 3 Orders to Regiment units."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -17389,6 +17418,11 @@
           "name": "ORDERS",
           "type": "Special (правая колонка)",
           "text": "This OFFICER can issue up to 2 Orders to Squadron units."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -18991,6 +19025,11 @@
           "name": "Inspiring Hero (Aura)",
           "type": "Primarch",
           "text": "While a friendly Astra Militarum unit is within 6\" of this model, you can re-roll Battle-shock and Leadership tests taken for that unit."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [

@@ -446,19 +446,6 @@
    ]
   }
  },
- "Legendary Freeblade": {
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "*"
-     ],
-     "cp": 1,
-     "limit": "turn"
-    }
-   }
-  ]
- },
  "Ion Aegis (Aura)": {
   "effects": [
    {

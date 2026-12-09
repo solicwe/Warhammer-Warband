@@ -85,13 +85,14 @@ export function gainCp(s: GameState, p: PlayerId, n: number): number {
   return got;
 }
 
-/** Resolve Coteaz's Spy Network after ability-generated CP; its own refund cannot trigger another refund. */
+/** Resolve Autodivinator (Canoptek Court) after ability-generated CP; its own refund cannot trigger another refund.
+ * (Coteaz's Spy Network did the same until MFM v1.7 replaced it with Tactical Leader.) */
 export function notifyAbilityCpGain(s: GameState, p: PlayerId, amount: number, source: string) {
-  for (const c of boardUnits(s, other(p)).filter((u) => u.abilities.some((a) => a.name === 'Spy Network' || a.name === 'Autodivinator'))) {
+  for (const c of boardUnits(s, other(p)).filter((u) => u.abilities.some((a) => a.name === 'Autodivinator'))) {
     for (let i = 0; i < amount; i++) {
       const roll = d6(s);
       if (roll >= 2) gainCp(s, c.owner, 1);
-      log(s, `${c.name} - Spy Network: ${source} gained ${amount}CP, rolled ${roll}${roll >= 2 ? ' -> +1CP' : ''}`, 'roll', c.owner);
+      log(s, `${c.name} - Autodivinator: ${source} gained ${amount}CP, rolled ${roll}${roll >= 2 ? ' -> +1CP' : ''}`, 'roll', c.owner);
     }
   }
 }

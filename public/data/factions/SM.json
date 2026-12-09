@@ -36994,6 +36994,11 @@
           "name": "Unstoppable Champion",
           "type": "Datasheet",
           "text": "The first time this model is destroyed, roll one D6 at the end of the phase: on a 2+, set this model back up on the battlefield, as close as possible to where it was destroyed and unengaged, with 3 wounds remaining."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -37117,6 +37122,11 @@
           "name": "Purgatus Quarry",
           "type": "Datasheet",
           "text": "At the start of the first battle round, select one enemy unit to be hunted. This unit's attacks that target the hunted unit can re-roll wound rolls of 1. When the hunted unit is destroyed, you can select a new enemy unit to be hunted."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [

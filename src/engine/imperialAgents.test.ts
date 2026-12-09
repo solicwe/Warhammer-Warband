@@ -8,7 +8,6 @@ import { applyDetachmentStratagem, stratRule } from '../rules-engine/stratagems'
 import { canEmbarkIn, createGame, deployUnit, endRedeploy, findPlacement, formationAt, placeUnit, redeployCandidates, redeployUnit, validatePlacement } from './game';
 import { detChoices, pickDetChoice } from '../rules-engine/detachments';
 import { buildShootPools } from './attack';
-import { d6 } from './dice';
 import { addTimed } from '../rules-engine/effects';
 import { engagedEnemies, notifyAbilityCpGain, unitDistance } from './state';
 import { PRESETS } from '../ui/presets';
@@ -244,7 +243,7 @@ describe('Imperial Agents rule coverage', () => {
     expect(forbiddenSetup.errors.join(' ')).toContain('Warded by your opponent');
   });
 
-  it('refunds CP from opponent ability gains with Spy Network on a 2+', () => {
+  it('Coteaz has Tactical Leader since MFM v1.7, and no longer refunds the opponent\'s ability CP (Spy Network is gone)', () => {
     const own = {
       name: 'Agents', factionId: 'AoI', battleSize: 'incursion', detachments: [],
       units: [{ uid: 'coteaz', datasheet: 'Inquisitor Coteaz', models: 1, pts: 75 }],
@@ -258,13 +257,12 @@ describe('Imperial Agents rule coverage', () => {
       dispositions: ['take-and-hold', 'take-and-hold'], seed: 42,
     });
     const coteaz = state.units.find((unit) => unit.owner === 0)!;
+    expect(coteaz.abilities.map((a) => a.name)).toEqual(expect.arrayContaining(['Strategic Commander', 'Tactical Leader']));
     placeUnit(state, coteaz, formationAt(coteaz, { x: 20, y: 20 }));
     const before = state.players[0].cp;
-    const expectedRoll = d6({ rng: state.rng });
     state.players[1].cp += 1;
     notifyAbilityCpGain(state, 1, 1, 'Test ability');
-    expect(state.players[0].cp).toBe(before + (expectedRoll >= 2 ? 1 : 0));
-    expect(state.log.some((entry) => entry.text.includes('Spy Network') && entry.text.includes(`rolled ${expectedRoll}`))).toBe(true);
+    expect(state.players[0].cp).toBe(before);
   });
 
   it('allows Line of Fire shots at engaged targets within 12 inches without Blast weapons', () => {

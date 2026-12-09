@@ -675,26 +675,6 @@
    }
   ]
  },
- "Will of the Hive Mind": {
-  "effects": [
-   {
-    "scope": "aura",
-    "range": 12,
-    "units": [
-     "TYRANIDS"
-    ],
-    "stratDiscount": {
-     "ids": [
-      "*"
-     ],
-     "cp": 1,
-     "limit": "round",
-     "perArmy": true
-    }
-   }
-  ],
-  "status": "auto"
- },
  "Malign Presence": {
   "status": "auto",
   "effects": [
@@ -864,19 +844,6 @@
     "limit": "turn"
    }
   ],
-  "status": "auto"
- },
- "Hive Commander": {
-  "act": {
-   "when": "commandStart",
-   "auto": true,
-   "do": [
-    {
-     "on": "self",
-     "cp": 1
-    }
-   ]
-  },
   "status": "auto"
  },
  "Domination of the Hive Mind (Aura)": {

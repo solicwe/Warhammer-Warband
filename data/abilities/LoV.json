@@ -9,25 +9,6 @@
     "status": "auto",
     "note": "Once per turn, 1YP turns a failed Hit / Wound roll needing 5+ or a save needing 4+ into a 6"
   },
-  "Grim Efficiency": {
-    "effects": [
-      {
-        "scope": "aura",
-        "range": 12,
-        "units": [
-          "LEAGUES OF VOTANN"
-        ],
-        "stratDiscount": {
-          "ids": [
-            "*"
-          ],
-          "cp": 1,
-          "limit": "round",
-          "perArmy": true
-        }
-      }
-    ]
-  },
   "Rampart Crest": {
     "gear": true,
     "effects": [

@@ -582,20 +582,6 @@
   },
   "note": "It shoots the unit that moved, then makes a Normal move of up to D6\""
  },
- "Battlefield Analysis": {
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "*"
-     ],
-     "cp": 1,
-     "limit": "round",
-     "perArmy": true
-    }
-   }
-  ]
- },
  "Cult Infiltration": {
   "code": true,
   "status": "auto",
@@ -903,25 +889,6 @@
   "code": true,
   "status": "auto",
   "note": "If your Army Faction is TYRANIDS, once per battle, in either player’s Command phase, if one or more units from your army with this ability are on the battlefield, you can unleash the Shadow in the Warp. When you do, each enemy unit on the battlefield must take a Battle-shock test."
- },
- "Will of the Hive Mind": {
-  "effects": [
-   {
-    "scope": "aura",
-    "range": 12,
-    "units": [
-     "TYRANIDS"
-    ],
-    "stratDiscount": {
-     "ids": [
-      "*"
-     ],
-     "cp": 1,
-     "limit": "round",
-     "perArmy": true
-    }
-   }
-  ]
  },
  "Paroxysm (Psychic)": {
   "act": {

@@ -209,21 +209,6 @@
   },
   "status": "auto"
  },
- "Sacred Command": {
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "*"
-     ],
-     "cp": 1,
-     "limit": "round",
-     "perArmy": true
-    }
-   }
-  ],
-  "status": "auto"
- },
  "Null Rod": {
   "status": "auto",
   "gear": true,
@@ -623,11 +608,6 @@
    }
   ],
   "status": "auto"
- },
- "Fiery Conviction": {
-  "code": true,
-  "status": "auto",
-  "note": "Start of the Command phase: a Miracle dice for 1CP, or a Leadership test for 1CP"
  },
  "Embodied Prophecy": {
   "status": "auto",

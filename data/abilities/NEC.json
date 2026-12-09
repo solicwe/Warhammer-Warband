@@ -9,17 +9,6 @@
   "status": "auto",
   "note": "A result of 1 is re-rolled"
  },
- "Grand Strategist": {
-  "act": {
-   "when": "commandStart",
-   "auto": true,
-   "do": [
-    {
-     "cp": 1
-    }
-   ]
-  }
- },
  "Lord of the Storm": {
   "act": {
    "when": "commandEnd",
@@ -95,20 +84,6 @@
     }
    ]
   }
- },
- "My Will Be Done": {
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "*"
-     ],
-     "cp": 1,
-     "limit": "round",
-     "perArmy": true
-    }
-   }
-  ]
  },
  "Implacable Resilience": {
   "effects": [

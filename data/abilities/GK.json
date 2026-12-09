@@ -76,21 +76,6 @@
     },
     "status": "auto"
   },
-  "Warrior Strategist": {
-    "effects": [
-      {
-        "stratDiscount": {
-          "ids": [
-            "*"
-          ],
-          "cp": 1,
-          "limit": "round",
-          "perArmy": true
-        }
-      }
-    ],
-    "status": "auto"
-  },
   "Might of Titan (Psychic)": {
     "act": {
       "when": "fightStartButton",

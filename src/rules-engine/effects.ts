@@ -1531,7 +1531,7 @@ function stratParts(s: GameState, u: UnitState, stratId: string): StratParts {
   let discount: Active | undefined, tax: Active | undefined;
   for (const a of unitFx(s, u)) {
     const d = a.e.stratDiscount;
-    if (d && a.holder.owner === u.owner && (!d.ids || d.ids.includes(stratId) || d.ids.includes('*')) && limitFree(s, a, 'strat', d.limit, d.perArmy)
+    if (d && a.holder.owner === u.owner && (!d.ids || d.ids.includes(stratId) || d.ids.includes('*') || (d.ids.includes('core') && RULES.coreStratagems.some((x) => x.id === stratId))) && limitFree(s, a, 'strat', d.limit, d.perArmy)
       && (!d.yp || (s.players[u.owner].yieldPoints ?? 0) >= d.yp)
       && (!discount || d.cp > discount.e.stratDiscount!.cp)) discount = a;
     const t = a.e.stratTax;

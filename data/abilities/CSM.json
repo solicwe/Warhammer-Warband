@@ -16,11 +16,6 @@
    ]
   }
  },
- "Dark Destiny": {
-  "code": true,
-  "status": "auto",
-  "note": "A passed Dark Pact test of 7+ gives 1CP (darkPacts.ts)"
- },
  "SUPREME COMMANDER": {
   "code": true,
   "status": "auto",
@@ -181,48 +176,6 @@
   }
  },
  "Lord of Chaos": {
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "*"
-     ],
-     "cp": 1,
-     "limit": "round",
-     "perArmy": true
-    }
-   }
-  ]
- },
- "Lord of Chaos@Chaos Lord": {
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "*"
-     ],
-     "cp": 1,
-     "limit": "round",
-     "perArmy": true
-    }
-   }
-  ]
- },
- "Lord of Chaos@Chaos Lord In Terminator Armour": {
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "*"
-     ],
-     "cp": 1,
-     "limit": "round",
-     "perArmy": true
-    }
-   }
-  ]
- },
- "Lord of Chaos@Chaos Lord with Jump Pack": {
   "effects": [
    {
     "stratDiscount": {
