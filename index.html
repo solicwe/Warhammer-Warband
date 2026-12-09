@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Warhammer Warband - Warhammer 40k Army Builder & Battle Simulator</title>
+    <title>Warhammer Warband - Warhammer 40k Battle Simulator & Army Builder</title>
 
     <!-- SEO Meta Tags -->
-    <meta name="description" content="Warhammer 40,000 army builder and battle simulator in your browser, on phone or PC. Build an army list for 23 factions, then simulate a full battle against a bot or a friend with the 11th edition tournament rules. Free, no install or account required." />
+    <meta name="description" content="Warhammer 40k battle simulator for your phone: build an army list for 23 factions, test it against a bot on the 45 tournament layouts. Free, no account." />
     <meta name="keywords" content="Warhammer 40k, Warhammer Warband, 40k army builder, 40k army list builder, 40k battle simulator, Warhammer browser game, Warhammer 40,000 simulator, 40k bot battle, tabletop wargame, 11th edition 40k" />
     <meta name="author" content="solicwe" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
@@ -23,20 +23,21 @@
     <!-- Open Graph / Facebook / Discord / Social Feeds -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://solicwe.github.io/Warhammer-Warband/" />
-    <meta property="og:title" content="Warhammer Warband - Warhammer 40,000 Army Builder & Battle Simulator in your Browser" />
-    <meta property="og:description" content="Warhammer 40,000 army builder and battle simulator for your phone or PC: 23 factions, bot battles and 45 tournament layouts. Free, in the browser." />
+    <meta property="og:title" content="Warhammer Warband - test your 40k list against a bot" />
+    <meta property="og:description" content="A Warhammer 40,000 battle simulator for your phone: build a list, play it against a bot on the 45 tournament layouts, see the damage before the dice hit the table. Free, in the browser." />
     <meta property="og:image" content="https://solicwe.github.io/Warhammer-Warband/og-image.jpg" />
     <meta property="og:image:width" content="1600" />
     <meta property="og:image:height" content="820" />
-    <meta property="og:image:alt" content="Warhammer Warband battle simulation gameplay" />
+    <meta property="og:image:alt" content="Warhammer Warband on a phone: the army list, a battle against the bot, and the new battle screen" />
     <meta property="og:site_name" content="Warhammer Warband" />
 
     <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://solicwe.github.io/Warhammer-Warband/" />
-    <meta name="twitter:title" content="Warhammer Warband - Warhammer 40k Army Builder & Battle Simulator" />
-    <meta name="twitter:description" content="Warhammer 40,000 army builder and battle simulator in your browser, on phone or PC. Free, no install or account required." />
+    <meta name="twitter:title" content="Warhammer Warband - test your 40k list against a bot" />
+    <meta name="twitter:description" content="Build a Warhammer 40,000 list, play it against a bot, check the damage. Free, in the browser, no account." />
     <meta name="twitter:image" content="https://solicwe.github.io/Warhammer-Warband/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Warhammer Warband on a phone: the army list, a battle against the bot, and the new battle screen" />
 
     <!-- Icons & Manifest -->
     <link rel="apple-touch-icon" href="icon-180.png" />
@@ -59,7 +60,7 @@
       "@type": "WebApplication",
       "name": "Warhammer Warband",
       "url": "https://solicwe.github.io/Warhammer-Warband/",
-      "description": "A browser army builder and battle simulator for Warhammer 40,000 on your phone or PC. Army list builder for 23 factions and bot AI battles.",
+      "description": "A Warhammer 40,000 battle simulator for the browser: build an army list for 23 factions, play it against a bot on the 45 tournament layouts, and test damage in the Damage Lab.",
       "applicationCategory": "GameApplication",
       "operatingSystem": "All",
       "browserRequirements": "Requires JavaScript. Requires HTML5.",
@@ -83,7 +84,17 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- shown until the app starts (and read by crawlers that do not run scripts); React replaces it -->
+    <div id="root">
+      <main style="max-width:520px;margin:0 auto;padding:64px 24px;font-family:-apple-system,system-ui,sans-serif;text-align:center;color:#8e8e93">
+        <img src="icon-192.png" width="96" height="96" alt="Warhammer Warband logo" style="border-radius:22px" />
+        <h1 style="margin:20px 0 8px;font-size:28px">Warhammer Warband</h1>
+        <p>A Warhammer 40,000 battle simulator for your phone. Build an army list for any of 23 factions, play it against a bot
+          on the 45 tournament layouts, and check what your units really do in the Damage Lab. A tabletop companion keeps the
+          score at a real table.</p>
+        <noscript><p>The simulator needs JavaScript. Turn it on to play.</p></noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

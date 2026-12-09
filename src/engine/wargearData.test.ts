@@ -46,3 +46,15 @@ it('"duplicates are not allowed": each choice once, and the default loadout keep
     expect(wargearProblems(sheet, d)).toEqual([]);
   }
 });
+
+it('a new Rubric Marines unit takes the soulreaper cannon and the warpflamers, not only the warpflamers (owner, 8 Dec 2026)', async () => {
+  const { defaultWargear, wargearProblems } = await import('./army');
+  const TS = JSON.parse(fs.readFileSync('public/data/factions/TS.json', 'utf8')) as FactionData;
+  const sheet = TS.datasheets.find((x) => x.name === 'Rubric Marines')!;
+  for (const models of [5, 10]) {
+    const d = defaultWargear(sheet, { uid: 'r', datasheet: 'Rubric Marines', models, pts: 0 } as never);
+    const cannon = sheet.wargearOptions!.findIndex((o) => o.choices.some((c) => c.includes('Soulreaper cannon')));
+    expect(d.wargear?.some((p) => p.opt === cannon && p.count === 1)).toBe(true);
+    expect(wargearProblems(sheet, d)).toEqual([]);
+  }
+});

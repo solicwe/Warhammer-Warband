@@ -13,14 +13,14 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 | Home (army library) | `src/ui/Home.tsx`, `library.ts` |
 | Army builder | `src/ui/ArmyBuilder.tsx`, `loadout.ts` |
 | Battle setup | `src/ui/BattleSetup.tsx` |
-| Battle | `src/ui/GameScreen.tsx` (phases, sheets, bot driving, idle), `Board.tsx` (SVG battlefield), `Hud.tsx`, `DiceTray.tsx`, `AttackReport.tsx` |
+| Battle | `src/ui/GameScreen.tsx` (layout only), `src/ui/battle/useBattle.tsx` (all state, effects and actions of the battle; returns one object `Battle`), `src/ui/battle/panels/*.tsx` (one file per sheet: `commandPanel`, `movementPanel`, `shootPanel`, `chargePanel`, `fightPanel`, `windowPanel`, `deployPanel`, `missionsSheet`; `panel.tsx` picks the one to show; each is `xPanel(g: Battle)` and destructures from `g`), `battle/shared.tsx` (old helpers, the `Mode` type); bot driving and idle are in `useBattle`, `Board.tsx` (SVG battlefield), `Hud.tsx`, `DiceTray.tsx`, `AttackReport.tsx` |
 | Effects | `src/ui/BattleFx.tsx` (load `vfx`) |
 | Damage Lab | `src/ui/DamageLab.tsx`, `src/ai/damageLab.ts` (the trials), `src/ui/rows.tsx` (rows shared with Tabletop) |
 | Tabletop companion | `src/ui/TabletopScreen.tsx`, `src/ui/tabletop/model.ts` (ledger, limits, cards, saving), `LayoutPreview.tsx` |
 | Rule text | `src/ui/RuleText.tsx`, `RuleTable.tsx` |
 | State and undo | `src/ui/store.ts` (`useGame`: each action clones the state and applies one engine call) |
 | Saves | `src/services/storage.ts` (`localStorage`: armies, the battle in progress, finished battles, settings) |
-| Look and tokens | `src/ui/styles.css` (colour tokens at the top), `Icon.tsx` (SVG icons, no emoji) |
+| Look and tokens | `src/ui/styles/` (`index.css` imports the files in cascade order; colour tokens in `tokens.css`), `Icon.tsx` (SVG icons, no emoji) |
 
 ## Standards (from the README; keep them)
 
@@ -29,6 +29,10 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   text), touch targets 44 px where there is room and never under 24 px, no text under 11 px, page zoom left on.
 - Icons from `Icon.tsx`, never emoji.
 - The screen never blocks while the bot thinks: the bot runs in the worker (`lookWorker.ts`).
+- The redesign (owner, 5 Dec 2026: two skins, iPhone and Android, switched in Settings): the spec, tokens and phases
+  are in `docs/06-frontend-plan.md`, the mockups in `docs/images/redesign/` (`p1-*` iPhone, `a-*` Android, phone and
+  desktop). Until the owner approves them and a phase is built, the app keeps today's look; do not start a phase, or
+  restyle a screen toward it, without that approval.
 
 ## Inventory first
 
@@ -47,15 +51,87 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   calls `createGame({ ..., deploymentId: '<layout id>' })` and renders `<Board s={s} viewer={0} />` full screen; open
   `http://localhost:5179/src/zz/board.html`. For all 45 layouts at once, a vitest in `src/zz/` that writes an SVG of
   `buildTerrain(id)` (plates, raw walls from `data/layouts.json` in red, built walls and boxes on top), then screenshot it.
+- A design review (the owner judges pictures, not words): draw each screen as plain HTML and render it with Playwright
+  (`page.setContent`, a 390 x 844 `.phone` box, deviceScaleFactor 2), put a real screenshot inside where a part must
+  stay as it is (the datasheet), check every colour pair with a contrast script, then show the pictures before any
+  build. The style counts to quote (hex, `!important`, font sizes, `uppercase`, inline styles) are the commands in
+  section 1 of `docs/06-frontend-plan.md`. Draw both skins from one HTML structure (the A skin as one override sheet),
+  give every SVG on a test page its own id prefix (two boards with the same `id`s took each other's fills and clip
+  paths), and set `letter-spacing: 0` on SVG text (a page's negative tracking is applied in SVG user units and
+  squashes the labels). Every rule word and number a mockup shows comes from the game data, not memory: a setup
+  mockup that named the primary from memory was wrong (`primaryFor(d0, d1)` gives it by the pairing), and the next
+  one gave the Space Marines Purge the Foe, which Gladius Task Force does not offer (Priority Assets or Take and Hold):
+  read the dispositions with `listDispositionOptions` (faction JSON) before calling `primaryFor`. A roll screen
+  follows the 11e order: the charge rolls 2D6 first, then lists only enemy units within 12" that the roll reaches.
+- Matching a mockup (6 Dec 2026): put the mockup and the screenshot side by side, both scaled to the same width (the
+  mockups are 390 x 844, an `iPhone 13` page is 390 x 664: compare by width, never by height), and read the pair before
+  saying it matches. A sheet deep in a battle is reached from a saved state: `createGame` + `botAct` until the phase in
+  `page.evaluate`, save to `w40k11-save`, reload, press Continue, then click through (`[data-unit="p0-a1"]`, a button by
+  name). Formation and deployment only appear through the real flow (Battles tab, New battle, Start battle); a saved
+  `gameover` state cannot be continued, so render `RoundSummary` alone in a `src/zz/*.html` page instead.
+  A game played by the bot for one side stalls at round 1 on a window for the other side (Heroic Intervention): let
+  the bot play both (`s.bots = [0, 1]`) until the phase, then set `s.bots = [1]` before saving. Armies whose name ends
+  "(Quick)" are dropped by `loadArmies`: rename the presets. Click a board unit with `{ force: true }` (the SVG layers
+  above it intercept the click), and scroll a sheet with `el.scrollTop = 1e5` on `.game-side *` to see its bottom.
 
 ## Pitfalls seen before
 
+- Owner, 8 Dec 2026, "a unit cannot be moved when deploying, the stick does not work": on a phone the bottom sheet (fixed, 25-45% of the screen) covered the lower table, often the player's own zone, so a tap landed outside it and nothing happened. `Board` prop `placing` fits the whole table above the sheet (`xMidYMin` fit, view box taller than the table; the sheet is taller once the stick shows, so the fit uses `min(sheet top, 52% of the window)`). Checked by Playwright (iPhone 13): zone visible, tap places the unit, stick pushed 30px moved it. Not seen on a real phone.
+
+- "Settings won't scroll" (owner, 7 Dec 2026, every tab page): `.tabbed` (the wrapper `tabbed()` in `App.tsx` puts round a page
+  and the TabBar) had no height, so `.app { height: 100% }` grew to its content inside `.app-frame { overflow: hidden }` and
+  nothing could scroll. Fixed with `.tabbed { height: 100% }` (base.css). Check: the `.screen`'s scrollHeight > clientHeight
+  and a CDP touch swipe moves its scrollTop; a mouse wheel in headless Chromium is not proof.
+- A swipe test that starts on a fixed bar (the Tabletop "Home / Mission" bar, the tab bar) shows a page as "stuck" when
+  it is not: start the swipe in the middle of the content (`src/zz/sweep.cjs` pattern: y 450 to 150 on a 664 px phone).
+- The army builder gives feedback by animation, not toasts (owner, 7 Dec 2026: "take the white text out"): `added`
+  in `ArmyBuilder.tsx` pops the row's + (no tick: owner) and bumps the points (a changing `key` restarts the CSS animation).
+  `note` stays for errors only (could not load / share / save).
+- `public/data/index.json` also lists two helper factions that are not armies: Unbound Adversaries (UA, no units) and
+  Adeptus Titanicus (TL, allies only, no Detachments). A new faction list must filter as the army builder does
+  (`datasheets > 0 && detachments > 0`); the Tabletop picker showed both until the owner asked (7 Dec 2026).
+- "Looks AI-made" (owner) meant coloured badges, square tick boxes and bordered cards with tinted left edges. The
+  iPhone answer is a grouped list: rows in one rounded card with hairlines, a round check on the left, the facts in grey
+  under the name, a > for details (Change Detachment, `.dtp-*` in skins.css, 7 Dec 2026). A `linkish` button inside a
+  sentence is 44 px tall on a phone (the mobile rule) and breaks the line: point to the row that does it instead.
+- Two colours on one button (owner, 7 Dec 2026: "the + does not match when I change the colour"): the army page set
+  `--accent` to the army's colour, but `--accent-soft` and `--on-fill` still came from the Settings accent. Set either
+  all accent tokens or none; the army page now uses the Settings accent and the army colour only tints its `Emblem`.
+  A red "over the points" + read as an error: it is grey now (`:root[data-skin] .ab-add.over`).
+- Idle (the battle menu: the bot plays on for you) writes `bots: [0, 1]` and `idleBots` into the save; leaving and
+  pressing Continue looked like bot against bot (owner, 7 Dec 2026). `withAutoRules` (every load of a battle) calls
+  `endIdle` in `library.ts`, which also drops the person's side from `autoDeploy` / `deployAllOnField`; `idle.test.ts`.
+- A picked tile that keeps a grey fill must set its own text colour: the base `.unit-pill.sel` paints `--on-fill`
+  (white in light), which vanished on `--surface-2` (deployment strip, 7 Dec 2026).
+- Type scale (owner, 7 Dec 2026: "the text is too big, it takes the space"): the skins use one step under iOS's
+  own sizes in a browser tab (body 16, headings 17-20, large title 28); 13-15 px stay. Do not put 17 px or 34 px back.
+- A rule written for the add list's rows (`.ab-row-text > .ab-pts`) also hit the roster rows (same classes), and the
+  points showed twice; the roster rows are the ones with `.ab-art-wrap`. Screenshot both lists after touching `.ab-row`.
+
+- New-skin traps (6 Dec 2026): a JSX comment put right after `&& (` broke the vite parse (put it on a line of its
+  own outside the expression); the attack report's `atk-in` keyframes translate by -50%, so a skin that moves the card
+  needs its own keyframes; the end-phase labels carry " → Fight" and wrap in the pill: the button cuts it.
+
+- Classic was retired (owner, 6 Dec 2026): there is one markup, and `<html data-skin>` is always `ios` or `android`.
+  When it went, features that only Classic drew were moved, not dropped: the objective chooser of a unit on two
+  objectives (`uc-contest`), the multi-pick Confirm of a detachment choice, player names and the disposition choice
+  in New battle, Abandon (Battles tab), each army's resources (mission sheet, `armyResources`), the score sounds
+  (`ScorePill`), a weapon's buffed values (`WeaponChips`). Before deleting markup, read what it shows. Old rules in the
+  other style files still apply under skins.css (the Battle-shock rows once drew above their header: an old
+  `order: -3` on `.shock-row`); search for the class before styling it. `.tt2` pages are `position: fixed`, so they
+  need bottom padding for the tab bar. A class no code uses can be listed by scanning the CSS class names against
+  every string literal in `src` (a template prefix like `p${n}` counts only with a digit suffix).
+  For a prompt or a choice, use the shared pieces before writing a new block: `sheet-head`, `form-row` (tick rows),
+  `prompt-acts` with `prompt-no` / `prompt-yes`, `opt-card` (a grouped section with chip picks), `strat-card`. Inline
+  `style={{}}` with hex colours was the Classic way; with it gone, the `!important` in skins.css that fought those
+  inline styles can go too (the Mission actions block lost four). A screenshot of a bot's turn needs `s.bots = [1]`
+  and the state stopped on the bot's turn (`BOTS='[1]'` in the harness); `[0,1]` gives the spectator panel instead.
 - The Test range (`TEST_RANGE` in `config.ts`) is a layout outside `LAYOUTS` with its own `table` size (24 x 30). Anything that looks a layout up by id
   must use `layoutById`, not `LAYOUTS.find`; the board and the load-time clamp in `game.ts` skip the 44 x 60 minimum only for it.
 - Damage Lab (owner, 4 Dec 2026, "put units against one unit, show damage in %, kills, with enhancements and re-rolls, synced with
   the roster"): `groupState` builds a flat empty table (no terrain, no objectives) with the target and the attackers (a copy of the roster
   units with their joiners, Reserves and transport flags removed) on an arc `distance` inches (edge to edge) from it; `playTrial` plays
-  the real calls a bot game uses (`autoSelectToShoot` + `autoShoot`, a charge with `autoCharge` + `autoPileMove`, `buildFightPools` +
+  the real calls a bot game uses (`unitSelected` + `startShoot`, only the ticked abilities pressed, a charge with `autoCharge` + `autoPileMove`, `buildFightPools` +
   `startAttack`, stepped to the end) on a copy of that state with its own dice seed. Do not replace it by a formula: the roster's detachment,
   Enhancements and re-rolls only run through the engine. Traps seen: terrain on the table (the central ruin hid the target: no weapon
   was in range), a unit's centre placed `distance` away (its front models ended 4" nearer or further: place by the gap), Marines beat
@@ -112,16 +188,16 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   target block, "if I want the other side I swap it myself"; the percent that pops up when a box is ticked makes the button jump and
   nobody knows which percent it is): the Rituals picked now use `manifestRitual` (always manifests, no dice, no Perils): Not full = the
   normal effect (`wc`), Full = the stronger one (`strong`, the 10+ / 11+ / 12+ line); this is my reading of "full": confirm with the
-  owner. Left to the bot the Rituals still roll. Abilities: `pressableActs` (the buttons of a unit whatever the phase, moves left out) fills
+  owner. (6 Dec 2026, owner: "what is not ticked still counts, a bug": a Ritual or ability that is not ticked is no longer cast or pressed by the bot; `castRituals` casts only the ticked ones, attackers are selected with `unitSelected`, not `autoSelectToShoot`.) Abilities: `pressableActs` (the buttons of a unit whatever the phase, moves left out) fills
   `LabAttacker.acts`; `LabFire.use` holds the keys ticked; `pressAbilities` plays them with `useAct` before the roster attacks (fight-timed
-  ones in the Fight pass), a boost on a supporting unit too. An unticked ability is still used when the bot would (`autoSelectToShoot`
-  keeps its `botShootActs` / `botUseActs`); the sheet says so. Eighth round (owner, 4 Dec): rosters got emblems, options are chips, no "In the attack" box, no "More trials", no "Bot picks" chip (tap a chosen option again to go back to the bot's pick; unticking the last Ritual does too), the result shows each attacker and weapon as its share of the total damage (`of the damage`), and the target unit is never an attacker (a unit ticked before it became the target hit itself: filtered in `entries`). Trap for Playwright fixtures: datasheet names use a curly apostrophe (C’tan). Ninth round (owner, 5 Dec, "everything inside the phone screen, no scrolling"): units are sideways strips of tiles (`UnitTile`), the swap icon sits in the Target label, Detachments and Army rules are one `Rules` sheet, options are chips, and the result box takes what is left and scrolls inside itself (checked: `main` scrollHeight 607 = clientHeight 607 at 390x664 with 2 rosters). Each attacker row shows its % of the target's wounds (these add up to the header) and, under it, its share of the attackers' damage. A listed ability must hold its conditions on the table (`abilitiesOf`, fight-time ones excepted). Tenth round (owner, 5 Dec, "the UI is very bad", screenshot of a Chaos Space Marines target showing no units and "Loading..." for ever): that roster had no units; rosters with no units are not offered now, and the empty result says what is missing (`lab-empty`). Units are a two-column grid of rows with full names, at most two rows each side (scrolls inside), and Swap is an icon chip after Rules (it overlapped the dashed border). The bar chart of the result was removed (owner: "not needed"); the "Most often x% to y%" line stays. Rosters are one button each side (`ArmyPick`): it opens a sheet listing every roster with its emblem, because a row of buttons overflows with many rosters (owner). The sheet lists them as full-width boxes (`lab-armylist`: emblem, name, faction, units, points); it was half width on the owner's phone because the old `.lab-armies:has(button:nth-child(3))` rule (160px buttons) still matched with three rosters: test pickers with three or more rosters. Trap: the mobile block of styles.css forces every button to `min-height: 44px !important`; a compact control needs its own `!important` rule inside `@media (max-width: 768px)` (the Damage Lab ones are 32px). A swap icon button (aria-label "Swap sides") makes the first ticked attacker the target and the old target the only attacker (`swap` in DamageLab.tsx; the lab still only has attackers hit the target). Ability audit (30 trials, 274 pressable abilities, one unit at 6"): 100 raise the damage, the rest need a context the audit lacks (readied focus, a weapon or enemy keyword, engagement) and say "Conditions not met"; no crash.
+  ones in the Fight pass), a boost on a supporting unit too. An unticked ability is not used (it was, through `autoSelectToShoot`, until the owner called it a bug on 6 Dec 2026). Eighth round (owner, 4 Dec): rosters got emblems, options are chips, no "In the attack" box, no "More trials", no "Bot picks" chip (tap a chosen option again to go back to the bot's pick; unticking the last Ritual does too), the result shows each attacker and weapon as its share of the total damage (`of the damage`), and the target unit is never an attacker (a unit ticked before it became the target hit itself: filtered in `entries`). Trap for Playwright fixtures: datasheet names use a curly apostrophe (C’tan). Ninth round (owner, 5 Dec, "everything inside the phone screen, no scrolling"): units are sideways strips of tiles (`UnitTile`), the swap icon sits in the Target label, Detachments and Army rules are one `Rules` sheet, options are chips, and the result box takes what is left and scrolls inside itself (checked: `main` scrollHeight 607 = clientHeight 607 at 390x664 with 2 rosters). Each attacker row shows its % of the target's wounds (these add up to the header) and, under it, its share of the attackers' damage. A listed ability must hold its conditions on the table (`abilitiesOf`, fight-time ones excepted). Tenth round (owner, 5 Dec, "the UI is very bad", screenshot of a Chaos Space Marines target showing no units and "Loading..." for ever): that roster had no units; rosters with no units are not offered now, and the empty result says what is missing (`lab-empty`). Units are a two-column grid of rows with full names, at most two rows each side (scrolls inside), and Swap is an icon chip after Rules (it overlapped the dashed border). The bar chart of the result was removed (owner: "not needed"); the "Most often x% to y%" line stays. Rosters are one button each side (`ArmyPick`): it opens a sheet listing every roster with its emblem, because a row of buttons overflows with many rosters (owner). The sheet lists them as full-width boxes (`lab-armylist`: emblem, name, faction, units, points); it was half width on the owner's phone because the old `.lab-armies:has(button:nth-child(3))` rule (160px buttons) still matched with three rosters: test pickers with three or more rosters. Trap: the mobile block (`styles/mobile.css`) forces every button to `min-height: 44px !important`; a compact control needs its own `!important` rule inside `@media (max-width: 999px)` (the Damage Lab links and segments are 32-36px). A swap icon button (aria-label "Swap sides") makes the first ticked attacker the target and the old target the only attacker (`swap` in DamageLab.tsx; the lab still only has attackers hit the target). Ability audit (30 trials, 274 pressable abilities, one unit at 6"): 100 raise the damage, the rest need a context the audit lacks (readied focus, a weapon or enemy keyword, engagement) and say "Conditions not met"; no crash. Eleventh round (owner, 6 Dec, "make it like the mockup, the old one is not on theme"): the page follows p1-lab / a-lab: the root is `app tt2 tt lab` (the Tabletop `.tt` look), Attackers are one rounded group of `ChoiceRow`s (tick on the left, portrait, name, models and the weapons that fire, the wargear button as `extra`; the list scrolls inside after three rows on a phone), the roster of each side is a link in the section head (`ArmyPick` as `.lab-armylink`, `Group.right` takes a node), the Target is one row with a chevron that opens a `Target unit` sheet, How keeps the segments and `chip-pick` options (Rules, swap), and the Result is a card (big %, "of the target's wounds", models killed and the 8-in-10 range, then each attacker and weapon). Trap: `.tt2` is `position: fixed`, so its sheets (z 40) sat under the tab bar (z 30) of a tabbed screen; `.tt2:has(.tt2-sheet-back)` lifts it.
   Same round, next message ("leave out what is not needed, like Combat Doctrines: only abilities that add damage or help"): `helps`
   (effects: offence keys, `incoming` marks, abilities other than [ASSAULT]; for the target `defend`) decides which "pick one" rules the page
   offers (`LabRuleInfo.choices`), and `actHelps` (buffs / marks on the attacks, mortal wounds, extra shooting) decides which abilities are
   listed (`LabAttacker.acts`); both are in `damageLab.ts`. The "Decided for the test" line was dropped from the page (`LabRuleInfo.log` stays
   for tests). A rule that is hidden still runs (the bot picks). If an ability or rule that should show is missing, add its effect key to
   `OFFENCE` / `DAMAGE_ACTIONS` rather than listing everything again.
+  Stratagems one by one (owner, 8 Dec 2026): `LabAttacker.stratagems` (from `attackStratagems`, the bot's own usable list, points lent for the listing since the table starts with 0 CP) are ticked in `LabFire.use` as `st|<id>|<choice>`; `pressStratagems` plays them with `applyDetachmentStratagem` before the unit attacks (shoot and fight) and replaces the bot's pick for that unit. Checked: Tacticus Attack Force Relentless Assault option 1 took Intercessors vs Rubrics from 42% to 52%; Gladius Storm of Devastation shows no change (it only helps with a doctrine). Listed stratagems are the ones the bot flags `bot: attack`: one that is not flagged cannot be ticked.
   UX trap: `ChoiceRow`'s `extra` slot only drew the percent when a weapon was on, so the row's box moved; the slot is now always there
   (`.lab-wpct`, 64px wide, "-" when off) with a "% of target's wounds" column head, and the bar number says "of the wounds".
 - Tabletop companion (rewritten 1 Dec 2026, owner: the old one "looked too AI", scoring unchecked, lost on exit): a flat list-row
@@ -136,6 +212,8 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   that cut a neighbour dropped). Measured over 666 plates: 394 equal, 178 boxes (owner decision), 90 merged faces, 4 extended. A
   doorway gap (ends 0.35" apart) was read as a tangle and the ruin became one long L; ends within a wall's width are now a corner
   (`JOIN`, only when the walls neither cross nor run side by side). To compare picture and board, build both and compare per plate.
+  A mockup of the board draws `buildTerrain` too: one drawn from raw `layouts.json` showed a stepped ruin as loose walls and
+  the owner asked for "a square box" (5 Dec 2026), which the game already draws.
 - Tabletop > Inspect Layout copies the gdmissions.app layout card (the layouts there are PNG images, our `data/layouts.json`
   was traced from them). Its "x + y" plate labels are our own: nearest long edge + nearest short edge to each terrain
   area's bounding box, checked against one label only ("14 + 6"); deployment depths come from `zones` (`zoneDepthAt`).
@@ -160,6 +238,41 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   below the last hook; `src/ui/hooksOrder.test.ts` checks every component in `src/ui`.
 - A component file nothing imports can sit for weeks (`UnitActionBar.tsx`, with its CSS): before styling a screen,
   check the component is actually rendered (`grep -rn "<Name" src/ui`).
+- The Command sheet hid the Battle-shock tests below the detachment card, behind a disabled "Roll the tests first"
+  button (6 Dec 2026, found by looking at the sheet as a player): tests still to roll now come first and the big
+  button rolls them all (`commandPanel.tsx`; Insane Bravery stays a button per row). Look at each sheet at 390 px
+  as a player would: is the next thing to press on screen without scrolling?
+- A scrolling list built as `display: flex; flex-direction: column; max-height: ...` squeezes its rows instead of
+  scrolling (children shrink by default): the Damage Lab unit rows overlapped their text with four or more units. Give
+  the rows `flex: none` (`.lab-units > *`).
+- Owner, 7 Dec 2026, on a real iPhone: "every army is the same colour" (the Select Faction sheet) and "bot vs bot has
+  no button to leave". The E1 emblem circle reads `--accent`, and only rows that set it (Home army rows,
+  `ArmyEmblem`) were coloured: everywhere else it was the theme blue. `Emblem` now sets its own `--accent` from
+  `armyColor`. The battle menu's "Exit to home" sat below the fold (half under Safari's bar): it is sticky at the
+  sheet's bottom, and the bot-vs-bot bar has its own close button (`.spec-exit`). Check: `$$eval` the computed colour
+  of every emblem in a list (23 factions, 23 colours), and the exit button's rect against `innerHeight`.
+  Same day, more from the iPhone: the army builder's list popups (Add Squad / Leader, Embark) were positioned
+  popovers that spilled off a phone; they are bottom sheets now (`.ab-pop-sheet`). Unit size (`pop.mode === 'size'`
+  and `sizePickerMenu`) I made a sheet too, and the owner wanted it back as the box by the button: it stays a box,
+  300-320 px wide so "N pts over" and the + fit (measure each button's scrollWidth - clientWidth = 0). `.army-main:hover` stuck on touch after a tap: wrap hover styles in `@media (hover: hover)`. The "..." icon
+  was a rotated vertical icon and sat off-centre: use `moreH`. The Damaged band printed "1-1-9" because the data
+  `w` is already a range: prefix "1-" only when it is a bare number. Check the sheets by their rect (0 px spilled).
+  "Reconnaissance" spilled out of the Force Disposition `.seg`: `mobile.css` forces `min-width: 44px !important` on
+  every `.seg button`, which beats `min-width: min-content`; the fix needs its own `!important`. Measure each button's
+  scrollWidth - clientWidth at 390, 360 and 320 px with the three choices (presets have two: set three detachments).
+  Motion (end of skins.css, owner wants it "smooth like an iPhone"): entrance animations use fill mode `backwards`,
+  never `both`. A page fade held with `both` kept a stacking context on `.tt2-main`, and the Tabletop sheet inside it
+  went under `.tt2-nav`: the Discard row could not be tapped (`elementFromPoint` at the row gave `tt2-nav`). The
+  Tabletop / Lab `Sheet` (`rows.tsx`) is now portaled into `.app.tt2`, outside the scroller, so nothing inside the
+  page can trap it (likely the owner's "Discard does nothing" on iPhone; inferred, owner to confirm). After a CSS
+  change to a page, check a sheet row with `elementFromPoint`, not only a screenshot.
+- Feature audit after a redesign (6 Dec 2026, owner: "is any old feature missing a button?"): extract the old
+  `src/ui` with `git archive <merge-base> src/ui` into the scratchpad (never under `src/`: tsc and vitest pick it up),
+  list every `aria-label` and button text there, and grep each in the new `src/ui`. Of 59 hits only "Show every tip
+  again" was really gone (back in Settings); the rest were renamed. Then play the end for real: `src/zz/late.test.ts`
+  plays a bot game to round 5 shooting and saves it, `end2.cjs` finishes it on the preview and walks end screen,
+  Replay, History and a replay from History. It found `BattleRecord.turn` filled with player turns (History said
+  "9 rounds") and a History emblem looked up by faction name while the simulator stores the id.
 - The Fight phase is the one phase where the player who is not active acts (they fight back). A guard like
   `selUnit.owner !== s.active` (the quick actions in `GameScreen.tsx`) hid the Fight button from the defender; check
   `fightCandidates(s).player` there instead.
@@ -199,7 +312,7 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 - Disembark placement (owner, 21 Nov 2026: slow, could not turn round the transport near walls): the legal spots are worked out once per transport and turn (`disembarkSpots`: plain packings in 16 directions, the slow packing round walls only where those failed and while fewer than 6 were found, sorted round the hull) and cached in the screen (`disembarkChoices`); Around only steps through them and a tap picks the legal spot nearest it. `canSetUpUnengaged` is cached per state, turn and nearby positions, because `validateDisembark` asks it for every spot tried.
 - Owner tools are not for visitors (28 Nov 2026, the page is public on GitHub): photo publish and ZIP export show only where the owner opened the page once with `?admin` (`IS_ADMIN` in `portraits.ts`, `?admin=off` hides them). The GitHub token is typed by the owner and kept in localStorage; the real protection is that only the owner's token can write the repo. Never put a token or a write endpoint in the build.
 - An objective looked unheld while units stood on it: `o.controller` was set only at the end of each phase. The store now calls `updateControl(s, true)` after every action in a battle phase (live: a secured flag is kept until the phase ends). Bots do not go through the store.
-- A model-picture grid with no CSS filled the datasheet (`.model-pics` had no rule): look for a class used in TSX with no rule in `styles.css` when something looks huge.
+- A model-picture grid with no CSS filled the datasheet (`.model-pics` had no rule): look for a class used in TSX with no rule in `src/ui/styles/` when something looks huge.
 - Weapon cards (29 Nov 2026, owner: an Enhancement's +1 Damage was not shown, and the Fight panel had no weapon list): `WeaponFireModePanel` draws one card per weapon in both Shooting and Fight (`plain` = single-profile weapons, `multi` = a profile to pick). A stat the rules changed (S, AP, D, from the pool the engine built for the picked target, else the first target in reach: `effectiveStats`) shows in green (better) or red (worse) with the printed value struck through. Shown only for the profile in use; A and BS/WS are not compared because they depend on range and cover. Checked on a 390 px sample page, not in a live battle (the effect-to-pool path is the engine's `pool.damage`, unchanged).
 - Ability re-rolls (owner, 29 Nov 2026: "outside Fast mode I choose whether to re-roll, with a skip for each, not skip-all"): the engine had `s.pickRerolls` (pick which dice) but nothing in the screen set it, so a person's "you can re-roll the Hit roll" was always made at once. `GameScreen` now sets `pickRerolls = !fastShooting` (effect and `setFastShooting`); `offerReroll` waits only for a person (`playsItself` re-rolls at once), the tray shows "Re-roll N selected" and "Keep dice (skip re-roll)" (`declineReroll`). Command Re-roll buttons were already optional. Not checked in a live battle on a phone (unit test only).
 - Model pictures list (owner, 29 Nov 2026: "cannot see the weapons, it makes no sense"): each tile was 64 px wide with the label cut at two lines in 10 px type, so only "Death Korps Trooper ·" showed and the weapons that tell the loadouts apart were hidden. Now a 132 px grid tile: the name, then each weapon of the loadout on its own line (`ModelPictures` in `Sheet.tsx` splits the label made by `pictureVariants`). Checked on a 390 px sample page (2 columns). It exists only in admin mode (`?admin`).
@@ -210,3 +323,22 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 - A "just after an enemy unit has selected its targets" stratagem (Psychic Dominion) was asked only after the damage (owner screenshot, 29 Nov 2026: "(Destroyed)" on the button): the engine opens the `stratReaction` window at `startAttack` (checked: Eradicators select Magnus, the window is open before any dice), but the screen went on without waiting: Fast mode (`GameScreen`, the effect that resolves an attack at once) and the tray's bot-dice timer (`DiceTray`, 1.8 s) both ignored an open `stratReaction` window. Both now wait for the answer. Any new auto-advance on an attack must check `s.window?.kind === 'stratReaction'`. The long target / enemy line on `.strat-cta-secondary` used a nowrap flex row that cut both ends; it wraps now. Not checked in a live game against a bot (the engine part by a test script, the screen part by reading the code and a button sample).
 - Pictures on unit choices (owner, 29 Nov 2026: "this panel, or anything like it, should show the unit's picture"): the Mission Actions list (Plunder: <unit> -> this terrain area) and its confirm row now show the unit's face (`Portrait` with `unitPortraitDatasheet`). Other lists that name units in text only should get the same; check before adding a new unit list. Checked on a phone-size screenshot of a real game state (a Chaos army, Plunder card, written to the save).
 - Export ZIP removed (owner, 29 Nov 2026: Publish photos to the site replaces it, "no need to press export"): the two Export ZIP buttons in the army builder (admin only), `exportPortraitsZip`, `download`, `makeZip` and the zip test are gone (git history has them). The owner's photo tool is now: tick Photo editing, set photos, `Publish photos to the site` in Home > Photos. `markPortraitsExported` stays: Publish calls it to clear the changed-photo count.
+
+- New skins (iPhone / Android, `src/ui/styles/skins.css`, owner redesign Dec 2026): the file is imported last and overrides tokens. Traps seen: (1) an absolutely positioned `.game-top` with a z-index makes a stacking context that traps
+  its fixed children under the drawer; give the pill its own z-index instead. (2) A text-transform reset lost to `.field > span:first-child`: use
+  `:root[data-skin][data-skin] *`. (3) `.row.card` is forced to `flex-direction: column` on phones: a row that must stay a row needs `!important`. (4) cssAudit counts
+  `!important` outside skins.css and inline `style={{` in src/ui/*.tsx: a new component must set styles through a ref or a class. (5) To reach a sheet in the harness,
+  write a save with the engine in the page (`createGame`, bot to the phase, then set the state you need: `startAttack`, `s.shockTests`, dead models) and press Continue;
+  the vite server dies between calls, start it with `nohup` and a `sleep 7`; `pgrep -f "vitest run"` also matches its own wait loop, poll the log file instead.
+- Splitting `GameScreen.tsx` (6 Dec 2026): done by script, not by hand (`src/zz/split1.py`, `split2.py`, `prune.py` are scratch, gone): the component body became the hook `useBattle` (its closure names are the returned object), each sheet function moved to `battle/panels/` as `xPanel(g: Battle)` with `const { ... } = g;` on top and its calls to other sheets rewritten to `yPanel(g)`. TypeScript 7 has no JS API, so unused names were pruned from `tsc` TS6133 output, not an AST. Trap: a prune regex without `(?![\w])` turned `pickedAct` into `Act`. Proof that nothing moved: the screenshots of five phases (command, target list, move, dice) were byte-identical before and after; a charge screenshot differs between two runs of the same code because the dice roll. Do the same for any later split.
+- Tabletop turns (owner, 7 Dec 2026): `Match.turn` is the player's turn inside a round (0 = the one who goes first);
+  Next / Back and the player tabs both move it (`nextStep`, `prevStep`, `showPlayer`), the round changes only after turn 1.
+  Going back to a setup page and forward again must not call `startBattle` (it deals again and empties the scores):
+  use `isStarted`.
+- A page's own colour is cheapest by overriding tokens on its root (`--line`, `--thumb` on `.ab`), not by restyling each
+  card. The Lab "tap does nothing" report was not reproduced (every tap changed something, 0 page errors); collapsed
+  `<details>` rows that showed nothing were the likeliest cause, so the Rules sheet opens everything now.
+- Battle HUD and tool row missing on the owner's iPhone (a fixed bar was never drawn, cause not found): both are in normal flow now (`.game-top`, `.st-row`), not `position: fixed`. iOS `:active` only fires with a `touchstart` listener on the document (`main.tsx`). The Rituals sheet is one page per step (caster, Ritual, target) with Back. Unit tiles (`.unit-pill`) need the name in `.pill-name` so long names and tags clip and centre.
+- A stray `}` in skins.css (left by a scripted slice that stopped at the old rule's closing brace) passed `cssAudit` and the UI tests but broke the whole page in Vite ("Unexpected }"). After any scripted CSS edit load the page once (`npx vite build` or a screenshot), and count braces.
+- Army builder pages are two panes in `.ab-pager` (`--dx` = finger distance, panes move by CSS transform, the off page is `inert`): a swipe that moved one body and replaced it left a blank gap and, on the owner's phone, a page stuck half-way. Join pages as panes side by side, not by swapping one element.
+- Restyling a card that has two homes (the reveal sheet `.sec-draw` and the Mission sheet `.sec-list` both draw `SecondaryCard`) needs both selectors; the owner saw the old parchment cards in the Mission sheet after only the reveal had changed. `grep -rn "<Component"` before saying a screen is done. Damage Lab: manual Extras are `LabInput.extras` (buffs pushed on the attackers / target), added on the owner's request although an earlier note said a manual buff list would be a second rules system.

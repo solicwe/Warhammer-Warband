@@ -1,0 +1,120 @@
+# Changelog
+
+## Unreleased
+
+- Setting a unit down on a phone: the whole table is fitted into the part of the screen above the bottom sheet, so the player's own deployment zone (which the sheet used to cover) can be tapped and the stick is in reach.
+- Damage Lab: each attacker's sheet lists the attack stratagems of its roster's detachments (with their Command point cost and options); tick the ones to play before that unit attacks, and the points are paid. With any ticked, the bot adds none of its own for that unit.
+- Roster: a unit's Enhancement is a coloured (amber) tag with its icon, easy to tell from the points and the other tags.
+- Army builder: a unit you add (or duplicate) goes in beside the ones of its own datasheet, after any leaders joined to them; a datasheet that is not in the roster yet goes last.
+- Add sheet: a size that would take the roster over its points is red, the duplicate tax of the next copy counted (and shown in its price); in the Add Leader / Add Squad sheets a unit that is already joined is greyed with its note in red.
+- Roster: a unit that is in the roster more than once shows x2, x3 on its rows; the Add sheet says how many of a unit are already in (x1 already in the roster).
+- New units take every free weapon option the tournament lists take together (Rubric Marines now get the soulreaper cannon as well as the warpflamers); a weapon that a Captain and a Lieutenant both carry names both.
+- Damage Lab: Extras (+1 to hit, +1 to wound, re-rolls, Lethal / Sustained / Devastating, Feel No Pain and more) added by hand for the attackers or the target.
+- Weapons sheet of a battle names whose weapon it is when a Leader is attached; the rolled dice follow the theme; the Mission sheet's secondary cards are flat iPhone rows.
+- Damage Lab: Swap sides between Attackers and Target; Rules opens straight on the army rules (no detachment picker, the roster's detachments are used) and Combat Doctrines can be picked; the summary says the damage in wounds; pictures sit on the page's grey, not a white disc.
+- Army page: the roster and the Army rules sit side by side in one pager; both follow the finger and nothing blank shows between them.
+- End of a round and the Roll Off are iPhone sheets from the bottom (numbers as rows, no brass plate).
+- Roll sheet (Advance, charge...) is an iPhone sheet: centred, flat die, readable result colours. Unit tiles (Overwatch, Rapid Ingress) centre and clip long names.
+- Battle: the top bar (back, menu, round, score) and the tool row (CP, Mission, Undo, More) are in normal page flow, with a Back button; the tool row looks like an iPhone toolbar.
+- Command phase: a pick-one rule (e.g. Grand Coven) stays on the card, with the picked option marked and what each option does.
+- Move / Advance and the other action buttons look like buttons and dip when pressed (also on iPhone).
+- Rituals: one page for the caster, one for the Ritual, one for the target, with a Back button, no scrolling.
+- Home: the saved-battle card is gone from the Armies page; Continue lives in Battles only.
+- Army page: a swipe to Army rules carries the page off the screen and the other page slides in from the side, like an iPhone page change.
+- Damage Lab > Rules: each Detachment and army rule row has a > and starts folded; tapping a rule option or a Ritual shows its
+  rule text under it, also when it is not picked.
+- Battle: the Primary and Secondary Mission shown at the start (and when cards are drawn) is a sheet from the bottom with a
+  flat card for each player, in the app's colours, instead of parchment cards that flip.
+- Battle (phone): CP, Mission, Undo and More are a row inside the sheet, always on screen, instead of a bar fixed under it
+  (on some phones it was not drawn, leaving an empty block and no way to see the Mission or the Command points).
+- Army page: the page follows your finger when you swipe to Army rules (and back), fading a little, and springs back if you let go early; the new page slides in further.
+- Watching bots: the CP / Mission / Undo / More tools stay at the bottom while a unit shoots (they were hidden, leaving
+  an empty block under the speed buttons).
+- Army builder: borders and picture frames take the army's colour instead of grey. Change Detachment: each
+  detachment carries its Force Disposition's colour; one that cannot be picked stays grey. Add / Embark lists are one
+  row per unit, the name opens the datasheet, Embark has All / Characters / Other units. A unit with two sizes shows
+  red only on the size that does not fit.
+- Home: Edit has a Duplicate button next to Delete (it left the army's gear menu).
+- New battle: the labels say "Your" and "Bot" only against the bot; bot against bot and two players use the armies' names.
+- Battle: the table edge sits almost at the screen edge on a phone.
+- Tabletop: Next goes to the other player's turn first and only then to the next round; the player tabs and the
+  Next / Back buttons are one thing, so they always agree. Going back to Roll Offs or another setup page and forward
+  again resumes the battle with its scores (it used to deal everything again).
+- Damage Lab: a unit that is not a Monster or Vehicle picks Pistols or Other guns (it cannot fire both); All on and
+  All off both stay on screen and the one that matches the present state is faded; the result names the weapons of a
+  Leader apart from the squad's.
+- Army emblems show each army's own colour everywhere, also in the Select Faction list (they were all blue there).
+- Watching two bots: a close button next to Pause / Normal / Fast takes you home (the battle stays saved), and the
+  battle menu's "Exit to home" always stays on screen instead of sitting under the browser bar.
+- Army builder: Add as Leader and Start embarked open as sheets from the bottom of the screen; Unit size stays a box
+  next to the button. "Over Limit" became "N pts over". The points total sits in the add sheet's title, pinned while you scroll. Long army names end in
+  "..." instead of being cut. The "..." button is centred.
+- Datasheets are coloured and split into bands like a printed card (stat band, weapon table heads, section bars,
+  keywords); the Damaged line reads "1-9 WOUNDS REMAINING" (it showed "1-1-9").
+- Army page: the top is one smaller card: emblem, name, faction and battle size, points, then the Detachment and the
+  Force Disposition. That page has a "Change Detachment" button. The Force Disposition buttons no longer cut "Reconnaissance" off on a phone.
+- Motion in the iPhone style: sheets slide up from the bottom, menus grow out of their button, a pressed row or
+  button dips a little, and a new page fades in.
+- Damage Lab: each ability in a unit's settings has a > that opens its full rule text under it.
+- Damage Lab: the settings of the unit that is the target say why there are no weapons to pick (the sheet was empty).
+- Tabletop: the mission sheets (Select, Discard) are drawn above the bottom bar on every phone; on an iPhone a tap on
+  a card to discard could land on the bar instead.
+- Tabletop: each player picks a faction by its emblem instead of a plain list (the same armies as the army builder).
+- Tabletop: a Tactical mission that scored is discarded by itself when you go to the next round; going back a round
+  brings it back. The red "VP over a limit do not count" line is gone (the totals already stop at the limits).
+- Army page: the gear on the army card opens the army's menu (Army rules, Share, Duplicate, Reset, Delete); the "..."
+  button at the top is gone. Tap the Detachment's name to change it. "Detachment rules" is now "Army rules".
+- Army page: no bottom bar any more; each section's + adds a unit. The army's points sit at the top right and stay
+  there while you scroll.
+- Army page: the buttons use the colour chosen in Settings, like every other page (the + was the army's colour on
+  the Settings colour's pale fill); the army's colour stays on its emblem. A unit over your points has a grey +, not a
+  red one. Swipe left to open the Army rules, swipe right to come back; the page slides like an iPhone page, and rules
+  and datasheets that open under a row fade in.
+- Text is one step smaller everywhere (body 16 instead of 17, large titles 28 instead of 34), so more fits on a phone.
+- Settings > Accent colour has an "Army colour" choice: each army's page takes that army's standard colour (in light
+  and dark), the other pages stay blue.
+- Add a unit looks like the rest of the app: section pills, a grey search field, the segmented Categories / Keywords
+  switch, grey filter chips, and each group of units in its own rounded card.
+- Battle: leaving a battle while Idle was on and pressing Continue gave the bot both sides; Idle now ends when you
+  leave, and switching Idle off during deployment stops the bot setting up your units.
+- Battle: the picked unit in deployment had white text on a light tile in the light theme; the Reserves button stays
+  at the bottom of its sheet while the list scrolls; setting a unit up shows a smaller stick with its hint beside it.
+- Change Detachment is an iPhone-style list: Faction and Battle size rows, the points used in a grey line, then each
+  Detachment with a round tick, its DP and Force Disposition in grey, and a > for its rules (no coloured boxes).
+- Add a unit: no more pop-up text after each change; the + of the unit you add pops and the points jump.
+  The points stay at the top of the add sheet while you scroll.
+- Home: the page is titled with the logo and "Warhammer Warband" instead of "Armies".
+- Settings (and every page under the tab bar) scrolls again on a phone.
+- Battles: one "New battle" button instead of two.
+- Add a unit: each unit shows its points under its name (each size when it has several).
+- Home: Edit next to Your armies shows a delete button on each army (tap twice to delete). One "New army" button
+  instead of two. A tapped army no longer stays highlighted on a phone.
+
+## 0.1.0-alpha (6 December 2026)
+
+The first numbered version. Everything the app could do before still works; what changed is how it looks and feels on
+a phone. It is an alpha: the rules engine and the bot are well tested, the new screens are new, so expect rough edges
+and please report them.
+
+**A new look, two skins.** Pick iPhone or Android in Settings (it starts in your device's own). Light and dark,
+five accent colours, a new logo. On a wide screen the tab bar becomes a sidebar.
+
+**Battle screen.** The board fills the screen. Round and score float on top, the tools sit in a dock at the bottom,
+and each phase opens one sheet: pick a unit, then a target, then roll. Dice, charge rolls, Battle-shock tests and
+the attack report were redrawn. Ruins are stone coloured to match the map you pick (Ash wastes, Mars, City, Plain).
+
+**End of the battle and replays.** A full result page (score, Primary and Secondary, points and units destroyed, unit
+of the battle). The replay plays like a video: scrubber, back, play / pause, next. History shows each battle with both
+army emblems and the right number of rounds.
+
+**Army builder.** The datasheet keeps the printed card's layout (stat boxes, invulnerable save, ranged and melee
+tables, abilities, composition, keywords) in the app's colours. Wargear options have their own icon.
+
+**Damage Lab.** Rebuilt to fit one phone screen: attackers first, then the target, then how they attack, the result at
+the bottom. Only what you tick counts: a weapon, an ability or a Ritual left unticked is not used.
+
+**Tabletop companion.** Same scoring as before in the new look. Layout maps are drawn like the official cards
+(objective tokens, zone marks, obscuring ruins); distances from the table edge show when you inspect a layout.
+
+**Also.** "Show every tip again" is back in Settings. The app's version is shown under Settings > About.
+The share picture and the page text that search engines read were rewritten.

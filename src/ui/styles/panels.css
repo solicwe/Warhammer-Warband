@@ -1,0 +1,303 @@
+/* army-wide buffs lie on the table beside the battlefield (inside the map's SVG, so they zoom and pan with it) */
+.table-cards {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  box-sizing: border-box;
+  padding: 4px 8px 24px 4px;
+  pointer-events: auto;
+}
+.table-cards.bottom { justify-content: flex-start; }
+.table-cards::-webkit-scrollbar { width: 6px; }
+.table-cards::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.4); border-radius: 3px; }
+.table-cards::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.28); border-radius: 3px; }
+.table-cards::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.48); }
+.table-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgba(15, 18, 24, 0.96);
+  backdrop-filter: blur(4px);
+  flex: none;
+  font: 700 15px var(--font-cond);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--p0) 65%, #fff);
+  padding: 2px 2px 6px;
+  border-bottom: 2px solid var(--p0);
+}
+.table-head.p1 { color: color-mix(in srgb, var(--p1) 65%, #fff); border-bottom-color: var(--p1); }
+.table-cards .buffcard {
+  flex-shrink: 0;
+  max-height: none;
+  gap: 4px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #e2e8f0;
+  background: rgba(15, 18, 24, 0.92);
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+.table-cards .buffcard b { font-size: 16px; color: #fff; }
+.buffcard b { font: 700 13px var(--font-cond); letter-spacing: 0.02em; }
+
+/* rules text tables (battle-size tables …) */
+.rt-table-wrap { overflow-x: auto; margin: 6px 0; }
+.rt-table { border-collapse: collapse; font-size: 13px; min-width: 60%; }
+.rt-table th, .rt-table td { border: 1px solid var(--line-2); padding: 4px 8px; text-align: center; }
+.rt-table th { background: var(--surface-2, var(--surface)); font: 600 12px var(--font-cond); letter-spacing: 0.04em; }
+.rt-table td:first-child { text-align: left; font-weight: 600; }
+
+/* ⋮ pickers: dim what is behind; the unit picture opens its datasheet */
+.ab-pop-backdrop { background: rgba(0, 0, 0, 0.45); }
+.ab-pop-art { position: relative; display: flex; flex: none; cursor: pointer; }
+.ab-pop-art .ab-art { width: 64px; min-height: 64px; height: 100%; border-radius: 0; }
+.ab-pop-card .ab-pop-sub { font-size: 12px; color: var(--text-2); }
+
+/* factions whose rules are not finished yet */
+.ab-fcard.wip { opacity: 0.45; filter: grayscale(1); }
+.uv-tapped { padding: 6px 8px; border: 2px solid var(--accent); border-radius: 8px; }
+
+/* collapsible sections in unit settings */
+.ab-collapsible-section { display: flex; flex-direction: column; gap: 8px; border: 0; border-top: 1px solid var(--line); padding: 4px 2px 10px; background: none; margin-top: 0; }
+.ab-section-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 4px 0; border: none; background: transparent; color: var(--text); font: 600 16px var(--font-ui); cursor: pointer; text-align: left; }
+.ab-toggle-in { display: flex; align-items: center; gap: 8px; }
+.ab-toggle-in b { font-weight: 600; }
+.ab-section-toggle:hover { color: var(--accent); }
+.ab-badge-selected { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: var(--text-2); font: 500 12.5px var(--font-ui); margin-left: 4px; border: 0; }
+
+select option {
+  background: #1a1e24 !important;
+  color: #f8fafc !important;
+  padding: 8px 12px;
+}
+@media (max-width: 640px) {
+
+  /* Disable heavy continuous SVG animations on mobile to eliminate GPU lag and stutter */
+  .movable-ring, .stealth-aura, .lone-op-aura, .flow-magic-aura, .shadow-chaos-aura, .faction-aura-glow, .obj-contested-pulse, .obj-inprogress-pulse, .obj-completed-glow {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   WARHAMMER 11E GRIMDARK MOBILE - FLOATING CONTEXTUAL UNIT DOCK & IDLE UI
+   ========================================================================== */
+
+@keyframes idlePulse {
+  0%, 100% {
+    box-shadow: 0 0 6px rgba(34, 197, 94, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(34, 197, 94, 0.55);
+  }
+}
+
+/* reward card portrait: the model sits whole inside the white circle, at three quarters of its size */
+
+/* ---------- rule tables: stratagems, enhancements, detachment rules, coloured by phase ---------- */
+:root {
+  --ph-command: #a16207; --ph-movement: #2f7d4f; --ph-shooting: #c2410c; --ph-charge: #7c3aed; --ph-fight: #b91c1c;
+  --ph-any: #475569; --ph-passive: #64748b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ph-command: #fbbf24; --ph-movement: #4ade80; --ph-shooting: #fb923c; --ph-charge: #a78bfa; --ph-fight: #f87171;
+    --ph-any: #94a3b8; --ph-passive: #94a3b8;
+  }
+}
+:root[data-theme="dark"] {
+  --ph-command: #fbbf24; --ph-movement: #4ade80; --ph-shooting: #fb923c; --ph-charge: #a78bfa; --ph-fight: #f87171;
+  --ph-any: #94a3b8; --ph-passive: #94a3b8;
+}
+.ph-command, .ph-edge-command { --ph: var(--ph-command); }
+.ph-movement, .ph-edge-movement { --ph: var(--ph-movement); }
+.ph-shooting, .ph-edge-shooting { --ph: var(--ph-shooting); }
+.ph-charge, .ph-edge-charge { --ph: var(--ph-charge); }
+.ph-fight, .ph-edge-fight { --ph: var(--ph-fight); }
+.ph-any, .ph-edge-any { --ph: var(--ph-any); }
+.ph-passive, .ph-edge-passive { --ph: var(--ph-passive); }
+
+.rl-table { display: flex; flex-direction: column; }
+.dt-sec-body > .rl-table, .dtp-body > .rl-table { padding: 0; }
+.rl-seg { margin: 10px 12px 4px; overflow-x: auto; scrollbar-width: none; }
+.rl-seg button { flex: none; min-height: 36px; padding: 0 10px; font: 600 13px var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+.rl-seg .rl-ph { color: inherit; }
+.rl-n { color: var(--text-3); font-variant-numeric: tabular-nums; }
+.rl-card { padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rl-card + .rl-card, .rl-seg + .rl-card { border-top: 2px solid var(--line-2); }
+.rl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.rl-name { font: 600 16px var(--font-cond); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+.rl-cp { flex: none; font: 600 15px var(--font-cond); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.rl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font: 600 12px var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
+.rl-ph { display: inline-flex; align-items: center; gap: 5px; color: var(--ph); }
+.rl-ph::before { content: ''; width: 8px; height: 8px; background: var(--ph); flex: none; }
+.rl-dot { color: var(--text-3); }
+.rl-src { color: var(--text-3); }
+.rl-rows { display: grid; grid-template-columns: max-content 1fr; column-gap: 12px; }
+.rl-row { display: contents; }
+.rl-row > .rl-text:only-child { grid-column: 1 / -1; }
+.rl-label { padding: 5px 0; font: 600 12px/1.9 var(--font-cond); letter-spacing: 0.08em; color: var(--text-3); border-top: 1px dotted var(--line-2); }
+.rl-text { padding: 5px 0; font-size: 14px; line-height: 1.5; color: var(--text); border-top: 1px dotted var(--line-2); min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.rl-row:first-child > .rl-label, .rl-row:first-child > .rl-text { border-top: none; }
+.rl-effect > .rl-label { color: var(--ph); }
+
+.strat-details-accordion { margin: 2px 0 6px; }
+.strat-details-accordion > summary { cursor: pointer; color: var(--text-2); font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; user-select: none; margin-bottom: 6px; }
+
+/* weapon counts on a unit's datasheet: "x8" before the name, options the unit doesn't carry dimmed */
+.ds-wt .ds-wn { display: inline-block; min-width: 2.2em; margin-right: 4px; font-variant-numeric: tabular-nums; }
+.ds-wt tr.ds-off td { opacity: 0.4; }
+
+/* keyword lines: a little air between the words so the run of capitals reads as separate keywords */
+.ds-kw, .ds-kw2 { word-spacing: 0.3em; letter-spacing: 0.02em; line-height: 1.6; }
+.ds-kw span, .ds-kw b, .ds-kw2 b, .kw b { word-spacing: normal; }
+
+/* rules with named options (Mission Tactics, Combat Doctrines): intro, then one block per option */
+.rl-blocks { white-space: normal; display: flex; flex-direction: column; gap: 8px; }
+.rl-blocks p { margin: 0; }
+.rl-opt { display: flex; flex-direction: column; gap: 2px; padding: 8px 0 0 12px; border-top: 1px dotted var(--line-2); border-left: 3px solid var(--ph, var(--line-2)); }
+.rl-opt-name { font: 600 14.5px var(--font-cond); letter-spacing: 0.05em; text-transform: uppercase; color: var(--text); }
+.rl-flavour { font-style: italic; font-size: 13px; color: var(--text-3); }
+
+/* datasheet stat lines: the model name on top, M T Sv W Ld OC, the invulnerable save shield under Sv with its label */
+.ds-statline { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 0; }
+.ds-statline .ds-inv { grid-column: 3 / span 4; display: flex; align-items: center; justify-content: flex-start; gap: 6px; margin: 2px 0 0 5px; }
+.ds-inv-label { font: 700 11px var(--font-cond); letter-spacing: 0.04em; color: var(--text-2); white-space: nowrap; }
+.ds-inv-note { white-space: normal; font-weight: 600; flex: 1 1 140px; min-width: 0; line-height: 1.2; }
+.ds-statline .ds-inv { flex-wrap: wrap; }
+.ds-mname { flex: none; padding-top: 6px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ds-mname small { display: inline; white-space: nowrap; }
+/* weapon rows: name and keywords on one line (a keyword breaks only at a space, never at its hyphen); the number columns stay narrow */
+.ds-wt th:not(:first-child), .ds-wt td:not(:first-child) { white-space: nowrap; padding-left: 3px; padding-right: 3px; }
+.ds-wt th { letter-spacing: 0.04em; }
+
+/* rule text inside the rule cards: room between paragraphs and between bullet points */
+.rl-blocks .rt { gap: 10px; }
+.rl-blocks .rt-ul { gap: 8px; padding-left: 20px; }
+.rl-blocks .rt-ul li::marker { color: var(--ph, var(--text-3)); }
+
+/* two or more detachments: each one under its own name, a heavy line between them */
+.rl-det + .rl-det { border-top: 4px solid var(--line-2); }
+.rl-det-head { padding: 10px 16px 6px; font: 700 13px var(--font-cond); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); background: var(--surface-2); border-bottom: 1px solid var(--line); }
+
+/* home: play modes - START BATTLE hero button at top, sub-modes underneath */
+.home-modes { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; width: 100%; }
+
+/* Fallback legacy modes-mini */
+.unit-pill.res-active {
+  border: 2px solid var(--accent) !important;
+  border-left: 5px solid var(--accent) !important;
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+  box-shadow: 0 2px 8px var(--accent-soft) !important;
+}
+.unit-pill.res-active .unit-pill-main,
+.unit-pill.res-active .unit-pill-main span {
+  color: var(--text) !important;
+}
+.unit-pill.res-active .muted {
+  color: var(--text-2) !important;
+  opacity: 1 !important;
+}
+.unit-pill.res-active .unit-pill-sub {
+  color: var(--text-2) !important;
+  opacity: 1 !important;
+}
+.unit-pill.res-active .pill-enh {
+  color: var(--accent) !important;
+  font-weight: 700 !important;
+}
+.unit-pill.res-active .pill-att {
+  color: var(--text) !important;
+  font-weight: 600 !important;
+}
+.unit-pill.res-active .pill-wep {
+  color: var(--text-3) !important;
+}
+
+/* ---------- Modal & Sheet Backdrop & Panels ---------- */
+/* sheet motion: the iPhone-style block at the end of skins.css */
+
+/* the whole tree in one screen: the map takes the height the roster page leaves */
+/* zoom buttons on the map's corner */
+/* the tapped node: a plain panel over the bottom of the map, as tall as its text */
+/* enemy reinforcements arrive: a red glow around the screen edge, gone by itself */
+/* a Titan landing: the same red edge, held about twice as long */
+@keyframes reinf-edge-titan { 0% { opacity: 0; } 8% { opacity: 1; } 20% { opacity: 0.55; } 32% { opacity: 1; } 44% { opacity: 0.6; } 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes reinf-edge { 0% { opacity: 0; } 15% { opacity: 1; } 35% { opacity: 0.55; } 55% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { @keyframes reinf-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } } }
+/* detachments grouped by Chapter: a coloured heading, and the same colour down each card's edge */
+
+/* a narrow top bar (a phone, or the PC side column): row one the two scores and the round, row two the tools */
+.game-top { container-type: inline-size; }
+@container (max-width: 720px) {
+  .topbar .round-box { flex: 1 1 0; min-width: 0; }
+  .topbar .tb-tools { flex-basis: 100%; justify-content: flex-end; margin-left: 0; }
+  .phasebar span { min-width: 0; letter-spacing: 0; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* Garrison Outposts & Roads */
+
+/* Pre-Battle Strategium Dock (Guaranteed High Contrast in Light & Dark Mode) */
+/* ==========================================================================
+   MOBILE-FIRST TOURNAMENT UI & 60 FPS PERFORMANCE OPTIMIZATIONS
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* Disable heavy CSS backdrop blurs on mobile devices to prevent GPU pipeline stalls */
+  *, *::before, *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Translucent overlays allowing background and roster visibility */
+  .tray-backdrop, .sheet-backdrop {
+    background: rgba(11, 15, 25, 0.45) !important;
+  }
+
+  /* Enforce minimum touch target of 44px - 48px according to Apple HIG & Material Design 3 */
+  button, .btn, .seg button, .unit-pill, .disp-chip {
+    min-height: 44px !important;
+    min-width: 44px;
+    padding: 8px 12px;
+  }
+
+  /* Thumb-zone spacing: minimum 8px between interactive elements to prevent misclicks */
+  .row,
+  .acts,
+  .bar,
+  .tray-head {
+    gap: 8px !important;
+  }
+
+  /* Safe-area insets padding for notched devices and gesture home bars */
+
+  /* Optimize layout shifts and hardware acceleration */
+  .board-wrap {
+    transform: translateZ(0);
+    will-change: transform;
+  }
+}
+
+/* Floating Fit Board Button & Confirm Move Overlay */
+
+.roll-notes { margin: 4px 0 0; padding: 0 0 0 16px; color: var(--text-2); font: 500 12px/1.4 var(--font-ui); }
+.roll-notes li { margin: 0; }
+/* end-of-turn discard: one block per active Tactical card, with what it asks for */
+.discard-card { border: 1px solid var(--line-2); border-radius: 6px; padding: 8px 10px; margin: 6px 0; background: var(--surface); display: grid; gap: 4px; }
+.discard-card.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* model pictures: small thumbnails in a wrapping row (was unstyled and filled the sheet) */
+.model-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; margin-top: 6px; }
+.model-pic { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface); }
+.model-pic .portrait, .model-pic .portrait svg, .model-pic .portrait-img { width: 40px; height: 40px; }
+.model-pic .mp-name { font-size: 12px; line-height: 1.2; text-align: center; color: var(--text); overflow-wrap: anywhere; }
+/* every weapon of the loadout on its own line, in full: this is what tells the variants apart */
+.model-pic .mp-kit { display: flex; flex-direction: column; gap: 1px; font-size: 11px; line-height: 1.25; text-align: center; color: var(--text-2); overflow-wrap: anywhere; }
+

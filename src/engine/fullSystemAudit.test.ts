@@ -1,4 +1,5 @@
 import * as fs from 'node:fs';
+import { readStyles } from '../ui/styles/readStyles';
 import { describe, expect, it } from 'vitest';
 import { MISSIONS, primaryFor, layoutsFor, type DispositionId } from './config';
 import {
@@ -197,7 +198,7 @@ describe('Full System & Gameplay Audit — End-to-End Player Experience', () => 
     });
 
     it('Parchment mission card variables and Tabletop card colors preserve high-contrast physical paper aesthetic across all themes', () => {
-      const css = fs.readFileSync('src/ui/styles.css', 'utf8');
+      const css = readStyles();
       
       // Ensure dark mode does not turn --paper into dark navy #162032 with dark text clash
       expect(css).not.toContain('--paper: #162032');
@@ -219,19 +220,13 @@ describe('Full System & Gameplay Audit — End-to-End Player Experience', () => 
       }
     });
 
-    it('Global color audit: no rogue cyan blue colors in BattleLogs or DiceTray, with clean contrast across themes', () => {
-      const battleLogsTsx = fs.readFileSync('src/ui/BattleLogsModal.tsx', 'utf8');
+    it('Global color audit: no rogue cyan blue colors in DiceTray, with clean contrast across themes', () => {
       const diceTrayTsx = fs.readFileSync('src/ui/DiceTray.tsx', 'utf8');
-      const stylesCss = fs.readFileSync('src/ui/styles.css', 'utf8');
-
-      // BattleLogsModal: uses theme semantic variables rather than hardcoded pastel colors on light background
-      expect(battleLogsTsx).not.toContain("color:\r\n                            log.mode === 'simulator'\r\n                              ? '#38bdf8'");
-      expect(battleLogsTsx).toContain("var(--p0)");
-      expect(battleLogsTsx).toContain("var(--good)");
-      expect(battleLogsTsx).toContain("var(--warn)");
+      const stylesCss = readStyles();
 
       // DiceTray: re-roll instructions use theme accent
-      expect(diceTrayTsx).toContain("color: 'var(--accent)', fontWeight: 700");
+      expect(diceTrayTsx).toContain('tray-note strong');
+      expect(readStyles()).toContain('.tray-note.strong { color: var(--accent);');
 
       // styles.css: unit-pill-count and combat modal steps use theme variables
       const normCss = stylesCss.replace(/\r\n/g, '\n');

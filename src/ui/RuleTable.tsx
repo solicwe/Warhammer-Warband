@@ -3,7 +3,7 @@ import { Em } from './Em';
 import { RuleText } from './RuleText';
 
 /** Rules shown the way you look them up mid-game: which phase, whose turn, what it gives. Phase colours come from
- *  the --ph-* tokens in styles.css. */
+ *  the --ph-* tokens in styles/panels.css. */
 export type PhaseKey = 'command' | 'movement' | 'shooting' | 'charge' | 'fight' | 'any';
 export const PHASE_ORDER: PhaseKey[] = ['command', 'movement', 'shooting', 'charge', 'fight', 'any'];
 export const PHASE_LABEL: Record<PhaseKey, string> = { command: 'Command', movement: 'Movement', shooting: 'Shooting', charge: 'Charge', fight: 'Fight', any: 'Any phase' };
@@ -182,10 +182,10 @@ export function EnhTable({ enh, names }: { enh: { name: string; pts: number; tex
 export function RuleCards({ rules, names, source }: { rules: { name: string; text: string }[]; names?: string[]; source?: string }) {
   return (
     <div className="rl-table">
-      {rules.map((r) => {
+      {rules.map((r, i) => {
         const ph = phasesOf(undefined, r.text);
         return (
-          <div key={r.name} className={`rl-card ph-edge-${ph[0] ?? 'passive'}`}>
+          <div key={`${r.name}|${i}`} className={`rl-card ph-edge-${ph[0] ?? 'passive'}`}>
             <div className="rl-head"><b className="rl-name">{r.name}</b>{source && <span className="rl-src">{source}</span>}</div>
             <div className="rl-meta"><PhaseChips phases={ph} /></div>
             <div className="rl-rows"><div className="rl-row"><RuleBody text={r.text} names={names} /></div></div>

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { LAYOUTS, MISSIONS, RULES, deploymentName, dispositionById, mapsPerDeployment, primaryFor, secondaryById, type LayoutDef } from '../engine/config';
 import { saveBattleLog } from '../services/storage';
 import { type FactionIndex } from './data';
+import { Emblem } from './ArmyBuilder';
 import { Icon } from './Icon';
 import { ChoiceRow, Group, Segmented, Sheet, Stepper } from './rows';
 import { LayoutPreview } from './LayoutPreview';
@@ -12,8 +13,8 @@ import { Die } from './RollOverlay';
 import { play } from './sfx';
 import type { Army } from './library';
 import {
-  END_OF_BATTLE, addEntry, adjustCp, cardTotal, cpOf, discardCard, drawCard, dropCard, loadMatch, newMatch, nextRound, patchPlayer, pickCard,
-  prevRound, primaryRows, removeEntry, removeLast, saveMatch, secondaryOpts, startBattle, tally, winner, SECONDARY_SCORING,
+  END_OF_BATTLE, addEntry, adjustCp, cardTotal, cpOf, discardCard, drawCard, dropCard, loadMatch, newMatch, isStarted, nextStep, patchPlayer, pickCard,
+  prevStep, showPlayer, turnPlayer, primaryRows, removeEntry, removeLast, saveMatch, secondaryOpts, startBattle, tally, winner, SECONDARY_SCORING,
   type Match, type PlayerIdx, type PrimaryRow, type SecMode, type Stage,
 } from './tabletop/model';
 
@@ -44,7 +45,8 @@ export function TabletopScreen({ index, onBack }: Props) {
   useEffect(() => { saveMatch(m); }, [m]);
   const set = (f: (x: Match) => Match) => setM((x) => f(x));
 
-  const factions = useMemo(() => (index?.factions?.length ? index.factions.map((f) => ({ id: f.id, name: f.name })) : DEFAULT_FACTIONS), [index]);
+  // only real armies, as the army builder's list: not Unbound Adversaries (no units) or Adeptus Titanicus (allies only)
+  const factions = useMemo(() => (index?.factions?.length ? index.factions.filter((f) => f.datasheets > 0 && f.detachments > 0).map((f) => ({ id: f.id, name: f.name, group: f.group })) : DEFAULT_FACTIONS), [index]);
   const t0 = tally(m, 0), t1 = tally(m, 1);
   const names = [m.players[0].name || 'Player 1', m.players[1].name || 'Player 2'];
 
@@ -64,14 +66,14 @@ export function TabletopScreen({ index, onBack }: Props) {
   const goStage = (s: Stage) => set((x) => ({ ...x, stage: s }));
   const next = () => {
     play('tick');
-    if (inSetup) { if (m.stage === 'rolloffs') set(startBattle); else goStage(SETUP[setupIdx + 1]); }
-    else set(nextRound);
+    if (inSetup) { if (m.stage === 'rolloffs') set((x) => (isStarted(x) ? { ...x, stage: x.round >= END_OF_BATTLE ? 'result' : 'round' } : startBattle(x))); else goStage(SETUP[setupIdx + 1]); }
+    else set(nextStep);
   };
   const back = () => {
     play('tick');
     if (inSetup) { if (setupIdx > 0) goStage(SETUP[setupIdx - 1]); else onBack(); }
-    else if (m.stage === 'round' && m.round === 1) goStage('rolloffs');
-    else set(prevRound);
+    else if (m.stage === 'round' && m.round === 1 && m.turn === 0) goStage('rolloffs');
+    else set(prevStep);
   };
 
   const canNext = m.stage === 'rolloffs' ? m.attacker !== null && m.first !== null
@@ -79,10 +81,12 @@ export function TabletopScreen({ index, onBack }: Props) {
       : true;
 
   const title = inSetup ? SETUP_TITLE[m.stage] : m.stage === 'result' ? 'Result' : `Round ${m.round} of 5`;
-  const navNext = inSetup ? (m.stage === 'rolloffs' ? 'Start round 1' : SETUP_TITLE[SETUP[setupIdx + 1]])
-    : m.stage === 'result' ? '' : m.round >= 5 ? 'Result' : `Round ${m.round + 1}`;
+  const who = (t: 0 | 1) => names[(m.first ?? 0) === (t === 0 ? 0 : 1) ? 0 : 1];
+  const turnName = (r: number, t: 0 | 1) => `${who(t)}, round ${r}`;
+  const navNext = inSetup ? (m.stage === 'rolloffs' ? (isStarted(m) ? 'Back to the battle' : 'Start round 1') : SETUP_TITLE[SETUP[setupIdx + 1]])
+    : m.stage === 'result' ? '' : m.turn === 0 ? `${who(1)}'s turn` : m.round >= 5 ? 'Result' : `Round ${m.round + 1}`;
   const navBack = inSetup ? (setupIdx > 0 ? SETUP_TITLE[SETUP[setupIdx - 1]] : 'Home')
-    : m.stage === 'result' ? 'Round 5' : m.round > 1 ? `Round ${m.round - 1}` : 'Roll Offs';
+    : m.stage === 'result' ? turnName(5, 1) : m.turn === 1 ? `${who(0)}'s turn` : m.round > 1 ? turnName(m.round - 1, 1) : 'Roll Offs';
 
   const finish = () => {
     const l = layout;
@@ -110,7 +114,7 @@ export function TabletopScreen({ index, onBack }: Props) {
   };
 
   return (
-    <div className="app tt2">
+    <div className="app tt2 tt">
       <header className="tt2-bar">
         <button className="icon-btn" onClick={onBack} aria-label="Close (the match is kept)"><Icon name="close" size={20} /></button>
         <div className="tt2-bar-title">{t0.total}-{t1.total} {names[0]} vs {names[1]}</div>
@@ -169,7 +173,9 @@ type SetFn = (f: (x: Match) => Match) => void;
 
 /** A row with a tick or a round dot on the right: the same look as the scoring rows of the round page. */
 
-function PlayersPage({ m, set, factions }: { m: Match; set: SetFn; factions: { id: string; name: string }[] }) {
+function PlayersPage({ m, set, factions }: { m: Match; set: SetFn; factions: { id: string; name: string; group?: string }[] }) {
+  const [picking, setPicking] = useState<PlayerIdx | null>(null);
+  const nameOf = (id: string) => factions.find((f) => f.id === id)?.name ?? id;
   return (
     <>
       {([0, 1] as PlayerIdx[]).map((p) => (
@@ -177,14 +183,34 @@ function PlayersPage({ m, set, factions }: { m: Match; set: SetFn; factions: { i
           <label className="tt2-field"><span>Name</span>
             <input value={m.players[p].name} onChange={(e) => set((x) => patchPlayer(x, p, { name: e.target.value }))} placeholder={`Player ${p + 1}`} maxLength={24} />
           </label>
-          <label className="tt2-field"><span>Faction</span>
-            <select value={m.players[p].faction} onChange={(e) => set((x) => patchPlayer(x, p, { faction: e.target.value }))}>
-              {factions.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
-            </select>
-          </label>
+          {/* each army by its emblem, as the army builder picks one (owner, 7 Dec 2026) */}
+          <button type="button" className="tt2-field tt2-fpick" onClick={() => setPicking(p)}>
+            <span>Faction</span>
+            <span className="tt2-fpick-val"><Emblem factionId={m.players[p].faction} /><b>{nameOf(m.players[p].faction)}</b><Icon name="next" size={18} /></span>
+          </button>
           <ChoiceRow kind="box" title="Army is Battle Ready" sub={`${RULES.battleReadyVp}VP`} on={m.players[p].battleReady} onClick={() => set((x) => patchPlayer(x, p, { battleReady: !x.players[p].battleReady }))} />
         </Group>
       ))}
+      {picking !== null && (
+        <Sheet title={`Faction: ${m.players[picking].name || `Player ${picking + 1}`}`} onClose={() => setPicking(null)}>
+          {['Imperium', 'Chaos', 'Xenos', 'Other'].map((g) => {
+            const fs = factions.filter((f) => (f.group ?? 'Other') === g);
+            return fs.length ? (
+              <div key={g} className="ab-fgroup">
+                <div className="ab-fgroup-title">{g}</div>
+                <div className="ab-fgrid">
+                  {fs.map((f) => (
+                    <button key={f.id} type="button" className={`ab-fcard ${m.players[picking].faction === f.id ? 'on' : ''}`}
+                      onClick={() => { set((x) => patchPlayer(x, picking, { faction: f.id })); setPicking(null); }}>
+                      <Emblem factionId={f.id} /><span className="ab-fname">{f.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null;
+          })}
+        </Sheet>
+      )}
     </>
   );
 }
@@ -293,12 +319,13 @@ function Dice({ a, b, names }: { a: number; b: number; names: string[] }) {
 // ---------- the round page: compact rows, the way a phone score sheet reads ----------
 
 function RoundPage({ m, set, names }: { m: Match; set: SetFn; names: string[] }) {
-  const [shown, setShown] = useState<PlayerIdx>(0);
+  // the tabs and the Next / Back buttons are one thing: the turn (owner, 7 Dec 2026)
+  const shown = turnPlayer(m);
   return (
     <>
       <div className="tt2-tabs" role="tablist">
         {([0, 1] as PlayerIdx[]).map((p) => (
-          <button key={p} role="tab" aria-selected={shown === p} className={`s${p} ${shown === p ? 'on' : ''}`} onClick={() => setShown(p)}>
+          <button key={p} role="tab" aria-selected={shown === p} className={`s${p} ${shown === p ? 'on' : ''}`} onClick={() => set((x) => showPlayer(x, p))}>
             <span>{names[p]}</span><b>{tally(m, p).total} VP</b>
           </button>
         ))}
@@ -360,7 +387,7 @@ function PlayerBlock({ m, p, set, name, active, round }: { m: Match; p: PlayerId
       </Group>
 
       {!ending && <SecondaryGroup m={m} p={p} set={set} />}
-      {t.ignored > 0 && <p className="tt2-warn">{t.ignored} VP over a limit do not count.</p>}
+      {/* no red "over a limit" line: the totals already stop at the limits (owner, 7 Dec 2026) */}
     </section>
   );
 }

@@ -50,7 +50,10 @@ export default defineConfig({
     apply: 'build',
     transformIndexHtml: (html) => html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${csp()}" />`),
   }],
-  define: { __DATA_VERSION__: JSON.stringify(dataVersion()) },
+  define: {
+    __DATA_VERSION__: JSON.stringify(dataVersion()),
+    __APP_VERSION__: JSON.stringify(JSON.parse(fs.readFileSync('package.json', 'utf8')).version),
+  },
   // Fast CI test suite: exclude 15,000-step stress simulation games (thousandSonsGames, sim, autoPlay)
   test: {
     testTimeout: 120000, // whole bot-vs-bot games take about 60 s alone and more when four workers share the machine

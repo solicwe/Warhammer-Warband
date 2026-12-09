@@ -142,6 +142,22 @@ describe('tabletop companion: tactical cards, Command points, turns, saving', ()
     expect(cpOf(m, 0)).toBe(0);
     expect(new Set([...m.players[0].deck, ...m.players[0].active, ...m.players[0].discarded]).size).toBe(MISSIONS.secondaries.length);
   });
+  it('a Tactical card that scored is discarded at the next round, and is back when going back', () => {
+    let m = drawCard(drawCard(base(), 0), 0);
+    const [a, b] = m.players[0].active;
+    const o = secondaryOpts(a, 'tactical')[0];
+    m = addEntry(m, { p: 0, kind: 'secondary', key: a, opt: o.opt, group: o.group, label: o.label, vp: o.vp });
+    m = nextRound(m);
+    expect(m.players[0].active).toEqual([b]); // the one that did not score stays
+    expect(m.players[0].discarded).toContain(a);
+    m = drawCard(m, 0);
+    m = prevRound(m);
+    expect(m.round).toBe(1);
+    expect(m.players[0].active).toEqual([a, b]);
+    expect(m.players[0].discarded).not.toContain(a);
+    expect(new Set([...m.players[0].deck, ...m.players[0].active, ...m.players[0].discarded]).size).toBe(MISSIONS.secondaries.length);
+    expect(nextRound(m).players[0].active).toEqual([b]); // forward again: discarded again
+  });
   it('Command points are plain counters', () => {
     let m = base();
     m = adjustCp(adjustCp(m, 0, 'gained', 1, 1), 0, 'gained', 1, 1);
@@ -171,5 +187,22 @@ describe('tabletop companion: tactical cards, Command points, turns, saving', ()
     saveMatch(null);
     expect(loadMatch()).toBeNull();
     m = back;
+  });
+});
+
+describe('turn stepping', () => {
+  it('goes to the other player before the next round, and back the same way', async () => {
+    const { newMatch, startBattle, nextStep, prevStep, turnPlayer, showPlayer, isStarted } = await import('./model');
+    let m = startBattle({ ...newMatch(), first: 1 });
+    expect([m.round, m.turn, turnPlayer(m)]).toEqual([1, 0, 1]);
+    m = nextStep(m);
+    expect([m.round, m.turn, turnPlayer(m)]).toEqual([1, 1, 0]);
+    m = nextStep(m);
+    expect([m.round, m.turn]).toEqual([2, 0]);
+    m = prevStep(m);
+    expect([m.round, m.turn]).toEqual([1, 1]);
+    expect(turnPlayer(showPlayer(m, 1))).toBe(1);
+    expect(isStarted(m)).toBe(true);
+    expect(isStarted(newMatch())).toBe(false);
   });
 });
