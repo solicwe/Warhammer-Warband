@@ -25218,6 +25218,21 @@
           "name": "Master Strategist",
           "type": "Datasheet",
           "text": "In your Command phase, you can select one combat doctrine. That combat doctrine is active for this unit in addition to any other combat doctrine until the start of your next Command phase."
+        },
+        {
+          "name": "Martial Exemplar (Aura)",
+          "type": "Datasheet",
+          "text": "While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, that unit's attacks can re-roll hit rolls of 1 and wound rolls of 1."
+        },
+        {
+          "name": "No Hiding From the Watchers (Aura)",
+          "type": "Datasheet",
+          "text": "While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, that unit has Feel No Pain 5+ against psychic attacks and mortal wounds."
+        },
+        {
+          "name": "Fealty to the Lion",
+          "type": "Datasheet",
+          "text": "In your Movement phase, you can remove this model from the battlefield and set it up again anywhere on the battlefield that is more than 9\" horizontally away from all enemy models."
         }
       ],
       "leads": [],

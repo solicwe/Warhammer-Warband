@@ -328,35 +328,35 @@
   }
  },
  "Herald of Ynnead": {
-   "act": {
-     "when": "fightStart",
-     "auto": true,
-     "limit": "phase",
-     "target": {
-       "side": "enemy",
-       "engaged": true
+  "act": {
+   "when": "fightStart",
+   "auto": true,
+   "limit": "phase",
+   "target": {
+    "side": "enemy",
+    "engaged": true
+   },
+   "do": [
+    {
+     "incoming": {
+      "units": [
+       "AELDARI"
+      ],
+      "reroll": "hits1"
      },
-     "do": [
-       {
-         "incoming": {
-           "units": [
-             "AELDARI"
-           ],
-           "reroll": "hits1"
-         },
-         "until": "phase"
-       },
-       {
-         "incoming": {
-           "units": [
-             "AELDARI"
-           ],
-           "reroll": "wounds1"
-         },
-         "until": "phase"
-       }
-     ]
-   }
+     "until": "phase"
+    },
+    {
+     "incoming": {
+      "units": [
+       "AELDARI"
+      ],
+      "reroll": "wounds1"
+     },
+     "until": "phase"
+    }
+   ]
+  }
  },
  "Yvraine’s Champion": {
   "effects": [
@@ -878,11 +878,11 @@
   ]
  },
  "Runes of Fortune (Psychic)": {
-   "effects": [
-     {
-       "chargedMinus": 1
-     }
-   ]
+  "effects": [
+   {
+    "chargedMinus": 1
+   }
+  ]
  },
  "Runes of Battle (Psychic)": {
   "effects": [
@@ -1067,25 +1067,25 @@
   ]
  },
  "Harassment Fire": {
-   "act": {
-     "when": "afterShooting",
-     "limit": "phase",
-     "if": [
-       "!engaged"
-     ],
-     "label": "Harassment Fire: Normal move of up to D6\", no charge this turn",
-     "botUse": "never",
-     "do": [
-       {
-         "on": "self",
-         "move": "D6"
-       },
-       {
-         "on": "self",
-         "noCharge": true
-       }
-     ]
-   }
+  "act": {
+   "when": "afterShooting",
+   "limit": "phase",
+   "if": [
+    "!engaged"
+   ],
+   "label": "Harassment Fire: Normal move of up to D6\", no charge this turn",
+   "botUse": "never",
+   "do": [
+    {
+     "on": "self",
+     "move": "D6"
+    },
+    {
+     "on": "self",
+     "noCharge": true
+    }
+   ]
+  }
  },
  "Mindshock Pod (Aura, Psychic)": {
   "effects": [
@@ -1226,18 +1226,20 @@
   ]
  },
  "Relentless Fusillade": {
-   "effects": [
-     {
-       "eligible": [
-         "shootAfterFallBack"
-       ]
-     }
-   ]
+  "effects": [
+   {
+    "eligible": [
+     "shootAfterFallBack"
+    ]
+   }
+  ]
  },
  "Acrobatic Escape": {
-   "code": true,
-   "status": "auto",
-   "note": "+1 to the hazard rolls of an Emergency Disembark from this transport"
+  "effects": [
+   {
+    "escapeHazard": 1
+   }
+  ]
  },
  "Reavers of the Void": {
   "effects": [
@@ -1891,31 +1893,31 @@
   }
  },
  "Hallucinogen Grenades": {
-   "act": {
-     "when": "afterShooting",
-     "auto": true,
-     "limit": "phase",
-     "target": {
-       "side": "enemy",
-       "hit": true,
-       "units": [
-         "!MONSTER",
-         "!VEHICLE"
-       ]
-     },
-     "do": [
-       {
-         "on": "target",
-         "buff": [
-           {
-             "rangeBonus": -6
-           }
-         ],
-         "until": "nextTurnStart",
-         "mark": "hallucinating"
-       }
-     ]
-   }
+  "act": {
+   "when": "afterShooting",
+   "auto": true,
+   "limit": "phase",
+   "target": {
+    "side": "enemy",
+    "hit": true,
+    "units": [
+     "!MONSTER",
+     "!VEHICLE"
+    ]
+   },
+   "do": [
+    {
+     "on": "target",
+     "buff": [
+      {
+       "rangeBonus": -6
+      }
+     ],
+     "until": "nextTurnStart",
+     "mark": "hallucinating"
+    }
+   ]
+  }
  },
  "Raid and Run": {
   "act": {
@@ -2780,6 +2782,14 @@
     ],
     "ldSet": 6,
     "skill": 1
+   }
+  ]
+ },
+ "Titanic Advance": {
+  "effects": [
+   {
+    "moveThroughModels": true,
+    "throughTerrain": true
    }
   ]
  }

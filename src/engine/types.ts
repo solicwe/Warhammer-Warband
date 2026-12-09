@@ -63,6 +63,7 @@ export interface DatasheetData {
   wargearCosts?: { name: string; pts: number }[]; // "per thunder hammer +5": charged per item carried
   hiddenFor?: string[]; // not available to armies of these Chapters (Black Templars have no Librarians …)
   maxPerArmy?: number;
+  noEnhancement?: boolean; // takes no Enhancement unless one names it (A Class of Their Own, Acastus Knights)
   dupTax?: { pts: number; from: number }; // 11e: each copy of this datasheet from the Nth on costs this much more
   link: string;
 }

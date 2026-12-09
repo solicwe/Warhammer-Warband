@@ -235,6 +235,7 @@ export interface Effect {
   noEngagedStrats?: boolean; // enemy units engaged with it (not MONSTER/VEHICLE) can't be targeted by stratagems (Coronal Susurrant)
   rerollAttackRolls?: boolean; // re-roll the number of attacks of its ranged weapons (Nightforged Battery)
   rerollHazard?: boolean; // re-roll Hazard rolls
+  escapeHazard?: number; // on a TRANSPORT: +N to the hazard rolls of an Emergency Disembark from it (Acrobatic Escape; read by emergencyDisembark in game.ts)
   objConsolidate?: boolean; // its consolidation can be an objective consolidation even while engaged (Establish Supremacy)
   looseDisembark?: boolean; // disembarking models only need to be within the set-up distance, not wholly (Aggressive Disembarkation)
   stratRepeat?: { ids: string[]; limit: Limit }; // this stratagem can target this unit even if it was used this phase (Countercharge)

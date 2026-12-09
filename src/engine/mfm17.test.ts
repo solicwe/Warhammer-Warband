@@ -57,3 +57,15 @@ it('Drukhari start the battle with 2 Pain tokens', async () => {
   drukhariBattleStart(s);
   expect(s.players[0].painTokens).toBe(2);
 });
+
+// Acrobatic Escape (Starweaver): +1 to the hazard rolls of an Emergency Disembark, as rule data (escapeHazard)
+it('a destroyed Starweaver gives +1 to its passengers\' Emergency Disembark hazard rolls', async () => {
+  const { emergencyDisembark } = await import('./game');
+  const s = createGame({ lists: [list('AE', [['Starweaver', 1, 80], ['Troupe', 5, 85]]), list('ORK', [['Boyz', 10, 85]])], factions: [load('AE'), load('ORK')], names: ['A', 'B'], seed: 4 } as never);
+  const sw = s.units.find((u) => u.owner === 0 && u.name.includes('Starweaver'))!, tr = s.units.find((u) => u.owner === 0 && u.name.includes('Troupe'))!;
+  placeUnit(s, sw, formationAt(sw, { x: 20, y: 16 }));
+  tr.status = 'embarked'; tr.embarkedIn = sw.id;
+  const m = alive(sw)[0]; m.dead = true; m.wounds = 0;
+  emergencyDisembark(s, sw, m);
+  expect(s.log.some((l) => /^Emergency Disembark .*: hazard \[[\d ]+\] \+1/.test(l.text))).toBe(true);
+});

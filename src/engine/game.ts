@@ -17,7 +17,7 @@ import { unitVisibleTo } from './visibility';
 import { isMelee } from './weapons';
 import { endSpotBlocked, isMV, pathBlocked, pathLength, settleMove } from './pathing';
 import { detOnCommandStart } from '../rules-engine/detachments';
-import { activeRules, addTimed, applyStaticEffects, canDo, cond, effectsFor, expireTimed, isRiled, modelOc, rollMods, unitFlags } from '../rules-engine/effects';
+import { abilityRule, activeRules, addTimed, applyStaticEffects, canDo, cond, effectsFor, expireTimed, isRiled, modelOc, rollMods, unitFlags } from '../rules-engine/effects';
 import { arrivalShock, fire, fireAll, fireFor, initAbilityChoices, initSagas, ldTest, offerDone, offerOpponentMovementEnd, offerReactions, resolveRevivals, sagaBoasts, setEmbarkNear, setZoneCheck, shockTest } from '../rules-engine/activations';
 
 
@@ -3011,8 +3011,9 @@ export function disembarkUnit(s: GameState, u: UnitState, t: UnitState, pos: Map
 /** Emergency disembark when a transport is destroyed (18.05). */
 export function emergencyDisembark(s: GameState, t: UnitState, tm: ModelState) {
   for (const u of embarkedIn(s, t)) {
-    // Acrobatic Escape (Starweaver, MFM v1.7): +1 to those hazard rolls
-    const { fails } = hazardTest(s, u, alive(u).length, 'Emergency Disembark', t.abilities.some((a) => a.name === 'Acrobatic Escape') ? -1 : 0, false); // in the middle of an attack: no window
+    // a bonus from the destroyed transport's own rule data (Acrobatic Escape, Starweaver, MFM v1.7): read its
+    // abilities, since a destroyed unit's effects no longer apply
+    const { fails } = hazardTest(s, u, alive(u).length, 'Emergency Disembark', -t.abilities.reduce((n, a) => n + (abilityRule(t, a)?.effects ?? []).reduce((k, e) => k + (e.escapeHazard ?? 0), 0), 0), false); // in the middle of an attack: no window
     // 18.05: unengaged, wholly within 6" and as close as possible; only if that is not possible, engaged (still within 6"); else destroyed
     let placed: Map<string, Pt> | null = null;
     for (const unengaged of [true, false]) {

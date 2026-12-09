@@ -2240,5 +2240,24 @@
   ],
   "status": "auto",
   "note": "Up to D3 Troopers return (D3+1 with two medi-packs)"
+ },
+ "Demolition Charges": {
+  "status": "manual",
+  "note": "Not automated: the player detonates it within 3\" of an enemy unit and rolls the damage"
+ },
+ "Unstable Payload": {
+  "effects": [
+   {
+    "deadlyDemiseOn": 4
+   }
+  ]
+ },
+ "COMPACT": {
+  "status": "manual",
+  "note": "Not automated: embarking it in an Astra Militarum Transport as 7 Infantry models"
+ },
+ "Fiery Vengeance": {
+  "status": "manual",
+  "note": "Not automated: the player resolves the shot back at the flying attacker"
  }
 }

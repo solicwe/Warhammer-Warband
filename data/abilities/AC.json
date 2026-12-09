@@ -1021,5 +1021,9 @@
       "stage": "any",
       "limit": "battle"
     }
+  },
+  "Assault Dropship": {
+    "status": "manual",
+    "note": "Not automated: a unit that disembarked from it can Advance and still charge (the player applies it)"
   }
 }
