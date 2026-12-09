@@ -2327,5 +2327,22 @@
    ]
   },
   "note": "Chosen in your Command phase (the card: at the start of the battle round)"
+ },
+ "Terrifying Monstrosity": {
+  "act": {
+   "when": "fightStart",
+   "auto": true,
+   "limit": "phase",
+   "target": {
+    "side": "enemy",
+    "engaged": true,
+    "each": true
+   },
+   "do": [
+    {
+     "shock": 0
+    }
+   ]
+  }
  }
 }

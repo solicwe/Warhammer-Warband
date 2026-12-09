@@ -148,14 +148,14 @@ describe('Chaos Space Marines stratagems', () => {
 
 describe('the rest of the pack', () => {
   const st = (det: string, name: string) => CSM.detachments.find((d) => d.name === det)!.stratagems.find((x) => x.name === name)!;
-  it('Siegecraft: -2 only for a charge that targets that unit', () => {
+  it('Siegecraft: -1 (MFM v1.7) only for a charge that targets that unit', () => {
     const s = game([['Legionaries', 5, 95]], [['Boyz', 10, 80]], 'Fellhammer Siege-host');
     const u = put(s, 'p0-x0', { x: 20, y: 20 });
     const e = put(s, 'p1-x0', { x: 27, y: 20 });
     s.phase = 'charge'; s.active = 1;
     applyDetachmentStratagem(s, 0, st('Fellhammer Siege-host', 'SIEGECRAFT'), u.id);
     e.chargeRoll = 9;
-    expect(chargeReach(s, e, [u])).toBe(7);
+    expect(chargeReach(s, e, [u])).toBe(8);
     expect(chargeReach(s, e, [])).toBe(9);
   });
   it('Mortal Thralls: wound rolls against the unit become mortal wounds on the DAMNED unit within 3"', () => {

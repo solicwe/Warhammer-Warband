@@ -4,7 +4,7 @@ import { buildShootPools } from './attack';
 import { attachOptions, buildUnits, enhancementOptions, transportFit, validateList } from './army';
 import { parseTransport } from './army';
 import { botAct } from '../ai/bot';
-import { modelDefence, unitFlags } from '../rules-engine/effects';
+import { modelDefence, targetHasStealth } from '../rules-engine/effects';
 import { createGame } from './game';
 import {
   isOfficer,
@@ -199,14 +199,15 @@ describe('Astra Militarum Detachment Rules and Abilities', () => {
     expect(res.pools[0].woundMod).toBeGreaterThanOrEqual(1);
   });
 
-  it('Recon Element (Masters of Camouflage) grants Stealth to non-Titanic units', () => {
+  it('Recon Element (Masters of Camouflage) grants Stealth against shooters more than 12" away (MFM v1.7)', () => {
     const reconList = { ...PRESETS.AM, detachments: ['Recon Element'] };
     const state = createGame({
       lists: [reconList, PRESETS.SM], factions: [AM, SM], names: ['Astra', 'Marines'], seed: 105,
     });
     const cadians = state.units.find((u) => u.name === 'Cadian Shock Troops')!;
     cadians.status = 'board';
-    expect(unitFlags(state, cadians).stealth).toBe(true);
+    expect(targetHasStealth(state, cadians, 13)).toBe(true);
+    expect(targetHasStealth(state, cadians, 10)).toBe(false);
   });
 
   it('Bullgryn Wall of Muscle subtracts 1 from damage', () => {

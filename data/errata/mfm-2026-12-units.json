@@ -126,6 +126,21 @@
       "_delete": true
      },
      {
+      "name": "Martial Exemplar (Aura)",
+      "type": "Datasheet",
+      "text": "While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, that unit's attacks can re-roll hit rolls of 1 and wound rolls of 1."
+     },
+     {
+      "name": "No Hiding From the Watchers (Aura)",
+      "type": "Datasheet",
+      "text": "While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, that unit has Feel No Pain 5+ against psychic attacks and mortal wounds."
+     },
+     {
+      "name": "Fealty to the Lion",
+      "type": "Datasheet",
+      "text": "In your Movement phase, you can remove this model from the battlefield and set it up again anywhere on the battlefield that is more than 9\" horizontally away from all enemy models."
+     },
+     {
       "name": "Primarch of the First Legion",
       "text": "At the start of your Command phase, select two of the following abilities. Until the start of your next Command phase, this model has those abilities:\n- Martial Exemplar (Aura): While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, that unit's attacks can re-roll hit rolls of 1 and wound rolls of 1.\n- No Hiding From the Watchers (Aura): While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, that unit has Feel No Pain 5+ against psychic attacks and mortal wounds.\n- Fealty to the Lion: In your Movement phase, you can remove this model from the battlefield and set it up again anywhere on the battlefield that is more than 9\" horizontally away from all enemy models."
      }
@@ -1080,7 +1095,8 @@
      "ACASTUS",
      "KNIGHT ASTERIUS",
      "CHARACTER"
-    ]
+    ],
+    "noEnhancement": true
    },
    {
     "name": "Chaos Acastus Knight Porphyrion",
@@ -1101,7 +1117,8 @@
      "WALKER",
      "VEHICLE",
      "CHARACTER"
-    ]
+    ],
+    "noEnhancement": true
    },
    {
     "name": "Chaos Cerastus Knight Acheron",
@@ -1309,7 +1326,8 @@
      "WALKER",
      "VEHICLE",
      "CHARACTER"
-    ]
+    ],
+    "noEnhancement": true
    },
    {
     "name": "Acastus Knight Porphyrion",
@@ -1330,7 +1348,8 @@
      "KNIGHT PORPHYRION",
      "FRAME",
      "CHARACTER"
-    ]
+    ],
+    "noEnhancement": true
    },
    {
     "name": "Cerastus Knight Acheron",

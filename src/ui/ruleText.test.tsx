@@ -49,7 +49,7 @@ it('chapterRules preserves Imperial Agents army rules in ArmyBuilder', async () 
   const { chapterRules } = await import('../engine/army');
   const aoi = JSON.parse(fs.readFileSync('public/data/factions/AoI.json', 'utf8'));
   const visibleRules = chapterRules(aoi.armyRules, undefined);
-  expect(visibleRules.map((r: { name: string }) => r.name)).toEqual(['Assigned Agents', 'Kill Team']);
+  expect(visibleRules.map((r: { name: string }) => r.name)).toEqual(['Assigned Agents', 'Kill Team', 'Strategic Commander']); // MFM v1.7 adds Strategic Commander
 });
 
 

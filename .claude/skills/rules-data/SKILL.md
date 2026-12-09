@@ -39,6 +39,12 @@ skill is the checklist around them.
 
 ## Pitfalls seen before
 
+- A pack-built sheet (SM, AC: `data/packs`) never gets `data/overrides/<ID>.json` abilities, which are merged into
+  the Wahapedia sheet before the pack replaces it: Lion El'Jonson lost the three abilities Primarch of the First Legion
+  picks from, and fealty.test failed. Put such a fix in `data/errata/` (applied last), not in overrides.
+- layers.test caps the named rule checks in `src/engine` (never raise it): a new rule reads rule data instead, an
+  Effect key (`escapeHazard`, read from the abilities of a destroyed transport, since its effects stop applying) or a
+  datasheet field set by the errata (`noEnhancement` for A Class of Their Own).
 - A points update (Munitorum Field Manual) is a new `data/points/mfm-YYYY-MM.txt`, made by comparing every faction page
   of 40k-rules.warhammer-community.com with the built data, not by reading the changed arrows: allied copies (CSM units in
   CD, AM units in GC) are separate datasheets that keep old prices unless they get their own lines, and a page lists

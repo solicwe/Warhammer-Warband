@@ -1181,6 +1181,6 @@
  "A Class of Their Own": {
   "status": "auto",
   "code": true,
-  "note": "The army builder gives this unit no Enhancement (army.ts)"
+  "note": "The army builder gives this unit no Enhancement (datasheet field noEnhancement, set in data/errata)"
  }
 }
