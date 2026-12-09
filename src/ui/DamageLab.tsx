@@ -63,7 +63,6 @@ function loadPrefs(armies: Army[]): Prefs {
   return { ...base, ...v, targetArmy: has(v.targetArmy) ? v.targetArmy! : base.targetArmy, army: has(v.army) ? v.army! : has(v.sides?.[0]?.army) ? v.sides![0].army : base.army, picks, edits: Object.fromEntries(Object.entries(v.edits ?? {}).filter(([, e]) => e && 'enhancement' in e).map(([k, e]) => [k, { enhancement: e.enhancement, enhancementPts: e.enhancementPts }])), fire: v.fire ?? {}, rules: Object.fromEntries(Object.entries(v.rules ?? {}).filter(([id]) => has(id)).map(([id, r]) => [id, { off: r.off, picks: r.picks, rituals: r.rituals, full: r.full }])) };
 }
 
-/** The detachments a roster is played with: its own as the start, any number of others on top within the Detachment Points of its battle size. */
 /** The unit's picture (the same one the army builder and the board use; a drawn token while it has none). */
 /** The unit's picture with its Leaders' pictures overlapping it (owner, 7 Dec 2026). */
 function UnitStack({ faction, list, root, owner, size = 40 }: { faction?: FactionData; list: ArmyList; root: ArmyUnitEntry; owner: 0 | 1; size?: number }) {

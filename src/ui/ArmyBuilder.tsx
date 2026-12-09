@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { hasFactionRules } from '../rules-engine/effects';
 import {
-  addonLines, distributeModels, loadoutLines, supportIn, attachOptions, buildUnits, deepStrikeGap, canLeaderAttach, CHAOS_MARKS, bestMark, markable, chapterRules, defaultWargear, dupTaxes, embarkCheck, riderSpace, extremisPoints, forChapter, enhancementFits, enhancementOptions, fitKeywords, listPoints, newUid, optPerItem, optRequires, optRequiresNot, parseTransport, pointsOptions, splitRuleOf, syncList, syncWargear, transportFit, transportLoads, unitPoints, validateList, wargearMax, wargearSummary, wkey, isBattlelineUnit, effectiveKeywords,
+  addonLines, distributeModels, loadoutLines, supportIn, attachOptions, buildUnits, deepStrikeGap, canLeaderAttach, CHAOS_MARKS, bestMark, markable, chapterRules, defaultWargear, dupTaxes, embarkCheck, riderSpace, extremisPoints, forChapter, enhancementFits, enhancementOptions, fitKeywords, listPoints, newUid, optPerItem, optRequires, optRequiresNot, parseTransport, pointsOptions, splitRuleOf, syncList, uniqueClash, syncWargear, transportFit, transportLoads, unitPoints, validateList, wargearMax, wargearSummary, wkey, isBattlelineUnit, effectiveKeywords,
 } from '../engine/army';
 import { RuleText } from './RuleText';
 import { ALLIES, detachmentAllyOf, subPointsList } from '../engine/allies';
@@ -871,11 +871,15 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
               <div className="dtp-group">
                 {g.items.map((d) => {
                   const on = list.detachments.includes(d.name);
-                  const blocked = !on && !fits(d);
+                  // a unique tag shared with a chosen one (MFM): picking this one takes that one out
+                  const clash = on ? [] : uniqueClash(faction, list.detachments, d.name);
+                  const rest = list.detachments.filter((n) => !clash.includes(n));
+                  const restDp = rest.reduce((a, n) => a + dpOf(n), 0);
+                  const blocked = !on && (!!clash.length || !fits(d));
                   const primary = on && list.detachments[0] === d.name;
                   const open = openDet === d.name;
                   const sec = (k: string) => openSecs.includes(`${d.name}:${k}`);
-                  const toggle = () => setDets(on ? list.detachments.filter((n) => n !== d.name) : blocked ? [d.name] : [...list.detachments, d.name]);
+                  const toggle = () => setDets(on ? list.detachments.filter((n) => n !== d.name) : !blocked ? [...list.detachments, d.name] : rest.length && restDp + d.dp <= size.dp ? [...rest, d.name] : [d.name]);
                   return (
                     <div key={d.id} className={`dtp-item ${on ? 'on' : ''} ${blocked ? 'blocked' : ''} ${open ? 'open' : ''}`}>
                       <div className="dtp-item-row">
@@ -886,7 +890,9 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
                           <span className="dtp-text">
                             <span className="dtp-name">{d.name}</span>
                             <span className="dtp-meta">
-                              <span className={blocked ? 'dtp-dp-over' : undefined}>{d.dp} DP</span> · {dispOf(d)}
+                              <span className={blocked && !clash.length ? 'dtp-dp-over' : undefined}>{d.dp} DP</span> · {dispOf(d)}
+                              {d.unique && ` · Unique: ${titleCase(d.unique)}`}
+                              {clash.length > 0 && ` · replaces ${clash.join(', ')}`}
                               {d.subfaction && !allowed(d) && ` · ${subTag(d.subfaction)} only`}
                             </span>
                             {primary && list.detachments.length > 1 && <span className="dtp-primary"><Icon name="leader" size={13} /> The army's Force Disposition</span>}

@@ -1,0 +1,75 @@
+{
+ "_comment": "Detachment unique tags (Munitorum Field Manual v1.7, 9 Dec 2026, 'UNIQUE: <tag>' under a detachment): an army cannot take two detachments with the same tag. Read by npm run data into DetachmentData.unique.",
+ "AS": {
+  "Champions of Faith": "REVEREND",
+  "Sacred Champions": "REVEREND"
+ },
+ "AC": {
+  "Aquilan Shield": "SHIELD HOST",
+  "Dread Host": "SHIELD HOST",
+  "Emissaries Imperatus": "SHIELD HOST",
+  "Emperor's Chosen": "SHIELD HOST",
+  "Shadowkeepers": "SHIELD HOST",
+  "Solar Watch": "SHIELD HOST"
+ },
+ "AdM": {
+  "Data-Psalm Conclave": "DATA-PSALM",
+  "Luminen Auto-choir": "DATA-PSALM"
+ },
+ "AM": {
+  "Abhuman Auxiliaries": "ABHUMAN",
+  "Designation Force": "RECON",
+  "Grizzled Company": "ABHUMAN",
+  "Recon Element": "RECON"
+ },
+ "SM": {
+  "Assault Brethren": "DOCTRINES",
+  "Devastator Brethren": "DOCTRINES",
+  "Gravis Linebreaker Force": "GRAVIS",
+  "Gravis Siege Force": "GRAVIS",
+  "Ironstorm Spearhead": "IRONSTORM",
+  "Phobos Shadow Force": "PHOBOS",
+  "Phobos Shock Force": "PHOBOS",
+  "Tactical Brethren": "DOCTRINES",
+  "Tacticus Attack Force": "TACTICUS",
+  "Tacticus Firestorm Force": "TACTICUS",
+  "Terminator Storm Force": "TERMINATOR",
+  "Darkflight Pursuit": "IRONSTORM",
+  "Wrath of the Rock": "TERMINATOR",
+  "Medusa's Wrath": "IRONSTORM",
+  "Shadowmark Talon": "PHOBOS",
+  "Champions of Fenris": "TERMINATOR"
+ },
+ "CSM": {
+  "Murdertalon Raiders": "NIGHTMARE",
+  "Nightmare Hunt": "NIGHTMARE"
+ },
+ "GC": {
+  "Host of Ascension": "HOSTS",
+  "Xenocult Masses": "HOSTS"
+ },
+ "QI": {
+  "Spearhead-At-Arms": "ARMIGERS",
+  "Throne-Bonded Outriders": "ARMIGERS"
+ },
+ "LoV": {
+  "Hearthband": "HEARTHBAND",
+  "Hearthguard Covenant": "HEARTHBAND"
+ },
+ "NEC": {
+  "Awakened Dynasty": "DYNASTY",
+  "Hand of the Dynasty": "DYNASTY",
+  "Hypercrypt Legion": "HYPERCRYPT",
+  "The Phaeron's Armoury": "HYPERCRYPT"
+ },
+ "TAU": {
+  "Auxiliary Cadre": "AUXILIARY",
+  "Experimental Prototype Cadre": "BATTLESUIT",
+  "Kroot Hunting Pack": "AUXILIARY",
+  "Retaliation Cadre": "BATTLESUIT"
+ },
+ "TS": {
+  "Ritual of Regeneration": "RUBRICAE",
+  "Rubricae Phalanx": "RUBRICAE"
+ }
+}

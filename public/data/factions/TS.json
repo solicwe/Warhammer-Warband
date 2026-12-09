@@ -506,7 +506,8 @@
           "phase": "Shooting phase",
           "text": "WHEN: Your Shooting phase.\nTARGET: One Thousand Sons Psyker unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, all inferno bolt pistols, inferno boltguns, inferno combi-bolters and inferno combi-weapons equipped by models in your unit have the [PSYCHIC] ability."
         }
-      ]
+      ],
+      "unique": "RUBRICAE"
     },
     {
       "id": "000001065",
@@ -661,7 +662,8 @@
           "phase": "Fight phase",
           "text": "WHEN: Start of the Fight phase.\nTARGET: One friendly engaged THOUSAND SONS PSYKER unit.\nEFFECT: Select one enemy unit engaged with your unit. Roll six D6: For each 4+, that enemy unit suffers 1 mortal wound."
         }
-      ]
+      ],
+      "unique": "RUBRICAE"
     },
     {
       "id": "000001171",
@@ -3672,9 +3674,9 @@
           "text": "Each time this unit makes a Normal, Advance or Fall Back move, it can move through models (excluding TITANIC models) and terrain features. When doing so, it can move within Engagement Range of enemy models, but cannot end that move within Engagement Range of them, and any Desperate Escape test is automatically passed."
         },
         {
-          "name": "Destroyer of Futures (Once per phase, per unit)",
+          "name": "Destroyer of Futures",
           "type": "Datasheet",
-          "text": "You can target this unit with the Counter-offensive stratagem, regardless of any other uses of that stratagem this phase. If you do:\n• That use is ‐1 CP.\n• That use does not prevent any uses of that stratagem on other units this phase."
+          "text": "When you use the Fire Overwatch/Counteroffensive stratagem, if you target this unit with that stratagem, that use is -1 CP."
         }
       ],
       "leads": [],
@@ -4399,7 +4401,7 @@
           "name": "Scouts",
           "type": "Core",
           "param": "6\"",
-          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move."
+          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.\nSCOUT MOVE24.32\nMAXIMUM DISTANCE: The X\" in Scouts X\".\nELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.\nEFFECT: Your unit moves as described in Moving (03).\nAFTER MOVING: Your unit must be more than 8\" horizontally from all enemy units."
         },
         {
           "name": "Ambushing Hunters",

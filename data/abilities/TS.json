@@ -717,27 +717,6 @@
    }
   ]
  },
- "Destroyer of Futures (Once per phase, per unit)": {
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "counteroffensive"
-     ],
-     "cp": 1,
-     "limit": "phase"
-    }
-   },
-   {
-    "stratRepeat": {
-     "ids": [
-      "counteroffensive"
-     ],
-     "limit": "phase"
-    }
-   }
-  ]
- },
  "Ambushing Hunters": {
   "act": {
    "when": "opponentTurnEnd",

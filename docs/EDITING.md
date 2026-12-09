@@ -19,6 +19,7 @@
 | **Imperial / Chaos Knights** | Code Chivalric (Deeds/Qualities), Harbingers of Dread, Bondsman, Super-heavy Walker และกฎ detachment ทุกอัน อยู่ใน `src/factions/knights.ts` + `data/detachment-rules.json`; ค่าที่ pack เปลี่ยนอยู่ใน `data/overrides/QI.json`, `data/overrides/QT.json` |
 | Ability ของ datasheet | `data/abilities/SM.json`, `data/abilities/ORK.json`, `data/abilities/AC.json`, `data/abilities/TS.json`, `data/abilities/CSM.json`, `data/abilities/WE.json`, `data/abilities/EC.json`, `data/abilities/DG.json`, `data/abilities/QI.json`, `data/abilities/QT.json` (รวม enhancement) |
 | กฎ Detachment / Army rule | `data/detachment-rules.json` |
+| **Unique tag ของ Detachment** (MFM: "UNIQUE: PHOBOS" ใต้ชื่อ detachment; สองอันที่ tag เดียวกันอยู่ในกองทัพเดียวกันไม่ได้) | `data/detachment-unique.json` `{FACTION_ID: {ชื่อ detachment: TAG}}` อ่านตอน `npm run data` เป็น `DetachmentData.unique`; ตรวจใน `uniqueClash` / `validateList` (`src/engine/army.ts`) |
 | **Stratagem ของ detachment** | `data/stratagems/SM.json`, `data/stratagems/ORK.json`, `data/stratagems/AC.json`, `data/stratagems/TS.json`, `data/stratagems/CSM.json`, `data/stratagems/WE.json`, `data/stratagems/EC.json`, `data/stratagems/DG.json`, `data/stratagems/QI.json`, `data/stratagems/QT.json` |
 | Core rules, core stratagems (Command Re-roll ฯลฯ) | `data/core-rules.json` |
 | Mission, secondary, terrain kind | `data/missions.json` |

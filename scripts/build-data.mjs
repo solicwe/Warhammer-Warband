@@ -21,6 +21,7 @@ const OUT = process.env.BUILD_OUT ? path.resolve(process.env.BUILD_OUT) : path.j
 const FINAL = path.join(ROOT, 'data/overrides/final');
 const finalPatch = (name) => { const f = path.join(FINAL, name); return !process.env.SKIP_FINAL && fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; };
 const ERRATA = path.join(ROOT, 'data/errata');
+const UNIQUE = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/detachment-unique.json'), 'utf8'));
 const erratas = fs.existsSync(ERRATA) ? fs.readdirSync(ERRATA).filter((n) => n.endsWith('.json')).sort().map((n) => JSON.parse(fs.readFileSync(path.join(ERRATA, n), 'utf8'))) : [];
 const BASE_URL = 'https://wahapedia.ru/wh40k11ed/';
 const FILES = [
@@ -45,7 +46,14 @@ function readCsv(name) {
   const text = fs.readFileSync(path.join(RAW, `${name}.csv`), 'utf8').replace(/^﻿/, '');
   const lines = text.split(/\r?\n/).filter((l) => l.length);
   const header = lines[0].split('|');
-  return lines.slice(1).map((line) => {
+  // a field can hold line breaks (a stratagem's flavour text): join lines until the record has every column
+  const records = [];
+  for (const l of lines.slice(1)) {
+    const last = records.length - 1;
+    if (last >= 0 && records[last].split('|').length < header.length) records[last] += '\n' + l;
+    else records.push(l);
+  }
+  return records.map((line) => {
     const cells = line.split('|');
     const row = {};
     header.forEach((h, i) => { if (h) row[h] = (cells[i] ?? '').trim(); });
@@ -618,6 +626,8 @@ function build() {
     // published errata (data/errata/*.json, { "<ID>": patch }, read in name order): applied last, so they reach the
     // pack-built datasheets too and win over every earlier step
     for (const e of erratas) if (e[f.id]) faction = applyPatch(faction, e[f.id]);
+    // unique tags (data/detachment-unique.json): two detachments with the same tag cannot be taken together
+    for (const d of faction.detachments) { const tag = UNIQUE[f.id]?.[d.name]; if (tag) d.unique = tag; }
     // written the way the file in public/data already is (indented or on one line), so a rebuild changes no layout
     const prev = path.join(ROOT, 'public/data/factions', `${f.id}.json`);
     const indented = fs.existsSync(prev) ? /^\{\r?\n/.test(fs.readFileSync(prev, 'utf8')) : true;

@@ -103,6 +103,7 @@ export interface DetachmentData {
   forceDisposition: string | null;
   subfaction?: string; // Chapter-specific detachment
   forceDispositions?: string[]; // detachments that count as more than one Force Disposition
+  unique?: string; // unique tag (MFM): an army cannot take two detachments with the same one
   rules: { name: string; text: string }[];
   enhancements: EnhancementData[];
   stratagems: StratagemData[];

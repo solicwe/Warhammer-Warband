@@ -2247,6 +2247,16 @@
    },
    {
     "name": "Auxiliary Cadre",
+    "stratagems": [
+     {
+      "name": "ALIEN EXPERTISE",
+      "text": "WHEN: Your Movement phase, when a friendly KROOT/VESPID STINGWINGS unit ends an advance move.\nTARGET: That KROOT/VESPID STINGWINGS unit.\nEFFECT: That move does not prevent your unit from being eligible to declare a charge."
+     },
+     {
+      "name": "EXPERIMENTAL MODIFICATIONS",
+      "text": "WHEN: Your Shooting phase or the Fight phase, when a friendly KROOT/VESPID STINGWINGS unit is selected to attack.\nTARGET: That KROOT/VESPID STINGWINGS unit.\nEFFECT: Your unit’s attacks have +1 AP and S."
+     }
+    ],
     "rules": [
      {
       "name": "Integrated Command Structure",
@@ -2264,6 +2274,20 @@
      {
       "name": "Glamour of Tzeentch (Aura, Psychic)",
       "text": "While a friendly THOUSAND SONS INFANTRY unit is within 6\" of this unit, that unit is shrouded:\n• When an enemy unit is selected to shoot, friendly shrouded units more than 12\" from that enemy unit have Stealth until that enemy unit has shot."
+     }
+    ]
+   },
+   {
+    "name": "Defiler",
+    "abilities": [
+     {
+      "name": "Destroyer of Futures (Once per phase, per unit)",
+      "_delete": true
+     },
+     {
+      "name": "Destroyer of Futures",
+      "type": "Datasheet",
+      "text": "When you use the Fire Overwatch/Counteroffensive stratagem, if you target this unit with that stratagem, that use is -1 CP."
      }
     ]
    }

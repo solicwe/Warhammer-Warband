@@ -69,3 +69,44 @@ it('a destroyed Starweaver gives +1 to its passengers\' Emergency Disembark haza
   emergencyDisembark(s, sw, m);
   expect(s.log.some((l) => /^Emergency Disembark .*: hazard \[[\d ]+\] \+1/.test(l.text))).toBe(true);
 });
+
+// Thousand Sons Defiler, Destroyer of Futures (v1.7): Fire Overwatch or Counteroffensive on it is -1CP, with no once-per-phase limit
+it('the Thousand Sons Defiler makes Fire Overwatch and Counteroffensive 1CP cheaper', async () => {
+  const { stratCost } = await import('./state');
+  const s = createGame({ lists: [list('TS', [['Defiler', 1, 300]]), list('SM', [['Intercessor Squad', 10, 170]])], factions: [load('TS'), load('SM')], names: ['A', 'B'], seed: 4 } as never);
+  const D = s.units.find((u) => u.owner === 0)!;
+  expect(D.abilities.some((a) => a.name === 'Destroyer of Futures')).toBe(true);
+  for (const id of ['fire-overwatch', 'counteroffensive']) expect(stratCost(s, id, D)).toBe(stratCost(s, id) - 1);
+});
+
+// Auxiliary Cadre stratagems were lost in the build (a line break in their flavour text); Guided by Unity gives
+// [LETHAL HITS] only against a target within 9" of a friendly KROOT / VESPID STINGWINGS unit
+it('Guided by Unity gives Lethal Hits only near a friendly Kroot unit', async () => {
+  const { applyDetachmentStratagem } = await import('../rules-engine/stratagems');
+  const tl = { ...list('TAU', [['Strike Team', 10, 75], ['Kroot Carnivores', 10, 65]]), detachments: ['Auxiliary Cadre'] };
+  const lethalWith = (krootGap: number) => {
+    const s = createGame({ lists: [tl, list('SM', [['Intercessor Squad', 5, 80]])], factions: [load('TAU'), load('SM')], names: ['A', 'B'], seed: 4 } as never);
+    s.round = 2; s.turn = 2; s.phase = 'shooting'; s.active = 0; s.terrain = []; s.players[0].cp = 5;
+    const ST = s.units.find((u) => u.name.includes('Strike'))!, K = s.units.find((u) => u.name.includes('Kroot'))!, E = s.units.find((u) => u.owner === 1)!;
+    for (const u of s.units) u.status = 'reserves';
+    for (const u of [ST, K, E]) u.status = 'board';
+    placeUnit(s, E, formationAt(E, { x: 22, y: 30 }));
+    placeUnit(s, ST, formationAt(ST, { x: 22, y: 16 }));
+    placeUnit(s, K, formationAt(K, { x: 8, y: 30 + krootGap }));
+    const st = s.players[0].detachments.flatMap((d) => d.stratagems).find((x) => x.name === 'GUIDED BY UNITY')!;
+    expect(st).toBeTruthy();
+    applyDetachmentStratagem(s, 0, st, ST.id);
+    return buildShootPools(s, ST.id, E.id, { mode: 'normal' }).pools.every((p) => p.lethal);
+  };
+  expect(lethalWith(0)).toBe(true);
+  expect(lethalWith(14)).toBe(false);
+});
+
+// Unique tags (MFM v1.7): Phobos Shadow Force and Phobos Shock Force are both PHOBOS, so not in one army
+it('two detachments with the same unique tag are an army error', () => {
+  const SM = load('SM');
+  const l = (dets: string[]) => ({ name: 'sm', factionId: 'SM', battleSize: 'onslaught', detachments: dets, units: [] } as never);
+  const size = { points: 3000, dp: 4, unitLimit: 99, enhancements: 9 };
+  expect(validateList(l(['Phobos Shadow Force', 'Phobos Shock Force']), SM, size).some((e) => /both PHOBOS/.test(e))).toBe(true);
+  expect(validateList(l(['Phobos Shadow Force', 'Gravis Siege Force']), SM, size).some((e) => /both/.test(e))).toBe(false);
+});
