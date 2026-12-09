@@ -316,7 +316,6 @@
 .dt-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 600 16px var(--font-cond); letter-spacing: 0.02em; }
 .dt-card-head > span { font: 600 14px var(--font-cond); color: var(--text-2); white-space: nowrap; }
 .dt-card-text { font-size: 14px; line-height: 1.5; color: var(--text); white-space: pre-line; }
-.dt-actions { display: flex; flex-direction: column; gap: 8px; flex: none; }
 .dt-sub { display: flex; align-items: center; justify-content: space-between; margin: 0 -12px; padding: 10px 12px; border: none; border-top: 1px solid var(--line); background: transparent; color: var(--text); font: 600 15px var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
 
 /* ---------- datasheet ---------- */

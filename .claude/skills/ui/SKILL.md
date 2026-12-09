@@ -76,6 +76,11 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 
 ## Pitfalls seen before
 
+- "Adding Raptors freezes for a moment" (owner, 9 Dec 2026): `metaWargear` (army.ts) ran `wargearProblems` on every candidate
+  pick list (1176 calls, 0.8 ms each for 10 Raptors); it now checks only a change that would be the best so far, and caches by
+  pick list. Proof of no change: every faction's datasheet sizes compared against the old function (848, 0 different). The
+  "x already in the roster" count was hidden by `:root[data-skin] .ab-count { display: none }`: before adding a span, grep the
+  class in skins.css. The army's settings are on the Army rules tab (no Settings page; owner, 9 Dec 2026).
 - Owner, 8 Dec 2026, "a unit cannot be moved when deploying, the stick does not work": on a phone the bottom sheet (fixed, 25-45% of the screen) covered the lower table, often the player's own zone, so a tap landed outside it and nothing happened. `Board` prop `placing` fits the whole table above the sheet (`xMidYMin` fit, view box taller than the table; the sheet is taller once the stick shows, so the fit uses `min(sheet top, 52% of the window)`). Checked by Playwright (iPhone 13): zone visible, tap places the unit, stick pushed 30px moved it. Not seen on a real phone.
 
 - "Settings won't scroll" (owner, 7 Dec 2026, every tab page): `.tabbed` (the wrapper `tabbed()` in `App.tsx` puts round a page
