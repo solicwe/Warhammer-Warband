@@ -7,7 +7,8 @@
 - Roster: a unit's Enhancement is a coloured (amber) tag with its icon, easy to tell from the points and the other tags.
 - Army builder: a unit you add (or duplicate) goes in beside the ones of its own datasheet, after any leaders joined to them; a datasheet that is not in the roster yet goes last.
 - Add sheet: a size that would take the roster over its points is red, the duplicate tax of the next copy counted (and shown in its price); in the Add Leader / Add Squad sheets a unit that is already joined is greyed with its note in red.
-- Roster: a unit that is in the roster more than once shows x2, x3 on its rows; the Add sheet says how many of a unit are already in (x1 already in the roster).
+- Add sheet: says how many of a unit are already in the roster (x1 already in the roster); the roster rows no longer show an x2 tag (owner, 9 Dec 2026).
+- Units whose profile names several models (Masters of the Maelstrom, Dark Commune, Rogue Trader Entourage, Servitor Battleclade): each model gets its own weapons and its own profile (before, all five heroes carried Garreon's weapons and Garlon's stats). Chaos Legionaries: the datasheet footnote "Maximum 1 per model" is enforced (one plasma pistol per model) and the starting loadout takes the special weapon the tournament lists take.
 - New units take every free weapon option the tournament lists take together (Rubric Marines now get the soulreaper cannon as well as the warpflamers); a weapon that a Captain and a Lieutenant both carry names both.
 - Damage Lab: Extras (+1 to hit, +1 to wound, re-rolls, Lethal / Sustained / Devastating, Feel No Pain and more) added by hand for the attackers or the target.
 - Weapons sheet of a battle names whose weapon it is when a Leader is attached; the rolled dice follow the theme; the Mission sheet's secondary cards are flat iPhone rows.

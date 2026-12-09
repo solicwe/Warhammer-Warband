@@ -39,6 +39,11 @@ skill is the checklist around them.
 
 ## Pitfalls seen before
 
+- Masters of the Maelstrom: all five heroes carried Garreon's weapons and Garlon's stats. Cause: `matchProfile` and
+  `loadoutItemsFor` (army.ts) could not match a line name ("The Enforcer – EPIC HERO") to a profile that lists several
+  models ("Captain Sargotta, The Enforcer") or to a loadout key ("Enforcer"). Now both use `bare()`, a profile name is
+  split on commas and "and", and "OTHER MODELS" is the fallback profile. Check a multi-character datasheet by building
+  it (`buildUnits`) and printing each model's weapons and W, not by reading the JSON.
 - Chaos Legionaries (CSM, CD) gave the Aspiring Champion two plasma pistols and no special weapon: the datasheet
   footnote "* Maximum 1 per model" (a separate `options` line, dropped by the parser) was not enforced, and the meta
   loadout search (`metaWargear`) stopped at a local minimum (chainswords used up every boltgun a lascannon needs).
