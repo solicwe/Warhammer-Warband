@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Points: Munitorum Field Manual v1.7 (9 December 2026) for every faction: unit prices and their later-copy prices, enhancement prices, detachment DP and Force Dispositions, costed wargear. Allied copies of a unit follow its home price. Forge World units the manual now prices are in the game (Ares/Orion excepted as noted in `data/points/mfm-2026-12.txt`): Orion Assault Dropship, Phantom and Revenant Titans, Avenger Strike Fighter, Cyclops Demolition Vehicle, Grey Knights Thunderhawk, Seraptek Heavy Construct, Manta, Ta'unar Supremacy Armour, Harridan, Hierophant.
 - Setting a unit down on a phone: the whole table is fitted into the part of the screen above the bottom sheet, so the player's own deployment zone (which the sheet used to cover) can be tapped and the stick is in reach.
 - Damage Lab: each attacker's sheet lists the attack stratagems of its roster's detachments (with their Command point cost and options); tick the ones to play before that unit attacks, and the points are paid. With any ticked, the bot adds none of its own for that unit.
 - Roster: a unit's Enhancement is a coloured (amber) tag with its icon, easy to tell from the points and the other tags.

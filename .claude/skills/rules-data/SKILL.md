@@ -39,6 +39,11 @@ skill is the checklist around them.
 
 ## Pitfalls seen before
 
+- A points update (Munitorum Field Manual) is a new `data/points/mfm-YYYY-MM.txt`, made by comparing every faction page
+  of 40k-rules.warhammer-community.com with the built data, not by reading the changed arrows: allied copies (CSM units in
+  CD, AM units in GC) are separate datasheets that keep old prices unless they get their own lines, and a page lists
+  the copy number where the later price starts ("1ST TO 2ND" vs "1ST TO 3RD"), which the file sets with `from:N`.
+  The parser and comparer used for v1.7 (9 Dec 2026) are not kept; rebuild them from the format in build-data.mjs.
 - Masters of the Maelstrom: all five heroes carried Garreon's weapons and Garlon's stats. Cause: `matchProfile` and
   `loadoutItemsFor` (army.ts) could not match a line name ("The Enforcer – EPIC HERO") to a profile that lists several
   models ("Captain Sargotta, The Enforcer") or to a loadout key ("Enforcer"). Now both use `bare()`, a profile name is

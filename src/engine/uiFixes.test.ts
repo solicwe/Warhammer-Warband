@@ -10,7 +10,7 @@ import type { ArmyList, FactionData } from './types';
 describe('UI & Tyranid Datasheet Fixes', () => {
   it('current Tyranid datasheets have valid model bases and renderable stats', () => {
     const tyrFac = TYR as unknown as FactionData;
-    expect(tyrFac.datasheets.length).toBe(50);
+    expect(tyrFac.datasheets.length).toBe(52); // MFM v1.7 prices the Harridan and the Hierophant (Forge World)
 
     for (const d of tyrFac.datasheets) {
       expect(d.models[0]?.base?.text, d.name).toBeTruthy();

@@ -2,7 +2,7 @@
   "id": "AM",
   "name": "Astra Militarum",
   "link": "https://wahapedia.ru/wh40k11ed/factions/astra-militarum",
-  "lastUpdate": "2026-11-23 01:43:36",
+  "lastUpdate": "2026-12-04 20:51:58",
   "armyRules": [
     {
       "name": "Voice of Command",
@@ -561,7 +561,7 @@
       "id": "000001121",
       "name": "Grizzled Company",
       "dp": 3,
-      "forceDisposition": "Purge the Foe, Priority Assets",
+      "forceDisposition": "Take and Hold, Purge the Foe",
       "rules": [
         {
           "name": "Ruthless Discipline",
@@ -1431,7 +1431,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 195
+              "pts": 180
             }
           ]
         },
@@ -1440,7 +1440,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 210
+              "pts": 195
             }
           ]
         }
@@ -3053,7 +3053,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 115
+              "pts": 105
             }
           ]
         },
@@ -3062,7 +3062,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 125
+              "pts": 115
             }
           ]
         }
@@ -7431,7 +7431,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 85
+              "pts": 90
             }
           ]
         },
@@ -7440,7 +7440,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 95
+              "pts": 110
             }
           ]
         }
@@ -8578,6 +8578,270 @@
       ],
       "wargearCosts": [],
       "link": "https://wahapedia.ru/wh40k11ed/factions/astra-militarum/Valkyrie"
+    },
+    {
+      "id": "000000741",
+      "name": "Cyclops Demolition Vehicle",
+      "role": "Vehicle",
+      "keywords": [
+        "CYCLOPS DEMOLITION VEHICLE",
+        "IMPERIUM",
+        "VEHICLE"
+      ],
+      "factionKeywords": [
+        "ASTRA MILITARUM"
+      ],
+      "models": [
+        {
+          "name": "Cyclops Demolition Vehicle",
+          "M": 8,
+          "T": 4,
+          "Sv": 3,
+          "InSv": null,
+          "W": 4,
+          "Ld": 8,
+          "OC": 0,
+          "base": {
+            "w": 0,
+            "h": 0,
+            "text": "Use model"
+          }
+        }
+      ],
+      "composition": [
+        {
+          "name": "Cyclops Demolition Vehicle",
+          "min": 1,
+          "max": 1,
+          "text": "1 Cyclops Demolition Vehicle"
+        }
+      ],
+      "loadout": {
+        "*": [
+          "nothing"
+        ]
+      },
+      "loadoutText": "This model is equipped with: nothing.",
+      "options": [
+        "None"
+      ],
+      "wargearOptions": [],
+      "weapons": [
+        {
+          "name": "",
+          "profiles": [
+            {
+              "name": "",
+              "range": null,
+              "A": "0",
+              "skill": null,
+              "S": null,
+              "AP": 0,
+              "D": "-",
+              "abilities": []
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Deadly Demise",
+          "type": "Core",
+          "param": "1",
+          "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
+        },
+        {
+          "name": "Demolition Charges",
+          "type": "Datasheet",
+          "text": "Each time this model or an enemy unit ends a move, if this model is within 3\" of one or more enemy units, select one of those enemy units. This model is destroyed, but instead of rolling for its Deadly Demise ability, roll one D6: on a 2-5, that enemy unit suffers D3 mortal wounds; on a 6, that enemy unit suffers D6 mortal wounds."
+        },
+        {
+          "name": "Unstable Payload",
+          "type": "Datasheet",
+          "text": "When rolling for this model’s Deadly Demise ability, units within 6\" suffer mortal wounds on a 4+, instead of on a 6."
+        },
+        {
+          "name": "COMPACT",
+          "type": "Special (правая колонка)",
+          "text": "This model can embark within an Astra Militarum Transport model as if it were an Infantry model. If it does, it takes up the space of 7 models."
+        }
+      ],
+      "leads": [],
+      "isSupport": false,
+      "points": [
+        {
+          "label": "YOUR 1ST TO 2ND UNITS COST",
+          "options": [
+            {
+              "models": 1,
+              "pts": 40
+            }
+          ]
+        },
+        {
+          "label": "YOUR 3RD + UNIT COSTS",
+          "options": [
+            {
+              "models": 1,
+              "pts": 45
+            }
+          ]
+        }
+      ],
+      "wargearCosts": [],
+      "link": "https://wahapedia.ru/wh40k11ed/factions/astra-militarum/Cyclops-Demolition-Vehicle"
+    },
+    {
+      "id": "000000780",
+      "name": "Avenger Strike Fighter",
+      "role": "Aircraft",
+      "keywords": [
+        "IMPERIUM",
+        "VEHICLE",
+        "FLY",
+        "AIRCRAFT",
+        "AVENGER STRIKE FIGHTER"
+      ],
+      "factionKeywords": [
+        "ASTRA MILITARUM"
+      ],
+      "models": [
+        {
+          "name": "Avenger Strike Fighter",
+          "M": 20,
+          "T": 9,
+          "Sv": 3,
+          "InSv": null,
+          "W": 14,
+          "Ld": 7,
+          "OC": 0,
+          "base": {
+            "w": 120,
+            "h": 92,
+            "text": "120 x 92mm flying base"
+          }
+        }
+      ],
+      "composition": [
+        {
+          "name": "Avenger Strike Fighter",
+          "min": 1,
+          "max": 1,
+          "text": "1 Avenger Strike Fighter"
+        }
+      ],
+      "loadout": {
+        "*": [
+          "Avenger bolt cannon",
+          "heavy stubber",
+          "lascannons",
+          "lascannons",
+          "armoured hull"
+        ]
+      },
+      "loadoutText": "This model is equipped with: Avenger bolt cannon; heavy stubber; 2 lascannons; armoured hull.",
+      "options": [
+        "None"
+      ],
+      "wargearOptions": [],
+      "weapons": [
+        {
+          "name": "Avenger bolt cannon",
+          "profiles": [
+            {
+              "name": "Avenger bolt cannon",
+              "range": 36,
+              "A": "10",
+              "skill": 4,
+              "S": 6,
+              "AP": -1,
+              "D": "2",
+              "abilities": [
+                "sustained hits 1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Heavy stubber",
+          "profiles": [
+            {
+              "name": "Heavy stubber",
+              "range": 36,
+              "A": "3",
+              "skill": 4,
+              "S": 4,
+              "AP": 0,
+              "D": "1",
+              "abilities": [
+                "rapid fire 3"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Lascannon",
+          "profiles": [
+            {
+              "name": "Lascannon",
+              "range": 48,
+              "A": "1",
+              "skill": 4,
+              "S": 12,
+              "AP": -3,
+              "D": "D6+1",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Armoured hull",
+          "profiles": [
+            {
+              "name": "Armoured hull",
+              "range": "Melee",
+              "A": "6",
+              "skill": 4,
+              "S": 8,
+              "AP": 0,
+              "D": "1",
+              "abilities": []
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Deadly Demise",
+          "type": "Core",
+          "param": "D6",
+          "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
+        },
+        {
+          "name": "Fiery Vengeance",
+          "type": "Datasheet",
+          "text": "Once per turn, in your opponent’s Shooting phase, when another friendly ASTRA MILITARUM unit within 6\" of this model is destroyed by an attack made by a unit that can FLY, one model from your army with this ability can use it. If it does, after the attacking unit has finished making its attacks, that model can shoot as if it were your Shooting phase, but when resolving those attacks it can only target that enemy unit (and only if it is an eligible target)."
+        }
+      ],
+      "leads": [],
+      "isSupport": false,
+      "damaged": {
+        "w": "1-5",
+        "text": "While this model has 1-5 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll."
+      },
+      "points": [
+        {
+          "label": "YOUR UNIT COSTS",
+          "options": [
+            {
+              "models": 1,
+              "pts": 130
+            }
+          ]
+        }
+      ],
+      "wargearCosts": [],
+      "link": "https://wahapedia.ru/wh40k11ed/factions/astra-militarum/Avenger-Strike-Fighter"
     },
     {
       "id": "000000889",
@@ -9974,7 +10238,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 85
+              "pts": 70
             }
           ]
         }
@@ -11101,11 +11365,11 @@
           "options": [
             {
               "models": 10,
-              "pts": 70
+              "pts": 65
             },
             {
               "models": 20,
-              "pts": 145
+              "pts": 130
             }
           ]
         }
@@ -11575,11 +11839,11 @@
           "options": [
             {
               "models": 10,
-              "pts": 70
+              "pts": 65
             },
             {
               "models": 20,
-              "pts": 135
+              "pts": 130
             }
           ]
         }
@@ -11789,11 +12053,11 @@
           "options": [
             {
               "models": 10,
-              "pts": 70
+              "pts": 65
             },
             {
               "models": 20,
-              "pts": 135
+              "pts": 120
             }
           ]
         }
@@ -12815,7 +13079,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 260
+              "pts": 245
             }
           ]
         },
@@ -12824,7 +13088,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 275
+              "pts": 260
             }
           ]
         }
@@ -15177,28 +15441,15 @@
       "isSupport": false,
       "points": [
         {
-          "label": "YOUR 1ST TO 2ND UNITS COST",
+          "label": "YOUR UNIT COSTS",
           "options": [
             {
               "models": 5,
-              "pts": 75
+              "pts": 70
             },
             {
               "models": 10,
               "pts": 150
-            }
-          ]
-        },
-        {
-          "label": "YOUR 3RD+ UNIT COSTS",
-          "options": [
-            {
-              "models": 5,
-              "pts": 85
-            },
-            {
-              "models": 10,
-              "pts": 160
             }
           ]
         }
@@ -17152,7 +17403,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 290
+              "pts": 275
             }
           ]
         },
@@ -17161,7 +17412,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 305
+              "pts": 290
             }
           ]
         }
@@ -18757,7 +19008,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 110
+              "pts": 130
             }
           ]
         }
@@ -19331,7 +19582,7 @@
             },
             {
               "models": 2,
-              "pts": 140
+              "pts": 130
             }
           ]
         }

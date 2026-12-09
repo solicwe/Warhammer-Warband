@@ -2,7 +2,7 @@
   "id": "CSM",
   "name": "Chaos Space Marines",
   "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-space-marines",
-  "lastUpdate": "2026-11-23 01:43:36",
+  "lastUpdate": "2026-12-04 20:51:58",
   "armyRules": [
     {
       "name": "Dark Pacts",
@@ -311,8 +311,8 @@
     {
       "id": "000000869",
       "name": "Renegade Raiders",
-      "dp": 3,
-      "forceDisposition": "Priority Assets, Reconnaissance",
+      "dp": 2,
+      "forceDisposition": "Reconnaissance",
       "rules": [
         {
           "name": "Raiders and Reavers",
@@ -805,8 +805,8 @@
     {
       "id": "000000991",
       "name": "Creations of Bile",
-      "dp": 3,
-      "forceDisposition": "Take and Hold, Purge the Foe",
+      "dp": 2,
+      "forceDisposition": "Purge the Foe",
       "rules": [
         {
           "name": "Experimental Augmentations",
@@ -961,7 +961,7 @@
       "id": "000001122",
       "name": "Nightmare Hunt",
       "dp": 2,
-      "forceDisposition": "Disruption",
+      "forceDisposition": "Reconnaissance",
       "rules": [
         {
           "name": "Terror Made Manifest",
@@ -1058,8 +1058,8 @@
     {
       "id": "000001133",
       "name": "Huron’s Marauders",
-      "dp": 3,
-      "forceDisposition": "Disruption, Purge the Foe",
+      "dp": 2,
+      "forceDisposition": "Purge the Foe",
       "rules": [
         {
           "name": "Tyrannical Motivation",
@@ -1263,7 +1263,7 @@
       "id": "000001141",
       "name": "Warpstrike Champions",
       "dp": 2,
-      "forceDisposition": "Disruption",
+      "forceDisposition": "Purge the Foe",
       "rules": [
         {
           "name": "Warp Portals",
@@ -2003,7 +2003,7 @@
         {
           "name": "Agent of Discord",
           "type": "Datasheet",
-          "text": "Once per turn, when your opponent targets a unit from their army within 12\" of this model with a stratagem, you can use this ability. If you do increase the CP cost of tht use of that stratagem by 1CP."
+          "text": "Once per turn, when your opponent targets a unit from their army within 12\" of this model with a stratagem, you can use this ability. If you do increase the CP cost of that use of that stratagem by 1CP."
         },
         {
           "name": "Guns Blazing",
@@ -2019,7 +2019,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 95
+              "pts": 90
             }
           ]
         }
@@ -4032,7 +4032,7 @@
             },
             {
               "models": 10,
-              "pts": 370
+              "pts": 390
             }
           ]
         },
@@ -4041,11 +4041,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 215
+              "pts": 225
             },
             {
               "models": 10,
-              "pts": 400
+              "pts": 430
             }
           ]
         }
@@ -4342,11 +4342,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 140
+              "pts": 130
             },
             {
               "models": 10,
-              "pts": 280
+              "pts": 260
             }
           ]
         },
@@ -4355,11 +4355,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 150
+              "pts": 140
             },
             {
               "models": 10,
-              "pts": 290
+              "pts": 270
             }
           ]
         }
@@ -4476,7 +4476,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 130
+              "pts": 120
             },
             {
               "models": 10,
@@ -4489,7 +4489,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 150
+              "pts": 140
             },
             {
               "models": 10,
@@ -5045,7 +5045,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 65
+              "pts": 75
             }
           ]
         },
@@ -5054,7 +5054,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 75
+              "pts": 85
             }
           ]
         }
@@ -5424,7 +5424,7 @@
           "options": [
             {
               "models": 3,
-              "pts": 80
+              "pts": 75
             },
             {
               "models": 6,
@@ -5842,11 +5842,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 115
+              "pts": 105
             },
             {
               "models": 10,
-              "pts": 225
+              "pts": 210
             }
           ]
         },
@@ -5855,11 +5855,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 125
+              "pts": 115
             },
             {
               "models": 10,
-              "pts": 235
+              "pts": 220
             }
           ]
         }
@@ -5968,7 +5968,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 130
+              "pts": 115
             },
             {
               "models": 10,
@@ -5981,7 +5981,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 140
+              "pts": 125
             },
             {
               "models": 10,
@@ -6243,7 +6243,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 175
+              "pts": 155
             }
           ]
         }
@@ -6725,7 +6725,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 145
+              "pts": 135
             }
           ]
         },
@@ -6734,7 +6734,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 155
+              "pts": 145
             }
           ]
         }
@@ -6936,7 +6936,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 180
+              "pts": 170
             }
           ]
         },
@@ -6945,7 +6945,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 190
+              "pts": 180
             }
           ]
         }
@@ -7083,7 +7083,7 @@
           "options": [
             {
               "models": 2,
-              "pts": 160
+              "pts": 150
             }
           ]
         },
@@ -7092,7 +7092,7 @@
           "options": [
             {
               "models": 2,
-              "pts": 170
+              "pts": 160
             }
           ]
         }
@@ -7512,7 +7512,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 135
+              "pts": 125
             }
           ]
         },
@@ -7521,7 +7521,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 145
+              "pts": 135
             }
           ]
         }
@@ -8252,7 +8252,7 @@
       "wargearCosts": [
         {
           "name": "Hades lascannon",
-          "pts": 15
+          "pts": 10
         },
         {
           "name": "Heavy reaper autocannon",
@@ -8642,7 +8642,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 95
+              "pts": 85
             }
           ]
         }
@@ -9171,7 +9171,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 75
+              "pts": 65
             }
           ]
         }
@@ -10463,11 +10463,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 95
+              "pts": 85
             },
             {
               "models": 10,
-              "pts": 180
+              "pts": 165
             }
           ]
         }
@@ -10877,7 +10877,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 140
+              "pts": 130
             }
           ]
         },
@@ -10886,7 +10886,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 150
+              "pts": 140
             }
           ]
         }
@@ -11953,11 +11953,11 @@
           "options": [
             {
               "models": 10,
-              "pts": 170
+              "pts": 180
             },
             {
               "models": 20,
-              "pts": 330
+              "pts": 340
             }
           ]
         }
@@ -12264,11 +12264,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 115
+              "pts": 105
             },
             {
               "models": 10,
-              "pts": 210
+              "pts": 190
             }
           ]
         },
@@ -12277,11 +12277,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 125
+              "pts": 115
             },
             {
               "models": 10,
-              "pts": 220
+              "pts": 200
             }
           ]
         }
@@ -12746,7 +12746,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 90
+              "pts": 100
             },
             {
               "models": 7,
@@ -12754,7 +12754,7 @@
             },
             {
               "models": 10,
-              "pts": 175
+              "pts": 190
             }
           ]
         }
@@ -12990,7 +12990,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 85
+              "pts": 75
             }
           ]
         }
@@ -13840,7 +13840,7 @@
           "options": [
             {
               "models": 6,
-              "pts": 160
+              "pts": 150
             }
           ]
         },
@@ -13849,7 +13849,7 @@
           "options": [
             {
               "models": 6,
-              "pts": 175
+              "pts": 165
             }
           ]
         }
@@ -14169,7 +14169,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 150
+              "pts": 140
             }
           ]
         }
@@ -14409,11 +14409,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 120
+              "pts": 110
             },
             {
               "models": 10,
-              "pts": 220
+              "pts": 200
             }
           ]
         },
@@ -14422,11 +14422,11 @@
           "options": [
             {
               "models": 5,
-              "pts": 130
+              "pts": 120
             },
             {
               "models": 10,
-              "pts": 230
+              "pts": 210
             }
           ]
         }

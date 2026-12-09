@@ -2,7 +2,7 @@
   "id": "EC",
   "name": "Emperor’s Children",
   "link": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children",
-  "lastUpdate": "2026-11-23 01:43:36",
+  "lastUpdate": "2026-12-04 20:51:58",
   "armyRules": [
     {
       "name": "Thrill Seekers",
@@ -1057,7 +1057,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 340
+              "pts": 315
             }
           ]
         }
@@ -1931,7 +1931,7 @@
           "options": [
             {
               "models": 5,
-              "pts": 95
+              "pts": 90
             },
             {
               "models": 10,
@@ -3066,7 +3066,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 180
+              "pts": 165
             }
           ]
         },
@@ -3212,7 +3212,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 205
+              "pts": 190
             }
           ]
         },
@@ -3221,7 +3221,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 225
+              "pts": 210
             }
           ]
         }
@@ -3431,7 +3431,7 @@
           "options": [
             {
               "models": 6,
-              "pts": 160
+              "pts": 150
             }
           ]
         },
@@ -3440,7 +3440,7 @@
           "options": [
             {
               "models": 6,
-              "pts": 175
+              "pts": 165
             }
           ]
         }
@@ -3980,7 +3980,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 175
+              "pts": 155
             }
           ]
         }
@@ -4172,7 +4172,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 70
+              "pts": 75
             }
           ]
         },
@@ -4181,7 +4181,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 80
+              "pts": 85
             }
           ]
         }
@@ -4528,7 +4528,7 @@
           "options": [
             {
               "models": 10,
-              "pts": 100
+              "pts": 90
             }
           ]
         }
@@ -4639,7 +4639,7 @@
             },
             {
               "models": 6,
-              "pts": 190
+              "pts": 180
             }
           ]
         }
@@ -5438,7 +5438,7 @@
       "wargearCosts": [
         {
           "name": "Hades lascannon",
-          "pts": 15
+          "pts": 10
         },
         {
           "name": "Heavy reaper autocannon",
