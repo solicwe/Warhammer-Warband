@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Battle: the map can be zoomed out to four times the table and dragged anywhere, as long as 2" of the table stays on screen (owner, 10 Dec 2026: it stuck at the edge).
+- Movement and Charge sheets: the move buttons size to their text and wrap to a second line on a phone, so "Remain Stationary" and "Fly" no longer run into the next button.
 - Battle formation: each row of "Which units start in Reserves?" shows the unit's picture, its weapons, the unit joined to it and its Enhancement (the roster's amber tag).
 - Setting a unit down no longer zooms the table out (owner, 9 Dec 2026); drag the map to reach the part under the sheet.
 - Add sheet (Characters, Others and the rest): each datasheet already in the roster says so in blue ("x2 already in the roster"); a rule from the redesign hid the old count.

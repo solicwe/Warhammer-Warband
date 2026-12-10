@@ -76,6 +76,7 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 
 ## Pitfalls seen before
 
+- Owner, 10 Dec 2026, "text overflows" (Movement: "AdvanceRemain Stationa"): `.row.acts .btn` had `flex: 1 1 0` with `nowrap`, so four buttons split one line equally whatever their text. `flex: 1 1 auto` lets them wrap. Same day, "zoom out anywhere, it sticks at the edge": `clampVb` in `Board.tsx` lets the view go to 4x the table and anywhere with 2" of table on screen; do not lock it back to the table. Saved-game harness: press the Battles tab before Continue (the app opens on Armies).
 - "Adding Raptors freezes for a moment" (owner, 9 Dec 2026): `metaWargear` (army.ts) ran `wargearProblems` on every candidate
   pick list (1176 calls, 0.8 ms each for 10 Raptors); it now checks only a change that would be the best so far, and caches by
   pick list. Proof of no change: every faction's datasheet sizes compared against the old function (848, 0 different). The

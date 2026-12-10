@@ -459,7 +459,7 @@
 @media (max-width: 999px) {
   /* the unit's actions (Move, Advance, Fall back ...): real buttons, each its own shape (owner, 7 Dec 2026: "they look like plain text") */
   :root[data-skin] .game-side .panel > .row.acts { padding: 0; border-radius: 0; background: none; flex-wrap: wrap; gap: 8px; }
-  :root[data-skin] .game-side .panel > .row.acts .btn { flex: 1 1 0; min-width: 88px; min-height: 48px; border-radius: 12px; border: 0; background: var(--accent-soft); color: var(--accent); font: 600 16px var(--font-ui); box-shadow: none; padding: 0 10px; white-space: nowrap; }
+  :root[data-skin] .game-side .panel > .row.acts .btn { flex: 1 1 auto; min-width: 88px; min-height: 48px; border-radius: 12px; border: 0; background: var(--accent-soft); color: var(--accent); font: 600 16px var(--font-ui); box-shadow: none; padding: 0 10px; white-space: nowrap; }
   :root[data-skin] .game-side .panel > .row.acts .btn.primary { background: var(--accent); color: var(--on-fill); }
   :root[data-skin] .game-side .panel > .row.acts .btn:disabled { background: var(--surface-2); color: var(--text-3); opacity: 1; }
   :root[data-skin] .game-side .panel > .row.acts .btn svg { display: none; }
