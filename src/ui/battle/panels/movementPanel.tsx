@@ -18,7 +18,7 @@ export function movementPanel(g: Battle) {
         <>
           <div className="sheet-head">
             <Portrait kind={unitToken(modeUnit)} owner={modeUnit.owner} character={modeUnit.models.some((x) => x.isCharacter && !x.dead)} size={44} datasheet={unitPortraitDatasheet(modeUnit)} fallback={unitLeadModel(modeUnit)?.source} />
-            <span className="grow sheet-title"><b>{modeUnit.name}</b><span>{mode.kind === 'normal' ? 'Normal move' : mode.kind === 'advance' ? `Advance, M + ${modeUnit.advanceRoll}"` : 'Fall back'}</span></span>
+            <span className="grow sheet-title"><b>{modeUnit.name}</b><span>{mode.kind === 'normal' ? 'Normal move' : mode.kind === 'advance' ? `Advance, M + ${modeUnit.advanceRoll}"` : 'Fall back'}{mode.fly ? ', flying' : ''}</span></span>
             <button type="button" className="round-btn" aria-label="Cancel the move" onClick={cancelMove}><Icon name="close" size={18} /></button>
           </div>
           {moveControls(mode.kind, () => confirmMove(mode.kind),
@@ -160,7 +160,7 @@ export function movementPanel(g: Battle) {
                     <button className="btn" onClick={() => { act((g) => remainStationary(g, unitById(g, u.id))); setSel(null); }}><Icon name="hold" /> Remain Stationary</button>
                   </>
                 )}
-                {canFly && <button className={`btn small ${fly ? 'on' : ''}`} onClick={() => setFly(!fly)}>Fly (−2")</button>}
+                {canFly && <button className={`btn small ${fly ? 'on' : ''}`} aria-pressed={fly} onClick={() => setFly(!fly)}>{fly ? 'Fly: on (−2")' : 'Fly: off'}</button>}
                 {alive(u).some((m) => m.hl) && (
                   <>
                     <button className="btn small" title="Pivot counter-clockwise 15°" onClick={() => { const res = act((g) => rotateUnit(g, u.id, -Math.PI / 12)); if (res?.reason) flash(res.reason); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icon name="rotateCcw" size={13} /> −15°</button>

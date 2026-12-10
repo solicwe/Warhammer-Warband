@@ -24,7 +24,7 @@ export function chargePanel(g: Battle) {
         <>
           <div className="sheet-head">
             <Portrait kind={unitToken(modeUnit)} owner={modeUnit.owner} character={modeUnit.models.some((x) => x.isCharacter && !x.dead)} size={44} datasheet={unitPortraitDatasheet(modeUnit)} fallback={unitLeadModel(modeUnit)?.source} />
-            <span className="grow sheet-title"><b>{modeUnit.name}</b><span>{mode.heroic ? 'Heroic Intervention' : 'Charge roll, 2D6'}</span></span>
+            <span className="grow sheet-title"><b>{modeUnit.name}</b><span>{mode.heroic ? 'Heroic Intervention' : 'Charge roll, 2D6'}{mode.fly ? ', flying' : ''}</span></span>
           </div>
           <div className="big-result">Charge distance <b className="big-num">{roll}"</b></div>
           {mode.targets.map((t) => <div key={t} className="charge-picked">{unitCard(U(t))}</div>)}
@@ -82,7 +82,7 @@ export function chargePanel(g: Battle) {
             {why ? <div className="hint">Cannot charge: {why}</div> : (
               <div className="row sticky-action-bar">
                 <button className="btn primary" data-coach="charge" onClick={() => { act((g) => autoDeclareCharge(g, unitById(g, u.id), fly)); setMode({ k: 'charge', unitId: u.id, targets: [], fly }, startPaths(u)); }}>Declare charge (2D6)</button>
-                {hasKw(u, 'FLY') && <button className={`btn small ${fly ? 'on' : ''}`} onClick={() => setFly(!fly)}>Fly (−2")</button>}
+                {hasKw(u, 'FLY') && <button className={`btn small ${fly ? 'on' : ''}`} aria-pressed={fly} onClick={() => setFly(!fly)}>{fly ? 'Fly: on (−2")' : 'Fly: off'}</button>}
               </div>
             )}
             {unitCard(u)}
