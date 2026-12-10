@@ -759,7 +759,6 @@ function BoardImpl(props: BoardProps) {
   const EDGE = FIT.startsWith('xMidYMin') ? 0.2 : 1;
   const home = useMemo(() => ({ x: -EDGE - padL, y: -EDGE, w: W + 2 * EDGE + padL + padR, h: H + 2 * EDGE }), [padL, padR, W, H, EDGE]);
   const [vb, setVb] = useState(home);
-  // zooming out stops when the whole table is in view and panning stays on it: the board can't shrink into a corner
   const homeRef = useRef(home);
   homeRef.current = home;
 
@@ -772,14 +771,10 @@ function BoardImpl(props: BoardProps) {
   }, []);
   const clampVb = useCallback((v: typeof vb) => {
     const hm = homeRef.current;
-    // zooming out stops at twice the table's width (or once its whole height fits): a phone's bottom sheet covers the
-    // lower part of the board, so stopping at the table's own width left its far end out of reach
-    const w = Math.min(v.w, Math.max(hm.w * 2, (hm.h * v.w) / v.h)), h = (w / v.w) * v.h;
-    // the view may hang half off the table, so any corner (and the part under a phone's bottom sheet) can be
-    // dragged into view at every zoom; zooming out still stops at the whole table
-    // the view may hang half off the table at every zoom, so the table can always be dragged around (locking it in
-    // place once zoomed out past the table made it impossible to pan)
-    return { x: Math.min(hm.x + hm.w - w / 2, Math.max(hm.x - w / 2, v.x)), y: Math.min(hm.y + hm.h - h / 2, Math.max(hm.y - h / 2, v.y)), w, h };
+    // free camera (owner, 10 Dec 2026: "zoom out anywhere, it sticks at the edge"): zoom out to four times the table
+    // and pan anywhere, as long as 2" of the table stays on screen so it can't be lost
+    const w = Math.min(v.w, Math.max(hm.w * 4, (hm.h * 4 * v.w) / v.h)), h = (w / v.w) * v.h, k = 2;
+    return { x: Math.min(hm.x + hm.w - k, Math.max(hm.x - w + k, v.x)), y: Math.min(hm.y + hm.h - k, Math.max(hm.y - h + k, v.y)), w, h };
   }, []);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   // during a pinch, pan or wheel zoom the view box is set on the SVG directly and handed to React once the gesture
