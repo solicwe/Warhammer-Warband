@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { createGame } from './game';
 import { actsOfUnit, useAct } from '../rules-engine/activations';
-import { abilityStatus } from '../rules-engine/effects';
+import { abilityStatus, unitFlags } from '../rules-engine/effects';
+
 import { splitRuleOf } from './army';
 import type { FactionData, GameState } from './types';
 
@@ -36,12 +37,27 @@ it('every ability of the new datasheets has a status the game reads', () => {
   }
 });
 
-it('Grim Spectres: Damned Legionnaires make the enemy they hit take a Battle-shock test at -1', () => {
+it('Vengeful Spectres: after shooting or fighting, a hit enemy that is not MONSTER/VEHICLE takes a Battle-shock roll at -1', () => {
   const s = duel('AoI', 'Damned Legionnaires', 10, 'SM', 'Intercessor Squad', 5);
   const u = s.units.find((x) => x.owner === 0)!;
-  const def = actsOfUnit(s, u).find((a) => a.name === 'Grim Spectres');
-  expect(def?.spec.when).toBe('afterShooting');
-  expect(JSON.stringify(def?.spec.do)).toContain('"shock":-1');
+  const defs = actsOfUnit(s, u).filter((a) => a.name === 'Vengeful Spectres');
+  expect(defs.map((d) => d.spec.when).sort()).toEqual(['afterFighting', 'afterShooting']);
+  for (const d of defs) {
+    expect(JSON.stringify(d.spec.do)).toContain('"shock":-1');
+    expect(JSON.stringify(d.spec.target)).toContain('!VEHICLE');
+  }
+});
+
+it('Damned Legionnaires carry the Warhammer Community weapons and the Banner secures an objective', () => {
+  const sheet = load('AoI').datasheets.find((d) => d.name === 'Damned Legionnaires')!;
+  const prof = (n: string) => sheet.weapons.find((w) => w.name === n)!.profiles[0];
+  expect([prof('Blazing Blade').A, prof('Blazing Blade').S, prof('Blazing Blade').AP]).toEqual(['4', 6, -3]);
+  expect([prof('Chainsword').A, prof('Chainsword').S]).toEqual(['5', 5]);
+  expect([prof('Spectral Weapon').A, prof('Spectral Weapon').S, prof('Spectral Weapon').AP]).toEqual(['3', 5, -3]);
+  expect(sheet.abilities.map((a) => a.name)).toEqual(expect.arrayContaining(['Combat Squads', 'Vengeful Spectres', 'Legionnaire Banner']));
+  const s = duel('AoI', 'Damned Legionnaires', 10, 'SM', 'Intercessor Squad', 5);
+  const u = s.units.find((x) => x.owner === 0)!;
+  expect(unitFlags(s, u).secureAtMovementEnd).toBe(true);
 });
 
 it('Strafing Run: Tiger Shark makes a unit that cannot FLY take a Battle-shock test', () => {

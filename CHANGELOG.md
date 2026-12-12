@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Damned Legionnaires as the Warhammer Community datasheet (owner photo, 13 Dec 2026): Spectral Weapon 3A S5 AP-3, Blazing Blade 4A S6 AP-3, Chainsword 5A S5 AP-3; Combat Squads text; Vengeful Spectres (Shooting or Fight phase, not MONSTER/VEHICLE) replaces Grim Spectres; Legionnaire Banner secures an objective at the end of your Movement phase.
+
 - No more middle dots as separators in the app text (owner, 12 Dec 2026): commas instead.
 
 - Emergency Disembark: passengers must be set up wholly within 3" of the destroyed transport (was 6"), unengaged if possible, else engaged; a tight bunch is tried when the loose grid does not fit. Tiger Shark uses the AX-1-0 photo.
