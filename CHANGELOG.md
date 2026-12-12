@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Datasheet header is two colours again (faction colour with a black strip under the figures) on the printed-card look, with a fine diagonal line pattern as the header background.
+- Datasheet header is two colours again (faction colour with a black strip under the figures) on the printed-card look, with a colour gradient (no line pattern) as the header background.
 - The Tabletop tab opens on a Games history: one card per saved tabletop game (date, both players, faction, disposition, score, Victory / Defeat / Draw), a match in progress on top, Edit to delete, and a + to start a match.
 
 - Datasheet looks like the printed card (owner reference, 13 Dec 2026): a light paper card, a dark header with the name in capitals and the picture on the right, figures in cut-corner boxes, bars in the faction colour, a dark keyword bar. Replaces the black-strip version of the same day.
