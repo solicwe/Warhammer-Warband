@@ -2686,7 +2686,7 @@
  ,
  "AoI": {
   "datasheets": [
-   { "name": "Damned Legionnaires", "models": [ { "name": "Damned Legionnaires", "T": 5 } ] }
+   { "name": "Damned Legionnaires", "models": [ { "name": "Damned Legionnaires", "T": 5 } ], "abilities": [ { "name": "Combat Squads", "type": "Datasheet", "text": "At the start of the Declare Battle Formations step, if this unit contains 10 models, it can be split into two units, each containing 5 models." } ] }
   ]
  }
 }

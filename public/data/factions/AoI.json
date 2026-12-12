@@ -3720,6 +3720,11 @@
           "name": "Grim Spectres",
           "type": "Datasheet",
           "text": "In your Shooting phase, after this unit has shot, select one enemy unit hit by one or more of those attacks. That enemy unit must take a Battle-shock test, subtracting 1 from the result when doing so."
+        },
+        {
+          "name": "Combat Squads",
+          "type": "Datasheet",
+          "text": "At the start of the Declare Battle Formations step, if this unit contains 10 models, it can be split into two units, each containing 5 models."
         }
       ],
       "leads": [],

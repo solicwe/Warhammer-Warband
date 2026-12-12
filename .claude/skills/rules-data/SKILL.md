@@ -39,6 +39,12 @@ skill is the checklist around them.
 
 ## Pitfalls seen before
 
+- New unit from the MFM (12 Dec 2026: Ares Gunship, Tiger Shark, Damned Legionnaires): a Legends/Forge World unit is built
+  when the points file prices it. `!10=165/180 | from:2; comp:Model=9-9` sets a fixed size (the `!` branch relabels tiers
+  when `from:` is given). An article or MFM number beats Wahapedia (Legionnaires T5; Wahapedia still shows T4): put it in
+  `data/errata/*.json`, which can also add `abilities` (name, type, text). `ActDef` keeps its trigger in `def.spec.when`.
+  YouTube cannot be read here (bot check; do not try to bypass it): ask the owner to paste what a clip says, then check it.
+
 - Stratagems missing from a detachment (owner, 9 Dec 2026, "abilities not updated, e.g. Defiler TS"): `data/raw/*.csv` has line
   breaks inside some fields (a stratagem's flavour text), and `readCsv` read one line as one record, so those rows lost their
   `detachment_id` (Auxiliary Cadre had 0 stratagems, Eradication Cohort lost one) and core ability texts were cut. `readCsv`

@@ -1433,7 +1433,8 @@
   "status": "info",
   "note": "Deathwatch Kill Team leaders can attach to Aquila Kill Team; Inquisitor/Priest leaders can attach to Sanctifiers and gain Scouts 6\"."
  },
- "Grim Spectres": {
+ "Combat Squads": {"split":"half","note":"Can be split in the army builder (the menu)"},
+  "Grim Spectres": {
   "act": {
    "when": "afterShooting",
    "auto": true,

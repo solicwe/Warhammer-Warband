@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Photos for Ares Gunship, AX-1-0 Tiger Shark and Damned Legionnaires; Damned Legionnaires can split into two squads of 5 (Combat Squads).
+
 - Rules: the new units' abilities run: Infernus Firebombs (Ares Gunship: at the end of the opponent's Fight phase an enemy unit within 24" loses cover until the end of your next turn and takes up to 6 mortal wounds), Strafing Run (Tiger Shark: a unit that cannot FLY takes a Battle-shock test), Titan Hunter (AX-1-0 Tiger Shark: Anti-Titanic 3+ within half range), Grim Spectres (Damned Legionnaires: -1 Battle-shock test). Transport Bay carries Tactical Drones, which are not units in the game, so it only shows its text. `src/engine/newUnits.test.ts`.
 - Datasheet look: two colours (owner, 12 Dec 2026): the stat band is the army colour, the invulnerable save, the weapon and section bars and the keyword bar are its dark tone on black.
 - Units: Ares Gunship (Custodes), Tiger Shark and AX-1-0 Tiger Shark (T'au) are in the game (Munitorum Field Manual v1.7 prices 580/610, 395/445, 315/375); they are Aircraft, which have no Move, like the other Aircraft. Damned Legionnaires (Imperial Agents, so any Imperium army can take them as allies) come in units of 10 at 165 / 180 pts with T5 (Warhammer Community, 3 Dec 2026). Not yet in: the article's Spectral Weapon, Blazing Blade, Combat Squads and Legionnaire Banner (their profiles are not in the text; Wahapedia still shows the older boltgun datasheet).

@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import { createGame } from './game';
 import { actsOfUnit, useAct } from '../rules-engine/activations';
 import { abilityStatus } from '../rules-engine/effects';
+import { splitRuleOf } from './army';
 import type { FactionData, GameState } from './types';
 
 const load = (id: string) => JSON.parse(fs.readFileSync(`public/data/factions/${id}.json`, 'utf8')) as FactionData;
@@ -64,4 +65,9 @@ it('Infernus Firebombs: Ares Gunship ends the opponent Fight phase by stripping 
   const after = e.models.filter((m) => !m.dead).reduce((n, m) => n + m.wounds, 0);
   expect(after).toBeLessThanOrEqual(before);
   expect(JSON.stringify(e.timed ?? e)).toMatch(/noCover/);
+});
+
+it('Damned Legionnaires can be split into two squads of 5 (Combat Squads)', () => {
+  const sheet = load('AoI').datasheets.find((d) => d.name === 'Damned Legionnaires');
+  expect(splitRuleOf(sheet)?.how).toBe('half');
 });

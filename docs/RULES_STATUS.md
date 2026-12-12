@@ -33,7 +33,7 @@ That a rule runs does not prove its numbers match the card: see "Accuracy" below
 | Emperor’s Children (EC) | 75 / 4 / 0 | 51 / 0 / 0 |
 | Genestealer Cults (GC) | 194 / 80 / 18 | 45 / 0 / 0 |
 | Grey Knights (GK) | 62 / 20 / 0 | 45 / 0 / 0 |
-| Imperial Agents (AoI) | 84 / 6 / 4 | 30 / 0 / 0 |
+| Imperial Agents (AoI) | 85 / 6 / 4 | 30 / 0 / 0 |
 | Imperial Knights (QI) | 72 / 3 / 1 | 39 / 0 / 0 |
 | Leagues of Votann (LoV) | 73 / 10 / 0 | 51 / 0 / 0 |
 | Necrons (NEC) | 123 / 14 / 8 | 63 / 0 / 0 |
@@ -44,7 +44,7 @@ That a rule runs does not prove its numbers match the card: see "Accuracy" below
 | Tyranids (TYR) | 94 / 20 / 2 | 51 / 0 / 0 |
 | Unbound Adversaries (UA) | 0 / 0 / 0 | 0 / 0 / 0 |
 | World Eaters (WE) | 69 / 14 / 0 | 39 / 0 / 0 |
-| **All** | 2581 / 397 / 99 | 1202 / 0 / 0 |
+| **All** | 2582 / 397 / 99 | 1202 / 0 / 0 |
 <!-- status:end -->
 
 ## Known bugs (engine work needed)
