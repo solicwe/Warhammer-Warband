@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The bottom tab bar highlight slides from tab to tab (kept across pages); the Plain map tile is a flat ground, not shapes (owner, 13 Dec 2026).
+
 - Datasheet in two colours like the printed card (owner, 13 Dec 2026): the faction colour for the stat band and the weapon and ability bars, black under the figures (the invulnerable save) and for the keyword bar.
 
 - Unit pictures in the lists have rounded corners (owner, 13 Dec 2026).

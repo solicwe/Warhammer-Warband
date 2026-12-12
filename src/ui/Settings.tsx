@@ -60,7 +60,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
               );
             })}
           </div>
-          <p className="set-note">Ash wastes, Mars and City: the official 11e ruin plates on a mat. Plain: flat shapes in the app's colours, the lightest for slow phones.</p>
+          <p className="set-note">Ash wastes, Mars and City: the official 11e ruin plates on a mat. Plain: a flat ground in the app's colours, the lightest for slow phones.</p>
           <section className="set-group" aria-label="On the board">
             <Toggle label="Deployment zones" on={zones} onFlip={(v) => { setZones(v); setShowZones(v); }} />
             <Toggle label="Objective areas" on={objAreas} onFlip={(v) => { setObjAreas(v); setShowObjAreas(v); }} />
