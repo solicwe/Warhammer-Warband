@@ -58,8 +58,11 @@
 .ds-sheet .ds-kw b, .ds-sheet .ds-kw span { color: rgba(255, 255, 255, 0.8); }
 .ds-sheet .ds-sec-dmg { display: flex; align-items: center; gap: 6px; }
 
-/* Two colours (owner, 12 Dec 2026, a tableroster datasheet): the stat band is the faction colour; the invulnerable save,
-   the Ranged / Melee / section bars and the keyword bar are the dark tone of it on black. */
-.ds-sheet .ds-wt th, .ds-sheet .ds-sec { background: var(--ds-lo); }
-.ds-sheet .ds-kw { background: #111; }
-.ds-sheet .ds-inv { margin-top: 4px; padding: 3px 10px 3px 4px; border-radius: 6px; background: #111; }
+/* Two colours (owner, 12 and 13 Dec 2026, tableroster datasheets): the faction colour and black. The stat band is the faction
+   colour with a black strip under the figures (the invulnerable save sits on the black); the Ranged / Melee / section
+   bars are the faction colour; the keyword bar is black. */
+.ds-sheet .ds-statband { background: linear-gradient(to bottom, var(--ds-hi) calc(100% - 16px), #000 0); padding-bottom: 20px; }
+.ds-sheet .ds-statband:has(.ds-inv) { background: linear-gradient(to bottom, var(--ds-hi) calc(100% - 62px), #000 0); padding-bottom: 12px; }
+.ds-sheet .ds-wt th, .ds-sheet .ds-sec { background: var(--ds-hi); }
+.ds-sheet .ds-kw { background: #000; }
+.ds-sheet .ds-inv { margin-top: 12px; padding: 0; border-radius: 0; background: none; grid-column: 1 / -1; justify-self: start; }
