@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Unit pictures in the lists have rounded corners (owner, 13 Dec 2026).
+
 - Switches are pills again (the touch-size rule had made them tall boxes) and the army emblem is the original picture, not recoloured (owner, 13 Dec 2026).
 
 - Damned Legionnaires are a Space Marines unit (faction keyword ADEPTUS ASTARTES, keywords INFANTRY EXPLOSIVES IMPERIUM REDACTED, no Combat Doctrines) as the Warhammer Community article says, not an Imperial Agents unit. Emergency Disembark: models are set up one by one anywhere within 3" of the transport, so it is much easier to find room.

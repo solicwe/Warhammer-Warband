@@ -403,7 +403,7 @@
 :root[data-skin] .ab-section > .ab-row + .ab-row, :root[data-skin] .ab-section > * + .ab-group, :root[data-skin] .ab-section > .ab-group + * { border-top: 1px solid var(--line); }
 :root[data-skin] .ab-row { min-height: 64px; background: none; box-shadow: none; border: 0; }
 :root[data-skin] .ab-row-main { padding: 10px 0 10px 14px; gap: 14px; }
-:root[data-skin] .ab-art-wrap img, :root[data-skin] .ab-art-wrap svg { width: 44px; height: 44px; border-radius: 8px; }
+:root[data-skin] .ab-art-wrap img, :root[data-skin] .ab-art-wrap svg { width: 44px; height: 44px; border-radius: 12px; }
 :root[data-skin] .ab-row-text { flex: 1; }
 :root[data-skin] .ab-name { font: 400 16px/1.3 var(--font-ui); }
 :root[data-skin] .ab-count, :root[data-skin] .ab-row-text > .ab-sub { display: none; }
@@ -1105,9 +1105,9 @@
 .ab-search-box .ab-search:focus { outline: 2px solid var(--accent); outline-offset: 0; }
 
 /* Unit pictures stand alone: no grey plate or frame around them (owner, 12 Dec 2026) */
-:root[data-skin] .ab-art { background: none; border-radius: 0; }
-:root[data-skin] .ab-art img { object-fit: contain; }
-:root[data-skin] .ab-art-wrap img, :root[data-skin] .ab-art-wrap svg { width: 56px; height: 56px; border-radius: 6px; }
+:root[data-skin] .ab-art { background: none; border-radius: 12px; overflow: hidden; }
+:root[data-skin] .ab-art img { object-fit: contain; border-radius: 12px; }
+:root[data-skin] .ab-art-wrap img, :root[data-skin] .ab-art-wrap svg { width: 56px; height: 56px; border-radius: 12px; }
 
 /* Chosen faction, chapter or detachment: a tinted fill, not only a thin outline (owner, 12 Dec 2026) */
 :root[data-skin] .ab-fcard.on { background: var(--accent-soft); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
