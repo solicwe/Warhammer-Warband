@@ -65,6 +65,8 @@ export interface BattleRecord {
   players: {
     name: string;
     faction?: string;
+    /** Force Disposition id (Tabletop matches) */
+    disposition?: string;
     score: number;
     cp?: number;
     isWinner?: boolean;

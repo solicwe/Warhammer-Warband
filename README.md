@@ -43,7 +43,7 @@ match what happens in a game; Command Re-rolls and the Detachment's stratagems a
 
 **Tabletop companion.** For a game on a real table: set up the mission and layout, then one page per turn with both
 players' CP, the primary scoring and the secondary cards. The official VP caps are applied for you, and the match is
-saved after every tap.
+saved after every tap. The tab opens on a history of your saved games; the + starts a new match.
 
 **Missions.** The 45 layouts of the 2026-27 mission deck, primary missions for every Force Disposition pairing, fixed
 or tactical secondaries. Every finished battle is kept in History, and you can watch it again as a replay.

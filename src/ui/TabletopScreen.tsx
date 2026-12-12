@@ -3,7 +3,7 @@
 // The match is saved after every change (tabletop/model.ts), so leaving and coming back finds it where it was.
 import { useEffect, useMemo, useState } from 'react';
 import { LAYOUTS, MISSIONS, RULES, deploymentName, dispositionById, mapsPerDeployment, primaryFor, secondaryById, type LayoutDef } from '../engine/config';
-import { saveBattleLog } from '../services/storage';
+import { deleteBattleLog, loadBattleLogs, saveBattleLog, type BattleRecord } from '../services/storage';
 import { type FactionIndex } from './data';
 import { Emblem } from './ArmyBuilder';
 import { Icon } from './Icon';
@@ -22,6 +22,8 @@ interface Props {
   armies: Army[];
   index: FactionIndex | null;
   onBack: () => void;
+  /** the tab opens on the history; tests open the match directly */
+  startIn?: 'history' | 'match';
 }
 
 const DEFAULT_FACTIONS = [
@@ -36,10 +38,12 @@ const SETUP_TITLE: Record<string, string> = { players: 'Players', mission: 'Miss
 const TIMING_LABEL = { turn: 'End of your turn', command: 'Your Command phase', end: 'End of battle' } as const;
 const other = (p: PlayerIdx): PlayerIdx => (p === 0 ? 1 : 0);
 
-export function TabletopScreen({ index, onBack }: Props) {
+export function TabletopScreen({ index, onBack, startIn = 'history' }: Props) {
   const [m, setM] = useState<Match>(() => loadMatch() ?? newMatch());
   const [sheet, setSheet] = useState<null | 'summary' | 'menu' | { layout: LayoutDef }>(null);
   const [saved, setSaved] = useState(false);
+  // the tab opens on the history of finished games; the + (or Continue) goes into the match
+  const [view, setView] = useState<'history' | 'match'>(startIn);
   const [measure, setMeasure] = useState(true);
 
   useEffect(() => { saveMatch(m); }, [m]);
@@ -96,8 +100,8 @@ export function TabletopScreen({ index, onBack }: Props) {
       title: `Tabletop match${l ? ` (layout ${l.number})` : ''}`,
       layoutName: l ? `Layout ${l.number} (${deploymentName(l.deployment)})` : 'Standard layout',
       players: [
-        { name: names[0], faction: m.players[0].faction, score: a, cp: cpOf(m, 0), isWinner: a > b },
-        { name: names[1], faction: m.players[1].faction, score: b, cp: cpOf(m, 1), isWinner: b > a },
+        { name: names[0], faction: m.players[0].faction, disposition: m.players[0].disposition, score: a, cp: cpOf(m, 0), isWinner: a > b },
+        { name: names[1], faction: m.players[1].faction, disposition: m.players[1].disposition, score: b, cp: cpOf(m, 1), isWinner: b > a },
       ],
       turn: Math.min(5, m.round), maxTurns: 5,
       summary: `Final VP: ${a} - ${b} (Primary ${t0.primary}-${t1.primary}, Secondary ${t0.secondary}-${t1.secondary})`,
@@ -113,10 +117,19 @@ export function TabletopScreen({ index, onBack }: Props) {
     setSheet(null);
   };
 
+  if (view === 'history') {
+    const inProgress = isStarted(m) && !(m.stage === 'result' && m.saved);
+    return (
+      <TabletopHistory index={index} inProgress={inProgress ? `${names[0]} vs ${names[1]}, ${t0.total}-${t1.total}` : null}
+        onOpen={() => setView('match')}
+        onNew={() => { if (inProgress && !window.confirm('Start a new match? The current one is deleted.')) return; if (inProgress || m.saved) setM(newMatch()); setView('match'); }} />
+    );
+  }
+
   return (
     <div className="app tt2 tt">
       <header className="tt2-bar">
-        <button className="icon-btn" onClick={onBack} aria-label="Close (the match is kept)"><Icon name="close" size={20} /></button>
+        <button className="icon-btn" onClick={() => setView('history')} aria-label="Close (the match is kept)"><Icon name="close" size={20} /></button>
         <div className="tt2-bar-title">{t0.total}-{t1.total} {names[0]} vs {names[1]}</div>
         <button className="icon-btn" onClick={() => setSheet('summary')} aria-label="Score summary"><Icon name="stealth" size={20} /></button>
         <button className="icon-btn" onClick={() => setSheet('menu')} aria-label="Menu"><Icon name="more" size={20} /></button>
@@ -542,5 +555,46 @@ function ResultPage({ m, set, names, onSave, saved, onNew }: { m: Match; set: Se
         <button className="tt2-pill" onClick={onNew}>New match</button>
       </div>
     </>
+  );
+}
+
+// The Tabletop tab's first page: the finished tabletop games as cards (date, both players, score, result), newest first.
+function TabletopHistory({ index, inProgress, onOpen, onNew }: { index: FactionIndex | null; inProgress: string | null; onOpen: () => void; onNew: () => void }) {
+  const [logs, setLogs] = useState<BattleRecord[]>(() => loadBattleLogs().filter((l) => l.mode === 'tabletop'));
+  const [editing, setEditing] = useState(false);
+  const reload = () => setLogs(loadBattleLogs().filter((l) => l.mode === 'tabletop'));
+  const facName = (f?: string) => index?.factions.find((x) => x.id === f)?.name ?? f ?? '';
+  const dispName = (d?: string) => (d ? dispositionById(d)?.name ?? '' : '');
+  return (
+    <main className="screen tt-hist">
+      <header className="big-head">
+        <h1>Games</h1>
+        {logs.length > 0 && <button type="button" className="link-btn" onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Edit'}</button>}
+      </header>
+      {inProgress && (
+        <button type="button" className="tt-hcard tt-hcard-live" onClick={onOpen}>
+          <span className="tt-hdate">Match in progress</span>
+          <b className="tt-hlive">{inProgress}</b>
+          <span className="tt-hdate">Tap to continue</span>
+        </button>
+      )}
+      {logs.length === 0 && !inProgress && <div className="list-note">No games yet. Press + to score a game on the table; it is kept here when you save it.</div>}
+      {logs.map((log) => {
+        const [a, b] = log.players;
+        const res = !a || !b || a.score === b.score ? 'draw' : a.score > b.score ? 'victory' : 'defeat';
+        return (
+          <div key={log.id} className="tt-hcard">
+            <span className="tt-hdate">{new Date(log.timestamp).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+            <div className="tt-hbody">
+              <div className="tt-hside"><b>{a?.name}</b><span>{facName(a?.faction)}</span><span className="dim">{dispName(a?.disposition)}</span></div>
+              <div className="tt-hmid"><b className="num">{a?.score ?? 0}-{b?.score ?? 0}</b><span className={`tt-hres ${res}`}>{res === 'victory' ? 'Victory' : res === 'defeat' ? 'Defeat' : 'Draw'}</span></div>
+              <div className="tt-hside r"><b>{b?.name}</b><span>{facName(b?.faction)}</span><span className="dim">{dispName(b?.disposition)}</span></div>
+            </div>
+            {editing && <button type="button" className="icon-btn danger-text tt-hdel" aria-label="Delete game" onClick={() => { deleteBattleLog(log.id); reload(); }}><Icon name="delete" size={18} /></button>}
+          </div>
+        );
+      })}
+      <button type="button" className="tt-hfab" onClick={onNew} aria-label="New game"><Icon name="plus" size={26} /></button>
+    </main>
   );
 }
