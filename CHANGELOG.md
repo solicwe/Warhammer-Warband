@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Emergency Disembark: passengers must be set up wholly within 3" of the destroyed transport (was 6"), unengaged if possible, else engaged; a tight bunch is tried when the loose grid does not fit. Tiger Shark uses the AX-1-0 photo.
+
 - Photos for Ares Gunship, AX-1-0 Tiger Shark and Damned Legionnaires; Damned Legionnaires can split into two squads of 5 (Combat Squads).
 
 - Rules: the new units' abilities run: Infernus Firebombs (Ares Gunship: at the end of the opponent's Fight phase an enemy unit within 24" loses cover until the end of your next turn and takes up to 6 mortal wounds), Strafing Run (Tiger Shark: a unit that cannot FLY takes a Battle-shock test), Titan Hunter (AX-1-0 Tiger Shark: Anti-Titanic 3+ within half range), Grim Spectres (Damned Legionnaires: -1 Battle-shock test). Transport Bay carries Tactical Drones, which are not units in the game, so it only shows its text. `src/engine/newUnits.test.ts`.

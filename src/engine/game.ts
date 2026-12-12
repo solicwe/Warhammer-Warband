@@ -3014,18 +3014,22 @@ export function emergencyDisembark(s: GameState, t: UnitState, tm: ModelState) {
     // a bonus from the destroyed transport's own rule data (Acrobatic Escape, Starweaver, MFM v1.7): read its
     // abilities, since a destroyed unit's effects no longer apply
     const { fails } = hazardTest(s, u, alive(u).length, 'Emergency Disembark', -t.abilities.reduce((n, a) => n + (abilityRule(t, a)?.effects ?? []).reduce((k, e) => k + (e.escapeHazard ?? 0), 0), 0), false); // in the middle of an attack: no window
-    // 18.05: unengaged, wholly within 6" and as close as possible; only if that is not possible, engaged (still within 6"); else destroyed
+    // 18.05: unengaged, wholly within 3" (owner, 12 Dec 2026, as the December 2026 clip says) and as close as possible; only if that is not possible, engaged (still within 3"); else destroyed
     let placed: Map<string, Pt> | null = null;
     for (const unengaged of [true, false]) {
-      for (let ring = 0; ring < 5 && !placed; ring++) {
-        for (let a = 0; a < 12 && !placed; a++) {
-          const ang = (a / 12) * Math.PI * 2;
-          const c = { x: tm.x + Math.cos(ang) * (tm.r + 1.2 + ring), y: tm.y + Math.sin(ang) * (tm.r + 1.2 + ring) };
-          const pos = formationAt(u, c);
-          const errs: string[] = [];
-          endChecks(s, u, pos, errs, new Set());
-          const within = alive(u).every((m) => { const p = pos.get(m.id)!; return ptGap(tm, p) + reachOf(m) <= 6 + 0.02; });
-          if (!errs.length && within && (!unengaged || !engagedAt(s, u, pos).length)) placed = pos;
+      for (let ring = 0; ring < 24 && !placed; ring++) {
+        for (let a = 0; a < 24 && !placed; a++) {
+          const ang = (a / 24) * Math.PI * 2;
+          const d = 0.2 + ring * 0.5; // half-inch steps: a 3" limit leaves little room
+          const c = { x: tm.x + Math.cos(ang) * d, y: tm.y + Math.sin(ang) * d };
+          for (const lay of [formationAt, compactFormation]) { // a loose grid first, then a tight bunch when 3" is too small
+            if (placed) break;
+            const pos = lay(u, c);
+            const errs: string[] = [];
+            endChecks(s, u, pos, errs, new Set());
+            const within = alive(u).every((m) => { const p = pos.get(m.id)!; return ptGap(tm, p) + reachOf(m) <= 3 + 0.02; });
+            if (!errs.length && within && (!unengaged || !engagedAt(s, u, pos).length)) placed = pos;
+          }
         }
       }
       if (placed) break;
@@ -3283,7 +3287,7 @@ export function placeNear(s: GameState, u: UnitState, t: UnitState, range: numbe
   for (let ring = 0; ring <= 4; ring++) {
     const r = c.r + 1 + ring * (range / 4);
     for (let a = 0; a < 16; a++) {
-      const ang = (a / 16) * Math.PI * 2;
+      const ang = (a / 24) * Math.PI * 2;
       const pos = formationAt(u, { x: c.x + Math.cos(ang) * r, y: c.y + Math.sin(ang) * r });
       if (!ok(pos)) continue;
       const mid = [...pos.values()].reduce((q, p2) => ({ x: q.x + p2.x / pos.size, y: q.y + p2.y / pos.size }), { x: 0, y: 0 });
@@ -3314,7 +3318,7 @@ export function setUpNear(s: GameState, u: UnitState, anchor: UnitState, range: 
   if (!c) return false;
   let best: { pos: Map<string, Pt>; d: number } | null = null;
   for (let ring = 0; ring <= 4; ring++) for (let a = 0; a < 16; a++) {
-    const r = c.r + 1 + (ring * Math.max(0, range - 2)) / 4, ang = (a / 16) * Math.PI * 2;
+    const r = c.r + 1 + (ring * Math.max(0, range - 2)) / 4, ang = (a / 24) * Math.PI * 2;
     const pos = formationAt(u, { x: c.x + Math.cos(ang) * r, y: c.y + Math.sin(ang) * r });
     const errors: string[] = [];
     endChecks(s, u, pos, errors, new Set());
