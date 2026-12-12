@@ -1918,7 +1918,7 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
       errs.push(`${u.datasheet} is not a CHARACTER and cannot be your Warlord`);
     }
     // Supreme Commander (Trajann Valoris): must be the Warlord
-    if (sheet?.abilities.some((a) => a.name.toUpperCase() === 'SUPREME COMMANDER') && !u.warlord) errs.push(`${u.datasheet} must be your Warlord (Supreme Commander)`);
+    if (sheet?.abilities.some((a) => a.name.toUpperCase() === 'SUPREME COMMANDER') && !u.warlord) { const e = `${u.datasheet} must be your Warlord (Supreme Commander)`; if (!errs.includes(e)) errs.push(e); } // once per datasheet, however many copies
     // ANATHEMA PSYKANA characters can't be the Warlord (Null Maiden Vigil allows it)
     // Force of Untamed Destruction (Murderfang) / Loyal Protector: "This model cannot be (selected as) your WARLORD"
     if (u.warlord && sheet?.abilities.some((ab) => /cannot be (?:selected (?:to be |as ))?your WARLORD/i.test(ab.text ?? ''))) errs.push(`${u.datasheet} cannot be your Warlord`);

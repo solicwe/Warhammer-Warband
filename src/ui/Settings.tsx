@@ -6,8 +6,7 @@ import { PickRow, Toggle } from './SetRows';
 import { setSoundOn, soundOn } from './sfx';
 import { loadFxLevel, type FxLevel } from './battle/shared';
 import { groundTexture } from './Board';
-import { ArmyEmblem } from './ResumeCard';
-import { getShowObjAreas, getShowZones, setShowObjAreas, setShowZones, setStoredMat, getStoredMat, type MapMat, applyEmblem, applyTheme, getStoredEmblem, getStoredTheme, type EmblemStyle, type ThemeMode } from './theme';
+import { getShowObjAreas, getShowZones, setShowObjAreas, setShowZones, setStoredMat, getStoredMat, type MapMat, applyTheme, getStoredTheme, type ThemeMode } from './theme';
 
 function Seg<T extends string>({ label, value, options, onPick }: { label: string; value: T; options: [T, string][]; onPick: (v: T) => void }) {
   return (
@@ -23,7 +22,6 @@ function Seg<T extends string>({ label, value, options, onPick }: { label: strin
 
 const MATS: [MapMat, string][] = [['ash', 'Ash wastes'], ['mars', 'Mars'], ['city', 'City'], ['plain', 'Plain']];
 
-const EMBLEMS: [EmblemStyle, string, string][] = [['white', 'White circle', 'The emblem black on white'], ['colour', 'Colour circle', 'The emblem white in the army colour']];
 
 const NEXT = import.meta.env.VITE_CHANNEL === 'next';
 
@@ -31,12 +29,11 @@ const NEXT = import.meta.env.VITE_CHANNEL === 'next';
 export function Settings({ onBack }: { onBack: () => void }) {
   const [theme, setTheme] = useState<ThemeMode>(getStoredTheme);
   const [mat, setMat] = useState<MapMat>(getStoredMat);
-  const [emb, setEmb] = useState<EmblemStyle>(getStoredEmblem);
   const [fx, setFx] = useState<FxLevel>(loadFxLevel);
   const [fast, setFast] = useState(() => readText(KEYS.fastShooting) === 'true');
   const [coach, setCoach] = useState(loadCoach);
   const [sound, setSound] = useState(soundOn);
-  const [page, setPage] = useState<'main' | 'map' | 'emblem'>('main');
+  const [page, setPage] = useState<'main' | 'map'>('main');
   const [zones, setZones] = useState(getShowZones);
   const [objAreas, setObjAreas] = useState(getShowObjAreas);
   const subHead = (title: string) => (
@@ -46,31 +43,6 @@ export function Settings({ onBack }: { onBack: () => void }) {
       <span className="round-gap" />
     </header>
   );
-  if (page === 'emblem') {
-    // Army emblems page of the new skins (p1-emblem mockup): the styles as a radio list, then a preview in the one picked
-    return (
-      <div className="app settings">
-        <main className="screen">
-          {subHead('Army emblems')}
-          <section className="set-group" role="radiogroup" aria-label="Army emblems">
-            {EMBLEMS.map(([k, name, sub]) => (
-              <button key={k} type="button" role="radio" aria-checked={emb === k} className={`set-line set-nav emb-opt ${emb === k ? 'on' : ''}`} onClick={() => { setEmb(k); applyEmblem(k); }}>
-                <span className="form-tick" aria-hidden="true">{emb === k && <Icon name="check" size={16} />}</span>
-                <span className="grow emb-opt-t"><b>{name}</b><span>{sub}</span></span>
-              </button>
-            ))}
-          </section>
-          <p className="set-note">Shown on the army list, the army screen, New battle and the battle's score.</p>
-          <h2 className="set-head">Preview</h2>
-          <section className="set-group" aria-label="Preview">
-            {[['SM', 'Ultramarines', 'Space Marines'], ['ORK', 'Goff Boyz', 'Orks']].map(([f, name, sub]) => (
-              <div key={f} className="set-line emb-prev"><ArmyEmblem factionId={f} /><span className="grow emb-opt-t"><b>{name}</b><span>{sub}</span></span></div>
-            ))}
-          </section>
-        </main>
-      </div>
-    );
-  }
   if (page === 'map') {
     // the Map page of the new skins (p1-map mockup): the four mats as pictures, then what the board draws over them
     return (
@@ -107,11 +79,6 @@ export function Settings({ onBack }: { onBack: () => void }) {
           <button type="button" className="set-line set-nav" onClick={() => setPage('map')}>
             <span className="grow">Map</span>
             <span className="set-value">{MATS.find(([k]) => k === mat)?.[1]}</span>
-            <span className="chev" aria-hidden="true" />
-          </button>
-          <button type="button" className="set-line set-nav" onClick={() => setPage('emblem')}>
-            <span className="grow">Army emblems</span>
-            <span className="set-value">{EMBLEMS.find(([k]) => k === emb)?.[1]}</span>
             <span className="chev" aria-hidden="true" />
           </button>
         </section>

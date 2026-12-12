@@ -11,7 +11,6 @@ import type { ArmyList, ArmyUnitEntry, DatasheetData, FactionData, SubfactionDat
 import { Icon } from './Icon';
 import { loadFaction, loadIndex, type FactionIndex } from './data';
 import { listDisposition, listDispositionOptions } from '../engine/game';
-import { DET_RULES } from '../rules-engine/detachments';
 import { armyColor, DatasheetView, weaponCounts } from './Sheet';
 import { datasheetVariants } from './loadout';
 import { tokenKind } from './Tokens';
@@ -698,7 +697,6 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
             </span>
             <span className="ab-pts">
               {ptsOf(u)} pts{taxes.get(u.uid) ? <span className="tiny muted"> (duplicate +{taxes.get(u.uid)})</span> : null}
-              {u.enhancement && <span className="ab-enh"><Icon name="enhancement" size={12} />{u.enhancement}</span>}
               {sheet?.subfaction && (
                 <span className={`ab-chip ${wrong ? 'bad' : ''}`}>
                   {subTag(sheet.subfaction)}
@@ -712,7 +710,8 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
             </span>
             {line && <span className="ab-sub">{line}</span>}
             {wg && <span className="ab-sub ab-wg"><Icon name="wargear" size={13} /> {wg}</span>}
-            <span className="ab-sub-line">{[line, wg?.toLowerCase(), u.enhancement].filter(Boolean).join(', ')}</span>
+            <span className="ab-sub-line">{[line, wg?.toLowerCase()].filter(Boolean).join(', ')}</span>
+            {u.enhancement && <span className="ab-enh ab-enh-row"><Icon name="enhancement" size={12} />{u.enhancement}</span>}
           </span>
           <span className="army-side ab-row-side"><b className="num">{ptsOf(u)}</b><span>pts</span></span>
         </button>
@@ -938,12 +937,8 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
                       </div>
                       {open && (
                         <div className="dtp-body">
-                          <button type="button" className={`btn wide dtp-use ${on ? 'ghost' : ''}`} onClick={toggle}>
-                            {on ? 'Remove from the army' : blocked ? 'Use this one instead' : 'Use this Detachment'}
-                          </button>
                           {on && !primary && <button type="button" className="btn wide ghost dtp-use" onClick={() => setDets([d.name, ...list.detachments.filter((n) => n !== d.name)])}>Use its Force Disposition</button>}
                           <RuleCards rules={d.rules} names={ruleNames} />
-                          <div className="dtp-note">Force Disposition: {dispOf(d)} · {{ full: 'Runs by itself in a battle', partial: 'Mostly runs by itself', manual: 'You apply it yourself' }[DET_RULES[d.name]?.auto ?? 'manual'] ?? 'Read only'}</div>
                           <button type="button" className="dt-sub" onClick={() => toggleSec(`${d.name}:enh`)}>Enhancements ({d.enhancements.length})<span className={`dt-chev ${sec('enh') ? 'up' : ''}`}><Icon name="down" size={16} /></span></button>
                           {sec('enh') && <EnhTable enh={d.enhancements} names={ruleNames} />}
                           <button type="button" className="dt-sub" onClick={() => toggleSec(`${d.name}:strat`)}>Stratagems ({d.stratagems.length})<span className={`dt-chev ${sec('strat') ? 'up' : ''}`}><Icon name="down" size={16} /></span></button>
@@ -967,14 +962,14 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
     const factionTags = getTacticalKeywordsForFaction(faction);
 
     const query = q.trim().toLowerCase();
+    // every word of the search must be found somewhere on the datasheet: its name, keywords, role, ability names,
+    // weapon names or the units it leads (so "Supreme Commander", "Deep Strike" or "lascannon" find units without a list to maintain)
+    const words = query.split(/\s+/).filter(Boolean);
+    const haystack = (d: DatasheetData) => [d.name, d.role, ...effectiveKeywords(d, list, faction), ...(d.factionKeywords ?? []), ...d.abilities.map((a) => a.name), ...d.weapons.flatMap((w) => [w.name, ...w.profiles.map((p) => p.name)]), ...(d.leads ?? [])].join('\n').toLowerCase();
     const matchesSearch = (d: DatasheetData) => {
-      if (!query) return true;
-      if (d.name.toLowerCase().includes(query)) return true;
-      const kws = effectiveKeywords(d, list, faction);
-      if (kws.some((k) => k.toLowerCase().includes(query))) return true;
-      if (d.factionKeywords?.some((k) => k.toLowerCase().includes(query))) return true;
-      if (d.role?.toLowerCase().includes(query)) return true;
-      return false;
+      if (!words.length) return true;
+      const h = haystack(d);
+      return words.every((w) => h.includes(w));
     };
 
     const sheets = faction.datasheets
@@ -1854,7 +1849,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
               </div>
             );
           })}
-          {step && !opts && <div className="ab-empty">Loading…</div>}
+          {step && !opts && <div className="ab-empty ab-loading" role="status">Loading…</div>}
           {step && opts && (
             <>
               {list.units.length > 0 && <div className="small muted">Changing {subs!.label} removes units and Detachments of other {subs!.label}s; generic units stay</div>}
@@ -1926,7 +1921,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
           </>
         )}
         {/* no bottom bar: units are added with the + of each section (owner, 7 Dec 2026) */}
-        {!faction && <div className="ab-empty">Loading…</div>}
+        {!faction && <div className="ab-empty ab-loading" role="status">Loading…</div>}
         {faction && listTab()}
       </div>
       <div className="ab-body ab-pane ab-pane-det" inert={tab !== 'detachment'}>{faction && detachmentTab()}</div>

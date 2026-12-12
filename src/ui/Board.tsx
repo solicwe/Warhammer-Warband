@@ -1228,8 +1228,8 @@ function BoardImpl(props: BoardProps) {
         return (
           <g key={`flow-of-magic-${p}`} pointerEvents="none" className="flow-magic-aura">
             {/* Own deployment zone: ALWAYS in Flow of Magic */}
-            <polygon points={ownPts} fill="rgba(6, 182, 212, 0.12)" />
-            <polygon points={ownPts} fill="none" stroke="rgba(34, 211, 238, 0.35)" strokeWidth={0.38} strokeDasharray="1.2 0.6" />
+            <polygon points={ownPts} fill="rgba(6, 182, 212, 0.06)" />
+            <polygon points={ownPts} fill="none" stroke="rgba(34, 211, 238, 0.22)" strokeWidth={0.38} strokeDasharray="1.2 0.6" />
             <polygon points={ownPts} fill="url(#flow-magic-pattern)" stroke="#22d3ee" strokeWidth={0.18} strokeDasharray="1.2 0.6" />
             <g transform={`translate(${ownCentroid.x} ${ownCentroid.y})`} opacity={0.18}>
               <rect x={-3.4} y={-0.34} width={6.8} height={0.68} rx={0.34} fill="rgba(8, 47, 73, 0.6)" stroke="#22d3ee" strokeWidth={0.06} strokeDasharray="0.3 0.15" />
@@ -1239,8 +1239,8 @@ function BoardImpl(props: BoardProps) {
             {/* No Man's Land: active when controlling half of NML objectives */}
             {flow.nml && (
               <g>
-                <path d={nmlD} fillRule="evenodd" fill="rgba(6, 182, 212, 0.14)" />
-                <path d={nmlD} fillRule="evenodd" fill="none" stroke="rgba(34, 211, 238, 0.35)" strokeWidth={0.36} strokeDasharray="1.2 0.6" />
+                <path d={nmlD} fillRule="evenodd" fill="rgba(6, 182, 212, 0.06)" />
+                <path d={nmlD} fillRule="evenodd" fill="none" stroke="rgba(34, 211, 238, 0.22)" strokeWidth={0.36} strokeDasharray="1.2 0.6" />
                 <path d={nmlD} fillRule="evenodd" fill="url(#flow-magic-pattern)" stroke="#22d3ee" strokeWidth={0.18} strokeDasharray="1.2 0.6" />
                 <g transform={`translate(${W / 2} ${H / 2})`} opacity={0.18}>
                   <rect x={-4.4} y={-0.34} width={8.8} height={0.68} rx={0.34} fill="rgba(8, 47, 73, 0.6)" stroke="#22d3ee" strokeWidth={0.06} strokeDasharray="0.3 0.15" />
@@ -1252,8 +1252,8 @@ function BoardImpl(props: BoardProps) {
             {/* Opponent Zone: active when controlling half of enemy zone objectives */}
             {flow.opp && (
               <g>
-                <polygon points={oppPts} fill="rgba(6, 182, 212, 0.14)" />
-                <polygon points={oppPts} fill="none" stroke="rgba(34, 211, 238, 0.35)" strokeWidth={0.38} strokeDasharray="1.2 0.6" />
+                <polygon points={oppPts} fill="rgba(6, 182, 212, 0.06)" />
+                <polygon points={oppPts} fill="none" stroke="rgba(34, 211, 238, 0.22)" strokeWidth={0.38} strokeDasharray="1.2 0.6" />
                 <polygon points={oppPts} fill="url(#flow-magic-pattern)" stroke="#22d3ee" strokeWidth={0.18} strokeDasharray="1.2 0.6" />
                 <g transform={`translate(${oppCentroid.x} ${oppCentroid.y})`} opacity={0.18}>
                   <rect x={-3.9} y={-0.34} width={7.8} height={0.68} rx={0.34} fill="rgba(8, 47, 73, 0.6)" stroke="#22d3ee" strokeWidth={0.06} strokeDasharray="0.3 0.15" />

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Owner round of 12 Dec 2026: the "Use this Detachment" button and the line "Runs by itself in a battle" are gone (the round tick still picks); the Add search matches every word against name, role, keywords, ability and weapon names; an Enhancement in the roster is a coloured box, not a dot; a datasheet says "Carries N" for a transport, and the Add rows show its capacity; weapon rows with no name and no range ("null") are hidden or show "-".
+- Genestealer Cults: Astra Militarum and Tyranid datasheets are offered only once the matching Detachment is picked (the gate was dead code because of a `notKw` check); the Supreme Commander error appears once per datasheet.
+- Look: smaller tab bar, a rise animation and a spinner when a page changes, no "<" and no menu button on the battle top bar (the bottom More menu has Exit), the Army emblems setting removed, zone and Flow of Magic tints thinner so the map colours show, switches are rounded squares, the Plain map tile is no longer empty, Burden of Trust pills wrap their text, and the header clears the iPhone status bar.
 - Movement and Charge: the Fly button says "Fly: off" or "Fly: on (−2\")", and the move or charge it starts says "flying" under the unit's name (owner, 10 Dec 2026: ticking Fly did not show whether the unit flies).
 - Battle: the map can be zoomed out to four times the table and dragged anywhere, as long as 2" of the table stays on screen (owner, 10 Dec 2026: it stuck at the edge).
 - Movement and Charge sheets: the move buttons size to their text and wrap to a second line on a phone, so "Remain Stationary" and "Fly" no longer run into the next button.
