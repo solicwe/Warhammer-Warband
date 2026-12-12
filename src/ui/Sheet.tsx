@@ -320,7 +320,7 @@ export function DatasheetView({
       </div>
       <Weapons weapons={sheet.weapons} counts={counts} />
       {(sheet.options ?? []).length > 0 && <details><summary className="small">Wargear options</summary>{(sheet.options ?? []).map((o, i) => <div key={i} className="small">• <Em text={o} /></div>)}</details>}
-      {renderAbilitiesContent(sheet.abilities, probe, sheet.name, rulesFaction, names, sheet.damaged)}
+      <div className="ds-cols">{renderAbilitiesContent(sheet.abilities, probe, sheet.name, rulesFaction, names, sheet.damaged)}</div>
       {sheet.name === 'Canis Rex' && <SirHekhturCard owner={0} />}
       {sheet.transport && (
         <div className="ds-sec-transport" style={{ marginTop: 6 }}>
