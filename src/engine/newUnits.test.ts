@@ -58,10 +58,10 @@ it('Infernus Firebombs: Ares Gunship ends the opponent Fight phase by stripping 
   const def = actsOfUnit(s, a).find((x) => x.name === 'Infernus Firebombs')!;
   expect(def.spec.when).toBe('opponentFightEnd');
   s.phase = 'fight'; s.active = 1 as never; (s as any).activePlayer = 1; s.fight = { step: 'consolidate', fought: [] } as never;
-  const before = e.models.filter((m) => m.alive !== false).reduce((n, m) => n + m.wounds, 0);
+  const before = e.models.filter((m) => !m.dead).reduce((n, m) => n + m.wounds, 0);
   const err = useAct(s, def, e.id);
   expect(err).toBeNull();
-  const after = e.models.filter((m) => m.alive !== false).reduce((n, m) => n + m.wounds, 0);
+  const after = e.models.filter((m) => !m.dead).reduce((n, m) => n + m.wounds, 0);
   expect(after).toBeLessThanOrEqual(before);
   expect(JSON.stringify(e.timed ?? e)).toMatch(/noCover/);
 });
