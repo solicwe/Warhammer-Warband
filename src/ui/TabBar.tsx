@@ -13,7 +13,7 @@ export function TabBar({ on, go }: { on: Tab; go: (t: Tab) => void }) {
       <span className="tabbar-brand" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={26} height={26} />Warband</span>
       {tabs.map(([t, icon, label]) => (
         <button key={t} type="button" className={on === t ? 'on' : ''} aria-current={on === t ? 'page' : undefined} onClick={() => on !== t && go(t)}>
-          <Icon name={icon} size={22} /><span>{label}</span>
+          <Icon name={icon} size={20} /><span>{label}</span>
         </button>
       ))}
     </nav>

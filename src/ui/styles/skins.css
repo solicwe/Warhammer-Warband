@@ -43,10 +43,10 @@
 .set-line { position: relative; display: flex; align-items: center; gap: 8px; min-height: 52px; font-size: 16px; color: var(--text); }
 .set-value { font-size: 16px; color: var(--text-3); }
 .set-select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-.switch { position: relative; width: 52px; height: 32px; flex: none; border: 0; border-radius: 16px; background: var(--line-2); cursor: pointer; padding: 0; }
-.switch i { position: absolute; top: 2px; left: 2px; width: 28px; height: 28px; border-radius: 50%; background: #FFFFFF; transition: left 0.15s; }
-.switch.on { background: #34C759; }
-.switch.on i { left: 22px; }
+.switch { position: relative; width: 46px; height: 28px; flex: none; border: 0; border-radius: 8px; background: var(--line-2); cursor: pointer; padding: 0; transition: background 0.15s; } /* the app's own switch: a rounded square in the accent colour, not the iOS green pill (owner, 10 Dec 2026) */
+.switch i { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transition: left 0.15s; }
+.switch.on { background: var(--accent); }
+.switch.on i { left: 21px; }
 .settings .back { min-width: 44px; }
 
 /* Home: faction, chapter and detachment as separate pieces (owner, 5 Dec 2026: "show the detachment"; no joined lists).
@@ -68,12 +68,12 @@
 .ab-emblem-wrap { display: block; border-radius: 50%; isolation: isolate; }
 .ab-emblem-wrap > img { width: 100%; height: 100%; display: block; }
 
-/* Army emblems, E1: a circle in the army colour with the emblem white. The picture is a white circle with a black
+/* Army emblems (the only style since 10 Dec 2026: owner removed the white one): a circle in the army colour with the emblem white. The picture is a white circle with a black
    emblem: inverted (black circle, white emblem) and screened over the wrapper's army colour, black takes the colour,
    white stays white. The army colour is --accent on an army row (the row sets it) and the theme accent elsewhere. */
-:root[data-skin][data-emblem="colour"] .ab-emblem-wrap { background: var(--accent); }
-:root[data-skin][data-emblem="colour"] .ab-emblem-wrap > img { filter: invert(1); mix-blend-mode: screen; background: none; border-color: transparent; }
-:root[data-skin][data-emblem="colour"] .emb-ring { stroke: var(--accent); }
+:root[data-skin] .ab-emblem-wrap { background: var(--accent); }
+:root[data-skin] .ab-emblem-wrap > img { filter: invert(1); mix-blend-mode: screen; background: none; border-color: transparent; }
+:root[data-skin] .emb-ring { stroke: var(--accent); }
 
 /* Bottom tab bar (Home): only in the new skins; they drop the secondary mode buttons and the header gear. */
 .tabbar { display: none; }
@@ -82,7 +82,7 @@
   border-top: 1px solid var(--line); background: var(--surface);
   padding-bottom: env(safe-area-inset-bottom);
 }
-.tabbar button { flex: 1; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; background: none; color: var(--text-2); font-size: 11px; cursor: pointer; }
+.tabbar button { flex: 1; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; background: none; color: var(--text-2); font-size: 11px; cursor: pointer; }
 .tabbar button.on { color: var(--accent); }
 
 .settings .seg button { padding-inline: 6px; }
@@ -413,6 +413,7 @@
 /* the points under each name in the add list (owner, 7 Dec 2026: "show how many points") */
 :root[data-skin] .ab-row-text > .ab-pts { display: block; margin-top: 2px; font: 400 15px/1.3 var(--font-ui); letter-spacing: 0; color: var(--text-3); }
 /* how many of this datasheet the roster already has (Add sheet; the popups' .ab-pop-have) */
+:root[data-skin] .ab-row-text > .ab-sub.ab-cap { display: flex; align-items: center; gap: 4px; margin-top: 2px; font: 500 13px/1.3 var(--font-ui); color: var(--text-2); } /* how many a transport carries: the skin hides every other .ab-sub line */
 .ab-have { display: block; margin-top: 2px; font: 500 13px/1.3 var(--font-ui); color: var(--accent); }
 /* the roster rows show their points on the right already */
 :root[data-skin] .ab-art-wrap + .ab-row-text > .ab-pts { display: none; }
@@ -515,7 +516,7 @@
 @media (max-width: 999px) {
   /* a unit at work (shooting, charging, fighting): the sheet takes the bottom, as the mockups; the tools come back after */
 }
-:root[data-skin] .wpn-row .switch, :root[data-skin] .wpn-line .switch { min-height: 32px !important; min-width: 52px !important; }
+:root[data-skin] .wpn-row .switch, :root[data-skin] .wpn-line .switch { min-height: 28px !important; min-width: 46px !important; }
 /* a message on the board sits under the round pill, not on it */
 @media (max-width: 999px) { :root[data-skin] .board-wrap .toast { top: 64px; border-radius: 12px; } }
 :root[data-skin] .charge-picked { display: none; }
@@ -732,22 +733,13 @@
 .map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 4px 0 10px; }
 .map-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--text); font: 500 15px/1.2 var(--font-ui); cursor: pointer; }
 .map-swatch { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; object-fit: cover; border: 3px solid transparent; }
-.map-swatch.plain { background: var(--surface-2); }
+.map-swatch.plain { background: linear-gradient(#aeb2b6, #aeb2b6) 16% 28% / 24% 26% no-repeat, linear-gradient(#80858b, #80858b) 64% 18% / 18% 32% no-repeat, linear-gradient(#979ca1, #979ca1) 38% 72% / 28% 18% no-repeat, #3b4046; } /* the flat board: grey plates on a slate ground (it was --surface-2, the page's own colour, so the tile looked empty) */
 .map-tile.on .map-swatch { border-color: var(--accent); }
 .map-tile.on { color: var(--accent); font-weight: 600; }
 .set-note { margin: 0 4px 14px; font: 400 13px/1.35 var(--font-ui); color: var(--text-2); }
 .set-act { color: var(--accent); }
 .set-nav { width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
 /* Android: a page's top bar is a plain back arrow and the title on the left (Material top app bar, a-photos mockup) */
-
-/* Settings > Army emblems (p1-emblem mockup) */
-.emb-opt { gap: 14px; min-height: 60px; }
-.emb-opt-t { display: flex; flex-direction: column; min-width: 0; }
-.emb-opt-t b { font: 400 16px/1.25 var(--font-ui); color: var(--text); }
-.emb-opt-t span { font: 400 14px/1.3 var(--font-ui); color: var(--text-2); }
-.emb-prev { gap: 14px; min-height: 60px; }
-.emb-prev .emb-tint, .emb-prev .ab-emblem-wrap { width: 40px; height: 40px; flex: none; }
-.settings .emb-opt.on .form-tick { background: var(--accent); border-color: var(--accent); }
 
 /* Wide screens (p1-desk / a-desk mockups): the tab bar is a sidebar on the left, the page beside it */
 .tabbar-brand { display: none; }
@@ -922,7 +914,6 @@
 .dtp-primary { display: flex; align-items: center; gap: 4px; font: 400 13px/1.3 var(--font-ui); color: var(--accent); }
 .dtp-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 14px 14px; }
 .dtp-use { min-height: 44px; }
-.dtp-note { font: 400 13px/1.4 var(--font-ui); color: var(--text-2); }
 
 /* Army page <-> Army rules: a sideways slide, as an iPhone page push; rule texts and datasheets that open under a
    row drop in softly (owner, 7 Dec 2026: "animations everywhere") */
@@ -1081,3 +1072,26 @@
 /* Armies: a swipe from right to left shows the row's Duplicate and Delete (owner, 9 Dec 2026) */
 .army.swiped .army-del { animation: army-swipe 0.22s var(--ease-ios) backwards; }
 @keyframes army-swipe { from { transform: translateX(48px); opacity: 0; } }
+
+/* Burden of Trust and the other pick rows: a pill's name, Enhancement and "Guarding" tag wrap inside it instead of printing over each other */
+:root[data-skin] .opt-card .unit-strip .unit-pill, :root[data-skin] .strat-pick-group .unit-pill { height: auto; padding: 8px 14px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 6px; line-height: 1.25; text-align: center; overflow: visible; }
+:root[data-skin] .opt-card .unit-strip .unit-pill .pill-tag { margin-left: 0; max-width: none; overflow: visible; white-space: normal; }
+
+/* Changing page: the blocks of a tab page rise in one after the other (opacity and a short rise; only the tab pages, whose
+   children hold no fixed bars); a page that waits shows a turning ring */
+@keyframes sk-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes sk-spin { to { transform: rotate(360deg); } }
+:root[data-skin] .tabbed .screen > *:not(.cta-bar) { animation: sk-rise 0.38s var(--ease-ios, ease-out) backwards; }
+:root[data-skin] .tabbed .screen > :nth-child(2) { animation-delay: 0.05s; }
+:root[data-skin] .tabbed .screen > :nth-child(3) { animation-delay: 0.1s; }
+:root[data-skin] .tabbed .screen > :nth-child(4) { animation-delay: 0.15s; }
+:root[data-skin] .tabbed .screen > :nth-child(n+5) { animation-delay: 0.2s; }
+.ab-loading { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.ab-loading::before { content: ''; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--line); border-top-color: var(--accent); animation: sk-spin 0.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { :root[data-skin] .tabbed .screen > *, .ab-loading::before { animation: none; } }
+
+/* Wide screens: the mission cards (Primary Mission of both sides, a Secondary draw) sit side by side so the whole screen shows them at once */
+@media (min-width: 900px) {
+  :root[data-skin] .sec-draw .sec-hand { flex-direction: row; align-items: flex-start; gap: 16px; }
+  :root[data-skin] .sec-draw .sec-card, :root[data-skin] .sec-draw .sec-card.up, :root[data-skin] .sec-draw .prim-hand .sec-card.prim-card { flex: 1 1 0; min-width: 0; width: auto; }
+}

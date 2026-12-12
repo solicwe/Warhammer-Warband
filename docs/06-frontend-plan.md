@@ -2,6 +2,9 @@
 > "take the colour system out, one colour"). The app has one look, iPhone (`<html data-skin="ios">` in `index.html`),
 > one blue accent, and the army colour only on the emblem (white circle by default). What this plan says about
 > Android, the skin picker and accent colours is history; the `a-*` mockups were deleted.
+>
+> **12 Dec 2026, owner:** the Army emblems page (Settings) and the emblem styles E2 and E3 are gone too: the army colour
+> circle (E1) is the only emblem. Settings no longer offers an emblem choice.
 
 # Frontend plan: two skins (iPhone and Android), made for the phone
 

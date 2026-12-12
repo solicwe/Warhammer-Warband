@@ -50,27 +50,12 @@ export function getEffectiveTheme(theme: ThemeMode): 'light' | 'dark' {
 export function initTheme(): ThemeMode {
   const current = getStoredTheme();
   applyTheme(current);
-  applyEmblem(getStoredEmblem());
   return current;
 }
 
 // One look, iPhone: <html data-skin="ios"> is set in index.html. Classic (6 Dec 2026), Android and the accent colour
 // choice (9 Dec 2026) were removed by the owner; the old keys are cleared so nothing reads them again.
 try { localStorage.removeItem('warhammer_skin'); localStorage.removeItem('warhammer_accent'); } catch { /* no storage */ }
-
-// Army emblem style (owner: "let me choose it in Settings"): the white circle with the black emblem (default, owner
-// 9 Dec 2026), or a circle in the army colour with the emblem white. On <html data-emblem>.
-export type EmblemStyle = 'colour' | 'white';
-const EMBLEM_KEY = 'warhammer_emblem';
-
-export function getStoredEmblem(): EmblemStyle {
-  try { return localStorage.getItem(EMBLEM_KEY) === 'colour' ? 'colour' : 'white'; } catch { return 'white'; }
-}
-
-export function applyEmblem(style: EmblemStyle) {
-  try { localStorage.setItem(EMBLEM_KEY, style); } catch { /* no storage */ }
-  if (typeof document !== 'undefined') document.documentElement.setAttribute('data-emblem', style);
-}
 
 // The battlefield mat (Settings > Map): Ash wastes is the default (owner, 5 Dec 2026); Plain is the flat board.
 export type MapMat = 'ash' | 'mars' | 'city' | 'plain';

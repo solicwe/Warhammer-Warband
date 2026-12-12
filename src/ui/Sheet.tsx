@@ -9,7 +9,7 @@ import { datasheetVariants, pictureVariants, type PictureVariant } from './loado
 import { Icon } from './Icon';
 import { useState, type ReactNode } from 'react';
 import { Em } from './Em';
-import { isBattlelineUnit, effectiveKeywords, effectiveModelOc } from '../engine/army';
+import { isBattlelineUnit, effectiveKeywords, effectiveModelOc, parseTransport } from '../engine/army';
 
 /** The characteristics band, laid out like the printed datasheet: framed boxes, the invulnerable save as a shield under Sv. */
 function Stats({ p, noInv }: { p: ModelProfileData; noInv?: boolean }) {
@@ -41,7 +41,7 @@ function WeaponTable({ rows, melee, counted }: { rows: { w: WeaponData; p: Weapo
               {counted ? n > 0 && <b className="ds-wn">x{n}</b> : n > 1 ? `${n}× ` : ''}{w.name}{p.name !== w.name ? ` – ${p.name}` : ''}
               {p.abilities.length > 0 && <span className="ds-wkw"> {abilitiesOf(p).map((a, k) => <span key={k}>[{abilityLabel(a).toUpperCase().replace(/-/g, '\u2011')}]{k < abilitiesOf(p).length - 1 ? ', ' : ''}</span>)}</span>}
             </td>
-            <td>{p.range === 'Melee' ? 'Melee' : `${p.range}"`}</td>
+            <td>{p.range === 'Melee' ? 'Melee' : p.range == null ? '-' : `${p.range}"`}</td>
             <td>{p.A}</td>
             <td>{p.skill ? `${p.skill}+` : 'N/A'}</td>
             <td>{p.S}</td>
@@ -64,7 +64,8 @@ export function weaponCounts(models: { weapons: WeaponData[] }[]): Record<string
 function Weapons({ weapons, counts }: { weapons: WeaponData[]; counts?: Record<string, number> }) {
   // a weapon carried twice (2 godhammer lascannons) shows once as "2×"; with the unit's counts, "x8" and options not taken dimmed
   const counted = [...new Map(weapons.map((w) => [w.name, w])).values()].map((w) => ({ w, n: counts ? counts[w.name] ?? 0 : weapons.filter((x) => x.name === w.name).length }));
-  const rows = counted.flatMap(({ w, n }) => w.profiles.map((p) => ({ w, p, n })));
+  // a profile with no name and no strength is an empty placeholder from the source table (Catachan Command Squad had four "null" rows)
+  const rows = counted.flatMap(({ w, n }) => w.profiles.map((p) => ({ w, p, n }))).filter(({ w, p }) => w.name || p.name || p.S != null);
   return (
     <>
       <WeaponTable rows={rows.filter((r) => r.p.range !== 'Melee')} melee={false} counted={!!counts} />
@@ -306,7 +307,7 @@ export function DatasheetView({
         <Portrait kind={tokenKind(activeKws, sheet.factionKeywords)} owner={0} character={sheet.keywords.includes('CHARACTER')} size={60} datasheet={sheet.name} editable={PHOTO_EDIT} />
         <div className="grow">
           <h2>{sheet.name}</h2>
-          <div className="tiny">{displayRole}{sheet.keywords.includes('EPIC HERO') ? ' · Epic Hero' : ''}{PHOTO_EDIT ? ' · tap the picture or paste to set one' : ''}</div>
+          <div className="tiny">{displayRole}{sheet.keywords.includes('EPIC HERO') ? ' · Epic Hero' : ''}{parseTransport(sheet.transport) ? ` · Carries ${parseTransport(sheet.transport)!.capacity}` : ''}{PHOTO_EDIT ? ' · tap the picture or paste to set one' : ''}</div>
         </div>
       </div>
       <div className="ds-statband">

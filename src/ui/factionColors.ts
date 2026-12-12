@@ -18,7 +18,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Adeptus Custodes',
     primary: '#eab308',
     secondary: '#fef08a',
-    soft: 'rgba(234, 179, 8, 0.18)',
+    soft: 'rgba(234, 179, 8, 0.08)',
     glow: 'rgba(234, 179, 8, 0.6)',
   },
   // Adeptus Mechanicus: Martian Crimson
@@ -27,7 +27,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Adeptus Mechanicus',
     primary: '#dc2626',
     secondary: '#f87171',
-    soft: 'rgba(220, 38, 38, 0.18)',
+    soft: 'rgba(220, 38, 38, 0.08)',
     glow: 'rgba(220, 38, 38, 0.6)',
   },
   // Aeldari: Craftworld Amber & Star Cyan
@@ -36,7 +36,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Aeldari',
     primary: '#f59e0b',
     secondary: '#38bdf8',
-    soft: 'rgba(245, 158, 11, 0.18)',
+    soft: 'rgba(245, 158, 11, 0.08)',
     glow: 'rgba(245, 158, 11, 0.6)',
   },
   // Astra Militarum: Cadian Olive Green
@@ -45,7 +45,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Astra Militarum',
     primary: '#65a30d',
     secondary: '#a3e635',
-    soft: 'rgba(101, 163, 13, 0.18)',
+    soft: 'rgba(101, 163, 13, 0.08)',
     glow: 'rgba(101, 163, 13, 0.6)',
   },
   // Imperial Agents: Inquisitorial Amber & Gold
@@ -54,7 +54,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Imperial Agents',
     primary: '#d97706',
     secondary: '#fbbf24',
-    soft: 'rgba(217, 119, 6, 0.18)',
+    soft: 'rgba(217, 119, 6, 0.08)',
     glow: 'rgba(217, 119, 6, 0.6)',
   },
   // Adepta Sororitas: Order Ruby Crimson
@@ -63,7 +63,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Adepta Sororitas',
     primary: '#be123c',
     secondary: '#fda4af',
-    soft: 'rgba(190, 18, 60, 0.18)',
+    soft: 'rgba(190, 18, 60, 0.08)',
     glow: 'rgba(190, 18, 60, 0.6)',
   },
   // Chaos Daemons: Warp Magenta
@@ -72,7 +72,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Chaos Daemons',
     primary: '#c026d3',
     secondary: '#f0abfc',
-    soft: 'rgba(192, 38, 211, 0.18)',
+    soft: 'rgba(192, 38, 211, 0.08)',
     glow: 'rgba(192, 38, 211, 0.6)',
   },
   // Chaos Space Marines: Heretic Crimson & Brass
@@ -81,7 +81,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Chaos Space Marines',
     primary: '#b91c1c',
     secondary: '#f59e0b',
-    soft: 'rgba(185, 28, 28, 0.18)',
+    soft: 'rgba(185, 28, 28, 0.08)',
     glow: 'rgba(185, 28, 28, 0.6)',
   },
   // Death Guard: Rusting Plague Green
@@ -90,7 +90,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Death Guard',
     primary: '#4d7c0f',
     secondary: '#84cc16',
-    soft: 'rgba(77, 124, 15, 0.18)',
+    soft: 'rgba(77, 124, 15, 0.08)',
     glow: 'rgba(77, 124, 15, 0.6)',
   },
   // Drukhari: Commorrite Poison Teal
@@ -99,7 +99,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Drukhari',
     primary: '#0d9488',
     secondary: '#2dd4bf',
-    soft: 'rgba(13, 148, 136, 0.18)',
+    soft: 'rgba(13, 148, 136, 0.08)',
     glow: 'rgba(13, 148, 136, 0.6)',
   },
   // Emperor's Children: Slaanesh Shocking Violet
@@ -108,7 +108,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Emperor’s Children',
     primary: '#db2777',
     secondary: '#f472b6',
-    soft: 'rgba(219, 39, 119, 0.18)',
+    soft: 'rgba(219, 39, 119, 0.08)',
     glow: 'rgba(219, 39, 119, 0.6)',
   },
   // Genestealer Cults: Industrial Amber & Purple
@@ -117,7 +117,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Genestealer Cults',
     primary: '#d97706',
     secondary: '#a855f7',
-    soft: 'rgba(217, 119, 6, 0.18)',
+    soft: 'rgba(217, 119, 6, 0.08)',
     glow: 'rgba(217, 119, 6, 0.6)',
   },
   // Grey Knights: Aegis Silver & Pale Blue
@@ -126,7 +126,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Grey Knights',
     primary: '#38bdf8',
     secondary: '#e2e8f0',
-    soft: 'rgba(56, 189, 248, 0.18)',
+    soft: 'rgba(56, 189, 248, 0.08)',
     glow: 'rgba(56, 189, 248, 0.6)',
   },
   // Leagues of Votann: Hearth Bronze & Cyan
@@ -135,7 +135,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Leagues of Votann',
     primary: '#ea580c',
     secondary: '#38bdf8',
-    soft: 'rgba(234, 88, 12, 0.18)',
+    soft: 'rgba(234, 88, 12, 0.08)',
     glow: 'rgba(234, 88, 12, 0.6)',
   },
   // Necrons: Gauss Emerald Green
@@ -144,7 +144,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Necrons',
     primary: '#10b981',
     secondary: '#34d399',
-    soft: 'rgba(16, 185, 129, 0.18)',
+    soft: 'rgba(16, 185, 129, 0.08)',
     glow: 'rgba(16, 185, 129, 0.6)',
   },
   // Orks: Waaagh Green
@@ -153,7 +153,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Orks',
     primary: '#16a34a',
     secondary: '#4ade80',
-    soft: 'rgba(22, 163, 74, 0.18)',
+    soft: 'rgba(22, 163, 74, 0.08)',
     glow: 'rgba(22, 163, 74, 0.6)',
   },
   // Imperial Knights: Chivalric Cobalt Blue
@@ -162,7 +162,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Imperial Knights',
     primary: '#2563eb',
     secondary: '#fbbf24',
-    soft: 'rgba(37, 99, 235, 0.18)',
+    soft: 'rgba(37, 99, 235, 0.08)',
     glow: 'rgba(37, 99, 235, 0.6)',
   },
   // Chaos Knights: Dread Copper
@@ -171,7 +171,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Chaos Knights',
     primary: '#b45309',
     secondary: '#f97316',
-    soft: 'rgba(180, 83, 9, 0.18)',
+    soft: 'rgba(180, 83, 9, 0.08)',
     glow: 'rgba(180, 83, 9, 0.6)',
   },
   // Space Marines: Ultramarine Cobalt Blue
@@ -180,7 +180,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Space Marines',
     primary: '#2563eb',
     secondary: '#60a5fa',
-    soft: 'rgba(37, 99, 235, 0.18)',
+    soft: 'rgba(37, 99, 235, 0.08)',
     glow: 'rgba(37, 99, 235, 0.6)',
   },
   // T'au Empire: Sept Ochre
@@ -189,7 +189,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'T’au Empire',
     primary: '#f59e0b',
     secondary: '#06b6d4',
-    soft: 'rgba(245, 158, 11, 0.18)',
+    soft: 'rgba(245, 158, 11, 0.08)',
     glow: 'rgba(245, 158, 11, 0.6)',
   },
   // Adeptus Titanicus: God-Engine Gold
@@ -198,7 +198,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Adeptus Titanicus',
     primary: '#ca8a04',
     secondary: '#facc15',
-    soft: 'rgba(202, 138, 4, 0.18)',
+    soft: 'rgba(202, 138, 4, 0.08)',
     glow: 'rgba(202, 138, 4, 0.6)',
   },
   // Thousand Sons: Arcane Turquoise & Gold
@@ -207,7 +207,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Thousand Sons',
     primary: '#06b6d4',
     secondary: '#f59e0b',
-    soft: 'rgba(6, 182, 212, 0.18)',
+    soft: 'rgba(6, 182, 212, 0.08)',
     glow: 'rgba(6, 182, 212, 0.6)',
   },
   // Tyranids: Hive Chitin Purple
@@ -216,7 +216,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Tyranids',
     primary: '#9333ea',
     secondary: '#e879f9',
-    soft: 'rgba(147, 51, 234, 0.18)',
+    soft: 'rgba(147, 51, 234, 0.08)',
     glow: 'rgba(147, 51, 234, 0.6)',
   },
   // Unbound Adversaries: Void Indigo
@@ -225,7 +225,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'Unbound Adversaries',
     primary: '#6366f1',
     secondary: '#a5b4fc',
-    soft: 'rgba(99, 102, 241, 0.18)',
+    soft: 'rgba(99, 102, 241, 0.08)',
     glow: 'rgba(99, 102, 241, 0.6)',
   },
   // World Eaters: Blood Red & Brass
@@ -234,7 +234,7 @@ const FACTION_THEMES: Record<string, FactionTheme> = {
     name: 'World Eaters',
     primary: '#b91c1c',
     secondary: '#ef4444',
-    soft: 'rgba(185, 28, 28, 0.18)',
+    soft: 'rgba(185, 28, 28, 0.08)',
     glow: 'rgba(185, 28, 28, 0.6)',
   },
 };
@@ -244,61 +244,61 @@ const SUBFACTION_THEMES: Record<string, Partial<FactionTheme>> = {
   'BLOOD ANGELS': {
     primary: '#dc2626',
     secondary: '#f87171',
-    soft: 'rgba(220, 38, 38, 0.18)',
+    soft: 'rgba(220, 38, 38, 0.08)',
     glow: 'rgba(220, 38, 38, 0.6)',
   },
   'DARK ANGELS': {
     primary: '#15803d',
     secondary: '#4ade80',
-    soft: 'rgba(21, 128, 61, 0.18)',
+    soft: 'rgba(21, 128, 61, 0.08)',
     glow: 'rgba(21, 128, 61, 0.6)',
   },
   'SPACE WOLVES': {
     primary: '#0ea5e9',
     secondary: '#7dd3fc',
-    soft: 'rgba(14, 165, 233, 0.18)',
+    soft: 'rgba(14, 165, 233, 0.08)',
     glow: 'rgba(14, 165, 233, 0.6)',
   },
   'BLACK TEMPLARS': {
     primary: '#e2e8f0',
     secondary: '#cbd5e1',
-    soft: 'rgba(226, 232, 240, 0.18)',
+    soft: 'rgba(226, 232, 240, 0.08)',
     glow: 'rgba(226, 232, 240, 0.6)',
   },
   'SALAMANDERS': {
     primary: '#059669',
     secondary: '#34d399',
-    soft: 'rgba(5, 150, 105, 0.18)',
+    soft: 'rgba(5, 150, 105, 0.08)',
     glow: 'rgba(5, 150, 105, 0.6)',
   },
   'IMPERIAL FISTS': {
     primary: '#eab308',
     secondary: '#fef08a',
-    soft: 'rgba(234, 179, 8, 0.18)',
+    soft: 'rgba(234, 179, 8, 0.08)',
     glow: 'rgba(234, 179, 8, 0.6)',
   },
   'WHITE SCARS': {
     primary: '#ef4444',
     secondary: '#f8fafc',
-    soft: 'rgba(239, 68, 68, 0.18)',
+    soft: 'rgba(239, 68, 68, 0.08)',
     glow: 'rgba(239, 68, 68, 0.6)',
   },
   'IRON HANDS': {
     primary: '#64748b',
     secondary: '#94a3b8',
-    soft: 'rgba(100, 116, 139, 0.18)',
+    soft: 'rgba(100, 116, 139, 0.08)',
     glow: 'rgba(100, 116, 139, 0.6)',
   },
   'RAVEN GUARD': {
     primary: '#475569',
     secondary: '#cbd5e1',
-    soft: 'rgba(71, 85, 105, 0.18)',
+    soft: 'rgba(71, 85, 105, 0.08)',
     glow: 'rgba(71, 85, 105, 0.6)',
   },
   'DEATHWATCH': {
     primary: '#94a3b8',
     secondary: '#f59e0b',
-    soft: 'rgba(148, 163, 184, 0.18)',
+    soft: 'rgba(148, 163, 184, 0.08)',
     glow: 'rgba(148, 163, 184, 0.6)',
   },
 };
@@ -310,7 +310,7 @@ const ALTERNATE_THEMES: Record<string, FactionTheme> = {
     name: 'Space Marines (Successor)',
     primary: '#f59e0b',
     secondary: '#fbbf24',
-    soft: 'rgba(245, 158, 11, 0.18)',
+    soft: 'rgba(245, 158, 11, 0.08)',
     glow: 'rgba(245, 158, 11, 0.6)',
   },
   ORK: {
@@ -318,7 +318,7 @@ const ALTERNATE_THEMES: Record<string, FactionTheme> = {
     name: 'Orks (Bad Moons)',
     primary: '#eab308',
     secondary: '#facc15',
-    soft: 'rgba(234, 179, 8, 0.18)',
+    soft: 'rgba(234, 179, 8, 0.08)',
     glow: 'rgba(234, 179, 8, 0.6)',
   },
   AdM: {
@@ -326,7 +326,7 @@ const ALTERNATE_THEMES: Record<string, FactionTheme> = {
     name: 'Adeptus Mechanicus (Ryza Ochre)',
     primary: '#ea580c',
     secondary: '#fb923c',
-    soft: 'rgba(234, 88, 12, 0.18)',
+    soft: 'rgba(234, 88, 12, 0.08)',
     glow: 'rgba(234, 88, 12, 0.6)',
   },
   TS: {
@@ -334,7 +334,7 @@ const ALTERNATE_THEMES: Record<string, FactionTheme> = {
     name: 'Thousand Sons (Changehost)',
     primary: '#a855f7',
     secondary: '#c084fc',
-    soft: 'rgba(168, 85, 247, 0.18)',
+    soft: 'rgba(168, 85, 247, 0.08)',
     glow: 'rgba(168, 85, 247, 0.6)',
   },
   NEC: {
@@ -342,7 +342,7 @@ const ALTERNATE_THEMES: Record<string, FactionTheme> = {
     name: 'Necrons (Mephrit Solar)',
     primary: '#f97316',
     secondary: '#fb923c',
-    soft: 'rgba(249, 115, 22, 0.18)',
+    soft: 'rgba(249, 115, 22, 0.08)',
     glow: 'rgba(249, 115, 22, 0.6)',
   },
   TYR: {
@@ -350,7 +350,7 @@ const ALTERNATE_THEMES: Record<string, FactionTheme> = {
     name: 'Tyranids (Hive Fleet Kraken)',
     primary: '#e11d48',
     secondary: '#fb7185',
-    soft: 'rgba(225, 29, 72, 0.18)',
+    soft: 'rgba(225, 29, 72, 0.08)',
     glow: 'rgba(225, 29, 72, 0.6)',
   },
   CSM: {
@@ -358,7 +358,7 @@ const ALTERNATE_THEMES: Record<string, FactionTheme> = {
     name: 'Chaos Space Marines (Iron)',
     primary: '#64748b',
     secondary: '#f59e0b',
-    soft: 'rgba(100, 116, 139, 0.18)',
+    soft: 'rgba(100, 116, 139, 0.08)',
     glow: 'rgba(100, 116, 139, 0.6)',
   },
   WE: {
@@ -366,7 +366,7 @@ const ALTERNATE_THEMES: Record<string, FactionTheme> = {
     name: 'World Eaters (Brass)',
     primary: '#d97706',
     secondary: '#f59e0b',
-    soft: 'rgba(217, 119, 6, 0.18)',
+    soft: 'rgba(217, 119, 6, 0.08)',
     glow: 'rgba(217, 119, 6, 0.6)',
   },
   defaultAlt: {
@@ -374,7 +374,7 @@ const ALTERNATE_THEMES: Record<string, FactionTheme> = {
     name: 'Opposing Force',
     primary: '#f43f5e',
     secondary: '#fda4af',
-    soft: 'rgba(244, 63, 94, 0.18)',
+    soft: 'rgba(244, 63, 94, 0.08)',
     glow: 'rgba(244, 63, 94, 0.6)',
   },
 };
@@ -402,7 +402,7 @@ export function getFactionTheme(factionId?: unknown, subfaction?: unknown, isAlt
     name: 'Warhammer 40k',
     primary: '#d99b26',
     secondary: '#fbbf24',
-    soft: 'rgba(217, 155, 38, 0.18)',
+    soft: 'rgba(217, 155, 38, 0.08)',
     glow: 'rgba(217, 155, 38, 0.6)',
   };
 
