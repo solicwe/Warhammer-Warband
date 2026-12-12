@@ -1092,6 +1092,10 @@
 
 /* Wide screens: the mission cards (Primary Mission of both sides, a Secondary draw) sit side by side so the whole screen shows them at once */
 @media (min-width: 900px) {
+  /* the app column widens and a datasheet's abilities run in two columns (weapons stay full width) */
+  .app:not(.game-app) { max-width: 1000px; }
+  .ds-cols { column-count: 2; column-gap: 20px; }
+  .ds-cols > * { break-inside: avoid; }
   :root[data-skin] .sec-draw .sec-hand { flex-direction: row; align-items: flex-start; gap: 16px; }
   :root[data-skin] .sec-draw .sec-card, :root[data-skin] .sec-draw .sec-card.up, :root[data-skin] .sec-draw .prim-hand .sec-card.prim-card { flex: 1 1 0; min-width: 0; width: auto; }
 }

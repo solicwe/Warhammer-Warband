@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Wide screens (900 px and up): the app column is 1000 px wide and a datasheet's abilities run in two columns under the full-width stats and weapons (owner, 12 Dec 2026: two columns so the whole screen shows).
 - Owner round of 12 Dec 2026: the "Use this Detachment" button and the line "Runs by itself in a battle" are gone (the round tick still picks); the Add search matches every word against name, role, keywords, ability and weapon names; an Enhancement in the roster is a coloured box, not a dot; a datasheet says "Carries N" for a transport, and the Add rows show its capacity; weapon rows with no name and no range ("null") are hidden or show "-".
 - Genestealer Cults: Astra Militarum and Tyranid datasheets are offered only once the matching Detachment is picked (the gate was dead code because of a `notKw` check); the Supreme Commander error appears once per datasheet.
 - Look: smaller tab bar, a rise animation and a spinner when a page changes, no "<" and no menu button on the battle top bar (the bottom More menu has Exit), the Army emblems setting removed, zone and Flow of Magic tints thinner so the map colours show, switches are rounded squares, the Plain map tile is no longer empty, Burden of Trust pills wrap their text, and the header clears the iPhone status bar.
