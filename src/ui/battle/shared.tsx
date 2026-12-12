@@ -87,7 +87,7 @@ export function fxTags(e: Effect): [string, boolean][] {
   if (e.critHitOn) o.push([`Crit hit ${e.critHitOn}+`, true]);
   return o;
 }
-export const PACT_BONUSES = 'Pact bonuses: 1+ re-roll Hit 1s · 3+ re-roll Wound 1s · 5+ [LETHAL HITS] + [SUSTAINED HITS 1] in melee · 7+ Critical Hits on 5+';
+export const PACT_BONUSES = 'Pact bonuses: 1+ re-roll Hit 1s, 3+ re-roll Wound 1s, 5+ [LETHAL HITS] + [SUSTAINED HITS 1] in melee, 7+ Critical Hits on 5+';
 export const BUFF_TAG: Partial<Record<BuffKind, [string, boolean]>> = {
   'hit+1': ['+1 Hit', true], 'hit-1': ['−1 Hit', false], 'wound+1': ['+1 Wound', true], 'wound-1': ['−1 Wound', false],
   rerollHits1: ['Re-roll Hit 1s', true], rerollHits: ['Re-roll Hits', true], rerollWounds1: ['Re-roll Wound 1s', true], rerollWounds: ['Re-roll Wounds', true],

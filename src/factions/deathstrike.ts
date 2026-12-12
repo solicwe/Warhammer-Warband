@@ -107,7 +107,7 @@ export function fireDeathstrikeWarhead(s: GameState, u: UnitState, customPoint?:
     range: 6,
     radius: 6,
     hits: targets.length,
-    title: `PLASMA WARHEAD · 6" · ${targets.length} unit${targets.length === 1 ? '' : 's'} hit`,
+    title: `PLASMA WARHEAD, 6", ${targets.length} unit${targets.length === 1 ? '' : 's'} hit`,
   });
 
   for (const T of targets) {

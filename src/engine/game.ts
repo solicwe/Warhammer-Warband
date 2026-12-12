@@ -544,7 +544,7 @@ export function createGame(o: NewGameOptions): GameState {
   const ro = rollOff(s);
   log(s, `Roll-off for Attacker / Defender: ${o.names[0]} ${ro.a} – ${o.names[1]} ${ro.b} → ${o.names[ro.winner]} is the Attacker`, 'roll', null);
   s.attackerPlayer = ro.winner;
-  pushFx(s, { kind: 'rolloff', title: 'Roll-off: who is the Attacker?', a: ro.a, b: ro.b, winner: ro.winner, result: `${o.names[ro.winner]} is the Attacker · ${o.names[other(ro.winner)]} (Defender) deploys first` });
+  pushFx(s, { kind: 'rolloff', title: 'Roll-off: who is the Attacker?', a: ro.a, b: ro.b, winner: ro.winner, result: `${o.names[ro.winner]} is the Attacker, ${o.names[other(ro.winner)]} (Defender) deploys first` });
   s.players[ro.winner].role = 'attacker';
   s.players[other(ro.winner)].role = 'defender';
   pushFx(s, { kind: 'primary' });
@@ -562,7 +562,7 @@ export function createGame(o: NewGameOptions): GameState {
   const L = deploymentById(layoutId);
   log(s, `Force Disposition: ${s.players[0].name} ${dispositionById(disp[0]).name} vs ${s.players[1].name} ${dispositionById(disp[1]).name}`, 'info', null);
   for (const p of [0, 1] as PlayerId[]) log(s, `${s.players[p].name}'s Primary Mission: ${primaryById(s.players[p].primaryId).name}`, 'info', p);
-  log(s, `Layout: ${L.name} · ${L.matchup.map((m) => dispositionById(m).name).join(' vs ')} #${L.number} (${s.objectives.length} objectives)`, 'info', null);
+  log(s, `Layout: ${L.name}, ${L.matchup.map((m) => dispositionById(m).name).join(' vs ')} #${L.number} (${s.objectives.length} objectives)`, 'info', null);
   // Heirs of Sigismund: Black Templars swap Oath of Moment for Templar Vows
   for (const p of [0, 1] as PlayerId[]) {
     const P = s.players[p];
@@ -1398,7 +1398,7 @@ export function startTurn(s: GameState, p: PlayerId) {
   emit(s, 'turnBegin', { p });
   s.controlAtTurnStart = s.objectives.map((o) => o.controller);
   onTurnStart(s);
-  log(s, `Battle Round ${s.round} · ${s.players[p].name}'s turn`, 'info', p);
+  log(s, `Battle Round ${s.round}, ${s.players[p].name}'s turn`, 'info', p);
   detOnCommandStart(s, p, p === s.firstPlayer);
   if (s.turn === 0) { initSagas(s); emit(s, 'battleStart', {}); fireAll(s, 'battleStart', 'both'); }
   if (p === s.firstPlayer) {
@@ -1485,7 +1485,7 @@ export function rollBattleShock(s: GameState, unitId: string, insaneBravery = fa
         t.passed = t.result >= ld;
       }
     }
-    pushFx(s, { kind: 'roll', owner: u.owner, title: `Battle-shock · ${u.name}`, dice: r, result: `${t.result} vs Ld ${ld}+ → ${t.passed ? 'passed' : 'failed!'}`, good: t.passed });
+    pushFx(s, { kind: 'roll', owner: u.owner, title: `Battle-shock, ${u.name}`, dice: r, result: `${t.result} vs Ld ${ld}+ → ${t.passed ? 'passed' : 'failed!'}`, good: t.passed });
     log(s, `Battle-shock ${u.name}: ${r.length}D6 [${r.join('+')}] = ${t.result} vs Ld ${ld}+ → ${t.passed ? 'passed' : 'failed'}`, 'roll', u.owner);
   }
   const was = u.battleShocked;
@@ -1689,7 +1689,7 @@ export function rollAdvance(s: GameState, u: UnitState) {
   }
   const bonus = (u.buffs.some((b) => b.kind === 'advanceCharge+1') ? 1 : 0) + det.advanceBonus;
   u.advanceRoll = raw + bonus;
-  pushFx(s, { kind: 'roll', owner: u.owner, title: `Advance · ${u.name}`, dice: [raw], result: `M + ${u.advanceRoll}"${bonus ? ` (+${bonus})` : ''}${det.advanceSix ? ' (Detachment: 6)' : ''}`, good: u.advanceRoll >= 4 });
+  pushFx(s, { kind: 'roll', owner: u.owner, title: `Advance, ${u.name}`, dice: [raw], result: `M + ${u.advanceRoll}"${bonus ? ` (+${bonus})` : ''}${det.advanceSix ? ' (Detachment: 6)' : ''}`, good: u.advanceRoll >= 4 });
   log(s, `${u.name} Advance: rolled ${u.advanceRoll}${det.advanceSix ? ' (Detachment rule: counts as 6)' : ''}`, 'roll', u.owner);
   if (det.advanceSelfMortals && !u.detAdvanceHurt?.startsWith(`${s.turn}:`)) {
     u.detAdvanceHurt = `${s.turn}:advance`;
@@ -2046,7 +2046,7 @@ export function declareCharge(s: GameState, u: UnitState, fly = false, cap?: num
   if (u.buffs.some((b) => b.kind === 'advanceCharge+1')) total += 1;
   total += rollMods(s, u).chargeBonus;
   u.chargeRoll = Math.max(0, total - (fly && !u.core.hover ? RULES.flyTakeToSkiesPenalty : 0));
-  pushFx(s, { kind: 'roll', owner: u.owner, title: `Charge · ${u.name}`, dice: r, result: `Charge ${u.chargeRoll}"`, good: u.chargeRoll + 1e-6 >= near, unitId: u.id, at: centreOf(u) });
+  pushFx(s, { kind: 'roll', owner: u.owner, title: `Charge, ${u.name}`, dice: r, result: `Charge ${u.chargeRoll}"`, good: u.chargeRoll + 1e-6 >= near, unitId: u.id, at: centreOf(u) });
   log(s, `${u.name} declares a charge: 2D6 [${r.join('+')}] = ${r[0] + r[1]}${fly ? ' (Fly −2)' : ''}${cap !== undefined && r[0] + r[1] > cap ? ` → capped at ${cap}` : ''}`, 'roll', u.owner);
   // Fortress of Intimidation: charging near that Knight means a Battle-shock test first
   const fort = boardUnits(s, other(u.owner)).find((e) => unitFlags(s, e).chargedShock !== null && unitDistance(u, e) <= 12 + 1e-6);

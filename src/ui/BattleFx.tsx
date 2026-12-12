@@ -268,7 +268,7 @@ function RitualFx({ e, f }: { e: RitualEvent; f: number }) {
               {Array.from({ length: 8 }, (_, i) => <circle key={`m${i}`} cx={e.to.x + (noise(seed, i + 70) - 0.5) * 2.4} cy={e.to.y + 0.8 - Math.sin((land + i / 8) * Math.PI) * 2.2} r={0.09 * VIS} fill={i % 2 ? '#fff' : col} />)}
             </g>;
           })()}
-          <text x={e.to.x} y={e.to.y - 2.2 - land * 0.6} fontSize={0.85} textAnchor="middle" fill="#fff" stroke="#000" strokeWidth={0.13} paintOrder="stroke" fontWeight={900}>{e.name}{e.text ? ` · ${e.text}` : ''}</text>
+          <text x={e.to.x} y={e.to.y - 2.2 - land * 0.6} fontSize={0.85} textAnchor="middle" fill="#fff" stroke="#000" strokeWidth={0.13} paintOrder="stroke" fontWeight={900}>{e.name}{e.text ? `, ${e.text}` : ''}</text>
         </g>
       )}
     </g>
@@ -424,7 +424,7 @@ function Explosion({ at, k, seed, big: b0 = 1 }: { at: Pt; k: number; seed: numb
 function DeadlyDemiseFx({ e, f }: { e: Extract<FxEvent, { kind: 'explosion' }>; f: number }) {
   const wave = easeOut(clamp01(f / 0.42));
   const fade = f > 0.84 ? (1 - f) / 0.16 : 1;
-  const label = e.title ?? `DEADLY DEMISE · ${e.range}" · ${e.hits} unit${e.hits === 1 ? '' : 's'} hit`;
+  const label = e.title ?? `DEADLY DEMISE, ${e.range}", ${e.hits} unit${e.hits === 1 ? '' : 's'} hit`;
   const boxW = Math.max(6.6, label.length * 0.3 + 0.8);
   return (
     <g>
@@ -991,7 +991,7 @@ export function AttackFx({ e, f }: { e: AttackEvent; f: number }) {
           })}
           <g opacity={after < 0.75 ? 1 : (1 - after) * 4} transform={`translate(${e.to.x} ${e.to.y - 1.6 - after * 1.6}) scale(${after < 0.15 ? 0.6 + after * 3 : 1.05})`}>
             <text fontSize={1.05} textAnchor="middle" fill={e.dmg ? '#fecaca' : '#e5e7eb'} stroke="#000" strokeWidth={(0.16) * TRACE} paintOrder="stroke" fontWeight={900}>
-              {e.dmg ? `-${e.dmg}W` : 'no damage'}{e.killed ? ` · ${e.killed} slain` : ''}
+              {e.dmg ? `-${e.dmg}W` : 'no damage'}{e.killed ? `, ${e.killed} slain` : ''}
             </text>
           </g>
         </g>

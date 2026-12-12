@@ -23,7 +23,7 @@ export function missionsSheet(g: Battle) {
             if (start?.id === e.pointerId && e.clientY - start.y > 55) setShowMissions(false);
           }} onPointerCancel={() => { traySwipeStart.current = null; }} />
           <div className="sheet-title">Mission</div>
-          <div className="small muted">{L.name} · Layout {L.matchup.map((m) => dispositionById(m).name).join(' vs ')} #{L.number} · {s.objectives.length} objectives</div>
+          <div className="small muted">{L.name}, Layout {L.matchup.map((m) => dispositionById(m).name).join(' vs ')} #{L.number}, {s.objectives.length} objectives</div>
           {s.players.map((P, i) => {
             const p = i as PlayerId;
             const prim = primaryById(P.primaryId);
@@ -48,12 +48,12 @@ export function missionsSheet(g: Battle) {
                 <div style={{ fontWeight: 700 }}>Primary: {prim.name}</div>
                 {prim.scoring.map((r) => (
                   <div key={r.text + r.rounds} className="small prim-row">
-                    <span className="tiny muted">{roundsText(r.rounds, lastRound(s))} · {whenTh[r.when]}</span>
+                    <span className="tiny muted">{roundsText(r.rounds, lastRound(s))}, {whenTh[r.when]}</span>
                     <div>{r.text} {r.tiers ? '' : r.vp > 0 ? <b>{r.vp}VP</b> : null}{r.bonus ? <span className="muted"> {r.bonusText ?? ''} (+{r.bonus.vp})</span> : null}</div>
                   </div>
                 ))}
                 {act0 && <div className="tiny"><b>Action: {act0.name}</b> — {act0.text}</div>}
-                {notes.length > 0 && <div className="tiny muted">Status: {notes.join(' · ')}</div>}
+                {notes.length > 0 && <div className="tiny muted">Status: {notes.join(', ')}</div>}
                 {P.secMode !== 'none' && (() => {
                   const fixedPicking = P.secMode === 'fixed' && P.secActive.length < 2;
                   return (
@@ -79,7 +79,7 @@ export function missionsSheet(g: Battle) {
                             <div className="small"><Em text={d.text} /></div>
                             {extra && <div className="tiny muted">{extra}</div>}
                             <div className="row" style={{ marginTop: 6 }}>
-                              <span className="tiny muted grow">Scored automatically{P.secMode === 'fixed' ? ` · ${P.secFixedVp[id] ?? 0}/20 so far` : ''}</span>
+                              <span className="tiny muted grow">Scored automatically{P.secMode === 'fixed' ? `, ${P.secFixedVp[id] ?? 0}/20 so far` : ''}</span>
                               {P.secMode === 'tactical' && !bots.includes(p) && !P.secSwapUsed && s.active === p && s.phase === 'command' && P.cp >= 1 && <button className="btn small ghost" onClick={() => act((g) => swapSecondary(g, p, id))}>New Orders 1CP</button>}
                             </div>
                             {!bots.includes(p) && (
@@ -97,7 +97,7 @@ export function missionsSheet(g: Battle) {
               </div>
             );
           })}
-          <div className="tiny muted">Primary: up to 15 VP per round, 45 total · Secondary: up to 15 VP per round, 45 total (Fixed: up to 20 per card)</div>
+          <div className="tiny muted">Primary: up to 15 VP per round, 45 total, Secondary: up to 15 VP per round, 45 total (Fixed: up to 20 per card)</div>
           <button className="btn" onClick={() => setShowMissions(false)}>Close</button>
         </div>
       </div>

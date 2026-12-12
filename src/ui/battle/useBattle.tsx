@@ -489,7 +489,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
               act((g) => { if (g.phase === 'movement') autoEndMovement(g, g.active); endPhase(g); });
             }}
           >
-            <span className="end-l">{armed === key ? `Confirm: ${label.toLowerCase()}?` : label[0] + label.split(' → ')[0].slice(1).toLowerCase()}{note && armed !== key && <small>{note.split(' · ')[0]}</small>}</span>
+            <span className="end-l">{armed === key ? `Confirm: ${label.toLowerCase()}?` : label[0] + label.split(' → ')[0].slice(1).toLowerCase()}{note && armed !== key && <small>{note.split(', ')[0]}</small>}</span>
           </button>
       </div>
     );
@@ -1171,7 +1171,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     const centre = Math.hypot(tape.a.x - tape.b.x, tape.a.y - tape.b.y);
     if (!ma || !mb) {
       const pt = (p: Pt) => ({ ...p, r: 0.01, keywords: [] } as unknown as ModelState);
-      return { text: `${centre.toFixed(1)}"`, line: `Distance ${centre.toFixed(1)}" (point to point) · ${hasLos(s, pt(tape.a), pt(tape.b)) ? 'clear of obscuring terrain' : 'crosses obscuring terrain'}`, los: hasLos(s, pt(tape.a), pt(tape.b)) };
+      return { text: `${centre.toFixed(1)}"`, line: `Distance ${centre.toFixed(1)}" (point to point), ${hasLos(s, pt(tape.a), pt(tape.b)) ? 'clear of obscuring terrain' : 'crosses obscuring terrain'}`, los: hasLos(s, pt(tape.a), pt(tape.b)) };
     }
     const tu = U(tape.mb!.u);
     const au = U(tape.ma!.u);
@@ -1182,17 +1182,17 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     let why = '';
     if (!los) {
       why = 'Not visible: obscured by terrain/wall';
-      if (otherVisibleInUnit) why += ' · (Unit is targetable via other visible squadmates)';
+      if (otherVisibleInUnit) why += ', (Unit is targetable via other visible squadmates)';
     } else if (vis || !diffUnit) {
       why = 'Visible (in line of sight)';
     } else if (isHidden(s, tu, mb)) {
       why = 'In line of sight but Hidden: get within detection range';
-      if (otherVisibleInUnit) why += ' · (Unit is targetable via other visible squadmates)';
+      if (otherVisibleInUnit) why += ', (Unit is targetable via other visible squadmates)';
     } else {
       why = 'Not visible';
-      if (otherVisibleInUnit) why += ' · (Unit is targetable via other visible squadmates)';
+      if (otherVisibleInUnit) why += ', (Unit is targetable via other visible squadmates)';
     }
-    return { text: `${baseDist(ma, mb).toFixed(1)}"`, line: `Base to base ${baseDist(ma, mb).toFixed(1)}" (centre to centre ${centre.toFixed(1)}") · ${why}`, los: los && (vis || !diffUnit) };
+    return { text: `${baseDist(ma, mb).toFixed(1)}"`, line: `Base to base ${baseDist(ma, mb).toFixed(1)}" (centre to centre ${centre.toFixed(1)}"), ${why}`, los: los && (vis || !diffUnit) };
   }, [tape, s]);
 
   const rings: Ring[] = useMemo(() => {
@@ -1370,10 +1370,10 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       <span className="muted"> {alive(u).length}/{u.startingStrength}</span>
       {u.enhancements?.length > 0 && (
         <span className="pill-enh pill-tag">
-          <Icon name="enhancement" size={11} />{u.enhancements.map((e) => e.name).join(' · ')}
+          <Icon name="enhancement" size={11} />{u.enhancements.map((e) => e.name).join(', ')}
         </span>
       )}
-      {canMove && <span className="muted" style={{ color: 'var(--accent)', fontWeight: 700 }}> · {(alive(u)[0]?.profile.M ?? 0) + unitFlags(s, u).move}"</span>}
+      {canMove && <span className="muted" style={{ color: 'var(--accent)', fontWeight: 700 }}>, {(alive(u)[0]?.profile.M ?? 0) + unitFlags(s, u).move}"</span>}
       {u.battleShocked ? ' ' : ''}
       {s.players[1 - u.owner].oathTarget === u.id && <span className="oath-tag">{markRuleLabel(s, u.owner === 0 ? 1 : 0)}</span>}
       {s.ftggPairs?.some((p) => p.spottedId === u.id && p.turn === s.turn && p.phase === s.phase) && <span className="oath-tag spotted-tag">SPOTTED</span>}
@@ -1404,7 +1404,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
           <button type="button" className="grow uc-head" onClick={() => setSheet(u.id)} aria-label={`${u.name}: datasheet`}>
             <b>{u.name}</b>
             <span>{alive(u).length} {alive(u).length === 1 ? 'model' : 'models'}, {alive(u).reduce((n, x) => n + x.wounds, 0)} wounds, Move {m.profile.M !== undefined && m.profile.M !== null ? m.profile.M + unitFlags(s, u).move : '-'}"{u.enhancements.length ? `, ${u.enhancements.map((e) => e.name).join(', ')}` : ''}</span>
-            {flags.length > 0 && <span className="uc-flags">{flags.join(' · ')}</span>}
+            {flags.length > 0 && <span className="uc-flags">{flags.join(', ')}</span>}
           </button>
           <button type="button" className="round-btn uc-close" aria-label="Close" onClick={(e) => { e.stopPropagation(); setSel(null); setMode(null); }}><Icon name="close" size={18} /></button>
         </div>
@@ -1571,7 +1571,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
                     <button className={`ab-info ${explain === ek ? 'on' : ''}`} aria-label={`What is ${shortName(name)}?`} onClick={() => setExplain(explain === ek ? null : ek)}>?</button>
                     {explain === ek && (
                       <div className="ab-explain">
-                        <div className="ab-explain-title">{name} <span className="tiny muted">· {holder.name}</span></div>
+                        <div className="ab-explain-title">{name} <span className="tiny muted">{holder.name}</span></div>
                         {text ? <RuleText text={text} /> : null}
                         {opts.map((m) => <div key={m.def.key} className="tiny muted">• {m.why ? `${m.label} — now: ${m.why}` : m.label}</div>)}
                         {limit && <div className="tiny muted">{limit === 'battle' ? 'Once per battle' : limit === 'round' ? 'Once per battle round' : limit === 'turn' ? 'Once per turn' : 'Once per phase'}</div>}
@@ -1628,7 +1628,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
         {summary.map((d) => {
           const ch = choices.find((c) => c.rule === d.name);
           const need = ch?.choice.pick ?? 1;
-          const pick = (ids: string[]) => { const e = act((g) => pickDetChoice(g, p, d.name, ids)); if (e) flash(e); else { setDetPick([]); flash(`${ch!.choice.name}: ${ids.map((id) => { const o = ch!.choice.options.find((x) => x.id === id); return o ? `${o.name} — ${o.text}` : id; }).join(' · ')}`); } };
+          const pick = (ids: string[]) => { const e = act((g) => pickDetChoice(g, p, d.name, ids)); if (e) flash(e); else { setDetPick([]); flash(`${ch!.choice.name}: ${ids.map((id) => { const o = ch!.choice.options.find((x) => x.id === id); return o ? `${o.name} — ${o.text}` : id; }).join(', ')}`); } };
           return (
             <div key={d.name} className="det-row">
               {ch && (ch.open || d.active.length > 0) && (
@@ -1664,7 +1664,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     const pact = (pick: PactPick) => act((g) => makeDarkPact(g, unitById(g, u.id), pick));
     return (
       <div className="row pact-row">
-        <span className="tiny grow"><b>Dark Pact</b> · Leadership test (failed: D3 mortal wounds)</span>
+        <span className="tiny grow"><b>Dark Pact</b>, Leadership test (failed: D3 mortal wounds)</span>
         <button className="btn small" onClick={() => pact('lethal hits')}>Lethal Hits</button>
         <button className="btn small" onClick={() => pact('sustained hits 1')}>Sustained Hits 1</button>
       </div>
@@ -1720,12 +1720,12 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     ...[...armyChips[p]].map(([label, { target, tags }]) => (
       <div key={`a${p}${label}`} className={`buffcard p${p}`}>
         <b>{label}</b>
-        <span>{target ? `${target}: ` : ''}{tags.join(' · ')}</span>
+        <span>{target ? `${target}: ` : ''}{tags.join(', ')}</span>
       </div>
     )),
     ...activeIds(s, p).map((id) => { const b = blessingById(id)!; return <div key={`${p}${id}`} className={`buffcard p${p}`}><b>{b.name}</b><span>{b.text}</span></div>; }),
     ...(s.players[p].pledge?.round === s.round || s.players[p].pactPoints
-      ? [<div key={`pact${p}`} className={`buffcard p${p}`}><b>{s.players[p].pledge?.round === s.round ? `Pledge ${s.players[p].pledge!.n} · ` : ''}Pact {s.players[p].pactPoints ?? 0}</b><span>{PACT_BONUSES}</span></div>]
+      ? [<div key={`pact${p}`} className={`buffcard p${p}`}><b>{s.players[p].pledge?.round === s.round ? `Pledge ${s.players[p].pledge!.n}, ` : ''}Pact {s.players[p].pactPoints ?? 0}</b><span>{PACT_BONUSES}</span></div>]
       : []),
     ...(s.players[p].miracleDice && s.players[p].miracleDice!.length > 0
       ? [<div key={`miracle${p}`} className={`buffcard p${p}`}>
@@ -1763,7 +1763,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       ? [<div key={`admech${p}`} className={`buffcard p${p}`}><b>Doctrina Imperatives</b><span>Active: <b>{s.players[p].admechImperative}</b>{s.players[p].admechImperative.startsWith('Protector') ? ' (Ranged [HEAVY], +1 BS; near Battleline: −1 to be hit in melee)' : ' (Ranged [ASSAULT], +1 WS; near Battleline: +1 AP to all attacks)'}</span></div>]
       : []),
     ...(s.players[p].painTokens !== undefined
-      ? [<div key={`drukhari${p}`} className={`buffcard p${p}`}><b>Power from Pain ({s.players[p].painTokens} Tokens)</b><span>Spend 1 Pain token to Empower a unit{s.players[p].drukhariWagerWinning ? ` · Reaper's Wager: ${s.players[p].drukhariWagerWinning} winning` : ''}</span></div>]
+      ? [<div key={`drukhari${p}`} className={`buffcard p${p}`}><b>Power from Pain ({s.players[p].painTokens} Tokens)</b><span>Spend 1 Pain token to Empower a unit{s.players[p].drukhariWagerWinning ? `, Reaper's Wager: ${s.players[p].drukhariWagerWinning} winning` : ''}</span></div>]
       : []),
   ];
   // where an army's buff column goes: beside its own deployment zone (left / right, or top / bottom of the left side)

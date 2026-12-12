@@ -52,7 +52,7 @@ export function RitualPanel({ s, act, flash, setSel, rit, setRit, casters: cs, c
     return (
       <div className="rit-result">
         <b>{ritual.name}: Psychic test</b>
-        <div className="small">{caster?.name ?? unit.name} on {target.name} · +{pending.bonus} = {score} vs WC {ritual.wc}</div>
+        <div className="small">{caster?.name ?? unit.name} on {target.name}, +{pending.bonus} = {score} vs WC {ritual.wc}</div>
         <div className="dice">
           {pending.dice.map((v, i) => (
             <button key={i} type="button" className={`die ${pending.rerolled === i ? 'rr' : ''} ${rrWhy === null && pending.rerolled === undefined ? 'pick' : ''}`}

@@ -1157,7 +1157,7 @@ export function applyAttackEffects(s: GameState, A: UnitState, T: UnitState, poo
   if (strength !== (pool.profile.S ?? 1)) pool.woundNeed = woundNeedFn(Math.max(1, strength), toughness);
   pool.effS = strength;
   defenceInto(pool, def, strength, toughness, notes);
-  if (notes.length) pool.woundNote = [pool.woundNote, notes.join(' · ')].filter(Boolean).join(' · ');
+  if (notes.length) pool.woundNote = [pool.woundNote, notes.join(', ')].filter(Boolean).join(', ');
   void d;
   return notes;
 }
@@ -1173,7 +1173,7 @@ export function applyLateEffects(s: GameState, A: UnitState, T: UnitState, pool:
   if (add) { pool.effS = strength; pool.woundNeed = woundNeedFn(Math.max(1, strength), toughness); }
   const def = late.target.filter((t) => t.e.defend && (!t.e.defend.vs || t.e.defend.vs === kind)).map((t) => ({ e: t.e, label: t.label, holder: T }) as Active);
   defenceInto(pool, def, strength, toughness, notes);
-  if (notes.length) pool.woundNote = [pool.woundNote, notes.join(' · ')].filter(Boolean).join(' · ');
+  if (notes.length) pool.woundNote = [pool.woundNote, notes.join(', ')].filter(Boolean).join(', ');
   return notes;
 }
 
@@ -1233,8 +1233,8 @@ function defenceInto(pool: Pool, def: Active[], strength: number, toughness: num
 }
 
 function applyReroll(pool: Pool, r: Reroll, label: string, notes: string[]) {
-  if (r === 'hits' && !pool.rerollAllHits) { pool.rerollAllHits = true; notes.push(`${label}: re-roll hit`); pool.hitNote = [pool.hitNote, `${label}: re-roll hits`].filter(Boolean).join(' · '); }
-  if (r === 'hits1' && !pool.rerollHits1) { pool.rerollHits1 = true; notes.push(`${label}: re-roll hit 1`); pool.hitNote = [pool.hitNote, `${label}: re-roll hit 1s`].filter(Boolean).join(' · '); }
+  if (r === 'hits' && !pool.rerollAllHits) { pool.rerollAllHits = true; notes.push(`${label}: re-roll hit`); pool.hitNote = [pool.hitNote, `${label}: re-roll hits`].filter(Boolean).join(', '); }
+  if (r === 'hits1' && !pool.rerollHits1) { pool.rerollHits1 = true; notes.push(`${label}: re-roll hit 1`); pool.hitNote = [pool.hitNote, `${label}: re-roll hit 1s`].filter(Boolean).join(', '); }
   if (r === 'wounds' && !pool.rerollAllWounds) { pool.rerollAllWounds = true; notes.push(`${label}: re-roll wound`); }
   if (r === 'wounds1' && !pool.rerollWounds1) { pool.rerollWounds1 = true; notes.push(`${label}: re-roll wound 1`); }
   if (r === 'wounds12' && !pool.rerollWounds12) { pool.rerollWounds12 = true; notes.push(`${label}: re-roll wound 1-2`); }

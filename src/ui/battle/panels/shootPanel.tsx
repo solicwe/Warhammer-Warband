@@ -256,7 +256,7 @@ export function shootPanel(g: Battle) {
               (T.core.stealth || tFlags.stealth || T.buffs?.some((b) => b.kind === 'smoke')) && 'Stealth: -1 to hit',
               ((!T.sources || T.sources.length <= 1) && (T.core.loneOperative || loneOperativeNow(s, T) || tFlags.loneOperative)) && 'Lone Operative: only within 12"',
             ].filter(Boolean) as string[];
-            const notes = [...new Set(res.pools.flatMap((x) => [x.attackNote, x.skillNote, x.hitNote, x.woundNote]).flatMap((n) => (n ?? '').split(' · ')).map((n) => n.trim()).filter((n) => n && !/^\d+ models? × A/.test(n) && !/^S\d+ vs T\d+/.test(n)))];
+            const notes = [...new Set(res.pools.flatMap((x) => [x.attackNote, x.skillNote, x.hitNote, x.woundNote]).flatMap((n) => (n ?? '').split(', ')).map((n) => n.trim()).filter((n) => n && !/^\d+ models? × A/.test(n) && !/^S\d+ vs T\d+/.test(n)))];
             const dm = alive(T)[0];
             const invR = dm ? effectiveInSv(s, T, dm, true, false, modeUnit) : null, invM = dm ? effectiveInSv(s, T, dm, false, false, modeUnit) : null;
             const defLine = dm ? `${T.name}: save ${dm.profile.Sv}+, invulnerable ${invR === null && invM === null ? 'none' : invR === invM ? `${invR}+` : `${invR === null ? 'none' : invR + '+'} against ranged, ${invM === null ? 'none' : invM + '+'} against melee`}` : '';
@@ -384,11 +384,11 @@ export function shootPanel(g: Battle) {
             </div>
             {hasDeathstrikeMissile(u) && u.dsMarker && (
               <div className="hint">
-                <Icon name="objective" size={13} /> Target marker: ({u.dsMarker.x.toFixed(1)}", {u.dsMarker.y.toFixed(1)}") · 6" Blast Zone
+                <Icon name="objective" size={13} /> Target marker: ({u.dsMarker.x.toFixed(1)}", {u.dsMarker.y.toFixed(1)}"), 6" Blast Zone
               </div>
             )}
             {unitCard(u)}
-            {u.weaponsFired.length > 0 && !u.selectedToShoot && <div className="tiny muted">Already fired: {u.weaponsFired.join(', ')} · its other weapons can shoot another target</div>}
+            {u.weaponsFired.length > 0 && !u.selectedToShoot && <div className="tiny muted">Already fired: {u.weaponsFired.join(', ')}, its other weapons can shoot another target</div>}
             {actionOptions(s).filter((o) => o.unitId === u.id).length > 0 && (
               <div className="action-box">
                 <div className="tiny"><b>Mission action</b> — instead of shooting (this unit cannot shoot or charge this turn)</div>

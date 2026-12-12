@@ -361,7 +361,7 @@ export function startAction(s: GameState, opt: ActionOption) {
   if (!may(s, u, 'shootAfterAction') && !hasKw(u, 'TITANIC')) u.selectedToShoot = true;
   u.cantCharge = true;
   // on screen as a card, like a roll: the player sees the action happen
-  pushFx(s, { kind: 'roll', owner: p, title: `${def.name} · ${u.name}`, dice: [], result: def.completes === 'immediately' ? 'Action done' : 'Action started · completes at the end of the turn', good: true });
+  pushFx(s, { kind: 'roll', owner: p, title: `${def.name}, ${u.name}`, dice: [], result: def.completes === 'immediately' ? 'Action done' : 'Action started, completes at the end of the turn', good: true });
   if (def.completes === 'immediately') {
     P.mission.done.push({ action: opt.action, unitId: u.id, turn: s.turn, objId: opt.objId, terrainId: opt.terrainId });
     if (opt.action === 'booby-trap' && opt.terrainId) {

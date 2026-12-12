@@ -117,7 +117,7 @@ export function getObjectiveEffects(s: GameState, o: ObjectiveState): ObjectiveD
       badgeBg: 'rgba(76, 29, 149, 0.92)',
       badgeBorder: '#a855f7',
       title: 'SHADOW OF CHAOS (6")',
-      desc: 'Deep Strike 6" · +1 Ld (Enemy -1 Ld)',
+      desc: 'Deep Strike 6", +1 Ld (Enemy -1 Ld)',
     });
   }
 
@@ -131,7 +131,7 @@ export function getObjectiveEffects(s: GameState, o: ObjectiveState): ObjectiveD
       badgeBg: 'rgba(12, 74, 110, 0.92)',
       badgeBorder: '#0284c7',
       title: 'HALLOWED GROUND (3")',
-      desc: 'Grey Knights: +1 to Hit · 4+ Invulnerable Save',
+      desc: 'Grey Knights: +1 to Hit, 4+ Invulnerable Save',
     });
   }
 
@@ -1785,7 +1785,7 @@ function BoardImpl(props: BoardProps) {
 
             {/* Detachment territory effects: one short chip (the rings show the areas; the full text is the tooltip) */}
             {effects.length > 0 && (() => {
-              const label = effects.map((eff) => eff.title.replace(/\s*\(.*\)$/, '')).join(' · ');
+              const label = effects.map((eff) => eff.title.replace(/\s*\(.*\)$/, '')).join(', ');
               const badgeW = Math.min(W - 1, 0.95 + label.length * 0.27);
               const clampedX = Math.max(badgeW / 2 + 0.5, Math.min(W - badgeW / 2 - 0.5, cx));
               const badgeY = top > 2.8 ? bannerY - 0.9 : bannerY + 1.85;
@@ -2242,7 +2242,7 @@ function BoardImpl(props: BoardProps) {
                 <g transform={`translate(${cx} ${maxY + 0.75})`} pointerEvents="none">
                   <rect x={-2.2} y={-0.5} width={4.4} height={1.0} rx={0.5} fill="rgba(10,12,16,0.88)" stroke={col} strokeWidth={0.08} />
                   <SvgIcon name="transport" x={-1.55} y={0} size={0.7} color="#fff" />
-                  <text x={0.35} y={0.24} fontSize={0.62} textAnchor="middle" fill="#fff" fontWeight={800}>{pax.length} units · {n}</text>
+                  <text x={0.35} y={0.24} fontSize={0.62} textAnchor="middle" fill="#fff" fontWeight={800}>{pax.length} units, {n}</text>
                 </g>
               );
             })()}
@@ -2352,7 +2352,7 @@ function BoardImpl(props: BoardProps) {
             <rect x={-PX} y={0} width={(SIDE + 1.5) * PX} height={h * PX} fill="var(--board)" pointerEvents="none" />
             <foreignObject x={0} y={0} width={(SIDE - 0.5) * PX} height={h * PX} style={{ pointerEvents: 'auto' }}>
               <div className={`table-cards ${at}`} onWheel={(e) => e.stopPropagation()}>
-                <div className={`table-head p${p}`}>{s.players[p].name} · Active Buffs</div>
+                <div className={`table-head p${p}`}>{s.players[p].name}, Active Buffs</div>
                 {cards}
               </div>
             </foreignObject>

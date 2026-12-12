@@ -49,7 +49,7 @@ function finishDarkPact(s: GameState, u: UnitState, pick: PactPick, r: number[])
   const passed = total >= ld;
   const both = rollMods(s, u).pactBoth;
   const gained = both ? 'Lethal Hits and Sustained Hits 1' : pick === 'lethal hits' ? 'Lethal Hits' : 'Sustained Hits 1';
-  pushFx(s, { kind: 'roll', owner: u.owner, title: `Dark Pact · ${u.name}`, dice: r, result: `${total} vs ${ld}+ → ${passed ? 'passed' : 'failed: D3 mortal wounds'} · ${gained}`, good: passed });
+  pushFx(s, { kind: 'roll', owner: u.owner, title: `Dark Pact, ${u.name}`, dice: r, result: `${total} vs ${ld}+ → ${passed ? 'passed' : 'failed: D3 mortal wounds'}, ${gained}`, good: passed });
   log(s, `${u.name} makes a Dark Pact (${gained}): Leadership [${r.join('+')}] = ${total} vs ${ld}+ → ${passed ? 'passed' : 'failed'}`, 'roll', u.owner);
   if (!passed) applyMortalWounds(s, u, rollExpr(s, 'D3').total + (addendum ? 1 : 0), 'Dark Pact');
   if (!alive(u).length) return { passed, total };

@@ -152,7 +152,7 @@ export function TabletopScreen({ index, onBack }: Props) {
         </Sheet>
       )}
       {sheet && typeof sheet === 'object' && 'layout' in sheet && (
-        <Sheet title={`Layout ${sheet.layout.number} · ${deploymentName(sheet.layout.deployment)}`} onClose={() => setSheet(null)}>
+        <Sheet title={`Layout ${sheet.layout.number}, ${deploymentName(sheet.layout.deployment)}`} onClose={() => setSheet(null)}>
           <LayoutPreview layout={sheet.layout} width={Math.min(380, window.innerWidth - 56)} showMeasurements={measure} />
           <label className="tt2-check"><input type="checkbox" checked={measure} onChange={(e) => setMeasure(e.target.checked)} /> Show distances from the table edge</label>
           <button className="tt2-pill solid" onClick={() => { set((x) => ({ ...x, layoutId: (sheet as { layout: LayoutDef }).layout.id })); setSheet(null); }}>Use this layout</button>
@@ -238,7 +238,7 @@ function MapPage({ m, set, layouts, layout, onInspect }: { m: Match; set: SetFn;
     <>
       <Group label="Deployment map" right={`${dispositionById(m.players[0].disposition).name} vs ${dispositionById(m.players[1].disposition).name}`}>
         {layouts.map((l) => (
-          <ChoiceRow key={l.id} title={deploymentName(l.deployment)} sub={`Layout ${l.number} · Attacker ${l.attackerEdge}, Defender ${l.defenderEdge}`}
+          <ChoiceRow key={l.id} title={deploymentName(l.deployment)} sub={`Layout ${l.number}, Attacker ${l.attackerEdge}, Defender ${l.defenderEdge}`}
             on={layout?.id === l.id} onClick={() => set((x) => ({ ...x, layoutId: l.id }))}
             extra={<button className="tt2-link" onClick={() => onInspect(l)}>Inspect</button>} />
         ))}
@@ -519,7 +519,7 @@ function Summary({ m, set, names, onClose }: { m: Match; set: SetFn; names: stri
         const counted = t[e.p].counted.get(e.id) ?? 0;
         return (
           <div key={e.id} className={`tt2-log s${e.p}`}>
-            <span><b>{names[e.p]}</b> · {e.round >= END_OF_BATTLE ? 'end of battle' : `round ${e.round}`}<small>{e.kind === 'primary' ? 'Primary' : 'Secondary'}: {e.label}</small></span>
+            <span><b>{names[e.p]}</b>, {e.round >= END_OF_BATTLE ? 'end of battle' : `round ${e.round}`}<small>{e.kind === 'primary' ? 'Primary' : 'Secondary'}: {e.label}</small></span>
             <span className="tt2-log-vp">{counted !== e.vp ? `${counted} (${e.vp})` : `+${e.vp}`}</span>
             <button className="icon-btn" aria-label="Remove" onClick={() => set((x) => removeEntry(x, e.id))}><Icon name="close" size={16} /></button>
           </div>
