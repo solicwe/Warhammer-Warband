@@ -5711,6 +5711,151 @@
       ],
       "wargearCosts": [],
       "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Orion-Assault-Dropship"
+    },
+    {
+      "id": "000001680",
+      "name": "Ares Gunship",
+      "role": "Aircraft",
+      "keywords": [
+        "IMPERIUM",
+        "FLY",
+        "VEHICLE",
+        "AIRCRAFT"
+      ],
+      "factionKeywords": [
+        "ADEPTUS CUSTODES"
+      ],
+      "models": [
+        {
+          "name": "Ares Gunship",
+          "M": null,
+          "T": 12,
+          "Sv": 2,
+          "InSv": 5,
+          "W": 22,
+          "Ld": 6,
+          "OC": null,
+          "base": {
+            "w": 160,
+            "h": 160,
+            "text": "160mm"
+          }
+        }
+      ],
+      "composition": [
+        {
+          "name": "Ares Gunship",
+          "min": 1,
+          "max": 1,
+          "text": "1 Ares Gunship model"
+        }
+      ],
+      "loadout": {
+        "*": [
+          "Arachnus Heavy Blaze Cannon",
+          "Arachnus Heavy Blaze Cannon",
+          "Arachnus Magna-blaze Cannon",
+          "Armoured Hull"
+        ]
+      },
+      "loadoutText": "This model is equipped with: 2 Arachnus Heavy Blaze Cannon; 1 Arachnus Magna-blaze Cannon; 1 Armoured Hull.",
+      "options": [],
+      "wargearOptions": [],
+      "weapons": [
+        {
+          "name": "Arachnus Heavy Blaze Cannon",
+          "profiles": [
+            {
+              "name": "Arachnus Heavy Blaze Cannon",
+              "range": 36,
+              "A": "4",
+              "skill": 2,
+              "S": 12,
+              "AP": -3,
+              "D": "D3+3",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Arachnus Magna-blaze Cannon",
+          "profiles": [
+            {
+              "name": "Arachnus Magna-blaze Cannon",
+              "range": 48,
+              "A": "3",
+              "skill": 2,
+              "S": 18,
+              "AP": -3,
+              "D": "D6+6",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Armoured Hull",
+          "profiles": [
+            {
+              "name": "Armoured Hull",
+              "range": "Melee",
+              "A": "9",
+              "skill": 4,
+              "S": 9,
+              "AP": 0,
+              "D": "1",
+              "abilities": []
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Deadly Demise",
+          "type": "Core",
+          "param": "D6",
+          "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
+        },
+        {
+          "name": "Damaged",
+          "type": "Core",
+          "param": "7",
+          "text": "DAMAGED24.39\nThis ability always takes the form Damaged X. While a model’s remaining wounds are equal to or less than X, that model is damaged: while damaged, that model’s attacks have -1 to hit rolls."
+        },
+        {
+          "name": "Aegis of the Emperor",
+          "type": "Faction",
+          "text": "Friendly Adeptus Custodes units with this ability have Feel No Pain 5+ against mortal wounds."
+        },
+        {
+          "name": "Infernus Firebombs",
+          "type": "Datasheet",
+          "text": "At the end of your opponent’s Fight phase, select one visible enemy unit (excluding Lone Operative and AIRCRAFT units) within 24\" of this unit:\n• Ranged attacks that target that enemy unit have [IGNORES COVER] until the end of your next turn. Roll one D6 for each model in that enemy unit:\n• On a 6, that enemy unit suffers 1 mortal wound (to a maximum of 6 mortal wounds)."
+        }
+      ],
+      "leads": [],
+      "isSupport": false,
+      "points": [
+        {
+          "label": "YOUR 1ST UNIT COSTS",
+          "options": [
+            {
+              "models": 1,
+              "pts": 580
+            }
+          ]
+        },
+        {
+          "label": "YOUR 2ND+ UNIT COSTS",
+          "options": [
+            {
+              "models": 1,
+              "pts": 610
+            }
+          ]
+        }
+      ],
+      "wargearCosts": [],
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Ares-Gunship"
     }
   ],
   "source": {

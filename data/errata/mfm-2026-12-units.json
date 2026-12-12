@@ -2683,4 +2683,10 @@
    }
   ]
  }
+ ,
+ "AoI": {
+  "datasheets": [
+   { "name": "Damned Legionnaires", "models": [ { "name": "Damned Legionnaires", "T": 5 } ] }
+  ]
+ }
 }

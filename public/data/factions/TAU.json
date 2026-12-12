@@ -6685,6 +6685,598 @@
       "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Ta-unar-Supremacy-Armour"
     },
     {
+      "id": "000000454",
+      "name": "Tiger Shark",
+      "role": "Aircraft",
+      "keywords": [
+        "TIGER SHARK",
+        "FLY",
+        "AIRCRAFT",
+        "VEHICLE"
+      ],
+      "factionKeywords": [
+        "T’AU EMPIRE"
+      ],
+      "models": [
+        {
+          "name": "Tiger Shark",
+          "M": null,
+          "T": 11,
+          "Sv": 3,
+          "InSv": 5,
+          "W": 18,
+          "Ld": 7,
+          "OC": null,
+          "base": {
+            "w": 160,
+            "h": 160,
+            "text": "160mm"
+          }
+        }
+      ],
+      "composition": [
+        {
+          "name": "Tiger Shark",
+          "min": 1,
+          "max": 1,
+          "text": "1 Tiger Shark"
+        }
+      ],
+      "loadout": {
+        "*": [
+          "burst cannons",
+          "burst cannons",
+          "ion cannons",
+          "ion cannons",
+          "missile pods",
+          "missile pods",
+          "armoured hull",
+          "transport bay"
+        ]
+      },
+      "loadoutText": "This model is equipped with: 2 burst cannons; 2 ion cannons; 2 missile pods; armoured hull; transport bay.",
+      "options": [
+        "This model’s 2 burst cannons can be replaced with 2 cyclic ion blasters.",
+        "This model’s 2 ion cannons can be replaced with one of the following:• 2 swiftstrike burst cannons\n• 2 swiftstrike railguns",
+        "This model can be equipped with up to 6 seeker missiles.",
+        "This model’s transport bay can be replaced with 2 skyspear missile racks."
+      ],
+      "wargearOptions": [
+        {
+          "text": "This model's 2 burst cannons can be replaced with 2 cyclic ion blasters.",
+          "scope": "one",
+          "who": "*",
+          "replace": [
+            "Burst cannon",
+            "Burst cannon"
+          ],
+          "choices": [
+            [
+              "Cyclic ion blaster",
+              "Cyclic ion blaster"
+            ]
+          ]
+        },
+        {
+          "text": "This model's 2 ion cannons can be replaced with one of the following:• 2 swiftstrike burst cannons • 2 swiftstrike railguns",
+          "scope": "one",
+          "who": "*",
+          "replace": [
+            "Ion cannon",
+            "Ion cannon"
+          ],
+          "choices": [
+            [
+              "Swiftstrike burst cannon",
+              "Swiftstrike burst cannon"
+            ],
+            [
+              "Swiftstrike railgun",
+              "Swiftstrike railgun"
+            ]
+          ]
+        },
+        {
+          "text": "This model can be equipped with up to 6 seeker missiles.",
+          "scope": "upTo",
+          "who": "*",
+          "replace": [],
+          "choices": [
+            [
+              "Seeker missile"
+            ]
+          ],
+          "max": 6,
+          "stack": true
+        },
+        {
+          "text": "This model's transport bay can be replaced with 2 skyspear missile racks.",
+          "scope": "one",
+          "who": "*",
+          "replace": [
+            "Transport bay"
+          ],
+          "choices": [
+            [
+              "Skyspear missile rack",
+              "Skyspear missile rack"
+            ]
+          ]
+        }
+      ],
+      "weapons": [
+        {
+          "name": "Burst cannon",
+          "profiles": [
+            {
+              "name": "Burst cannon",
+              "range": 18,
+              "A": "4",
+              "skill": 4,
+              "S": 5,
+              "AP": 0,
+              "D": "1",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Cyclic ion blaster",
+          "profiles": [
+            {
+              "name": "standard",
+              "range": 18,
+              "A": "3",
+              "skill": 4,
+              "S": 7,
+              "AP": -1,
+              "D": "1",
+              "abilities": []
+            },
+            {
+              "name": "overcharge",
+              "range": 18,
+              "A": "3",
+              "skill": 4,
+              "S": 8,
+              "AP": -2,
+              "D": "2",
+              "abilities": [
+                "hazardous"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Ion cannon",
+          "profiles": [
+            {
+              "name": "standard",
+              "range": 60,
+              "A": "D6+3",
+              "skill": 4,
+              "S": 7,
+              "AP": -1,
+              "D": "2",
+              "abilities": [
+                "blast"
+              ]
+            },
+            {
+              "name": "overcharge",
+              "range": 60,
+              "A": "D6+3",
+              "skill": 4,
+              "S": 8,
+              "AP": -2,
+              "D": "3",
+              "abilities": [
+                "blast",
+                "hazardous"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Missile pod",
+          "profiles": [
+            {
+              "name": "Missile pod",
+              "range": 30,
+              "A": "2",
+              "skill": 4,
+              "S": 7,
+              "AP": -1,
+              "D": "2",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Seeker missile",
+          "profiles": [
+            {
+              "name": "Seeker missile",
+              "range": 48,
+              "A": "1",
+              "skill": 4,
+              "S": 14,
+              "AP": -3,
+              "D": "D6+1",
+              "abilities": [
+                "one shot"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Skyspear missile rack",
+          "profiles": [
+            {
+              "name": "Skyspear missile rack",
+              "range": 72,
+              "A": "D6+1",
+              "skill": 4,
+              "S": 6,
+              "AP": -1,
+              "D": "1",
+              "abilities": [
+                "anti-fly 3+",
+                "blast"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Swiftstrike burst cannon",
+          "profiles": [
+            {
+              "name": "Swiftstrike burst cannon",
+              "range": 36,
+              "A": "16",
+              "skill": 4,
+              "S": 6,
+              "AP": -1,
+              "D": "1",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Swiftstrike railgun",
+          "profiles": [
+            {
+              "name": "Swiftstrike railgun",
+              "range": 72,
+              "A": "1",
+              "skill": 4,
+              "S": 20,
+              "AP": -5,
+              "D": "D6+6",
+              "abilities": [
+                "devastating wounds"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Armoured hull",
+          "profiles": [
+            {
+              "name": "Armoured hull",
+              "range": "Melee",
+              "A": "3",
+              "skill": 5,
+              "S": 6,
+              "AP": 0,
+              "D": "1",
+              "abilities": []
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Deadly Demise",
+          "type": "Core",
+          "param": "D6+2",
+          "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
+        },
+        {
+          "name": "For the Greater Good",
+          "type": "Faction",
+          "text": "If your Army Faction is T’AU EMPIRE, at the start of your Shooting phase you can select units from your army with this ability to become Observer units.\nDuring your Shooting phase, for each Observer unit from your army that has not been selected to shoot this phase and is eligible to shoot (excluding Fortification and Battle-shocked units) select one enemy unit that is visible to be marked as their Spotted unit until the end of the phase. Each enemy unit can only be marked as a Spotted unit once per phase.\nUnits from your army with the For the Greater Good ability (excluding Observer units) are Guided units while targeting one or more Spotted units.\nUntil the end of the phase, each time a model from your army in a Guided unit makes an attack that targets a Spotted unit, improve the Ballistic Skill characteristic of that attack by 1 and, if the Spotted unit was marked by an Observer unit that has the Markerlight keyword, that attack has the [IGNORES COVER] ability."
+        },
+        {
+          "name": "Transport Bay",
+          "type": "Wargear",
+          "text": "The bearer has the TRANSPORT keyword and has a transport capacity of 12 TACTICAL DRONES models."
+        },
+        {
+          "name": "Strafing Run",
+          "type": "Datasheet",
+          "text": "In your Shooting phase, after this model has shot, select one enemy unit hit by one or more of those attacks that cannot FLY. That enemy unit must take a Battle-shock test."
+        },
+        {
+          "name": "One Shot",
+          "type": "Wargear profile",
+          "text": "The bearer can only shoot with this weapon once per battle."
+        }
+      ],
+      "leads": [],
+      "isSupport": false,
+      "damaged": {
+        "w": "1-6",
+        "text": "While this model has 1-6 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll."
+      },
+      "points": [
+        {
+          "label": "YOUR 1ST UNIT COSTS",
+          "options": [
+            {
+              "models": 1,
+              "pts": 395
+            }
+          ]
+        },
+        {
+          "label": "YOUR 2ND+ UNIT COSTS",
+          "options": [
+            {
+              "models": 1,
+              "pts": 445
+            }
+          ]
+        }
+      ],
+      "wargearCosts": [],
+      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Tiger-Shark"
+    },
+    {
+      "id": "000000455",
+      "name": "AX-1-0 Tiger Shark",
+      "role": "Aircraft",
+      "keywords": [
+        "AX-1-0 TIGER SHARK",
+        "AIRCRAFT",
+        "VEHICLE",
+        "FLY"
+      ],
+      "factionKeywords": [
+        "T’AU EMPIRE"
+      ],
+      "models": [
+        {
+          "name": "Ax-1-0 Tiger Shark",
+          "M": null,
+          "T": 11,
+          "Sv": 3,
+          "InSv": 5,
+          "W": 18,
+          "Ld": 7,
+          "OC": null,
+          "base": {
+            "w": 160,
+            "h": 160,
+            "text": "160mm"
+          }
+        }
+      ],
+      "composition": [
+        {
+          "name": "AX-1-0 Tiger Shark",
+          "min": 1,
+          "max": 1,
+          "text": "1 AX-1-0 Tiger Shark"
+        }
+      ],
+      "loadout": {
+        "*": [
+          "burst cannons",
+          "burst cannons",
+          "missile pods",
+          "missile pods",
+          "twin heavy rail cannon",
+          "armoured hull"
+        ]
+      },
+      "loadoutText": "This model is equipped with: 2 burst cannons; 2 missile pods; twin heavy rail cannon; armoured hull.",
+      "options": [
+        "This model can be equipped with up to 6 seeker missiles.",
+        "This model’s 2 burst cannons can be replaced with 2 cyclic ion blasters."
+      ],
+      "wargearOptions": [
+        {
+          "text": "This model can be equipped with up to 6 seeker missiles.",
+          "scope": "upTo",
+          "who": "*",
+          "replace": [],
+          "choices": [
+            [
+              "Seeker missile"
+            ]
+          ],
+          "max": 6,
+          "stack": true
+        },
+        {
+          "text": "This model's 2 burst cannons can be replaced with 2 cyclic ion blasters.",
+          "scope": "one",
+          "who": "*",
+          "replace": [
+            "Burst cannon",
+            "Burst cannon"
+          ],
+          "choices": [
+            [
+              "Cyclic ion blaster",
+              "Cyclic ion blaster"
+            ]
+          ]
+        }
+      ],
+      "weapons": [
+        {
+          "name": "Burst cannon",
+          "profiles": [
+            {
+              "name": "Burst cannon",
+              "range": 18,
+              "A": "4",
+              "skill": 4,
+              "S": 5,
+              "AP": 0,
+              "D": "1",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Cyclic ion blaster",
+          "profiles": [
+            {
+              "name": "standard",
+              "range": 18,
+              "A": "3",
+              "skill": 4,
+              "S": 7,
+              "AP": -1,
+              "D": "1",
+              "abilities": []
+            },
+            {
+              "name": "overcharge",
+              "range": 18,
+              "A": "3",
+              "skill": 4,
+              "S": 8,
+              "AP": -2,
+              "D": "2",
+              "abilities": [
+                "hazardous"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Missile pod",
+          "profiles": [
+            {
+              "name": "Missile pod",
+              "range": 30,
+              "A": "2",
+              "skill": 4,
+              "S": 7,
+              "AP": -1,
+              "D": "2",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Seeker missile",
+          "profiles": [
+            {
+              "name": "Seeker missile",
+              "range": 48,
+              "A": "1",
+              "skill": 4,
+              "S": 14,
+              "AP": -3,
+              "D": "D6+1",
+              "abilities": [
+                "one shot"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Twin heavy rail cannon",
+          "profiles": [
+            {
+              "name": "Twin heavy rail cannon",
+              "range": 120,
+              "A": "1",
+              "skill": 4,
+              "S": 26,
+              "AP": -5,
+              "D": "12",
+              "abilities": [
+                "devastating wounds",
+                "twin-linked"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Armoured hull",
+          "profiles": [
+            {
+              "name": "Armoured hull",
+              "range": "Melee",
+              "A": "3",
+              "skill": 5,
+              "S": 6,
+              "AP": 0,
+              "D": "1",
+              "abilities": []
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "name": "Deadly Demise",
+          "type": "Core",
+          "param": "D6+2",
+          "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
+        },
+        {
+          "name": "For the Greater Good",
+          "type": "Faction",
+          "text": "If your Army Faction is T’AU EMPIRE, at the start of your Shooting phase you can select units from your army with this ability to become Observer units.\nDuring your Shooting phase, for each Observer unit from your army that has not been selected to shoot this phase and is eligible to shoot (excluding Fortification and Battle-shocked units) select one enemy unit that is visible to be marked as their Spotted unit until the end of the phase. Each enemy unit can only be marked as a Spotted unit once per phase.\nUnits from your army with the For the Greater Good ability (excluding Observer units) are Guided units while targeting one or more Spotted units.\nUntil the end of the phase, each time a model from your army in a Guided unit makes an attack that targets a Spotted unit, improve the Ballistic Skill characteristic of that attack by 1 and, if the Spotted unit was marked by an Observer unit that has the Markerlight keyword, that attack has the [IGNORES COVER] ability."
+        },
+        {
+          "name": "Titan Hunter",
+          "type": "Datasheet",
+          "text": "This model’s twin heavy rail cannon and seeker missiles have the [ANTI-TITANIC 3+] ability while targeting a unit within half range."
+        },
+        {
+          "name": "One Shot",
+          "type": "Wargear profile",
+          "text": "The bearer can only shoot with this weapon once per battle."
+        }
+      ],
+      "leads": [],
+      "isSupport": false,
+      "damaged": {
+        "w": "1-6",
+        "text": "While this model has 1-6 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll."
+      },
+      "points": [
+        {
+          "label": "YOUR 1ST UNIT COSTS",
+          "options": [
+            {
+              "models": 1,
+              "pts": 315
+            }
+          ]
+        },
+        {
+          "label": "YOUR 2ND+ UNIT COSTS",
+          "options": [
+            {
+              "models": 1,
+              "pts": 375
+            }
+          ]
+        }
+      ],
+      "wargearCosts": [],
+      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/AX-1-0-Tiger-Shark"
+    },
+    {
       "id": "000000457",
       "name": "Manta",
       "role": "Aircraft",

@@ -14,7 +14,7 @@
    "id": "AC",
    "name": "Adeptus Custodes",
    "group": "Imperium",
-   "datasheets": 28,
+   "datasheets": 29,
    "detachments": 13
   },
   {
@@ -105,7 +105,7 @@
    "id": "AoI",
    "name": "Imperial Agents",
    "group": "Imperium",
-   "datasheets": 29,
+   "datasheets": 30,
    "detachments": 5
   },
   {
@@ -160,7 +160,7 @@
    "id": "TAU",
    "name": "T’au Empire",
    "group": "Xenos",
-   "datasheets": 41,
+   "datasheets": 43,
    "detachments": 7
   },
   {

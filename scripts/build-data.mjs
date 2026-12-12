@@ -393,6 +393,7 @@ function applyPointsUpdates(faction, fid) {
       d.points[0].options = pairs.filter(([m, v]) => m !== null && v[0] !== undefined).map(([m, v]) => ({ models: m, pts: v[0] }));
       if (d.dupTax && pairs[0]?.[1][1] !== undefined) d.dupTax = { ...d.dupTax, pts: pairs[0][1][1] - pairs[0][1][0] };
       if (!d.dupTax && pairs.some(([, v]) => v[1] !== undefined)) d.points.push({ label: 'YOUR 3RD + UNIT COSTS', options: pairs.filter(([m, v]) => m !== null && v[1] !== undefined).map(([m, v]) => ({ models: m, pts: v[1] })) });
+      if (fm && d.points[1]) { const n = Number(fm[1]); d.points[0].label = n === 2 ? 'YOUR 1ST UNIT COSTS' : `YOUR 1ST TO ${ord(n - 1)} UNITS COST`; d.points[1].label = `YOUR ${ord(n)} + UNIT COSTS`; }
     }
     // "comp:Custodian Guard=4-5": how many of that model the unit has
     const cm = /(?:^|;)\s*comp:(.+)=(\d+)-(\d+)\s*$/.exec(extra ?? '');
