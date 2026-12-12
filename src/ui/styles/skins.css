@@ -43,8 +43,8 @@
 .set-line { position: relative; display: flex; align-items: center; gap: 8px; min-height: 52px; font-size: 16px; color: var(--text); }
 .set-value { font-size: 16px; color: var(--text-3); }
 .set-select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-.switch { position: relative; width: 46px; height: 28px; flex: none; border: 0; border-radius: 8px; background: var(--line-2); cursor: pointer; padding: 0; transition: background 0.15s; } /* the app's own switch: a rounded square in the accent colour, not the iOS green pill (owner, 10 Dec 2026) */
-.switch i { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transition: left 0.15s; }
+.switch { position: relative; width: 46px; height: 28px; flex: none; border: 0; border-radius: 14px; background: var(--line-2); cursor: pointer; padding: 0; transition: background 0.15s; } /* a pill switch in the accent colour (owner, 13 Dec 2026: the square one did not fit) */
+.switch i { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transition: left 0.15s; }
 .switch.on { background: var(--accent); }
 .switch.on i { left: 21px; }
 .settings .back { min-width: 44px; }
@@ -68,12 +68,9 @@
 .ab-emblem-wrap { display: block; border-radius: 50%; isolation: isolate; }
 .ab-emblem-wrap > img { width: 100%; height: 100%; display: block; }
 
-/* Army emblems (the only style since 10 Dec 2026: owner removed the white one): a circle in the army colour with the emblem white. The picture is a white circle with a black
-   emblem: inverted (black circle, white emblem) and screened over the wrapper's army colour, black takes the colour,
-   white stays white. The army colour is --accent on an army row (the row sets it) and the theme accent elsewhere. */
-:root[data-skin] .ab-emblem-wrap { background: var(--accent); }
-:root[data-skin] .ab-emblem-wrap > img { filter: invert(1); mix-blend-mode: screen; background: none; border-color: transparent; }
-:root[data-skin] .emb-ring { stroke: var(--accent); }
+/* Army emblems (owner, 13 Dec 2026: "the original, no colouring"): the picture as it is, a white circle with a black emblem; the
+   plain SVG fallback has a neutral ring. */
+:root[data-skin] .emb-ring { stroke: var(--text-2); }
 
 /* Bottom tab bar (Home): only in the new skins; they drop the secondary mode buttons and the header gear. */
 .tabbar { display: none; }
@@ -516,7 +513,7 @@
 @media (max-width: 999px) {
   /* a unit at work (shooting, charging, fighting): the sheet takes the bottom, as the mockups; the tools come back after */
 }
-:root[data-skin] .wpn-row .switch, :root[data-skin] .wpn-line .switch { min-height: 28px !important; min-width: 46px !important; }
+:root[data-skin] .switch { min-height: 28px !important; min-width: 46px !important; height: 28px; } /* the 44px touch rule made it a tall box (owner, 13 Dec 2026) */
 /* a message on the board sits under the round pill, not on it */
 @media (max-width: 999px) { :root[data-skin] .board-wrap .toast { top: 64px; border-radius: 12px; } }
 :root[data-skin] .charge-picked { display: none; }
