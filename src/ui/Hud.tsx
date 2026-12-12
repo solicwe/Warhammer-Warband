@@ -152,17 +152,17 @@ export const RoundSummary = memo(function RoundSummary({ s, t, final, onClose, a
           <span className="num rc-v">{`+${t.vp[0]}`}</span>
           <span className="num rc-v">{`+${t.vp[1]}`}</span>
           <span className="rc-l">Destroyed</span>
-          <span className="num">{t.pts[0]} pts{t.units[0] ? ` · ${t.units[0]} unit${t.units[0] > 1 ? 's' : ''}` : ''}</span>
-          <span className="num">{t.pts[1]} pts{t.units[1] ? ` · ${t.units[1]} unit${t.units[1] > 1 ? 's' : ''}` : ''}</span>
+          <span className="num">{t.pts[0]} pts{t.units[0] ? `, ${t.units[0]} unit${t.units[0] > 1 ? 's' : ''}` : ''}</span>
+          <span className="num">{t.pts[1]} pts{t.units[1] ? `, ${t.units[1]} unit${t.units[1] > 1 ? 's' : ''}` : ''}</span>
         </div>
         {t.mvp && (
           <div className="rc-mvp">
             <Icon name="trophy" size={16} /> Unit of the round:{' '}
             <b style={{ color: t.mvp.owner === 1 ? theme1.primary : theme0.primary }}>{t.mvp.name}</b>{' '}
-            <span className="muted">· {t.mvp.pts} pts destroyed</span>
+            <span className="muted">{t.mvp.pts} pts destroyed</span>
           </div>
         )}
-        {actions ? <div className="rc-acts">{actions}</div> : <div className="rc-tap">Auto-continuing · Tap to skip</div>}
+        {actions ? <div className="rc-acts">{actions}</div> : <div className="rc-tap">Auto-continuing, Tap to skip</div>}
        </div>
        )}
       </div>

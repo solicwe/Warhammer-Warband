@@ -148,7 +148,7 @@ describe('mixed squads', () => {
     const t = (id: string, name: string, ws: string[], gear: string[] = []) => ({ id, name, source: 'Terminator Assault Squad', weapons: ws.map(w), gear, dead: false });
     const ms = [t('s', 'Terminator Sergeant', ['Twin Lightning Claws']), t('a', 'Terminator', ['Twin Lightning Claws']), t('b', 'Terminator', ['Thunder Hammer'], ['Storm Shield'])];
     const v = pictureVariants('Terminator Assault Squad', ms as never);
-    expect(v.map((x) => x.label)).toEqual(['Terminator · Claws', 'Terminator · Hammer + Shield', 'Terminator Sergeant']);
+    expect(v.map((x) => x.label)).toEqual(['Terminator Sergeant', 'Terminator, Claws', 'Terminator, Hammer + Shield']);
     setPortrait(modelVariantKey('Terminator Assault Squad', 'Terminator', ['Storm Shield', 'Thunder Hammer']), 'data:image/png;base64,HHHH');
     expect(getModelPortrait(ms[2] as never)).toBe('data:image/png;base64,HHHH');
     expect(getModelPortrait(ms[1] as never)).toBeUndefined();

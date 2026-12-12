@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- No more middle dots as separators in the app text (owner, 12 Dec 2026): commas instead.
+
 - Emergency Disembark: passengers must be set up wholly within 3" of the destroyed transport (was 6"), unengaged if possible, else engaged; a tight bunch is tried when the loose grid does not fit. Tiger Shark uses the AX-1-0 photo.
 
 - Photos for Ares Gunship, AX-1-0 Tiger Shark and Damned Legionnaires; Damned Legionnaires can split into two squads of 5 (Combat Squads).

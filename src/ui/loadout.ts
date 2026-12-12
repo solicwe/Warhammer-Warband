@@ -113,7 +113,7 @@ export function pictureVariants(source: string, models: ModelState[]): PictureVa
       fallbacks.unshift(modelVariantKey(source, g.name, [defining[0]]));
     }
 
-    return { key: modelVariantKey(source, g.name, g.kit), fallback: fallbacks, label: `${g.name || source} · ${tag}` };
+    return { key: modelVariantKey(source, g.name, g.kit), fallback: fallbacks, label: `${g.name || source}, ${tag}` };
   }).sort((a, b) => a.label.localeCompare(b.label));
 }
 
@@ -213,7 +213,7 @@ export interface UnitSubDetails {
  * - Key weapons: "Twin lascannon + Missile launcher"
  */
 export function unitSubDetails(u: UnitState): UnitSubDetails {
-  const enh = u.enhancements?.length ? u.enhancements.map((e) => e.name).join(' · ') : null;
+  const enh = u.enhancements?.length ? u.enhancements.map((e) => e.name).join(', ') : null;
   const attached = unitAttachedSummary(u);
   const weapons = unitWeaponsSummary(u) || null;
 
@@ -226,7 +226,7 @@ export function unitSubDetails(u: UnitState): UnitSubDetails {
     enh,
     attached,
     weapons,
-    text: parts.join(' · '),
+    text: parts.join(', '),
   };
 }
 

@@ -147,7 +147,7 @@ export function attackerList(list: ArmyList, picks: { uid: string; copies: numbe
 }
 
 export interface LabWeapon { name: string; melee: boolean; /** a [CLOSE-QUARTERS] (pistol) ranged weapon */ pistol: boolean; /** carried by a Monster or Vehicle, which fires pistols and guns together */ mv: boolean; /** the datasheet of the models that carry it */ owner: string; /** how many models of the unit carry it */ models: number; profiles: { name: string; stats: string }[] }
-const stats = (p: WeaponProfileData) => `${p.range === 'Melee' || p.range === null ? '' : `${p.range}" `}A${p.A} ${p.skill ? `${p.skill}+ ` : ''}S${p.S ?? '-'} AP${p.AP} D${p.D}${p.abilities.length ? ` · ${p.abilities.join(', ')}` : ''}`;
+const stats = (p: WeaponProfileData) => `${p.range === 'Melee' || p.range === null ? '' : `${p.range}" `}A${p.A} ${p.skill ? `${p.skill}+ ` : ''}S${p.S ?? '-'} AP${p.AP} D${p.D}${p.abilities.length ? ` ${p.abilities.join(', ')}` : ''}`;
 /** The weapons a unit of the roster (with whoever is joined to it) brings, as the game would give them to its models: what the test may turn off. */
 export function unitWeapons(list: ArmyList, faction: FactionData, uid: string): LabWeapon[] {
   const { list: one } = attackerList(list, [{ uid, copies: 1 }]);

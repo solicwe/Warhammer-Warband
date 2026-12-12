@@ -11,7 +11,7 @@ export function scoutsPanel(g: Battle) {
     if (mode?.k === 'move' && modeUnit) {
       return (
         <>
-          <div className="small"><b>{modeUnit.name}</b> · Scout move up to {scoutsOf(s, modeUnit)}" · must end more than {RULES.reserves.enemyDistance}" from enemies</div>
+          <div className="small"><b>{modeUnit.name}</b>, Scout move up to {scoutsOf(s, modeUnit)}", must end more than {RULES.reserves.enemyDistance}" from enemies</div>
           {moveControls('scout', () => confirmMove('scout'))}
         </>
       );

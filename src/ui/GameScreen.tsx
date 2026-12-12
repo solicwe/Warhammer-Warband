@@ -447,7 +447,7 @@ export function GameScreen(props: GameScreenProps) {
               {P.secMode !== 'none' && (
                 <section className="mc-sec">
                   <div className="mc-head">
-                    <span className="mc-kicker">Secondary · {P.secMode === 'tactical' ? 'Tactical' : 'Fixed'}{P.secMode === 'tactical' && <span className="mc-deck"> · {P.secDeck.length} left in deck</span>}</span>
+                    <span className="mc-kicker">Secondary, {P.secMode === 'tactical' ? 'Tactical' : 'Fixed'}{P.secMode === 'tactical' && <span className="mc-deck">, {P.secDeck.length} left in deck</span>}</span>
                     <button className={`btn small mc-map ${showGoals ? 'on' : ''}`} onClick={() => setShowGoals((x) => !x)}><Icon name="objective" size={15} /> {showGoals ? 'Shown on map' : 'Hidden on map'}</button>
                   </div>
                   {P.secActive.length === 0 && <div className="small muted">{P.secMode === 'tactical' ? `No cards yet: ${P.name} draws up to 2 at the start of their Command phase` : 'Not selected yet'}</div>}
@@ -623,7 +623,7 @@ export function GameScreen(props: GameScreenProps) {
             <div className="menu-sub">{s.phase === 'deploy' ? 'Deployment' : `Round ${s.round}, ${PHASE_TH[s.phase] ? PHASE_TH[s.phase][0] + PHASE_TH[s.phase].slice(1).toLowerCase() : s.phase}`}</div>
             <div className="menu-grid">
               <button className="menu-item" disabled={!canUndo} onClick={() => { undo(); setMode(null); setShowMenu(false); flash('Undone one step'); }}>
-                <Icon name="undo" size={22} /><span><b>Undo</b><small>Take back the last step{typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches ? ' · Ctrl+Z' : ''}</small></span>
+                <Icon name="undo" size={22} /><span><b>Undo</b><small>Take back the last step{typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches ? ', Ctrl+Z' : ''}</small></span>
               </button>
               <button className="menu-item" onClick={() => { setShowMenu(false); toggleIdle(); }}>
                 <Icon name="bot" size={22} /><span><b>{autoPlay ? 'Idle on' : 'Idle'}</b><small>{autoPlay ? 'Take the game back' : 'The bot plays on for you'}</small></span>

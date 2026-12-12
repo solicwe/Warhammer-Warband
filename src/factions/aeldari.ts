@@ -108,7 +108,7 @@ export function spendFocus(s: GameState, u: UnitState, which: string, label: str
   const refund = u.abilities.some((a) => a.name === 'Indomitable Strength of Will') || !!u.enhancements?.some((e) => e.name === 'Pirate Prince');
   const r = refund ? d6(s) : 0;
   if (r >= 3) P.battleFocusTokens += 1;
-  log(s, `${label}: ${u.name} spends a Battle Focus token (${P.battleFocusTokens} left)${refund ? ` · rolled ${r}${r >= 3 ? ': token back' : ''}` : ''}`, 'info', u.owner);
+  log(s, `${label}: ${u.name} spends a Battle Focus token (${P.battleFocusTokens} left)${refund ? `, rolled ${r}${r >= 3 ? ': token back' : ''}` : ''}`, 'info', u.owner);
 }
 
 /** Seer Council's Strands of Fate: the stratagems a Fate die of the right value makes 1CP cheaper. */

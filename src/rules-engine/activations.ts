@@ -560,7 +560,7 @@ export function shockTest(s: GameState, u: UnitState, mod: number, why: string):
       passed = total >= ld;
     }
   }
-  pushFx(s, { kind: 'roll', owner: u.owner, title: `Battle-shock · ${u.name}`, dice: r, result: `${total} vs Ld ${ld}+ → ${passed ? 'passed' : 'failed!'}${effMod ? ` (${effMod})` : ''}`, good: passed });
+  pushFx(s, { kind: 'roll', owner: u.owner, title: `Battle-shock, ${u.name}`, dice: r, result: `${total} vs Ld ${ld}+ → ${passed ? 'passed' : 'failed!'}${effMod ? ` (${effMod})` : ''}`, good: passed });
   log(s, `${why}: ${u.name} Battle-shock test [${r.join('+')}]${effMod ? ` ${effMod}` : ''} = ${total} vs Ld ${ld}+ → ${passed ? 'passed' : 'Battle-shocked!'}`, 'roll', u.owner);
   if (!passed && !u.battleShocked) { u.battleShocked = true; pushFx(s, { kind: 'shock', unitId: u.id, owner: u.owner, at: centreOf(u) }); fire(s, 'becameShocked', [u]); }
   emit(s, 'shockResult', { u, passed });
@@ -579,7 +579,7 @@ export function ldTest(s: GameState, u: UnitState, why: string, mod = 0): boolea
   const ld = ldOf(s, u);
   const sum = r.reduce((a, b) => a + b, 0);
   const ok = sum + mod + unitFlags(s, u).shockBonus >= ld;
-  pushFx(s, { kind: 'roll', owner: u.owner, title: `Leadership · ${u.name}`, dice: r, result: `${sum} vs ${ld}+ → ${ok ? 'passed' : 'failed'}`, good: ok });
+  pushFx(s, { kind: 'roll', owner: u.owner, title: `Leadership, ${u.name}`, dice: r, result: `${sum} vs ${ld}+ → ${ok ? 'passed' : 'failed'}`, good: ok });
   log(s, `${why}: Leadership test ${u.name} [${r.join('+')}] = ${sum} vs ${ld}+ → ${ok ? 'passed' : 'failed'}`, 'roll', u.owner);
   return ok;
 }
@@ -855,14 +855,14 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
       const roll = expr === 'M' ? { total: Math.max(0, ...alive(on).map((m) => m.profile.M ?? 0)) + unitFlags(s, on).move, dice: [] } : rollExpr(s, expr);
       let max = roll.total;
       if (roll.dice.length) {
-        pushFx(s, { kind: 'roll', owner: u.owner, title: `${def.name} · ${on.name}`, dice: roll.dice, result: `Move up to ${max}"`, good: max >= 3, unitId: on.id, at: centreOf(on) });
+        pushFx(s, { kind: 'roll', owner: u.owner, title: `${def.name}, ${on.name}`, dice: roll.dice, result: `Move up to ${max}"`, good: max >= 3, unitId: on.id, at: centreOf(on) });
       }
       if (a.moveReroll && expr !== 'M' && max < 4) {
         const again = rollExpr(s, expr);
         log(s, `${def.name}: move distance re-rolled ${max} → ${again.total}`, 'roll', u.owner);
         max = again.total;
         if (again.dice.length) {
-          pushFx(s, { kind: 'roll', owner: u.owner, title: `${def.name} (Re-roll) · ${on.name}`, dice: again.dice, result: `Move up to ${max}"`, good: max >= 3, unitId: on.id, at: centreOf(on) });
+          pushFx(s, { kind: 'roll', owner: u.owner, title: `${def.name} (Re-roll), ${on.name}`, dice: again.dice, result: `Move up to ${max}"`, good: max >= 3, unitId: on.id, at: centreOf(on) });
         }
       }
       on.extraMove = { max, label: def.name, kind: 'extra', phase: phaseKey(s), ...(a.asMove ? { asMove: true } : {}) };
@@ -876,7 +876,7 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
       const roll = fixed ? { total: fixed, dice: [] } : rollExpr(s, a.surge);
       let max = roll.total;
       if (roll.dice.length) {
-        pushFx(s, { kind: 'roll', owner: u.owner, title: `${def.name} · ${on.name}`, dice: roll.dice, result: `Surge up to ${max}"`, good: max >= 3, unitId: on.id, at: centreOf(on) });
+        pushFx(s, { kind: 'roll', owner: u.owner, title: `${def.name}, ${on.name}`, dice: roll.dice, result: `Surge up to ${max}"`, good: max >= 3, unitId: on.id, at: centreOf(on) });
       }
       // Forwards, for Blood!: a low surge distance is rolled again
       if (unitFlags(s, on).surgeReroll && max < 5 && /D6/i.test(a.surge)) {
@@ -884,7 +884,7 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
         log(s, `${def.name}: surge distance re-rolled ${max} → ${again.total}`, 'roll', u.owner);
         max = again.total;
         if (again.dice.length) {
-          pushFx(s, { kind: 'roll', owner: u.owner, title: `${def.name} (Re-roll) · ${on.name}`, dice: again.dice, result: `Surge up to ${max}"`, good: max >= 3, unitId: on.id, at: centreOf(on) });
+          pushFx(s, { kind: 'roll', owner: u.owner, title: `${def.name} (Re-roll), ${on.name}`, dice: again.dice, result: `Surge up to ${max}"`, good: max >= 3, unitId: on.id, at: centreOf(on) });
         }
       }
       on.extraMove = { max, label: def.name, kind: 'surge', phase: phaseKey(s) };
@@ -976,9 +976,9 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
     if (a.attackMod && s.attack) {
       const T = unitById(s, s.attack.targetId);
       for (const p of s.attack.pools) {
-        if (a.attackMod.hit && !p.autoHit) { p.hitMod = Math.max(-1, Math.min(1, p.hitMod + a.attackMod.hit)); p.hitNote = [p.hitNote, `${def.name}: +${a.attackMod.hit} hit`].filter(Boolean).join(' · '); }
+        if (a.attackMod.hit && !p.autoHit) { p.hitMod = Math.max(-1, Math.min(1, p.hitMod + a.attackMod.hit)); p.hitNote = [p.hitNote, `${def.name}: +${a.attackMod.hit} hit`].filter(Boolean).join(', '); }
         if (a.attackMod.noCover && /Cover/.test(p.skillNote) && p.skill !== null) { p.skill -= 1; p.skillNote = p.skillNote.replace(/Cover −1 BS/, `${def.name}: no cover`); }
-        if (a.attackMod.toughness) { p.woundNeed = woundNeed(p.effS ?? p.profile.S ?? 1, Math.max(1, targetToughness(T, s) + a.attackMod.toughness)); p.woundNote = [p.woundNote, `${def.name}: T${a.attackMod.toughness}`].join(' · '); }
+        if (a.attackMod.toughness) { p.woundNeed = woundNeed(p.effS ?? p.profile.S ?? 1, Math.max(1, targetToughness(T, s) + a.attackMod.toughness)); p.woundNote = [p.woundNote, `${def.name}: T${a.attackMod.toughness}`].join(', '); }
       }
       log(s, `${def.name}: ${a.attackMod.hit ? '+1 hit' : a.attackMod.noCover ? 'target has no cover' : `target T${a.attackMod.toughness}`} (this attack)`, 'info', u.owner);
     }
@@ -1462,7 +1462,7 @@ export function pickAbilities(s: GameState, unitId: string, on: string[]) {
   const ch = abilityChoices(s, u.owner).find((c) => c.unit.id === unitId);
   if (!ch) return;
   u.abilityPicks = { pool: ch.options, on: on.slice(0, ch.pick) };
-  log(s, `${u.name} · ${ch.name}: ${u.abilityPicks.on.join(' + ')}`, 'info', u.owner);
+  log(s, `${u.name}, ${ch.name}: ${u.abilityPicks.on.join(' + ')}`, 'info', u.owner);
 }
 
 /** Before the battle: every "choose N" ability starts with its first options so nothing counts twice. */

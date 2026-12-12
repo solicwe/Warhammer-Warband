@@ -307,7 +307,7 @@ export function DatasheetView({
         <Portrait kind={tokenKind(activeKws, sheet.factionKeywords)} owner={0} character={sheet.keywords.includes('CHARACTER')} size={60} datasheet={sheet.name} editable={PHOTO_EDIT} />
         <div className="grow">
           <h2>{sheet.name}</h2>
-          <div className="tiny">{displayRole}{sheet.keywords.includes('EPIC HERO') ? ' · Epic Hero' : ''}{parseTransport(sheet.transport) ? ` · Carries ${parseTransport(sheet.transport)!.capacity}` : ''}{PHOTO_EDIT ? ' · tap the picture or paste to set one' : ''}</div>
+          <div className="tiny">{displayRole}{sheet.keywords.includes('EPIC HERO') ? ', Epic Hero' : ''}{parseTransport(sheet.transport) ? `, Carries ${parseTransport(sheet.transport)!.capacity}` : ''}{PHOTO_EDIT ? ', tap the picture or paste to set one' : ''}</div>
         </div>
       </div>
       <div className="ds-statband">
@@ -415,7 +415,7 @@ export function UnitView({ u, model, squadNum, sub }: { u: UnitState; model?: st
           <h2 style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
             <span>{u.name}{squadNum ? ` [Squad #${squadNum}]` : ''}</span>
           </h2>
-          {PHOTO_EDIT && <div className="tiny">Tap the picture or paste to set one · saved on this device</div>}
+          {PHOTO_EDIT && <div className="tiny">Tap the picture or paste to set one, saved on this device</div>}
         </div>
       </div>
       {sources.map((src) => {
@@ -483,7 +483,7 @@ export function UnitView({ u, model, squadNum, sub }: { u: UnitState; model?: st
       })()}
       {[...groups.values()].map((g, i) => (
         <div key={i} className={g.tapped ? 'uv-tapped' : undefined}>
-          <div className="small muted">{g.tapped ? <b>Tapped model · </b> : null}{g.n}× {g.name}{g.gear.length ? ` · ${g.gear.join(', ')}` : ''}</div>
+          <div className="small muted">{g.tapped ? <b>Tapped model, </b> : null}{g.n}× {g.name}{g.gear.length ? `, ${g.gear.join(', ')}` : ''}</div>
           <Stats p={g.p} />
           <Weapons weapons={g.weapons} />
         </div>
@@ -524,11 +524,11 @@ export function ModelPictures({ variants, kind, owner }: { variants: PictureVari
   if (!PHOTO_EDIT || !variants.length) return null;
   return (
     <div>
-      <div className="small muted">Model pictures · tap to set one for each model / loadout</div>
+      <div className="small muted">Model pictures, tap to set one for each model / loadout</div>
       <div className="model-pics">
         {variants.map((v) => {
           // "Death Korps Trooper · Lasgun + Close combat weapon": the name on one line, the weapons in full below it
-          const cut = v.label.indexOf(' · ');
+          const cut = v.label.indexOf(', ');
           const name = cut < 0 ? v.label : v.label.slice(0, cut);
           const kit = cut < 0 ? '' : v.label.slice(cut + 3);
           return (
@@ -556,8 +556,8 @@ function SirHekhturCard({ owner }: { owner: 0 | 1 }) {
       <div className="ds-head">
         <Portrait kind={tokenKind(['INFANTRY', 'CHARACTER', 'EPIC HERO', 'IMPERIUM'], ['IMPERIAL KNIGHTS'])} owner={owner} character size={48} datasheet="Sir Hekhtur" editable={PHOTO_EDIT} />
         <div className="grow">
-          <div style={{ fontWeight: 700, fontSize: 13 }}>SIR HEKHTUR <small style={{ fontWeight: 400, opacity: 0.75 }}>(ø25mm · Epic Hero)</small></div>
-          <div className="tiny">Use this datasheet only after your Canis Rex model is destroyed · CORE: Lone Operative</div>
+          <div style={{ fontWeight: 700, fontSize: 13 }}>SIR HEKHTUR <small style={{ fontWeight: 400, opacity: 0.75 }}>(ø25mm, Epic Hero)</small></div>
+          <div className="tiny">Use this datasheet only after your Canis Rex model is destroyed, CORE: Lone Operative</div>
         </div>
       </div>
       <div className="ds-statband">

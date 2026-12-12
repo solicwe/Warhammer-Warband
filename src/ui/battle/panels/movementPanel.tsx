@@ -74,9 +74,9 @@ export function movementPanel(g: Battle) {
                     {sub.text && (
                       <span className="unit-pill-sub">
                         {sub.enh && <span className="pill-enh"><Icon name="enhancement" size={11} />{sub.enh}</span>}
-                        {sub.enh && (sub.attached || sub.weapons) && <span> · </span>}
+                        {sub.enh && (sub.attached || sub.weapons) && <span>, </span>}
                         {sub.attached && <span className="pill-att">{sub.attached}</span>}
-                        {sub.attached && sub.weapons && <span> · </span>}
+                        {sub.attached && sub.weapons && <span>, </span>}
                         {sub.weapons && <span className="pill-wep">{sub.weapons}</span>}
                       </span>
                     )}
@@ -96,12 +96,12 @@ export function movementPanel(g: Battle) {
                 const dm = disembarkLabel(s, t);
                 return (
                   <div key={t.id} className="small">
-                    <b>{t.name}</b> <span className="muted">· capacity {transportSpaceUsed(s, t)}/{t.transport!.capacity}</span>
+                    <b>{t.name}</b> <span className="muted">capacity {transportSpaceUsed(s, t)}/{t.transport!.capacity}</span>
                     {pax.length ? pax.map((x) => (
                       <button key={x.id} className="btn small" disabled={!dm || !!x.move} onClick={() => { setSel(x.id); setMode({ k: 'place', unitId: x.id, how: 'disembark', transportId: t.id }); }}>
                         Disembark: {x.name}{dm ? ` (${dm})` : ''}
                       </button>
-                    )) : <span className="muted"> · empty (units ending a move within 3" can embark)</span>}
+                    )) : <span className="muted">, empty (units ending a move within 3" can embark)</span>}
                   </div>
                 );
               })}
@@ -180,7 +180,7 @@ export function movementPanel(g: Battle) {
           const moved = board.filter((x) => x.move).length;
           const left = board.length - moved;
           return endButton('movement', 'End Movement', board.length > 0 && board.every((x) => !x.move) && !s.units.some((x) => x.owner === s.active && x.status === 'reserves' && x.move), 'No unit has moved yet',
-            left ? `${moved} of ${board.length} moved · the rest stay where they are` : 'Every unit has moved');
+            left ? `${moved} of ${board.length} moved, the rest stay where they are` : 'Every unit has moved');
         })()}
       </>
     );

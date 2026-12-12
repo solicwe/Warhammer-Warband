@@ -24,7 +24,7 @@ export function commandPanel(g: Battle) {
           const ib = canUseStratagem(s, u.owner, 'insane-bravery', u);
           return (
             <div key={t.unitId} className="row card shock-row">
-              <div className="grow small"><b>{u.name}</b><div className="tiny muted">{u.battleShocked ? 'Battle-shocked' : 'Below Half-strength'} · needs 2D6 ≥ {bestLd(u, s)}</div></div>
+              <div className="grow small"><b>{u.name}</b><div className="tiny muted">{u.battleShocked ? 'Battle-shocked' : 'Below Half-strength'}, needs 2D6 ≥ {bestLd(u, s)}</div></div>
               {t.passed === null ? (
                 <>
                   <button className="btn small" disabled={!!ib} onClick={() => act((g) => rollBattleShock(g, u.id, true))}>Insane Bravery 1CP</button>
@@ -193,7 +193,7 @@ export function commandPanel(g: Battle) {
         )}
         {abilityChoices(s, s.active).filter((c) => onBoard(c.unit)).map((c) => (
           <div key={c.unit.id + c.name} className="card opt-card">
-            <div className="small"><b>{c.name}</b> · {c.unit.name} — select {c.pick} (until your next Command phase)</div>
+            <div className="small"><b>{c.name}</b>, {c.unit.name} — select {c.pick} (until your next Command phase)</div>
             <div className="det-opts">
               {c.options.map((o) => (
                 <button key={o} className={`btn small ${c.on.includes(o) ? 'on' : ''}`} onClick={() => {

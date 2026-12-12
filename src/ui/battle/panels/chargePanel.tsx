@@ -40,7 +40,7 @@ export function chargePanel(g: Battle) {
               ))}
             </div>
           )}
-          {!chargeOpts.length && <div className="small">No target within the rolled distance: the charge fails{nearest !== undefined ? ` · nearest enemy ${nearest.toFixed(1)}" away; need ${nearest.toFixed(1)}" to touch bases` : ''}</div>}
+          {!chargeOpts.length && <div className="small">No target within the rolled distance: the charge fails{nearest !== undefined ? `, nearest enemy ${nearest.toFixed(1)}" away; need ${nearest.toFixed(1)}" to touch bases` : ''}</div>}
           {mode.targets.length > 0 && moveControls('charge', () => confirmMove('charge', finish), <button className="btn small" onClick={() => {
             const add = autoApproach(s, modeUnit, mode.targets.map(U), roll);
             let pth = mergePaths(startPaths(modeUnit), add);
@@ -110,7 +110,7 @@ export function chargePanel(g: Battle) {
               return { n: now.length, made: madeUnits, short: now.filter((x) => !isEngaged(g, x)).map((x) => `${x.name} rolled ${x.chargeRoll}"`) };
             });
             setSel(res?.made[0] ?? null);
-            if (res) flash(!res.n ? 'No unit has a fair chance to reach an enemy' : `${res.made.length} of ${res.n} charge${res.n > 1 ? 's' : ''} made it in${res.short.length ? ` · ${res.short.join(', ')}` : ''}`);
+            if (res) flash(!res.n ? 'No unit has a fair chance to reach an enemy' : `${res.made.length} of ${res.n} charge${res.n > 1 ? 's' : ''} made it in${res.short.length ? `, ${res.short.join(', ')}` : ''}`);
           }}>Charge for me</button>
         )}
         {selUnit && selUnit.owner === s.active && abilityBar(selUnit.owner, { unitId: selUnit.id, whens: ['anyPhase'] })}

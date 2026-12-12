@@ -40,6 +40,8 @@ interface Props {
 }
 
 const sign = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `${n}` : '');
+/** The engine separates its notes with a middle dot; the screen shows commas (owner, 12 Dec 2026). */
+const dots = (t: string) => t.replace(/ · /g, ', ');
 
 function DiceRow({ dice, cls, pick, onPick, picked }: { dice: Die[]; cls: (d: Die) => string; pick?: (d: Die) => boolean; onPick?: (i: number) => void; picked?: number[] }) {
   if (!dice.length) return <div className="muted small">-</div>;
@@ -412,7 +414,7 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
                   </>}
                 </span>
               </div>
-              <div className="tiny muted">{p.attackNote}{p.skillNote ? ` · ${p.skillNote}` : ''}{p.hitNote ? ` · ${p.hitNote}` : ''}</div>
+              <div className="tiny muted">{dots(p.attackNote)}{p.skillNote ? `, ${dots(p.skillNote)}` : ''}{p.hitNote ? `, ${dots(p.hitNote)}` : ''}</div>
 
               {st === 'hit' && !p.hits.length && !attackerBot && onCR && p.attackRolls?.some((r) => !r.rerolled) && (
                 <button className="btn small tray-left" disabled={!!attackerCR} onClick={() => onCR('attacks')}>
@@ -483,10 +485,10 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
                 <div className="combat-requirement-bar wound">
                   <span><b>2. Wound Stage</b></span>
                   <span className="need">
-                    Needs {p.woundNeed}+{p.woundMod ? ` (${sign(p.woundMod)})` : ''}{p.critWoundOn < 6 ? ` · Anti: ${p.critWoundOn}+ Critical` : ''}
+                    Needs {p.woundNeed}+{p.woundMod ? ` (${sign(p.woundMod)})` : ''}{p.critWoundOn < 6 ? `, Anti: ${p.critWoundOn}+ Critical` : ''}
                   </span>
                 </div>
-                <div className="tiny muted">{p.woundNote}{p.twinLinked ? ' · Twin-linked: re-roll failed dice' : ''}</div>
+                <div className="tiny muted">{dots(p.woundNote)}{p.twinLinked ? ', Twin-linked: re-roll failed dice' : ''}</div>
 
                 {st !== 'wound' && (
                   <>
@@ -573,7 +575,7 @@ export function DiceTray({ s, onStep, onReroll, onSkip, onClose, onStrat, stratF
               <div className="combat-dice-box active-box sk-cur">
                 <div className="combat-requirement-bar save">
                   <span><b>3. Saving Throws ({s.players[T.owner].name})</b></span>
-                  <span className="need">AP{p.ap} · Wounded models first</span>
+                  <span className="need">AP{p.ap}, Wounded models first</span>
                 </div>
                 <div className="tiny muted">Saving throws resolved in casualty allocation order.</div>
                 <DiceRow

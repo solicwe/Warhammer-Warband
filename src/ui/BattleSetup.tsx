@@ -206,9 +206,9 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
                   {/* a small empty table for trying out shooting */}
                   <button type="button" className={`layout-opt ${prefs.layoutPick === TEST_RANGE.id ? 'on' : ''}`} onClick={() => set({ layoutPick: TEST_RANGE.id })}>
                     <LayoutPreview layout={TEST_RANGE} width={64} />
-                    <span>Test range · 24" × 30", no terrain</span>
+                    <span>Test range, 24" × 30", no terrain</span>
                   </button>
-                  {!allMaps && pairingMaps.map((l) => opt(l, own(l) ? `#${l.number} ${deploymentName(l.deployment)}` : `${deploymentName(l.deployment)} · ${from(l)}`))}
+                  {!allMaps && pairingMaps.map((l) => opt(l, own(l) ? `#${l.number} ${deploymentName(l.deployment)}` : `${deploymentName(l.deployment)}, ${from(l)}`))}
                 </div>
                 {/* all maps: choose a deployment first, then its maps are listed */}
                 {allMaps && (
@@ -254,7 +254,7 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
                     <Emblem factionId={c.list.factionId} sub={c.list.subfaction} />
                     <span className="pick-army-text">
                       <span className="pick-army-name">{c.list.name || 'Untitled army'}</span>
-                      <span className="pick-army-meta">{factionName(c.list.factionId)} · {c.list.detachments.join(' + ') || 'No Detachment'} · <span className="num">{ptsOf(c.list)}/{size.points}</span></span>
+                      <span className="pick-army-meta">{factionName(c.list.factionId)}, {c.list.detachments.join(' + ') || 'No Detachment'}, <span className="num">{ptsOf(c.list)}/{size.points}</span></span>
                     </span>
                     {on && <Icon name="check" size={20} />}
                   </button>

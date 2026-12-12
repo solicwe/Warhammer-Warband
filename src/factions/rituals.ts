@@ -162,7 +162,7 @@ export function beginRitual(s: GameState, p: PlayerId, modelId: string, ritualId
   const dice = rollN(s, 2);
   R.pending = { unitId: c.unit.id, modelId: c.model.id, ritualId: r.id, targetId: t.id, bonus: c.bonus, dice };
   // the two dice roll on the screen at once; the test waits for the player's choice
-  pushFx(s, { kind: 'roll', owner: p, title: `${r.name} · ${c.model.name}`, dice: [...dice], result: `2D6${c.bonus ? ` +${c.bonus}` : ''} = ${dice[0] + dice[1] + c.bonus} vs ${r.wc}+`, good: dice[0] + dice[1] + c.bonus >= r.wc });
+  pushFx(s, { kind: 'roll', owner: p, title: `${r.name}, ${c.model.name}`, dice: [...dice], result: `2D6${c.bonus ? ` +${c.bonus}` : ''} = ${dice[0] + dice[1] + c.bonus} vs ${r.wc}+`, good: dice[0] + dice[1] + c.bonus >= r.wc });
   return { error: null, dice: [...dice] };
 }
 
@@ -197,7 +197,7 @@ export function finishRitual(s: GameState, p: PlayerId, channel: boolean, choice
   R.pending = undefined;
   const dice = [...pending.dice, ...(channel ? [d6(s)] : [])];
   // Channel the Warp: only the one extra die rolls on the screen
-  if (channel) pushFx(s, { kind: 'roll', owner: p, title: `Channel the Warp · ${model.name}`, dice: [dice[2]], result: `+${dice[2]}`, good: true });
+  if (channel) pushFx(s, { kind: 'roll', owner: p, title: `Channel the Warp, ${model.name}`, dice: [dice[2]], result: `+${dice[2]}`, good: true });
   return { error: null, out: resolveRitualTest(s, p, c, r, target, { ...choices, channel }, dice) };
 }
 
@@ -269,8 +269,8 @@ function resolveRitualTest(s: GameState, p: PlayerId, c: Caster, r: Ritual, t: U
   if (manifested) R.failed = R.failed.filter((id) => id !== r.id);
   else if (!R.failed.includes(r.id)) R.failed.push(r.id);
   const bonusTxt = [mods ? `+${mods}` : '', chan ? `+${chan} (channel)` : ''].filter(Boolean).join(' ');
-  pushFx(s, { kind: 'roll', owner: p, title: `${r.name} · ${c.model.name}`, dice: [], result: `[${values.join(' ')}] ${casterDead ? 'the sorcerer fell' : `${result}${bonusTxt ? ` (${bonusTxt})` : ''} vs ${r.wc}+`} → ${manifested ? 'manifested' : 'failed'}${doubles ? ` · perils ${perils} MW` : ''}`, good: manifested });
-  log(s, `${c.model.name}: ${r.name} — Psychic test [${values.join(' ')}]${how.channel ? ' (Channelled the Warp)' : ''}${bonusTxt ? ` ${bonusTxt}` : ''}${notes.length ? ` · ${notes.join(' · ')}` : ''} = ${result} vs ${r.wc} → ${manifested ? `manifested on ${t.name}` : 'failed'}`, 'roll', p);
+  pushFx(s, { kind: 'roll', owner: p, title: `${r.name}, ${c.model.name}`, dice: [], result: `[${values.join(' ')}] ${casterDead ? 'the sorcerer fell' : `${result}${bonusTxt ? ` (${bonusTxt})` : ''} vs ${r.wc}+`} → ${manifested ? 'manifested' : 'failed'}${doubles ? `, perils ${perils} MW` : ''}`, good: manifested });
+  log(s, `${c.model.name}: ${r.name} — Psychic test [${values.join(' ')}]${how.channel ? ' (Channelled the Warp)' : ''}${bonusTxt ? ` ${bonusTxt}` : ''}${notes.length ? `, ${notes.join(', ')}` : ''} = ${result} vs ${r.wc} → ${manifested ? `manifested on ${t.name}` : 'failed'}`, 'roll', p);
   // the Ritual on the board: from the sorcerer to its target
   const mid = (u: UnitState) => { const ms = alive(u).length ? alive(u) : u.models; return { x: ms.reduce((a, m) => a + m.x, 0) / ms.length, y: ms.reduce((a, m) => a + m.y, 0) / ms.length }; };
   const what: Record<string, string> = {

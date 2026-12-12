@@ -215,11 +215,11 @@ describe('User Feedback Fixes Verification', () => {
 
     // Unit pill displays enhancement badge when unit has enhancements
     expect(gameScreenTsx).toContain('u.enhancements?.length > 0 && (');
-    expect(gameScreenTsx).toContain("u.enhancements.map((e) => e.name).join(' · ')");
+    expect(gameScreenTsx).toContain("u.enhancements.map((e) => e.name).join(', ')");
 
     // StratUse displays enhancement badge for friendly candidate targets
     expect(stratUseTsx).toContain('u.enhancements?.length > 0 && (');
-    expect(stratUseTsx).toContain("u.enhancements.map((e) => e.name).join(' · ')");
+    expect(stratUseTsx).toContain("u.enhancements.map((e) => e.name).join(', ')");
   });
 
   it('Risen Rubricae automatically hides when all selected units are placed on the board, and prevents toggling deployed units', async () => {

@@ -217,7 +217,7 @@ export function DamageLab({ armies: all, onBack }: Props) {
   if (!armies.length) {
     return <div className="app tt2 tt lab">{header}<main className="tt2-main"><p className="tt2-note">Make an army first (Home, Create new roster). The Damage Lab takes its units from your rosters.</p></main></div>;
   }
-  const subOf = (a: Army) => `${factionOf(a)?.name ?? a.factionId} · ${plural(a.units.length, 'unit')} · ${ptsOf(a)} pts`;
+  const subOf = (a: Army) => `${factionOf(a)?.name ?? a.factionId}, ${plural(a.units.length, 'unit')}, ${ptsOf(a)} pts`;
   /** the weapons that fire, as the row under an attacker's name shows them */
   const firing = (armyId: string, uid: string) => {
     const off = p.fire[editKey(armyId, uid)]?.off ?? [];
@@ -261,7 +261,7 @@ export function DamageLab({ armies: all, onBack }: Props) {
           <div className="lab-units lab-units-all" role="radiogroup" aria-label="Target unit">
             {tRoots.map((u) => (
               <ChoiceRow key={u.uid} lead={<UnitStack faction={tFaction} list={preparedTarget} root={u} owner={1} size={40} />} title={label(preparedTarget, u)}
-                sub={`${plural(models(preparedTarget, u), 'model')} · ${points(preparedTarget, u)} pts${edited(tArmy!.id, u, preparedTarget) ? ' · changed' : ''}`}
+                sub={`${plural(models(preparedTarget, u), 'model')}, ${points(preparedTarget, u)} pts${edited(tArmy!.id, u, preparedTarget) ? ', changed' : ''}`}
                 on={u.uid === targetUid} onClick={() => { set({ targetUid: u.uid }); setSheet(null); }}
                 extra={gearBtn(tArmy!.id, u.uid, `Change ${u.datasheet}`)} />
             ))}
@@ -488,7 +488,7 @@ function WeaponPicker({ list, faction, root, w }: { list: ArmyList; faction: Fac
           {acts.map((a) => (
             <Fragment key={a.key}>
               {/* the > reads the whole ability; the row itself still ticks it (owner, 7 Dec 2026) */}
-              <ChoiceRow kind="box" title={a.name} sub={[a.label, once(a.limit), a.why].filter(Boolean).join(' · ')}
+              <ChoiceRow kind="box" title={a.name} sub={[a.label, once(a.limit), a.why].filter(Boolean).join(', ')}
                 on={use.includes(a.key)} onClick={() => put({ use: use.includes(a.key) ? use.filter((k) => k !== a.key) : [...use, a.key] })}
                 extra={a.text ? <button type="button" className={`lab-more${reading === a.key ? ' open' : ''}`} aria-expanded={reading === a.key} aria-label={`Read ${a.name}`} onClick={() => setReading(reading === a.key ? null : a.key)}><Icon name="next" size={18} /></button> : undefined} />
               {reading === a.key && a.text && <p className="lab-act-text"><Em text={a.text} /></p>}
@@ -502,7 +502,7 @@ function WeaponPicker({ list, faction, root, w }: { list: ArmyList; faction: Fac
           <p className="tt2-note">Ticked ones are played for this unit before it attacks, and their Command points are paid. With any ticked, the bot adds none of its own here.</p>
           {w.strats.map((a) => (
             <Fragment key={a.key}>
-              <ChoiceRow kind="box" title={a.name} sub={[`${a.cp}CP`, a.label].filter(Boolean).join(' · ')}
+              <ChoiceRow kind="box" title={a.name} sub={[`${a.cp}CP`, a.label].filter(Boolean).join(', ')}
                 on={use.includes(a.key)} onClick={() => put({ use: use.includes(a.key) ? use.filter((k) => k !== a.key) : [...use, a.key] })}
                 extra={<button type="button" className={`lab-more${reading === a.key ? ' open' : ''}`} aria-expanded={reading === a.key} aria-label={`Read ${a.name}`} onClick={() => setReading(reading === a.key ? null : a.key)}><Icon name="next" size={18} /></button>} />
               {reading === a.key && <p className="lab-act-text"><Em text={a.text} /></p>}
