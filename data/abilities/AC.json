@@ -1025,5 +1025,39 @@
   "Assault Dropship": {
     "status": "manual",
     "note": "Not automated: a unit that disembarked from it can Advance and still charge (the player applies it)"
+  },
+  "Infernus Firebombs": {
+    "act": {
+      "when": "opponentFightEnd",
+      "limit": "turn",
+      "label": "Infernus Firebombs: an enemy unit within 24\" loses cover, then D6 per model (6 = 1 mortal wound, max 6)",
+      "target": {
+        "side": "enemy",
+        "range": 24,
+        "visible": true,
+        "units": [
+          "!AIRCRAFT"
+        ],
+        "notLoneOperative": true
+      },
+      "do": [
+        {
+          "on": "target",
+          "incoming": {
+            "attack": "ranged",
+            "noCover": true
+          },
+          "until": "endOfNextTurn"
+        },
+        {
+          "on": "target",
+          "mortalRoll": {
+            "on": 6,
+            "all": true,
+            "max": 6
+          }
+        }
+      ]
+    }
   }
 }

@@ -57,3 +57,9 @@
 .ds-sheet .ds-kw { margin-top: 0; background: var(--ds-lo); color: #fff; text-transform: uppercase; }
 .ds-sheet .ds-kw b, .ds-sheet .ds-kw span { color: rgba(255, 255, 255, 0.8); }
 .ds-sheet .ds-sec-dmg { display: flex; align-items: center; gap: 6px; }
+
+/* Two colours (owner, 12 Dec 2026, a tableroster datasheet): the stat band is the faction colour; the invulnerable save,
+   the Ranged / Melee / section bars and the keyword bar are the dark tone of it on black. */
+.ds-sheet .ds-wt th, .ds-sheet .ds-sec { background: var(--ds-lo); }
+.ds-sheet .ds-kw { background: #111; }
+.ds-sheet .ds-inv { margin-top: 4px; padding: 3px 10px 3px 4px; border-radius: 6px; background: #111; }
