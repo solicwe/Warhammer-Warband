@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Damned Legionnaires are a Space Marines unit (faction keyword ADEPTUS ASTARTES, keywords INFANTRY EXPLOSIVES IMPERIUM REDACTED, no Combat Doctrines) as the Warhammer Community article says, not an Imperial Agents unit. Emergency Disembark: models are set up one by one anywhere within 3" of the transport, so it is much easier to find room.
+
 - Damned Legionnaires as the Warhammer Community datasheet (owner photos, 13 Dec 2026): full wargear and options (one Legionnaire may carry the Banner), ranged weapons with Ignores Cover; Spectral Weapon 3A S5 AP-3, Blazing Blade 4A S6 AP-3, Chainsword 5A S5 AP-3; Combat Squads text; Vengeful Spectres (Shooting or Fight phase, not MONSTER/VEHICLE) replaces Grim Spectres; Legionnaire Banner secures an objective at the end of your Movement phase.
 
 - No more middle dots as separators in the app text (owner, 12 Dec 2026): commas instead.

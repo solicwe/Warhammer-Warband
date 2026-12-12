@@ -6535,5 +6535,57 @@
     ]
    }
   ]
+ },
+ "Vengeful Spectres": {
+  "act": [
+   {
+    "when": "afterShooting",
+    "auto": true,
+    "limit": "phase",
+    "target": {
+     "side": "enemy",
+     "hit": true,
+     "units": [
+      "!MONSTER",
+      "!VEHICLE"
+     ]
+    },
+    "do": [
+     {
+      "on": "target",
+      "shock": -1
+     }
+    ]
+   },
+   {
+    "when": "afterFighting",
+    "auto": true,
+    "limit": "phase",
+    "target": {
+     "side": "enemy",
+     "hit": true,
+     "units": [
+      "!MONSTER",
+      "!VEHICLE"
+     ]
+    },
+    "do": [
+     {
+      "on": "target",
+      "shock": -1
+     }
+    ]
+   }
+  ],
+  "status": "auto"
+ },
+ "Legionnaire Banner": {
+  "status": "auto",
+  "gear": true,
+  "effects": [
+   {
+    "secureAtMovementEnd": true
+   }
+  ]
  }
 }
