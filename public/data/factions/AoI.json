@@ -3418,18 +3418,18 @@
       "loadout": {
         "*": [
           "boltgun",
-          "close combat weapon"
+          "spectral weapon"
         ]
       },
       "loadoutText": "Every model is equipped with: boltgun; close combat weapon.",
       "options": [
-        "The Legionnaire Sergeant’s boltgun can be replaced with one of the following:• 1 bolt pistol and 1 power weapon\n• 1 plasma pistol and 1 power weapon\n• 1 bolt pistol and 1 Astartes chainsword\n• 1 plasma pistol and 1 Astartes chainsword",
+        "The Legionnaire Sergeant’s boltgun can be replaced with one of the following:• 1 bolt pistol and 1 Blazing Blade\n• 1 plasma pistol and 1 Blazing Blade\n• 1 bolt pistol and 1 Chainsword\n• 1 plasma pistol and 1 Chainsword",
         "One Legionnaire’s boltgun can be replaced with one of the following:• 1 heavy flamer\n• 1 multi-melta",
         "One Legionnaire’s boltgun can be replaced with one of the following:• 1 flamer\n• 1 meltagun\n• 1 plasma gun"
       ],
       "wargearOptions": [
         {
-          "text": "The Legionnaire Sergeant's boltgun can be replaced with one of the following:• 1 bolt pistol and 1 power weapon • 1 plasma pistol and 1 power weapon • 1 bolt pistol and 1 Astartes chainsword • 1 plasma pistol and 1 Astartes chainsword",
+          "text": "The Legionnaire Sergeant's boltgun can be replaced with one of the following:• 1 bolt pistol and 1 Blazing Blade • 1 plasma pistol and 1 Blazing Blade • 1 bolt pistol and 1 Chainsword • 1 plasma pistol and 1 Chainsword",
           "scope": "one",
           "who": "Legionnaire Sergeant",
           "replace": [
@@ -3438,19 +3438,19 @@
           "choices": [
             [
               "Bolt pistol",
-              "Power weapon"
+              "Blazing Blade"
             ],
             [
               "Plasma pistol",
-              "Power weapon"
+              "Blazing Blade"
             ],
             [
               "Bolt pistol",
-              "Astartes chainsword"
+              "Chainsword"
             ],
             [
               "Plasma pistol",
-              "Astartes chainsword"
+              "Chainsword"
             ]
           ]
         },
@@ -3660,45 +3660,45 @@
           ]
         },
         {
-          "name": "Astartes chainsword",
+          "name": "Blazing Blade",
           "profiles": [
             {
-              "name": "Astartes chainsword",
+              "name": "Blazing Blade",
+              "range": "Melee",
+              "A": "4",
+              "skill": 3,
+              "S": 6,
+              "AP": -3,
+              "D": "1",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Chainsword",
+          "profiles": [
+            {
+              "name": "Chainsword",
               "range": "Melee",
               "A": "5",
               "skill": 3,
-              "S": 4,
-              "AP": -1,
+              "S": 5,
+              "AP": -3,
               "D": "1",
               "abilities": []
             }
           ]
         },
         {
-          "name": "Close combat weapon",
+          "name": "Spectral Weapon",
           "profiles": [
             {
-              "name": "Close combat weapon",
-              "range": "Melee",
-              "A": "3",
-              "skill": 3,
-              "S": 4,
-              "AP": 0,
-              "D": "1",
-              "abilities": []
-            }
-          ]
-        },
-        {
-          "name": "Power weapon",
-          "profiles": [
-            {
-              "name": "Power weapon",
+              "name": "Spectral Weapon",
               "range": "Melee",
               "A": "3",
               "skill": 3,
               "S": 5,
-              "AP": -2,
+              "AP": -3,
               "D": "1",
               "abilities": []
             }
@@ -3717,14 +3717,19 @@
           "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
-          "name": "Grim Spectres",
-          "type": "Datasheet",
-          "text": "In your Shooting phase, after this unit has shot, select one enemy unit hit by one or more of those attacks. That enemy unit must take a Battle-shock test, subtracting 1 from the result when doing so."
-        },
-        {
           "name": "Combat Squads",
           "type": "Datasheet",
-          "text": "At the start of the Declare Battle Formations step, if this unit contains 10 models, it can be split into two units, each containing 5 models."
+          "text": "In the Declare Battle Formations step, you can split this unit into two units, each containing as equal a number of models as possible (when splitting a unit in this way, make a note of which models form each of the two new units)."
+        },
+        {
+          "name": "Vengeful Spectres",
+          "type": "Datasheet",
+          "text": "In your Shooting phase or the Fight phase, when this unit has attacked, select one enemy unit (excluding MONSTER/VEHICLE units) hit by those attacks. That unit makes a battle-shock roll, with -1 to that battle-shock roll."
+        },
+        {
+          "name": "Legionnaire Banner",
+          "type": "Wargear",
+          "text": "At the end of your Movement phase, if this unit is controlling an objective, that objective is secured."
         }
       ],
       "leads": [],
