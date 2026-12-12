@@ -58,11 +58,24 @@
 .ds-sheet .ds-kw b, .ds-sheet .ds-kw span { color: rgba(255, 255, 255, 0.8); }
 .ds-sheet .ds-sec-dmg { display: flex; align-items: center; gap: 6px; }
 
-/* Two colours (owner, 12 and 13 Dec 2026, tableroster datasheets): the faction colour and black. The stat band is the faction
-   colour with a black strip under the figures (the invulnerable save sits on the black); the Ranged / Melee / section
-   bars are the faction colour; the keyword bar is black. */
-.ds-sheet .ds-statband { background: linear-gradient(to bottom, var(--ds-hi) calc(100% - 16px), #000 0); padding-bottom: 20px; }
-.ds-sheet .ds-statband:has(.ds-inv) { background: linear-gradient(to bottom, var(--ds-hi) calc(100% - 62px), #000 0); padding-bottom: 12px; }
-.ds-sheet .ds-wt th, .ds-sheet .ds-sec { background: var(--ds-hi); }
-.ds-sheet .ds-kw { background: #000; }
-.ds-sheet .ds-inv { margin-top: 12px; padding: 0; border-radius: 0; background: none; grid-column: 1 / -1; justify-self: start; }
+/* The printed datasheet (owner, 13 Dec 2026, a Sternguard card): a light paper card, a dark header with the name in capitals, the
+   figures in cut-corner boxes and the picture on the right, bars in the faction colour, a dark keyword bar. */
+.ds-sheet { --ds-dark: color-mix(in srgb, var(--ds-band) 38%, #0b1216);
+  --surface: #eef1f2; --surface-2: #dde2e5; --text: #17242a; --text-2: #46565d; --text-3: #6b7a81; --line: #c3cbcf; --line-2: #a9b3b8; --sunk: #d3d9dc;
+  background: #e8ecee; color: var(--text); border-color: var(--ds-dark); }
+.ds-sheet .ds-head { flex-direction: row-reverse; justify-content: space-between; padding: 14px 14px 4px; background: linear-gradient(100deg, var(--ds-dark) 55%, color-mix(in srgb, var(--ds-band) 55%, var(--ds-dark))); }
+.ds-sheet .ds-head h2 { font: 800 25px/1.1 var(--font-cond); letter-spacing: 0.02em; text-transform: uppercase; color: #fff; }
+.ds-sheet .ds-head .tiny { color: rgba(255, 255, 255, 0.75); }
+.ds-sheet .ds-head .portrait, .ds-sheet .ds-head img { border-radius: 12px; border: 0; }
+.ds-sheet .ds-statband { background: linear-gradient(100deg, var(--ds-dark) 55%, color-mix(in srgb, var(--ds-band) 55%, var(--ds-dark))); padding: 4px 14px 16px; }
+.ds-sheet .ds-stat b { border-radius: 0; clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px)); background: #eef3f5; box-shadow: none; }
+.ds-sheet .ds-stat span { color: rgba(255, 255, 255, 0.9); }
+.ds-sheet .ds-mname { color: rgba(255, 255, 255, 0.85); }
+.ds-sheet .ds-shield { background: #eef3f5; }
+.ds-sheet .ds-inv { margin-top: 8px; padding: 0; border-radius: 0; background: none; grid-column: 1 / -1; justify-self: start; }
+.ds-sheet .ds-wt th, .ds-sheet .ds-sec { background: color-mix(in srgb, var(--ds-band) 78%, #1d2b32); }
+.ds-sheet .ds-kw { background: var(--ds-dark); }
+.ds-sheet .ds-wt td { border-bottom-color: transparent; }
+.ds-sheet .ds-wt tr:nth-child(even) td { background: var(--sunk); }
+:root[data-skin] .ds-sheet .ds-head h2 { font-size: 21px; text-transform: uppercase; }
+:root[data-skin] .ds-sheet .ds-statrow .ds-inv { justify-self: start; margin-left: 0; }
