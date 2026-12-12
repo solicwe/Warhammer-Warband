@@ -449,8 +449,12 @@ WE | Khorne Berzerkers | 10=180,20=340
 WE | Lord on Juggernaut | =105
 WE | Bloodthirster | =310/325
 # --- Forge World units the Munitorum Field Manual now prices (a priced unit is in the game) ---
-# Not added: Ares Gunship (AC), Tiger Shark and AX-1-0 Tiger Shark (TAU), priced 580/610, 395/445, 315/375: Wahapedia has
-# no M for them ("-"), and a unit that cannot move is not added until the number is checked.
+# Ares Gunship, Tiger Shark and AX-1-0 Tiger Shark: Aircraft, so no M on Wahapedia ("-") like every other Aircraft in the game.
+# Damned Legionnaires: Warhammer Community, 3 Dec 2026 (10 models, 1st unit 165, 2nd and later 180).
+AC | Ares Gunship | =580/610
+TAU | Tiger Shark | =395/445
+TAU | AX-1-0 Tiger Shark | =315/375
+AoI | Damned Legionnaires | =165/180
 AC | Orion Assault Dropship | =690/740 | from:2
 AE | Phantom Titan | =2100
 AE | Revenant Titan | =1100
