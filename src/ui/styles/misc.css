@@ -80,3 +80,10 @@
 .ds-sheet .ds-wt tr:nth-child(even) td { background: var(--sunk); }
 :root[data-skin] .ds-sheet .ds-head h2 { font-size: 21px; text-transform: uppercase; }
 :root[data-skin] .ds-sheet .ds-statrow .ds-inv { justify-self: start; margin-left: 0; }
+
+/* Weapon keywords and the stat boxes on the paper card (owner, 13 Dec 2026): darker keyword text (the accent blue was too
+   pale on paper), and a thin dark edge on the chamfered stat boxes (an outer dark layer, the paper fill inset 1px). */
+.ds-sheet .ds-wkw { color: color-mix(in srgb, var(--ds-band) 45%, #000); font-weight: 700; }
+.ds-sheet .ds-stat b { position: relative; isolation: isolate; background: #0e1a1f; }
+.ds-sheet .ds-stat b::before { content: ''; position: absolute; inset: 1px; z-index: -1; background: #eef3f5;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
