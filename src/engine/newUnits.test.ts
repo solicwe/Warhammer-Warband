@@ -53,10 +53,13 @@ it('Damned Legionnaires carry the Warhammer Community weapons and the Banner sec
   const prof = (n: string) => sheet.weapons.find((w) => w.name === n)!.profiles[0];
   expect([prof('Blazing Blade').A, prof('Blazing Blade').S, prof('Blazing Blade').AP]).toEqual(['4', 6, -3]);
   expect([prof('Chainsword').A, prof('Chainsword').S]).toEqual(['5', 5]);
+  expect(sheet.wargearOptions!.some((o) => o.choices.some((c) => c[0] === 'Legionnaire Banner'))).toBe(true);
+  expect([prof('Boltgun').S, prof('Boltgun').AP, prof('Meltagun').D, prof('Heavy flamer').A], 'ranged weapons as the article').toEqual([5, -1, 'D3+2', '3']);
   expect([prof('Spectral Weapon').A, prof('Spectral Weapon').S, prof('Spectral Weapon').AP]).toEqual(['3', 5, -3]);
   expect(sheet.abilities.map((a) => a.name)).toEqual(expect.arrayContaining(['Combat Squads', 'Vengeful Spectres', 'Legionnaire Banner']));
   const s = duel('AoI', 'Damned Legionnaires', 10, 'SM', 'Intercessor Squad', 5);
   const u = s.units.find((x) => x.owner === 0)!;
+  expect(u.models.filter((m) => m.gear?.includes('Legionnaire Banner'))).toHaveLength(1); // one Legionnaire carries it
   expect(unitFlags(s, u).secureAtMovementEnd).toBe(true);
 });
 

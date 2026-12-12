@@ -1441,5 +1441,5 @@
   ],
   "status": "auto"
  },
- "Legionnaire Banner": {"status": "auto", "effects": [{"secureAtMovementEnd": true}]}
+ "Legionnaire Banner": {"status": "auto", "gear": true, "effects": [{"secureAtMovementEnd": true}]}
 }

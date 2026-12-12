@@ -3416,46 +3416,53 @@
         }
       ],
       "loadout": {
-        "*": [
+        "Legionnaire Sergeant": [
+          "bolt pistol",
+          "chainsword"
+        ],
+        "Legionnaires": [
           "boltgun",
+          "bolt pistol",
           "spectral weapon"
         ]
       },
-      "loadoutText": "Every model is equipped with: boltgun; close combat weapon.",
+      "loadoutText": "Legionnaire Sergeant: bolt pistol; chainsword. Legionnaire: boltgun; bolt pistol; spectral weapon.",
       "options": [
-        "The Legionnaire Sergeant’s boltgun can be replaced with one of the following:• 1 bolt pistol and 1 Blazing Blade\n• 1 plasma pistol and 1 Blazing Blade\n• 1 bolt pistol and 1 Chainsword\n• 1 plasma pistol and 1 Chainsword",
-        "One Legionnaire’s boltgun can be replaced with one of the following:• 1 heavy flamer\n• 1 multi-melta",
-        "One Legionnaire’s boltgun can be replaced with one of the following:• 1 flamer\n• 1 meltagun\n• 1 plasma gun"
+        "The Legionnaire Sergeant can have their Bolt Pistol replaced with 1 Plasma Pistol.",
+        "The Legionnaire Sergeant can have their Chainsword replaced with 1 Blazing Blade.",
+        "1 Legionnaire model can have their Boltgun replaced with 1 Heavy Flamer.",
+        "1 Legionnaire model can have their Boltgun replaced with one of the following: 1 Meltagun; 1 Plasma Gun",
+        "1 Legionnaire model equipped with 1 Boltgun can be equipped with 1 Legionnaire Banner."
       ],
       "wargearOptions": [
         {
-          "text": "The Legionnaire Sergeant's boltgun can be replaced with one of the following:• 1 bolt pistol and 1 Blazing Blade • 1 plasma pistol and 1 Blazing Blade • 1 bolt pistol and 1 Chainsword • 1 plasma pistol and 1 Chainsword",
+          "text": "The Legionnaire Sergeant can have their Bolt Pistol replaced with 1 Plasma Pistol.",
           "scope": "one",
           "who": "Legionnaire Sergeant",
           "replace": [
-            "Boltgun"
+            "Bolt pistol"
           ],
           "choices": [
             [
-              "Bolt pistol",
-              "Blazing Blade"
-            ],
-            [
-              "Plasma pistol",
-              "Blazing Blade"
-            ],
-            [
-              "Bolt pistol",
-              "Chainsword"
-            ],
-            [
-              "Plasma pistol",
-              "Chainsword"
+              "Plasma pistol"
             ]
           ]
         },
         {
-          "text": "One Legionnaire's boltgun can be replaced with one of the following:• 1 heavy flamer • 1 multi-melta",
+          "text": "The Legionnaire Sergeant can have their Chainsword replaced with 1 Blazing Blade.",
+          "scope": "one",
+          "who": "Legionnaire Sergeant",
+          "replace": [
+            "Chainsword"
+          ],
+          "choices": [
+            [
+              "Blazing Blade"
+            ]
+          ]
+        },
+        {
+          "text": "1 Legionnaire model can have their Boltgun replaced with 1 Heavy Flamer.",
           "scope": "upTo",
           "who": "Legionnaire",
           "replace": [
@@ -3464,15 +3471,12 @@
           "choices": [
             [
               "Heavy flamer"
-            ],
-            [
-              "Multi-melta"
             ]
           ],
           "max": 1
         },
         {
-          "text": "One Legionnaire's boltgun can be replaced with one of the following:• 1 flamer • 1 meltagun • 1 plasma gun",
+          "text": "1 Legionnaire model can have their Boltgun replaced with one of the following: 1 Meltagun; 1 Plasma Gun",
           "scope": "upTo",
           "who": "Legionnaire",
           "replace": [
@@ -3480,13 +3484,22 @@
           ],
           "choices": [
             [
-              "Flamer"
-            ],
-            [
               "Meltagun"
             ],
             [
               "Plasma gun"
+            ]
+          ],
+          "max": 1
+        },
+        {
+          "text": "1 Legionnaire model equipped with 1 Boltgun can be equipped with 1 Legionnaire Banner.",
+          "scope": "upTo",
+          "who": "Legionnaire",
+          "replace": [],
+          "choices": [
+            [
+              "Legionnaire Banner"
             ]
           ],
           "max": 1
@@ -3501,12 +3514,12 @@
               "range": 12,
               "A": "1",
               "skill": 3,
-              "S": 4,
-              "AP": 0,
+              "S": 5,
+              "AP": -1,
               "D": "1",
               "abilities": [
-                "ignores cover",
-                "pistol"
+                "close-quarters",
+                "ignores cover"
               ]
             }
           ]
@@ -3519,29 +3532,12 @@
               "range": 24,
               "A": "2",
               "skill": 3,
-              "S": 4,
-              "AP": 0,
-              "D": "1",
-              "abilities": [
-                "ignores cover"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Flamer",
-          "profiles": [
-            {
-              "name": "Flamer",
-              "range": 12,
-              "A": "D6",
-              "skill": null,
-              "S": 4,
-              "AP": 0,
+              "S": 5,
+              "AP": -1,
               "D": "1",
               "abilities": [
                 "ignores cover",
-                "torrent"
+                "rapid fire 1"
               ]
             }
           ]
@@ -3552,13 +3548,13 @@
             {
               "name": "Heavy flamer",
               "range": 12,
-              "A": "D6",
+              "A": "3",
               "skill": null,
               "S": 5,
               "AP": -1,
               "D": "1",
               "abilities": [
-                "ignores cover",
+                "blast 2",
                 "torrent"
               ]
             }
@@ -3573,27 +3569,10 @@
               "A": "1",
               "skill": 3,
               "S": 9,
-              "AP": -4,
-              "D": "D6",
+              "AP": -3,
+              "D": "D3+2",
               "abilities": [
-                "melta 2"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Multi-melta",
-          "profiles": [
-            {
-              "name": "Multi-melta",
-              "range": 18,
-              "A": "2",
-              "skill": 4,
-              "S": 9,
-              "AP": -4,
-              "D": "D6",
-              "abilities": [
-                "heavy",
+                "ignores cover",
                 "melta 2"
               ]
             }
@@ -3611,6 +3590,7 @@
               "AP": -2,
               "D": "1",
               "abilities": [
+                "ignores cover",
                 "rapid fire 1"
               ]
             },
@@ -3624,6 +3604,7 @@
               "D": "2",
               "abilities": [
                 "hazardous",
+                "ignores cover",
                 "rapid fire 1"
               ]
             }
@@ -3641,7 +3622,8 @@
               "AP": -2,
               "D": "1",
               "abilities": [
-                "pistol"
+                "close-quarters",
+                "ignores cover"
               ]
             },
             {
@@ -3653,8 +3635,9 @@
               "AP": -3,
               "D": "2",
               "abilities": [
+                "close-quarters",
                 "hazardous",
-                "pistol"
+                "ignores cover"
               ]
             }
           ]
