@@ -1022,7 +1022,11 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
             ))}
           </div>
 
-          <input className="ab-search" type="search" placeholder="Search" aria-label="Search datasheets" value={q} onChange={(e) => setQ(e.target.value)} />
+          <div className="ab-search-box">
+            <Icon name="search" size={16} />
+            <input className="ab-search" type="search" placeholder="Name, keyword, weapon or ability" aria-label="Search datasheets" value={q} onChange={(e) => setQ(e.target.value)} />
+            {q && <button type="button" className="ab-search-x" aria-label="Clear search" onClick={() => setQ('')}><Icon name="close" size={14} /></button>}
+          </div>
 
           <div className="ab-filter-bar">
             <div className="seg ab-filter-mode-toggle" role="group" aria-label="Filter Mode">

@@ -7,18 +7,18 @@
 :root[data-skin="ios"] {
   --bg: #F2F2F7; --surface: #FFFFFF; --surface-2: #F2F2F7; --sunk: #E9E9EB; --line: #E5E5EA; --line-2: #C6C6C8;
   --text: #000000; --text-2: #3C3C43; --text-3: #6C6C70;
-  --accent: #0066CC; --accent-2: #0058B0; --accent-soft: #E5F0FC; --on-fill: #FFFFFF;
+  --accent: #1C1C1E; --accent-2: #000000; --accent-soft: #E9E9EB; --on-fill: #FFFFFF;
   --thumb: #C6C6C8;
   --card-shadow: none;
   --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", "Noto Sans Thai", sans-serif;
   --font-cond: var(--font-ui);
   color-scheme: light;
 }
-/* iPhone, dark (a blue that reads as text on the dark cells; dark text on it as a fill, 4.5:1 both ways) */
+/* iPhone, dark (off-white accent like the logo helmet; black text on it as a fill) */
 :root[data-skin="ios"][data-theme="dark"] {
   --bg: #000000; --surface: #1C1C1E; --surface-2: #2C2C2E; --sunk: #000000; --line: #38383A; --line-2: #48484A;
   --text: #FFFFFF; --text-2: #EBEBF5; --text-3: #98989F;
-  --accent: #2997FF; --accent-2: #2997FF; --accent-soft: #0A2540; --on-fill: #001A33;
+  --accent: #F2F2F7; --accent-2: #FFFFFF; --accent-soft: #2C2C2E; --on-fill: #000000;
   --thumb: #48484A;
   color-scheme: dark;
 }
@@ -26,7 +26,7 @@
   :root[data-skin="ios"]:not([data-theme="light"]) {
     --bg: #000000; --surface: #1C1C1E; --surface-2: #2C2C2E; --sunk: #000000; --line: #38383A; --line-2: #48484A;
     --text: #FFFFFF; --text-2: #EBEBF5; --text-3: #98989F;
-    --accent: #2997FF; --accent-2: #2997FF; --accent-soft: #0A2540; --on-fill: #001A33;
+    --accent: #F2F2F7; --accent-2: #FFFFFF; --accent-soft: #2C2C2E; --on-fill: #000000;
     --thumb: #48484A;
     color-scheme: dark;
   }
@@ -926,7 +926,7 @@
 .ab-addsheet .ab-section-tabs::-webkit-scrollbar { display: none; }
 .ab-addsheet .ab-sec-tab { min-height: 34px; padding: 0 14px; border-radius: 17px; background: var(--surface-2); color: var(--text); font: 500 15px/1 var(--font-ui); letter-spacing: 0; text-transform: none; }
 .ab-addsheet .ab-sec-tab.active { background: var(--accent); color: var(--on-fill); font-weight: 600; }
-.ab-addsheet .ab-search { min-height: 38px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--text); font: 400 16px var(--font-ui); }
+.ab-addsheet .ab-search { min-height: 40px; padding: 0 36px; width: 100%; box-sizing: border-box; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--text); font: 400 16px var(--font-ui); }
 .ab-addsheet .ab-filter-bar { margin: 0; }
 .ab-addsheet .ab-filter-mode-toggle { display: flex; background: var(--surface-2); }
 .ab-addsheet .ab-filter-mode-toggle button { flex: 1 1 0; }
@@ -1099,3 +1099,15 @@
   :root[data-skin] .sec-draw .sec-hand { flex-direction: row; align-items: flex-start; gap: 16px; }
   :root[data-skin] .sec-draw .sec-card, :root[data-skin] .sec-draw .sec-card.up, :root[data-skin] .sec-draw .prim-hand .sec-card.prim-card { flex: 1 1 0; min-width: 0; width: auto; }
 }
+
+/* Search box: a magnifier on the left, a clear button on the right, a visible focus ring */
+.ab-search-box { position: relative; display: flex; align-items: center; }
+.ab-search-box > svg { position: absolute; left: 12px; color: var(--text-3); pointer-events: none; }
+.ab-search-x { position: absolute; right: 6px; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--sunk); color: var(--text-2); cursor: pointer; }
+.ab-search-box .ab-search::-webkit-search-cancel-button { display: none; }
+.ab-search-box .ab-search:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+
+/* Unit pictures stand alone: no grey plate or frame around them (owner, 12 Dec 2026) */
+:root[data-skin] .ab-art { background: none; border-radius: 0; }
+:root[data-skin] .ab-art img { object-fit: contain; }
+:root[data-skin] .ab-art-wrap img, :root[data-skin] .ab-art-wrap svg { width: 56px; height: 56px; border-radius: 6px; }
