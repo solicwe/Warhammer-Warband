@@ -210,15 +210,26 @@ describe('emergency disembark (18.05)', () => {
     put(s, boyz.id, { x: 27, y: 30 });
     return { s, rhino, ints, boyz };
   };
-  it('lands unengaged when there is room within 6", even if the first spot is next to the enemy', async () => {
+  it('lands unengaged wholly within 3" when there is room, else engaged within 3" (still on the table)', async () => {
     const { s, rhino, ints, boyz } = build();
     expect(ints.status).toBe('embarked');
     const { emergencyDisembark } = await import('./game');
     emergencyDisembark(s, rhino, alive(rhino)[0]);
     expect(ints.status).toBe('board');
     const nearest = Math.min(...alive(ints).flatMap((m) => alive(boyz).map((n) => baseDist(m, n))));
-    expect(nearest).toBeGreaterThan(2);
+    // the enemy is 5" away: no unengaged spot within 3" of the hull, so the engaged fallback is used
+    expect(nearest).toBeLessThanOrEqual(2);
+    expect(alive(ints).every((m) => alive(rhino).every((r) => baseDist(m, r) <= 3.05))).toBe(true);
     expect(ints.battleShocked).toBe(true);
     expect(ints.cantCharge).toBe(true);
+  });
+  it('lands unengaged when the enemy is far away', async () => {
+    const { s, rhino, ints, boyz } = build();
+    put(s, boyz.id, { x: 40, y: 30 });
+    const { emergencyDisembark } = await import('./game');
+    emergencyDisembark(s, rhino, alive(rhino)[0]);
+    expect(ints.status).toBe('board');
+    expect(Math.min(...alive(ints).flatMap((m) => alive(boyz).map((n) => baseDist(m, n))))).toBeGreaterThan(2);
+    expect(alive(ints).every((m) => alive(rhino).every((r) => baseDist(m, r) <= 3.05))).toBe(true);
   });
 });
