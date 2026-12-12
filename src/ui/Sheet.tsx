@@ -313,7 +313,7 @@ export function DatasheetView({
       <div className="ds-statband">
         {groups.map((g, gi) => (
           <div key={g.names.join('|')} className="ds-statline">
-            <div className="ds-mname">{(groups.length > 1 ? g.names.join(' / ') : sheet.models.length > 1 ? 'All models' : sheet.name).toUpperCase()}{g.base ? <small>base {g.base}</small> : null}</div>
+            {(groups.length > 1 || sheet.models.length > 1 || g.base) && <div className="ds-mname">{groups.length > 1 ? g.names.join(' / ').toUpperCase() : sheet.models.length > 1 ? 'ALL MODELS' : null}{g.base ? <small>base {g.base}</small> : null}</div>}
             <Stats p={g.p} noInv={gi < groups.length - 1 && groups.every((x) => x.p.InSv === g.p.InSv)} />
           </div>
         ))}

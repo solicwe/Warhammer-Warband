@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Datasheet looks like the printed card (owner reference, 13 Dec 2026): a light paper card, a dark header with the name in capitals and the picture on the right, figures in cut-corner boxes, bars in the faction colour, a dark keyword bar. Replaces the black-strip version of the same day.
+
 - The bottom tab bar highlight slides from tab to tab (kept across pages); the Plain map tile is a flat ground, not shapes (owner, 13 Dec 2026).
 
 - Datasheet in two colours like the printed card (owner, 13 Dec 2026): the faction colour for the stat band and the weapon and ability bars, black under the figures (the invulnerable save) and for the keyword bar.
