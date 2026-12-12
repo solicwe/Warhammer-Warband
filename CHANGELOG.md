@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Look (owner, 12 Dec 2026): the blue of buttons, ticks and switches is now the logo's graphite (near-black in light, off-white in dark); unit pictures have no grey plate round them; the Add search has a magnifier, a clear button, a focus ring and says what it matches; the web manifest and theme colours match the light page (the installed app opened on a dark splash).
 - Wide screens (900 px and up): the app column is 1000 px wide and a datasheet's abilities run in two columns under the full-width stats and weapons (owner, 12 Dec 2026: two columns so the whole screen shows).
 - Owner round of 12 Dec 2026: the "Use this Detachment" button and the line "Runs by itself in a battle" are gone (the round tick still picks); the Add search matches every word against name, role, keywords, ability and weapon names; an Enhancement in the roster is a coloured box, not a dot; a datasheet says "Carries N" for a transport, and the Add rows show its capacity; weapon rows with no name and no range ("null") are hidden or show "-".
 - Genestealer Cults: Astra Militarum and Tyranid datasheets are offered only once the matching Detachment is picked (the gate was dead code because of a `notKw` check); the Supreme Commander error appears once per datasheet.
