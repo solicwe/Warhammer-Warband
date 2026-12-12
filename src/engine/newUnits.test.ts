@@ -22,7 +22,7 @@ function duel(f0: string, d0: string, m0: number, f1: string, d1: string, m1: nu
 }
 
 it('every ability of the new datasheets has a status the game reads', () => {
-  for (const [f, names] of [['AC', ['Ares Gunship']], ['TAU', ['Tiger Shark', 'AX-1-0 Tiger Shark']], ['AoI', ['Damned Legionnaires']]] as const) {
+  for (const [f, names] of [['AC', ['Ares Gunship']], ['TAU', ['Tiger Shark', 'AX-1-0 Tiger Shark']], ['SM', ['Damned Legionnaires']]] as const) {
     const fac = load(f);
     for (const n of names) {
       const ds = fac.datasheets.find((d) => d.name === n)!;
@@ -38,7 +38,7 @@ it('every ability of the new datasheets has a status the game reads', () => {
 });
 
 it('Vengeful Spectres: after shooting or fighting, a hit enemy that is not MONSTER/VEHICLE takes a Battle-shock roll at -1', () => {
-  const s = duel('AoI', 'Damned Legionnaires', 10, 'SM', 'Intercessor Squad', 5);
+  const s = duel('SM', 'Damned Legionnaires', 10, 'SM', 'Intercessor Squad', 5);
   const u = s.units.find((x) => x.owner === 0)!;
   const defs = actsOfUnit(s, u).filter((a) => a.name === 'Vengeful Spectres');
   expect(defs.map((d) => d.spec.when).sort()).toEqual(['afterFighting', 'afterShooting']);
@@ -49,7 +49,7 @@ it('Vengeful Spectres: after shooting or fighting, a hit enemy that is not MONST
 });
 
 it('Damned Legionnaires carry the Warhammer Community weapons and the Banner secures an objective', () => {
-  const sheet = load('AoI').datasheets.find((d) => d.name === 'Damned Legionnaires')!;
+  const sheet = load('SM').datasheets.find((d) => d.name === 'Damned Legionnaires')!;
   const prof = (n: string) => sheet.weapons.find((w) => w.name === n)!.profiles[0];
   expect([prof('Blazing Blade').A, prof('Blazing Blade').S, prof('Blazing Blade').AP]).toEqual(['4', 6, -3]);
   expect([prof('Chainsword').A, prof('Chainsword').S]).toEqual(['5', 5]);
@@ -57,7 +57,7 @@ it('Damned Legionnaires carry the Warhammer Community weapons and the Banner sec
   expect([prof('Boltgun').S, prof('Boltgun').AP, prof('Meltagun').D, prof('Heavy flamer').A], 'ranged weapons as the article').toEqual([5, -1, 'D3+2', '3']);
   expect([prof('Spectral Weapon').A, prof('Spectral Weapon').S, prof('Spectral Weapon').AP]).toEqual(['3', 5, -3]);
   expect(sheet.abilities.map((a) => a.name)).toEqual(expect.arrayContaining(['Combat Squads', 'Vengeful Spectres', 'Legionnaire Banner']));
-  const s = duel('AoI', 'Damned Legionnaires', 10, 'SM', 'Intercessor Squad', 5);
+  const s = duel('SM', 'Damned Legionnaires', 10, 'SM', 'Intercessor Squad', 5);
   const u = s.units.find((x) => x.owner === 0)!;
   expect(u.models.filter((m) => m.gear?.includes('Legionnaire Banner'))).toHaveLength(1); // one Legionnaire carries it
   expect(unitFlags(s, u).secureAtMovementEnd).toBe(true);
@@ -87,6 +87,6 @@ it('Infernus Firebombs: Ares Gunship ends the opponent Fight phase by stripping 
 });
 
 it('Damned Legionnaires can be split into two squads of 5 (Combat Squads)', () => {
-  const sheet = load('AoI').datasheets.find((d) => d.name === 'Damned Legionnaires');
+  const sheet = load('SM').datasheets.find((d) => d.name === 'Damned Legionnaires');
   expect(splitRuleOf(sheet)?.how).toBe('half');
 });

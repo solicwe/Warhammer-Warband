@@ -3008,6 +3008,24 @@ export function disembarkUnit(s: GameState, u: UnitState, t: UnitState, pos: Map
   return chk;
 }
 
+/** Model by model: each model on the free spot nearest `c` that is still within 3" of the transport (Emergency Disembark). */
+function packAround(u: UnitState, c: Pt, tm: Body): Map<string, Pt> {
+  const spots: Pt[] = [];
+  const R = reachOf(tm) + 3.5;
+  for (let x = tm.x - R; x <= tm.x + R; x += 0.5) for (let y = tm.y - R; y <= tm.y + R; y += 0.5) spots.push({ x, y });
+  spots.sort((a, b) => dist(a, c) - dist(b, c));
+  const out = new Map<string, Pt>();
+  const done: { p: Pt; r: number }[] = [];
+  for (const m of alive(u)) {
+    const r = reachOf(m);
+    const spot = spots.find((p) => ptGap(tm, p) >= r && ptGap(tm, p) + r <= 3 && done.every((d) => dist(d.p, p) >= d.r + r + 0.05));
+    if (!spot) return out; // not every model fits: the caller's checks reject a short map
+    out.set(m.id, spot);
+    done.push({ p: spot, r });
+  }
+  return out;
+}
+
 /** Emergency disembark when a transport is destroyed (18.05). */
 export function emergencyDisembark(s: GameState, t: UnitState, tm: ModelState) {
   for (const u of embarkedIn(s, t)) {
@@ -3022,9 +3040,10 @@ export function emergencyDisembark(s: GameState, t: UnitState, tm: ModelState) {
           const ang = (a / 24) * Math.PI * 2;
           const d = 0.2 + ring * 0.5; // half-inch steps: a 3" limit leaves little room
           const c = { x: tm.x + Math.cos(ang) * d, y: tm.y + Math.sin(ang) * d };
-          for (const lay of [formationAt, compactFormation]) { // a loose grid first, then a tight bunch when 3" is too small
+          for (const lay of [formationAt, compactFormation, (x: UnitState, at: Pt) => packAround(x, at, tm)]) { // a loose grid, a tight bunch, then model by model anywhere within 3"
             if (placed) break;
             const pos = lay(u, c);
+            if (alive(u).some((m) => !pos.has(m.id))) continue;
             const errs: string[] = [];
             endChecks(s, u, pos, errs, new Set());
             const within = alive(u).every((m) => { const p = pos.get(m.id)!; return ptGap(tm, p) + reachOf(m) <= 3 + 0.02; });
