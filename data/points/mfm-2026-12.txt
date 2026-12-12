@@ -454,7 +454,7 @@ WE | Bloodthirster | =310/325
 AC | Ares Gunship | =580/610
 TAU | Tiger Shark | =395/445
 TAU | AX-1-0 Tiger Shark | =315/375
-AoI | Damned Legionnaires | =165/180
+AoI | Damned Legionnaires | !10=165/180 | from:2; comp:Legionnaires=9-9
 AC | Orion Assault Dropship | =690/740 | from:2
 AE | Phantom Titan | =2100
 AE | Revenant Titan | =1100
