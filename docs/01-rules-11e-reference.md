@@ -457,7 +457,7 @@ Battle Round (×5)
 | **[HAZARDOUS]** | หลังหน่วยโจมตีเสร็จ hazard roll ตามจำนวนอาวุธ hazardous ที่เลือกใช้ |
 | **[HEAVY]** | **ใน Shooting phase ของเรา**: +1 hit ถ้า unengaged, ไม่ได้ถูกวางลงสนามเทิร์นนี้, และ**ไม่มีโมเดลไหนเดินเกิน 3"** (ระยะแนวตั้งตอน take to the skies ไม่นับ) |
 | **Hover** | Take to the skies ไม่ลด 2" |
-| **[IGNORES COVER]** | เป้าไม่ได้ cover (รวมถึงจาก Stealth) |
+| **[IGNORES COVER]** | เป้าไม่ได้ cover (ยกเว้น cover ที่ได้จาก Stealth: Ignores Cover ไม่ลบ Stealth, MFM v1.7) |
 | **[INDIRECT FIRE]** | ใช้ Indirect shooting ได้ |
 | **Infiltrators** | ดู Reserves |
 | **[LANCE]** | +1 wound ถ้าชาร์จเทิร์นนี้ |
@@ -471,7 +471,7 @@ Battle Round (×5)
 | **[RAPID FIRE X]** | เป้าอยู่ภายในครึ่งระยะ → +X attack dice |
 | **Scouts X"** | ดู Reserves |
 | **Stealth** | ทุกโมเดลต้องมี: โดนยิงได้ cover เสมอ |
-| **Super-Heavy Walker** | Normal/Advance/Fall-back: เดินผ่านโมเดลได้ (ยกเว้น TITANIC) และผ่าน terrain ที่สูง ≤ 4"; เลือกให้เป็น MOBILE ได้ แต่ถ้าเลือกแล้วจบเดินทอย D6 ได้ 1 = battle-shocked |
+| **Super-Heavy Walker** | Normal/Advance/Fall-back: เดินผ่านโมเดลได้ (ยกเว้น TITANIC) และผ่าน terrain ที่สูง ≤ 4"; เลือกให้เป็น MOBILE ได้ แต่ถ้าเลือกแล้วจบเดินทอย D6 ได้ 1 = D3 mortal wounds (MFM v1.7) |
 | **[SUSTAINED HITS X]** | critical hit → +X hit |
 | **[TORRENT]** | hit อัตโนมัติ (ไม่มี crit, ใช้กับ Indirect/Precision ไม่ได้) |
 | **[TWIN-LINKED]** | re-roll wound ได้ |
