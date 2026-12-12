@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Datasheet: weapon keywords such as [IGNORES COVER] are darker (they were pale blue on the paper), and the M / T / Sv / W / Ld / OC boxes have a thin dark edge.
+- Datasheet: weapon keywords such as [IGNORES COVER] sit on their own line under the weapon name in a mid tone (they were pale blue on the paper), and the M / T / Sv / W / Ld / OC boxes have a thin dark edge.
 
 - Datasheet header is two colours again (faction colour with a black strip under the figures) on the printed-card look, with a colour gradient (no line pattern) as the header background.
 - The Tabletop tab opens on a Games history: one card per saved tabletop game (date, both players, faction, disposition, score, Victory / Defeat / Draw), a match in progress on top, Edit to delete, and a + to start a match.
