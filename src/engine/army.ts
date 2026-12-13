@@ -54,6 +54,10 @@ export function chapterRules<T extends { name: string }>(rules: T[], subfaction?
 /** "This model has a transport capacity of 12 Adeptus Astartes Infantry models. Each Jump Pack ... takes up the space of 2 models ... It cannot transport ..." */
 export function parseTransport(text?: string): TransportInfo | null {
   if (!text) return null;
+  // Manta: "capacity of all of the following: 200 ... Infantry or TACTICAL DRONE models; 4 Devilfish ...; 8 Battlesuit ...":
+  // only the first pool is counted (the vehicle and Battlesuit pools are left to the player; the full text is still shown)
+  const pools = /transport capacity of all of the following:\s*•\s*(\d+\s+[^•]*?\bmodels?\b)/i.exec(text);
+  if (pools) { const one = parseTransport(`This model has a transport capacity of ${pools[1]}.`); return one && { ...one, text }; }
   const words = (x: string) => x.split(/,\s*|\/|\s+or\s+|\s+and\s+/i).map((y) => y.replace(/\bmodels?\b/gi, '').replace(/[’]/g, "'").trim().toUpperCase()).filter(Boolean);
   const fromFollowing = /transport capacity of (\d+)\s*models?\s*from the following units?:\s*([^.]+)/i.exec(text);
   if (fromFollowing) {

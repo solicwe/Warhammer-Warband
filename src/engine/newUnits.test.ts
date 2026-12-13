@@ -1,11 +1,13 @@
 // Ares Gunship, Tiger Sharks and Damned Legionnaires (added 12 Dec 2026): their abilities run, not just print.
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
-import { createGame } from './game';
+import { chargeEligibility, createGame } from './game';
+import { RULES } from './config';
+import { stratCost } from './state';
 import { actsOfUnit, useAct } from '../rules-engine/activations';
 import { abilityStatus, unitFlags } from '../rules-engine/effects';
 
-import { splitRuleOf } from './army';
+import { parseTransport, splitRuleOf } from './army';
 import type { FactionData, GameState } from './types';
 
 const load = (id: string) => JSON.parse(fs.readFileSync(`public/data/factions/${id}.json`, 'utf8')) as FactionData;
@@ -22,7 +24,7 @@ function duel(f0: string, d0: string, m0: number, f1: string, d1: string, m1: nu
 }
 
 it('every ability of the new datasheets has a status the game reads', () => {
-  for (const [f, names] of [['AC', ['Ares Gunship']], ['TAU', ['Tiger Shark', 'AX-1-0 Tiger Shark']], ['SM', ['Damned Legionnaires']]] as const) {
+  for (const [f, names] of [['AC', ['Ares Gunship', 'Orion Assault Dropship']], ['TAU', ['Tiger Shark', 'AX-1-0 Tiger Shark', 'Manta']], ['SM', ['Damned Legionnaires']]] as const) {
     const fac = load(f);
     for (const n of names) {
       const ds = fac.datasheets.find((d) => d.name === n)!;
@@ -89,4 +91,37 @@ it('Infernus Firebombs: Ares Gunship ends the opponent Fight phase by stripping 
 it('Damned Legionnaires can be split into two squads of 5 (Combat Squads)', () => {
   const sheet = load('SM').datasheets.find((d) => d.name === 'Damned Legionnaires');
   expect(splitRuleOf(sheet)?.how).toBe('half');
+});
+
+it('Air Caste Colossus: a Stratagem that targets the Manta costs three times as much', () => {
+  const s = duel('TAU', 'Manta', 1, 'SM', 'Intercessor Squad', 5);
+  const manta = s.units.find((x) => x.owner === 0)!;
+  const other = s.units.find((x) => x.owner === 1)!;
+  const id = RULES.coreStratagems[0].id;
+  expect(stratCost(s, id, manta)).toBe(3 * stratCost(s, id, other));
+});
+
+it('Orion Assault Dropship: a Custodes unit that disembarked from it this turn can Advance and still charge', () => {
+  const l = { name: 't', factionId: 'AC', battleSize: 'incursion' as const, detachments: [], units: [{ uid: 'a', datasheet: 'Orion Assault Dropship', models: 1, pts: 690 }, { uid: 'b', datasheet: 'Custodian Guard Sodality', models: 3, pts: 150 }] };
+  const s = createGame({ lists: [l, list('SM', 'Intercessor Squad', 5)], factions: [load('AC'), load('SM')], names: ['A', 'B'], seed: 3 });
+  const ship = s.units.find((x) => x.owner === 0 && x.name.startsWith('Orion'))!;
+  const guard = s.units.find((x) => x.owner === 0 && x.name.startsWith('Custodian Guard'))!;
+  const foe = s.units.find((x) => x.owner === 1)!;
+  for (const u of [guard, foe]) u.status = 'board';
+  guard.models.forEach((m, i) => { m.x = 20 + i; m.y = 20; });
+  foe.models.forEach((m, i) => { m.x = 30 + i; m.y = 20; });
+  s.turn = 1; s.active = 0;
+  guard.move = 'advance';
+  expect(chargeEligibility(s, guard)).toBe('Advanced this turn');
+  guard.disembarkedFrom = ship.id; guard.disembarkedTurn = s.turn;
+  expect(chargeEligibility(s, guard)).toBeNull();
+  guard.disembarkedTurn = s.turn - 1;
+  expect(chargeEligibility(s, guard)).toBe('Advanced this turn');
+});
+
+it('Manta: its first transport pool (200 T’au Infantry or Tactical Drones) is read', () => {
+  const info = parseTransport(load('TAU').datasheets.find((d) => d.name === 'Manta')!.transport);
+  expect(info?.capacity).toBe(200);
+  expect((info?.kinds ?? []).join('|')).toMatch(/INFANTRY/);
+  expect((info?.kinds ?? []).join('|')).toMatch(/TACTICAL DRONE/);
 });

@@ -1455,5 +1455,10 @@
  "Transport Bay": {
   "status": "info",
   "note": "Carries 12 TACTICAL DRONES models; no datasheet in the game is a Tactical Drones unit, so nothing can embark"
+ },
+ "Air Caste Colossus": {
+  "code": true,
+  "status": "auto",
+  "note": "Each time you target this model with a Stratagem, you must spend three times that Stratagem’s stated CP cost to do so (stratCost)."
  }
 }
