@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Damage Lab, Detachment stratagems list: each stratagem shows what it does (its Effect text) under its name.
+
 - Whole app zoomed out one step on phones in portrait: the page is laid out 460 px wide and shrunk to fit (`index.html`), so every screen shows more at once; landscape and wide screens are unchanged and pinch zoom still works.
 - Tabletop and Damage Lab: the page slides in and its blocks rise one after another (off when the phone asks for reduced motion).
 - Damage Lab: Swap sides is a small round icon in the middle; "Detachment stratagems" opens a list where each attacker's stratagems are ticked one by one (the bot no longer plays them on its own); every attacker and the target show the buffs they have as the test starts ("Buffs: +1 Hit, Re-roll" or "No buffs").
