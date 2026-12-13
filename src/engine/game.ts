@@ -2019,7 +2019,7 @@ export function chargeEligibility(s: GameState, u: UnitState): string | null {
   if (u.noChargeTurn === s.turn) return 'Arrived closer to the enemy than normal (Meteoric Descent): cannot charge this turn';
   // Orion Assault Dropship: an Adeptus Custodes unit that disembarked from it this turn can Advance and still charge
   const droppedBy = u.disembarkedFrom && u.disembarkedTurn === s.turn ? s.units.find((x) => x.id === u.disembarkedFrom) : undefined;
-  const dropship = !!droppedBy && u.factionKeywords.includes('ADEPTUS CUSTODES') && droppedBy.abilities.some((a) => a.name === 'Assault Dropship');
+  const dropship = !!droppedBy && u.factionKeywords.includes('ADEPTUS CUSTODES') && droppedBy.abilities.some((a) => /advance move does not prevent that unit from being eligible to declare a charge/i.test(a.text));
   const canChargeAdv = isRiledUp(s, u) || canDo(s, u, 'chargeAfterAdvance') || dropship;
   if (u.move === 'advance' && !canChargeAdv) return 'Advanced this turn';
   if (!boardUnits(s, other(u.owner)).some((e) => !hasKw(e, 'AIRCRAFT') && unitDistance(u, e) <= RULES.charge.declareRange)) return `No enemy within ${RULES.charge.declareRange}"`;

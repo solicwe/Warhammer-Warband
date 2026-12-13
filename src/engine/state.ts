@@ -191,7 +191,7 @@ export const stratCost = (s: GameState, id: string, unit?: UnitState, cost?: num
   const def = RULES.coreStratagems.find((x) => x.id === id);
   let base = cost ?? def?.cp ?? 1;
   // Striding Colossus (Titans), Air Caste Colossus (Manta): "you must spend N times that Stratagem's stated CP cost"
-  const sc = unit?.abilities.find((a) => /spend (?:twice|two|three|four) times that stratagem/i.test(a.text));
+  const sc = unit?.abilities.find((a) => /spend (?:twice|(?:two|three|four) times) that stratagem/i.test(a.text));
   if (sc) {
     const mult = /four times/i.test(sc.text) ? 4 : /three times/i.test(sc.text) ? 3 : 2;
     base *= mult;
