@@ -6,6 +6,7 @@ import './rituals';
 import './thousandSons';
 import { deathstrikeShooting, officerDeath, sigilOfExigence } from './deathstrike';
 import { copyOrders, extraOrder, orderTo, isOfficer } from './orders';
+import { demolitionCharges } from './demolition';
 import { amOppMovementEnd, disembarkOne, shootFrom, shootWith } from './amTransports';
 import { addCombatMods, addPoolFinisher } from '../engine/combatMods';
 import { emit, addActionHandler, addChoiceHooks, addCondition, addDieRescue, addEffectSource, addModifier, addStratSpecial, addTargetFilter, on } from '../engine/events';
@@ -253,6 +254,7 @@ on('commandStart', (s) => cultInfiltration(s));
 on('unitDestroyed', (s, e) => cultAmbushUnitDestroyed(s, e.u));
 on('movementEnd', (s) => cultAmbushArrival(s));
 on('unitMoved', (s, e) => cultAmbushCheckEnemyMoved(s, e.u));
+on('unitMoved', (s, e) => demolitionCharges(s, e.u));
 addStratSpecial('regimental', (s, x) => regimentalReinforcements(s, x.u));
 addActionHandler((s, a, x) => { if (a.gc === 'parasitism' && x.target) psionicParasitism(s, x.u, x.target, (u, n) => applyMortalWounds(s, u, n, 'Psionic Parasitism'), (u, n) => heal(s, u, n)); });
 
