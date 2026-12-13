@@ -744,6 +744,17 @@ const SYNC_ONLY = new Set<ReactOn>(['deadlyDemise', 'deadlyDemiseSix', 'enemyFal
 
 export interface ReactOffer { st: StratagemData; rule: StratRule; units: UnitState[] }
 
+/** False when every effect of the card is for the other kind of attack (Stealth, shoot on death: ranged; fight on death: melee). */
+export function fitsAttack(rule: StratRule, kind: 'shoot' | 'fight' | 'overwatch'): boolean {
+  const effects = rule.effects ?? [];
+  if (!effects.length || rule.buffs?.length || rule.do?.length || rule.enemyEffects?.length || rule.special?.length || rule.choice?.length) return true;
+  const ranged = kind !== 'fight';
+  return effects.some((e) => {
+    const forKind = e.fightOnDeath ? 'melee' : (e.stealth || e.shootOnDeath || e.detection) ? 'ranged' : null;
+    return !forKind || (forKind === 'ranged') === ranged;
+  });
+}
+
 /** Detachment stratagems of `p` that react to this moment, with the units they could be used on. */
 export function reactionOffers(s: GameState, p: PlayerId, on: ReactOn, ctx: ReactCtx = {}): ReactOffer[] {
   const out: ReactOffer[] = [];
@@ -753,6 +764,8 @@ export function reactionOffers(s: GameState, p: PlayerId, on: ReactOn, ctx: Reac
     const asked = on === 'targeted' && !rule.react && /after an enemy unit has selected (its|their) targets/i.test(st.text ?? '')
       && (() => { const ph = planStratagem(st).phases; return ph === 'any' || !ph.length || ph.includes(s.phase); })();
     if (rule.react !== on && !asked) continue;
+    // a card that only helps against ranged attacks (Stealth) or only against melee (fight on death) is not asked for the other kind
+    if (on === 'targeted' && s.attack && !fitsAttack(rule, s.attack.kind)) continue;
     if (rule.killedKw && !(ctx.victimId && unitById(s, ctx.victimId).models.some((m) => rule.killedKw!.split('|').some((k) => m.keywords.includes(k))))) continue;
     if (rule.ctxModel && ctx.modelId) {
       const m = ctx.unitId ? unitById(s, ctx.unitId).models.find((x) => x.id === ctx.modelId) : undefined;

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Stratagem prompts when your unit is targeted: a Stealth card is asked only when you are shot at and a fight-on-death card only when you are attacked in melee, so the list is much shorter (`fitsAttack` in `stratagems.ts`).
 - Damage Lab, Detachment stratagems list: each stratagem shows what it does (its Effect text) under its name.
 
 - Whole app zoomed out one step on phones in portrait: the page is laid out 460 px wide and shrunk to fit (`index.html`), so every screen shows more at once; landscape and wide screens are unchanged and pinch zoom still works.
