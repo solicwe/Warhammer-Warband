@@ -8,6 +8,7 @@ import { actsOfUnit, useAct } from '../rules-engine/activations';
 import { abilityStatus, unitFlags } from '../rules-engine/effects';
 
 import { demolitionCharges } from '../factions/demolition';
+import { embarkCheck, transportLoads } from './army';
 import { BIG_BATTLESUITS, parseTransport, splitRuleOf, transportFit } from './army';
 import type { FactionData, GameState } from './types';
 
@@ -165,4 +166,15 @@ it('Cyclops Demolition Vehicle: COMPACT rides an Astra Militarum Transport as 7 
   expect(s.log.some((l) => /Demolition Charges: .*destroyed/.test(l.text))).toBe(true);
   expect(s.log.some((l) => /Deadly Demise/i.test(l.text))).toBe(false);
   expect(foe.models.filter((m) => !m.dead).reduce((n, m) => n + m.wounds, 0)).toBeLessThanOrEqual(before);
+});
+
+it('Manta in the army builder: a Devilfish may ride it and the load is shown per pool', () => {
+  const f = load('TAU');
+  const army = { name: 't', factionId: 'TAU', battleSize: 'incursion' as const, detachments: [], units: [
+    { uid: 'm', datasheet: 'Manta', models: 1, pts: 1 },
+    { uid: 'd', datasheet: 'Devilfish', models: 1, pts: 1, embarkIn: 'm' },
+  ] };
+  expect(embarkCheck(army, f, 'd', 'm').why).toBeNull();
+  const load1 = transportLoads(army, f).find((x) => x.uid === 'm')!;
+  expect(load1.pools?.map((p) => `${p.used}/${p.capacity}`)).toEqual(['0/200', '1/4', '0/8']);
 });

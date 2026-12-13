@@ -1627,7 +1627,7 @@ export function transportLoads(list: ArmyList, faction: FactionData) {
     }
     (info.pools ?? [info]).forEach((p, i) => { if (usedIn[i] > p.capacity) problems.push(`${t.datasheet}: not enough room (${usedIn[i]}/${p.capacity})`); });
     if (ts.keywords.includes('DEDICATED TRANSPORT') && !riders.length) problems.push(`${t.datasheet} (Dedicated Transport) is empty: it must start the battle with a unit embarked or it is destroyed — tap the transport's ⋮ → Embark`);
-    return [{ uid: t.uid, name: t.datasheet, capacity: info.capacity, used, riders: riders.map((r) => r.uid), problems }];
+    return [{ uid: t.uid, name: t.datasheet, capacity: info.capacity, used, riders: riders.map((r) => r.uid), pools: info.pools?.map((p, i) => ({ capacity: p.capacity, used: usedIn[i] })), problems }];
   });
 }
 
