@@ -16,6 +16,7 @@ import { TabletopScreen } from './TabletopScreen';
 import { TokenSprites } from './Tokens';
 import { TabBar, type Tab } from './TabBar';
 import { BattlesScreen } from './BattlesScreen';
+import { installSwipeClose } from './swipeClose';
 
 type Screen =
   | { kind: 'home' }
@@ -54,6 +55,7 @@ export default function App() {
 
   useEffect(() => { loadIndex().then(setIndex).catch(() => setErr('Could not load the faction list. Reload the page to try again.')); setSaved(loadSaved()); }, []);
   useEffect(() => saveArmies(armies), [armies]);
+  useEffect(() => installSwipeClose(), []);
   // a points update (Munitorum Field Manual) reaches the saved armies too: each one is repriced from its faction's data
   useEffect(() => {
     let live = true;

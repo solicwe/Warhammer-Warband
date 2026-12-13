@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sheets: every bottom sheet that shows a grab bar now closes when dragged down from the bar (before only the Mission sheets did), and a tap on the empty space outside closes them as before; the Primary Mission sheet at the start of a battle is compact enough to show both cards on one phone screen without scrolling.
+
 - Battle prompts: the buttons of a stratagem question (Decline / Use ...) wrap onto two lines instead of running out of the card when the unit's name is long (Crushing Impact: "Crush Damned Legionnaires (1)").
 
 - Army builder, unit panel: Wargear Options now sit above the long datasheet instead of below it, so the weapon choices (for example the Volkanite disintegrator of Einhyr Hearthguard) are found without scrolling past every rule.
