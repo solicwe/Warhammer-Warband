@@ -2868,14 +2868,17 @@ function unitSpace(t: TransportInfo, u: UnitState) {
   return Math.ceil(grots / 2) + ms.filter((m) => !/gretchin/i.test(m.name)).reduce((b, m) => b + modelSpace(t, u, m), 0);
 }
 
-export function transportSpaceUsed(s: GameState, t: UnitState) {
-  return s.units.filter((u) => u.embarkedIn === t.id && u.status === 'embarked').reduce((a, u) => a + unitSpace(t.transport!, u), 0);
+/** The pool (Manta: infantry, vehicles, Battlesuits) a unit rides in: that of its first model. */
+const poolOf = (t: TransportInfo, u: UnitState) => { const m = alive(u)[0]; return m ? transportFit(t, modelKws(u, m)).pool ?? 0 : 0; };
+
+export function transportSpaceUsed(s: GameState, t: UnitState, pool?: number) {
+  return s.units.filter((u) => u.embarkedIn === t.id && u.status === 'embarked' && (pool === undefined || poolOf(t.transport!, u) === pool)).reduce((a, u) => a + unitSpace(t.transport!, u), 0);
 }
 
 export function canEmbarkIn(s: GameState, u: UnitState, t: UnitState): string | null {
   const T = t.transport;
   if (!T || t.owner !== u.owner || t.id === u.id) return 'Not a transport';
-  if (hasKw(u, 'TRANSPORT')) return 'A TRANSPORT cannot embark';
+  if (hasKw(u, 'TRANSPORT') && !T.pools?.some((p) => p.allowTransport)) return 'A TRANSPORT cannot embark';
   // every model has to fit the transport's rules (what it carries, what it can't, "excluding …")
   const inquisitorsUsingBodyguardTransport = u.sources.length > 1
     ? new Set(u.abilities.filter((a) => a.name === 'Authority of the Inquisition' && a.sheet !== u.sources[0]).map((a) => a.sheet))
@@ -2889,7 +2892,10 @@ export function canEmbarkIn(s: GameState, u: UnitState, t: UnitState): string | 
   const sharesFaction = u.factionKeywords.some((k) => t.factionKeywords.includes(k));
   if (!sharesFaction && !sharedAlliance && !inquisitorsUsingBodyguardTransport.size && !u.abilities.some((a) => a.name === 'Authority of the Inquisition')) return 'Different faction';
   const need = unitSpace(T, u);
-  if (transportSpaceUsed(s, t) + need > T.capacity) return `Not enough room (${transportSpaceUsed(s, t)}+${need}/${T.capacity})`;
+  const pool = poolOf(T, u);
+  const capacity = (T.pools?.[pool] ?? T).capacity;
+  const used = transportSpaceUsed(s, t, T.pools ? pool : undefined);
+  if (used + need > capacity) return `Not enough room (${used}+${need}/${capacity})`;
   return null;
 }
 

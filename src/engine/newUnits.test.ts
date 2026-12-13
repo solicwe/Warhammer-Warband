@@ -1,13 +1,13 @@
 // Ares Gunship, Tiger Sharks and Damned Legionnaires (added 12 Dec 2026): their abilities run, not just print.
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
-import { chargeEligibility, createGame } from './game';
+import { canEmbarkIn, chargeEligibility, createGame, embarkUnit } from './game';
 import { RULES } from './config';
 import { stratCost } from './state';
 import { actsOfUnit, useAct } from '../rules-engine/activations';
 import { abilityStatus, unitFlags } from '../rules-engine/effects';
 
-import { parseTransport, splitRuleOf } from './army';
+import { BIG_BATTLESUITS, parseTransport, splitRuleOf, transportFit } from './army';
 import type { FactionData, GameState } from './types';
 
 const load = (id: string) => JSON.parse(fs.readFileSync(`public/data/factions/${id}.json`, 'utf8')) as FactionData;
@@ -119,9 +119,32 @@ it('Orion Assault Dropship: a Custodes unit that disembarked from it this turn c
   expect(chargeEligibility(s, guard)).toBe('Advanced this turn');
 });
 
-it('Manta: its first transport pool (200 T’au Infantry or Tactical Drones) is read', () => {
-  const info = parseTransport(load('TAU').datasheets.find((d) => d.name === 'Manta')!.transport);
-  expect(info?.capacity).toBe(200);
-  expect((info?.kinds ?? []).join('|')).toMatch(/INFANTRY/);
-  expect((info?.kinds ?? []).join('|')).toMatch(/TACTICAL DRONE/);
+it('Manta: three independent transport pools (200 Infantry / Tactical Drones, 4 vehicles, 8 Battlesuits of 9 Wounds or less)', () => {
+  const tau = load('TAU');
+  const info = parseTransport(tau.datasheets.find((d) => d.name === 'Manta')!.transport)!;
+  expect(info.pools?.map((p) => p.capacity)).toEqual([200, 4, 8]);
+  const kws = (n: string) => { const d = tau.datasheets.find((x) => x.name === n)!; return [...d.keywords, ...d.factionKeywords, d.name]; };
+  const fit = (n: string) => transportFit(info, kws(n));
+  expect(fit('Strike Team').pool).toBe(0);
+  expect(fit('Hammerhead Gunship').pool).toBe(1);
+  expect(fit('Sky Ray Gunship').pool).toBe(1);
+  expect(fit('Devilfish').pool).toBe(1);
+  expect(fit('Crisis Fireknife Battlesuits').pool).toBe(2);
+  expect(fit('Riptide Battlesuit').why).toBeTruthy();
+  expect(fit('Ghostkeel Battlesuit').why).toBeTruthy();
+  // the Battlesuit pool is "9 Wounds or less": the two excluded names are exactly the datasheets with more
+  const big = tau.datasheets.filter((d) => d.keywords.includes('BATTLESUIT') && d.models.some((m) => m.W > 9)).map((d) => d.name.toUpperCase()).sort();
+  expect(big).toEqual([...BIG_BATTLESUITS].sort());
+});
+
+it('Manta: a full vehicle pool does not block infantry, and a fifth vehicle does not fit', () => {
+  const units = [{ uid: 'm', datasheet: 'Manta', models: 1, pts: 2100 }, ...[1, 2, 3, 4, 5].map((i) => ({ uid: `h${i}`, datasheet: 'Hammerhead Gunship', models: 1, pts: 150 })), { uid: 's', datasheet: 'Strike Team', models: 10, pts: 70 }];
+  const s = createGame({ lists: [{ name: 't', factionId: 'TAU', battleSize: 'onslaught' as const, detachments: [], units }, list('SM', 'Intercessor Squad', 5)], factions: [load('TAU'), load('SM')], names: ['A', 'B'], seed: 2 });
+  const manta = s.units.find((u) => u.owner === 0 && u.name === 'Manta')!;
+  const rider = (n: string) => s.units.find((u) => u.owner === 0 && u.name.startsWith(n))!;
+  const hammers = s.units.filter((u) => u.owner === 0 && u.name.startsWith('Hammerhead'));
+  for (const u of [manta, ...hammers, rider('Strike Team')]) u.status = 'board';
+  for (const h of hammers.slice(0, 4)) { expect(canEmbarkIn(s, h, manta)).toBeNull(); embarkUnit(s, h, manta, true); expect(h.status).toBe('embarked'); }
+  expect(canEmbarkIn(s, hammers[4], manta)).toMatch(/Not enough room \(4\+1\/4\)/);
+  expect(canEmbarkIn(s, rider('Strike Team'), manta)).toBeNull();
 });
