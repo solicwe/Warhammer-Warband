@@ -4029,8 +4029,9 @@
   ]
  },
  "Demolition Charges": {
-  "status": "manual",
-  "note": "Not automated: the player detonates it within 3\" of an enemy unit and rolls the damage"
+  "code": true,
+  "status": "auto",
+  "note": "Automatic at the end of any move (src/factions/demolition.ts): the Cyclops picks the enemy unit with most Wounds within 3\", is destroyed without Deadly Demise, and rolls the mortal wounds"
  },
  "Unstable Payload": {
   "effects": [
@@ -4040,7 +4041,8 @@
   ]
  },
  "COMPACT": {
-  "status": "manual",
-  "note": "Not automated: embarking it in an Astra Militarum Transport as 7 Infantry models"
+  "code": true,
+  "status": "auto",
+  "note": "Rides an Astra Militarum Transport as an Infantry model taking 7 places (transportFit)"
  }
 }

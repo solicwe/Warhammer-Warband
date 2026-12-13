@@ -158,6 +158,11 @@ export function transportFit(t: TransportInfo, kws: string[]): { why: string | n
     }
     return { why: first?.why ?? 'Cannot embark', space: 0 };
   }
+  // COMPACT (Cyclops Demolition Vehicle): rides an Astra Militarum Transport as an Infantry model taking the space of 7
+  if (kws.some((k) => normKw(k) === normKw('CYCLOPS DEMOLITION VEHICLE')) && /astra militarum/i.test(t.text)) {
+    const f = transportFit(t, ['INFANTRY', 'ASTRA MILITARUM']);
+    return f.why ? f : { why: null, space: 7 };
+  }
   if (!t.allowTransport && kws.some((k) => normKw(k) === 'TRANSPORT')) return { why: 'A TRANSPORT cannot embark', space: 0 };
   const isHeavy = kws.some((k) => ['VEHICLE', 'MONSTER', 'WALKER', 'AIRCRAFT', 'FORTIFICATION', 'TITANIC'].includes(normKw(k)));
   if (isHeavy) {

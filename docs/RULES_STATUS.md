@@ -24,14 +24,14 @@ That a rule runs does not prove its numbers match the card: see "Accuracy" below
 | Adeptus Mechanicus (AdM) | 90 / 3 / 5 | 51 / 0 / 0 |
 | Adeptus Titanicus (TL) | 5 / 2 / 0 | 0 / 0 / 0 |
 | Aeldari (AE) | 156 / 20 / 6 | 78 / 0 / 0 |
-| Astra Militarum (AM) | 117 / 30 / 12 | 57 / 0 / 0 |
+| Astra Militarum (AM) | 117 / 32 / 10 | 57 / 0 / 0 |
 | Chaos Daemons (CD) | 121 / 14 / 7 | 46 / 0 / 0 |
 | Chaos Knights (QT) | 71 / 3 / 1 | 39 / 0 / 0 |
 | Chaos Space Marines (CSM) | 160 / 11 / 3 | 93 / 0 / 0 |
 | Death Guard (DG) | 85 / 10 / 3 | 45 / 0 / 0 |
 | Drukhari (DRU) | 112 / 23 / 4 | 45 / 0 / 0 |
 | Emperor’s Children (EC) | 75 / 4 / 0 | 51 / 0 / 0 |
-| Genestealer Cults (GC) | 194 / 80 / 18 | 45 / 0 / 0 |
+| Genestealer Cults (GC) | 194 / 82 / 16 | 45 / 0 / 0 |
 | Grey Knights (GK) | 62 / 20 / 0 | 45 / 0 / 0 |
 | Imperial Agents (AoI) | 83 / 6 / 4 | 30 / 0 / 0 |
 | Imperial Knights (QI) | 72 / 3 / 1 | 39 / 0 / 0 |
@@ -44,7 +44,7 @@ That a rule runs does not prove its numbers match the card: see "Accuracy" below
 | Tyranids (TYR) | 94 / 20 / 2 | 51 / 0 / 0 |
 | Unbound Adversaries (UA) | 0 / 0 / 0 | 0 / 0 / 0 |
 | World Eaters (WE) | 69 / 14 / 0 | 39 / 0 / 0 |
-| **All** | 2582 / 399 / 98 | 1202 / 0 / 0 |
+| **All** | 2582 / 403 / 94 | 1202 / 0 / 0 |
 <!-- status:end -->
 
 ## Known bugs (engine work needed)

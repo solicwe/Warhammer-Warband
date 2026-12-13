@@ -7,6 +7,7 @@ import { stratCost } from './state';
 import { actsOfUnit, useAct } from '../rules-engine/activations';
 import { abilityStatus, unitFlags } from '../rules-engine/effects';
 
+import { demolitionCharges } from '../factions/demolition';
 import { BIG_BATTLESUITS, parseTransport, splitRuleOf, transportFit } from './army';
 import type { FactionData, GameState } from './types';
 
@@ -147,4 +148,21 @@ it('Manta: a full vehicle pool does not block infantry, and a fifth vehicle does
   for (const h of hammers.slice(0, 4)) { expect(canEmbarkIn(s, h, manta)).toBeNull(); embarkUnit(s, h, manta, true); expect(h.status).toBe('embarked'); }
   expect(canEmbarkIn(s, hammers[4], manta)).toMatch(/Not enough room \(4\+1\/4\)/);
   expect(canEmbarkIn(s, rider('Strike Team'), manta)).toBeNull();
+});
+
+it('Cyclops Demolition Vehicle: COMPACT rides an Astra Militarum Transport as 7 places; Demolition Charges destroys it next to an enemy', () => {
+  const am = load('AM');
+  const chimera = parseTransport(am.datasheets.find((d) => d.name === 'Chimera')!.transport)!;
+  const cy = am.datasheets.find((d) => d.name === 'Cyclops Demolition Vehicle')!;
+  expect(transportFit(chimera, [...cy.keywords, ...cy.factionKeywords, cy.name])).toEqual({ why: null, space: 7 });
+  const s = duel('AM', 'Cyclops Demolition Vehicle', 1, 'SM', 'Intercessor Squad', 5);
+  const c = s.units.find((x) => x.owner === 0)!;
+  const foe = s.units.find((x) => x.owner === 1)!;
+  foe.models.forEach((m, i) => { m.x = 23 + i * 0.1; m.y = 20; });
+  const before = foe.models.filter((m) => !m.dead).reduce((n, m) => n + m.wounds, 0);
+  demolitionCharges(s, foe);
+  expect(c.models.every((m) => m.dead)).toBe(true);
+  expect(s.log.some((l) => /Demolition Charges: .*destroyed/.test(l.text))).toBe(true);
+  expect(s.log.some((l) => /Deadly Demise/i.test(l.text))).toBe(false);
+  expect(foe.models.filter((m) => !m.dead).reduce((n, m) => n + m.wounds, 0)).toBeLessThanOrEqual(before);
 });
