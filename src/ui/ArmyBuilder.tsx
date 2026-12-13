@@ -1118,7 +1118,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
                       <span className="ab-name">{d.name}</span>
                       <span className={`ab-pts ${overPts && pointsOptions(d).length === 1 ? 'over' : ''}`}>
                         {/* with several sizes only the size that does not fit is red (owner, 7 Dec 2026) */}
-                        {pointsOptions(d).length === 1 ? `${pointsOptions(d)[0].pts} pts` : <>{pointsOptions(d).map((o, k) => <Fragment key={o.models}>{k > 0 && ', '}<span className={pts + o.pts > size.points ? 'ab-size-over' : undefined}>{o.models} models {o.pts}</span></Fragment>)} pts</>}
+                        {pointsOptions(d).length === 1 ? `${pointsOptions(d)[0].models > 1 ? `${pointsOptions(d)[0].models} models ` : ''}${pointsOptions(d)[0].pts} pts` : <>{pointsOptions(d).map((o, k) => <Fragment key={o.models}>{k > 0 && ', '}<span className={pts + o.pts > size.points ? 'ab-size-over' : undefined}>{o.models} models {o.pts}</span></Fragment>)} pts</>}
                         {overPts && <span className="ab-over-tag">over your points</span>}
                       </span>
                       {count > 0 && <span className="ab-have">x{count} already in the roster</span>}
@@ -1441,7 +1441,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
               const over = pts + o.pts + tax > size.points;
               return (
                 <button key={o.models} type="button" className={`ab-pop-size ${over ? 'over' : ''}`} disabled={!!fit && !fit.ok} aria-label={`Add ${d.name}, ${o.models} models, ${o.pts} points${over ? `, ${pts + o.pts - size.points} over` : ''}`} onClick={() => onNew(o.models)}>
-                  <span className={`ab-pop-pts ${over ? 'over' : ''}`}>{o.pts + tax}</span><span className="muted">{pointsOptions(d).length > 1 ? ` (${o.models})` : ' pts'}</span>
+                  <span className={`ab-pop-pts ${over ? 'over' : ''}`}>{o.pts + tax}</span><span className="muted">{pointsOptions(d).length > 1 ? ` (${o.models})` : o.models > 1 ? ` pts, ${o.models} models` : ' pts'}</span>
                   <span className={`ab-pop-plus ${over ? 'over' : ''}`}>+</span>
                 </button>
               );
