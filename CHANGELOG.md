@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fiery Vengeance (Avenger Strike Fighter) now runs by itself and shows the green tick: when a FLY unit destroys an Astra Militarum unit within 6" of an Avenger in the opponent's Shooting phase, one Avenger shoots that attacker once per turn. The only ability still marked Manual is the Aegis Defence Line deployment, which is a setup choice for the player.
+
 - Roster rows show how many models a unit has ("5 models") at the start of the grey line under the name; a split unit shows each half's count.
 
 - Army builder: a Devilfish, Sky Ray or Hammerhead can now be chosen to ride a Manta (the engine already allowed it), and a transport with several pools shows each pool's load (for the Manta: infantry, vehicles, Battlesuits) instead of one number.
