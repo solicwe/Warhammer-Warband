@@ -1186,21 +1186,9 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
     return (
       <div className="ab-inline" key={`panel-${u.uid}`}>
         <div className="ab-inline-body">
-          {/* the loadout first: under the long datasheet it was never found (owner, 13 Dec 2026) */}
-          {sheet && Boolean((sheet.wargearOptions?.length ?? 0) > 0 || addonLines(sheet).length > 0 || loadoutLines(sheet).length > 0) && (
-            <div className="ab-collapsible-section field">
-              <button type="button" className="ab-section-toggle" onClick={() => toggleSection('wargear')}>
-                <span className="ab-toggle-in">
-                  <Icon name={isWargearOpen ? "down" : "next"} size={16} />
-                  <Icon name="wargear" size={15} />
-                  <b>Wargear Options</b>
-                  {u.wargearPts ? <span className="ab-badge-selected">+{u.wargearPts} pts</span> : null}
-                </span>
-              </button>
-              {isWargearOpen && <WargearEditor sheet={sheet} u={u} onChange={(patch) => setUnit(u.uid, patch)} />}
-            </div>
+          {sheet && ((sheet.wargearOptions?.length ?? 0) > 0) && (
+            <button type="button" className="linkish ab-wg-jump" onClick={() => document.getElementById(`wg-${u.uid}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Icon name="wargear" size={14} /> Wargear options</button>
           )}
-
           <div className="ab-collapsible-section">
             <button type="button" className="ab-section-toggle" onClick={() => toggleSection('sheet')}>
               <span className="ab-toggle-in">
@@ -1290,6 +1278,20 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
                   return <button key={k} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={() => setUnit(u.uid, { mark: k === 'CHAOS UNDIVIDED' ? undefined : k })}>{on && <Icon name="check" size={16} />}{k.charAt(0) + k.slice(1).toLowerCase()}</button>;
                 })}
               </div>
+            </div>
+          )}
+
+          {sheet && Boolean((sheet.wargearOptions?.length ?? 0) > 0 || addonLines(sheet).length > 0 || loadoutLines(sheet).length > 0) && (
+            <div className="ab-collapsible-section field" id={`wg-${u.uid}`}>
+              <button type="button" className="ab-section-toggle" onClick={() => toggleSection('wargear')}>
+                <span className="ab-toggle-in">
+                  <Icon name={isWargearOpen ? "down" : "next"} size={16} />
+                  <Icon name="wargear" size={15} />
+                  <b>Wargear Options</b>
+                  {u.wargearPts ? <span className="ab-badge-selected">+{u.wargearPts} pts</span> : null}
+                </span>
+              </button>
+              {isWargearOpen && <WargearEditor sheet={sheet} u={u} onChange={(patch) => setUnit(u.uid, patch)} />}
             </div>
           )}
 

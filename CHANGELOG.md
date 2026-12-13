@@ -12,7 +12,7 @@
 
 - Battle prompts: the buttons of a stratagem question (Decline / Use ...) wrap onto two lines instead of running out of the card when the unit's name is long (Crushing Impact: "Crush Damned Legionnaires (1)").
 
-- Army builder, unit panel: Wargear Options now sit above the long datasheet instead of below it, so the weapon choices (for example the Volkanite disintegrator of Einhyr Hearthguard) are found without scrolling past every rule.
+- Army builder, unit panel: the datasheet stays on top (a long option list, for example Nemesis Claw, pushed it to the bottom when Wargear Options were above it); a "Wargear options" link at the top of the panel scrolls to the weapon choices (for example the Volkanite disintegrator of Einhyr Hearthguard).
 
 - Add list: a unit with only one size now says how many models it has ("5 models 100 pts") like the units with several sizes do.
 
