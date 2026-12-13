@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Army builder: a unit set to split (Combat Squads and the like) shows a "Split in two" badge next to its name in the roster, so you no longer open the unit to see it (the old grey words were cut off after the wargear on a phone).
+
 - Datasheet: weapon keywords such as [IGNORES COVER] sit on their own line under the weapon name in a mid tone (they were pale blue on the paper), and the M / T / Sv / W / Ld / OC boxes have a thin dark edge.
 
 - Datasheet header is two colours again (faction colour with a black strip under the figures) on the printed-card look, with a colour gradient (no line pattern) as the header background.

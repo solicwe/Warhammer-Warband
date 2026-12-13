@@ -673,7 +673,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
     const load = faction ? transportLoads(list, faction).find((t) => t.uid === u.uid) : undefined;
     const carried = load?.riders.map((r) => list.units.find((x) => x.uid === r)?.datasheet).filter(Boolean) ?? [];
     const line = [
-      u.warlord && 'Warlord', leads && !inGroup && `${supportIn(list, sheet) ? 'Support for' : 'Leading'} ${leads.datasheet}`, leads && inGroup && (supportIn(list, sheet) ? 'Support' : 'Leader'), u.split && 'Split in two',
+      u.warlord && 'Warlord', leads && !inGroup && `${supportIn(list, sheet) ? 'Support for' : 'Leading'} ${leads.datasheet}`, leads && inGroup && (supportIn(list, sheet) ? 'Support' : 'Leader'),
       rides && (inGroup ? 'Embarked' : `Starts embarked in ${rides.datasheet}`),
       load && (carried.length ? `Carrying ${carried.join(', ')} (${load.used}/${load.capacity})` : `Empty (0/${load.capacity})`),
       groupReserve === 'deepstrike' && 'Deep Strike',
@@ -694,6 +694,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
               {isAircraft && <span className="ab-badge-aircraft">Aircraft</span>}
               {groupReserve === 'deepstrike' && <span className="ab-badge-res">Deep Strike</span>}
               {groupReserve === 'reserves' && <span className="ab-badge-res">Reserves</span>}
+              {u.split && <span className="ab-badge-res">Split in two</span>}
             </span>
             <span className="ab-pts">
               {ptsOf(u)} pts{taxes.get(u.uid) ? <span className="tiny muted"> (duplicate +{taxes.get(u.uid)})</span> : null}
