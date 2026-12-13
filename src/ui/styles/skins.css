@@ -1119,3 +1119,16 @@
 /* Chosen faction, chapter or detachment: a tinted fill, not only a thin outline (owner, 12 Dec 2026) */
 :root[data-skin] .ab-fcard.on { background: var(--accent-soft); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 :root[data-skin] .dtp-item.on .dtp-item-row { background: var(--accent-soft); }
+
+/* The Primary Mission sheet at the start of a battle: both cards in one screen without scrolling (owner, 13 Dec 2026) */
+:root[data-skin] .ro-card.sec-draw.prim-draw { gap: 6px; padding: 16px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
+:root[data-skin] .prim-draw .ro-title { font-size: 17px; }
+:root[data-skin] .prim-draw .sec-hand { gap: 6px; }
+:root[data-skin] .prim-draw .sec-card .sec-front, :root[data-skin] .prim-draw .sec-card.up .sec-front { gap: 3px; padding: 8px 10px; }
+:root[data-skin] .prim-draw .sec-name { font-size: 15px; }
+:root[data-skin] .prim-draw .prim-who { font-size: 12px; }
+:root[data-skin] .prim-draw .disp-chip { font-size: 11.5px; padding: 2px 8px; min-height: 0 !important; height: auto; line-height: 1.3; align-self: flex-start; }
+:root[data-skin] .prim-draw .sec-text { font-size: 12px; line-height: 1.28; }
+:root[data-skin] .prim-draw .sec-when { font-size: 11px; line-height: 1.2; }
+:root[data-skin] .prim-draw .prim-rule, :root[data-skin] .prim-draw .prim-hand .prim-rule { padding-top: 4px; }
+:root[data-skin] .prim-draw .ro-hint { font-size: 11.5px; }
