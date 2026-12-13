@@ -190,7 +190,8 @@ export const setStratHooks = (discount: DiscountHook, spent: SpentHook, repeat?:
 export const stratCost = (s: GameState, id: string, unit?: UnitState, cost?: number) => {
   const def = RULES.coreStratagems.find((x) => x.id === id);
   let base = cost ?? def?.cp ?? 1;
-  const sc = unit?.abilities.find((a) => a.name === 'Striding Colossus');
+  // Striding Colossus (Titans), Air Caste Colossus (Manta): "you must spend N times that Stratagem's stated CP cost"
+  const sc = unit?.abilities.find((a) => /spend (?:twice|two|three|four) times that stratagem/i.test(a.text));
   if (sc) {
     const mult = /four times/i.test(sc.text) ? 4 : /three times/i.test(sc.text) ? 3 : 2;
     base *= mult;

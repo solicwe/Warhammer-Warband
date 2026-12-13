@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Orion Assault Dropship and Manta get their photos and run: Assault Dropship (a Custodes unit that disembarked from it can Advance and still charge) and Air Caste Colossus (a Stratagem on the Manta costs three times, the same path as the Titans' Striding Colossus) are automated; the Manta's first transport pool (200 T'au Infantry or Tactical Drones) is read. Its vehicle and Battlesuit pools are not counted.
+
 - Roster: the halves of a split unit are numbered 1, 2, 3 ... through the list (not A and B); the second shows "in 1" for the points. Damage Lab: the second half of a split unit ("... (2)") now shows the unit's picture instead of a skull.
 
 - Army builder: a unit set to split (Combat Squads and the like) shows in the roster as the two units it becomes (Squad A and Squad B, each with a Split badge, the points on A), so you no longer open the unit to see it. Detachment picker: only the chosen row is tinted, the rules under it stay neutral (the whole open card was pale blue next to grey controls).

@@ -3,6 +3,7 @@
   "units": {
     "AC": {
       "Ares Gunship": "units/AC/ares-gunship.webp",
+      "Orion Assault Dropship": "units/AC/orion-assault-dropship.webp",
       "Allarus Custodians": "units/AC/allarus-custodians-57367458.jpg",
       "Anathema Psykana Rhino": "units/AC/anathema-psykana-rhino-b0ca7a16.jpg",
       "Aquilon Terminators with Solarite Power Gauntlets": "units/AC/aquilon-terminators-with-solarite-power-gauntlets-4249a08d.jpg",
@@ -471,6 +472,7 @@
     },
     "TAU": {
       "AX-1-0 Tiger Shark": "units/TAU/ax-1-0-tiger-shark.webp",
+      "Manta": "units/TAU/manta.webp",
       "Tiger Shark": "units/TAU/tiger-shark.webp",
       "Breacher Team": "units/TAU/breacher-team-42303bce.jpg",
       "Broadside Battlesuits": "units/TAU/broadside-battlesuits-00d3118a.jpg",

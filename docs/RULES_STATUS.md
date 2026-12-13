@@ -20,7 +20,7 @@ That a rule runs does not prove its numbers match the card: see "Accuracy" below
 | Faction | Unit abilities: data / code / text only | Stratagems: auto / partial / manual |
 |---|---|---|
 | Adepta Sororitas (AS) | 71 / 20 / 3 | 36 / 0 / 0 |
-| Adeptus Custodes (AC) | 66 / 3 / 1 | 41 / 0 / 0 |
+| Adeptus Custodes (AC) | 66 / 4 / 0 | 41 / 0 / 0 |
 | Adeptus Mechanicus (AdM) | 90 / 3 / 5 | 51 / 0 / 0 |
 | Adeptus Titanicus (TL) | 5 / 2 / 0 | 0 / 0 / 0 |
 | Aeldari (AE) | 156 / 20 / 6 | 78 / 0 / 0 |
@@ -39,12 +39,12 @@ That a rule runs does not prove its numbers match the card: see "Accuracy" below
 | Necrons (NEC) | 123 / 14 / 8 | 63 / 0 / 0 |
 | Orks (ORK) | 127 / 13 / 0 | 40 / 0 / 0 |
 | Space Marines (SM) | 398 / 35 / 11 | 141 / 0 / 0 |
-| T’au Empire (TAU) | 85 / 17 / 9 | 31 / 0 / 0 |
+| T’au Empire (TAU) | 85 / 18 / 9 | 31 / 0 / 0 |
 | Thousand Sons (TS) | 73 / 22 / 1 | 45 / 0 / 0 |
 | Tyranids (TYR) | 94 / 20 / 2 | 51 / 0 / 0 |
 | Unbound Adversaries (UA) | 0 / 0 / 0 | 0 / 0 / 0 |
 | World Eaters (WE) | 69 / 14 / 0 | 39 / 0 / 0 |
-| **All** | 2582 / 397 / 99 | 1202 / 0 / 0 |
+| **All** | 2582 / 399 / 98 | 1202 / 0 / 0 |
 <!-- status:end -->
 
 ## Known bugs (engine work needed)
