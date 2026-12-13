@@ -362,3 +362,5 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   sheet at z 50); the Detachments sheet has only Detachments (`.dtp-group` cards; the name opens, the circle picks). The
   Armies rows swipe left to show Duplicate / Delete (`Home.tsx`; a click within 400 ms of a swipe is ignored). Check a
   swipe with CDP `Input.dispatchTouchEvent`, not a mouse drag.
+- Phone zoom-out (owner, 13 Dec 2026, "zoom out, smaller text, see more"): `index.html` sets the viewport to `width=460` in portrait on screens under 460 px (no `initial-scale`: on iOS `initial-scale=1` with a wider width makes the page scroll sideways). `innerWidth` is then 461 and the page scale 0.85 (Playwright iPhone 13). A 390 px layout check now sees a 460 px layout; the 420 px media rules no longer apply on phones. Touch targets are 85% of their CSS size: the owner chose this.
+- Sheets close by swiping the grab bar (`swipeClose.ts`, one listener in `App.tsx`): any `.tray` without its own `tray-swipe-zone`, `.ab-pop-sheet` and `.tt2-sheet`; it clicks the sheet's backdrop, so the backdrop's own onClick decides what closing does.

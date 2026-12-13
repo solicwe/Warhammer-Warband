@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Whole app zoomed out one step on phones in portrait: the page is laid out 460 px wide and shrunk to fit (`index.html`), so every screen shows more at once; landscape and wide screens are unchanged and pinch zoom still works.
+- Tabletop and Damage Lab: the page slides in and its blocks rise one after another (off when the phone asks for reduced motion).
+- Damage Lab: Swap sides is a small round icon in the middle; "Detachment stratagems" opens a list where each attacker's stratagems are ticked one by one (the bot no longer plays them on its own); every attacker and the target show the buffs they have as the test starts ("Buffs: +1 Hit, Re-roll" or "No buffs").
+
 - Sheets: every bottom sheet that shows a grab bar now closes when dragged down from the bar (before only the Mission sheets did), and a tap on the empty space outside closes them as before; the Primary Mission sheet at the start of a battle is compact enough to show both cards on one phone screen without scrolling.
 
 - Battle prompts: the buttons of a stratagem question (Decline / Use ...) wrap onto two lines instead of running out of the card when the unit's name is long (Crushing Impact: "Crush Damned Legionnaires (1)").
