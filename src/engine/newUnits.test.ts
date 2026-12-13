@@ -7,6 +7,7 @@ import { stratCost } from './state';
 import { actsOfUnit, useAct } from '../rules-engine/activations';
 import { abilityStatus, unitFlags } from '../rules-engine/effects';
 
+import { fieryVengeance } from '../factions/fieryVengeance';
 import { demolitionCharges } from '../factions/demolition';
 import { embarkCheck, transportLoads } from './army';
 import { BIG_BATTLESUITS, parseTransport, splitRuleOf, transportFit } from './army';
@@ -177,4 +178,27 @@ it('Manta in the army builder: a Devilfish may ride it and the load is shown per
   expect(embarkCheck(army, f, 'd', 'm').why).toBeNull();
   const load1 = transportLoads(army, f).find((x) => x.uid === 'm')!;
   expect(load1.pools?.map((p) => `${p.used}/${p.capacity}`)).toEqual(['0/200', '1/4', '0/8']);
+});
+
+it('Fiery Vengeance: an Avenger shoots the FLY unit that wiped out an Astra Militarum unit next to it, once per turn', () => {
+  const am = load('AM'), sm = load('SM');
+  const army1 = { ...list('AM', 'Avenger Strike Fighter', 1), units: [
+    { uid: 'a', datasheet: 'Avenger Strike Fighter', models: 1, pts: 100 },
+    { uid: 'b', datasheet: 'Cadian Heavy Weapons Squad', models: 3, pts: 50 },
+  ] };
+  const s = createGame({ lists: [list('SM', 'Assault Intercessors With Jump Packs', 5), army1], factions: [sm, am], names: ['A', 'B'], seed: 3 });
+  s.phase = 'shooting'; s.active = 0; s.terrain = [];
+  const [att] = s.units.filter((u) => u.owner === 0);
+  const [av, hw] = ['Avenger Strike Fighter', 'Cadian Heavy Weapons Squad'].map((n) => s.units.find((u) => u.name.toLowerCase().startsWith(n.toLowerCase()))!);
+  for (const u of [att, av, hw]) u.status = 'board';
+  att.models.forEach((m, i) => { m.x = 20 + i * 0.1; m.y = 20; });
+  av.models.forEach((m) => { m.x = 28; m.y = 20; });
+  hw.models.forEach((m, i) => { m.x = 27 + i * 0.1; m.y = 22; m.dead = true; });
+  const before = att.models.filter((m) => !m.dead).reduce((n, m) => n + m.wounds, 0);
+  fieryVengeance(s, att, hw);
+  expect(s.log.some((l) => /Fiery Vengeance: .* shoots/.test(l.text))).toBe(true);
+  const n = s.log.length;
+  fieryVengeance(s, att, hw);
+  expect(s.log.length).toBe(n);
+  expect(att.models.filter((m) => !m.dead).reduce((x, m) => x + m.wounds, 0)).toBeLessThanOrEqual(before);
 });

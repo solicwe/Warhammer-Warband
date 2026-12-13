@@ -2259,7 +2259,8 @@
   "note": "Rides an Astra Militarum Transport as an Infantry model taking 7 places (transportFit)"
  },
  "Fiery Vengeance": {
-  "status": "manual",
-  "note": "Not automated: the player resolves the shot back at the flying attacker"
+  "code": true,
+  "status": "auto",
+  "note": "Once per turn a friendly Avenger shoots the FLY unit that destroyed an Astra Militarum unit within 6\" (fieryVengeance)"
  }
 }

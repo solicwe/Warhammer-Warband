@@ -24,7 +24,7 @@ That a rule runs does not prove its numbers match the card: see "Accuracy" below
 | Adeptus Mechanicus (AdM) | 90 / 3 / 5 | 51 / 0 / 0 |
 | Adeptus Titanicus (TL) | 5 / 2 / 0 | 0 / 0 / 0 |
 | Aeldari (AE) | 156 / 20 / 6 | 78 / 0 / 0 |
-| Astra Militarum (AM) | 117 / 32 / 10 | 57 / 0 / 0 |
+| Astra Militarum (AM) | 117 / 33 / 9 | 57 / 0 / 0 |
 | Chaos Daemons (CD) | 121 / 14 / 7 | 46 / 0 / 0 |
 | Chaos Knights (QT) | 71 / 3 / 1 | 39 / 0 / 0 |
 | Chaos Space Marines (CSM) | 160 / 11 / 3 | 93 / 0 / 0 |
@@ -44,7 +44,7 @@ That a rule runs does not prove its numbers match the card: see "Accuracy" below
 | Tyranids (TYR) | 94 / 20 / 2 | 51 / 0 / 0 |
 | Unbound Adversaries (UA) | 0 / 0 / 0 | 0 / 0 / 0 |
 | World Eaters (WE) | 69 / 14 / 0 | 39 / 0 / 0 |
-| **All** | 2582 / 403 / 94 | 1202 / 0 / 0 |
+| **All** | 2582 / 404 / 93 | 1202 / 0 / 0 |
 <!-- status:end -->
 
 ## Known bugs (engine work needed)

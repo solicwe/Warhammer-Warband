@@ -7,6 +7,7 @@ import './thousandSons';
 import { deathstrikeShooting, officerDeath, sigilOfExigence } from './deathstrike';
 import { copyOrders, extraOrder, orderTo, isOfficer } from './orders';
 import { demolitionCharges } from './demolition';
+import { fieryVengeance } from './fieryVengeance';
 import { amOppMovementEnd, disembarkOne, shootFrom, shootWith } from './amTransports';
 import { addCombatMods, addPoolFinisher } from '../engine/combatMods';
 import { emit, addActionHandler, addChoiceHooks, addCondition, addDieRescue, addEffectSource, addModifier, addStratSpecial, addTargetFilter, on } from '../engine/events';
@@ -118,6 +119,7 @@ addStratSpecial('maleficSurge', (s, x) => maleficSurge(s, x.u));
 addChoiceHooks({ picked: (s, p, rule, ids, randomly) => choicePicked(s, p, rule, ids, randomly) });
 addActionHandler((s, a, x) => { if (a.order) extraOrder(s, x.u, a.order); if (a.copyOrders) copyOrders(s, x.u, a.copyOrders); if (a.shootWith) shootWith(s, x.u, a.shootWith, 'Servo-sentry'); });
 on('movementEnd', (s, e) => amOppMovementEnd(s, other(e.p)));
+on('attackDone', (s, e) => fieryVengeance(s, e.A, e.T));
 // Mechanised Spearhead: a REGIMENT unit getting out of a transport near this Commissar gets an Order at once
 on('disembarked', (s, { u, t }) => {
   if (s.phase !== 'movement' || u.owner !== s.active || !u.keywords.includes('REGIMENT')) return;
