@@ -687,7 +687,9 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
     // splits the same way); both open the same unit, and the points are shown on the first
     // numbered 1, 2, 3 ... through the whole list (a pair takes two numbers), not A / B, which read as two armies
     const halves = list.units.slice(0, list.units.findIndex((x) => x.uid === u.uid)).filter((x) => x.datasheet === u.datasheet && x.split && x.models >= 2).length * 2;
-    const mk = (part?: 'A' | 'B') => (
+    const mk = (part?: 'A' | 'B') => {
+      const nModels = part ? (part === 'B' ? Math.floor(u.models / 2) : u.models - Math.floor(u.models / 2)) : u.models;
+      return (
       <div key={part === 'B' ? `${u.uid}-b` : u.uid} className={`ab-row ${inGroup ? 'in-group' : ''} ${menu === u.uid ? 'open' : ''}`}>
         <button type="button" className="ab-row-main" onClick={() => setMenu(menu === u.uid ? null : u.uid)}>
           <span className="ab-art-wrap"><UnitArt sheet={sheet} /></span>
@@ -715,7 +717,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
             </span>
             {line && <span className="ab-sub">{line}</span>}
             {wg && <span className="ab-sub ab-wg"><Icon name="wargear" size={13} /> {wg}</span>}
-            <span className="ab-sub-line">{[line, wg?.toLowerCase()].filter(Boolean).join(', ')}</span>
+            <span className="ab-sub-line">{[nModels > 1 && `${nModels} models`, line, wg?.toLowerCase()].filter(Boolean).join(', ')}</span>
             {u.enhancement && <span className="ab-enh ab-enh-row"><Icon name="enhancement" size={12} />{u.enhancement}</span>}
           </span>
           <span className="army-side ab-row-side">{part === 'B' ? <span>in {halves + 1}</span> : <><b className="num">{ptsOf(u)}</b><span>pts</span></>}</span>
@@ -725,7 +727,8 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
           setPop({ uid: u.uid, x: r.right, y: r.bottom });
         }}><Icon name="more" size={22} /></button>
       </div>
-    );
+      );
+    };
     const splitNow = !!u.split && (u.models >= 2);
     const row = splitNow ? [mk('A'), mk('B')] : mk();
     return menu === u.uid ? [...(Array.isArray(row) ? row : [row]), unitPanel(u)] : row;

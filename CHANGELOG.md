@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Roster rows show how many models a unit has ("5 models") at the start of the grey line under the name; a split unit shows each half's count.
+
 - Army builder: a Devilfish, Sky Ray or Hammerhead can now be chosen to ride a Manta (the engine already allowed it), and a transport with several pools shows each pool's load (for the Manta: infantry, vehicles, Battlesuits) instead of one number.
 
 - Cyclops Demolition Vehicle (Astra Militarum and Grey Knights lists) now runs by itself: COMPACT lets it ride an Astra Militarum Transport as 7 places, and Demolition Charges fires after a move that ends within 3" of an enemy (the enemy unit with the most wounds; the Cyclops is destroyed without Deadly Demise, then D6 decides 0 / D3 / D6 mortal wounds). Choices that belong to the player (Fiery Vengeance, Aegis Defence Line deployment, Aerial Seeding) stay with the player.
