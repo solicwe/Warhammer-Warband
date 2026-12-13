@@ -312,7 +312,7 @@ export function DamageLab({ armies: all, onBack }: Props) {
               {x.strats.map((a) => {
                 const use = p.fire[x.key]?.use ?? [];
                 const on = use.includes(a.key);
-                return <ChoiceRow key={a.key} kind="box" title={a.name} sub={[`${a.cp}CP`, a.label].filter(Boolean).join(', ')} on={on}
+                return <ChoiceRow key={a.key} kind="box" title={a.name} sub={[`${a.cp}CP`, a.label].filter(Boolean).join(', ')} note={(a.text.split(/EFFECT:\s*/i)[1] ?? a.text).trim()} on={on}
                   onClick={() => { const f = { ...(p.fire[x.key] ?? {}) }; f.use = on ? use.filter((k) => k !== a.key) : [...use, a.key]; if (!f.use.length) delete f.use; const [aid, ...rest] = x.key.split(':'); setFire(aid, rest.join(':'), Object.keys(f).length ? f : undefined); }} />;
               })}
             </Group>

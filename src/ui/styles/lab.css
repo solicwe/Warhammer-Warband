@@ -110,6 +110,7 @@
 .lab-det summary::after { content: ''; flex: none; width: 8px; height: 8px; margin-right: 4px; border-right: 2px solid var(--text-3); border-top: 2px solid var(--text-3); transform: rotate(45deg); transition: transform 0.25s var(--ease-ios); }
 .lab-det[open] > summary::after { transform: rotate(135deg); }
 .lab-opt-text { margin: 4px 0 8px; }
-.tt2-note-line { display: block; color: var(--text-3); font-size: 12px; line-height: 1.25; }
+.tt2-note-line { display: block; color: var(--text-3); font-size: 12px; line-height: 1.3; white-space: normal; }
 .lab-swap { width: 34px; height: 34px; min-height: 34px !important; min-width: 0; padding: 0 !important; border-radius: 50%; justify-content: center; gap: 0; }
 .lab-swap svg { margin: 0; }
+.lab .tt2-srow-text small.tt2-note-line { white-space: normal; overflow: visible; text-overflow: clip; display: block; -webkit-line-clamp: none; }
