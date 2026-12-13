@@ -1186,9 +1186,6 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
     return (
       <div className="ab-inline" key={`panel-${u.uid}`}>
         <div className="ab-inline-body">
-          {sheet && ((sheet.wargearOptions?.length ?? 0) > 0) && (
-            <button type="button" className="linkish ab-wg-jump" onClick={() => document.getElementById(`wg-${u.uid}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Icon name="wargear" size={14} /> Wargear options</button>
-          )}
           <div className="ab-collapsible-section">
             <button type="button" className="ab-section-toggle" onClick={() => toggleSection('sheet')}>
               <span className="ab-toggle-in">
@@ -1282,7 +1279,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
           )}
 
           {sheet && Boolean((sheet.wargearOptions?.length ?? 0) > 0 || addonLines(sheet).length > 0 || loadoutLines(sheet).length > 0) && (
-            <div className="ab-collapsible-section field" id={`wg-${u.uid}`}>
+            <div className="ab-collapsible-section field">
               <button type="button" className="ab-section-toggle" onClick={() => toggleSection('wargear')}>
                 <span className="ab-toggle-in">
                   <Icon name={isWargearOpen ? "down" : "next"} size={16} />
