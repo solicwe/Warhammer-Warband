@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Roster: the halves of a split unit are numbered 1, 2, 3 ... through the list (not A and B); the second shows "in 1" for the points. Damage Lab: the second half of a split unit ("... (2)") now shows the unit's picture instead of a skull.
+
 - Army builder: a unit set to split (Combat Squads and the like) shows in the roster as the two units it becomes (Squad A and Squad B, each with a Split badge, the points on A), so you no longer open the unit to see it. Detachment picker: only the chosen row is tinted, the rules under it stay neutral (the whole open card was pale blue next to grey controls).
 
 - Datasheet: weapon keywords such as [IGNORES COVER] sit on their own line under the weapon name in a mid tone (they were pale blue on the paper), and the M / T / Sv / W / Ld / OC boxes have a thin dark edge.

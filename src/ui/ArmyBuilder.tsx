@@ -683,15 +683,17 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
     const wrong = sheet && !allowed(sheet);
     const isEpic = !!sheet?.keywords.includes('EPIC HERO');
     const isAircraft = !!sheet?.keywords.includes('AIRCRAFT');
-    // a split unit (Combat Squads ...) shows as the two units it becomes: A with the rest, B with the lower half (the engine
-    // splits the same way); both open the same unit, and the points are shown on A
+    // a split unit (Combat Squads ...) shows as the two units it becomes: the first with the rest, the second with the lower half (the engine
+    // splits the same way); both open the same unit, and the points are shown on the first
+    // numbered 1, 2, 3 ... through the whole list (a pair takes two numbers), not A / B, which read as two armies
+    const halves = list.units.slice(0, list.units.findIndex((x) => x.uid === u.uid)).filter((x) => x.datasheet === u.datasheet && x.split && x.models >= 2).length * 2;
     const mk = (part?: 'A' | 'B') => (
       <div key={part === 'B' ? `${u.uid}-b` : u.uid} className={`ab-row ${inGroup ? 'in-group' : ''} ${menu === u.uid ? 'open' : ''}`}>
         <button type="button" className="ab-row-main" onClick={() => setMenu(menu === u.uid ? null : u.uid)}>
           <span className="ab-art-wrap"><UnitArt sheet={sheet} /></span>
           <span className="ab-row-text">
             <span className="ab-name">
-              {u.datasheet}{part ? ` ${part}` : ''} <span className="ab-count">({part ? (part === 'B' ? Math.floor(u.models / 2) : u.models - Math.floor(u.models / 2)) : u.models})</span>
+              {u.datasheet}{part ? ` ${halves + (part === 'A' ? 1 : 2)}` : ''} <span className="ab-count">({part ? (part === 'B' ? Math.floor(u.models / 2) : u.models - Math.floor(u.models / 2)) : u.models})</span>
               {isEpic && <span className="ab-badge-epic">Epic Hero</span>}
               {isAircraft && <span className="ab-badge-aircraft">Aircraft</span>}
               {groupReserve === 'deepstrike' && <span className="ab-badge-res">Deep Strike</span>}
@@ -699,7 +701,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
               {part && <span className="ab-badge-res">Split</span>}
             </span>
             <span className="ab-pts">
-              {part === 'B' ? 'points in A' : `${ptsOf(u)} pts`}{taxes.get(u.uid) ? <span className="tiny muted"> (duplicate +{taxes.get(u.uid)})</span> : null}
+              {part === 'B' ? `points in ${halves + 1}` : `${ptsOf(u)} pts`}{taxes.get(u.uid) ? <span className="tiny muted"> (duplicate +{taxes.get(u.uid)})</span> : null}
               {sheet?.subfaction && (
                 <span className={`ab-chip ${wrong ? 'bad' : ''}`}>
                   {subTag(sheet.subfaction)}
@@ -716,7 +718,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
             <span className="ab-sub-line">{[line, wg?.toLowerCase()].filter(Boolean).join(', ')}</span>
             {u.enhancement && <span className="ab-enh ab-enh-row"><Icon name="enhancement" size={12} />{u.enhancement}</span>}
           </span>
-          <span className="army-side ab-row-side">{part === 'B' ? <span>in A</span> : <><b className="num">{ptsOf(u)}</b><span>pts</span></>}</span>
+          <span className="army-side ab-row-side">{part === 'B' ? <span>in {halves + 1}</span> : <><b className="num">{ptsOf(u)}</b><span>pts</span></>}</span>
         </button>
         <button type="button" className="ab-kebab" aria-label={`Options for ${u.datasheet}`} onClick={(e) => {
           const r = e.currentTarget.getBoundingClientRect();

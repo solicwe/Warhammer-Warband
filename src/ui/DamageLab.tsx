@@ -79,7 +79,9 @@ function UnitStack({ faction, list, root, owner, size = 40 }: { faction?: Factio
 /** The Enhancements a unit (and whoever leads it) carries, as a line. */
 const enhOf = (l: ArmyList, root: ArmyUnitEntry) => groupOf(l, root).map((x) => x.enhancement).filter(Boolean).join(', ');
 
-function UnitPic({ faction, datasheet, owner, size = 40 }: { faction?: FactionData; datasheet: string; owner: 0 | 1; size?: number }) {
+function UnitPic({ faction, datasheet: named, owner, size = 40 }: { faction?: FactionData; datasheet: string; owner: 0 | 1; size?: number }) {
+  // the second half of a split unit is named "<datasheet> (2)": its picture is the datasheet's
+  const datasheet = named.replace(/ \(2\)$/, '');
   const sheet = faction?.datasheets.find((d) => d.name === datasheet);
   return <Portrait kind={tokenKind(sheet?.keywords ?? [], sheet?.factionKeywords ?? [])} owner={owner} character={!!sheet?.keywords.includes('CHARACTER')} size={size} datasheet={datasheet} fallback={datasheet} />;
 }
