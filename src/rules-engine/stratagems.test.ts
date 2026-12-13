@@ -2,7 +2,7 @@
 // and most Space Marine / Ork stratagems are played by the app.
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { stratRule, stratTargetOk } from './stratagems';
+import { fitsAttack, stratRule, stratTargetOk } from './stratagems';
 import type { FactionData, UnitState } from '../engine/types';
 
 const load = (id: string) => JSON.parse(fs.readFileSync(`public/data/factions/${id}.json`, 'utf8')) as FactionData;
@@ -43,4 +43,20 @@ describe('stratagems of any faction read from the card (no hand-written file nee
     // the bot uses a +crit stratagem before attacking
     expect(stratRule(card('X', 'Until the end of the phase, each time a model in your unit makes an attack, an unmodified Hit roll of 5+ scores a Critical Hit.')).bot).toBe('attack');
   });
+});
+
+describe('a defensive card is asked only for the kind of attack it helps against', () => {
+  const stealth = { effects: [{ stealth: true }] } as never;
+  const fod = { effects: [{ fightOnDeath: 4 }] } as never;
+  const mixed = { effects: [{ fightOnDeath: 4 }, { abilities: ['x'] }] } as never;
+  it('Stealth: shooting yes, melee no', () => {
+    expect(fitsAttack(stealth, 'shoot')).toBe(true);
+    expect(fitsAttack(stealth, 'overwatch')).toBe(true);
+    expect(fitsAttack(stealth, 'fight')).toBe(false);
+  });
+  it('fight on death: melee yes, shooting no', () => {
+    expect(fitsAttack(fod, 'fight')).toBe(true);
+    expect(fitsAttack(fod, 'shoot')).toBe(false);
+  });
+  it('a card with another effect is still asked', () => expect(fitsAttack(mixed, 'shoot')).toBe(true));
 });
