@@ -51,13 +51,26 @@ export function chapterRules<T extends { name: string }>(rules: T[], subfaction?
   });
 }
 
+/** Battlesuit datasheets with more than 9 Wounds: they cannot ride the Manta's Battlesuit pool. */
+export const BIG_BATTLESUITS = ['RIPTIDE BATTLESUIT', 'GHOSTKEEL BATTLESUIT'];
+
 /** "This model has a transport capacity of 12 Adeptus Astartes Infantry models. Each Jump Pack ... takes up the space of 2 models ... It cannot transport ..." */
 export function parseTransport(text?: string): TransportInfo | null {
   if (!text) return null;
-  // Manta: "capacity of all of the following: 200 ... Infantry or TACTICAL DRONE models; 4 Devilfish ...; 8 Battlesuit ...":
-  // only the first pool is counted (the vehicle and Battlesuit pools are left to the player; the full text is still shown)
-  const pools = /transport capacity of all of the following:\s*•\s*(\d+\s+[^•]*?\bmodels?\b)/i.exec(text);
-  if (pools) { const one = parseTransport(`This model has a transport capacity of ${pools[1]}.`); return one && { ...one, text }; }
+  // Manta: "capacity of all of the following: 200 ... Infantry or TACTICAL DRONE models; 4 Devilfish ...; 8 Battlesuit models
+  // with a Wounds characteristic of 9 or less": three independent pools
+  if (/transport capacity of all of the following/i.test(text)) {
+    const bullets = [...text.matchAll(/•\s*(\d+)\s+([^•]*)/g)].map((m) => ({ n: +m[1], what: m[2] }));
+    const pool = (n: number, kinds: string[], extra: Partial<TransportInfo> = {}): TransportInfo => ({ capacity: n, double: [], forbid: [], only: [], infantryOnly: false, kinds, except: [], spaces: [], text, ...extra });
+    const pools: TransportInfo[] = [];
+    for (const b of bullets) {
+      if (/infantry/i.test(b.what)) pools.push(pool(b.n, ["T'AU EMPIRE INFANTRY", 'TACTICAL DRONE']));
+      else if (/devilfish/i.test(b.what)) pools.push(pool(b.n, ['DEVILFISH', 'SKY RAY GUNSHIP', 'HAMMERHEAD GUNSHIP'], { allowHeavy: true, allowTransport: true }));
+      // Wounds 9 or less: the two T'au Battlesuits with more (a test checks the list against the datasheets)
+      else if (/battlesuit/i.test(b.what)) pools.push(pool(b.n, ['BATTLESUIT'], { forbid: [...BIG_BATTLESUITS], allowHeavy: true }));
+    }
+    return pools.length ? { ...pools[0], pools, text } : null;
+  }
   const words = (x: string) => x.split(/,\s*|\/|\s+or\s+|\s+and\s+/i).map((y) => y.replace(/\bmodels?\b/gi, '').replace(/[’]/g, "'").trim().toUpperCase()).filter(Boolean);
   const fromFollowing = /transport capacity of (\d+)\s*models?\s*from the following units?:\s*([^.]+)/i.exec(text);
   if (fromFollowing) {
@@ -135,11 +148,20 @@ export function kwPhrase(phrase: string, kws: string[]): boolean {
 }
 
 /** Can this model ride in the transport, and how many places does it take? */
-export function transportFit(t: TransportInfo, kws: string[]): { why: string | null; space: number } {
-  if (kws.some((k) => normKw(k) === 'TRANSPORT')) return { why: 'A TRANSPORT cannot embark', space: 0 };
+export function transportFit(t: TransportInfo, kws: string[]): { why: string | null; space: number; pool?: number } {
+  if (t.pools) {
+    let first: { why: string | null; space: number } | undefined;
+    for (const [i, p] of t.pools.entries()) {
+      const f = transportFit(p, kws);
+      if (!f.why) return { ...f, pool: i };
+      first ??= f;
+    }
+    return { why: first?.why ?? 'Cannot embark', space: 0 };
+  }
+  if (!t.allowTransport && kws.some((k) => normKw(k) === 'TRANSPORT')) return { why: 'A TRANSPORT cannot embark', space: 0 };
   const isHeavy = kws.some((k) => ['VEHICLE', 'MONSTER', 'WALKER', 'AIRCRAFT', 'FORTIFICATION', 'TITANIC'].includes(normKw(k)));
   if (isHeavy) {
-    const allowsHeavy = (t.kinds ?? []).some((k) => /MONSTER|VEHICLE|WALKER|AIRCRAFT/i.test(k)) || /monster|vehicle|walker|aircraft/i.test(t.text);
+    const allowsHeavy = t.allowHeavy || (t.kinds ?? []).some((k) => /MONSTER|VEHICLE|WALKER|AIRCRAFT/i.test(k)) || /monster|vehicle|walker|aircraft/i.test(t.text);
     if (!allowsHeavy) return { why: 'VEHICLE and MONSTER models cannot embark in this transport', space: 0 };
   }
   // Logan Grimnar: rides transports that can carry Terminators, taking the space of 4 models
@@ -166,6 +188,7 @@ const HULLS: [RegExp, number, number][] = [
   [/warhound titan/i, 8.5, 7],
   [/hierophant/i, 14, 11],
   [/thunderhawk/i, 19, 17],
+  [/^manta$/i, 34, 25], // wingspan x length of the Forge World kit (hobby sites; GW gives no base)
   [/gargantuan squiggoth/i, 11, 6.5],
   [/acastus knight/i, 8.5, 7],
   [/astraeus/i, 11, 8],
@@ -1528,20 +1551,22 @@ export function enhancementFits(text: string, keywords: string[]): { ok: boolean
  * `why` is set when it can't ride it at all or the transport has no room left for it.
  */
 /** The slots a unit and the leaders attached to it need in a transport (info); `why` when one of them cannot ride it. */
-export function riderSpace(list: ArmyList, faction: FactionData, info: NonNullable<ReturnType<typeof parseTransport>>, uid: string): { why: string | null; n: number } {
+export function riderSpace(list: ArmyList, faction: FactionData, info: NonNullable<ReturnType<typeof parseTransport>>, uid: string): { why: string | null; n: number; pool: number } {
   const sheetOf = (n: string) => faction.datasheets.find((d) => d.name === n);
   let n = 0;
+  let pool = 0;
   for (const g of list.units.filter((x) => x.uid === uid || x.attachTo === uid)) {
     const sh = sheetOf(g.datasheet);
     if (!sh) continue;
     const fit = transportFit(info, [...sh.keywords, ...sh.factionKeywords, sh.name]);
-    if (fit.why) return { why: fit.why, n: 0 };
+    if (fit.why) return { why: fit.why, n: 0, pool: 0 };
+    if (g.uid === uid) pool = fit.pool ?? 0; // the squad's own pool (an attached leader rides with it)
     if (info.unitCapacity) { n += 1; break; }
     const isSplit = g.split || (info.text && /split into two units/i.test(info.text) && g.models > info.capacity);
     const effModels = isSplit ? Math.ceil(g.models / 2) : g.models;
     n += effModels * fit.space;
   }
-  return { why: null, n };
+  return { why: null, n, pool };
 }
 
 export function embarkCheck(list: ArmyList, faction: FactionData, riderUid: string, transportUid: string): { why: string | null; full: boolean; need: number; used: number; capacity: number } {
@@ -1551,12 +1576,15 @@ export function embarkCheck(list: ArmyList, faction: FactionData, riderUid: stri
   if (!t || !info || t.uid === riderUid) return { why: 'Not a transport', full: false, need: 0, used: 0, capacity: 0 };
   const spaceOf = (uid: string) => riderSpace(list, faction, info, uid);
   const me = spaceOf(riderUid);
+  const capacity = (info.pools?.[me.pool] ?? info).capacity;
   const used = list.units
     .filter((u) => !u.attachTo && u.uid !== riderUid && (u.embarkIn === t.uid || list.units.some((c) => c.attachTo === u.uid && c.embarkIn === t.uid)))
-    .reduce((a, r) => a + spaceOf(r.uid).n, 0);
-  if (me.why) return { why: me.why, full: false, need: 0, used, capacity: info.capacity };
-  const full = used + me.n > info.capacity;
-  return { why: full ? `Full (${used}/${info.capacity}, needs ${me.n})` : null, full, need: me.n, used, capacity: info.capacity };
+    .map((r) => spaceOf(r.uid))
+    .filter((r) => r.pool === me.pool)
+    .reduce((a, r) => a + r.n, 0);
+  if (me.why) return { why: me.why, full: false, need: 0, used, capacity };
+  const full = used + me.n > capacity;
+  return { why: full ? `Full (${used}/${capacity}, needs ${me.n})` : null, full, need: me.n, used, capacity };
 }
 
 /** Each TRANSPORT in the list and the units chosen to start the battle inside it (attached leaders ride with their unit). */
@@ -1573,6 +1601,7 @@ export function transportLoads(list: ArmyList, faction: FactionData) {
     });
     const problems: string[] = [];
     let used = 0;
+    const usedIn: number[] = (info.pools ?? [info]).map(() => 0);
     for (const r of riders) {
       for (const g of [r, ...list.units.filter((x) => x.attachTo === r.uid)]) {
         const sh = sheetOf(g.datasheet);
@@ -1581,15 +1610,17 @@ export function transportLoads(list: ArmyList, faction: FactionData) {
         if (fit.why) problems.push(`${g.datasheet} cannot embark in ${t.datasheet}: ${fit.why}`);
         else if (info.unitCapacity) {
           used += 1;
+          usedIn[0] += 1;
           break;
         } else {
           const isSplit = g.split || (info.text && /split into two units/i.test(info.text) && g.models > info.capacity);
           const effModels = isSplit ? Math.ceil(g.models / 2) : g.models;
           used += effModels * fit.space;
+          usedIn[fit.pool ?? 0] += effModels * fit.space;
         }
       }
     }
-    if (used > info.capacity) problems.push(`${t.datasheet}: not enough room (${used}/${info.capacity})`);
+    (info.pools ?? [info]).forEach((p, i) => { if (usedIn[i] > p.capacity) problems.push(`${t.datasheet}: not enough room (${usedIn[i]}/${p.capacity})`); });
     if (ts.keywords.includes('DEDICATED TRANSPORT') && !riders.length) problems.push(`${t.datasheet} (Dedicated Transport) is empty: it must start the battle with a unit embarked or it is destroyed — tap the transport's ⋮ → Embark`);
     return [{ uid: t.uid, name: t.datasheet, capacity: info.capacity, used, riders: riders.map((r) => r.uid), problems }];
   });

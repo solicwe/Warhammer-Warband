@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Orion Assault Dropship and Manta get their photos and run: Assault Dropship (a Custodes unit that disembarked from it can Advance and still charge) and Air Caste Colossus (a Stratagem on the Manta costs three times, the same path as the Titans' Striding Colossus) are automated; the Manta's first transport pool (200 T'au Infantry or Tactical Drones) is read. Its vehicle and Battlesuit pools are not counted.
+- Orion Assault Dropship and Manta get their photos and run: Assault Dropship (a Custodes unit that disembarked from it can Advance and still charge) and Air Caste Colossus (a Stratagem on the Manta costs three times, the same path as the Titans' Striding Colossus) are automated; the Manta carries three separate pools: 200 T'au Infantry or Tactical Drones, 4 Devilfish / Sky Ray / Hammerhead, 8 Battlesuits of 9 Wounds or less (not the Riptide or Ghostkeel); a full pool does not block the others. Its hull is set at 34 x 25 inches (wingspan and length of the kit from hobby sites; GW gives no base), not a guess of 12 x 10.
 
 - Roster: the halves of a split unit are numbered 1, 2, 3 ... through the list (not A and B); the second shows "in 1" for the points. Damage Lab: the second half of a split unit ("... (2)") now shows the unit's picture instead of a skull.
 

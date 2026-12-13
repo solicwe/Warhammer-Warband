@@ -220,6 +220,11 @@ export interface TransportInfo {
   /** models taking more than one space: [keyword phrase, spaces] */
   spaces?: [string, number][];
   unitCapacity?: boolean;
+  /** Manta: "capacity of all of the following" is several independent pools, each a complete single-pool info; a model rides in the first pool it fits */
+  pools?: TransportInfo[];
+  /** this pool may carry VEHICLE models, and TRANSPORT models (the Manta carries Devilfish) */
+  allowHeavy?: boolean;
+  allowTransport?: boolean;
 }
 
 export interface UnitState {
