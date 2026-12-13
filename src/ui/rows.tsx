@@ -12,12 +12,12 @@ export function Group({ label, right, children }: { label: string; right?: React
 }
 
 /** A row with a tick or a round dot on the right. */
-export function ChoiceRow({ title, sub, on, kind = 'radio', onClick, extra, disabled, lead }: { title: string; sub?: string; on: boolean; kind?: 'radio' | 'box'; onClick: () => void; extra?: React.ReactNode; disabled?: boolean; lead?: React.ReactNode }) {
+export function ChoiceRow({ title, sub, note, on, kind = 'radio', onClick, extra, disabled, lead }: { title: string; sub?: string; /** a second grey line (Damage Lab: the buffs the unit has now) */ note?: string; on: boolean; kind?: 'radio' | 'box'; onClick: () => void; extra?: React.ReactNode; disabled?: boolean; lead?: React.ReactNode }) {
   return (
     <div className={`tt2-srow ${on ? 'on' : ''}`}>
       <button className="tt2-srow-main" onClick={onClick} disabled={disabled} role={kind === 'radio' ? 'radio' : 'checkbox'} aria-checked={on}>
         {lead ? <span className="tt2-srow-lead">{lead}</span> : null}
-        <span className="tt2-srow-text"><span>{title}</span>{sub ? <small>{sub}</small> : null}</span>
+        <span className="tt2-srow-text"><span>{title}</span>{sub ? <small>{sub}</small> : null}{note ? <small className="tt2-note-line">{note}</small> : null}</span>
         <span className={`tt2-box ${kind} ${on ? 'on' : ''}`}>{on && kind === 'box' ? <Icon name="check" size={20} /> : null}</span>
       </button>
       {extra}
