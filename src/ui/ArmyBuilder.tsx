@@ -675,7 +675,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
     const line = [
       u.warlord && 'Warlord', leads && !inGroup && `${supportIn(list, sheet) ? 'Support for' : 'Leading'} ${leads.datasheet}`, leads && inGroup && (supportIn(list, sheet) ? 'Support' : 'Leader'),
       rides && (inGroup ? 'Embarked' : `Starts embarked in ${rides.datasheet}`),
-      load && (carried.length ? `Carrying ${carried.join(', ')} (${load.used}/${load.capacity})` : `Empty (0/${load.capacity})`),
+      load && (carried.length ? `Carrying ${carried.join(', ')} (${load.pools ? load.pools.map((p) => `${p.used}/${p.capacity}`).join(', ') : `${load.used}/${load.capacity}`})` : `Empty (${load.pools ? load.pools.map((p) => `0/${p.capacity}`).join(', ') : `0/${load.capacity}`})`),
       groupReserve === 'deepstrike' && 'Deep Strike',
       groupReserve === 'reserves' && 'Strategic Reserves',
     ].filter(Boolean).join(', ');
@@ -1337,7 +1337,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
     const rideIn = rider.embarkIn ? list.units.find((t) => t.uid === rider.embarkIn) : undefined;
     const isTransport = !!parseTransport(sheet?.transport) || !!sheet?.keywords.includes('TRANSPORT');
     // transports this unit could ride (a full one still shows, in red) / units this transport could carry
-    const rides = isTransport ? [] : list.units.filter((t) => t.uid !== rider.uid && parseTransport(sheetOf(t.datasheet)?.transport))
+    const rides = list.units.filter((t) => t.uid !== rider.uid && parseTransport(sheetOf(t.datasheet)?.transport))
       .map((t) => ({ t, c: embarkCheck(list, faction, rider.uid, t.uid) })).filter(({ c }) => !c.why || c.full);
     const myLoad = transportLoads(list, faction).find((t) => t.uid === u.uid);
     const riders = list.units.filter((r) => !r.attachTo && (r.embarkIn === u.uid || list.units.some((c) => c.attachTo === r.uid && c.embarkIn === u.uid)));
@@ -1361,7 +1361,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
 
     const tInfoForThisTransport = parseTransport(sheet?.transport);
     const canSquadRideInThis = (squadSheet: DatasheetData) => {
-      if (!tInfoForThisTransport || squadSheet.keywords.includes('TRANSPORT')) return false;
+      if (!tInfoForThisTransport) return false;
       const fit = transportFit(tInfoForThisTransport, [...squadSheet.keywords, ...squadSheet.factionKeywords, squadSheet.name]);
       return !fit.why;
     };
@@ -1696,10 +1696,10 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
           )}
           {myLoad && (
             <button type="button" onClick={() => setPop({ ...pop, mode: 'embark' })}>
-              <Icon name="embark" size={22} />Embark <span className="ab-pop-val">{myLoad.used}/{myLoad.capacity}</span>
+              <Icon name="embark" size={22} />Embark <span className="ab-pop-val">{myLoad.pools ? myLoad.pools.map((p) => `${p.used}/${p.capacity}`).join(", ") : `${myLoad.used}/${myLoad.capacity}`}</span>
             </button>
           )}
-          {!isTransport && (rideIn ? (
+          {(!isTransport || rides.length > 0 || rideIn) && (rideIn ? (
             <>
               <button type="button" onClick={() => { setUnit(rider.uid, { embarkIn: undefined }); close(); }}>
                 <Icon name="leave" size={22} />Disembark <span className="ab-pop-val">{rideIn.datasheet}</span>

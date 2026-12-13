@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Army builder: a Devilfish, Sky Ray or Hammerhead can now be chosen to ride a Manta (the engine already allowed it), and a transport with several pools shows each pool's load (for the Manta: infantry, vehicles, Battlesuits) instead of one number.
+
 - Cyclops Demolition Vehicle (Astra Militarum and Grey Knights lists) now runs by itself: COMPACT lets it ride an Astra Militarum Transport as 7 places, and Demolition Charges fires after a move that ends within 3" of an enemy (the enemy unit with the most wounds; the Cyclops is destroyed without Deadly Demise, then D6 decides 0 / D3 / D6 mortal wounds). Choices that belong to the player (Fiery Vengeance, Aegis Defence Line deployment, Aerial Seeding) stay with the player.
 
 - Orion Assault Dropship and Manta get their photos and run: Assault Dropship (a Custodes unit that disembarked from it can Advance and still charge) and Air Caste Colossus (a Stratagem on the Manta costs three times, the same path as the Titans' Striding Colossus) are automated; the Manta carries three separate pools: 200 T'au Infantry or Tactical Drones, 4 Devilfish / Sky Ray / Hammerhead, 8 Battlesuits of 9 Wounds or less (not the Riptide or Ghostkeel); a full pool does not block the others. Its hull is set at 34 x 25 inches (wingspan and length of the kit from hobby sites; GW gives no base), not a guess of 12 x 10.
