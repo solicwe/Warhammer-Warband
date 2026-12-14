@@ -159,7 +159,7 @@ export function TabletopScreen({ index, onBack, startIn = 'history' }: Props) {
       {sheet === 'menu' && (
         <Sheet title="Menu" onClose={() => setSheet(null)}>
           <button className="tt2-row" onClick={() => { setSheet(null); setM((x) => ({ ...x, stage: 'result', round: END_OF_BATTLE, turn: 0 })); }}><Icon name="trophy" size={20} /> End of battle and result</button>
-          <button className="tt2-row" onClick={() => { finish(); setSheet(null); }}><Icon name="save" size={20} /> Save to Battle History</button>
+          <button className="tt2-row" onClick={() => { finish(); setSheet(null); }}><Icon name="save" size={20} /> Save to history</button>
           <button className="tt2-row bad" onClick={newGame}><Icon name="delete" size={20} /> New match</button>
           <p className="tt2-note">The match is saved on this phone after every change. Close the page and open Tabletop Companion again to carry on.</p>
         </Sheet>
@@ -551,7 +551,7 @@ function ResultPage({ m, set, names, onSave, saved, onNew }: { m: Match; set: Se
       <p className="tt2-note">Score what only counts at the end of the battle here, then save the match.</p>
       {([0, 1] as PlayerIdx[]).map((p) => <PlayerBlock key={p} m={m} p={p} set={set} name={names[p]} active={false} round={END_OF_BATTLE} />)}
       <div className="tt2-actions">
-        <button className="tt2-pill solid" onClick={onSave} disabled={saved}>{saved ? 'Saved' : m.saved ? 'Save again to Battle History' : 'Save to Battle History'}</button>
+        <button className="tt2-pill solid" onClick={onSave} disabled={saved}>{saved ? 'Saved' : m.saved ? 'Save again to history' : 'Save to history'}</button>
         <button className="tt2-pill" onClick={onNew}>New match</button>
       </div>
     </>
