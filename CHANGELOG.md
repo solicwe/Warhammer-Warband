@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Tabletop map pictures (the layout cards and the thumbnails in New battle) draw the table as the game builds it (merged walls, solid ruins as grey blocks), with thin walls and flat objective marks; the distances are the thin lines from the table edges, the gaps between neighbouring areas and the deployment depths, without the coordinate pills.
+- Battle board: the objective banners, effect chips and goal names are smaller, so they cover less of the table.
+- Army rules: the phase buttons above the Stratagems list wrap to a second line instead of scrolling sideways.
 - Damage Lab: Attackers is one row that opens a sheet with the units to tick (several at once), like the Target row; no scroll box on the page.
 - Tabletop Games: the delete button sits in its own strip at the right (the card keeps its height), and a card names the winning army ("Space Marines wins") instead of Victory / Defeat.
 - Battle replay: a speed choice (0.5x, 1x, 2x, 4x) under the play controls; going back is the existing previous step and the scrubber.

@@ -1,12 +1,45 @@
 // SVG preview of an official terrain layout with tournament-grade physical tabletop measurement overlay
 // Styled to 100% match official Chapter Approved & WTC Tournament Companion diagrams.
 import type { LayoutDef } from '../engine/config';
-import { stripBarricade } from '../engine/game';
+import { buildTerrain, stripBarricade } from '../engine/game';
 
 // Official Tournament Companion Zone Colors
 const ZONE_ATTACKER = '#8f1a1d'; // Crimson Red
 const ZONE_DEFENDER = '#1b4971'; // Steel Blue
 const TABLE_BG = '#ede7d8'; // Official Parchment / Light Sand Table Surface
+
+/** The solid blocks of each layout as the game builds them (a small solid ruin is a box, never a thick wall), by the piece's
+ *  place in the layout; one build per layout. */
+type Built = { box?: number[][]; walls: number[][]; obstacles: number[][] };
+const boxCache = new Map<string, Built[]>();
+/** each piece as the game builds it (walls merged, a small solid ruin a box), so the picture is the table you play on */
+function boxesOf(layout: LayoutDef): Built[] {
+  let b = boxCache.get(layout.id);
+  if (!b) {
+    try {
+      b = buildTerrain(layout.id).terrain.filter((t) => t.kind !== 'objective-area').map((t) => ({
+        box: t.box?.map((p) => [p.x, p.y]),
+        walls: t.walls.map((w) => [w.a.x, w.a.y, w.b.x, w.b.y]),
+        obstacles: (t.obstacles ?? []).map((w) => [w.a.x, w.a.y, w.b.x, w.b.y]),
+      }));
+    } catch { b = []; }
+    if (b.length !== layout.terrain.length) b = [];
+    boxCache.set(layout.id, b);
+  }
+  return b;
+}
+const onBoxEdge = (box: number[][] | undefined, w: number[]) => !!box && [[w[0], w[1]], [w[2], w[3]]].every(([x, y]) => box.some((q) => Math.hypot(x - q[0], y - q[1]) < 0.01));
+/** a solid block: a flat grey top with a thin dark edge and a lit inner line, like the block on the board */
+function Block({ box, sw }: { box: number[][]; sw: number }) {
+  const c = [box.reduce((a, q) => a + q[0], 0) / box.length, box.reduce((a, q) => a + q[1], 0) / box.length];
+  const pts = (k: number) => box.map((q) => `${c[0] + (q[0] - c[0]) * k},${c[1] + (q[1] - c[1]) * k}`).join(' ');
+  return (
+    <g>
+      <polygon points={pts(1)} fill="#8d95a0" stroke="#2b3440" strokeWidth={sw} strokeLinejoin="round" />
+      <polygon points={pts(0.78)} fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth={sw * 0.5} strokeLinejoin="round" />
+    </g>
+  );
+}
 
 export interface LayoutPreviewProps {
   layout: LayoutDef;
@@ -77,12 +110,12 @@ function DimensionLine({
   x2,
   y2,
   label,
-  tickLen = 1.0,
-  color = '#ffffff',
+  tickLen = 0.8,
+  color = '#e8eaed',
   textSide = 'center',
   textOffset = 0,
-  sw = 0.32,
-  fs = 1.15,
+  sw = 0.16,
+  fs = 1.0,
 }: DimLineProps) {
   const isHoriz = Math.abs(y1 - y2) < 0.001;
   const isVert = Math.abs(x1 - x2) < 0.001;
@@ -129,7 +162,7 @@ function DimensionLine({
         style={{
           paintOrder: 'stroke fill',
           stroke: '#000000',
-          strokeWidth: '0.42px',
+          strokeWidth: '0.3px',
           strokeLinejoin: 'round',
           letterSpacing: '0.02em',
         }}
@@ -157,6 +190,23 @@ function segHitsPoly(x1: number, y1: number, x2: number, y2: number, poly: numbe
   return inside;
 }
 
+/** The shortest line between two polygons' edges: from a vertex of one to the nearest point on the other's edges. */
+function gapBetween(A: number[][], B: number[][]): { d: number; a: number[]; b: number[] } {
+  let best = { d: Infinity, a: A[0], b: B[0] };
+  const near = (p: number[], poly: number[][]) => {
+    let r = { d: Infinity, q: poly[0] };
+    for (let i = 0; i < poly.length; i++) {
+      const u = poly[i], v = poly[(i + 1) % poly.length], dx = v[0] - u[0], dy = v[1] - u[1];
+      const t = Math.max(0, Math.min(1, ((p[0] - u[0]) * dx + (p[1] - u[1]) * dy) / (dx * dx + dy * dy || 1)));
+      const q = [u[0] + dx * t, u[1] + dy * t], d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+      if (d < r.d) r = { d, q };
+    }
+    return r;
+  };
+  for (const p of A) { const r = near(p, B); if (r.d < best.d) best = { d: r.d, a: p, b: r.q }; }
+  for (const p of B) { const r = near(p, A); if (r.d < best.d) best = { d: r.d, a: r.q, b: p }; }
+  return best;
+}
 /** Inches to the nearest half, without a trailing ".0". */
 const fmtNum = (v: number) => String(Math.round(v * 2) / 2);
 
@@ -176,6 +226,7 @@ function zoneDepthAt(poly: number[][], x: number, edgeY: number, full: number): 
 export function LayoutPreview({ layout, width = 120, showMeasurements = false }: LayoutPreviewProps) {
   const pts = (a: number[][]) => a.map(([x, y]) => `${x},${y}`).join(' ');
   const line = layout.territory.attacker;
+  const boxes = boxesOf(layout);
 
   // =========================================================================
   // COMPACT MODE (Cards, Carousels, Dropdowns)
@@ -196,15 +247,16 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
         <polygon points={pts(line)} fill="none" stroke="rgba(0,0,0,0.4)" strokeWidth={0.35} strokeDasharray="1 0.8" />
         {layout.terrain.map((t, i) => (
           <g key={i}>
-            <polygon points={pts(t.poly)} fill="#d4d8dd" stroke="#222" strokeWidth={0.28} />
-            {t.walls.map((w, k) => (
-              <line key={k} x1={w[0]} y1={w[1]} x2={w[2]} y2={w[3]} stroke="#15803d" strokeWidth={0.75} strokeLinecap="round" />
+            <polygon points={pts(t.poly)} fill="#d4d8dd" stroke="#3a4250" strokeWidth={0.14} />
+            {(boxes[i]?.walls ?? t.walls).filter((w) => !onBoxEdge(boxes[i]?.box, w)).map((w, k) => (
+              <line key={k} x1={w[0]} y1={w[1]} x2={w[2]} y2={w[3]} stroke="#15803d" strokeWidth={0.42} strokeLinecap="round" />
             ))}
-            {t.obstacles.map((w, k) => (
-              <line key={`o${k}`} x1={w[0]} y1={w[1]} x2={w[2]} y2={w[3]} stroke="#d97706" strokeWidth={0.65} strokeLinecap="round" />
+            {boxes[i]?.box && <Block box={boxes[i].box!} sw={0.2} />}
+            {(boxes[i]?.obstacles ?? t.obstacles).map((w, k) => (
+              <line key={`o${k}`} x1={w[0]} y1={w[1]} x2={w[2]} y2={w[3]} stroke="#d97706" strokeWidth={0.36} strokeLinecap="round" />
             ))}
-            {!t.walls.length && !t.obstacles.length && !t.box && stripBarricade(t.poly).map((w, k) => (
-              <line key={`b${k}`} x1={w.a.x} y1={w.a.y} x2={w.b.x} y2={w.b.y} stroke="#d97706" strokeWidth={0.65} strokeLinecap="round" />
+            {!t.walls.length && !t.obstacles.length && !boxes[i]?.box && stripBarricade(t.poly).map((w, k) => (
+              <line key={`b${k}`} x1={w.a.x} y1={w.a.y} x2={w.b.x} y2={w.b.y} stroke="#d97706" strokeWidth={0.36} strokeLinecap="round" />
             ))}
           </g>
         ))}
@@ -213,13 +265,13 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
             key={i}
             cx={o.x}
             cy={o.y}
-            r={1.3}
+            r={1.15}
             fill="#ffffff"
             stroke={o.owner === 'attacker' ? '#8f1a1d' : o.owner === 'defender' ? '#1b4971' : o.type === 'central' ? '#1e293b' : '#0e7490'}
-            strokeWidth={0.6}
+            strokeWidth={0.4}
           />
         ))}
-        <rect width="44" height="60" fill="none" stroke="#111" strokeWidth={0.6} />
+        <rect width="44" height="60" fill="none" stroke="#111" strokeWidth={0.35} />
       </svg>
     );
   }
@@ -268,37 +320,16 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
           <line x1="0" y1="0" x2="0" y2="5" stroke="#bfb7a3" strokeWidth="0.16" />
         </pattern>
 
-        {/* Castle / Fortress Gate Icon (for Home Objectives) */}
-        <g id="icon-castle">
-          <path
-            d="M-0.85,-0.75 H0.85 V-0.35 H0.5 V-0.1 H0.2 V-0.35 H-0.2 V-0.1 H-0.5 V-0.35 H-0.85 Z M-0.75,-0.1 H0.75 V0.85 H-0.75 Z M-0.25,0.85 V0.4 C-0.25,0.2 0.25,0.2 0.25,0.4 V0.85 Z"
-            fill="currentColor"
-          />
-        </g>
+        {/* Objective marks, flat like the printed cards: home = a flag, expansion = a cross, centre = a ring and a dot */}
+        <g id="icon-castle"><path d="M-0.5,-0.95 V0.95 M-0.5,-0.9 H0.8 L0.3,-0.45 L0.8,0 H-0.5" fill="currentColor" stroke="currentColor" strokeWidth="0.22" strokeLinejoin="round" strokeLinecap="round" /></g>
+        <g id="icon-skull"><path d="M-0.7,0 H0.7 M0,-0.7 V0.7" fill="none" stroke="currentColor" strokeWidth="0.32" strokeLinecap="round" /></g>
+        <g id="icon-eye"><circle cx="0" cy="0" r="0.78" fill="none" stroke="currentColor" strokeWidth="0.22" /><circle cx="0" cy="0" r="0.28" fill="currentColor" /></g>
 
-        {/* Skull Icon (for Expansion Objectives) */}
-        <g id="icon-skull">
-          <path
-            d="M-0.65,-0.4 C-0.65,-0.85 0.65,-0.85 0.65,-0.4 C0.65,-0.1 0.42,0.18 0.35,0.32 V0.7 H-0.35 V0.32 C-0.42,0.18 -0.65,-0.1 -0.65,-0.4 Z"
-            fill="currentColor"
-          />
-          <circle cx="-0.26" cy="-0.28" r="0.13" fill="#0e7490" />
-          <circle cx="0.26" cy="-0.28" r="0.13" fill="#0e7490" />
-          <path d="M-0.15,0.45 H-0.08 V0.65 H-0.15 Z M0.08,0.45 H0.15 V0.65 H0.08 Z" fill="#0e7490" />
-        </g>
-
-        {/* Eye Icon (for Center Objectives) */}
-        <g id="icon-eye">
-          <path d="M-0.85,0 C-0.5,-0.48 0.5,-0.48 0.85,0 C0.5,0.48 -0.5,0.48 -0.85,0 Z" fill="currentColor" />
-          <circle cx="0" cy="0" r="0.26" fill="#1e293b" />
-        </g>
-
-        {/* Obscuring Ruin Icon (Eye with diagonal slash) */}
+        {/* Obscuring ruin mark: a small white dot with a dark ring and an eye bar */}
         <g id="icon-obscuring">
-          <circle cx="0" cy="0" r="1.15" fill="#ffffff" stroke="#1e293b" strokeWidth="0.25" />
-          <path d="M-0.7,0 C-0.45,-0.4 0.45,-0.4 0.7,0 C0.45,0.4 -0.45,0.4 -0.7,0 Z" fill="none" stroke="#1e293b" strokeWidth="0.2" />
-          <circle cx="0" cy="0" r="0.22" fill="#1e293b" />
-          <line x1="-0.85" y1="-0.85" x2="0.85" y2="0.85" stroke="#1e293b" strokeWidth="0.25" strokeLinecap="round" />
+          <circle cx="0" cy="0" r="1.1" fill="#ffffff" stroke="#1e293b" strokeWidth="0.2" />
+          <path d="M-0.65,0 C-0.4,-0.4 0.4,-0.4 0.65,0 C0.4,0.4 -0.4,0.4 -0.65,0 Z" fill="none" stroke="#1e293b" strokeWidth="0.16" />
+          <circle cx="0" cy="0" r="0.18" fill="#1e293b" />
         </g>
 
         {/* Crossed Swords Watermark (Attacker Zone) */}
@@ -386,10 +417,10 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
         return (
           <g key={i}>
             {/* Ruin Baseplate Footprint Polygon */}
-            <polygon points={pts(t.poly)} fill="#d4d8dd" stroke="#334155" strokeWidth={0.32} />
+            <polygon points={pts(t.poly)} fill="#d4d8dd" stroke="#3a4250" strokeWidth={0.16} />
 
             {/* Solid Forest Green Ruin Walls (100% WTC/GW style) */}
-            {t.walls.map((w, k) => (
+            {(boxes[i]?.walls ?? t.walls).filter((w) => !onBoxEdge(boxes[i]?.box, w)).map((w, k) => (
               <line
                 key={k}
                 x1={w[0]}
@@ -397,13 +428,15 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
                 x2={w[2]}
                 y2={w[3]}
                 stroke="#15803d"
-                strokeWidth={0.95}
+                strokeWidth={0.5}
                 strokeLinecap="round"
               />
             ))}
 
+            {boxes[i]?.box && <Block box={boxes[i].box!} sw={0.24} />}
+
             {/* Orange/Ochre Barricades and Pipes */}
-            {t.obstacles.map((w, k) => (
+            {(boxes[i]?.obstacles ?? t.obstacles).map((w, k) => (
               <line
                 key={`o${k}`}
                 x1={w[0]}
@@ -411,12 +444,12 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
                 x2={w[2]}
                 y2={w[3]}
                 stroke="#d97706"
-                strokeWidth={0.75}
+                strokeWidth={0.42}
                 strokeLinecap="round"
               />
             ))}
 
-            {!t.walls.length && !t.obstacles.length && !t.box && stripBarricade(t.poly).map((w, k) => (
+            {!t.walls.length && !t.obstacles.length && !boxes[i]?.box && stripBarricade(t.poly).map((w, k) => (
               <line
                 key={`b${k}`}
                 x1={w.a.x}
@@ -424,7 +457,7 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
                 x2={w.b.x}
                 y2={w.b.y}
                 stroke="#d97706"
-                strokeWidth={0.75}
+                strokeWidth={0.42}
                 strokeLinecap="round"
               />
             ))}
@@ -432,7 +465,7 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
             {/* Obscuring (Line of Sight Blocking) Icon on corner of ruin footprint */}
             {isMajorRuin && (
               <g transform={`translate(${obscuringX}, ${obscuringY})`}>
-                <use href="#icon-obscuring" />
+                <use href="#icon-obscuring" transform="scale(0.7)" />
               </g>
             )}
           </g>
@@ -446,15 +479,13 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
         const isExpansion = o.type === 'expansion';
         const isCentral = o.type === 'central';
 
-        const badgeYOffset = o.y > 54 ? -2.6 : 2.6;
-
         return (
           <g key={i} className="objective-marker">
             {/* ATTACKER HOME OBJECTIVE: Red Circle with White Castle Gate */}
             {isAttacker && (
               <g transform={`translate(${o.x}, ${o.y})`}>
-                <circle cx="0" cy="0" r="1.85" fill="#ffffff" stroke="#8f1a1d" strokeWidth={0.5} />
-                <circle cx="0" cy="0" r="1.45" fill="#8f1a1d" />
+                <circle cx="0" cy="0" r="1.7" fill="#ffffff" stroke="#8f1a1d" strokeWidth={0.3} />
+                <circle cx="0" cy="0" r="1.4" fill="#8f1a1d" />
                 <g color="#ffffff">
                   <use href="#icon-castle" />
                 </g>
@@ -464,8 +495,8 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
             {/* DEFENDER HOME OBJECTIVE: Blue Circle with White Castle Gate */}
             {isDefender && (
               <g transform={`translate(${o.x}, ${o.y})`}>
-                <circle cx="0" cy="0" r="1.85" fill="#ffffff" stroke="#1b4971" strokeWidth={0.5} />
-                <circle cx="0" cy="0" r="1.45" fill="#1b4971" />
+                <circle cx="0" cy="0" r="1.7" fill="#ffffff" stroke="#1b4971" strokeWidth={0.3} />
+                <circle cx="0" cy="0" r="1.4" fill="#1b4971" />
                 <g color="#ffffff">
                   <use href="#icon-castle" />
                 </g>
@@ -475,12 +506,7 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
             {/* EXPANSION OBJECTIVE: Cyan/Teal Diamond with White Skull */}
             {isExpansion && (
               <g transform={`translate(${o.x}, ${o.y})`}>
-                <polygon
-                  points="0,-1.95 1.95,0 0,1.95 -1.95,0"
-                  fill="#0e7490"
-                  stroke="#ffffff"
-                  strokeWidth={0.4}
-                />
+                <circle cx="0" cy="0" r="1.6" fill="#0e7490" stroke="#ffffff" strokeWidth={0.3} />
                 <g color="#ffffff">
                   <use href="#icon-skull" />
                 </g>
@@ -490,39 +516,13 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
             {/* CENTRAL OBJECTIVE: Slate / Teal Disc with Eye or Skull */}
             {isCentral && (
               <g transform={`translate(${o.x}, ${o.y})`}>
-                <circle cx="0" cy="0" r="1.75" fill="#334155" stroke="#ffffff" strokeWidth={0.4} />
+                <circle cx="0" cy="0" r="1.6" fill="#334155" stroke="#ffffff" strokeWidth={0.3} />
                 <g color="#ffffff">
-                  {i % 2 === 0 ? <use href="#icon-eye" /> : <use href="#icon-skull" />}
+                  <use href="#icon-eye" />
                 </g>
               </g>
             )}
 
-            {/* Objective Coordinates Pill: e.g. "10.5", 10.5"" */}
-            {m && <g transform={`translate(${o.x}, ${o.y + badgeYOffset})`}>
-              <rect
-                x="-3.8"
-                y="-0.9"
-                width="7.6"
-                height="1.8"
-                rx="0.45"
-                fill="#ffffff"
-                stroke="#1e293b"
-                strokeWidth={0.25}
-                opacity={0.96}
-                style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.25))' }}
-              />
-              <text
-                x="0"
-                y="0.4"
-                fill="#0f172a"
-                fontSize="0.9"
-                fontWeight="800"
-                fontFamily="Oswald, sans-serif"
-                textAnchor="middle"
-              >
-                {o.x.toFixed(1)}", {o.y.toFixed(1)}"
-              </text>
-            </g>}
           </g>
         );
       })}
@@ -542,10 +542,8 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
         </g>
       ))}
 
-      {/* 9. Measurements: each terrain area is placed from the table edges ("x + y", the way the official cards give it),
-             and the deployment depths come from the zones themselves */}
-      {/* one line, one distance, from the table edge to a terrain area; only for the bigger areas and only when the line
-          reaches the area without passing through another one */}
+      {/* 9. Measurements: the gap between neighbouring areas and the deployment depths on the table edges (owner, 14 Dec 2026: no distance from the table edge to an area) */}
+      {/* each area from the nearest side edge and the nearest end edge */}
       {m && terrainBoxes.filter(({ bb }) => bb.w >= 3 || bb.h >= 3).flatMap(({ idx, bb }) => {
         const toLeft = bb.minX <= 44 - bb.maxX;
         const toTop = bb.minY <= 60 - bb.maxY;
@@ -566,6 +564,28 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
           dy >= 2 && clear(vx, vy1, vx, vy2) && <DimensionLine key={`v${idx}`} x1={vx} y1={vy1} x2={vx} y2={vy2} label={fmtNum(dy)} textSide="right" tickLen={0.7} sw={0.18} fs={0.95} color="#fbbf24" />,
         ];
       })}
+      {/* the gap between each terrain area and the one nearest to it (owner, 14 Dec 2026), one thin line each */}
+      {m && (() => {
+        const polys = layout.terrain.map((t) => t.poly);
+        const seen = new Set<string>();
+        return polys.flatMap((P, i) => {
+          if (P.length < 3) return [];
+          let best: { j: number; g: ReturnType<typeof gapBetween> } | undefined;
+          for (let j = 0; j < polys.length; j++) { if (j === i || polys[j].length < 3) continue; const g = gapBetween(P, polys[j]); if (g.d >= 1.5 && (!best || g.d < best.g.d)) best = { j, g }; }
+          const key = best ? [i, best.j].sort().join('-') : '';
+          if (!best || best.g.d > 12 || seen.has(key)) return [];
+          seen.add(key);
+          const { a, b, d } = best.g;
+          const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+          return [(
+            <g key={`gap${i}`} className="dim-line gap-line">
+              <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#fbbf24" strokeWidth={0.16} />
+              <circle cx={a[0]} cy={a[1]} r={0.28} fill="#fbbf24" /><circle cx={b[0]} cy={b[1]} r={0.28} fill="#fbbf24" />
+              <text x={mx} y={my - 0.5} fill="#fbbf24" fontSize={0.95} fontWeight={800} fontFamily="Oswald, sans-serif" textAnchor="middle" style={{ paintOrder: 'stroke fill', stroke: '#000', strokeWidth: '0.3px', strokeLinejoin: 'round' }}>{fmtNum(d)}</text>
+            </g>
+          )];
+        });
+      })()}
       {/* deployment depths, from the zones themselves: across the table edges the zone starts from */}
       {m && (['attacker', 'defender'] as const).flatMap((who) => {
         const edge = who === 'attacker' ? layout.attackerEdge : layout.defenderEdge;

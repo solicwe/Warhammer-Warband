@@ -1642,8 +1642,8 @@ function BoardImpl(props: BoardProps) {
               <g key={oid}>
                 <rect x={0} y={0} width={W} height={H} fill="#f5d48a" mask={`url(#objm-${o.id})`} className="goal-ring" />
                 <g transform={`translate(${o.x} ${o.y + 4.1})`}>
-                  <rect x={-3.6} y={-0.48} width={7.2} height={0.95} rx={0.45} fill="rgba(60,40,0,0.9)" stroke="#f5d48a" strokeWidth={0.06} />
-                  <text y={0.2} fontSize={0.55} textAnchor="middle" fill="#f5d48a" fontWeight={800}>{g.name.length > 24 ? g.name.slice(0, 23) + '…' : g.name}</text>
+                  <rect x={-2.8} y={-0.36} width={5.6} height={0.72} rx={0.34} fill="rgba(60,40,0,0.9)" stroke="#f5d48a" strokeWidth={0.05} />
+                  <text y={0.15} fontSize={0.4} textAnchor="middle" fill="#f5d48a" fontWeight={800}>{g.name.length > 24 ? g.name.slice(0, 23) + '…' : g.name}</text>
                 </g>
               </g>
             );
@@ -1760,21 +1760,21 @@ function BoardImpl(props: BoardProps) {
                 ? { text: isSecured ? 'SECURED' : isCleansed ? 'CLEANSED' : isConsecrated ? 'CONSECRATED' : 'COMPLETED', fill: 'rgba(14,16,20,0.92)', stroke: '#10b981', textFill: '#10b981', letterSpacing: 0 }
                 : null;
 
-              const actW = subTag ? Math.max(4.2, Math.min(8.2, subTag.text.length * 0.22 + 0.9)) : 0;
-              const actFontSize = subTag ? (subTag.text.length > 24 ? 0.28 : subTag.text.length > 16 ? 0.32 : 0.36) : 0.36;
-              const subTagY = top > 2.0 ? -0.85 : 0.85;
+              const actW = subTag ? Math.max(3.2, Math.min(6.2, subTag.text.length * 0.17 + 0.7)) : 0;
+              const actFontSize = subTag ? (subTag.text.length > 24 ? 0.22 : subTag.text.length > 16 ? 0.25 : 0.28) : 0.28;
+              const subTagY = top > 2.0 ? -0.65 : 0.65;
 
               return (
                 <g transform={`translate(${cx} ${bannerY})`}>
-                  <rect x={-2.1} y={-0.5} width={4.2} height={0.95} rx={0.45} fill="rgba(12,13,16,0.85)" stroke={ctrl === null ? '#f5b83d' : COLORS[ctrl]} strokeWidth={0.06} />
-                  <text x={-1.85} y={0.2} fontSize={0.55} fill="#f5b83d" fontWeight={800}>{label}</text>
-                  <text x={1.95} y={0.2} fontSize={0.55} textAnchor="end" fontWeight={800}>
+                  <rect x={-1.6} y={-0.38} width={3.2} height={0.72} rx={0.34} fill="rgba(12,13,16,0.85)" stroke={ctrl === null ? '#f5b83d' : COLORS[ctrl]} strokeWidth={0.05} />
+                  <text x={-1.4} y={0.15} fontSize={0.4} fill="#f5b83d" fontWeight={800}>{label}</text>
+                  <text x={1.45} y={0.15} fontSize={0.4} textAnchor="end" fontWeight={800}>
                     <tspan fill={COLORS[0]}>{a}</tspan><tspan fill="#aaa"> : </tspan><tspan fill={COLORS[1]}>{b}</tspan>
                   </text>
                   {subTag && (
                     <g transform={`translate(0 ${subTagY})`}>
-                      <rect x={-actW / 2} y={-0.38} width={actW} height={0.76} rx={0.3} fill={subTag.fill} stroke={subTag.stroke} strokeWidth={0.07} />
-                      <text x={0} y={0.16} fontSize={actFontSize} textAnchor="middle" fill={subTag.textFill} fontWeight={900} letterSpacing={subTag.letterSpacing}>
+                      <rect x={-actW / 2} y={-0.29} width={actW} height={0.58} rx={0.24} fill={subTag.fill} stroke={subTag.stroke} strokeWidth={0.07} />
+                      <text x={0} y={0.12} fontSize={actFontSize} textAnchor="middle" fill={subTag.textFill} fontWeight={900} letterSpacing={subTag.letterSpacing}>
                         {subTag.text}
                       </text>
                     </g>
@@ -1786,14 +1786,14 @@ function BoardImpl(props: BoardProps) {
             {/* Detachment territory effects: one short chip (the rings show the areas; the full text is the tooltip) */}
             {effects.length > 0 && (() => {
               const label = effects.map((eff) => eff.title.replace(/\s*\(.*\)$/, '')).join(', ');
-              const badgeW = Math.min(W - 1, 0.95 + label.length * 0.27);
+              const badgeW = Math.min(W - 1, 0.75 + label.length * 0.2);
               const clampedX = Math.max(badgeW / 2 + 0.5, Math.min(W - badgeW / 2 - 0.5, cx));
-              const badgeY = top > 2.8 ? bannerY - 0.9 : bannerY + 1.85;
+              const badgeY = top > 2.8 ? bannerY - 0.7 : bannerY + 1.5;
               return (
                 <g transform={`translate(${clampedX} ${badgeY})`}>
                   <title>{effects.map((eff) => `${eff.title}: ${eff.desc}`).join('\n')}</title>
-                  <rect x={-badgeW / 2} y={-0.36} width={badgeW} height={0.72} rx={0.3} fill={effects[0].badgeBg} stroke={effects[0].badgeBorder} strokeWidth={0.07} />
-                  <text x={0} y={0.14} fontSize={0.42} textAnchor="middle" fill="#ffffff" fontWeight={900}>{label}</text>
+                  <rect x={-badgeW / 2} y={-0.28} width={badgeW} height={0.56} rx={0.24} fill={effects[0].badgeBg} stroke={effects[0].badgeBorder} strokeWidth={0.07} />
+                  <text x={0} y={0.11} fontSize={0.32} textAnchor="middle" fill="#ffffff" fontWeight={900}>{label}</text>
                 </g>
               );
             })()}
