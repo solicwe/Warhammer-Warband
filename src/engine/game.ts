@@ -344,6 +344,9 @@ export function buildTerrain(layoutId: string, tableSize?: { width: number; heig
     const cuts = (s: Seg, w: Seg) => orient(w.a, w.b, s.a) * orient(w.a, w.b, s.b) < -0.3 && orient(s.a, s.b, w.a) * orient(s.a, s.b, w.b) < -0.3;
     for (const t of terrain) t.walls = t.walls.filter((s) => dist(s.a, s.b) >= 1.5 || !terrain.some((o) => o !== t && o.walls.some((w) => dist(w.a, w.b) > dist(s.a, s.b) && cuts(s, w))));
   }
+  // a plate traced as one L (a ruin and the plate beside it) is separate pieces on the real table (owner, 14 Dec 2026): each
+  // part keeps its place, its own outline, the walls, obstacles and block that stand on it
+  splitPlates(terrain, Math.max(sx, sy));
   const objectives: ObjectiveState[] = L.objectives.map((o, i) => {
     const id = o.type === 'home' ? `home-${o.owner === 'attacker' ? 'a' : 'd'}` : `${o.type}-${i}`;
     const ox = Math.round(o.x * sx * 10) / 10;
@@ -369,6 +372,68 @@ export function buildTerrain(layoutId: string, tableSize?: { width: number; heig
   });
   symmetrizeWalls(terrain, targetW, targetH);
   return { terrain, objectives };
+}
+
+/** Cut a plate with a re-entrant corner into convex parts: from the corner, along the edge that runs into it, to the far side. */
+export function splitPoly(P: Pt[], minArea: number, depth = 3): Pt[][] {
+  const m = P.length;
+  const sgn = Math.sign(P.reduce((a, q, i) => a + q.x * P[(i + 1) % m].y - P[(i + 1) % m].x * q.y, 0)) || 1;
+  const areaOf = (Q: Pt[]) => Math.abs(Q.reduce((a, q, i) => a + q.x * Q[(i + 1) % Q.length].y - Q[(i + 1) % Q.length].x * q.y, 0)) / 2;
+  if (depth <= 0 || m < 5) return [P];
+  let best: { a: Pt[]; b: Pt[]; len: number } | null = null;
+  for (let i = 0; i < m; i++) {
+    const pv = P[(i + m - 1) % m], v = P[i], nx = P[(i + 1) % m];
+    const c = (v.x - pv.x) * (nx.y - v.y) - (v.y - pv.y) * (nx.x - v.x);
+    if (Math.sign(c) === sgn || Math.abs(c) < 0.8) continue; // a corner that turns inward
+    const sq = (a: Pt, b: Pt) => { const x = Math.hypot(a.x, a.y) * Math.hypot(b.x, b.y) || 1; return Math.abs((a.x * b.x + a.y * b.y) / x) < 0.26; }; // within 15 degrees of a right angle
+    if (!sq({ x: v.x - pv.x, y: v.y - pv.y }, { x: nx.x - v.x, y: nx.y - v.y })) continue; // only an L corner: the cut leaves two plain plates
+    for (const d of [{ x: v.x - pv.x, y: v.y - pv.y }, { x: v.x - nx.x, y: v.y - nx.y }]) {
+      let hit: { j: number; t: number; H: Pt } | null = null;
+      for (let j = 0; j < m; j++) {
+        if (j === i || (j + 1) % m === i) continue;
+        const A = P[j], B = P[(j + 1) % m], e = { x: B.x - A.x, y: B.y - A.y };
+        const den = d.x * e.y - d.y * e.x;
+        if (Math.abs(den) < 1e-9) continue;
+        const t = ((A.x - v.x) * e.y - (A.y - v.y) * e.x) / den, u = ((A.x - v.x) * d.y - (A.y - v.y) * d.x) / den;
+        if (t > 1e-6 && u >= 0 && u <= 1 && sq(d, e) && (!hit || t < hit.t)) hit = { j, t, H: { x: v.x + d.x * t, y: v.y + d.y * t } };
+      }
+      if (!hit) continue;
+      const a: Pt[] = [v], b: Pt[] = [hit.H];
+      for (let k = (i + 1) % m; ; k = (k + 1) % m) { a.push(P[k]); if (k === hit.j) break; }
+      a.push(hit.H);
+      for (let k = (hit.j + 1) % m; ; k = (k + 1) % m) { b.push(P[k]); if (k === i) break; }
+      const len = Math.hypot(hit.H.x - v.x, hit.H.y - v.y);
+      if (areaOf(a) < minArea || areaOf(b) < minArea) continue;
+      if (!best || len < best.len) best = { a, b, len };
+    }
+  }
+  return best ? [...splitPoly(best.a, minArea, depth - 1), ...splitPoly(best.b, minArea, depth - 1)] : [P];
+}
+
+function splitPlates(terrain: TerrainPiece[], k: number) {
+  const out: TerrainPiece[] = [];
+  for (const t of terrain) {
+    const parts = t.kind === 'ruin' && !t.box ? splitPoly(t.poly, 4 * k * k) : [t.poly];
+    if (parts.length < 2) { out.push(t); continue; }
+    const owner = (q: Pt) => {
+      let bi = 0, bd = Infinity;
+      parts.forEach((P, i) => { const d = pointInPoly(q, P) ? -1 : Math.min(...P.map((v, e) => pointSegDist(q, { a: v, b: P[(e + 1) % P.length] }))); if (d < bd) { bd = d; bi = i; } });
+      return bi;
+    };
+    const mid = (s: Seg) => ({ x: (s.a.x + s.b.x) / 2, y: (s.a.y + s.b.y) / 2 });
+    parts.forEach((poly, i) => {
+      const walls = t.walls.filter((w) => owner(mid(w)) === i);
+      const pts = [...poly, ...walls.flatMap((w) => [w.a, w.b])];
+      out.push({
+        ...t, id: i ? `${t.id}${'bcd'[i - 1]}` : t.id, poly, walls,
+        obstacles: (t.obstacles ?? []).filter((o) => owner(mid(o)) === i),
+        box: t.box && owner(polyCentroid(t.box)) === i ? t.box : undefined,
+        category: walls.length ? 'dense' : 'light', height: walls.length ? 5 : 1.5, label: walls.length ? 'Ruins (Dense)' : 'Terrain area (Light)',
+        bounds: { x0: Math.min(...pts.map((p) => p.x)), y0: Math.min(...pts.map((p) => p.y)), x1: Math.max(...pts.map((p) => p.x)), y1: Math.max(...pts.map((p) => p.y)) },
+      });
+    });
+  }
+  terrain.splice(0, terrain.length, ...out);
 }
 
 /**
