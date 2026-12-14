@@ -13,7 +13,7 @@ import { deployPanel } from './deployPanel';
 import { extraMovePanel } from './extraMovePanel';
 
 export function panel(g: Battle) {
-  const { replayFrames, s, replayPlaying, setReplayPlaying, spectate, actingBot, speed, setSpeed, rush, setRush, abortThinkingRef, thinking, setFinalSeen, selUnit, mode, unitCard, onExit, onWatchReplay, replay, replayIndex, replayCount, onReplaySeek } = g;
+  const { replayFrames, s, replayPlaying, setReplayPlaying, replaySpeed, setReplaySpeed, spectate, actingBot, speed, setSpeed, rush, setRush, abortThinkingRef, thinking, setFinalSeen, selUnit, mode, unitCard, onExit, onWatchReplay, replay, replayIndex, replayCount, onReplaySeek } = g;
     if (replay) return (
       // a media player: what is shown, the scrubber, then back / play / next (History leaves the replay)
       <div className="replay-controls">
@@ -43,6 +43,9 @@ export function panel(g: Battle) {
             <Icon name={replayPlaying ? 'pause' : 'play'} size={30} />
           </button>
           <button className="icon-btn" disabled={replayIndex + 1 >= replayCount} onClick={() => onReplaySeek?.(Math.min(replayCount - 1, replayIndex + 1))} aria-label="Next step"><Icon name="stepNext" size={26} /></button>
+        </div>
+        <div className="seg replay-speed" role="radiogroup" aria-label="Replay speed">
+          {[0.5, 1, 2, 4].map((v) => <button key={v} role="radio" aria-checked={replaySpeed === v} className={replaySpeed === v ? 'on' : ''} onClick={() => setReplaySpeed(v)}>{v}x</button>)}
         </div>
       </div>
     );

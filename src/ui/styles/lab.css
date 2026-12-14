@@ -114,3 +114,6 @@
 .lab-swap { width: 34px; height: 34px; min-height: 34px !important; min-width: 0; padding: 0 !important; border-radius: 50%; justify-content: center; gap: 0; }
 .lab-swap svg { margin: 0; }
 .lab .tt2-srow-text small.tt2-note-line { white-space: normal; overflow: visible; text-overflow: clip; display: block; -webkit-line-clamp: none; }
+
+.lab-nopic { width: 40px; height: 40px; border-radius: 50%; border: 2px dashed var(--line); }
+.lab .tt2-srow-text > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -62,12 +62,13 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const { state: s, act, undo, canUndo } = useGame(initial, !replay, replay, recordReplayCommit);
   const [discardPick, setDiscardPick] = useState<string[]>([]);
   const [replayPlaying, setReplayPlaying] = useState(false);
+  const [replaySpeed, setReplaySpeed] = useState(1); // 0.5, 1, 2 or 4 times as fast (owner, 14 Dec 2026)
   const replayEvents = useMemo(() => {
     if (!replayStates || replayIndex === 0) return [];
     const previous = replayStates[replayIndex - 1];
     return (replayStates[replayIndex]?.fx ?? []).filter((e) => e.seq > (previous?.fxSeq ?? 0));
   }, [replayIndex, replayStates]);
-  const replayDelay = replayFrameDuration(replayEvents);
+  const replayDelay = replayFrameDuration(replayEvents) / replaySpeed;
   useEffect(() => {
     if (!replayPlaying || replayIndex + 1 >= replayCount) {
       if (replayIndex + 1 >= replayCount) setReplayPlaying(false);
@@ -1791,6 +1792,8 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     setDiscardPick,
     replayPlaying,
     setReplayPlaying,
+    replaySpeed,
+    setReplaySpeed,
     replayEvents,
     replayDelay,
     autoPlay,
