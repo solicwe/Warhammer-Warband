@@ -2,6 +2,7 @@
 // It plays the real attack sequence (the same engine calls a bot game uses: detachment rules, Enhancements, abilities, re-rolls, Feel No Pain)
 // a few hundred times with different dice, so the numbers are as honest as the game itself, not a hand-made formula.
 import { buildFightPools, buildShootPools, finishAttack, meleeWeapons, startAttack, stepAttack, type ShootOptions } from '../engine/attack';
+import { RULES } from '../engine/config';
 import { botCommandChoices } from './bot';
 import { attackStratagems, botOffensiveStratagem } from './botStrats';
 import { applyDetachmentStratagem } from '../rules-engine/stratagems';
@@ -219,6 +220,8 @@ function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: La
     placeUnit(s, u, form(d));
     u.setUpTurn = -10;
     u.move = input.stationary ? 'stationary' : 'normal';
+    // Heavy reads how far the unit moved, not its move kind: without this a unit that did not stand still kept Heavy +1
+    u.maxMoved = input.stationary ? 0 : RULES.heavyMaxMove + 1;
   });
   if (input.cover) T.buffs.push({ kind: 'cover', until: 'phase' } as never);
   for (const k of input.extras?.defend ?? []) T.buffs.push({ kind: k, until: 'battle' });

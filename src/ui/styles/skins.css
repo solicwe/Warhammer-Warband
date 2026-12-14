@@ -1076,8 +1076,8 @@
 .ab-set-act { color: var(--accent); }
 .ab-set-act.danger { color: var(--bad); }
 .ab-set-act > .icon { color: inherit; }
-/* Armies: a swipe from right to left shows the row's Duplicate and Delete (owner, 9 Dec 2026) */
-.army.swiped .army-del { animation: army-swipe 0.22s var(--ease-ios) backwards; }
+/* Armies, Battles and Tabletop Games: a swipe from right to left shows the row's Delete (owner, 9 Dec 2026; the other two lists 14 Dec 2026) */
+.swipe-row.swiped .army-del { animation: army-swipe 0.22s var(--ease-ios) backwards; }
 @keyframes army-swipe { from { transform: translateX(48px); opacity: 0; } }
 
 /* Burden of Trust and the other pick rows: a pill's name, Enhancement and "Guarding" tag wrap inside it instead of printing over each other */

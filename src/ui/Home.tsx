@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { RULES } from '../engine/config';
 import { listPoints } from '../engine/army';
 import { Emblem, titleCase } from './ArmyBuilder';
@@ -6,6 +6,7 @@ import { useFactions, type FactionIndex } from './data';
 import { Icon } from './Icon';
 import type { Army } from './library';
 import { Toggle } from './SetRows';
+import { useSwipeRows } from './useSwipeRows';
 import { leaveAdmin, IS_ADMIN, PHOTO_EDIT, setPhotoEdit, getPublishToken, setPublishToken, publishPortraits, freshPortraitCount, usePortraitsVersion } from './portraits';
 
 interface Props {
@@ -45,23 +46,10 @@ function PhotoTools() {
 }
 
 export function Home({ armies, index, onOpen, onNew, onDelete, onDuplicate }: Props) {
-  // Edit shows a delete button on each army; the first tap arms it, the second deletes (owner, 7 Dec 2026)
-  const [editing, setEditing] = useState(false);
-  const [armed, setArmed] = useState<string | null>(null);
-  // a swipe from right to left on one army opens its Duplicate / Delete, as in iOS Mail; a swipe back or a tap closes it
-  // (owner, 9 Dec 2026)
-  const [swiped, setSwiped] = useState<string | null>(null);
-  const touch = useRef<{ id: string; x: number; y: number; moved: boolean } | null>(null);
-  const onTouchStart = (id: string) => (e: React.TouchEvent) => { const t = e.touches[0]; touch.current = { id, x: t.clientX, y: t.clientY, moved: false }; };
-  const onTouchMove = (e: React.TouchEvent) => {
-    const t0 = touch.current; if (!t0 || t0.moved) return;
-    const t = e.touches[0]; const dx = t.clientX - t0.x, dy = t.clientY - t0.y;
-    if (Math.abs(dx) < 30 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    t0.moved = true;
-    if (dx < 0) { setSwiped(t0.id); setArmed(null); } else if (swiped === t0.id) setSwiped(null);
-  };
-  const swipeEnd = useRef(0); // when the last swipe ended: the click the browser sends after it is not a tap
-  const onTouchEnd = () => { if (touch.current?.moved) swipeEnd.current = Date.now(); touch.current = null; };
+  // Edit shows a delete button on each army; the first tap arms it, the second deletes (owner, 7 Dec 2026); a swipe from
+  // right to left on one army opens its Duplicate / Delete, as in iOS Mail (owner, 9 Dec 2026)
+  const rows = useSwipeRows();
+  const { editing, armed } = rows;
   const facs = useFactions(armies.map((a) => a.factionId)); // points with the duplicate tax, as in the army builder
   const factionName = (id: string) => index?.factions.find((f) => f.id === id)?.name ?? id;
 
@@ -77,7 +65,7 @@ export function Home({ armies, index, onOpen, onNew, onDelete, onDuplicate }: Pr
           <div className="group-head">
             <h3>Your armies</h3>
             <span className="group-count num">{armies.length}</span>
-            {armies.length > 0 && <button type="button" className="group-edit" onClick={() => { setEditing(!editing); setArmed(null); setSwiped(null); }}>{editing ? 'Done' : 'Edit'}</button>}
+            {armies.length > 0 && <button type="button" className="group-edit" onClick={rows.toggleEdit}>{editing ? 'Done' : 'Edit'}</button>}
           </div>
           <button className="list-new" onClick={onNew}><Icon name="plus" size={20} /><span>New army</span></button>
           {armies.length === 0 && (
@@ -97,10 +85,9 @@ export function Home({ armies, index, onOpen, onNew, onDelete, onDuplicate }: Pr
               ? (a.subfaction ? `${titleCase(a.subfaction)} Force` : `${factionName(a.factionId)} Army`)
               : a.name;
             return (
-              <div key={a.id} className={`army ${editing || swiped === a.id ? 'editing' : ''} ${swiped === a.id ? 'swiped' : ''}`} onTouchStart={onTouchStart(a.id)} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
+              <div key={a.id} className={`army swipe-row ${rows.rowClass(a.id)}`} {...rows.touchProps(a.id)}>
                 <button className="army-main" onClick={() => {
-                  if (Date.now() - swipeEnd.current < 400) return;
-                  if (swiped) { setSwiped(null); setArmed(null); return; }
+                  if (rows.tapIgnored()) return;
                   onOpen(a.id);
                 }}>
                   <Emblem factionId={a.factionId} sub={a.subfaction} />
@@ -114,12 +101,12 @@ export function Home({ armies, index, onOpen, onNew, onDelete, onDuplicate }: Pr
                   </span>
                   <span className={`army-side ${over ? 'over' : ''}`}><b className="num">{pts}</b><span className="num">/ {size.points} pts</span></span>
                 </button>
-                {(editing || swiped === a.id) && armed !== a.id && (
+                {rows.open(a.id) && armed !== a.id && (
                   <button type="button" className="army-del army-dup" aria-label={`Duplicate ${armyTitle}`} onClick={() => onDuplicate(a.id)}><Icon name="duplicate" size={20} /></button>
                 )}
-                {(editing || swiped === a.id) && (
+                {rows.open(a.id) && (
                   <button type="button" className={`army-del ${armed === a.id ? 'armed' : ''}`} aria-label={armed === a.id ? `Delete ${armyTitle} now` : `Delete ${armyTitle}`}
-                    onClick={() => { if (armed === a.id) { onDelete(a.id); setArmed(null); setSwiped(null); } else setArmed(a.id); }}>
+                    onClick={() => rows.del(a.id, () => onDelete(a.id))}>
                     {armed === a.id ? 'Delete' : <Icon name="delete" size={20} />}
                   </button>
                 )}
