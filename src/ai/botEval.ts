@@ -77,7 +77,9 @@ export function objectiveNeeds(s: GameState, p: PlayerId) {
   return s.objectives.map((o) => {
     const [a, b] = levelOfControl(s, o);
     const ours = p === 0 ? a : b, theirs = p === 0 ? b : a;
-    return { o, ours, theirs, need: ours <= theirs ? theirs - ours + 1 : 0 };
+    // an objective already secured for us stays ours unless the enemy has more OC on it: no bodies needed until one arrives
+    const need = o.secured === p ? Math.max(0, theirs - ours) : ours <= theirs ? theirs - ours + 1 : 0;
+    return { o, ours, theirs, need };
   });
 }
 
