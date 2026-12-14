@@ -614,6 +614,9 @@
 :root[data-skin] .tt2-bar { border-bottom: 0; }
 :root[data-skin] .lab .tt2-bar > button:first-child { display: none; }
 :root[data-skin] .lab .tt2-bar-title { font: 700 28px/1.2 var(--font-ui); }
+/* the title sits where the other tabs' big heads sit (x 20, y 24 at 390 px): screen padding 16 + big-head 8 / 4 */
+:root[data-skin] .lab .tt2-bar { padding: calc(24px + env(safe-area-inset-top, 0px)) 20px 4px; }
+:root[data-skin] .lab .tt2-bar-title { padding: 0; }
 
 /* Battle formation (p1-formation): which units start in Reserves, as a ticked list */
 :root[data-skin] .form-list { border-radius: 14px; overflow: hidden; background: var(--surface-2); }

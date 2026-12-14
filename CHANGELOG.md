@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Damage Lab: the title sits where the other tabs' titles sit (it was 18 px higher and 12 px further left).
 - Battles tab shows only the simulator's battles; the All / Simulator / Tabletop bar is gone. Tabletop games stay on the Tabletop page ("Games"), and its save button now says "Save to history".
 - Bot: an objective that is already secured for it (sticky) no longer counts as needing bodies (`objectiveNeeds`), so units are not sent to stand on a secured home objective all game; they come back only when an enemy has more OC on it.
 - Stratagem prompts when your unit is targeted: a Stealth card is asked only when you are shot at and a fight-on-death card only when you are attacked in melee, so the list is much shorter (`fitsAttack` in `stratagems.ts`).
