@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Damage Lab: Attackers is one row that opens a sheet with the units to tick (several at once), like the Target row; no scroll box on the page.
+- Tabletop Games: the delete button sits in its own strip at the right (the card keeps its height), and a card names the winning army ("Space Marines wins") instead of Victory / Defeat.
+- Battle replay: a speed choice (0.5x, 1x, 2x, 4x) under the play controls; going back is the existing previous step and the scrubber.
 - Damage Lab: the per-unit sheet no longer has a Stratagems section (the "Detachment stratagems" chip on the page is the one place); the Attackers list is no longer a clipped scroll box, the page scrolls instead.
 - Damage Lab: a unit that is not set to Stand still no longer gets Heavy +1 to hit (the lab left its moved distance at 0).
 - Battles and Tabletop Games: rows delete as on Armies (Edit, or swipe a row left; the first tap on the red button arms it, the second deletes), one shared `useSwipeRows`.

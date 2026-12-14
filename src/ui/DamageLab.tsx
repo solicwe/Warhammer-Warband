@@ -134,7 +134,7 @@ export function DamageLab({ armies: all, onBack }: Props) {
 
   const [result, setResult] = useState<LabResult | null>(null);
   const [done, setDone] = useState(0);
-  const [sheet, setSheet] = useState<'target' | 'rules' | 'extras' | 'strats' | null>(null);
+  const [sheet, setSheet] = useState<'attackers' | 'target' | 'rules' | 'extras' | 'strats' | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** what the army rules of each roster in the test offer to pick and what the bot did with the rest, read when the test starts */
   const [ruleInfo, setRuleInfo] = useState<{ attackers: { id: string; name: string; info: LabRuleInfo }[]; target: LabRuleInfo | null; acts: Record<string, LabAbility[]>; strats: Record<string, LabStratagem[]>; buffs: Record<string, string> }>({ attackers: [], target: null, acts: {}, strats: {}, buffs: {} });
@@ -248,6 +248,9 @@ export function DamageLab({ armies: all, onBack }: Props) {
     const off = p.fire[editKey(armyId, uid)]?.off ?? [];
     return (aWeapons[uid] ?? []).filter((w) => (p.mode === 'shoot' ? !w.melee : p.mode === 'charge' ? w.melee : true) && !off.includes(w.name)).map((w) => w.name).join(', ');
   };
+  const pickedRoots = aArmy ? roots(aArmy).filter((u) => (p.picks[aArmy.id] ?? {})[u.uid] && !(aArmy.id === p.targetArmy && u.uid === targetUid)) : [];
+  const firstPicked = pickedRoots[0];
+  const pickedNames = aPrep ? pickedRoots.map((u) => label(aPrep, u)).join(', ') : '';
   const gearBtn = (armyId: string, uid: string, name: string) => <button type="button" className="lab-gear" onClick={() => setEditing({ armyId, uid })} aria-label={name}><Icon name="wargear" size={18} /></button>;
 
   return (
@@ -256,17 +259,12 @@ export function DamageLab({ armies: all, onBack }: Props) {
       <main className="tt2-main">
         <Group label="Attackers" right={<ArmyPick label="Attacking army" armies={armies} tag={tagOf} sub={subOf} value={p.army} onPick={(id) => set({ army: id })} count={countIn} />}>
           {aArmy && aPrep && (
-            <div className="lab-units">
-              {roots(aArmy).map((u) => {
-                const fire = firing(aArmy.id, u.uid);
-                return (
-                  <ChoiceRow key={u.uid} kind="box" lead={<UnitStack faction={aFaction} list={aPrep} root={u} owner={0} size={40} />} title={label(aPrep, u)}
-                    sub={`${plural(models(aPrep, u), 'model')}${enhOf(aPrep, u) ? `, ${enhOf(aPrep, u)}` : ''}${fire ? `, ${fire}` : ''}${edited(aArmy.id, u, aPrep) ? ', changed' : ''}`}
-                    note={ruleInfo.buffs[editKey(aArmy.id, u.uid)]}
-                    on={!!(p.picks[aArmy.id] ?? {})[u.uid] && !(aArmy.id === p.targetArmy && u.uid === targetUid)} onClick={() => toggle(aArmy.id, u.uid)}
-                    extra={gearBtn(aArmy.id, u.uid, `Weapons of ${u.datasheet}`)} />
-                );
-              })}
+            <div className="tt2-srow">
+              <button type="button" className="tt2-srow-main" aria-haspopup="dialog" aria-label={`Attackers: ${pickedNames || 'none chosen'}`} onClick={() => setSheet('attackers')}>
+                <span className="tt2-srow-lead">{firstPicked ? <UnitStack faction={aFaction} list={aPrep} root={firstPicked} owner={0} size={40} /> : <span className="lab-nopic" aria-hidden="true" />}</span>
+                <span className="tt2-srow-text"><span>{pickedNames || 'Choose the attackers'}</span><small>{pickedRoots.length ? `${plural(pickedRoots.length, 'unit')}, ${pickedRoots.reduce((n, u) => n + points(aPrep, u), 0)} pts` : 'Tap to tick the units that attack'}</small></span>
+                <Icon name="next" size={18} />
+              </button>
             </div>
           )}
         </Group>
@@ -283,6 +281,20 @@ export function DamageLab({ armies: all, onBack }: Props) {
             </div>
           )}
         </Group>
+        {sheet === 'attackers' && aArmy && aPrep && <Sheet title="Attackers" onClose={() => setSheet(null)}>
+          <div className="lab-units lab-units-all" role="group" aria-label="Attackers">
+            {roots(aArmy).map((u) => {
+              const fire = firing(aArmy.id, u.uid);
+              return (
+                <ChoiceRow key={u.uid} kind="box" lead={<UnitStack faction={aFaction} list={aPrep} root={u} owner={0} size={40} />} title={label(aPrep, u)}
+                  sub={`${plural(models(aPrep, u), 'model')}${enhOf(aPrep, u) ? `, ${enhOf(aPrep, u)}` : ''}${fire ? `, ${fire}` : ''}${edited(aArmy.id, u, aPrep) ? ', changed' : ''}`}
+                  note={ruleInfo.buffs[editKey(aArmy.id, u.uid)]}
+                  on={!!(p.picks[aArmy.id] ?? {})[u.uid] && !(aArmy.id === p.targetArmy && u.uid === targetUid)} onClick={() => toggle(aArmy.id, u.uid)}
+                  extra={gearBtn(aArmy.id, u.uid, `Weapons of ${u.datasheet}`)} />
+              );
+            })}
+          </div>
+        </Sheet>}
         {sheet === 'target' && preparedTarget && <Sheet title="Target unit" onClose={() => setSheet(null)}>
           <div className="lab-units lab-units-all" role="radiogroup" aria-label="Target unit">
             {tRoots.map((u) => (
