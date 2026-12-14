@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+- Terrain: a plate traced as one L or step (a strip and the plate beside it) is now separate pieces on the board, each with its own outline, walls, obstacles and block; positions are unchanged (`splitPoly` in `buildTerrain`, only right-angle corners).
 - Tabletop map pictures (the layout cards and the thumbnails in New battle) draw the table as the game builds it (merged walls, solid ruins as grey blocks), with thin walls and flat objective marks; the distances are the thin lines from the table edges, the gaps between neighbouring areas and the deployment depths, without the coordinate pills.
 - Battle board: the objective banners, effect chips and goal names are smaller, so they cover less of the table.
 - Army rules: the phase buttons above the Stratagems list wrap to a second line instead of scrolling sideways.

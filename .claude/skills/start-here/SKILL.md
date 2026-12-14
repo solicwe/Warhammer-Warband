@@ -149,7 +149,7 @@ Made in conversation, so they are not all visible in the code. A change that wou
 - **Reserves are declared before deployment**, once (battle formation), by the player and the bot alike; no per-unit
   Reserves button while deploying, no automatic deploy buttons. The Idle tactic is chosen in Settings only.
 - **Terrain footprints stay where the layout traces them**: plates traced touching stay touching (a ruin and its
-  small plate are one piece on the real table); never pull them apart.
+  small plate are one piece on the real table); never pull them apart (but a plate traced as one L is split into separate pieces in place, owner 14 Dec 2026: "must be separate pieces").
 - **Small solid blocks are boxes, never an L**: every small traced outline (plain, stepped or cross-shaped, 1.5" to
   5" a side) is the piece's sealed `box`, drawn as a solid block (stone-coloured per mat since 6 Dec 2026, owner: walls as the mockup).
 - **Big games must not freeze**: the bot's quick planning on big boards and the worker fallback stay.
