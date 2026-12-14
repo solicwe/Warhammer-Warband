@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Datasheet: the "Wargear options" fold-out inside the datasheet card is gone; the army page keeps the one Wargear Options section where the wargear is set.
 - New army: the faction list opens on its own with nothing pre-selected (it showed Space Marines picked, with the empty builder behind it); the army page opens only after a faction is tapped, and closing the list leaves no army behind.
 - Damage Lab: the title sits where the other tabs' titles sit (it was 18 px higher and 12 px further left).
 - Battles tab shows only the simulator's battles; the All / Simulator / Tabletop bar is gone. Tabletop games stay on the Tabletop page ("Games"), and its save button now says "Save to history".
