@@ -9,7 +9,7 @@ describe('LayoutPreview measurements', () => {
     for (const l of LAYOUTS) {
       const html = renderToStaticMarkup(<LayoutPreview layout={l} width={300} showMeasurements />);
       expect(html, l.id).not.toContain('NaN');
-      expect(html, l.id).toContain('dim-line');
+      expect(html, l.id).toContain('dim-line'); // the deployment depths
     }
   });
   it('a side deployment shows its width (12"), not the table length', () => {

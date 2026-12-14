@@ -126,8 +126,8 @@ select option {
 
 .rl-table { display: flex; flex-direction: column; }
 .dt-sec-body > .rl-table, .dtp-body > .rl-table { padding: 0; }
-.rl-seg { margin: 10px 12px 4px; overflow-x: auto; scrollbar-width: none; }
-.rl-seg button { flex: none; min-height: 36px; padding: 0 10px; font: 600 13px var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+.rl-seg { margin: 10px 12px 4px; flex-wrap: wrap; } /* the phases wrap to a second line, no sideways scroll (owner, 14 Dec 2026) */
+.rl-seg button { flex: 1 0 auto; min-height: 36px; padding: 0 10px; font: 600 13px var(--font-cond); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
 .rl-seg .rl-ph { color: inherit; }
 .rl-n { color: var(--text-3); font-variant-numeric: tabular-nums; }
 .rl-card { padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
