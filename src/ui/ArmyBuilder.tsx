@@ -512,6 +512,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
   const [addSizePop, setAddSizePop] = useState<{ d: DatasheetData; x: number; y: number; top: number } | null>(null); // floating unit size picker for adding
   const [pop, setPop] = useState<{ uid: string; x: number; y: number; mode?: 'squad' | 'leader' | 'support' | 'embark' | 'size' } | null>(null); // the ⋮ quick menu
   const [picker, setPicker] = useState<{ factionId: string | null } | null>(startPicker ? { factionId: null } : null); // faction → sub-faction chooser
+  const [fresh, setFresh] = useState(!!startPicker); // a new army: nothing is picked and the builder stays hidden until a faction is tapped
   const [view, setView] = useState<string | null>(null);
   const [embarkKind, setEmbarkKind] = useState<'all' | 'char' | 'other'>('all'); // the Embark list: Characters / other units
   const [peek, setPeek] = useState<string | null>(null); // a datasheet opened from the ⋮ pickers (its abilities)
@@ -575,6 +576,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
   /** Switch faction (clears the list) or only the sub-faction (keeps what is still legal). */
   const choose = (factionId: string, subfaction?: string) => {
     setPicker(null);
+    setFresh(false);
     if (factionId !== list.factionId) {
       // a brand-new army starts empty, named after its faction
       const named = startPicker && (!list.name || list.name === 'New army') ? index?.factions.find((f) => f.id === factionId)?.name ?? list.name : list.name;
@@ -1833,13 +1835,14 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
     const step = picker.factionId ? index.factions.find((f) => f.id === picker.factionId) : null;
     const opts = step?.id === list.factionId ? subs?.options : undefined;
     const groups = ['Imperium', 'Chaos', 'Xenos', 'Other'];
+    const close = () => (fresh ? onDone() : setPicker(null)); // leaving a new army's picker without a pick leaves no army behind
     return (
-      <div className="tray-backdrop" onClick={() => setPicker(null)}>
+      <div className="tray-backdrop" onClick={close}>
         <div className="tray" onClick={(e) => e.stopPropagation()}>
           <div className="row">
             {step && <button className="btn small ghost" onClick={() => setPicker({ factionId: null })}><Icon name="back" size={16} /> Faction</button>}
             <div className="sheet-title grow">{step ? `${step.name}: select ${subs?.label ?? 'sub-faction'}` : 'Select Faction'}</div>
-            <button className="btn small ghost" onClick={() => setPicker(null)}>Close</button>
+            <button className="btn small ghost" onClick={close}>Close</button>
           </div>
           {!step && groups.map((g) => {
             // factions whose rules are all written up first; the rest (rules read from the card text only) greyed out
@@ -1851,7 +1854,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
                 <div className="ab-fgroup-title">{g}</div>
                 <div className="ab-fgrid">
                   {fs.map((f) => (
-                    <button key={f.id} type="button" className={`ab-fcard ${f.id === list.factionId ? 'on' : ''} ${hasFactionRules(f.id) ? '' : 'wip'}`}
+                    <button key={f.id} type="button" className={`ab-fcard ${f.id === list.factionId && !fresh ? 'on' : ''} ${hasFactionRules(f.id) ? '' : 'wip'}`}
                       onClick={() => (f.subfactions?.length ? (f.id === list.factionId ? setPicker({ factionId: f.id }) : (choose(f.id), setPicker({ factionId: f.id }))) : choose(f.id))}>
                       <Emblem factionId={f.id} color={f.id === list.factionId ? sub?.color : undefined} sub={f.id === list.factionId ? list.subfaction : undefined} />
                       <span className="ab-fname">{f.name}</span>
@@ -1891,6 +1894,15 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
       </div>
     );
   };
+
+  if (fresh) {
+    return (
+      <div className="ab">
+        <header className="nav-head ab-nav"><button type="button" className="round-btn" aria-label="Back" onClick={onDone}><Icon name="back" size={20} /></button></header>
+        {pickerSheet()}
+      </div>
+    );
+  }
 
   return (
     // one colour everywhere (owner, 9 Dec 2026: "take the colour system out"): the army's colour is only on its emblem
