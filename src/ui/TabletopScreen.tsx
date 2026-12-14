@@ -584,7 +584,7 @@ function TabletopHistory({ index, inProgress, onOpen, onNew }: { index: FactionI
         const [a, b] = log.players;
         const res = !a || !b || a.score === b.score ? 'draw' : a.score > b.score ? 'victory' : 'defeat';
         return (
-          <div key={log.id} className={`tt-hcard swipe-row ${rows.rowClass(log.id)}`} {...rows.touchProps(log.id)}>
+          <div key={log.id} className={`tt-hcard swipe-row ${rows.rowClass(log.id)}`} {...rows.touchProps(log.id)} onClick={(e) => { if (!(e.target as HTMLElement).closest('.army-del')) rows.tapIgnored(); }}>
             <span className="tt-hdate">{new Date(log.timestamp).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
             <div className="tt-hbody">
               <div className="tt-hside"><b>{a?.name}</b><span>{facName(a?.faction)}</span><span className="dim">{dispName(a?.disposition)}</span></div>

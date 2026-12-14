@@ -1078,6 +1078,8 @@
 .ab-set-act > .icon { color: inherit; }
 /* Armies, Battles and Tabletop Games: a swipe from right to left shows the row's Delete (owner, 9 Dec 2026; the other two lists 14 Dec 2026) */
 .swipe-row.swiped .army-del { animation: army-swipe 0.22s var(--ease-ios) backwards; }
+/* the score and the arrow make way for the button, as the points do on Armies, so the row does not grow when Delete is armed */
+.list-row.editing .row-score, .list-row.editing .chev { display: none; }
 @keyframes army-swipe { from { transform: translateX(48px); opacity: 0; } }
 
 /* Burden of Trust and the other pick rows: a pill's name, Enhancement and "Guarding" tag wrap inside it instead of printing over each other */
