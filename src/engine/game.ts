@@ -421,6 +421,10 @@ function splitPlates(terrain: TerrainPiece[], k: number) {
       return bi;
     };
     const mid = (s: Seg) => ({ x: (s.a.x + s.b.x) / 2, y: (s.a.y + s.b.y) / 2 });
+    // keep the plate whole when a part would be blank, or a wall would stick out past its part
+    const share = parts.map((P, i) => ({ walls: t.walls.filter((w) => owner(mid(w)) === i), obs: (t.obstacles ?? []).filter((o) => owner(mid(o)) === i), box: !!t.box && owner(polyCentroid(t.box)) === i, P }));
+    const edge = (q: Pt, P: Pt[]) => pointInPoly(q, P) || P.some((v, e) => pointSegDist(q, { a: v, b: P[(e + 1) % P.length] }) < 0.6 * k);
+    if (share.some((x) => !x.walls.length && !x.obs.length && !x.box) || share.some((x) => x.walls.some((w) => !edge(w.a, x.P) || !edge(w.b, x.P)))) { out.push(t); continue; }
     parts.forEach((poly, i) => {
       const walls = t.walls.filter((w) => owner(mid(w)) === i);
       const pts = [...poly, ...walls.flatMap((w) => [w.a, w.b])];
