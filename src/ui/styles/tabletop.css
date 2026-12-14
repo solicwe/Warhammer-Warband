@@ -275,7 +275,8 @@
 .tt-hres.defeat { color: color-mix(in srgb, #e0554c 55%, var(--text)); }
 .tt-hcard-live { cursor: pointer; background: var(--accent-soft); }
 .tt-hlive { font: 600 18px var(--font-ui); }
-.tt-hdel { position: absolute; top: 6px; right: 6px; }
+.tt-hdel { position: absolute; top: 6px; right: 6px; margin: 0; }
+.tt-hcard.editing { padding-top: 56px; }
 .tt-hfab { position: fixed; right: 20px; bottom: calc(86px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border: 0; border-radius: 18px; background: var(--accent); color: var(--on-fill); display: grid; place-items: center; box-shadow: 0 4px 14px rgb(0 0 0 / 0.3); cursor: pointer; z-index: 5; }
 
 /* Tabletop and Damage Lab: the page slides in and its blocks rise one after the other; new rows fade up (owner, 13 Dec 2026) */

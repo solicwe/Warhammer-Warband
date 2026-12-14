@@ -11,6 +11,7 @@ import { ChoiceRow, Group, Segmented, Sheet, Stepper } from './rows';
 import { LayoutPreview } from './LayoutPreview';
 import { Die } from './RollOverlay';
 import { play } from './sfx';
+import { useSwipeRows } from './useSwipeRows';
 import type { Army } from './library';
 import {
   END_OF_BATTLE, addEntry, adjustCp, cardTotal, cpOf, discardCard, drawCard, dropCard, loadMatch, newMatch, isStarted, nextStep, patchPlayer, pickCard,
@@ -561,7 +562,7 @@ function ResultPage({ m, set, names, onSave, saved, onNew }: { m: Match; set: Se
 // The Tabletop tab's first page: the finished tabletop games as cards (date, both players, score, result), newest first.
 function TabletopHistory({ index, inProgress, onOpen, onNew }: { index: FactionIndex | null; inProgress: string | null; onOpen: () => void; onNew: () => void }) {
   const [logs, setLogs] = useState<BattleRecord[]>(() => loadBattleLogs().filter((l) => l.mode === 'tabletop'));
-  const [editing, setEditing] = useState(false);
+  const rows = useSwipeRows();
   const reload = () => setLogs(loadBattleLogs().filter((l) => l.mode === 'tabletop'));
   const facName = (f?: string) => index?.factions.find((x) => x.id === f)?.name ?? f ?? '';
   const dispName = (d?: string) => (d ? dispositionById(d)?.name ?? '' : '');
@@ -569,7 +570,7 @@ function TabletopHistory({ index, inProgress, onOpen, onNew }: { index: FactionI
     <main className="screen tt-hist">
       <header className="big-head">
         <h1>Games</h1>
-        {logs.length > 0 && <button type="button" className="link-btn" onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Edit'}</button>}
+        {logs.length > 0 && <button type="button" className="link-btn" onClick={rows.toggleEdit}>{rows.editing ? 'Done' : 'Edit'}</button>}
       </header>
       {inProgress && (
         <button type="button" className="tt-hcard tt-hcard-live" onClick={onOpen}>
@@ -583,14 +584,19 @@ function TabletopHistory({ index, inProgress, onOpen, onNew }: { index: FactionI
         const [a, b] = log.players;
         const res = !a || !b || a.score === b.score ? 'draw' : a.score > b.score ? 'victory' : 'defeat';
         return (
-          <div key={log.id} className="tt-hcard">
+          <div key={log.id} className={`tt-hcard swipe-row ${rows.rowClass(log.id)}`} {...rows.touchProps(log.id)}>
             <span className="tt-hdate">{new Date(log.timestamp).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
             <div className="tt-hbody">
               <div className="tt-hside"><b>{a?.name}</b><span>{facName(a?.faction)}</span><span className="dim">{dispName(a?.disposition)}</span></div>
               <div className="tt-hmid"><b className="num">{a?.score ?? 0}-{b?.score ?? 0}</b><span className={`tt-hres ${res}`}>{res === 'victory' ? 'Victory' : res === 'defeat' ? 'Defeat' : 'Draw'}</span></div>
               <div className="tt-hside r"><b>{b?.name}</b><span>{facName(b?.faction)}</span><span className="dim">{dispName(b?.disposition)}</span></div>
             </div>
-            {editing && <button type="button" className="icon-btn danger-text tt-hdel" aria-label="Delete game" onClick={() => { deleteBattleLog(log.id); reload(); }}><Icon name="delete" size={18} /></button>}
+            {rows.open(log.id) && (
+              <button type="button" className={`army-del tt-hdel ${rows.armed === log.id ? 'armed' : ''}`} aria-label={rows.armed === log.id ? 'Delete this game now' : 'Delete game'}
+                onClick={() => rows.del(log.id, () => { deleteBattleLog(log.id); reload(); })}>
+                {rows.armed === log.id ? 'Delete' : <Icon name="delete" size={20} />}
+              </button>
+            )}
           </div>
         );
       })}

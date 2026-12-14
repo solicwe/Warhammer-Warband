@@ -282,3 +282,15 @@ describe('Command Re-roll and the Detachment stratagems are separate switches', 
     expect(off.margin).toBeLessThan(5);
   });
 });
+
+describe('Stand still gives Heavy', () => {
+  it('a unit that did not stand still shoots its Heavy weapons without +1 to hit', () => {
+    const hit = (stationary: boolean) => {
+      const base = labBase(input({ stationary }));
+      const g = base.groups[0];
+      return buildShootPools(g.s, g.attackers[0].id, base.targetId, { mode: 'normal' } as never).pools.map((p) => p.hitMod);
+    };
+    expect(hit(true).some((m) => m > 0)).toBe(true);
+    expect(hit(false).every((m) => m <= 0)).toBe(true);
+  });
+});

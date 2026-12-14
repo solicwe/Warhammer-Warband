@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Damage Lab: the per-unit sheet no longer has a Stratagems section (the "Detachment stratagems" chip on the page is the one place); the Attackers list is no longer a clipped scroll box, the page scrolls instead.
+- Damage Lab: a unit that is not set to Stand still no longer gets Heavy +1 to hit (the lab left its moved distance at 0).
+- Battles and Tabletop Games: rows delete as on Armies (Edit, or swipe a row left; the first tap on the red button arms it, the second deletes), one shared `useSwipeRows`.
 
 - Datasheet: the "Wargear options" fold-out inside the datasheet card is gone; the army page keeps the one Wargear Options section where the wargear is set.
 - New army: the faction list opens on its own with nothing pre-selected (it showed Space Marines picked, with the empty builder behind it); the army page opens only after a faction is tapped, and closing the list leaves no army behind.
