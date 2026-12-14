@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New army: the faction list opens on its own with nothing pre-selected (it showed Space Marines picked, with the empty builder behind it); the army page opens only after a faction is tapped, and closing the list leaves no army behind.
 - Damage Lab: the title sits where the other tabs' titles sit (it was 18 px higher and 12 px further left).
 - Battles tab shows only the simulator's battles; the All / Simulator / Tabletop bar is gone. Tabletop games stay on the Tabletop page ("Games"), and its save button now says "Save to history".
 - Bot: an objective that is already secured for it (sticky) no longer counts as needing bodies (`objectiveNeeds`), so units are not sent to stand on a secured home objective all game; they come back only when an enemy has more OC on it.
