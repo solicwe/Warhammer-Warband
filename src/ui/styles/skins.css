@@ -1137,3 +1137,7 @@
 :root[data-skin] .prim-draw .sec-when { font-size: 11px; line-height: 1.2; }
 :root[data-skin] .prim-draw .prim-rule, :root[data-skin] .prim-draw .prim-hand .prim-rule { padding-top: 4px; }
 :root[data-skin] .prim-draw .ro-hint { font-size: 11.5px; }
+
+/* no scroll thumb on sideways rows (owner, Dec 2026): they still scroll by touch */
+.layout-pick, .ab-chips-scroll, .ab-section-tabs, .rt-table-wrap, :root[data-skin] .game-side .panel > .unit-strip { scrollbar-width: none; }
+.layout-pick::-webkit-scrollbar, .ab-chips-scroll::-webkit-scrollbar, .ab-section-tabs::-webkit-scrollbar, .rt-table-wrap::-webkit-scrollbar, .game-side .panel > .unit-strip::-webkit-scrollbar { display: none; }
