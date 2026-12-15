@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Detachment picker: the "Use its Force Disposition" button is gone.
+
+- Damage Lab: the Attackers row lists every picked unit (it was cut to the first name).
+
 - No scroll thumb on the sideways rows (layout picker, builder chips and tabs, unit strip, rule tables); they still scroll by touch.
 
 - Terrain: a plate traced as one L or step (a strip and the plate beside it) is now separate pieces on the board, each with its own outline, walls, obstacles and block; positions are unchanged (`splitPoly` in `buildTerrain`, only right-angle corners).
