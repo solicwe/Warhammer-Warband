@@ -117,3 +117,6 @@
 
 .lab-nopic { width: 40px; height: 40px; border-radius: 50%; border: 2px dashed var(--line); }
 .lab .tt2-srow-text > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* the Attackers row names every picked unit, on as many lines as it needs */
+.lab .lab-allnames > span:first-child { white-space: normal; overflow: visible; text-overflow: clip; }

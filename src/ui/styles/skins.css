@@ -920,7 +920,6 @@
 .dtp-chev.up svg { transform: rotate(180deg); }
 .dtp-primary { display: flex; align-items: center; gap: 4px; font: 400 13px/1.3 var(--font-ui); color: var(--accent); }
 .dtp-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 14px 14px; }
-.dtp-use { min-height: 44px; }
 
 /* Army page <-> Army rules: a sideways slide, as an iPhone page push; rule texts and datasheets that open under a
    row drop in softly (owner, 7 Dec 2026: "animations everywhere") */

@@ -949,7 +949,6 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
                       </div>
                       {open && (
                         <div className="dtp-body">
-                          {on && !primary && <button type="button" className="btn wide ghost dtp-use" onClick={() => setDets([d.name, ...list.detachments.filter((n) => n !== d.name)])}>Use its Force Disposition</button>}
                           <RuleCards rules={d.rules} names={ruleNames} />
                           <button type="button" className="dt-sub" onClick={() => toggleSec(`${d.name}:enh`)}>Enhancements ({d.enhancements.length})<span className={`dt-chev ${sec('enh') ? 'up' : ''}`}><Icon name="down" size={16} /></span></button>
                           {sec('enh') && <EnhTable enh={d.enhancements} names={ruleNames} />}

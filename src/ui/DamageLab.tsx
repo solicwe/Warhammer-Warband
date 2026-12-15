@@ -262,7 +262,7 @@ export function DamageLab({ armies: all, onBack }: Props) {
             <div className="tt2-srow">
               <button type="button" className="tt2-srow-main" aria-haspopup="dialog" aria-label={`Attackers: ${pickedNames || 'none chosen'}`} onClick={() => setSheet('attackers')}>
                 <span className="tt2-srow-lead">{firstPicked ? <UnitStack faction={aFaction} list={aPrep} root={firstPicked} owner={0} size={40} /> : <span className="lab-nopic" aria-hidden="true" />}</span>
-                <span className="tt2-srow-text"><span>{pickedNames || 'Choose the attackers'}</span><small>{pickedRoots.length ? `${plural(pickedRoots.length, 'unit')}, ${pickedRoots.reduce((n, u) => n + points(aPrep, u), 0)} pts` : 'Tap to tick the units that attack'}</small></span>
+                <span className="tt2-srow-text lab-allnames"><span>{pickedNames || 'Choose the attackers'}</span><small>{pickedRoots.length ? `${plural(pickedRoots.length, 'unit')}, ${pickedRoots.reduce((n, u) => n + points(aPrep, u), 0)} pts` : 'Tap to tick the units that attack'}</small></span>
                 <Icon name="next" size={18} />
               </button>
             </div>
