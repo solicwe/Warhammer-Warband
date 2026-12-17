@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Bot: on the dev server (React StrictMode) the worker was terminated by the first effect cleanup and the bot never moved; the worker is now created in an effect, and the step watchdog gives up after 8 s if the worker never answers (90 s once it has).
+- Built site: the viewport script moved from an inline script (blocked by the Content Security Policy) to `public/viewport.js`, so the 460 px portrait layout now applies on the published page.
+- Battle: with no unit picked, the Movement, Shooting and Charge sheets list the units that can still act as a strip of tiles (portrait, name, models); tapping one picks it and shows it on the map.
+- Shooting: a hint says why Fire is disabled (tap an enemy, or no weapon of this unit can hit it).
+- Board: a wall's shadow is clipped to its own plate, and wall ends are flat, so a wall no longer pokes out of the piece.
+- Desktop: zoom buttons on the map (Zoom in, Zoom out, Fit the whole table) and the keys + - 0; Escape closes a sheet, focus moves into it and stays there, and returns to the opener; the joystick moves with the arrow keys.
+- Phone in landscape: the battle screen is two columns (the map on the left, the header, unit strip and sheet on the right) instead of a sheet over the map.
+
 - Detachment picker: the "Use its Force Disposition" button is gone.
 
 - Damage Lab: the Attackers row lists every picked unit (it was cut to the first name).

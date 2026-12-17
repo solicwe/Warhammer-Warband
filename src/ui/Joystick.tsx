@@ -67,8 +67,17 @@ export function Joystick({ onMove, onEnd, size = 116, disabled }: Props) {
       ref={base}
       className={`joystick ${disabled ? 'off' : ''} ${heldState ? 'held' : ''}`}
       style={{ width: size, height: size }}
-      role="slider"
-      aria-label="Move joystick: hold and push the way the unit should go"
+      role="group"
+      tabIndex={disabled ? -1 : 0}
+      aria-roledescription="joystick"
+      aria-label="Move joystick: hold and push the way the unit should go, or press the arrow keys"
+      onKeyDown={(e) => {
+        const d: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+        if (disabled || !d[e.key]) return;
+        e.preventDefault();
+        cb.current.onMove(d[e.key][0], d[e.key][1], 0.08);
+      }}
+      onKeyUp={(e) => { if (!disabled && e.key.startsWith('Arrow')) cb.current.onEnd(); }}
       onPointerDown={(e) => {
         if (disabled) return;
         held.current = e.pointerId;

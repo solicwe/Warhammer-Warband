@@ -866,6 +866,22 @@ function BoardImpl(props: BoardProps) {
     liveVb({ x: c.x - ((c.x - base.x) * w) / base.w, y: c.y - ((c.y - base.y) * h) / base.h, w, h });
   };
 
+  const zoomBy = (factor: number) => { const v = vbLive.current; zoomAt(factor, { x: v.x + v.w / 2, y: v.y + v.h / 2 }); };
+  const fitTable = () => svgRef.current?.dispatchEvent(new Event('reset-camera'));
+  const zoomRef = useRef({ zoomBy, fitTable });
+  zoomRef.current = { zoomBy, fitTable };
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.ctrlKey || e.metaKey || e.altKey || t?.closest?.('input, textarea, select, [role="dialog"], [contenteditable]')) return;
+      if (e.key === '+' || e.key === '=') zoomRef.current.zoomBy(1 / 1.3);
+      else if (e.key === '-' || e.key === '_') zoomRef.current.zoomBy(1.3);
+      else if (e.key === '0') zoomRef.current.fitTable();
+    };
+    document.addEventListener('keydown', key);
+    return () => document.removeEventListener('keydown', key);
+  }, []);
+
   const onWheel = (e: React.WheelEvent) => {
     const target = e.target as HTMLElement | SVGElement | null;
     if (target?.closest?.('.table-cards, .scrollable, [data-no-board-zoom], foreignObject')) {
@@ -1186,17 +1202,20 @@ function BoardImpl(props: BoardProps) {
                 <line x1={ob.a.x} y1={ob.a.y} x2={ob.b.x} y2={ob.b.y} stroke={stone.low} strokeWidth={0.3} strokeLinecap="round" strokeDasharray="0.45 0.15" />
               </g>
             ))}
-            {t.walls.filter((wl) => !onBoxEdge(t, wl)).map((wl, i) => (
-              // the wall's shadow: ruins stand 5" tall
-              <line key={`sh${i}`} x1={wl.a.x + 0.22} y1={wl.a.y + 0.32} x2={wl.b.x + 0.22} y2={wl.b.y + 0.32} stroke="rgba(0,0,0,0.38)" strokeWidth={0.95} strokeLinecap="square" />
-            ))}
+            {/* the wall's shadow (ruins stand 5" tall) falls on its own plate only, never on the ground past the plate's end */}
+            <clipPath id={`tp-${t.id}`}><polygon points={pts} /></clipPath>
+            <g clipPath={`url(#tp-${t.id})`}>
+              {t.walls.filter((wl) => !onBoxEdge(t, wl)).map((wl, i) => (
+                <line key={`sh${i}`} x1={wl.a.x + 0.22} y1={wl.a.y + 0.32} x2={wl.b.x + 0.22} y2={wl.b.y + 0.32} stroke="rgba(0,0,0,0.38)" strokeWidth={0.95} strokeLinecap="square" />
+              ))}
+            </g>
             {t.walls.filter((wl) => !onBoxEdge(t, wl)).map((wl, i) => {
               const len = dist(wl.a, wl.b);
               const n = Math.max(1, Math.floor(len / 2));
               return (
                 <g key={i}>
-                  <line x1={wl.a.x} y1={wl.a.y} x2={wl.b.x} y2={wl.b.y} stroke={stone.edge} strokeWidth={0.6} strokeLinecap="square" />
-                  <line x1={wl.a.x} y1={wl.a.y} x2={wl.b.x} y2={wl.b.y} stroke={stone.wall} strokeWidth={0.32} strokeLinecap="square" />
+                  <line x1={wl.a.x} y1={wl.a.y} x2={wl.b.x} y2={wl.b.y} stroke={stone.edge} strokeWidth={0.6} strokeLinecap="butt" />
+                  <line x1={wl.a.x} y1={wl.a.y} x2={wl.b.x} y2={wl.b.y} stroke={stone.wall} strokeWidth={0.32} strokeLinecap="butt" />
                   {Array.from({ length: n }, (_, k) => {
                     const f = (k + 0.5) / n;
                     return <circle key={k} cx={wl.a.x + (wl.b.x - wl.a.x) * f} cy={wl.a.y + (wl.b.y - wl.a.y) * f} r={0.13} fill={stone.rib} />;
@@ -2364,6 +2383,12 @@ function BoardImpl(props: BoardProps) {
     <svg ref={fxRef} className="fx-overlay" viewBox={`${shown.x} ${shown.y} ${shown.w} ${shown.h}`} preserveAspectRatio={FIT} aria-hidden="true">
       <FxLayer fx={fx} viewW={shown.w} now={animating ? now : undefined} />
     </svg>
+    {/* mouse and keyboard users: zoom in, out and back to the whole table (touch has pinch; wheel zoom and +, -, 0 also work) */}
+    <div className="board-zoom" role="group" aria-label="Map zoom">
+      <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1 / 1.3)}>+</button>
+      <button type="button" aria-label="Zoom out" onClick={() => zoomBy(1.3)}>&minus;</button>
+      <button type="button" aria-label="Fit the whole table" onClick={fitTable}>Fit</button>
+    </div>
     </>
   );
 }

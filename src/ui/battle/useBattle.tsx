@@ -5,7 +5,7 @@ import { compressReplayTimeline } from '../../services/replay';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { abilityRuleText, RuleText } from '../RuleText';
 import { modelPortraitKey, modelPortraitKeyFor } from '../portraits';
-import { unitKitSignature } from '../loadout';
+import { unitKitSignature, unitDisplayName } from '../loadout';
 import { buildShootPools, fightRemaining, finishAttack, forceDie, rerollOne, resolveAll, shootingModes } from '../../engine/attack';
 import { performActOfFaith } from '../../factions/sororitas';
 import { useFateDie } from '../../factions/aeldari';
@@ -171,16 +171,25 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const styleRef = useRef<{ p: PlayerId; name: string } | null>(null); // the style the bot picked for this turn
   const sRef = useRef(s);
   sRef.current = s;
-  const worker = useMemo(() => {
+  // made in an effect, not a useMemo: StrictMode (dev) runs the cleanup once at start, and a memoised worker was
+  // terminated for good while the bot still waited on it
+  const [worker, setWorker] = useState<InstanceType<typeof LookWorker> | null>(null);
+  const [workerReady, setWorkerReady] = useState(false);
+  const workerAlive = useRef(false); // the worker has answered at least once: before that it is given 8 s, not 90
+  useEffect(() => {
     setLookahead(false);
-    try { return new LookWorker(); } catch { return null; }
+    let w: InstanceType<typeof LookWorker> | null = null;
+    try { w = new LookWorker(); } catch { w = null; }
+    workerAlive.current = false;
+    setWorker(w);
+    setWorkerReady(true);
+    return () => { w?.terminate(); };
   }, []);
-  useEffect(() => () => worker?.terminate(), [worker]);
   const isMobileScreen = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 640px)')?.matches;
   // the player is reading (mission cards, the menu, a rule): the game waits instead of moving under them
   const viewing = showCards || showMissions || showMenu || !!explain || !!summary;
   useEffect(() => {
-    if (replay || !bots.length || rolling || reporting || thinking || stepping || viewing || s.phase === 'gameover' || (spectate && speed === 0)) return;
+    if (replay || !workerReady || !bots.length || rolling || reporting || thinking || stepping || viewing || s.phase === 'gameover' || (spectate && speed === 0)) return;
     const who = actingBot;
     // start of a bot's Movement phase: pick how to play the turn before moving anything
     if (who !== null && s.phase === 'movement' && s.active === who && !styleChosen(s)) {
@@ -211,6 +220,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       const fallback = window.setTimeout(() => { worker.onmessage = null; done('steady'); }, effectiveBudget + 600);
       worker.onmessage = (e: MessageEvent<LookMsg>) => {
         if (e.data.id !== id) return;
+        workerAlive.current = true;
         if (e.data.progress) {
           const pr = e.data.progress;
           play('think', pr.done % 6);
@@ -251,9 +261,10 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       setStepping(true);
       // a slow phone can take many seconds over a big unit's move in a 2000+ point game: only a worker that hangs is given
       // up on (giving up early switched the bot to the screen's thread for good, and that froze the game)
-      const giveUp = window.setTimeout(() => { worker.onmessage = null; setStepping(false); stepOnMain.current = true; if (sRef.current === sent) onMain(); }, 90000);
+      const giveUp = window.setTimeout(() => { worker.onmessage = null; setStepping(false); stepOnMain.current = true; if (sRef.current === sent) onMain(); }, workerAlive.current ? 90000 : 8000);
       worker.onmessage = (e: MessageEvent<{ id: number; state: GameState | null; error?: string | null }>) => {
         if (e.data.id !== id) return;
+        workerAlive.current = true;
         window.clearTimeout(giveUp);
         worker.onmessage = null;
         setStepping(false);
@@ -267,7 +278,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       catch { window.clearTimeout(giveUp); worker.onmessage = null; setStepping(false); stepOnMain.current = true; onMain(); }
     }, delay);
     return () => window.clearTimeout(t);
-  }, [s, actingBot, act, rolling, reporting, thinking, stepping, viewing, worker, speed, spectate, bots.length, rush, replay]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [s, actingBot, act, rolling, reporting, thinking, stepping, viewing, worker, workerReady, speed, spectate, bots.length, rush, replay]); // eslint-disable-line react-hooks/exhaustive-deps
   // the hurry lasts for the bot's turn only
   useEffect(() => { if (actingBot === null && !spectate) setRush(false); }, [actingBot, spectate]);
   useEffect(() => { stepOnMain.current = false; }, [s.turn, s.phase]);
@@ -1385,6 +1396,20 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     </button>
   ); };
 
+  // a plain tile for the "who can still act" strips of the Move, Shoot and Charge sheets: picture, name, models left
+  const unitTile = (u: UnitState, onClick: () => void) => {
+    const name = unitDisplayName(u);
+    return (
+      <button key={u.id} type="button" className={`unit-pill ${sel === u.id ? 'sel' : ''} ${u.battleShocked ? 'shock' : ''}`} onClick={onClick}>
+        <span className="unit-pill-main">
+          <span className="pill-face" aria-hidden="true"><Portrait kind={unitToken(u)} owner={u.owner} character={u.models.some((m) => m.isCharacter)} size={26} datasheet={unitPortraitDatasheet(u)} fallback={unitLeadModel(u)?.source} /></span>
+          <span style={{ fontWeight: 600 }}>{name.length > 22 ? name.slice(0, 21) + '\u2026' : name}</span>
+          <span className="muted"> {alive(u).length}/{u.startingStrength}</span>
+        </span>
+      </button>
+    );
+  };
+
   const unitCard = (u: UnitState) => {
     const m = alive(u)[0];
     if (!m) return null;
@@ -1997,6 +2022,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     unitPortraitDatasheet,
     phaseSteps,
     unitPill,
+    unitTile,
     unitCard,
     joystick,
     moveControls,
