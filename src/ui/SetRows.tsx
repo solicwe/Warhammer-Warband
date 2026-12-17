@@ -1,10 +1,12 @@
 // Rows of a grouped list (iPhone settings style): a value with a chevron that opens the phone's own picker, a switch.
 import { useId } from 'react';
+import { Icon, type IconName } from './Icon';
 
 /** A row with its value on the right: tapping opens the phone's own picker (a native select laid over the row). */
-export function PickRow<T extends string>({ label, value, options, onPick }: { label: string; value: T; options: [T, string][]; onPick: (v: T) => void }) {
+export function PickRow<T extends string>({ label, value, options, onPick, icon }: { icon?: IconName; label: string; value: T; options: [T, string][]; onPick: (v: T) => void }) {
   return (
     <label className="set-line">
+      {icon && <Icon name={icon} size={20} className="set-ico" />}
       <span className="grow">{label}</span>
       <span className="set-value">{options.find(([k]) => k === value)?.[1]}</span>
       <span className="chev" aria-hidden="true" />

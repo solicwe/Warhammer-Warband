@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New battle: every row has an icon (bot level, disposition, primary, layout, secondary missions, battle length); the Layout sheet is the shared sheet (dim backdrop, rises and slides away, Escape, tap outside, drag the bar), and the page behind a sheet no longer scrolls on any non-battle screen.
+- Terrain: a thin strip left on a plate beside its neighbour (16 plates in 8 layouts, for example the pair at the right of take-and-hold-vs-purge-the-foe-2) is cut, so the plate ends where its body does and the two plates are plainly separate.
 - Battle sheet on a phone in portrait takes about 30% of the screen (it was 42%): unit tiles are one-line pills (picture, name, models), and the grab bar, phase stepper, End button and tool row are slimmer (targets 40 px or more). The move on a unit pill is a small badge ("6"") instead of ", 6"".
 - Board: a model's tap area is about 24 px across on a phone (it was about 20), the blue "can act" ring has a dark underlay so it reads on light terrain (24% of it was under 3:1), and a Coach tip for a control in the bottom sheet sits above the whole sheet, so it never covers a button of the sheet.
 - Colour: the red "over your points" and detachment point text is lighter on dark (`--bad-text`); an over-budget unit row dims its picture, not its text (it was 2.9:1).

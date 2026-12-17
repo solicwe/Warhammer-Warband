@@ -360,7 +360,10 @@
 .setup-armies .army-side span { font-size: 13px; }
 :root[data-skin] .setup .cta-bar { margin-top: auto; background: none; border: 0; box-shadow: none; }
 :root[data-skin] .setup .cta-bar .btn { border-radius: 26px; min-height: 52px; font: 600 16px var(--font-ui); }
-:root[data-skin] .setup .map-sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 85vh; overflow-y: auto; z-index: 40; margin: 0; border-radius: 22px 22px 0 0; background: var(--surface); box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5); padding: 14px 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
+:root[data-skin] .setup .map-sheet { gap: 14px; }
+.setup-rows .set-ico { flex: none; box-sizing: content-box; padding: 5px; margin-right: 4px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); }
+/* the page behind an open sheet does not scroll; the sheet is the only scroller */
+:root[data-skin] .app:not(.game-app):has(.tray-backdrop:not([data-closing]), .ab-pop-backdrop:not([data-closing]), .tt2-sheet-back:not([data-closing])) .screen { overflow: hidden; }
 :root[data-skin] .setup .screen > * { flex: none; }
 :root[data-skin] .setup .screen > .cta-bar { margin-top: auto; }
 .list-group > .list-row-main { width: 100%; }

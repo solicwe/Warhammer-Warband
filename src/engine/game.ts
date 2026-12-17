@@ -348,6 +348,7 @@ export function buildTerrain(layoutId: string, tableSize?: { width: number; heig
   // part keeps its place, its own outline, the walls, obstacles and block that stand on it
   splitPlates(terrain, Math.max(sx, sy));
   separateOverlaps(terrain, Math.max(sx, sy));
+  trimTabs(terrain, Math.max(sx, sy));
   const objectives: ObjectiveState[] = L.objectives.map((o, i) => {
     const id = o.type === 'home' ? `home-${o.owner === 'attacker' ? 'a' : 'd'}` : `${o.type}-${i}`;
     const ox = Math.round(o.x * sx * 10) / 10;
@@ -421,6 +422,32 @@ function clipHalf(P: Pt[], o: Pt, n: Pt): Pt[] {
     if ((da >= 0) !== (db >= 0)) { const t = da / (da - db); out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }); }
   });
   return out;
+}
+
+/**
+ * A plate's outline can carry a thin tab: a strip under 0.6" wide and over 1.5" long that runs beside the next plate (a trace
+ * mark, owner: "a piece sticks out on the left"). The two corners of its tip are dropped, so the plate ends where its body does.
+ */
+export function trimTabs(terrain: TerrainPiece[], k: number) {
+  for (const t of terrain) {
+    if (t.poly.length < 5) continue;
+    for (let again = true; again && t.poly.length >= 5;) {
+      again = false;
+      const P = t.poly, n = P.length;
+      for (let i = 0; i < n; i++) {
+        const a = P[i], b = P[(i + 1) % n], c = P[(i + 2) % n], d = P[(i + 3) % n];
+        const e1 = { x: b.x - a.x, y: b.y - a.y }, e2 = { x: d.x - c.x, y: d.y - c.y };
+        const l1 = Math.hypot(e1.x, e1.y), l2 = Math.hypot(e2.x, e2.y), tip = dist(b, c);
+        if (tip > 0.6 * k || l1 < 1.5 * k || l2 < 1.5 * k || (e1.x * e2.x + e1.y * e2.y) / (l1 * l2) > -0.97) continue;
+        const keep = new Set([b, c]);
+        const walls = t.walls.some((w) => [w.a, w.b].some((q) => Math.min(pointSegDist(q, { a, b }), pointSegDist(q, { a: c, b: d }), pointSegDist(q, { a: b, b: c })) < 0.35 * k));
+        if (walls) continue;
+        t.poly = P.filter((q) => !keep.has(q));
+        again = true;
+        break;
+      }
+    }
+  }
 }
 
 /**

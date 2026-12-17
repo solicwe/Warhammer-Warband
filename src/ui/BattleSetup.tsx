@@ -159,20 +159,20 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
           </div>
         )}
         <div className="list-group setup-rows">
-          {prefs.mode !== 'hotseat' && <PickRow label="Bot level" value={prefs.level} options={LEVELS.map((l) => [l.id, l.label])} onPick={(v) => set({ level: v })} />}
+          {prefs.mode !== 'hotseat' && <PickRow icon="bot" label="Bot level" value={prefs.level} options={LEVELS.map((l) => [l.id, l.label])} onPick={(v) => set({ level: v })} />}
           {/* a side whose detachment allows two Force Dispositions picks one here (also set in the army screen) */}
           {([0, 1] as const).map((i) => !missing(i) && dispOptions(i).length > 1 && dispOf(i) && (
-            <PickRow key={`disp${i}`} label={`${side(i)} disposition`} value={dispOf(i)!} options={dispOptions(i).map((d) => [d, dispositionById(d).name])} onPick={(v) => pickDisp(i, v)} />
+            <PickRow key={`disp${i}`} icon="strat" label={`${side(i)} disposition`} value={dispOf(i)!} options={dispOptions(i).map((d) => [d, dispositionById(d).name])} onPick={(v) => pickDisp(i, v)} />
           ))}
-          {d0 && d1 && <div className="set-line"><span className="grow">{side(0)} primary</span><span className="set-value">{primaryFor(d0, d1).name}</span></div>}
-          {d0 && d1 && <div className="set-line"><span className="grow">{side(1)} primary</span><span className="set-value">{primaryFor(d1, d0).name}</span></div>}
-          <button type="button" className="set-line" onClick={() => setMapSheet(true)}><span className="grow">Layout</span><span className="set-value">{prefs.layoutPick ? (layoutById(prefs.layoutPick)?.id === TEST_RANGE.id ? 'Test range' : `${deploymentName(layoutById(prefs.layoutPick)!.deployment)} #${layoutById(prefs.layoutPick)!.number}`) : 'Random'}</span><span className="chev" aria-hidden="true" /></button>
-          <PickRow label="Secondary Missions" value={prefs.secMode} options={SEC_MODES.map((m) => [m.id, m.label])} onPick={(v) => set({ secMode: v })} />
-          <PickRow label="Battle length" value={String(prefs.rounds) as '5' | '3'} options={[['5', '5 rounds'], ['3', '3 rounds']]} onPick={(v) => set({ rounds: Number(v) as BattlePrefs['rounds'] })} />
+          {d0 && d1 && <div className="set-line"><Icon name="objective" size={20} className="set-ico" /><span className="grow">{side(0)} primary</span><span className="set-value">{primaryFor(d0, d1).name}</span></div>}
+          {d0 && d1 && <div className="set-line"><Icon name="objective" size={20} className="set-ico" /><span className="grow">{side(1)} primary</span><span className="set-value">{primaryFor(d1, d0).name}</span></div>}
+          <button type="button" className="set-line" onClick={() => setMapSheet(true)}><Icon name="map" size={20} className="set-ico" /><span className="grow">Layout</span><span className="set-value">{prefs.layoutPick ? (layoutById(prefs.layoutPick)?.id === TEST_RANGE.id ? 'Test range' : `${deploymentName(layoutById(prefs.layoutPick)!.deployment)} #${layoutById(prefs.layoutPick)!.number}`) : 'Random'}</span><span className="chev" aria-hidden="true" /></button>
+          <PickRow icon="cards" label="Secondary Missions" value={prefs.secMode} options={SEC_MODES.map((m) => [m.id, m.label])} onPick={(v) => set({ secMode: v })} />
+          <PickRow icon="wait" label="Battle length" value={String(prefs.rounds) as '5' | '3'} options={[['5', '5 rounds'], ['3', '3 rounds']]} onPick={(v) => set({ rounds: Number(v) as BattlePrefs['rounds'] })} />
         </div>
         <div className="list-note">{prefs.mode !== 'hotseat' ? `${LEVELS.find((l) => l.id === prefs.level)?.note} ` : ''}{prefs.secMode !== 'none' ? `${SEC_MODES.find((m) => m.id === prefs.secMode)?.label}: ` : ''}{SEC_MODES.find((m) => m.id === prefs.secMode)?.note.replace(/^D/, 'd')}.</div>
 
-        {mapSheet && <section className="group pad map-sheet" aria-label="Mission">
+        {mapSheet && <div className="tray-backdrop" onClick={() => setMapSheet(false)}><section className="tray map-sheet" role="dialog" aria-label="Layout" onClick={(e) => e.stopPropagation()}>
           <div className="tray-head"><span className="sheet-title grow">Layout</span><button type="button" className="link-btn" onClick={() => setMapSheet(false)}>Done</button></div>
           <div className="group-head"><h3>Mission</h3><span className="group-note">Chapter Approved 2026–27</span></div>
           {d0 && d1 ? (
@@ -226,7 +226,7 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
               </>
             );
           })()}
-        </section>}
+        </section></div>}
 
         {err && <div className="err" role="alert">{err}</div>}
         <div className="cta-bar">
