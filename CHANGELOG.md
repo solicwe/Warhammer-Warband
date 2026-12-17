@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Battle sheet on a phone in portrait takes about 30% of the screen (it was 42%): unit tiles are one-line pills (picture, name, models), and the grab bar, phase stepper, End button and tool row are slimmer (targets 40 px or more). The move on a unit pill is a small badge ("6"") instead of ", 6"".
+- Board: a model's tap area is about 24 px across on a phone (it was about 20), the blue "can act" ring has a dark underlay so it reads on light terrain (24% of it was under 3:1), and a Coach tip for a control in the bottom sheet sits above the whole sheet, so it never covers a button of the sheet.
+- Colour: the red "over your points" and detachment point text is lighter on dark (`--bad-text`); an over-budget unit row dims its picture, not its text (it was 2.9:1).
 - Terrain: two plates traced over each other (disruption / priority-assets / take-and-hold centre plates, 11 to 13 sq in; four diagonal pairs, 2 to 4 sq in) now touch along one line instead of overlapping; each keeps its walls (`separateOverlaps` in `buildTerrain`, `terrainOverlap.test.ts`). Two slivers of 0.6 sq in remain (disruption-vs-reconnaissance-3).
 - Every sheet (battle Menu, Stratagems, Mission, army builder pickers, Tabletop and Lab sheets) closes with Escape, keeps Tab inside, moves focus in and back to the opener, and is named for screen readers (`modalKeys.ts`, one listener); the Tabletop player tabs take the arrow keys; switches in Settings are labelled with a valid id.
 - Sheets also close with a short slide and fade (the removed node is kept for 0.26 s), the battle's own sheets rise on open, unit tiles settle in one after the other, and tiles, tools and zoom buttons dip when pressed (all off with reduced motion).
