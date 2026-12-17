@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LAYOUTS } from './config';
-import { buildTerrain } from './game';
+import { buildTerrain, trimTabs } from './game';
 import { pointInPoly } from './geometry';
 
 // two plates of terrain cannot stand on each other on a real table: no layout has two plates sharing more than a sliver
@@ -19,5 +19,19 @@ describe('terrain plates do not overlap', () => {
       }
     }
     expect(bad).toEqual([]);
+  });
+});
+
+// a thin strip left on a plate beside its neighbour looks like a piece sticking out (owner, take-and-hold-vs-purge-the-foe-2)
+describe('plates carry no thin tab', () => {
+  it('trimming a built layout changes no outline', () => {
+    const changed: string[] = [];
+    for (const L of LAYOUTS) {
+      const { terrain } = buildTerrain(L.id);
+      const before = terrain.map((t) => t.poly.length);
+      trimTabs(terrain, 1);
+      terrain.forEach((t, i) => { if (t.poly.length !== before[i]) changed.push(`${L.id} ${t.id}`); });
+    }
+    expect(changed).toEqual([]);
   });
 });
