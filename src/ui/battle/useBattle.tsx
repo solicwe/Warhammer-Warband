@@ -609,6 +609,15 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     return set;
   }, [s.phase, s.turn, s.active, s.units]);
 
+  /** Can this unit of the active player still do something this phase (move, shoot, charge)? The unit strips and the board's blue rings both read it. */
+  const canAct = (u: UnitState) => {
+    if (u.owner !== s.active || !onBoard(u)) return false;
+    if (s.phase === 'movement') return !u.move;
+    if (s.phase === 'shooting') return !u.selectedToShoot && u.shotTurn !== s.turn && (shootingModes(s, u).length > 0 || hasDeathstrikeMissile(u));
+    if (s.phase === 'charge') return !u.declaredCharge && eligibleChargeUnits.has(u.id);
+    return false;
+  };
+
   // Thousand Sons: the player picks their Rituals at the start of the Shooting phase (sorcerer, Ritual, target, Channel)
   const [rit, setRit] = useState<RitPick>({});
   const disAt = useRef(-1); // which spot around the transport the draft is on (Auto place / the arrows step through them)
@@ -2023,6 +2032,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     phaseSteps,
     unitPill,
     unitTile,
+    canAct,
     unitCard,
     joystick,
     moveControls,

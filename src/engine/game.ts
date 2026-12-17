@@ -347,6 +347,7 @@ export function buildTerrain(layoutId: string, tableSize?: { width: number; heig
   // a plate traced as one L (a ruin and the plate beside it) is separate pieces on the real table (owner, 14 Dec 2026): each
   // part keeps its place, its own outline, the walls, obstacles and block that stand on it
   splitPlates(terrain, Math.max(sx, sy));
+  separateOverlaps(terrain, Math.max(sx, sy));
   const objectives: ObjectiveState[] = L.objectives.map((o, i) => {
     const id = o.type === 'home' ? `home-${o.owner === 'attacker' ? 'a' : 'd'}` : `${o.type}-${i}`;
     const ox = Math.round(o.x * sx * 10) / 10;
@@ -408,6 +409,62 @@ export function splitPoly(P: Pt[], minArea: number, depth = 3): Pt[][] {
     }
   }
   return best ? [...splitPoly(best.a, minArea, depth - 1), ...splitPoly(best.b, minArea, depth - 1)] : [P];
+}
+
+/** Keep the part of a polygon on one side of the line through `o` with normal `n` (Sutherland-Hodgman against a half-plane). */
+function clipHalf(P: Pt[], o: Pt, n: Pt): Pt[] {
+  const d = (q: Pt) => (q.x - o.x) * n.x + (q.y - o.y) * n.y;
+  const out: Pt[] = [];
+  P.forEach((a, i) => {
+    const b = P[(i + 1) % P.length], da = d(a), db = d(b);
+    if (da >= 0) out.push(a);
+    if ((da >= 0) !== (db >= 0)) { const t = da / (da - db); out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }); }
+  });
+  return out;
+}
+
+/**
+ * Two plates traced over each other (six layouts have a lens of 11 to 13 sq in between two dense plates at the centre) cannot
+ * overlap on a real table: each keeps the side nearer its own centre, so they touch along one line and stay where the layout
+ * puts them (owner: plates that touch stay touching). A pair is left alone when a wall, obstacle or block would then lie outside.
+ */
+function separateOverlaps(terrain: TerrainPiece[], k: number) {
+  const step = 0.2 * k;
+  // the lens the two plates share: its area and its centre; the cut runs along its long axis, so it works for a sliver along a diagonal as for a fat lens
+  const lens = (A: Pt[], B: Pt[]) => {
+    const x0 = Math.max(Math.min(...A.map((p) => p.x)), Math.min(...B.map((p) => p.x))), x1 = Math.min(Math.max(...A.map((p) => p.x)), Math.max(...B.map((p) => p.x)));
+    const y0 = Math.max(Math.min(...A.map((p) => p.y)), Math.min(...B.map((p) => p.y))), y1 = Math.min(Math.max(...A.map((p) => p.y)), Math.max(...B.map((p) => p.y)));
+    const pts: Pt[] = [];
+    for (let x = x0; x <= x1; x += step) for (let y = y0; y <= y1; y += step) if (pointInPoly({ x, y }, A) && pointInPoly({ x, y }, B)) pts.push({ x, y });
+    return pts;
+  };
+  const carried = (t: TerrainPiece) => [...t.walls.flatMap((w) => [w.a, w.b]), ...(t.obstacles ?? []).flatMap((o) => [o.a, o.b]), ...(t.box ? t.box : [])];
+  const near = (q: Pt, P: Pt[]) => pointInPoly(q, P) || P.some((v, e) => pointSegDist(q, { a: v, b: P[(e + 1) % P.length] }) < 0.6 * k);
+  const fits = (t: TerrainPiece, P: Pt[]) => carried(t).every((q) => near(q, P));
+  for (let i = 0; i < terrain.length; i++) for (let j = i + 1; j < terrain.length; j++) {
+    const A = terrain[i], B = terrain[j];
+    const pts = lens(A.poly, B.poly);
+    if (pts.length * step * step < 0.3 * k * k) continue;
+    const m = { x: pts.reduce((a, q) => a + q.x, 0) / pts.length, y: pts.reduce((a, q) => a + q.y, 0) / pts.length };
+    let sxx = 0, sxy = 0, syy = 0;
+    for (const q of pts) { sxx += (q.x - m.x) ** 2; sxy += (q.x - m.x) * (q.y - m.y); syy += (q.y - m.y) ** 2; }
+    const ang = 0.5 * Math.atan2(2 * sxy, sxx - syy) + Math.PI / 2; // the short axis of the lens
+    let n = { x: Math.cos(ang), y: Math.sin(ang) };
+    const ca = polyCentroid(A.poly), cb = polyCentroid(B.poly);
+    if (n.x * (cb.x - ca.x) + n.y * (cb.y - ca.y) < 0) n = { x: -n.x, y: -n.y };
+    const pa = clipHalf(A.poly, m, { x: -n.x, y: -n.y }), pb = clipHalf(B.poly, m, n);
+    if (pa.length < 3 || pb.length < 3) continue;
+    // a wall that stands in the other plate's part (a mirrored wall can land on the wrong plate) goes to that plate
+    const wa = A.walls.filter((w) => !near(w.a, pa) || !near(w.b, pa)), wb = B.walls.filter((w) => !near(w.a, pb) || !near(w.b, pb));
+    const toB = wa.filter((w) => near(w.a, pb) && near(w.b, pb)), toA = wb.filter((w) => near(w.a, pa) && near(w.b, pa));
+    const A2 = { ...A, walls: [...A.walls.filter((w) => !toB.includes(w)), ...toA] }, B2 = { ...B, walls: [...B.walls.filter((w) => !toA.includes(w)), ...toB] };
+    if (!fits(A2, pa) || !fits(B2, pb)) continue;
+    for (const [t, poly, walls] of [[A, pa, A2.walls], [B, pb, B2.walls]] as const) {
+      const all = [...poly, ...walls.flatMap((w) => [w.a, w.b])];
+      t.poly = poly; t.walls = walls;
+      t.bounds = { x0: Math.min(...all.map((p) => p.x)), y0: Math.min(...all.map((p) => p.y)), x1: Math.max(...all.map((p) => p.x)), y1: Math.max(...all.map((p) => p.y)) };
+    }
+  }
 }
 
 function splitPlates(terrain: TerrainPiece[], k: number) {

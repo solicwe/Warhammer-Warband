@@ -24,7 +24,7 @@ import { ritualPanel } from './ritualPanel';
 const fmtSlain = (n: number) => (n < 0.95 ? n.toFixed(1) : String(Math.round(n)));
 
 export function shootPanel(g: Battle) {
-  const { unitTile, s, act, bots, pickedAct, setPickedAct, fastShooting, setSel, selUnit, mode, setModeRaw, setMode, endButton, flash, U, modeUnit, shootTargets, ritualOn, onTapUnit, unitLeadModel, unitPortraitDatasheet, unitCard, abilityBar, pactRow, attacksText } = g;
+  const { unitTile, canAct, s, act, bots, pickedAct, setPickedAct, fastShooting, setSel, selUnit, mode, setModeRaw, setMode, endButton, flash, U, modeUnit, shootTargets, ritualOn, onTapUnit, unitLeadModel, unitPortraitDatasheet, unitCard, abilityBar, pactRow, attacksText } = g;
     if (ritualOn) return ritualPanel(g);
     if (mode?.k === 'explosives' && modeUnit) {
       const flags = unitFlags(s, modeUnit);
@@ -403,7 +403,7 @@ export function shootPanel(g: Battle) {
         )}
         {!u && (() => {
           // who can still shoot: tap one to pick it
-          const todo = mine.filter((x) => !x.selectedToShoot && x.shotTurn !== s.turn && (shootingModes(s, x).length > 0 || hasDeathstrikeMissile(x)));
+          const todo = mine.filter(canAct);
           if (!todo.length) return null;
           return <div className="unit-strip">{todo.map((x) => unitTile(x, () => setSel(x.id)))}</div>;
         })()}

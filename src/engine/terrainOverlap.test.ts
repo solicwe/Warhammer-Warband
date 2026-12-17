@@ -1,0 +1,23 @@
+import { describe, expect, it } from 'vitest';
+import { LAYOUTS } from './config';
+import { buildTerrain } from './game';
+import { pointInPoly } from './geometry';
+
+// two plates of terrain cannot stand on each other on a real table: no layout has two plates sharing more than a sliver
+describe('terrain plates do not overlap', () => {
+  it('every layout, at most 0.7 sq in shared by two plates', () => {
+    const bad: string[] = [];
+    for (const L of LAYOUTS) {
+      const { terrain } = buildTerrain(L.id);
+      for (let i = 0; i < terrain.length; i++) for (let j = i + 1; j < terrain.length; j++) {
+        const A = terrain[i].poly, B = terrain[j].poly;
+        const x0 = Math.max(Math.min(...A.map((p) => p.x)), Math.min(...B.map((p) => p.x))), x1 = Math.min(Math.max(...A.map((p) => p.x)), Math.max(...B.map((p) => p.x)));
+        const y0 = Math.max(Math.min(...A.map((p) => p.y)), Math.min(...B.map((p) => p.y))), y1 = Math.min(Math.max(...A.map((p) => p.y)), Math.max(...B.map((p) => p.y)));
+        let n = 0;
+        for (let x = x0; x <= x1; x += 0.1) for (let y = y0; y <= y1; y += 0.1) if (pointInPoly({ x, y }, A) && pointInPoly({ x, y }, B)) n++;
+        if (n * 0.01 > 0.7) bad.push(`${L.id} ${terrain[i].id}/${terrain[j].id} ${(n * 0.01).toFixed(1)}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+});

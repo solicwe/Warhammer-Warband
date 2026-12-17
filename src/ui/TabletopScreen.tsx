@@ -147,6 +147,7 @@ export function TabletopScreen({ index, onBack, startIn = 'history' }: Props) {
         {m.stage === 'result' && <ResultPage m={m} set={set} names={names} onSave={finish} saved={saved} onNew={newGame} />}
       </main>
 
+      {!canNext && <div className="tt2-nav-hint" role="status">{m.stage === 'rolloffs' ? 'Choose who is the Attacker and who goes first to start.' : 'Each Fixed player needs two different Secondary missions.'}</div>}
       <footer className="tt2-nav">
         <button className="tt2-nav-back" onClick={back}><Icon name="back" size={18} /> {navBack}</button>
         {m.stage !== 'result' && (
@@ -337,9 +338,15 @@ function RoundPage({ m, set, names }: { m: Match; set: SetFn; names: string[] })
   const shown = turnPlayer(m);
   return (
     <>
-      <div className="tt2-tabs" role="tablist">
+      <div className="tt2-tabs" role="tablist" onKeyDown={(e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        const p: PlayerIdx = shown === 0 ? 1 : 0;
+        set((x) => showPlayer(x, p));
+        (e.currentTarget.children[p] as HTMLElement | undefined)?.focus();
+      }}>
         {([0, 1] as PlayerIdx[]).map((p) => (
-          <button key={p} role="tab" aria-selected={shown === p} className={`s${p} ${shown === p ? 'on' : ''}`} onClick={() => set((x) => showPlayer(x, p))}>
+          <button key={p} role="tab" aria-selected={shown === p} tabIndex={shown === p ? 0 : -1} className={`s${p} ${shown === p ? 'on' : ''}`} onClick={() => set((x) => showPlayer(x, p))}>
             <span>{names[p]}</span><b>{tally(m, p).total} VP</b>
           </button>
         ))}

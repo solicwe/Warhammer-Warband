@@ -33,6 +33,7 @@ export function GameScreen(props: GameScreenProps) {
   const g = useBattle(props);
   const {
     replayFrames,
+    canAct,
     s,
     act,
     undo,
@@ -227,7 +228,7 @@ export function GameScreen(props: GameScreenProps) {
             selected={sel}
             focusUnit={focusUnit}
             movable={
-              s.phase === 'movement' && !mode ? s.units.filter((u) => u.owner === s.active && onBoard(u) && !u.move).map((u) => u.id)
+              !mode && ['movement', 'shooting', 'charge'].includes(s.phase) && actor === s.active && !bots.includes(s.active) ? s.units.filter(canAct).map((u) => u.id)
               : (!mode && s.window?.kind === 'fireOverwatch' && s.window.player === actor) ? owNow.map((u) => u.id)
               : undefined
             }

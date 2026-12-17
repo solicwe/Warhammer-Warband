@@ -293,3 +293,6 @@
   .app.tt2.tt .tt2-main > *:nth-child(n+6) { animation-delay: 0.25s; }
   .tt-hcard, .tt2-srow, .lab-row { animation: tt-rise 0.3s var(--ease-ios, ease-out) backwards; }
 }
+
+/* why Next is off (it was grey with no word on it) */
+.tt2-nav-hint { flex: none; padding: 8px 16px 0; text-align: center; font: 400 14px/1.35 var(--font-ui); color: var(--text-2); background: var(--bg); animation: ab-drop 0.24s var(--ease-ios, ease-out) backwards; }

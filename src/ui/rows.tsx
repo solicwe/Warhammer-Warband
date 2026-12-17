@@ -1,5 +1,4 @@
 // The flat rows of the Tabletop companion and the Damage Lab: dashed groups, tick rows, segmented choices (styles: `.tt2-*` in styles/tabletop.css).
-import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
 
@@ -48,30 +47,9 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   // drawn in the screen's root, not inside the scrolling page: there iOS Safari could keep it under the bottom nav,
   // so a row in it could not be tapped (the owner's "Discard does nothing", 7 Dec 2026)
   const host = typeof document !== 'undefined' ? document.querySelector('.app.tt2') : null;
-  const box = useRef<HTMLDivElement>(null);
-  const close = useRef(onClose);
-  close.current = onClose;
-  // keyboard: Escape closes, focus goes into the sheet and Tab stays inside it, focus returns to the opener on close
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    const el = box.current;
-    el?.querySelector<HTMLElement>('button, [href], input, [tabindex]:not([tabindex="-1"])')?.focus();
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.stopPropagation(); close.current(); return; }
-      if (e.key !== 'Tab' || !el) return;
-      const f = [...el.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((x) => x.offsetParent !== null);
-      if (!f.length) return;
-      const first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      else if (!el.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
-    };
-    document.addEventListener('keydown', key);
-    return () => { document.removeEventListener('keydown', key); opener?.focus?.(); };
-  }, []);
   const sheet = (
     <div className="tt2-sheet-back" onClick={onClose} role="dialog" aria-modal="true" aria-label={title}>
-      <div className="tt2-sheet" ref={box} onClick={(e) => e.stopPropagation()}>
+      <div className="tt2-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="tt2-sheet-head"><b>{title}</b><button className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="close" size={20} /></button></div>
         <div className="tt2-sheet-body">{children}</div>
       </div>
