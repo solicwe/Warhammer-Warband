@@ -50,6 +50,7 @@ export function movementPanel(g: Battle) {
                 return (
                   <button
                     key={g.key}
+                    data-spot={g.units.map((x) => x.id).join(',')}
                     className={`unit-pill ${allDone ? 'done' : ''} ${isSelected ? 'sel' : ''} ${sub.text ? 'has-sub' : ''}`}
                     onClick={() => {
                       if (isSelected) {
@@ -101,10 +102,10 @@ export function movementPanel(g: Battle) {
                 const pax = s.units.filter((x) => x.embarkedIn === t.id && x.status === 'embarked');
                 const dm = disembarkLabel(s, t);
                 return (
-                  <div key={t.id} className="small">
+                  <div key={t.id} data-spot={t.id} className="small">
                     <b>{t.name}</b> <span className="muted">capacity {transportSpaceUsed(s, t)}/{t.transport!.capacity}</span>
                     {pax.length ? pax.map((x) => (
-                      <button key={x.id} className="btn small" disabled={!dm || !!x.move} onClick={() => { setSel(x.id); setMode({ k: 'place', unitId: x.id, how: 'disembark', transportId: t.id }); }}>
+                      <button key={x.id} data-spot={x.id} className="btn small" disabled={!dm || !!x.move} onClick={() => { setSel(x.id); setMode({ k: 'place', unitId: x.id, how: 'disembark', transportId: t.id }); }}>
                         Disembark: {x.name}{dm ? ` (${dm})` : ''}
                       </button>
                     )) : <span className="muted">, empty (units ending a move within 3" can embark)</span>}
@@ -126,7 +127,7 @@ export function movementPanel(g: Battle) {
           // embark: after a Normal / Advance / Fall Back move, every model内的 3" of the transport
           const far = alive(moved!).filter((m) => !alive(t).some((n) => baseDist(m, n) <= 3 + 1e-6)).length;
           return (
-            <button key={t.id} className="btn" disabled={far > 0} onClick={() => { const e = act((g) => embarkUnit(g, unitById(g, moved!.id), unitById(g, t.id))); if (e) flash(e); else setSel(null); }}>
+            <button key={t.id} data-spot={t.id} className="btn" disabled={far > 0} onClick={() => { const e = act((g) => embarkUnit(g, unitById(g, moved!.id), unitById(g, t.id))); if (e) flash(e); else setSel(null); }}>
               Embark in {t.name} ({transportSpaceUsed(s, t)}/{t.transport!.capacity}){far ? ` — ${far} model(s) still more than 3" away` : ''}
             </button>
           );

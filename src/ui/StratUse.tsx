@@ -162,6 +162,7 @@ export function StratUseCard({ s, p, st, rule, detachment, units, ctx, react, bo
                     <button
                       key={u.id}
                       type="button"
+                      data-spot={u.id}
                       disabled={overCap}
                       title={overCap ? `Exceeds Strategic Reserves limit (${curRes + u.pts}/${resCap} pts)` : undefined}
                       className={`unit-pill ${unitId === u.id ? 'sel' : extra.includes(u.id) ? 'sel2' : ''} ${overCap ? 'disabled' : ''}`}
@@ -223,6 +224,7 @@ export function StratUseCard({ s, p, st, rule, detachment, units, ctx, react, bo
                   <button
                     key={e.id}
                     type="button"
+                    data-spot={e.id}
                     className={`unit-pill ${pickedEnemy?.id === e.id ? 'sel' : ''}`}
                     onClick={() => setEnemyId(e.id)}
                   >
@@ -234,7 +236,7 @@ export function StratUseCard({ s, p, st, rule, detachment, units, ctx, react, bo
           )}
 
           {enemies.length === 1 && (
-            <div className="tiny muted">Enemy: <b>{enemies[0].name}</b></div>
+            <div className="tiny muted" data-spot={enemies[0].id}>Enemy: <b>{enemies[0].name}</b></div>
           )}
 
           {/* 3. Primary Action Button (CTA) */}

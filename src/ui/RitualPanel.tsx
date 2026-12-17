@@ -84,7 +84,7 @@ export function RitualPanel({ s, act, flash, setSel, rit, setRit, casters: cs, c
       {step === 0 && (
         <div className="form-list" role="radiogroup" aria-label="Caster">
           {cs.map((x) => (
-            <button key={x.model.id} type="button" role="radio" aria-checked={rit.model === x.model.id} className="form-row" onClick={() => { setRit({ model: x.model.id }); setSel(x.unit.id); }}>
+            <button key={x.model.id} type="button" role="radio" data-spot={x.unit.id} aria-checked={rit.model === x.model.id} className="form-row" onClick={() => { setRit({ model: x.model.id }); setSel(x.unit.id); }}>
               <span className="form-tick" aria-hidden="true" />
               <span className="grow form-text"><b>{x.model.name}</b><small>{x.unit.name}{x.bonus ? `, +${x.bonus} to the test` : ''}{x.tries > 1 ? `, ${x.tries} Rituals` : ''}</small></span>
             </button>
@@ -106,7 +106,7 @@ export function RitualPanel({ s, act, flash, setSel, rit, setRit, casters: cs, c
         <>
           <div className="sec-head"><b>{r!.side === 'enemy' ? 'Enemy target' : 'Friendly unit'}</b><span>within {c!.range}"</span></div>
           {targets.length ? (
-            <div className="chip-picks">{targets.map((t) => <button key={t.id} type="button" className={`chip-pick ${rit.target === t.id ? 'on' : ''}`} aria-pressed={rit.target === t.id} onClick={() => setRit({ ...rit, target: t.id })}>{t.name}</button>)}</div>
+            <div className="chip-picks">{targets.map((t) => <button key={t.id} type="button" data-spot={t.id} className={`chip-pick ${rit.target === t.id ? 'on' : ''}`} aria-pressed={rit.target === t.id} onClick={() => setRit({ ...rit, target: t.id })}>{t.name}</button>)}</div>
           ) : <div className="hint">No unit in range and in sight (a ruin or wall in between blocks sight; a ruin your unit stands in does not)</div>}
         </>
       )}

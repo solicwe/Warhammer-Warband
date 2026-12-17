@@ -102,6 +102,7 @@ export function GameScreen(props: GameScreenProps) {
     openStrats,
     focusUnit,
     setFocusUnit,
+    spot,
     setMode,
     flash,
     triggerShake,
@@ -227,6 +228,7 @@ export function GameScreen(props: GameScreenProps) {
             viewer={actor}
             selected={sel}
             focusUnit={focusUnit}
+            spot={spot}
             movable={
               !mode && ['movement', 'shooting', 'charge'].includes(s.phase) && actor === s.active && !bots.includes(s.active) ? s.units.filter(canAct).map((u) => u.id)
               : (!mode && s.window?.kind === 'fireOverwatch' && s.window.player === actor) ? owNow.map((u) => u.id)
