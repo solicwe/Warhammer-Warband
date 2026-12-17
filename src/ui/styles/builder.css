@@ -208,7 +208,7 @@
 .ab-pick .ab-add { align-self: center; margin: 0 12px; }
 .ab-kind { padding: 12px 14px 6px; background: var(--surface-2); font: 600 13px var(--font-cond); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); border-top: 1px solid var(--line); }
 .ab-pop button.ab-pop-size.over .ab-pop-plus { color: var(--text-3); }
-.ab-pop-pts.over, .ab-pts.over { color: var(--bad) !important; }
+.ab-pop-pts.over, .ab-pts.over { color: var(--bad-text) !important; }
 /* a price that does not fit the points left is struck through as well as red (owner, 9 Dec 2026) */
 .ab-pop-pts.over, .ab-pts.over { text-decoration: line-through; }
 .ab-over-tag { text-decoration: none; display: inline-block; }
@@ -217,9 +217,8 @@
 .ab-pop-fit.bad { color: #dc2626; }
 .ab-pop-card.nofit { border-color: rgba(220, 38, 38, 0.55); background: rgba(220, 38, 38, 0.06); }
 .ab-pop-card.nofit .ab-pop-size { opacity: 0.5; cursor: not-allowed; }
-.ab-over-tag { font: 400 13px var(--font-ui); color: var(--bad); margin-left: 8px; white-space: nowrap; }
-.ab-row.over-pts { opacity: 0.72; }
-.ab-row.over-pts:hover { opacity: 0.9; }
+.ab-over-tag { font: 400 13px var(--font-ui); color: var(--bad-text); margin-left: 8px; white-space: nowrap; }
+.ab-row.over-pts .ab-art, .ab-row.over-pts .ab-art-wrap { opacity: 0.6; } /* dim the picture, not the text: faded text was 2.9:1 */
 
 /* faction chooser */
 .ab-fgroup { display: flex; flex-direction: column; gap: 8px; }

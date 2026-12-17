@@ -374,7 +374,8 @@ const ModelToken = memo(function ModelToken({
       transform={flinch ? `translate(${flinch.x.toFixed(3)} ${flinch.y.toFixed(3)})` : undefined}
       opacity={fading !== undefined ? fading : 1}
     >
-      <BaseShape m={m} p={p} grow={Math.max(0, 0.35 - m.r) + 0.35} fill="transparent" />
+      {/* the tap area: at least about 24 px across on a phone (WCAG 2.2 target size), about 1.15 in of table radius; a model being dragged keeps the tight one so its neighbours stay grabbable */}
+      <BaseShape m={m} p={p} grow={isDraft ? Math.max(0, 0.35 - m.r) + 0.35 : Math.max(0.55, 1.15 - pr)} fill="transparent" />
       {acting && <BaseShape m={m} p={p} grow={0.35} fill="none" stroke={col} strokeWidth={0.22} opacity={0.75} className="fx-glow" pointerEvents="none" />}
       {(isSel || isPicked) && !isDraft && (
         <>
@@ -388,7 +389,13 @@ const ModelToken = memo(function ModelToken({
       {isModelHidden && !isSel && !isPicked && !isDraft && (
         <BaseShape m={m} p={p} grow={0.24} fill="none" stroke="#94a3b8" strokeWidth={0.12} strokeDasharray="0.28 0.16" opacity={0.85} pointerEvents="none" />
       )}
-      {isMovable && !isSel && !isDraft && !isPicked && <BaseShape m={m} p={p} grow={0.24} fill="none" stroke="#38bdf8" strokeWidth={0.13} strokeDasharray="0.32 0.18" className="movable-ring" pointerEvents="none" />}
+      {isMovable && !isSel && !isDraft && !isPicked && (
+        <>
+          {/* a dark underlay: the blue ring alone was under 3:1 on light terrain (24% of its length) */}
+          <BaseShape m={m} p={p} grow={0.24} fill="none" stroke="#0b1220" strokeWidth={0.3} opacity={0.6} pointerEvents="none" />
+          <BaseShape m={m} p={p} grow={0.24} fill="none" stroke="#38bdf8" strokeWidth={0.13} strokeDasharray="0.32 0.18" className="movable-ring" pointerEvents="none" />
+        </>
+      )}
       {isTarget && !isPicked && !isSel && <BaseShape m={m} p={p} grow={0.28} fill="none" stroke="#fde68a" strokeWidth={0.1} strokeDasharray="0.3 0.2" pointerEvents="none" />}
       {isSolo && <BaseShape m={m} p={p} grow={0.3} fill="none" stroke="#fff" strokeWidth={0.12} strokeDasharray="0.25 0.15" pointerEvents="none" />}
       {unitInFlow && <BaseShape m={m} p={p} grow={0.34} fill="none" stroke="#22d3ee" strokeWidth={0.16} strokeDasharray="0.45 0.22" opacity={0.9} className="flow-magic-aura" pointerEvents="none" />}

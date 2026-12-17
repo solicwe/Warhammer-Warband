@@ -438,9 +438,9 @@ function separateOverlaps(terrain: TerrainPiece[], k: number) {
     for (let x = x0; x <= x1; x += step) for (let y = y0; y <= y1; y += step) if (pointInPoly({ x, y }, A) && pointInPoly({ x, y }, B)) pts.push({ x, y });
     return pts;
   };
-  const carried = (t: TerrainPiece) => [...t.walls.flatMap((w) => [w.a, w.b]), ...(t.obstacles ?? []).flatMap((o) => [o.a, o.b]), ...(t.box ? t.box : [])];
-  const near = (q: Pt, P: Pt[]) => pointInPoly(q, P) || P.some((v, e) => pointSegDist(q, { a: v, b: P[(e + 1) % P.length] }) < 0.6 * k);
-  const fits = (t: TerrainPiece, P: Pt[]) => carried(t).every((q) => near(q, P));
+  // a wall end may lie 0.3 in off its plate (wallOverlap.test.ts holds it to 0.35), an obstacle or block corner 0.6 in
+  const near = (q: Pt, P: Pt[], d = 0.3) => pointInPoly(q, P) || P.some((v, e) => pointSegDist(q, { a: v, b: P[(e + 1) % P.length] }) < d * k);
+  const fits = (t: TerrainPiece, P: Pt[]) => t.walls.every((w) => near(w.a, P) && near(w.b, P)) && [...(t.obstacles ?? []).flatMap((o) => [o.a, o.b]), ...(t.box ?? [])].every((q) => near(q, P, 0.6));
   for (let i = 0; i < terrain.length; i++) for (let j = i + 1; j < terrain.length; j++) {
     const A = terrain[i], B = terrain[j];
     const pts = lens(A.poly, B.poly);
@@ -452,13 +452,22 @@ function separateOverlaps(terrain: TerrainPiece[], k: number) {
     let n = { x: Math.cos(ang), y: Math.sin(ang) };
     const ca = polyCentroid(A.poly), cb = polyCentroid(B.poly);
     if (n.x * (cb.x - ca.x) + n.y * (cb.y - ca.y) < 0) n = { x: -n.x, y: -n.y };
-    const pa = clipHalf(A.poly, m, { x: -n.x, y: -n.y }), pb = clipHalf(B.poly, m, n);
-    if (pa.length < 3 || pb.length < 3) continue;
-    // a wall that stands in the other plate's part (a mirrored wall can land on the wrong plate) goes to that plate
-    const wa = A.walls.filter((w) => !near(w.a, pa) || !near(w.b, pa)), wb = B.walls.filter((w) => !near(w.a, pb) || !near(w.b, pb));
-    const toB = wa.filter((w) => near(w.a, pb) && near(w.b, pb)), toA = wb.filter((w) => near(w.a, pa) && near(w.b, pa));
-    const A2 = { ...A, walls: [...A.walls.filter((w) => !toB.includes(w)), ...toA] }, B2 = { ...B, walls: [...B.walls.filter((w) => !toA.includes(w)), ...toB] };
-    if (!fits(A2, pa) || !fits(B2, pb)) continue;
+    // the cut goes through the lens; where a wall end would lie on it, turn it a few degrees or slide it (up to 1 in) towards one plate
+    let cut: { pa: Pt[]; pb: Pt[]; A2: TerrainPiece; B2: TerrainPiece } | null = null;
+    search: for (const turn of [0, 4, -4, 8, -8, 12, -12, 16, -16]) for (const off of [0, 0.2, -0.2, 0.4, -0.4, 0.6, -0.6, 0.8, -0.8, 1, -1]) {
+      const c = Math.cos((turn * Math.PI) / 180), sn = Math.sin((turn * Math.PI) / 180);
+      const nn = { x: n.x * c - n.y * sn, y: n.x * sn + n.y * c };
+      const o = { x: m.x + nn.x * off * k, y: m.y + nn.y * off * k };
+      const pa = clipHalf(A.poly, o, { x: -nn.x, y: -nn.y }), pb = clipHalf(B.poly, o, nn);
+      if (pa.length < 3 || pb.length < 3) continue;
+      // a wall that stands in the other plate's part (a mirrored wall can land on the wrong plate) goes to that plate
+      const wa = A.walls.filter((w) => !near(w.a, pa) || !near(w.b, pa)), wb = B.walls.filter((w) => !near(w.a, pb) || !near(w.b, pb));
+      const toB = wa.filter((w) => near(w.a, pb) && near(w.b, pb)), toA = wb.filter((w) => near(w.a, pa) && near(w.b, pa));
+      const A2 = { ...A, walls: [...A.walls.filter((w) => !toB.includes(w)), ...toA] }, B2 = { ...B, walls: [...B.walls.filter((w) => !toA.includes(w)), ...toB] };
+      if (fits(A2, pa) && fits(B2, pb)) { cut = { pa, pb, A2, B2 }; break search; }
+    }
+    if (!cut) continue;
+    const { pa, pb, A2, B2 } = cut;
     for (const [t, poly, walls] of [[A, pa, A2.walls], [B, pb, B2.walls]] as const) {
       const all = [...poly, ...walls.flatMap((w) => [w.a, w.b])];
       t.poly = poly; t.walls = walls;

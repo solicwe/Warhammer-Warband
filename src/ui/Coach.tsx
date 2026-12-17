@@ -132,7 +132,9 @@ export function Coach({ tip, onSeen, onOff }: { tip: Tip | null; onSeen: (id: st
   if (!rect) { top = vh - 200; left = (vw - width) / 2; }
   else {
     left = Math.max(12, Math.min(vw - width - 12, rect.left + rect.width / 2 - width / 2));
-    top = big ? rect.top + 12 : rect.top > vh * 0.5 ? rect.top - 12 : rect.bottom + 12;
+    // a tip for a control in the bottom sheet sits above the whole sheet, so it never covers a button of the sheet
+    const sheetTop = document.querySelector('.game-side')?.getBoundingClientRect().top;
+    top = big ? rect.top + 12 : rect.top > vh * 0.5 ? (sheetTop !== undefined && rect.top >= sheetTop ? sheetTop : rect.top) - 12 : rect.bottom + 12;
   }
   const above = !!rect && !big && rect.top > vh * 0.5;
   const pad = 5;

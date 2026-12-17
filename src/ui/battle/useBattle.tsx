@@ -1394,7 +1394,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
           <Icon name="enhancement" size={11} />{u.enhancements.map((e) => e.name).join(', ')}
         </span>
       )}
-      {canMove && <span className="muted" style={{ color: 'var(--accent)', fontWeight: 700 }}>, {(alive(u)[0]?.profile.M ?? 0) + unitFlags(s, u).move}"</span>}
+      {canMove && <span className="pill-move">{(alive(u)[0]?.profile.M ?? 0) + unitFlags(s, u).move}"</span>}
       {u.battleShocked ? ' ' : ''}
       {s.players[1 - u.owner].oathTarget === u.id && <span className="oath-tag">{markRuleLabel(s, u.owner === 0 ? 1 : 0)}</span>}
       {s.ftggPairs?.some((p) => p.spottedId === u.id && p.turn === s.turn && p.phase === s.phase) && <span className="oath-tag spotted-tag">SPOTTED</span>}
