@@ -24,7 +24,7 @@ import { ritualPanel } from './ritualPanel';
 const fmtSlain = (n: number) => (n < 0.95 ? n.toFixed(1) : String(Math.round(n)));
 
 export function shootPanel(g: Battle) {
-  const { s, act, bots, pickedAct, setPickedAct, fastShooting, setSel, selUnit, mode, setModeRaw, setMode, endButton, flash, U, modeUnit, shootTargets, ritualOn, onTapUnit, unitLeadModel, unitPortraitDatasheet, unitCard, abilityBar, pactRow, attacksText } = g;
+  const { unitTile, s, act, bots, pickedAct, setPickedAct, fastShooting, setSel, selUnit, mode, setModeRaw, setMode, endButton, flash, U, modeUnit, shootTargets, ritualOn, onTapUnit, unitLeadModel, unitPortraitDatasheet, unitCard, abilityBar, pactRow, attacksText } = g;
     if (ritualOn) return ritualPanel(g);
     if (mode?.k === 'explosives' && modeUnit) {
       const flags = unitFlags(s, modeUnit);
@@ -268,6 +268,7 @@ export function shootPanel(g: Battle) {
             );
           })()}
           {res && !res.error && res.notes.map((n) => <div key={n} className="err">{n}</div>)}
+          {(!res || !res.pools.length) && !res?.error && <div className="hint">{mode.target ? 'No weapon of this unit can hit that target: pick another enemy.' : 'Tap the enemy unit you want to shoot at on the map.'}</div>}
           <div className="row">
             <button className="btn primary grow fire-btn" data-coach="fire" disabled={!res || !res.pools.length} onClick={() => {
               const skip = fastShooting || bots.includes(modeUnit.owner);
@@ -400,6 +401,12 @@ export function shootPanel(g: Battle) {
             )}
           </>
         )}
+        {!u && (() => {
+          // who can still shoot: tap one to pick it
+          const todo = mine.filter((x) => !x.selectedToShoot && x.shotTurn !== s.turn && (shootingModes(s, x).length > 0 || hasDeathstrikeMissile(x)));
+          if (!todo.length) return null;
+          return <div className="unit-strip">{todo.map((x) => unitTile(x, () => setSel(x.id)))}</div>;
+        })()}
         {!u && actionOptions(s).length > 0 && <div className="tiny muted">{new Set(actionOptions(s).map((o) => o.unitId)).size} unit(s) can start a mission action ({[...new Set(actionOptions(s).map((o) => o.name))].join(', ')}) — tap a unit to see it</div>}
         {s.pendingActions.filter((a) => a.player === s.active).length > 0 && <div className="tiny"><Icon name="wait" size={13} /> Actions completing at the end of the turn: {s.pendingActions.filter((a) => a.player === s.active).map((a) => `${MISSIONS.actions[a.action].name} (${U(a.unitId).name})`).join(', ')}</div>}
         {u && abilityBar(u.owner, { unitId: u.id, whens: ['shooting', 'afterShootingButton', 'anyPhase'] })}

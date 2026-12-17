@@ -468,3 +468,11 @@
 .tally-crit { color: var(--warn); }
 .tally-dev { color: var(--accent); }
 .tray-left { align-self: flex-start; }
+
+/* map zoom buttons: mouse users only (touch pinches) */
+.board-zoom { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .board-zoom { display: flex; flex-direction: column; gap: 4px; position: absolute; top: 10px; right: 10px; z-index: 5; }
+  .board-zoom button { min-width: 36px; min-height: 36px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font: 600 16px var(--font-ui); cursor: pointer; }
+  .board-zoom button:hover { background: var(--surface-2); }
+}

@@ -10,7 +10,7 @@ import type { Battle } from '../useBattle';
 import { placePanel } from './placePanel';
 
 export function movementPanel(g: Battle) {
-  const { s, act, setSel, selUnit, mode, setDraft, fly, setFly, freeAdvRR, setFreeAdvRR, setFocusUnit, groupUnits, setMode, endButton, flash, U, modeUnit, redoButton, confirmMove, unitLeadModel, unitPortraitDatasheet, unitCard, moveControls, abilityBar, cancelMove } = g;
+  const { unitTile, s, act, setSel, selUnit, mode, setDraft, fly, setFly, freeAdvRR, setFreeAdvRR, setFocusUnit, groupUnits, setMode, endButton, flash, U, modeUnit, redoButton, confirmMove, unitLeadModel, unitPortraitDatasheet, unitCard, moveControls, abilityBar, cancelMove } = g;
     if (mode?.k === 'place') return placePanel(g);
     if (mode?.k === 'move' && modeUnit) {
       const advRR = mode.kind === 'advance' ? canUseStratagem(s, modeUnit.owner, 'command-reroll', modeUnit) : 'x';
@@ -86,6 +86,12 @@ export function movementPanel(g: Battle) {
             </div>
           </div>
         )}
+        {!u && !moved && (() => {
+          // who can still move: a tap here picks the unit and the map goes to it (the 16 px tokens are hard to hit)
+          const todo = mine.filter((x) => onBoard(x) && !x.move);
+          if (!todo.length) return null;
+          return <div className="unit-strip">{todo.map((x) => unitTile(x, () => { setSel(x.id); setFocusUnit(x.id); }))}</div>;
+        })()}
         {(() => {
           const rigs = s.units.filter((t) => t.owner === s.active && t.transport && onBoard(t));
           if (!rigs.length) return null;

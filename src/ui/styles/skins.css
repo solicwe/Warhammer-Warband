@@ -1140,3 +1140,16 @@
 /* no scroll thumb on sideways rows (owner, Dec 2026): they still scroll by touch */
 .layout-pick, .ab-chips-scroll, .ab-section-tabs, .rt-table-wrap, :root[data-skin] .game-side .panel > .unit-strip { scrollbar-width: none; }
 .layout-pick::-webkit-scrollbar, .ab-chips-scroll::-webkit-scrollbar, .ab-section-tabs::-webkit-scrollbar, .rt-table-wrap::-webkit-scrollbar, .game-side .panel > .unit-strip::-webkit-scrollbar { display: none; }
+
+/* a phone held sideways: the board on the left, the top bar and the sheet in a column on the right (like the computer layout),
+   instead of a sheet that covers most of a 390 px high screen */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 999px) {
+  .game { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 42vw, 400px); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "board top" "board side"; }
+  .game-top { grid-area: top; border-left: 1px solid var(--line); }
+  .game > .board-wrap { grid-area: board; }
+  :root[data-skin] .game-side, :root[data-skin] .game-side.draggable-drawer, :root[data-skin] .game-side.moving, :root[data-skin] .game-side.draggable-drawer.moving {
+    grid-area: side; position: static !important; left: auto !important; right: auto !important; bottom: auto !important; width: auto !important;
+    max-height: none !important; border-radius: 0 !important; border-left: 1px solid var(--line) !important; overflow-y: auto;
+  }
+  :root[data-skin] .game-side .panel > * { flex-shrink: 0; }
+}
