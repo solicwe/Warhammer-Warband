@@ -28,8 +28,8 @@ export function windowPanel(g: Battle) {
     const p = w.player;
     // every prompt has the same parts (p1 sheets): a head (what is asked, whose choice), rows to pick, then the answers
     const head = (title: string, sub?: string) => <div className="sheet-head"><span className="grow sheet-title"><b>{title}</b><span>{sub ?? pName(s, p)}</span></span></div>;
-    const row = (key: string, title: ReactNode, sub: ReactNode, onClick: () => void, opts: { on?: boolean; tick?: boolean; side?: ReactNode; disabled?: boolean } = {}) => (
-      <button key={key} type="button" className={`form-row ${opts.on ? 'on' : ''}`} disabled={opts.disabled} aria-pressed={opts.tick ? !!opts.on : undefined} onClick={onClick}>
+    const row = (key: string, title: ReactNode, sub: ReactNode, onClick: () => void, opts: { on?: boolean; tick?: boolean; side?: ReactNode; disabled?: boolean; spot?: string } = {}) => (
+      <button key={key} type="button" data-spot={opts.spot} className={`form-row ${opts.on ? 'on' : ''}`} disabled={opts.disabled} aria-pressed={opts.tick ? !!opts.on : undefined} onClick={onClick}>
         {opts.tick && <span className="form-tick" aria-hidden="true">{opts.on && <Icon name="check" size={16} />}</span>}
         <span className="grow form-text"><b>{title}</b>{sub && <small>{sub}</small>}</span>
         {opts.side ?? (!opts.tick && <span className="pick-chev" aria-hidden="true" />)}
@@ -161,7 +161,7 @@ export function windowPanel(g: Battle) {
                 if (res.err) { flash(res.err); return; }
                 setSel(o.unitId);
                 setMode({ k: 'move', unitId: o.unitId, kind: res.kind, fly: false }, startPaths(u));
-              });
+              }, { spot: o.unitId });
             })}
           </div>
           {acts(no('Done', () => { act((g) => closeOffers(g)); setMode(null); }))}

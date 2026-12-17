@@ -32,7 +32,7 @@ export function chargePanel(g: Battle) {
             <div className="pick-list" role="group" aria-label="Enemy units in reach">
               <div className="pick-list-head">Enemy units in reach</div>
               {chargeOpts.map((id) => (
-                <button key={id} className={`pick-row ${mode.targets.includes(id) ? 'on' : ''}`} aria-pressed={mode.targets.includes(id)} onClick={() => onTapUnit(id)}>
+                <button key={id} data-spot={id} className={`pick-row ${mode.targets.includes(id) ? 'on' : ''}`} aria-pressed={mode.targets.includes(id)} onClick={() => onTapUnit(id)}>
                   <span className="pick-radio" />
                   <b>{U(id).name}</b>
                   <span className="pick-gap">{unitDistance(modeUnit, U(id)).toFixed(1)}" to base</span>

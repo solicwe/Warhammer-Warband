@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Battle: pressing a list row that names a unit (shoot and charge targets, mission actions, Command phase picks, Stratagem targets, Rituals casters and targets, unit tiles, windows, transports) rings that unit on the map for a few seconds and shows its name; when the unit is hidden behind the sheet the map comes in on it. A unit in a transport shows its transport; a unit in Reserves is not on the map, so nothing shows. Unit lists inside cards (Stratagem targets, Oath, Orders, Reserves and Embarked) are full-width rows with a tick on the picked one, and the Reserves tiles show two lines of weapons instead of a long run; the face in those tiles is a whole circle again (it sat 6 px outside its box and lost its left side).
 - Command phase pick-one options (Magnus Powers, Doctrines and the like) are as tall as their text: 44 px each, about 90 px for the picked one with its description (they were 140 px each, mostly empty).
 - New battle: every row has an icon (bot level, disposition, primary, layout, secondary missions, battle length); the Layout sheet is the shared sheet (dim backdrop, rises and slides away, Escape, tap outside, drag the bar), and the page behind a sheet no longer scrolls on any non-battle screen.
 - Terrain: a thin strip left on a plate beside its neighbour (16 plates in 8 layouts, for example the pair at the right of take-and-hold-vs-purge-the-foe-2) is cut, so the plate ends where its body does and the two plates are plainly separate.

@@ -235,7 +235,7 @@ export function shootPanel(g: Battle) {
                 const d = unitDistance(modeUnit, t);
                 const n = alive(t).length;
                 return (
-                  <button key={id} className="pick-row" onClick={() => onTapUnit(id)}>
+                  <button key={id} data-spot={id} className="pick-row" onClick={() => onTapUnit(id)}>
                     <span className="pick-pic"><Portrait kind={unitToken(t)} owner={t.owner} character={t.models.some((x) => x.isCharacter && !x.dead)} size={44} datasheet={unitPortraitDatasheet(t)} fallback={unitLeadModel(t)?.source} /></span>
                     <span className="grow pick-text"><b>{t.name}</b><span>{n} {n === 1 ? 'model' : 'models'}, {d.toFixed(1)}" away</span></span>
                     <span className="pick-chev" aria-hidden="true" />
@@ -329,6 +329,7 @@ export function shootPanel(g: Battle) {
                 return (
                   <button
                     key={actKey(o)}
+                    data-spot={o.unitId}
                     className={`btn small mact-row ${pickedAct === actKey(o) ? 'primary' : ''}`}
                     onClick={() => { setPickedAct(actKey(o)); setSel(o.unitId); }}
                   >

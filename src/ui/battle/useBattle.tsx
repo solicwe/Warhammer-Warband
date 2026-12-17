@@ -434,6 +434,26 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const [freeAdvRR, setFreeAdvRR] = useState<string | null>(null);
   const [actPick, setActPick] = useState<string | null>(null);
   const [focusUnit, setFocusUnit] = useState<string | null>(null);
+  // a list row that names units (data-spot="id,id") points at them on the map when it is pressed, hovered or focused
+  const [spot, setSpot] = useState<string[]>([]);
+  useEffect(() => {
+    let timer = 0;
+    const point = (e: Event) => {
+      const el = (e.target as Element | null)?.closest?.<HTMLElement>('[data-spot]');
+      if (!el) return;
+      if (e.type === 'mouseover' && (e as MouseEvent).relatedTarget && el.contains((e as MouseEvent).relatedTarget as Node)) return;
+      const ids = (el.dataset.spot ?? '').split(',').filter(Boolean);
+      if (!ids.length) return;
+      setSpot((cur) => (cur.join(',') === ids.join(',') ? [...cur] : ids));
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setSpot([]), 5000);
+    };
+    const opts = { capture: true } as const;
+    document.addEventListener('pointerdown', point, opts);
+    document.addEventListener('focusin', point, opts);
+    document.addEventListener('mouseover', point, opts);
+    return () => { window.clearTimeout(timer); document.removeEventListener('pointerdown', point, opts); document.removeEventListener('focusin', point, opts); document.removeEventListener('mouseover', point, opts); };
+  }, []);
 
   interface UnitGroup {
     key: string;
@@ -1380,7 +1400,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     const canMove = s.phase === 'movement' && !done && u.owner === s.active && !u.move;
     const canCharge = s.phase === 'charge' && !done && u.owner === s.active && !u.declaredCharge && eligibleChargeUnits.has(u.id);
     return (
-      <button key={u.id} className={`unit-pill ${done ? 'done' : ''} ${sel === u.id ? 'sel' : ''} ${canMove || canCharge ? 'can-move' : ''} ${u.battleShocked ? 'shock' : ''}`} onClick={onClick ?? (() => { setSel(u.id); })}>
+      <button key={u.id} data-spot={u.id} className={`unit-pill ${done ? 'done' : ''} ${sel === u.id ? 'sel' : ''} ${canMove || canCharge ? 'can-move' : ''} ${u.battleShocked ? 'shock' : ''}`} onClick={onClick ?? (() => { setSel(u.id); })}>
       {(() => {
         // the unit's picture (its leader's when it has one), so a unit is found by sight, not by name
         const lead = unitLeadModel(u);
@@ -1409,7 +1429,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const unitTile = (u: UnitState, onClick: () => void) => {
     const name = unitDisplayName(u);
     return (
-      <button key={u.id} type="button" className={`unit-pill ${sel === u.id ? 'sel' : ''} ${u.battleShocked ? 'shock' : ''}`} onClick={onClick}>
+      <button key={u.id} type="button" data-spot={u.id} className={`unit-pill ${sel === u.id ? 'sel' : ''} ${u.battleShocked ? 'shock' : ''}`} onClick={onClick}>
         <span className="unit-pill-main">
           <span className="pill-face" aria-hidden="true"><Portrait kind={unitToken(u)} owner={u.owner} character={u.models.some((m) => m.isCharacter)} size={26} datasheet={unitPortraitDatasheet(u)} fallback={unitLeadModel(u)?.source} /></span>
           <span style={{ fontWeight: 600 }}>{name.length > 22 ? name.slice(0, 21) + '\u2026' : name}</span>
@@ -1940,6 +1960,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     setActPick,
     focusUnit,
     setFocusUnit,
+    spot,
     groupUnits,
     setMode,
     joyOff,

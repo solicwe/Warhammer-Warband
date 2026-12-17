@@ -1207,3 +1207,20 @@
 }
 /* the move on a unit pill (it was ", 6" in blue with a stray comma) */
 :root[data-skin] .unit-pill .pill-move { margin-left: 6px; padding: 1px 7px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); font: 600 13px var(--font-ui); white-space: nowrap; }
+
+/* lists of units inside a card (Stratagem targets, Oath, Orders, Reserves): one full-width row per unit, easy to see and to hit,
+   the picked one filled with a tick; the old pills were wrapped, centred, the colour of the card and some were 700px of grey box */
+:root[data-skin] .strat-pick-group .unit-strip, :root[data-skin] .opt-card .unit-strip, :root[data-skin] .offboard-tray .unit-strip { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 6px; overflow: visible; }
+:root[data-skin] .strat-pick-group .unit-pill, :root[data-skin] .opt-card .unit-strip .unit-pill, :root[data-skin] .offboard-tray .unit-pill { width: 100%; max-width: none; min-height: 44px; padding: 8px 12px; justify-content: flex-start; text-align: left; flex-wrap: nowrap; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--text); font: 500 15px/1.3 var(--font-ui); }
+:root[data-skin] .strat-pick-group .unit-pill.sel, :root[data-skin] .strat-pick-group .unit-pill.sel2, :root[data-skin] .opt-card .unit-strip .unit-pill.sel, :root[data-skin] .offboard-tray .unit-pill.sel { background: var(--accent); border-color: var(--accent); color: var(--on-fill); }
+:root[data-skin] .strat-pick-group .unit-pill.sel::after, :root[data-skin] .strat-pick-group .unit-pill.sel2::after, :root[data-skin] .opt-card .unit-strip .unit-pill.sel::after { content: '\2713'; margin-left: auto; font-weight: 700; }
+:root[data-skin] .strat-pick-group .unit-pill.disabled, :root[data-skin] .strat-pick-group .unit-pill:disabled { color: var(--text-3); background: var(--surface-2); }
+:root[data-skin] .offboard-tray .unit-pill { flex-direction: column; align-items: stretch; gap: 3px; }
+:root[data-skin] .offboard-tray .unit-pill-sub { max-width: none; color: var(--text-2); font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+:root[data-skin] .offboard-tray .unit-pill-sub .pill-enh, :root[data-skin] .offboard-tray .unit-pill-sub .pill-wep, :root[data-skin] .offboard-tray .unit-pill-sub .pill-att { color: inherit; font-weight: 600; text-decoration: none; }
+:root[data-skin] .offboard-tray .unit-pill.sel .unit-pill-sub { color: var(--on-fill); }
+/* the ring a list row puts round its unit on the map: it appears, it does not loop (continuous SVG animation was removed on phones for speed) */
+@keyframes spot-in { from { opacity: 0; } }
+.spot-ring { animation: spot-in 0.18s ease-out backwards; }
+/* the face in a tile sat 6px outside its box (a negative margin) and the box clips, so the circle lost its left side (Reserves and Embarked tiles) */
+:root[data-skin] .unit-pill-main .pill-face { margin: 0 2px 0 0; }

@@ -23,7 +23,7 @@ export function commandPanel(g: Battle) {
           const u = U(t.unitId);
           const ib = canUseStratagem(s, u.owner, 'insane-bravery', u);
           return (
-            <div key={t.unitId} className="row card shock-row">
+            <div key={t.unitId} data-spot={u.id} className="row card shock-row">
               <div className="grow small"><b>{u.name}</b><div className="tiny muted">{u.battleShocked ? 'Battle-shocked' : 'Below Half-strength'}, needs 2D6 ≥ {bestLd(u, s)}</div></div>
               {t.passed === null ? (
                 <>
@@ -77,7 +77,7 @@ export function commandPanel(g: Battle) {
             <div className="small"><b>{markRuleName(s, s.active)}</b> — select one enemy unit: attacks against it re-roll the Hit roll{s.players[s.active].oathWoundBonus ? ' and get +1 to wound' : ''}{markRuleName(s, s.active) !== 'Oath of Moment' ? ' (HERETIC ASTARTES, not DAMNED)' : ''} until your next Command phase</div>
             <div className="unit-strip">
               {boardUnits(s, other(s.active)).map((e) => (
-                <button key={e.id} className={`unit-pill ${s.players[s.active].oathTarget === e.id ? 'sel' : ''}`} onClick={() => { act((g) => setOathTarget(g, g.active, e.id)); setSel(e.id); flash(`${markRuleName(s, s.active)} → ${e.name}`); }}>
+                <button key={e.id} data-spot={e.id} className={`unit-pill ${s.players[s.active].oathTarget === e.id ? 'sel' : ''}`} onClick={() => { act((g) => setOathTarget(g, g.active, e.id)); setSel(e.id); flash(`${markRuleName(s, s.active)} → ${e.name}`); }}>
                   <span className={`side-dot s${e.owner}`} aria-hidden="true" /> {e.name}
                   {s.players[s.active].oathTarget === e.id && <span className="oath-tag">{markRuleLabel(s, s.active)}</span>}
                 </button>
@@ -90,7 +90,7 @@ export function commandPanel(g: Battle) {
             <div className="small"><b>Master of Battle</b> — backup target: if the Oath of Moment target is destroyed, this unit becomes the target</div>
             <div className="unit-strip">
               {boardUnits(s, other(s.active)).filter((e) => e.id !== s.players[s.active].oathTarget).map((e) => (
-                <button key={e.id} className={`unit-pill ${s.players[s.active].oathBackup === e.id ? 'sel' : ''}`} onClick={() => act((g) => setOathBackup(g, g.active, e.id))}>
+                <button key={e.id} data-spot={e.id} className={`unit-pill ${s.players[s.active].oathBackup === e.id ? 'sel' : ''}`} onClick={() => act((g) => setOathBackup(g, g.active, e.id))}>
                   <span className={`side-dot s${e.owner}`} aria-hidden="true" /> {e.name}
                 </button>
               ))}
@@ -106,6 +106,7 @@ export function commandPanel(g: Battle) {
                 return (
                   <button
                     key={u.id}
+                    data-spot={u.id}
                     className={`unit-pill ${s.players[s.active].sec.beacon === u.id ? 'sel' : ''}`}
                     aria-pressed={s.players[s.active].sec.beacon === u.id}
                     onClick={() => { const e = act((g) => setBeacon(g, g.active, u.id)); if (e) flash(e); }}
@@ -140,6 +141,7 @@ export function commandPanel(g: Battle) {
                       return (
                         <button
                           key={u.id}
+                          data-spot={u.id}
                           className={`unit-pill ${isAssigned ? 'sel' : ''}`}
                           aria-pressed={isAssigned}
                           onClick={() => {
@@ -230,7 +232,7 @@ export function commandPanel(g: Battle) {
                 {officers.map((o) => {
                   const rem = ordersRemaining(s, o);
                   return (
-                    <button key={o.id} className={`unit-pill ${activeOfficer?.id === o.id ? 'sel' : ''}`} onClick={() => { setOrderOfficerId(o.id); setOrderTargetId(null); }}>
+                    <button key={o.id} data-spot={o.id} className={`unit-pill ${activeOfficer?.id === o.id ? 'sel' : ''}`} onClick={() => { setOrderOfficerId(o.id); setOrderTargetId(null); }}>
                       <span className={`side-dot s${o.owner}`} aria-hidden="true" /> {o.name} {rem > 0 ? `(${rem} left)` : '(done)'}
                     </button>
                   );
@@ -243,7 +245,7 @@ export function commandPanel(g: Battle) {
                     {targets.map((t) => {
                       const cur = currentOrders(t);
                       return (
-                        <button key={t.id} className={`unit-pill ${activeTarget?.id === t.id ? 'sel' : ''}`} onClick={() => setOrderTargetId(t.id)}>
+                        <button key={t.id} data-spot={t.id} className={`unit-pill ${activeTarget?.id === t.id ? 'sel' : ''}`} onClick={() => setOrderTargetId(t.id)}>
                           <span className={`side-dot s${t.owner}`} aria-hidden="true" /> {t.name} {cur.length ? `[${cur.join(', ')}]` : ''}
                         </button>
                       );
