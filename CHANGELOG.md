@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Terrain: two plates traced over each other (disruption / priority-assets / take-and-hold centre plates, 11 to 13 sq in; four diagonal pairs, 2 to 4 sq in) now touch along one line instead of overlapping; each keeps its walls (`separateOverlaps` in `buildTerrain`, `terrainOverlap.test.ts`). Two slivers of 0.6 sq in remain (disruption-vs-reconnaissance-3).
+- Every sheet (battle Menu, Stratagems, Mission, army builder pickers, Tabletop and Lab sheets) closes with Escape, keeps Tab inside, moves focus in and back to the opener, and is named for screen readers (`modalKeys.ts`, one listener); the Tabletop player tabs take the arrow keys; switches in Settings are labelled with a valid id.
+- Sheets also close with a short slide and fade (the removed node is kept for 0.26 s), the battle's own sheets rise on open, unit tiles settle in one after the other, and tiles, tools and zoom buttons dip when pressed (all off with reduced motion).
+- Shooting and Charge: the blue dashed ring on the map marks the units that can still act, as it did for Movement (one `canAct`, also behind the unit strips); the Deployment button stays at the top of the sheet while it scrolls.
+- Colour: every screen checked at 4.5:1 for text in dark and light; the unusable-now stratagems no longer fade by opacity (grey text 2.2:1), the end-phase sub-label and Exit to home are lighter.
+- Tabletop: a line says why "Start round 1" / the secondaries Next is off.
 - Bot: on the dev server (React StrictMode) the worker was terminated by the first effect cleanup and the bot never moved; the worker is now created in an effect, and the step watchdog gives up after 8 s if the worker never answers (90 s once it has).
 - Built site: the viewport script moved from an inline script (blocked by the Content Security Policy) to `public/viewport.js`, so the 460 px portrait layout now applies on the published page.
 - Battle: with no unit picked, the Movement, Shooting and Charge sheets list the units that can still act as a strip of tiles (portrait, name, models); tapping one picks it and shows it on the map.

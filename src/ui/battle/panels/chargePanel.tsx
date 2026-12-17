@@ -7,7 +7,7 @@ import type { UnitState as Unit } from '../../../engine/types';
 import { Portrait, unitToken } from '../../Tokens';
 
 export function chargePanel(g: Battle) {
-  const { unitTile, s, act, setSel, selUnit, mode, setModeRaw, setDraft, check, setCheck, fly, setFly, crushDeclined, setCrushDeclined, setMode, endButton, flash, U, modeUnit, chargeOpts, crushTargets, eligibleChargeUnits, onTapUnit, redoButton, confirmMove, unitCard, moveControls, abilityBar, unitLeadModel, unitPortraitDatasheet } = g;
+  const { unitTile, canAct, s, act, setSel, selUnit, mode, setModeRaw, setDraft, check, setCheck, fly, setFly, crushDeclined, setCrushDeclined, setMode, endButton, flash, U, modeUnit, chargeOpts, crushTargets, eligibleChargeUnits, onTapUnit, redoButton, confirmMove, unitCard, moveControls, abilityBar, unitLeadModel, unitPortraitDatasheet } = g;
     if (mode?.k === 'charge' && modeUnit) {
       const roll = modeUnit.chargeRoll ?? 0;
       const nearest = boardUnits(s, other(modeUnit.owner))
@@ -115,7 +115,7 @@ export function chargePanel(g: Battle) {
         )}
         {!u && (() => {
           // who can still charge: tap one to pick it
-          const todo = mine.filter((x) => !x.declaredCharge && eligibleChargeUnits.has(x.id));
+          const todo = mine.filter(canAct);
           if (!todo.length) return null;
           return <div className="unit-strip">{todo.map((x) => unitTile(x, () => setSel(x.id)))}</div>;
         })()}
