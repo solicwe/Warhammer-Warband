@@ -173,7 +173,7 @@ plague, necron), each with a wind-up, a release and an aftermath. Sizes follow t
 
 ## UI
 
-`App.tsx` routes between the five tabs of the tab bar (a sidebar on wide screens): Armies (`Home.tsx`, the army
+`App.tsx` routes between the five tabs of the tab bar (the same floating bar on wide screens, centred, 560 px at most): Armies (`Home.tsx`, the army
 library, and the army builder `ArmyBuilder.tsx`), Battles (`BattlesScreen.tsx`: the battle in progress, New battle
 `BattleSetup.tsx`, History with replays), Tabletop (`TabletopScreen.tsx`, the score sheet for a game on a real table;
 its rules and saving are in `src/ui/tabletop/model.ts`), Damage lab (`DamageLab.tsx`, the trials in

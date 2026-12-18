@@ -294,3 +294,15 @@ describe('Stand still gives Heavy', () => {
     expect(hit(false).every((m) => m <= 0)).toBe(true);
   });
 });
+
+describe('a rule that marks an enemy unit', () => {
+  const CSM = load('CSM');
+  const csm = (det: string[]): ArmyList => ({ name: 'CSM', factionId: 'CSM', battleSize: 'strike-force', detachments: det, units: [{ uid: 'l', datasheet: 'Legionaries', models: 10, pts: 190 }] } as ArmyList);
+  const run = (det: string[], rules?: LabRules) => ({ ...input({ mode: 'charge', trials: 300, distance: 12 }), groups: [{ name: 'C', list: csm(det), faction: CSM, picks: [{ uid: 'l', copies: 1 }], ...(rules ? { rules } : {}) }] }) as LabInput;
+  it('Veterans of the Long War (Focus of Hatred) is listed, re-rolls hits against the target, and switches off with the army rules', () => {
+    expect(labBase(run(['Veterans of the Long War'])).groups[0].rules?.mark?.name).toBe('Focus of Hatred');
+    expect(labBase(run([])).groups[0].rules?.mark ?? null).toBeNull();
+    const on = runLab(run(['Veterans of the Long War'])).avgPct, off = runLab(run(['Veterans of the Long War'], { off: true })).avgPct;
+    expect(on).toBeGreaterThan(off + 5);
+  });
+});

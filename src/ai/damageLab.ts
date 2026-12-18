@@ -9,7 +9,7 @@ import { applyDetachmentStratagem } from '../rules-engine/stratagems';
 import { botAfterShootStratagems } from './botPlus';
 import { groupOf, groupRoot } from '../engine/armyGroups';
 import { buildUnits, newUid } from '../engine/army';
-import { autoCharge, autoPileMove, createGame, formationAt, listDisposition, placeUnit } from '../engine/game';
+import { autoCharge, autoPileMove, createGame, formationAt, listDisposition, markRuleName, placeUnit } from '../engine/game';
 import { alive, lastRound, phaseKey, unitById, unitDistance } from '../engine/state';
 import { cond, DOCTRINES } from '../rules-engine/effects';
 import { actTargets, bestTarget, pressableActs, unitSelected, useAct, type ActDef, type ActSpec, type Action } from '../rules-engine/activations';
@@ -53,6 +53,8 @@ export interface LabRuleInfo {
   rituals: { id: string; name: string; text: string }[];
   /** what the bot decided in the Command phase (Oath of Moment target, WAAAGH!, doctrines, Orders ...) */
   log: string[];
+  /** the army rule that marks one enemy unit (Oath of Moment, Focus of Hatred, Vendetta): the lab marks the target, and it can be switched off with the army rules */
+  mark: { name: string; text: string } | null;
 }
 export interface LabGroup {
   name: string; list: ArmyList; faction: FactionData; picks: { uid: string; copies: number }[];
@@ -315,7 +317,8 @@ function armyRules(s: GameState, p: PlayerId, use: LabRules | undefined, side: '
   }
   const log = s.log.slice(from).map((l) => l.text);
   s.phase = keep.phase; s.active = keep.active;
-  return { choices, rituals, log };
+  const markName = markRuleName(s, p);
+  return { choices, rituals, log, mark: markName ? { name: markName, text: 'the target is marked: attacks against it re-roll the Hit roll' } : null };
 }
 
 /** Rituals at the start of the Shooting phase: the ones picked manifest (each by the first caster that can reach the target, normal or full); none picked, none cast. */
