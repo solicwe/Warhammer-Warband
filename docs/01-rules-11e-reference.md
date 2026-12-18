@@ -421,7 +421,8 @@ Battle Round (×5)
   - **ก่อน battle round 3**: ห้ามวางใน deployment zone ของศัตรู
   - หลังวาง: **เดินอื่นไม่ได้จนถึงต้น Charge phase ถัดไป** (ชาร์จได้)
 - **Deep Strike**: ingress ได้ทุกที่บนสนามที่ห่างศัตรู > 8" (รวมถึง deployment zone ศัตรู)
-- **จบ battle round 3** หน่วยที่ยังไม่ลงสนามจะถูกทำลาย (ยกเว้นหน่วยในรถที่ ingress แล้ว และหน่วย repositioned)
+- **จบ battle round 3** หน่วยที่ยังไม่ลงสนามจะถูกทำลาย (ยกเว้นหน่วยในรถที่ ingress แล้ว และหน่วย repositioned = หน่วยที่กฎ/สแตรทาเจมดึงเข้า reserves ระหว่างเกม เช่น Glimmershift Portal; โค้ด: `UnitState.repositioned`)
+- เพดาน 50% ใช้เฉพาะตอน Declare Battle Formations; หน่วยที่กฎดึงเข้า reserves ระหว่างเกมเกินเพดานได้ (Core 20.01 FAQ)
 - จบเกม หน่วยที่ยังอยู่ใน reserves ถูกทำลาย
 - **Infiltrators**: deploy ได้ทุกที่ที่ห่าง deployment zone ศัตรูและศัตรูทุกหน่วย > 8"
 - **Scouts X"**: ใน pre-battle เดินได้ X" (ต้องจบ > 8" จากศัตรู) หรือถ้าอยู่ใน reserves วางใน deployment zone ตัวเองได้

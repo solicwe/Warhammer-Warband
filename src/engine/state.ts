@@ -39,6 +39,8 @@ export function extractToReserves(s: GameState, u: UnitState, source?: string) {
   }
   u.status = 'reserves';
   u.move = null;
+  // a rule that takes the unit off the battlefield during the battle (not the set-up, not an Aircraft's return): Core 20.02
+  if (['command', 'movement', 'shooting', 'charge', 'fight'].includes(s.phase) && !hasKw(u, 'AIRCRAFT')) u.repositioned = true;
 }
 
 /** The look of a hero's ability effect (.claude/skills/vfx): from what it does and who uses it, so abilities of

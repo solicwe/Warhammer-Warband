@@ -286,6 +286,8 @@ export interface UnitState {
   used?: Record<string, string>; // ability limits: name -> last use key (battle / round / turn / phase)
   lastHits?: { key: string; ids: string[]; byWeapon?: Record<string, string[]> }; // enemy units hit this phase
   extraMove?: { max: number; label: string; kind: 'extra' | 'surge'; phase?: string; endIn?: 'dzOrObjective' | 'objective'; asMove?: boolean }; // a move granted by an ability, not yet made
+  /** placed in Strategic Reserves by a rule during the battle (Core 20.02): not destroyed at the end of battle round 3 */
+  repositioned?: boolean;
   arriveEarly?: number; // battle round in which this unit may already arrive from Reserves (High King of Fenris …)
   chargeOnly?: { turn: number; ids: string[] }; // this turn the charge must end engaged with one of these (Snarling Protector)
   chargeMust?: { turn: number; id: string }; // this turn any charge it makes must end engaged with this unit (Lethal Obsession)
