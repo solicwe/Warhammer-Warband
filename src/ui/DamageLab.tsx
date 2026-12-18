@@ -248,9 +248,12 @@ export function DamageLab({ armies: all, onBack }: Props) {
     const off = p.fire[editKey(armyId, uid)]?.off ?? [];
     return (aWeapons[uid] ?? []).filter((w) => (p.mode === 'shoot' ? !w.melee : p.mode === 'charge' ? w.melee : true) && !off.includes(w.name)).map((w) => w.name).join(', ');
   };
-  const pickedRoots = aArmy ? roots(aArmy).filter((u) => (p.picks[aArmy.id] ?? {})[u.uid] && !(aArmy.id === p.targetArmy && u.uid === targetUid)) : [];
-  const firstPicked = pickedRoots[0];
-  const pickedNames = aPrep ? pickedRoots.map((u) => label(aPrep, u)).join(', ') : '';
+  // every unit ticked, from any roster (the summary showed only the roster on view, so picks from another roster looked lost)
+  const allPicked = armies.flatMap((a) => { const pr = prepared(a), f = factionOf(a); return roots(a).filter((u) => (p.picks[a.id] ?? {})[u.uid] && !(a.id === p.targetArmy && u.uid === targetUid)).map((u) => ({ pr, f, u })); })
+    .sort((x, y) => Number(y.pr.id === p.army) - Number(x.pr.id === p.army));
+  const firstPicked = allPicked[0];
+  const pickedNames = allPicked.map(({ pr, u }) => label(pr, u)).join(', ');
+  const pickedPts = allPicked.reduce((n, { pr, u }) => n + points(pr, u), 0);
   const gearBtn = (armyId: string, uid: string, name: string) => <button type="button" className="lab-gear" onClick={() => setEditing({ armyId, uid })} aria-label={name}><Icon name="wargear" size={18} /></button>;
 
   return (
@@ -261,8 +264,8 @@ export function DamageLab({ armies: all, onBack }: Props) {
           {aArmy && aPrep && (
             <div className="tt2-srow">
               <button type="button" className="tt2-srow-main" aria-haspopup="dialog" aria-label={`Attackers: ${pickedNames || 'none chosen'}`} onClick={() => setSheet('attackers')}>
-                <span className="tt2-srow-lead">{firstPicked ? <UnitStack faction={aFaction} list={aPrep} root={firstPicked} owner={0} size={40} /> : <span className="lab-nopic" aria-hidden="true" />}</span>
-                <span className="tt2-srow-text lab-allnames"><span>{pickedNames || 'Choose the attackers'}</span><small>{pickedRoots.length ? `${plural(pickedRoots.length, 'unit')}, ${pickedRoots.reduce((n, u) => n + points(aPrep, u), 0)} pts` : 'Tap to tick the units that attack'}</small></span>
+                <span className="tt2-srow-lead">{firstPicked ? <UnitStack faction={firstPicked.f} list={firstPicked.pr} root={firstPicked.u} owner={0} size={40} /> : <span className="lab-nopic" aria-hidden="true" />}</span>
+                <span className="tt2-srow-text lab-allnames"><span>{pickedNames || 'Choose the attackers'}</span><small>{allPicked.length ? `${plural(allPicked.length, 'unit')}, ${pickedPts} pts` : 'Tap to tick the units that attack'}</small></span>
                 <Icon name="next" size={18} />
               </button>
             </div>
