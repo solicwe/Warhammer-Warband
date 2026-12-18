@@ -9,6 +9,7 @@ import { Emblem } from './ArmyBuilder';
 import { Icon } from './Icon';
 import { ChoiceRow, Group, Segmented, Sheet, Stepper } from './rows';
 import { LayoutPreview } from './LayoutPreview';
+import { ZoomBox } from './ZoomBox';
 import { Die } from './RollOverlay';
 import { play } from './sfx';
 import { useSwipeRows } from './useSwipeRows';
@@ -168,7 +169,7 @@ export function TabletopScreen({ index, onBack, startIn = 'history' }: Props) {
       )}
       {sheet && typeof sheet === 'object' && 'layout' in sheet && (
         <Sheet title={`Layout ${sheet.layout.number}, ${deploymentName(sheet.layout.deployment)}`} onClose={() => setSheet(null)}>
-          <LayoutPreview layout={sheet.layout} width={Math.min(380, window.innerWidth - 56)} showMeasurements={measure} />
+          <ZoomBox><LayoutPreview layout={sheet.layout} width={Math.min(380, window.innerWidth - 56)} showMeasurements={measure} /></ZoomBox>
           <label className="tt2-check"><input type="checkbox" checked={measure} onChange={(e) => setMeasure(e.target.checked)} /> Show distances from the table edge</label>
           <button className="tt2-pill solid" onClick={() => { set((x) => ({ ...x, layoutId: (sheet as { layout: LayoutDef }).layout.id })); setSheet(null); }}>Use this layout</button>
         </Sheet>

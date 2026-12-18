@@ -296,3 +296,8 @@
 
 /* why Next is off (it was grey with no word on it) */
 .tt2-nav-hint { flex: none; padding: 8px 16px 0; text-align: center; font: 400 14px/1.35 var(--font-ui); color: var(--text-2); background: var(--bg); animation: ab-drop 0.24s var(--ease-ios, ease-out) backwards; }
+
+/* the inspected layout: centred, pinch / drag / double-tap (ZoomBox); the page must not scroll under a finger on it */
+.zoom-box { width: fit-content; max-width: 100%; margin: 0 auto; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.zoom-inner { transform-origin: 0 0; }
+.zoom-inner > svg { display: block; }
