@@ -176,8 +176,8 @@ export function deployPanel(g: Battle) {
                 {sub.text && (
                   <span className="unit-pill-sub">
                     {sub.enh && <span className="pill-enh"><Icon name="enhancement" size={11} />{sub.enh}</span>}
-                    {sub.enh && sub.attached && <span>, </span>}
                     {sub.attached && <span className="pill-att">{sub.attached.replace(/^\+ /, '')}</span>}
+                    {isSelected && sub.weapons && <span className="pill-wep">{sub.weapons}</span>}
                   </span>
                 )}
               </button>
