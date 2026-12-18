@@ -1236,3 +1236,7 @@
 :root[data-skin] .form-sum-top small { font-size: 12px; color: var(--text-2); }
 :root[data-skin] .form-sum-top b { font: 700 16px var(--font-ui); color: var(--text); }
 :root[data-skin] .form-sum-top.err b { color: var(--bad-text); }
+
+/* an attached unit's tile shows the leader's and the bodyguard's faces, overlapped, with no weapons (owner, 18 Dec 2026, as the Reserves declaration) */
+:root[data-skin] .unit-pill-main .pill-face .portrait + .portrait { margin-left: -8px; }
+:root[data-skin] .unit-pill-main .pill-face { display: inline-flex; width: auto; flex: none; }

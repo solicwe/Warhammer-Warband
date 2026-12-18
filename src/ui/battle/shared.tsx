@@ -6,6 +6,8 @@ import { RITUALS } from '../../factions/rituals';
 import { alive } from '../../engine/state';
 import type { BuffKind, GameState, PlayerId, Pt, UnitState } from '../../engine/types';
 import { type Paths } from '../Board';
+import { Portrait, unitToken } from '../Tokens';
+import { modelPortraitKeyFor } from '../portraits';
 
 export const RITUAL_NAMES = new Set(RITUALS.map((r) => r.name));
 
@@ -97,3 +99,10 @@ export const BUFF_TAG: Partial<Record<BuffKind, [string, boolean]>> = {
   fightsFirst: ['Fights first', true], 'advanceCharge+1': ['+1 Adv/Charge', true],
 };
 
+
+/** The bodyguard's picture beside an attached leader's (off-board tiles); nothing for a unit of one kind of model. */
+export function BodyguardFace({ unit, leadSource, size }: { unit: UnitState; leadSource?: string; size: number }) {
+  const body = leadSource ? unit.models.find((m) => m.source !== leadSource) : undefined;
+  if (!body) return null;
+  return <Portrait kind={unitToken(unit)} owner={unit.owner} character={false} size={size} datasheet={modelPortraitKeyFor(body) ?? body.source} fallback={body.source} />;
+}
