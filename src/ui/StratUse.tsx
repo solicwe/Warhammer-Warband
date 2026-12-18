@@ -184,7 +184,7 @@ export function StratUseCard({ s, p, st, rule, detachment, units, ctx, react, bo
             </div>
           )}
 
-          {rule.extraTargets && unit && (
+          {rule.extraTargets && unit && rule.extraTargets.count - 1 - extra.length > 0 && units.some((u) => !extra.includes(u.id) && extraOk(u)) && (
             <div className="tiny muted">
               You can select {rule.extraTargets.count - 1 - extra.length} more unit(s) (tap another unit)
             </div>
