@@ -632,8 +632,6 @@
 :root[data-skin] .form-text { display: flex; flex-direction: column; min-width: 0; }
 :root[data-skin] .form-text b { font: 400 17px/1.25 var(--font-ui); }
 :root[data-skin] .form-text small { font: 400 15px/1.3 var(--font-ui); color: var(--text-3); }
-/* Reserves rows: the weapons in two lines at most, the Enhancement as the roster's amber tag */
-:root[data-skin] .form-text small.form-weapons { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .form-enh { align-self: flex-start; margin-top: 4px; }
 :root[data-skin] .form-pts { flex: none; color: var(--text-2); font: 400 17px var(--font-ui); }
 :root[data-skin] .form-sum { display: flex; justify-content: space-between; padding: 4px 4px 0; color: var(--text-2); font-size: 16px; }
@@ -1224,3 +1222,17 @@
 .spot-ring { animation: spot-in 0.18s ease-out backwards; }
 /* the face in a tile sat 6px outside its box (a negative margin) and the box clips, so the circle lost its left side (Reserves and Embarked tiles) */
 :root[data-skin] .unit-pill-main .pill-face { margin: 0 2px 0 0; }
+/* "Which units start in Reserves?" (owner, 18 Dec 2026): the leader's and the bodyguard's pictures, the names in bold, the Enhancement, the points
+   on the right and the Reserves total top right; no weapons, so a row is about 64px and five fit (it was 170px) */
+:root[data-skin] .form-list[aria-label="Units in Reserves"] .form-row { min-height: 56px; padding: 8px 12px; gap: 10px; }
+:root[data-skin] .form-faces { display: flex; flex: none; align-items: center; }
+:root[data-skin] .form-faces .portrait { width: 38px; height: 38px; flex: none; }
+:root[data-skin] .form-faces .portrait + .portrait { margin-left: -10px; }
+:root[data-skin] .form-list[aria-label="Units in Reserves"] .form-text b { font: 700 16px/1.2 var(--font-ui); }
+:root[data-skin] .form-list[aria-label="Units in Reserves"] .form-text small { font: 400 14px/1.25 var(--font-ui); }
+:root[data-skin] .form-list[aria-label="Units in Reserves"] .form-enh { margin-top: 2px; font-size: 12px; padding: 1px 8px; }
+:root[data-skin] .form-list[aria-label="Units in Reserves"] .form-pts { font: 700 16px var(--font-ui); color: var(--text); }
+:root[data-skin] .form-sum-top { display: flex; flex-direction: column; align-items: flex-end; flex: none; line-height: 1.2; }
+:root[data-skin] .form-sum-top small { font-size: 12px; color: var(--text-2); }
+:root[data-skin] .form-sum-top b { font: 700 16px var(--font-ui); color: var(--text); }
+:root[data-skin] .form-sum-top.err b { color: var(--bad-text); }
