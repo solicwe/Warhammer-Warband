@@ -56,7 +56,7 @@ baselines went down with it: inline styles 342 to 135, `!important` outside skin
   Settings > Army emblems (a radio list with a preview) are pages of their own in the skins; the move sheet has the
   Move and Turn controls side by side; the dice tray marks the current step; the attack report is a card at the
   bottom; icons are Framework7 Icons (MIT, filled, `iconsF7.ts`; the line set in `Icon.tsx` covers the names it lacks); from
-  1000px the tab bar is a left sidebar (iPhone) or rail (Android) and the battle header is one row. The weapons sheet
+  1000px the tab bar stays the floating bar at the bottom (the sidebar was dropped on 18 Dec 2026) and the battle header is one row. The weapons sheet
   shows the old version's estimate again: each weapon's average models slain and a total above Fire (share of the
   unit, wounds through the saves). Pistols: a note says a model fires its pistols or its other guns, not both (24.07).
 - Versions: branch `next` holds the new version; `deploy.yml` on main builds it to `/next/` (`VITE_CHANNEL=next`,

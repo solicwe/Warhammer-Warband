@@ -79,7 +79,7 @@ function UnitStack({ faction, list, root, owner, size = 40 }: { faction?: Factio
   const group = groupOf(list, root);
   const small = Math.round(size * 0.7);
   return (
-    <span className="lab-stack" style={{ minWidth: group.length > 1 ? size + (group.length - 1) * small * 0.6 : size }}>
+    <span className="lab-stack" style={{ minWidth: size + small * 0.6 }}>
       <UnitPic faction={faction} datasheet={root.datasheet} owner={owner} size={size} />
       {group.slice(1).map((x, i) => <span key={x.uid} className="lab-stack-lead" style={{ left: size * 0.6 + i * small * 0.6 }}><UnitPic faction={faction} datasheet={x.datasheet} owner={owner} size={small} /></span>)}
     </span>
@@ -345,7 +345,7 @@ export function DamageLab({ armies: all, onBack }: Props) {
           {(p.extras.attack.length > 0 || p.extras.defend.length > 0) && <button type="button" className="btn" onClick={() => set({ extras: { attack: [], defend: [] } })}>Clear extras</button>}
         </Sheet>}
 
-        <Group label="Result" right={result ? `${done} trials` : ''}>
+        <Group label="Result" className="lab-result-col" right={result ? `${done} trials` : ''}>
           {result ? <Result r={result} done={done} trials={trials} unit={targetRoot?.datasheet ?? ''} groupFaction={Object.fromEntries(groups.map((g) => [g.name, g.faction]))} several={several} />
             : <p className="lab-empty">{error ?? (!total ? 'Tick the units that attack.' : !targetUid ? 'Choose the target unit.' : 'Working out the damage...')}</p>}
         </Group>
@@ -399,7 +399,7 @@ function ArmyRules({ attackers, target, targetId, targetName, rules, onRules }: 
   const [reading, setReading] = useState<string | null>(null); // the option or Ritual last tapped: its rule text shows under its chips
   const rows = [...attackers.map((a) => ({ ...a, side: 'attack' as const })), ...(target ? [{ id: targetId, name: targetName, info: target, side: 'target' as const }] : [])]
     .filter((r, i, all) => all.findIndex((x) => x.id === r.id && x.side === r.side) === i)
-    .filter((r) => r.info.choices.length || (r.side === 'attack' && r.info.rituals.length));
+    .filter((r) => r.info.choices.length || (r.side === 'attack' && (r.info.rituals.length || r.info.mark)));
   if (!rows.length) return null;
   return (
     <Group label="Army rules">
@@ -411,6 +411,7 @@ function ArmyRules({ attackers, target, targetId, targetName, rules, onRules }: 
           <section key={r.id + r.side} className="lab-edit">
             <h3 className="tt2-h3">{r.name}{r.side === 'target' ? ' (target)' : ''}</h3>
             <ChoiceRow kind="box" title="Use the army rules" sub="Off: weapons and unit abilities only" on={!use.off} onClick={() => onRules(r.id, { off: !use.off })} />
+            {!use.off && r.side === 'attack' && r.info.mark && <p className="tt2-note lab-opt-text"><b>{r.info.mark.name}:</b> {r.info.mark.text}</p>}
             {!use.off && r.info.choices.map((c) => {
               const mine = picks[c.rule] ?? [];
               const set = (ids: string[]) => { const n = { ...picks }; if (ids.length) n[c.rule] = ids; else delete n[c.rule]; onRules(r.id, { picks: n }); };

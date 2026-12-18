@@ -120,3 +120,11 @@
 
 /* the Attackers row names every picked unit, on as many lines as it needs */
 .lab .lab-allnames > span:first-child { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* wide screens: the setup on the left, the result beside it (owner, 18 Dec 2026) */
+@media (min-width: 900px) {
+  .app.tt2.lab { width: min(100%, 1180px); max-width: none; }
+  .lab .tt2-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; row-gap: 8px; align-content: start; }
+  .lab .tt2-main > * { grid-column: 1; }
+  .lab .tt2-main > .lab-result-col { grid-column: 2; grid-row: 1 / span 12; align-self: start; position: sticky; top: 0; }
+}

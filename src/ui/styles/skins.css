@@ -307,7 +307,7 @@
 .list-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; background: var(--surface); color: var(--text); text-align: left; cursor: pointer; }
 .new-row { margin-top: 18px; border-radius: 14px; color: var(--accent); font: 400 16px var(--font-ui); }
 .battles .seg { margin: 22px 0 10px; }
-.list-head { display: flex; align-items: center; gap: 10px; padding: 8px 16px 6px; }
+.list-head { display: flex; align-items: center; gap: 10px; margin-top: 22px; padding: 8px 16px 6px; }
 .list-head h3 { flex: 1; margin: 0; font: 700 20px var(--font-ui); color: var(--text); }
 .list-group { border-radius: 14px; overflow: hidden; background: var(--surface); }
 .list-group .list-row { padding: 0; }
@@ -750,18 +750,9 @@
 .set-nav { width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
 /* Android: a page's top bar is a plain back arrow and the title on the left (Material top app bar, a-photos mockup) */
 
-/* Wide screens (p1-desk / a-desk mockups): the tab bar is a sidebar on the left, the page beside it */
-.tabbar-brand { display: none; }
-@media (min-width: 1000px) {
-  :root[data-skin] .tabbar{ top: 0; bottom: 0; left: 0; right: auto; width: 220px; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 2px; padding: 14px 12px; border: 0; border-right: 1px solid var(--line); border-radius: 0; box-shadow: none; background: var(--surface); }
-  :root[data-skin] .tabbar button{ flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: 10px; font: 500 15px/1 var(--font-ui); color: var(--text); background: none; }
-  :root[data-skin] .tabbar button .icon{ width: 20px; height: 20px; padding: 0; color: var(--accent); background: none; }
-  :root[data-skin] .tabbar button.on{ background: var(--surface-2); color: var(--text); }
-  :root[data-skin] .tab-pill { display: none; }
-  :root[data-skin] .tabbar-brand { display: flex; align-items: center; gap: 10px; padding: 2px 12px 16px; font: 700 16px/1 var(--font-ui); color: var(--text); }
-  :root[data-skin] .tabbed { padding-left: 220px; }
-  :root[data-skin] .tabbed .screen { padding-bottom: 40px; }
-  :root[data-skin] .tabbed .tt2 { bottom: 0; left: 220px; }
+/* Wide screens: no sidebar (owner, 18 Dec 2026); the floating tab bar stays at the bottom, centred and not wider than 560px */
+@media (min-width: 700px) {
+  :root[data-skin] .tabbar { left: max(16px, calc(50% - 280px)); right: max(16px, calc(50% - 280px)); }
 }
 
 /* Battle screen, wide (p1-desk-battle mockup): the side panel opens with the round and whose turn on the left, the
@@ -803,7 +794,7 @@
 .wpn-total > .num { font: 700 24px/1 var(--font-ui); color: var(--text); white-space: nowrap; }
 .wpn-total > span { display: flex; flex-direction: column; font: 400 15px/1.3 var(--font-ui); color: var(--text); }
 .wpn-total small { font: 400 13px/1.3 var(--font-ui); color: var(--text-2); }
-.quit-btn { align-self: flex-start; margin: -4px 0 4px; padding: 6px 4px; }
+.quit-btn { align-self: flex-start; margin: 6px 0 6px; padding: 6px 4px; }
 .set-input { width: 50%; min-height: 36px; border: 0; background: transparent; color: var(--text-2); font: 400 16px var(--font-ui); text-align: right; }
 .uc-contest { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 2px; font: 400 14px var(--font-ui); color: var(--text-2); }
 .roll-notes { display: flex; flex-direction: column; gap: 6px; margin: 4px 2px; list-style: none; padding: 0; }
