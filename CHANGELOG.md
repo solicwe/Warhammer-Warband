@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Damage Lab: the Attackers row lists every unit ticked, from all rosters (it showed only the roster on view, so units ticked from another roster looked lost; they were counted in the result all along).
 - Wide screens: the left sidebar is gone on every page; the floating tab bar stays at the bottom, centred. The Damage Lab uses the width: the setup on the left, the Result beside it.
 - Damage Lab, Rules: an army rule that marks an enemy unit (Veterans of the Long War "Focus of Hatred", Renegade Warband "Vendetta", Oath of Moment) is listed under that roster's Army rules with its on/off switch (the mark already ran, but nothing showed it, so it looked as if it did nothing). In the Attackers list the names line up whether or not a unit has a Leader beside it.
 - Battles page: more space under "Abandon this battle" and above "History", so the text no longer sits on the buttons. Phones turned sideways: the page scale is checked again when the size settles (inferred fix for pages that would not scroll in landscape; owner to confirm).
