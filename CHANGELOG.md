@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Battle, a row tapped in a list (a unit to target, a Stratagem's unit): the camera comes to that unit and centres it in what the sheet leaves, even on the table's edge or in a corner (the view may hang off the table); a unit pressed on the board is framed the same way. Moving the mouse over a row only draws the ring. The ring is now in the player's colour (a soft disc and a solid line) instead of dark dashes.
+- Stratagems that put units into Strategic Reserves (Glimmershift Portal): the 50% limit no longer applies. It is a Declare Battle Formations rule (Core 20.01 and its FAQ: units placed in Strategic Reserves during the battle may exceed it); it had hidden a MONSTER and a second unit. The "Strategic Reserves: x / y pts" line is gone.
+- While a Stratagem's unit is being picked and the sheet covers most of the board, the sheet is see-through (about 84%) so the board shows behind it; a short sheet stays solid.
 - Damage Lab: the Attackers row lists every unit ticked, from all rosters (it showed only the roster on view, so units ticked from another roster looked lost; they were counted in the result all along).
 - Wide screens: the left sidebar is gone on every page; the floating tab bar stays at the bottom, centred. The Damage Lab uses the width: the setup on the left, the Result beside it.
 - Damage Lab, Rules: an army rule that marks an enemy unit (Veterans of the Long War "Focus of Hatred", Renegade Warband "Vendetta", Oath of Moment) is listed under that roster's Army rules with its on/off switch (the mark already ran, but nothing showed it, so it looked as if it did nothing). In the Attackers list the names line up whether or not a unit has a Leader beside it.

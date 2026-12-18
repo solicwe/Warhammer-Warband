@@ -67,7 +67,7 @@ describe('User Feedback Fixes Verification', () => {
     expect(weaponFx('Dart-bow and tri-blade', dartBowProf, false)).toBe('arrow');
   });
 
-  it('Stratagem placing units into reserves checks reserve points limit', () => {
+  it('Stratagem placing units into reserves is not held to the declaration limit (Core 20.01 FAQ)', () => {
     const s = {
       phase: 'fight',
       round: 2,
@@ -96,8 +96,8 @@ describe('User Feedback Fixes Verification', () => {
     };
 
     const targetUnit = s.units[0];
-    const blockReason = stratagemBlock(s, 0, glimmershift, targetUnit, { react: true });
-    expect(blockReason).toContain('Strategic Reserves limit reached');
+    // Core 20.01 FAQ: placed in the battle, a unit may take Strategic Reserves over 50% of the points
+    expect(stratagemBlock(s, 0, glimmershift, targetUnit, { react: true })).toBeNull();
   });
 
   it('Discarding an unachievable secondary gains 1CP; the replacement comes in the next Command phase', () => {

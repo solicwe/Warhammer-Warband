@@ -436,6 +436,8 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const [focusUnit, setFocusUnit] = useState<string | null>(null);
   // a list row that names units (data-spot="id,id") points at them on the map when it is pressed, hovered or focused
   const [spot, setSpot] = useState<string[]>([]);
+  // a press or focus also brings the camera to them; a mouse passing over a row only draws the ring
+  const [spotLook, setSpotLook] = useState(false);
   useEffect(() => {
     let timer = 0;
     const point = (e: Event) => {
@@ -445,8 +447,9 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       const ids = (el.dataset.spot ?? '').split(',').filter(Boolean);
       if (!ids.length) return;
       setSpot((cur) => (cur.join(',') === ids.join(',') ? [...cur] : ids));
+      setSpotLook(e.type !== 'mouseover');
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => setSpot([]), 5000);
+      timer = window.setTimeout(() => { setSpot([]); setSpotLook(false); }, 5000);
     };
     const opts = { capture: true } as const;
     document.addEventListener('pointerdown', point, opts);
@@ -1961,6 +1964,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     focusUnit,
     setFocusUnit,
     spot,
+    spotLook,
     groupUnits,
     setMode,
     joyOff,

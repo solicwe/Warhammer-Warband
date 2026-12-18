@@ -113,11 +113,8 @@ describe('Full System & Gameplay Audit — End-to-End Player Experience', () => 
         text: 'Remove those units from the battlefield and place them into Strategic Reserves.',
       };
 
-      // Army is 1000 pts, cap is 500 pts. Unit 1 is 520 pts -> must block!
-      const blockReason = stratagemBlock(s, 0, glimmershift, s.units[0], { react: true });
-      expect(blockReason).toContain('Strategic Reserves limit reached');
-
-      // Unit 2 is 480 pts (<= 500 cap). It should be allowed!
+      // Core 20.01 FAQ: the 50% limit is for Declare Battle Formations; a unit placed in Strategic Reserves in the battle may exceed it
+      expect(stratagemBlock(s, 0, glimmershift, s.units[0], { react: true })).toBeNull();
       const allowReason = stratagemBlock(s, 0, glimmershift, s.units[1], { react: true });
       expect(allowReason).toBeNull();
     });
