@@ -1810,7 +1810,7 @@ function finishTurn(s: GameState) {
   // end of battle round
   emit(s, 'roundEnd', {});
   if (s.round >= RULES.reserves.destroyedAfterRound) {
-    for (const u of s.units) if (u.status === 'reserves' && !hasKw(u, 'AIRCRAFT') && !u.cultAmbush) {
+    for (const u of s.units) if (u.status === 'reserves' && !hasKw(u, 'AIRCRAFT') && !u.cultAmbush && !u.repositioned) {
       u.status = 'destroyed';
       log(s, `${u.name} did not arrive from Reserves by battle round ${s.round} → destroyed`, 'kill', u.owner);
     }
