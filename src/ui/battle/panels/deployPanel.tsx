@@ -7,7 +7,7 @@ import { Icon } from '../../Icon';
 import { alive, hasKw, unitById } from '../../../engine/state';
 import { Portrait, unitToken } from '../../Tokens';
 import { modelPortraitKeyFor } from '../../portraits';
-import { pName } from '../shared';
+import { pName, BodyguardFace } from '../shared';
 import type { Battle } from '../useBattle';
 import { placePanel } from './placePanel';
 
@@ -167,18 +167,17 @@ export function deployPanel(g: Battle) {
                 <span className="unit-pill-main">
                   <span className="pill-face" aria-hidden="true">
                     <Portrait kind={unitToken(activeUnit)} owner={activeUnit.owner} character={activeUnit.models.some((m) => m.isCharacter)} size={26} datasheet={unitPortraitDatasheet(activeUnit)} fallback={unitLeadModel(activeUnit)?.source} />
+                    <BodyguardFace unit={activeUnit} leadSource={unitLeadModel(activeUnit)?.source} size={26} />
                   </span>
-                  <span style={{ fontWeight: 600 }}>{dispName.length > 22 ? dispName.slice(0, 21) + '…' : dispName}</span>
+                  <span style={{ fontWeight: 700 }}>{dispName.length > 22 ? dispName.slice(0, 21) + '…' : dispName}</span>
                   <span className="muted"> {alive(activeUnit).length}/{activeUnit.startingStrength}</span>
                   {g.count > 1 && <span className="unit-pill-count">[×{g.count}]</span>}
                 </span>
                 {sub.text && (
                   <span className="unit-pill-sub">
                     {sub.enh && <span className="pill-enh"><Icon name="enhancement" size={11} />{sub.enh}</span>}
-                    {sub.enh && (sub.attached || sub.weapons) && <span>, </span>}
-                    {sub.attached && <span className="pill-att">{sub.attached}</span>}
-                    {sub.attached && sub.weapons && <span>, </span>}
-                    {sub.weapons && <span className="pill-wep">{sub.weapons}</span>}
+                    {sub.enh && sub.attached && <span>, </span>}
+                    {sub.attached && <span className="pill-att">{sub.attached.replace(/^\+ /, '')}</span>}
                   </span>
                 )}
               </button>
