@@ -6,6 +6,7 @@ import { unitFlags } from '../../../rules-engine/effects';
 import { Icon } from '../../Icon';
 import { alive, hasKw, unitById } from '../../../engine/state';
 import { Portrait, unitToken } from '../../Tokens';
+import { modelPortraitKeyFor } from '../../portraits';
 import { pName } from '../shared';
 import type { Battle } from '../useBattle';
 import { placePanel } from './placePanel';
@@ -52,22 +53,28 @@ export function deployPanel(g: Battle) {
       const inRes = reservesPoints(s, p) + pending.filter((x) => resPick.includes(x.id) && !hasKw(x, 'AIRCRAFT')).reduce((a, x) => a + x.pts, 0);
       return (
         <>
-          <div className="sheet-head"><span className="grow sheet-title"><b>Which units start in Reserves?</b><span>{pName(s, p)}</span></span></div>
-          {/* iPhone (p1-formation): one row per unit, a tick, its points on the right */}
+          <div className="sheet-head">
+            <span className="grow sheet-title"><b>Which units start in Reserves?</b><span>{pName(s, p)}</span></span>
+            {/* the Reserves points sit top right, where they are seen while ticking (owner, 18 Dec 2026) */}
+            <span className={`form-sum-top ${inRes > cap ? 'err' : ''}`}><small>In Reserves</small><b>{inRes} of {cap} pts</b></span>
+          </div>
+          {/* iPhone (p1-formation): one row per unit, a tick, the leader's and the bodyguard's pictures, the names (bold), the Enhancement, the points on the right */}
           <div className="form-list" role="group" aria-label="Units in Reserves">
             {pending.map((x) => {
               const on = resPick.includes(x.id);
               const sub = unitSubDetails(x);
-              const n = alive(x).length;
+              const lead = unitLeadModel(x);
+              const body = lead ? x.models.find((m) => m.source !== lead.source) : undefined;
               return (
                 <button key={x.id} type="button" className={`form-row ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => { setFocusUnit(x.id); setResPick((cur) => (cur.includes(x.id) ? cur.filter((i) => i !== x.id) : [...cur, x.id])); }}>
                   <span className="form-tick" aria-hidden="true">{on && <Icon name="check" size={16} />}</span>
-                  {/* the unit's picture, weapons and Enhancement (owner, 9 Dec 2026), as in the roster */}
-                  {(() => { const lead = unitLeadModel(x); return lead ? <Portrait kind={unitToken(x)} owner={x.owner} character={x.models.some((m) => m.isCharacter)} size={40} datasheet={unitPortraitDatasheet(x)} fallback={lead.source} /> : null; })()}
+                  <span className="form-faces" aria-hidden="true">
+                    {lead && <Portrait kind={unitToken(x)} owner={x.owner} character={x.models.some((m) => m.isCharacter)} size={40} datasheet={unitPortraitDatasheet(x)} fallback={lead.source} />}
+                    {body && <Portrait kind={unitToken(x)} owner={x.owner} character={false} size={40} datasheet={modelPortraitKeyFor(body) ?? body.source} fallback={body.source} />}
+                  </span>
                   <span className="grow form-text">
                     <b>{unitDisplayName(x)}</b>
-                    <small>{n} {n === 1 ? 'model' : 'models'}{x.core.deepStrike ? ', Deep Strike' : ''}{sub.attached ? `, ${sub.attached}` : ''}</small>
-                    {sub.weapons && <small className="form-weapons">{sub.weapons}</small>}
+                    {sub.attached && <small>{sub.attached.replace(/^\+ /, '')}</small>}
                     {sub.enh && <span className="ab-enh form-enh"><Icon name="enhancement" size={12} />{sub.enh}</span>}
                   </span>
                   <span className="form-pts">{x.pts} pts</span>
@@ -75,7 +82,6 @@ export function deployPanel(g: Battle) {
               );
             })}
           </div>
-          <div className={`form-sum ${inRes > cap ? 'err' : ''}`}><span>In Reserves</span><b>{inRes} of {cap} pts</b></div>
           <div className="small muted">Deep Strike and Strategic Reserves are declared now, before anything is set up, and cannot be changed later.</div>
           <button className="btn primary form-go" disabled={inRes > cap} onClick={() => { const e = act((g) => declareReserves(g, p, resPick)); if (e) flash(e); else { setResPick([]); setSel(null); setFocusUnit(null); } }}>
             <Icon name="check" /> {resPick.length ? `Confirm: ${resPick.length} unit${resPick.length > 1 ? 's' : ''} in Reserves` : 'No Reserves: set everything up'}
