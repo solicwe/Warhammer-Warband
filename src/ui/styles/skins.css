@@ -1237,3 +1237,11 @@
 /* an attached unit's tile shows the leader's and the bodyguard's faces, overlapped, with no weapons (owner, 18 Dec 2026, as the Reserves declaration) */
 :root[data-skin] .unit-pill-main .pill-face .portrait + .portrait { margin-left: -8px; }
 :root[data-skin] .unit-pill-main .pill-face { display: inline-flex; width: auto; flex: none; }
+
+/* while a Stratagem's target is being picked and the sheet covers most of the board (`data-tall`, set by StratUse), it lets the board show
+   through, so the unit tapped in the list can be seen behind it (owner, 18 Dec 2026: "see-through only when it covers everything"); no blur, which is off on phones for speed */
+:root[data-skin] .game-side[data-tall]:has(.strat-pick-group) { background: color-mix(in srgb, var(--surface) 84%, transparent) !important; }
+:root[data-skin] .tray-backdrop:has(.strat-tray[data-tall] .strat-pick-group) { background: transparent !important; }
+:root[data-skin] .strat-tray[data-tall]:has(.strat-pick-group) { background: color-mix(in srgb, var(--surface) 84%, transparent); }
+:root[data-skin] .strat-tray[data-tall]:has(.strat-pick-group) .strat-card,
+:root[data-skin] .game-side[data-tall]:has(.strat-pick-group) .strat-card { background: color-mix(in srgb, var(--surface-2) 78%, transparent); }

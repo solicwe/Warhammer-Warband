@@ -1,13 +1,11 @@
 // One detachment stratagem, ready to use: pick the unit, the option ("select either …"), the enemy unit, then use it.
 // Shared by the Stratagem tray and the prompt the game opens at a stratagem's moment ("just after an enemy unit has shot").
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PhaseChips, StratRows, phasesOf, turnText } from './RuleTable';
 import { alive, onBoard, stratCost, type ReactCtx } from '../engine/state';
 import { EFFECT_LABEL, stratagemBlock, stratChoices, stratEnemies, stratagemShortSummary, type StratRule, type StratUse as Use } from '../rules-engine/stratagems';
 import type { GameState, PlayerId, StratagemData, UnitState } from '../engine/types';
 import { Icon } from './Icon';
-import { RULES } from '../engine/config';
-import { armyPoints, reservesPoints } from '../engine/game';
 
 const short = (n: string) => (n.length > 22 ? n.slice(0, 21) + '…' : n);
 
@@ -23,16 +21,20 @@ export function StratUseCard({ s, p, st, rule, detachment, units, ctx, react, bo
   const [choice, setChoice] = useState<number | undefined>(undefined);
   const [enemyId, setEnemyId] = useState<string>('');
   const [extra, setExtra] = useState<string[]>([]);
+  // the sheet round this card marks itself `data-tall` while it covers most of the board: only then it turns see-through (skins.css)
+  const cardRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const sheet = cardRef.current?.closest('.game-side, .strat-tray');
+    if (!sheet || typeof ResizeObserver === 'undefined') return;
+    const mark = () => sheet.toggleAttribute('data-tall', sheet.getBoundingClientRect().top < window.innerHeight * 0.4);
+    const ro = new ResizeObserver(mark);
+    ro.observe(sheet); mark();
+    return () => { ro.disconnect(); sheet.removeAttribute('data-tall'); };
+  }, []);
 
   const putsInReserves = !!rule.do?.some((a) => a.reserves);
-  const resCap = Math.floor(armyPoints(s, p) * RULES.reserves.maxPointsFraction);
-  const curRes = reservesPoints(s, p);
   const unit = units.find((u) => u.id === unitId);
-  const extraPts = extra.map((id) => units.find((x) => x.id === id)?.pts ?? 0).reduce((a, b) => a + b, 0);
-  const totalReservePts = curRes + (unit?.pts ?? 0) + extraPts;
-  const reserveOver = putsInReserves && unit && totalReservePts > resCap;
-  const baseWhy = stratagemBlock(s, p, st, unit, { react, ctx });
-  const why = reserveOver ? `Strategic Reserves limit reached (${totalReservePts}/${resCap} pts)` : baseWhy;
+  const why = stratagemBlock(s, p, st, unit, { react, ctx });
   const timingOk = !why || /Select a target|Must be one of your units|Select an enemy unit|Not enough CP|TARGET|does not qualify|No enemy unit/.test(why);
   const cost = stratCost(s, st.id, unit?.owner === p && onBoard(unit) ? unit : undefined, st.cp);
   const choices = stratChoices(s, rule, unit);
@@ -44,7 +46,6 @@ export function StratUseCard({ s, p, st, rule, detachment, units, ctx, react, bo
 
   // Guerrilla Tactics: "up to two PHOBOS and/or SCOUT SQUAD units"
   const extraOk = (u: UnitState) => !!rule.extraTargets && u.id !== unitId
-    && (!putsInReserves || curRes + (unit?.pts ?? 0) + extraPts + u.pts <= resCap)
     && (!rule.extraTargets.kw || [unit, u].every((x) => x && rule.extraTargets!.kw!.some((k0) => k0.split('|').some((k) => x.keywords.includes(k) || (x.sources ?? [x.name]).some((n) => n.toUpperCase() === k)))))
     && [unit, u].every((x) => x && !rule.extraTargets!.notKw?.some((k) => x.keywords.includes(k)));
 
@@ -85,7 +86,7 @@ export function StratUseCard({ s, p, st, rule, detachment, units, ctx, react, bo
   }
 
   return (
-    <div className={`strat-card ph-edge-${phasesOf(st.phase, st.text)[0] ?? 'passive'} ${timingOk ? '' : 'off'}`}>
+    <div ref={cardRef} className={`strat-card ph-edge-${phasesOf(st.phase, st.text)[0] ?? 'passive'} ${timingOk ? '' : 'off'}`}>
       {/* 1. Header & Metadata Section */}
       <div className="strat-head">
         <div className="strat-title-row">
@@ -148,24 +149,15 @@ export function StratUseCard({ s, p, st, rule, detachment, units, ctx, react, bo
         <>
           {units.length > 1 && (
             <div className="strat-pick-group">
-              {putsInReserves && (
-                <div className={`strat-pick-label ${curRes >= resCap ? 'err' : ''}`}>
-                  Strategic Reserves: <b>{curRes} / {resCap} pts</b>
-                  {curRes >= resCap && <b> (Full)</b>}
-                </div>
-              )}
               <div className="strat-pick-label">Select friendly target unit:</div>
               <div className="unit-strip">
                 {units.map((u) => {
-                  const overCap = putsInReserves && (curRes + u.pts > resCap) && unitId !== u.id && !extra.includes(u.id);
                   return (
                     <button
                       key={u.id}
                       type="button"
                       data-spot={u.id}
-                      disabled={overCap}
-                      title={overCap ? `Exceeds Strategic Reserves limit (${curRes + u.pts}/${resCap} pts)` : undefined}
-                      className={`unit-pill ${unitId === u.id ? 'sel' : extra.includes(u.id) ? 'sel2' : ''} ${overCap ? 'disabled' : ''}`}
+                      className={`unit-pill ${unitId === u.id ? 'sel' : extra.includes(u.id) ? 'sel2' : ''}`}
                       onClick={() => {
                         if (unitId && unitId !== u.id && extraOk(u) && extra.length < (rule.extraTargets?.count ?? 1) - 1) {
                           setExtra(extra.includes(u.id) ? extra.filter((x) => x !== u.id) : [...extra, u.id]);
@@ -184,7 +176,7 @@ export function StratUseCard({ s, p, st, rule, detachment, units, ctx, react, bo
                         </span>
                       )}
                       {u.status === 'reserves' ? ' (Reserves)' : !alive(u).length ? ' (destroyed)' : ''}
-                      {putsInReserves ? ` (${u.pts} pts${overCap ? ', Full' : ''})` : ''}
+                      {putsInReserves ? ` (${u.pts} pts)` : ''}
                     </button>
                   );
                 })}

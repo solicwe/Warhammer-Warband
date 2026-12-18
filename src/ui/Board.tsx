@@ -38,6 +38,8 @@ export interface BoardProps {
   focusUnit?: string | null;
   /** units a list row just pointed at (tapped or hovered): a bright ring and the name on the map, the camera moves to them when they are off screen. An unit in a transport shows its transport */
   spot?: string[];
+  /** the row was pressed or focused (not only hovered): the camera comes to the spot units */
+  spotLook?: boolean;
   /** unit IDs eligible to move this phase: highlighted so the player sees who can move */
   movable?: string[];
   draftUnit?: string | null;
@@ -829,6 +831,11 @@ function BoardImpl(props: BoardProps) {
     setVb(home);
   }, [home]);
 
+  // the share of the board's height above the bottom sheet, which covers its lower end (1 when there is no sheet)
+  const sheetFrac = () => {
+    const box = svgRef.current?.getBoundingClientRect(), sheet = document.querySelector('.game-side')?.getBoundingClientRect();
+    return box && sheet && box.height > 0 ? Math.max(0.3, Math.min(1, (sheet.top - box.top) / box.height)) : 1;
+  };
   // Camera focus on selected or next-ready unit
   const lastFocusRef = useRef<string | null>(null);
   useEffect(() => {
@@ -842,15 +849,12 @@ function BoardImpl(props: BoardProps) {
     if (!ms.length) return;
     const cx = ms.reduce((sum, m) => sum + m.x, 0) / ms.length;
     const cy = ms.reduce((sum, m) => sum + m.y, 0) / ms.length;
-    setVb(() => {
-      const cur = vbLive.current;
-      const nx = Math.max(-EDGE - padL, Math.min(W + EDGE + padR - cur.w, cx - cur.w / 2));
-      const ny = Math.max(-EDGE, Math.min(H + EDGE - cur.h, cy - cur.h / 2));
-      return { ...cur, x: nx, y: ny };
-    });
-  }, [props.focusUnit, s.units, padL, padR, W, H, EDGE]);
+    // centred in what the sheet leaves; a unit on the table's edge may sit in the middle with the view hanging off the table
+    const cur = vbLive.current, f = sheetFrac();
+    setVb(clampVb({ ...cur, x: cx - cur.w / 2, y: cy - (cur.h * f) / 2 }));
+  }, [props.focusUnit, s.units]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // a list row pointed at units: the ring is drawn in the unit loop; here the camera moves when they are not in view above the sheet
+  // a list row pointed at units: the ring is drawn in the unit loop; here the camera comes to them
   const spotIds = useMemo(() => {
     const out = new Set<string>();
     for (const id of props.spot ?? []) {
@@ -861,22 +865,22 @@ function BoardImpl(props: BoardProps) {
     return out;
   }, [props.spot, s.units]);
   const spotKey = [...spotIds].join(',');
+  const spotLook = !!props.spotLook;
   useEffect(() => {
-    if (!spotKey) return;
+    if (!spotKey || !spotLook) return;
     const pts = s.units.filter((u) => spotIds.has(u.id)).flatMap((u) => alive(u).map((m) => ({ x: m.x, y: m.y })));
     if (!pts.length) return;
     const cx = pts.reduce((a, q) => a + q.x, 0) / pts.length, cy = pts.reduce((a, q) => a + q.y, 0) / pts.length;
     const cur = vbLive.current;
-    // the part of the board above the sheet that covers its lower end
-    const box = svgRef.current?.getBoundingClientRect(), sheet = document.querySelector('.game-side')?.getBoundingClientRect();
-    const f = box && sheet && box.height > 0 ? Math.max(0.3, Math.min(1, (sheet.top - box.top) / box.height)) : 1;
-    const inView = cx > cur.x + cur.w * 0.08 && cx < cur.x + cur.w * 0.92 && cy > cur.y + cur.h * 0.08 && cy < cur.y + cur.h * f * 0.92;
-    if (inView) return;
-    // zoomed out, the sheet hides the lower table and there is nowhere to slide to: come in on the unit, with it in the middle of what the sheet leaves
+    const f = sheetFrac();
+    // a row pressed always brings its unit to the middle of what the sheet leaves, close enough to see it whole; a unit on the
+    // table's edge or in a corner is centred too, the view may hang off the table (the clamp of a free pan), never zoomed out
     const reach = Math.max(...pts.map((q) => Math.hypot(q.x - cx, q.y - cy))) * 2 + 4;
-    const w = Math.min(cur.w, Math.max(24, reach * 2)), h = (w * cur.h) / cur.w;
-    setVb({ x: Math.max(-EDGE - padL, Math.min(W + EDGE + padR - w, cx - w / 2)), y: Math.max(-EDGE, Math.min(H + EDGE - h, cy - (h * f) / 2)), w, h });
-  }, [spotKey]); // eslint-disable-line react-hooks/exhaustive-deps
+    const w = Math.min(cur.w, Math.max(22, reach * 2.2)), h = (w * cur.h) / cur.w;
+    const to = clampVb({ x: cx - w / 2, y: cy - (h * f) / 2, w, h });
+    const near = Math.abs(to.x - cur.x) < cur.w * 0.04 && Math.abs(to.y - cur.y) < cur.h * 0.04 && Math.abs(to.w - cur.w) < cur.w * 0.04;
+    if (!near) setVb(to);
+  }, [spotKey, spotLook]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // screen point -> table point for a given view box, from the element's box and the fit rule alone: getScreenCTM can
   // lag behind a view box set directly during a gesture, which anchored the pinch in the wrong place (it drifted up-left)
@@ -2043,13 +2047,14 @@ function BoardImpl(props: BoardProps) {
               );
             })}
             {spotted && pts.length > 0 && (() => {
-              // a ring round the whole unit, dark under white, so it reads on any terrain; it pulses a little
+              // a ring round the whole unit in its player's colour: a soft disc, a solid line and a faint halo, so it reads on any terrain
               const cy0 = pts.reduce((a, q) => a + q.y, 0) / pts.length;
               const R = Math.min(14, Math.max(...pts.map((q, i) => Math.hypot(q.x - cx, q.y - cy0) + ms[i].r)) + 0.7);
               return (
                 <g pointerEvents="none" className="spot-ring">
-                  <circle cx={cx} cy={cy0} r={R} fill="rgba(255,255,255,0.08)" stroke="#0b1220" strokeWidth={0.42} opacity={0.7} />
-                  <circle cx={cx} cy={cy0} r={R} fill="none" stroke="#fff" strokeWidth={0.2} strokeDasharray="0.5 0.25" />
+                  <circle cx={cx} cy={cy0} r={R + 0.3} fill="none" stroke={col} strokeWidth={0.7} opacity={0.22} />
+                  <circle cx={cx} cy={cy0} r={R} fill={col} fillOpacity={0.14} stroke="#0b1220" strokeWidth={0.34} opacity={0.55} />
+                  <circle cx={cx} cy={cy0} r={R} fill="none" stroke={col} strokeWidth={0.2} />
                 </g>
               );
             })()}
