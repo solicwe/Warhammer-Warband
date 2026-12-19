@@ -1158,6 +1158,7 @@
     max-height: none !important; border-radius: 0 !important; border-left: 1px solid var(--line) !important; overflow-y: auto;
   }
   :root[data-skin] .game-side .panel > * { flex-shrink: 0; }
+  :root[data-skin] .game-side > .drawer-handle { display: none; }
 }
 
 /* battle: the unit tiles settle in one after the other, and the tiles, the bottom tools and the zoom buttons dip when pressed */
@@ -1220,19 +1221,15 @@
 /* the face in a tile sat 6px outside its box (a negative margin) and the box clips, so the circle lost its left side (Reserves and Embarked tiles) */
 :root[data-skin] .unit-pill-main .pill-face { margin: 0 2px 0 0; }
 /* "Which units start in Reserves?" (owner, 18 Dec 2026): the leader's and the bodyguard's pictures, the names in bold, the Enhancement, the points
-   on the right and the Reserves total top right; no weapons, so a row is about 64px and five fit (it was 170px) */
+   on the right; no weapons, so a row is about 64px and five fit (it was 170px) */
 :root[data-skin] .form-list[aria-label="Units in Reserves"] .form-row { min-height: 56px; padding: 8px 12px; gap: 10px; }
 :root[data-skin] .form-faces { display: flex; flex: none; align-items: center; }
 :root[data-skin] .form-faces .portrait { width: 38px; height: 38px; flex: none; }
 :root[data-skin] .form-faces .portrait + .portrait { margin-left: -10px; }
-:root[data-skin] .form-list[aria-label="Units in Reserves"] .form-text b { font: 700 16px/1.2 var(--font-ui); }
+:root[data-skin] .form-list[aria-label="Units in Reserves"] .form-text b { font: 500 16px/1.2 var(--font-ui); }
 :root[data-skin] .form-list[aria-label="Units in Reserves"] .form-text small { font: 400 14px/1.25 var(--font-ui); }
 :root[data-skin] .form-list[aria-label="Units in Reserves"] .form-enh { margin-top: 2px; font-size: 12px; padding: 1px 8px; }
-:root[data-skin] .form-list[aria-label="Units in Reserves"] .form-pts { font: 700 16px var(--font-ui); color: var(--text); }
-:root[data-skin] .form-sum-top { display: flex; flex-direction: column; align-items: flex-end; flex: none; line-height: 1.2; }
-:root[data-skin] .form-sum-top small { font-size: 12px; color: var(--text-2); }
-:root[data-skin] .form-sum-top b { font: 700 16px var(--font-ui); color: var(--text); }
-:root[data-skin] .form-sum-top.err b { color: var(--bad-text); }
+:root[data-skin] .form-list[aria-label="Units in Reserves"] .form-pts { font: 500 16px var(--font-ui); color: var(--text); }
 
 /* an attached unit's tile shows the leader's and the bodyguard's faces, overlapped, with no weapons (owner, 18 Dec 2026, as the Reserves declaration) */
 :root[data-skin] .unit-pill-main .pill-face .portrait + .portrait { margin-left: -8px; }
@@ -1245,3 +1242,17 @@
 :root[data-skin] .strat-tray[data-tall]:has(.strat-pick-group) { background: color-mix(in srgb, var(--surface) 88%, transparent); }
 :root[data-skin] .strat-tray[data-tall]:has(.strat-pick-group) .strat-card,
 :root[data-skin] .game-side[data-tall]:has(.strat-pick-group) .strat-card { background: color-mix(in srgb, var(--surface-2) 82%, transparent); }
+
+/* the Reserves button shows the points and a bar to the limit (owner, 19 Dec 2026), the sheet total top right is gone */
+:root[data-skin] .form-go { flex-direction: column; gap: 1px; overflow: hidden; padding-bottom: 8px; }
+:root[data-skin] .form-go .form-go-main { display: inline-flex; align-items: center; gap: 8px; }
+:root[data-skin] .form-go .form-go-pts { font: 400 13px var(--font-ui); opacity: 0.9; }
+:root[data-skin] .form-go .form-go-bar { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 4px; border: 0; appearance: none; -webkit-appearance: none; background: rgba(255, 255, 255, 0.28); }
+:root[data-skin] .form-go .form-go-bar::-webkit-progress-bar { background: rgba(255, 255, 255, 0.28); }
+:root[data-skin] .form-go .form-go-bar::-webkit-progress-value { background: #fff; transition: width 0.25s var(--ease-ios); }
+:root[data-skin] .form-go .form-go-bar::-moz-progress-bar { background: #fff; }
+/* the Layout sheet's Done: a soft round pill, no square focus box with dots at its corners; the sheet lets the setup page show through (owner, 19 Dec 2026) */
+:root[data-skin] .map-done { flex: none; min-width: 64px; min-height: 36px !important; padding: 0 16px; border: 0; border-radius: 18px; background: var(--accent-soft); color: var(--accent); font: 600 16px var(--font-ui); cursor: pointer; -webkit-tap-highlight-color: transparent; outline: none; }
+:root[data-skin] .map-done:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft); }
+:root[data-skin] .map-done:active { opacity: 0.6; }
+:root[data-skin] .tray.map-sheet { background: color-mix(in srgb, var(--surface) 88%, transparent); }

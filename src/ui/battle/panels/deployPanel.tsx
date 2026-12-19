@@ -55,8 +55,6 @@ export function deployPanel(g: Battle) {
         <>
           <div className="sheet-head">
             <span className="grow sheet-title"><b>Which units start in Reserves?</b><span>{pName(s, p)}</span></span>
-            {/* the Reserves points sit top right, where they are seen while ticking (owner, 18 Dec 2026) */}
-            <span className={`form-sum-top ${inRes > cap ? 'err' : ''}`}><small>In Reserves</small><b>{inRes} of {cap} pts</b></span>
           </div>
           {/* iPhone (p1-formation): one row per unit, a tick, the leader's and the bodyguard's pictures, the names (bold), the Enhancement, the points on the right */}
           <div className="form-list" role="group" aria-label="Units in Reserves">
@@ -76,6 +74,7 @@ export function deployPanel(g: Battle) {
                     <b>{unitDisplayName(x)}</b>
                     {sub.attached && <small>{sub.attached.replace(/^\+ /, '')}</small>}
                     {sub.enh && <span className="ab-enh form-enh"><Icon name="enhancement" size={12} />{sub.enh}</span>}
+                    {on && sub.weapons && <small className="form-wep">{sub.weapons}</small>}
                   </span>
                   <span className="form-pts">{x.pts} pts</span>
                 </button>
@@ -83,8 +82,11 @@ export function deployPanel(g: Battle) {
             })}
           </div>
           <div className="small muted">Deep Strike and Strategic Reserves are declared now, before anything is set up, and cannot be changed later.</div>
-          <button className="btn primary form-go" disabled={inRes > cap} onClick={() => { const e = act((g) => declareReserves(g, p, resPick)); if (e) flash(e); else { setResPick([]); setSel(null); setFocusUnit(null); } }}>
-            <Icon name="check" /> {resPick.length ? `Confirm: ${resPick.length} unit${resPick.length > 1 ? 's' : ''} in Reserves` : 'No Reserves: set everything up'}
+          {/* the points in Reserves are on the button, with a bar for how far it is to the limit (owner, 19 Dec 2026: not top right) */}
+          <button className={`btn primary form-go ${inRes > cap ? 'over' : ''}`} disabled={inRes > cap} onClick={() => { const e = act((g) => declareReserves(g, p, resPick)); if (e) flash(e); else { setResPick([]); setSel(null); setFocusUnit(null); } }}>
+            <span className="form-go-main"><Icon name="check" /> {resPick.length ? `Confirm: ${resPick.length} unit${resPick.length > 1 ? 's' : ''} in Reserves` : 'No Reserves: set everything up'}</span>
+            <span className="form-go-pts">{inRes} of {cap} pts{inRes > cap ? ' (over the limit)' : ''}</span>
+            <progress className="form-go-bar" value={Math.min(inRes, cap)} max={cap} aria-hidden="true" />
           </button>
         </>
       );
