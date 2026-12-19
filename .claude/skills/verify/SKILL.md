@@ -14,7 +14,7 @@ description: How to prove a change to Warhammer Warband really works, per kind o
 | Types | `npx tsc --noEmit -p .` | seconds |
 | Build | `npx tsc -b && npx vite build` | must print `built in` |
 | Tests of what you touched | `npx vitest run <files>` | name the files and the count that passed |
-| Full suite before `main` | `npx vitest run` | about 35 minutes on a 4-core cloud box, 114 files; run it in the background with no `timeout` shorter than 45 minutes and wait for it; never fast-forward `main` on a red or unfinished run |
+| Full suite before `main` | `npx vitest run` | about 30 minutes on a 4-core cloud box (149 files, 1,203 tests on 19 Dec 2026; it was 35 minutes for 114 files); run it in the background with no `timeout` shorter than 45 minutes and wait for it; never fast-forward `main` on a red or unfinished run |
 | A dependency change | `npm ci` | CI and deploy install with `npm ci`; it refuses a lockfile that does not match `package.json` |
 | The site after `main` moves | the "Deploy to GitHub Pages" run, then the live `index.html` names the new `assets/index-*.js` | the player sees nothing until this is green. `actions/deploy-pages@v4` defaults to a 10-minute timeout; this repo sets 30 minutes because Pages may queue deployments. If a deployment still times out, rerunning that commit can be cancelled; a new commit is needed to create a fresh deployment. |
 
