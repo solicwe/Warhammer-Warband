@@ -122,6 +122,7 @@ Made in conversation, so they are not all visible in the code. A change that wou
   on Wahapedia that day. The differences listed in `docs/05-tech-debt.md` (R1-R22: charge reach, consolidation,
   engaged through a friend, cover, the 15" Infantry Beast rule and the rest) are not to be "fixed" toward that text
   without the owner's yes.
+- **A unit on several objectives counts for ONE** (variation R19, owner, 19 Dec 2026, asked to "hold as many as possible"): the player's "Counts for" pick stands; otherwise the unit takes the objective it wins, else one it can tie away from the enemy, else one no friendly unit holds yet, and among equals the one where it has more models (`objectiveTable`). Core 14.02 and its FAQ say a model's OC counts for every objective in range and a unit may control several; that is NOT coded, on purpose.
 - **Battle sizes 1000 to 5000 points, all on the 44" x 60" table** (owner, 17 Nov 2026): Incursion, Strike Force,
   Onslaught, War Zone, Apocalypse. No bigger tables. A rule number that changes with battle size goes through
   `bySize(s, p, [incursion, strikeForce, onslaught])` in `state.ts`; War Zone and Apocalypse use the Onslaught number,

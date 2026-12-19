@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { levelOfControl, updateControl, assignedObjective, unitTouchedObjectives } from './game';
+import { controlLevels, levelOfControl, updateControl, assignedObjective, unitTouchedObjectives } from './game';
 import type { GameState, UnitState } from './types';
 
 function makeMockGame(): GameState {
@@ -176,5 +176,64 @@ describe('Single-objective contesting when spanning multiple objectives', () => 
     const [a2] = levelOfControl(s, s.objectives[1]);
     expect(a1).toBe(0);
     expect(a2).toBe(2); // 1 model on obj2
+  });
+});
+
+describe('A unit on several objectives holds as many as it can', () => {
+  it('leaves the objective a friendly unit holds, even where it has more models, and takes the free one', () => {
+    const s = makeMockGame();
+    const ally = makeUnit('ally', 0, [{ x: 13, y: 13 }]);
+    // 3 models on obj1 (the ally is there), 1 on obj2: more models say obj1, but obj1 is held already
+    const u = makeUnit('u1', 0, [{ x: 12, y: 12 }, { x: 13, y: 12 }, { x: 14, y: 12 }, { x: 23, y: 13 }]);
+    s.units = [ally, u];
+    expect(assignedObjective(s, u)).toBe('obj2');
+    updateControl(s);
+    expect(s.objectives.map((o) => o.controller)).toEqual([0, 0]);
+  });
+
+  it('goes where it wins: not the objective the enemy holds with more OC, but the one it can take', () => {
+    const s = makeMockGame();
+    const foe = makeUnit('foe', 1, [{ x: 13, y: 14 }, { x: 14, y: 14 }, { x: 12, y: 14 }]); // 6 OC on obj1
+    const u = makeUnit('u1', 0, [{ x: 12, y: 12 }, { x: 13, y: 12 }, { x: 23, y: 13 }]); // 4 OC on obj1, 2 on obj2
+    s.units = [foe, u];
+    expect(assignedObjective(s, u)).toBe('obj2');
+    updateControl(s);
+    expect(s.objectives.map((o) => o.controller)).toEqual([1, 0]);
+  });
+
+  it('with more models than the enemy on one objective and none on the other it takes the one it wins', () => {
+    const s = makeMockGame();
+    const foe = makeUnit('foe', 1, [{ x: 13, y: 14 }]); // 2 OC on obj1
+    const u = makeUnit('u1', 0, [{ x: 12, y: 12 }, { x: 13, y: 12 }, { x: 14, y: 12 }, { x: 23, y: 13 }]);
+    s.units = [foe, u];
+    expect(assignedObjective(s, u)).toBe('obj1');
+    updateControl(s);
+    expect(s.objectives.map((o) => o.controller)).toEqual([0, null]);
+  });
+
+  it('two units across the same two objectives take one each', () => {
+    const s = makeMockGame();
+    const a = makeUnit('a', 0, [{ x: 13, y: 13 }, { x: 23, y: 13 }]);
+    const b = makeUnit('b', 0, [{ x: 14, y: 13 }, { x: 24, y: 13 }]);
+    s.units = [a, b];
+    expect(new Set([assignedObjective(s, a), assignedObjective(s, b)]).size).toBe(2);
+    updateControl(s);
+    expect(s.objectives.map((o) => o.controller)).toEqual([0, 0]);
+  });
+
+  it('a battle-shocked unit adds no OC, so a friend with OC is the one that holds', () => {
+    const s = makeMockGame();
+    const shocked = makeUnit('shocked', 0, [{ x: 13, y: 13 }, { x: 14, y: 13 }]);
+    shocked.battleShocked = true;
+    const u = makeUnit('u1', 0, [{ x: 12, y: 12 }, { x: 13, y: 12 }, { x: 23, y: 13 }]);
+    s.units = [shocked, u];
+    // the shocked unit does not hold obj1, so u1 (2 models there, 1 on obj2) stays on obj1
+    expect(assignedObjective(s, u)).toBe('obj1');
+  });
+
+  it('the levels of every objective at once equal those asked one by one', () => {
+    const s = makeMockGame();
+    s.units = [makeUnit('a', 0, [{ x: 13, y: 13 }, { x: 23, y: 13 }, { x: 14, y: 13 }]), makeUnit('f', 1, [{ x: 24, y: 14 }])];
+    expect(controlLevels(s)).toEqual(s.objectives.map((o) => levelOfControl(s, o)));
   });
 });

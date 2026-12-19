@@ -104,6 +104,7 @@ export function GameScreen(props: GameScreenProps) {
     setFocusUnit,
     spot,
     spotLook,
+    markStrat,
     setMode,
     flash,
     triggerShake,
@@ -741,6 +742,7 @@ export function GameScreen(props: GameScreenProps) {
         const card = (r: typeof rows[number]) => (
           <StratUseCard key={r.st.id + (stratUnit || '')} s={s} p={p} st={r.st} rule={r.rule} detachment={r.detachment} bot={bots.includes(p)}
             units={(r.plan.target === 'own' ? stratCandidates(s, p, r.st) : r.plan.target === 'enemy' && !r.rule.enemy ? boardUnits(s, other(p)) : []).filter((u) => !tgtUnit || u.id === tgtUnit.id || u.owner !== tgtUnit.owner)}
+            onMark={markStrat}
             auto={P.autoStrats?.includes(r.st.id)}
             onAuto={r.rule.react ? () => act((g) => { const GP = g.players[p]; GP.autoStrats = GP.autoStrats?.includes(r.st.id) ? GP.autoStrats.filter((q) => q !== r.st.id) : [...(GP.autoStrats ?? []), r.st.id]; }) : undefined}
             onUse={(unitId, use) => {

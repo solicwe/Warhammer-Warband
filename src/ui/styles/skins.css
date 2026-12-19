@@ -1185,6 +1185,10 @@
   :root[data-skin] .game-side .panel > .unit-strip .unit-pill-main > span:not(.pill-face) { max-width: 150px; font-size: 14px; }
   :root[data-skin] .game-side .panel > .unit-strip .pill-face { zoom: 1.15; margin: 0; }
   :root[data-skin] .game-side .panel > .unit-strip .pill-enh { max-width: 100%; white-space: normal; }
+  /* a pill with tags (an Enhancement, FOCUS, SPOTTED) drops them to a second line instead of squeezing the name to "S..." (owner screenshot, Consolidate) */
+  :root[data-skin] .game-side .panel > .unit-strip .unit-pill:has(.pill-tag, .oath-tag) { flex-wrap: wrap; row-gap: 2px; }
+  :root[data-skin] .game-side .panel > .unit-strip .unit-pill .pill-name { flex: 0 1 auto; min-width: 6ch; }
+  :root[data-skin] .game-side .panel > .unit-strip .unit-pill .pill-tag, :root[data-skin] .game-side .panel > .unit-strip .unit-pill .oath-tag { margin-left: 0; }
   :root[data-skin] .game-side .phase-steps { margin: 0 0 4px; }
   :root[data-skin] .game-side .phase-steps span { padding-top: 3px; font-size: 12px; }
   :root[data-skin] .end-btn { min-height: 42px !important; border-radius: 21px; }

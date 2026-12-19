@@ -33,7 +33,7 @@ import { parseAbilityText } from './abilityText';
 import { deploymentById, RULES, toPoly } from '../engine/config';
 import { d6, exprAverage } from '../engine/dice';
 import { baseDist, bodyTouchesPoly, clamp, dist, pointInPoly, pointSegDist, polyEdges } from '../engine/geometry';
-import { setActionEligibilityHook, unitInRange } from '../engine/missions';
+import { setActionEligibilityHook, setOcHook, unitInRange } from '../engine/missions';
 import { gainCp, alive, boardUnits, engagedEnemies, hasKw, log, notifyAbilityCpGain, onBoard, other, phaseKey, setStratBlockHook, setStratHooks, setStratShockedHook, tableH, tableW, unitDistance, withinTerrain } from '../engine/state';
 import type { AbilityData, GameState, ModelState, PlayerId, Pool, Pt, TimedEffect, UnitState, WeaponData, WeaponProfileData } from '../engine/types';
 import { abilityLabel, condApplies, parseAbility } from '../engine/weapons';
@@ -1680,6 +1680,7 @@ setStratBlockHook((s, u) => {
   return e ? `engaged with ${e.name} (Coronal Susurrant): cannot be targeted by Stratagems` : null;
 });
 setActionEligibilityHook((s, u, what) => canDo(s, u, what));
+setOcHook((s, u) => ocOf(s, u));
 setThroughHook((s, u, kind) => {
   const f = unitFx(s, u).map((a) => a.e);
   if (f.some((e) => e.moveThroughModels)) return 'all';

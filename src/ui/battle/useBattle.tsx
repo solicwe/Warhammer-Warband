@@ -424,6 +424,16 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const [crushDeclined, setCrushDeclined] = useState<Set<string>>(() => new Set());
   const [stratUnit, setStratUnit] = useState<string>('');
   const [stratPick, setStratPick] = useState<{ p: PlayerId; ids: string[] } | null>(null); // choosing a stratagem's unit on the map
+  // the units each open stratagem card has picked (ringed on the map) and a unit tapped on the map for the cards to pick
+  const [stratMarkBy, setStratMarkBy] = useState<Record<string, string[]>>({});
+  const stratMarks = useMemo(() => Object.values(stratMarkBy).flat(), [stratMarkBy]);
+  const markStrat = useCallback((key: string, ids: string[]) => setStratMarkBy((cur) => {
+    if ((cur[key] ?? []).join(',') === ids.join(',')) return cur;
+    const next = { ...cur };
+    if (ids.length) next[key] = ids; else delete next[key];
+    return next;
+  }), []);
+  const [mapPick, setMapPick] = useState<{ id: string; n: number } | null>(null);
   const [stratPlayer, setStratPlayer] = useState<PlayerId | null>(null); // whose stratagems the sheet shows (null = who acts now)
   // the bot decides its own CP: against the bot the sheet always shows the player's own stratagems
   const human: PlayerId | null = bots.length === 1 ? (bots[0] === 0 ? 1 : 0) : null;
@@ -438,24 +448,34 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const [spot, setSpot] = useState<string[]>([]);
   // a press or focus also brings the camera to them; a mouse passing over a row only draws the ring
   const [spotLook, setSpotLook] = useState(false);
+  const spotTimer = useRef(0);
+  const clearSpot = () => { window.clearTimeout(spotTimer.current); setSpot([]); setSpotLook(false); };
+  const pointAt = (ids: string[], look: boolean) => {
+    setSpot((cur) => (cur.join(',') === ids.join(',') ? [...cur] : ids));
+    setSpotLook(look);
+    window.clearTimeout(spotTimer.current);
+    spotTimer.current = window.setTimeout(() => { setSpot([]); setSpotLook(false); }, 5000);
+  };
+  const pointRef = useRef({ pointAt, clearSpot });
+  pointRef.current = { pointAt, clearSpot };
   useEffect(() => {
-    let timer = 0;
     const point = (e: Event) => {
-      const el = (e.target as Element | null)?.closest?.<HTMLElement>('[data-spot]');
-      if (!el) return;
+      const target = e.target as Element | null;
+      const el = target?.closest?.<HTMLElement>('[data-spot]');
+      // a press on a button of a sheet that is no list row (Cancel, Auto, Done) takes the ring away
+      if (!el) { if (e.type === 'pointerdown' && target?.closest?.('button') && target.closest('.game-side, .tray')) pointRef.current.clearSpot(); return; }
       if (e.type === 'mouseover' && (e as MouseEvent).relatedTarget && el.contains((e as MouseEvent).relatedTarget as Node)) return;
+      // a row that is picked already: pressing it picks it off again, so no ring (focus follows the press: same)
+      if (el.matches('.sel, .sel2')) { if (e.type !== 'mouseover') pointRef.current.clearSpot(); return; }
       const ids = (el.dataset.spot ?? '').split(',').filter(Boolean);
       if (!ids.length) return;
-      setSpot((cur) => (cur.join(',') === ids.join(',') ? [...cur] : ids));
-      setSpotLook(e.type !== 'mouseover');
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => { setSpot([]); setSpotLook(false); }, 5000);
+      pointRef.current.pointAt(ids, e.type !== 'mouseover');
     };
     const opts = { capture: true } as const;
     document.addEventListener('pointerdown', point, opts);
     document.addEventListener('focusin', point, opts);
     document.addEventListener('mouseover', point, opts);
-    return () => { window.clearTimeout(timer); document.removeEventListener('pointerdown', point, opts); document.removeEventListener('focusin', point, opts); document.removeEventListener('mouseover', point, opts); };
+    return () => { window.clearTimeout(spotTimer.current); document.removeEventListener('pointerdown', point, opts); document.removeEventListener('focusin', point, opts); document.removeEventListener('mouseover', point, opts); };
   }, []);
 
   interface UnitGroup {
@@ -667,12 +687,18 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const heroicPick = heroicWindow ? heroicCandidates(s, heroicWindow.player) : [];
   const heroicNumbers = Object.fromEntries(heroicPick.map((u, i) => [u.id, i + 1]));
   const actTargets = actPick ? (manualActs(s, actor).find((m) => `${m.def.holder.id}|${m.def.key}` === actPick)?.targets.map((t) => t.id) ?? []) : [];
+  // a person's Stratagem reaction: the units its cards can pick are ringed, and a tap on one picks it in the card
+  const stratReact = useMemo(() => {
+    const w = s.window;
+    return w?.kind === 'stratReaction' && !bots.includes(w.player) ? [...new Set(w.offers.flatMap((o) => o.units))] : [];
+  }, [s.window, bots]);
   const targets = s.window?.kind === 'pickUnit' ? s.window.units
     : stratPick ? stratPick.ids
     : actPick ? actTargets
     : (!mode && s.window?.kind === 'fireOverwatch' && s.window.player === actor) ? owNow.map((u) => u.id)
     : ritMap ? ritMap.targets
     : heroicPick.length ? heroicPick.map((u) => u.id)
+    : stratReact.length ? stratReact
     : mode?.k === 'shoot' ? shootTargets
     : mode?.k === 'charge' ? chargeOpts
     : mode?.k === 'fight' ? fightTargets
@@ -682,7 +708,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const destinyRuinTargets = s.phase === 'shooting'
     ? s.units.filter((u) => u.owner !== s.active && u.timed?.some((t) => t.mark === "Destiny's Ruin" && t.by === s.active && t.turn === s.turn)).map((u) => u.id)
     : [];
-  const picked = ritMap ? ritMap.picked : mode?.k === 'shoot' || mode?.k === 'fight' || mode?.k === 'explosives' ? (mode.target ? [mode.target] : []) : mode?.k === 'charge' ? mode.targets : [];
+  const picked = ritMap ? ritMap.picked : mode?.k === 'shoot' || mode?.k === 'fight' || mode?.k === 'explosives' ? (mode.target ? [mode.target] : []) : mode?.k === 'charge' ? mode.targets : stratMarks;
 
   const onTapUnit = (unitId: string, modelId?: string) => {
     // tap on a model / unit: select on battlefield (full datasheet is opened via the > arrow button)
@@ -724,6 +750,11 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
         flash(`Fire Overwatch: select target for ${U(unitId).name}`);
         return;
       }
+    }
+    if (stratReact.includes(unitId)) {
+      setMapPick({ id: unitId, n: (mapPick?.n ?? 0) + 1 });
+      if (stratMarks.includes(unitId)) clearSpot(); else pointAt([unitId], false); // a picked unit tapped again comes off: no ring
+      return;
     }
     if (stratPick) {
       if (stratPick.ids.includes(unitId)) { setSel(unitId); setStratPlayer(stratPick.p); setStratUnit(unitId); setShowStrats(true); setStratPick(null); }
@@ -768,7 +799,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
         if (blocked) flash(blocked);
         else { const rolls = act((g) => crushingImpact(g, unitById(g, mode.unitId), unitId)); flash(`Crushing Impact: [${rolls.join(' ')}]`); setMode(null); }
       }
-      else if (mode.k === 'shoot' || mode.k === 'fight' || mode.k === 'explosives') setModeRaw({ ...mode, target: unitId });
+      else if (mode.k === 'shoot' || mode.k === 'fight' || mode.k === 'explosives') { setModeRaw({ ...mode, target: mode.target === unitId ? null : unitId }); if (mode.target === unitId) clearSpot(); }
       return;
     }
     if (mode?.k === 'deathstrike-target') {
@@ -1965,6 +1996,9 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     setFocusUnit,
     spot,
     spotLook,
+    stratMarks,
+    markStrat,
+    mapPick,
     groupUnits,
     setMode,
     joyOff,

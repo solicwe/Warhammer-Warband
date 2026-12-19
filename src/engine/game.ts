@@ -4,7 +4,7 @@ import '../factions/index';
 import { buildUnits, forChapter, safeUpper, transportFit } from './army';
 import { applyMortalWounds, buildShootPools, finishAttack, fightRemaining, hazardWounds, hazardTest, killModel, onAttackFinished, onTransportDestroyed, resolveAll, startAttack } from './attack';
 import { deploymentById, dispositionById, dispositionId, LAYOUTS, layoutById, layoutsFor, TEST_RANGE_ID, MISSIONS, primaryById, primaryFor, RULES, secondaryById, type DispositionId } from './config';
-import { assignedObjective, mulberryPick, objectivePolys, onMoveEnd, onTurnEnd, onTurnStart, scorePrimary, startOfBattle, unitTouchedObjectives } from './missions';
+import { assignedObjective, modelTouchesObjective, mulberryPick, objectivePolys, objectiveTable, type ObjectiveTable, onMoveEnd, onTurnEnd, onTurnStart, scorePrimary, startOfBattle, unitTouchedObjectives } from './missions';
 import { bankSecondary, drawUpTo, scoreSecondaries } from './secondaries';
 import { d6, nextRandom, rollExpr, rollN, rollOff } from './dice';
 import { axis, baseDist, bodyAt, bodyTouchesPoly, bodyWhollyInPoly, circleTouchesPoly, coherencyProblems, contactAt, dist, EPS, gap, girth, onTable, pointInPoly, pointSegDist, polyCentroid, ptGap, reachOf, segSegDist, type Body, bodyBox } from './geometry';
@@ -2826,7 +2826,7 @@ export function useCounteroffensive(s: GameState, u: UnitState): string | null {
 
 // ---------- objectives & scoring ----------
 
-export { objectivePolys, unitTouchedObjectives, assignedObjective };
+export { objectivePolys, unitTouchedObjectives, assignedObjective, objectiveTable };
 
 export function objectiveTerrain(s: GameState, o: ObjectiveState) {
   return s.terrain.find((t) => t.id === o.terrainId)!;
@@ -2837,19 +2837,28 @@ export function platesUnder(terrain: TerrainPiece[], at: { x: number; y: number 
   return terrain.filter((t) => t.kind !== 'objective-area' && t.poly?.length && circleTouchesPoly(at, 20 / 25.4, t.poly));
 }
 
-export function levelOfControl(s: GameState, o: ObjectiveState): [number, number] {
+/** `table`: `objectiveTable(s)`, when the levels of several objectives are asked at once (one look at the table, not one per objective). */
+export function levelOfControl(s: GameState, o: ObjectiveState, table?: ObjectiveTable): [number, number] {
+  if (table) return table.level.get(o.id) ?? [0, 0];
   const polys = objectivePolys(s, o);
   const lv: [number, number] = [0, 0];
   for (const u of boardUnits(s)) {
-    if (assignedObjective(s, u) !== o.id) continue;
-    for (const m of alive(u)) if (polys.some((p) => bodyTouchesPoly(m, 0, p))) lv[u.owner] += modelOc(s, u, m);
+    const on = alive(u).filter((m) => modelTouchesObjective(m, o, polys));
+    if (!on.length || assignedObjective(s, u) !== o.id) continue;
+    for (const m of on) lv[u.owner] += modelOc(s, u, m);
   }
   return lv;
 }
 
+/** Level of control of every objective. */
+export function controlLevels(s: GameState): [number, number][] {
+  const table = objectiveTable(s);
+  return s.objectives.map((o) => levelOfControl(s, o, table));
+}
+
 /** `live`: refresh who holds each objective while units move (the screen shows it); a secured objective keeps its flag until the phase ends. */
 export function updateControl(s: GameState, live = false) {
-  const levels = s.objectives.map((o) => levelOfControl(s, o));
+  const levels = controlLevels(s);
   for (let i = 0; i < s.objectives.length; i++) {
     const o = s.objectives[i];
     const [a, b] = levels[i];
