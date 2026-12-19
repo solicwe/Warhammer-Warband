@@ -56,6 +56,7 @@ export function deployPanel(g: Battle) {
           <div className="sheet-head">
             <span className="grow sheet-title"><b>Which units start in Reserves?</b><span>{pName(s, p)}</span></span>
           </div>
+          <p className="foot-note">Deep Strike and Strategic Reserves are declared now, before anything is set up. This cannot be changed later.</p>
           {/* iPhone (p1-formation): one row per unit, a tick, the leader's and the bodyguard's pictures, the names (bold), the Enhancement, the points on the right */}
           <div className="form-list" role="group" aria-label="Units in Reserves">
             {pending.map((x) => {
@@ -81,7 +82,6 @@ export function deployPanel(g: Battle) {
               );
             })}
           </div>
-          <p className="foot-note">Deep Strike and Strategic Reserves are declared now, before anything is set up. This cannot be changed later.</p>
           {/* the points in Reserves are on the button, (owner, 19 Dec 2026: not top right) */}
           <button className={`btn primary form-go ${inRes > cap ? 'over' : ''}`} disabled={inRes > cap} onClick={() => { const e = act((g) => declareReserves(g, p, resPick)); if (e) flash(e); else { setResPick([]); setSel(null); setFocusUnit(null); } }}>
             <span className="form-go-main"><Icon name="check" /> {resPick.length ? `Confirm: ${resPick.length} unit${resPick.length > 1 ? 's' : ''} in Reserves` : 'No Reserves: set everything up'}</span>
