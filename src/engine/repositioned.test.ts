@@ -2,7 +2,7 @@
 // (a unit that started in Reserves and never arrived is); and the 50% limit of 20.01 is only for Declare Battle Formations.
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
-import { createGame, endPhase } from './game';
+import { arrivalRound, canIngress, createGame, endPhase } from './game';
 import { applyDetachmentStratagem, stratagemBlock } from '../rules-engine/stratagems';
 import type { FactionData } from './types';
 
@@ -36,4 +36,22 @@ it('Glimmershift Portal: repositioned units survive round 3, over the 50% limit'
   expect(p3.status).toBe('destroyed');
   expect(lc.status).toBe('reserves');
   expect(p1.status).not.toBe('destroyed');
+});
+
+it('a unit repositioned in battle round 1 may ingress from round 2, not before (Core 20.03)', () => {
+  const ts = load('TS'), sm = load('SM');
+  const l0 = { name: 'a', factionId: 'TS', battleSize: 'incursion' as const, detachments: ['Changehost of Deceit'], units: [{ uid: 'p1', datasheet: 'Pink Horrors', models: 10, pts: 105 }] };
+  const l1 = { name: 'b', factionId: 'SM', battleSize: 'incursion' as const, detachments: [], units: [{ uid: 'i', datasheet: 'Intercessor Squad', models: 5, pts: 80 }] };
+  const s = createGame({ lists: [l0, l1], factions: [ts, sm], names: ['A', 'B'], seed: 4 });
+  const u = s.units.find((x) => x.owner === 0)!;
+  u.status = 'board'; u.models.forEach((m, i) => { m.x = 10 + (i % 5); m.y = 10 + Math.floor(i / 5); });
+  s.units.filter((x) => x.owner === 1).forEach((e) => { e.status = 'board'; e.models.forEach((m) => { m.x = 40; m.y = 50; }); });
+  s.phase = 'fight'; s.active = 1; s.firstPlayer = 0; s.round = 1; s.players[0].cp = 3;
+  const st = s.players[0].detachments.flatMap((d) => d.stratagems).find((x) => x.name === 'GLIMMERSHIFT PORTAL')!;
+  applyDetachmentStratagem(s, 0, st, u.id);
+  expect(u.status).toBe('reserves');
+  expect(arrivalRound(s, u)).toBe(2);
+  expect(canIngress(s, u)).toBe(false);
+  s.round = 2;
+  expect(canIngress(s, u)).toBe(true);
 });
