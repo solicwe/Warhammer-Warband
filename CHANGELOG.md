@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reserves list: no bar or halo at the bottom of the Confirm button (the points stay as text), and the sheet lets the board show through (86%). New battle, Layout: the sheet is clear glass (74% and a blur) instead of 88%.
+- Phone held sideways: the unit tiles are one-line pills like in portrait and are no longer cut in half by the phone sheet's height cap, so they can be pressed; the side column has no upward shadow over the top bar. Flat Oath tags (no gradient or glow) and no tinted left edge on the round summary MVP, the active reserve tile and the move line.
 - Battle formation (Reserves list): the points in Reserves are on the Confirm button with a bar for how far it is to the limit (the total top right is gone), unit names are lighter, and a ticked unit shows its weapons under the name like the unit tiles do. New battle, Layout sheet: Done is a soft rounded pill and the sheet is slightly see-through.
 - Phone held sideways: folding the sheet with its handle (or a dice roll tucking it) left the right-hand column blank white. The side column is never folded now and has no handle.
 - Battle, a row tapped in a list (a unit to target, a Stratagem's unit): the camera comes to that unit and centres it in what the sheet leaves, even on the table's edge or in a corner (the view may hang off the table); a unit pressed on the board is framed the same way. Moving the mouse over a row only draws the ring. The ring is now in the player's colour (a soft disc and a solid line) instead of dark dashes.
