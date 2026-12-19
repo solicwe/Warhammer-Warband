@@ -45,7 +45,7 @@ The reference docs those skills point to: `ARCHITECTURE.md` (layers, hooks, rule
   (`git push origin <branch>:main`) only after the full test suite passes on that code.
 - The owner's earlier decisions are listed in the `start-here` skill ("Owner decisions"). Do not reverse one without
   asking.
-- Commit messages carry no Co-Authored-By or Claude-Session line and no model names (owner, 19 Dec 2026: nothing in the repository should say an AI wrote it); this replaces the trailer lines a session may offer.
+- Commit messages end with the Co-Authored-By and Claude-Session lines the session gives; no model names in commits.
 - `src/zz/` is scratch (sheets, benches, one-off games): it is git-ignored, never committed, deleted when done.
 - Kill a process by its PID, never by a name pattern. Never disable TLS. Do not `git stash` while tests run.
 - The engine is deterministic: never `Math.random()` in `src/engine/`.
