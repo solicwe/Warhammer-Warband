@@ -639,7 +639,7 @@
 :root[data-skin] .form-sum.err b { color: var(--bad); }
 :root[data-skin] .form-go { min-height: 52px; border-radius: 26px; font: 600 17px var(--font-ui); }
 /* the Reserves button stays at the bottom of the sheet while the unit list scrolls (owner, 7 Dec 2026: it was cut off) */
-:root[data-skin] .form-go { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 0 0 16px var(--surface); }
+:root[data-skin] .form-go { position: sticky; bottom: 0; z-index: 2; }
 
 /* Deployment (p1-deploy): the units still to set up as a row of picture tiles; the picked unit's card on top */
 @media (max-width: 999px) {
@@ -1155,10 +1155,12 @@
   .game > .board-wrap { grid-area: board; }
   :root[data-skin] .game-side, :root[data-skin] .game-side.draggable-drawer, :root[data-skin] .game-side.moving, :root[data-skin] .game-side.draggable-drawer.moving {
     grid-area: side; position: static !important; left: auto !important; right: auto !important; bottom: auto !important; width: auto !important;
-    max-height: none !important; border-radius: 0 !important; border-left: 1px solid var(--line) !important; overflow-y: auto;
+    max-height: none !important; border-radius: 0 !important; border-left: 1px solid var(--line) !important; box-shadow: none !important; overflow-y: auto;
   }
   :root[data-skin] .game-side .panel > * { flex-shrink: 0; }
   :root[data-skin] .game-side > .drawer-handle { display: none; }
+  /* the column scrolls as a whole; the phone sheet's own cap cut the unit tiles in half (owner: "cards cannot be pressed sideways") */
+  :root[data-skin] .game-side .panel { max-height: none !important; overflow: visible !important; flex: none !important; }
 }
 
 /* battle: the unit tiles settle in one after the other, and the tiles, the bottom tools and the zoom buttons dip when pressed */
@@ -1175,7 +1177,7 @@
 /* Compact battle controls (owner, 17 Dec 2026: "make the buttons small so they do not cover the rest"): the sheet takes about
    a quarter of the screen instead of 42%. Unit tiles are one-line pills (picture, name, models), the grab bar, phase
    stepper, End button and tool row are slimmer. Targets stay at 40 px or more. */
-@media (max-width: 999px) and (orientation: portrait) {
+@media (max-width: 999px) and ((orientation: portrait) or (max-height: 520px)) {
   :root[data-skin] .drawer-handle { min-height: 20px !important; }
   :root[data-skin] .game-side .panel > .unit-strip { gap: 6px; padding-bottom: 2px; }
   :root[data-skin] .game-side .panel > .unit-strip .unit-pill { flex: 0 0 auto; width: auto; max-width: 220px; min-width: 0 !important; min-height: 44px !important; flex-direction: row; justify-content: flex-start; gap: 8px; padding: 4px 14px 4px 8px; border-radius: 22px; text-align: left; }
@@ -1243,16 +1245,14 @@
 :root[data-skin] .strat-tray[data-tall]:has(.strat-pick-group) .strat-card,
 :root[data-skin] .game-side[data-tall]:has(.strat-pick-group) .strat-card { background: color-mix(in srgb, var(--surface-2) 82%, transparent); }
 
-/* the Reserves button shows the points and a bar to the limit (owner, 19 Dec 2026), the sheet total top right is gone */
-:root[data-skin] .form-go { flex-direction: column; gap: 1px; overflow: hidden; padding-bottom: 8px; }
+/* the Reserves button shows the points used of the limit (owner, 19 Dec 2026), the sheet total top right is gone; no bar, no halo (owner: "a stripe at the bottom") */
+:root[data-skin] .form-go { flex-direction: column; gap: 1px; }
 :root[data-skin] .form-go .form-go-main { display: inline-flex; align-items: center; gap: 8px; }
 :root[data-skin] .form-go .form-go-pts { font: 400 13px var(--font-ui); opacity: 0.9; }
-:root[data-skin] .form-go .form-go-bar { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 4px; border: 0; appearance: none; -webkit-appearance: none; background: rgba(255, 255, 255, 0.28); }
-:root[data-skin] .form-go .form-go-bar::-webkit-progress-bar { background: rgba(255, 255, 255, 0.28); }
-:root[data-skin] .form-go .form-go-bar::-webkit-progress-value { background: #fff; transition: width 0.25s var(--ease-ios); }
-:root[data-skin] .form-go .form-go-bar::-moz-progress-bar { background: #fff; }
-/* the Layout sheet's Done: a soft round pill, no square focus box with dots at its corners; the sheet lets the setup page show through (owner, 19 Dec 2026) */
+
 :root[data-skin] .map-done { flex: none; min-width: 64px; min-height: 36px !important; padding: 0 16px; border: 0; border-radius: 18px; background: var(--accent-soft); color: var(--accent); font: 600 16px var(--font-ui); cursor: pointer; -webkit-tap-highlight-color: transparent; outline: none; }
 :root[data-skin] .map-done:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft); }
 :root[data-skin] .map-done:active { opacity: 0.6; }
-:root[data-skin] .tray.map-sheet { background: color-mix(in srgb, var(--surface) 88%, transparent); }
+:root[data-skin] .tray.map-sheet { background: color-mix(in srgb, var(--surface) 74%, transparent) !important; backdrop-filter: blur(22px) saturate(1.5) !important; -webkit-backdrop-filter: blur(22px) saturate(1.5) !important; }
+/* the Reserves list also covers most of the board: the board shows through (owner, 19 Dec 2026: "where is the see-through?") */
+:root[data-skin] .game-side:has(.form-go) { background: color-mix(in srgb, var(--surface) 86%, transparent) !important; }

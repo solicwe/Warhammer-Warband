@@ -212,7 +212,7 @@
 .round-card .rc-kicker { color: #c9a35c; }
 .round-card .rc-l { color: #98a1aa; }
 .round-card .rc-grid > b.p0 { color: #8dbcf0; } .round-card .rc-grid > b.p1 { color: #f08c84; }
-.round-card .rc-mvp { border-radius: 0; background: rgba(201, 163, 92, 0.12); border-left: 3px solid #c9a35c; }
+.round-card .rc-mvp { border-radius: 0; background: rgba(201, 163, 92, 0.12); }
 .round-card .rc-mvp .muted { color: #98a1aa; }
 .round-card .rc-mvp b.p0 { color: #8dbcf0; } .round-card .rc-mvp b.p1 { color: #f08c84; }
 .round-card .rc-tap { color: #7a838c; }

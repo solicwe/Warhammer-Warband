@@ -82,11 +82,10 @@ export function deployPanel(g: Battle) {
             })}
           </div>
           <div className="small muted">Deep Strike and Strategic Reserves are declared now, before anything is set up, and cannot be changed later.</div>
-          {/* the points in Reserves are on the button, with a bar for how far it is to the limit (owner, 19 Dec 2026: not top right) */}
+          {/* the points in Reserves are on the button, (owner, 19 Dec 2026: not top right) */}
           <button className={`btn primary form-go ${inRes > cap ? 'over' : ''}`} disabled={inRes > cap} onClick={() => { const e = act((g) => declareReserves(g, p, resPick)); if (e) flash(e); else { setResPick([]); setSel(null); setFocusUnit(null); } }}>
             <span className="form-go-main"><Icon name="check" /> {resPick.length ? `Confirm: ${resPick.length} unit${resPick.length > 1 ? 's' : ''} in Reserves` : 'No Reserves: set everything up'}</span>
             <span className="form-go-pts">{inRes} of {cap} pts{inRes > cap ? ' (over the limit)' : ''}</span>
-            <progress className="form-go-bar" value={Math.min(inRes, cap)} max={cap} aria-hidden="true" />
           </button>
         </>
       );
