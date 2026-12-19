@@ -23,7 +23,7 @@ export function deployPanel(g: Battle) {
       return (
         <>
           <div className="sheet-head"><span className="grow sheet-title"><b>{rd.source}</b><span>{pName(s, p)} can redeploy {rd.left} more {rd.left === 1 ? 'unit' : 'units'}{rd.infantryOnly ? ', INFANTRY only' : ''}</span></span></div>
-          <div className="small muted">Pick a unit on the board or list to set it up again, or move it into Strategic Reserves, then tap Done</div>
+          <p className="foot-note">Pick a unit on the board or in the list to set it up again, or move it into Strategic Reserves. Tap Done when you are finished.</p>
           <div className="form-list" role="group" aria-label="Units that can be set up again">
             {rd.left > 0 && candidates.map((x) => {
               const n = alive(x).length;
@@ -81,7 +81,7 @@ export function deployPanel(g: Battle) {
               );
             })}
           </div>
-          <div className="small muted">Deep Strike and Strategic Reserves are declared now, before anything is set up, and cannot be changed later.</div>
+          <p className="foot-note">Deep Strike and Strategic Reserves are declared now, before anything is set up. This cannot be changed later.</p>
           {/* the points in Reserves are on the button, (owner, 19 Dec 2026: not top right) */}
           <button className={`btn primary form-go ${inRes > cap ? 'over' : ''}`} disabled={inRes > cap} onClick={() => { const e = act((g) => declareReserves(g, p, resPick)); if (e) flash(e); else { setResPick([]); setSel(null); setFocusUnit(null); } }}>
             <span className="form-go-main"><Icon name="check" /> {resPick.length ? `Confirm: ${resPick.length} unit${resPick.length > 1 ? 's' : ''} in Reserves` : 'No Reserves: set everything up'}</span>
@@ -93,7 +93,8 @@ export function deployPanel(g: Battle) {
     const u = selUnit && pending.includes(selUnit) ? selUnit : null;
     return (
       <>
-        <div className="sheet-head"><span className="grow sheet-title"><b>Deployment</b><span>{pName(s, p)}, {s.players[p].role === 'attacker' ? 'Attacker' : 'Defender'}: players set up one unit at a time</span></span></div>
+        <div className="sheet-head"><span className="grow sheet-title"><b>Deployment</b><span>{pName(s, p)}, {s.players[p].role === 'attacker' ? 'Attacker' : 'Defender'}</span></span></div>
+        <p className="foot-note">Players take turns setting up one unit at a time.</p>
         {(() => {
           if (!hasRisenRubricae(s, p)) return null;
           const cands = risenRubricaeCandidates(s, p);
@@ -193,7 +194,7 @@ export function deployPanel(g: Battle) {
               <button key={t.id} data-spot={t.id} className="btn" onClick={() => { const e = act((g) => embarkUnit(g, unitById(g, u.id), unitById(g, t.id), true)); if (e) flash(e); else setSel(null); }}>Embark in {t.name} ({transportSpaceUsed(s, t)}/{t.transport!.capacity})</button>
             ))}
           </div>
-        ) : <div className="muted small">Select a unit to set up</div>}
+        ) : <p className="foot-note">Select a unit to set up.</p>}
         {s.units.filter((t) => t.owner === p && t.transport && t.keywords.includes('DEDICATED TRANSPORT') && t.status !== 'destroyed' && !embarkedIn(s, t).length).map((t) => (
           <div key={t.id} className="tiny err"><Icon name="transport" size={14} /> {t.name} is empty: a Dedicated Transport must start the battle with a unit embarked or it is destroyed (select a unit and tap "Embark")</div>
         ))}

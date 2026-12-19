@@ -1237,14 +1237,6 @@
 :root[data-skin] .unit-pill-main .pill-face .portrait + .portrait { margin-left: -8px; }
 :root[data-skin] .unit-pill-main .pill-face { display: inline-flex; width: auto; flex: none; }
 
-/* while a Stratagem's target is being picked and the sheet covers most of the board (`data-tall`, set by StratUse), it lets the board show
-   through, so the unit tapped in the list can be seen behind it (owner, 18 Dec 2026: "see-through only when it covers everything"); no blur, which is off on phones for speed */
-:root[data-skin] .game-side[data-tall]:has(.strat-pick-group) { background: color-mix(in srgb, var(--surface) 88%, transparent) !important; }
-:root[data-skin] .tray-backdrop:has(.strat-tray[data-tall] .strat-pick-group) { background: transparent !important; }
-:root[data-skin] .strat-tray[data-tall]:has(.strat-pick-group) { background: color-mix(in srgb, var(--surface) 88%, transparent); }
-:root[data-skin] .strat-tray[data-tall]:has(.strat-pick-group) .strat-card,
-:root[data-skin] .game-side[data-tall]:has(.strat-pick-group) .strat-card { background: color-mix(in srgb, var(--surface-2) 82%, transparent); }
-
 /* the Reserves button shows the points used of the limit (owner, 19 Dec 2026), the sheet total top right is gone; no bar, no halo (owner: "a stripe at the bottom") */
 :root[data-skin] .form-go { flex-direction: column; gap: 1px; }
 :root[data-skin] .form-go .form-go-main { display: inline-flex; align-items: center; gap: 8px; }
@@ -1253,6 +1245,18 @@
 :root[data-skin] .map-done { flex: none; min-width: 64px; min-height: 36px !important; padding: 0 16px; border: 0; border-radius: 18px; background: var(--accent-soft); color: var(--accent); font: 600 16px var(--font-ui); cursor: pointer; -webkit-tap-highlight-color: transparent; outline: none; }
 :root[data-skin] .map-done:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft); }
 :root[data-skin] .map-done:active { opacity: 0.6; }
-:root[data-skin] .tray.map-sheet { background: color-mix(in srgb, var(--surface) 74%, transparent) !important; backdrop-filter: blur(22px) saturate(1.5) !important; -webkit-backdrop-filter: blur(22px) saturate(1.5) !important; }
-/* the Reserves list also covers most of the board: the board shows through (owner, 19 Dec 2026: "where is the see-through?") */
-:root[data-skin] .game-side:has(.form-go) { background: color-mix(in srgb, var(--surface) 86%, transparent) !important; }
+/* a short explanation under a title: one calm grey paragraph, not a run-on line (owner, 19 Dec 2026: "the text runs together") */
+:root[data-skin] .foot-note { margin: 2px 4px 6px; padding: 0; font: 400 14px/1.45 var(--font-ui); letter-spacing: 0; color: var(--text-2); text-wrap: pretty; }
+/* Liquid glass in the game (owner, 19 Dec 2026): a sheet that opens over the board is frosted and see-through (blur and a light tint), so the board
+   stays readable behind it. Only the sheets over the board: the game's side column, the trays opened from it. Pages outside the game (setup, Layout,
+   settings, Damage Lab, army builder) keep the solid theme colours. Muted text is one step darker here because the tint is thinner. */
+@media (max-width: 999px) and ((orientation: portrait) or (min-height: 521px)) {
+  :root[data-skin] .game .game-side, :root[data-skin] .game .tray {
+    --text-3: var(--text-2);
+    background: color-mix(in srgb, var(--surface) 72%, transparent) !important;
+    backdrop-filter: blur(24px) saturate(1.8) !important; -webkit-backdrop-filter: blur(24px) saturate(1.8) !important;
+  }
+  :root[data-skin] .game .tray-backdrop { background: rgba(0, 0, 0, 0.08) !important; }
+  :root[data-skin] .game .game-side .strat-card, :root[data-skin] .game .tray .strat-card { background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
+  :root[data-skin] .game .game-side .form-list, :root[data-skin] .game .game-side .opt-card { background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
+}
