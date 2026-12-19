@@ -9,29 +9,22 @@ import { Icon } from './Icon';
 
 const short = (n: string) => (n.length > 22 ? n.slice(0, 21) + '…' : n);
 
-export function StratUseCard({ s, p, st, rule, detachment, units, ctx, react, bot, auto, onAuto, onUse }: {
+export function StratUseCard({ s, p, st, rule, detachment, units, ctx, react, bot, auto, onAuto, onUse, onMark, mapPick }: {
   s: GameState; p: PlayerId; st: StratagemData; rule: StratRule; detachment: string;
   /** units it can be used on (own units, or units in Reserves / just destroyed) */
   units: UnitState[];
   ctx?: ReactCtx; react?: boolean; bot?: boolean;
   auto?: boolean; onAuto?: () => void;
   onUse: (unitId: string | undefined, use: Use) => void;
+  /** the units this card has picked, so the board can ring them (empty again when the card goes away) */
+  onMark?: (key: string, ids: string[]) => void;
+  /** a unit the player tapped on the map: it is picked (or taken off again) here as if its pill was pressed */
+  mapPick?: { id: string; n: number } | null;
 }) {
   const [unitId, setUnitId] = useState<string>(units.length === 1 ? units[0].id : '');
   const [choice, setChoice] = useState<number | undefined>(undefined);
   const [enemyId, setEnemyId] = useState<string>('');
   const [extra, setExtra] = useState<string[]>([]);
-  // the sheet round this card marks itself `data-tall` while it covers most of the board: only then it turns see-through (skins.css)
-  const cardRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const sheet = cardRef.current?.closest('.game-side, .strat-tray');
-    if (!sheet || typeof ResizeObserver === 'undefined') return;
-    const mark = () => sheet.toggleAttribute('data-tall', sheet.getBoundingClientRect().top < window.innerHeight * 0.4);
-    const ro = new ResizeObserver(mark);
-    ro.observe(sheet); mark();
-    return () => { ro.disconnect(); sheet.removeAttribute('data-tall'); };
-  }, []);
-
   const putsInReserves = !!rule.do?.some((a) => a.reserves);
   const unit = units.find((u) => u.id === unitId);
   const why = stratagemBlock(s, p, st, unit, { react, ctx });
@@ -48,6 +41,25 @@ export function StratUseCard({ s, p, st, rule, detachment, units, ctx, react, bo
   const extraOk = (u: UnitState) => !!rule.extraTargets && u.id !== unitId
     && (!rule.extraTargets.kw || [unit, u].every((x) => x && rule.extraTargets!.kw!.some((k0) => k0.split('|').some((k) => x.keywords.includes(k) || (x.sources ?? [x.name]).some((n) => n.toUpperCase() === k)))))
     && [unit, u].every((x) => x && !rule.extraTargets!.notKw?.some((k) => x.keywords.includes(k)));
+
+  // a unit pressed (its pill, or the unit on the map): tapping a picked unit takes it off again, the main one with its extras
+  const pick = (u: UnitState) => {
+    if (u.id === unitId) { setUnitId(''); setExtra([]); setChoice(undefined); setEnemyId(''); return; }
+    if (extra.includes(u.id)) { setExtra(extra.filter((x) => x !== u.id)); return; }
+    if (unitId && extraOk(u) && extra.length < (rule.extraTargets?.count ?? 1) - 1) { setExtra([...extra, u.id]); return; }
+    setUnitId(u.id); setExtra([]); setChoice(undefined); setEnemyId('');
+  };
+  useEffect(() => {
+    const u = mapPick && units.find((x) => x.id === mapPick.id);
+    if (u) pick(u);
+  }, [mapPick?.n]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // the board rings what is picked here, and nothing once the card is gone
+  const markRef = useRef(onMark);
+  markRef.current = onMark;
+  const marked = [unitId, ...extra, pickedEnemy?.id ?? ''].filter(Boolean).join(',');
+  useEffect(() => { markRef.current?.(st.id, marked ? marked.split(',') : []); }, [marked, st.id]);
+  useEffect(() => () => markRef.current?.(st.id, []), [st.id]);
 
 
   // Construct structured CTA labels
@@ -86,7 +98,7 @@ export function StratUseCard({ s, p, st, rule, detachment, units, ctx, react, bo
   }
 
   return (
-    <div ref={cardRef} className={`strat-card ph-edge-${phasesOf(st.phase, st.text)[0] ?? 'passive'} ${timingOk ? '' : 'off'}`}>
+    <div className={`strat-card ph-edge-${phasesOf(st.phase, st.text)[0] ?? 'passive'} ${timingOk ? '' : 'off'}`}>
       {/* 1. Header & Metadata Section */}
       <div className="strat-head">
         <div className="strat-title-row">
@@ -158,16 +170,7 @@ export function StratUseCard({ s, p, st, rule, detachment, units, ctx, react, bo
                       type="button"
                       data-spot={u.id}
                       className={`unit-pill ${unitId === u.id ? 'sel' : extra.includes(u.id) ? 'sel2' : ''}`}
-                      onClick={() => {
-                        if (unitId && unitId !== u.id && extraOk(u) && extra.length < (rule.extraTargets?.count ?? 1) - 1) {
-                          setExtra(extra.includes(u.id) ? extra.filter((x) => x !== u.id) : [...extra, u.id]);
-                          return;
-                        }
-                        setUnitId(unitId === u.id ? '' : u.id);
-                        setExtra([]);
-                        setChoice(undefined);
-                        setEnemyId('');
-                      }}
+                      onClick={() => pick(u)}
                     >
                       <span className={`side-dot s${u.owner}`} aria-hidden="true" /> {short(u.name)}
                       {u.enhancements?.length > 0 && (
@@ -199,7 +202,7 @@ export function StratUseCard({ s, p, st, rule, detachment, units, ctx, react, bo
                     key={i}
                     type="button"
                     className={pickedChoice === i ? 'on' : ''}
-                    onClick={() => setChoice(i)}
+                    onClick={() => setChoice(pickedChoice === i ? undefined : i)}
                   >
                     {pickedChoice === i && <Icon name="check" size={14} />}{o.label}
                   </button>
@@ -218,7 +221,7 @@ export function StratUseCard({ s, p, st, rule, detachment, units, ctx, react, bo
                     type="button"
                     data-spot={e.id}
                     className={`unit-pill ${pickedEnemy?.id === e.id ? 'sel' : ''}`}
-                    onClick={() => setEnemyId(e.id)}
+                    onClick={() => setEnemyId(pickedEnemy?.id === e.id ? '' : e.id)}
                   >
                     <span className={`side-dot s${e.owner}`} aria-hidden="true" /> {short(e.name)}
                   </button>

@@ -23,7 +23,7 @@ import { placePanel } from './placePanel';
 import { extraMovePanel } from './extraMovePanel';
 
 export function windowPanel(g: Battle) {
-  const { s, act, discardPick, setDiscardPick, setSel, mode, setMode, flash, U, owNow, heroicPick, unitPill } = g;
+  const { s, act, discardPick, setDiscardPick, setSel, mode, setMode, flash, U, owNow, heroicPick, unitPill, markStrat, mapPick } = g;
     const w = s.window!;
     const p = w.player;
     // every prompt has the same parts (p1 sheets): a head (what is asked, whose choice), rows to pick, then the answers
@@ -219,6 +219,7 @@ export function windowPanel(g: Battle) {
             return (
               <StratUseCard key={o.stratId} s={s} p={p} st={x.st} rule={stratRuleFor(s, p, x.st)} detachment={x.d} react ctx={w.ctx}
                 units={o.units.map((id) => U(id))}
+                onMark={markStrat} mapPick={mapPick}
                 auto={P.autoStrats?.includes(o.stratId)}
                 onAuto={() => act((g) => { const GP = g.players[p]; GP.autoStrats = GP.autoStrats?.includes(o.stratId) ? GP.autoStrats.filter((q) => q !== o.stratId) : [...(GP.autoStrats ?? []), o.stratId]; })}
                 onUse={(unitId, use) => { act((g) => answerReaction(g, o.stratId, unitId, use)); flash(`Used ${x.st.name}`); }} />

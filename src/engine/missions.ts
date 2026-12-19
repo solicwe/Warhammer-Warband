@@ -1,7 +1,7 @@
 // Chapter Approved 2026-27 primary missions: Force Disposition matchups, objective actions,
 // operation markers and the scoring conditions of all 25 primary cards.
 import { deploymentById, MISSIONS, primaryById, toPoly, type ScoringRule } from './config';
-import { bodyTouchesPoly, bodyWhollyInPoly, circleTouchesPoly, dist, gap, pointInPoly, polyCentroid, ptGap } from './geometry';
+import { bodyTouchesPoly, bodyWhollyInPoly, circleTouchesPoly, dist, gap, pointInPoly, polyCentroid, ptGap, reachOf } from './geometry';
 import { alive, boardUnits, emitReact, hasKw, isEngaged, lastRound, log, onBoard, other, pushFx, tableH, tableW, unitById } from './state';
 import type { GameState, ModelState, ObjectiveState, PlayerId, Pt, TerrainPiece, UnitState } from './types';
 import { unitVisibleTo } from './visibility';
@@ -56,10 +56,23 @@ function homerPoint(s: GameState, p: PlayerId): Pt {
   return { x: edge.x + (centre.x - edge.x) * inset / length, y: edge.y + (centre.y - edge.y) * inset / length };
 }
 
+const areaBox = new WeakMap<Pt[], [number, number, number, number]>();
+/** Is any part of the model on the area? A model clear of the area's box is out without looking at its edges (this runs for every model and objective after every action). */
+function modelOnArea(m: ModelState, poly: Pt[]) {
+  let b = areaBox.get(poly);
+  if (!b) {
+    b = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const q of poly) { b[0] = Math.min(b[0], q.x); b[1] = Math.min(b[1], q.y); b[2] = Math.max(b[2], q.x); b[3] = Math.max(b[3], q.y); }
+    areaBox.set(poly, b);
+  }
+  const r = reachOf(m) + 1e-3;
+  return m.x >= b[0] - r && m.x <= b[2] + r && m.y >= b[1] - r && m.y <= b[3] + r && bodyTouchesPoly(m, 0, poly);
+}
+
 /** Is any model of the unit within range of the objective (on its terrain area / baseplate, or within 3" of a marker in the open)? */
 export function modelTouchesObjective(m: ModelState, o: ObjectiveState, polys: Pt[][]): boolean {
   if (!polys.length) return Math.hypot(m.x - o.x, m.y - o.y) <= 3 + 20 / 25.4 + (m.r ?? 0.6) + 1e-4;
-  return polys.some((p) => bodyTouchesPoly(m, 0, p));
+  return polys.some((p) => modelOnArea(m, p));
 }
 
 /** Is any model of the unit within range of the objective (on its terrain area / baseplate, or within 3" of a marker in the open)? */
@@ -68,63 +81,91 @@ export const unitInRange = (s: GameState, u: UnitState, o: ObjectiveState) => {
   return alive(u).some((m) => modelTouchesObjective(m, o, polys));
 };
 
-export function unitTouchedObjectives(s: GameState, u: UnitState): { objective: ObjectiveState; count: number }[] {
-  const result: { objective: ObjectiveState; count: number }[] = [];
+/** How many OC a model counts (rules that change it are set in by the rules engine); a Battle-shocked unit counts none. */
+type OcHook = (s: GameState, u: UnitState) => (m: ModelState) => number;
+let ocHook: OcHook = (_s, u) => (m) => (u.battleShocked ? 0 : m.profile.OC ?? 0);
+export const setOcHook = (fn: OcHook) => { ocHook = fn; };
+
+export type Touch = { objective: ObjectiveState; count: number; oc: number };
+
+/** The objectives a unit has a model in range of, with how many models and how much OC are there. */
+export function unitTouchedObjectives(s: GameState, u: UnitState): Touch[] {
+  const result: Touch[] = [];
+  const live = alive(u);
+  let ocOfModel: ((m: ModelState) => number) | undefined;
   for (const o of s.objectives) {
     const polys = objectivePolys(s, o);
-    const count = alive(u).filter((m) => modelTouchesObjective(m, o, polys)).length;
-    if (count > 0) result.push({ objective: o, count });
+    const on = live.filter((m) => modelTouchesObjective(m, o, polys));
+    if (!on.length) continue;
+    ocOfModel ??= ocHook(s, u);
+    result.push({ objective: o, count: on.length, oc: on.reduce((a, m) => a + ocOfModel!(m), 0) });
   }
   return result;
 }
 
 /**
- * When a unit spans across multiple objectives, it can only contest/control one.
- * Priority:
- * 1. Most models touching the objective.
- * 2. If tied: whichever objective our side does NOT control yet (if one is already held, pick the other).
+ * A unit that has models on several objectives counts for ONE of them (owner-approved variation, docs/05-tech-debt.md
+ * R19). Its player's own pick (`assignedObjective`, the "Counts for" chips) stands while it is still in range. Otherwise,
+ * for the whole table at once, the units that have no choice come first, then each unit with a choice (the fewest
+ * options first) takes the objective where it does the most for its side:
+ *   0. it wins the objective (it is not held without this unit, and is with it)
+ *   1. it takes the enemy's hold off it (a tie)
+ *   2. a friendly unit holds it already
+ *   3. nothing it can do changes it
+ * and among equals the one where it has more models, then more OC, then one nobody holds, then the first.
+ * So a unit on two objectives holds as many of them as the models there allow, and does not pile onto one a friend holds.
+ * The table also holds the levels of control that come out of it (one look at every model, not one per objective).
  */
+export type ObjectiveTable = {
+  /** the objective each board unit counts for */
+  of: Map<string, string | null>;
+  /** the OC each side has on each objective, from the units that count for it */
+  level: Map<string, [number, number]>;
+};
+export function objectiveTable(s: GameState): ObjectiveTable {
+  const out = new Map<string, string | null>();
+  const level = new Map<string, [number, number]>();
+  const lv = (o: ObjectiveState) => level.get(o.id) ?? (level.set(o.id, [0, 0]), level.get(o.id)!);
+  const choosing: { u: UnitState; touched: Touch[] }[] = [];
+  for (const u of boardUnits(s)) {
+    const touched = unitTouchedObjectives(s, u);
+    const own = u.assignedObjective ? touched.find((x) => x.objective.id === u.assignedObjective) : undefined;
+    const fixed = own ?? (touched.length === 1 ? touched[0] : undefined);
+    if (fixed) { out.set(u.id, fixed.objective.id); lv(fixed.objective)[u.owner] += fixed.oc; }
+    else if (!touched.length) out.set(u.id, null);
+    else choosing.push({ u, touched });
+  }
+  choosing.sort((a, b) => a.touched.length - b.touched.length); // stable: the table's order among equals
+  for (const { u, touched } of choosing) {
+    const side = u.owner;
+    const holds = (o: ObjectiveState, mine: number, theirs: number) => (o.secured === side ? theirs <= mine : mine > theirs);
+    const rank = (t: Touch) => {
+      const [a, b] = lv(t.objective);
+      const mine = side === 0 ? a : b, theirs = side === 0 ? b : a;
+      if (holds(t.objective, mine, theirs)) return 2;
+      if (holds(t.objective, mine + t.oc, theirs)) return 0;
+      return theirs > mine && mine + t.oc === theirs ? 1 : 3;
+    };
+    const free = (t: Touch) => t.objective.controller === null && t.objective.secured == null ? 0 : 1;
+    let best = touched[0], bestRank = rank(best);
+    for (const t of touched.slice(1)) {
+      const r = rank(t);
+      if (r < bestRank || (r === bestRank && (t.count > best.count || (t.count === best.count && (t.oc > best.oc || (t.oc === best.oc && free(t) < free(best))))))) { best = t; bestRank = r; }
+    }
+    out.set(u.id, best.objective.id);
+    lv(best.objective)[side] += best.oc;
+  }
+  return { of: out, level };
+}
+
+/** The objective a unit counts for, or null when it has no model in range of one (see `objectiveTable`). */
 export function assignedObjective(s: GameState, u: UnitState): string | null {
   const touched = unitTouchedObjectives(s, u);
-  if (touched.length === 0) return null;
+  if (!touched.length) return null;
+  const own = u.assignedObjective && touched.find((x) => x.objective.id === u.assignedObjective);
+  if (own) return own.objective.id;
   if (touched.length === 1) return touched[0].objective.id;
-
-  if (u.assignedObjective && touched.some((t) => t.objective.id === u.assignedObjective)) {
-    return u.assignedObjective;
-  }
-
-  let maxCount = 0;
-  for (const t of touched) {
-    if (t.count > maxCount) maxCount = t.count;
-  }
-  const topCands = touched.filter((t) => t.count === maxCount);
-  if (topCands.length === 1) {
-    return topCands[0].objective.id;
-  }
-
-  const isHeldByOurSide = (o: ObjectiveState) => {
-    if (o.secured === u.owner || o.controller === u.owner) return true;
-    const polys = objectivePolys(s, o);
-    return boardUnits(s, u.owner).some((otherU) =>
-      otherU.id !== u.id && alive(otherU).some((m) => modelTouchesObjective(m, o, polys))
-    );
-  };
-
-  const heldByUs = topCands.filter((t) => isHeldByOurSide(t.objective));
-  const notHeldByUs = topCands.filter((t) => !isHeldByOurSide(t.objective));
-
-  if (heldByUs.length > 0 && notHeldByUs.length > 0) {
-    const neutral = notHeldByUs.filter((t) => t.objective.controller === null && t.objective.secured == null);
-    if (neutral.length > 0) return neutral[0].objective.id;
-    return notHeldByUs[0].objective.id;
-  }
-
-  const neutral = topCands.filter((t) => t.objective.controller === null && t.objective.secured == null);
-  if (neutral.length > 0 && neutral.length < topCands.length) {
-    return neutral[0].objective.id;
-  }
-
-  return topCands[0].objective.id;
+  return objectiveTable(s).of.get(u.id) ?? null;
 }
 
 const unitInTerrain = (u: UnitState, t: TerrainPiece) => alive(u).some((m) => bodyTouchesPoly(m, 0, t.poly));

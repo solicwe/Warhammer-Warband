@@ -6,7 +6,7 @@ import { alive, onBoard, other } from '../engine/state';
 import { flowAreas, inFlow, hasFlowOfMagic } from '../factions/flow';
 import { isDaemonsArmy, isDaemonUnit, isUnderShadowOfChaos } from '../factions/daemons';
 import { zonePoly } from '../engine/missions';
-import { levelOfControl, markRuleLabel, objectivePolys, scaledPoly } from '../engine/game';
+import { controlLevels, markRuleLabel, objectivePolys, scaledPoly } from '../engine/game';
 import { unitFlags } from '../rules-engine/effects';
 import { getUnitLoneOpRange, isHidden, isInfantryBeastLoneOpActive, modelVisible, unitIsInfantryLike } from '../engine/visibility';
 import { modelToken } from './Tokens';
@@ -1136,7 +1136,7 @@ function BoardImpl(props: BoardProps) {
   };
 
   // objective control, once per game state rather than on every animation frame
-  const control = useMemo(() => s.objectives.map((o) => levelOfControl(s, o)), [s]);
+  const control = useMemo(() => controlLevels(s), [s]);
   const dep = deploymentById(s.deploymentId);
   const attacker = s.attackerPlayer;
   const defender = (1 - attacker) as PlayerId;
