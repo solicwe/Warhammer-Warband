@@ -182,7 +182,7 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
             </div>
           ) : <div className="small muted">Loading armies…</div>}
           <div className="map-head">
-            <span className="small">{allMaps ? `All ${LAYOUTS.length} official layouts` : 'Official layouts: one for each of the six deployments'}</span>
+            <span className="foot-note">{allMaps ? `All ${LAYOUTS.length} official layouts` : 'Official layouts: one for each of the six deployments'}</span>
           </div>
           <div className="map-filter">
             <button type="button" className={`chip ${!allMaps ? 'on' : ''}`} onClick={() => setAllMaps(false)}>This pairing</button>
