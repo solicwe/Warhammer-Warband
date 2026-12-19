@@ -173,7 +173,7 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
         <div className="list-note">{prefs.mode !== 'hotseat' ? `${LEVELS.find((l) => l.id === prefs.level)?.note} ` : ''}{prefs.secMode !== 'none' ? `${SEC_MODES.find((m) => m.id === prefs.secMode)?.label}: ` : ''}{SEC_MODES.find((m) => m.id === prefs.secMode)?.note.replace(/^D/, 'd')}.</div>
 
         {mapSheet && <div className="tray-backdrop" onClick={() => setMapSheet(false)}><section className="tray map-sheet" role="dialog" aria-label="Layout" onClick={(e) => e.stopPropagation()}>
-          <div className="tray-head"><span className="sheet-title grow">Layout</span><button type="button" className="link-btn" onClick={() => setMapSheet(false)}>Done</button></div>
+          <div className="tray-head"><span className="sheet-title grow">Layout</span><button type="button" className="map-done" onClick={() => setMapSheet(false)}>Done</button></div>
           <div className="group-head"><h3>Mission</h3><span className="group-note">Chapter Approved 2026–27</span></div>
           {d0 && d1 ? (
             <div className="prim-pair">
