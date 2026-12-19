@@ -71,7 +71,7 @@ something, say so plainly.
 ## 6. Document and ship
 
 Load `docs-sync` and update every doc the change makes wrong. Then commit (message: what changed and why, for a
-player or a developer; the trailer lines the session gives), push the branch, run the full suite, and fast-forward
+player or a developer; made as the owner with no trailer lines, see CLAUDE.md), push the branch, run the full suite, and fast-forward
 `main` only when it passes. Before pushing, run `git remote set-url origin https://github.com/solicwe/Warhammer-Warband`.
 
 ## 7. Learn: make the skills better (every task)
@@ -162,6 +162,9 @@ Made in conversation, so they are not all visible in the code. A change that wou
   `CHANGELOG.md` (for players, plain words) and a git tag `v<version>`; `next` (served at /next/) previews the next one.
 - **The redesign is one structure with two skins, iPhone (P1) and Android (A), switched in Settings** (owner, 5 Dec 2026; B and C dropped): grouped lists, the phone's own font, a tab bar, sheets from the bottom, portrait first; everything follows the skin except the battle effects, which stay exactly as they are (owner, same day: "I like the old effects"). Also decided that day: the datasheet keeps the official card's structure and fits one screen; keywords, faction, detachment and battle size are separate chips, never comma-joined; unit photos keep their white backgrounds; the map is a tabletop (official plates on a mat, Ash wastes by default, or Plain) chosen in Settings; the admin photo mode stays; the army emblem style (E1 to E3) is a player's choice in Settings, E1 by default; a unit row's second line stays but as separate pieces, no commas; the old look was kept as a Classic skin at first, then retired (owner, 6 Dec 2026: "take the old look out completely, change the whole UX / UI to the mockups, front end only, keep the engine and the systems as they are"): one front end, two skins; Home and the army screen show the detachment (and the army screen the Force Disposition) as separate pieces; every roll a player makes (charge, Advance, Battle-shock, hit / wound / save) gets a dice sheet; every rule word on a screen is 11th edition, from the game data. Nothing is built before the owner approves the mockups (`docs/06-frontend-plan.md`).
 - **Add nothing that was not asked** (owner, 13 Dec 2026, after an unrequested "Wargear options" jump button: "who told you to do that, take it out; remember: do not add anything unless asked"): no extra buttons, links, options or screens, even as a fix for a side effect. When a change has a side effect, undo the change or ask; do not add a new control to patch it.
+- **Commits are the owner's** (owner, 19 Dec 2026): author and committer are the owner, no Co-Authored-By or
+  Claude-Session lines (CLAUDE.md gives the command). The whole history was rewritten that day to match; the
+  `.claude` folder, CLAUDE.md and AI_GUIDE.md stay, so AI sessions keep working here.
 - No emoji anywhere; replies in Thai.
 
 When the owner makes a new decision of this kind, add it here in the same change.
