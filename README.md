@@ -24,7 +24,7 @@ real game and keep score with the tabletop companion. 11th edition rules, 23 fac
 - A bot for every faction, measured by Elo against a frozen baseline over 24 to 96 games per run
   (`data/bot-elo.json`).
 - About 1,200 tests run in CI on every push to `main`, which then deploys the app to GitHub Pages.
-- No server and no account: everything runs and is saved in the browser.
+- No server and no account: everything runs and is saved in the browser, and after one visit the game opens and plays with no network.
 
 ## What you can do with it
 

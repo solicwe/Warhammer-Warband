@@ -60,6 +60,9 @@ or run it on the old code), then pass.
   moments of each effect, board zoomed out (`<FxLayer fx={[]} viewW={44} />`). Send the sheet to the owner.
 - Frame cost: render an attack 61 times with `flushSync` and time it; count the SVG elements.
 - `src/ui/battleFx.test.tsx` checks that every weapon kind draws something.
+- Offline (`sw.js`): `npx vite build`, `npx vite preview`, open the page once in Playwright, wait for
+  `navigator.serviceWorker.controller`, then `context.setOffline(true)`, reload and play (New army, a Bot vs Bot battle);
+  log `requestfailed` to see what was not stored.
 
 ## Reporting
 
@@ -69,6 +72,9 @@ or run it on the old code), then pass.
 
 ## Pitfalls seen before
 
+- Offline, the page loaded but the app never started: the stored scripts were not found because `vite preview` sends
+  `Vary: Origin` and the page asks for module scripts with an Origin header the install fetch did not have. The worker
+  matches with `ignoreVary: true` (`src/serviceWorker.js`).
 - `kill $(pgrep -f "vite --port 5179")` is a kill by pattern: it also matched the shell running it. List the processes
   (`ps -eo pid,args | grep "vite --port"`), then kill the exact PIDs. Start one vite at a time; an old one may still
   hold the port.

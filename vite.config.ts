@@ -43,9 +43,43 @@ function csp(): string {
   ].join('; ');
 }
 
+// Offline: writes dist/sw.js (src/serviceWorker.js with the list of files to store on install). The page registers it
+// in src/main.tsx. Stored: the built page and scripts, the rules data (with the ?v= the page asks for), the icons,
+// terrain and faction emblems; unit photos (12 MB) are stored as they are seen, not up front.
+function offline() {
+  return {
+    name: 'offline',
+    apply: 'build' as const,
+    generateBundle(_: unknown, bundle: Record<string, unknown>) {
+      const pub = path.resolve(__dirname, 'public');
+      const files = (d: string): string[] => fs.readdirSync(path.join(pub, d)).flatMap((f) => {
+        const rel = d ? `${d}/${f}` : f;
+        return fs.statSync(path.join(pub, rel)).isDirectory() ? files(rel) : [rel];
+      });
+      const v = dataVersion();
+      const list = [
+        './',
+        ...Object.keys(bundle).filter((f) => !f.endsWith('.map')),
+        'viewport.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png',
+        'images/manifest.json', 'images/names.json',
+        ...files('images/terrain'),
+        ...files('images/units').filter((f) => /\/emblem[^/]*$/.test(f)), // faction emblems (0.9 MB), seen on the first screens
+        ...files('data').filter((f) => f.endsWith('.json')).map((f) => `${f}?v=${v}`),
+      ];
+      const source = fs.readFileSync(path.resolve(__dirname, 'src/serviceWorker.js'), 'utf8');
+      const version = crypto.createHash('sha1').update(list.join('\n') + source).digest('hex').slice(0, 10);
+      (this as unknown as { emitFile(f: object): void }).emitFile({
+        type: 'asset',
+        fileName: 'sw.js',
+        source: `const VERSION = ${JSON.stringify(version)};\nconst PRECACHE = ${JSON.stringify(list)};\n${source}`,
+      });
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
-  plugins: [react(), {
+  plugins: [react(), offline(), {
     name: 'csp',
     apply: 'build',
     transformIndexHtml: (html) => html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${csp()}" />`),

@@ -184,6 +184,12 @@ Saved data is in `localStorage` (`KEYS` in `services/storage.ts`): `w40k11-armie
 battle in progress), `w40k11-battle` (last setup), `w40k11-portraits` (custom photos), `w40k11-battle-logs` (finished
 battles and their replays), and settings.
 
+Offline: the built site registers `sw.js` (`src/main.tsx`), written at build time by the `offline` plugin in
+`vite.config.ts` from `src/serviceWorker.js`. It stores the page, the scripts, the rules data, icons, terrain and faction
+emblems when it installs (about 15 MB, about 3 MB over the network), and unit photos as they are seen; a photo never
+seen shows the drawn token. A new build changes the cache name, so the old one is dropped. The `/next/` build is left to
+its own worker.
+
 ## Working on this project
 
 `CLAUDE.md` and the skills in `.claude/skills/` (start with `start-here`) give the workflow every change follows:
