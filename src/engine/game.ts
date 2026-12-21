@@ -3521,7 +3521,10 @@ export function sanitizeGameState(s: GameState): GameState {
       // an objective already on its terrain plate (or circle) keeps it: only a save with none gets the 3" circle
       let tp = s.terrain.find((t) => t.id === o.terrainId);
       // older saves moved every objective onto a circle: put it back on the plate under its marker
-      const plate = s.terrain.filter((t) => t.kind !== 'objective-area' && t.poly?.length && pointInPoly(o, t.poly))
+      // (a marker in the 1" gap between two plates of a layout stands on the nearer one, as buildTerrain reads it)
+      const platesAt = s.terrain.filter((t) => t.kind !== 'objective-area' && t.poly?.length);
+      const inside = platesAt.filter((t) => pointInPoly(o, t.poly));
+      const plate = (inside.length ? inside : platesAt.filter((t) => t.poly.some((q, k) => pointSegDist(o, { a: q, b: t.poly[(k + 1) % t.poly.length] }) <= 1.6)))
         .sort((a, b) => dist(polyCentroid(a.poly), o) - dist(polyCentroid(b.poly), o))[0];
       if (plate && (!tp || tp.kind === 'objective-area')) {
         if (tp) delete tp.objectiveId;
