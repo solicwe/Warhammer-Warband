@@ -187,7 +187,7 @@ export function deployPanel(g: Battle) {
           })}
         </div>
         {u ? (
-          <div className="row sticky-action-bar">
+          <div className="row acts sticky-action-bar">
             <button className="btn primary" onClick={() => setMode({ k: 'place', unitId: u.id, how: 'deploy' })}>Set up in deployment zone</button>
             {(u.core.infiltrators || unitFlags(s, u).infiltrators) && <button className="btn" onClick={() => setMode({ k: 'place', unitId: u.id, how: 'infiltrate' })}>Infiltrate</button>}
             {s.units.filter((t) => t.owner === p && t.transport && (t.status === 'board' || t.status === 'pending') && !canEmbarkIn(s, u, t)).map((t) => (

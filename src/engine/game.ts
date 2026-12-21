@@ -348,6 +348,8 @@ export function buildTerrain(layoutId: string, tableSize?: { width: number; heig
   // part keeps its place, its own outline, the walls, obstacles and block that stand on it
   splitPlates(terrain, Math.max(sx, sy));
   separateOverlaps(terrain, Math.max(sx, sy));
+  separateObjectivePlates(terrain, L.objectives.map((o) => ({ x: Math.round(o.x * sx * 10) / 10, y: Math.round(o.y * sy * 10) / 10 })), Math.max(sx, sy), targetW, targetH);
+  separateOverlaps(terrain, Math.max(sx, sy)); // a plate that slid into a third one
   trimTabs(terrain, Math.max(sx, sy));
   const objectives: ObjectiveState[] = L.objectives.map((o, i) => {
     const id = o.type === 'home' ? `home-${o.owner === 'attacker' ? 'a' : 'd'}` : `${o.type}-${i}`;
@@ -374,6 +376,93 @@ export function buildTerrain(layoutId: string, tableSize?: { width: number; heig
   });
   symmetrizeWalls(terrain, targetW, targetH);
   return { terrain, objectives };
+}
+
+/** The gap kept round a plate that carries an objective, in inches (owner, 21 Dec 2026: "the terrain with the objective must not touch the other one"). */
+export const OBJECTIVE_PLATE_GAP = 1;
+
+/**
+ * A plate that carries an objective stands apart from every other plate (the traces touch in 28 of the 45 layouts). The other
+ * plate is moved away along the line of contact, whole (outline, walls, obstacles, block), so nothing on it is cut; two
+ * objective plates move half the gap each. The two halves of a layout mirror, so the mirrored plates move the mirrored way.
+ */
+export function separateObjectivePlates(terrain: TerrainPiece[], at: Pt[], k: number, W: number, H: number) {
+  const G = OBJECTIVE_PLATE_GAP * k;
+  const carries = (t: TerrainPiece) => t.kind !== 'objective-area' && at.some((a) => pointInPoly(a, t.poly) || t.poly.some((q, i) => pointSegDist(a, { a: q, b: t.poly[(i + 1) % t.poly.length] }) <= 1.6 * k));
+  const carrier = new Set(terrain.filter(carries));
+  const disp = new Map<TerrainPiece, Pt>();
+  const move = (t: TerrainPiece, dx: number, dy: number) => {
+    const d0 = disp.get(t) ?? { x: 0, y: 0 };
+    disp.set(t, { x: d0.x + dx, y: d0.y + dy });
+    const mv = (q: Pt) => ({ x: q.x + dx, y: q.y + dy });
+    t.poly = t.poly.map(mv);
+    t.walls = t.walls.map((w) => ({ a: mv(w.a), b: mv(w.b) }));
+    if (t.obstacles) t.obstacles = t.obstacles.map((o) => ({ a: mv(o.a), b: mv(o.b) }));
+    if (t.box) t.box = t.box.map(mv);
+    if (t.bounds) t.bounds = { x0: t.bounds.x0 + dx, y0: t.bounds.y0 + dy, x1: t.bounds.x1 + dx, y1: t.bounds.y1 + dy };
+  };
+  // the closest pair of points of two outlines (gap 0 when they overlap)
+  const closest = (A: Pt[], B: Pt[]) => {
+    let best = { d: Infinity, p: A[0], q: B[0] };
+    const scan = (P: Pt[], Q: Pt[], flip: boolean) => P.forEach((p) => Q.forEach((q1, i) => {
+      const q2 = Q[(i + 1) % Q.length], dx = q2.x - q1.x, dy = q2.y - q1.y, l2 = dx * dx + dy * dy;
+      const t = l2 ? Math.max(0, Math.min(1, ((p.x - q1.x) * dx + (p.y - q1.y) * dy) / l2)) : 0;
+      const q = { x: q1.x + t * dx, y: q1.y + t * dy }, d = Math.hypot(p.x - q.x, p.y - q.y);
+      if (d < best.d) best = flip ? { d, p: q, q: p } : { d, p, q };
+    }));
+    scan(A, B, false); scan(B, A, true);
+    return A.some((p) => pointInPoly(p, B)) || B.some((p) => pointInPoly(p, A)) ? { ...best, d: 0 } : best;
+  };
+  // from A towards B: along the line between the closest points; where they touch, the outward normal of A's edge that lies against B
+  const normal = (A: TerrainPiece, B: TerrainPiece, c: { d: number; p: Pt; q: Pt }) => {
+    if (c.d > 1e-6) return { x: (c.q.x - c.p.x) / c.d, y: (c.q.y - c.p.y) / c.d };
+    let best: { len: number; n: Pt } | null = null;
+    A.poly.forEach((a, i) => {
+      const b = A.poly[(i + 1) % A.poly.length], len = Math.hypot(b.x - a.x, b.y - a.y);
+      if (len < 0.5 || !B.poly.some((q) => pointSegDist(q, { a, b }) < 0.05) || (best && best.len >= len)) return;
+      let n = { x: (b.y - a.y) / len, y: -(b.x - a.x) / len };
+      const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      if (pointInPoly({ x: m.x + n.x * 0.05, y: m.y + n.y * 0.05 }, A.poly)) n = { x: -n.x, y: -n.y };
+      best = { len, n };
+    });
+    if (best) return (best as { n: Pt }).n;
+    const ca = polyCentroid(A.poly), cb = polyCentroid(B.poly), l = Math.hypot(cb.x - ca.x, cb.y - ca.y) || 1;
+    return { x: (cb.x - ca.x) / l, y: (cb.y - ca.y) / l };
+  };
+  for (let sweep = 0; sweep < 4; sweep++) {
+    let moved = false;
+    for (let i = 0; i < terrain.length; i++) for (let j = 0; j < terrain.length; j++) {
+      const A = terrain[i], B = terrain[j];
+      // each pair once: A carries an objective; two carriers are taken in index order
+      if (i === j || !carrier.has(A) || (carrier.has(B) && j < i) || B.kind === 'objective-area' || A.kind === 'objective-area') continue;
+      const c = closest(A.poly, B.poly);
+      if (c.d >= G - 0.01 * k) continue;
+      const n = normal(A, B, c), both = carrier.has(B);
+      // the shortest slide along the contact normal that leaves the gap (an oblique contact needs more than gap minus distance)
+      let push = 0;
+      while (push < 6 * k) {
+        push += 0.1 * k;
+        if (closest(A.poly, B.poly.map((q) => ({ x: q.x + n.x * push, y: q.y + n.y * push }))).d >= G) break;
+      }
+      move(B, n.x * push * (both ? 0.5 : 1), n.y * push * (both ? 0.5 : 1));
+      if (both) move(A, -n.x * push * 0.5, -n.y * push * 0.5);
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  // the layout is point-symmetric: a plate and its mirror end up moved by the same distance the opposite way (the pairs were worked out apart)
+  const home = (t: TerrainPiece) => { const c = polyCentroid(t.poly), d = disp.get(t) ?? { x: 0, y: 0 }; return { x: c.x - d.x, y: c.y - d.y }; };
+  const done = new Set<TerrainPiece>();
+  for (const t of terrain) {
+    if (done.has(t)) continue;
+    const ct = home(t);
+    const m = terrain.filter((u) => u !== t && !done.has(u)).map((u) => ({ u, d: dist({ x: W - home(u).x, y: H - home(u).y }, ct) })).sort((x, y) => x.d - y.d)[0];
+    if (!m || m.d > 2 * k) continue;
+    const d1 = disp.get(t) ?? { x: 0, y: 0 }, d2 = disp.get(m.u) ?? { x: 0, y: 0 };
+    const d = { x: (d1.x - d2.x) / 2, y: (d1.y - d2.y) / 2 };
+    move(t, d.x - d1.x, d.y - d1.y); move(m.u, -d.x - d2.x, -d.y - d2.y);
+    done.add(t); done.add(m.u);
+  }
 }
 
 /** Cut a plate with a re-entrant corner into convex parts: from the corner, along the edge that runs into it, to the far side. */

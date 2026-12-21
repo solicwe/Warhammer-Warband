@@ -80,7 +80,7 @@ export function chargePanel(g: Battle) {
         {u && (
           <>
             {why ? <div className="hint">Cannot charge: {why}</div> : (
-              <div className="row sticky-action-bar">
+              <div className="row acts sticky-action-bar">
                 <button className="btn primary" data-coach="charge" onClick={() => { act((g) => autoDeclareCharge(g, unitById(g, u.id), fly)); setMode({ k: 'charge', unitId: u.id, targets: [], fly }, startPaths(u)); }}>Declare charge (2D6)</button>
                 {hasKw(u, 'FLY') && <button className={`btn small ${fly ? 'on' : ''}`} aria-pressed={fly} onClick={() => setFly(!fly)}>{fly ? 'Fly: on (−2")' : 'Fly: off'}</button>}
               </div>

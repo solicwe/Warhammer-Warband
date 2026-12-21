@@ -10,7 +10,7 @@ export function placePanel(g: Battle) {
       <>
         <div className="small"><b>{u.name}</b></div>
         {mode.how === 'deepStrike' && <div className="small muted">Deep Strike: set up more than {unitFlags(s, u).deepStrikeRange}" from enemy units.</div>}
-        <div className="row">
+        <div className="row acts">
           <button className="btn" onClick={() => { unTurn(); setMode(null); }}>Cancel</button>
           <button className="btn small" onClick={autoPlace}>Auto place</button>
           {mode.how === 'disembark' && <><button className="btn small" aria-label="Turn the unit round the transport (back)" onClick={() => stepDisembark(-1)}>&lt; Around</button><button className="btn small" aria-label="Turn the unit round the transport (forward)" onClick={() => stepDisembark(1)}>Around &gt;</button></>}
