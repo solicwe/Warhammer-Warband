@@ -12,7 +12,7 @@ import { pilePanel } from './pilePanel';
 import { Portrait, unitToken } from '../../Tokens';
 
 export function fightPanel(g: Battle) {
-  const { s, act, bots, fastShooting, setSel, selUnit, mode, setModeRaw, setMode, fc, modeUnit, fightTargets, unitPill, unitCard, abilityBar, pactRow, attacksText, unitLeadModel, unitPortraitDatasheet, unitTile } = g;
+  const { best, s, act, bots, fastShooting, setSel, selUnit, mode, setModeRaw, setMode, fc, modeUnit, fightTargets, unitPill, unitCard, abilityBar, pactRow, attacksText, unitLeadModel, unitPortraitDatasheet, unitTile } = g;
     const f = s.fight!;
     if (mode?.k === 'pile') return pilePanel(g);
     if (f.step === 'pileIn') {
@@ -68,10 +68,12 @@ export function fightPanel(g: Battle) {
       const ec = canUseStratagem(s, u.owner, 'epic-challenge', u);
       // melee weapons with several profiles (strike / sweep): the player picks one, as when shooting
       const multi = [...new Map(alive(u).flatMap(own).filter((w) => w.profiles.length > 1).map((w) => [w.name, w])).values()];
-      const res = mode.target ? buildFightPools(s, u.id, mode.target, { weapon: mode.weapon, epicChallengeModel: mode.epic ? chars[0]?.id : undefined, profile: mode.profile, split: mode.split }) : null;
+      // the best weapon and profiles are picked to start with; the player's own picks come first
+      const chosen = { weapon: mode.weapon ?? best.weapon, profile: { ...best.profile, ...mode.profile } };
+      const res = mode.target ? buildFightPools(s, u.id, mode.target, { ...chosen, epicChallengeModel: mode.epic ? chars[0]?.id : undefined, split: mode.split }) : null;
       // every melee weapon of the unit as a card like the Shooting panel's; a rule that changes one (an Enhancement's +1 Damage) shows in colour
       const plain = [...new Map(alive(u).flatMap((m) => meleeWeapons(m)).filter((w) => w.profiles?.length === 1).map((w) => [w.name, w])).values()];
-      const previewPools = res ? undefined : fightTargets.length ? buildFightPools(s, u.id, fightTargets[0], { profile: mode.profile }).pools : undefined;
+      const previewPools = res ? undefined : fightTargets.length ? buildFightPools(s, u.id, fightTargets[0], chosen).pools : undefined;
       // a weapon the build did not use (the models fight with the Power claw, the card of the Close combat weapon still shows the +1 WS of an aura): its own pools
       const cardTarget = mode.target ?? fightTargets[0];
       const cardPools = (() => {
@@ -79,7 +81,7 @@ export function fightPanel(g: Battle) {
         if (!cardTarget) return base;
         const have = new Set(base.map((x) => x.weapon));
         const extra = [...plain, ...multi, ...weapons].filter((w, i, a) => !have.has(w.name) && a.findIndex((x) => x.name === w.name) === i)
-          .flatMap((w) => buildFightPools(s, u.id, cardTarget, { weapon: w.name, profile: mode.profile }).pools);
+          .flatMap((w) => buildFightPools(s, u.id, cardTarget, { weapon: w.name, profile: chosen.profile }).pools);
         return extra.length ? [...base, ...extra] : base;
       })();
       return (
@@ -102,8 +104,9 @@ export function fightPanel(g: Battle) {
                 <div className="wpn-list">
                   {[...groups.entries()].map(([name, ps]) => {
                     const pick = weapons.some((w) => w.name === name);
-                    const on = !pick || (mode.weapon ?? weapons[0]?.name) === name;
                     const used = res?.pools.filter((x) => x.weapon === name) ?? [];
+                    // ticked is what the models really fight with (two loadouts may tick two); before a target, what will be
+                    const on = !pick || (res ? used.length > 0 : chosen.weapon === name);
                     const p0 = ps[0];
                     const models = used.reduce((a, x) => a + x.models, 0);
                     const save = dm ? Math.min(dm.profile.Sv - p0.ap, inv ?? 7) : null;
@@ -116,7 +119,7 @@ export function fightPanel(g: Battle) {
                         </div>
                         {w && on && (
                           <div className="seg" role="group" aria-label={`${name} profile`}>
-                            {w.profiles.map((pr, i) => <button key={pr.name} type="button" className={(mode.profile?.[name] ?? 0) === i ? 'on' : ''} onClick={() => setModeRaw({ ...mode, profile: { ...mode.profile, [name]: i } })}>{pr.name.replace(name, '').replace(/^\s*[-–]\s*/, '') || pr.name}</button>)}
+                            {w.profiles.map((pr, i) => <button key={pr.name} type="button" className={(chosen.profile[name] ?? 0) === i ? 'on' : ''} onClick={() => setModeRaw({ ...mode, profile: { ...mode.profile, [name]: i } })}>{pr.name.replace(name, '').replace(/^\s*[-–]\s*/, '') || pr.name}</button>)}
                           </div>
                         )}
                         <WeaponChips p={p0} save={save} />
@@ -140,7 +143,7 @@ export function fightPanel(g: Battle) {
               act((g) => {
                 const gu = unitById(g, u.id);
                 if (mode.epic) spendStratagem(g, gu.owner, 'epic-challenge', gu);
-                const r = buildFightPools(g, gu.id, mode.target!, { weapon: mode.weapon, epicChallengeModel: mode.epic ? chars[0]?.id : undefined, profile: mode.profile, split: mode.split });
+                const r = buildFightPools(g, gu.id, mode.target!, { ...chosen, epicChallengeModel: mode.epic ? chars[0]?.id : undefined, split: mode.split });
                 startAttack(g, 'fight', gu.id, mode.target!, r.pools);
                 if (skip && g.window?.kind !== 'stratReaction') { // a stratagem question for the target waits first
                   resolveAll(g);

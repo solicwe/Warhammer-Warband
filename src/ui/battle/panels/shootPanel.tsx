@@ -24,7 +24,7 @@ import { ritualPanel } from './ritualPanel';
 const fmtSlain = (n: number) => (n < 0.95 ? n.toFixed(1) : String(Math.round(n)));
 
 export function shootPanel(g: Battle) {
-  const { unitTile, canAct, s, act, bots, pickedAct, setPickedAct, fastShooting, setSel, selUnit, mode, setModeRaw, setMode, endButton, flash, U, modeUnit, shootTargets, ritualOn, onTapUnit, unitLeadModel, unitPortraitDatasheet, unitCard, abilityBar, pactRow, attacksText } = g;
+  const { best, unitTile, canAct, s, act, bots, pickedAct, setPickedAct, fastShooting, setSel, selUnit, mode, setModeRaw, setMode, endButton, flash, U, modeUnit, shootTargets, ritualOn, onTapUnit, unitLeadModel, unitPortraitDatasheet, unitCard, abilityBar, pactRow, attacksText } = g;
     if (ritualOn) return ritualPanel(g);
     if (mode?.k === 'explosives' && modeUnit) {
       const flags = unitFlags(s, modeUnit);
@@ -57,7 +57,7 @@ export function shootPanel(g: Battle) {
       );
     }
     if (mode?.k === 'shoot' && modeUnit) {
-      const opt = { mode: mode.smode, useCloseQuarters: mode.useCQ, profile: mode.profile, skipWeapons: mode.skip };
+      const opt = { mode: mode.smode, useCloseQuarters: mode.useCQ, profile: { ...best.profile, ...mode.profile }, skipWeapons: mode.skip };
       const remaining = unfiredWeaponNames(modeUnit);
       const res = mode.target ? buildShootPools(s, modeUnit.id, mode.target, opt) : null;
       // every ranged weapon with more than one profile (its profile switch in the weapons sheet)
@@ -200,7 +200,7 @@ export function shootPanel(g: Battle) {
                         {w && can && !off && (
                           <div className="seg" role="group" aria-label={`${n} profile`}>
                             {w.profiles.map((pr, i) => (
-                              <button key={pr.name} type="button" className={(mode.profile?.[n] ?? 0) === i ? 'on' : ''} onClick={() => setModeRaw({ ...mode, profile: { ...mode.profile, [n]: i } })}>{pr.name.replace(n, '').replace(/^\s*[-–]\s*/, '') || pr.name}</button>
+                              <button key={pr.name} type="button" className={(opt.profile[n] ?? 0) === i ? 'on' : ''} onClick={() => setModeRaw({ ...mode, profile: { ...mode.profile, [n]: i } })}>{pr.name.replace(n, '').replace(/^\s*[-–]\s*/, '') || pr.name}</button>
                             ))}
                           </div>
                         )}

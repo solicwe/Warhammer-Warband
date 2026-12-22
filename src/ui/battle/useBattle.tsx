@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { abilityRuleText, RuleText } from '../RuleText';
 import { modelPortraitKey, modelPortraitKeyFor } from '../portraits';
 import { unitKitSignature, unitDisplayName } from '../loadout';
-import { buildShootPools, fightRemaining, finishAttack, forceDie, rerollOne, resolveAll, shootingModes } from '../../engine/attack';
+import { bestFightChoice, bestShootProfiles, buildShootPools, fightRemaining, finishAttack, forceDie, rerollOne, resolveAll, shootingModes } from '../../engine/attack';
 import { performActOfFaith } from '../../factions/sororitas';
 import { useFateDie } from '../../factions/aeldari';
 import { RULES } from '../../engine/config';
@@ -632,6 +632,12 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   }, [s, mode]);
 
   const fightTargets = useMemo(() => mode?.k === 'fight' ? fightRemaining(s, U(mode.unitId)).map((t) => t.id) : [], [s, mode]);
+  // what a sheet starts with: the melee weapon and the profiles that do the most to the picked target (or the first in reach)
+  const best = useMemo((): { weapon?: string; profile: Record<string, number> } => {
+    if (mode?.k === 'shoot' && mode.target) return { profile: bestShootProfiles(s, mode.unitId, mode.target, { mode: mode.smode, useCloseQuarters: mode.useCQ, skipWeapons: mode.skip }) };
+    const t = mode?.k === 'fight' ? mode.target ?? fightTargets[0] : undefined;
+    return mode?.k === 'fight' && t ? bestFightChoice(s, mode.unitId, t) : { profile: {} };
+  }, [s, mode, fightTargets]);
   const explosiveTargets = useMemo(() => {
     if (mode?.k !== 'explosives') return [];
     const u = U(mode.unitId);
@@ -2109,6 +2115,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     badges,
     losLines,
     aims,
+    best,
     noLos,
     quickActions,
     tape,

@@ -546,6 +546,51 @@ export function expectedDamage(s: GameState, pool: Pool, target: UnitState): { a
   return { attacks, hits, wounds, unsaved, models: (unsaved * dmg) / (m.profile.W || 1) };
 }
 
+// ---------- what the screens pre-select (a person may change it) ----------
+
+/** The profile of one weapon that does the most to the target, and how much the whole unit then does. A hazardous
+ *  profile is never pre-selected over a safe one: that risk is the player's to take. */
+function bestProfile(s: GameState, target: UnitState, w: WeaponData, build: (profile: number) => Pool[]) {
+  const rated = w.profiles.map((p, i) => {
+    const pools = build(i);
+    // models slain first, unsaved wounds to tell equals apart; a weapon nobody in reach would use rates below any that is used
+    const value = pools.some((x) => x.weapon === w.name) ? pools.reduce((a, x) => { const e = expectedDamage(s, x, target); return a + e.models + e.unsaved / 1000; }, 0) : -1;
+    return { i, risky: hasAbility(p, 'hazardous'), value };
+  });
+  const safe = rated.filter((r) => !r.risky && r.value > 0);
+  return (safe.length ? safe : rated).reduce((a, b) => (b.value > a.value ? b : a));
+}
+
+const byName = (ws: WeaponData[]) => [...new Map(ws.map((w) => [w.name, w])).values()];
+
+/** Per ranged weapon with several profiles, the one to start with against this target. */
+export function bestShootProfiles(s: GameState, attackerId: string, targetId: string, opt: ShootOptions): Record<string, number> {
+  const T = unitById(s, targetId);
+  const profile: Record<string, number> = {};
+  for (const w of byName(alive(unitById(s, attackerId)).flatMap((m) => m.weapons)).filter((x) => !isMelee(x.profiles[0]) && x.profiles.length > 1)) {
+    profile[w.name] = bestProfile(s, T, w, (i) => buildShootPools(s, attackerId, targetId, { ...opt, profile: { ...profile, [w.name]: i } }).pools).i;
+  }
+  return profile;
+}
+
+/** The melee weapon (for the models that carry a choice) and the profiles to start with against this target. */
+export function bestFightChoice(s: GameState, attackerId: string, targetId: string): { weapon?: string; profile: Record<string, number> } {
+  const T = unitById(s, targetId);
+  const models = alive(unitById(s, attackerId));
+  const main = (m: ModelState) => meleeWeapons(m).filter((w) => !hasAbility(w.profiles[0], 'extra-attacks'));
+  const profile: Record<string, number> = {};
+  const build = (weapon: string | undefined, p: Record<string, number>) => buildFightPools(s, attackerId, targetId, { weapon, profile: p }).pools;
+  let weapon: string | undefined, most = -1;
+  for (const w of byName(models.filter((m) => main(m).length > 1).flatMap(main))) {
+    const r = bestProfile(s, T, w, (i) => build(w.name, { [w.name]: i }));
+    if (r.value > most) { most = r.value; weapon = w.name; }
+  }
+  for (const w of byName(models.flatMap(meleeWeapons)).filter((x) => x.profiles.length > 1)) {
+    profile[w.name] = bestProfile(s, T, w, (i) => build(weapon, { ...profile, [w.name]: i })).i;
+  }
+  return { weapon, profile };
+}
+
 // ---------- running the session ----------
 
 export function startAttack(s: GameState, kind: AttackSession['kind'], attackerId: string, targetId: string, pools: Pool[], opts: { free?: boolean } = {}) {
