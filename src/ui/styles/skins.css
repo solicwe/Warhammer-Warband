@@ -1252,27 +1252,5 @@
 :root[data-skin] .map-done:active { opacity: 0.6; }
 /* a short explanation under a title: one calm grey paragraph, not a run-on line (owner, 19 Dec 2026: "the text runs together") */
 :root[data-skin] .foot-note { margin: 2px 4px 6px; padding: 0; font: 400 14px/1.45 var(--font-ui); letter-spacing: 0; color: var(--text-2); text-wrap: pretty; }
-/* the page's own accent, kept so a rule can derive from it (a custom property cannot be defined from itself: that made it invalid and blanked every accent fill) */
-:root[data-skin] { --accent-0: var(--accent); }
-/* Liquid glass in the game (owner, 19 Dec 2026): a sheet that opens over the board is see-through (a thin tint and a light blur), so the board
-   stays readable behind it. Only the sheets over the board: the game's side column, the trays opened from it. Pages outside the game (setup, Layout,
-   settings, Damage Lab, army builder) keep the solid theme colours. Muted text is one step darker here because the tint is thinner. */
-@media (max-width: 999px) and ((orientation: portrait) or (min-height: 521px)) {
-  :root[data-skin] .game .game-side, :root[data-skin] .game .tray {
-    --text-3: var(--text-2);
-    background: color-mix(in srgb, var(--surface) 64%, transparent) !important;
-    backdrop-filter: blur(5px) saturate(1.4) !important; -webkit-backdrop-filter: blur(5px) saturate(1.4) !important;
-  }
-  /* coloured text and the tool row on glass: the accent is one step stronger so it keeps 4.5:1 over a dark board (measured on the Mission tray) */
-  :root[data-skin] .game .game-side, :root[data-skin] .game .tray { --accent: color-mix(in srgb, var(--accent-0) 70%, #000); }
-  :root[data-skin][data-theme="dark"] .game .game-side, :root[data-skin][data-theme="dark"] .game .tray { --accent: color-mix(in srgb, var(--accent-0) 65%, #fff); }
-  @media (prefers-color-scheme: dark) {
-    :root[data-skin]:not([data-theme="light"]) .game .game-side, :root[data-skin]:not([data-theme="light"]) .game .tray { --accent: color-mix(in srgb, var(--accent-0) 65%, #fff); }
-  }
-  :root[data-skin] .game .game-side .st-row { background: transparent; }
-  :root[data-skin] .game .tray-backdrop { background: rgba(0, 0, 0, 0.08) !important; }
-  :root[data-skin] .game .game-side .strat-card, :root[data-skin] .game .tray .strat-card { background: color-mix(in srgb, var(--surface-2) 58%, transparent); }
-  :root[data-skin] .game .game-side .form-list, :root[data-skin] .game .game-side .opt-card { background: color-mix(in srgb, var(--surface-2) 58%, transparent); }
-}
 /* the models left on a unit pill are never cut ("5/5" showed as "5.."): only the name gives way */
 :root[data-skin] .unit-strip .unit-pill-main > .muted { flex: none; }

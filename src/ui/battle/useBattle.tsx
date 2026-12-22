@@ -710,6 +710,17 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     : [];
   const picked = ritMap ? ritMap.picked : mode?.k === 'shoot' || mode?.k === 'fight' || mode?.k === 'explosives' ? (mode.target ? [mode.target] : []) : mode?.k === 'charge' ? mode.targets : stratMarks;
 
+  // an arrow from the unit that shoots, charges, fights, casts or uses a stratagem to each enemy it picked
+  const aims = ((): [string, string][] => {
+    const cast = s.players[s.active].rituals?.pending;
+    const who = stratPlayer ?? actor;
+    const from = s.attack ? s.attack.attackerId : cast ? cast.unitId : ritMap ? ritMap.c?.unit.id
+      : mode && 'unitId' in mode ? mode.unitId : stratMarks.find((id) => U(id).owner === who) ?? stratUnit;
+    if (!from) return [];
+    const to = s.attack ? [s.attack.targetId] : cast ? [cast.targetId] : picked;
+    return [...new Set(to)].filter((id) => U(id).owner !== U(from).owner).map((id) => [from, id]);
+  })();
+
   const onTapUnit = (unitId: string, modelId?: string) => {
     // tap on a model / unit: select on battlefield (full datasheet is opened via the > arrow button)
     const now = performance.now(), tp = taps.current;
@@ -2097,6 +2108,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     armyChips,
     badges,
     losLines,
+    aims,
     noLos,
     quickActions,
     tape,

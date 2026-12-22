@@ -68,6 +68,8 @@ export interface BoardProps {
   /** Ork units riled up (WAAAGH! …): green flames on their models */
   riled?: string[];
   losLines?: { a: Pt; b: Pt; cover: boolean }[];
+  /** [attacking or casting unit, the enemy it picked]: an arrow from one to the other */
+  aims?: [string, string][];
   onTapUnit?: (unitId: string, modelId: string) => void;
   measure?: { a?: Pt; b?: Pt; label?: string; los?: boolean; why?: string };
   /** what the viewer's secondary mission cards want on the table (drawn in gold) */
@@ -299,6 +301,9 @@ interface ModelTokenProps {
   bad: boolean;
   col: string;
   uTheme: { primary: string; secondary: string; glow: string };
+  /** colour of the side that is picking (its rings and arrow match), and of the side whose arrow is on this unit */
+  pickCol: string;
+  aim?: string;
   acting: boolean;
   unitInFlow: boolean;
   unitInShadow: boolean;
@@ -345,6 +350,8 @@ const ModelToken = memo(function ModelToken({
   bad,
   col,
   uTheme,
+  pickCol,
+  aim,
   acting,
   unitInFlow,
   unitInShadow,
@@ -380,28 +387,28 @@ const ModelToken = memo(function ModelToken({
     >
       {/* the tap area: at least about 24 px across on a phone (WCAG 2.2 target size), about 1.15 in of table radius; a model being dragged keeps the tight one so its neighbours stay grabbable */}
       <BaseShape m={m} p={p} grow={isDraft ? Math.max(0, 0.35 - m.r) + 0.35 : Math.max(0.55, 1.15 - pr)} fill="transparent" />
-      {acting && <BaseShape m={m} p={p} grow={0.35} fill="none" stroke={col} strokeWidth={0.22} opacity={0.75} className="fx-glow" pointerEvents="none" />}
+      {acting && <BaseShape m={m} p={p} grow={0.3} fill="none" stroke={col} strokeWidth={0.12} opacity={0.75} className="fx-glow" pointerEvents="none" />}
       {(isSel || isPicked) && !isDraft && (
         <>
-          <BaseShape m={m} p={p} grow={0.44} fill="none" stroke={uTheme.glow} strokeWidth={0.24} opacity={0.85} className="faction-aura-glow" pointerEvents="none" />
-          <BaseShape m={m} p={p} grow={0.26} fill="none" stroke={isSel ? uTheme.primary : uTheme.secondary} strokeWidth={0.16} className="sel-ring" pointerEvents="none" />
+          <BaseShape m={m} p={p} grow={0.32} fill="none" stroke={aim ?? uTheme.glow} strokeWidth={0.1} opacity={0.6} className="faction-aura-glow" pointerEvents="none" />
+          <BaseShape m={m} p={p} grow={0.26} fill="none" stroke={aim ?? (isSel ? uTheme.primary : uTheme.secondary)} strokeWidth={0.09} className="sel-ring" pointerEvents="none" />
         </>
       )}
       {isNoLos && !isDraft && (
-        <BaseShape m={m} p={p} grow={0.24} fill="none" stroke="#ef4444" strokeWidth={0.14} strokeDasharray="0.22 0.14" opacity={0.9} pointerEvents="none" />
+        <BaseShape m={m} p={p} grow={0.24} fill="none" stroke="#ef4444" strokeWidth={0.09} strokeDasharray="0.22 0.14" opacity={0.9} pointerEvents="none" />
       )}
       {isModelHidden && !isSel && !isPicked && !isDraft && (
         <BaseShape m={m} p={p} grow={0.24} fill="none" stroke="#94a3b8" strokeWidth={0.12} strokeDasharray="0.28 0.16" opacity={0.85} pointerEvents="none" />
       )}
       {isMovable && !isSel && !isDraft && !isPicked && (
         <>
-          {/* a dark underlay: the blue ring alone was under 3:1 on light terrain (24% of its length) */}
-          <BaseShape m={m} p={p} grow={0.24} fill="none" stroke="#0b1220" strokeWidth={0.3} opacity={0.6} pointerEvents="none" />
-          <BaseShape m={m} p={p} grow={0.24} fill="none" stroke="#38bdf8" strokeWidth={0.13} strokeDasharray="0.32 0.18" className="movable-ring" pointerEvents="none" />
+          {/* a dark underlay: the thin coloured ring alone is under 3:1 on light terrain */}
+          <BaseShape m={m} p={p} grow={0.24} fill="none" stroke="#0b1220" strokeWidth={0.17} opacity={0.6} pointerEvents="none" />
+          <BaseShape m={m} p={p} grow={0.24} fill="none" stroke={uTheme.secondary} strokeWidth={0.08} strokeDasharray="0.32 0.18" className="movable-ring" pointerEvents="none" />
         </>
       )}
-      {isTarget && !isPicked && !isSel && <BaseShape m={m} p={p} grow={0.28} fill="none" stroke="#fde68a" strokeWidth={0.1} strokeDasharray="0.3 0.2" pointerEvents="none" />}
-      {isSolo && <BaseShape m={m} p={p} grow={0.3} fill="none" stroke="#fff" strokeWidth={0.12} strokeDasharray="0.25 0.15" pointerEvents="none" />}
+      {isTarget && !isPicked && !isSel && <BaseShape m={m} p={p} grow={0.28} fill="none" stroke={pickCol} strokeWidth={0.07} strokeDasharray="0.3 0.2" pointerEvents="none" />}
+      {isSolo && <BaseShape m={m} p={p} grow={0.3} fill="none" stroke="#fff" strokeWidth={0.08} strokeDasharray="0.25 0.15" pointerEvents="none" />}
       {unitInFlow && <BaseShape m={m} p={p} grow={0.34} fill="none" stroke="#22d3ee" strokeWidth={0.16} strokeDasharray="0.45 0.22" opacity={0.9} className="flow-magic-aura" pointerEvents="none" />}
       {unitInShadow && <BaseShape m={m} p={p} grow={0.34} fill="none" stroke="#c084fc" strokeWidth={0.16} strokeDasharray="0.45 0.22" opacity={0.9} className="shadow-chaos-aura" pointerEvents="none" />}
       {hasStealth && <BaseShape m={m} p={p} grow={0.3} fill="none" stroke="#38bdf8" strokeWidth={0.14} strokeDasharray="0.22 0.14" opacity={0.88} className="stealth-aura" pointerEvents="none" />}
@@ -419,8 +426,8 @@ const ModelToken = memo(function ModelToken({
         m={m} p={p}
         fill={bad ? '#7f1d1d' : '#ffffff'}
         fillOpacity={1}
-        stroke={bad ? '#fca5a5' : isSel || isDraft ? uTheme.primary : isPicked ? uTheme.secondary : isTarget ? '#fde68a' : col}
-        strokeWidth={isSel || isDraft || isTarget || isPicked || bad ? 0.16 : 0.12}
+        stroke={bad ? '#fca5a5' : isSel || isDraft ? uTheme.primary : isPicked ? aim ?? uTheme.secondary : isTarget ? pickCol : col}
+        strokeWidth={isSel || isDraft || isTarget || isPicked || bad ? 0.12 : 0.1}
         strokeDasharray={u.battleShocked ? '0.25 0.15' : undefined}
       />
       {getModelPortrait(m)
@@ -512,6 +519,8 @@ const ModelToken = memo(function ModelToken({
     prev.isUntargetable === next.isUntargetable &&
     prev.isModelHidden === next.isModelHidden &&
     prev.acting === next.acting &&
+    prev.aim === next.aim &&
+    prev.pickCol === next.pickCol &&
     prev.unitInFlow === next.unitInFlow &&
     prev.unitInShadow === next.unitInShadow &&
     prev.hasStealth === next.hasStealth &&
@@ -682,6 +691,12 @@ function BoardImpl(props: BoardProps) {
   const W = small ? s.table!.width : Math.max(RULES.battlefield.width, s.table?.width ?? RULES.battlefield.width);
   const H = small ? s.table!.height : Math.max(RULES.battlefield.height, s.table?.height ?? RULES.battlefield.height);
   const quarterGuide = needsTableQuarterGuide(s, props.viewer);
+  // rings on what may be picked, and on what has been, take the colour of the side doing the picking (the same as its line)
+  const pickCol = getPlayerFactionTheme(s, props.viewer).secondary;
+  const aimedBy = new Map((props.aims ?? []).map(([from, to]) => {
+    const a = s.units.find((u) => u.id === from);
+    return [to, a ? getPlayerFactionTheme(s, a.owner).secondary : pickCol];
+  }));
   // local draft position for dragging to eliminate global re-renders
   const [localDraft, setLocalDraft] = useState<Paths | null>(null);
   // models picked for single-model adjustment (tap a model of the moving unit); otherwise a drag moves the whole unit
@@ -1929,6 +1944,32 @@ function BoardImpl(props: BoardProps) {
       {props.losLines?.map((l, i) => (
         <line key={`los${i}`} x1={l.a.x} y1={l.a.y} x2={l.b.x} y2={l.b.y} stroke={l.cover ? '#fbbf24' : '#86efac'} strokeWidth={0.07} strokeDasharray="0.3 0.2" opacity={0.85} pointerEvents="none" />
       ))}
+      {props.aims?.map(([from, to]) => {
+        const a = units.find((u) => u.id === from), b = units.find((u) => u.id === to);
+        const am = a ? alive(a) : [], bm = b ? alive(b) : [];
+        if (!a || !b || !am.length || !bm.length) return null;
+        const pa = am.map((m) => posOf(a, m.id, m));
+        const c = { x: pa.reduce((q, p) => q + p.x, 0) / pa.length, y: pa.reduce((q, p) => q + p.y, 0) / pa.length };
+        // the lock sits on the target's nearest model
+        const t = bm.map((m) => ({ ...posOf(b, m.id, m), r: m.r })).reduce((x, y) => (Math.hypot(x.x - c.x, x.y - c.y) <= Math.hypot(y.x - c.x, y.y - c.y) ? x : y));
+        const d = Math.hypot(t.x - c.x, t.y - c.y), R = t.r + 0.22;
+        if (d < R + 0.3) return null;
+        const theme = getPlayerFactionTheme(s, a.owner);
+        const beam = { x1: c.x, y1: c.y, x2: t.x - ((t.x - c.x) / d) * R, y2: t.y - ((t.y - c.y) / d) * R, strokeLinecap: 'round' as const };
+        // a ring and four ticks
+        const lock = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, y]) => `M ${t.x + x * (R - 0.18)} ${t.y + y * (R - 0.18)} L ${t.x + x * (R + 0.3)} ${t.y + y * (R + 0.3)}`).join(' ')
+          + ` M ${t.x + R} ${t.y} A ${R} ${R} 0 1 0 ${t.x - R} ${t.y} A ${R} ${R} 0 1 0 ${t.x + R} ${t.y}`;
+        return (
+          <g key={`aim${from}${to}`} className="aim-line" pointerEvents="none" fill="none">
+            <line {...beam} stroke="#0b1220" strokeWidth={0.26} />
+            <line {...beam} stroke={theme.primary} strokeWidth={0.18} />
+            <line {...beam} stroke={theme.secondary} strokeWidth={0.06} />
+            <circle cx={c.x} cy={c.y} r={0.2} fill={theme.primary} stroke="#0b1220" strokeWidth={0.08} />
+            <path d={lock} stroke="#0b1220" strokeWidth={0.24} />
+            <path d={lock} stroke={theme.secondary} strokeWidth={0.1} />
+          </g>
+        );
+      })}
       {/* engagement range of enemies while moving */}
       {engagementRings.map(({ id, m }) => (
         <BaseShape key={`e${id}`} m={m} p={m} grow={RULES.engagementRange} fill="rgba(239,68,68,0.08)" stroke="rgba(239,68,68,0.55)" strokeWidth={0.06} strokeDasharray="0.3 0.15" />
@@ -2029,6 +2070,8 @@ function BoardImpl(props: BoardProps) {
                   bad={bad ?? false}
                   col={col}
                   uTheme={uTheme}
+                  pickCol={pickCol}
+                  aim={aimedBy.get(u.id)}
                   acting={acting.has(u.id)}
                   unitInFlow={unitInFlow}
                   unitInShadow={unitInShadow}
@@ -2047,14 +2090,13 @@ function BoardImpl(props: BoardProps) {
               );
             })}
             {spotted && pts.length > 0 && (() => {
-              // a ring round the whole unit in its player's colour: a soft disc, a solid line and a faint halo, so it reads on any terrain
+              // a ring round the whole unit in its player's colour: a thin solid line with a dark edge (owner: not thick, not faded)
               const cy0 = pts.reduce((a, q) => a + q.y, 0) / pts.length;
               const R = Math.min(14, Math.max(...pts.map((q, i) => Math.hypot(q.x - cx, q.y - cy0) + ms[i].r)) + 0.7);
               return (
                 <g pointerEvents="none" className="spot-ring">
-                  <circle cx={cx} cy={cy0} r={R + 0.3} fill="none" stroke={col} strokeWidth={0.7} opacity={0.22} />
-                  <circle cx={cx} cy={cy0} r={R} fill={col} fillOpacity={0.14} stroke="#0b1220" strokeWidth={0.34} opacity={0.55} />
-                  <circle cx={cx} cy={cy0} r={R} fill="none" stroke={col} strokeWidth={0.2} />
+                  <circle cx={cx} cy={cy0} r={R} fill="none" stroke="#0b1220" strokeWidth={0.18} />
+                  <circle cx={cx} cy={cy0} r={R} fill="none" stroke={col} strokeWidth={0.1} />
                 </g>
               );
             })()}

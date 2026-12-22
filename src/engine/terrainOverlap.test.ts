@@ -24,6 +24,12 @@ describe('terrain plates do not overlap', () => {
 
 // a thin strip left on a plate beside its neighbour looks like a piece sticking out (owner, take-and-hold-vs-purge-the-foe-2)
 describe('plates carry no thin tab', () => {
+  it('a hair-thin tail at a corner is cut off', () => {
+    const poly = [{ x: 0, y: 4 }, { x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4.1, y: -3.8 }, { x: 4.1, y: -0.3 }, { x: 8, y: -0.3 }, { x: 8, y: 4 }];
+    const terrain = [{ poly, walls: [] }] as unknown as Parameters<typeof trimTabs>[0];
+    trimTabs(terrain, 1);
+    expect(terrain[0].poly.some((p) => p.y < -1)).toBe(false);
+  });
   it('trimming a built layout changes no outline', () => {
     const changed: string[] = [];
     for (const L of LAYOUTS) {

@@ -97,6 +97,9 @@
   opacity: 0.9;
 }
 .goal-ring { opacity: 0.9; }
+/* the line to the picked enemy */
+.aim-line { animation: aim-in 0.25s ease-out backwards; }
+@keyframes aim-in { from { opacity: 0; } }
 .sec-slot { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; max-width: 100%; box-sizing: border-box; overflow-x: hidden; }
 .sec-slot .sec-card { align-self: center; }
 .sec-slot .unit-pill { white-space: normal; text-align: left; word-break: break-word; height: auto; min-height: 28px; line-height: 1.25; max-width: 100%; box-sizing: border-box; }

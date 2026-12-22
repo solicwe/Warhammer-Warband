@@ -461,8 +461,9 @@ export function trimTabs(terrain: TerrainPiece[], k: number) {
     for (let i = 0; t.poly.length > 3 && i < t.poly.length; i++) {
       const n = t.poly.length, v = t.poly[i], a = t.poly[(i + n - 1) % n], b = t.poly[(i + 1) % n];
       const u = { x: a.x - v.x, y: a.y - v.y }, w = { x: b.x - v.x, y: b.y - v.y }, l = Math.hypot(u.x, u.y) * Math.hypot(w.x, w.y);
-      // (a long sharp corner is a real one: the tips of the two centre halves)
-      if ((l && (u.x * w.x + u.y * w.y) / l < 0.94) || Math.min(dist(v, a), dist(v, b)) > 1.6 * k) continue;
+      // (a long sharp corner is a real one, the tips of the two centre halves, unless its two sides nearly coincide: a hair-thin tail)
+      const [near, far] = dist(v, a) < dist(v, b) ? [a, b] : [b, a];
+      if ((l && (u.x * w.x + u.y * w.y) / l < 0.94) || (dist(v, near) > 1.6 * k && pointSegDist(near, { a: v, b: far }) >= 0.35 * k)) continue;
       t.poly = t.poly.filter((_, j) => j !== i);
       i = -1;
     }

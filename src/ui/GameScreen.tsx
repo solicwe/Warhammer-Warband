@@ -127,6 +127,7 @@ export function GameScreen(props: GameScreenProps) {
     riled,
     badges,
     losLines,
+    aims,
     noLos,
     quickActions,
     tape,
@@ -256,6 +257,7 @@ export function GameScreen(props: GameScreenProps) {
             riled={riled}
             goals={goals}
             losLines={losLines}
+            aims={aims}
             noLos={noLos}
             quickActions={quickActions}
             onTapUnit={onTapUnit}

@@ -167,6 +167,7 @@ Made in conversation, so they are not all visible in the code. A change that wou
 - **Commits are the owner's** (owner, 19 Dec 2026): author and committer are the owner, no Co-Authored-By or
   Claude-Session lines (CLAUDE.md gives the command). The whole history was rewritten that day to match; the
   `.claude` folder, CLAUDE.md and AI_GUIDE.md stay, so AI sessions keep working here.
+- **Game sheets are solid** (owner, 22 Dec 2026, replacing the see-through glass of 19 Dec); board highlight rings are thin, and a picked enemy gets a solid line and a lock in the army's colours.
 - No emoji anywhere; replies in Thai.
 
 When the owner makes a new decision of this kind, add it here in the same change.
