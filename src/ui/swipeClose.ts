@@ -1,7 +1,7 @@
 // A sheet that shows a grab bar closes when it is dragged down from the bar, and every sheet closes on a tap outside it
-// (their backdrops already do). One listener for all of them: a sheet that has its own swipe zone is left alone.
+// (their backdrops already do). One listener for all of them.
 const SHEETS: [sheet: string, backdrop: string][] = [
-  ['.tray:not(.has-swipe-handle):not(.dice-tray):not(.combat-modal)', '.tray-backdrop'],
+  ['.tray', '.tray-backdrop'],
   ['.ab-pop.ab-pop-sheet', '.ab-pop-backdrop'],
   ['.tt2-sheet', '.tt2-sheet-back'],
 ];

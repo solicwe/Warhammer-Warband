@@ -473,19 +473,25 @@ const targetKwOk = (s: GameState, kws: string[], u: UnitState) => kws.every((k) 
 const limitUsed = (s: GameState, p: PlayerId, st: StratagemData, rule: StratRule) =>
   rule.limit && s.players[p].stratLimits?.[st.id] !== undefined && (rule.limit === 'battle' || s.players[p].stratLimits![st.id] === s.round);
 
+/** Why nobody can use it at this point of the battle: the phase, the turn, or a limit already reached. */
+function timingBlock(s: GameState, p: PlayerId, st: StratagemData, plan: StratagemPlan, rule: StratRule, react?: boolean): string | null {
+  if (s.phase === 'deploy' || s.phase === 'scouts' || s.phase === 'gameover') return 'The battle has not started';
+  if (rule.code) return 'Used by itself when its moment comes';
+  if (!react) {
+    if (plan.turn === 'your' && s.active !== p) return 'Your turn only';
+    if (plan.turn === 'opponent' && s.active === p) return "Opponent's turn only";
+    if (plan.phases !== 'any' && plan.phases.length && !plan.phases.includes(s.phase)) return `${plan.phases.join(' / ')} phase only`;
+  }
+  return limitUsed(s, p, st, rule) ? (rule.limit === 'battle' ? 'Once per battle' : 'Once per battle round') : null;
+}
+
 /** Why the stratagem cannot be used right now (timing / CP / once per phase / target), or null.
  *  `react`: offered by the game at its moment (the timing is already right). */
 export function stratagemBlock(s: GameState, p: PlayerId, st: StratagemData, unit?: UnitState, opt: { react?: boolean; ctx?: ReactCtx } = {}): string | null {
   const plan = planStratagem(st);
   const rule = stratRuleFor(s, p, st);
-  if (s.phase === 'deploy' || s.phase === 'scouts' || s.phase === 'gameover') return 'The battle has not started';
-  if (rule.code) return 'Used by itself when its moment comes';
-  if (!opt.react) {
-    if (plan.turn === 'your' && s.active !== p) return 'Your turn only';
-    if (plan.turn === 'opponent' && s.active === p) return "Opponent's turn only";
-    if (plan.phases !== 'any' && plan.phases.length && !plan.phases.includes(s.phase)) return `${plan.phases.join(' / ')} phase only`;
-  }
-  if (limitUsed(s, p, st, rule)) return rule.limit === 'battle' ? 'Once per battle' : 'Once per battle round';
+  const late = timingBlock(s, p, st, plan, rule, opt.react);
+  if (late) return late;
   if (plan.target === 'own' && !unit) return 'Select a target unit first';
   if (unit && plan.target === 'own' && unit.owner !== p) return 'Must be one of your units';
   if (unit && plan.target === 'own' && unit.owner === p && !(rule.targetKw ? targetKwOk(s, rule.targetKw, unit) : stratTargetOk(st, unit))) return "This unit does not match the Stratagem's TARGET";
@@ -737,6 +743,8 @@ function runSpecial(s: GameState, p: PlayerId, sp: Special, label: string, u: Un
 // ('targeted' is not here: the attack stays open until the defending player answers, see handleReact)
 const SYNC_ONLY = new Set<ReactOn>(['deadlyDemise', 'deadlyDemiseSix', 'enemyFallBack', 'enemyDeadlyDemise', 'surgeStart']);
 
+const AT_TARGETS = /after an enemy unit has selected (?:i?ts|their) targets|when an enemy unit targets a friendly/i;
+
 export interface ReactOffer { st: StratagemData; rule: StratRule; units: UnitState[] }
 
 /** False when every effect of the card is for the other kind of attack (Stealth, shoot on death: ranged; fight on death: melee). */
@@ -756,7 +764,8 @@ export function reactionOffers(s: GameState, p: PlayerId, on: ReactOn, ctx: Reac
   for (const d of s.players[p].detachments) for (const st of d.stratagems) {
     const rule = stratRule(st, s.players[p].factionId, d.name);
     // a card whose WHEN is "just after an enemy unit has selected its targets" is asked at that moment too (in its own phase)
-    const asked = on === 'targeted' && !rule.react && /after an enemy unit has selected (its|their) targets/i.test(st.text ?? '')
+    const asked = on === 'targeted' && !rule.react && AT_TARGETS.test(st.text ?? '')
+      && !(s.phase === 'shooting' && s.active === p && /opponent[’']s Shooting phase/i.test(st.text ?? '')) // shot back at in your own
       && (() => { const ph = planStratagem(st).phases; return ph === 'any' || !ph.length || ph.includes(s.phase); })();
     if (rule.react !== on && !asked) continue;
     // a card that only helps against ranged attacks (Stealth) or only against melee (fight on death) is not asked for the other kind
@@ -837,7 +846,6 @@ function handleReact(s: GameState, p: PlayerId, on: ReactOn, ctx: ReactCtx): boo
   const bot = playsItself(s, p);
   const autos = s.players[p].autoStrats ?? [];
   for (const o of offers) {
-    (globalThis as unknown as { __offer?: (id: string) => void }).__offer?.(o.st.id); // DEBUG-OFFER
     const isAuto = !bot && autos.includes(o.st.id);
     if (!bot && !isAuto) continue;
     if (!o.rule.react) continue; // asked only of a player; the bot weighs these itself (botStrats)
@@ -855,7 +863,7 @@ function handleReact(s: GameState, p: PlayerId, on: ReactOn, ctx: ReactCtx): boo
     (s.reactQueue ??= []).push({ player: p, on, ctx, turn: s.turn, phase: s.phase });
     return false;
   }
-  s.window = { kind: 'stratReaction', player: p, on, ctx, offers: left.map((o) => ({ stratId: o.st.id, units: o.units.map((u) => u.id) })), label: REACT_LABEL[on] ?? on };
+  s.window = { kind: 'stratReaction', player: p, on, ctx, offers: left.map((o) => ({ stratId: o.st.id, units: o.units.map((u) => u.id) })), label: REACT_LABEL[on] };
   return true;
 }
 
@@ -889,11 +897,15 @@ export function unleashWrath(s: GameState, arrived: UnitState) {
   }
 }
 
-export const REACT_LABEL: Partial<Record<ReactOn, string>> = {
-  enemyChargeMoveEnd: 'an enemy unit just made a Charge move', enemyChargePhaseStart: "start of your opponent's Charge phase", enemyCommandStart: "your opponent's Command phase", anyPhaseEnd: 'end of the phase', actionStart: 'your unit just started an action', enemyWarlordDestroyed: "your opponent's Warlord was just destroyed", enemyShockFailed: 'an enemy unit just failed a Battle-shock test',
-  enemyMoved: 'an enemy unit just ended a move', enemyArrived: 'an enemy unit was just set up from Reserves', enemyShot: 'an enemy unit has just shot', enemyChargeDeclared: 'an enemy unit just declared a charge', enemyChargePhaseEnd: "end of your opponent's Charge phase",
-  fightPhaseEnd: 'end of the Fight phase', chargeMoveEnd: 'your unit just made a Charge move', ownAttacked: 'your unit has just attacked', targeted: 'an enemy unit just selected your unit as its target', surgeStart: 'your unit is about to make a surge move', ownDestroyed: 'your unit was destroyed',
-  modelDestroyed: 'your model was destroyed', oathDestroyed: 'the Oath of Moment target was destroyed', ownKilled: 'your unit just destroyed an enemy unit',
+/** The moment a stratagem is asked at, as the prompt and the list say it. */
+export const REACT_LABEL: Record<ReactOn, string> = {
+  targeted: 'An enemy unit selects your unit as its target', enemyShot: 'An enemy unit has just shot', enemyMoved: 'An enemy unit just ended a move', enemyArrived: 'An enemy unit just arrived from Reserves',
+  enemyFallBack: 'An enemy unit Falls Back', enemyChargePhaseStart: "Start of your opponent's Charge phase", enemyChargeDeclared: 'An enemy unit just declared a charge', enemyChargeMoveEnd: 'An enemy unit just made a Charge move',
+  enemyChargePhaseEnd: "End of your opponent's Charge phase", enemyCommandStart: "Your opponent's Command phase", enemyShockFailed: 'An enemy unit just failed a Battle-shock test', enemyWarlordDestroyed: "Your opponent's Warlord was just destroyed",
+  enemyDeadlyDemise: 'An enemy model explodes', oathDestroyed: 'The Oath of Moment target was destroyed',
+  commandStart: 'Start of your Command phase', actionStart: 'Your unit just started an action', shootingPhaseEnd: 'End of the Shooting phase', chargeMoveEnd: 'Your unit just made a Charge move', surgeStart: 'Your unit is about to make a surge move',
+  fightStart: 'Start of the Fight phase', fightPhaseEnd: 'End of the Fight phase', anyPhaseEnd: 'End of the phase', ownAttacked: 'Your unit has just attacked', ownKilled: 'Your unit just destroyed an enemy unit',
+  ownDestroyed: 'Your unit was destroyed', modelDestroyed: 'Your model was destroyed', deadlyDemise: 'Your model rolls for Deadly Demise', deadlyDemiseSix: 'Your model explodes',
 };
 
 setReactHook(handleReact);
@@ -967,9 +979,25 @@ export function answerReaction(s: GameState, stratId: string | null, unitId?: st
 }
 
 /** Stratagems of a player's detachments that could be used now, with the reason when not. */
+/**
+ * Every stratagem of the player's detachments: the units that can use it this moment, or `why` nobody can.
+ * `asks`: the game asks at its moment, so it is never pressed; `auto`: that moment cannot wait, it is used only when "Always" is on.
+ */
 export function stratagemsNow(s: GameState, p: PlayerId) {
-  return s.players[p].detachments.flatMap((d) => d.stratagems.map((st) => ({ st, plan: planStratagem(st), detachment: d.name, rule: stratRule(st, s.players[p].factionId, d.name) })));
+  return s.players[p].detachments.flatMap((d) => d.stratagems.map((st) => {
+    const rule = stratRule(st, s.players[p].factionId, d.name), plan = planStratagem(st);
+    const own = plan.target === 'own', foe = plan.target === 'enemy' && !rule.enemy;
+    const asks = !!rule.react || !!rule.code || AT_TARGETS.test(st.text ?? '');
+    const late = timingBlock(s, p, st, plan, rule);
+    const pool = asks || late ? [] : own ? stratCandidates(s, p, st) : foe ? boardUnits(s, other(p)) : [];
+    const blocks = pool.map((u) => stratagemBlock(s, p, st, u));
+    const units = pool.filter((_, i) => !blocks[i]);
+    const why = late ?? (asks ? null : !own && !foe ? stratagemBlock(s, p, st)
+      : units.length ? null : (blocks.find((b) => b && !b.endsWith('TARGET')) ?? 'None of your units fits it').replace(/^This unit does not qualify \((.*)\)$/, 'Your unit $1'));
+    return { st, rule, detachment: d.name, units, why, asks, auto: !!rule.react && SYNC_ONLY.has(rule.react), moment: rule.react && REACT_LABEL[rule.react] };
+  }));
 }
+export type StratNow = ReturnType<typeof stratagemsNow>[number];
 
 /** Punchy quick-summary of a Stratagem for UI menus (displayed in bold Amber) */
 export function stratagemShortSummary(st: StratagemData, rule?: StratRule): string {

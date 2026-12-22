@@ -1,0 +1,33 @@
+// What the Shooting and Fight sheets share: the enemies in reach as tiles, the outcome in one line, the weapons behind it.
+import type { ReactNode } from 'react';
+import { expectedDamage } from '../../../engine/attack';
+import { alive, unitById } from '../../../engine/state';
+import type { Pool, UnitState } from '../../../engine/types';
+import type { Battle } from '../useBattle';
+import { Ask } from './parts';
+
+export const slainText = (n: number) => (n < 0.95 ? n.toFixed(1) : String(Math.round(n)));
+
+/** The enemies in reach, most in danger first, each with the models it would lose on average. */
+export function targetStrip(g: Battle, ids: string[], picked: string[], tag?: (u: UnitState) => string) {
+  const { s, odds, unitTile, onTapUnit } = g;
+  if (!ids.length) return null;
+  const by = [...ids].sort((a, b) => (odds[b] ?? 0) - (odds[a] ?? 0));
+  return (
+    <div className="unit-strip" role="group" aria-label="Enemy units in reach">
+      {by.map((id) => { const t = unitById(s, id); return unitTile(t, () => onTapUnit(id), tag ? tag(t) : `${slainText(odds[id] ?? 0)} of ${alive(t).length} slain`, picked.includes(id)); })}
+    </div>
+  );
+}
+
+/** "About 3 of 10 slain" and the weapons in a line; a tap opens every weapon, its profiles and what changes the rolls. */
+export function outcome(g: Battle, T: UnitState, pools: Pool[], details: ReactNode) {
+  const ex = pools.map((x) => expectedDamage(g.s, x, T));
+  const n = alive(T).length, slain = Math.min(n, ex.reduce((a, x) => a + x.models, 0));
+  const names = [...new Map(pools.map((p) => [p.weapon, pools.filter((x) => x.weapon === p.weapon).reduce((a, x) => a + x.models, 0)]))];
+  return (
+    <Ask title={<span className="num">{pools.length ? `About ${slainText(slain)} of ${n} slain, ${Math.round((slain / n) * 100)}%` : 'Nothing can hit it'}</span>} now={names.map(([w, k]) => (k > 1 ? `${k} ${w}` : w)).join(', ') || 'Pick another enemy or another weapon'}>
+      {details}
+    </Ask>
+  );
+}

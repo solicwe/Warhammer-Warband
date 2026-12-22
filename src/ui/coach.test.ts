@@ -11,20 +11,22 @@ const game = () => {
   s.bots = [1];
   return s;
 };
-const view = (over: Partial<CoachView>): CoachView => ({ s: game(), me: 0, botActing: false, mode: null, selFresh: false, selCanShoot: false, selCanCharge: false, ...over });
+const view = (over: Partial<CoachView>): CoachView => ({ s: game(), me: 0, botActing: false, mode: null, drafted: false, ...over });
 
 describe('coach tips', () => {
   it('deployment, movement and shooting each point at their control', () => {
     const s = game();
     s.deployTurn = 0;
-    expect(tipsNow(view({ s }))[0].id).toBe('deploy');
+    expect(tipsNow(view({ s })).length).toBe(0); // Reserves are being chosen: nothing in hand yet
+    expect(tipsNow(view({ s, mode: { k: 'place' } }))[0].id).toBe('deploy');
+    expect(tipsNow(view({ s, mode: { k: 'place' }, drafted: true }))[0].id).toBe('deploy-place');
     s.phase = 'movement'; s.active = 0; s.round = 1;
     expect(tipsNow(view({ s }))[0].id).toBe('move');
-    expect(tipsNow(view({ s, selFresh: true }))[0].id).toBe('move-kind');
     expect(tipsNow(view({ s, mode: { k: 'move' } }))[0].id).toBe('move-drag');
     s.phase = 'shooting';
-    expect(tipsNow(view({ s, selFresh: true, selCanShoot: true }))[0].id).toBe('shoot-pick');
+    expect(tipsNow(view({ s }))[0].id).toBe('shoot');
     expect(tipsNow(view({ s, mode: { k: 'shoot', target: null } }))[0].id).toBe('shoot-target');
+    expect(tipsNow(view({ s, mode: { k: 'shoot', target: 'p1-a1' } }))[0].id).toBe('shoot-fire');
   });
   it('the bot\'s turn gets its tip; the enemy\'s phases get none; game over gets none', () => {
     const s = game();

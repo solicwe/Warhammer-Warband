@@ -1139,6 +1139,25 @@ export function setPrecisionTarget(s: GameState, modelId: string) {
   if (p) p.precisionTarget = modelId;
 }
 
+/** What a model needs on a saving throw against this pool: its armour, the AP, its invulnerable save, and the lowest die that saves. */
+function saveOf(s: GameState, at: AttackSession, p: Pool, m: ModelState, crit?: boolean) {
+  const T = unitById(s, at.targetId), A = unitById(s, at.attackerId);
+  const psychic = !!p.psychic || hasAbility(p.profile, 'psychic');
+  const md = modelDefence(s, T, m, at.kind === 'fight' ? 'melee' : 'ranged', psychic, A);
+  const sv = m.profile.Sv - (T.buffs.some((b) => b.kind === 'save+1') ? 1 : 0) - (md.saveBonusD1 && p.damage.trim() === '1' ? md.saveBonusD1 : 0) - (md.save ?? 0);
+  const inv = effectiveInSv(s, T, m, at.kind !== 'fight', psychic, A);
+  const ap = crit && p.critWoundApSet ? Math.min(p.ap, -p.critWoundApSet) : p.ap - (crit && p.critWoundAp ? p.critWoundAp : 0);
+  return { md, sv, inv, ap, need: Math.max(2, Math.min(inv ?? 99, Math.max(RULES.modifierCaps.bestSave, sv) - ap)) };
+}
+
+/** The lowest die that succeeds: to hit, to wound, and to save (one number per kind of save in the target; over 6 = no save). */
+export const needToHit = (p: Pool) => [2, 3, 4, 5, 6].find((v) => evalHit(p, v) !== 'miss') ?? 6;
+export const needToWound = (p: Pool) => [2, 3, 4, 5].find((v) => evalWound(p, v) !== 'fail') ?? 6;
+export const needToSave = (s: GameState): number[] => {
+  const at = s.attack!, p = at.pools[at.idx];
+  return [...new Set(alive(unitById(s, at.targetId)).map((m) => saveOf(s, at, p, m).need))].sort((a, b) => a - b);
+};
+
 export function applyDamage(s: GameState) {
   const at = s.attack!;
   const p = at.pools[at.idx];
@@ -1169,28 +1188,21 @@ export function applyDamage(s: GameState) {
     const m = pickModel(g, T, s.objectives)!;
     const kind = at.kind === 'fight' ? 'melee' : 'ranged';
     const psychic = !!p.psychic || hasAbility(p.profile, 'psychic');
-    const md = modelDefence(s, T, m, kind, psychic, A);
+    const { md, sv, inv, ap: effAp, need } = saveOf(s, at, p, m, d.crit);
     if (kind === 'melee') (at.allocated ??= {})[m.id] = (at.allocated[m.id] ?? 0) + 1;
-    const sv = m.profile.Sv - (T.buffs.some((b) => b.kind === 'save+1') ? 1 : 0) - (md.saveBonusD1 && p.damage.trim() === '1' ? md.saveBonusD1 : 0) - (md.save ?? 0);
-    const inv = effectiveInSv(s, T, m, at.kind !== 'fight', psychic, A);
-    const effAp = d.crit && p.critWoundApSet ? Math.min(p.ap, -p.critWoundApSet) : p.ap - (d.crit && p.critWoundAp ? p.critWoundAp : 0);
-    let ok = false;
-    if (d.v !== 1) ok = (inv !== null && d.v >= inv) || d.v + effAp >= Math.max(RULES.modifierCaps.bestSave, sv);
+    let ok = d.v >= need;
     // an invulnerable save of 1 re-rolled (only when the invulnerable save is the one taken)
     if (d.v === 1 && md.invReroll1 && inv !== null && inv < Math.max(RULES.modifierCaps.bestSave, sv) - effAp) {
       d.v = d6(s);
       ok = d.v !== 1 && d.v >= inv;
       p.damageLines.push(`invulnerable save of 1 re-rolled → ${d.v}`);
     }
-    if (!ok && !d.rerolled) {
-      const minSv = Math.min(inv ?? 99, Math.max(RULES.modifierCaps.bestSave, sv) - effAp);
-      if (minSv <= 6) {
-        const rescued = rescueDie(s, T, 'save', { need: minSv, damage: exprAverage(p.damage), isCharacter: m.isCharacter });
-        if (rescued !== null) {
-          d.v = rescued.v;
-          ok = true;
-          d.rerolled = true;
-        }
+    if (!ok && !d.rerolled && need <= 6) {
+      const rescued = rescueDie(s, T, 'save', { need, damage: exprAverage(p.damage), isCharacter: m.isCharacter });
+      if (rescued !== null) {
+        d.v = rescued.v;
+        ok = true;
+        d.rerolled = true;
       }
     }
     p.saveTargets[i] = `${m.name} (Sv${sv}+${inv ? ` / ${inv}++` : ''}, AP${effAp})`;

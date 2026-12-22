@@ -1,242 +1,215 @@
 import type { ReactNode } from 'react';
-import { Em } from '../../Em';
-import { Icon } from '../../Icon';
 import { secondaryById } from '../../../engine/config';
-import { closeWindow, counteroffensiveCandidates, declareCharge, answerDiscard, answerRoleChoice, heroicModes, rapidIngressCandidates, smokescreenCandidates, useCounteroffensive, hasDeepStrike } from '../../../engine/game';
-import { acceptOffer, closeOffers, resolvePickUnit } from '../../../rules-engine/activations';
-import { unitFlags } from '../../../rules-engine/effects';
-import { applyPick, rerollBlessings } from '../../../factions/blessings';
-import { botPledge, setPledge } from '../../../factions/emperorsChildren';
-import { botConqueror, setConqueror } from '../../../factions/tau';
-import { BlessingsPanel } from '../../Blessings';
+import { answerDiscard, answerRoleChoice, closeWindow, declareCharge, hasDeepStrike, heroicModes, useCounteroffensive } from '../../../engine/game';
 import { secondaryDead } from '../../../engine/secondaries';
-import { answerReaction, stratRuleFor } from '../../../rules-engine/stratagems';
-import { StratUseCard } from '../../StratUse';
 import { canUseStratagem, spendStratagem, unitById } from '../../../engine/state';
+import type { UnitState } from '../../../engine/types';
+import { applyPick, rerollBlessings } from '../../../factions/blessings';
 import { crTestDone, crTestReroll } from '../../../factions/crTests';
 import { answerCpAsk } from '../../../factions/cult';
-import { startPaths, pName } from '../shared';
+import { botPledge, setPledge } from '../../../factions/emperorsChildren';
+import { botConqueror, setConqueror } from '../../../factions/tau';
+import { acceptOffer, closeOffers, resolvePickUnit } from '../../../rules-engine/activations';
+import { unitFlags } from '../../../rules-engine/effects';
+import { answerReaction, stratagemShortSummary, stratRuleFor } from '../../../rules-engine/stratagems';
+import { BlessingsPanel } from '../../Blessings';
+import { Em } from '../../Em';
+import { Icon } from '../../Icon';
+import { AlwaysUse, stratName, StratUse } from '../../StratUse';
+import type { Dock } from '../dock';
+import { startPaths } from '../shared';
 import type { Battle } from '../useBattle';
 import { chargePanel } from './chargePanel';
-import { shootPanel } from './shootPanel';
-import { placePanel } from './placePanel';
 import { extraMovePanel } from './extraMovePanel';
+import { DieTile, head } from './parts';
+import { placePanel } from './placePanel';
+import { shootPanel } from './shootPanel';
 
-export function windowPanel(g: Battle) {
-  const { s, act, discardPick, setDiscardPick, setSel, mode, setMode, flash, U, owNow, heroicPick, unitPill, markStrat, mapPick } = g;
-    const w = s.window!;
-    const p = w.player;
-    // every prompt has the same parts (p1 sheets): a head (what is asked, whose choice), rows to pick, then the answers
-    const head = (title: string, sub?: string) => <div className="sheet-head"><span className="grow sheet-title"><b>{title}</b><span>{sub ?? pName(s, p)}</span></span></div>;
-    const row = (key: string, title: ReactNode, sub: ReactNode, onClick: () => void, opts: { on?: boolean; tick?: boolean; side?: ReactNode; disabled?: boolean; spot?: string } = {}) => (
-      <button key={key} type="button" data-spot={opts.spot} className={`form-row ${opts.on ? 'on' : ''}`} disabled={opts.disabled} aria-pressed={opts.tick ? !!opts.on : undefined} onClick={onClick}>
-        {opts.tick && <span className="form-tick" aria-hidden="true">{opts.on && <Icon name="check" size={16} />}</span>}
-        <span className="grow form-text"><b>{title}</b>{sub && <small>{sub}</small>}</span>
-        {opts.side ?? (!opts.tick && <span className="pick-chev" aria-hidden="true" />)}
-      </button>
-    );
-    const acts = (...b: ReactNode[]) => <div className="prompt-acts">{b}</div>;
-    const no = (label: string, onClick: () => void) => <button key="no" type="button" className="btn prompt-no" onClick={onClick}>{label}</button>;
-    const yes = (label: ReactNode, onClick: () => void, disabled = false) => <button key="yes" type="button" className="btn primary prompt-yes" disabled={disabled} onClick={onClick}>{label}</button>;
-    const skip = acts(no('Decline', () => { act((g) => closeWindow(g)); setMode(null); }));
-    if (w.kind === 'fireOverwatch') {
+/** A question the game asks: what can be picked (rows, or units also ringed on the map), No on the left, the answer as the main button. */
+export function windowPanel(g: Battle): Dock {
+  const { s, act, discardPick, setDiscardPick, setSel, mode, setMode, flash, U, askUnits, pick, setPick, unitTile, markStrat, mapPick } = g;
+  const w = s.window!;
+  const p = w.player;
+  const asked = askUnits.find((u) => u.id === pick) ?? (askUnits.length === 1 ? askUnits[0] : undefined);
+  const decline = { label: 'Decline', onClick: () => { act((st) => closeWindow(st)); setMode(null); } };
+  const say = (e: string | null | void) => { if (e) flash(e); };
+  const units = (tap: (u: UnitState) => void = (u) => setPick(u.id)) => <div className="unit-strip">{askUnits.map((u) => unitTile(u, () => tap(u), undefined, u === asked))}</div>;
+  const row = (key: string, title: ReactNode, sub: ReactNode, on: boolean, onClick: () => void, side?: ReactNode) => (
+    <button key={key} type="button" className={`form-row ${on ? 'on' : ''}`} aria-pressed={on} onClick={onClick}>
+      <span className="form-tick" aria-hidden="true">{on && <Icon name="check" size={16} />}</span>
+      <span className="grow form-text"><b>{title}</b>{sub && <small>{sub}</small>}</span>
+      {side}
+    </button>
+  );
+  /** pick a unit, then the button; `go` acts on the unit picked */
+  const one = (title: string, sub: string, label: string, cost: string, go: (u: UnitState) => void, back = decline): Dock => ({
+    body: <>{head(title, sub)}{units()}</>,
+    back,
+    main: { label, note: asked ? `${asked.name}${cost}` : 'Pick a unit', disabled: !asked, onClick: () => { setPick(null); go(asked!); } },
+  });
+
+  switch (w.kind) {
+    case 'fireOverwatch': {
       if (mode?.k === 'shoot' && mode.overwatch) return shootPanel(g);
-      return (
-        <>
-          {head('Fire Overwatch?', `${pName(s, p)}, 1CP: pick a unit to shoot`)}
-          <div className="unit-strip">{owNow.map((u) => unitPill(u, false, () => setMode({ k: 'shoot', unitId: u.id, smode: 'snap', target: null, useCQ: false, profile: {}, overwatch: true })))}</div>
-          {skip}
-        </>
-      );
+      const aim = (u: UnitState) => { setSel(u.id); setMode({ k: 'shoot', unitId: u.id, smode: 'snap', target: null, useCQ: false, profile: {}, overwatch: true }); };
+      return {
+        body: <>{head('Fire Overwatch?', '1 CP: one unit shoots, only a 6 hits')}{units(aim)}</>, back: decline,
+        main: { label: 'Aim', note: asked?.name ?? 'Pick a unit', disabled: !asked, onClick: () => aim(asked!) },
+      };
     }
-    if (w.kind === 'rapidIngress') {
+    case 'rapidIngress': {
       if (mode?.k === 'place') return placePanel(g);
-      return (
-        <>
-          {head('Rapid Ingress?', `${pName(s, p)}, 1CP: pick a unit to set up`)}
-          <div className="unit-strip">{rapidIngressCandidates(s, p).map((u) => unitPill(u, false, () => setMode({ k: 'place', unitId: u.id, how: hasDeepStrike(s, u) ? 'deepStrike' : 'ingress', rapid: unitFlags(s, u).oppMoveIngress ? 'free' : true })))}</div>
-          {skip}
-        </>
-      );
+      const land = (u: UnitState) => { setSel(u.id); setMode({ k: 'place', unitId: u.id, how: hasDeepStrike(s, u) ? 'deepStrike' : 'ingress', rapid: unitFlags(s, u).oppMoveIngress ? 'free' : true }); };
+      return {
+        body: <>{head('Rapid Ingress?', '1 CP: one unit arrives from Reserves now')}{units(land)}</>, back: decline,
+        main: { label: 'Set up', note: asked?.name ?? 'Pick a unit', disabled: !asked, onClick: () => land(asked!) },
+      };
     }
-    if (w.kind === 'blessings') {
-      return (
-        <BlessingsPanel title={`${pName(s, p)}: ${w.extra?.label ?? 'Blessings of Khorne'}`} dice={w.dice} picks={w.picks} rerolls={w.rerolls ?? 0} rerollFrom={w.rerollFrom}
-          onReroll={(idx) => { const e = act((g) => rerollBlessings(g, idx)); if (e) flash(e); }}
-          onPick={(pk) => act((g) => { if (g.window?.kind === 'blessings') applyPick(g, g.window.player, pk, g.window.extra); })} />
-      );
+    case 'heroicIntervention': {
+      if (mode?.k === 'charge') return chargePanel(g);
+      const ways = asked ? heroicModes(s, p, asked) : [];
+      const go = (how: 'leap' | 'fray') => {
+        const u = asked!;
+        act((st) => { const gu = unitById(st, u.id); spendStratagem(st, p, 'heroic-intervention', gu, how === 'fray' ? 2 : undefined); declareCharge(st, gu, false, how === 'fray' ? 6 : undefined); });
+        setMode({ k: 'charge', unitId: u.id, targets: [], heroic: how }, startPaths(u));
+      };
+      const names = { leap: 'Leap to Defend', fray: 'Into the Fray' }, cost = { leap: '1 CP', fray: '2 CP' };
+      return {
+        body: (
+          <>
+            {head('Heroic Intervention?', 'One of your units may charge the unit that just charged')}
+            {units()}
+            {ways.length > 1 && <div className="chip-picks">{ways.slice(1).map((how) => <button key={how} type="button" className="chip-pick" onClick={() => go(how)}>{names[how]}, {cost[how]}</button>)}</div>}
+          </>
+        ),
+        back: decline,
+        main: { label: ways[0] ? names[ways[0]] : 'Charge', note: !asked ? 'Pick a unit' : ways[0] ? `${asked.name}, ${cost[ways[0]]}` : 'No target in reach', disabled: !ways[0], onClick: () => go(ways[0]) },
+      };
     }
-    if (w.kind === 'pledge') {
-      return (
-        <>
-          {head('Pledges to the Dark Prince', `${pName(s, p)}, up to ${w.max}`)}
-          <div className="form-list">{Array.from({ length: w.max + 1 }, (_, n) => row(String(n), n === 1 ? '1 pledge' : `${n} pledges`, n === botPledge(s, p) ? 'Suggested' : '', () => act((g) => setPledge(g, p, n))))}</div>
-        </>
-      );
-    }
-    if (w.kind === 'conqueror') {
-      return (
-        <>
-          {head('Strategic Conqueror')}
-          <div className="list-note">Pick one objective marker. Friendly T’AU EMPIRE models in range of it have +1 Objective Control while the bearer is on the battlefield.</div>
-          <div className="form-list">{s.objectives.map((o, i) => row(o.id, `Objective ${i + 1}`, [o.type === 'home' && 'Home', o.id === botConqueror(s, p) && 'Suggested'].filter(Boolean).join(', '), () => act((g) => setConqueror(g, p, o.id))))}</div>
-        </>
-      );
-    }
-    if (w.kind === 'roleChoice') {
-      return (
-        <>
-          {head('You won the roll-off', `${pName(s, p)}: choose your role`)}
-          <div className="form-list">
-            {row('att', 'Attacker', 'Deploys second, but redeploys first', () => act((g) => answerRoleChoice(g, true)))}
-            {row('def', 'Defender', 'Deploys first', () => act((g) => answerRoleChoice(g, false)))}
-          </div>
-        </>
-      );
-    }
-    if (w.kind === 'discardCards') {
-      const P = s.players[w.player];
-      return (
-        <>
-          {head('Discard cards?', `${pName(s, p)}: discarding gains 1CP, once`)}
-          <div className="form-list">
-            {P.secActive.map((id) => {
-              const d = secondaryById(id);
-              const on = discardPick.includes(id);
-              return row(id, d.name, <>{secondaryDead(s, w.player, id) && <span className="err">Cannot score any more. </span>}{d.when}. <Em text={d.text} /></>, () => setDiscardPick((x) => x.includes(id) ? x.filter((y) => y !== id) : [...x, id]), { on, tick: true });
-            })}
-          </div>
-          {acts(yes(discardPick.length ? `Discard ${discardPick.length}, +1CP` : 'Keep all', () => { const e = act((g) => answerDiscard(g, discardPick)); if (e) flash(e); setDiscardPick([]); }))}
-        </>
-      );
-    }
-    if (w.kind === 'cpAsk') {
-      const why = canUseStratagem(s, w.player, w.stratId, w.unitId ? U(w.unitId) : undefined, w.cp);
-      return (
-        <>
-          {head(`${w.name}?`, `${pName(s, p)}, ${w.cp}CP`)}
-          <div className="list-note">{w.label}</div>
-          {why && <div className="list-note">Cannot use it: {why}</div>}
-          {acts(no('No', () => act((g) => answerCpAsk(g, false))), yes(`Use, ${w.cp}CP`, () => { const e = act((g) => answerCpAsk(g, true)); if (e) flash(e); }, !!why))}
-        </>
-      );
-    }
-    if (w.kind === 'crTest') {
-      const rrWhy = canUseStratagem(s, w.player, 'command-reroll');
-      const can = !rrWhy && !w.rerolled;
-      return (
-        <>
-          {head(w.label)}
-          <div className="dice">
-            {w.dice.map((v, i) => (
-              <button key={i} type="button" className={`die ${w.rerolled ? 'rr' : ''} ${can ? 'pick' : ''}`} disabled={!can}
-                title={rrWhy ?? 'Command Re-roll 1CP: re-roll this die'}
-                onClick={() => { const e = act((g) => crTestReroll(g, i)); if (e) flash(e); }}>{v}</button>
-            ))}
-          </div>
-          <div className="list-note">{can ? 'This roll went badly. Tap a die to Command Re-roll it (1CP), or carry on.' : w.rerolled ? 'Command Re-roll used.' : `No Command Re-roll: ${rrWhy}`}</div>
-          {acts(yes('Carry on', () => act((g) => crTestDone(g))))}
-        </>
-      );
-    }
-    if (w.kind === 'pickUnit') {
-      return (
-        <>
-          {head(w.label)}
-          <div className="unit-strip">{w.units.map((id) => unitPill(U(id), false, () => act((g) => resolvePickUnit(g, id))))}</div>
-          {acts(no('Skip', () => act((g) => resolvePickUnit(g, null))))}
-        </>
-      );
-    }
-    if (w.kind === 'abilityMove') {
+    case 'smokescreen': return one('Smokescreen?', 'One SMOKE unit gets cover and Stealth (-1 to be hit) this phase', 'Use', ', 1 CP', (u) => act((st) => {
+      const gu = unitById(st, u.id);
+      spendStratagem(st, p, 'smokescreen', gu);
+      gu.buffs.push({ kind: 'smoke', until: 'phase', label: 'Smokescreen' });
+      st.window = null;
+    }));
+    case 'counteroffensive': return one('Counteroffensive?', 'One of your units fights next', 'Use', ', 2 CP', (u) => act((st) => useCounteroffensive(st, unitById(st, u.id))), { label: 'Decline', onClick: () => act((st) => { st.window = null; }) });
+    case 'pickUnit': return one(w.label, 'Tap a tile, or the unit on the map', 'Choose', '', (u) => act((st) => resolvePickUnit(st, u.id)), { label: 'Skip', onClick: () => act((st) => resolvePickUnit(st, null)) });
+    case 'abilityMove': {
       if (mode?.k === 'move') return extraMovePanel(g);
-      return (
-        <>
-          {head(w.label)}
-          <div className="form-list">
-            {w.offers.map((o) => {
-              const u = U(o.unitId);
-              return row(o.unitId + o.key, u.name, 'Tap to move it', () => {
-                const res = act((g) => { const err = acceptOffer(g, o.unitId, o.key); return { err, kind: unitById(g, o.unitId).extraMove?.kind ?? 'extra' }; });
+      return {
+        body: (
+          <>
+            {head(w.label, 'Tap a unit to move it')}
+            <div className="unit-strip">
+              {w.offers.map((o) => unitTile(U(o.unitId), () => {
+                const res = act((st) => { const err = acceptOffer(st, o.unitId, o.key); return { err, kind: unitById(st, o.unitId).extraMove?.kind ?? 'extra' }; });
                 if (res.err) { flash(res.err); return; }
                 setSel(o.unitId);
-                setMode({ k: 'move', unitId: o.unitId, kind: res.kind, fly: false }, startPaths(u));
-              }, { spot: o.unitId });
-            })}
-          </div>
-          {acts(no('Done', () => { act((g) => closeOffers(g)); setMode(null); }))}
-        </>
-      );
+                setMode({ k: 'move', unitId: o.unitId, kind: res.kind, fly: false }, startPaths(U(o.unitId)));
+              }))}
+            </div>
+          </>
+        ),
+        main: { label: 'Done', note: `${w.offers.length} can still move`, quiet: true, onClick: () => { act((st) => closeOffers(st)); setMode(null); } },
+      };
     }
-    if (w.kind === 'smokescreen') {
-      return (
-        <>
-          {head('Smokescreen?', `${pName(s, p)}, 1CP: pick the unit shot at`)}
-          <div className="unit-strip">{smokescreenCandidates(s, p).map((u) => unitPill(u, false, () => act((g) => {
-            const gu = unitById(g, u.id);
-            spendStratagem(g, p, 'smokescreen', gu);
-            gu.buffs.push({ kind: 'smoke', until: 'phase', label: 'Smokescreen' });
-            g.window = null;
-          })))}</div>
-          {skip}
-        </>
-      );
+    case 'blessings': return {
+      body: (
+        <BlessingsPanel title={w.extra?.label ?? 'Blessings of Khorne'} dice={w.dice} picks={w.picks} rerolls={w.rerolls ?? 0} rerollFrom={w.rerollFrom}
+          onReroll={(idx) => say(act((st) => rerollBlessings(st, idx)))}
+          onPick={(pk) => act((st) => { if (st.window?.kind === 'blessings') applyPick(st, st.window.player, pk, st.window.extra); })} />
+      ),
+      back: { label: 'None', onClick: () => act((st) => { if (st.window?.kind === 'blessings') applyPick(st, st.window.player, null, st.window.extra); }) },
+    };
+    case 'pledge': {
+      const n = pick === null ? botPledge(s, p) : Number(pick);
+      return {
+        body: (
+          <>
+            {head('Pledges to the Dark Prince', `Up to ${w.max}`)}
+            <div className="chip-picks">{Array.from({ length: w.max + 1 }, (_, i) => <button key={i} type="button" className={`chip-pick ${i === n ? 'on' : ''}`} aria-pressed={i === n} onClick={() => setPick(String(i))}>{i}</button>)}</div>
+          </>
+        ),
+        main: { label: 'Pledge', note: n === 1 ? '1 pledge' : `${n} pledges`, onClick: () => { setPick(null); act((st) => setPledge(st, p, n)); } },
+      };
     }
-    if (w.kind === 'heroicIntervention') {
-      if (mode?.k === 'charge') return chargePanel(g);
-      return (
+    case 'conqueror': {
+      const id = pick ?? botConqueror(s, p);
+      return {
+        body: (
+          <>
+            {head('Strategic Conqueror', 'Friendly T’AU EMPIRE models in range of the objective have +1 Objective Control while the bearer is on the battlefield')}
+            <div className="chip-picks">{s.objectives.map((o, i) => <button key={o.id} type="button" className={`chip-pick ${o.id === id ? 'on' : ''}`} aria-pressed={o.id === id} onClick={() => setPick(o.id)}>Objective {i + 1}{o.type === 'home' ? ', home' : ''}</button>)}</div>
+          </>
+        ),
+        main: { label: 'Choose', note: id ? `Objective ${s.objectives.findIndex((o) => o.id === id) + 1}` : 'Pick an objective', disabled: !id, onClick: () => { setPick(null); act((st) => setConqueror(st, p, id!)); } },
+      };
+    }
+    case 'roleChoice': return {
+      body: (
         <>
-          {head('Heroic Intervention?', `${pName(s, p)}: a unit may charge the unit that just charged`)}
+          {head('You won the roll-off', 'Choose your role')}
           <div className="form-list">
-            {heroicPick.map((u, i) => {
-              const modes = heroicModes(s, p, u);
-              const go = (how: 'leap' | 'fray') => {
-                act((g) => { const gu = unitById(g, u.id); spendStratagem(g, p, 'heroic-intervention', gu, how === 'fray' ? 2 : undefined); declareCharge(g, gu, false, how === 'fray' ? 6 : undefined); });
-                setMode({ k: 'charge', unitId: u.id, targets: [], heroic: how }, startPaths(u));
-              };
-              return (
-                <div key={u.id} className="form-row heroic-row">
-                  <span className="grow form-text"><b>{i + 1}. {u.name}</b>{!modes.length && <small>No target in reach</small>}</span>
-                  {modes.includes('leap') && <button type="button" className="pill-btn" onClick={() => go('leap')}>Leap to Defend, 1CP</button>}
-                  {modes.includes('fray') && <button type="button" className="pill-btn" onClick={() => go('fray')}>Into the Fray, 2CP</button>}
-                </div>
-              );
+            {row('att', 'Attacker', 'Sets up second, redeploys first', pick === 'att', () => setPick('att'))}
+            {row('def', 'Defender', 'Sets up first', pick === 'def', () => setPick('def'))}
+          </div>
+        </>
+      ),
+      main: { label: pick === 'def' ? 'Be the Defender' : pick === 'att' ? 'Be the Attacker' : 'Choose', disabled: !pick, onClick: () => { setPick(null); act((st) => answerRoleChoice(st, pick === 'att')); } },
+    };
+    case 'discardCards': return {
+      tall: true,
+      body: (
+        <>
+          {head('Discard Secondary cards?', 'New ones are drawn next turn')}
+          <div className="form-list">
+            {s.players[p].secActive.map((id) => {
+              const d = secondaryById(id), on = discardPick.includes(id);
+              return row(id, d.name, <>{secondaryDead(s, p, id) && <span className="err">Cannot score any more. </span>}{d.when}. <Em text={d.text} /></>, on, () => setDiscardPick((x) => (on ? x.filter((y) => y !== id) : [...x, id])));
             })}
           </div>
-          {skip}
         </>
-      );
+      ),
+      main: { label: discardPick.length ? `Discard ${discardPick.length}` : 'Keep all', note: discardPick.length ? '+1 CP' : undefined, onClick: () => { say(act((st) => answerDiscard(st, discardPick))); setDiscardPick([]); } },
+    };
+    case 'cpAsk': {
+      const why = canUseStratagem(s, p, w.stratId, w.unitId ? U(w.unitId) : undefined, w.cp);
+      return {
+        body: head(`${w.name}?`, w.label), back: { label: 'Decline', onClick: () => act((st) => answerCpAsk(st, false)) },
+        main: { label: 'Use', note: why ?? `${w.cp} CP`, disabled: !!why, onClick: () => say(act((st) => answerCpAsk(st, true))) },
+      };
     }
-    if (w.kind === 'stratReaction') {
+    case 'crTest': {
+      const why = canUseStratagem(s, p, 'command-reroll');
+      const can = !why && !w.rerolled;
+      return {
+        body: (
+          <>
+            {head(w.label, can ? 'This roll went badly. Tap a die to re-roll it, 1 CP' : w.rerolled ? 'Command Re-roll used' : `No Command Re-roll: ${why}`)}
+            <div className="dice">{w.dice.map((v, i) => <DieTile key={i} v={v} was={w.rerolled ? v : undefined} onTap={can ? () => say(act((st) => crTestReroll(st, i))) : undefined} />)}</div>
+          </>
+        ),
+        main: { label: 'Carry on', onClick: () => act((st) => crTestDone(st)) },
+      };
+    }
+    case 'stratReaction': {
       const P = s.players[p];
-      const strats = P.detachments.flatMap((d) => d.stratagems.map((st) => ({ st, d: d.name })));
-      return (
-        <>
-          {head('Use a Stratagem?', `${pName(s, p)}, ${w.label}, ${P.cp}CP left`)}
-          {w.offers.map((o) => {
-            const x = strats.find((q) => q.st.id === o.stratId);
-            if (!x) return null;
-            return (
-              <StratUseCard key={o.stratId} s={s} p={p} st={x.st} rule={stratRuleFor(s, p, x.st)} detachment={x.d} react ctx={w.ctx}
-                units={o.units.map((id) => U(id))}
-                onMark={markStrat} mapPick={mapPick}
-                auto={P.autoStrats?.includes(o.stratId)}
-                onAuto={() => act((g) => { const GP = g.players[p]; GP.autoStrats = GP.autoStrats?.includes(o.stratId) ? GP.autoStrats.filter((q) => q !== o.stratId) : [...(GP.autoStrats ?? []), o.stratId]; })}
-                onUse={(unitId, use) => { act((g) => answerReaction(g, o.stratId, unitId, use)); flash(`Used ${x.st.name}`); }} />
-            );
-          })}
-          {acts(no('Decline', () => act((g) => answerReaction(g, null))))}
-        </>
-      );
+      const offers = w.offers.flatMap((o) => P.detachments.flatMap((d) => d.stratagems.filter((st) => st.id === o.stratId).map((st) => ({ ...o, st, rule: stratRuleFor(s, p, st) }))).slice(0, 1));
+      const open = offers.find((o) => o.stratId === pick) ?? offers[0];
+      const always = P.autoStrats?.includes(open.stratId) ?? false;
+      return {
+        body: (
+          <>
+            {offers.length === 1 ? head(`${stratName(open.st)}?`, `${w.label}. ${stratagemShortSummary(open.st, open.rule)}`) : head('Use a Stratagem?', `${w.label}, ${P.cp} CP left`)}
+            {offers.length > 1 && <div className="form-list">{offers.map((o) => row(o.stratId, stratName(o.st), stratagemShortSummary(o.st, o.rule), o === open, () => setPick(o.stratId), <span className="form-pts">{o.st.cp} CP</span>))}</div>}
+            <StratUse key={open.stratId} s={s} p={p} st={open.st} rule={open.rule} react ctx={w.ctx} units={open.units.map(U)} onMark={markStrat} mapPick={mapPick}
+              onUse={(unitId, use) => { act((st) => answerReaction(st, open.stratId, unitId, use)); setPick(null); flash(`Used ${stratName(open.st)}`); }} />
+            {open.rule.react && <AlwaysUse name={stratName(open.st)} on={always} onToggle={() => act((st) => { const Q = st.players[p]; Q.autoStrats = always ? Q.autoStrats!.filter((q) => q !== open.stratId) : [...(Q.autoStrats ?? []), open.stratId]; })} />}
+          </>
+        ),
+        back: { label: 'Decline', onClick: () => act((st) => answerReaction(st, null)) },
+      };
     }
-    if (w.kind === 'counteroffensive') {
-      return (
-        <>
-          {head('Counteroffensive?', `${pName(s, p)}, 2CP: one of your units fights next`)}
-          <div className="unit-strip">{counteroffensiveCandidates(s, p).map((u) => unitPill(u, false, () => act((g) => useCounteroffensive(g, unitById(g, u.id)))))}</div>
-          {acts(no('Decline', () => act((g) => { g.window = null; })))}
-        </>
-      );
-    }
-    return null;
+  }
+  return {};
 }

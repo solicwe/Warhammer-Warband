@@ -1,5 +1,6 @@
 import { Icon } from '../../Icon';
-import { PlayerId } from '../../../engine/types';
+import type { PlayerId } from '../../../engine/types';
+import type { Dock } from '../dock';
 import { pName } from '../shared';
 import type { Battle } from '../useBattle';
 import { chargePanel } from './chargePanel';
@@ -10,115 +11,85 @@ import { fightPanel } from './fightPanel';
 import { scoutsPanel } from './scoutsPanel';
 import { windowPanel } from './windowPanel';
 import { deployPanel } from './deployPanel';
+import { dicePanel } from './dicePanel';
+import { missionPanel } from './missionPanel';
+import { head } from './parts';
+import { stratsPanel } from './stratsPanel';
 import { extraMovePanel } from './extraMovePanel';
 
-export function panel(g: Battle) {
-  const { replayFrames, s, replayPlaying, setReplayPlaying, replaySpeed, setReplaySpeed, spectate, actingBot, speed, setSpeed, rush, setRush, abortThinkingRef, thinking, setFinalSeen, selUnit, mode, unitCard, onExit, onWatchReplay, replay, replayIndex, replayCount, onReplaySeek } = g;
-    if (replay) return (
-      // a media player: what is shown, the scrubber, then back / play / next (History leaves the replay)
+/** A media player: what is shown, the scrubber, step by step and the speed; Play and the way back sit in the bar. */
+function replayPanel(g: Battle): Dock {
+  const { replayPlaying, setReplayPlaying, replaySpeed, setReplaySpeed, onExit, replayIndex, replayCount, onReplaySeek } = g;
+  const seek = (i: number) => onReplaySeek?.(Math.max(0, Math.min(replayCount - 1, i)));
+  return {
+    body: (
       <div className="replay-controls">
         <div className="replay-head">
           <div className="grow"><b>Replay</b><small>Step {replayIndex + 1} of {replayCount}</small></div>
-          <button className="btn" onClick={onExit}>History</button>
+          <button type="button" className="round-btn" disabled={replayIndex <= 0} onClick={() => seek(replayIndex - 1)} aria-label="Previous step"><Icon name="stepBack" size={22} /></button>
+          <button type="button" className="round-btn" disabled={replayIndex + 1 >= replayCount} onClick={() => seek(replayIndex + 1)} aria-label="Next step"><Icon name="stepNext" size={22} /></button>
         </div>
-        <input
-          type="range"
-          min={0}
-          max={Math.max(0, replayCount - 1)}
-          value={Math.min(replayIndex, replayCount - 1)}
-          aria-label="Seek replay"
-          className="replay-seek"
-          onChange={(e) => onReplaySeek?.(Number(e.currentTarget.value))}
-        />
-        <div className="replay-btns">
-          <button className="icon-btn" disabled={replayIndex <= 0} onClick={() => onReplaySeek?.(Math.max(0, replayIndex - 1))} aria-label="Previous step"><Icon name="stepBack" size={26} /></button>
-          <button
-            className="icon-btn replay-play"
-            aria-label={replayPlaying ? 'Pause replay' : 'Play replay'}
-            onClick={() => {
-              if (replayIndex + 1 >= replayCount) onReplaySeek?.(0);
-              setReplayPlaying((playing) => !playing);
-            }}
-          >
-            <Icon name={replayPlaying ? 'pause' : 'play'} size={30} />
-          </button>
-          <button className="icon-btn" disabled={replayIndex + 1 >= replayCount} onClick={() => onReplaySeek?.(Math.min(replayCount - 1, replayIndex + 1))} aria-label="Next step"><Icon name="stepNext" size={26} /></button>
-        </div>
+        <input type="range" min={0} max={Math.max(0, replayCount - 1)} value={Math.min(replayIndex, replayCount - 1)} aria-label="Seek replay" className="replay-seek"
+          onChange={(e) => onReplaySeek?.(Number(e.currentTarget.value))} />
         <div className="seg replay-speed" role="radiogroup" aria-label="Replay speed">
           {[0.5, 1, 2, 4].map((v) => <button key={v} role="radio" aria-checked={replaySpeed === v} className={replaySpeed === v ? 'on' : ''} onClick={() => setReplaySpeed(v)}>{v}x</button>)}
         </div>
       </div>
-    );
-    if (s.phase === 'gameover') return (
-      <div className="end-panel">
-        <div className="sheet-title">{s.winner === 'draw' ? 'The battle ends in a draw' : `${pName(s, s.winner as PlayerId)} wins`}</div>
-        <div className="row">
-        {onWatchReplay && replayFrames.current.length > 0 && (
-          <button className="btn" onClick={() => onWatchReplay(replayFrames.current)}>Replay</button>
-        )}
-        <button className="btn" onClick={() => setFinalSeen(false)}>Result</button>
-        <button className="btn primary" onClick={onExit}>Home</button>
+    ),
+    back: { label: 'History', onClick: onExit },
+    main: { label: replayPlaying ? 'Pause' : 'Play', onClick: () => { if (replayIndex + 1 >= replayCount) seek(0); setReplayPlaying((playing) => !playing); } },
+  };
+}
+
+export function panel(g: Battle): Dock {
+  const { replayFrames, s, spectate, autoPlay, toggleIdle, showStrats, showCards, actingBot, speed, setSpeed, rush, setRush, abortThinkingRef, thinking, setFinalSeen, selUnit, mode, unitCard, onExit, onWatchReplay, replay } = g;
+  if (replay) return replayPanel(g);
+  if (s.phase === 'gameover') return {
+    body: (
+      <>
+        {head(s.winner === 'draw' ? 'The battle ends in a draw' : `${pName(s, s.winner as PlayerId)} wins`)}
+        <div className="chip-picks">
+          <button type="button" className="chip-pick" onClick={() => setFinalSeen(false)}>Result</button>
+          {onWatchReplay && replayFrames.current.length > 0 && <button type="button" className="chip-pick" onClick={() => onWatchReplay(replayFrames.current)}>Watch the replay</button>}
         </div>
-      </div>
-    );
-    if (spectate) return (
-      <div className="spec-wrap">
+      </>
+    ),
+    main: { label: 'Home', onClick: onExit },
+  };
+  if (spectate) return {
+    body: (
+      <>
         {selUnit && unitCard(selUnit)}
-        <div className="row">
-          {/* idle and bot-vs-bot: what was just done, not only who is playing */}
-          <div className="bot-act spec grow"><span className={`bot-dot s${actingBot ?? 0}`} /><span className="spec-text"><b>{actingBot !== null ? pName(s, actingBot) : 'Between turns'}</b>{s.log.length ? <span>{s.log[s.log.length - 1].text}</span> : null}</span></div>
-          <div className="seg spec-speed" role="radiogroup" aria-label="Speed">
-            <button role="radio" aria-checked={speed === 0} className={speed === 0 ? 'on' : ''} onClick={() => setSpeed(0)}>Pause</button>
-            <button role="radio" aria-checked={speed === 1} className={speed === 1 ? 'on' : ''} onClick={() => setSpeed(1)}>Normal</button>
-            <button role="radio" aria-checked={speed === 2} className={speed === 2 ? 'on' : ''} onClick={() => setSpeed(2)}>Fast</button>
-          </div>
-          {/* watching two bots: leave in one tap, the battle stays saved */}
-          <button className="icon-btn spec-exit" onClick={onExit} aria-label="Exit to home (the battle is saved)"><Icon name="close" size={20} /></button>
+        {/* idle and bot against bot: what was just done, not only who is playing */}
+        {head(<><i className={`side-dot s${actingBot ?? 0}`} aria-hidden="true" /> {actingBot !== null ? pName(s, actingBot) : 'Between turns'}</>, <span className="last-done">{s.log[s.log.length - 1]?.text}</span>)}
+        <div className="seg" role="radiogroup" aria-label="Speed">
+          {['Pause', 'Normal', 'Fast'].map((name, v) => <button key={name} type="button" role="radio" aria-checked={speed === v} className={speed === v ? 'on' : ''} onClick={() => setSpeed(v as 0 | 1 | 2)}>{name}</button>)}
         </div>
-      </div>
-    );
-    if (s.window && (!actingBot || s.window.player !== actingBot)) return windowPanel(g);
-    // the bot's turn: what it just did, in a line (the commander above says why)
-    if (actingBot !== null) return (
-      <div className="bot-act">
-        <span className={`bot-dot s${actingBot}`} />
-        <span
-          className={`grow ${thinking ? 'bot-skip' : ''}`}
-          onClick={() => { if (thinking && abortThinkingRef.current) abortThinkingRef.current(); }}
-          title={thinking ? 'Tap to skip thinking and move now' : undefined}
-        >
-          {thinking ? `${pName(s, actingBot)} is weighing its turn… (tap to move)` : `${pName(s, actingBot)} is playing…`}
-        </span>
-        {thinking && (
-          <button
-            className="btn small primary"
-            onClick={() => { if (abortThinkingRef.current) abortThinkingRef.current(); }}
-            title="Force bot to move immediately without waiting"
-          >
-            Move Now
-          </button>
-        )}
-        <button
-          className={`btn small ff ${rush ? 'on' : ''}`}
-          aria-pressed={rush}
-          onClick={() => {
-            if (thinking && abortThinkingRef.current) abortThinkingRef.current();
-            setRush((v) => !v);
-          }}
-          title="Speed up the bot's turn: shorter pauses, results only"
-        >
-          <Icon name="advance" size={16} /> {rush ? 'Fast' : 'Faster'}
-        </button>
-      </div>
-    );
-    if (s.phase === 'scouts') return scoutsPanel(g);
-    if (mode?.k === 'move' && (mode.kind === 'extra' || mode.kind === 'surge')) return extraMovePanel(g);
-    if (s.window) return windowPanel(g);
-    if (s.phase === 'deploy') return deployPanel(g);
-    if (s.phase === 'command') return commandPanel(g);
-    if (s.phase === 'movement') return movementPanel(g);
-    if (s.phase === 'shooting') return shootPanel(g);
-    if (s.phase === 'charge') return chargePanel(g);
-    if (s.phase === 'fight') return fightPanel(g);
-    return null;
+      </>
+    ),
+    main: autoPlay ? { label: 'Take over', onClick: toggleIdle } : { label: 'Leave', note: 'The battle is saved', quiet: true, onClick: onExit },
+  };
+  if (showCards) return missionPanel(g);
+  if (showStrats) return stratsPanel(g);
+  // a stratagem of this moment is answered before the dice go on
+  if (s.attack && s.window?.kind !== 'stratReaction') return dicePanel(g);
+  if (s.window && s.window.player !== actingBot) return windowPanel(g);
+  // the bot's turn: the whole map stays in view; the button hurries it along (a tap also ends its thinking)
+  if (actingBot !== null) return {
+    body: selUnit ? unitCard(selUnit) : undefined,
+    main: {
+      label: rush ? 'Normal speed' : 'Faster', note: `${pName(s, actingBot)} ${thinking ? 'is thinking' : 'is playing'}`, quiet: true, coach: 'faster',
+      onClick: () => { if (thinking) abortThinkingRef.current?.(); setRush((v) => !v); },
+    },
+  };
+  if (s.phase === 'scouts') return scoutsPanel(g);
+  if (mode?.k === 'move' && (mode.kind === 'extra' || mode.kind === 'surge')) return extraMovePanel(g);
+  if (s.window) return windowPanel(g);
+  if (s.phase === 'deploy') return deployPanel(g);
+  if (s.phase === 'command') return commandPanel(g);
+  if (s.phase === 'movement') return movementPanel(g);
+  if (s.phase === 'shooting') return shootPanel(g);
+  if (s.phase === 'charge') return chargePanel(g);
+  if (s.phase === 'fight') return fightPanel(g);
+  return {};
 }

@@ -2,11 +2,10 @@
 // side scores), each army's own resources, who has the upper hand (the advantage bar), and the summaries between rounds.
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { GameState, PlayerId } from '../engine/types';
+import { RULES } from '../engine/config';
 import { lastRound } from '../engine/state';
 import { flowAreas, isThousandSonsArmy } from '../factions/flow';
-import { Icon } from './Icon';
 import { play } from './sfx';
-import { getPlayerFactionTheme } from './factionColors';
 import { ArmyEmblem } from './ResumeCard';
 import { pName } from './battle/shared';
 
@@ -86,10 +85,10 @@ export const AdvantageBar = memo(function AdvantageBar({ share, names, colors }:
 
 export interface RoundTally { round: number; vp: [number, number]; pts: [number, number]; units: [number, number]; mvp: { name: string; owner: PlayerId; pts: number } | null }
 
-/** The battle round just finished (or the whole battle): VP scored, what each side destroyed, the best unit, the dice. */
-export function tally(s: GameState, round: number | null, vpAtStart: [number, number] = [0, 0]): RoundTally {
+/** The battle round just finished (or the whole battle): the score, what each side destroyed, the best unit. */
+export function tally(s: GameState, round: number | null): RoundTally {
   const kills = (s.stats?.kills ?? []).filter((k) => round === null || k.round === round);
-  const vp = ([0, 1] as PlayerId[]).map((p) => s.players[p].vp + s.players[p].secVp - vpAtStart[p]) as [number, number];
+  const vp = ([0, 1] as PlayerId[]).map((p) => s.players[p].vp + s.players[p].secVp) as [number, number];
   const pts = ([0, 1] as PlayerId[]).map((p) => kills.filter((k) => k.by === p).reduce((a, k) => a + k.pts, 0)) as [number, number];
   const units = ([0, 1] as PlayerId[]).map((p) => kills.filter((k) => k.by === p && k.destroyed).length) as [number, number];
   const byUnit = new Map<string, number>();
@@ -102,70 +101,43 @@ export function tally(s: GameState, round: number | null, vpAtStart: [number, nu
   return { round: round ?? s.round, vp, pts, units, mvp };
 }
 
-/** Between battle rounds (and at the end): the round in numbers. Tap anywhere to go on. */
+/** Between battle rounds (goes on by itself, or at a tap) and at the end: who leads and what happened, in rows. */
 export const RoundSummary = memo(function RoundSummary({ s, t, final, onClose, actions }: { s: GameState; t: RoundTally; final?: boolean; onClose: () => void; actions?: ReactNode }) {
-  // the same names the board and the battle panel show (the roster name first)
-  const names = [pName(s, 0), pName(s, 1)];
-  const win = s.winner;
-  const theme0 = getPlayerFactionTheme(s, 0);
-  const theme1 = getPlayerFactionTheme(s, 1);
-
-  // Auto-dismiss between rounds after a brief delay, allowing gameplay to continue smoothly
+  const names = [pName(s, 0), pName(s, 1)], P = s.players, ready = s.battleReadyScored ? RULES.battleReadyVp : 0;
   useEffect(() => {
     if (final) return;
-    const timer = setTimeout(() => {
-      onClose();
-    }, 2000);
+    const timer = setTimeout(onClose, 2500);
     return () => clearTimeout(timer);
   }, [final, onClose]);
 
+  const row = (label: string, a: ReactNode, b?: ReactNode) => <div><span>{label}</span><b className="num">{a}</b>{b !== undefined && <b className="num">{b}</b>}</div>;
+  const best = t.mvp && <div className="end-best"><span>{final ? 'Unit of the battle' : 'Unit of the round'}</span><b>{t.mvp.name}</b></div>;
+  const lost = <>{row('Points destroyed', t.pts[0], t.pts[1])}{row('Units destroyed', t.units[0], t.units[1])}{best}</>;
   return (
     <div className="tray-backdrop center" onClick={final ? undefined : onClose}>
-      <div className={`round-card slate ${final ? 'final' : ''}`} role="dialog" aria-label={final ? 'Battle result' : `Round ${t.round} summary`} onClick={final ? undefined : onClose}>
-       {final && (
-        // iPhone (p1-end): both emblems, who won, the score large, the totals as rows
-        <div className="end-sk">
-          <span className="emb-pair">{([0, 1] as const).map((p) => <ArmyEmblem key={p} factionId={s.players[p].factionId} />)}</span>
-          <h2>{win === 'draw' ? 'Draw' : `${names[win as number]} wins`}</h2>
-          <p>Battle over after {Math.min(s.round, lastRound(s))} rounds.</p>
-          <div className="end-score num"><b className="s0">{s.players[0].vp + s.players[0].secVp}</b><span>:</span><b className="s1">{s.players[1].vp + s.players[1].secVp}</b></div>
-          <div className="end-rows">
-            <div><span>Primary</span><b>{s.players[0].vp}</b><b>{s.players[1].vp}</b></div>
-            <div><span>Secondary</span><b>{s.players[0].secVp}</b><b>{s.players[1].secVp}</b></div>
+      {final ? (
+        <div className="round-card final" role="dialog" aria-label="Battle result">
+          <div className="end-sk">
+            <span className="emb-pair">{([0, 1] as const).map((p) => <ArmyEmblem key={p} factionId={P[p].factionId} />)}</span>
+            <h2>{s.winner === 'draw' ? 'Draw' : `${names[s.winner as number]} wins`}</h2>
+            <p>Battle over after {Math.min(s.round, lastRound(s))} rounds.</p>
+            <div className="end-score num"><b className="s0">{P[0].vp + P[0].secVp}</b><span>:</span><b className="s1">{P[1].vp + P[1].secVp}</b></div>
+            <div className="end-rows">{row('Primary', P[0].vp - ready, P[1].vp - ready)}{row('Secondary', P[0].secVp, P[1].secVp)}{ready > 0 && row('Battle Ready army', ready, ready)}</div>
+            <div className="end-rows">{lost}</div>
+            {actions && <div className="end-acts">{actions}</div>}
           </div>
-          <div className="end-rows">
-            <div><span>Points destroyed</span><b>{t.pts[0]}</b><b>{t.pts[1]}</b></div>
-            <div><span>Units destroyed</span><b>{t.units[0]}</b><b>{t.units[1]}</b></div>
-            {t.mvp && <div><span>Unit of the battle</span><b className="end-mvp">{t.mvp.name}</b></div>}
-          </div>
-          {actions && <div className="end-acts">{actions}</div>}
         </div>
-       )}
-       {!final && (
-       <div className="slate-in">
-        <div className="rc-kicker">{`Round ${t.round} of ${lastRound(s)} complete`}</div>
-        <div className="rc-grid">
-          <span />
-          <b style={{ color: theme0.primary }}>{names[0]}</b>
-          <b style={{ color: theme1.primary }}>{names[1]}</b>
-          <span className="rc-l">VP this round</span>
-          <span className="num rc-v">{`+${t.vp[0]}`}</span>
-          <span className="num rc-v">{`+${t.vp[1]}`}</span>
-          <span className="rc-l">Destroyed</span>
-          <span className="num">{t.pts[0]} pts{t.units[0] ? `, ${t.units[0]} unit${t.units[0] > 1 ? 's' : ''}` : ''}</span>
-          <span className="num">{t.pts[1]} pts{t.units[1] ? `, ${t.units[1]} unit${t.units[1] > 1 ? 's' : ''}` : ''}</span>
-        </div>
-        {t.mvp && (
-          <div className="rc-mvp">
-            <Icon name="trophy" size={16} /> Unit of the round:{' '}
-            <b style={{ color: t.mvp.owner === 1 ? theme1.primary : theme0.primary }}>{t.mvp.name}</b>{' '}
-            <span className="muted">{t.mvp.pts} pts destroyed</span>
+      ) : (
+        <div className="round-card" role="dialog" aria-label={`Round ${t.round} summary`}>
+          <h2>Round {t.round} of {lastRound(s)} is over</h2>
+          <div className="end-rows">
+            <div className="end-names"><span />{names.map((n, p) => <b key={p}><i className={`side-dot s${p}`} aria-hidden="true" /> {n}</b>)}</div>
+            {row('Victory points', t.vp[0], t.vp[1])}
+            {lost}
           </div>
-        )}
-        {actions ? <div className="rc-acts">{actions}</div> : <div className="rc-tap">Auto-continuing, Tap to skip</div>}
-       </div>
-       )}
-      </div>
+          <p className="stat-line">Tap to go on</p>
+        </div>
+      )}
     </div>
   );
 });

@@ -31,8 +31,9 @@ function game(sm: Row[], det: string[], ork: Row[]): GameState {
 const put = (s: GameState, id: string, c: Pt) => { const u = s.units.find((x) => x.id === id)!; placeUnit(s, u, formationAt(u, c)); u.setUpTurn = -10; return u; };
 const strat = (s: GameState, p: PlayerId, name: string) => s.players[p].detachments.flatMap((d) => d.stratagems).find((x) => x.name === name) as StratagemData;
 
-/** The Orks shoot the unit until one of its models dies. */
+/** The Orks shoot the unit until one of its models dies; a prompt on being targeted is passed. Returns the stratagems it offered. */
 function orksShoot(s: GameState, shooter: string, target: string) {
+  const asked: string[] = [];
   s.phase = 'shooting'; s.active = 1;
   for (let i = 0; i < 6; i++) {
     const T = s.units.find((x) => x.id === target)!;
@@ -41,9 +42,10 @@ function orksShoot(s: GameState, shooter: string, target: string) {
     expect(r.error).toBeUndefined();
     const before = alive(T).length;
     startAttack(s, 'shoot', shooter, target, r.pools);
+    if (s.window?.kind === 'stratReaction') { asked.push(...s.window.offers.map((o) => o.stratId)); answerReaction(s, null); }
     resolveAll(s);
     finishAttack(s);
-    if (alive(T).length < before) return;
+    if (alive(T).length < before) return asked;
     s.units.find((x) => x.id === shooter)!.weaponsFired = [];
   }
   throw new Error('the Orks never killed anything');
@@ -95,7 +97,8 @@ describe('stratagem reactions', () => {
     s.bots = [1];
     put(s, 'p0-x0', { x: 22, y: 30 });
     put(s, 'p1-x0', { x: 22, y: 40 });
-    orksShoot(s, 'p1-x0', 'p0-x0');
+    // "when an enemy unit targets a friendly unit" is asked as soon as the target is picked, before any dice
+    expect(orksShoot(s, 'p1-x0', 'p0-x0')).toContain(strat(s, 0, 'ARMOUR OF CONTEMPT').id);
     const w = s.window;
     expect(w?.kind).toBe('stratReaction');
     if (w?.kind !== 'stratReaction') return;

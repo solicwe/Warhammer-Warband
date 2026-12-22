@@ -1,11 +1,7 @@
 /* ---------- misc ---------- */
-.side { border-left: 3px solid var(--p0); }
-.side.s1 { border-left-color: var(--p1); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-  .sec-card.up .sec-front { visibility: visible; }
-  .sec-card.up .sec-back { visibility: hidden; }
 }
 
 /* Datasheet: the printed card's layout (the army's colour on the characteristics band, the weapon tables and the

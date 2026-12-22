@@ -45,7 +45,6 @@ export interface BoardProps {
   draftUnit?: string | null;
   draft?: Paths | null;
   /** numbers shared with a unit-selection list, to identify units with duplicate names */
-  unitNumbers?: Record<string, number>;
   /** draw an inset guide this many inches from the battlefield edge */
   edgeGuide?: number;
   /** show the keep-out distance around a deployment zone while placing a unit */
@@ -83,7 +82,6 @@ export interface BoardProps {
   /** cards laid on the table beside the battlefield, next to each army's deployment zone (army-wide buffs) */
   side?: { p: PlayerId; at: 'left' | 'right' | 'top' | 'bottom'; cards: React.ReactNode[] }[];
   /** quick floating contextual action menu above selected unit */
-  quickActions?: { unitId: string; actions: { label: string; icon?: string; primary?: boolean; onClick: () => void }[] };
   onMoveDeathstrikeMarker?: (unitId: string, pt: Pt) => void;
   onTapDeathstrikeMarker?: (unitId: string) => void;
 }
@@ -791,7 +789,7 @@ function BoardImpl(props: BoardProps) {
   useEffect(() => {
     const el = svgRef.current;
     if (!el) return;
-    const handler = () => setVb(homeRef.current);
+    const handler = () => glideRef.current(homeRef.current);
     el.addEventListener('reset-camera', handler);
     return () => el.removeEventListener('reset-camera', handler);
   }, []);
@@ -814,13 +812,37 @@ function BoardImpl(props: BoardProps) {
   const shown = vbLive.current;
   const touchedAt = useRef(0); // when the player last panned or zoomed: the camera doesn't follow units for a while after
   const commitT = useRef<number | undefined>(undefined);
-  const liveVb = useCallback((v: typeof vb) => {
-    const c = clampVb(v);
-    vbLive.current = c;
-    touchedAt.current = Date.now();
-    const a = `${c.x} ${c.y} ${c.w} ${c.h}`;
+  const showVb = (v: typeof vb) => {
+    vbLive.current = v;
+    const a = `${v.x} ${v.y} ${v.w} ${v.h}`;
     svgRef.current?.setAttribute('viewBox', a);
     fxRef.current?.setAttribute('viewBox', a);
+  };
+  // the camera moves by itself in a short glide, so the eye can follow where it went; a finger on the board stops it
+  const gliding = useRef(0);
+  const goal = useRef(vb); // where the camera is, or is on its way to
+  const glideTo = (to: typeof vb) => {
+    cancelAnimationFrame(gliding.current);
+    goal.current = to;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) { setVb(to); return; }
+    const from = vbLive.current, t0 = performance.now();
+    const step = (now: number) => {
+      const q = Math.min(1, Math.max(0, (now - t0) / 260)), e = 1 - (1 - q) ** 3, mix = (a: number, b: number) => a + (b - a) * e;
+      if (q >= 1) { setVb(to); return; }
+      showVb({ x: mix(from.x, to.x), y: mix(from.y, to.y), w: mix(from.w, to.w), h: mix(from.h, to.h) });
+      gliding.current = requestAnimationFrame(step);
+    };
+    gliding.current = requestAnimationFrame(step);
+  };
+  const glideRef = useRef(glideTo);
+  glideRef.current = glideTo;
+  useEffect(() => () => cancelAnimationFrame(gliding.current), []);
+  const liveVb = useCallback((v: typeof vb) => {
+    const c = clampVb(v);
+    cancelAnimationFrame(gliding.current);
+    goal.current = c;
+    showVb(c);
+    touchedAt.current = Date.now();
     window.clearTimeout(commitT.current);
     commitT.current = window.setTimeout(() => setVb(c), 150);
   }, [clampVb]);
@@ -843,31 +865,60 @@ function BoardImpl(props: BoardProps) {
   useEffect(() => {
     const el = svgRef.current;
     if (!el) return;
+    goal.current = home;
     setVb(home);
   }, [home]);
 
-  // the share of the board's height above the bottom sheet, which covers its lower end (1 when there is no sheet)
+  // the share of the board's height above the sheet and the stick, which cover its lower end (1 when nothing does)
   const sheetFrac = () => {
-    const box = svgRef.current?.getBoundingClientRect(), sheet = document.querySelector('.game-side')?.getBoundingClientRect();
-    return box && sheet && box.height > 0 ? Math.max(0.3, Math.min(1, (sheet.top - box.top) / box.height)) : 1;
+    const box = svgRef.current?.getBoundingClientRect();
+    if (!box?.height) return 1;
+    const tops = [...document.querySelectorAll('.game-side .panel, .dock-float')].map((x) => x.getBoundingClientRect()).filter((r) => r.height && r.left < box.right - 1 && r.right > box.left + 1).map((r) => r.top);
+    return Math.max(0.3, Math.min(1, (Math.min(box.bottom, ...tops) - box.top) / box.height));
   };
-  // Camera focus on selected or next-ready unit
-  const lastFocusRef = useRef<string | null>(null);
+  /** Brings the points into what the sheet leaves of the board, further out only when they would not fit. A row pressed (`row`)
+   *  also comes closer and sits in the middle, even at the table's edge; otherwise the view stays on the table and nothing
+   *  moves while the points are all in sight. */
+  const frame = (pts: Pt[], row: boolean) => {
+    const r = svgRef.current?.getBoundingClientRect();
+    if (!pts.length || !r?.height) return;
+    const xs = pts.map((q) => q.x), ys = pts.map((q) => q.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const cur = goal.current, ratio = cur.h / cur.w, f = sheetFrac();
+    const a = screenToBoard(r.left, r.top, cur), b = screenToBoard(r.right, r.top + r.height * f, cur);
+    const seen = !row && x0 > a.x + 1 && y0 > a.y + 1 && x1 < b.x - 1 && y1 < b.y - 1; // in sight already: only pull the view back onto the table
+    const K = Math.min(r.width, r.height / ratio); // screen px per inch = K / the view's width
+    const need = K / Math.min(r.width / (x1 - x0 + 6), (r.height * f) / (y1 - y0 + 6));
+    const w = seen ? cur.w : Math.max(need, row ? Math.min(cur.w, 22) : cur.w), h = w * ratio, k = K / w;
+    // the top left corner of what is seen, in inches, then the view box that shows it
+    const vw = r.width / k, vh = (r.height * f) / k, ox = (r.width - w * k) / 2 / k, oy = FIT.includes('YMin') ? 0 : (r.height - h * k) / 2 / k;
+    const on = (mid: number, size: number, from: number, len: number) => (row ? mid - size / 2 : size >= len ? from - (size - len) / 2 : Math.min(from + len - size, Math.max(from, mid - size / 2)));
+    const hm = homeRef.current;
+    const [mx, my] = seen ? [(a.x + b.x) / 2, (a.y + b.y) / 2] : [(x0 + x1) / 2, (y0 + y1) / 2];
+    const to = clampVb({ x: on(mx, vw, hm.x, hm.w) + ox, y: on(my, vh, hm.y, hm.h) + oy, w, h });
+    if (Math.abs(to.x - cur.x) + Math.abs(to.y - cur.y) + Math.abs(to.w - cur.w) > cur.w * 0.05) glideTo(to);
+  };
+  const ptsOf = (ids: Iterable<string>) => { const on = new Set(ids); return s.units.filter((u) => on.has(u.id) && onBoard(u)).flatMap((u) => alive(u).map((m) => ({ x: m.x, y: m.y }))); };
+  const handsOn = () => Date.now() - touchedAt.current < 5000; // the player moved the camera a moment ago: leave it to them
+  // the unit picked on the map or by the game, with the ground it can reach when it is about to move
   useEffect(() => {
-    if (!props.focusUnit) return;
-    if (props.focusUnit === lastFocusRef.current) return;
-    if (Date.now() - touchedAt.current < 5000) return;
-    lastFocusRef.current = props.focusUnit;
-    const u = s.units.find((x) => x.id === props.focusUnit);
-    if (!u || !onBoard(u)) return;
-    const ms = alive(u);
-    if (!ms.length) return;
-    const cx = ms.reduce((sum, m) => sum + m.x, 0) / ms.length;
-    const cy = ms.reduce((sum, m) => sum + m.y, 0) / ms.length;
-    // centred in what the sheet leaves; a unit on the table's edge may sit in the middle with the view hanging off the table
-    const cur = vbLive.current, f = sheetFrac();
-    setVb(clampVb({ ...cur, x: cx - cur.w / 2, y: cy - (cur.h * f) / 2 }));
-  }, [props.focusUnit, s.units]); // eslint-disable-line react-hooks/exhaustive-deps
+    const u = !handsOn() && s.units.find((x) => x.id === props.focusUnit);
+    if (!u) return;
+    const far = draftUnit === u.id && maxFor ? Math.max(0, ...alive(u).map((m) => maxFor(m.id))) : 0, on = (v: number, len: number) => Math.min(len, Math.max(0, v));
+    frame(ptsOf([u.id]).flatMap((q) => [{ x: on(q.x - far, W), y: on(q.y - far, H) }, { x: on(q.x + far, W), y: on(q.y + far, H) }]), false);
+  }, [props.focusUnit]); // eslint-disable-line react-hooks/exhaustive-deps
+  // a unit just set down is not left under the stick
+  const setDown = draftUnit && draft && s.units.find((u) => u.id === draftUnit)?.status !== 'board' ? draftUnit : null;
+  useEffect(() => { if (setDown && draft) frame([...draft.values()].map((path) => path[path.length - 1]), false); }, [setDown]); // eslint-disable-line react-hooks/exhaustive-deps
+  // an attack, a charge or a cast: both ends of the line are in sight
+  const aimKey = (props.aims ?? []).flat().join(',');
+  useEffect(() => { if (aimKey && !handsOn()) frame(ptsOf(aimKey.split(',')), false); }, [aimKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // a person sets up a unit: their zone is lit, and in sight above the sheet
+  const setUp = s.phase === 'deploy' && !s.bots?.includes(s.deployTurn) ? s.deployTurn : null;
+  useEffect(() => { if (setUp !== null && !handsOn()) frame(zonePoly(s, setUp), false); }, [setUp]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the battle and each turn of a bot start with the whole table
+  const deployed = s.phase !== 'deploy';
+  useEffect(() => { if (deployed && !handsOn()) glideTo(homeRef.current); }, [deployed]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (s.round > 0 && s.bots?.includes(s.active) && !handsOn()) glideTo(homeRef.current); }, [s.active]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // a list row pointed at units: the ring is drawn in the unit loop; here the camera comes to them
   const spotIds = useMemo(() => {
@@ -883,18 +934,8 @@ function BoardImpl(props: BoardProps) {
   const spotLook = !!props.spotLook;
   useEffect(() => {
     if (!spotKey || !spotLook) return;
-    const pts = s.units.filter((u) => spotIds.has(u.id)).flatMap((u) => alive(u).map((m) => ({ x: m.x, y: m.y })));
-    if (!pts.length) return;
-    const cx = pts.reduce((a, q) => a + q.x, 0) / pts.length, cy = pts.reduce((a, q) => a + q.y, 0) / pts.length;
-    const cur = vbLive.current;
-    const f = sheetFrac();
-    // a row pressed always brings its unit to the middle of what the sheet leaves, close enough to see it whole; a unit on the
-    // table's edge or in a corner is centred too, the view may hang off the table (the clamp of a free pan), never zoomed out
-    const reach = Math.max(...pts.map((q) => Math.hypot(q.x - cx, q.y - cy))) * 2 + 4;
-    const w = Math.min(cur.w, Math.max(22, reach * 2.2)), h = (w * cur.h) / cur.w;
-    const to = clampVb({ x: cx - w / 2, y: cy - (h * f) / 2, w, h });
-    const near = Math.abs(to.x - cur.x) < cur.w * 0.04 && Math.abs(to.y - cur.y) < cur.h * 0.04 && Math.abs(to.w - cur.w) < cur.w * 0.04;
-    if (!near) setVb(to);
+    // always to the middle, close enough to see the unit whole, also at the table's edge (the view may hang off the table)
+    frame(ptsOf(spotIds), true);
   }, [spotKey, spotLook]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // screen point -> table point for a given view box, from the element's box and the fit rule alone: getScreenCTM can
@@ -1642,6 +1683,7 @@ function BoardImpl(props: BoardProps) {
       )}
       {/* Detachment Territory Auras: Thousand Sons Flow of Magic & Chaos Daemons Shadow of Chaos */}
       {territoryAuras}
+      {setUp !== null && <polygon points={zonePoly(s, setUp).map((p) => `${p.x},${p.y}`).join(' ')} fill={COLORS[setUp]} fillOpacity={0.24} stroke={COLORS[setUp]} strokeWidth={0.24} pointerEvents="none" clipPath="url(#board-clip)" />}
       <polygon points={scaledPoly(dep.territory.attacker, W, H).map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth={0.1} strokeDasharray="0.5 0.4" pointerEvents="none" clipPath="url(#board-clip)" />
       {/* the four table quarters (missions and secondaries score by quarter): the two centre lines, faint */}
       <g pointerEvents="none" stroke="rgba(255,255,255,0.32)" strokeWidth={0.08} strokeDasharray="1 0.6">
@@ -1988,7 +2030,6 @@ function BoardImpl(props: BoardProps) {
         const pts = ms.map((m) => posOf(u, m.id, m));
         const cx = pts.reduce((a, p) => a + p.x, 0) / Math.max(1, pts.length);
         const minY = Math.min(...pts.map((p, i) => p.y - ms[i].r));
-        const unitNumber = props.unitNumbers?.[u.id];
         const riled = props.riled?.includes(u.id);
         const tags = props.buffTags?.[u.id];
         const st = unitStatusMap.get(u.id);
@@ -2130,18 +2171,7 @@ function BoardImpl(props: BoardProps) {
                 );
               }
 
-              // 2. Unit Number (Heroic order / index)
-              if (unitNumber !== undefined) {
-                curY -= 0.52;
-                elements.push(
-                  <g key="unitNum" transform={`translate(${cx} ${curY})`} pointerEvents="none">
-                    <circle r={0.42} fill="#f5d48a" stroke="#111" strokeWidth={0.09} />
-                    <text y={0.14} fontSize={0.46} textAnchor="middle" fill="#111" fontWeight={900}>{unitNumber}</text>
-                  </g>
-                );
-              }
-
-              // 3. Distance / Target Badges (props.badges)
+              // 2. Distance / Target Badges (props.badges)
               const uBadges = props.badges?.[u.id];
               if (uBadges && uBadges.length > 0) {
                 curY -= 0.44;
@@ -2294,58 +2324,6 @@ function BoardImpl(props: BoardProps) {
                 );
               }
 
-              // 8. Quick Actions
-              if (props.quickActions?.unitId === u.id) {
-                const qa = props.quickActions.actions.filter((a) => a.label !== 'Advance' && a.label !== 'Hold');
-                if (qa.length > 0) {
-                  curY -= 0.65;
-                  const gap = 0.22;
-                  const widths = qa.map((act) => Math.max(2.2, act.label.length * 0.22 + 0.65));
-                  const totalW = widths.reduce((sum, w) => sum + w, 0) + (qa.length - 1) * gap;
-                  let runningX = -totalW / 2;
-                  elements.push(
-                    <g key="quickActions" transform={`translate(${cx} ${curY})`} pointerEvents="auto">
-                      {qa.map((act, i) => {
-                        const bw = widths[i];
-                        const posX = runningX + bw / 2;
-                        runningX += bw + gap;
-                        return (
-                          <g
-                            key={act.label}
-                            transform={`translate(${posX} 0)`}
-                            style={{ cursor: 'pointer' }}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              act.onClick();
-                            }}
-                          >
-                            <rect
-                              x={-bw / 2}
-                              y={-0.34}
-                              width={bw}
-                              height={0.68}
-                              rx={0.34}
-                              fill={act.primary ? '#d99b26' : '#121417'}
-                              stroke={act.primary ? '#f59e0b' : 'rgba(217, 155, 38, 0.45)'}
-                              strokeWidth={0.06}
-                            />
-                            <text
-                              y={0.11}
-                              fontSize={0.30}
-                              textAnchor="middle"
-                              fill={act.primary ? '#0f172a' : '#f1f5f9'}
-                              fontWeight={800}
-                            >
-                              {act.label}
-                            </text>
-                          </g>
-                        );
-                      })}
-                    </g>
-                  );
-                }
-              }
-
               return <>{elements}</>;
             })()}
             {u.transport && pts.length > 0 && (() => {
@@ -2357,7 +2335,7 @@ function BoardImpl(props: BoardProps) {
                 <g transform={`translate(${cx} ${maxY + 0.75})`} pointerEvents="none">
                   <rect x={-2.2} y={-0.5} width={4.4} height={1.0} rx={0.5} fill="rgba(10,12,16,0.88)" stroke={col} strokeWidth={0.08} />
                   <SvgIcon name="transport" x={-1.55} y={0} size={0.7} color="#fff" />
-                  <text x={0.35} y={0.24} fontSize={0.62} textAnchor="middle" fill="#fff" fontWeight={800}>{pax.length} units, {n}</text>
+                  <text x={0.35} y={0.24} fontSize={0.62} textAnchor="middle" fill="#fff" fontWeight={800}>{pax.length} {pax.length === 1 ? 'unit' : 'units'}, {n}</text>
                 </g>
               );
             })()}

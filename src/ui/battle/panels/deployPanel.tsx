@@ -1,204 +1,116 @@
-import { unitDisplayName, unitSubDetails } from '../../loadout';
-import { hasRisenRubricae, risenRubricaeCandidates, toggleRisenRubricae } from '../../../factions/thousandSons';
 import { RULES } from '../../../engine/config';
-import { declareReserves, armyPoints, reservesPoints, canEmbarkIn, embarkUnit, embarkedIn, transportSpaceUsed, endRedeploy, redeployCandidates, redeployUnit } from '../../../engine/game';
-import { unitFlags } from '../../../rules-engine/effects';
+import { armyPoints, declareReserves, embarkedIn, endRedeploy, hasDeepStrike, redeployCandidates, redeployUnit, reservesPoints } from '../../../engine/game';
+import { hasKw } from '../../../engine/state';
+import type { PlayerId } from '../../../engine/types';
+import { hasRisenRubricae, risenRubricaeCandidates, toggleRisenRubricae } from '../../../factions/thousandSons';
 import { Icon } from '../../Icon';
-import { alive, hasKw, unitById } from '../../../engine/state';
-import { Portrait, unitToken } from '../../Tokens';
-import { modelPortraitKeyFor } from '../../portraits';
-import { pName, BodyguardFace } from '../shared';
+import { unitDisplayName, unitSubDetails } from '../../loadout';
+import { BodyguardFace, UnitFace } from '../../UnitTile';
+import type { Dock } from '../dock';
 import type { Battle } from '../useBattle';
+import { Ask, head } from './parts';
 import { placePanel } from './placePanel';
 
-export function deployPanel(g: Battle) {
-  const { s, act, bots, sel, setSel, selUnit, mode, rrCollapsed, setRrCollapsed, setFocusUnit, groupUnits, setMode, flash, unitLeadModel, unitPortraitDatasheet, unitCard, resPick, setResPick } = g;
-    if (mode?.k === 'place') return placePanel(g);
-    const p = s.deployTurn;
-    const pending = s.units.filter((u) => u.owner === p && u.status === 'pending');
-    const rd = s.redeploy;
-    if (rd && rd.player === p && !pending.length) {
-      const candidates = redeployCandidates(s);
-      const selCand = sel ? candidates.find((c) => c.id === sel) : null;
-      return (
-        <>
-          <div className="sheet-head"><span className="grow sheet-title"><b>{rd.source}</b><span>{pName(s, p)} can redeploy {rd.left} more {rd.left === 1 ? 'unit' : 'units'}{rd.infantryOnly ? ', INFANTRY only' : ''}</span></span></div>
-          <p className="foot-note">Pick a unit on the board or in the list to set it up again, or move it into Strategic Reserves. Tap Done when you are finished.</p>
-          <div className="form-list" role="group" aria-label="Units that can be set up again">
-            {rd.left > 0 && candidates.map((x) => {
-              const n = alive(x).length;
-              const sub = unitSubDetails(x);
-              return (
-                <button key={x.id} type="button" className={`form-row ${sel === x.id ? 'on' : ''}`} aria-pressed={sel === x.id} onClick={() => { setSel(x.id); setFocusUnit(x.id); }}>
-                  <Portrait kind={unitToken(x)} owner={x.owner} character={x.models.some((m) => m.isCharacter)} size={36} datasheet={unitPortraitDatasheet(x)} fallback={unitLeadModel(x)?.source} />
-                  <span className="grow form-text"><b>{unitDisplayName(x)}</b><small>{x.status === 'reserves' ? 'In Reserves' : 'On the battlefield'}, {n} {n === 1 ? 'model' : 'models'}{sub.enh ? `, ${sub.enh}` : ''}</small></span>
-                  <span className="form-pts">{x.pts} pts</span>
-                </button>
-              );
-            })}
-          </div>
-          {selCand && rd.left > 0 && selCand.status === 'board' && (
-            <div className="prompt-acts">
-              <button className="btn prompt-no" onClick={() => { const e = act((g) => redeployUnit(g, selCand.id, true)); if (e) flash(e); setSel(null); }}><Icon name="reserves" /> To Reserves</button>
-              <button className="btn primary prompt-yes" onClick={() => { const e = act((g) => redeployUnit(g, selCand.id, false)); if (e) flash(e); }}><Icon name="move" /> Set up again</button>
-            </div>
-          )}
-          <button className="btn primary" onClick={() => { const e = act((g) => endRedeploy(g)); if (e) flash(e); }}><Icon name="check" /> Done</button>
-        </>
-      );
-    }
-    // battle formation first: which units start in Reserves is declared once, before anything is set up
-    if (!bots.includes(p) && !(s.autoDeploy ?? []).includes(p) && !(s.reservesDeclared ?? []).includes(p) && pending.length) {
-      const cap = Math.floor(armyPoints(s, p) * RULES.reserves.maxPointsFraction);
-      const inRes = reservesPoints(s, p) + pending.filter((x) => resPick.includes(x.id) && !hasKw(x, 'AIRCRAFT')).reduce((a, x) => a + x.pts, 0);
-      return (
-        <>
-          <div className="sheet-head">
-            <span className="grow sheet-title"><b>Which units start in Reserves?</b><span>{pName(s, p)}</span></span>
-          </div>
-          <p className="foot-note">Deep Strike and Strategic Reserves are declared now, before anything is set up. This cannot be changed later.</p>
-          {/* iPhone (p1-formation): one row per unit, a tick, the leader's and the bodyguard's pictures, the names (bold), the Enhancement, the points on the right */}
-          <div className="form-list" role="group" aria-label="Units in Reserves">
-            {pending.map((x) => {
-              const on = resPick.includes(x.id);
-              const sub = unitSubDetails(x);
-              const lead = unitLeadModel(x);
-              const body = lead ? x.models.find((m) => m.source !== lead.source) : undefined;
-              return (
-                <button key={x.id} type="button" className={`form-row ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => { setFocusUnit(x.id); setResPick((cur) => (cur.includes(x.id) ? cur.filter((i) => i !== x.id) : [...cur, x.id])); }}>
-                  <span className="form-tick" aria-hidden="true">{on && <Icon name="check" size={16} />}</span>
-                  <span className="form-faces" aria-hidden="true">
-                    {lead && <Portrait kind={unitToken(x)} owner={x.owner} character={x.models.some((m) => m.isCharacter)} size={40} datasheet={unitPortraitDatasheet(x)} fallback={lead.source} />}
-                    {body && <Portrait kind={unitToken(x)} owner={x.owner} character={false} size={40} datasheet={modelPortraitKeyFor(body) ?? body.source} fallback={body.source} />}
-                  </span>
-                  <span className="grow form-text">
-                    <b>{unitDisplayName(x)}</b>
-                    {sub.attached && <small>{sub.attached.replace(/^\+ /, '')}</small>}
-                    {sub.enh && <span className="ab-enh form-enh"><Icon name="enhancement" size={12} />{sub.enh}</span>}
-                    {on && sub.weapons && <small className="form-wep">{sub.weapons}</small>}
-                  </span>
-                  <span className="form-pts">{x.pts} pts</span>
-                </button>
-              );
-            })}
-          </div>
-          {/* the points in Reserves are on the button, (owner, 19 Dec 2026: not top right) */}
-          <button className={`btn primary form-go ${inRes > cap ? 'over' : ''}`} disabled={inRes > cap} onClick={() => { const e = act((g) => declareReserves(g, p, resPick)); if (e) flash(e); else { setResPick([]); setSel(null); setFocusUnit(null); } }}>
-            <span className="form-go-main"><Icon name="check" /> {resPick.length ? `Confirm: ${resPick.length} unit${resPick.length > 1 ? 's' : ''} in Reserves` : 'No Reserves: set everything up'}</span>
-            <span className="form-go-pts">{inRes} of {cap} pts{inRes > cap ? ' (over the limit)' : ''}</span>
-          </button>
-        </>
-      );
-    }
-    const u = selUnit && pending.includes(selUnit) ? selUnit : null;
-    return (
+/** Battle formation: which units start in Reserves is declared once, before anything is set up. */
+function reservesList(g: Battle, p: PlayerId): Dock {
+  const { s, act, setSel, setFocusUnit, flash, resPick, setResPick } = g;
+  const pending = s.units.filter((u) => u.owner === p && u.status === 'pending');
+  const cap = Math.floor(armyPoints(s, p) * RULES.reserves.maxPointsFraction);
+  const used = reservesPoints(s, p) + pending.filter((x) => resPick.includes(x.id) && !hasKw(x, 'AIRCRAFT')).reduce((a, x) => a + x.pts, 0);
+  const over = used > cap;
+  return {
+    tall: true,
+    body: (
       <>
-        <div className="sheet-head"><span className="grow sheet-title"><b>Deployment</b><span>{pName(s, p)}, {s.players[p].role === 'attacker' ? 'Attacker' : 'Defender'}</span></span></div>
-        <p className="foot-note">Players take turns setting up one unit at a time.</p>
-        {(() => {
-          if (!hasRisenRubricae(s, p)) return null;
-          const cands = risenRubricaeCandidates(s, p);
-          if (cands.length === 0) return null;
-          const sel = cands.filter((c) => c.selected);
-          // If the player has made their selection and ALL selected units have already been placed on the board:
-          if (sel.length > 0 && sel.every((c) => c.unit.status === 'board')) {
-            return null;
-          }
-          // If all eligible candidate units in the entire army are already placed on the board:
-          if (cands.every((c) => c.unit.status === 'board')) {
-            return null;
-          }
-
-          const selBl = sel.filter((c) => c.kind === 'battleline').length;
-          const selOth = sel.filter((c) => c.kind === 'other').length;
-          const countText = selOth > 0 ? '1 / 1 Terminators selected' : `${selBl} / 2 Rubric Marines selected`;
-
-          return (
-            <>
-              <div className="sec-head"><b>Risen Rubricae</b><span>{countText} <button type="button" className="link-btn" onClick={() => setRrCollapsed((v) => !v)}>{rrCollapsed ? 'Show' : 'Hide'}</button></span></div>
-              {!rrCollapsed && (
-                <>
-                  <div className="hint">Pick 2 Rubric Marines units (Battleline) or 1 Scarab Occult Terminators unit: they gain Infiltrators</div>
-                  <div className="form-list" role="group" aria-label="Risen Rubricae">
-                    {cands.map((c) => {
-                      const placed = c.unit.status === 'board';
-                      const sub = unitSubDetails(c.unit);
-                      return (
-                        <button
-                          key={c.unit.id}
-                          type="button"
-                          className={`form-row ${c.selected ? 'on' : ''}`}
-                          aria-pressed={c.selected}
-                          disabled={placed}
-                          onClick={() => { const e = act((g) => toggleRisenRubricae(g, p, c.unit.id)); if (e) flash(e); }}
-                        >
-                          <span className="form-tick" aria-hidden="true">{c.selected && <Icon name="check" size={16} />}</span>
-                          <span className="grow form-text"><b>{c.unit.name}{c.bearer ? ', Bearer' : ''}</b><small>{c.kind === 'other' ? 'Terminators' : 'Battleline'}, {alive(c.unit).length} models{sub.enh ? `, ${sub.enh}` : ''}{placed ? ', already set up' : ''}</small></span>
-                          <span className="form-pts">{c.unit.pts} pts</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-            </>
-          );
-        })()}
-        <div className="unit-strip">
-          {groupUnits(pending).map((g) => {
-            const isSelected = selUnit && g.units.some((u) => u.id === selUnit.id);
-            const activeUnit = isSelected ? selUnit! : g.units[0];
-            const sub = unitSubDetails(activeUnit);
-            const dispName = unitDisplayName(activeUnit);
+        {head('Which units start in Reserves?', 'They arrive from Round 2. This cannot be changed later')}
+        <div className="form-list" role="group" aria-label="Units in Reserves">
+          {pending.map((x) => {
+            const on = resPick.includes(x.id);
+            const sub = unitSubDetails(x);
+            const small = [hasDeepStrike(s, x) && 'Deep Strike', sub.attached?.replace(/^\+ /, ''), sub.enh, on && sub.weapons].filter(Boolean).join(', ');
             return (
-              <button
-                key={g.key}
-                className={`unit-pill ${isSelected ? 'sel' : ''} ${sub.text ? 'has-sub' : ''}`}
-                onClick={() => {
-                  if (isSelected) {
-                    const idx = g.units.findIndex((u) => u.id === selUnit!.id);
-                    const nextU = g.units[(idx + 1) % g.units.length];
-                    setSel(nextU.id);
-                    setFocusUnit(nextU.id);
-                  } else {
-                    setSel(g.units[0].id);
-                    setFocusUnit(g.units[0].id);
-                  }
-                }}
-              >
-                <span className="unit-pill-main">
-                  <span className="pill-face" aria-hidden="true">
-                    <Portrait kind={unitToken(activeUnit)} owner={activeUnit.owner} character={activeUnit.models.some((m) => m.isCharacter)} size={26} datasheet={unitPortraitDatasheet(activeUnit)} fallback={unitLeadModel(activeUnit)?.source} />
-                    <BodyguardFace unit={activeUnit} leadSource={unitLeadModel(activeUnit)?.source} size={26} />
-                  </span>
-                  <span style={{ fontWeight: 700 }}>{dispName.length > 22 ? dispName.slice(0, 21) + '…' : dispName}</span>
-                  <span className="muted"> {alive(activeUnit).length}/{activeUnit.startingStrength}</span>
-                  {g.count > 1 && <span className="unit-pill-count">[×{g.count}]</span>}
+              <button key={x.id} type="button" className={`form-row ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => { setFocusUnit(x.id); setResPick((cur) => (cur.includes(x.id) ? cur.filter((i) => i !== x.id) : [...cur, x.id])); }}>
+                <span className="form-tick" aria-hidden="true">{on && <Icon name="check" size={16} />}</span>
+                <span className="form-faces" aria-hidden="true">
+                  <UnitFace u={x} size={40} /><BodyguardFace u={x} size={40} />
                 </span>
-                {sub.text && (
-                  <span className="unit-pill-sub">
-                    {sub.enh && <span className="pill-enh"><Icon name="enhancement" size={11} />{sub.enh}</span>}
-                    {sub.attached && <span className="pill-att">{sub.attached.replace(/^\+ /, '')}</span>}
-                    {isSelected && sub.weapons && <span className="pill-wep">{sub.weapons}</span>}
-                  </span>
-                )}
+                <span className="grow form-text"><b>{unitDisplayName(x)}</b>{small && <small>{small}</small>}</span>
+                <span className="form-pts">{x.pts} pts</span>
               </button>
             );
           })}
         </div>
-        {u ? (
-          <div className="row acts sticky-action-bar">
-            <button className="btn primary" onClick={() => setMode({ k: 'place', unitId: u.id, how: 'deploy' })}>Set up in deployment zone</button>
-            {(u.core.infiltrators || unitFlags(s, u).infiltrators) && <button className="btn" onClick={() => setMode({ k: 'place', unitId: u.id, how: 'infiltrate' })}>Infiltrate</button>}
-            {s.units.filter((t) => t.owner === p && t.transport && (t.status === 'board' || t.status === 'pending') && !canEmbarkIn(s, u, t)).map((t) => (
-              <button key={t.id} data-spot={t.id} className="btn" onClick={() => { const e = act((g) => embarkUnit(g, unitById(g, u.id), unitById(g, t.id), true)); if (e) flash(e); else setSel(null); }}>Embark in {t.name} ({transportSpaceUsed(s, t)}/{t.transport!.capacity})</button>
-            ))}
-          </div>
-        ) : <p className="foot-note">Select a unit to set up.</p>}
-        {s.units.filter((t) => t.owner === p && t.transport && t.keywords.includes('DEDICATED TRANSPORT') && t.status !== 'destroyed' && !embarkedIn(s, t).length).map((t) => (
-          <div key={t.id} className="tiny err"><Icon name="transport" size={14} /> {t.name} is empty: a Dedicated Transport must start the battle with a unit embarked or it is destroyed (select a unit and tap "Embark")</div>
-        ))}
-        {u && unitCard(u)}
       </>
-    );
+    ),
+    main: {
+      label: resPick.length ? `Confirm ${resPick.length} in Reserves` : 'No Reserves', note: `${used} of ${cap} pts${over ? ', over the limit' : ''}`, disabled: over,
+      onClick: () => { const e = act((st) => declareReserves(st, p, resPick)); if (e) flash(e); else { setResPick([]); setSel(null); setFocusUnit(null); } },
+    },
+  };
+}
+
+/** A rule lets units be set up again once both armies stand. */
+function redeployList(g: Battle): Dock {
+  const { s, act, sel, setSel, setFocusUnit, flash, unitTile } = g;
+  const rd = s.redeploy!;
+  const list = rd.left > 0 ? redeployCandidates(s) : [];
+  const u = list.find((c) => c.id === sel && c.status === 'board');
+  return {
+    body: (
+      <>
+        {head(rd.source, `${rd.left} more ${rd.left === 1 ? 'unit' : 'units'} can be set up again${rd.infantryOnly ? ', INFANTRY only' : ''}`)}
+        {u && <div className="chip-picks"><button type="button" className="chip-pick" onClick={() => { const e = act((st) => redeployUnit(st, u.id, true)); if (e) flash(e); setSel(null); }}>To Reserves</button></div>}
+        {list.length > 0 && <div className="unit-strip">{list.map((x) => unitTile(x, () => { setSel(x.id); setFocusUnit(x.id); }, x.status === 'reserves' ? 'Reserves' : undefined))}</div>}
+      </>
+    ),
+    back: u ? { label: 'Cancel', onClick: () => setSel(null) } : undefined,
+    main: u
+      ? { label: 'Set up again', note: u.name, onClick: () => { const e = act((st) => redeployUnit(st, u.id, false)); if (e) flash(e); } }
+      : { label: 'Done', note: list.length ? 'Or pick a unit to move' : undefined, quiet: list.length > 0, onClick: () => { const e = act((st) => endRedeploy(st)); if (e) flash(e); } },
+  };
+}
+
+/** Risen Rubricae (Thousand Sons): which units gain Infiltrators, until they stand on the table. */
+function risenRubricae(g: Battle, p: PlayerId) {
+  const { s, act, flash, unitTile } = g;
+  const cands = hasRisenRubricae(s, p) ? risenRubricaeCandidates(s, p) : [];
+  const on = cands.filter((c) => c.selected);
+  if (cands.every((c) => c.unit.status === 'board') || (on.length > 0 && on.every((c) => c.unit.status === 'board'))) return null;
+  const done = on.some((c) => c.kind === 'other') || on.length >= 2;
+  return (
+    <Ask title="Risen Rubricae" open={!done} now={on.length ? `${on.map((c) => c.unit.name).join(', ')}: Infiltrators` : 'Two Rubric Marines units or one of Scarab Occult Terminators gain Infiltrators'}>
+      <div className="unit-strip">{cands.filter((c) => c.unit.status !== 'board').map((c) => unitTile(c.unit, () => { const e = act((st) => toggleRisenRubricae(st, p, c.unit.id)); if (e) flash(e); }, c.bearer ? 'Bearer' : undefined, c.selected))}</div>
+    </Ask>
+  );
+}
+
+export function deployPanel(g: Battle): Dock {
+  const { s, bots, mode, groupUnits, unitTile, pickToDeploy } = g;
+  const p = s.deployTurn;
+  const pending = s.units.filter((u) => u.owner === p && u.status === 'pending');
+  if (s.redeploy?.player === p && !pending.length && mode?.k !== 'place') return redeployList(g);
+  if (!bots.includes(p) && !(s.autoDeploy ?? []).includes(p) && !(s.reservesDeclared ?? []).includes(p) && pending.length) return reservesList(g, p);
+  // a unit is always ready to be set down: a tap on the map places it, a tile takes another one
+  if (mode?.k !== 'place') return { body: head('Deployment', 'Pick a unit to set up'), main: { label: 'Confirm', disabled: true, onClick: () => {} } };
+  const place = placePanel(g);
+  if (g.draft) return place;
+  const empty = s.units.filter((t) => t.owner === p && t.transport && hasKw(t, 'DEDICATED TRANSPORT') && t.status !== 'destroyed' && !embarkedIn(s, t).length);
+  return {
+    ...place,
+    body: (
+      <>
+        {risenRubricae(g, p)}
+        {place.body}
+        {pending.length > 1 && (
+          <div className="unit-strip">
+            {groupUnits(pending).map((group) => {
+              const at = group.units.findIndex((x) => x.id === mode.unitId), x = group.units[Math.max(0, at)];
+              return unitTile(x, () => pickToDeploy(group.units[at < 0 ? 0 : (at + 1) % group.units.length]), group.count > 1 ? `x${group.count}` : undefined, at >= 0);
+            })}
+          </div>
+        )}
+        {empty.map((t) => <div key={t.id} className="hint">{t.name} is empty: a Dedicated Transport with nobody aboard is destroyed when the battle starts</div>)}
+      </>
+    ),
+  };
 }

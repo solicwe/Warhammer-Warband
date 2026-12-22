@@ -1,5 +1,3 @@
-import * as fs from 'node:fs';
-import { readStyles } from '../ui/styles/readStyles';
 import { describe, expect, it } from 'vitest';
 import { MISSIONS, primaryFor, layoutsFor, type DispositionId } from './config';
 import {
@@ -194,15 +192,6 @@ describe('Full System & Gameplay Audit — End-to-End Player Experience', () => 
       }
     });
 
-    it('Parchment mission card variables and Tabletop card colors preserve high-contrast physical paper aesthetic across all themes', () => {
-      const css = readStyles();
-      
-      // Ensure dark mode does not turn --paper into dark navy #162032 with dark text clash
-      expect(css).not.toContain('--paper: #162032');
-      expect(css).not.toContain('--paper-edge: #f59e0b');
-      
-    });
-
     it('Secondary mission cards have valid descriptions, timing, and positive VP caps', () => {
       for (const card of MISSIONS.secondaries) {
         expect(card.id).toBeTruthy();
@@ -215,26 +204,6 @@ describe('Full System & Gameplay Audit — End-to-End Player Experience', () => 
           expect(maxVp).toBeGreaterThan(0);
         }
       }
-    });
-
-    it('Global color audit: no rogue cyan blue colors in DiceTray, with clean contrast across themes', () => {
-      const diceTrayTsx = fs.readFileSync('src/ui/DiceTray.tsx', 'utf8');
-      const stylesCss = readStyles();
-
-      // DiceTray: re-roll instructions use theme accent
-      expect(diceTrayTsx).toContain('tray-note strong');
-      expect(readStyles()).toContain('.tray-note.strong { color: var(--accent);');
-
-      // styles.css: unit-pill-count and combat modal steps use theme variables
-      const normCss = stylesCss.replace(/\r\n/g, '\n');
-      expect(normCss).toContain(".unit-pill-count { display: inline-flex; align-items: center; justify-content: center; margin-left: 6px; padding: 1px 6px; font-size: 11px; font-weight: 800; color: var(--accent);");
-      expect(normCss).toContain(".combat-phase-title {\n  font-size: 11px;\n  font-weight: 800;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  color: var(--accent);");
-
-      // GameScreen reserves card: no white-on-light text clash
-      const gameScreenTsx = fs.readFileSync('src/ui/GameScreen.tsx', 'utf8');
-      expect(gameScreenTsx).not.toContain("className={`unit-pill ${isSelected ? 'sel res-active' : ''}");
-      expect(normCss).toContain(".unit-pill.res-active {\n  border: 2px solid var(--accent) !important;");
-      expect(normCss).toContain(".unit-pill.res-active .unit-pill-main,\n.unit-pill.res-active .unit-pill-main span {\n  color: var(--text) !important;");
     });
   });
 });

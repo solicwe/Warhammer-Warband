@@ -6,10 +6,11 @@ import { RITUALS } from '../../factions/rituals';
 import { alive } from '../../engine/state';
 import type { BuffKind, GameState, PlayerId, Pt, UnitState } from '../../engine/types';
 import { type Paths } from '../Board';
-import { Portrait, unitToken } from '../Tokens';
-import { modelPortraitKeyFor } from '../portraits';
 
 export const RITUAL_NAMES = new Set(RITUALS.map((r) => r.name));
+
+/** The Ritual being chosen: sorcerer model, Ritual, target unit. */
+export interface RitPick { model?: string; ritual?: string; target?: string }
 
 export type FxLevel = 'full' | 'short' | 'off';
 export const loadFxLevel = (): FxLevel => { const v = readText(KEYS.fx); return v === 'short' || v === 'off' ? v : 'full'; };
@@ -24,17 +25,15 @@ export const explosiveModels = (u: UnitState) => {
 export type Mode =
   | { k: 'place'; unitId: string; how: 'deploy' | 'infiltrate' | 'ingress' | 'deepStrike' | 'disembark'; rapid?: boolean | 'free'; transportId?: string }
   | { k: 'move'; unitId: string; kind: 'normal' | 'advance' | 'fallback' | 'scout' | 'extra' | 'surge'; fly: boolean }
-  | { k: 'shoot'; unitId: string; smode: ShootMode; target: string | null; useCQ: boolean; profile: Record<string, number>; overwatch?: boolean; skip?: string[] }
+  /** `chosen`: the player has picked or put off a target, so the best one is not offered again */
+  | { k: 'shoot'; unitId: string; smode: ShootMode; target: string | null; useCQ: boolean; profile: Record<string, number>; overwatch?: boolean; skip?: string[]; chosen?: boolean }
   | { k: 'charge'; unitId: string; targets: string[]; fly?: boolean; heroic?: 'leap' | 'fray' }
   | { k: 'pile'; unitId: string; kind: 'pileIn' | 'consolidate'; overrun?: boolean }
-  | { k: 'fight'; unitId: string; target: string | null; weapon?: string; epic: boolean; profile?: Record<string, number>; split?: boolean }
+  | { k: 'fight'; unitId: string; target: string | null; weapon?: string; epic: boolean; profile?: Record<string, number>; split?: boolean; chosen?: boolean }
   | { k: 'explosives'; unitId: string; target: string | null }
-  | { k: 'crush'; unitId: string }
   | { k: 'deathstrike-target'; unitId: string };
 
-export const PHASE_TH: Record<string, string> = {
-  deploy: 'DEPLOYMENT', command: 'COMMAND', movement: 'MOVEMENT', shooting: 'SHOOTING', charge: 'CHARGE', fight: 'FIGHT', gameover: 'GAME OVER', formations: 'FORMATIONS',
-};
+export const phaseName = (phase: string) => phase[0].toUpperCase() + phase.slice(1);
 
 export const BUFFS: { kind: BuffKind; label: string }[] = [
   { kind: 'hit+1', label: '+1 Hit' }, { kind: 'hit-1', label: '−1 Hit' }, { kind: 'rerollHits1', label: 'Re-roll Hit 1' }, { kind: 'rerollHits', label: 'Re-roll Hits' },
@@ -98,11 +97,3 @@ export const BUFF_TAG: Partial<Record<BuffKind, [string, boolean]>> = {
   'enemyHit-1': ['−1 to be hit', true], 'enemyWound-1': ['−1 to be wounded', true], 'enemyAp-1': ['AP −1 vs it', true], cover: ['Cover', true],
   fightsFirst: ['Fights first', true], 'advanceCharge+1': ['+1 Adv/Charge', true],
 };
-
-
-/** The bodyguard's picture beside an attached leader's (off-board tiles); nothing for a unit of one kind of model. */
-export function BodyguardFace({ unit, leadSource, size }: { unit: UnitState; leadSource?: string; size: number }) {
-  const body = leadSource ? unit.models.find((m) => m.source !== leadSource) : undefined;
-  if (!body) return null;
-  return <Portrait kind={unitToken(unit)} owner={unit.owner} character={false} size={size} datasheet={modelPortraitKeyFor(body) ?? body.source} fallback={body.source} />;
-}

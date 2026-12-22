@@ -30,6 +30,17 @@ export const ORDER_EFFECTS: Record<OrderName, Effect[]> = {
   'On My Signal': [{}], // a D6" Normal move when an enemy unit ends a move within 8" (factions/index.ts)
 };
 
+/** ORDER_EFFECTS in words, for the button that issues it. */
+export const ORDER_TEXT: Record<OrderName, string> = {
+  'Take Aim!': '+1 to Ballistic Skill',
+  'Fix Bayonets!': '+1 to Weapon Skill',
+  'Move! Move! Move!': '+3" Move',
+  'First Rank, Fire! Second Rank, Fire!': '+1 attack with Rapid Fire weapons',
+  'Take Cover!': '+1 to saves, 3+ at best',
+  'Duty and Honour!': '+1 Leadership and Objective Control',
+  'On My Signal': 'D6" move when an enemy ends a move within 8"',
+};
+
 const hasEnh = (u: UnitState, n: string) => !!u.enhancements?.some((e) => e.name === n);
 
 export function isOfficer(u: UnitState): boolean {

@@ -1,0 +1,207 @@
+/* The battle screen: header, board, and one panel over a bar with the tools and one main button (src/ui/battle/dock.tsx).
+   Phone upright: a column, the panel lies over the bottom of the board. Computer, tablet or phone held sideways: the
+   board on the left, header, panel and bar in a column on the right. Header and bar are in the normal flow: iOS once
+   did not draw a fixed bar. */
+.game { flex: 1; min-height: 0; height: 100%; display: flex; flex-direction: column; position: relative; width: 100%; overflow: hidden; background: var(--surface); }
+.game > .board-wrap { flex: 1 1 auto; min-height: 0; }
+
+/* header: round and turn, score, phases */
+.game-top { flex: none; padding-top: env(safe-area-inset-top); background: var(--surface); color: var(--text); }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 14px 2px; }
+.round-box { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.rb-round { flex: none; font: 600 17px/1.2 var(--font-ui); }
+.rb-turn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 15px/1.2 var(--font-ui); color: var(--text-2); }
+.score-pill { position: relative; flex: none; display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--text); font: 600 17px var(--font-ui); cursor: pointer; }
+.sp-dot { width: 10px; height: 10px; border-radius: 50%; }
+.sp-dot.s0 { background: var(--p0); }
+.sp-dot.s1 { background: var(--p1); }
+.phasebar { display: flex; gap: 4px; margin: 0; padding: 0 14px 6px; list-style: none; }
+.phasebar li { flex: 1; min-width: 0; padding-top: 4px; border-top: 3px solid var(--line); text-align: center; font: 400 13px/1.2 var(--font-ui); color: var(--text-3); }
+.phasebar li.done { border-top-color: var(--text-3); }
+.phasebar li.on { border-top-color: var(--accent); color: var(--accent); font-weight: 600; }
+.ss-gain { position: absolute; left: 50%; top: 100%; z-index: 2; transform: translateX(-50%); padding: 1px 8px; border-radius: 10px; background: var(--good); color: var(--on-fill); font: 600 13px var(--font-ui); white-space: nowrap; pointer-events: none; animation: ss-rise 1.6s ease-out forwards; }
+@keyframes ss-rise { 0%, 100% { opacity: 0; } 15%, 70% { opacity: 1; } 0% { transform: translate(-50%, 8px); } 100% { transform: translate(-50%, -10px); } }
+.adv { display: flex; height: 3px; background: var(--line); }
+.adv > i { height: 100%; transition: width 0.9s var(--ease-ios); }
+
+/* the panel and its bar */
+.game-side { flex: none; position: relative; z-index: 19; background: var(--surface); color: var(--text); }
+.dock-bar { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; padding: 7px 12px calc(7px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); }
+.dock-tools { flex: none; display: flex; align-items: center; }
+.dock-tool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 50px; min-height: 48px; padding: 0 2px; border: 0; border-radius: 12px; background: none; color: var(--text-2); font: 500 12px/1 var(--font-ui); cursor: pointer; }
+.dock-tool:disabled { color: var(--text-3); opacity: 0.5; cursor: default; }
+.dock-back { min-height: 48px; padding: 0 18px; border: 0; border-radius: 24px; background: var(--surface-2); color: var(--accent); font: 600 16px var(--font-ui); cursor: pointer; }
+.dock-main { flex: 1; min-width: 0; min-height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 4px 16px; border: 0; border-radius: 25px; background: var(--accent); color: var(--on-fill); font: 600 17px/1.15 var(--font-ui); cursor: pointer; }
+.dock-main > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dock-main small { font: 400 13px/1.2 var(--font-ui); }
+.dock-main.quiet { background: var(--accent-soft); color: var(--accent); }
+.dock-main.armed { background: var(--warn-soft); color: var(--warn); }
+.dock-main:disabled { background: var(--surface-2); color: var(--text-3); cursor: default; }
+.dock-slot { flex: 1; min-width: 0; display: flex; }
+
+.dock-sheet { position: absolute; left: 0; right: 0; bottom: 100%; transition: transform 0.28s var(--ease-ios), opacity 0.2s ease; }
+.dock-sheet.tucked { transform: translateY(100%); opacity: 0; pointer-events: none; }
+.dock-sheet .panel { display: flex; flex-direction: column; gap: 10px; max-height: calc(var(--app-h, 100vh) * 0.4); padding: 10px 14px 12px; overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; border-radius: 18px 18px 0 0; background: var(--surface); box-shadow: 0 -1px 0 var(--line); }
+.dock-sheet .panel.tall { max-height: calc(var(--app-h, 100vh) * 0.62); }
+.dock-sheet .panel > * { flex: none; min-width: 0; }
+.dock-sheet .panel:has(> .drawer-handle) { padding-top: 0; }
+.dock-sheet .panel:not(:has(> :not(.drawer-handle))) { display: none; }
+.dock-sheet.mini .panel { padding-bottom: 0; }
+.dock-sheet.mini .panel > :not(.drawer-handle) { display: none; }
+.drawer-handle { display: grid; place-items: center; width: 100%; min-height: 22px !important; margin-bottom: -8px; padding: 0; border: 0; background: none; cursor: pointer; }
+.drawer-grip { width: 40px; height: 5px; border-radius: 3px; background: var(--line-2); }
+
+/* the stick and the dial float over the map; only the discs take a tap */
+.dock-float { display: flex; justify-content: space-between; align-items: flex-end; padding: 0 14px 12px; pointer-events: none; }
+.dock-float > * { pointer-events: auto; }
+.joystick, .turn-ring { position: relative; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--card-shadow); touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.joystick.held { border-color: var(--accent); cursor: grabbing; }
+.joystick.off { opacity: 0.45; }
+.joystick-knob { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: var(--accent); pointer-events: none; transition: transform 0.08s ease-out; }
+.joystick.held .joystick-knob { transition: none; }
+.turn-dial { flex: none; width: 116px; height: 116px; }
+.turn-ring { display: grid; place-items: center; width: 100%; height: 100%; }
+.turn-val { font: 600 18px var(--font-ui); }
+.turn-knob { position: absolute; left: calc(50% - 10px); top: calc(50% - 10px); width: 20px; height: 20px; border-radius: 50%; background: var(--accent); }
+
+/* what the panels are made of */
+.mv-head { display: flex; align-items: center; gap: 8px; }
+.mv-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; text-align: left; }
+.mv-text > b { font: 600 17px/1.25 var(--font-ui); color: var(--text); }
+.mv-text > span { font: 400 15px/1.3 var(--font-ui); color: var(--text-2); }
+.mv-head > button.mv-text { padding: 0; border: 0; background: none; cursor: pointer; }
+.mv-text > .mv-flags { color: var(--warn); }
+.mv-kind { display: flex; align-items: center; gap: 8px; }
+.mv-kind > .seg { flex: 1; }
+.panel .seg button { flex: 1 1 0; min-width: 0; min-height: 40px !important; padding: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.move-bar { display: block; width: 100%; height: 5px; border: 0; border-radius: 3px; overflow: hidden; background: var(--surface-2); appearance: none; }
+.move-bar::-webkit-progress-bar { background: var(--surface-2); }
+.move-bar::-webkit-progress-value { border-radius: 3px; background: var(--accent); }
+.move-bar::-moz-progress-bar { border-radius: 3px; background: var(--accent); }
+.stat-line { margin: 0; font: 400 15px/1.35 var(--font-ui); color: var(--text-2); }
+.panel .err { padding: 0; background: none; font: 500 15px/1.35 var(--font-ui); color: var(--bad); }
+.panel > .label { display: flex; align-items: center; gap: 6px; font: 600 15px/1.3 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text-2); }
+.panel-error { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; font: 400 15px/1.35 var(--font-ui); }
+
+.last-done { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.6em; overflow: hidden; }
+.side-dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--p0); vertical-align: 1px; }
+.side-dot.s1 { background: var(--p1); }
+.strat-auto { display: flex; align-items: center; gap: 12px; min-height: 44px; font: 400 15px/1.35 var(--font-ui); }
+.more-rule > summary { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; list-style: none; color: var(--accent); font: 500 15px var(--font-ui); cursor: pointer; }
+.more-rule > summary::-webkit-details-marker { display: none; }
+.more-rule[open] > summary .icon { transform: rotate(180deg); }
+
+/* a tip of the first battle, and the control it is about */
+.coach { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-radius: 14px; background: var(--accent-soft); font: 400 15px/1.35 var(--font-ui); }
+.coach p { margin: 0; }
+.coach .chip-pick { background: var(--surface); }
+.coach .chip-pick.plain { background: none; }
+[data-lit] { outline: 3px solid var(--accent); outline-offset: 2px; }
+.board-wrap[data-lit], .panel[data-lit] { outline-offset: -3px; }
+.unit-strip[data-lit] { border-radius: 14px; outline-offset: 0; }
+
+/* an attack told in four numbers, and its dice: solid when a die counts, hollow when it does not */
+.roll-steps { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.roll-steps li { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding-top: 5px; border-top: 3px solid var(--line); color: var(--text-3); font: 400 13px/1.2 var(--font-ui); }
+.roll-steps b { font: 600 20px/1.2 var(--font-ui); }
+.roll-steps .done { border-top-color: var(--text-3); }
+.roll-steps .done b { color: var(--text); }
+.roll-steps .on { border-top-color: var(--accent); color: var(--accent); }
+.dice { display: flex; flex-wrap: wrap; gap: 7px; }
+.die { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: var(--text); color: var(--surface); font: 600 18px var(--font-ui); animation: die-in 0.32s var(--ease-ios) backwards; }
+.die:nth-child(3n + 2) { animation-delay: 40ms; }
+.die:nth-child(3n) { animation-delay: 80ms; }
+.die.miss, .die.fail, .die.saved { background: none; color: var(--text-3); box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.die.crit, .die.critWound { background: var(--accent); color: var(--on-fill); }
+.die.dmg { background: var(--bad); color: var(--on-fill); }
+.die.rr::after { content: ''; position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border: 2px solid var(--surface); border-radius: 50%; background: var(--accent); }
+.dice.many { gap: 5px; }
+.dice.many > span.die { width: 29px; height: 29px; border-radius: 8px; font-size: 15px; }
+button.die { outline: 2px solid var(--accent); outline-offset: 1px; cursor: pointer; }
+button.die.picked { outline-width: 4px; }
+@keyframes die-in { from { transform: scale(0.4) rotate(-40deg); opacity: 0; } }
+
+/* what an attack did, in a card over the bar while the panel steps aside */
+.report { position: absolute; z-index: 2; left: 10px; right: 10px; bottom: calc(100% + 10px); display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); cursor: pointer; animation: report-in 0.2s var(--ease-ios) backwards; transition: opacity 0.18s ease; }
+.report.out { opacity: 0; }
+.report .mv-text > b.hurt { color: var(--bad); }
+.report .gone { opacity: 0.35; filter: grayscale(1); transition: opacity 0.2s ease; }
+@keyframes report-in { from { opacity: 0; transform: translateY(12px); } }
+
+/* one row per decision; a tap opens it and closes the others */
+.ask { border-radius: 14px; background: var(--surface-2); }
+.ask > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px; list-style: none; cursor: pointer; }
+.ask > summary::-webkit-details-marker { display: none; }
+.ask > summary .mv-text > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ask[open] > summary .mv-text > span { white-space: normal; }
+.ask > summary > .icon { flex: none; color: var(--text-3); transition: transform 0.2s var(--ease-ios); }
+.ask[open] > summary > .icon { transform: rotate(180deg); }
+.ask.wrap > summary .mv-text > span { white-space: normal; }
+.ask-body { display: flex; flex-direction: column; gap: 10px; padding: 0 14px 12px; }
+.ask-body > .form-list { margin-inline: -14px; border-radius: 0; }
+.panel .form-row { min-height: 52px; padding: 8px 14px; }
+.panel .form-row small b, .panel .form-row small span { font: inherit; color: var(--text-2); }
+
+/* abilities: what it does, and a button that uses it */
+.act-list { display: flex; flex-direction: column; border-radius: 14px; background: var(--surface-2); }
+.act-list > * + * { border-top: 1px solid var(--line); }
+.act-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 10px 6px 14px; }
+.act-row > button.mv-text { padding: 2px 0; border: 0; background: none; cursor: pointer; }
+.act-list .chip-picks, .act-list .unit-strip, .act-text { margin: 0 14px 10px; }
+.act-text { display: flex; flex-direction: column; gap: 6px; font: 400 15px/1.4 var(--font-ui); color: var(--text-2); }
+
+/* units as tiles: a row that scrolls sideways; inside a card or a tray they wrap */
+.unit-strip { display: flex; gap: 8px; }
+.panel > .unit-strip, .panel > .chip-picks, .ask-body > .unit-strip, .act-list .unit-strip { margin-inline: -14px; padding-inline: 14px; overflow-x: auto; scrollbar-width: none; scroll-padding-inline: 14px; }
+.panel > .chip-picks { flex-wrap: nowrap; }
+.panel > .chip-picks > * { flex: none; }
+.unit-strip::-webkit-scrollbar, .panel > .chip-picks::-webkit-scrollbar { display: none; }
+.unit-pill { flex: none; display: flex; align-items: center; gap: 8px; max-width: 230px; min-height: 52px; padding: 5px 14px 5px 6px; border: 2px solid transparent; border-radius: 14px; background: var(--surface-2); color: var(--text); text-align: left; cursor: pointer; }
+.ask-body .unit-pill, .act-list .unit-pill, .ask-body .chip-pick:not(.on) { background: var(--surface); }
+.unit-pill.sel, .unit-pill.sel2 { border-color: var(--accent); background: var(--accent-soft); }
+.unit-pill.sel2 { border-style: dashed; }
+.unit-pill:disabled { opacity: 0.5; cursor: default; }
+.pill-face { flex: none; display: grid; }
+.pill-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pill-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 15px/1.2 var(--font-ui); }
+.pill-tag { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 13px/1.2 var(--font-ui); color: var(--text-2); }
+.unit-pill.shock .pill-tag { color: var(--warn); }
+
+/* tablet upright: the panel is a card of phone width in the middle, the bar as wide as the panel */
+@media (min-width: 641px) and (max-width: 999px) and (min-height: 521px) {
+  .dock-sheet { left: calc(50% - 280px); right: calc(50% - 280px); }
+  .dock-bar { padding-inline: calc(50% - 268px); }
+  .topbar, .phasebar { padding-inline: calc(50% - 280px); }
+}
+
+/* side by side: computer, tablet or phone held sideways */
+@media (min-width: 1000px), (orientation: landscape) and (max-height: 520px) {
+  .game { display: grid; grid-template: "board top" auto "board side" minmax(0, 1fr) / minmax(0, 1fr) clamp(300px, 32vw, 430px); }
+  .game > .board-wrap { grid-area: board; }
+  .game-top { grid-area: top; border-left: 1px solid var(--line); }
+  .topbar { padding-top: 10px; }
+  .phasebar li { flex: 1 1 auto; font-size: 12px; }
+  .game-side { grid-area: side; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); }
+  .dock-sheet { position: static; flex: 1; min-height: 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  .dock-sheet.tucked { transform: none; opacity: 0.4; }
+  .dock-sheet .panel, .dock-sheet .panel.tall { flex: 0 1 auto; max-height: none; border-radius: 0; box-shadow: none; }
+  .dock-float { flex: none; justify-content: space-evenly; padding: 14px; }
+  .joystick, .turn-ring { box-shadow: none; background: var(--surface-2); }
+  .drawer-handle { display: none; }
+  .dock-sheet .panel:has(> .drawer-handle) { padding-top: 10px; }
+  .panel > .unit-strip { flex-wrap: wrap; }
+  .panel > .unit-strip > .unit-pill { flex: 1 1 45%; max-width: none; }
+  .report { position: static; margin: 10px; box-shadow: none; background: var(--surface-2); }
+}
+/* a phone on its side: the tools on a rail under the left thumb, the stick and the dial over the map */
+@media (orientation: landscape) and (max-height: 520px) {
+  .game { --rail: 58px; --side: clamp(270px, 40vw, 340px); grid-template-columns: minmax(0, 1fr) var(--side); padding-left: var(--rail); }
+  .topbar { padding-top: 2px; }
+  .game-side, .dock-bar { position: static; }
+  .dock-tools { position: absolute; z-index: 1; inset: 0 auto 0 0; width: var(--rail); flex-direction: column; justify-content: center; gap: 6px; border-right: 1px solid var(--line); background: var(--surface); }
+  .dock-float { position: absolute; z-index: 1; left: var(--rail); right: var(--side); bottom: 0; justify-content: space-between; padding: 0 14px 12px; }
+  .joystick, .turn-ring { background: var(--surface); }
+  .panel > .unit-strip > .unit-pill { min-height: 44px; gap: 6px; padding: 3px 8px 3px 4px; }
+  .panel > .unit-strip .pill-name { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .dock-sheet, .ask > summary > .icon { transition: none; } .die, .report { animation: none; } }

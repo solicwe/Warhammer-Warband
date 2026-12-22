@@ -1,7 +1,8 @@
-import { Icon } from './Icon';
 // Blessings of Khorne roll: re-roll dice, then select up to two Blessings individually.
 import { useState } from 'react';
+import { DockMain } from './battle/MainButton';
 import { BLESSINGS, blessingNeed, type BlessingPick } from '../factions/blessings';
+import { Icon } from './Icon';
 import { Die } from './RollOverlay';
 
 export function findBlessingPick(picks: BlessingPick[], ids: string[]): BlessingPick | undefined {
@@ -15,7 +16,7 @@ interface Props {
   rerolls: number;
   rerollFrom?: string;
   onReroll: (idx: number[]) => void;
-  onPick: (p: BlessingPick | null) => void;
+  onPick: (p: BlessingPick) => void;
 }
 
 export function BlessingsPanel({ title, dice, picks, rerolls, rerollFrom, onReroll, onPick }: Props) {
@@ -26,8 +27,6 @@ export function BlessingsPanel({ title, dice, picks, rerolls, rerollFrom, onRero
   const available = new Set(picks.flatMap((p) => p.ids));
   const selectedPick = reborn ? picks.find((p) => p.reborn) : findBlessingPick(picks, selectedIds);
 
-  // the title is "Player: Blessings of Khorne": the Blessing name is the heading, the player under it
-  const [who, what] = title.includes(': ') ? [title.slice(0, title.indexOf(': ')), title.slice(title.indexOf(': ') + 2)] : ['', title];
   const row = (key: string, on: boolean, name: string, fx: string, onClick: () => void) => (
     <button key={key} type="button" className={`form-row ${on ? 'on' : ''}`} aria-pressed={on} onClick={onClick}>
       <span className="form-tick" aria-hidden="true">{on && <Icon name="check" size={16} />}</span>
@@ -36,7 +35,7 @@ export function BlessingsPanel({ title, dice, picks, rerolls, rerollFrom, onRero
   );
   return (
     <div className="bk">
-      <div className="sheet-head"><span className="grow sheet-title"><b>{what}</b><span>{who}</span></span></div>
+      <div className="mv-head"><span className="mv-text"><b>{title}</b><span>{picks.length ? 'Choose up to two' : `These dice pay for no Blessing${rerolls ? ': re-roll some' : ''}`}</span></span></div>
       <div className="bk-dice">
         {dice.map((v, i) => (
           <button key={`${i}-${v}`} type="button" className={`bk-die ${sel.includes(i) ? 'sel' : ''}`} disabled={!rerolls} onClick={() => toggle(i)} aria-label={`Die ${v}${sel.includes(i) ? ', to re-roll' : ''}`}>
@@ -46,13 +45,12 @@ export function BlessingsPanel({ title, dice, picks, rerolls, rerollFrom, onRero
       </div>
       {rerolls > 0 && (
         <div className="bk-rr">
-          <span className="hint grow">{rerollFrom}: tap up to {rerolls} dice</span>
-          <button type="button" className="btn pill-tonal" disabled={!sel.length} onClick={() => { onReroll(sel); setSel([]); setSelectedIds([]); setReborn(false); }}>Re-roll {sel.length || ''}</button>
+          <span className="hint grow">{rerollFrom}: tap up to {rerolls} {rerolls === 1 ? 'die' : 'dice'} to re-roll</span>
+          <button type="button" className="chip-pick" disabled={!sel.length} onClick={() => { onReroll(sel); setSel([]); setSelectedIds([]); setReborn(false); }}>Re-roll {sel.length || ''}</button>
         </div>
       )}
       {picks.length ? (
         <>
-          <div className="hint">Choose up to two Blessings, then confirm</div>
           <div className="form-list">
             {BLESSINGS.filter((b) => available.has(b.id)).map((b) => {
               const chosen = selectedIds.includes(b.id);
@@ -65,11 +63,8 @@ export function BlessingsPanel({ title, dice, picks, rerolls, rerollFrom, onRero
           </div>
           {selectedIds.length === 2 && !selectedPick && <div className="hint">This roll cannot pay for these two Blessings together</div>}
         </>
-      ) : <div className="hint">These dice pay for no Blessing{rerolls ? ': re-roll some' : ''}</div>}
-      <div className="prompt-acts">
-        <button type="button" className="btn prompt-no" onClick={() => onPick(null)}>No Blessing</button>
-        {picks.length > 0 && <button type="button" className="btn primary prompt-yes" disabled={!selectedPick} onClick={() => selectedPick && onPick(selectedPick)}>Choose</button>}
-      </div>
+      ) : null}
+      <DockMain label="Confirm" note={reborn ? 'Reborn in Blood' : BLESSINGS.filter((b) => selectedIds.includes(b.id)).map((b) => b.name).join(', ') || 'Pick up to two'} disabled={!selectedPick} onClick={() => selectedPick && onPick(selectedPick)} />
     </div>
   );
 }

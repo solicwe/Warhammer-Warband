@@ -1554,13 +1554,11 @@ function finishDeployment(s: GameState) {
   s.round = 1;
   s.turn = -1;
   emit(s, 'preBattle', {});
-  if (s.units.some((u) => (u.status === 'board' && scoutsOf(s, u)) || (u.status === 'reserves' && !hasKw(u, 'AIRCRAFT') && !u.cultAmbush && ownScouts(s, u) > 0))) {
-    s.phase = 'scouts';
-    s.deployTurn = ro.winner;
-    log(s, 'Pre-battle: Scout moves (first player first)', 'info', null);
-    return;
-  }
-  startTurn(s, ro.winner);
+  // Scout moves, the first player first; a player with none to make is not asked
+  s.phase = 'scouts';
+  s.deployTurn = ro.winner;
+  if (canScout(s, 0) || canScout(s, 1)) log(s, 'Pre-battle: Scout moves (first player first)', 'info', null);
+  if (!canScout(s, ro.winner)) endScouts(s);
 }
 
 const ownScouts = (s: GameState, u: UnitState) => Math.max(u.core.scouts ?? 0, unitFlags(s, u).scouts);
@@ -1590,8 +1588,10 @@ export function scoutFromReserves(s: GameState, u: UnitState, pos: Map<string, P
   return chk;
 }
 
+const canScout = (s: GameState, p: PlayerId) => scoutUnits(s, p).length + scoutReserves(s, p).length > 0;
+
 export function endScouts(s: GameState) {
-  if (s.deployTurn === s.firstPlayer) { s.deployTurn = other(s.firstPlayer); if (scoutUnits(s, s.deployTurn).length) return; }
+  if (s.deployTurn === s.firstPlayer) { s.deployTurn = other(s.firstPlayer); if (canScout(s, s.deployTurn)) return; }
   startTurn(s, s.firstPlayer);
 }
 
@@ -2242,14 +2242,19 @@ export function chargeEligibility(s: GameState, u: UnitState): string | null {
   return null;
 }
 
+/** What a charge has to cover: the distance to the nearest enemy it may charge, base to base (owner, 20 Nov 2026), and what is added to the 2D6. */
+export function chargeNeed(s: GameState, u: UnitState, fly = false): { near: number; bonus: number } {
+  const near = Math.max(0, Math.min(...boardUnits(s, other(u.owner)).filter((e) => !hasKw(e, 'AIRCRAFT') || hasKw(u, 'FLY')).map((e) => unitDistance(u, e)), 99));
+  return { near, bonus: (u.buffs.some((b) => b.kind === 'advanceCharge+1') ? 1 : 0) + rollMods(s, u).chargeBonus - (fly && !u.core.hover ? RULES.flyTakeToSkiesPenalty : 0) };
+}
+
 export function declareCharge(s: GameState, u: UnitState, fly = false, cap?: number) {
   u.declaredCharge = true;
   u.chargeFly = fly;
   s.lastAct = { unitId: u.id, owner: u.owner, kind: 'charge', turn: s.turn, phase: s.phase, targets: [], lost: [], halved: [] };
   const declaredInOwnTurn = u.owner === s.active && s.phase === 'charge';
   const r = rollN(s, 2);
-  const near = Math.max(0, Math.min(...boardUnits(s, other(u.owner)).filter((e) => !hasKw(e, 'AIRCRAFT') || hasKw(u, 'FLY')).map((e) => unitDistance(u, e)), 99)); // base to base first (owner, 20 Nov 2026): no Engagement Range taken off
-  const bonus = (u.buffs.some((b) => b.kind === 'advanceCharge+1') ? 1 : 0) + rollMods(s, u).chargeBonus - (fly && !u.core.hover ? RULES.flyTakeToSkiesPenalty : 0);
+  const { near, bonus } = chargeNeed(s, u, fly);
   if (r[0] + r[1] + bonus < near) {
     const higher = Math.max(r[0], r[1]);
     const needOnOther = near - higher - bonus;

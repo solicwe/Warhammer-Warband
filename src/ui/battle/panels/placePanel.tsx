@@ -1,24 +1,44 @@
+import { canEmbarkIn, embarkUnit, transportSpaceUsed } from '../../../engine/game';
+import { alive, unitById } from '../../../engine/state';
 import { unitFlags } from '../../../rules-engine/effects';
-import { Icon } from '../../Icon';
+import type { Dock } from '../dock';
 import type { Battle } from '../useBattle';
 
-export function placePanel(g: Battle) {
-  const { s, mode, draft, check, setMode, U, unTurn, turnButtons, confirmPlace, stepDisembark, autoPlace, joystick } = g;
-    if (mode?.k !== 'place') return null;
-    const u = U(mode.unitId);
-    return (
+/** Setting a unit up: tap the map, then the stick, the turn buttons or a finger on a model fine-tune it. */
+export function placePanel(g: Battle): Dock {
+  const { s, act, mode, draft, setDraft, setCheck, setMode, setSel, flash, U, unTurn, turnButtons, turnDraft, turnPlace, packTight, confirmPlace, stepDisembark, autoPlace, stickFloat, draftErrors } = g;
+  if (mode?.k !== 'place') return {};
+  const u = U(mode.unitId);
+  const out = mode.how === 'disembark';
+  // the Deployment step keeps a unit in hand: Cancel only takes it off the table again
+  const setup = s.phase === 'deploy';
+  const infiltrates = setup && (u.core.infiltrators || unitFlags(s, u).infiltrators);
+  const rides = setup && !draft ? s.units.filter((t) => t.owner === u.owner && t.transport && (t.status === 'board' || t.status === 'pending') && !canEmbarkIn(s, u, t)) : [];
+  const cancel = { label: 'Cancel', onClick: () => { unTurn(); if (setup) { setDraft(null); setCheck(null); } else setMode(null); } };
+  const hint = out ? 'Tap a side of the transport, or turn round it'
+    : draft ? 'Drag a model or use the stick to adjust'
+    : mode.how === 'deepStrike' ? `Tap the map, more than ${unitFlags(s, u).deepStrikeRange}" from enemies`
+    : 'Tap the map to set it down';
+  const turns = out ? alive(u).some((m) => m.hl) : true;
+  return {
+    float: stickFloat(),
+    body: (
       <>
-        <div className="small"><b>{u.name}</b></div>
-        {mode.how === 'deepStrike' && <div className="small muted">Deep Strike: set up more than {unitFlags(s, u).deepStrikeRange}" from enemy units.</div>}
-        <div className="row acts">
-          <button className="btn" onClick={() => { unTurn(); setMode(null); }}>Cancel</button>
-          <button className="btn small" onClick={autoPlace}>Auto place</button>
-          {mode.how === 'disembark' && <><button className="btn small" aria-label="Turn the unit round the transport (back)" onClick={() => stepDisembark(-1)}>&lt; Around</button><button className="btn small" aria-label="Turn the unit round the transport (forward)" onClick={() => stepDisembark(1)}>Around &gt;</button></>}
-          {draft && mode.how === 'disembark' && turnButtons()}
-          <button className="btn primary grow" disabled={!draft} onClick={confirmPlace}><Icon name="check" /> Confirm{mode.rapid ? ' (Rapid Ingress 1CP)' : ''}</button>
+        {draftErrors()}
+        <div className="mv-head">
+          <span className="mv-text"><b>{u.name}</b><span>{hint}</span></span>
+          {draft && turns && turnButtons(out ? turnDraft : turnPlace)}
         </div>
-        {check && !check.ok && <div className="err">{check.errors.slice(0, 4).map((e) => <div key={e}>{e}</div>)}</div>}
-        {joystick()}
+        <div className="chip-picks">
+          {out && <button type="button" className="chip-pick" onClick={() => stepDisembark(-1)}>Side before</button>}
+          <button type="button" className="chip-pick" onClick={autoPlace}>{out ? 'Next side' : 'Auto place'}</button>
+          {draft && !out && <button type="button" className="chip-pick" onClick={packTight}>Pack tight</button>}
+          {infiltrates && <button type="button" className={`chip-pick ${mode.how === 'infiltrate' ? 'on' : ''}`} aria-pressed={mode.how === 'infiltrate'} onClick={() => setMode({ ...mode, how: mode.how === 'infiltrate' ? 'deploy' : 'infiltrate' })}>Infiltrate</button>}
+          {rides.map((t) => <button key={t.id} type="button" data-spot={t.id} className="chip-pick" onClick={() => { const e = act((g) => embarkUnit(g, unitById(g, u.id), unitById(g, t.id), true)); if (e) flash(e); else { setMode(null); setSel(null); } }}>Embark in {t.name}, {transportSpaceUsed(s, t)} of {t.transport!.capacity}</button>)}
+        </div>
       </>
-    );
+    ),
+    back: setup && !draft ? undefined : cancel,
+    main: { label: 'Confirm', note: mode.rapid === true ? 'Rapid Ingress, 1 CP' : undefined, disabled: !draft, onClick: confirmPlace, coach: 'done' },
+  };
 }

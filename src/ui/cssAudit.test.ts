@@ -6,7 +6,7 @@ import { readStyles } from './styles/readStyles';
 
 const strip = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '');
 // colour values are allowed in the token files; everywhere else a raw colour is counted
-const nonTokenCss = strip(['index', 'base', 'lists', 'builder', 'battle', 'missions', 'misc', 'battle-layout', 'slates', 'mobile', 'panels', 'tabletop', 'lab', 'weapons'].map((n) => fs.readFileSync(`src/ui/styles/${n}.css`, 'utf8')).join('\n'));
+const nonTokenCss = strip(fs.readdirSync('src/ui/styles').filter((f) => f.endsWith('.css') && !['tokens.css', 'skins.css'].includes(f)).map((f) => fs.readFileSync(`src/ui/styles/${f}`, 'utf8')).join('\n'));
 
 const css = readStyles().replace(/\/\*[\s\S]*?\*\//g, '');
 // every .tsx under src/ui, the battle/ folder included (the GameScreen split moved most of its styles there)
@@ -14,12 +14,12 @@ const tsx = (fs.readdirSync('src/ui', { recursive: true }) as string[]).filter((
 const count = (s: string, re: RegExp) => (s.match(re) ?? []).length;
 
 const BASELINE = {
-  important: 93, // outside skins.css
-  hex: 260, // outside tokens.css and skins.css
-  rgba: 83,
-  fontSizes: 20,
-  uppercase: 72,
-  inlineStyles: 135,
+  important: 46, // outside skins.css
+  hex: 84, // outside tokens.css and skins.css
+  rgba: 23,
+  fontSizes: 19,
+  uppercase: 43,
+  inlineStyles: 53,
 };
 
 describe('stylesheet audit (ratchet)', () => {
@@ -34,4 +34,8 @@ describe('stylesheet audit (ratchet)', () => {
   for (const k of Object.keys(BASELINE) as (keyof typeof BASELINE)[]) {
     it(`${k} stays at or under ${BASELINE[k]}`, () => expect(now[k]).toBeLessThanOrEqual(BASELINE[k]));
   }
+  it('the battle panels take their colours from the theme', () => {
+    const panels = fs.readdirSync('src/ui/battle/panels').map((f) => fs.readFileSync(`src/ui/battle/panels/${f}`, 'utf8')).join('\n');
+    expect(panels).not.toMatch(/style=\{\{[^}]*#[0-9a-fA-F]{3,6}\b/);
+  });
 });

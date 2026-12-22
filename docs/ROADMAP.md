@@ -6,8 +6,8 @@ the first unticked step, tick it in the same commit, and update **Where we are**
 
 ## Where we are
 
-- Last finished: audit, playtest and research (22 Dec 2026).
-- Now: step 1, the battle screen (one dock, one main button).
+- Last finished: step 1, the battle screen (22 Dec 2026).
+- Now: step 2, ready now (what can be used at this moment, and the opponent's-turn stratagems nobody is asked about).
 - Nothing is half done outside the step above. `main` is always playable: a step reaches it only after the full suite.
 
 ## The goal, in one paragraph
@@ -22,20 +22,21 @@ changed for the sake of the interface without the owner's yes.
 Played on the production build at iPhone 13 size (portrait, dark), Space Marines against the bot, plus saved battles
 of six armies in every phase.
 
-| What | Found | Target |
-|---|---|---|
-| Screen covered by the panel at rest | Command 61%, Shooting with mission actions 52 to 61%, Charge 39%, Movement 31 to 44% | 35% or less in every phase |
-| Screen covered while moving a unit | 59%: the destination is under the panel | 25% or less |
-| Scrolling inside the panel | up to 342 px (Command phase) | none at rest |
-| Taps to move one unit | 5 (tile, Normal, stick, Done, tap away) | 3 |
-| Taps to shoot with one unit | 4 to 5 | 3 |
-| Taps to deploy one unit | 4 | 2 |
-| Solid blue buttons at once | 2 in Movement ("Normal" and "End movement") | 1, always in the same place |
-| Different button looks in the app | 31 (5 of them for the main blue button alone) | 8 or fewer |
-| Usable abilities and stratagems shown without searching | none until a unit or the full-screen list is opened | all of them |
-| First load | one script of 4.7 MB (1,280 KB compressed), rules of every army included | 350 KB compressed |
-| Longest bot step | 5.3 s (1,000 points, desktop CPU) | 2 s |
-| Source | `src/engine` holds 127 files in one folder, five files are over 2,000 lines | grouped by subject, nothing over 1,500 |
+| What | Found | Target | Now |
+|---|---|---|---|
+| Screen covered by the panel at rest | Command 61%, Shooting with mission actions 52 to 61%, Charge 39%, Movement 31 to 44% | 35% or less in every phase | Movement 19%, Charge 11 to 25%, Fight 28%, Shooting 34 to 37%; Command 46 to 60% |
+| Screen covered while moving a unit | 59%: the destination is under the panel | 25% or less | 25% |
+| Scrolling inside the panel | up to 342 px (Command phase) | none at rest | none (phone sideways: Command 250 px) |
+| Taps to move one unit | 5 (tile, Normal, stick, Done, tap away) | 3 | 3 |
+| Taps to shoot with one unit | 4 to 5 | 3 | 2 to 3 |
+| Taps to deploy one unit | 4 | 2 | 2 |
+| Solid blue buttons at once | 2 in Movement ("Normal" and "End movement") | 1, always in the same place | 1 |
+| Different button looks in the app | 31 (5 of them for the main blue button alone) | 8 or fewer | step 3 |
+| Usable abilities and stratagems shown without searching | none until a unit or the full-screen list is opened | all of them | step 2 |
+| First load | one script of 4.7 MB (1,280 KB compressed), rules of every army included | 350 KB compressed | step 10 |
+| Longest bot step | 5.3 s (1,000 points, desktop CPU) | 2 s | step 9 |
+| Source | `src/engine` holds 127 files in one folder, five files are over 2,000 lines | grouped by subject, nothing over 1,500 | step 10 |
+| Stylesheets | 296 KB, five layers over each other | one layer | 188 KB, step 3 |
 
 Found while playing: the roll-off says who attacks and then asks the winner to choose; the tips cover the button they
 talk about; a Scout step with no Scouts still needs a tap; a move of 0" uses up the unit; ending a phase never says
@@ -61,7 +62,7 @@ until half of the view is empty.
 Each step ships on its own: build, look at it on a phone, tests, docs, full suite, `main`.
 
 - [x] 0. Audit, playtest, research, this plan
-- [ ] 1. Battle screen: dock, main button, phase steps in the header, slim move bar with a floating stick, tap to move
+- [x] 1. Battle screen: dock, main button, phase steps in the header, slim move bar with a floating stick, tap to move
 - [ ] 2. Ready now row, reminder at the end of a phase, Command phase as a short checklist
 - [ ] 3. One set of buttons in the whole app (31 looks to 8)
 - [ ] 4. Icons drawn by people for phases, abilities, stratagems and weapons

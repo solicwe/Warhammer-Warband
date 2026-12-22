@@ -1,11 +1,8 @@
 /* ---------- grouped lists (home, setup) ---------- */
 .group { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
-.group.pad { padding: 14px 16px 16px; gap: 12px; }
 .group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 12px 16px 10px; border-bottom: 1px solid var(--line); }
-.group.pad > .group-head { padding: 0 0 10px; }
 .group-count { font: 600 15px var(--font-cond); color: var(--text-3); font-variant-numeric: tabular-nums; }
 .group-note { font-size: 12.5px; color: var(--text-3); }
-.foot { font-size: 12px; line-height: 1.5; color: var(--text-3); padding: 0 2px; }
 
 /* home */
 .list-new { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; margin: 10px 12px; padding: 0 16px; border: 2px dashed var(--accent); border-radius: 10px; background: var(--accent-soft, var(--surface-2)); color: var(--accent); font: 700 16px var(--font-cond); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: background 0.15s, color 0.15s, transform 0.1s; }
@@ -24,13 +21,8 @@
 .army .ab-emblem, .pick-row .ab-emblem { width: 44px; height: 44px; }
 .army-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .army-title { font-weight: 600; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
-.meter { display: block; flex: 1; min-width: 40px; max-width: 160px; height: 4px; border-radius: 2px; background: var(--sunk); overflow: hidden; }
-.meter i { display: block; height: 100%; background: var(--text-2); border-radius: 2px; }
 
 /* battle setup */
-.sides { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
-.vs { position: relative; height: 1px; margin: 0 16px; background: var(--line); }
-.vs span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 0 10px; background: var(--surface); font: 600 13px var(--font-cond); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-3); }
 .pick-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); color: inherit; text-align: left; cursor: pointer; font: inherit; }
 .pick-row:hover { border-color: var(--text-3); }
 .pick-row { border: none; border-bottom: 1px solid var(--line); border-radius: 0; padding: 12px 16px; }
@@ -47,9 +39,6 @@
 .tray-head { display: flex; align-items: center; gap: 8px; }
 
 /* missions: dispositions and maps */
-.disp-chip { display: inline-flex; align-items: center; border: none; border-radius: 4px; padding: 3px 8px; color: #ffffff; font: 600 12px var(--font-cond); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
-button.disp-chip { min-height: 32px; padding: 0 9px; letter-spacing: 0.06em; }
-button.disp-chip:disabled { cursor: default; opacity: 1; }
 /* a disposition you could pick but have not: an outline, so the chosen one is the only coloured chip */
 .map-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .map-filter { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -68,3 +57,6 @@ button.disp-chip:disabled { cursor: default; opacity: 1; }
 /* editing: the points and the chevron make room for the delete button */
 .army.editing .army-side, .army.editing .army-main::after { display: none; }
 .army-del.army-dup { margin-right: 0; background: var(--accent-soft); color: var(--accent); }
+.hint.center { justify-content: center; text-align: center; }
+.ab-section-head { position: relative; padding-left: 12px; }
+.ab-section-head::before { content: ''; position: absolute; left: 0; top: 3px; width: 4px; height: 12px; background: #c9a35c; transform: skewX(-18deg); }

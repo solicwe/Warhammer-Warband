@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### The battle screen, rebuilt
+
+- One bar at the bottom in every phase: CP, Mission, Undo and More on the left, one main button on the right that is always the next thing to do (next unit, Fire, Roll, Done, end the phase). It says what it will do ("Fire, at Rubric Marines") and, when it cannot be pressed, why.
+- The panel is about half as tall and no longer has to be scrolled: Command 61% of the phone screen to 46 to 60% with nothing under the fold, moving a unit 59% to 25%, shooting 60% to 35%, a bot's turn 8%.
+- Tap a unit, tap where it goes. The stick and the turn dial float over the map; the map glides so that the unit, the ground it can reach and its target stay in sight.
+- Dice are rolled in the same panel: the map, the attacker and the target stay visible. "Roll all" plays the rest at once; a free re-roll asks "Re-roll 3 dice" or "Keep these dice".
+- Stratagems and missions open in the same panel. The list starts with what can be used now, the rest says why not. Nothing is paid until the main button is pressed.
+- When the bot picks a target, your defensive stratagems are offered before any dice. 42 cards that wait for "just after an enemy unit has selected its targets" (Armour of Contempt is one) were never offered before, and a reaction is no longer hidden behind the dice window.
+- Shooting: the target the unit does the most to is offered first, with what to expect ("About 0.8 of 5 slain"). A switch chooses In sight, Indirect or Pistols, so weapons with [INDIRECT FIRE] can fire over walls (a person could not do that).
+- Orders, detachment choices and abilities say what they do in their row, not only their name.
+- Deployment: the next unit is in hand as soon as one is set down (2 taps a unit instead of 4), your zone is lit and in sight, and a Scouts or Charge step with nothing to do ends by itself.
+- Tips for a first battle sit in the panel instead of over the button they talk about, and go once the thing they show has been used.
+- Phone held sideways, tablet and desktop: the same panel in a column at the side.
+- Two units of the same name are told apart by their Enhancement on every tile.
+- Mission rows no longer say things twice ("Round 5: Round 5: ..."), and the round card shows the score, not a sum that was wrong after reloading.
+
+### Everything else
+
 - Catachan Command Squad and Militarum Tempestus Command Squad now have a picture for each model (commander, standard bearer, vox, medic, gunner), as the Cadian Command Squad does, and the group photo as the unit's own picture.
 - Wargear follows the card's footnotes and conditions in every army: "once per unit" (twice in a big enough squad), "a model can only take one of these options", "equipped with a lasgun can be equipped with ...", "that model's lasgun cannot be replaced", and weapons that may not be carried together. A forbidden choice cannot be pressed, a new unit starts legal (a Catachan Command Squad no longer starts with four heavy flamers), and a saved list that had too many is brought back when it is opened.
 - Unit pictures where the model was tiny in a wide white margin (78 of them) are cropped to the model; a picture added from now on is framed the same way when its backdrop is plain and light.

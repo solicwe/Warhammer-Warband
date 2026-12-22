@@ -69,6 +69,28 @@ it('a Scouts unit in Reserves is set up in the deployment zone in the Scouts ste
   expect(scoutReserves(s, 0)).not.toContain(u);
 });
 
+// 24.31: only a player with a Scout move to make, or a Scouts unit in Reserves, is asked
+it('the Scouts step passes over a player with nothing to scout', async () => {
+  const { endScouts } = await import('./game');
+  const { botAct } = await import('../ai/bot');
+  for (const seed of [1, 2, 3, 4]) {
+    const s = createGame({ lists: [PRESETS.SM, PRESETS.ORK], factions: [load('SM'), load('ORK')], names: ['A', 'B'], seed } as never);
+    s.bots = [0, 1];
+    for (const u of s.units) u.core.scouts = 0;
+    s.units.find((u) => u.owner === 0 && !u.transport)!.core.scouts = 6;
+    for (let i = 0; i < 80 && s.phase === 'deploy'; i++) botAct(s);
+    expect([s.phase, s.deployTurn]).toEqual(['scouts', 0]);
+    endScouts(s);
+    expect(s.phase).toBe('command');
+  }
+  const s = game();
+  const u = s.units.find((x) => x.owner === 1 && alive(x).length)!;
+  u.status = 'reserves'; u.core.scouts = 6;
+  s.phase = 'scouts'; s.firstPlayer = 0; s.deployTurn = 0; s.turn = -1;
+  endScouts(s);
+  expect([s.phase, s.deployTurn]).toEqual(['scouts', 1]);
+});
+
 // Core Rules 15.11: the player chooses the mode of Heroic Intervention (Leap to Defend 1CP, Into the Fray 2CP)
 it('both Heroic Intervention modes are offered when both apply', async () => {
   const { heroicModes } = await import('./game');

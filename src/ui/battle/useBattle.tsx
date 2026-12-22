@@ -1,21 +1,19 @@
-import { autoDeclareCharge, autoDue, autoEndMovement, autoSelectToShoot, autoStep, decides, onAuto } from '../../ai/autoPlay';
+import { autoDue, autoEndMovement, autoSelectToShoot, autoStep, decides, onAuto } from '../../ai/autoPlay';
 import { pathBlocked, routeAround } from '../../engine/pathing';
 import { KEYS, readText, writeText, saveBattleLog, type BattleRecord } from '../../services/storage';
 import { compressReplayTimeline } from '../../services/replay';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { abilityRuleText, RuleText } from '../RuleText';
-import { modelPortraitKey, modelPortraitKeyFor } from '../portraits';
-import { unitKitSignature, unitDisplayName } from '../loadout';
-import { bestFightChoice, bestShootProfiles, buildShootPools, fightRemaining, finishAttack, forceDie, rerollOne, resolveAll, shootingModes } from '../../engine/attack';
+import { unitKitSignature } from '../loadout';
+import { bestFightChoice, bestShootProfiles, buildFightPools, buildShootPools, expectedDamage, type ShootMode, fightRemaining, finishAttack, forceDie, rerollOne, resolveAll, shootingModes } from '../../engine/attack';
 import { performActOfFaith } from '../../factions/sororitas';
 import { useFateDie } from '../../factions/aeldari';
 import { RULES } from '../../engine/config';
-import { autoApproach, autoPileMove, chargeEligibility, chargeTargetOptions, closeWindow, commitCharge, commitMove, consolidateEligible, consolidateMode, crushingImpact, concludeFight, deployUnit, endConsolidateStep, endPhase, endPileInStep, fightCandidates, findPlacement, formationAt, heroicCandidates, ingressUnit, maxMoveDistance, nudgePlacement, overwatchCandidates, overwatchTargets, pileInEligible, validateMove, validatePlacement, chargeBlockers, chargeReach, type MoveCheck, markRuleLabel, markRuleName, isRiledUp, disembarkMode, disembarkSpots, disembarkUnit, validateDisembark, scoutFromReserves, settleMove, beginMove, pileDistance, zoneOf, turnUnit, tightFormation, unitTouchedObjectives, assignedObjective, updateControl } from '../../engine/game';
-import { manualActs, useActByKey, type Trigger } from '../../rules-engine/activations';
+import { autoApproach, autoPileMove, chargeEligibility, chargeTargetOptions, closeWindow, commitCharge, commitMove, consolidateEligible, consolidateMode, concludeFight, deployUnit, endConsolidateStep, endPhase, endPileInStep, fightCandidates, findPlacement, formationAt, heroicCandidates, rapidIngressCandidates, smokescreenCandidates, counteroffensiveCandidates, ingressUnit, maxMoveDistance, nudgePlacement, overwatchCandidates, overwatchTargets, pileInEligible, validateMove, validatePlacement, chargeBlockers, chargeReach, type MoveCheck, markRuleName, isRiledUp, disembarkMode, disembarkSpots, disembarkUnit, validateDisembark, scoutFromReserves, settleMove, beginMove, pileDistance, zoneOf, turnUnit, tightFormation, unitTouchedObjectives, assignedObjective, updateControl, rollAdvance } from '../../engine/game';
+import { manualActs, useActByKey } from '../../rules-engine/activations';
 import { effectsFor, isRiled, unitFlags, withRuleCache } from '../../rules-engine/effects';
 import { activeIds, BLESSINGS, blessingById } from '../../factions/blessings';
-import { detChoices, detSummary, pickDetChoice } from '../../rules-engine/detachments';
 import { botAct, botShouldAct, botStep } from '../../ai/bot';
+import { perModel } from '../../ai/botEval';
 import { advantage, applyStyle, lookBudget, setLookahead, styleChosen, type Intent } from '../../ai/botLook';
 import LookWorker from '../lookWorker?worker&inline';
 import { Icon } from '../Icon';
@@ -24,28 +22,28 @@ import { Joystick } from '../Joystick';
 import { TurnDial } from '../TurnDial';
 import { casters, ritualsLeft, ritualsPending, ritualTargets } from '../../factions/rituals';
 import { secondaryGoal } from '../../engine/secondaries';
-import { EFFECT_LABEL } from '../../rules-engine/stratagems';
+import { EFFECT_LABEL, stratagemsNow, stratEnemies } from '../../rules-engine/stratagems';
 import { unfiredWeaponNames } from '../../engine/attack';
 import { dist, polyCentroid } from '../../engine/geometry';
 import { smartPlacement } from '../../ai/deploy';
-import { alive, boardUnits, canUseStratagem, engagedEnemies, hasKw, isEngaged, lastRound, onBoard, other, spendStratagem, strength, unitById, unitDistance } from '../../engine/state';
+import { alive, boardUnits, engagedEnemies, hasKw, isEngaged, lastRound, onBoard, other, spendStratagem, strength, unitById, unitDistance } from '../../engine/state';
 import { GameState, ModelState, MoveKind, PlayerId, Pool, Pt, UnitState } from '../../engine/types';
 import { hasCover, hasLos, isHidden, modelVisible, unitVisibleTo } from '../../engine/visibility';
 import { baseDist } from '../../engine/geometry';
-import { Portrait, unitToken } from '../Tokens';
-import { isMelee } from '../../engine/weapons';
+import { UnitFace, UnitTile } from '../UnitTile';
 import { placementRings, type Paths, type Ring } from '../Board';
 import { replayFrameDuration } from '../BattleFx';
 import { loadCoach, saveCoach, tipsNow } from '../Coach';
-import { type RitPick } from '../RitualPanel';
-import { canMakePact, madePact, makeDarkPact, type PactPick } from '../../factions/darkPacts';
+import { endIdle } from '../library';
+import type { Dock } from './dock';
+import type { MainAction } from './MainButton';
 import { useGame } from '../store';
 import { tally, type RoundTally } from '../Hud';
 import { play, soundOn } from '../sfx';
 import { type VoiceEvent } from '../voice';
 import { getPlayerFactionTheme } from '../factionColors';
 import { designateDeathstrikeTarget, hasDeathstrikeMissile } from '../../factions/deathstrike';
-import { RITUAL_NAMES, FxLevel, loadFxLevel, explosiveModels, Mode, BUFFS, startPaths, placePaths, lastPos, mergePaths, pName, LookMsg, fxTags, PACT_BONUSES, BUFF_TAG } from './shared';
+import { RITUAL_NAMES, FxLevel, loadFxLevel, type RitPick, explosiveModels, Mode, BUFFS, startPaths, placePaths, lastPos, mergePaths, pName, LookMsg, fxTags, PACT_BONUSES, BUFF_TAG } from './shared';
 
 export type GameScreenProps = { initial: GameState; onExit: () => void; onWatchReplay?: (frames: GameState[]) => void; replay?: boolean; replayIndex?: number; replayCount?: number; replayStates?: GameState[]; onReplaySeek?: (index: number) => void };
 
@@ -87,16 +85,13 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   // the player hurries the bot's turn along: shorter pauses between its steps, results-only reports
   const [rush, setRush] = useState(autoPlay);
   const abortThinkingRef = useRef<(() => void) | null>(null);
-  const [coach, setCoachRaw] = useState(loadCoach);
-  const setCoach = (c: ReturnType<typeof loadCoach>) => { setCoachRaw(c); saveCoach(c); };
+  const [coach, setCoach] = useState(loadCoach);
+  useEffect(() => saveCoach(coach), [coach]);
   const [showMenu, setShowMenu] = useState(false);
-  const [menuSets, setMenuSets] = useState(false); // iPhone: the battle settings fold under one Settings row
   const [pickedAct, setPickedAct] = useState<string | null>(null); // a mission action chosen but not yet confirmed (Plunder ...)
   const [showCards, setShowCards] = useState(false);
   const [cardSide, setCardSide] = useState<PlayerId | null>(null); // whose cards the card viewer shows
   const [showGoals, setShowGoals] = useState(true);
-  const [showMissions, setShowMissions] = useState(false);
-  const traySwipeStart = useRef<{ id: number; y: number } | null>(null);
   // how much the screen tells about each attack (the player's choice, kept on this device), and sound on/off
   const [fxLevel, setFxLevelRaw] = useState<FxLevel>(loadFxLevel);
   const setFxLevel = (v: FxLevel) => { setFxLevelRaw(v); writeText(KEYS.fx, v); };
@@ -187,7 +182,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   }, []);
   const isMobileScreen = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 640px)')?.matches;
   // the player is reading (mission cards, the menu, a rule): the game waits instead of moving under them
-  const viewing = showCards || showMissions || showMenu || !!explain || !!summary;
+  const viewing = showCards || showMenu || !!summary;
   useEffect(() => {
     if (replay || !workerReady || !bots.length || rolling || reporting || thinking || stepping || viewing || s.phase === 'gameover' || (spectate && speed === 0)) return;
     const who = actingBot;
@@ -311,14 +306,13 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   }, [s]);
 
   // between battle rounds: the round just played, in numbers (and the commander sizes up the battle)
-  const vpNow = (): [number, number] => [s.players[0].vp + s.players[0].secVp, s.players[1].vp + s.players[1].secVp];
-  const roundStart = useRef<{ round: number; vp: [number, number] }>({ round: s.round, vp: vpNow() });
+  const roundSeen = useRef(s.round);
   useEffect(() => {
-    const r = roundStart.current;
-    if (s.round < r.round) { roundStart.current = { round: s.round, vp: vpNow() }; return; }
-    if (s.phase === 'gameover' || s.round <= r.round || (s.phase !== 'command' && s.phase !== 'movement')) return;
-    if (r.round >= 1 && fxLevel !== 'off') setSummary(tally(s, r.round, r.vp));
-    roundStart.current = { round: s.round, vp: vpNow() };
+    const r = roundSeen.current;
+    if (s.round < r) { roundSeen.current = s.round; return; }
+    if (s.phase === 'gameover' || s.round <= r || (s.phase !== 'command' && s.phase !== 'movement')) return;
+    if (r >= 1 && fxLevel !== 'off') setSummary(tally(s, r));
+    roundSeen.current = s.round;
     for (const b of bots) speak(b, (advantage(s) >= 0.5) === (b === 0) ? 'ahead' : 'behind');
   }, [s.round, s.phase]); // eslint-disable-line react-hooks/exhaustive-deps
   // bot against bot: the summary goes away by itself
@@ -409,7 +403,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const [mode, setModeRaw] = useState<Mode | null>(null);
   const [draft, setDraft] = useState<Paths | null>(null);
   const [drawerMin, setDrawerMin] = useState(false); // phone: the bottom sheet folded down to its handle
-  const [rrCollapsed, setRrCollapsed] = useState(false); // Risen Rubricae candidate drawer collapsed state
   // the joystick's loop outlives a render: it settles the latest draft when let go
   const draftRef = useRef<Paths | null>(null);
   draftRef.current = draft;
@@ -420,10 +413,8 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const taps = useRef<{ unitId?: string; modelId?: string; t: number[] }>({ t: [] });
   const [fly, setFly] = useState(false);
   const [showStrats, setShowStrats] = useState(false);
-  const [stratOpen, setStratOpen] = useState(''); // iPhone: the stratagem row opened to its card
+  const [stratOpen, setStratOpen] = useState(''); // the stratagem opened from the list
   const [crushDeclined, setCrushDeclined] = useState<Set<string>>(() => new Set());
-  const [stratUnit, setStratUnit] = useState<string>('');
-  const [stratPick, setStratPick] = useState<{ p: PlayerId; ids: string[] } | null>(null); // choosing a stratagem's unit on the map
   // the units each open stratagem card has picked (ringed on the map) and a unit tapped on the map for the cards to pick
   const [stratMarkBy, setStratMarkBy] = useState<Record<string, string[]>>({});
   const stratMarks = useMemo(() => Object.values(stratMarkBy).flat(), [stratMarkBy]);
@@ -434,12 +425,15 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     return next;
   }), []);
   const [mapPick, setMapPick] = useState<{ id: string; n: number } | null>(null);
-  const [stratPlayer, setStratPlayer] = useState<PlayerId | null>(null); // whose stratagems the sheet shows (null = who acts now)
+  const [stratPlayer, setStratPlayer] = useState<PlayerId | null>(null); // whose stratagems the list shows (null = who acts now)
+  useEffect(() => { if (!showStrats) { setStratOpen(''); setStratPlayer(null); } }, [showStrats]);
+  // a question of the game comes before the list
+  useEffect(() => { if (s.window) setShowStrats(false); }, [s.window]);
   // the bot decides its own CP: against the bot the sheet always shows the player's own stratagems
   const human: PlayerId | null = bots.length === 1 ? (bots[0] === 0 ? 1 : 0) : null;
   const openStrats = (p: PlayerId | null = null) => {
     const who = p !== null && !bots.includes(p) ? p : human ?? p;
-    setStratPlayer(who); setStratUnit(sel && s.units.find((u) => u.id === sel)?.owner === (who ?? actor) ? sel : ''); setShowStrats(true);
+    setStratPlayer(who); setStratOpen(''); setShowStrats(true);
   };
   const [freeAdvRR, setFreeAdvRR] = useState<string | null>(null);
   const [actPick, setActPick] = useState<string | null>(null);
@@ -515,39 +509,46 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   // ending a phase where nothing was done needs a second tap (protects against mis-taps)
   const [armed, setArmed] = useState<string | null>(null);
   useEffect(() => { if (!armed) return; const tm = window.setTimeout(() => setArmed(null), 3500); return () => window.clearTimeout(tm); }, [armed]);
-  const STEPS = [['command', 'Command'], ['movement', 'Move'], ['shooting', 'Shoot'], ['charge', 'Charge'], ['fight', 'Fight']] as const;
-  /** The phase's way out: what is left undone shows under it, and ending with nothing done asks once more. */
-  // iPhone: the five phases, the current one marked (p1-battle, p1-command mockups)
-  const phaseSteps = () => (
-    <div className="phase-steps" aria-label="Phases">
-      {STEPS.map(([ph, name], i) => <span key={ph} className={s.phase === ph ? 'on' : i < STEPS.findIndex(([x]) => x === s.phase) ? 'done' : ''}>{name}</span>)}
-    </div>
-  );
-  const endButton = (key: string, label: string, idle: boolean, why: string, note?: string) => {
-    return (
-      <div className="sticky-act">
-        {/* iPhone: the phase stepper sits right above the way out (p1-battle mockup) */}
-        {phaseSteps()}
-        <button
-          className={`btn primary big wide end-btn ${armed === key ? 'armed' : ''}`}
-          onClick={() => {
-              if (idle && armed !== key) { setArmed(key); flash(`${why} — tap again to confirm`); return; }
-              setArmed(null);
-              play('turn');
-              setSel(null);
-              setMode(null);
-              setDraft(null);
-              setCheck(null);
-              setActPick(null);
-              setStratPick(null);
-              setTape({ on: false });
-              act((g) => { if (g.phase === 'movement') autoEndMovement(g, g.active); endPhase(g); });
-            }}
-          >
-            <span className="end-l">{armed === key ? `Confirm: ${label.toLowerCase()}?` : label[0] + label.split(' → ')[0].slice(1).toLowerCase()}{note && armed !== key && <small>{note.split(', ')[0]}</small>}</span>
-          </button>
-      </div>
-    );
+  /** The way out of a phase as the main button: quiet while units can still act, and it asks once more when nothing was done. */
+  const endAction = (label: string, o: { idle: boolean; why: string; left: number; note?: string }): MainAction => {
+    const sure = armed === s.phase;
+    return {
+      label: sure ? `${label}?` : label,
+      note: sure ? 'Tap again to confirm' : o.note,
+      quiet: o.left > 0 && !sure,
+      armed: sure,
+      coach: 'end',
+      onClick: () => {
+        if (o.idle && !sure) { setArmed(s.phase); flash(o.why); return; }
+        setArmed(null);
+        play('turn');
+        setSel(null);
+        setMode(null);
+        setActPick(null);
+        setTape({ on: false });
+        act((g) => { if (g.phase === 'movement') autoEndMovement(g, g.active); endPhase(g); });
+      },
+    };
+  };
+  /** Idle: the bot plays both sides until the player takes over again. */
+  const toggleIdle = () => {
+    if (autoPlay) {
+      setRush(false);
+      act((g) => { endIdle(g); });
+      flash('Idle off: your turn to play');
+      return;
+    }
+    setSpeed(2);
+    setRush(true);
+    act((g) => {
+      g.idleBots = g.bots ?? (g.botPlayer != null ? [g.botPlayer] : []);
+      g.bots = [0, 1];
+      if (g.phase === 'deploy') {
+        g.autoDeploy = [0, 1];
+        g.deployAllOnField = [0, 1];
+      }
+    });
+    flash('Idle: AI bot takes over');
   };
   const flashTimer = useRef<number | null>(null);
   const flash = (t: string) => {
@@ -583,7 +584,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
         else if (showMenu) setShowMenu(false);
         else if (showStrats) setShowStrats(false);
         else if (showCards) setShowCards(false);
-        else if (showMissions) setShowMissions(false);
         else if (sheet) setSheet(null);
         else if (tape.on) setTape({ on: false });
         else if (mode) setMode(null);
@@ -615,21 +615,34 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     return chargeTargetOptions(s, u, mode.heroic === 'leap' ? { onlyChargedThisPhase: true } : mode.heroic === 'fray' ? { within: 6 } : {}).map((x) => x.id);
   }, [s, mode]);
 
+  /** Can this unit hit that enemy in this fire mode (range, sight, a weapon that may fire)? */
+  const canHit = (u: UnitState, e: UnitState, smode: ShootMode, useCQ = false, profile: Record<string, number> = {}) => {
+    if (smode === 'closeQuarters' ? !(engagedEnemies(s, u).includes(e) || alive(u).some((m) => m.keywords.includes('VEHICLE') || m.keywords.includes('MONSTER')))
+      : smode === 'snap' ? unitDistance(u, e) > RULES.snapShooting.range || !alive(u).some((m) => unitVisibleTo(s, m, e))
+      : smode !== 'indirect' && !alive(u).some((m) => unitVisibleTo(s, m, e))) return false;
+    const r = buildShootPools(s, u.id, e.id, { mode: smode, useCloseQuarters: useCQ, profile });
+    return !r.error && r.pools.length > 0;
+  };
   const shootTargets = useMemo(() => {
     if (mode?.k !== 'shoot') return [];
     const u = U(mode.unitId);
     // Fire Overwatch: only a unit that moved or was set up this turn
-    const pool = mode.overwatch ? overwatchTargets(s, u.owner) : boardUnits(s, other(u.owner));
-    return pool.filter((t) => {
-      if (mode.smode === 'closeQuarters') return engagedEnemies(s, u).includes(t) || alive(u).some((m) => m.keywords.includes('VEHICLE') || m.keywords.includes('MONSTER'));
-      if (mode.smode === 'indirect') return true;
-      if (mode.smode === 'snap' && unitDistance(u, t) > RULES.snapShooting.range) return false;
-      return alive(u).some((m) => unitVisibleTo(s, m, t));
-    }).filter((t) => {
-      const r = buildShootPools(s, u.id, t.id, { mode: mode.smode, useCloseQuarters: mode.useCQ, profile: mode.profile });
-      return !r.error && r.pools.length > 0;
-    }).map((t) => t.id);
+    const foes = mode.overwatch ? overwatchTargets(s, u.owner) : boardUnits(s, other(u.owner));
+    return foes.filter((e) => canHit(u, e, mode.smode, mode.useCQ, mode.profile)).map((e) => e.id);
   }, [s, mode]);
+  // the units of the player's Shooting phase that have nothing in reach: they are named, not offered
+  const idleGuns = useMemo(() => {
+    const out = new Set<string>();
+    if (s.phase !== 'shooting' || bots.includes(s.active)) return out;
+    const foes = boardUnits(s, other(s.active));
+    for (const u of boardUnits(s, s.active)) {
+      const modes = shootingModes(s, u);
+      if (!modes.length || hasDeathstrikeMissile(u)) continue;
+      const near = [...foes].sort((a, b) => unitDistance(u, a) - unitDistance(u, b));
+      if (!modes.some((m) => near.some((e) => canHit(u, e, m) || (m === 'normal' && canHit(u, e, m, true))))) out.add(u.id);
+    }
+    return out;
+  }, [s]);
 
   const fightTargets = useMemo(() => mode?.k === 'fight' ? fightRemaining(s, U(mode.unitId)).map((t) => t.id) : [], [s, mode]);
   // what a sheet starts with: the melee weapon and the profiles that do the most to the picked target (or the first in reach)
@@ -638,6 +651,31 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     const t = mode?.k === 'fight' ? mode.target ?? fightTargets[0] : undefined;
     return mode?.k === 'fight' && t ? bestFightChoice(s, mode.unitId, t) : { profile: {} };
   }, [s, mode, fightTargets]);
+  // models slain on average by the unit that shoots or fights, per enemy in reach, with its best weapons
+  const oddsKey = mode?.k === 'shoot' ? `s|${mode.unitId}|${mode.smode}|${mode.useCQ}|${mode.skip ?? ''}|${shootTargets}` : mode?.k === 'fight' ? `f|${mode.unitId}|${fightTargets}` : '';
+  const odds = useMemo(() => {
+    const out: Record<string, number> = {};
+    if (!oddsKey) return out;
+    const id = mode && 'unitId' in mode ? mode.unitId : '';
+    for (const t of mode?.k === 'shoot' ? shootTargets : fightTargets) {
+      const o = mode?.k === 'shoot' ? { mode: mode.smode, useCloseQuarters: mode.useCQ, skipWeapons: mode.skip } : null;
+      const { pools } = o ? buildShootPools(s, id, t, { ...o, profile: bestShootProfiles(s, id, t, o) }) : buildFightPools(s, id, t, bestFightChoice(s, id, t));
+      out[t] = Math.min(alive(U(t)).length, pools.reduce((a, p) => a + expectedDamage(s, p, U(t)).models, 0));
+    }
+    return out;
+  }, [s, oddsKey]);
+  // the enemy that loses the most points is picked to start with (like the weapons); a tap on another one changes it
+  useEffect(() => {
+    if ((mode?.k !== 'shoot' && mode?.k !== 'fight') || mode.target || mode.chosen) return;
+    const ids = Object.keys(odds);
+    if (!ids.length) return;
+    const worth = (id: string) => odds[id] * perModel(U(id));
+    setModeRaw({ ...mode, target: ids.reduce((a, b) => (worth(b) > worth(a) ? b : a)), chosen: true });
+  }, [mode, odds]);
+  // a charge with a single enemy in reach needs no pick either: once the dice have landed the models move in, to be confirmed
+  useEffect(() => {
+    if (mode?.k === 'charge' && !mode.targets.length && chargeOpts.length === 1 && !rolling) onTapUnit(chargeOpts[0]);
+  }, [mode, chargeOpts, rolling]);
   const explosiveTargets = useMemo(() => {
     if (mode?.k !== 'explosives') return [];
     const u = U(mode.unitId);
@@ -646,7 +684,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     // 15.05: one EXPLOSIVES/GRENADES model of the unit must be within range of the target and see it
     return boardUnits(s, other(u.owner)).filter((t) => !isEngaged(s, t) && explosiveModels(u).some((m) => alive(t).some((e) => baseDist(m, e) <= maxRange + 1e-6) && unitVisibleTo(s, m, t))).map((t) => t.id);
   }, [s, mode]);
-  const crushTargets = useMemo(() => mode?.k === 'crush' ? engagedEnemies(s, U(mode.unitId)).map((t) => t.id) : [], [s, mode]);
 
   const eligibleChargeUnits = useMemo(() => {
     if (s.phase !== 'charge') return new Set<string>();
@@ -662,9 +699,64 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const canAct = (u: UnitState) => {
     if (u.owner !== s.active || !onBoard(u)) return false;
     if (s.phase === 'movement') return !u.move;
-    if (s.phase === 'shooting') return !u.selectedToShoot && u.shotTurn !== s.turn && (shootingModes(s, u).length > 0 || hasDeathstrikeMissile(u));
+    if (s.phase === 'shooting') return !u.selectedToShoot && u.shotTurn !== s.turn && !idleGuns.has(u.id) && (shootingModes(s, u).length > 0 || hasDeathstrikeMissile(u));
     if (s.phase === 'charge') return !u.declaredCharge && eligibleChargeUnits.has(u.id);
     return false;
+  };
+
+  /** A move that starts with a choice, a roll or a loss (engaged, Snared, Slowed...): the sheet asks which one before anything happens. */
+  const asksFirst = (u: UnitState) => {
+    const f = unitFlags(s, u);
+    return isEngaged(s, u) || !!(f.mustStay || f.slowed || f.snared || f.graviticFly);
+  };
+  /** Picks a unit in the Movement phase; an ordinary one starts its Normal move at once. */
+  const pickToMove = (u: UnitState) => {
+    setSel(u.id);
+    setFocusUnit(u.id);
+    if (u.move || !onBoard(u) || asksFirst(u)) { setMode(null); return; }
+    setMode({ k: 'move', unitId: u.id, kind: u.advanceRoll != null ? 'advance' : 'normal', fly: fly && hasKw(u, 'FLY') && !unitFlags(s, u).grounded }, startPaths(u));
+  };
+  /** Normal, Advance or Fall Back as the player chose it; an Advance rolled before keeps its roll. */
+  const startMove = (u: UnitState, kind: 'normal' | 'advance' | 'fallback') => {
+    const flying = fly && hasKw(u, 'FLY') && !unitFlags(s, u).grounded;
+    if (u.advanceRoll != null) { setMode({ k: 'move', unitId: u.id, kind: 'advance', fly: flying }, startPaths(u)); return; }
+    const ok = act((g) => {
+      const gu = unitById(g, u.id);
+      if (!beginMove(g, gu, kind)) return false;
+      if (kind === 'advance') rollAdvance(g, gu);
+      return true;
+    });
+    if (!ok) { flash(`${u.name} must Remain Stationary`); setMode(null); setSel(null); return; }
+    setMode({ k: 'move', unitId: u.id, kind, fly: flying }, startPaths(u));
+  };
+
+  /** Takes a unit in hand to set it up: a tap on the map places it. */
+  const pickToDeploy = (u: UnitState) => { setSel(u.id); setMode({ k: 'place', unitId: u.id, how: 'deploy' }); };
+  // deployment: the next unit is always in hand, so setting one up is a tap on the map and Confirm
+  useEffect(() => {
+    const p = s.deployTurn;
+    if (s.phase !== 'deploy' || mode || s.window || spectate || replay || actingBot !== null || bots.includes(p) || (s.autoDeploy ?? []).includes(p) || !(s.reservesDeclared ?? []).includes(p)) return;
+    const mine = s.units.filter((x) => x.owner === p && x.status === 'pending');
+    if (mine.length) pickToDeploy(mine.find((x) => x.id === sel) ?? mine[0]);
+  }, [s, mode]);
+
+  /** Picks a unit in the Shooting phase and opens its guns at once, in the first fire mode that reaches an enemy. */
+  const pickToShoot = (u: UnitState) => {
+    setSel(u.id);
+    setFocusUnit(u.id);
+    const modes = shootingModes(s, u);
+    if (!modes.length) { setMode(null); return; }
+    const foes = boardUnits(s, other(u.owner));
+    act((g) => autoSelectToShoot(g, unitById(g, u.id)));
+    setMode({ k: 'shoot', unitId: u.id, smode: modes.find((m) => foes.some((e) => canHit(u, e, m))) ?? modes[0], target: null, useCQ: false, profile: {} });
+  };
+  /** Picks a unit to fight; one that is no longer engaged is only picked: its sheet asks (Overrun or not). */
+  const pickToFight = (u: UnitState) => {
+    setSel(u.id);
+    setFocusUnit(u.id);
+    if (!isEngaged(s, u) && u.chargedTurn !== s.turn) { setMode(null); return; }
+    const eng = fightRemaining(s, u).map((e) => e.id);
+    setMode({ k: 'fight', unitId: u.id, target: eng.length === 1 ? eng[0] : u.chargeTargets?.length === 1 ? u.chargeTargets[0] : null, epic: false });
   };
 
   // Thousand Sons: the player picks their Rituals at the start of the Shooting phase (sorcerer, Ritual, target, Channel)
@@ -687,41 +779,62 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     const tg = ritActiveTargets.map((t) => t.id);
     return { cs, c, tg, targets: c && r ? tg : [...new Set(cs.map((x) => x.unit.id))], picked: c && r ? (rit.target ? [rit.target] : []) : c ? [c.unit.id] : [] };
   }, [ritualOn, ritCasters, ritActiveCaster, ritActiveRitual, ritActiveTargets, rit.target]);
-  // who may fire overwatch, worked out once per game state (the board redraws many times per state while it animates)
-  const owNow = useMemo(() => (s.window?.kind === 'fireOverwatch' ? overwatchCandidates(s, s.window.player) : []), [s]);
-  const heroicWindow = !mode && s.window?.kind === 'heroicIntervention' ? s.window : null;
-  const heroicPick = heroicWindow ? heroicCandidates(s, heroicWindow.player) : [];
-  const heroicNumbers = Object.fromEntries(heroicPick.map((u, i) => [u.id, i + 1]));
-  const actTargets = actPick ? (manualActs(s, actor).find((m) => `${m.def.holder.id}|${m.def.key}` === actPick)?.targets.map((t) => t.id) ?? []) : [];
-  // a person's Stratagem reaction: the units its cards can pick are ringed, and a tap on one picks it in the card
-  const stratReact = useMemo(() => {
+  // a prompt that asks for a unit: the ones that can be picked, as tiles and ringed on the map (worked out once per state)
+  const askUnits = useMemo((): UnitState[] => {
     const w = s.window;
-    return w?.kind === 'stratReaction' && !bots.includes(w.player) ? [...new Set(w.offers.flatMap((o) => o.units))] : [];
-  }, [s.window, bots]);
-  const targets = s.window?.kind === 'pickUnit' ? s.window.units
-    : stratPick ? stratPick.ids
+    if (!w || bots.includes(w.player)) return [];
+    switch (w.kind) {
+      case 'fireOverwatch': return overwatchCandidates(s, w.player);
+      case 'rapidIngress': return rapidIngressCandidates(s, w.player);
+      case 'heroicIntervention': return heroicCandidates(s, w.player);
+      case 'smokescreen': return smokescreenCandidates(s, w.player);
+      case 'counteroffensive': return counteroffensiveCandidates(s, w.player);
+      case 'pickUnit': return w.units.map(U);
+      default: return [];
+    }
+  }, [s]);
+  // what is picked in the prompt on screen (a unit, a stratagem, an option) before its main button is pressed
+  const [pick, setPick] = useState<string | null>(null);
+  useEffect(() => { setPick(null); }, [s.window?.kind, s.window?.player, s.turn]);
+  const actTargets = actPick ? (manualActs(s, actor).find((m) => `${m.def.holder.id}|${m.def.key}` === actPick)?.targets.map((t) => t.id) ?? []) : [];
+  const stratOwner = stratPlayer ?? human ?? actor;
+  const stratRows = useMemo(() => (replay || spectate ? [] : stratagemsNow(s, stratOwner)), [s, stratOwner, replay, spectate]);
+  // a Charge phase in which nobody can charge and nothing else can be used is over before it starts
+  useEffect(() => {
+    const p = s.active;
+    if (s.phase !== 'charge' || s.window || s.attack || replay || spectate || autoPlay || viewing || bots.includes(p) || stratOwner !== p || eligibleChargeUnits.size) return;
+    if (s.units.some((u) => u.owner === p && u.declaredCharge) || stratRows.some((r) => !r.why && !r.asks) || manualActs(s, p).some((a) => !a.why)) return;
+    flash('No unit can charge');
+    act((g) => endPhase(g), true);
+  }, [s, viewing]); // eslint-disable-line react-hooks/exhaustive-deps
+  // a stratagem being used, from the list or at its moment: the units it can pick are ringed, and a tap on one picks it there
+  const stratUnits = useMemo(() => {
+    const w = s.window;
+    if (w?.kind === 'stratReaction' && !showStrats && !bots.includes(w.player)) return [...new Set(w.offers.flatMap((o) => o.units))];
+    const r = showStrats && stratRows.find((x) => x.st.id === stratOpen);
+    if (!r) return [];
+    const foes = r.rule.enemy && !r.rule.enemy.all ? r.units.flatMap((u) => stratEnemies(s, stratOwner, r.rule, u)) : [];
+    return [...new Set([...r.units, ...foes].map((u) => u.id))];
+  }, [s, bots, showStrats, stratOpen, stratRows, stratOwner]);
+  const targets = !mode && askUnits.length ? askUnits.map((u) => u.id)
     : actPick ? actTargets
-    : (!mode && s.window?.kind === 'fireOverwatch' && s.window.player === actor) ? owNow.map((u) => u.id)
     : ritMap ? ritMap.targets
-    : heroicPick.length ? heroicPick.map((u) => u.id)
-    : stratReact.length ? stratReact
+    : stratUnits.length ? stratUnits
     : mode?.k === 'shoot' ? shootTargets
     : mode?.k === 'charge' ? chargeOpts
     : mode?.k === 'fight' ? fightTargets
     : mode?.k === 'explosives' ? explosiveTargets
-    : mode?.k === 'crush' ? crushTargets
     : [];
   const destinyRuinTargets = s.phase === 'shooting'
     ? s.units.filter((u) => u.owner !== s.active && u.timed?.some((t) => t.mark === "Destiny's Ruin" && t.by === s.active && t.turn === s.turn)).map((u) => u.id)
     : [];
-  const picked = ritMap ? ritMap.picked : mode?.k === 'shoot' || mode?.k === 'fight' || mode?.k === 'explosives' ? (mode.target ? [mode.target] : []) : mode?.k === 'charge' ? mode.targets : stratMarks;
+  const picked = !mode && pick && askUnits.length ? [pick] : ritMap ? ritMap.picked : mode?.k === 'shoot' || mode?.k === 'fight' || mode?.k === 'explosives' ? (mode.target ? [mode.target] : []) : mode?.k === 'charge' ? mode.targets : stratMarks;
 
   // an arrow from the unit that shoots, charges, fights, casts or uses a stratagem to each enemy it picked
   const aims = ((): [string, string][] => {
     const cast = s.players[s.active].rituals?.pending;
-    const who = stratPlayer ?? actor;
     const from = s.attack ? s.attack.attackerId : cast ? cast.unitId : ritMap ? ritMap.c?.unit.id
-      : mode && 'unitId' in mode ? mode.unitId : stratMarks.find((id) => U(id).owner === who) ?? stratUnit;
+      : mode && 'unitId' in mode ? mode.unitId : stratMarks.find((id) => U(id).owner === stratOwner);
     if (!from) return [];
     const to = s.attack ? [s.attack.targetId] : cast ? [cast.targetId] : picked;
     return [...new Set(to)].filter((id) => U(id).owner !== U(from).owner).map((id) => [from, id]);
@@ -759,23 +872,10 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
         return;
       }
     }
-    if (s.window?.kind === 'fireOverwatch' && s.window.player === actor) {
-      const ows = overwatchCandidates(s, s.window.player);
-      if (ows.some((c) => c.id === unitId)) {
-        setSel(unitId);
-        setMode({ k: 'shoot', unitId, smode: 'snap', target: null, useCQ: false, profile: {}, overwatch: true });
-        flash(`Fire Overwatch: select target for ${U(unitId).name}`);
-        return;
-      }
-    }
-    if (stratReact.includes(unitId)) {
+    if (!mode && askUnits.some((u) => u.id === unitId)) { setPick(unitId); return; }
+    if (stratUnits.includes(unitId)) {
       setMapPick({ id: unitId, n: (mapPick?.n ?? 0) + 1 });
       if (stratMarks.includes(unitId)) clearSpot(); else pointAt([unitId], false); // a picked unit tapped again comes off: no ring
-      return;
-    }
-    if (stratPick) {
-      if (stratPick.ids.includes(unitId)) { setSel(unitId); setStratPlayer(stratPick.p); setStratUnit(unitId); setShowStrats(true); setStratPick(null); }
-      else flash('Tap a highlighted unit (or Cancel)');
       return;
     }
     if (ritMap) {
@@ -808,17 +908,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
         setSel(cu.id);
         if (!stuck) flash(chk.ok ? 'Models moved in: drag any model to adjust, then confirm' : 'Could not move in automatically: drag the models');
       }
-      else if (mode.k === 'crush') {
-        const u = U(mode.unitId);
-        if (!hasKw(u, 'MONSTER') && !hasKw(u, 'VEHICLE')) {
-          setMode(null);
-          return;
-        }
-        const blocked = canUseStratagem(s, u.owner, 'crushing-impact', u);
-        if (blocked) flash(blocked);
-        else { const rolls = act((g) => crushingImpact(g, unitById(g, mode.unitId), unitId)); flash(`Crushing Impact: [${rolls.join(' ')}]`); setMode(null); }
-      }
-      else if (mode.k === 'shoot' || mode.k === 'fight' || mode.k === 'explosives') { setModeRaw({ ...mode, target: mode.target === unitId ? null : unitId }); if (mode.target === unitId) clearSpot(); }
+      else if (mode.k === 'shoot' || mode.k === 'fight' || mode.k === 'explosives') { setModeRaw({ ...mode, target: mode.target === unitId ? null : unitId, ...(mode.k === 'explosives' ? {} : { chosen: true }) } as Mode); if (mode.target === unitId) clearSpot(); }
       return;
     }
     if (mode?.k === 'deathstrike-target') {
@@ -833,43 +923,25 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
         return;
       }
     }
-    if (mode?.k === 'shoot') {
-      const friendlyU = U(unitId);
-      if (friendlyU && friendlyU.owner === s.active && friendlyU.id !== mode.unitId) {
-        const smodes = shootingModes(s, friendlyU);
-        if (!friendlyU.selectedToShoot && (smodes.length > 0 || hasDeathstrikeMissile(friendlyU))) {
-          setSel(unitId);
-          setFocusUnit(unitId);
-          if (smodes.length > 0 && !hasDeathstrikeMissile(friendlyU)) {
-            act((g) => autoSelectToShoot(g, unitById(g, unitId)));
-            setMode({ k: 'shoot', unitId, smode: smodes[0], target: null, useCQ: false, profile: {} });
-          } else {
-            setMode(null);
-          }
-          return;
-        } else if (friendlyU.selectedToShoot) {
-          flash(`${friendlyU.name} has already shot this turn`);
-          return;
-        } else {
-          flash(`${friendlyU.name} cannot shoot (no valid weapons or advanced)`);
-          return;
-        }
+    if (s.phase === 'shooting' && !s.window && U(unitId).owner === s.active && (!mode || (mode.k === 'shoot' && mode.unitId !== unitId))) {
+      const u = U(unitId);
+      if (!u.selectedToShoot && (shootingModes(s, u).length || hasDeathstrikeMissile(u))) { pickToShoot(u); return; }
+      if (mode) { flash(u.selectedToShoot ? `${u.name} has already shot this turn` : `${u.name} cannot shoot`); return; }
+    }
+    if (s.phase === 'fight' && !s.window && fc && fc.player === U(unitId).owner && !bots.includes(fc.player) && fc.units.includes(U(unitId)) && (!mode || (mode.k === 'fight' && mode.unitId !== unitId))) {
+      pickToFight(U(unitId));
+      return;
+    }
+    // Movement: a tap picks the unit and starts its move; a move already under way is finished or cancelled first
+    if (s.phase === 'movement' && !s.window && U(unitId).owner === s.active && (!mode || mode.k === 'move') && canAct(U(unitId))) {
+      if (mode?.k === 'move' && (mode.unitId === unitId || drafted > 0.05 || turnRef.current)) {
+        if (mode.unitId !== unitId) flash('Finish this move first: Done or Cancel');
+        return;
       }
+      pickToMove(U(unitId));
+      return;
     }
     if (!mode) {
-      if (s.phase === 'shooting') {
-        const targetU = U(unitId);
-        const smodes = shootingModes(s, targetU);
-        if (targetU.owner === s.active && !targetU.selectedToShoot && (smodes.length > 0 || hasDeathstrikeMissile(targetU))) {
-          setSel(unitId);
-          setFocusUnit(unitId);
-          if (smodes.length > 0 && !hasDeathstrikeMissile(targetU)) {
-            act((g) => autoSelectToShoot(g, unitById(g, unitId)));
-            setMode({ k: 'shoot', unitId, smode: smodes[0] ?? 'normal', target: null, useCQ: false, profile: {} });
-          }
-          return;
-        }
-      }
       setSel(sel === unitId ? null : unitId);
       if (sel !== unitId) setFocusUnit(unitId);
     }
@@ -908,6 +980,15 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       setDraft(placePaths(pos));
       const chk = mode.how !== 'disembark' && mode.how !== 'ingress' ? validatePlacement(s, u, pos, mode.how) : null;
       setCheck(chk?.ok ? null : chk);
+      return;
+    }
+    // moving: the unit goes to the tapped spot, as far as its move allows
+    if (mode?.k === 'move' && modeUnit) {
+      const c = polyCentroid(alive(modeUnit)), max = slideMax(), L = Math.hypot(p.x - c.x, p.y - c.y);
+      if (!Number.isFinite(max) || max <= 0 || L < 0.1) return;
+      const k = Math.min(1, max / L);
+      joyOff.current = { x: (p.x - c.x) * k, y: (p.y - c.y) * k };
+      onDragEnd(slidePaths(joyOff.current, turnRef.current));
       return;
     }
     // a mission marker (Booby Trap, operation marker, Consecrated) says what it is when tapped
@@ -999,12 +1080,13 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     if (mode?.k !== 'place' || !at || !modeUnit) return;
     onDragEnd(placePaths(tightFormation(modeUnit, polyCentroid([...at.values()]))));
   };
-  const turnButtons = () => modeUnit && alive(modeUnit).some((m) => m.hl) ? (
+  /** Turn buttons, 15 degrees a tap: a move turns the whole formation, a set-up the drafted one, a hull where it stands. */
+  const turnButtons = (turnBy: (rad: number) => void) => (
     <>
-      <button className="btn small" title="Turn 15° counter-clockwise" onClick={() => turnDraft(-Math.PI / 12)} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="rotateCcw" size={14} /></button>
-      <button className="btn small" title="Turn 15° clockwise" onClick={() => turnDraft(Math.PI / 12)} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="rotateCw" size={14} /></button>
+      <button type="button" className="round-btn" aria-label="Turn 15 degrees counter-clockwise" onClick={() => turnBy(-Math.PI / 12)}><Icon name="rotateCcw" size={18} /></button>
+      <button type="button" className="round-btn" aria-label="Turn 15 degrees clockwise" onClick={() => turnBy(Math.PI / 12)}><Icon name="rotateCw" size={18} /></button>
     </>
-  ) : null;
+  );
   /** The furthest every model of the moving unit may go. */
   const slideMax = () => (modeUnit ? Math.min(...alive(modeUnit).map((m) => maxFor(m.id))) : 0);
   /**
@@ -1052,9 +1134,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const [lastMove, setLastMove] = useState<{ mode: Mode; paths: Paths; after: GameState; label: string } | null>(null);
   const reopenMove = lastMove && lastMove.after === s && !s.window && U(lastMove.mode.unitId).owner === s.active ? lastMove : null;
   const redoButton = () => reopenMove && (
-    <button className="btn small" onClick={() => { const lm = reopenMove; undo(); setLastMove(null); setSel(lm.mode.unitId); setMode(lm.mode, lm.paths); }}>
-      <Icon name="undo" size={16} /> Adjust: {reopenMove.label}
-    </button>
+    <button type="button" className="chip-pick" onClick={() => { const lm = reopenMove; undo(); setLastMove(null); setSel(lm.mode.unitId); setMode(lm.mode, lm.paths); }}>Adjust {reopenMove.label}</button>
   );
 
   // Cover / Hidden badges and line-of-sight lines while choosing a shooting target
@@ -1195,81 +1275,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     }
     return { badges, losLines, noLos };
   }, [baseBadges, mode, modeUnit, shootTargets, targets, s]);
-
-  const quickActions = useMemo(() => {
-    if (!sel || !selUnit) return undefined;
-    if (spectate || replay) return undefined;
-    // in the Fight phase the side whose pick it is acts, whoever's turn it is (the defender fights back)
-    const picksNow = !!fc && !!selUnit && fc.player === selUnit.owner && fc.units.includes(selUnit);
-    if (selUnit.owner !== s.active && !picksNow) return undefined;
-    const actions: { label: string; icon?: string; primary?: boolean; onClick: () => void }[] = [];
-    if (s.phase === 'movement' && onBoard(selUnit)) {
-      if (selUnit.move && reopenMove && reopenMove.mode.unitId === selUnit.id) {
-        actions.push({
-          label: 'Undo Move',
-          primary: true,
-          onClick: () => {
-            const lm = reopenMove;
-            undo();
-            setLastMove(null);
-            setSel(lm.mode.unitId);
-            setMode(lm.mode, lm.paths);
-          },
-        });
-      } else if (!selUnit.move) {
-        if (!isEngaged(s, selUnit)) {
-          const mDist = (alive(selUnit)[0]?.profile.M ?? 0) + unitFlags(s, selUnit).move;
-          actions.push({
-            label: `Move ${mDist}"`,
-            primary: true,
-            onClick: () => {
-              const ok = act((g) => {
-                const gu = unitById(g, selUnit.id);
-                if (!beginMove(g, gu, 'normal')) return false;
-                return true;
-              });
-              if (ok) setMode({ k: 'move', unitId: selUnit.id, kind: 'normal', fly: fly && hasKw(selUnit, 'FLY') }, startPaths(selUnit));
-              else flash(`${selUnit.name} must Remain Stationary`);
-            },
-          });
-        } else {
-          actions.push({
-            label: 'Fall back',
-            primary: true,
-            onClick: () => {
-              const ok = act((g) => {
-                const gu = unitById(g, selUnit.id);
-                if (!beginMove(g, gu, 'fallback')) return false;
-                return true;
-              });
-              if (ok) setMode({ k: 'move', unitId: selUnit.id, kind: 'fallback', fly: fly && hasKw(selUnit, 'FLY') }, startPaths(selUnit));
-            },
-          });
-        }
-      }
-    } else if (s.phase === 'charge' && onBoard(selUnit) && !selUnit.declaredCharge && !chargeEligibility(s, selUnit)) {
-      actions.push({
-        label: 'Charge',
-        primary: true,
-        onClick: () => {
-          act((g) => autoDeclareCharge(g, unitById(g, selUnit.id), fly));
-          setMode({ k: 'charge', unitId: selUnit.id, targets: [], fly }, startPaths(selUnit));
-        },
-      });
-    } else if (s.phase === 'fight' && onBoard(selUnit) && !selUnit.fought && (isEngaged(s, selUnit) || selUnit.chargedTurn === s.turn)) {
-      actions.push({
-        label: 'Fight',
-        primary: true,
-        onClick: () => {
-          const eng = fightRemaining(s, selUnit).map((e) => e.id);
-          const tgt = eng.length === 1 ? eng[0] : (selUnit.chargeTargets?.length === 1 ? selUnit.chargeTargets[0] : null);
-          setModeRaw({ k: 'fight', unitId: selUnit.id, target: tgt, epic: false });
-        },
-      });
-    }
-    // the unit's sheet opens from the unit bar; the map keeps only the phase's action
-    return actions.length > 0 ? { unitId: selUnit.id, actions } : undefined;
-  }, [sel, selUnit, s, fly, reopenMove, fc, spectate, replay]);
 
   // tape measure: tap two points on the board
   const [tape, setTape] = useState<{ on: boolean; a?: Pt; b?: Pt; ma?: { u: string; m: string }; mb?: { u: string; m: string } }>({ on: false });
@@ -1458,276 +1463,111 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
 
   // ---------- render helpers ----------
 
-  const unitLeadModel = (u: UnitState) => u.models.find((m) => m.isCharacter && !m.dead) ?? u.models.find((m) => m.isCharacter) ?? alive(u)[0] ?? u.models[0];
-  const unitPortraitDatasheet = (u: UnitState) => {
-    const lead = unitLeadModel(u);
-    if (!lead) return undefined;
-    return modelPortraitKeyFor(lead) ?? (lead.name && lead.name !== lead.source ? modelPortraitKey(lead.source, lead.name) : lead.source);
-  };
-
-  const unitPill = (u: UnitState, done: boolean, onClick?: () => void) => {
-    const canMove = s.phase === 'movement' && !done && u.owner === s.active && !u.move;
-    const canCharge = s.phase === 'charge' && !done && u.owner === s.active && !u.declaredCharge && eligibleChargeUnits.has(u.id);
-    return (
-      <button key={u.id} data-spot={u.id} className={`unit-pill ${done ? 'done' : ''} ${sel === u.id ? 'sel' : ''} ${canMove || canCharge ? 'can-move' : ''} ${u.battleShocked ? 'shock' : ''}`} onClick={onClick ?? (() => { setSel(u.id); })}>
-      {(() => {
-        // the unit's picture (its leader's when it has one), so a unit is found by sight, not by name
-        const lead = unitLeadModel(u);
-        return lead ? <span className="pill-face" aria-hidden="true"><Portrait kind={unitToken(u)} owner={u.owner} character={u.models.some((m) => m.isCharacter)} size={26}
-          datasheet={unitPortraitDatasheet(u)} fallback={lead.source} /></span>
-          : <span className={`side-dot s${u.owner}`} aria-hidden="true" />;
-      })()} <span className="pill-name">{u.name}</span>
-      <span className="muted"> {alive(u).length}/{u.startingStrength}</span>
-      {u.enhancements?.length > 0 && (
-        <span className="pill-enh pill-tag">
-          <Icon name="enhancement" size={11} />{u.enhancements.map((e) => e.name).join(', ')}
-        </span>
-      )}
-      {canMove && <span className="pill-move">{(alive(u)[0]?.profile.M ?? 0) + unitFlags(s, u).move}"</span>}
-      {u.battleShocked ? ' ' : ''}
-      {s.players[1 - u.owner].oathTarget === u.id && <span className="oath-tag">{markRuleLabel(s, u.owner === 0 ? 1 : 0)}</span>}
-      {s.ftggPairs?.some((p) => p.spottedId === u.id && p.turn === s.turn && p.phase === s.phase) && <span className="oath-tag spotted-tag">SPOTTED</span>}
-      {s.ftggPairs?.some((p) => p.observerId === u.id && p.turn === s.turn && p.phase === s.phase) && <span className="oath-tag observer-tag">OBSERVER</span>}
-      {s.ftggPairs?.some((p) => p.guidedId === u.id && p.turn === s.turn && p.phase === s.phase) && <span className="oath-tag guided-tag">GUIDED</span>}
-      {s.players[1 - u.owner].machineVengeanceTarget === u.id && <span className="oath-tag bad-tag">Machine Vengeance</span>}
-      {s.players[u.owner].empoweredUnits?.includes(u.id) && <span className="oath-tag good-tag">Empowered</span>}
-    </button>
-  ); };
-
-  // a plain tile for the "who can still act" strips of the Move, Shoot and Charge sheets: picture, name, models left
-  const unitTile = (u: UnitState, onClick: () => void) => {
-    const name = unitDisplayName(u);
-    return (
-      <button key={u.id} type="button" data-spot={u.id} className={`unit-pill ${sel === u.id ? 'sel' : ''} ${u.battleShocked ? 'shock' : ''}`} onClick={onClick}>
-        <span className="unit-pill-main">
-          <span className="pill-face" aria-hidden="true"><Portrait kind={unitToken(u)} owner={u.owner} character={u.models.some((m) => m.isCharacter)} size={26} datasheet={unitPortraitDatasheet(u)} fallback={unitLeadModel(u)?.source} /></span>
-          <span className="pill-name" style={{ fontWeight: 600 }}>{name.length > 22 ? name.slice(0, 21) + '\u2026' : name}</span>
-          <span className="muted"> {alive(u).length}/{u.startingStrength}</span>
-        </span>
-      </button>
-    );
-  };
+  const unitTile = (u: UnitState, onClick: () => void, tag?: string, on = sel === u.id) => <UnitTile key={u.id} u={u} on={on} tag={tag} onClick={onClick} />;
 
   const unitCard = (u: UnitState) => {
     const m = alive(u)[0];
     if (!m) return null;
     const st = strength(u);
-    const lead = u.models.find((x) => x.isCharacter && !x.dead) ?? m;
     const flags = [
       (st === 'half' || st === 'belowHalf') && (st === 'half' ? 'Half-strength' : 'Below half'),
       u.battleShocked && 'Battle-shocked',
       u.chargedTurn === s.turn && 'Fights First',
       isRiledUp(s, u) && 'Riled up 5++',
       s.players[other(u.owner)].oathTarget === u.id && `${markRuleName(s, other(u.owner)) ?? 'Marked'} target`,
+      s.players[other(u.owner)].machineVengeanceTarget === u.id && 'Machine Vengeance target',
+      s.players[u.owner].empoweredUnits?.includes(u.id) && 'Empowered',
+      ...(s.ftggPairs ?? []).filter((x) => x.turn === s.turn && x.phase === s.phase).map((x) => (x.spottedId === u.id ? 'Spotted' : x.observerId === u.id ? 'Observer' : x.guidedId === u.id && 'Guided')),
       ...u.buffs.map((b) => (b.label && !BUFFS.some((x) => x.kind === b.kind) ? `${EFFECT_LABEL[b.kind] ?? b.kind} (${b.label})` : BUFFS.find((x) => x.kind === b.kind)?.label ?? EFFECT_LABEL[b.kind] ?? b.kind)),
     ].filter(Boolean) as string[];
+    const models = alive(u).length, objs = unitTouchedObjectives(s, u), counts = assignedObjective(s, u);
     return (
       <>
-      <div className="row unit-card" style={{ flexWrap: 'nowrap', gap: 10 }}>
-          <Portrait kind={unitToken(u)} owner={u.owner} character={u.models.some((x) => x.isCharacter && !x.dead)} size={40} datasheet={unitPortraitDatasheet(u)} fallback={[lead.name && lead.name !== lead.source ? modelPortraitKey(lead.source, lead.name) : lead.source, lead.source]} />
-          <button type="button" className="grow uc-head" onClick={() => setSheet(u.id)} aria-label={`${u.name}: datasheet`}>
+        <div className="mv-head">
+          <UnitFace u={u} size={40} />
+          <button type="button" className="mv-text" onClick={() => setSheet(u.id)} aria-label={`${u.name}: datasheet`}>
             <b>{u.name}</b>
-            <span>{alive(u).length} {alive(u).length === 1 ? 'model' : 'models'}, {alive(u).reduce((n, x) => n + x.wounds, 0)} wounds, Move {m.profile.M !== undefined && m.profile.M !== null ? m.profile.M + unitFlags(s, u).move : '-'}"{u.enhancements.length ? `, ${u.enhancements.map((e) => e.name).join(', ')}` : ''}</span>
-            {flags.length > 0 && <span className="uc-flags">{flags.join(', ')}</span>}
+            <span>{models} {models === 1 ? 'model' : 'models'}, {alive(u).reduce((n, x) => n + x.wounds, 0)} wounds, Move {m.profile.M == null ? '-' : m.profile.M + unitFlags(s, u).move}"{u.enhancements.map((e) => `, ${e.name}`)}</span>
+            {flags.length > 0 && <span className="mv-flags">{flags.join(', ')}</span>}
           </button>
-          <button type="button" className="round-btn uc-close" aria-label="Close" onClick={(e) => { e.stopPropagation(); setSel(null); setMode(null); }}><Icon name="close" size={18} /></button>
+          <button type="button" className="round-btn" aria-label="Close" onClick={() => { setSel(null); setMode(null); }}><Icon name="close" size={18} /></button>
         </div>
-        {(() => {
-          const touchedObjs = unitTouchedObjectives(s, u);
-          if (touchedObjs.length <= 1) return null;
-          const assignedObjId = assignedObjective(s, u);
-          return (
-            // on two objectives at once: the player says which one the unit counts for
-            <div className="uc-contest">
-              <span>Counts for</span>
-              {touchedObjs.map((t) => {
-                const isChosen = assignedObjId === t.objective.id;
-                const objIndex = s.objectives.findIndex((o) => o.id === t.objective.id);
-                return (
-                  <button
-                    key={t.objective.id}
-                    type="button"
-                    className={`chip ${isChosen ? 'on' : ''}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      act((g) => {
-                        const gu = unitById(g, u.id);
-                        gu.assignedObjective = t.objective.id;
-                        updateControl(g);
-                      });
-                    }}
-                  >
-                    Objective {objIndex + 1}, {t.count} {t.count === 1 ? 'model' : 'models'}
-                  </button>
-                );
-              })}
-            </div>
-          );
-        })()}
+        {objs.length > 1 && (
+          // on two objectives at once: the player says which one the unit counts for
+          <div className="chip-picks" role="group" aria-label="Counts for">
+            {objs.map((o) => (
+              <button key={o.objective.id} type="button" className={`chip-pick ${counts === o.objective.id ? 'on' : ''}`} aria-pressed={counts === o.objective.id}
+                onClick={() => act((g) => { unitById(g, u.id).assignedObjective = o.objective.id; updateControl(g); })}>
+                Objective {s.objectives.findIndex((x) => x.id === o.objective.id) + 1}, {o.count} {o.count === 1 ? 'model' : 'models'}
+              </button>
+            ))}
+          </div>
+        )}
       </>
     );
   };
 
-  const joystick = () => {
-    if (mode?.k === 'place' && modeUnit && mode.how !== 'disembark') {
-      if (!draft) return <div className="tiny muted">Tap the map to set the unit down, then fine-tune it with the stick.</div>;
-      return (
-        // a smaller stick with its hint beside it: the sheet stays short and the map shows (owner, 7 Dec 2026)
-        <div className="move-joy place-joy" data-coach="joy">
-          <Joystick size={88} onMove={joyMove} onEnd={() => { if (draftRef.current) onDragEnd(draftRef.current); }} />
-          <div className="joy-col">
-            <span className="joy-lbl turn-row">
-              <button type="button" className="round-btn" aria-label="Turn 15 degrees counter-clockwise" onClick={() => turnPlace(-Math.PI / 12)}><Icon name="rotateCcw" size={16} /></button>
-              Turn
-              <button type="button" className="round-btn" aria-label="Turn 15 degrees clockwise" onClick={() => turnPlace(Math.PI / 12)}><Icon name="rotateCw" size={16} /></button>
-            </span>
-            <button type="button" className="btn pack-btn" onClick={packTight}>Pack tight</button>
-          </div>
-        </div>
-      );
-    }
-    if (mode?.k !== 'move' || !modeUnit) return null;
+  /** The stick or the dial was let go: check where the unit stands now. Long bases take the turn of the formation too. */
+  const settleNow = () => {
+    const d = turnRef.current - turned.current;
+    if (mode?.k === 'move' && modeUnit && Math.abs(d) > 1e-6 && alive(modeUnit).some((m) => m.hl)) { turnDraft(d); return; }
+    if (draftRef.current) onDragEnd(draftRef.current);
+  };
+  /** Turns the moving formation by a step; the dial and the buttons share one angle. */
+  const stepTurn = (rad: number) => {
+    const v = Math.max(-Math.PI, Math.min(Math.PI, turnRef.current + rad));
+    setTurn(v);
+    draftRef.current = slidePaths(joyOff.current, v);
+    setDraft(draftRef.current);
+    settleNow();
+  };
+  /** Over the map while a unit moves or is set up: the stick under the left thumb, the dial under the right one. */
+  const stickFloat = () => {
+    if (!modeUnit) return null;
+    if (mode?.k === 'place') return draft && mode.how !== 'disembark' ? <div data-coach="joy"><Joystick onMove={joyMove} onEnd={settleNow} /></div> : null;
+    if (mode?.k !== 'move') return null;
     const max = slideMax();
     if (!Number.isFinite(max) || max <= 0) return null;
-    const stepTurn = (d: number) => {
-      const v = Math.max(-Math.PI, Math.min(Math.PI, turn + (d * Math.PI) / 12));
-      setTurn(v); const paths = slidePaths(joyOff.current, v); setDraft(paths); if (check) setCheck(null); if (paths) onDragEnd(paths);
-    };
-    const moved = draft ? Math.max(0, ...[...draft.values()].map((p) => (p.length > 1 ? Math.hypot(p[p.length - 1].x - p[0].x, p[p.length - 1].y - p[0].y) : 0))) : 0;
     return (
-      <div className="move-joy" data-coach="joy">
-        <div className="joy-col">
-          <Joystick onMove={joyMove} onEnd={() => { if (draftRef.current) onDragEnd(draftRef.current); }} />
-          <span className="joy-lbl">Move</span>
-        </div>
-        <div className="move-joy-info">
-          <span className="move-joy-d">{moved.toFixed(1)}" <span className="tiny muted">of {max.toFixed(1).replace(/\.0$/, '')}"</span></span>
-          <progress className="move-bar" value={Math.min(moved, max)} max={max} aria-label="Distance moved" />
-          <span className="move-note">Farthest model. Each model may move up to {max.toFixed(1).replace(/\.0$/, '')}".</span>
-        </div>
-        <div className="joy-col">
-          <TurnDial value={turn} onChange={(v) => { setTurn(v); setDraft(slidePaths(joyOff.current, v)); if (check) setCheck(null); }} onEnd={() => { if (draftRef.current) onDragEnd(draftRef.current); }} />
-          <span className="joy-lbl turn-row">
-            <button type="button" className="round-btn" aria-label="Turn 15 degrees counter-clockwise" onClick={() => stepTurn(-1)}><Icon name="rotateCcw" size={16} /></button>
-            Turn
-            <button type="button" className="round-btn" aria-label="Turn 15 degrees clockwise" onClick={() => stepTurn(1)}><Icon name="rotateCw" size={16} /></button>
-          </span>
-        </div>
-      </div>
+      <>
+        <div data-coach="joy"><Joystick onMove={joyMove} onEnd={settleNow} /></div>
+        <TurnDial value={turn} onChange={(v) => { setTurn(v); setDraft(slidePaths(joyOff.current, v)); if (check) setCheck(null); }} onEnd={settleNow} />
+      </>
     );
   };
+  /** How far the model that went furthest has gone in the draft. */
+  const drafted = draft ? Math.max(0, ...[...draft.values()].map((p) => (p.length > 1 ? Math.hypot(p[p.length - 1].x - p[0].x, p[p.length - 1].y - p[0].y) : 0))) : 0;
+  const draftErrors = () => check && !check.ok && <div className="err" role="alert">{check.errors.slice(0, 3).map((e) => <div key={e}>{e}</div>)}</div>;
 
   const cancelMove = () => { unTurn(); setMode(null); };
-  // a charge has its own "Cancel charge" under the controls, which does the same: no second Cancel there
-  const moveControls = (kind: string, onConfirm: () => void, extra?: React.ReactNode, cancel = true) => (
-    <>
-      {/* Confirm / Cancel first: the sheet is short while moving, so anything below the stick can sit off screen */}
-      <div className="row">
-        {cancel && <button className="btn mv-cancel" onClick={cancelMove}>Cancel</button>}
-        {extra}
-        <button className="btn primary grow mv-done" onClick={onConfirm}><Icon name="check" /> <span className="lbl-full">Confirm {kind}</span><span className="lbl-done">Done</span></button>
-      </div>
-      {check && !check.ok && <div className="err">{check.errors.slice(0, 4).map((e) => <div key={e}>{e}</div>)}</div>}
-      {joystick()}
-    </>
-  );
+  /** A move being made: how far it went in the sheet, the stick over the map, Cancel and Done in the bar. */
+  const moveDock = (title: React.ReactNode, onConfirm: () => void, o: { hint?: React.ReactNode; options?: React.ReactNode; main?: MainAction; back?: Dock['back'] } = {}): Dock => {
+    const max = mode?.k === 'move' ? slideMax() : 0;
+    const stick = Number.isFinite(max) && max > 0;
+    return {
+      float: stickFloat(),
+      body: (
+        <>
+          {draftErrors()}
+          <div className="mv-head">
+            <span className="mv-text">
+              <b>{title}</b>
+              {o.hint && !(stick && drafted > 0.05) ? <span>{o.hint}</span> : stick && <span className="num">{drafted.toFixed(1)}" of {max.toFixed(1).replace(/\.0$/, '')}"</span>}
+            </span>
+            {stick && turnButtons(stepTurn)}
+          </div>
+          {stick && <progress className="move-bar" value={Math.min(drafted, max)} max={max} aria-label="Distance moved" />}
+          {o.options}
+        </>
+      ),
+      back: o.back ?? { label: 'Cancel', onClick: cancelMove },
+      main: o.main ?? { label: 'Done', onClick: onConfirm, coach: 'done' },
+    };
+  };
 
   // ---------- datasheet abilities you press ----------
 
   /** "Assault Doctrine: charge after Advancing (this unit)" → "Assault Doctrine" */
-  const optLabel = (l: string) => (l.split(':')[0] || l).replace(/\s*\(.*\)\s*$/, '').trim();
-  const shortName = (n: string) => n.replace(/\s*\((?:once|psychic|psyker|first)[^)]*\)\s*$/i, '').replace(/\s*\(Aura\)\s*$/i, '');
-  /** Buttons for abilities player p can use right now ("Once per battle, in your Command phase …"). */
-  const actRuleText = (u: UnitState, name: string) => abilityRuleText(s, u, name);
-  const abilityBar = (p: PlayerId, only: { unitId?: string; whens?: Trigger[] } = {}) => {
-    if (bots.includes(p)) return null;
-    const list = manualActs(s, p).filter((m) => (!only.unitId || m.def.holder.id === only.unitId) && (!only.whens || only.whens.includes(m.def.spec.when)));
-    if (!list.length) return null;
-    return (
-      <div className="ab-bar">
-        <div className="tiny muted"><Icon name="ability" size={13} /> Abilities you can use now</div>
-        {[...new Set(list.map((m) => m.def.holder.id))].map((hid) => {
-          const mine = list.filter((m) => m.def.holder.id === hid);
-          const holder = mine[0].def.holder;
-          const names = [...new Set(mine.map((m) => m.def.name))];
-          return (
-            <div key={hid} className="ab-unit">
-              {!only.unitId && <div className="ab-unit-name"><b>{holder.name}</b></div>}
-              {names.map((name) => {
-                const opts = mine.filter((m) => m.def.name === name);
-                const ek = `${hid}|${name}`;
-                const text = actRuleText(holder, name);
-                const limit = opts[0].def.spec.limit;
-                return (
-                  <div key={ek} className="ab-item">
-                    <span className="ab-name">{shortName(name)}</span>
-                    {opts.map((m) => {
-                      const k = `${hid}|${m.def.key}`;
-                      const t = m.def.spec.target;
-                      const pickOne = !!t && t.side !== 'self' && !t.each && m.targets.length > 1;
-                      // "select one ranged weapon equipped by this model" (Nova Charge): the player picks the weapon
-                      const pw = m.def.spec.pickWeapon;
-                      const weaponsToPick = pw ? [...new Set(alive(holder).flatMap((mm) => mm.weapons).filter((w) => w.profiles?.length && isMelee(w.profiles[0]) === (pw === 'melee')).map((w) => w.name))] : [];
-                      const use = (targetId?: string, weapon?: string) => {
-                        const res = act((g) => {
-                          const err = useActByKey(g, hid, m.def.key, targetId, weapon);
-                          const gu = unitById(g, hid);
-                          return { err, move: gu.extraMove && gu.extraMove.phase === `${g.turn}:${g.phase}` && !g.window ? gu.extraMove.kind : null };
-                        });
-                        setActPick(null);
-                        if (res.err) flash(res.err);
-                        else flash(`${holder.name}: ${opts.length > 1 ? optLabel(m.label) : shortName(name)}`);
-                      };
-                      return (
-                        <span key={k} className="ab-opt">
-                          <button className={`btn small ${actPick === k ? 'on' : ''}`} disabled={!!m.why} title={m.why ?? m.label} onClick={() => (pickOne || weaponsToPick.length > 1 ? setActPick(actPick === k ? null : k) : use(m.targets[0]?.id, weaponsToPick[0]))}>
-                            {opts.length > 1 ? optLabel(m.label) : 'Use'}
-                          </button>
-                          {actPick === k && weaponsToPick.length > 1 && (
-                            <div className="row wrap" style={{ marginTop: 4, gap: 4 }}>
-                              <span className="tiny muted">Weapon:</span>
-                              {weaponsToPick.map((w) => <button key={w} type="button" className="btn small" onClick={() => use(m.targets[0]?.id, w)}>{w}</button>)}
-                              <button className="btn small ghost" onClick={() => setActPick(null)}>Cancel</button>
-                            </div>
-                          )}
-                          {actPick === k && !weaponsToPick.length && (
-                            <div className="unit-strip" style={{ marginTop: 4, gap: 4, alignItems: 'center' }}>
-                              <span className="tiny muted" style={{ marginRight: 2 }}>Target:</span>
-                              {m.targets.map((x) => unitPill(x, false, () => use(x.id)))}
-                              <button className="btn small" style={{ minHeight: 26, fontSize: 11, padding: '1px 8px' }} onClick={() => setActPick(null)}>Cancel</button>
-                            </div>
-                          )}
-                        </span>
-                      );
-                    })}
-                    <button className={`ab-info ${explain === ek ? 'on' : ''}`} aria-label={`What is ${shortName(name)}?`} onClick={() => setExplain(explain === ek ? null : ek)}>?</button>
-                    {explain === ek && (
-                      <div className="ab-explain">
-                        <div className="ab-explain-title">{name} <span className="tiny muted">{holder.name}</span></div>
-                        {text ? <RuleText text={text} /> : null}
-                        {opts.map((m) => <div key={m.def.key} className="tiny muted">• {m.why ? `${m.label} — now: ${m.why}` : m.label}</div>)}
-                        {limit && <div className="tiny muted">{limit === 'battle' ? 'Once per battle' : limit === 'round' ? 'Once per battle round' : limit === 'turn' ? 'Once per turn' : 'Once per phase'}</div>}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          );
-        })}
-      </div>
-    );
-  };
-
-  /** A move granted by an ability (reaction move, surge move, move after shooting). */
-
-  // ---------- windows (reactions of the non-active player) ----------
-
-
-  // ---------- phase panels ----------
-
-
-
   const [detPick, setDetPick] = useState<string[]>([]);
   const [resPick, setResPick] = useState<string[]>([]); // units being declared into Reserves before deployment
   const [initResPlayers, setInitResPlayers] = useState<number[]>([]);
@@ -1746,64 +1586,8 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       setInitResPlayers([]);
     }
   }, [s.phase, s.deployTurn, s.reservesDeclared, s.units, initResPlayers, bots, s.autoDeploy]);
-  const AUTO_LABEL: Record<string, React.ReactNode> = { full: <><Icon name="check" size={13} /> Automated</>, partial: <><Icon name="partial" size={13} /> Mostly automated</>, manual: <><Icon name="hand" size={13} /> Manual</>, none: <><Icon name="hand" size={13} /> Not supported (read the rule)</> };
   /** Detachment rules of player p: what the app applies, and "pick one" choices such as Combat Doctrines. */
-  const detPanel = (p: PlayerId) => {
-    // only a detachment rule that needs a pick now (a Combat Doctrine...) is shown: the rest just run
-    const choices = detChoices(s, p);
-    // after the pick the card stays, with the pick marked, until the Command phase ends (owner, 7 Dec 2026: "it vanished when I tapped")
-    const shown = (c: (typeof choices)[number]) => c.open || (s.phase === 'command' && s.active === p && c.state.active.length > 0);
-    const summary = detSummary(s, p).filter((d) => choices.some((c) => c.rule === d.name && shown(c)));
-    if (!summary.length) return null;
-    return (
-      <div className="card det-card">
-        {summary.map((d) => {
-          const ch = choices.find((c) => c.rule === d.name);
-          const need = ch?.choice.pick ?? 1;
-          const pick = (ids: string[]) => { const e = act((g) => pickDetChoice(g, p, d.name, ids)); if (e) flash(e); else { setDetPick([]); flash(`${ch!.choice.name}: ${ids.map((id) => { const o = ch!.choice.options.find((x) => x.id === id); return o ? `${o.name} — ${o.text}` : id; }).join(', ')}`); } };
-          return (
-            <div key={d.name} className="det-row">
-              {ch && (ch.open || d.active.length > 0) && (
-                <div className="det-sk">
-                  <div className="sec-head"><b>{ch.choice.name}</b><span>{ch.choice.uses === 'eachOnce' ? 'each once per battle' : ch.choice.uses === 'limit' ? `${(ch.choice.limit ?? 1) - ch.state.count} uses left` : `pick ${need}`}</span></div>
-                  <div className="seg det-seg" role="group" aria-label={ch.choice.name}>
-                    {ch.options.map(({ o, why }) => (
-                      <button key={o.id} type="button" className={`${detPick.includes(o.id) || d.active.includes(o.name) ? 'on' : ''} ${why ? 'used' : ''}`} disabled={!!why || !ch.open} title={why ?? o.text}
-                        onClick={() => (need === 1 ? pick([o.id]) : setDetPick((cur) => (cur.includes(o.id) ? cur.filter((x) => x !== o.id) : [...cur, o.id].slice(-need))))}>{o.name}</button>
-                    ))}
-                  </div>
-                  {/* what each choice does, always on screen (owner, 7 Dec 2026: "it does not say what the ability does") */}
-                  <ul className="det-opts">
-                    {ch.options.map(({ o }) => <li key={o.id} className={d.active.includes(o.name) ? 'on' : ''}><b>{o.name}</b> {o.text}</li>)}
-                  </ul>
-                  {need > 1 && ch.open && <button className="btn small primary" disabled={detPick.length !== need} onClick={() => pick(detPick)}>Confirm ({detPick.length} of {need})</button>}
-                </div>
-              )}
-              {d.manual && <div className="tiny muted">Manual: {d.manual}</div>}
-            </div>
-          );
-        })}
-      </div>
-    );
-  };
-
-
-
   // Dark Pacts for a player who decides: before the attacks, Lethal Hits or Sustained Hits 1 (a Leadership test first)
-  const pactRow = (u: UnitState) => {
-    if (madePact(s, u)) return <div className="tiny pact-made"><Icon name="check" size={13} /> Dark Pact made this phase</div>;
-    if (!decides(s, u.owner) || bots.includes(u.owner) || !canMakePact(s, u)) return null;
-    const pact = (pick: PactPick) => act((g) => makeDarkPact(g, unitById(g, u.id), pick));
-    return (
-      <div className="row pact-row">
-        <span className="tiny grow"><b>Dark Pact</b>, Leadership test (failed: D3 mortal wounds)</span>
-        <button className="btn small" onClick={() => pact('lethal hits')}>Lethal Hits</button>
-        <button className="btn small" onClick={() => pact('sustained hits 1')}>Sustained Hits 1</button>
-      </div>
-    );
-  };
-
-
   /** Every attack this weapon makes together: a plain total when the numbers are fixed, else the dice ("3 x D6 + 2"). */
   const attacksText = (ps: Pool[]) => {
     let fixed = 0;
@@ -1833,17 +1617,13 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const turnText = s.phase === 'deploy' ? 'Deploy'
     : s.phase === 'scouts' ? 'Scouts'
     : s.phase === 'gameover' ? 'Battle over'
-    : `${armyName(s.active)} Turn`;
+    : `${armyName(s.active)}'s turn`;
   const final = s.phase === 'gameover' && !finalSeen;
-  // first battles against the bot: a tip at each new thing to do, with the control to use ringed
-  const ownSel = !!selUnit && selUnit.owner === human && onBoard(selUnit);
+  // first battles against the bot: a tip at each new thing to do, with the control to use outlined
   const tip = human !== null && !coach.off && !viewing && !sheet && !showStrats && !reporting && !rolling && !final && !tape.on
     ? tipsNow({
-      s, me: human, botActing: actingBot !== null,
-      mode: mode ? { k: mode.k, kind: 'kind' in mode ? String(mode.kind) : undefined, target: 'target' in mode ? (mode.target as string | null) : undefined } : null,
-      selFresh: ownSel && (s.phase !== 'movement' || !selUnit!.move) && (s.phase !== 'shooting' || !selUnit!.selectedToShoot),
-      selCanShoot: ownSel && s.phase === 'shooting' && shootingModes(s, selUnit!).length > 0,
-      selCanCharge: ownSel && s.phase === 'charge' && !chargeEligibility(s, selUnit!),
+      s, me: human, botActing: actingBot !== null, drafted: !!draft,
+      mode: mode ? { k: mode.k, target: 'target' in mode ? (mode.target as string | null) : undefined } : null,
     }).find((t) => !coach.seen.includes(t.id)) ?? null
     : null;
 
@@ -1914,7 +1694,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
 
   return {
     replayFrames,
-    recordReplayCommit,
     s,
     act,
     undo,
@@ -1925,8 +1704,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     setReplayPlaying,
     replaySpeed,
     setReplaySpeed,
-    replayEvents,
-    replayDelay,
     autoPlay,
     bots,
     spectate,
@@ -1937,12 +1714,9 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     setRush,
     abortThinkingRef,
     coach,
-    setCoachRaw,
     setCoach,
     showMenu,
     setShowMenu,
-    menuSets,
-    setMenuSets,
     pickedAct,
     setPickedAct,
     showCards,
@@ -1951,46 +1725,23 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     setCardSide,
     showGoals,
     setShowGoals,
-    showMissions,
-    setShowMissions,
-    traySwipeStart,
     fxLevel,
-    setFxLevelRaw,
     setFxLevel,
     sound,
     setSound,
     fastShooting,
-    setFastShootingRaw,
     setFastShooting,
     shake,
-    setShake,
     reporting,
     setReporting,
     summary,
     setSummary,
-    speak,
     rolling,
     setRolling,
     thinking,
-    setThinking,
     explain,
     setExplain,
-    stepping,
-    setStepping,
-    stepOnMain,
-    styleRef,
-    sRef,
-    worker,
-    isMobileScreen,
-    viewing,
-    heard,
-    vpNow,
-    roundStart,
-    finalSeen,
     setFinalSeen,
-    loggedRef,
-    autoWho,
-    pileKey,
     sel,
     setSel,
     selUnit,
@@ -2004,17 +1755,12 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     setDraft,
     drawerMin,
     setDrawerMin,
-    rrCollapsed,
-    setRrCollapsed,
-    draftRef,
     check,
     setCheck,
     toast,
-    setToast,
     sheet,
     setSheet,
     sheetModel,
-    taps,
     fly,
     setFly,
     showStrats,
@@ -2023,13 +1769,9 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     setShowStrats,
     crushDeclined,
     setCrushDeclined,
-    stratUnit,
-    setStratUnit,
-    stratPick,
-    setStratPick,
-    stratPlayer,
+    stratOwner,
+    stratRows,
     setStratPlayer,
-    human,
     openStrats,
     freeAdvRR,
     setFreeAdvRR,
@@ -2039,24 +1781,19 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     setFocusUnit,
     spot,
     spotLook,
-    stratMarks,
     markStrat,
     mapPick,
     groupUnits,
     setMode,
-    joyOff,
     turn,
-    setTurnState,
-    turnRef,
-    setTurn,
-    turned,
-    recheck,
-    armed,
-    setArmed,
-    endButton,
-    flashTimer,
+    endAction,
+    pickToMove,
+    startMove,
+    pickToShoot,
+    pickToFight,
+    idleGuns,
+    odds,
     flash,
-    shakeTimer,
     triggerShake,
     U,
     fc,
@@ -2066,58 +1803,41 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     shootTargets,
     fightTargets,
     explosiveTargets,
-    crushTargets,
     eligibleChargeUnits,
     rit,
     setRit,
-    disAt,
-    disSpots,
     ritualOn,
     ritCasters,
     ritActiveCaster,
     ritActiveLeft,
     ritActiveRitual,
     ritActiveTargets,
-    ritMap,
-    owNow,
-    heroicWindow,
-    heroicPick,
-    heroicNumbers,
-    actTargets,
+    askUnits,
+    pick,
+    setPick,
+    pickToDeploy,
+    toggleIdle,
     targets,
     destinyRuinTargets,
     picked,
     onTapUnit,
-    measureTap,
     onTapBoard,
     maxFor,
-    draftKind,
-    draftOpts,
     walkDraft,
-    settleDraft,
     onDragEnd,
     turnDraft,
     unTurn,
     turnButtons,
-    slideMax,
-    joyMove,
-    slidePaths,
-    lastMove,
-    setLastMove,
-    reopenMove,
     redoButton,
     me,
     goals,
-    baseBadges,
     buffTags,
     riled,
-    armyChips,
     badges,
     losLines,
     aims,
     best,
     noLos,
-    quickActions,
     tape,
     setTape,
     tapeInfo,
@@ -2125,55 +1845,38 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     zoneGuide,
     confirmMove,
     confirmPlace,
-    disembarkChoices,
     stepDisembark,
     autoPlace,
     onTrayClose,
     onReroll,
     onActOfFaith,
-    unitLeadModel,
-    unitPortraitDatasheet,
-    phaseSteps,
-    unitPill,
     unitTile,
     canAct,
     unitCard,
-    joystick,
-    moveControls,
-    cancelMove,
-    optLabel,
-    shortName,
-    actRuleText,
-    abilityBar,
+    stickFloat,
+    turnPlace,
+    packTight,
+    drafted,
+    draftErrors,
+    moveDock,
     detPick,
     setDetPick,
     resPick,
     setResPick,
-    initResPlayers,
-    setInitResPlayers,
-    AUTO_LABEL,
-    detPanel,
-    pactRow,
     attacksText,
     draftUnit,
-    armyName,
     sideLabel,
     turnText,
     final,
-    ownSel,
     tip,
-    buffCards,
-    buffSide,
     sideCards,
     p0Theme,
     p1Theme,
-    initial,
     onExit,
     onWatchReplay,
     replay,
     replayIndex,
     replayCount,
-    replayStates,
     onReplaySeek,
   };
 }

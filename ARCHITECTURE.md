@@ -177,9 +177,20 @@ plague, necron), each with a wind-up, a release and an aftermath. Sizes follow t
 library, and the army builder `ArmyBuilder.tsx`), Battles (`BattlesScreen.tsx`: the battle in progress, New battle
 `BattleSetup.tsx`, History with replays), Tabletop (`TabletopScreen.tsx`, the score sheet for a game on a real table;
 its rules and saving are in `src/ui/tabletop/model.ts`), Damage lab (`DamageLab.tsx`, the trials in
-`src/ai/damageLab.ts`) and Settings (`Settings.tsx`). The battle itself is `GameScreen.tsx` (only the layout, 800
-lines). Styles are in `src/ui/styles/` (imported in order by `index.css`; `skins.css` last, see `DESIGN.md`); icons
-in `Icon.tsx`. `Board.tsx` draws the battlefield in SVG. The battle screen is split in three layers (Dec 2026, no behaviour change): `src/ui/battle/useBattle.tsx` is the hook that owns every state, effect and action of the battle and returns them as one object (`type Battle`); `src/ui/battle/panels/*.tsx` are the sheets (`commandPanel`, `movementPanel`, `shootPanel`, `chargePanel`, `fightPanel`, `windowPanel`, `deployPanel`, `missionsSheet`, `panel` that picks one) as `function xPanel(g: Battle)` that destructure what they use from `g`; `battle/shared.tsx` holds the old helpers and the `Mode` type. A new sheet is a new file in `panels/` and one line in `panel.tsx`; a new piece of state goes in `useBattle` and into its return list.
+`src/ai/damageLab.ts`) and Settings (`Settings.tsx`). The battle itself is `GameScreen.tsx` (only the layout).
+Styles are in `src/ui/styles/` (imported in order by `index.css`; the look is described in `DESIGN.md`); icons in `Icon.tsx`.
+
+The battle screen has four parts:
+
+- `src/ui/battle/useBattle.tsx`: the hook that owns every state, effect and action of the battle and returns them as one
+  object (`type Battle`). A new piece of state goes here and into its return list.
+- `src/ui/battle/panels/*.tsx`: one file per phase or question. Each is `xPanel(g: Battle)` and returns a `Dock`: what the
+  panel shows (`body`), what floats over the map (`float`), the main button (`main`), the way back (`back`).
+  `panel.tsx` picks the one to show. Shared pieces: `parts.tsx` (headings, questions, dice), `attack.tsx` (targets,
+  expected result), `abilities.tsx` (ability rows).
+- `src/ui/battle/dock.tsx`: draws that `Dock`: the panel and the bar with the tools and the one main button.
+- `src/ui/Board.tsx`: the battlefield in SVG and its camera.
+
 Saved data is in `localStorage` (`KEYS` in `services/storage.ts`): `w40k11-armies` (army lists), `w40k11-save` (the
 battle in progress), `w40k11-battle` (last setup), `w40k11-portraits` (custom photos), `w40k11-battle-logs` (finished
 battles and their replays), and settings.
