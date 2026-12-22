@@ -71,7 +71,7 @@ something, say so plainly.
 ## 6. Document and ship
 
 Load `docs-sync` and update every doc the change makes wrong. Then commit (message: what changed and why, for a
-player or a developer; made as the owner with no trailer lines, see CLAUDE.md), push the branch, run the full suite, and fast-forward
+player or a developer; made as the owner with no trailer lines, see AGENTS.md), push the branch, run the full suite, and fast-forward
 `main` only when it passes. Before pushing, run `git remote set-url origin https://github.com/solicwe/Warhammer-Warband`.
 
 ## 7. Learn: make the skills better (every task)
@@ -165,9 +165,14 @@ Made in conversation, so they are not all visible in the code. A change that wou
 - **The redesign is one structure with two skins, iPhone (P1) and Android (A), switched in Settings** (owner, 5 Dec 2026; B and C dropped): grouped lists, the phone's own font, a tab bar, sheets from the bottom, portrait first; everything follows the skin except the battle effects, which stay exactly as they are (owner, same day: "I like the old effects"). Also decided that day: the datasheet keeps the official card's structure and fits one screen; keywords, faction, detachment and battle size are separate chips, never comma-joined; unit photos keep their white backgrounds; the map is a tabletop (official plates on a mat, Ash wastes by default, or Plain) chosen in Settings; the admin photo mode stays; the army emblem style (E1 to E3) is a player's choice in Settings, E1 by default; a unit row's second line stays but as separate pieces, no commas; the old look was kept as a Classic skin at first, then retired (owner, 6 Dec 2026: "take the old look out completely, change the whole UX / UI to the mockups, front end only, keep the engine and the systems as they are"): one front end, two skins; Home and the army screen show the detachment (and the army screen the Force Disposition) as separate pieces; every roll a player makes (charge, Advance, Battle-shock, hit / wound / save) gets a dice sheet; every rule word on a screen is 11th edition, from the game data. Nothing is built before the owner approves the mockups (`docs/06-frontend-plan.md`).
 - **Add nothing that was not asked** (owner, 13 Dec 2026, after an unrequested "Wargear options" jump button: "who told you to do that, take it out; remember: do not add anything unless asked"): no extra buttons, links, options or screens, even as a fix for a side effect. When a change has a side effect, undo the change or ask; do not add a new control to patch it.
 - **Commits are the owner's** (owner, 19 Dec 2026): author and committer are the owner, no Co-Authored-By or
-  Claude-Session lines (CLAUDE.md gives the command). The whole history was rewritten that day to match; the
-  `.claude` folder, CLAUDE.md and AI_GUIDE.md stay, so AI sessions keep working here.
+  Claude-Session lines (AGENTS.md gives the command). The whole history was rewritten that day to match; the
+  `.claude` folder, AGENTS.md, CLAUDE.md and CONTRIBUTING.md stay, so AI sessions keep working here.
 - **Game sheets are solid** (owner, 22 Dec 2026, replacing the see-through glass of 19 Dec); board highlight rings are thin, and a picked enemy gets a solid line and a lock in the army's colours.
+- **The renovation** (owner, 22 Dec 2026): the whole interface, the pictures, the sounds and the file structure may be
+  rebuilt; nothing old has to stay for its own sake. Changing a **rule** still needs a yes first. Phone held upright
+  comes first, then tablet, desktop and sideways. Icons, pictures and sounds must not look or sound generated. The
+  plan, its reasons and its state are in `docs/ROADMAP.md`; work through it step by step. Where a step replaces an
+  older decision about looks in this list, the step wins: edit the old line in the same commit.
 - No emoji anywhere; replies in Thai.
 
 When the owner makes a new decision of this kind, add it here in the same change.
@@ -177,7 +182,7 @@ When the owner makes a new decision of this kind, add it here in the same change
 - `docs/02-game-design.md` is the original MVP plan (October 2026, in Thai): its roadmap and open questions are old.
   Read it for intent, not as the current design.
 - `docs/unit-audit.md` is a dated snapshot (11 Oct 2026).
-- The current truth is the code, the tests, README, ARCHITECTURE.md, AI_GUIDE.md, docs/RULES_STATUS.md and these
+- The current truth is the code, the tests, README, ARCHITECTURE.md, CONTRIBUTING.md, docs/RULES_STATUS.md and these
   skills. `docs/05-tech-debt.md` lists known bugs and debt by priority: read it before a cleanup, and update it when
   you fix or find one.
 
@@ -186,7 +191,7 @@ When the owner makes a new decision of this kind, add it here in the same change
 | Area | Code | Data | Doc / skill |
 |---|---|---|---|
 | Turn loop, dice, attacks, terrain, missions | `src/engine/game.ts`, `attack.ts`, `geometry.ts`, `config.ts` | `data/core-rules.json`, `missions.json`, `layouts.json` | `ARCHITECTURE.md`, `docs/01-rules-11e-reference.md` |
-| Rules as data | `src/rules-engine/effects.ts`, `activations.ts`, `stratagems.ts` | `data/abilities/`, `data/stratagems/`, `data/detachment-rules.json` | `rules-data`, `AI_GUIDE.md`, `docs/EDITING.md`, `docs/RULES_STATUS.md` |
+| Rules as data | `src/rules-engine/effects.ts`, `activations.ts`, `stratagems.ts` | `data/abilities/`, `data/stratagems/`, `data/detachment-rules.json` | `rules-data`, `CONTRIBUTING.md`, `docs/EDITING.md`, `docs/RULES_STATUS.md` |
 | Army rules with state | `src/factions/*.ts`, registered in `src/factions/index.ts` | | `ARCHITECTURE.md` (hooks) |
 | Datasheets | generated into `public/data/factions/<ID>.json` | `data/raw`, `data/packs`, `data/overrides/<ID>.json` | `rules-data` |
 | Bot | `src/ai/` (`bot.ts`, `botMove.ts`, `botPlan.ts`, `botLook.ts`, `botStrats.ts`) | `data/bot-weights.json`, `data/bot-elo.json` | `bot`, `docs/03-bot-competitive.md` |

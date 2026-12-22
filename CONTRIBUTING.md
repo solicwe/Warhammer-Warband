@@ -1,9 +1,14 @@
-# Guide for changing this project
+# Contributing
 
-Start with `CLAUDE.md` and the `start-here` skill (`.claude/skills/start-here/SKILL.md`): every task begins with an
-inventory of what already exists, a written decision (extend, replace or new) and ends with real checks (`verify`)
-and true docs (`docs-sync`), and leaves what it taught in the area's skill. Read `ARCHITECTURE.md` for how the code fits together. This file is the checklist for the
-common changes; each area also has a skill in `.claude/skills/` (`rules-data`, `bot`, `ui`, `vfx`).
+Thanks for helping. Bug reports, rules errors, balance of the bot, translations and code are all welcome.
+
+1. `npm ci`, `npm run dev` (Node 22), and open the printed address on your phone.
+2. Read `AGENTS.md` (the workflow, for people and AI alike) and `ARCHITECTURE.md` (how the code fits together). What is being worked on: `docs/ROADMAP.md`.
+3. Branch from `main`, make the change, add a test that fails without it, run the checks at the end of this page and
+   open a pull request that says what changes for a player.
+
+A change to how a rule works needs its source (the rule's name and where it is printed). The rest of this page is the
+checklist for the common changes.
 
 ## Ground rules
 

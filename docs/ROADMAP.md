@@ -1,0 +1,120 @@
+# Roadmap: the renovation of December 2026
+
+This file is the live plan. Whoever continues the work (a person or any AI) starts here: read **Where we are**, do
+the first unticked step, tick it in the same commit, and update **Where we are**. The rules of the project are in
+`AGENTS.md`; the look is in `DESIGN.md`.
+
+## Where we are
+
+- Last finished: audit, playtest and research (22 Dec 2026).
+- Now: step 1, the battle screen (one dock, one main button).
+- Nothing is half done outside the step above. `main` is always playable: a step reaches it only after the full suite.
+
+## The goal, in one paragraph
+
+A battle that a newcomer can play with one thumb on a phone held upright, where nothing usable is ever hidden or
+forgotten, that looks like one app from the first screen to the last, sounds real, has a bot worth playing with every
+army, and a repository a stranger can clone and extend. Official 11th edition rules stay as they are: a rule is never
+changed for the sake of the interface without the owner's yes.
+
+## What the audit found (22 Dec 2026, measured)
+
+Played on the production build at iPhone 13 size (portrait, dark), Space Marines against the bot, plus saved battles
+of six armies in every phase.
+
+| What | Found | Target |
+|---|---|---|
+| Screen covered by the panel at rest | Command 61%, Shooting with mission actions 52 to 61%, Charge 39%, Movement 31 to 44% | 35% or less in every phase |
+| Screen covered while moving a unit | 59%: the destination is under the panel | 25% or less |
+| Scrolling inside the panel | up to 342 px (Command phase) | none at rest |
+| Taps to move one unit | 5 (tile, Normal, stick, Done, tap away) | 3 |
+| Taps to shoot with one unit | 4 to 5 | 3 |
+| Taps to deploy one unit | 4 | 2 |
+| Solid blue buttons at once | 2 in Movement ("Normal" and "End movement") | 1, always in the same place |
+| Different button looks in the app | 31 (5 of them for the main blue button alone) | 8 or fewer |
+| Usable abilities and stratagems shown without searching | none until a unit or the full-screen list is opened | all of them |
+| First load | one script of 4.7 MB (1,280 KB compressed), rules of every army included | 350 KB compressed |
+| Longest bot step | 5.3 s (1,000 points, desktop CPU) | 2 s |
+| Source | `src/engine` holds 127 files in one folder, five files are over 2,000 lines | grouped by subject, nothing over 1,500 |
+
+Found while playing: the roll-off says who attacks and then asks the winner to choose; the tips cover the button they
+talk about; a Scout step with no Scouts still needs a tap; a move of 0" uses up the unit; ending a phase never says
+what is still unused; a new player has no army to play with; on a desktop the camera zooms on a unit at the table edge
+until half of the view is empty.
+
+## Decisions
+
+1. **One dock.** Every phase uses the same frame: what is picked, its options, what is ready now, and a fixed bar with
+   the tools on the left and one main button on the right. Panels fill the frame; none draws its own main button.
+2. **The main button is always the next thing to do** (next unit, shoot, fire, roll, done, end the phase). Ending a
+   phase is quiet while units can still act.
+3. **Ready now.** One row lists every ability, stratagem, army rule and mission action that can be used at this
+   moment. Ending a phase with something left asks once and names it.
+4. **The map does the work**: tap a unit, tap where it goes. The stick floats over the map; the panel stays low.
+5. **One set of buttons** (`DESIGN.md`, Buttons). A new look for a button is a bug.
+6. **Pictures by people**: silhouettes from game-icons.net (CC BY 3.0, credited), interface signs from Framework7
+   Icons (MIT), recorded sounds and music in the public domain (CC0). Nothing generated.
+7. **Structure by subject**, tests next to the code they test, one guide for every AI (`AGENTS.md`).
+
+## Steps
+
+Each step ships on its own: build, look at it on a phone, tests, docs, full suite, `main`.
+
+- [x] 0. Audit, playtest, research, this plan
+- [ ] 1. Battle screen: dock, main button, phase steps in the header, slim move bar with a floating stick, tap to move
+- [ ] 2. Ready now row, reminder at the end of a phase, Command phase as a short checklist
+- [ ] 3. One set of buttons in the whole app (31 looks to 8)
+- [ ] 4. Icons drawn by people for phases, abilities, stratagems and weapons
+- [ ] 5. Recorded sounds, background music, a volume for each
+- [ ] 6. Line of Sight: checked against an independent brute-force test; shown on the board
+- [ ] 7. First battle in two taps: ready-made armies, deployment in two taps a unit, no dead steps, tips that do not cover
+- [ ] 8. Army builder: a unit's wargear, enhancement and abilities on one page
+- [ ] 9. Bot: every army measured against the frozen baseline, the weak ones improved, no step over 2 s
+- [ ] 10. Repository: folders by subject, code split by screen, unused files and exports out, community files, linter
+- [ ] 11. Every page on phone (upright and sideways), tablet and desktop
+- [ ] 12. Final full game by hand on every screen size, docs, `main`
+
+Questions for the owner (rules) are collected here instead of being decided: none yet.
+
+## Research behind the decisions
+
+- **Clarity first.** The makers of Into the Breach: "sacrifice cool ideas for the sake of clarity every time"
+  ([Game Developer](https://gamedeveloper.com/design/-i-into-the-breach-i-dev-on-ui-design-sacrifice-cool-ideas-for-the-sake-of-clarity-every-time-)).
+  Games Workshop's own phone game, Tacticus, is played upright
+  ([Pocket Gamer](https://www.pocketgamer.com/warhammer-40k-tacticus/review)).
+- **Thumb.** 49% of people hold the phone in one hand, 36% cradle it and tap with the other thumb or finger
+  ([Smashing Magazine](https://smashingmagazine.com/2020/02/design-mobile-apps-one-hand-usage/)). Apple: frequent
+  controls near the thumb, menus at the top, controls shown by context
+  ([Game controls](https://developer.apple.com/design/human-interface-guidelines/game-controls)).
+- **Button size.** 44 x 44 pt (Apple, [Designing for games](https://developer.apple.com/design/human-interface-guidelines/designing-for-games)),
+  24 px at the very least ([WCAG 2.2](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced)), 48 dp with 8 dp
+  between ([Android](https://support.google.com/accessibility/android/answer/7101858)); 9.2 to 9.6 mm for a thumb
+  ([Parhi, Karlson and Bederson 2006](https://dx.doi.org/10.1145/1152215.1152260)).
+- **Forgotten actions.** Total War Saga: Troy hid End Turn behind unfinished business and players hated it; a separate
+  reminder next to the button worked
+  ([Game Developer](https://gamedeveloper.com/production/deep-dive-evolving-the-ux-ui-of-i-a-total-war-saga-troy-i-using-player-feedback)).
+  So the reminder is a row and one question, never a lock.
+- **What looks machine-made**: purple gradients, glows, glass, three rounded cards in a row, default type
+  ([Hey World, K. Canatselis](https://world.hey.com/kostac/spot-the-slop-a-ui-designer-s-guide-to-fixing-ai-defaults-4c448c9c)).
+- **Sound.** Separate volumes for effects and music
+  ([Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/provide-separate-volume-controls-or-mutes-for-effects-speech-and-background-music/),
+  [Xbox guideline 105](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/105)). iOS
+  starts sound only after a tap and mutes Web Audio with the silent switch
+  ([unmute-ios-audio](https://github.com/feross/unmute-ios-audio)).
+- **Load.** 170 KB of compressed script is the budget for a fast phone page
+  ([web.dev](https://web.dev/articles/performance-budgets-101)); split what is not needed at start.
+- **Bot.** Choosing a script per unit and improving it unit by unit (Portfolio Greedy Search) beat Alpha-Beta and UCT
+  in 50 against 50 fights with 40 ms a move
+  ([Churchill and Buro 2013](https://www.cs.mun.ca/~dchurchill/publications/pdf/combat13.pdf)); Monte Carlo search has been
+  tried on a simplified miniature wargame ([Leiden, 2025](https://theses.liacs.nl/pdf/2024-2025-BaxPJPim.pdf)).
+- **Repository.** Code by feature with one-way imports
+  ([Bulletproof React](https://github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md)), `AGENTS.md` as
+  the guide every coding agent reads (Linux Foundation, [announcement](https://openai.com/index/agentic-ai-foundation/)),
+  and the community files of the [OpenSSF Best Practices](https://www.bestpractices.dev/criteria).
+
+## What stands in the way of a "world" project (honest)
+
+- The unit photos and the rules wording belong to Games Workshop. As long as they are in a public repository, the
+  project can be taken down on request, and no large open-source community will adopt it. The way out is a version
+  that ships without them and lets each player add their own data and photos. This is the owner's call.
+- Stars cannot be promised. What can be done is what this plan does.

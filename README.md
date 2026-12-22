@@ -97,7 +97,7 @@ npm run build      # production build in dist/
 npm run data       # rebuild public/data from data/raw and data/overrides
 ```
 
-Start with [ARCHITECTURE.md](ARCHITECTURE.md) for how the code is laid out, [AI_GUIDE.md](AI_GUIDE.md) for step lists
+Start with [ARCHITECTURE.md](ARCHITECTURE.md) for how the code is laid out, [CONTRIBUTING.md](CONTRIBUTING.md) for step lists
 of common changes and [docs/EDITING.md](docs/EDITING.md) for which data file holds which rule. The engine is
 deterministic: every game runs on a seeded random number generator, so a game can be replayed exactly.
 

@@ -5,7 +5,7 @@ description: Add, fix or audit a Warhammer Warband rule (unit ability, enhanceme
 
 # Rules and faction data
 
-Step lists live in `AI_GUIDE.md` (how to add each kind of rule) and `docs/EDITING.md` (which file holds what). This
+Step lists live in `CONTRIBUTING.md` (how to add each kind of rule) and `docs/EDITING.md` (which file holds what). This
 skill is the checklist around them.
 
 ## Inventory first

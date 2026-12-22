@@ -192,7 +192,7 @@ its own worker.
 
 ## Working on this project
 
-`CLAUDE.md` and the skills in `.claude/skills/` (start with `start-here`) give the workflow every change follows:
+`AGENTS.md` and the skills in `.claude/skills/` (start with `start-here`) give the workflow every change follows:
 inventory what exists, decide to extend, replace or add, build the smallest complete change, verify with real
 checks, update the docs, and write what the task taught into the area's skill (its "Pitfalls seen before"), so
 the skills improve with every session.
