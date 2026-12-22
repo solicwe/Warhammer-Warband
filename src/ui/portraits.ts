@@ -464,17 +464,47 @@ export function usePortraitsVersion() {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => version, () => version);
 }
 
-/** Read an image file, centre-crop to a square and shrink to 160px JPEG. */
+/** Where the model is in a picture on a plain light backdrop (the four corners agree): the square that frames it, so
+ *  it is not left tiny in the middle of the round token. Null when there is no such backdrop or little to gain.
+ *  `px` is RGBA, `w` by `h`. */
+export function modelFrame(px: Uint8ClampedArray, w: number, h: number): { x: number; y: number; side: number; bg: number[] } | null {
+  const at = (x: number, y: number) => [0, 1, 2].map((c) => px[(y * w + x) * 4 + c]);
+  const corners = [at(1, 1), at(w - 2, 1), at(1, h - 2), at(w - 2, h - 2)];
+  const spread = (c: number) => Math.max(...corners.map((q) => q[c])) - Math.min(...corners.map((q) => q[c]));
+  if (corners.some((q) => Math.min(...q) < 190) || Math.max(spread(0), spread(1), spread(2)) > 14) return null;
+  const bg = [0, 1, 2].map((c) => Math.round(corners.reduce((a, q) => a + q[c], 0) / 4));
+  let x0 = w, x1 = -1, y0 = h, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (at(x, y).every((v, c) => Math.abs(v - bg[c]) <= 24)) continue;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  if (x1 < 0) return null;
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+  // most of it stays inside the round frame
+  const side = Math.max(Math.max(bw, bh) * 1.1, Math.hypot(bw, bh) * 0.9);
+  return side >= 0.9 * Math.min(w, h) ? null : { x: x0 + bw / 2 - side / 2, y: y0 + bh / 2 - side / 2, side, bg };
+}
+
+/** Read an image file, frame the model (or centre-crop to a square) and shrink to 160px JPEG. */
 export function fileToPortrait(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
       const size = 160;
-      const side = Math.min(img.width, img.height);
       const c = document.createElement('canvas');
+      // the model is looked for on a small copy: fast on a phone photo of many megapixels
+      const k = Math.min(1, 240 / Math.max(img.width, img.height));
+      c.width = Math.max(4, Math.round(img.width * k)); c.height = Math.max(4, Math.round(img.height * k));
+      const g = c.getContext('2d', { willReadFrequently: true })!;
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, c.width, c.height);
+      const f = modelFrame(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+      const side = f ? f.side / k : Math.min(img.width, img.height);
+      const x = f ? f.x / k : (img.width - side) / 2, y = f ? f.y / k : (img.height - side) / 2;
       c.width = size; c.height = size;
-      c.getContext('2d')!.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+      g.fillStyle = f ? `rgb(${f.bg.join(',')})` : '#fff'; g.fillRect(0, 0, size, size);
+      g.drawImage(img, x, y, side, side, 0, 0, size, size);
       URL.revokeObjectURL(url);
       resolve(c.toDataURL('image/jpeg', 0.82));
     };

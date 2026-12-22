@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Unit pictures where the model was tiny in a wide white margin (78 of them) are cropped to the model; a picture added from now on is framed the same way when its backdrop is plain and light.
 - Weapons are picked for you to start with: in a fight the melee weapon that does the most to that enemy (the sheet could show the Close combat weapon ticked while the models fought with another), and in shooting and fighting the profile that does the most (frag into a horde, krak into armour). A hazardous profile is never picked for you. The ticks show what the models really use; change any of them as before.
 - A line now points from the unit that shoots, charges, fights, casts a Ritual or plays a Stratagem to the enemy picked, with a lock on the target, in that army's colours; the enemy's rings match it. The highlight rings on the board are thinner, and the ring a list row draws has no faded disc.
 - Terrain: the hair-thin tails some plates had at a corner (seen as stray lines) are gone.
