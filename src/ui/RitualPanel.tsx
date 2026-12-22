@@ -80,6 +80,8 @@ export function RitualPanel({ s, act, flash, setSel, rit, setRit, casters: cs, c
       <div className="sheet-head">
         {step > 0 && <button type="button" className="icon-btn" aria-label="Back" onClick={back}><Icon name="back" size={20} /></button>}
         <span className="grow sheet-title"><b>Rituals</b><span>{sub}</span></span>
+        {/* in the head, so it is on screen without scrolling the list */}
+        <button type="button" className="btn small" onClick={() => { act((g) => endRituals(g, p)); setRit({}); }}>Done</button>
       </div>
       {step === 0 && (
         <div className="form-list" role="radiogroup" aria-label="Caster">
@@ -110,16 +112,15 @@ export function RitualPanel({ s, act, flash, setSel, rit, setRit, casters: cs, c
           ) : <div className="hint">No unit in range and in sight (a ruin or wall in between blocks sight; a ruin your unit stands in does not)</div>}
         </>
       )}
-      <div className="prompt-acts">
-        <button className="btn prompt-no" onClick={() => { act((g) => endRituals(g, p)); setRit({}); }}>Done</button>
-        {step === 2 && (
+      {step === 2 && (
+        <div className="prompt-acts">
           <button className="btn primary prompt-yes" disabled={!rit.target} onClick={() => {
             const res = act((g) => beginRitual(g, p, c!.model.id, r!.id, rit.target));
             if (res?.error) flash(res.error);
             else setRit({});
           }}>Roll 2D6, {r!.name}</button>
-        )}
-      </div>
+        </div>
+      )}
     </>
   );
 }

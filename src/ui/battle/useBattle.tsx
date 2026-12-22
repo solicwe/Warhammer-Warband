@@ -1484,7 +1484,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       <button key={u.id} type="button" data-spot={u.id} className={`unit-pill ${sel === u.id ? 'sel' : ''} ${u.battleShocked ? 'shock' : ''}`} onClick={onClick}>
         <span className="unit-pill-main">
           <span className="pill-face" aria-hidden="true"><Portrait kind={unitToken(u)} owner={u.owner} character={u.models.some((m) => m.isCharacter)} size={26} datasheet={unitPortraitDatasheet(u)} fallback={unitLeadModel(u)?.source} /></span>
-          <span style={{ fontWeight: 600 }}>{name.length > 22 ? name.slice(0, 21) + '\u2026' : name}</span>
+          <span className="pill-name" style={{ fontWeight: 600 }}>{name.length > 22 ? name.slice(0, 21) + '\u2026' : name}</span>
           <span className="muted"> {alive(u).length}/{u.startingStrength}</span>
         </span>
       </button>

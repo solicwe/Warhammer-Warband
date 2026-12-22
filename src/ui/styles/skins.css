@@ -1274,3 +1274,5 @@
   :root[data-skin] .game .game-side .strat-card, :root[data-skin] .game .tray .strat-card { background: color-mix(in srgb, var(--surface-2) 58%, transparent); }
   :root[data-skin] .game .game-side .form-list, :root[data-skin] .game .game-side .opt-card { background: color-mix(in srgb, var(--surface-2) 58%, transparent); }
 }
+/* the models left on a unit pill are never cut ("5/5" showed as "5.."): only the name gives way */
+:root[data-skin] .unit-strip .unit-pill-main > .muted { flex: none; }

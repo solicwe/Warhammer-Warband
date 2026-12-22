@@ -12,7 +12,7 @@ import { pilePanel } from './pilePanel';
 import { Portrait, unitToken } from '../../Tokens';
 
 export function fightPanel(g: Battle) {
-  const { s, act, bots, fastShooting, setSel, selUnit, mode, setModeRaw, setMode, fc, modeUnit, fightTargets, unitPill, unitCard, abilityBar, pactRow, attacksText, unitLeadModel, unitPortraitDatasheet } = g;
+  const { s, act, bots, fastShooting, setSel, selUnit, mode, setModeRaw, setMode, fc, modeUnit, fightTargets, unitPill, unitCard, abilityBar, pactRow, attacksText, unitLeadModel, unitPortraitDatasheet, unitTile } = g;
     const f = s.fight!;
     if (mode?.k === 'pile') return pilePanel(g);
     if (f.step === 'pileIn') {
@@ -163,6 +163,8 @@ export function fightPanel(g: Battle) {
       <>
         {cands.player !== null && <div className="sheet-head"><span className="grow sheet-title"><b>Pick a unit to fight</b><span>{pName(s, cands.player)}{cands.units.some((u) => u.chargedTurn === s.turn || u.core.fightsFirst || u.foughtFirstUntilTurn === s.turn) ? ', Fights First units first' : ''}</span></span></div>}
 
+        {/* who can fight, as buttons: on a phone the map is half covered and the units are small to tap */}
+        {cands.player !== null && !bots.includes(cands.player) && cands.units.length > 0 && !(selUnit && cands.units.includes(selUnit)) && <div className="unit-strip">{cands.units.map((x) => unitTile(x, () => setSel(x.id)))}</div>}
         {selUnit && cands.units.includes(selUnit) && unitCard(selUnit)}
         {selUnit && cands.units.includes(selUnit) && (isEngaged(s, selUnit) || selUnit.chargedTurn === s.turn) && selUnit.owner === cands.player && (
           <div className="row">
