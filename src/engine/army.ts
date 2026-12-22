@@ -367,6 +367,10 @@ interface ModelPlan {
   items: string[];
   used: number[];
   usedPerItem?: Record<string, number>;
+  /** items it may no longer give up ("that model's lasgun cannot be replaced") */
+  locked?: string[];
+  /** footnote markers it has spent ("a model can only take one of these options") */
+  marked?: number[];
 }
 
 /** "For each Helbrute fist this model is equipped with..." -> "Helbrute fist" */
@@ -376,35 +380,93 @@ export function optPerItem(o: WargearOption): string | null {
   return m ? m[1].trim() : null;
 }
 
-/** Items the model must carry (excluding any items erroneously captured from "not equipped with") */
+/** "… equipped with X can be equipped with Y": the X of a sentence the data build left without `requires`. */
+function textNeeds(o: WargearOption): { has: string[]; not: string[] } {
+  // not "This model can be equipped with X or can replace …": there the X is what is gained
+  const m = /(?<!\bcan (?:each )?be |\bor )(\bnot |\bneither )?\bequipped with (?:either )?([^.,;:•]+?),? (?:it )?can /i.exec(o.text);
+  if (!m) return { has: [], not: [] };
+  const items = m[2].split(m[1] ? / or | nor / : / and /).map((x) => x.replace(/^(?:a|an|1) /i, '').trim()).filter(Boolean);
+  return m[1] ? { has: [], not: items } : { has: items, not: [] };
+}
+
+/** Items the model must carry. */
 export function optRequires(o: WargearOption): string[] {
-  if (!o.requires?.length) return [];
-  if (/\b(?:not|neither)\s+equipped with\b/i.test(o.text)) {
-    return o.requires.filter((r) => {
-      const escaped = wkey(r).replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&').replace(/\s+/g, '[\\s-]');
-      return !new RegExp(`(?:not|neither)\\s+equipped with\\s+(?:either\\s+)?(?:a\\s+|an\\s+|1\\s+)?${escaped}`, 'i').test(o.text);
-    });
-  }
-  return o.requires;
+  const t = textNeeds(o);
+  if (t.not.length) return [];
+  return o.requires?.length ? o.requires : t.has;
 }
 
 /** Items the model must NOT carry (e.g. "not equipped with a daemonic icon") */
 export function optRequiresNot(o: WargearOption): string[] {
   const list = [...(o.requiresNot ?? [])];
-  if (o.requires?.length && /\b(?:not|neither)\s+equipped with\b/i.test(o.text)) {
-    for (const r of o.requires) {
-      const escaped = wkey(r).replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&').replace(/\s+/g, '[\\s-]');
-      if (new RegExp(`(?:not|neither)\\s+equipped with\\s+(?:either\\s+)?(?:a\\s+|an\\s+|1\\s+)?${escaped}`, 'i').test(o.text)) {
-        if (!list.some((x) => wkey(x) === wkey(r))) list.push(r);
-      }
-    }
-  }
-  const m = /(?:not|neither)\s+equipped with\s+(?:either\s+)?(?:a\\s+|an\\s+|1\\s+)?([^.,;]+?)(?:\s+can|\s+or|\s*\.|\s*\(|$)/i.exec(o.text);
-  if (m) {
-    const raw = m[1].replace(/\b(?:or|and)\b.*/i, '').trim();
-    if (raw && !list.some((x) => wkey(x) === wkey(raw))) list.push(raw);
-  }
+  for (const n of textNeeds(o).not) if (!list.some((x) => wkey(x) === wkey(n))) list.push(n);
   return list;
+}
+
+/** What a datasheet's footnotes forbid. A footnote's asterisks mark the options it speaks of ("*", "**"). */
+interface Footnotes {
+  one: number[];                                  // a model takes at most one option with this marker
+  perUnit: [number, (size: number) => number][];  // marker, how often one of its choices may be taken in the unit
+  locks: [number, string][];                      // marker, what the model then keeps ('' = what it gains)
+  unique: string[];                               // at most one on a model
+  apart: [string, string][];                      // never both on one model
+}
+const starsOf = (t: string) => [...new Set([...t.matchAll(/\*+/g)].map((m) => m[0].length))];
+/** "1 plasma pistol*": the items an option marks with a footnote's asterisks. */
+const starred = (opts: WargearOption[], n: number) => opts.flatMap((o) => [...o.text.matchAll(/(?:\d+|an?)\s+([a-z][a-z' -]*?)(\*+)/gi)].filter((m) => m[2].length === n).map((m) => m[1].trim()));
+
+const footnoteCache = new WeakMap<DatasheetData, Footnotes>();
+function footnotes(sheet: DatasheetData): Footnotes {
+  let f = footnoteCache.get(sheet);
+  if (f) return f;
+  f = { one: [], perUnit: [], locks: [], unique: (sheet.wargearOptions ?? []).flatMap((o) => o.unique ?? []), apart: [] };
+  for (const line of sheet.options ?? []) {
+    const m = /^(\*+)\s*(.*)$/s.exec(line.trim().replace(/’/g, "'"));
+    if (!m) continue;
+    const [n, t] = [m[1].length, m[2]];
+    if (/only take one of these|more than one of these|both of these options/i.test(t)) f.one.push(n);
+    const times = /cannot select the same (?:weapon|option) (?:from this list )?more than (once|twice) per unit/i.exec(t);
+    if (times) {
+      const base = times[1].toLowerCase() === 'once' ? 1 : 2;
+      const big = +(/unless (?:it|this unit) contains (\d+) models/i.exec(t)?.[1] ?? Infinity);
+      f.perUnit.push([n, (size) => (size >= big ? 2 : base)]);
+    }
+    const per = /to a maximum of (\d+) per (\d+) models/i.exec(t);
+    if (per) f.perUnit.push([n, (size) => Math.max(1, Math.floor(size / +per[2])) * +per[1]]);
+    const keeps = /that model's (.+?) cannot (?:then )?be replaced/i.exec(t) ?? /that (.+?) cannot then be replaced/i.exec(t);
+    if (keeps) f.locks.push([n, keeps[1]]);
+    else if (/this weapon cannot be replaced/i.test(t)) f.locks.push([n, '']);
+    const opts = sheet.wargearOptions ?? [];
+    if (/maximum 1 per model|cannot have duplicates of these/i.test(t)) f.unique.push(...starred(opts, n));
+    f.unique.push(...[...t.matchAll(/more than (?:one|1) (?!of\b)([a-z][a-z' -]*?)(?= or more than|[,.]|$)/gi)].map((x) => x[1]));
+    const both = /both an? ([a-z' -]+?) and (?:an? )?([a-z' -]+?)(?= at the same time|[.,]|$)/i.exec(t);
+    if (both) f.apart.push([both[1], both[2]]);
+  }
+  footnoteCache.set(sheet, f);
+  return f;
+}
+
+/** "(that model's lasgun cannot be replaced)" written in the option itself ("[…]" notes belong to one choice only). */
+const inlineLocks = (o: WargearOption): string[] => [...o.text.replace(/\[[^\]]*\]/g, '').replace(/’/g, "'")
+  .matchAll(/(?:that|this) model's ([^.()*]+?) cannot (?:then )?be replaced|(?:these|those) models' ([^.()*]+?) cannot be replaced/gi)].map((m) => m[1] ?? m[2]);
+
+const sameItem = (a: string, b: string) => wkey(a) === wkey(b) || wkey(a) === wkey(b).replace(/s$/, '');
+/** true when the model may give up `need` and still keep what it must. */
+const free = (p: ModelPlan, need: string[]) => need.every((n) => !p.locked?.some((l) => sameItem(l, n))
+  || p.items.filter((x) => sameItem(x, n)).length > p.locked.filter((l) => sameItem(l, n)).length);
+
+/** The unit's requirement in the words its items use ("Bolt Rifle" where the option gives a "Bolt Rifle Fire"). */
+function needed(sheet: DatasheetData, o: WargearOption): string[] {
+  const req = optRequires(o);
+  if (!req.length) return req;
+  const known = [...Object.values(sheet.loadout ?? {}).flat(), ...(sheet.wargearOptions ?? []).flatMap((x) => x.choices.flat())];
+  return req.map((r) => (known.some((k) => wkey(k) === wkey(r)) ? r : known.find((k) => wkey(r).length >= 5 && wkey(k).includes(wkey(r))) ?? r));
+}
+
+/** How often each choice of option `o` may be taken in a unit of `size` models (a footnote's "once per unit"). */
+export function choiceLimit(sheet: DatasheetData, o: WargearOption, size: number): number {
+  const marks = starsOf(o.text);
+  return Math.min(Infinity, ...footnotes(sheet).perUnit.filter(([n]) => marks.includes(n)).map(([, max]) => max(size)));
 }
 
 /** The models of a unit with their default items, before any wargear choice. */
@@ -481,7 +543,7 @@ export function wargearMax(sheet: DatasheetData, o: WargearOption, size: number,
     return targets.reduce((sum, p) => sum + p.items.filter((i) => wkey(i) === key).length, 0);
   }
 
-  const req = optRequires(o);
+  const req = needed(sheet, o);
   const notReq = optRequiresNot(o);
   let eligibleTargets = targets;
   if (req.length) {
@@ -490,6 +552,8 @@ export function wargearMax(sheet: DatasheetData, o: WargearOption, size: number,
   if (notReq.length) {
     eligibleTargets = eligibleTargets.filter((p) => !notReq.some((r) => p.items.some((i) => wkey(i) === wkey(r))));
   }
+  const one = footnotes(sheet).one.filter((n) => starsOf(o.text).includes(n));
+  eligibleTargets = eligibleTargets.filter((p) => free(p, o.replace) && !one.some((n) => p.marked?.includes(n) && !p.used.includes(optIdx)));
 
   const n = eligibleTargets.length;
   switch (o.scope) {
@@ -543,8 +607,16 @@ function applyWargear(sheet: DatasheetData, plans: ModelPlan[], picks: WargearPi
     let left = pk.count;
 
     const perIt = optPerItem(o);
-    const req = optRequires(o);
+    const req = needed(sheet, o);
     const notReq = optRequiresNot(o);
+    const notes = footnotes(sheet);
+    const marks = starsOf(o.text);
+    const one = notes.one.filter((n) => marks.includes(n));
+    const keeps = [...inlineLocks(o), ...notes.locks.filter(([n]) => marks.includes(n)).flatMap(([, item]) => (item ? [item] : gain))];
+    const took = (p: ModelPlan) => {
+      if (keeps.length) (p.locked ??= []).push(...keeps);
+      if (one.length) (p.marked ??= []).push(...one);
+    };
 
     if (perIt) {
       const key = wkey(perIt);
@@ -555,6 +627,7 @@ function applyWargear(sheet: DatasheetData, plans: ModelPlan[], picks: WargearPi
         while (left > 0 && (p.usedPerItem[key] ?? 0) < total) {
           p.items.push(...gain);
           p.usedPerItem[key] = (p.usedPerItem[key] ?? 0) + 1;
+          took(p);
           left--;
         }
       }
@@ -565,7 +638,7 @@ function applyWargear(sheet: DatasheetData, plans: ModelPlan[], picks: WargearPi
     if (o.stack) {
       const target = whoModels(plans, o.who)[0];
       if (target && (!req.length || hasAll(target.items, req)) && (!notReq.length || !notReq.some((r) => target.items.some((i) => wkey(i) === wkey(r))))) {
-        for (; left > 0; left--) target.items.push(...gain);
+        for (; left > 0; left--) { target.items.push(...gain); took(target); }
       }
       if (left > 0) problems.push(`${gain.join(' + ')}: ${left} more model(s) needed carrying ${[...need, ...req].join(' + ') || 'the original weapon'}`);
       continue;
@@ -578,9 +651,11 @@ function applyWargear(sheet: DatasheetData, plans: ModelPlan[], picks: WargearPi
       if (!hasAll(p.items, need)) continue;
       if (req.length && !hasAll(p.items, req)) continue;
       if (notReq.length && notReq.some((r) => p.items.some((i) => wkey(i) === wkey(r)))) continue;
+      if (!free(p, need) || one.some((n) => p.marked?.includes(n))) continue;
       removeItems(p.items, need);
       p.items.push(...gain);
       p.used.push(pk.opt);
+      took(p);
       left--;
     }
     if (left > 0) {
@@ -618,7 +693,12 @@ export function syncWargear(sheet: DatasheetData | undefined, e: ArmyUnitEntry):
     if (!o || pk.count <= 0) continue;
     const max = wargearMax(sheet, o, e.models, e.addons, wargear);
     const used = wargear.filter((x) => x.opt === pk.opt).reduce((a, x) => a + x.count, 0);
-    const count = o.scope === 'all' ? (pk.count > 0 ? max : 0) : Math.min(pk.count, max - used);
+    let count = o.scope === 'all' ? (pk.count > 0 ? max : 0) : Math.min(pk.count, max - used);
+    const bad = (n: number) => wargearProblems(sheet, { ...e, wargear: [...wargear, { ...pk, count: n }] }).length;
+    if (count > 0 && pk.choice >= 0) {
+      const was = wargearProblems(sheet, { ...e, wargear }).length;
+      while (count > 0 && bad(count) > was) count--;
+    }
     if (count > 0) wargear.push({ ...pk, count });
   }
   // the unit's own price follows the current points (a Munitorum Field Manual update changes lists already made)
@@ -911,14 +991,25 @@ export function wargearProblems(sheet: DatasheetData, e: ArmyUnitEntry): string[
   }
   const plans = planModels(sheet, e.models, e.addons, e.comp);
   out.push(...applyWargear(sheet, plans, e.wargear ?? []).map((p) => `${e.datasheet}: ${p}`));
-  // "a model cannot be equipped with more than one electroscourge"
-  // datasheet footnote "* Maximum 1 per model": the starred items ("1 plasma pistol*") count like `unique`
-  const starred = (sheet.options ?? []).some((t) => /^\*\s*Maximum 1 per model/i.test(t.trim()))
-    ? opts.flatMap((o) => [...o.text.matchAll(/(?:\d+|an?)\s+([a-z][a-z' -]*?)\*/gi)].map((m) => m[1].trim()))
-    : [];
-  for (const u of new Set([...opts.flatMap((o) => o.unique ?? []), ...starred])) {
-    if (plans.some((p) => p.items.filter((i) => wkey(i) === wkey(u)).length > 1)) out.push(`${e.datasheet}: a model cannot be equipped with more than one ${u}`);
+  const notes = footnotes(sheet);
+  for (const u of new Set(notes.unique)) {
+    if (plans.some((p) => p.items.filter((i) => sameItem(i, u)).length > 1)) out.push(`${e.datasheet}: a model cannot be equipped with more than one ${u}`);
   }
+  for (const [a, b] of notes.apart) {
+    if (plans.some((p) => [a, b].every((x) => p.items.some((i) => sameItem(i, x))))) out.push(`${e.datasheet}: a model cannot be equipped with both ${a} and ${b}`);
+  }
+  // "you cannot select the same weapon from this list more than once per unit"
+  const taken = new Map<string, { n: number; max: number }>();
+  for (const pk of e.wargear ?? []) {
+    const o = opts[pk.opt];
+    if (!o || pk.choice < 0 || pk.count <= 0) continue;
+    const max = choiceLimit(sheet, o, e.models);
+    if (max === Infinity) continue;
+    const name = o.choices[pk.choice]?.join(' and ') ?? '';
+    const t = taken.get(name) ?? { n: 0, max };
+    taken.set(name, { n: t.n + pk.count, max: Math.min(t.max, max) });
+  }
+  for (const [name, t] of taken) if (t.n > t.max) out.push(`${e.datasheet}: ${name} can be taken at most ${t.max === 1 ? 'once' : `${t.max} times`} in the unit`);
   return out;
 }
 

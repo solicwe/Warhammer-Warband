@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
-import { buildUnits, wargearMax, wargearProblems, wkey } from './army';
+import { buildUnits, optRequires, optRequiresNot, wargearMax, wargearProblems, wkey } from './army';
 import type { ArmyList, DatasheetData, FactionData } from './types';
 
 /** Every wargear option of every datasheet can be picked, and the chosen weapons end up on the built models.
@@ -24,7 +24,7 @@ it('every wargear option can be picked and shows on the models', () => {
       (d.wargearOptions ?? []).forEach((o, i) => {
         opts++;
         const max = wargearMax(d, o, size, [], []);
-        if (max <= 0 && !o.requires?.length && !o.perItem && !o.requiresNot?.length) { out.push(`${f} ${d.name} #${i} NOMAX: ${o.text.slice(0, 120)}`); bad++; }
+        if (max <= 0 && !optRequires(o).length && !o.perItem && !optRequiresNot(o).length) { out.push(`${f} ${d.name} #${i} NOMAX: ${o.text.slice(0, 120)}`); bad++; }
         const all = [...o.choices.map((c, ci) => ({ c, ci })), ...(o.pick && o.pickFrom ? [{ c: o.pickFrom.slice(0, o.pick), ci: -1 }] : [])];
         for (const { c, ci } of all) {
           choices++;

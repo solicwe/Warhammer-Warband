@@ -72,6 +72,7 @@ skill is the checklist around them.
   loadout search (`metaWargear`) stopped at a local minimum (chainswords used up every boltgun a lascannon needs).
   Now `wargearProblems` reads the footnote (starred items count as `unique`) and `metaWargear` tries two-step changes
   when no single step helps. A footnote line on a datasheet is a rule: grep `options` for lines starting with `*`.
+- Wargear limits live in the card's text, not in `wargearOptions` (owner, 22 Dec 2026: a Catachan squad started with four heavy flamers and one man held vox, medi-pack and standard). `army.ts` reads them at run time: `footnotes` (asterisk lines in `options`), `inlineLocks`, `textNeeds` ("equipped with X can ..."). A new wording: add it there, then compare every single and paired choice of every datasheet against the old checker (only forbidden combinations may change) and keep the "every default loadout is legal" sweep in `wargearLimits.test.ts` green.
 - A defensive stratagem worded "just after an enemy unit has selected its targets" (Wrath of the Doomed) was never
   offered to a player: only `react: "targeted"` cards were, and that moment was sync-only. Now `reactionOffers` also asks
   cards with `bot: "defend"` and that WHEN text, in their own phase; the attack stays open while the window is up

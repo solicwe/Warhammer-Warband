@@ -276,6 +276,7 @@
 .wg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .wg-chips button { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--surface); color: var(--text); font: 500 14px var(--font-ui); cursor: pointer; }
 .wg-chips button.on { background: var(--accent); color: var(--on-fill); font-weight: 600; }
+.wg-chips button:disabled { opacity: 0.35; cursor: default; }
 .wg-step { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text); }
 .wg-step button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--surface); color: var(--accent); font-size: 18px; cursor: pointer; }
 .wg-step button:disabled { opacity: 0.35; cursor: default; }

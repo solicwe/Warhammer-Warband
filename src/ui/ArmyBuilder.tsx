@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { hasFactionRules } from '../rules-engine/effects';
 import {
-  addonLines, distributeModels, loadoutLines, supportIn, attachOptions, buildUnits, deepStrikeGap, canLeaderAttach, CHAOS_MARKS, bestMark, markable, chapterRules, defaultWargear, dupTaxes, embarkCheck, riderSpace, extremisPoints, forChapter, enhancementFits, enhancementOptions, fitKeywords, listPoints, newUid, optPerItem, optRequires, optRequiresNot, parseTransport, pointsOptions, splitRuleOf, syncList, uniqueClash, syncWargear, transportFit, transportLoads, unitPoints, validateList, wargearMax, wargearSummary, wkey, isBattlelineUnit, effectiveKeywords,
+  addonLines, distributeModels, loadoutLines, supportIn, attachOptions, buildUnits, deepStrikeGap, canLeaderAttach, CHAOS_MARKS, bestMark, markable, chapterRules, defaultWargear, dupTaxes, embarkCheck, riderSpace, extremisPoints, forChapter, enhancementFits, enhancementOptions, fitKeywords, listPoints, newUid, optPerItem, optRequires, optRequiresNot, parseTransport, pointsOptions, splitRuleOf, syncList, uniqueClash, syncWargear, transportFit, wargearProblems, transportLoads, unitPoints, validateList, wargearMax, wargearSummary, wkey, isBattlelineUnit, effectiveKeywords,
 } from '../engine/army';
 import { RuleText } from './RuleText';
 import { ALLIES, detachmentAllyOf, subPointsList } from '../engine/allies';
@@ -288,7 +288,11 @@ export function WargearEditor({ sheet, u, onChange }: { sheet: DatasheetData; u:
     const tag = c > 0 ? `+${c}` : `−${-c}`;
     return <span className={`wg-cost ${c < 0 ? 'less' : ''}`}>{tag}/model</span>;
   };
-  const put = (opt: number, next: WargearPick[]) => onChange({ wargear: [...picks.filter((p) => p.opt !== opt), ...next] });
+  const withOpt = (opt: number, next: WargearPick[]) => [...picks.filter((p) => p.opt !== opt), ...next];
+  const put = (opt: number, next: WargearPick[]) => onChange({ wargear: withOpt(opt, next) });
+  // a choice the card forbids here ("once per unit", "cannot be replaced") cannot be pressed
+  const broken = wargearProblems(sheet, { ...u, wargear: picks }).length;
+  const fits = (opt: number, next: WargearPick[]) => wargearProblems(sheet, { ...u, wargear: withOpt(opt, next) }).length <= broken;
   const single = sheet.models.length === 1 && (sheet.composition.length <= 1);
   return (
     <div className="field">
@@ -375,12 +379,14 @@ export function WargearEditor({ sheet, u, onChange }: { sheet: DatasheetData; u:
                 <button type="button" className={!mine.length ? 'on' : ''} onClick={() => put(i, [])}>{o.replace.length ? 'Keep' : 'None'}</button>
                 {o.choices.map((c, ci) => {
                   const on = mine.some((p) => p.choice === ci);
+                  const take = [{ opt: i, choice: ci, count: o.scope === 'all' ? max : 1 }];
                   return (
                     <button
                       type="button"
                       key={ci}
                       className={on ? 'on' : ''}
-                      onClick={() => put(i, on ? [] : [{ opt: i, choice: ci, count: o.scope === 'all' ? max : 1 }])}
+                      disabled={!on && !fits(i, take)}
+                      onClick={() => put(i, on ? [] : take)}
                     >
                       {itemsLabel(c)}{costTag(c, o.replace)}
                     </button>
@@ -400,32 +406,22 @@ export function WargearEditor({ sheet, u, onChange }: { sheet: DatasheetData; u:
               o.choices.map((c, ci) => {
                 const cur = mine.find((p) => p.choice === ci)?.count ?? 0;
                 const setN = (n: number) => put(i, [...mine.filter((p) => p.choice !== ci), ...(n > 0 ? [{ opt: i, choice: ci, count: n }] : [])]);
-                const onAdd = () => {
-                  if (onceEach(o) && cur >= 1) return;
-                  if (used < max) {
-                    setN(cur + 1);
-                  } else if (max > 0) {
-                    const other = mine.find((p) => p.choice !== ci && p.count > 0);
-                    if (other) {
-                      const nextMine = mine.map((p) => {
-                        if (p.choice === other.choice) return { ...p, count: p.count - 1 };
-                        if (p.choice === ci) return { ...p, count: p.count + 1 };
-                        return p;
-                      }).filter((p) => p.count > 0);
-                      if (!mine.some((p) => p.choice === ci)) {
-                        nextMine.push({ opt: i, choice: ci, count: 1 });
-                      }
-                      put(i, nextMine);
-                    }
-                  }
+                // one more of this choice; when no model is left for it, it is taken from another choice
+                const added = (): WargearPick[] | null => {
+                  if (onceEach(o) && cur >= 1) return null;
+                  const up = (list: WargearPick[]) => (cur > 0 ? list.map((p) => (p.choice === ci ? { ...p, count: p.count + 1 } : p)) : [...list, { opt: i, choice: ci, count: 1 }]);
+                  if (used < max && fits(i, up(mine))) return up(mine);
+                  const other = mine.find((p) => p.choice !== ci && p.count > 0);
+                  return other && cur < max ? up(mine.map((p) => (p.choice === other.choice ? { ...p, count: p.count - 1 } : p))).filter((p) => p.count > 0) : null;
                 };
-                const canAdd = !(onceEach(o) && cur >= 1) && (used < max || (max > 0 && cur < max && mine.some((p) => p.choice !== ci && p.count > 0)));
+                const next = added();
+                const canAdd = !!next && fits(i, next);
                 return (
                   <div key={ci} className="wg-step">
                     <span className="grow">{itemsLabel(c)}{costTag(c, o.replace)}</span>
                     <button type="button" aria-label={`Remove ${itemsLabel(c)}`} disabled={cur <= 0} onClick={() => setN(cur - 1)}>−</button>
                     <b>{cur}</b>
-                    <button type="button" aria-label={`Add ${itemsLabel(c)}`} disabled={!canAdd} onClick={onAdd}>+</button>
+                    <button type="button" aria-label={`Add ${itemsLabel(c)}`} disabled={!canAdd} onClick={() => next && put(i, next)}>+</button>
                   </div>
                 );
               })
