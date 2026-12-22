@@ -10,7 +10,7 @@ import { buildShootPools, fightRemaining, finishAttack, forceDie, rerollOne, res
 import { performActOfFaith } from '../../factions/sororitas';
 import { useFateDie } from '../../factions/aeldari';
 import { RULES } from '../../engine/config';
-import { autoApproach, autoPileMove, chargeEligibility, chargeTargetOptions, closeWindow, commitCharge, commitMove, consolidateEligible, consolidateMode, crushingImpact, concludeFight, deployUnit, endConsolidateStep, endPhase, endPileInStep, fightCandidates, findPlacement, formationAt, heroicCandidates, ingressUnit, maxMoveDistance, nudgePlacement, overwatchCandidates, overwatchTargets, pileInEligible, validateMove, validatePlacement, chargeReach, type MoveCheck, markRuleLabel, markRuleName, isRiledUp, disembarkMode, disembarkSpots, disembarkUnit, validateDisembark, scoutFromReserves, settleMove, beginMove, pileDistance, zoneOf, turnUnit, unitTouchedObjectives, assignedObjective, updateControl } from '../../engine/game';
+import { autoApproach, autoPileMove, chargeEligibility, chargeTargetOptions, closeWindow, commitCharge, commitMove, consolidateEligible, consolidateMode, crushingImpact, concludeFight, deployUnit, endConsolidateStep, endPhase, endPileInStep, fightCandidates, findPlacement, formationAt, heroicCandidates, ingressUnit, maxMoveDistance, nudgePlacement, overwatchCandidates, overwatchTargets, pileInEligible, validateMove, validatePlacement, chargeReach, type MoveCheck, markRuleLabel, markRuleName, isRiledUp, disembarkMode, disembarkSpots, disembarkUnit, validateDisembark, scoutFromReserves, settleMove, beginMove, pileDistance, zoneOf, turnUnit, tightFormation, unitTouchedObjectives, assignedObjective, updateControl } from '../../engine/game';
 import { manualActs, useActByKey, type Trigger } from '../../rules-engine/activations';
 import { effectsFor, isRiled, unitFlags, withRuleCache } from '../../rules-engine/effects';
 import { activeIds, BLESSINGS, blessingById } from '../../factions/blessings';
@@ -964,6 +964,22 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     if (modeUnit && turned.current) act((g) => turnUnit(g, modeUnit.id, -turned.current, false));
     turned.current = 0;
   };
+  /** Setting a unit up: turn the drafted formation round its middle (a hull also turns where it stands). */
+  const turnPlace = (d: number) => {
+    const at = draftRef.current && lastPos(draftRef.current);
+    if (!at || !modeUnit) return;
+    const c = polyCentroid([...at.values()]), cos = Math.cos(d), sin = Math.sin(d);
+    const next = placePaths(new Map([...at].map(([id, p]) => [id, { x: c.x + (p.x - c.x) * cos - (p.y - c.y) * sin, y: c.y + (p.x - c.x) * sin + (p.y - c.y) * cos }])));
+    draftRef.current = next;
+    setDraft(next);
+    if (alive(modeUnit).some((m) => m.hl)) turnDraft(d); else onDragEnd(next);
+  };
+  /** Setting a unit up: the models as close together as their bases allow, where they stand now. */
+  const packTight = () => {
+    const at = draftRef.current && lastPos(draftRef.current);
+    if (mode?.k !== 'place' || !at || !modeUnit) return;
+    onDragEnd(placePaths(tightFormation(modeUnit, polyCentroid([...at.values()]))));
+  };
   const turnButtons = () => modeUnit && alive(modeUnit).some((m) => m.hl) ? (
     <>
       <button className="btn small" title="Turn 15° counter-clockwise" onClick={() => turnDraft(-Math.PI / 12)} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="rotateCcw" size={14} /></button>
@@ -1540,7 +1556,14 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
         // a smaller stick with its hint beside it: the sheet stays short and the map shows (owner, 7 Dec 2026)
         <div className="move-joy place-joy" data-coach="joy">
           <Joystick size={88} onMove={joyMove} onEnd={() => { if (draftRef.current) onDragEnd(draftRef.current); }} />
-          <span className="tiny muted">Push the stick to nudge the unit, or tap the map again. Then Confirm.</span>
+          <div className="joy-col">
+            <span className="joy-lbl turn-row">
+              <button type="button" className="round-btn" aria-label="Turn 15 degrees counter-clockwise" onClick={() => turnPlace(-Math.PI / 12)}><Icon name="rotateCcw" size={16} /></button>
+              Turn
+              <button type="button" className="round-btn" aria-label="Turn 15 degrees clockwise" onClick={() => turnPlace(Math.PI / 12)}><Icon name="rotateCw" size={16} /></button>
+            </span>
+            <button type="button" className="btn pack-btn" onClick={packTight}>Pack tight</button>
+          </div>
         </div>
       );
     }

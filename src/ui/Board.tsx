@@ -1633,7 +1633,7 @@ function BoardImpl(props: BoardProps) {
         <line x1={W / 2} y1={0} x2={W / 2} y2={H} />
         <line x1={0} y1={H / 2} x2={W} y2={H / 2} />
       </g>
-      {Array.from({ length: Math.floor(H / 6) + 1 }, (_, i) => (
+      {Array.from({ length: Math.ceil(H / 6) }, (_, i) => (
         <text key={`ty${i}`} x={0.2} y={i * 6 + 0.5} fontSize={0.6} fill="rgba(255,255,255,0.4)" pointerEvents="none">{i * 6}"</text>
       ))}
       {Array.from({ length: Math.floor(W / 6) + 1 }, (_, i) => (

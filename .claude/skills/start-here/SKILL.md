@@ -151,9 +151,8 @@ Made in conversation, so they are not all visible in the code. A change that wou
   Reserves button while deploying, no automatic deploy buttons. The Idle tactic is chosen in Settings only.
 - **Terrain footprints stay where the layout traces them**: plates traced touching stay touching (a ruin and its
   small plate are one piece on the real table); never pull them apart (but a plate traced as one L is split into separate pieces in place, owner 14 Dec 2026: "must be separate pieces").
-  Exception (owner, 21 Dec 2026, screenshots of an objective ruin glued to the plate beside it: "the terrain with the
-  objective must not touch the other one"): a plate that carries an objective keeps `OBJECTIVE_PLATE_GAP` (1") from every
-  other plate (`separateObjectivePlates` in `game.ts`); plates with no objective on them still touch as traced.
+  Touching pieces are separate pieces, never one shape (owner, 22 Dec 2026: "they should be close and must not be
+  merged"; a 1" gap tried the day before was a misreading and is gone). Objectives are the plate under the marker only.
 - **Small solid blocks are boxes, never an L**: every small traced outline (plain, stepped or cross-shaped, 1.5" to
   5" a side) is the piece's sealed `box`, drawn as a solid block (stone-coloured per mat since 6 Dec 2026, owner: walls as the mockup).
 - **Big games must not freeze**: the bot's quick planning on big boards and the worker fallback stay.

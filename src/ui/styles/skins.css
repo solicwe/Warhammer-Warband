@@ -143,7 +143,8 @@
   :root[data-skin] .game-side.moving .panel { max-height: none !important; }
   :root[data-skin] .move-joy { flex-wrap: wrap; justify-content: space-around; background: none; border: 0; padding: 4px 0; }
   :root[data-skin] .move-joy-info { order: -1; width: 100%; }
-  :root[data-skin] .move-joy.place-joy { flex-wrap: nowrap; justify-content: flex-start; gap: 16px; }
+  :root[data-skin] .move-joy.place-joy { flex-wrap: nowrap; justify-content: space-around; gap: 16px; }
+  :root[data-skin] .game-side .panel .place-joy .pack-btn { min-width: 150px; border: 0; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font: 600 16px var(--font-ui); box-shadow: none; }
   :root[data-skin] .game-side.moving .panel > .row:not(.unit-card) { order: 5; }
   :root[data-skin] .game-side.moving .panel > .move-joy { order: 3; }
   :root[data-skin] .turn-ring { position: relative; width: 100%; height: 100%; border-radius: 50%; border: 2px dashed var(--line-2); display: grid; place-items: center; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }

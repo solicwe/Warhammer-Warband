@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LAYOUTS } from './config';
-import { buildTerrain, OBJECTIVE_PLATE_GAP, trimTabs } from './game';
-import { pointInPoly, pointSegDist } from './geometry';
+import { buildTerrain, trimTabs } from './game';
+import { pointInPoly } from './geometry';
 
 // two plates of terrain cannot stand on each other on a real table: no layout has two plates sharing more than a sliver
 describe('terrain plates do not overlap', () => {
@@ -36,20 +36,11 @@ describe('plates carry no thin tab', () => {
   });
 });
 
-// the plate that carries an objective stands apart from every other plate (owner, 21 Dec 2026: "the terrain with the objective must not touch the other one")
-describe('objective plates keep a gap', () => {
-  it('every layout, at least the gap (less a hair for the mirror) between an objective plate and any other plate', () => {
-    const near: string[] = [];
-    for (const L of LAYOUTS) {
-      const { terrain, objectives } = buildTerrain(L.id);
-      const carriers = new Set(objectives.flatMap((o) => o.terrainIds ?? [o.terrainId]));
-      const gapOf = (A: { x: number; y: number }[], B: { x: number; y: number }[]) => Math.min(...A.flatMap((p) => B.map((q, i) => pointSegDist(p, { a: q, b: B[(i + 1) % B.length] }))), ...B.flatMap((p) => A.map((q, i) => pointSegDist(p, { a: q, b: A[(i + 1) % A.length] }))));
-      for (const t of terrain) if (carriers.has(t.id) && t.kind !== 'objective-area') for (const u of terrain) {
-        if (u === t || u.kind === 'objective-area') continue;
-        const g = gapOf(t.poly, u.poly);
-        if (g < OBJECTIVE_PLATE_GAP - 0.1) near.push(`${L.id} ${t.id}/${u.id} ${g.toFixed(2)}`);
-      }
-    }
-    expect(near).toEqual([]);
+// Owner, 22 Dec 2026: touching pieces stay touching, and stay two pieces (a ruin plate and the strip beside it were one
+// shape, the objective's outline round both). Every official card is 16 pieces.
+describe('terrain pieces stay separate', () => {
+  it('builds 16 plates on every layout', () => {
+    const off = LAYOUTS.map((L) => ({ id: L.id, n: buildTerrain(L.id).terrain.filter((t) => t.kind !== 'objective-area').length })).filter((x) => x.n !== 16);
+    expect(off).toEqual([]);
   });
 });
