@@ -8,23 +8,20 @@ const ZONE_ATTACKER = '#8f1a1d'; // Crimson Red
 const ZONE_DEFENDER = '#1b4971'; // Steel Blue
 const TABLE_BG = '#ede7d8'; // Official Parchment / Light Sand Table Surface
 
-/** The solid blocks of each layout as the game builds them (a small solid ruin is a box, never a thick wall), by the piece's
- *  place in the layout; one build per layout. */
-type Built = { box?: number[][]; walls: number[][]; obstacles: number[][] };
-const boxCache = new Map<string, Built[]>();
-/** each piece as the game builds it (walls merged, a small solid ruin a box), so the picture is the table you play on */
-function boxesOf(layout: LayoutDef): Built[] {
-  let b = boxCache.get(layout.id);
+/** Each plate as the game builds it (plates that touch are separate pieces, walls merged, a small solid ruin a box), so the
+ *  picture is the table you play on; one build per layout. The traced data alone shows some plates as one shape. */
+type Piece = { poly: number[][]; box?: number[][]; walls: number[][]; obstacles: number[][] };
+const pieceCache = new Map<string, Piece[]>();
+function piecesOf(layout: LayoutDef): Piece[] {
+  let b = pieceCache.get(layout.id);
   if (!b) {
-    try {
-      b = buildTerrain(layout.id).terrain.filter((t) => t.kind !== 'objective-area').map((t) => ({
-        box: t.box?.map((p) => [p.x, p.y]),
-        walls: t.walls.map((w) => [w.a.x, w.a.y, w.b.x, w.b.y]),
-        obstacles: (t.obstacles ?? []).map((w) => [w.a.x, w.a.y, w.b.x, w.b.y]),
-      }));
-    } catch { b = []; }
-    if (b.length !== layout.terrain.length) b = [];
-    boxCache.set(layout.id, b);
+    b = buildTerrain(layout.id).terrain.filter((t) => t.kind !== 'objective-area').map((t) => ({
+      poly: t.poly.map((p) => [p.x, p.y]),
+      box: t.box?.map((p) => [p.x, p.y]),
+      walls: t.walls.map((w) => [w.a.x, w.a.y, w.b.x, w.b.y]),
+      obstacles: (t.obstacles ?? []).map((w) => [w.a.x, w.a.y, w.b.x, w.b.y]),
+    }));
+    pieceCache.set(layout.id, b);
   }
   return b;
 }
@@ -226,7 +223,7 @@ function zoneDepthAt(poly: number[][], x: number, edgeY: number, full: number): 
 export function LayoutPreview({ layout, width = 120, showMeasurements = false }: LayoutPreviewProps) {
   const pts = (a: number[][]) => a.map(([x, y]) => `${x},${y}`).join(' ');
   const line = layout.territory.attacker;
-  const boxes = boxesOf(layout);
+  const pieces = piecesOf(layout);
 
   // =========================================================================
   // COMPACT MODE (Cards, Carousels, Dropdowns)
@@ -245,17 +242,17 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
         <polygon points={pts(layout.zones.attacker)} fill={ZONE_ATTACKER} opacity={0.88} />
         <polygon points={pts(layout.zones.defender)} fill={ZONE_DEFENDER} opacity={0.88} />
         <polygon points={pts(line)} fill="none" stroke="rgba(0,0,0,0.4)" strokeWidth={0.35} strokeDasharray="1 0.8" />
-        {layout.terrain.map((t, i) => (
+        {pieces.map((t, i) => (
           <g key={i}>
             <polygon points={pts(t.poly)} fill="#d4d8dd" stroke="#3a4250" strokeWidth={0.14} />
-            {(boxes[i]?.walls ?? t.walls).filter((w) => !onBoxEdge(boxes[i]?.box, w)).map((w, k) => (
+            {t.walls.filter((w) => !onBoxEdge(t.box, w)).map((w, k) => (
               <line key={k} x1={w[0]} y1={w[1]} x2={w[2]} y2={w[3]} stroke="#15803d" strokeWidth={0.42} strokeLinecap="round" />
             ))}
-            {boxes[i]?.box && <Block box={boxes[i].box!} sw={0.2} />}
-            {(boxes[i]?.obstacles ?? t.obstacles).map((w, k) => (
+            {t.box && <Block box={t.box} sw={0.2} />}
+            {t.obstacles.map((w, k) => (
               <line key={`o${k}`} x1={w[0]} y1={w[1]} x2={w[2]} y2={w[3]} stroke="#d97706" strokeWidth={0.36} strokeLinecap="round" />
             ))}
-            {!t.walls.length && !t.obstacles.length && !boxes[i]?.box && stripBarricade(t.poly).map((w, k) => (
+            {!t.walls.length && !t.obstacles.length && !t.box && stripBarricade(t.poly).map((w, k) => (
               <line key={`b${k}`} x1={w.a.x} y1={w.a.y} x2={w.b.x} y2={w.b.y} stroke="#d97706" strokeWidth={0.36} strokeLinecap="round" />
             ))}
           </g>
@@ -282,7 +279,7 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
   const dep = layout.deployment;
 
   // Bounding boxes of all terrain pieces
-  const terrainBoxes = layout.terrain.map((t, idx) => ({
+  const terrainBoxes = pieces.map((t, idx) => ({
     idx,
     terrain: t,
     bb: getBoundingBox(t.poly),
@@ -406,7 +403,7 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
       )}
 
       {/* 6. Terrain Pieces & Ruins */}
-      {layout.terrain.map((t, i) => {
+      {pieces.map((t, i) => {
         const bb = getBoundingBox(t.poly);
         const isMajorRuin = bb.w >= 3.5 || bb.h >= 2.5;
 
@@ -420,7 +417,7 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
             <polygon points={pts(t.poly)} fill="#d4d8dd" stroke="#3a4250" strokeWidth={0.16} />
 
             {/* Solid Forest Green Ruin Walls (100% WTC/GW style) */}
-            {(boxes[i]?.walls ?? t.walls).filter((w) => !onBoxEdge(boxes[i]?.box, w)).map((w, k) => (
+            {t.walls.filter((w) => !onBoxEdge(t.box, w)).map((w, k) => (
               <line
                 key={k}
                 x1={w[0]}
@@ -433,10 +430,10 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
               />
             ))}
 
-            {boxes[i]?.box && <Block box={boxes[i].box!} sw={0.24} />}
+            {t.box && <Block box={t.box} sw={0.24} />}
 
             {/* Orange/Ochre Barricades and Pipes */}
-            {(boxes[i]?.obstacles ?? t.obstacles).map((w, k) => (
+            {t.obstacles.map((w, k) => (
               <line
                 key={`o${k}`}
                 x1={w[0]}
@@ -449,7 +446,7 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
               />
             ))}
 
-            {!t.walls.length && !t.obstacles.length && !boxes[i]?.box && stripBarricade(t.poly).map((w, k) => (
+            {!t.walls.length && !t.obstacles.length && !t.box && stripBarricade(t.poly).map((w, k) => (
               <line
                 key={`b${k}`}
                 x1={w.a.x}
@@ -566,7 +563,7 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
       })}
       {/* the gap between each terrain area and the one nearest to it (owner, 14 Dec 2026), one thin line each */}
       {m && (() => {
-        const polys = layout.terrain.map((t) => t.poly);
+        const polys = pieces.map((t) => t.poly);
         const seen = new Set<string>();
         return polys.flatMap((P, i) => {
           if (P.length < 3) return [];
