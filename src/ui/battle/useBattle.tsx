@@ -10,7 +10,7 @@ import { buildShootPools, fightRemaining, finishAttack, forceDie, rerollOne, res
 import { performActOfFaith } from '../../factions/sororitas';
 import { useFateDie } from '../../factions/aeldari';
 import { RULES } from '../../engine/config';
-import { autoApproach, autoPileMove, chargeEligibility, chargeTargetOptions, closeWindow, commitCharge, commitMove, consolidateEligible, consolidateMode, crushingImpact, concludeFight, deployUnit, endConsolidateStep, endPhase, endPileInStep, fightCandidates, findPlacement, formationAt, heroicCandidates, ingressUnit, maxMoveDistance, nudgePlacement, overwatchCandidates, overwatchTargets, pileInEligible, validateMove, validatePlacement, chargeReach, type MoveCheck, markRuleLabel, markRuleName, isRiledUp, disembarkMode, disembarkSpots, disembarkUnit, validateDisembark, scoutFromReserves, settleMove, beginMove, pileDistance, zoneOf, turnUnit, tightFormation, unitTouchedObjectives, assignedObjective, updateControl } from '../../engine/game';
+import { autoApproach, autoPileMove, chargeEligibility, chargeTargetOptions, closeWindow, commitCharge, commitMove, consolidateEligible, consolidateMode, crushingImpact, concludeFight, deployUnit, endConsolidateStep, endPhase, endPileInStep, fightCandidates, findPlacement, formationAt, heroicCandidates, ingressUnit, maxMoveDistance, nudgePlacement, overwatchCandidates, overwatchTargets, pileInEligible, validateMove, validatePlacement, chargeBlockers, chargeReach, type MoveCheck, markRuleLabel, markRuleName, isRiledUp, disembarkMode, disembarkSpots, disembarkUnit, validateDisembark, scoutFromReserves, settleMove, beginMove, pileDistance, zoneOf, turnUnit, tightFormation, unitTouchedObjectives, assignedObjective, updateControl } from '../../engine/game';
 import { manualActs, useActByKey, type Trigger } from '../../rules-engine/activations';
 import { effectsFor, isRiled, unitFlags, withRuleCache } from '../../rules-engine/effects';
 import { activeIds, BLESSINGS, blessingById } from '../../factions/blessings';
@@ -780,14 +780,16 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
         const cu = U(ch.unitId);
         const targetsNow = ch.targets.includes(unitId) ? ch.targets : [...ch.targets, unitId];
         const roll = cu.chargeRoll ?? chargeReach(s, cu, targetsNow);
-        let pth = mergePaths(startPaths(cu), autoApproach(s, cu, targetsNow.map(U), roll));
-        pth = settleMove(s, cu, 'charge', pth, { targets: targetsNow, fly: ch.fly, maxFor: () => roll });
+        // no legal spot at all: leave the models where they are, the sheet says who is in the way
+        const stuck = targetsNow.every((t) => chargeBlockers(s, cu, U(t), targetsNow, roll).length);
+        let pth = mergePaths(startPaths(cu), stuck ? new Map() : autoApproach(s, cu, targetsNow.map(U), roll));
+        if (!stuck) pth = settleMove(s, cu, 'charge', pth, { targets: targetsNow, fly: ch.fly, maxFor: () => roll });
         setModeRaw({ ...ch, targets: targetsNow });
         setDraft(pth);
         const chk = validateMove(s, cu, 'charge', pth, { targets: targetsNow, fly: ch.fly });
-        setCheck(chk.ok ? null : chk);
+        setCheck(chk.ok || stuck ? null : chk);
         setSel(cu.id);
-        flash(chk.ok ? 'Models moved in: drag any model to adjust, then confirm' : 'Could not move in automatically: drag the models');
+        if (!stuck) flash(chk.ok ? 'Models moved in: drag any model to adjust, then confirm' : 'Could not move in automatically: drag the models');
       }
       else if (mode.k === 'crush') {
         const u = U(mode.unitId);
@@ -1599,11 +1601,12 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   };
 
   const cancelMove = () => { unTurn(); setMode(null); };
-  const moveControls = (kind: string, onConfirm: () => void, extra?: React.ReactNode) => (
+  // a charge has its own "Cancel charge" under the controls, which does the same: no second Cancel there
+  const moveControls = (kind: string, onConfirm: () => void, extra?: React.ReactNode, cancel = true) => (
     <>
       {/* Confirm / Cancel first: the sheet is short while moving, so anything below the stick can sit off screen */}
       <div className="row">
-        <button className="btn mv-cancel" onClick={cancelMove}>Cancel</button>
+        {cancel && <button className="btn mv-cancel" onClick={cancelMove}>Cancel</button>}
         {extra}
         <button className="btn primary grow mv-done" onClick={onConfirm}><Icon name="check" /> <span className="lbl-full">Confirm {kind}</span><span className="lbl-done">Done</span></button>
       </div>

@@ -2387,6 +2387,27 @@ export function chargeTargetOptions(s: GameState, u: UnitState, opts: { onlyChar
   return out;
 }
 
+/** The units that make a charge on `target` impossible: every spot within the distance that touches its base is also
+ *  within Engagement Range of an enemy that is not a target. Empty when such a spot exists (or a friend already touches
+ *  it, or something else is in the way): the screen says who blocks instead of letting the player drag for nothing. */
+export function chargeBlockers(s: GameState, u: UnitState, target: UnitState, chosen: string[] = [], reach = chargeReach(s, u, [target])): UnitState[] {
+  const friends = boardUnits(s, u.owner).filter((f) => f.id !== u.id).flatMap(alive);
+  if (friends.some((f) => alive(target).some((e) => baseDist(f, e) <= 0.05))) return [];
+  const foes = boardUnits(s, other(u.owner)).filter((e) => e.id !== target.id && !chosen.includes(e.id) && !hasKw(e, 'AIRCRAFT'));
+  const others = s.units.filter((x) => x.id !== u.id && onBoard(x)).flatMap((x) => alive(x).map((m) => bodyAt(m, m)));
+  const by = new Set<UnitState>();
+  for (const m of alive(u)) for (const e of alive(target)) for (let k = 0; k < 72; k++) {
+    const c = contactAt(m, e, (k / 72) * Math.PI * 2, 0.02);
+    if (dist(m, c) > reach + 1e-6) continue;
+    const b = bodyAt(m, c);
+    if (!onTable(b, tableW(s), tableH(s)) || endSpotBlocked(s, b, b) || others.some((o) => gap(o, b) < -0.01)) continue;
+    const hit = foes.filter((f) => alive(f).some((n) => gap(b, n) <= RULES.engagementRange + 1e-6));
+    if (!hit.length) return [];
+    for (const f of hit) by.add(f);
+  }
+  return [...by];
+}
+
 export function commitCharge(s: GameState, u: UnitState, paths: Map<string, Pt[]>, targets: string[]) {
   commitMove(s, u, 'charge', paths);
   u.chargedTurn = s.turn;

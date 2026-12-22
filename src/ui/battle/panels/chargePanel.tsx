@@ -1,5 +1,5 @@
 import { autoCharges, autoDeclareCharge, onAuto } from '../../../ai/autoPlay';
-import { autoApproach, chargeEligibility, crushingImpact, heroicCandidates, rerollCharge, validateMove, settleMove, canDetReroll, detReroll } from '../../../engine/game';
+import { autoApproach, chargeBlockers, chargeEligibility, crushingImpact, heroicCandidates, rerollCharge, validateMove, settleMove, canDetReroll, detReroll } from '../../../engine/game';
 import { alive, boardUnits, canUseStratagem, engagedEnemies, hasKw, isEngaged, other, unitById, unitDistance } from '../../../engine/state';
 import { startPaths, mergePaths } from '../shared';
 import type { Battle } from '../useBattle';
@@ -20,6 +20,10 @@ export function chargePanel(g: Battle) {
         // Countercharge (Champions of Fenris) lets another CHARACTER intervene in the same phase
         act((g) => { const p = modeUnit.owner; g.window = heroicCandidates(g, p).length ? { kind: 'heroicIntervention', player: p } : null; });
       };
+      // who stands so close behind a target that no model can touch it without being near them too
+      const blockers = (id: string) => chargeBlockers(s, modeUnit, U(id), mode.targets, roll);
+      const stuck = mode.targets.length && mode.targets.every((t) => blockers(t).length) ? blockers(mode.targets[0]) : [];
+      const names = stuck.map((e) => e.name).join(' and ');
       return (
         <>
           <div className="sheet-head">
@@ -35,25 +39,26 @@ export function chargePanel(g: Battle) {
                 <button key={id} data-spot={id} className={`pick-row ${mode.targets.includes(id) ? 'on' : ''}`} aria-pressed={mode.targets.includes(id)} onClick={() => onTapUnit(id)}>
                   <span className="pick-radio" />
                   <b>{U(id).name}</b>
-                  <span className="pick-gap">{unitDistance(modeUnit, U(id)).toFixed(1)}" to base</span>
+                  <span className="pick-gap">{blockers(id).length ? 'Blocked' : `${unitDistance(modeUnit, U(id)).toFixed(1)}" to base`}</span>
                 </button>
               ))}
             </div>
           )}
           {!chargeOpts.length && <div className="small">No target within the rolled distance: the charge fails{nearest !== undefined ? `, nearest enemy ${nearest.toFixed(1)}" away; need ${nearest.toFixed(1)}" to touch bases` : ''}</div>}
-          {mode.targets.length > 0 && moveControls('charge', () => confirmMove('charge', finish), <button className="btn small" onClick={() => {
+          {names && <div className="err" role="status">No model can touch {mode.targets.map((t) => U(t).name).join(' or ')}: every spot next to it is within 2" of {names}, which is not a target. {stuck.every((e) => chargeOpts.includes(e.id)) ? `Pick ${names} as a target too.` : 'The charge fails.'}</div>}
+          {mode.targets.length > 0 && !names && moveControls('charge', () => confirmMove('charge', finish), <button className="btn small" onClick={() => {
             const add = autoApproach(s, modeUnit, mode.targets.map(U), roll);
             let pth = mergePaths(startPaths(modeUnit), add);
             pth = settleMove(s, modeUnit, 'charge', pth, { targets: mode.targets, fly: mode.fly, maxFor: () => roll });
             setDraft(pth);
             const chk = validateMove(s, modeUnit, 'charge', pth, { targets: mode.targets, fly: mode.fly });
             setCheck(chk.ok ? null : chk);
-          }}>Auto</button>)}
-          {check && !check.ok && <div className="tiny muted">Doesn't fit? Tap Auto, or "Cancel charge" (counts as a failed charge), then End Charge → Fight</div>}
+          }}>Auto</button>, false)}
+          {!names && check && !check.ok && <div className="tiny muted">Doesn't fit? Tap Auto, or "Cancel charge" (counts as a failed charge), then End Charge → Fight</div>}
           <div className="row">
             {canDetReroll(s, modeUnit, 'charge') && <button className="btn small" onClick={() => { act((g) => detReroll(g, unitById(g, modeUnit.id), 'charge', false, mode.heroic === 'fray' ? 6 : undefined)); setModeRaw({ ...mode, targets: [] }); setDraft(startPaths(modeUnit)); }}>Re-roll charge (Detachment, free)</button>}
             {!cr && <button className="btn small" onClick={() => { act((g) => rerollCharge(g, unitById(g, modeUnit.id), false, mode.heroic === 'fray' ? 6 : undefined)); setModeRaw({ ...mode, targets: [] }); setDraft(startPaths(modeUnit)); }}>Re-roll charge 1CP</button>}
-            <button className="btn grow" onClick={() => { setMode(null); finish(); flash(`${modeUnit.name}: charge failed`); }}>{mode.targets.length ? 'Cancel charge' : 'Charge failed / Continue'}</button>
+            <button className="btn grow" onClick={() => { setMode(null); finish(); flash(`${modeUnit.name}: charge failed`); }}>{mode.targets.length && !names ? 'Cancel charge' : 'Charge failed / Continue'}</button>
           </div>
         </>
       );
