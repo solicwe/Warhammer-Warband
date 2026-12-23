@@ -8328,7 +8328,12 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/drukhari/Corsair-Voidscarred"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/drukhari/Corsair-Voidscarred",
+      "only": {
+        "PSYKER": [
+          "Way Seeker"
+        ]
+      }
     },
     {
       "id": "000004197",

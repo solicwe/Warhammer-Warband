@@ -7960,7 +7960,15 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/necrons/The-Silent-King"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/necrons/The-Silent-King",
+      "only": {
+        "THE SILENT KING": [
+          "Szarekh"
+        ],
+        "CHARACTER": [
+          "Szarekh"
+        ]
+      }
     },
     {
       "id": "000002361",

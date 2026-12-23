@@ -22,9 +22,9 @@ export function BodyguardFace({ u, size }: { u: UnitState; size: number }) {
   return body ? <Portrait kind={unitToken(u)} owner={u.owner} character={false} size={size} datasheet={modelPortraitKeyFor(body) ?? body.source} fallback={body.source} /> : null;
 }
 
-export function UnitTile({ u, on, second, tag, onClick }: { u: UnitState; on?: boolean; second?: boolean; tag?: string; onClick: () => void }) {
+export function UnitTile({ u, on, tag, onClick }: { u: UnitState; on?: boolean; tag?: string; onClick: () => void }) {
   return (
-    <button type="button" data-spot={u.id} aria-pressed={!!(on || second)} className={`unit-pill ${on ? 'sel' : second ? 'sel2' : ''} ${u.battleShocked ? 'shock' : ''}`} onClick={onClick}>
+    <button type="button" data-spot={u.id} aria-pressed={!!on} className={`unit-pill ${on ? 'sel' : ''} ${u.battleShocked ? 'shock' : ''}`} onClick={onClick}>
       <span className="pill-face" aria-hidden="true"><UnitFace u={u} size={36} /></span>
       <span className="pill-text">
         <span className="pill-name">{unitDisplayName(u)}</span>

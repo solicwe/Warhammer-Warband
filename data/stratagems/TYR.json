@@ -2,29 +2,13 @@
   "_comment": "Tyranids Faction Pack v1.3 Detachment Stratagems.",
   "rules": {
     "ADRENAL SURGE": {
-      "targetKw": [
-        "TYRANIDS"
-      ],
-      "extraTargets": {
-        "count": 1,
-        "kw": [
-          "TYRANIDS"
-        ]
-      },
       "effects": [
         {
           "critHitOn": 5
         }
-      ],
-      "bot": "attack",
-      "note": "Two units (the card: both within Synapse Range, or one unit)",
-      "status": "auto"
+      ]
     },
     "RAPID REGENERATION": {
-      "targetKw": [
-        "TYRANIDS"
-      ],
-      "react": "targeted",
       "effects": [
         {
           "if": [
@@ -43,36 +27,23 @@
           }
         }
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "DEATH FRENZY": {
-      "targetKw": [
-        "TYRANIDS"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "fightPhase"
-      ],
       "effects": [
         {
           "fightOnDeath": 4
         }
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "OVERRUN": {
-      "targetKw": [
-        "TYRANIDS"
-      ],
       "effects": [
         {
           "consolidate": 6,
-          "consolidateEngage": true
+          "consolidateEnd": "engaged"
         }
       ],
-      "status": "auto",
       "note": "Consolidation up to 6\" when it ends engaged; out of combat within Synapse Range, a Normal move of up to 6\" instead",
       "do": [
         {
@@ -83,19 +54,9 @@
           ],
           "move": "6"
         }
-      ],
-      "until": "phase"
+      ]
     },
     "PREDATORY IMPERATIVE": {
-      "targetKw": [
-        "TYRANIDS"
-      ],
-      "extraTargets": {
-        "count": 1,
-        "kw": [
-          "TYRANIDS"
-        ]
-      },
       "choice": [
         {
           "label": "Swarming Instincts",
@@ -138,34 +99,16 @@
         }
       ],
       "until": "nextCommand",
-      "bot": "never",
-      "note": "Pick a Hyper-adaptation other than the army's",
-      "status": "auto"
+      "note": "Pick a Hyper-adaptation other than the army's"
     },
     "ENDLESS SWARM": {
-      "targetKw": [
-        "ENDLESS MULTITUDE"
-      ],
-      "extraTargets": {
-        "count": 1,
-        "kw": [
-          "ENDLESS MULTITUDE"
-        ]
-      },
       "do": [
         {
-          "revive": 4
+          "reviveRoll": "D3+3"
         }
-      ],
-      "bot": "never",
-      "note": "4 models each (the card: D3+3)",
-      "status": "auto"
+      ]
     },
     "SWARM-GUIDED SALVOES": {
-      "targetKw": [
-        "TYRANIDS",
-        "MONSTER"
-      ],
       "effects": [
         {
           "attack": "ranged",
@@ -174,32 +117,16 @@
           ],
           "ignoreHitMods": true
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "RAMPAGING MONSTROSITIES": {
-      "targetKw": [
-        "TYRANIDS",
-        "MONSTER"
-      ],
       "effects": [
         {
           "reroll": "hits"
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "SAVAGE ROAR": {
-      "targetKw": [
-        "TYRANIDS",
-        "MONSTER"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "fightPhase"
-      ],
       "enemy": {
         "lastActor": true
       },
@@ -220,50 +147,21 @@
         }
       ],
       "botReact": "always",
-      "note": "-1 to Hit for all its attacks this phase",
-      "status": "auto"
+      "note": "-1 to Hit for all its attacks this phase"
     },
     "CORROSIVE VISCERA": {
-      "targetKw": [
-        "TYRANIDS",
-        "MONSTER",
-        "!FLY"
-      ],
-      "react": "deadlyDemise",
       "botReact": "always",
-      "status": "auto",
       "note": "Used when the monster dies: its Deadly Demise goes off without the roll"
     },
     "UNTRAMMELLED FEROCITY": {
-      "targetKw": [
-        "TYRANIDS",
-        "MONSTER"
-      ],
       "effects": [
         {
           "throughTerrain": true,
           "moveThroughModels": true
         }
-      ],
-      "bot": "never",
-      "status": "auto"
-    },
-    "BOUNDING ADVANCE": {
-      "targetKw": [
-        "ENDLESS MULTITUDE"
-      ],
-      "effects": [
-        {
-          "advanceFixed": 6
-        }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "SWARMING MASSES": {
-      "targetKw": [
-        "ENDLESS MULTITUDE"
-      ],
       "effects": [
         {
           "abilities": [
@@ -276,56 +174,27 @@
           ],
           "critHitOn": 5
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "TEEMING MASSES": {
-      "targetKw": [
-        "ENDLESS MULTITUDE"
-      ],
-      "react": "targeted",
-      "buffs": [
-        "enemyHit-1"
-      ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "PRESERVATION IMPERATIVE": {
-      "targetKw": [
-        "ENDLESS MULTITUDE"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "shootingPhase"
-      ],
       "effects": [
         {
           "blastProof": true
         }
       ],
-      "until": "phase",
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "UNENDING WAVES": {
-      "react": "ownDestroyed",
       "targetFrom": "destroyed",
-      "targetKw": [
-        "ENDLESS MULTITUDE",
-        "!CHARACTER"
-      ],
-      "limit": "battle",
       "special": [
         "reserveAgain"
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "SYNAPTIC GOADING": {
-      "targetKw": [
-        "ENDLESS MULTITUDE"
-      ],
       "react": "surgeStart",
       "unitIf": [
         "inSynapse"
@@ -336,32 +205,53 @@
           "surgeObjective": true
         }
       ],
-      "until": "phase",
       "botReact": "always",
-      "status": "auto",
       "note": "The surge distance is re-rolled when below 5, and the surge may end at the closest objective marker the army does not hold"
     },
     "RAPACIOUS HUNGER": {
-      "targetKw": [
-        "TYRANIDS"
-      ],
-      "unitIf": [
-        "destroyedUnitThisPhase"
-      ],
-      "do": [
+      "choice": [
         {
-          "heal": "D3"
+          "label": "Models back",
+          "if": [
+            "kw:INFANTRY",
+            "belowStarting"
+          ],
+          "do": [
+            {
+              "if": [
+                "!kw:ENDLESS MULTITUDE"
+              ],
+              "revive": 1
+            },
+            {
+              "if": [
+                "kw:ENDLESS MULTITUDE"
+              ],
+              "revive": 3
+            }
+          ]
+        },
+        {
+          "label": "Wounds back",
+          "do": [
+            {
+              "if": [
+                "!kw:HARVESTER"
+              ],
+              "heal": "D3+1"
+            },
+            {
+              "if": [
+                "kw:HARVESTER"
+              ],
+              "heal": "3"
+            }
+          ]
         }
       ],
-      "bot": "never",
-      "note": "Regenerates by regaining wounds (D3; the card: 3 for a HARVESTER, or a model back)",
-      "status": "auto"
+      "botReact": "always"
     },
     "ABLATIVE CARAPACE": {
-      "targetKw": [
-        "HARVESTER"
-      ],
-      "react": "targeted",
       "effects": [
         {
           "if": [
@@ -380,15 +270,10 @@
           }
         }
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "BROODGUARD IMPULSE": {
-      "react": "ownDestroyed",
       "targetFrom": "destroyed",
-      "targetKw": [
-        "HARVESTER"
-      ],
       "enemy": {
         "killer": true
       },
@@ -403,13 +288,9 @@
         }
       ],
       "enemyUntil": "battle",
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "SECURE BIOMASS": {
-      "targetKw": [
-        "TYRANIDS"
-      ],
       "effects": [
         {
           "attack": "melee",
@@ -424,31 +305,16 @@
           ],
           "critHitOn": 5
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "TYRANNOFORMED": {
-      "targetKw": [
-        "HARVESTER"
-      ],
-      "unitIf": [
-        "onControlledObjective"
-      ],
       "do": [
         {
           "secure": true
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "RECLAIM BIOMASS": {
-      "targetKw": [
-        "HARVESTER"
-      ],
-      "react": "ownDestroyed",
-      "nearVictim": 6,
       "do": [
         {
           "on": "self",
@@ -456,12 +322,9 @@
         }
       ],
       "botReact": "always",
-      "status": "auto"
+      "nearCtx": 6
     },
     "SURPRISE ASSAULT": {
-      "targetKw": [
-        "VANGUARD INVADER"
-      ],
       "enemy": {
         "visible": true
       },
@@ -486,105 +349,43 @@
           ],
           "wound": 1
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
-    },
-    "ASSASSIN BEASTS": {
-      "targetKw": [
-        "VANGUARD INVADER",
-        "INFANTRY"
-      ],
-      "effects": [
-        {
-          "attack": "melee",
-          "abilities": [
-            "precision"
-          ]
-        }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "INVISIBLE HUNTER": {
-      "targetKw": [
-        "VANGUARD INVADER|INFANTRY"
-      ],
-      "react": "fightPhaseEnd",
       "unitIf": [
-        "!ownTurn",
         "farFromEnemies:3"
       ],
-      "extraTargets": {
-        "count": 1,
-        "kw": [
-          "VANGUARD INVADER"
-        ]
-      },
       "do": [
         {
           "reserves": true
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "UNSEEN LURKERS": {
-      "targetKw": [
-        "VANGUARD INVADER"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "shootingPhase"
-      ],
       "effects": [
         {
           "targetableWithin": 18
         }
       ],
       "botReact": "always",
-      "note": "18\" (the card: 6\" for a Lone Operative unit)",
-      "status": "auto"
+      "note": "18\" (the card: 6\" for a Lone Operative unit)"
     },
     "HYPERSENSORY SCILLIA": {
-      "targetKw": [
-        "VANGUARD INVADER|INFANTRY"
-      ],
-      "react": "enemyMoved",
-      "unitIf": [
-        "nearLast:8",
-        "!engaged"
-      ],
-      "extraTargets": {
-        "count": 1,
-        "kw": [
-          "VANGUARD INVADER"
-        ]
-      },
       "do": [
         {
           "move": "6"
         }
-      ],
-      "status": "auto"
+      ]
     },
     "SEEDED BROODS": {
-      "targetKw": [
-        "TYRANIDS"
-      ],
       "targetFrom": "reserves",
       "do": [
         {
           "earlyArrival": true
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "IRRESISTIBLE WILL": {
-      "targetKw": [
-        "SYNAPSE"
-      ],
       "enemy": {
         "range": 24,
         "visible": true
@@ -603,37 +404,20 @@
         }
       ],
       "bot": "attack",
-      "note": "Every TYRANIDS unit (the card: within 6\" of the SYNAPSE unit)",
-      "status": "auto"
+      "note": "Every TYRANIDS unit (the card: within 6\" of the SYNAPSE unit)"
     },
     "SYNAPTIC CHANNELLING": {
-      "targetKw": [
-        "SYNAPSE"
-      ],
       "effects": [
         {
           "synapseRange": 9
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "REINFORCED HIVE NODE": {
-      "targetKw": [
-        "SYNAPSE"
-      ],
-      "react": "targeted",
-      "buffs": [
-        "enemyAp-1"
-      ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "OVERRIDE INSTINCTS": {
-      "targetKw": [
-        "TYRANIDS"
-      ],
       "unitIf": [
         "inSynapse",
         "fellBack"
@@ -646,16 +430,9 @@
           ]
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "THE SMOTHERING SHADOW": {
-      "targetKw": [
-        "SYNAPSE"
-      ],
-      "react": "enemyShockFailed",
-      "nearVictim": 12,
       "enemy": {
         "ctxUnit": true
       },
@@ -669,12 +446,9 @@
         }
       ],
       "botReact": "always",
-      "status": "auto"
+      "nearCtx": 12
     },
     "IMPERATIVE DOMINANCE": {
-      "targetKw": [
-        "TYRANIDS"
-      ],
       "unitIf": [
         "inSynapse"
       ],
@@ -717,29 +491,16 @@
           ]
         }
       ],
-      "until": "nextCommand",
-      "bot": "never",
-      "status": "auto"
+      "until": "nextCommand"
     },
     "SYNAPTIC MICRONODES": {
-      "targetKw": [
-        "TYRANID WARRIORS"
-      ],
-      "unitIf": [
-        "onControlledObjective"
-      ],
       "do": [
         {
           "secure": true
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "PARASITIC PAYLOAD": {
-      "targetKw": [
-        "TYRANID WARRIORS"
-      ],
       "effects": [
         {
           "attack": "ranged",
@@ -747,33 +508,12 @@
             "ignores cover"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "ALIEN PHYSIOLOGY": {
-      "targetKw": [
-        "TYRANID WARRIORS"
-      ],
-      "react": "targeted",
-      "effects": [
-        {
-          "defend": {
-            "woundIfStronger": -1
-          }
-        }
-      ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "SWARMING ASSAULT": {
-      "targetKw": [
-        "TYRANIDS",
-        "MONSTER"
-      ],
-      "unitIf": [
-        "setUpThisTurn"
-      ],
       "effects": [
         {
           "scope": "aura",
@@ -783,17 +523,9 @@
           ],
           "rerollCharge": true
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "ENFILADING EMERGENCE": {
-      "targetKw": [
-        "TYRANIDS"
-      ],
-      "unitIf": [
-        "setUpThisTurn"
-      ],
       "effects": [
         {
           "abilities": [
@@ -803,17 +535,11 @@
         }
       ],
       "until": "endOfNextTurn",
-      "bot": "never",
-      "note": "Until the end of your next turn (the card: your next Fight phase)",
-      "status": "auto"
+      "note": "Until the end of your next turn (the card: your next Fight phase)"
     },
     "TUNNEL NETWORK": {
-      "targetKw": [
-        "TYRANIDS"
-      ],
       "unitIf": [
         "nearTunnel:9",
-        "!engaged",
         "tunnels:2"
       ],
       "do": [
@@ -821,36 +547,9 @@
           "on": "self",
           "tyr": "tunnel"
         }
-      ],
-      "status": "auto"
-    },
-    "RETREAT BELOW": {
-      "targetKw": [
-        "TYRANIDS"
-      ],
-      "react": "fightPhaseEnd",
-      "unitIf": [
-        "!ownTurn",
-        "!engaged"
-      ],
-      "extraTargets": {
-        "count": 1,
-        "kw": [
-          "BURROWER"
-        ]
-      },
-      "do": [
-        {
-          "reserves": true
-        }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "REPLENISHING SWARMS": {
-      "targetKw": [
-        "TYRANIDS"
-      ],
       "unitIf": [
         "nearTunnel:9"
       ],
@@ -867,7 +566,7 @@
         {
           "label": "Up to D3+1 destroyed W1 models return",
           "if": [
-            "belowStartingStrength"
+            "belowStarting"
           ],
           "do": [
             {
@@ -877,13 +576,9 @@
             }
           ]
         }
-      ],
-      "status": "auto"
+      ]
     },
     "ADAPTIVE OPTIMISATION": {
-      "targetKw": [
-        "MAWLOC|TRYGON"
-      ],
       "effects": [
         {
           "addKeywords": [
@@ -891,13 +586,9 @@
           ]
         }
       ],
-      "until": "nextCommand",
-      "status": "auto"
+      "until": "nextCommand"
     },
     "COUNTERPREDATION": {
-      "targetKw": [
-        "DEATHLEAPER|LICTOR|NEUROLICTOR|VON RYAN’S LEAPERS"
-      ],
       "effects": [
         {
           "if": [
@@ -906,31 +597,9 @@
           "strength": 1,
           "ap": 1
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
-    },
-    "SCANNER GHEIST": {
-      "targetKw": [
-        "DEATHLEAPER|LICTOR|NEUROLICTOR"
-      ],
-      "react": "fightPhaseEnd",
-      "unitIf": [
-        "!ownTurn",
-        "!engaged"
-      ],
-      "do": [
-        {
-          "reserves": true
-        }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "HYPERSENSORY ADAPTATIONS": {
-      "targetKw": [
-        "DEATHLEAPER|LICTOR|NEUROLICTOR|VON RYAN’S LEAPERS"
-      ],
       "enemy": {
         "range": 12,
         "visible": true
@@ -939,17 +608,9 @@
         {
           "detection": 6
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "TANGLESTRIKE ROUNDS": {
-      "targetKw": [
-        "NORN ASSIMILATOR"
-      ],
-      "unitIf": [
-        "shotThisTurn"
-      ],
       "enemy": {
         "hitBy": true
       },
@@ -959,52 +620,16 @@
         }
       ],
       "enemyUntil": "nextCommand",
-      "enemyMark": "tethered",
-      "bot": "never",
-      "status": "auto"
-    },
-    "LESSER PREY": {
-      "targetKw": [
-        "NORN ASSIMILATOR|NORN EMISSARY"
-      ],
-      "effects": [
-        {
-          "attack": "melee",
-          "strength": 2
-        }
-      ],
-      "bot": "attack",
-      "status": "auto"
-    },
-    "CATALYTIC BIOFORTIFICATION": {
-      "targetKw": [
-        "NORN ASSIMILATOR"
-      ],
-      "effects": [
-        {
-          "defend": {
-            "fnp": 4,
-            "fnpVs": "mortal"
-          }
-        }
-      ],
-      "bot": "never",
-      "status": "auto"
+      "enemyMark": "tethered"
     },
     "SUBDERMAL CYSTS": {
-      "targetKw": [
-        "TYRANIDS",
-        "MONSTER"
-      ],
       "effects": [
         {
           "defend": {
             "damage": 1
           }
         }
-      ],
-      "bot": "defend",
-      "status": "auto"
+      ]
     }
   }
 }

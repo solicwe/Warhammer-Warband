@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { secondaryById } from '../../../engine/config';
-import { answerDiscard, answerRoleChoice, closeWindow, declareCharge, hasDeepStrike, heroicModes, useCounteroffensive } from '../../../engine/game';
+import { answerDiscard, answerRoleChoice, closeWindow, declareCharge, hasDeepStrike, heroicModes, questionUsed, useCounteroffensive } from '../../../engine/game';
 import { secondaryDead } from '../../../engine/secondaries';
-import { canUseStratagem, spendStratagem, unitById } from '../../../engine/state';
+import { canUseStratagem, midKey, spendStratagem, stratCost, unitById } from '../../../engine/state';
 import type { UnitState } from '../../../engine/types';
 import { applyPick, rerollBlessings } from '../../../factions/blessings';
 import { crTestDone, crTestReroll } from '../../../factions/crTests';
@@ -11,14 +11,16 @@ import { botPledge, setPledge } from '../../../factions/emperorsChildren';
 import { botConqueror, setConqueror } from '../../../factions/tau';
 import { acceptOffer, closeOffers, resolvePickUnit } from '../../../rules-engine/activations';
 import { unitFlags } from '../../../rules-engine/effects';
-import { answerReaction, stratagemShortSummary, stratRuleFor } from '../../../rules-engine/stratagems';
+import { cardSummary } from '../../../rules-engine/stratagemCard';
+import { answerReaction, setAsking, stratRuleFor, type StratUse as Use } from '../../../rules-engine/stratagems';
 import { BlessingsPanel } from '../../Blessings';
 import { Em } from '../../Em';
 import { Icon } from '../../Icon';
-import { AlwaysUse, stratName, StratUse } from '../../StratUse';
+import { NextTimePick, stratName, StratUse } from '../../StratUse';
 import type { Dock } from '../dock';
 import { startPaths } from '../shared';
 import type { Battle } from '../useBattle';
+import { askedAbilities } from './abilities';
 import { chargePanel } from './chargePanel';
 import { extraMovePanel } from './extraMovePanel';
 import { DieTile, head } from './parts';
@@ -27,10 +29,11 @@ import { shootPanel } from './shootPanel';
 
 /** A question the game asks: what can be picked (rows, or units also ringed on the map), No on the left, the answer as the main button. */
 export function windowPanel(g: Battle): Dock {
-  const { s, act, discardPick, setDiscardPick, setSel, mode, setMode, flash, U, askUnits, pick, setPick, unitTile, markStrat, mapPick } = g;
+  const { s, act, discardPick, setDiscardPick, setSel, mode, setMode, flash, U, askUnits, pick, setPick, unitTile, markStrat, mapPick, answerMid, nextTime, setNextTime } = g;
   const w = s.window!;
   const p = w.player;
   const asked = askUnits.find((u) => u.id === pick) ?? (askUnits.length === 1 ? askUnits[0] : undefined);
+  const price = (id: string, u = asked, cost?: number) => `${stratCost(s, id, u, cost)} CP`;
   const decline = { label: 'Decline', onClick: () => { act((st) => closeWindow(st)); setMode(null); } };
   const say = (e: string | null | void) => { if (e) flash(e); };
   const units = (tap: (u: UnitState) => void = (u) => setPick(u.id)) => <div className="unit-strip">{askUnits.map((u) => unitTile(u, () => tap(u), undefined, u === asked))}</div>;
@@ -51,18 +54,20 @@ export function windowPanel(g: Battle): Dock {
   switch (w.kind) {
     case 'fireOverwatch': {
       if (mode?.k === 'shoot' && mode.overwatch) return shootPanel(g);
+      const on = asked ? unitFlags(s, asked).overwatchHitOn : 6;
       const aim = (u: UnitState) => { setSel(u.id); setMode({ k: 'shoot', unitId: u.id, smode: 'snap', target: null, useCQ: false, profile: {}, overwatch: true }); };
       return {
-        body: <>{head('Fire Overwatch?', '1 CP: one unit shoots, only a 6 hits')}{units(aim)}</>, back: decline,
+        body: <>{head('Fire Overwatch?', `${price('fire-overwatch')}: one unit shoots, ${on < 6 ? `a ${on}+ hits` : 'only a 6 hits'}`)}{units(aim)}</>, back: decline,
         main: { label: 'Aim', note: asked?.name ?? 'Pick a unit', disabled: !asked, onClick: () => aim(asked!) },
       };
     }
     case 'rapidIngress': {
       if (mode?.k === 'place') return placePanel(g);
+      const free = askUnits.every((u) => unitFlags(s, u).oppMoveIngress);
       const land = (u: UnitState) => { setSel(u.id); setMode({ k: 'place', unitId: u.id, how: hasDeepStrike(s, u) ? 'deepStrike' : 'ingress', rapid: unitFlags(s, u).oppMoveIngress ? 'free' : true }); };
       return {
-        body: <>{head('Rapid Ingress?', '1 CP: one unit arrives from Reserves now')}{units(land)}</>, back: decline,
-        main: { label: 'Set up', note: asked?.name ?? 'Pick a unit', disabled: !asked, onClick: () => land(asked!) },
+        body: <>{head('Rapid Ingress?', free ? 'These units may arrive from Reserves now' : `${price('rapid-ingress')}: one unit arrives from Reserves now`)}{units(land)}</>, back: decline,
+        main: { label: 'Set up', note: asked ? `${asked.name}${unitFlags(s, asked).oppMoveIngress ? '' : `, ${price('rapid-ingress')}`}` : 'Pick a unit', disabled: !asked, onClick: () => land(asked!) },
       };
     }
     case 'heroicIntervention': {
@@ -73,7 +78,7 @@ export function windowPanel(g: Battle): Dock {
         act((st) => { const gu = unitById(st, u.id); spendStratagem(st, p, 'heroic-intervention', gu, how === 'fray' ? 2 : undefined); declareCharge(st, gu, false, how === 'fray' ? 6 : undefined); });
         setMode({ k: 'charge', unitId: u.id, targets: [], heroic: how }, startPaths(u));
       };
-      const names = { leap: 'Leap to Defend', fray: 'Into the Fray' }, cost = { leap: '1 CP', fray: '2 CP' };
+      const names = { leap: 'Leap to Defend', fray: 'Into the Fray' }, cost = { leap: price('heroic-intervention'), fray: price('heroic-intervention', asked, 2) };
       return {
         body: (
           <>
@@ -86,13 +91,13 @@ export function windowPanel(g: Battle): Dock {
         main: { label: ways[0] ? names[ways[0]] : 'Charge', note: !asked ? 'Pick a unit' : ways[0] ? `${asked.name}, ${cost[ways[0]]}` : 'No target in reach', disabled: !ways[0], onClick: () => go(ways[0]) },
       };
     }
-    case 'smokescreen': return one('Smokescreen?', 'One SMOKE unit gets cover and Stealth (-1 to be hit) this phase', 'Use', ', 1 CP', (u) => act((st) => {
+    case 'smokescreen': return one('Smokescreen?', 'One SMOKE unit gets cover and Stealth (-1 to be hit) this phase', 'Use', `, ${price('smokescreen')}`, (u) => act((st) => {
       const gu = unitById(st, u.id);
       spendStratagem(st, p, 'smokescreen', gu);
       gu.buffs.push({ kind: 'smoke', until: 'phase', label: 'Smokescreen' });
-      st.window = null;
+      questionUsed(st);
     }));
-    case 'counteroffensive': return one('Counteroffensive?', 'One of your units fights next', 'Use', ', 2 CP', (u) => act((st) => useCounteroffensive(st, unitById(st, u.id))), { label: 'Decline', onClick: () => act((st) => { st.window = null; }) });
+    case 'counteroffensive': return one('Counteroffensive?', 'One of your units fights next', 'Use', `, ${price('counteroffensive')}`, (u) => act((st) => useCounteroffensive(st, unitById(st, u.id))), { label: 'Decline', onClick: () => act((st) => closeWindow(st)) });
     case 'pickUnit': return one(w.label, 'Tap a tile, or the unit on the map', 'Choose', '', (u) => act((st) => resolvePickUnit(st, u.id)), { label: 'Skip', onClick: () => act((st) => resolvePickUnit(st, null)) });
     case 'abilityMove': {
       if (mode?.k === 'move') return extraMovePanel(g);
@@ -193,21 +198,28 @@ export function windowPanel(g: Battle): Dock {
       };
     }
     case 'stratReaction': {
+      if (mode?.k === 'move') return extraMovePanel(g); // a move an ability gave
       const P = s.players[p];
+      const acts = w.acts && askedAbilities(g, p, w.acts);
       const offers = w.offers.flatMap((o) => P.detachments.flatMap((d) => d.stratagems.filter((st) => st.id === o.stratId).map((st) => ({ ...o, st, rule: stratRuleFor(s, p, st) }))).slice(0, 1));
       const open = offers.find((o) => o.stratId === pick) ?? offers[0];
-      const always = P.autoStrats?.includes(open.stratId) ?? false;
+      if (!open) return { body: <>{head(w.label, w.acts?.length === 1 ? 'You can use this ability' : 'You can use these abilities')}{acts}</>, main: { label: 'Carry on', quiet: true, onClick: () => act((st) => answerReaction(st, null)) } };
+      const next = nextTime === 'ask' ? undefined : { stratId: open.stratId, how: nextTime };
+      const reply = (stratId: string | null, unitId?: string, use?: Use) => (answerMid
+        ? answerMid({ key: midKey(w.on, w.ctx), stratId, unitId, use, next })
+        : act((st) => { if (next) setAsking(st, p, next.stratId, next.how); answerReaction(st, stratId, unitId, use); }));
       return {
         body: (
           <>
-            {offers.length === 1 ? head(`${stratName(open.st)}?`, `${w.label}. ${stratagemShortSummary(open.st, open.rule)}`) : head('Use a Stratagem?', `${w.label}, ${P.cp} CP left`)}
-            {offers.length > 1 && <div className="form-list">{offers.map((o) => row(o.stratId, stratName(o.st), stratagemShortSummary(o.st, o.rule), o === open, () => setPick(o.stratId), <span className="form-pts">{o.st.cp} CP</span>))}</div>}
-            <StratUse key={open.stratId} s={s} p={p} st={open.st} rule={open.rule} react ctx={w.ctx} units={open.units.map(U)} onMark={markStrat} mapPick={mapPick}
-              onUse={(unitId, use) => { act((st) => answerReaction(st, open.stratId, unitId, use)); setPick(null); flash(`Used ${stratName(open.st)}`); }} />
-            {open.rule.react && <AlwaysUse name={stratName(open.st)} on={always} onToggle={() => act((st) => { const Q = st.players[p]; Q.autoStrats = always ? Q.autoStrats!.filter((q) => q !== open.stratId) : [...(Q.autoStrats ?? []), open.stratId]; })} />}
+            {acts}
+            {offers.length === 1 ? head(`${stratName(open.st)}?`, `${w.label}. ${cardSummary(open.st)}`) : head('Use a Stratagem?', `${w.label}, ${P.cp} CP left`)}
+            {offers.length > 1 && <div className="form-list strat-list">{offers.map((o) => row(o.stratId, stratName(o.st), cardSummary(o.st), o === open, () => setPick(o.stratId), <span className="form-pts">{o.st.cp} CP</span>))}</div>}
+            <StratUse key={open.stratId} s={s} p={p} st={open.st} rule={open.rule} ctx={w.ctx} units={open.units.map(U)} onMark={markStrat} mapPick={mapPick}
+              onUse={(unitId, use) => { reply(open.stratId, unitId, use); setPick(null); flash(`Used ${stratName(open.st)}`); }} />
+            <NextTimePick value={nextTime} onPick={setNextTime} />
           </>
         ),
-        back: { label: 'Decline', onClick: () => act((st) => answerReaction(st, null)) },
+        back: { label: 'Decline', onClick: () => reply(null) },
       };
     }
   }

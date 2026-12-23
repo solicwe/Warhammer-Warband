@@ -1,41 +1,37 @@
-import { onAuto } from '../../../ai/autoPlay';
 import { buildFightPools, effectiveInSv, expectedDamage, fightCanSplit, finishAttack, meleeWeapons, resolveAll, startAttack } from '../../../engine/attack';
-import { autoPileMove, concludeFight, consolidateEligible, consolidateMode, endConsolidateStep, endPileInStep, markFought, openCounteroffensive, pileDistance, pileInEligible } from '../../../engine/game';
-import { alive, boardUnits, canUseStratagem, isEngaged, spendStratagem, unitById } from '../../../engine/state';
-import type { ModelState, PlayerId, UnitState } from '../../../engine/types';
+import { concludeFight, markFought, pileDistance } from '../../../engine/game';
+import { alive, canUseStratagem, isEngaged, spendStratagem, unitById } from '../../../engine/state';
+import type { ModelState, UnitState } from '../../../engine/types';
 import { hasAbility } from '../../../engine/weapons';
+import { guards } from '../../../rules-engine/activations';
 import { WeaponChips } from '../../WeaponChips';
 import { unitDisplayName } from '../../loadout';
 import type { Dock } from '../dock';
-import { startPaths } from '../shared';
+import { abilitiesLeft, actNames, PRESSED, startPaths } from '../shared';
 import type { Battle } from '../useBattle';
-import { abilityRows, pactRow } from './abilities';
+import { armyAbilities, pactRow, readyActs, unitAbilities } from './abilities';
 import { outcome, slainText, targetStrip } from './attack';
 import { head } from './parts';
 import { pilePanel } from './pilePanel';
 
-/** Before the fights (pile in) and after them (consolidate): which units move, one by one or all at once. */
-function pileStep(g: Battle, p: PlayerId, kind: 'pileIn' | 'consolidate'): Dock {
-  const { s, act, bots, setSel, setMode, unitTile } = g;
-  const moved = s.fight!.movedThisStep;
-  const able = (st: typeof s, x: UnitState) => (kind === 'pileIn' ? pileInEligible(st, x) : consolidateEligible(st, x) && !!consolidateMode(st, x).mode);
-  const end = kind === 'pileIn' ? endPileInStep : endConsolidateStep;
-  const ready = boardUnits(s, p).filter((x) => able(s, x) && !moved.includes(x.id));
-  const all = (st: typeof s) => { for (const u of boardUnits(st, p).filter((x) => able(st, x) && !st.fight!.movedThisStep.includes(x.id))) autoPileMove(st, u, kind); end(st); };
-  // the bot's side moves on its own; a step with nobody left in it ends by itself
-  if (bots.includes(p) || (kind === 'pileIn' && onAuto(s, p)) || !ready.length) {
-    setTimeout(() => act((st) => { if (st.fight?.step === kind && st.fight.stepPlayer === p) (bots.includes(p) || kind === 'pileIn' ? all : end)(st); }, true), 0);
-    return {};
-  }
+/** Before the fights (pile in) and after a fight (consolidate): the main button moves the units for you, a tile lets you do it by hand. */
+function pileStep(g: Battle): Dock {
+  const { act, setSel, setMode, unitTile } = g, { kind, first, ready, byItself, all, end } = g.pile!;
+  if (byItself) return {};
+  const acts = kind === 'pileIn' ? readyActs(g, PRESSED.fightStart, (m) => !guards(m.def) || first.some((d) => d.key === m.def.key && d.holder.id === m.def.holder.id)) : [];
+  const name = kind === 'pileIn' ? 'Pile in' : 'Consolidate', left = abilitiesLeft(actNames(acts).length);
   return {
     body: (
       <>
-        {head(kind === 'pileIn' ? 'Pile in' : 'Consolidate', kind === 'pileIn' ? 'Units that charged or are engaged move up to 3" towards the enemy' : 'Units that fought move up to 3" towards an enemy or an objective')}
-        <div className="chip-picks"><button type="button" className="chip-pick" onClick={() => act(all)}>Move them all for me</button></div>
+        {head(name, ready.length ? `Up to 3" towards an enemy${kind === 'pileIn' ? '' : ' or an objective'}. Tap a unit to move it by hand` : 'Before the first fight')}
         <div className="unit-strip">{ready.map((u) => unitTile(u, () => { setSel(u.id); setMode({ k: 'pile', unitId: u.id, kind }, startPaths(u)); }))}</div>
+        {armyAbilities(g, acts)}
       </>
     ),
-    main: { label: kind === 'pileIn' ? 'To the fights' : 'Done', note: `${ready.length} can still move`, quiet: true, onClick: () => act((st) => end(st)) },
+    back: ready.length ? { label: 'Skip', onClick: () => act(end) } : undefined,
+    main: ready.length
+      ? { label: name, note: [ready.length > 1 ? `${ready.length} units` : unitDisplayName(ready[0]), left].filter(Boolean).join(', '), onClick: () => act(all) }
+      : { label: 'To the fights', note: left || undefined, quiet: true, onClick: () => act(end) },
   };
 }
 
@@ -52,7 +48,7 @@ function strikePanel(g: Battle, u: UnitState): Dock {
   const canHit = !!res?.pools.length;
   const partly = u.fightPart?.key === `${s.turn}:${s.phase}`;
   const leave = () => { setMode(null); setSel(null); };
-  const pass = () => { act((st) => { const gu = unitById(st, u.id); markFought(st, gu, partly); if (partly) openCounteroffensive(st, gu.owner); }); leave(); };
+  const pass = () => { act((st) => { if (partly) concludeFight(st, u.id, true); else markFought(st, unitById(st, u.id), false); }); leave(); };
 
   const details = () => {
     if (!T || !res) return null;
@@ -111,7 +107,7 @@ function strikePanel(g: Battle, u: UnitState): Dock {
           </div>
         )}
         {pactRow(g, u)}
-        {abilityRows(g, u.owner, { unitId: u.id, whens: ['selectedToFight', 'fightStartButton'] })}
+        {unitAbilities(g, u, PRESSED.striking)}
       </>
     ),
     back: partly ? { label: 'Done', onClick: pass } : { label: 'Cancel', onClick: leave },
@@ -138,9 +134,8 @@ function strikePanel(g: Battle, u: UnitState): Dock {
 
 export function fightPanel(g: Battle): Dock {
   const { s, act, setSel, selUnit, mode, setMode, fc, modeUnit, unitCard, unitTile, pickToFight } = g;
-  const f = s.fight!;
   if (mode?.k === 'pile') return pilePanel(g);
-  if (f.step === 'pileIn' || f.step === 'consolidate') return pileStep(g, f.stepPlayer, f.step);
+  if (g.pile) return pileStep(g);
   if (mode?.k === 'fight' && modeUnit) return strikePanel(g, modeUnit);
   const units = fc?.units ?? [];
   const u = selUnit && units.includes(selUnit) ? selUnit : null;

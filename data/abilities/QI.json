@@ -203,7 +203,7 @@
   "effects": [
    {
     "consolidate": 6,
-    "consolidateEngage": true
+    "consolidateEnd": "engaged"
    }
   ]
  },
@@ -364,7 +364,7 @@
    "auto": true,
    "limit": "phase",
    "if": [
-    "belowStartingW"
+    "belowStarting"
    ],
    "do": [
     {
@@ -553,7 +553,8 @@
      "ids": [
       "heroic-intervention"
      ],
-     "limit": "phase"
+     "limit": "phase",
+     "apart": true
     }
    }
   ]
@@ -579,7 +580,7 @@
  },
  "Ram Jets": {
   "act": {
-   "when": "movement",
+   "when": "movementStart",
    "auto": true,
    "limit": "phase",
    "do": [
@@ -661,7 +662,6 @@
   "act": {
    "when": "anyPhase",
    "limit": "battle",
-   "botUse": "damaged",
    "label": "4+ invulnerable save this phase",
    "do": [
     {
@@ -990,7 +990,7 @@
     "side": "enemy",
     "range": 12,
     "visible": true,
-    "unengaged": true
+    "!engaged": true
    },
    "do": [
     {
@@ -1107,7 +1107,7 @@
    "limit": "battle",
    "per": "army",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "botUse": "damaged",
    "label": "Into Strategic Reserves with Deep Strike (comes back next Movement phase)",

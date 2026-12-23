@@ -1,18 +1,8 @@
 {
  "_comment": "Aeldari Faction Pack v1.4. Complete datasheet, army rule, detachment and enhancement rules.",
- "Strands of Fate": {
-  "code": true,
-  "status": "auto",
-  "note": "Fate dice pool at start of battle. Substitute 1 Fate die per phase for Advance, Battle-shock, Charge, Damage, Hit, Save, or Wound roll."
- },
  "Battle Focus": {
   "status": "auto",
   "note": "Receive Battle Focus tokens each round based on battle size. Spend 1 token to trigger Agile Manoeuvres.",
-  "code": true
- },
- "Agile Manoeuvres": {
-  "status": "auto",
-  "note": "Manoeuvres: Swift as the Wind (+2\" M), Flitting Shadows (no Overwatch), Star Engines ([ASSAULT] on vehicles), Sudden Strike (6\" pile-in/consolidate), Opportunity Seized (normal move D6+1\" on enemy fallback), Fade Back (normal move D6+1\" after hit).",
   "code": true
  },
  "Disparate Paths": {
@@ -250,28 +240,39 @@
  "Spirit Mark (Psychic)": {
   "act": {
    "when": "movement",
-   "auto": true,
    "limit": "turn",
+   "label": "A WRAITH CONSTRUCT unit within 6\" has [SUSTAINED HITS 1] against one enemy unit until your next Movement phase",
    "target": {
-    "side": "enemy",
-    "visible": true
+    "side": "friendly",
+    "range": 6,
+    "units": [
+     "WRAITH CONSTRUCT",
+     "!TITANIC"
+    ]
    },
    "do": [
     {
-     "incoming": {
-      "units": [
-       "WRAITH CONSTRUCT"
-      ],
-      "abilities": [
-       "sustained hits 1"
+     "on": "target",
+     "thenEnemy": {
+      "label": "pick an enemy unit it can see",
+      "visible": true,
+      "do": [
+       {
+        "on": "target",
+        "incoming": {
+         "abilities": [
+          "sustained hits 1"
+         ]
+        },
+        "selfOnly": true,
+        "until": "nextMovement",
+        "mark": "spirit-marked"
+       }
       ]
-     },
-     "until": "nextMovement",
-     "mark": "spirit-marked"
+     }
     }
    ]
-  },
-  "note": "Every WRAITH CONSTRUCT unit gets it against the marked unit (the card: one unit within 6\")"
+  }
  },
  "Tears of Isha (Psychic)": {
   "act": {
@@ -497,8 +498,7 @@
    {
     "scope": "led",
     "pileIn": 6,
-    "consolidate": 6,
-    "freeConsolidate": true
+    "consolidate": 6
    }
   ]
  },
@@ -738,7 +738,7 @@
    "when": "afterShootingButton",
    "if": [
     "leaderAttached",
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Normal move of up to 6\" (no charge this turn)",
    "botUse": "never",
@@ -780,7 +780,7 @@
    "when": "opponentTurnEnd",
    "if": [
     "leaderAttached",
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Into Strategic Reserves",
    "botUse": "never",
@@ -954,7 +954,7 @@
    "range": 8,
    "limit": "phase",
    "if": [
-    "unengaged"
+    "!engaged"
    ],
    "do": [
     {
@@ -1047,6 +1047,12 @@
       "max": 6
      }
     }
+   ],
+   "moves": [
+    "normal",
+    "advance",
+    "fallback",
+    "ingress"
    ]
   }
  },
@@ -1068,7 +1074,7 @@
  },
  "Harassment Fire": {
   "act": {
-   "when": "afterShooting",
+   "when": "afterShootingButton",
    "limit": "phase",
    "if": [
     "!engaged"
@@ -1078,10 +1084,7 @@
    "do": [
     {
      "on": "self",
-     "move": "D6"
-    },
-    {
-     "on": "self",
+     "move": "D6",
      "noCharge": true
     }
    ]
@@ -1206,24 +1209,6 @@
    }
   ],
   "note": "Moves through models and terrain; the Battle-shock roll for tall terrain is not made"
- },
- "Point-blank Devastation": {
-  "effects": [
-   {
-    "weapon": "heavy wraithcannon",
-    "if": [
-     "halfRange"
-    ],
-    "rerollAttackRolls": true
-   },
-   {
-    "weapon": "suncannon",
-    "if": [
-     "halfRange"
-    ],
-    "rerollAttackRolls": true
-   }
-  ]
  },
  "Relentless Fusillade": {
   "effects": [
@@ -1555,19 +1540,16 @@
      "HARLEQUINS",
      "INFANTRY"
     ],
-    "notSelf": true
+    "notSelf": true,
+    "embarks": 6
    },
    "do": [
     {
      "on": "target",
-     "if": [
-      "!engaged"
-     ],
      "embarkNear": 6
     }
    ]
-  },
-  "note": "The unit must have 6 or fewer models (check when choosing)"
+  }
  },
  "SERVANT OF THE WHISPERING GOD": {
   "status": "info",
@@ -1830,19 +1812,16 @@
      "YNNARI",
      "INFANTRY"
     ],
-    "notSelf": true
+    "notSelf": true,
+    "embarks": 6
    },
    "do": [
     {
      "on": "target",
-     "if": [
-      "!engaged"
-     ],
      "embarkNear": 6
     }
    ]
-  },
-  "note": "The unit must have 6 or fewer models (check when choosing)"
+  }
  },
  "Piratical Hero": {
   "effects": [
@@ -1929,6 +1908,9 @@
      "on": "self",
      "move": "D3+3"
     }
+   ],
+   "if": [
+    "wasFighting"
    ]
   }
  },
@@ -2324,7 +2306,7 @@
    "range": 8,
    "limit": "phase",
    "if": [
-    "unengaged"
+    "!engaged"
    ],
    "do": [
     {
@@ -2696,7 +2678,7 @@
    "when": "opponentTurnEnd",
    "limit": "battle",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Webway Pathstone: into Strategic Reserves",
    "botUse": "never",

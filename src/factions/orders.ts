@@ -137,9 +137,6 @@ export function canOfficerTarget(officer: UnitState, target: UnitState, s?: Game
 
 const hasKwAny = (u: UnitState, ks: string[]) => ks.some((k) => u.keywords.includes(k));
 
-/** Squadron Command: SQUADRON units (not ARTILLERY, no model with 13+ Wounds) are ARMOURED SKIRMISHER units. */
-export const armouredSkirmisher = (u: UnitState) => u.keywords.includes('SQUADRON') && !u.keywords.includes('ARTILLERY') && u.models.every((m) => m.profile.W < 13);
-
 export function currentOrders(u: UnitState): string[] {
   return (u.timed ?? []).filter((t) => t.label.startsWith('Order: ')).map((t) => t.label.slice(7));
 }
@@ -157,7 +154,7 @@ export function issueOrder(s: GameState, officerId: string, targetId: string, or
   if (ordersRemaining(s, officer) <= 0) return `${officer.name} has no orders remaining this turn`;
   if (!officerAllowedOrders(officer, s).includes(order)) return `${officer.name} cannot issue ${order}`;
   if (!canOfficerTarget(officer, target, s)) return `${target.name} is not an eligible target for ${officer.name}`;
-  if (order === 'On My Signal' && !armouredSkirmisher(target)) return 'On My Signal: only ARMOURED SKIRMISHER units';
+  if (order === 'On My Signal' && !target.keywords.includes('ARMOURED SKIRMISHER')) return 'On My Signal: only ARMOURED SKIRMISHER units';
 
   // Unless Creed's Lord Castellan allows 2 orders to a Regiment unit, clear existing orders
   const creedAllowance = officer.name.includes('Creed') && target.keywords.includes('REGIMENT') && currentOrders(target).length === 1;
@@ -259,7 +256,7 @@ function pickOrder(officer: UnitState, target: UnitState, s: GameState): OrderNa
   }
 
   // 5. Armoured skirmishers waiting for enemy advance
-  if (allowed.includes('On My Signal') && armouredSkirmisher(target) && !enemyNearby) {
+  if (allowed.includes('On My Signal') && target.keywords.includes('ARMOURED SKIRMISHER') && !enemyNearby) {
     return 'On My Signal';
   }
 

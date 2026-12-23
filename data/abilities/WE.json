@@ -73,7 +73,7 @@
    "when": "chargeEnd",
    "auto": true,
    "if": [
-    "notEngaged",
+    "!engaged",
     "leaderAttached"
    ],
    "ldTest": true,
@@ -539,7 +539,8 @@
       "n": 6
      }
     }
-   ]
+   ],
+   "ask": true
   }
  },
  "Loping Speed": {
@@ -547,7 +548,7 @@
    "when": "enemyMovedNear",
    "range": 8,
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "do": [
     {
@@ -717,7 +718,7 @@
    "when": "opponentTurnEnd",
    "limit": "turn",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Into Strategic Reserves",
    "botUse": "never",

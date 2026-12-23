@@ -33,7 +33,7 @@ export function WeaponChips({ p, save, children }: { p: Pool; save: number | nul
   const e = effectiveStats(pr, [p], p.weapon);
   return (
     <div className="wpn-chips">
-      <Chip label="Hit" value={p.autoHit ? 'auto' : p.hitOn6Only ? '6' : `${p.skill}+`} was={e.skill && pr.skill !== null ? `${pr.skill}+` : undefined} better={e.skill !== undefined && pr.skill !== null && p.skill! < pr.skill} />
+      <Chip label="Hit" value={p.autoHit ? 'auto' : p.hitOnly ? `${p.hitOnly}${p.hitOnly < 6 ? '+' : ''}` : `${p.skill}+`} was={e.skill && pr.skill !== null ? `${pr.skill}+` : undefined} better={e.skill !== undefined && pr.skill !== null && p.skill! < pr.skill} />
       <Chip label="Wound" value={`${p.woundNeed}+`} />
       {e.S !== undefined && <Chip label="Strength" value={e.S} was={String(pr.S)} better={Number(e.S) > Number(pr.S)} />}
       {e.AP !== undefined && <Chip label="AP" value={e.AP} was={String(pr.AP)} better={Number(e.AP) < pr.AP} />}

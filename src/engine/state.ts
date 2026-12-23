@@ -1,11 +1,13 @@
 import { RULES } from './config';
 import { d6 } from './dice';
 import { baseDist, bodyTouchesPoly } from './geometry';
-import type { FxEvent, GameState, LogEntry, ModelState, PlayerId, SkillStyle, UnitState } from './types';
+import type { FxEvent, GameState, LogEntry, ModelState, PlayerId, ReactCtx, SkillStyle, StepAnswer, StratAsk, UnitState } from './types';
 
 export const unitById = (s: GameState, id: string) => s.units.find((u) => u.id === id)!;
 export const alive = (u: UnitState) => u.models.filter((m) => !m.dead);
 export const onBoard = (u: UnitState) => u.status === 'board' && alive(u).length > 0;
+/** The models of the unit, or of a destroyed one those that still stood when the last blow came. */
+export const lastStood = (u: UnitState) => (alive(u).length ? alive(u) : u.models.filter((m) => u.lastStand?.includes(m.id)));
 export const boardUnits = (s: GameState, owner?: PlayerId) => s.units.filter((u) => onBoard(u) && (owner === undefined || u.owner === owner));
 export const other = (p: PlayerId): PlayerId => (p === 0 ? 1 : 0);
 export const hasKw = (u: UnitState, kw: string) => u.keywords.includes(kw);
@@ -264,14 +266,32 @@ export function withinTerrain(s: GameState, m: ModelState, categories: string[] 
 
 // ---------- stratagem reactions ----------
 /** Moments a stratagem can react to (stratagems.ts registers the handler; the engine only reports the moment). */
-export type ReactOn = 'enemyMoved' | 'enemyArrived' | 'enemyShot' | 'enemyChargeDeclared' | 'enemyChargePhaseEnd' | 'fightPhaseEnd' | 'shootingPhaseEnd' | 'chargeMoveEnd' | 'ownAttacked'
-  | 'ownDestroyed' | 'modelDestroyed' | 'oathDestroyed' | 'deadlyDemise' | 'enemyDeadlyDemise' | 'deadlyDemiseSix' | 'enemyChargeMoveEnd' | 'enemyChargePhaseStart' | 'enemyCommandStart' | 'enemyFallBack' | 'commandStart' | 'fightStart' | 'ownKilled' | 'anyPhaseEnd' | 'actionStart' | 'enemyWarlordDestroyed' | 'enemyShockFailed' | 'targeted' | 'surgeStart';
-export interface ReactCtx { unitId?: string; modelId?: string; killerId?: string; six?: boolean; victimId?: string }
+export type ReactOn = 'enemyCommandStart' | 'enemyMovementStart' | 'enemyFallBack' | 'enemyMoved' | 'enemyArrived' | 'enemyMovementEnd' | 'enemyShootingStart' | 'targeted' | 'enemyShot'
+  | 'enemyChargePhaseStart' | 'enemyChargeDeclared' | 'enemyChargeMoveEnd' | 'enemyChargePhaseEnd' | 'enemyFightStart' | 'enemyFought' | 'enemyShockFailed' | 'enemyDeadlyDemise' | 'enemyWarlordDestroyed' | 'oathDestroyed'
+  | 'actionStart' | 'surgeStart' | 'chargeMoveEnd' | 'ownMortal' | 'ownAttacked' | 'ownKilled' | 'shootingPhaseEnd' | 'fightPhaseEnd' | 'anyPhaseEnd' | 'ownDestroyed' | 'modelDestroyed' | 'deadlyDemise' | 'deadlyDemiseSix';
 type ReactHook = (s: GameState, p: PlayerId, on: ReactOn, ctx: ReactCtx) => boolean;
 let reactHook: ReactHook | null = null;
 export const setReactHook = (fn: ReactHook) => { reactHook = fn; };
 /** Tell the reaction system a moment has come for player p. True when p used a stratagem / a prompt was opened. */
 export const emitReact = (s: GameState, p: PlayerId, on: ReactOn, ctx: ReactCtx = {}) => (reactHook ? reactHook(s, p, on, ctx) : false);
+
+/** A question from the middle of a step, where the game cannot stop and wait (a model explodes, mortal wounds land). */
+export class MidStep extends Error { constructor(readonly ask: StratAsk) { super(ask.label); } }
+export const midKey = (on: string, ctx: ReactCtx) => [on, ctx.unitId, ctx.modelId].join(':');
+/** Run a step on a copy of the game, for a player who can be asked. When a question comes up the copy is thrown away: put it to the
+ *  player, then run the same step again with the answer added to `given`. The dice are seeded, so it comes to the same point. */
+export function runStep<T>(prev: GameState, fn: (s: GameState) => T, given: StepAnswer[] = []): { next: GameState; out: T } | { ask: StratAsk; given: StepAnswer[] } {
+  const next = structuredClone(prev);
+  next.answers = [...given];
+  try {
+    const out = fn(next);
+    delete next.answers;
+    return { next, out };
+  } catch (e) {
+    if (!(e instanceof MidStep)) throw e;
+    return { ask: e.ask, given: given.slice(0, given.length - (next.answers?.length ?? 0)) };
+  }
+}
 
 
 /** The game makes this player's choices: a bot, or a person who left the rules to the app (not one who decides). */

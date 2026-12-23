@@ -660,7 +660,7 @@
    "range": 8,
    "limit": "turn",
    "if": [
-    "unengaged",
+    "!engaged",
     "!marked:Lord of the Death Guard"
    ],
    "do": [
@@ -1288,20 +1288,21 @@
  "Warprot Talisman": {
   "act": {
    "when": "opponentTurnEnd",
-   "auto": true,
    "limit": "battle",
    "if": [
-    "notEngaged",
-    "belowHalfW"
+    "!engaged"
    ],
+   "botIf": [
+    "belowHalf"
+   ],
+   "label": "Into Strategic Reserves",
    "do": [
     {
      "on": "self",
      "reserves": true
     }
    ]
-  },
-  "note": "Used when the unit is Below Half-strength and unengaged"
+  }
  },
  "Helm of the Fly King": {
   "effects": [

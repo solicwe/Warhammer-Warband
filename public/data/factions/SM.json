@@ -25,12 +25,12 @@
       "text": "SHOCK DISEMBARK MOVE. Set-up distance: 3\". Eligible if: As stated in the rule allowing this move type, if all of the following apply to your unit: embarked within a TRANSPORT model that is on the battlefield; did not embark within that TRANSPORT this phase. Effect: Your unit is set up as described in Set Up (Core Rules, 03.02). While moving: Set up each model in your unit wholly within the set-up distance of that TRANSPORT. After moving: Your unit is not eligible to declare a charge until the end of the turn.\n\nASSAULT DISEMBARK MOVE. Set-up distance: 3\". Eligible if: As stated in the rule allowing this move type, if all of the following apply to your unit: embarked within a TRANSPORT model that is on the battlefield; did not embark within that TRANSPORT this phase; that TRANSPORT has not made an advance/fall-back move this phase. Effect: Your unit is set up as described in Set Up (Core Rules, 03.02). While moving: Set up each model in your unit wholly within the set-up distance of that TRANSPORT."
     },
     {
-      "name": "The Deathwing",
-      "text": "If your Chapter is Dark Angels, the following ADEPTUS ASTARTES units gain the DEATHWING keyword:\n• TERMINATOR units (excluding DEATHWATCH TERMINATOR SQUAD)\n• BLADEGUARD ANCIENT, BLADEGUARD VETERAN SQUAD, STERNGUARD VETERAN SQUAD, and VANGUARD VETERAN SQUAD WITH JUMP PACKS units\n• LAND RAIDER, LAND RAIDER CRUSADER, LAND RAIDER REDEEMER, REPULSOR, and REPULSOR EXECUTIONER units\n• DREADNOUGHT units"
-    },
-    {
       "name": "The Ravenwing",
       "text": "If your Chapter is Dark Angels, the following ADEPTUS ASTARTES units gain the RAVENWING keyword:\n• MOUNTED units\n• VEHICLE units with the FLY keyword"
+    },
+    {
+      "name": "The Deathwing",
+      "text": "If your Chapter is Dark Angels, the following ADEPTUS ASTARTES units gain the DEATHWING keyword:\n• TERMINATOR units (excluding DEATHWATCH TERMINATOR SQUAD)\n• BLADEGUARD ANCIENT, BLADEGUARD VETERAN SQUAD, STERNGUARD VETERAN SQUAD, and VANGUARD VETERAN SQUAD WITH JUMP PACKS units\n• LAND RAIDER, LAND RAIDER CRUSADER, LAND RAIDER REDEEMER, REPULSOR, and REPULSOR EXECUTIONER units\n• DREADNOUGHT units"
     }
   ],
   "detachments": [
@@ -1474,13 +1474,13 @@
           "text": "WHEN: Your Shooting phase, when a friendly ADEPTUS ASTARTES INFANTRY unit has shot.\nTARGET: That ADEPTUS ASTARTES INFANTRY unit.\nEFFECT: Those attacks do not prevent your unit from being hidden."
         },
         {
-          "id": "Shadowmark Talon-raptorialvigiliance",
-          "name": "RAPTORIAL VIGILIANCE",
+          "id": "Shadowmark Talon-raptorialvigilance",
+          "name": "RAPTORIAL VIGILANCE",
           "cp": 1,
           "type": "Shadowmark Talon – Battle Tactic Stratagem",
           "turn": "Opponent’s turn",
           "phase": "Movement phase",
-          "text": "WHEN: Your opponent's Movement phase, when they end a move within 8\" of an unengaged marines unit, Your unit can make a normal move of up to D6\" or 6\" if you're a PHOBOS/SCOUT SQUAD unit.\nTARGET: One unit from your army.\nEFFECT: "
+          "text": "WHEN: Your opponent's Movement phase, when an enemy unit ends a move within 8\" of a friendly unengaged ADEPTUS ASTARTES INFANTRY unit.\nTARGET: That ADEPTUS ASTARTES INFANTRY unit.\nEFFECT: Your unit can make a normal move of up to D6\", or up to 6\" if it is a PHOBOS/SCOUT SQUAD unit."
         }
       ],
       "unique": "PHOBOS"
@@ -26071,7 +26071,12 @@
         "pts": 20,
         "from": 2
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/space-marines/Ravenwing-Command-Squad"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/space-marines/Ravenwing-Command-Squad",
+      "only": {
+        "CHARACTER": [
+          "Ravenwing Champion"
+        ]
+      }
     },
     {
       "id": "000000238",
@@ -29561,7 +29566,15 @@
         "pts": 10,
         "from": 3
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/space-marines/Wolf-Guard-Headtakers"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/space-marines/Wolf-Guard-Headtakers",
+      "only": {
+        "INFANTRY": [
+          "Wolf Guard Headtaker"
+        ],
+        "TACTICUS": [
+          "Wolf Guard Headtaker"
+        ]
+      }
     },
     {
       "id": "000000318",
@@ -31378,7 +31391,18 @@
         }
       ],
       "wargearOptions": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/space-marines/Chaplain-Grimaldus"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/space-marines/Chaplain-Grimaldus",
+      "only": {
+        "CHARACTER": [
+          "Chaplain Grimaldus"
+        ],
+        "EPIC HERO": [
+          "Chaplain Grimaldus"
+        ],
+        "CHAPLAIN": [
+          "Chaplain Grimaldus"
+        ]
+      }
     },
     {
       "id": "000004136",

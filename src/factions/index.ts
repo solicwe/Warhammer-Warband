@@ -14,13 +14,13 @@ import { emit, addActionHandler, addChoiceHooks, addCondition, addDieRescue, add
 import { heal, runActions, setBackUp, shockTest } from '../rules-engine/activations';
 import { applyMortalWounds, killModel, onAttackFinished, onAttackStart, onMortalWounds } from '../engine/attack';
 import { rollExpr, rollN } from '../engine/dice';
-import { addTimed, cond, effectsFor, unitFlags } from '../rules-engine/effects';
+import { addTimed, cond, effectsFor, lastEnemyAct, unitFlags } from '../rules-engine/effects';
 import { gainCp, alive, boardUnits, emitReact, onBoard, engagedEnemies, log, other, phaseKey, tableH, tableW, unitById, unitDistance } from '../engine/state';
 import { unitVisibleTo } from '../engine/visibility';
 import { setUpAway, setUpNear, shootNow } from '../engine/game';
 import { unitInRange, zonePoly } from '../engine/missions';
-import { pointInPoly } from '../engine/geometry';
-import type { GameState, UnitState } from '../engine/types';
+import { baseDist, clamp, pointInPoly } from '../engine/geometry';
+import type { GameState, PlayerId, UnitState } from '../engine/types';
 import { conquerorStart, ftggMods, ftggTargetChosen, guidedVs, isTauArmy, nearConqueror, observerFor, spotOf } from './tau';
 import { activeIds, blessingEffects, blessingsRoll, blessingsRoundStart, butchersFightStart } from './blessings';
 import './crTests';
@@ -39,8 +39,7 @@ import { activateReanimation, necCommandEnd, repairBarge, resurrect } from './ne
 import { inHallowedGround, whollyHallowed } from './greyKnights';
 import { circleInFlow, inFlow, isThousandSonsArmy } from './flow';
 import { RULES } from '../engine/config';
-import { clamp } from '../engine/geometry';
-import { harpoonHit, inSynapse, nearTunnel, parasiteDone, parasiteKill, seedSpores, tunnelArrived, tunnelDeepStrike, tunnelEnemyMoved, tunnelNetwork, tyranidsCommandStart, tyranidsShockResult, unleashShadowInTheWarp } from './tyranids';
+import { floatingDeath, harpoonHit, inSynapse, nearTunnel, parasiteDone, parasiteKill, seedSpores, tunnelArrived, tunnelDeepStrike, tunnelEnemyMoved, tunnelNetwork, tyranidsCommandStart, tyranidsShockResult, unleashShadowInTheWarp } from './tyranids';
 
 const unitOf = (s: GameState, id?: string) => (id ? s.units.find((x) => x.id === id) : undefined);
 
@@ -432,17 +431,6 @@ onAttackFinished((s, at, info) => {
   }
 });
 
-// THIEVES OF PAIN: another friendly unit within 9" takes the wounds instead
-addActionHandler((s, a, x) => {
-  if (!a.redirectTo) return;
-  const ks = a.redirectTo.split('|');
-  const t = boardUnits(s, x.on.owner).filter((f) => f.id !== x.on.id && ks.every((k) => f.keywords.includes(k)) && unitDistance(f, x.on) <= 9 + 1e-6)
-    .sort((p, q) => alive(q).reduce((n, m) => n + m.wounds, 0) / Math.max(1, q.pts) - alive(p).reduce((n, m) => n + m.wounds, 0) / Math.max(1, p.pts))[0];
-  if (!t) return;
-  addTimed(s, x.on, { e: { redirectWounds: t.id }, label: x.label, until: 'phase', by: x.on.owner });
-  log(s, `${x.label}: ${t.name} takes the wounds ${x.on.name} would lose this phase`, 'info', x.on.owner);
-});
-
 // FAITH AND FURY, DIVINE GUIDANCE, RIGHTEOUS BLOWS, RITES OF FIRE: after an attack that destroyed enemy models
 on('attackDone', (s, { A, T }) => {
   if ((T.used ?? {}).lostModel !== `${s.turn}:${s.phase}` || (A.used ?? {}).killedModel !== phaseKey(s)) return;
@@ -689,12 +677,12 @@ addCondition('targetNearTrap', (_c, x) => {
   return !!x.T && os.some((o) => unitInRange(x.s, x.T!, o));
 });
 
-// unravelling (Pantheon of Woe): the last enemy unit to act is within a NECRONS MONSTER's Distortion Fields (6", 9" when paid for)
-addCondition('lastUnravelling', (_c, x) => {
-  const L = x.s.lastAct && x.s.lastAct.owner !== x.A.owner ? x.s.units.find((u) => u.id === x.s.lastAct!.unitId) : undefined;
-  return !!L && boardUnits(x.s, x.A.owner).some((n) => n.keywords.includes('MONSTER') && n.factionKeywords.includes('NECRONS')
-    && unitDistance(n, L) <= ((n.timed ?? []).some((t) => t.mark === 'distortion9') ? 9 : 6) + 1e-6);
-});
+// unravelling (Pantheon of Woe): an enemy unit within a NECRONS MONSTER's Distortion Fields (6", 9" when paid for).
+// The last one to act, or the target itself (a unit just destroyed: where its models stood)
+const unravelling = (s: GameState, p: PlayerId, e: UnitState) => boardUnits(s, p).some((n) => n.keywords.includes('MONSTER') && n.factionKeywords.includes('NECRONS')
+  && e.models.some((m) => (!m.dead || !alive(e).length) && alive(n).some((o) => baseDist(m, o) <= ((n.timed ?? []).some((t) => t.mark === 'distortion9') ? 9 : 6) + 1e-6)));
+addCondition('lastUnravelling', (_c, x) => { const L = lastEnemyAct(x.s, x.A.owner)?.u; return !!L && unravelling(x.s, x.A.owner, L); });
+addCondition('targetUnravelling', (_c, x) => !!x.T && unravelling(x.s, x.A.owner, x.T));
 
 // Integrated Tactics (Brood Brother Auxilia): the ASTRA MILITARUM unit can then only shoot at the enemy unit caught in overlapping fire
 addModifier('targetBlock', (s, A, T, kind) => {
@@ -731,6 +719,7 @@ addActionHandler((s, a, x) => {
 // Subterranean Assault: Tunnel Markers
 on('arrived', (s, { u }) => tunnelArrived(s, u));
 on('unitMoved', (s, { u }) => tunnelEnemyMoved(s, u));
+on('moveEnded', (s, { u }) => floatingDeath(s, u));
 addModifier('deepStrikeDistance', (s, u, at) => tunnelDeepStrike(s, u, at));
 addCondition('tunnels:2', (_c, { s, A }) => (s.players[A.owner].tunnels ?? []).length >= 2);
 addCondition(/^nearTunnel:/, (c, { s, A }) => nearTunnel(s, A, Number(c.split(':')[1])) >= 0);

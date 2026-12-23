@@ -1,9 +1,12 @@
 import { KEYS, readText } from '../../services/storage';
 import { type ShootMode } from '../../engine/attack';
+import { askedActs, type ManualAct, type Trigger } from '../../rules-engine/activations';
 import { type Effect } from '../../rules-engine/effects';
 import { type Intent } from '../../ai/botLook';
+import { isBot } from '../../ai/botStrats';
 import { RITUALS } from '../../factions/rituals';
-import { alive } from '../../engine/state';
+import { autoPileMove, consolidateEligible, consolidateMode, endConsolidateStep, endPileInStep, pileInEligible } from '../../engine/game';
+import { alive, boardUnits } from '../../engine/state';
 import type { BuffKind, GameState, PlayerId, Pt, UnitState } from '../../engine/types';
 import { type Paths } from '../Board';
 
@@ -32,6 +35,46 @@ export type Mode =
   | { k: 'fight'; unitId: string; target: string | null; weapon?: string; epic: boolean; profile?: Record<string, number>; split?: boolean; chosen?: boolean }
   | { k: 'explosives'; unitId: string; target: string | null }
   | { k: 'deathstrike-target'; unitId: string };
+
+/** The abilities each panel lists, by the moment they are for. The others are asked about at their moment (`ACTS_AT`) or happen by themselves. */
+export const PRESSED: Record<'command' | 'movement' | 'shooting' | 'firing' | 'charge' | 'fightStart' | 'striking', Trigger[]> = {
+  command: ['command', 'anyCommand', 'battleStart', 'opponentTurnEnd', 'anyPhase'],
+  movement: ['movement', 'endOfNormalMove', 'anyPhase'],
+  shooting: ['shooting', 'afterShootingButton', 'anyPhase'],
+  firing: ['selectedToShoot', 'shooting', 'anyPhase'],
+  charge: ['charge', 'anyPhase'],
+  fightStart: ['fightStartButton', 'anyPhase'],
+  striking: ['selectedToFight'],
+};
+
+/** The step before the fights (pile in) or after them (consolidate): which units can still move, and whether it goes on by itself (the bot's
+ *  side, or nobody left to move and no ability of the start of the phase to press). */
+export function pileNow(s: GameState) {
+  const step = s.phase === 'fight' ? s.fight?.step : undefined;
+  if (step !== 'pileIn' && step !== 'consolidate') return null;
+  const kind = step, p = s.fight!.stepPlayer, bot = isBot(s, p), end = kind === 'pileIn' ? endPileInStep : endConsolidateStep;
+  const left = (st: GameState) => boardUnits(st, p).filter((u) => !st.fight!.movedThisStep.includes(u.id)
+    && (kind === 'pileIn' ? pileInEligible(st, u) : consolidateEligible(st, u) && !!consolidateMode(st, u).mode));
+  const all = (st: GameState) => { for (const u of left(st)) autoPileMove(st, u, kind); end(st); };
+  const ready = left(s), first = kind === 'pileIn' && !bot ? askedActs(s, p, 'enemyFightStart').map((m) => m.def) : [];
+  return { kind, ready, first, all, end, byItself: bot ? all : !ready.length && !(p === s.active && first.length) ? end : null };
+}
+
+export const abilitiesLeft = (n: number) => n > 0 && `${n} ${n === 1 ? 'ability' : 'abilities'} left`;
+
+/** An ability's name without its "(Once per battle, per unit)". */
+export const shortName = (n: string) => n.replace(/\s*\((?:once|psychic|psyker|first|aura)[^)]*\)\s*$/i, '');
+/** A list of abilities as the rows show it: the options of one ability together. A detachment rule with one button goes by the name on the
+ *  button ("Seductive Gambit: ..."), not by the detachment's. */
+export function actGroups(list: ManualAct[]) {
+  const groups = new Map<string, ManualAct[]>();
+  for (const m of list) { const k = `${m.def.holder.id}|${m.def.name}`; groups.set(k, [...(groups.get(k) ?? []), m]); }
+  return [...groups].map(([key, opts]) => {
+    const { name, key: id } = opts[0].def, [first, rest] = opts[0].label.split(': ');
+    return { key, opts, title: opts.length === 1 && /#d\d+$/.test(id) && rest && !first.includes(name) ? first : shortName(name) };
+  });
+}
+export const actNames = (list: ManualAct[]) => [...new Set(actGroups(list).map((g) => g.title))];
 
 export const phaseName = (phase: string) => phase[0].toUpperCase() + phase.slice(1);
 

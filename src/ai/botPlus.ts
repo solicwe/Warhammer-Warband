@@ -1,7 +1,7 @@
 // The bot's use of the rules that are a decision rather than a straight buff: which unit gets which combat doctrine,
 // command-phase stratagems (+OC, securing objectives, buffs that last the turn), moves offered by reactions and after
 // shooting, and pulling a threatened unit back into Strategic Reserves.
-import { manualActs, useActByKey } from '../rules-engine/activations';
+import { manualActs, offerDone, useActByKey } from '../rules-engine/activations';
 import { bestArrival, ctxFor, bestMove, planMove, scoreSpot } from './botMove';
 import { cpWorth, surplus, tryRule } from './botStrats';
 import { dist } from '../engine/geometry';
@@ -170,8 +170,7 @@ export function botAfterShootMove(s: GameState, u: UnitState) {
     if (moveGain(s, u, mv.move!.startsWith('D') ? max / 2 + 0.5 : max) <= unitValue(u) * 0.03) continue;
     if (useActByKey(s, u.id, m.def.key)) continue;
     if (!botExtraMove(s, u)) u.extraMove = undefined;
-    if (s.window?.kind === 'abilityMove') s.window.offers = s.window.offers.filter((o) => o.unitId !== u.id);
-    if (s.window?.kind === 'abilityMove' && !s.window.offers.length) s.window = null;
+    offerDone(s, u.id);
     return;
   }
   // it stays put: "those attacks do not prevent it from being hidden" (Shadow Masters …) costs nothing

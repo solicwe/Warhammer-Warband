@@ -31,7 +31,7 @@
    "when": "commandStart",
    "auto": true,
    "if": [
-    "belowStartingW"
+    "belowStarting"
    ],
    "do": [
     {
@@ -335,7 +335,7 @@
         "attack": "ranged",
         "attacks": 2,
         "if": [
-         "modelKw:KASTELAN ROBOT"
+         "modelKw:KASTELAN ROBOTS"
         ]
        }
       ],
@@ -359,7 +359,7 @@
         "attack": "melee",
         "attacks": 2,
         "if": [
-         "modelKw:KASTELAN ROBOT"
+         "modelKw:KASTELAN ROBOTS"
         ]
        }
       ],
@@ -566,7 +566,6 @@
    "when": "anyPhase",
    "limit": "battle",
    "label": "Defend the Divine Work: 4+ invulnerable save this phase",
-   "botUse": "damaged",
    "do": [
     {
      "on": "self",
@@ -655,7 +654,7 @@
     "range": 8,
     "limit": "phase",
     "if": [
-     "unengaged",
+     "!engaged",
      "!near:6:ADEPTUS MECHANICUS+BATTLELINE"
     ],
     "do": [
@@ -670,7 +669,7 @@
     "range": 8,
     "limit": "phase",
     "if": [
-     "unengaged",
+     "!engaged",
      "near:6:ADEPTUS MECHANICUS+BATTLELINE"
     ],
     "do": [
@@ -708,7 +707,7 @@
    {
     "when": "afterShootingButton",
     "if": [
-     "notEngaged"
+     "!engaged"
     ],
     "label": "Ride the Thermals: Normal move of up to 6\" (no charge)",
     "botUse": "never",
@@ -723,7 +722,7 @@
    {
     "when": "afterShootingButton",
     "if": [
-     "notEngaged",
+     "!engaged",
      "near:6:ADEPTUS MECHANICUS+BATTLELINE"
     ],
     "label": "Ride the Thermals: Normal move of up to 12\" ending wholly within 6\" of a BATTLELINE unit (no charge)",
@@ -1232,7 +1231,7 @@
   "act": {
    "when": "afterShootingButton",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Battle-sphere Uplink: Normal move of up to 6\" (no charge)",
    "botUse": "never",

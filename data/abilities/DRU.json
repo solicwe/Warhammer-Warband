@@ -50,21 +50,6 @@
    }
   ]
  },
- "Overlord": {
-  "effects": [
-   {
-    "scope": "led",
-    "reroll": "wounds1"
-   },
-   {
-    "scope": "led",
-    "if": [
-     "belowStarting"
-    ],
-    "reroll": "wounds"
-   }
-  ]
- },
  "Shadowfield": {
   "code": true,
   "status": "auto",
@@ -543,23 +528,6 @@
    }
   ]
  },
- "Tormentors": {
-  "act": {
-   "when": "fightStart",
-   "auto": true,
-   "limit": "phase",
-   "target": {
-    "side": "enemy",
-    "engaged": true,
-    "each": true
-   },
-   "do": [
-    {
-     "shock": 0
-    }
-   ]
-  }
- },
  "Incubi Shrine Token": {
   "freeDie": {
    "kind": "setSix",
@@ -799,13 +767,6 @@
   ],
   "note": "Every embarked model counts (the card: WRACKS models)"
  },
- "Aethersails": {
-  "effects": [
-   {
-    "advanceFixed": 6
-   }
-  ]
- },
  "Rapid Deployment (Pain)": {
   "act": {
    "when": "movement",
@@ -845,19 +806,16 @@
      "INFANTRY",
      "!FLY"
     ],
-    "notSelf": true
+    "notSelf": true,
+    "embarks": 6
    },
    "do": [
     {
      "on": "target",
-     "if": [
-      "!engaged"
-     ],
      "embarkNear": 6
     }
    ]
-  },
-  "note": "The unit must have 6 or fewer models"
+  }
  },
  "Matchless Swiftness (Pain)": {
   "act": {
@@ -907,6 +865,10 @@
       ]
      }
     }
+   ],
+   "moves": [
+    "normal",
+    "advance"
    ]
   }
  },
@@ -914,18 +876,6 @@
   "code": true,
   "status": "auto",
   "note": "Eviscerating Fly-by re-rolls its failed dice (all of the unit's dice, not only the bearer's)"
- },
- "Grav-talon": {
-  "gear": true,
-  "effects": [
-   {
-    "scope": "model",
-    "attack": "melee",
-    "abilities": [
-     "lance"
-    ]
-   }
-  ]
  },
  "Battlefield Butchery (Pain)": {
   "act": {
@@ -959,7 +909,7 @@
    "range": 8,
    "limit": "phase",
    "if": [
-    "unengaged"
+    "!engaged"
    ],
    "do": [
     {
@@ -1074,9 +1024,7 @@
     "side": "enemy",
     "range": 24,
     "visible": true,
-    "units": [
-     "!LONE OPERATIVE"
-    ]
+    "notLoneOperative": true
    },
    "roll": "D6",
    "table": [
@@ -1122,7 +1070,7 @@
   "act": {
    "when": "afterShootingButton",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Normal move of up to 6\" (no charge this turn)",
    "botUse": "never",
@@ -1889,8 +1837,7 @@
    {
     "scope": "led",
     "pileIn": 6,
-    "consolidate": 6,
-    "freeConsolidate": true
+    "consolidate": 6
    }
   ]
  },
@@ -1918,19 +1865,16 @@
      "HARLEQUINS",
      "INFANTRY"
     ],
-    "notSelf": true
+    "notSelf": true,
+    "embarks": 6
    },
    "do": [
     {
      "on": "target",
-     "if": [
-      "!engaged"
-     ],
      "embarkNear": 6
     }
    ]
-  },
-  "note": "The unit must have 6 or fewer models (check when choosing)"
+  }
  },
  "Acrobatic Grace": {
   "effects": [
@@ -2158,6 +2102,9 @@
      "on": "self",
      "move": "D3+3"
     }
+   ],
+   "if": [
+    "wasFighting"
    ]
   }
  },

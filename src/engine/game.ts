@@ -1,8 +1,8 @@
 // Battle flow: setup, deployment, the five phases, objectives and mission scoring.
-import { arrivalDenied, battleShockMod, deepStrikeDistance, deepStrikeKeep, deepStrikeZoneOk, emit, moveBlock, rescueDie, shockDice, targetBlock } from './events';
+import { addCondition, arrivalDenied, battleShockMod, deepStrikeDistance, deepStrikeKeep, deepStrikeZoneOk, emit, moveBlock, rescueDie, shockDice, targetBlock } from './events';
 import '../factions/index';
 import { buildUnits, forChapter, safeUpper, transportFit } from './army';
-import { applyMortalWounds, buildShootPools, finishAttack, fightRemaining, hazardWounds, hazardTest, killModel, onAttackFinished, onTransportDestroyed, resolveAll, startAttack } from './attack';
+import { applyMortalWounds, buildShootPools, endUnitShooting, finishAttack, fightRemaining, hazardWounds, hazardTest, killModel, onAttackFinished, onTransportDestroyed, resolveAll, startAttack } from './attack';
 import { deploymentById, dispositionById, dispositionId, LAYOUTS, layoutById, layoutsFor, TEST_RANGE_ID, MISSIONS, primaryById, primaryFor, RULES, secondaryById, type DispositionId } from './config';
 import { assignedObjective, modelTouchesObjective, mulberryPick, objectivePolys, objectiveTable, type ObjectiveTable, onMoveEnd, onTurnEnd, onTurnStart, scorePrimary, startOfBattle, unitTouchedObjectives } from './missions';
 import { bankSecondary, drawUpTo, scoreSecondaries } from './secondaries';
@@ -18,7 +18,7 @@ import { isMelee } from './weapons';
 import { endSpotBlocked, isMV, pathBlocked, pathLength, settleMove } from './pathing';
 import { detOnCommandStart } from '../rules-engine/detachments';
 import { abilityRule, activeRules, addTimed, applyStaticEffects, canDo, cond, effectsFor, expireTimed, isRiled, modelOc, rollMods, unitFlags } from '../rules-engine/effects';
-import { arrivalShock, fire, fireAll, fireFor, initAbilityChoices, initSagas, ldTest, offerDone, offerOpponentMovementEnd, offerReactions, resolveRevivals, sagaBoasts, setEmbarkNear, setZoneCheck, shockTest } from '../rules-engine/activations';
+import { arrivalShock, fire, fireAll, fireFor, initAbilityChoices, initSagas, ldTest, offerDone, offerOpponentMovementEnd, offerReactions, resolveRevivals, sagaBoasts, setEmbarkNear, setGoOn, setZoneCheck, shockTest } from '../rules-engine/activations';
 
 
 
@@ -920,12 +920,16 @@ export function maxMoveDistance(s: GameState, u: UnitState, kind: MoveKind, m: M
   return Math.max(0, max);
 }
 
+/** Can take to the skies: it has FLY and is not grounded (Traktor Kannon). */
+export const canFly = (s: GameState, u: UnitState) => hasKw(u, 'FLY') && !unitFlags(s, u).grounded;
+
 export function validateMove(s: GameState, u: UnitState, kind: MoveKind, paths: Map<string, Pt[]>, opt: MoveOptions = {}): MoveCheck {
   const errors: string[] = [];
   const bad = new Set<string>();
   const pos = new Map<string, Pt>();
   for (const [id, path] of paths) pos.set(id, path[path.length - 1]);
   const enemyModels = boardUnits(s, other(u.owner)).filter((e) => !hasKw(e, 'AIRCRAFT')).flatMap(alive);
+  if (opt.fly && !canFly(s, u)) errors.push(`${u.name} cannot take to the skies`);
 
   for (const m of alive(u)) {
     const path = paths.get(m.id);
@@ -996,7 +1000,9 @@ export function validateMove(s: GameState, u: UnitState, kind: MoveKind, paths: 
       }
     }
     if (kind === 'pileIn' && !eng.length) errors.push('After a pile-in move the unit must be engaged');
-    if (kind === 'consolidate' && !eng.length && unitFlags(s, u).consolidateEngage && alive(u).some((m) => pathLength(paths.get(m.id) ?? []) > 3 + 1e-6)) errors.push('Incessant Violence: a Consolidation of more than 3" must end engaged');
+    const must = kind === 'consolidate' && unitFlags(s, u).consolidateEnd;
+    if (must && alive(u).some((m) => pathLength(paths.get(m.id) ?? []) > 3 + 1e-6)
+      && !(must === 'engaged' ? eng.length : cond(must, { s, A: { ...u, models: u.models.map((m) => ({ ...m, ...paths.get(m.id)?.at(-1) })) }, holder: u }))) errors.push(`A Consolidation of more than 3" must end ${must === 'engaged' ? 'engaged' : 'within range of your Acquisition objective'}`);
   }
   return { ok: errors.length === 0, errors: [...new Set(errors)], bad: [...bad] };
 }
@@ -1732,8 +1738,14 @@ let phaseEndHook: ((s: GameState, phase: Phase) => void) | null = null;
 export const setPhaseEndHook = (h: (s: GameState, phase: Phase) => void) => { phaseEndHook = h; };
 
 export function endPhase(s: GameState) {
+  if (s.phase === 'shooting' && s.lastAct?.kind === 'attack' && s.lastAct.turn === s.turn && s.lastAct.phase === s.phase) {
+    endUnitShooting(s, unitById(s, s.lastAct.unitId)); // the last unit to shoot kept some weapons back
+    if (s.window?.kind === 'stratReaction') s.window.resume = 'endPhase';
+    if (s.window) return;
+  }
   // "end of any phase" stratagems (HEXWROUGHT REPRISAL): offered once, before the phase's own end
   if (s.phase !== 'deploy' && s.phase !== 'scouts' && s.phase !== 'gameover' && phaseEndReactions(s, 'anyPhaseEnd', [other(s.active), s.active])) return;
+  if (s.phase === 'movement' && (phaseEndReactions(s, 'enemyMovementEnd', [other(s.active)]) || offerOpponentMovementEnd(s))) return;
   updateControl(s);
   if (s.phase === 'movement') {
     fireFor(s, 'movementEnd', s.active);
@@ -1744,7 +1756,6 @@ export function endPhase(s: GameState) {
       if (!unitFlags(s, u).secureAtMovementEnd || !hasKw(u, 'INFANTRY')) continue;
       for (const o of s.objectives) if (o.controller === s.active && assignedObjective(s, u) === o.id && alive(u).some((m) => ptGap(m, o) <= RULES.objectiveMarkerRange + 1e-6)) o.secured = s.active;
     }
-    if (offerOpponentMovementEnd(s)) return;
   }
   emit(s, 'phaseEnd', { phase: s.phase });
   resolveRevivals(s);
@@ -1766,6 +1777,8 @@ export function endPhase(s: GameState) {
     emit(s, 'movementStart', { p: s.active });
     // Falsehood: the hidden Chaos Lord in Reserves can take a Legionary's place now
     fire(s, 'movementStart', s.units.filter((u) => u.owner === s.active && u.status === 'reserves' && u.enhancements.some((e) => e.name === 'Falsehood')));
+    s.engagedAtStart = boardUnits(s).filter((u) => isEngaged(s, u)).map((u) => u.id);
+    emitReact(s, other(s.active), 'enemyMovementStart', {});
   } else if (s.phase === 'movement') {
     for (const u of boardUnits(s, s.active)) if (!u.move) { u.move = 'stationary'; u.lastStationaryTurn = s.turn; }
     s.phase = 'shooting';
@@ -1775,6 +1788,7 @@ export function endPhase(s: GameState) {
     fireFor(s, 'oppShootingStart', other(s.active));
     openWindow(s, 'endOfMovement');
     if (!s.window) openWindow(s, 'startOfShooting');
+    emitReact(s, other(s.active), 'enemyShootingStart', {});
   } else if (s.phase === 'shooting') {
     if (phaseEndReactions(s, 'shootingPhaseEnd', [other(s.active), s.active])) return;
     fireFor(s, 'shootingEnd', 'both');
@@ -1789,6 +1803,7 @@ export function endPhase(s: GameState) {
     s.phase = 'fight';
     startFight(s);
     openWindow(s, 'endOfCharge');
+    emitReact(s, other(s.active), 'enemyFightStart', {});
   } else if (s.phase === 'fight') {
     if (phaseEndReactions(s, 'fightPhaseEnd', [other(s.active), s.active])) return;
     fireFor(s, 'fightEnd', 'both');
@@ -1815,7 +1830,7 @@ function phaseEndReactions(s: GameState, on: ReactOn, players: PlayerId[]): bool
     emitReact(s, p, on, {});
     if (s.window) {
       for (const q of players.slice(i + 1)) (s.reactQueue ??= []).push({ player: q, on, ctx: {}, turn: s.turn, phase: s.phase });
-      if (s.window.kind === 'stratReaction') s.window.resume = 'endPhase';
+      if (s.window.kind === 'stratReaction' || s.window.kind === 'abilityMove') s.window.resume = 'endPhase';
       return true;
     }
   }
@@ -1933,24 +1948,11 @@ export function detReroll(s: GameState, u: UnitState, what: 'advance' | 'charge'
   }
 }
 
-/** Blackstar Cluster Launcher: after a Normal move, one enemy unit it flew over takes 6D6, a mortal wound per 5+
- *  (always worth it, so it happens by itself, on the enemy unit worth the most). */
 /** Enemy units the unit's models passed over during this move. */
 function movedOverUnits(s: GameState, u: UnitState, paths: Map<string, Pt[]>): UnitState[] {
   const segs = alive(u).flatMap((m) => { const p = paths.get(m.id) ?? []; return p.slice(1).map((q, i) => ({ a: p[i], b: q, r: girth(m) })); });
   if (!segs.length) return [];
   return s.units.filter((e) => e.owner !== u.owner && onBoard(e) && alive(e).some((n) => segs.some((g) => segSegDist(axis(n), g) <= girth(n) + g.r)));
-}
-
-function blackstarLaunch(s: GameState, u: UnitState, paths: Map<string, Pt[]>) {
-  if (!u.abilities.some((a) => a.name === 'Blackstar Cluster Launcher')) return;
-  const over = movedOverUnits(s, u, paths);
-  const t = over.sort((a, b) => b.pts * alive(b).length / Math.max(1, b.startingStrength) - a.pts * alive(a).length / Math.max(1, a.startingStrength))[0];
-  if (!t) return;
-  const r = rollN(s, 6);
-  const n = r.filter((x) => x >= 5).length;
-  log(s, `Blackstar Cluster Launcher: ${u.name} flies over ${t.name} [${r.join(' ')}] = ${n} MW`, 'roll', u.owner);
-  if (n) applyMortalWounds(s, t, n, 'Blackstar Cluster Launcher');
 }
 
 /** A facing within 20 degrees of straight along or across the table snaps to it, so a squad driven slightly askew lines up square. */
@@ -2010,8 +2012,9 @@ export function commitMove(s: GameState, u: UnitState, kind: MoveKind, given: Ma
   let maxMoved = 0;
   const engagedBefore = kind === 'fallback' ? engagedEnemies(s, u) : [];
   // Savage Frenzy / Judgement of the Weak / Cut Off Their Escape: falling back from these units forces Desperate Escape
-  const forced = kind === 'fallback' && !alive(u).every(isMV)
-    ? engagedEnemies(s, u).filter((e) => effectsFor(s, e).some((a) => a.e.forceDesperate)) : [];
+  // (a MONSTER or VEHICLE only where the rule names it, with rolls of its own: WHERE D'YA FINK YOU'RE GOING?)
+  const big = alive(u).every(isMV), engaged = engagedBefore.map((e) => ({ e, fx: effectsFor(s, e).map((a) => a.e).filter((x) => x.forceDesperate && (!big || x.desperateBig)) })).filter((x) => x.fx.length);
+  const forced = engaged.map((x) => x.e), extraRolls = big ? Math.max(0, ...engaged.flatMap((x) => x.fx.map((f) => f.desperateBig!.n * engagedBefore.filter((e) => hasKw(e, f.desperateBig!.kw)).length))) : 0;
   for (const m of alive(u)) {
     const path = paths.get(m.id);
     const keep = m.keepRot;
@@ -2027,24 +2030,23 @@ export function commitMove(s: GameState, u: UnitState, kind: MoveKind, given: Ma
   if (['normal', 'advance', 'fallback'].includes(kind)) s.lastAct = { unitId: u.id, owner: u.owner, kind: 'move', turn: s.turn, phase: s.phase, targets: [], lost: [], halved: [] };
   const reactAfterMove = ['normal', 'advance', 'fallback'].includes(kind) && u.owner === s.active && s.phase === 'movement';
   if (kind === 'extra' && u.extraMove?.asMove) u.move = 'normal';
-  if (kind === 'extra' || kind === 'surge') { u.extraMove = undefined; offerDone(s, u.id); }
+  if (kind === 'extra' || kind === 'surge') u.extraMove = undefined;
   if (kind === 'scout') u.scoutDone = true;
   u.maxMoved = Math.max(u.maxMoved, maxMoved);
   if (kind === 'fallback' && (u.battleShocked || forced.length)) {
     // Desperate Escape: hazard roll per model, made before moving (resolved here for simplicity)
     // forced by an ability while also battle-shocked: −1 to each test; Repulsed by Weakness (Favoured Champions): −1 more
     const worse = (forced.length && u.battleShocked ? 1 : 0) + Math.max(0, ...forced.flatMap((e) => effectsFor(s, e).filter((a) => a.e.desperateMinus && (a.e.if ?? []).every((c) => cond(c, { s, A: e, T: u, holder: a.holder }))).map((a) => a.e.desperateMinus!)));
-    const { fails } = hazardTest(s, u, alive(u).length, `Desperate Escape${forced.length ? ` (forced by ${forced.map((f) => f.name).join(', ')})` : ''}`, worse);
+    const { fails } = hazardTest(s, u, alive(u).length + extraRolls, `Desperate Escape${forced.length ? ` (forced by ${forced.map((f) => f.name).join(', ')})` : ''}`, worse);
     if (fails) applyMortalWounds(s, u, fails * (alive(u).every(isMV) ? RULES.hazard.mortalWoundsMonsterVehicle : RULES.hazard.mortalWounds), 'Desperate Escape');
   }
   const moved = alive(u).filter((m) => (paths.get(m.id)?.length ?? 0) > 1 && pathLength(paths.get(m.id)!) > 0.01);
   if (moved.length) pushFx(s, { kind: 'move', unitId: u.id, owner: u.owner, moveKind: kind, paths: moved.map((m) => [m.id, paths.get(m.id)!.map((q) => ({ x: q.x, y: q.y }))]) });
   const label: Record<string, string> = { scout: 'Scout move', normal: 'Normal move', advance: 'Advance', fallback: 'Fall back', charge: 'Charge move', pileIn: 'Pile-in', consolidate: 'Consolidate', ingress: 'Ingress' };
-  if (kind === 'normal') {
-    blackstarLaunch(s, u, paths);
+  if (['normal', 'advance', 'fallback'].includes(kind)) {
     // "each time this model ends a Normal move, select one enemy unit it moved over" (Flame-wreathed, Slashing Dive)
     u.movedOver = { key: phaseKey(s), ids: movedOverUnits(s, u, paths).map((e) => e.id) };
-    if (u.movedOver.ids.length) fire(s, 'endOfNormalMove', [u]);
+    fire(s, 'endOfNormalMove', [u]);
   }
   onMoveEnd(s, u, kind);
   if (label[kind]) log(s, `${u.name}: ${label[kind]}${maxMoved ? ` (${maxMoved.toFixed(1)}")` : ''}`, 'info', u.owner);
@@ -2054,9 +2056,9 @@ export function commitMove(s: GameState, u: UnitState, kind: MoveKind, given: Ma
     if (fails) applyMortalWounds(s, u, fails * (alive(u).every(isMV) ? RULES.hazard.mortalWoundsMonsterVehicle : RULES.hazard.mortalWounds), 'Hazard');
   }
   // reactions of the other player: "if an enemy unit ends a move within 8" of this unit …", "… Falls Back, this unit can make a Normal move"
-  if (u.owner === s.active && s.phase === 'movement' && ['normal', 'advance', 'fallback', 'ingress'].includes(kind)) {
-    offerReactions(s, 'enemyMovedNear', u);
-    if (kind === 'fallback' && engagedBefore.length) offerReactions(s, 'enemyFellBack', u, engagedBefore.filter((e) => !isEngaged(s, e)));
+  if (u.owner === s.active && (kind === 'charge' || (s.phase === 'movement' && ['normal', 'advance', 'fallback', 'ingress'].includes(kind)))) {
+    offerReactions(s, 'enemyMovedNear', u, { move: kind });
+    if (kind === 'fallback' && engagedBefore.length) offerReactions(s, 'enemyFellBack', u, { by: engagedBefore.filter((e) => !isEngaged(s, e)) });
   }
   // remember whom it fell back from ("an enemy unit that was engaged with your unit ends a Fall Back move")
   if (kind === 'fallback' && s.lastAct?.unitId === u.id) s.lastAct.fellBackFrom = engagedBefore.map((e) => e.id);
@@ -2064,9 +2066,11 @@ export function commitMove(s: GameState, u: UnitState, kind: MoveKind, given: Ma
     sabotageCheck(s, u);
     emit(s, 'unitMoved', { u });
   }
+  emit(s, 'moveEnded', { u });
   // stratagems: "just after an enemy unit ends a Normal, Advance or Fall Back move" (Squad Tactics …)
-  if (reactAfterMove) emitReact(s, other(u.owner), 'enemyMoved', { unitId: u.id });
+  if (reactAfterMove && onBoard(u)) emitReact(s, other(u.owner), 'enemyMoved', { unitId: u.id });
   delete u.assignedObjective;
+  if (kind === 'extra' || kind === 'surge') offerDone(s, u.id); // last: the phase that waited for this move goes on
 }
 
 /** A Deadly Prize: an enemy unit ending a move on a Sabotaged objective rolls a D6, on 2+ it suffers D3 mortal wounds. */
@@ -2099,11 +2103,16 @@ function sabotageCheck(s: GameState, u: UnitState) {
 }
 
 /** A unit is selected to make a Normal / Advance / Fall Back move: rules that happen at that moment
- *  (Transfixing Gaze's Leadership test, Stasis Bomb's slowed roll). Returns false if it must Remain Stationary instead. */
+ *  (Transfixing Gaze's Leadership test, Stasis Bomb's slowed roll). Returns false if it must Remain Stationary instead,
+ *  or while the other player is asked about a stratagem (`s.window`): begin the move again after the answer. */
 export function beginMove(s: GameState, u: UnitState, kind: 'normal' | 'advance' | 'fallback'): boolean {
-  if (kind === 'fallback' && u.owner === s.active) {
+  if (kind === 'fallback' && u.owner === s.active && (u.used ??= {}).fallBack !== String(s.turn)) {
+    u.used.fallBack = String(s.turn);
     s.lastAct = { unitId: u.id, owner: u.owner, kind: 'move', turn: s.turn, phase: s.phase, targets: [], lost: [], halved: [] };
+    fire(s, 'enemyFallsBack', engagedEnemies(s, u), { targetId: u.id });
+    if (!onBoard(u)) return false;
     emitReact(s, other(u.owner), 'enemyFallBack', { unitId: u.id });
+    if (s.window) return false;
   }
   const f = unitFlags(s, u);
   if (f.mustStay) { log(s, `${u.name} must Remain Stationary this turn`, 'info', u.owner); remainStationary(s, u); return false; }
@@ -2157,7 +2166,7 @@ export function ingressUnit(s: GameState, u: UnitState, pos: Map<string, Pt>): M
   log(s, `${u.name} arrives (${how === 'deepStrike' ? 'Deep Strike' : 'Ingress'})${closerReserves && closest < (RULES.reserves.enemyDistance - 0.05) ? ' within 9" of the enemy → cannot charge this turn' : ''}`, 'info', u.owner);
   if (u.owner === s.active && s.phase === 'movement') {
     s.lastAct = { unitId: u.id, owner: u.owner, kind: 'move', turn: s.turn, phase: s.phase, targets: [], lost: [], halved: [] };
-    offerReactions(s, 'enemyMovedNear', u);
+    offerReactions(s, 'enemyMovedNear', u, { move: 'ingress' });
     emit(s, 'unitMoved', { u });
     emitReact(s, other(u.owner), 'enemyArrived', { unitId: u.id });
   }
@@ -2241,6 +2250,8 @@ export function chargeEligibility(s: GameState, u: UnitState): string | null {
   if (!boardUnits(s, other(u.owner)).some((e) => !hasKw(e, 'AIRCRAFT') && unitDistance(u, e) <= RULES.charge.declareRange)) return `No enemy within ${RULES.charge.declareRange}"`;
   return null;
 }
+
+addCondition('canCharge', (_c, { s, A }) => !chargeEligibility(s, A));
 
 /** What a charge has to cover: the distance to the nearest enemy it may charge, base to base (owner, 20 Nov 2026), and what is added to the 2D6. */
 export function chargeNeed(s: GameState, u: UnitState, fly = false): { near: number; bonus: number } {
@@ -2422,6 +2433,12 @@ export function commitCharge(s: GameState, u: UnitState, paths: Map<string, Pt[]
   if (s.lastAct?.unitId === u.id && s.lastAct.kind === 'charge') s.lastAct.targets = [...targets];
   log(s, `${u.name} charges successfully → ${targets.map((t) => unitById(s, t).name).join(', ')} (Fights First)`, 'info', u.owner);
   fire(s, 'endOfCharge', [u], { targetId: targets[0] });
+  // MINEFIELD: a D6 for each model of a unit that ends its charge engaged with the unit behind it
+  for (const { e: { mines }, label } of engagedEnemies(s, u).flatMap((e) => effectsFor(s, e))) if (mines && onBoard(u)) {
+    const dice = rollN(s, alive(u).length), hits = Math.min(mines.max, dice.filter((d) => d >= mines.on).length);
+    log(s, `${label}: rolled [${dice.join(' ')}] → ${u.name} suffers ${hits} mortal wounds`, 'roll', other(u.owner));
+    if (hits) applyMortalWounds(s, u, hits, label);
+  }
   if (u.owner === s.active && s.phase === 'charge') {
     emitReact(s, u.owner, 'chargeMoveEnd', { unitId: u.id });
     emitReact(s, other(u.owner), 'enemyChargeMoveEnd', { unitId: u.id });
@@ -2685,12 +2702,14 @@ export function fightCandidates(s: GameState): { player: PlayerId | null; units:
   return { player: other(f.chooser), units: pool.filter((u) => u.owner !== f.chooser) };
 }
 
-/** After one part of a fight (04.02): the unit is finished when no model of it can still attack an engaged enemy;
- *  otherwise it stays selected so its other models can fight the next target. Returns true when the fight is over. */
-export function concludeFight(s: GameState, attackerId: string): boolean {
+/** After one part of a fight (04.02): the unit is finished when no model of it can still attack an engaged enemy (or its
+ *  player stops here: `now`); otherwise it stays selected so its other models can fight the next target. True when the fight is over. */
+export function concludeFight(s: GameState, attackerId: string, now = false): boolean {
   const u = unitById(s, attackerId);
-  if (onBoard(u) && !u.fought && fightRemaining(s, u).length) return false;
+  if (!now && onBoard(u) && !u.fought && fightRemaining(s, u).length) return false;
   markFought(s, u);
+  emitReact(s, u.owner, 'ownAttacked', { unitId: u.id });
+  emitReact(s, other(u.owner), 'enemyFought', { unitId: u.id });
   openCounteroffensive(s, u.owner);
   return true;
 }
@@ -2759,10 +2778,11 @@ export function endConsolidateStep(s: GameState) {
     f.step = 'fight';
     f.movedThisStep = [];
     // 12.08 (MFM v1.7): an engaged enemy unit that has not fought this phase is selected to fight now
+    const chosen = f.forcedNext; // a stratagem already chose who fights next
     const waiting = engagedEnemies(s, unitById(s, id)).find((e) => fightEligibleNow(s, e));
-    if (waiting) f.forcedNext = waiting.id;
+    if (waiting && !chosen) f.forcedNext = waiting.id;
     if (!fightCandidates(s).units.length) startConsolidate(s);
-    else openCounteroffensive(s, unitById(s, id).owner);
+    else if (!chosen) openCounteroffensive(s, unitById(s, id).owner);
     return;
   }
   // 12.08 (MFM v1.7): enemy units a consolidation engaged that have not fought this phase are selected to fight
@@ -2786,9 +2806,8 @@ export function overwatchTargets(s: GameState, p: PlayerId): UnitState[] {
 }
 
 export function overwatchCandidates(s: GameState, p: PlayerId): UnitState[] {
-  if (canUseStratagem(s, p, 'fire-overwatch')) return [];
   const targets = overwatchTargets(s, p);
-  return boardUnits(s, p).filter((u) => !u.battleShocked && !isEngaged(s, u) && !hasKw(u, 'TITANIC') && u.stratagemPhase !== `${s.turn}:${s.phase}` && !unitFlags(s, u).noOverwatch
+  return !targets.length ? [] : boardUnits(s, p).filter((u) => !canUseStratagem(s, p, 'fire-overwatch', u) && !isEngaged(s, u) && !hasKw(u, 'TITANIC') && !unitFlags(s, u).noOverwatch
     && alive(u).some((m) => m.weapons.some((w) => !isMelee(w.profiles[0])))
     && targets.some((e) => unitDistance(u, e) <= RULES.snapShooting.range && alive(u).some((m) => unitVisibleTo(s, m, e))));
 }
@@ -2818,21 +2837,20 @@ export function heroicMode(s: GameState, p: PlayerId, u: UnitState): 'leap' | 'f
 
 export function counteroffensiveCandidates(s: GameState, p: PlayerId): UnitState[] {
   // 15.12: only in the Fight step of the opponent's Fight phase (so never by the player whose turn it is)
-  if (!s.fight || s.fight.step !== 'fight' || p === s.active || canUseStratagem(s, p, 'counteroffensive')) return [];
-  return boardUnits(s, p).filter((u) => !u.battleShocked && fightEligibleNow(s, u) && !canUseStratagem(s, p, 'counteroffensive', u));
+  if (!s.fight || s.fight.step !== 'fight' || p === s.active) return [];
+  return boardUnits(s, p).filter((u) => fightEligibleNow(s, u) && !canUseStratagem(s, p, 'counteroffensive', u));
 }
 
 export function smokescreenCandidates(s: GameState, p: PlayerId): UnitState[] {
-  if (canUseStratagem(s, p, 'smokescreen')) return [];
-  return boardUnits(s, p).filter((u) => hasKw(u, 'SMOKE') && !u.battleShocked);
+  return boardUnits(s, p).filter((u) => hasKw(u, 'SMOKE') && !canUseStratagem(s, p, 'smokescreen', u));
 }
 
 export function rapidIngressCandidates(s: GameState, p: PlayerId): UnitState[] {
   // abilities such as Deff from the Shadows arrive at the end of the opponent's Movement phase for free
   const free = s.units.filter((u) => u.owner === p && u.status === 'reserves' && !u.move && unitFlags(s, u).oppMoveIngress && s.round >= arrivalRound(s, u));
-  if (s.round < 2 || canUseStratagem(s, p, 'rapid-ingress')) return free;
+  if (s.round < 2) return free;
   // units in Cult Ambush cannot be targeted with Rapid Ingress (MFM v1.7)
-  return [...new Set([...s.units.filter((u) => u.owner === p && u.status === 'reserves' && !hasKw(u, 'AIRCRAFT') && !u.cultAmbush), ...free])];
+  return [...new Set([...s.units.filter((u) => u.owner === p && u.status === 'reserves' && !hasKw(u, 'AIRCRAFT') && !u.cultAmbush && !canUseStratagem(s, p, 'rapid-ingress', u)), ...free])];
 }
 
 function openWindow(s: GameState, at: 'endOfMovement' | 'startOfShooting' | 'endOfCharge') {
@@ -2855,23 +2873,35 @@ export function closeWindow(s: GameState) {
   if (w.kind === 'stratReaction') { afterReaction(s, w.resume); return; }
   if (w.kind === 'fireOverwatch' && rapidIngressCandidates(s, w.player).length) { s.window = { kind: 'rapidIngress', player: w.player }; return; }
   if (w.kind === 'fireOverwatch' || w.kind === 'rapidIngress') openWindow(s, 'startOfShooting');
-  if (w.kind === 'heroicIntervention' && s.fight && s.fight.step === 'pileIn') {
-    // nothing else: fight phase continues with pile-in
-  }
+  afterReaction(s);
 }
 
-/** A stratagem prompt was answered: show the next waiting one, else carry on (end the phase that was paused). */
+/** A unit used the stratagem the question is about: ask on while another unit still may ("that use does not prevent any uses of that stratagem on other units"). */
+export function questionUsed(s: GameState) {
+  const w = s.window, again = w?.kind === 'fireOverwatch' ? overwatchCandidates : w?.kind === 'smokescreen' ? smokescreenCandidates : null;
+  if (!w || !again?.(s, w.player).length) closeWindow(s);
+}
+
+/** A prompt was answered: show the next waiting stratagem question, else carry on with what was paused. */
 export function afterReaction(s: GameState, resume?: 'endPhase') {
   if (s.window) return;
-  while (s.reactQueue?.length) {
-    const q = s.reactQueue.shift()!;
+  const due = s.reactQueue ?? [];
+  s.reactQueue = []; // (what cannot be asked yet, because an attack is open, goes back in it)
+  while (due.length) {
+    const q = due.shift()!;
     if (q.turn !== s.turn || q.phase !== s.phase) continue;
-    emitReact(s, q.player, q.on as ReactOn, q.ctx);
+    if (q.on !== 'counteroffensive') emitReact(s, q.player, q.on as ReactOn, q.ctx);
+    else if (!s.fight?.forcedNext) openCounteroffensive(s, other(q.player));
     const w = s.window as GameState['window'];
-    if (w) { if (resume && w.kind === 'stratReaction') w.resume = resume; return; }
+    if (w) {
+      if (resume && (w.kind === 'stratReaction' || w.kind === 'abilityMove')) w.resume = resume;
+      s.reactQueue.push(...due);
+      return;
+    }
   }
   if (resume === 'endPhase') endPhase(s);
 }
+setGoOn(afterReaction);
 
 /** The roll-off winner decides (Event Companion, Attacker and Defender): the game made them the Attacker; Defender swaps. */
 export function answerRoleChoice(s: GameState, attacker: boolean): string | null {
@@ -2891,7 +2921,9 @@ export function answerRoleChoice(s: GameState, attacker: boolean): string | null
 
 export function openCounteroffensive(s: GameState, attackerOwner: PlayerId) {
   const p = other(attackerOwner);
-  if (s.fight?.step === 'fight' && counteroffensiveCandidates(s, p).length) s.window = { kind: 'counteroffensive', player: p };
+  if (s.fight?.step !== 'fight' || !counteroffensiveCandidates(s, p).length) return;
+  if (s.window) (s.reactQueue ??= []).push({ player: p, on: 'counteroffensive', ctx: {}, turn: s.turn, phase: s.phase });
+  else s.window = { kind: 'counteroffensive', player: p };
 }
 
 export function useCounteroffensive(s: GameState, u: UnitState): string | null {
@@ -3168,10 +3200,13 @@ export function embarkUnit(s: GameState, u: UnitState, t: UnitState, duringDeplo
 }
 
 // a rule embarks a unit within a friendly transport it is wholly within X" of (Accomplished Tactician, Onto the Next)
-setEmbarkNear((s, u, range, why) => {
-  const t = boardUnits(s, u.owner).find((x) => x.transport && x.id !== u.id && alive(u).every((m) => alive(x).some((n) => baseDist(m, n) <= range + 1e-6)) && !canEmbarkIn(s, u, x));
-  if (t && !embarkUnit(s, u, t, false, true)) log(s, `${why}: ${u.name} embarks within ${t.name}`, 'info', u.owner);
-});
+const embarkNear = (s: GameState, u: UnitState, range: number, into?: UnitState, why?: string) => {
+  const t = (into ? [into] : boardUnits(s, u.owner)).find((x) => x.transport && x.id !== u.id && alive(u).every((m) => alive(x).some((n) => baseDist(m, n) <= range + 1e-6)) && !canEmbarkIn(s, u, x));
+  if (t && why && !embarkUnit(s, u, t, false, true)) log(s, `${why}: ${u.name} embarks within ${t.name}`, 'info', u.owner);
+  return !!t;
+};
+setEmbarkNear(embarkNear);
+addCondition('canEmbark', (_c, { s, A }) => embarkNear(s, A, 3));
 
 export const embarkedIn = (s: GameState, t: UnitState) => s.units.filter((u) => u.embarkedIn === t.id && u.status === 'embarked');
 

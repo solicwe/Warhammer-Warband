@@ -2,9 +2,6 @@
   "_comment": "Stratagems written by hand (key: the card name, or NAME@Detachment); the rest are read from the card text.",
   "rules": {
     "PROTOCOL OF THE CONQUERING TYRANT": {
-      "targetKw": [
-        "NECRONS"
-      ],
       "effects": [
         {
           "if": [
@@ -20,14 +17,9 @@
           ],
           "reroll": "hits"
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "PROTOCOL OF THE HUNGRY VOID": {
-      "targetKw": [
-        "NECRONS"
-      ],
       "effects": [
         {
           "attack": "melee",
@@ -40,18 +32,10 @@
           ],
           "ap": 1
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "PROTOCOL OF THE ETERNAL REVENANT": {
-      "react": "modelDestroyed",
       "ctxModel": "CHARACTER",
-      "targetKw": [
-        "NECRONS",
-        "INFANTRY"
-      ],
-      "limit": "battle",
       "do": [
         {
           "reviveLater": {
@@ -61,13 +45,9 @@
         }
       ],
       "botReact": "always",
-      "note": "It returns in its unit (the card: as a unit of its own); once per battle",
-      "status": "auto"
+      "note": "It returns in its unit (the card: as a unit of its own); once per battle"
     },
     "PROTOCOL OF THE SUDDEN STORM": {
-      "targetKw": [
-        "NECRONS"
-      ],
       "effects": [
         {
           "attack": "ranged",
@@ -82,81 +62,33 @@
           "rerollAdvance": true
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "PROTOCOL OF THE VENGEFUL STARS": {
-      "targetKw": [
-        "NECRONS",
-        "CHARACTER"
-      ],
-      "react": "ownDestroyed",
-      "nearVictim": 6,
-      "unitIf": [
-        "!ownTurn",
-        "shootingPhase"
-      ],
+      "react": "enemyShot",
       "enemy": {
-        "killer": true
+        "lastActor": true
       },
       "special": [
         "shootAt"
       ],
       "botReact": "shoot",
-      "status": "auto"
+      "unitIf": [
+        "nearFallen:6:NECRONS"
+      ]
     },
     "PROTOCOL OF THE UNDYING LEGIONS": {
-      "targetKw": [
-        "NECRONS"
-      ],
-      "react": "enemyShot",
-      "unitIf": [
-        "lostToLast"
-      ],
       "do": [
         {
           "nec": "reanimate"
         }
       ],
-      "note": "After shooting attacks only; D3 (the card: D3+1 with a CHARACTER leading)",
-      "status": "auto"
-    },
-    "INSANITY’S IRE": {
-      "targetKw": [
-        "DESTROYER CULT|FLAYED ONES"
-      ],
-      "react": "enemyShot",
-      "unitIf": [
-        "targetOfLast",
-        "!engaged"
-      ],
-      "do": [
-        {
-          "surge": "D6"
-        }
-      ],
-      "status": "auto"
+      "note": "D3 wounds (the card: D3+1 with a CHARACTER leading the unit)"
     },
     "MASKS OF DEATH": {
-      "targetKw": [
-        "DESTROYER CULT|FLAYED ONES"
-      ],
-      "react": "targeted",
-      "buffs": [
-        "enemyHit-1"
-      ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "BLOOD-FUELLED CRUELTY": {
-      "targetKw": [
-        "DESTROYER CULT|FLAYED ONES"
-      ],
-      "react": "enemyFallBack",
-      "unitIf": [
-        "fellBackFromLast"
-      ],
       "enemy": {
         "lastActor": true
       },
@@ -173,45 +105,31 @@
               "expr": "3"
             }
           ]
+        },
+        {
+          "on": "self",
+          "move": "M"
         }
       ],
       "botReact": "always",
-      "note": "The Normal move after it is made by hand",
-      "status": "auto"
+      "note": "End the Normal move as close as possible to that enemy unit"
     },
     "PITILESS HUNTERS": {
-      "targetKw": [
-        "DESTROYER CULT|FLAYED ONES"
-      ],
-      "effects": [
-        {
-          "pileIn": 6,
-          "consolidate": 6
-        }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      "bot": "attack"
     },
     "MURDEROUS REANIMATION": {
-      "targetKw": [
-        "DESTROYER CULT|FLAYED ONES"
-      ],
-      "unitIf": [
-        "destroyedUnitThisPhase"
-      ],
       "do": [
         {
           "nec": "reanimate"
         }
       ],
-      "bot": "never",
-      "note": "Also usable after making an enemy unit Below Half-strength (check it yourself)",
-      "status": "auto"
+      "killed": {
+        "unit": true,
+        "halved": true
+      },
+      "botReact": "always"
     },
     "THE SPOOR OF FRAILTY": {
-      "targetKw": [
-        "DESTROYER CULT|FLAYED ONES"
-      ],
       "effects": [
         {
           "if": [
@@ -225,12 +143,9 @@
           ],
           "wound": 1
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "CURSE OF THE CRYPTEK": {
-      "react": "modelDestroyed",
       "ctxModel": "CRYPTEK",
       "enemy": {
         "killer": true
@@ -247,13 +162,9 @@
         }
       ],
       "enemyUntil": "battle",
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "CYNOSURE OF ERADICATION": {
-      "targetKw": [
-        "CRYPTEK|CANOPTEK"
-      ],
       "unitIf": [
         "powerMatrix"
       ],
@@ -263,17 +174,10 @@
             "devastating wounds"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "SUBOPTIMAL FACADE": {
-      "targetKw": [
-        "CANOPTEK"
-      ],
-      "react": "enemyChargeDeclared",
       "unitIf": [
-        "targetOfLast",
         "powerMatrix"
       ],
       "do": [
@@ -281,98 +185,24 @@
           "nec": "reanimate"
         }
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "SOLAR PULSE": {
-      "targetKw": [
-        "CRYPTEK"
-      ],
       "do": [
         {
           "on": "self",
           "solarPulse": 18
         }
       ],
-      "status": "auto",
       "note": "The objective marker within 18\" with the most enemy points in range: those enemy units lose cover against NECRONS attacks this phase"
     },
-    "REACTIVE SUBROUTINES": {
-      "targetKw": [
-        "CANOPTEK"
-      ],
-      "react": "enemyMoved",
-      "unitIf": [
-        "nearLast:8"
-      ],
-      "do": [
-        {
-          "move": "6"
-        }
-      ],
-      "status": "auto"
-    },
     "COUNTERTEMPORAL SHIFT": {
-      "targetKw": [
-        "CANOPTEK"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "shootingPhase"
-      ],
-      "effects": [
-        {
-          "targetableWithin": 18
-        }
-      ],
-      "botReact": "always",
-      "status": "auto"
-    },
-    "SUFFER NO RIVAL": {
-      "targetKw": [
-        "LYCHGUARD|TRIARCH"
-      ],
-      "effects": [
-        {
-          "attack": "melee",
-          "abilities": [
-            "precision"
-          ]
-        }
-      ],
-      "bot": "attack",
-      "status": "auto"
-    },
-    "ENSLAVED ARTIFICE": {
-      "targetKw": [
-        "NECRONS",
-        "!TITANIC"
-      ],
-      "effects": [
-        {
-          "critHitOn": 5
-        }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      "botReact": "always"
     },
     "NANOASSEMBLY PROTOCOLS": {
-      "targetKw": [
-        "NECRONS",
-        "VEHICLE"
-      ],
-      "react": "targeted",
-      "buffs": [
-        "damage-1"
-      ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "YOUR TIME IS NIGH": {
-      "targetKw": [
-        "NECRONS"
-      ],
-      "react": "enemyWarlordDestroyed",
       "unitIf": [
         "warlord"
       ],
@@ -382,29 +212,17 @@
           "armyFlag": "timeIsNigh"
         }
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "SENTINELS OF ETERNITY": {
-      "targetKw": [
-        "LYCHGUARD|TRIARCH PRAETORIANS"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "fightPhase"
-      ],
       "effects": [
         {
           "fightOnDeath": 4
         }
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "TERRITORIAL OBSESSION": {
-      "targetKw": [
-        "LYCHGUARD|TRIARCH"
-      ],
       "effects": [
         {
           "if": [
@@ -419,46 +237,27 @@
           "oc": 3
         }
       ],
-      "until": "nextCommand",
-      "bot": "never",
-      "status": "auto"
+      "until": "nextCommand"
     },
     "COSMIC PRECISION": {
-      "targetKw": [
-        "NECRONS",
-        "!MONSTER"
-      ],
       "targetFrom": "reserves",
       "effects": [
         {
           "deepStrikeRange": 6
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "REANIMATION CRYPTS": {
-      "targetKw": [
-        "NECRONS"
-      ],
       "unitIf": [
         "warlord"
       ],
       "special": [
         "reanimationCrypts"
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "HYPERPHASIC RECALL": {
-      "targetKw": [
-        "NECRONS",
-        "INFANTRY"
-      ],
-      "react": "enemyShot",
       "unitIf": [
-        "lostToLast",
         "near:999:MONOLITH"
       ],
       "do": [
@@ -471,13 +270,9 @@
         }
       ],
       "botReact": "never",
-      "note": "After shooting only (the card also allows the Fight phase); the bot leaves it to the player",
-      "status": "auto"
+      "note": "The bot leaves it to the player"
     },
     "DIMENSIONAL CORRIDOR": {
-      "targetKw": [
-        "NECRONS"
-      ],
       "unitIf": [
         "marked:Eternity Gate"
       ],
@@ -486,34 +281,12 @@
           "on": "self",
           "allowCharge": true
         }
-      ],
-      "status": "auto"
+      ]
     },
     "QUANTUM DEFLECTION": {
-      "targetKw": [
-        "NECRONS",
-        "VEHICLE"
-      ],
-      "react": "targeted",
-      "effects": [
-        {
-          "defend": {
-            "inv": 4
-          }
-        }
-      ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "ENTROPIC DAMPING": {
-      "targetKw": [
-        "TITANIC"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "shootingPhase",
-        "nearLast:18"
-      ],
       "enemy": {
         "lastActor": true
       },
@@ -524,16 +297,9 @@
           ]
         }
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "UNYIELDING FORMS": {
-      "targetKw": [
-        "NECRONS",
-        "VEHICLE|MOUNTED",
-        "!TITANIC"
-      ],
-      "react": "targeted",
       "effects": [
         {
           "defend": {
@@ -541,15 +307,9 @@
           }
         }
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "MERCILESS RECLAMATION": {
-      "targetKw": [
-        "NECRONS",
-        "!MONSTER",
-        "!TITANIC"
-      ],
       "effects": [
         {
           "if": [
@@ -557,79 +317,25 @@
           ],
           "wound": 1
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
-    },
-    "CHRONOSHIFT": {
-      "targetKw": [
-        "NECRONS",
-        "VEHICLE|MOUNTED",
-        "!TITANIC"
-      ],
-      "effects": [
-        {
-          "advanceFixed": 6
-        }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "DIMENSIONAL TUNNEL": {
-      "targetKw": [
-        "NECRONS",
-        "VEHICLE|MOUNTED",
-        "!TITANIC"
-      ],
       "effects": [
         {
           "moveThroughModels": true
         }
       ],
-      "bot": "never",
-      "note": "Through models (terrain is not ignored)",
-      "status": "auto"
+      "note": "Through models (terrain is not ignored)"
     },
     "ENDLESS SERVITUDE": {
-      "targetKw": [
-        "NECRONS",
-        "!MONSTER",
-        "!TITANIC"
-      ],
-      "react": "fightPhaseEnd",
-      "unitIf": [
-        "ownTurn",
-        "onControlledObjective"
-      ],
       "do": [
         {
           "nec": "reanimate"
         }
       ],
-      "botReact": "always",
-      "status": "auto"
-    },
-    "REACTIVE REPOSITION": {
-      "targetKw": [
-        "NECRONS",
-        "!MONSTER",
-        "!TITANIC"
-      ],
-      "react": "enemyShot",
-      "unitIf": [
-        "targetOfLast"
-      ],
-      "do": [
-        {
-          "move": "D6"
-        }
-      ],
-      "status": "auto"
+      "botReact": "always"
     },
     "UNTAPPED POWER": {
-      "targetKw": [
-        "CRYPTEK"
-      ],
       "choice": [
         {
           "label": "[ANTI-INFANTRY 3+]",
@@ -687,15 +393,9 @@
           ]
         }
       ],
-      "until": "phase",
-      "bot": "attack",
-      "status": "auto",
       "note": "A second Technosorcerous Augmentations ability for the phase"
     },
     "MOLECULAR TARGETING": {
-      "targetKw": [
-        "NECRONS"
-      ],
       "effects": [
         {
           "ignoreHitMods": true
@@ -707,13 +407,9 @@
           "ignoreWoundMods": true
         }
       ],
-      "bot": "attack",
-      "status": "auto"
+      "bot": "attack"
     },
     "SYNERGISTIC EMPOWERMENT": {
-      "targetKw": [
-        "CRYPTEK"
-      ],
       "do": [
         {
           "on": "self",
@@ -737,16 +433,9 @@
           "until": "phase"
         }
       ],
-      "status": "auto",
       "note": "The most valuable NECRONS unit within 12\" (not MONSTER / VEHICLE) counts as CRYPTEK this phase"
     },
     "POTENTIALITY SYPHON": {
-      "targetKw": [
-        "NECRONS"
-      ],
-      "unitIf": [
-        "onObjective"
-      ],
       "do": [
         {
           "nec": "reanimate"
@@ -757,12 +446,9 @@
           ],
           "heal": "1"
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "ANIMUS CURSE": {
-      "react": "modelDestroyed",
       "ctxModel": "CRYPTEK",
       "enemy": {
         "killer": true
@@ -778,15 +464,9 @@
         }
       ],
       "enemyUntil": "battle",
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "MICROSCARAB SWARM": {
-      "targetKw": [
-        "CRYPTEK",
-        "INFANTRY"
-      ],
-      "react": "targeted",
       "effects": [
         {
           "if": [
@@ -805,42 +485,21 @@
           }
         }
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "METHODICAL MURDER": {
-      "targetKw": [
-        "NECRONS",
-        "!MONSTER",
-        "!VEHICLE"
-      ],
       "effects": [
         {
           "abilities": [
             "sustained hits 1"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "IMAGE OF DEATH": {
-      "targetKw": [
-        "DESTROYER CULT"
-      ],
-      "react": "targeted",
-      "buffs": [
-        "enemyHit-1"
-      ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "SPREADING MADNESS": {
-      "targetKw": [
-        "NECRONS",
-        "!MONSTER",
-        "!VEHICLE"
-      ],
       "unitIf": [
         "enemyEngagedWithin:12"
       ],
@@ -849,51 +508,24 @@
           "chargeBonus": 2
         }
       ],
-      "bot": "never",
-      "note": "Use it only when a target of the charge is already engaged with your units",
-      "status": "auto"
+      "note": "Use it only when a target of the charge is already engaged with your units"
     },
     "MORTIS PROTOCOLS": {
-      "targetKw": [
-        "NECRONS",
-        "!MONSTER",
-        "!VEHICLE"
-      ],
-      "unitIf": [
-        "near:9:DESTROYER CULT"
-      ],
       "do": [
         {
           "nec": "reanimate"
         }
       ],
-      "bot": "never",
-      "note": "Just after a DESTROYER CULT unit within 9\" destroys an enemy unit (check it yourself)",
-      "status": "auto"
-    },
-    "DRIVEN TO BUTCHERY": {
-      "targetKw": [
+      "ctxKw": [
         "DESTROYER CULT"
       ],
-      "effects": [
-        {
-          "eligible": [
-            "shootAfterAdvance",
-            "chargeAfterAdvance"
-          ]
-        }
+      "nearCtx": 9,
+      "unitIf": [
+        "firstKill:DESTROYER CULT"
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "botReact": "always"
     },
     "UNNATURAL AGGRESSION": {
-      "targetKw": [
-        "NECRONS",
-        "!MONSTER",
-        "!VEHICLE"
-      ],
-      "react": "enemyChargePhaseEnd",
       "unitIf": [
         "enemyBetween:-1:6",
         "!engaged"
@@ -901,31 +533,18 @@
       "special": [
         "charge"
       ],
-      "botReact": "charge",
-      "status": "auto"
+      "botReact": "charge"
     },
     "CHRONODISTORTION": {
-      "targetKw": [
-        "NECRONS"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "fightPhase"
-      ],
       "effects": [
         {
           "fightOnDeath": 4
         }
       ],
       "botReact": "always",
-      "note": "The +1 against an unravelling attacker is not added",
-      "status": "auto"
+      "note": "The +1 against an unravelling attacker is not added"
     },
     "ENTROPHASIC AURA TARGETING": {
-      "targetKw": [
-        "NECRONS",
-        "!MONSTER"
-      ],
       "effects": [
         {
           "reroll": "hits1"
@@ -936,48 +555,34 @@
           ],
           "reroll": "wounds1"
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "MASS TRANSMOGRIFICATION": {
-      "targetKw": [
-        "NECRONS",
-        "!MONSTER"
-      ],
-      "unitIf": [
-        "near:6:MONSTER"
-      ],
       "do": [
         {
           "nec": "reanimate"
         }
       ],
-      "bot": "never",
-      "note": "Just after a NECRONS MONSTER within 6\" destroys an unravelling enemy unit (check it yourself)",
-      "status": "auto"
-    },
-    "DISHARMONISATION CASCADE": {
-      "targetKw": [
+      "ctxKw": [
         "NECRONS",
         "MONSTER"
       ],
-      "react": "deadlyDemise",
+      "nearCtx": 6,
+      "unitIf": [
+        "targetUnravelling"
+      ],
+      "botReact": "always"
+    },
+    "DISHARMONISATION CASCADE": {
       "botReact": "always",
-      "status": "auto",
       "note": "Its Deadly Demise goes off on a 3+",
       "effects": [
         {
           "deadlyDemiseOn": 3
         }
-      ],
-      "until": "phase"
+      ]
     },
     "PHASE MELDING": {
-      "targetKw": [
-        "NECRONS"
-      ],
-      "react": "enemyFallBack",
       "unitIf": [
         "nearLast:1",
         "lastUnravelling"
@@ -987,16 +592,10 @@
           "forceDesperate": true
         }
       ],
-      "until": "phase",
       "botReact": "always",
-      "status": "auto",
       "note": "Every model of the unravelling unit falling back takes a Desperate Escape test (-1 if Battle-shocked)"
     },
     "MOLECULAR EROSION": {
-      "targetKw": [
-        "NECRONS",
-        "MONSTER"
-      ],
       "enemy": {
         "visible": true,
         "range": 6
@@ -1009,46 +608,20 @@
             "mortals": "D3+1"
           }
         }
-      ],
-      "limit": "round",
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "DOMINANCE PROTOCOLS": {
-      "targetKw": [
-        "IMMORTALS"
-      ],
-      "effects": [
-        {
-          "oc": 1
-        }
-      ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "WILL OF THE CONQUEROR": {
-      "targetKw": [
-        "IMMORTALS|NECRON WARRIORS"
-      ],
-      "unitIf": [
-        "onControlledObjective"
-      ],
       "do": [
         {
           "secure": true
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "NANOSATURATION": {
-      "targetKw": [
-        "IMMORTALS|NECRON WARRIORS"
-      ],
-      "react": "enemyShot",
       "unitIf": [
-        "targetOfLast",
         "!engaged"
       ],
       "enemy": {
@@ -1057,14 +630,9 @@
       "special": [
         "shootAtSnap"
       ],
-      "botReact": "shoot",
-      "status": "auto"
+      "botReact": "shoot"
     },
     "OMNILOCKED STRAFING": {
-      "targetKw": [
-        "NECRONS",
-        "MOUNTED"
-      ],
       "effects": [
         {
           "eligible": [
@@ -1072,66 +640,18 @@
           ]
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
-    },
-    "SWIFT AS DEATH": {
-      "targetKw": [
-        "NECRONS",
-        "MOUNTED"
-      ],
-      "react": "enemyMoved",
-      "unitIf": [
-        "nearLast:8",
-        "!engaged"
-      ],
-      "do": [
-        {
-          "move": "D3+3"
-        }
-      ],
-      "status": "auto"
+      "until": "turn"
     },
     "EVASIVE PROTOCOLS": {
-      "targetKw": [
-        "NECRONS",
-        "MOUNTED"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "shootingPhase"
-      ],
-      "effects": [
-        {
-          "defend": {
-            "vs": "ranged",
-            "woundIfStronger": -1
-          }
-        }
-      ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "SUBSURFACE QUANTUMWEAVE": {
-      "targetKw": [
-        "NECRONS",
-        "TITANIC",
-        "FLY"
-      ],
-      "react": "targeted",
       "buffs": [
         "enemyAp-1"
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "PARTICLE PULSE": {
-      "targetKw": [
-        "NECRONS",
-        "TITANIC",
-        "FLY"
-      ],
       "enemy": {
         "range": 12,
         "visible": true
@@ -1141,22 +661,15 @@
           "detection": 3
         }
       ],
-      "enemyUntil": "turn",
-      "bot": "never",
-      "status": "auto"
+      "enemyUntil": "turn"
     },
     "COSMIC STORM": {
-      "targetKw": [
-        "OBELISK|TESSERACT VAULT"
-      ],
       "effects": [
         {
           "weapon": "tesla sphere",
           "ap": 1
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     }
   }
 }

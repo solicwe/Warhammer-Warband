@@ -9,7 +9,7 @@ import { designateDeathstrikeTarget } from '../factions/deathstrike';
 import { AttackReport } from './AttackReport';
 import { BattleDock, DockBar } from './battle/dock';
 import { MenuSheet } from './battle/MenuSheet';
-import { abilityRows } from './battle/panels/abilities';
+import { unitAbilities } from './battle/panels/abilities';
 import { lastPos, phaseName } from './battle/shared';
 import { useBattle, type GameScreenProps } from './battle/useBattle';
 import { Board } from './Board';
@@ -150,7 +150,7 @@ export function GameScreen(props: GameScreenProps) {
               const squadNum = sameNameUnits.length > 1 && targetU ? sameNameUnits.findIndex((x) => x.id === targetU.id) + 1 : undefined;
               return <UnitView u={targetU} model={sheetModel} squadNum={squadNum} sub={s.players[targetU.owner]?.subfaction} />;
             })()}
-            {abilityRows(g, U(sheet).owner, { unitId: sheet })}
+            {unitAbilities(g, U(sheet))}
           </div>
         </div>
       )}

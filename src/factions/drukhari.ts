@@ -5,7 +5,8 @@
 // of the phase: those are `act` buttons in data/abilities/DRU.json (condition `painReady`, action `dru: "empower"`)
 // and the abilities' effects check `painEmpowered`.
 import { d6 } from '../engine/dice';
-import { alive, boardUnits, hasKw, log, other, unitDistance } from '../engine/state';
+import { alive, boardUnits, hasKw, log, other, phaseKey, unitDistance } from '../engine/state';
+import { shockTest } from '../rules-engine/activations';
 import type { CombatMods } from '../engine/combatMods';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
 
@@ -112,6 +113,12 @@ export function drukhariUnitDestroyed(s: GameState, dead: UnitState, killer?: Un
   if (isDrukhariArmy(s, p)) {
     gainPainToken(s, p, 1, `${dead.name} destroyed`);
     if (killer?.owner === p && killer.abilities.some((a) => a.name === 'Torture Device')) gainPainToken(s, p, 1, 'Torture Device');
+    // Taken Alive: the Contract unit falls to this unit's attacks → every enemy unit is tested, for at most 3 Pain tokens
+    if (killer?.owner === p && s.players[p].contract?.unitId === dead.id && killer.activeStrats?.some((x) => x.name === 'TAKEN ALIVE' && x.phaseKey === phaseKey(s))) {
+      const most = (s.players[p].painTokens ?? 0) + 3;
+      for (const e of boardUnits(s, dead.owner)) shockTest(s, e, 0, 'Taken Alive');
+      s.players[p].painTokens = Math.min(most, s.players[p].painTokens ?? 0);
+    }
     if (killer?.owner === p && hasEnh(killer, 'Spiteful Raider') && s.phase === 'fight' && s.objectives.some((o) => dead.models.some((m) => Math.hypot(m.x - o.x, m.y - o.y) - m.r <= 3 + 1e-6))) gainPainToken(s, p, 1, 'Spiteful Raider');
     if (killer?.owner === p && hasDet(s, p, "Reaper’s Wager")) {
       const side = hasKw(killer, 'HARLEQUINS') ? 'Harlequins' : hasDrukhariFaction(killer) ? 'Drukhari' : null;

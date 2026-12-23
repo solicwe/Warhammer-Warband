@@ -3,7 +3,6 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createGame, placeUnit, formationAt } from './game';
 import { hasLos, hasCover, modelVisible, isInfantryBeastUnit, isInfantryBeastLoneOpActive, getUnitLoneOpRange } from './visibility';
-import { stratagemShortSummary, type StratRule } from '../rules-engine/stratagems';
 import { cpWorth } from '../ai/botStrats';
 import { PRESETS } from '../ui/presets';
 import type { FactionData, GameState, Pt, TerrainPiece, UnitState } from './types';
@@ -140,21 +139,8 @@ describe('Line of sight, cover and stratagem summary', () => {
     });
   });
 
-  describe('Part 4: Stratagem short_summary and Standard CP spending', () => {
-    it('provides punchy quick summary and assesses CP worth', () => {
-      const rule: StratRule = { buffs: ['fnp5'] };
-      const summary = stratagemShortSummary({
-        id: 'test-strat',
-        name: 'Omnissiah Grace',
-        cp: 1,
-        type: 'Battle Tactic',
-        turn: 'Either',
-        phase: 'Any',
-        text: 'WHEN: Targeted. EFFECT: Gains 5+ Feel No Pain.',
-      }, rule);
-
-      expect(summary).toBe('Gain 5+ FNP vs all damage');
-
+  describe('Part 4: Standard CP spending', () => {
+    it('assesses CP worth', () => {
       const s = createGame({
         lists: [PRESETS.SM, PRESETS.ORK],
         factions: [SM, ORK],

@@ -25,15 +25,15 @@ import necStrats from '../../data/stratagems/NEC.json';
 import tauStrats from '../../data/stratagems/TAU.json';
 import { parseAbilityText } from './abilityText';
 import { rollExpr, rollN } from '../engine/dice';
-import { emit, reactWorth, runStratSpecial, targetFilter } from '../engine/events';
-import { ldTest, runActions, runDeathQueue, shockTest, type Action } from './activations';
-import { kwPhrase } from '../engine/army';
-import { applyMortalWounds, buildShootPools, expectedDamage, onAttackFinished, onAttackStart, onModelKilled } from '../engine/attack';
-import { addTimed, cond, lastEnemyAct, unitFlags, type Effect } from './effects';
+import { addModifier, emit, reactWorth, runStratSpecial, targetFilter } from '../engine/events';
+import { askedActs, bestTarget, judgeAct, ldTest, runActions, runDeathQueue, shockTest, useAct, useActByKey, type Action } from './activations';
+import { applyMortalWounds, buildShootPools, demiseOf, expectedDamage, onAttackFinished, onAttackStart, onModelKilled, onMortalWounds, shootingModes } from '../engine/attack';
+import { addTimed, cond, effectsFor, lastEnemyAct, unitFlags, unitMatches, withRuleCache, type Effect } from './effects';
+import { phaseOwners, PHASES, readLimit, readMoments, readNotWith, readSeveral, readTargetConds, readTargetKw, section, WHERE, type CardTarget, type Limit, type NamedUnit, type Several, type Side } from './stratagemCard';
 import { afterReaction, autoCharge, setUnleashWrath, placeNear, shootNow, findPlacement, ingressUnit, canEmbarkIn, chargeTargetOptions, declareCharge, disembarkUnit, embarkedIn, validateDisembark } from '../engine/game';
 import { baseDist, bodyAt, dist, gap, ptGap } from '../engine/geometry';
-import { alive, boardUnits, canUseStratagem, phaseKey, engagedEnemies, log, onBoard, other, setReactHook, spendStratagem, stratCost, unitById, unitDistance, type ReactCtx, type ReactOn, heroFx, playsItself } from '../engine/state';
-import type { BuffKind, GameState, Phase, PlayerId, Pt, StratagemData, UnitState } from '../engine/types';
+import { alive, boardUnits, canUseStratagem, phaseKey, engagedEnemies, lastStood, log, onBoard, other, setReactHook, MidStep, midKey, spendStratagem, stratCost, unitById, unitDistance, type ReactOn, heroFx, playsItself } from '../engine/state';
+import type { BuffKind, GameState, Phase, PlayerId, Pt, ReactCtx, StratagemData, StratAsk, UnitState } from '../engine/types';
 import { unitVisibleTo } from '../engine/visibility';
 
 /** What a stratagem does, in terms the engine and the bot understand. Hand-written ones live in
@@ -63,18 +63,24 @@ export interface StratRule {
   enemyMark?: string;
   /** the TARGET is a unit in Reserves (arriving by Deep Strike this phase), or one destroyed this phase */
   targetFrom?: 'reserves' | 'destroyed' | 'embarked';
-  /** the target also counts for up to this many units (Guerrilla Tactics: up to two PHOBOS/SCOUT units) */
-  extraTargets?: { count: number; kw?: string[]; notKw?: string[] };
+  /** played on several units ("Up to two PHOBOS units"): read from the card (readSeveral); data only for what its words leave out */
+  several?: Several;
   /** how long `enemyEffects` last (default: as `until`) */
   enemyUntil?: TimedUntil;
-  /** the moment the game offers it by itself ("just after an enemy unit has shot" …) */
-  react?: ReactOn;
-  /** what the own TARGET unit must satisfy (conditions of effects.ts cond(); "…Last" ones look at the enemy unit that just acted) */
+  /** the moment (or moments: "has shot or fought") the game offers it at by itself; read from the card unless the data names it */
+  react?: ReactOn | ReactOn[];
+  /** … and the moments only a person is asked at: the bot has a routine of its own there (BOT_OWN) */
+  askAt?: ReactOn[];
+  /** what the own TARGET unit must satisfy (conditions of effects.ts cond(); "…Last" ones look at the enemy unit that just acted);
+   *  added to what the card's words already say (readTargetConds) */
   unitIf?: string[];
   /** things only the stratagem engine can do: shoot back, charge now, embark, disembark, move the wreck */
   special?: Special[];
-  /** reactions to a destroyed unit: only units that were within X" of it (PROTOCOL OF THE VENGEFUL STARS) */
-  nearVictim?: number;
+  /** the target is within X" of the unit the moment is about: one that was destroyed (RECLAIM BIOMASS), or that destroyed something
+   *  (MORTIS PROTOCOLS: that unit itself will do) */
+  nearCtx?: number;
+  /** keywords of the unit the moment is about, when that is not the target ("a DESTROYER CULT unit destroys …") */
+  ctxKw?: string[];
   anyUnit?: boolean; // a reaction any qualifying unit can make, not only the unit the moment is about (EMP Grenades)
   /** FAIL-SAFE DETONATOR: when the model has no Deadly Demise, each unit within `range` takes `expr` mortal wounds on `on`+ */
   noDemise?: { range: number; on: number; expr: string };
@@ -83,14 +89,19 @@ export interface StratRule {
   /** the effects go to the CHARACTER models of the unit only; `addWounds`: +X to their Wounds for the rest of the battle (Eye of the Gods) */
   characterOnly?: boolean;
   addWounds?: number;
-  /** "You can only use this Stratagem once per battle round / battle" */
-  limit?: 'round' | 'battle';
+  /** "You can only use this Stratagem once per turn / battle round / battle" */
+  limit?: Limit;
+  /** … counted for each unit or model it is used on ("you cannot target the same unit …") */
+  limitPer?: 'unit' | 'model';
+  /** other stratagems that rule this one out for the same unit in the same phase */
+  notWith?: string[];
   /** a faction module uses it by itself at its moment (cult.ts: Cult Ambush markers); never offered as a button */
   code?: boolean;
   /** the TARGET keywords, when the card's wording can't be read ("INFANTRY or MOUNTED") */
   targetKw?: string[];
-  /** ownKilled: the enemy unit it destroyed must have this keyword (Bloody Example: CHARACTER) */
-  killedKw?: string;
+  /** what must have been destroyed (default: a whole unit): a unit with these keywords (Bloody Example: CHARACTER), or `model`: one model
+   *  with them is enough (A WORTHY SKULL); `halved`: a unit brought Below Half-strength counts too (MURDEROUS REANIMATION) */
+  killed?: { unit?: string | true; model?: string; halved?: boolean };
   /** reaction to a model's death: the destroyed model must have this keyword (Refusal to Yield: ANCIENT) */
   ctxModel?: string;
   /** … and must not have this keyword (Gift of Change: excluding MONSTER) */
@@ -114,9 +125,17 @@ export interface StratOption {
   shock?: boolean;
   /** this option costs this many CP more (Hulking Brutes: +1CP for -1 to every wound roll) */
   cpExtra?: number;
+  /** this option takes several units ("you can spend 2YP and target up to two HERNKYN units"); `once`: done one time, not for each of them */
+  several?: Several; once?: Action[]; special?: Special[];
 }
 export interface EnemyPick {
   range?: number; engaged?: boolean; visible?: boolean; kw?: string[]; notKw?: string[];
+  /** a unit it can attack now: in range and sight of a ranged weapon, or engaged with it in the Fight phase */
+  canHit?: boolean;
+  /** a card played on several units: each of them must be able to pick it (true), or only in the Fight phase */
+  each?: true | 'fight';
+  /** within X" of a friendly unit with these keywords (Defect Scrutiny) */
+  nearOurs?: { range: number; units: string[] };
   /** every enemy unit that fits, nothing to pick */
   all?: boolean;
   /** the enemy unit that just attacked / charged / moved (the last one to act this phase) */
@@ -295,31 +314,55 @@ function readStratagem(st: StratagemData): StratRule {
 /** The detachment a player's stratagem comes from. */
 export const stratDetachment = (s: GameState, p: PlayerId, st: StratagemData) => s.players[p].detachments.find((d) => d.stratagems.some((x) => x.id === st.id))?.name;
 
-/** What this stratagem does: the faction's hand-written book first, else read from the card. */
+/** The starts and ends of phases, where the bot weighs all its cards by itself, for both players (botUtility) … */
+const BOT_WEIGHS = new Set<ReactOn>(['enemyCommandStart', 'enemyMovementStart', 'enemyShootingStart', 'enemyFightStart', 'anyPhaseEnd']);
+/** … and the moments of an attack it has a routine for (botStrats, botPlus), unless the data says how it answers the question (`botReact`). */
+const BOT_OWN = new Set<ReactOn>(['targeted', 'ownMortal', 'ownAttacked']);
+const ruleMemo = new Map<string, StratRule>();
+
+/** What this stratagem does: the faction's hand-written book first, else read from the card. When it is offered, what its target must
+ *  have gone through and how often it may be used come from the card's own words either way (stratagemCard.ts). */
 export function stratRule(st: StratagemData, factionId?: string, detachment?: string): StratRule {
+  const key = `${factionId}\n${detachment}\n${st.name}\n${st.text}`;
+  const hit = ruleMemo.get(key);
+  if (hit) return hit;
+  const base = bookRule(st, factionId, detachment), on = base.react ? [base.react].flat() : readMoments(st);
+  const own = on.filter((x) => BOT_WEIGHS.has(x) || (BOT_OWN.has(x) && !base.botReact)), both = on.filter((x) => !own.includes(x));
+  const rule: StratRule = { ...readLimit(st), notWith: readNotWith(st), several: readSeveral(st), ...base, react: both.length ? both : undefined, askAt: own.length ? own : undefined, unitIf: [...new Set([...readTargetConds(st, on), ...(base.unitIf ?? [])])] };
+  // an entry marked 'never' still gets the attack / defend use its effects call for (the bot measures whether it pays), unless it is asked at its moment
+  if (!base.bot || (base.bot === 'never' && !both.length)) rule.bot = botUseOf(base);
+  if (onlyMoves(rule, st)) rule.unitIf = [...new Set(['!engaged', ...rule.unitIf!])];
+  ruleMemo.set(key, rule);
+  return rule;
+}
+
+function bookRule(st: StratagemData, factionId?: string, detachment?: string): StratRule {
   const book = factionId ? BOOKS[factionId] : undefined;
   const norm = (s: string) => s.replace(/[\u2010-\u2015\u2212]/g, '-').replace(/[’‘]/g, "'");
   const det = detachment ? norm(detachment) : undefined;
   const name = norm(st.name);
   const own = book?.[`${st.name}@${detachment}`] ?? book?.[st.name] ?? (det ? book?.[`${name}@${det}`] : undefined) ?? book?.[name];
-  // an entry marked 'never' still gets the attack / defend use its effects call for (the bot measures whether it pays)
-  if (own) return { status: 'auto', ...own, bot: !own.bot || (own.bot === 'never' && !own.react) ? botUseOf(own) : own.bot };
-  return readStratagem(st);
+  if (!own) return readStratagem(st);
+  // an entry that only corrects the target or the moment: what the card does is still read from it
+  return { status: 'auto', ...(DOES.some((k) => own[k] !== undefined) ? {} : readStratagem(st)), ...own };
 }
+
+/** The parts of a rule that make something happen. */
+export const DOES = ['buffs', 'effects', 'do', 'choice', 'enemy', 'enemyEffects', 'enemyMark', 'special', 'mark', 'code', 'addWounds', 'noDemise', 'note', 'status'] as const satisfies (keyof StratRule)[];
 
 export const stratRuleFor = (s: GameState, p: PlayerId, st: StratagemData) => stratRule(st, s.players[p].factionId, stratDetachment(s, p, st));
 
 export interface StratagemPlan {
   phases: Phase[] | 'any';
-  turn: 'your' | 'opponent' | 'either';
+  turn: Side;
+  /** whose phase each named one must be ("Your opponent's Shooting phase or the Fight phase") */
+  owners: Partial<Record<Phase, Side>>;
   target: 'own' | 'enemy' | 'none';
   effects: BuffKind[];
   until: 'phase' | 'turn';
   /** true when every sentence of the effect was understood */
   full: boolean;
 }
-
-const PHASES: Phase[] = ['command', 'movement', 'shooting', 'charge', 'fight'];
 
 const OFFENSE: [RegExp, BuffKind][] = [
   [/add 1 to the hit roll/, 'hit+1'],
@@ -369,16 +412,11 @@ export const EFFECT_LABEL: Partial<Record<BuffKind, string>> = {
   cover: 'Benefit of Cover', 'save+1': '+1 Save', fightsFirst: 'Fights First', 'advanceCharge+1': '+1 Advance/Charge',
 };
 
-const section = (text: string, key: string) => {
-  const m = text.match(new RegExp(`${key}:\\s*([\\s\\S]*?)(?=\\n?(?:WHEN|TARGET|EFFECT|RESTRICTIONS):|$)`, 'i'));
-  return m ? m[1].trim() : '';
-};
-
 export function planStratagem(st: StratagemData): StratagemPlan {
-  const phaseText = `${st.phase} ${section(st.text, 'WHEN')}`.toLowerCase();
-  const phases: Phase[] | 'any' = /any phase/.test(st.phase.toLowerCase()) ? 'any' : PHASES.filter((p) => phaseText.includes(`${p} phase`) || st.phase.toLowerCase().includes(p));
+  const owners = phaseOwners(st), named = PHASES.filter((p) => owners[p]);
+  const phases: Phase[] | 'any' = named.length ? named : /any phase/i.test(st.phase) ? 'any' : PHASES.filter((p) => st.phase.toLowerCase().includes(p));
   const tt = st.turn.toLowerCase();
-  const turn = tt.startsWith('your') ? 'your' : tt.startsWith('opponent') ? 'opponent' : 'either';
+  const turn: Side = /any of your phases/i.test(st.text) || tt.startsWith('your') ? 'your' : tt.startsWith('opponent') ? 'opponent' : 'either';
   const tgt = section(st.text, 'TARGET').toLowerCase();
   const target = /from your army/.test(tgt) ? 'own' : /enemy unit/.test(tgt) ? 'enemy' : tgt ? 'own' : 'none';
   const eff = section(st.text, 'EFFECT').toLowerCase().replace(/’/g, "'");
@@ -390,44 +428,35 @@ export function planStratagem(st: StratagemData): StratagemPlan {
   const until = /end of the turn|start of your next/.test(eff) ? 'turn' : 'phase';
   const sentences = eff.split(/(?<=\.)\s+/).filter((x) => x.length > 3);
   const full = effects.length > 0 && sentences.length <= 2 && !/select|instead|mortal wound|d6|roll one|set up|move/.test(eff);
-  return { phases, turn, target, effects, until, full };
+  return { phases, turn, owners, target, effects, until, full };
 }
 
-/** Does the unit fit the stratagem's TARGET ("That MEGANOBZ/NOBZ unit", "One ADEPTUS ASTARTES INFANTRY unit …")?
- *  Keywords are written in capitals on the card; a target without them fits any of your units. */
-export function stratTargetOk(st: StratagemData, u: UnitState): boolean {
-  const tgt = section(st.text, 'TARGET').replace(/[’]/g, "'");
-  const kws = [...u.keywords, ...u.factionKeywords, ...(u.sources ?? [u.name])];
-  const m = /\b([A-Z][A-Z'-]+(?:[ /][A-Z][A-Z'-]+)*)\b/.exec(tgt.replace(/^(?:One|That|Up to \w+)\s+/, ''));
-  // "THOUSAND SONS PSYKER" is two keywords together (Kaleidoscopic Tempest could not target a Sorcerer)
-  if (m && m[1].length >= 3) return m[1].split('/').some((alt) => kwPhrase(alt.trim(), kws) || phraseCovered(alt.trim(), kws));
-  // keywords written in ordinary capitals: "One Thousand Sons Psyker unit from your army" (Infernal Fusillade offered a
-  // Defiler and a Rhino because only ALL-CAPS keywords were read)
-  const phrase = targetPhrase(tgt);
-  if (!phrase || UNREADABLE_TARGET.test(phrase)) return true;
-  return kwPhrase(phrase, kws) || phraseCovered(phrase, kws);
-}
-
-/** Target words that are no keyword of the datasheet (a detachment gives the status, or it is a state): such a line is not filtered. */
-const UNREADABLE_TARGET = /\b(?:Attached|Soul Forge|Armoured Skirmisher|War Dog Character)\b/i;
-
-const wordsOf = (x: string) => x.toUpperCase().replace(/[’`]/g, "'").replace(/[^A-Z0-9' ]+/g, ' ').replace(/S\b/g, '').split(/\s+/).filter(Boolean);
+const wordMemo = new Map<string, string[]>();
+/** "Thunderwolf Cavalry" as words to compare: capitals, and no plural S ("JUMP PACKS" is the keyword JUMP PACK). */
+const wordsOf = (x: string) => {
+  let w = wordMemo.get(x);
+  if (!w) wordMemo.set(x, w = x.toUpperCase().replace(/[’`]/g, "'").replace(/[^\p{Lu}0-9' ]+/gu, ' ').replace(/S\b/g, '').split(/\s+/).filter(Boolean));
+  return w;
+};
 
 /** "Thousand Sons Psyker": every word belongs to one of the unit's keywords ("THOUSAND SONS", "PSYKER"), together covering the phrase. */
 function phraseCovered(phrase: string, kws: string[]): boolean {
-  const words = wordsOf(phrase);
-  const keys = kws.map(wordsOf).filter((k) => k.length);
-  const covers = (i: number): boolean => i >= words.length || keys.some((k) => k.length <= words.length - i && k.every((w, j) => words[i + j] === w) && covers(i + k.length));
+  const words = wordsOf(phrase), keys = kws.map(wordsOf);
+  const covers = (i: number): boolean => i >= words.length || keys.some((k) => k.length > 0 && k.length <= words.length - i && k.every((w, j) => words[i + j] === w) && covers(i + k.length));
   return words.length > 0 && covers(0);
 }
 
-/** The keywords of a simple "One X Y unit ..." TARGET line, or null when the line is not that simple (a choice, several units). */
-export function targetPhrase(target: string): string | null {
-  const t = target.replace(/[’]/g, "'").trim();
-  const m = /^(?:One|That)\s+((?:[A-Z][\w'-]*\s+)+?)(?:unit|model)s?\b/.exec(t);
-  if (!m) return null;
-  if (/\b(?:or|and|up to)\b/i.test(t.slice(0, m[0].length))) return null;
-  return m[1].trim();
+const fitsName = (n: NamedUnit, kws: string[]) => (!n.any.length || n.any.some((x) => phraseCovered(x, kws))) && !n.not.some((x) => phraseCovered(x, kws));
+const cardKws = (u: UnitState) => [...u.keywords, ...u.factionKeywords, ...(u.sources ?? [u.name])];
+const targetMemo = new Map<string, CardTarget>();
+/** Does the unit (or, for a card played on a model, that model) have the keywords the TARGET line asks for? */
+export function stratTargetOk(st: StratagemData, u: UnitState, modelId?: string): boolean {
+  let t = targetMemo.get(st.text);
+  if (!t) targetMemo.set(st.text, t = readTargetKw(st));
+  const m = t.model && modelId ? u.models.find((x) => x.id === modelId) : undefined;
+  const kws = m ? [...m.keywords, ...u.factionKeywords, m.source] : cardKws(u);
+  if (kws.includes('EXPLOSIVES')) kws.push('GRENADES'); // (one keyword, two names in the books)
+  return t.all.every((ways) => ways.some((w) => fitsName(w, kws)));
 }
 
 /** Units a stratagem can be used on: on the battlefield, or (for some) in Reserves / just destroyed. */
@@ -439,14 +468,22 @@ export function stratCandidates(s: GameState, p: PlayerId, st: StratagemData, ct
   return boardUnits(s, p);
 }
 
-/** Enemy units the stratagem may pick for this own unit. */
-export function stratEnemies(s: GameState, p: PlayerId, rule: StratRule, u: UnitState | undefined, ctx: ReactCtx = {}): UnitState[] {
+/** A unit it can attack now. Sight is asked first (it is remembered; the dice pools are not). */
+function canHit(s: GameState, u: UnitState, e: UnitState): boolean {
+  if (s.phase === 'fight') return engagedEnemies(s, u).some((x) => x.id === e.id);
+  const [mode, more] = shootingModes(s, u);
+  const reach = 12 + Math.max(0, ...alive(u).flatMap((m) => m.weapons.map((w) => Number(w.profiles[0].range) || 0))); // (12": more than any ability adds)
+  return !!mode && unitDistance(u, e) <= reach && (!!more || alive(u).some((m) => unitVisibleTo(s, m, e))) && [mode, ...(more ? [more] : [])].some((x) => buildShootPools(s, u.id, e.id, { mode: x }).pools.length > 0);
+}
+
+/** Enemy units the stratagem may pick for this own unit. `one`: the first that fits will do. */
+export function stratEnemies(s: GameState, p: PlayerId, rule: StratRule, u: UnitState | undefined, ctx: ReactCtx = {}, one = false): UnitState[] {
   const q = rule.enemy;
   if (!q) return [];
   if (q.killer) return ctx.killerId ? [unitById(s, ctx.killerId)].filter(onBoard) : [];
   if (q.ctxUnit) return ctx.unitId ? [unitById(s, ctx.unitId)].filter((e) => onBoard(e) && e.owner !== p) : [];
-  if (q.lastActor) { const L = lastEnemyAct(s, p); return L && onBoard(L.u) ? [L.u] : []; }
-  return boardUnits(s, other(p)).filter((e) => {
+  if (q.lastActor) { const L = lastEnemyAct(s, p); return L && onBoard(L.u) && !(q.fellBack && L.u.move !== 'fallback') && !q.notKw?.some((k) => L.u.keywords.includes(k)) ? [L.u] : []; }
+  const fits = (e: UnitState) => {
     if (q.kw && !q.kw.some((k) => e.keywords.includes(k) || e.factionKeywords.includes(k))) return false;
     if (q.notKw && q.notKw.some((k) => e.keywords.includes(k))) return false;
     if (q.fellBack && e.move !== 'fallback') return false;
@@ -454,52 +491,106 @@ export function stratEnemies(s: GameState, p: PlayerId, rule: StratRule, u: Unit
     if (q.shocked && !e.battleShocked) return false;
     if (!u || !onBoard(u)) return !(q.range || q.engaged || q.visible || q.hitBy);
     if (q.engaged && !engagedEnemies(s, u).some((x) => x.id === e.id)) return false;
+    if (q.canHit && !canHit(s, u, e)) return false;
+    if (q.nearOurs && !boardUnits(s, p).some((f) => unitMatches(f, q.nearOurs!.units) && unitDistance(f, e) <= q.nearOurs!.range + 1e-6)) return false;
     if (q.contagion && !targetFilter('contagion', s, u, e)) return false;
     if (q.movedOver && !(u.movedOver?.key === `${s.turn}:${s.phase}` && u.movedOver.ids.includes(e.id))) return false;
     if (q.range !== undefined && unitDistance(u, e) > q.range + 1e-6) return false;
     if (q.visible && !alive(u).some((m) => unitVisibleTo(s, m, e))) return false;
     if (q.hitBy) {
-      const h = u.lastHits;
+      const h = (ctx.unitId && unitById(s, ctx.unitId).owner === p ? unitById(s, ctx.unitId) : u).lastHits;
       if (!h || h.key !== `${s.turn}:${s.phase}` || !h.ids.includes(e.id)) return false;
       if (typeof q.hitBy === 'string' && !(h.byWeapon?.[e.id] ?? []).some((w) => new RegExp(q.hitBy as string, 'i').test(w))) return false;
     }
     return true;
-  });
+  };
+  const foes = boardUnits(s, other(p));
+  if (one && q.canHit && u && foes.length > 1) foes.sort((a, b) => unitDistance(u, a) - unitDistance(u, b)); // (the closest is the likeliest)
+  return one ? [foes.find(fits)].filter((e) => !!e) : foes.filter(fits);
+}
+
+/** … and for a group of units: what any of them may pick, or where the card says so ("visible to both") only what every one of them may. */
+export function stratFoes(s: GameState, p: PlayerId, rule: StratRule, us: UnitState[], ctx: ReactCtx = {}): UnitState[] {
+  const own = (us.length ? us : [undefined]).map((u) => stratEnemies(s, p, rule, u, ctx)), each = rule.enemy?.each;
+  return each === true || (each && s.phase === 'fight') ? own[0].filter((e) => own.every((l) => l.includes(e))) : [...new Set(own.flat())];
+}
+
+/** Units that can be picked on top of `picked` (the card's own target first) for a card played on several, the most expensive first. */
+export function stratJoin(s: GameState, p: PlayerId, st: StratagemData, rule: StratRule, picked: UnitState[], ctx: ReactCtx = {}, one = false): UnitState[] {
+  const q = rule.several, u = picked[0];
+  if (!q || !u || picked.length >= q.max || (q.lead && !u.keywords.includes(q.lead))) return [];
+  const is = (x: UnitState, n: NamedUnit) => fitsName(n, cardKws(x)), [a, b] = q.of;
+  const kind = (x: UnitState) => (q.within ? is(x, a) : b ? (is(u, a) && is(x, b)) || (is(u, b) && is(x, a)) : [...picked, x].every((y) => is(y, a)));
+  const able = (x: UnitState) => (q.within ? !x.battleShocked && unitDistance(u, x) <= q.within + 1e-6 : !stratagemBlock(s, p, st, x, { ctx, joins: true }));
+  const fits = (x: UnitState) => !picked.includes(x) && kind(x) && (q.if ?? []).every((c) => [...picked, x].every((y) => cond(c, { s, A: y, holder: y }))) && able(x)
+    && (!rule.enemy?.each || stratFoes(s, p, rule, [...picked, x], ctx).length > 0);
+  const pool = (q.within ? boardUnits(s, p) : stratCandidates(s, p, st, ctx)).sort((x, y) => y.pts - x.pts);
+  return one ? [pool.find(fits)].filter((x) => !!x) : pool.filter(fits);
 }
 
 /** Every entry must hold (an entry may list alternatives with |, or exclude with a leading !). */
 const targetKwOk = (s: GameState, kws: string[], u: UnitState) => kws.every((k) => cond(k.startsWith('!') ? `!kw:${k.slice(1)}` : `kw:${k}`, { s, A: u }));
 
-const limitUsed = (s: GameState, p: PlayerId, st: StratagemData, rule: StratRule) =>
-  rule.limit && s.players[p].stratLimits?.[st.id] !== undefined && (rule.limit === 'battle' || s.players[p].stratLimits![st.id] === s.round);
+// "each time a model in your unit makes an attack, it can only target that enemy unit" (Focused Fire)
+addModifier('targetBlock', (s, A, T, kind) => {
+  const how = kind === 'shoot' ? 'ranged' : 'melee';
+  return kind !== 'charge' && effectsFor(s, A).some(({ e }) => e.onlyTargets && (e.attack ?? how) === how && !cond(e.onlyTargets, { s, A, T, holder: A }))
+    ? `${A.name} can only attack the unit its Stratagem was used against` : null;
+});
 
-/** Why nobody can use it at this point of the battle: the phase, the turn, or a limit already reached. */
-function timingBlock(s: GameState, p: PlayerId, st: StratagemData, plan: StratagemPlan, rule: StratRule, react?: boolean): string | null {
-  if (s.phase === 'deploy' || s.phase === 'scouts' || s.phase === 'gameover') return 'The battle has not started';
-  if (rule.code) return 'Used by itself when its moment comes';
-  if (!react) {
-    if (plan.turn === 'your' && s.active !== p) return 'Your turn only';
-    if (plan.turn === 'opponent' && s.active === p) return "Opponent's turn only";
-    if (plan.phases !== 'any' && plan.phases.length && !plan.phases.includes(s.phase)) return `${plan.phases.join(' / ')} phase only`;
-  }
-  return limitUsed(s, p, st, rule) ? (rule.limit === 'battle' ? 'Once per battle' : 'Once per battle round') : null;
+const LIMIT_TEXT: Record<Limit, string> = { turn: 'Once per turn', round: 'Once per battle round', battle: 'Once per battle' };
+const limitKey = (st: StratagemData, rule: StratRule, u?: UnitState, ctx?: ReactCtx) => (rule.limitPer && u ? `${st.id}:${(rule.limitPer === 'model' && ctx?.modelId) || u.id}` : st.id);
+function limitUsed(s: GameState, p: PlayerId, st: StratagemData, rule: StratRule, u?: UnitState, ctx?: ReactCtx): boolean {
+  const last = rule.limit && s.players[p].stratLimits?.[limitKey(st, rule, u, ctx)];
+  return last !== undefined && (rule.limit === 'battle' || last === (rule.limit === 'turn' ? s.turn : s.round));
 }
 
-/** Why the stratagem cannot be used right now (timing / CP / once per phase / target), or null.
- *  `react`: offered by the game at its moment (the timing is already right). */
-export function stratagemBlock(s: GameState, p: PlayerId, st: StratagemData, unit?: UnitState, opt: { react?: boolean; ctx?: ReactCtx } = {}): string | null {
+/** "Only in your opponent's Shooting phase or the Fight phase" */
+function timeText(plan: StratagemPlan): string {
+  const name = (side: Side, ph: string) => `${side === 'your' ? 'your' : side === 'opponent' ? "your opponent's" : 'the'} ${ph}`;
+  return `Only in ${plan.phases === 'any' || !plan.phases.length ? name(plan.turn, 'turn')
+    : plan.phases.map((ph) => name(plan.owners[ph] ?? plan.turn, `${ph[0].toUpperCase()}${ph.slice(1)} phase`)).join(' or ')}`;
+}
+
+/** Why nobody can use it at this point of the battle: the phase, whose turn it is, or a limit already reached. */
+function timingBlock(s: GameState, p: PlayerId, st: StratagemData, plan: StratagemPlan, rule: StratRule): string | null {
+  if (s.phase === 'deploy' || s.phase === 'scouts' || s.phase === 'gameover') return 'The battle has not started';
+  if (rule.code) return 'Used by itself when its moment comes';
+  const side = plan.owners[s.phase] ?? plan.turn;
+  if ((plan.phases !== 'any' && plan.phases.length && !plan.phases.includes(s.phase)) || side === (s.active === p ? 'opponent' : 'your')) return timeText(plan);
+  return limitUsed(s, p, st, rule) ? LIMIT_TEXT[rule.limit!] : null;
+}
+
+/** Everything the card can do is one of these actions. */
+const does = (r: StratRule, only: (a: Action) => unknown) => {
+  const acts = [r, ...(r.choice ?? [])].flatMap((x) => x.do ?? []);
+  return acts.length > 0 && acts.every(only) && ![r, ...(r.choice ?? [])].some((x) => x.effects?.length || x.buffs?.length || x.enemyEffects?.length) && !r.enemy && !r.targetFrom;
+};
+/** Nothing but putting models or wounds back: no use to a unit that has lost none. */
+const onlyMends = (r: StratRule) => !r.special?.length && does(r, (a) => a.heal || a.revive || a.nec === 'reanimate');
+/** Nothing but a Normal or surge move, which only an unengaged unit can make (Core Rules 09, 21.01); a card that also lets an engaged unit Fall Back says so. */
+const onlyMoves = (r: StratRule, st: StratagemData) => !r.special?.some((x) => !x.startsWith('moveEnd')) && does(r, (a) => (a.move || a.surge || a.lov) && !a.if) && !/fall[- ]back move/i.test(section(st.text, 'EFFECT'));
+
+/** Why the stratagem cannot be used right now (timing / CP / once per phase / target), or null. `ctx`: the moment it is offered at;
+ *  `joins`: asked for a unit that comes on top of the first one. */
+export function stratagemBlock(s: GameState, p: PlayerId, st: StratagemData, unit?: UnitState, opt: { ctx?: ReactCtx; joins?: boolean } = {}): string | null {
   const plan = planStratagem(st);
   const rule = stratRuleFor(s, p, st);
-  const late = timingBlock(s, p, st, plan, rule, opt.react);
+  const late = timingBlock(s, p, st, plan, rule);
   if (late) return late;
   if (plan.target === 'own' && !unit) return 'Select a target unit first';
   if (unit && plan.target === 'own' && unit.owner !== p) return 'Must be one of your units';
-  if (unit && plan.target === 'own' && unit.owner === p && !(rule.targetKw ? targetKwOk(s, rule.targetKw, unit) : stratTargetOk(st, unit))) return "This unit does not match the Stratagem's TARGET";
+  if (unit && plan.target === 'own' && unit.owner === p && !(rule.targetKw ? targetKwOk(s, rule.targetKw, unit) : stratTargetOk(st, unit, opt.ctx?.modelId))) return "This unit does not match the Stratagem's TARGET";
   if (unit && plan.target === 'enemy' && unit.owner === p && !rule.enemy) return 'Select an enemy unit';
   if (unit && unit.owner === p) {
-    const L = lastEnemyAct(s, p);
-    for (const c of rule.unitIf ?? []) if (!cond(c, { s, A: unit, T: L?.u, holder: unit })) return `This unit does not qualify (${condText(c)})`;
-    if (rule.enemy && !rule.enemy.all && !stratEnemies(s, p, rule, unit, opt.ctx).length) return 'No enemy unit can be selected';
+    const V = opt.ctx?.victimId ? unitById(s, opt.ctx.victimId) : undefined, T = V && V.owner !== p ? V : lastEnemyAct(s, p)?.u;
+    for (const c of rule.unitIf ?? []) if (!cond(c, { s, A: unit, T, holder: unit })) return `This unit does not qualify (${condText(c)})`;
+    const twin = unit.activeStrats?.find((x) => x.phaseKey === phaseKey(s) && rule.notWith?.includes(x.name));
+    if (twin) return `Not on a unit that used ${twin.name} this phase`;
+    if (rule.limitPer && limitUsed(s, p, st, rule, unit, opt.ctx)) return `${LIMIT_TEXT[rule.limit!]} for each ${rule.limitPer}`;
+    if (onlyMends(rule) && unit.models.every((m) => !m.dead && m.wounds >= m.profile.W)) return 'This unit has lost nothing';
+    if (!opt.joins && rule.enemy && !rule.enemy.all && !stratEnemies(s, p, rule, unit, opt.ctx, true).length) return 'No enemy unit can be selected';
+    if (!opt.joins && rule.several && rule.several.min > 1 && !stratJoin(s, p, st, rule, [unit], opt.ctx, true).length) return 'No second unit to use it with';
   }
   // no points limit here: the 50% of Core 20.01 is for Declare Battle Formations, and units placed in Strategic Reserves in the battle may exceed it (Core FAQ)
   return canUseStratagem(s, p, st.id, plan.target === 'own' && unit?.owner === p && rule.targetFrom !== 'destroyed' ? unit : undefined, st.cp);
@@ -507,25 +598,20 @@ export function stratagemBlock(s: GameState, p: PlayerId, st: StratagemData, uni
 
 const COND_TH: Record<string, string> = {
   targetOfLast: 'must be the target of the enemy unit that just attacked', lostToLast: 'must have lost models to that attack', halvedByLast: 'must be Below Half-strength after that attack',
+  woundedByLast: 'must have lost a wound to that attack', hitByLast: 'must have been hit by that attack', engagedWithLast: 'must be engaged with that enemy unit', engagedAtStart: 'must have been engaged when the phase began',
+  yetToShoot: 'has already been selected to shoot', yetToFight: 'has already been selected to fight', yetToMove: 'has already moved', yetToCharge: 'has already declared a charge',
+  canFight: 'must be able to fight and not have fought yet', wasFighting: 'must have been eligible to fight this phase', diedOnObjective: 'must have fallen on an objective you controlled', setUpThisTurn: 'must have been set up this turn',
   '!engaged': 'must be unengaged', engaged: 'must be engaged', belowStarting: 'must be below Starting Strength', onObjective: 'must be within range of an objective', charged: 'must have charged this turn',
   killedThisPhase: 'must have destroyed an enemy unit this phase', disembarkedThisTurn: 'must have disembarked this turn', entrenched: 'must be ENTRENCHED',
   inFlow: "every model must be wholly within your army's Flow of Magic (your deployment zone, plus No Man's Land or the enemy zone while you hold half its objectives)", onControlledObjective: 'must control an objective', objInFlow: "must be in range of an objective you control that is wholly within your Flow of Magic", hasEmbarkedBattleline: 'must have a BATTLELINE unit embarked', fellBackFromLast: 'the enemy unit must have Fallen Back from this unit',
 };
-const condText = (c: string) => COND_TH[c] ?? (c.startsWith('nearLast:') ? `must be within ${c.slice(9)}" of that enemy unit` : c);
+const condText = (c: string) => COND_TH[c] ?? (c.startsWith('nearLast:') ? `must be within ${c.slice(9)}" of that enemy unit`
+  : c.startsWith('nearEdge:') ? `must be wholly within ${c.slice(9)}" of a battlefield edge` : c.startsWith('edgeWithin:') ? `must be within ${c.slice(11)}" of a battlefield edge` : c);
 
 export interface StratUse { choice?: number; enemyId?: string; extraIds?: string[]; ctx?: ReactCtx }
 
-/** Units that can be the extra targets of a multi-target stratagem with `u` (both must have one of its keywords). */
-export function extraTargetUnits(s: GameState, p: PlayerId, rule: StratRule, u: UnitState): UnitState[] {
-  const q = rule.extraTargets;
-  if (!q) return [];
-  const has = (x: UnitState, k: string) => k.split('|').some((a) => x.keywords.includes(a) || x.sources.some((n) => n.toUpperCase() === a));
-  return boardUnits(s, p).filter((x) => x.id !== u.id && (!q.kw || [u, x].every((y) => q.kw!.some((k) => has(y, k)))) && !q.notKw?.some((k) => x.keywords.includes(k)) && !x.battleShocked)
-    .sort((a, b) => b.pts - a.pts);
-}
-
 /** The rule with the chosen option folded in. */
-export function withChoice(rule: StratRule, choice?: number): StratRule & { mark?: string; shock?: boolean; cpExtra?: number } {
+export function withChoice(rule: StratRule, choice?: number): StratRule & { mark?: string; shock?: boolean; cpExtra?: number; once?: Action[] } {
   const o = choice !== undefined ? rule.choice?.[choice] : undefined;
   if (!o) return rule;
   return {
@@ -534,7 +620,7 @@ export function withChoice(rule: StratRule, choice?: number): StratRule & { mark
     effects: [...(rule.effects ?? []), ...(o.effects ?? [])],
     do: [...(rule.do ?? []), ...(o.do ?? [])],
     enemyEffects: [...(rule.enemyEffects ?? []), ...(o.enemyEffects ?? [])],
-    mark: o.mark ?? rule.mark, shock: o.shock, cpExtra: o.cpExtra,
+    mark: o.mark ?? rule.mark, shock: o.shock, cpExtra: o.cpExtra, several: o.several ?? rule.several, once: o.once, special: [...(rule.special ?? []), ...(o.special ?? [])],
   };
 }
 
@@ -548,20 +634,25 @@ export function applyDetachmentStratagem(s: GameState, p: PlayerId, st: Stratage
   const base = stratRuleFor(s, p, st);
   const rule = withChoice(base, use.choice ?? (base.choice?.length ? stratChoices(s, base, unitId ? unitById(s, unitId) : undefined)[0]?.i : undefined));
   const u = unitId ? unitById(s, unitId) : undefined;
+  // a card played on several units: the bot (and "just use it") adds the most valuable ones, those that can hit the picked enemy unit first;
+  // when the card moves units or takes them off the table, only as many as it needs
+  const most = (rule.do ?? []).some((a) => a.move || a.reserves) ? rule.several?.min ?? 1 : rule.several?.max ?? 1;
+  const own = [u, ...(use.extraIds ?? []).map((id) => unitById(s, id))].filter((x): x is UnitState => !!x && x.owner === p);
+  if (!use.extraIds) for (let more; own.length < most && (more = stratJoin(s, p, st, rule, own, use.ctx)).length;) {
+    own.push(more.find((x) => use.enemyId && stratEnemies(s, p, { enemy: { canHit: true } }, x).some((e) => e.id === use.enemyId)) ?? more[0]);
+  }
   const costUnit = plan.target === 'own' && u?.owner === p && rule.targetFrom !== 'destroyed' ? u : undefined;
   const cp = stratCost(s, st.id, costUnit, st.cp);
   spendStratagem(s, p, st.id, costUnit, st.cp);
   if (rule.cpExtra) { s.players[p].cp -= rule.cpExtra; log(s, `${st.name}: +${rule.cpExtra}CP for that option`, 'cp', p); }
-  if (rule.limit) (s.players[p].stratLimits ??= {})[st.id] = rule.limit === 'battle' ? -1 : s.round;
+  if (rule.limit) (s.players[p].stratLimits ??= {})[limitKey(st, rule, u, use.ctx)] = rule.limit === 'turn' ? s.turn : s.round;
   const buffs = rule.buffs ?? [];
   const until = rule.until === 'turn' || rule.until === 'nextCommand' ? 'turn' : 'phase';
-  // multi-target stratagems: the bot (and automatic rules) add the most valuable units that qualify
-  if (rule.extraTargets && !use.extraIds && u && playsItself(s, p)) use = { ...use, extraIds: extraTargetUnits(s, p, rule, u).slice(0, rule.extraTargets.count - 1).map((x) => x.id) };
-  const own = [u, ...(use.extraIds ?? []).map((id) => unitById(s, id))].filter((x): x is UnitState => !!x && x.owner === p);
   const enemies = rule.enemy
-    ? (rule.enemy.all ? stratEnemies(s, p, rule, u, use.ctx) : [stratEnemies(s, p, rule, u, use.ctx).find((e) => e.id === use.enemyId) ?? stratEnemies(s, p, rule, u, use.ctx)[0]].filter((e): e is UnitState => !!e))
+    ? (rule.enemy.all ? stratEnemies(s, p, rule, u, use.ctx) : [stratFoes(s, p, rule, own, use.ctx).find((e) => e.id === use.enemyId) ?? stratFoes(s, p, rule, own, use.ctx)[0]].filter((e): e is UnitState => !!e))
     : u && u.owner !== p ? [u] : [];
   for (const x of own) {
+    if (costUnit) x.stratagemPhase = phaseKey(s);
     (x.activeStrats ??= []).push({ name: st.name, phaseKey: phaseKey(s) });
     for (const k of buffs) x.buffs.push({ kind: k, until, label: st.name });
     const chars = rule.characterOnly ? alive(x).filter((m) => m.isCharacter || m.keywords.includes('CHARACTER')).map((m) => m.id) : undefined;
@@ -582,10 +673,12 @@ export function applyDetachmentStratagem(s: GameState, p: PlayerId, st: Stratage
   // a charge already rolled (the reaction comes after the roll): the modifier changes that roll
   for (const e of enemies) for (const fx0 of rule.enemyEffects ?? []) if (fx0.chargeBonus && e.declaredCharge && e.chargeRoll != null && e.chargedTurn !== s.turn) e.chargeRoll = Math.max(0, e.chargeRoll + fx0.chargeBonus);
   for (const e of enemies) (e.activeStrats ??= []).push({ name: st.name, phaseKey: phaseKey(s) });
-  for (const e of enemies) for (const fx0 of rule.enemyEffects ?? []) addTimed(s, e, { e: fx0.incoming ? { ...fx0, incoming: { ...fx0.incoming, by: p } } : fx0, label: st.name, until: rule.enemyUntil ?? rule.until ?? 'phase', by: p, ...(rule.enemyMark ? { mark: rule.enemyMark } : {}) });
+  const dead = use.ctx?.modelId && use.ctx.unitId ? unitById(s, use.ctx.unitId).models.find((m) => m.id === use.ctx!.modelId) : undefined;
+  for (const e of enemies) for (const fx0 of (rule.enemyEffects ?? []).filter((x) => !x.ifDied || (dead && new RegExp(x.ifDied, 'i').test(dead.name)))) addTimed(s, e, { e: fx0.incoming ? { ...fx0, incoming: { ...fx0.incoming, by: p } } : fx0, label: st.name, until: rule.enemyUntil ?? rule.until ?? 'phase', by: p, ...(rule.enemyMark ? { mark: rule.enemyMark } : {}) });
   if (rule.enemyMark && !(rule.enemyEffects ?? []).length) for (const e of enemies) addTimed(s, e, { e: {}, label: st.name, until: rule.enemyUntil ?? rule.until ?? 'phase', by: p, mark: rule.enemyMark });
   // one-off actions: on the own unit, or on the enemy unit for stratagems that pick one
   const holder = own[0] ?? s.units.find((x) => x.owner === p && x.status === 'board');
+  if (rule.once && holder) runActions(s, st.name, holder, rule.once, holder);
   if (rule.do?.length && holder) {
     for (const x of own.length ? own : [holder]) {
       const ctx = { deadModelId: use.ctx?.modelId };
@@ -598,7 +691,7 @@ export function applyDetachmentStratagem(s: GameState, p: PlayerId, st: Stratage
   const hero = own.find((x) => alive(x).some((m) => m.keywords.includes('EPIC HERO') || (st.cp >= 2 && m.isCharacter)));
   if (hero) heroFx(s, hero, st.name, buffs.some((k) => /^enemy|fnp|damage-|save|cover/.test(k)) || (rule.effects ?? []).some((e) => !!e.defend), undefined, rule.limit === 'battle');
   const what = [...buffs.map((k) => EFFECT_LABEL[k] ?? k), ...(base.choice?.length && use.choice !== undefined ? [base.choice[use.choice].label] : []), ...(rule.effects?.length && !base.choice ? ['applied'] : [])].join(', ');
-  log(s, `${s.players[p].name} uses ${st.name} (${cp}CP)${u ? ` → ${u.name}` : ''}${enemies.length ? `, enemy: ${enemies.map((e) => e.name).join(', ')}` : ''}${what ? `: ${what}` : ''}${rule.status === 'auto' || !rule.status ? '' : ' — resolve the rest as written'}`, 'cp', p);
+  log(s, `${s.players[p].name} uses ${st.name} (${cp}CP)${u ? ` → ${(own.length ? own : [u]).map((x) => x.name).join(' and ')}` : ''}${enemies.length ? `, enemy: ${enemies.map((e) => e.name).join(', ')}` : ''}${what ? `: ${what}` : ''}${rule.status === 'auto' || !rule.status ? '' : ' — resolve the rest as written'}`, 'cp', p);
   return buffs;
 }
 
@@ -635,16 +728,15 @@ function runSpecial(s: GameState, p: PlayerId, sp: Special, label: string, u: Un
       if (enemy && !ldTest(s, enemy, label)) { addTimed(s, enemy, { e: { mustStay: true }, label, until: 'turn', by: p }); log(s, `${label}: ${enemy.name} must Remain Stationary`, 'info', p); }
       return;
     }
-    // Summoned by Slaughter: a Bloodletters unit in Reserves arrives within 9" of the destroyed unit, more than 6" from enemies
+    // Summoned by Slaughter: the Bloodletters unit in Reserves arrives within 9" of the destroyed unit, more than 6" from enemies
     case 'summonNear': {
       const dead = ctx.victimId ? unitById(s, ctx.victimId) : undefined;
       const spot = dead?.models[dead.models.length - 1];
-      const bl = s.units.find((x) => x.owner === p && x.status === 'reserves' && x.sources.includes('Bloodletters'));
-      if (!spot || !bl) { log(s, `${label}: no Bloodletters unit in Reserves`, 'info', p); return; }
-      addTimed(s, bl, { e: { deepStrike: true, deepStrikeRange: 6 }, label, until: 'phase', by: p });
-      const pos = findPlacement(s, bl, 'deepStrike', spot, (q) => [...q.values()].every((pt) => dist(pt, spot) <= 9 + 1e-6));
-      if (!pos || !ingressUnit(s, bl, pos).ok) { log(s, `${label}: no room for ${bl.name}`, 'info', p); return; }
-      log(s, `${label}: ${bl.name} is summoned where ${dead!.name} fell`, 'info', p);
+      if (!spot) return;
+      addTimed(s, u, { e: { deepStrike: true, deepStrikeRange: 6 }, label, until: 'phase', by: p });
+      const pos = findPlacement(s, u, 'deepStrike', spot, (q) => [...q.values()].every((pt) => dist(pt, spot) <= 9 + 1e-6));
+      if (!pos || !ingressUnit(s, u, pos).ok) { log(s, `${label}: no room for ${u.name}`, 'info', p); return; }
+      log(s, `${label}: ${u.name} is summoned where ${dead!.name} fell`, 'info', p);
       return;
     }
     // Fury Unleashed: the Berzerkers inside jump out and surge D6+2" at the enemy
@@ -739,11 +831,13 @@ function runSpecial(s: GameState, p: PlayerId, sp: Special, label: string, u: Un
 
 // ---------- reactions: the game offers a stratagem at its moment ----------
 
-/** Moments that cannot wait for a prompt (the dice are being rolled right now): only the bot or "use automatically" act. */
-// ('targeted' is not here: the attack stays open until the defending player answers, see handleReact)
-const SYNC_ONLY = new Set<ReactOn>(['deadlyDemise', 'deadlyDemiseSix', 'enemyFallBack', 'enemyDeadlyDemise', 'surgeStart']);
-
-const AT_TARGETS = /after an enemy unit has selected (?:i?ts|their) targets|when an enemy unit targets a friendly/i;
+/** Moments in the middle of a step, where the game cannot stop and wait: a person is asked through MidStep (state.ts). */
+const MID_STEP = new Set<ReactOn>(['deadlyDemise', 'deadlyDemiseSix', 'enemyDeadlyDemise', 'surgeStart', 'ownMortal']);
+const momentsOf = (rule: StratRule) => [rule.react ?? [], rule.askAt ?? []].flat();
+export const reactsTo = (rule: StratRule, on: ReactOn) => momentsOf(rule).includes(on);
+/** Moments that are about one unit of ours, which is then the only possible target ("that unit"). */
+const ABOUT_ONE = new Set<ReactOn>(['deadlyDemise', 'deadlyDemiseSix', 'modelDestroyed', 'chargeMoveEnd', 'ownAttacked', 'ownKilled', 'ownMortal', 'actionStart', 'targeted', 'surgeStart']);
+const kwOf = (m: { keywords: string[] }, kws: string) => kws.split('|').some((k) => m.keywords.includes(k));
 
 export interface ReactOffer { st: StratagemData; rule: StratRule; units: UnitState[] }
 
@@ -763,26 +857,27 @@ export function reactionOffers(s: GameState, p: PlayerId, on: ReactOn, ctx: Reac
   const out: ReactOffer[] = [];
   for (const d of s.players[p].detachments) for (const st of d.stratagems) {
     const rule = stratRule(st, s.players[p].factionId, d.name);
-    // a card whose WHEN is "just after an enemy unit has selected its targets" is asked at that moment too (in its own phase)
-    const asked = on === 'targeted' && !rule.react && AT_TARGETS.test(st.text ?? '')
-      && !(s.phase === 'shooting' && s.active === p && /opponent[’']s Shooting phase/i.test(st.text ?? '')) // shot back at in your own
-      && (() => { const ph = planStratagem(st).phases; return ph === 'any' || !ph.length || ph.includes(s.phase); })();
-    if (rule.react !== on && !asked) continue;
+    if (!reactsTo(rule, on)) continue;
     // a card that only helps against ranged attacks (Stealth) or only against melee (fight on death) is not asked for the other kind
     if (on === 'targeted' && s.attack && !fitsAttack(rule, s.attack.kind)) continue;
-    if (rule.killedKw && !(ctx.victimId && unitById(s, ctx.victimId).models.some((m) => rule.killedKw!.split('|').some((k) => m.keywords.includes(k))))) continue;
+    if ((on === 'ownKilled' || rule.killed) && ctx.victimId) {
+      const V = unitById(s, ctx.victimId), { unit = !rule.killed?.model, model, halved } = rule.killed ?? {};
+      if (!(halved && ctx.halved) && !(unit && !alive(V).length && (unit === true || V.models.some((m) => kwOf(m, unit)))) && !(model && V.models.some((m) => ctx.killed?.includes(m.id) && kwOf(m, model)))) continue;
+    }
+    if (rule.ctxKw && !(ctx.unitId && targetKwOk(s, rule.ctxKw, unitById(s, ctx.unitId)))) continue;
     if (rule.ctxModel && ctx.modelId) {
       const m = ctx.unitId ? unitById(s, ctx.unitId).models.find((x) => x.id === ctx.modelId) : undefined;
       if (!m || !(m.keywords.includes(rule.ctxModel) || new RegExp(rule.ctxModel, 'i').test(m.name))) continue;
       if (rule.ctxModelNot && m.keywords.includes(rule.ctxModelNot)) continue;
     }
-    const units = (!rule.anyUnit && (rule.targetFrom || ['deadlyDemise', 'deadlyDemiseSix', 'modelDestroyed', 'chargeMoveEnd', 'ownAttacked', 'ownKilled', 'actionStart', 'targeted', 'surgeStart'].includes(on))
-      ? (ctx.unitId ? [unitById(s, ctx.unitId)] : [])
-      : stratCandidates(s, p, st, ctx)
-    ).filter((u) => u.owner === p && !stratagemBlock(s, p, st, u, { react: true, ctx }))
-      .filter((u) => !rule.nearVictim || (!!ctx.unitId && unitById(s, ctx.unitId).models.some((m) => alive(u).some((n) => baseDist(n, m) <= rule.nearVictim! + 1e-6))))
-      // Detonator: a unit within 18" of the exploding model
-      .filter((u) => on !== 'enemyDeadlyDemise' || alive(u).some((n) => { const m = ctx.unitId && unitById(s, ctx.unitId).models.find((x) => x.id === ctx.modelId); return !!m && baseDist(n, m) <= 18; }));
+    if (on === 'deadlyDemise' && !rule.noDemise) {
+      const u = unitById(s, ctx.unitId!), m = u.models.find((x) => x.id === ctx.modelId);
+      if (!m || !demiseOf(u, m)) continue;
+    }
+    const it = ctx.unitId ? unitById(s, ctx.unitId) : undefined;
+    const units = (!rule.anyUnit && !rule.nearCtx && (rule.targetFrom ? rule.targetFrom === 'destroyed' : ABOUT_ONE.has(on)) ? (it ? [it] : []) : stratCandidates(s, p, st, ctx))
+      .filter((u) => u.owner === p && !stratagemBlock(s, p, st, u, { ctx }))
+      .filter((u) => !rule.nearCtx || (!!it && (ctx.modelId ? it.models.filter((m) => m.id === ctx.modelId) : lastStood(it)).some((m) => alive(u).some((n) => baseDist(n, m) <= rule.nearCtx! + 1e-6))));
     if (units.length) out.push({ st, rule, units });
   }
   return out;
@@ -792,7 +887,7 @@ export function reactionOffers(s: GameState, p: PlayerId, on: ReactOn, ctx: Reac
 function autoPick(s: GameState, p: PlayerId, o: ReactOffer, ctx: ReactCtx, auto: boolean): { u: UnitState; enemyId?: string; choice?: number } | null {
   const cost = o.st.cp;
   if (!auto && o.rule.botReact === 'never') return null;
-  if (!auto && o.rule.react === 'targeted' && o.rule.bot === 'defend') return null; // the bot weighs defences against the attack itself (botStrats)
+  if (!auto && reactsTo(o.rule, 'targeted') && o.rule.bot === 'defend') return null; // the bot weighs defences against the attack itself (botStrats)
   if (!auto && !o.rule.botReact) {
     // moves and redeploys: worth it when the planner finds somewhere better for the unit
     const kind = o.rule.do?.some((a) => a.reserves) ? 'reserves' : o.rule.do?.some((a) => a.surge) ? 'surge' : o.rule.do?.some((a) => a.move) ? 'move'
@@ -808,7 +903,7 @@ function autoPick(s: GameState, p: PlayerId, o: ReactOffer, ctx: ReactCtx, auto:
     return u ? { u, choice: stratChoices(s, o.rule, u)[0]?.i } : null;
   }
   if (!auto) {
-    if (s.players[p].cp < cost + (SYNC_ONLY.has(o.rule.react!) ? 0 : 1)) return null;
+    if (s.players[p].cp < cost + (momentsOf(o.rule).some((on) => MID_STEP.has(on)) ? 0 : 1)) return null;
   }
   let best: { u: UnitState; enemyId?: string; v: number } | null = null;
   for (const u of o.units) {
@@ -841,29 +936,46 @@ function autoPick(s: GameState, p: PlayerId, o: ReactOffer, ctx: ReactCtx, auto:
 function handleReact(s: GameState, p: PlayerId, on: ReactOn, ctx: ReactCtx): boolean {
   if (s.phase === 'deploy' || s.phase === 'scouts' || s.phase === 'gameover') return false;
   if (on === 'enemyMoved') pilinOut(s, p, ctx);
-  const offers = reactionOffers(s, p, on, ctx);
-  if (!offers.length) return false;
   const bot = playsItself(s, p);
+  const acts = askedActs(s, p, on, ctx).filter((m) => bot || !s.players[p].mutedStrats?.includes(actId(m.def.name)));
+  if (bot) for (const m of acts) if (judgeAct(s, m)) useAct(s, m.def, m.def.spec.target ? bestTarget(s, m.def, m.targets) : undefined);
+  const offers = reactionOffers(s, p, on, ctx);
+  if (!offers.length && (bot || !acts.length)) return false;
   const autos = s.players[p].autoStrats ?? [];
   for (const o of offers) {
     const isAuto = !bot && autos.includes(o.st.id);
     if (!bot && !isAuto) continue;
-    if (!o.rule.react) continue; // asked only of a player; the bot weighs these itself (botStrats)
+    if (bot && o.rule.askAt?.includes(on)) continue; // the bot weighs these itself (BOT_OWN)
     const pick = autoPick(s, p, o, ctx, isAuto);
     if (!pick) continue;
     applyDetachmentStratagem(s, p, o.st, pick.u.id, { enemyId: pick.enemyId, choice: pick.choice, ctx });
     return true;
   }
-  if (bot || SYNC_ONLY.has(on)) return false;
-  const left = offers.filter((o) => !autos.includes(o.st.id));
-  if (!left.length) return false;
+  if (bot) return false;
+  const left = offers.filter((o) => !autos.includes(o.st.id) && !s.players[p].mutedStrats?.includes(o.st.id));
+  if (!left.length && !acts.length) return false;
+  const ask: StratAsk = { kind: 'stratReaction', player: p, on, ctx, offers: left.map((o) => ({ stratId: o.st.id, units: o.units.map((u) => u.id) })),
+    ...(acts.length ? { acts: acts.map((m) => ({ unitId: m.def.holder.id, key: m.def.key })) } : {}),
+    label: momentText(s, p, on, ctx) };
+  if (MID_STEP.has(on)) {
+    const no = `${s.turn}:${s.phase}:${on}:${ctx.unitId}:${s.attack?.attackerId ?? ''}`; // one attack can deal mortal wounds many times: declined once
+    if (!s.answers || s.reactDone?.includes(no)) return false;
+    const a = s.answers[0];
+    if (a?.key !== midKey(on, ctx)) throw new MidStep(ask);
+    s.answers.shift();
+    if (a.next) setAsking(s, p, a.next.stratId, a.next.how);
+    const st = left.find((o) => o.st.id === a.stratId)?.st;
+    if (st) applyDetachmentStratagem(s, p, st, a.unitId, { ...a.use, ctx });
+    else (s.reactDone ??= []).push(no);
+    return !!st;
+  }
   // 'targeted' is asked while the attack is open, before any dice: the player answers, then the attack goes on
   if (on === 'targeted' && s.window) return false;
   if (s.window || (s.attack && on !== 'targeted')) {
     (s.reactQueue ??= []).push({ player: p, on, ctx, turn: s.turn, phase: s.phase });
     return false;
   }
-  s.window = { kind: 'stratReaction', player: p, on, ctx, offers: left.map((o) => ({ stratId: o.st.id, units: o.units.map((u) => u.id) })), label: REACT_LABEL[on] };
+  s.window = ask;
   return true;
 }
 
@@ -900,15 +1012,25 @@ export function unleashWrath(s: GameState, arrived: UnitState) {
 /** The moment a stratagem is asked at, as the prompt and the list say it. */
 export const REACT_LABEL: Record<ReactOn, string> = {
   targeted: 'An enemy unit selects your unit as its target', enemyShot: 'An enemy unit has just shot', enemyMoved: 'An enemy unit just ended a move', enemyArrived: 'An enemy unit just arrived from Reserves',
-  enemyFallBack: 'An enemy unit Falls Back', enemyChargePhaseStart: "Start of your opponent's Charge phase", enemyChargeDeclared: 'An enemy unit just declared a charge', enemyChargeMoveEnd: 'An enemy unit just made a Charge move',
+  enemyMovementStart: "Start of your opponent's Movement phase", enemyMovementEnd: "End of your opponent's Movement phase", enemyShootingStart: "Start of your opponent's Shooting phase", enemyFightStart: 'Start of the Fight phase', enemyFought: 'An enemy unit has just fought',
+  enemyFallBack: 'An enemy unit is about to Fall Back', enemyChargePhaseStart: "Start of your opponent's Charge phase", enemyChargeDeclared: 'An enemy unit just declared a charge', enemyChargeMoveEnd: 'An enemy unit just made a Charge move',
   enemyChargePhaseEnd: "End of your opponent's Charge phase", enemyCommandStart: "Your opponent's Command phase", enemyShockFailed: 'An enemy unit just failed a Battle-shock test', enemyWarlordDestroyed: "Your opponent's Warlord was just destroyed",
   enemyDeadlyDemise: 'An enemy model explodes', oathDestroyed: 'The Oath of Moment target was destroyed',
-  commandStart: 'Start of your Command phase', actionStart: 'Your unit just started an action', shootingPhaseEnd: 'End of the Shooting phase', chargeMoveEnd: 'Your unit just made a Charge move', surgeStart: 'Your unit is about to make a surge move',
-  fightStart: 'Start of the Fight phase', fightPhaseEnd: 'End of the Fight phase', anyPhaseEnd: 'End of the phase', ownAttacked: 'Your unit has just attacked', ownKilled: 'Your unit just destroyed an enemy unit',
+  ownMortal: 'Your unit is about to suffer mortal wounds', actionStart: 'Your unit just started an action', shootingPhaseEnd: 'End of the Shooting phase', chargeMoveEnd: 'Your unit just made a Charge move', surgeStart: 'Your unit is about to make a surge move',
+  fightPhaseEnd: 'End of the Fight phase', anyPhaseEnd: 'End of the phase', ownAttacked: 'Your unit has just attacked', ownKilled: 'Your unit just destroyed an enemy unit',
   ownDestroyed: 'Your unit was destroyed', modelDestroyed: 'Your model was destroyed', deadlyDemise: 'Your model rolls for Deadly Demise', deadlyDemiseSix: 'Your model explodes',
 };
 
+/** The same with the names of the units it is about: "Hellblaster Squad selects Lion El'Jonson as its target". */
+const momentText = (s: GameState, p: PlayerId, on: ReactOn, ctx: ReactCtx) => {
+  const units = [ctx.unitId, ctx.killerId, ctx.victimId].map((id) => s.units.find((u) => u.id === id));
+  const mine = units.find((u) => u?.owner === p)?.name, foe = units.find((u) => u && u.owner !== p)?.name;
+  return REACT_LABEL[on].replace(/^An enemy unit/, (x) => foe ?? x).replace(/^Your unit|your unit/, (x) => mine ?? x)
+    .replace(/mortal wounds$/, (x) => (ctx.n === 1 ? 'a mortal wound' : ctx.n ? `${ctx.n} ${x}` : x));
+};
+
 setReactHook(handleReact);
+onMortalWounds((s, u, n) => { if (!playsItself(s, u.owner)) handleReact(s, u.owner, 'ownMortal', { unitId: u.id, n }); }); // (a bot: botStrats)
 setUnleashWrath(unleashWrath);
 
 // "just after an enemy unit has selected its targets": the target's side may answer before any dice
@@ -924,15 +1046,10 @@ onAttackFinished((s, at, info) => {
     shockTest(s, T, 0, 'Stratagem');
   }
   if (at.free) return;
-  if (at.kind === 'shoot' && s.phase === 'shooting' && A.owner === s.active) handleReact(s, other(A.owner), 'enemyShot', { unitId: A.id });
-  if (at.kind === 'shoot' || at.kind === 'fight') handleReact(s, A.owner, 'ownAttacked', { unitId: A.id });
-  // "just after a unit from your army destroys an enemy unit" (Bloody Example, Sadistic Display, Eye of the Gods)
-  if (info.destroyed) handleReact(s, A.owner, 'ownKilled', { unitId: A.id, victimId: T.id });
+  // "just after a unit from your army destroys an enemy unit" (Bloody Example, Sadistic Display, Eye of the Gods), or a model of one
+  if (info.modelsKilled || info.halved) handleReact(s, A.owner, 'ownKilled', { unitId: A.id, victimId: T.id, halved: info.halved, killed: T.models.filter((m) => m.dead && at.aliveBefore?.includes(m.id)).map((m) => m.id) });
   // prompts that waited for the attack to finish (a unit destroyed during it …)
-  if (!s.window && s.reactQueue?.length) {
-    const q = s.reactQueue.shift()!;
-    if (q.turn === s.turn && q.phase === s.phase) handleReact(s, q.player, q.on as ReactOn, q.ctx);
-  }
+  afterReaction(s);
 });
 
 // a model was destroyed: faction reactions after the core ones (src/factions/index.ts)
@@ -946,25 +1063,28 @@ onModelKilled((s, u, m, killerId) => {
     else handleReact(s, p, on, ctx);
   };
   queue(u.owner, 'modelDestroyed', { unitId: u.id, modelId: m.id, killerId });
-  // FAIL-SAFE DETONATOR on a model without Deadly Demise (one with it is a 'deadlyDemise' reaction)
-  const hasDD = !!(m.deadlyDemise ?? (u.core.deadlyDemise && (m.keywords.includes('VEHICLE') || m.keywords.includes('MONSTER') || u.models.length === 1)));
-  const p = u.owner;
-  if (!hasDD && (playsItself(s, p) || (s.players[p].autoStrats ?? []).length)) failSafe: for (const d of s.players[p].detachments) for (const st of d.stratagems) {
-    const rule = stratRule(st, s.players[p].factionId, d.name);
-    if (!rule.noDemise || !(rule.targetKw ?? []).every((k) => m.keywords.includes(k)) || stratagemBlock(s, p, st, u, { react: true }) || s.players[p].cp < st.cp + (playsItself(s, p) ? 1 : 0)) continue;
-    if (!playsItself(s, p) && !(s.players[p].autoStrats ?? []).includes(st.id)) continue;
-    const q = rule.noDemise;
-    const near = s.units.filter((v) => v.id !== u.id && onBoard(v) && alive(v).some((n) => baseDist(n, m) <= q.range + 1e-6));
-    if (!near.some((v) => v.owner !== p)) continue;
-    applyDetachmentStratagem(s, p, st, u.id);
-    for (const v of near) if (rollN(s, 1)[0] >= q.on) applyMortalWounds(s, v, rollExpr(s, q.expr).total, st.name);
-    break failSafe;
+  // FAIL-SAFE DETONATOR on a model without Deadly Demise (killModel asks for one with it)
+  const ctx = { unitId: u.id, modelId: m.id }, blast = demiseOf(u, m) ? undefined : reactionOffers(s, u.owner, 'deadlyDemise', ctx).find((o) => o.rule.noDemise);
+  if (blast) {
+    const q = blast.rule.noDemise!, near = s.units.filter((v) => v.id !== u.id && onBoard(v) && alive(v).some((n) => baseDist(n, m) <= q.range + 1e-6));
+    if (near.some((v) => v.owner !== u.owner) && handleReact(s, u.owner, 'deadlyDemise', ctx))
+      for (const v of near) if (rollN(s, 1)[0] >= q.on) applyMortalWounds(s, v, rollExpr(s, q.expr).total, blast.st.name);
   }
   if (!alive(u).length) {
-    queue(u.owner, 'ownDestroyed', { unitId: u.id, killerId });
+    queue(u.owner, 'ownDestroyed', { unitId: u.id, victimId: u.id, killerId });
     if (s.players[other(u.owner)].oathTarget === u.id) queue(other(u.owner), 'oathDestroyed', { unitId: u.id });
   }
 });
+
+/** What happens the next time a stratagem's moment comes: the game asks, uses it without asking, or leaves it alone. */
+export function setAsking(s: GameState, p: PlayerId, stratId: string, how: 'ask' | 'always' | 'never') {
+  const P = s.players[p], put = (list: string[] = [], on: boolean) => [...list.filter((x) => x !== stratId), ...(on ? [stratId] : [])];
+  P.autoStrats = put(P.autoStrats, how === 'always');
+  P.mutedStrats = put(P.mutedStrats, how === 'never');
+}
+/** The same for an ability asked about at its moment, by its name. */
+export const actId = (name: string) => `act:${name}`;
+export const askingOf = (s: GameState, p: PlayerId, stratId: string) => (s.players[p].autoStrats?.includes(stratId) ? 'always' : s.players[p].mutedStrats?.includes(stratId) ? 'never' : 'ask');
 
 /** Answer a stratagem prompt: use one of the offered stratagems (or `null` to pass). */
 export function answerReaction(s: GameState, stratId: string | null, unitId?: string, use: StratUse = {}) {
@@ -976,75 +1096,38 @@ export function answerReaction(s: GameState, stratId: string | null, unitId?: st
     if (st) applyDetachmentStratagem(s, w.player, st, unitId, { ...use, ctx: w.ctx });
   }
   if (!s.window) afterReaction(s, w.resume);
+  else if ((s.window as GameState['window'])?.kind === 'abilityMove') (s.window as unknown as StratAsk).resume = w.resume;
 }
 
-/** Stratagems of a player's detachments that could be used now, with the reason when not. */
+/** Use an ability the game asked about; the question comes back for whatever is left of it. */
+export function answerWithAct(s: GameState, unitId: string, key: string, targetId?: string, weapon?: string): string | null {
+  const w = s.window;
+  if (w?.kind !== 'stratReaction') return 'Nothing was asked';
+  s.window = null;
+  const err = useActByKey(s, unitId, key, targetId, weapon);
+  if (err) { s.window = w; return err; }
+  (s.reactQueue ??= []).unshift({ player: w.player, on: w.on, ctx: w.ctx, turn: s.turn, phase: s.phase });
+  const open = s.window as GameState['window']; // the ability gave a move: made first
+  if (open?.kind === 'abilityMove') open.resume = w.resume;
+  else if (!open) afterReaction(s, w.resume);
+  return null;
+}
+
 /**
  * Every stratagem of the player's detachments: the units that can use it this moment, or `why` nobody can.
- * `asks`: the game asks at its moment, so it is never pressed; `auto`: that moment cannot wait, it is used only when "Always" is on.
+ * `asks`: the game asks at its moment, so it is never pressed.
  */
-export function stratagemsNow(s: GameState, p: PlayerId) {
-  return s.players[p].detachments.flatMap((d) => d.stratagems.map((st) => {
+export const stratagemsNow = (s: GameState, p: PlayerId) => withRuleCache(() => s.players[p].detachments.flatMap((d) => d.stratagems.map((st) => {
     const rule = stratRule(st, s.players[p].factionId, d.name), plan = planStratagem(st);
     const own = plan.target === 'own', foe = plan.target === 'enemy' && !rule.enemy;
-    const asks = !!rule.react || !!rule.code || AT_TARGETS.test(st.text ?? '');
-    const late = timingBlock(s, p, st, plan, rule);
+    const moments = momentsOf(rule), late = timingBlock(s, p, st, plan, rule), turn: Side = s.active === p ? 'your' : 'opponent';
+    // asked now, or pressed: "Start of the Command phase" is a question in the opponent's turn and a button in yours
+    const asks = !!rule.code || (moments.length > 0 && (!!late || moments.some((on) => (WHERE[on].phase ?? s.phase) === s.phase && (WHERE[on].turn ?? turn) === turn)));
     const pool = asks || late ? [] : own ? stratCandidates(s, p, st) : foe ? boardUnits(s, other(p)) : [];
     const blocks = pool.map((u) => stratagemBlock(s, p, st, u));
     const units = pool.filter((_, i) => !blocks[i]);
     const why = late ?? (asks ? null : !own && !foe ? stratagemBlock(s, p, st)
       : units.length ? null : (blocks.find((b) => b && !b.endsWith('TARGET')) ?? 'None of your units fits it').replace(/^This unit does not qualify \((.*)\)$/, 'Your unit $1'));
-    return { st, rule, detachment: d.name, units, why, asks, auto: !!rule.react && SYNC_ONLY.has(rule.react), moment: rule.react && REACT_LABEL[rule.react] };
-  }));
-}
+    return { st, rule, detachment: d.name, units, why, asks, moment: moments.map((on) => REACT_LABEL[on]).join(', or ') };
+  })));
 export type StratNow = ReturnType<typeof stratagemsNow>[number];
-
-/** Punchy quick-summary of a Stratagem for UI menus (displayed in bold Amber) */
-export function stratagemShortSummary(st: StratagemData, rule?: StratRule): string {
-  if (st.short_summary) return st.short_summary;
-
-  if (rule?.buffs?.length) {
-    const b = rule.buffs;
-    if (b.includes('fnp5')) return 'Gain 5+ FNP vs all damage';
-    if (b.includes('fnp6')) return 'Gain 6+ Feel No Pain';
-    if (b.includes('fnp4')) return 'Gain 4+ Feel No Pain';
-    if (b.includes('damage-1')) return '−1 Damage taken (min 1)';
-    if (b.includes('hit+1') && b.includes('wound+1')) return '+1 to Hit and Wound rolls';
-    if (b.includes('hit+1')) return '+1 to Hit rolls';
-    if (b.includes('wound+1')) return '+1 to Wound rolls';
-    if (b.includes('cover')) return 'Gain Benefit of Cover';
-    // otherwise say every buff plainly: what the unit gains, and what attacks against it lose
-    const lab = (k: BuffKind) => EFFECT_LABEL[k] ?? k;
-    const ours = b.filter((k) => !k.startsWith('enemy')).map(lab);
-    const theirs = b.filter((k) => k.startsWith('enemy')).map((k) => lab(k).replace(/^enemy /, ''));
-    return [ours.length ? `Your unit: ${ours.join(', ')}` : '', theirs.length ? `Attacks against it: ${theirs.join(', ')}` : ''].filter(Boolean).join(', ');
-  }
-
-  if (rule?.effects?.length) {
-    for (const eff of rule.effects) {
-      if (eff.defend?.fnpVs === 'mortal') return `Gain ${eff.defend.fnp ?? 5}+ FNP vs Mortal Wounds`;
-      if (eff.defend?.fnp) return `Gain ${eff.defend.fnp}+ Feel No Pain`;
-      if (eff.abilities?.includes('lethal hits')) return 'Weapons gain [LETHAL HITS]';
-      if (eff.abilities?.includes('sustained hits 1')) return 'Weapons gain [SUSTAINED HITS 1]';
-      if (eff.abilities?.includes('lance')) return 'Weapons gain [LANCE] (+1 to Wound)';
-      if (eff.reroll === 'hits') return 'Re-roll all failed Hit rolls';
-      if (eff.reroll === 'hits1') return 'Re-roll Hit rolls of 1';
-      if (eff.reroll === 'wounds') return 'Re-roll all failed Wound rolls';
-      if (eff.reroll === 'wounds1') return 'Re-roll Wound rolls of 1';
-    }
-  }
-
-  if (rule?.note && rule.note.length <= 60) return rule.note;
-
-  // the EFFECT, without its "Until ..., " timing clause (the card says the timing elsewhere): what it actually does
-  const m = /EFFECT:\s*([^\n]+)/i.exec(st.text);
-  if (m && m[1]) {
-    let eff = m[1].trim().replace(/^until [^,]+,\s*/i, '');
-    eff = eff.charAt(0).toUpperCase() + eff.slice(1);
-    const first = /^[^.]+\./.exec(eff)?.[0] ?? eff;
-    if (first.length <= 120) return first;
-    return first.slice(0, 117).replace(/\s+\S*$/, '') + '…';
-  }
-
-  return st.type || 'Tactical Stratagem';
-}

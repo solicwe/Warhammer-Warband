@@ -311,7 +311,6 @@ describe('Titan Abilities', () => {
           skillNote: '',
           hitMod: 0,
           hitNote: '',
-          hitOn6Only: false,
           autoHit: false,
           noHitReroll: false,
           ap: -1,

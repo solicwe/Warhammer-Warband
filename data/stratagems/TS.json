@@ -13,8 +13,7 @@
      "detection": -3
     }
    ],
-   "bot": "defend",
-   "status": "auto"
+   "bot": "defend"
   },
   "WARDING HEX": {
    "unitIf": [
@@ -25,14 +24,10 @@
     {
      "secure": true
     }
-   ],
-   "status": "auto"
+   ]
   },
   "THROUGH THE VEIL": {
    "targetFrom": "reserves",
-   "targetKw": [
-    "RUBRIC MARINES|SCARAB OCCULT TERMINATORS"
-   ],
    "effects": [
     {
      "if": [
@@ -48,7 +43,6 @@
      "deepStrikeInFlow": true
     }
    ],
-   "status": "auto",
    "note": "Scarab Occult: wholly within your Flow of Magic, more than 6\" away; no charge this turn"
   },
   "WRATH OF THE DOOMED": {
@@ -63,8 +57,7 @@
      "fightOnDeath": 3
     }
    ],
-   "bot": "defend",
-   "status": "auto"
+   "bot": "defend"
   },
   "SCOURING WARPFLAME": {
    "unitIf": [
@@ -78,8 +71,6 @@
      "afterShootNoCover": true
     }
    ],
-   "bot": "attack",
-   "status": "auto",
    "note": "After shooting you pick one enemy unit hit: it loses the Benefit of Cover this phase"
   },
   "STRANDS OF TIME": {
@@ -122,9 +113,7 @@
      ]
     }
    ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
+   "until": "turn"
   },
   "DEVASTATING SORCERY": {
    "effects": [
@@ -142,8 +131,6 @@
      "weaponRange": 9
     }
    ],
-   "bot": "attack",
-   "status": "auto",
    "note": "+9\" to Psychic weapons' Range"
   },
   "PSYCHIC DOMINION": {
@@ -167,14 +154,9 @@
       "hazardous"
      ]
     }
-   ],
-   "bot": "defend",
-   "status": "auto"
+   ]
   },
   "DESTINED BY FATE": {
-   "targetKw": [
-    "PSYKER"
-   ],
    "effects": [
     {
      "defend": {
@@ -182,24 +164,16 @@
      }
     }
    ],
-   "bot": "defend",
-   "status": "auto",
    "note": "The first failed save on the unit this phase deals 0 damage"
   },
   "DESECRATION OF WORLDS": {
-   "unitIf": [
-    "onControlledObjective"
-   ],
    "do": [
     {
      "secure": true
     }
-   ],
-   "status": "auto"
+   ]
   },
   "ARCANE FOCUS": {
-   "bot": "never",
-   "status": "auto",
    "note": "Used from the Ritual panel: re-roll a Psychic test that Channelled the Warp"
   },
   "EGOTISTICAL POWER": {
@@ -240,22 +214,9 @@
      ]
     }
    ],
-   "until": "nextCommand",
-   "bot": "never",
-   "status": "auto"
-  },
-  "SULPHUROUS VEIL": {
-   "buffs": [
-    "enemyHit-1"
-   ],
-   "bot": "defend",
-   "status": "auto"
+   "until": "nextCommand"
   },
   "GLIMMERSHIFT PORTAL": {
-   "react": "fightPhaseEnd",
-   "targetKw": [
-    "SCINTILLATING LEGIONS"
-   ],
    "unitIf": [
     "!engaged",
     "farFromEnemies:6"
@@ -264,24 +225,9 @@
     {
      "reserves": true
     }
-   ],
-   "status": "auto",
-   "note": "Up to two non-MONSTER units (tap a second unit), or one MONSTER",
-   "extraTargets": {
-    "count": 2,
-    "notKw": [
-     "MONSTER"
-    ]
-   }
+   ]
   },
   "CHRONOSORCEROUS BLEED": {
-   "react": "enemyChargePhaseStart",
-   "targetKw": [
-    "PSYKER|SCINTILLATING LEGIONS"
-   ],
-   "unitIf": [
-    "!engaged"
-   ],
    "enemy": {
     "range": 12,
     "visible": true
@@ -291,70 +237,41 @@
      "chargeBonus": -1
     }
    ],
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
   "FRACTAL DISJUNCTION": {
-   "targetKw": [
-    "SCINTILLATING LEGIONS"
-   ],
    "unitIf": [
     "!kw:MONSTER"
    ],
-   "effects": [
-    {
-     "targetableWithin": 18
-    }
-   ],
-   "bot": "defend",
-   "status": "auto"
+   "bot": "defend"
   },
   "ETHEREAL PHANTASM": {
-   "react": "enemyMoved",
-   "targetKw": [
-    "SCINTILLATING LEGIONS"
-   ],
-   "unitIf": [
-    "nearLast:8",
-    "!engaged"
-   ],
    "do": [
     {
      "move": "D6"
     }
-   ],
-   "status": "auto"
+   ]
   },
   "DECEPTIVE GLAMOUR": {
-   "targetKw": [
-    "THOUSAND SONS"
-   ],
    "effects": [
     {
      "glamour": true
     }
    ],
    "bot": "defend",
-   "status": "auto",
    "note": "Enemy models engaged with a Scintillating Legions unit must attack it instead"
   },
   "GIFT OF CHANGE": {
-   "react": "modelDestroyed",
    "ctxModel": "CHARACTER",
    "special": [
     "spawnAtDeath"
    ],
-   "limit": "round",
    "botReact": "always",
-   "status": "auto",
    "note": "A one-model Tzeentch Chaos Spawn is set up where the character died, at the end of the phase",
    "ctxModelNot": "MONSTER",
    "targetFrom": "destroyed"
   },
   "TOUCHED BY TZEENTCH": {
-   "targetKw": [
-    "MUTANT"
-   ],
    "effects": [
     {
      "eligible": [
@@ -364,8 +281,6 @@
     }
    ],
    "until": "turn",
-   "bot": "never",
-   "status": "auto",
    "note": "Shoot OR charge after Advancing"
   },
   "BLESSED TRANSMUTATIONS": {
@@ -373,35 +288,16 @@
     "TZAANGORS"
    ],
    "unitIf": [
-    "belowStarting",
     "near:12:THOUSAND SONS+PSYKER"
    ],
    "do": [
     {
      "reviveRoll": "D3+1"
     }
-   ],
-   "status": "auto"
-  },
-  "WARPED VICISSITUDE": {
-   "targetKw": [
-    "TZAANGORS"
-   ],
-   "effects": [
-    {
-     "defend": {
-      "inv": 4
-     }
-    }
-   ],
-   "bot": "defend",
-   "status": "auto"
+   ]
   },
   "TWISTED MIRAGE": {
    "targetFrom": "reserves",
-   "targetKw": [
-    "MUTANT"
-   ],
    "effects": [
     {
      "if": [
@@ -419,13 +315,9 @@
      "deepStrike": true
     }
    ],
-   "until": "turn",
-   "status": "auto"
+   "until": "turn"
   },
   "DERANGED FEROCITY": {
-   "targetKw": [
-    "MUTANT"
-   ],
    "effects": [
     {
      "pileIn": 6,
@@ -433,32 +325,13 @@
      "fightReach3": true
     }
    ],
-   "bot": "attack",
-   "status": "auto"
+   "bot": "attack"
   },
   "UNWAVERING PHALANX": {
-   "react": "enemyChargeMoveEnd",
-   "targetKw": [
-    "RUBRIC MARINES"
-   ],
-   "unitIf": [
-    "engagedWithLast"
-   ],
-   "effects": [
-    {
-     "defend": {
-      "woundIfStronger": -1
-     }
-    }
-   ],
    "until": "turn",
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
   "IMPLACABLE GUARDIANS": {
-   "targetKw": [
-    "RUBRIC MARINES"
-   ],
    "effects": [
     {
      "defend": {
@@ -466,50 +339,29 @@
      }
     }
    ],
-   "bot": "defend",
-   "status": "auto",
    "note": "Not on the PSYKER model (Aspiring Sorcerer)"
   },
   "REVENGE OF THE RUBRICAE": {
-   "react": "modelDestroyed",
-   "ctxModel": "Sorcerer",
-   "unitIf": [
-    "kw:RUBRICAE",
-    "shootingPhase",
-    "!ownTurn"
+   "ctxKw": [
+    "THOUSAND SONS"
    ],
+   "ctxModel": "PSYKER",
+   "nearCtx": 6,
    "enemy": {
     "killer": true
    },
    "special": [
     "shootAt"
    ],
-   "botReact": "shoot",
-   "status": "auto"
+   "botReact": "shoot"
   },
   "ARDENT AUTOMATA": {
-   "targetKw": [
-    "RUBRICAE"
-   ],
    "unitIf": [
     "fellBack"
    ],
-   "effects": [
-    {
-     "eligible": [
-      "shootAfterFallBack",
-      "chargeAfterFallBack"
-     ]
-    }
-   ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
+   "until": "turn"
   },
   "INEXORABLE ADVANCE": {
-   "targetKw": [
-    "RUBRICAE"
-   ],
    "effects": [
     {
      "attack": "ranged",
@@ -521,9 +373,7 @@
      "ignoreMods": true
     }
    ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
+   "until": "turn"
   },
   "INFERNAL FUSILLADE": {
    "effects": [
@@ -534,24 +384,9 @@
       "psychic"
      ]
     }
-   ],
-   "bot": "attack",
-   "status": "auto"
-  },
-  "HEX-MARKED ARMOUR": {
-   "targetKw": [
-    "VEHICLE"
-   ],
-   "buffs": [
-    "enemyAp-1"
-   ],
-   "bot": "defend",
-   "status": "auto"
+   ]
   },
   "ENSORCELLED INFUSION": {
-   "targetKw": [
-    "VEHICLE"
-   ],
    "unitIf": [
     "near:6:THOUSAND SONS+PSYKER"
    ],
@@ -563,14 +398,9 @@
      ],
      "wound": 1
     }
-   ],
-   "bot": "attack",
-   "status": "auto"
+   ]
   },
   "MUTATE LANDSCAPE": {
-   "unitIf": [
-    "onControlledObjective"
-   ],
    "do": [
     {
      "secure": true
@@ -578,13 +408,9 @@
     {
      "mutate": true
     }
-   ],
-   "status": "auto"
+   ]
   },
   "MALEVOLENT ANIMUS": {
-   "targetKw": [
-    "VEHICLE"
-   ],
    "unitIf": [
     "near:6:THOUSAND SONS+PSYKER"
    ],
@@ -593,14 +419,9 @@
      "ignoreMods": true
     }
    ],
-   "until": "nextCommand",
-   "bot": "never",
-   "status": "auto"
+   "until": "nextCommand"
   },
   "CYBERSPIRIT MACHINATIONS": {
-   "targetKw": [
-    "VEHICLE"
-   ],
    "unitIf": [
     "fellBack",
     "near:6:THOUSAND SONS+PSYKER"
@@ -613,18 +434,9 @@
      ]
     }
    ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
+   "until": "turn"
   },
   "WARPFLAME GARGOYLES": {
-   "react": "enemyChargeMoveEnd",
-   "targetKw": [
-    "VEHICLE"
-   ],
-   "unitIf": [
-    "engagedWithLast"
-   ],
    "enemy": {
     "lastActor": true
    },
@@ -641,13 +453,9 @@
      "shock": 0
     }
    ],
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
   "MULTITUDINOUS LIMBS": {
-   "targetKw": [
-    "INFANTRY|MOUNTED"
-   ],
    "unitIf": [
     "kw:PSYKER"
    ],
@@ -659,14 +467,9 @@
      ]
     }
    ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
+   "until": "turn"
   },
   "RELENTLESS REBIRTH": {
-   "targetKw": [
-    "INFANTRY|MOUNTED"
-   ],
    "unitIf": [
     "kw:PSYKER"
    ],
@@ -678,18 +481,9 @@
      }
     }
    ],
-   "bot": "never",
-   "status": "auto",
    "note": "The bot uses it by itself when the unit suffers mortal wounds"
   },
   "MUTAGENIC MAGICKS": {
-   "react": "fightStart",
-   "targetKw": [
-    "PSYKER"
-   ],
-   "unitIf": [
-    "engaged"
-   ],
    "enemy": {
     "engaged": true
    },
@@ -702,31 +496,14 @@
      }
     }
    ],
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
   "WARP FIELDS": {
-   "targetKw": [
-    "SEKHETAR ROBOTS"
-   ],
    "unitIf": [
     "near:12:THOUSAND SONS+PSYKER"
-   ],
-   "effects": [
-    {
-     "defend": {
-      "vs": "ranged",
-      "woundIfStronger": -1
-     }
-    }
-   ],
-   "bot": "defend",
-   "status": "auto"
+   ]
   },
   "ECTOPLASMIC EXTRUSION": {
-   "targetKw": [
-    "SEKHETAR ROBOTS"
-   ],
    "unitIf": [
     "near:12:THOUSAND SONS+PSYKER"
    ],
@@ -737,44 +514,22 @@
      ]
     }
    ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
+   "until": "turn"
   },
   "ARCANE VENTING": {
-   "targetKw": [
-    "SEKHETAR ROBOTS"
-   ],
-   "unitIf": [
-    "onControlledObjective"
-   ],
    "do": [
     {
      "secure": true
     }
-   ],
-   "status": "auto"
+   ]
   },
   "THE LAND WRITHES": {
-   "targetKw": [
-    "MONSTER"
-   ],
    "unitIf": [
     "kw:MUTANT"
    ],
-   "effects": [
-    {
-     "mobile": true
-    }
-   ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
+   "until": "turn"
   },
   "TEMPORAL INSTABILITY": {
-   "targetKw": [
-    "INFANTRY|MOUNTED"
-   ],
    "unitIf": [
     "kw:MUTANT"
    ],
@@ -786,14 +541,9 @@
      ]
     }
    ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
+   "until": "turn"
   },
   "PRISMATIC DISPLACEMENT": {
-   "targetKw": [
-    "INFANTRY|MOUNTED"
-   ],
    "unitIf": [
     "kw:MUTANT"
    ],
@@ -813,9 +563,7 @@
      ]
     }
    ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
+   "until": "turn"
   }
  }
 }

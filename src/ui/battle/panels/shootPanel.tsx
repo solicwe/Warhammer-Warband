@@ -5,7 +5,7 @@ import { MISSIONS } from '../../../engine/config';
 import { rollN } from '../../../engine/dice';
 import { baseDist } from '../../../engine/geometry';
 import { actionOptions, startAction } from '../../../engine/missions';
-import { alive, boardUnits, canUseStratagem, hasKw, isEngaged, spendStratagem, unitById, unitDistance } from '../../../engine/state';
+import { alive, boardUnits, canUseStratagem, hasKw, isEngaged, spendStratagem, stratCost, unitById, unitDistance } from '../../../engine/state';
 import type { UnitState, WeaponData } from '../../../engine/types';
 import { isMelee, hasAbility } from '../../../engine/weapons';
 import { canDesignateDeathstrike, canFireDeathstrike, fireDeathstrikeWarhead, hasDeathstrikeMissile } from '../../../factions/deathstrike';
@@ -14,9 +14,9 @@ import { loneOperativeNow, unitFlags } from '../../../rules-engine/effects';
 import { play } from '../../sfx';
 import { WeaponChips } from '../../WeaponChips';
 import type { Dock } from '../dock';
-import { explosiveModels } from '../shared';
+import { explosiveModels, PRESSED } from '../shared';
 import type { Battle } from '../useBattle';
-import { abilityRows, pactRow } from './abilities';
+import { armyAbilities, pactRow, readyActs, unitAbilities } from './abilities';
 import { outcome, slainText, targetStrip } from './attack';
 import { Ask, head } from './parts';
 import { ritualPanel } from './ritualPanel';
@@ -184,13 +184,13 @@ function firePanel(g: Battle, u: UnitState): Dock {
         {pactRow(g, u)}
         {hasDeathstrikeMissile(u) && deathstrikeCard(g, u)}
         {!mode.overwatch && otherWays(g, u, fired)}
-        {!mode.overwatch && abilityRows(g, u.owner, { unitId: u.id, whens: ['selectedToShoot', 'shooting', 'anyPhase'] })}
+        {!mode.overwatch && unitAbilities(g, u, PRESSED.firing)}
       </>
     ),
-    back: fired ? { label: 'Done', onClick: () => { act((g) => endUnitShooting(unitById(g, u.id))); setMode(null); setSel(null); } } : { label: 'Cancel', onClick: () => { setMode(null); setSel(null); } },
+    back: fired ? { label: 'Done', onClick: () => { act((g) => endUnitShooting(g, unitById(g, u.id))); setMode(null); setSel(null); } } : { label: 'Cancel', onClick: () => { setMode(null); setSel(null); } },
     main: {
       label: 'Fire', coach: 'fire', disabled: !res?.pools.length,
-      note: T ? `at ${T.name}${mode.overwatch ? ', 1 CP' : ''}` : 'Pick an enemy',
+      note: T ? `at ${T.name}${mode.overwatch ? `, ${stratCost(s, 'fire-overwatch', u)} CP` : ''}` : 'Pick an enemy',
       onClick: () => {
         const skip = fastShooting || bots.includes(u.owner);
         act((g) => {
@@ -237,8 +237,9 @@ export function shootPanel(g: Battle): Dock {
         {why && <div className="hint">{why}</div>}
         {u && hasDeathstrikeMissile(u) && deathstrikeCard(g, u)}
         {u && otherWays(g, u, u.weaponsFired.length > 0)}
-        {u && abilityRows(g, u.owner, { unitId: u.id, whens: ['shooting', 'afterShootingButton', 'anyPhase'] })}
+        {u && unitAbilities(g, u, PRESSED.shooting)}
         {todo.length > 0 && <div className="unit-strip">{todo.map((x) => unitTile(x, () => pickToShoot(x)))}</div>}
+        {!u && armyAbilities(g, readyActs(g, PRESSED.shooting))}
         {silent.length > 0 && <div className="hint">Nothing in reach: {silent.map((x) => x.name).join(', ')}</div>}
         {options.length > 0 && (
           <Ask title="Mission actions" now={`${[...new Set(options.map((o) => o.name))].join(', ')}: ${new Set(options.map((o) => o.unitId)).size} can start one instead of shooting`}>
@@ -254,6 +255,7 @@ export function shootPanel(g: Battle): Dock {
       </>
     ),
     main: endAction('End Shooting', {
+      acts: PRESSED.shooting,
       idle: todo.length > 0 && !mine.some((x) => x.shotTurn === s.turn || x.selectedToShoot), why: 'No unit has shot yet', left: todo.length,
       note: todo.length ? `${todo.length} can still shoot` : 'Nobody left to shoot',
     }),

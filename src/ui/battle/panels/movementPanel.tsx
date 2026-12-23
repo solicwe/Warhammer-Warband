@@ -1,16 +1,14 @@
-import { canDetReroll, canEmbarkIn, canIngress, arrivalRound, detReroll, disembarkLabel, embarkUnit, hasDeepStrike, remainStationary, rollAdvance, transportSpaceUsed, unitHasAbility } from '../../../engine/game';
+import { arrivalRound, canDetReroll, canEmbarkIn, canFly, canIngress, detReroll, disembarkLabel, embarkUnit, hasDeepStrike, remainStationary, rollAdvance, transportSpaceUsed, unitHasAbility } from '../../../engine/game';
 import { baseDist } from '../../../engine/geometry';
-import { alive, boardUnits, canUseStratagem, hasKw, isEngaged, onBoard, spendStratagem, unitById } from '../../../engine/state';
+import { alive, boardUnits, canUseStratagem, isEngaged, onBoard, spendStratagem, unitById } from '../../../engine/state';
 import type { GameState, UnitState } from '../../../engine/types';
 import { unitFlags } from '../../../rules-engine/effects';
-import type { Trigger } from '../../../rules-engine/activations';
 import type { Dock } from '../dock';
-import { startPaths } from '../shared';
+import { PRESSED, startPaths } from '../shared';
 import type { Battle } from '../useBattle';
-import { abilityRows } from './abilities';
+import { armyAbilities, readyActs, unitAbilities } from './abilities';
 import { placePanel } from './placePanel';
 
-const MOVE_ACTS: Trigger[] = ['movement', 'endOfNormalMove', 'anyPhase'];
 const DISEMBARK: Record<string, string> = { Tactical: 'can still move', Rapid: 'cannot charge', Shock: 'cannot charge', Assault: 'can still charge', Combat: 'hazard roll, Battle-shocked' };
 
 export function movementPanel(g: Battle): Dock {
@@ -27,8 +25,7 @@ export function movementPanel(g: Battle): Dock {
   };
   const stay = (u: UnitState) => { act((g) => remainStationary(g, unitById(g, u.id))); setMode(null); setSel(null); };
   const M = (u: UnitState) => (alive(u)[0]?.profile.M ?? 0) + unitFlags(s, u).move;
-  const canFly = (u: UnitState) => hasKw(u, 'FLY') && !unitFlags(s, u).grounded;
-  const flyChip = (u: UnitState) => canFly(u) && (
+  const flyChip = (u: UnitState) => canFly(s, u) && (
     <button type="button" className={`chip-pick ${fly ? 'on' : ''}`} aria-pressed={fly} onClick={() => { setFly(!fly); if (mode?.k === 'move') setMode({ ...mode, fly: !fly }, startPaths(u)); }}>Fly{fly ? ', -2"' : ''}</button>
   );
 
@@ -57,7 +54,7 @@ export function movementPanel(g: Battle): Dock {
         </div>
         {still && inside(u).length > 0 && <div className="chip-picks">{inside(u).map((x) => <button key={x.id} type="button" className="chip-pick" onClick={() => getOut(x)}>Disembark {x.name}</button>)}</div>}
         {still && rides(u).map((t) => <div key={t.id} className="hint">End within 3" of {t.name} to embark ({transportSpaceUsed(s, t)} of {t.transport!.capacity} aboard)</div>)}
-        {still && abilityRows(g, u.owner, { unitId: u.id, whens: MOVE_ACTS })}
+        {still && unitAbilities(g, u, PRESSED.movement)}
       </>
     );
     return moveDock(u.name, () => confirmMove(kind), {
@@ -76,6 +73,7 @@ export function movementPanel(g: Battle): Dock {
   const later = mine.filter((x) => x.status === 'reserves' && !x.move && !canIngress(s, x));
   const board = boardUnits(s, s.active), left = board.filter((x) => !x.move).length;
   const main = endAction('End Movement', {
+    acts: PRESSED.movement,
     idle: board.length > 0 && left === board.length && !mine.some((x) => x.status === 'reserves' && x.move), why: 'No unit has moved yet', left,
     note: left ? `${left} can still move` : 'Every unit has moved',
   });
@@ -104,7 +102,7 @@ export function movementPanel(g: Battle): Dock {
             </button>
           );
         })}
-        {picked && abilityRows(g, picked.owner, { unitId: picked.id, whens: MOVE_ACTS })}
+        {picked && unitAbilities(g, picked, PRESSED.movement)}
         {redoButton()}
         <div className="unit-strip">
           {/* who can still act: on the board, arriving from Reserves, or getting out of a transport */}
@@ -112,6 +110,7 @@ export function movementPanel(g: Battle): Dock {
           {mine.filter((x) => canIngress(s, x)).map((x) => unitTile(x, () => { setSel(x.id); setMode({ k: 'place', unitId: x.id, how: hasDeepStrike(s, x) ? 'deepStrike' : 'ingress' }); }, hasDeepStrike(s, x) ? 'Deep Strike' : 'Reserves'))}
           {mine.filter((x) => x.status === 'embarked' && !x.move && disembarkLabel(s, U(x.embarkedIn!), x)).map((x) => unitTile(x, () => getOut(x), `in ${U(x.embarkedIn!).name}`))}
         </div>
+        {!picked && armyAbilities(g, readyActs(g, PRESSED.movement))}
         {later.length > 0 && <div className="hint">In Reserves: {later.map((x) => `${x.name} (from Round ${arrivalRound(s, x)})`).join(', ')}</div>}
       </>
     ),

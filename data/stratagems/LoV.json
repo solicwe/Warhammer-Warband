@@ -1,25 +1,7 @@
 {
   "_comment": "Stratagems written by hand (key: the card name, or NAME@Detachment); the rest are read from the card text.",
   "rules": {
-    "SUPERIOR CRAFTSMANSHIP": {
-      "targetKw": [
-        "LEAGUES OF VOTANN"
-      ],
-      "effects": [
-        {
-          "if": [
-            "targetMV"
-          ],
-          "damage": 1
-        }
-      ],
-      "bot": "attack",
-      "status": "auto"
-    },
     "FURY OF THE HEARTH": {
-      "targetKw": [
-        "EINHYR HEARTHGUARD"
-      ],
       "choice": [
         {
           "label": "+1 Strength",
@@ -50,76 +32,30 @@
             }
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "BRËKKEKNOTS": {
-      "targetKw": [
-        "KÂHL|ÛTHAR THE DESTINED|EINHYR HEARTHGUARD"
-      ],
-      "react": "targeted",
-      "effects": [
-        {
-          "defend": {
-            "inv": 4
-          }
-        }
-      ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "MATERIALISATION MATRICES": {
-      "targetKw": [
-        "LEAGUES OF VOTANN"
-      ],
       "targetFrom": "reserves",
       "effects": [
         {
           "deepStrikeRange": 6
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "UNYIELDING AGGRESSION": {
-      "targetKw": [
-        "LEAGUES OF VOTANN",
-        "INFANTRY"
-      ],
       "unitIf": [
         "fellBack"
       ],
-      "effects": [
-        {
-          "eligible": [
-            "shootAfterFallBack",
-            "chargeAfterFallBack"
-          ]
-        }
-      ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "SURE OF PURPOSE": {
-      "targetKw": [
-        "LEAGUES OF VOTANN"
-      ],
-      "effects": [
-        {
-          "pileIn": 6,
-          "consolidate": 6
-        }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      "bot": "attack"
     },
     "ANCESTRAL SENTENCE": {
-      "targetKw": [
-        "LEAGUES OF VOTANN"
-      ],
       "choice": [
         {
           "label": "[SUSTAINED HITS 1]",
@@ -151,14 +87,9 @@
             }
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "HUNTR’S MARK": {
-      "targetKw": [
-        "LEAGUES OF VOTANN"
-      ],
       "effects": [
         {
           "reroll": [
@@ -166,14 +97,9 @@
             "wounds1"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "HONOUR OF THE HOLD": {
-      "targetKw": [
-        "LEAGUES OF VOTANN"
-      ],
       "enemy": {
         "engaged": true
       },
@@ -212,37 +138,17 @@
           ]
         }
       ],
-      "bot": "attack",
-      "note": "With YP: +2 AP (the card's exact bonus is cut off in the data)",
-      "status": "auto"
+      "note": "With YP: +2 AP (the card's exact bonus is cut off in the data)"
     },
     "ORDERED RETREAT": {
-      "targetKw": [
-        "LEAGUES OF VOTANN"
-      ],
       "unitIf": [
         "fellBack"
       ],
-      "effects": [
-        {
-          "eligible": [
-            "shootAfterFallBack",
-            "chargeAfterFallBack"
-          ]
-        }
-      ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "REACTIVE REPRISAL": {
-      "targetKw": [
-        "LEAGUES OF VOTANN"
-      ],
-      "react": "enemyShot",
       "unitIf": [
         "fortify",
-        "targetOfLast",
         "!engaged"
       ],
       "enemy": {
@@ -251,27 +157,15 @@
       "special": [
         "shootAt"
       ],
-      "botReact": "shoot",
-      "status": "auto"
+      "botReact": "shoot"
     },
     "VOID HARDENED": {
-      "targetKw": [
-        "LEAGUES OF VOTANN"
-      ],
-      "react": "targeted",
       "unitIf": [
         "fortify"
       ],
-      "buffs": [
-        "enemyAp-1"
-      ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "EXPOSED FLAWS": {
-      "targetKw": [
-        "HERNKYN"
-      ],
       "choice": [
         {
           "label": "Re-roll Wound rolls against assailed units",
@@ -300,26 +194,9 @@
             }
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
-    },
-    "FRONTIER MOMENTUM": {
-      "targetKw": [
-        "HERNKYN"
-      ],
-      "effects": [
-        {
-          "advanceFixed": 6
-        }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "RANGER TACTICS": {
-      "targetKw": [
-        "LEAGUES OF VOTANN"
-      ],
       "effects": [
         {
           "if": [
@@ -327,20 +204,9 @@
           ],
           "reroll": "hits"
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "CLAIMSTAKER REFLEX": {
-      "targetKw": [
-        "LEAGUES OF VOTANN",
-        "!ARTILLERY",
-        "!VEHICLE"
-      ],
-      "react": "enemyMoved",
-      "unitIf": [
-        "nearLast:8"
-      ],
       "choice": [
         {
           "label": "Spend 2YP: Normal move of up to 6\"",
@@ -365,16 +231,9 @@
           ]
         }
       ],
-      "note": "The player chooses whether to spend 2YP (6\" instead of D6\"); the bot spends them when it has them",
-      "status": "auto"
+      "note": "The player chooses whether to spend 2YP (6\" instead of D6\"); the bot spends them when it has them"
     },
     "DISPERSED FORMATION": {
-      "targetKw": [
-        "LEAGUES OF VOTANN"
-      ],
-      "unitIf": [
-        "shotThisTurn"
-      ],
       "effects": [
         {
           "eligible": [
@@ -382,15 +241,9 @@
           ]
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "ADAPTABLE AVARICE": {
-      "targetKw": [
-        "LEAGUES OF VOTANN",
-        "CHARACTER"
-      ],
       "unitIf": [
         "fortifyTakeover"
       ],
@@ -399,13 +252,9 @@
           "on": "self",
           "lovHostile": true
         }
-      ],
-      "status": "auto"
+      ]
     },
     "CYBERSTIMM INFUSION": {
-      "targetKw": [
-        "CTHONIAN BESERKS"
-      ],
       "choice": [
         {
           "label": "Re-roll Wound rolls of 1",
@@ -431,44 +280,18 @@
             }
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
-    },
-    "HIDDEN ACCESSWAYS": {
-      "targetKw": [
-        "CTHONIAN BESERKS|HEARTHKYN WARRIORS|HERNKYN YAEGIRS"
-      ],
-      "react": "fightPhaseEnd",
-      "unitIf": [
-        "!ownTurn",
-        "!engaged"
-      ],
-      "do": [
-        {
-          "reserves": true
-        }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "UNSTOPPABLE FORCE": {
-      "targetKw": [
-        "LEAGUES OF VOTANN"
-      ],
       "effects": [
         {
           "pileIn": 6,
           "consolidate": 6
         }
       ],
-      "bot": "attack",
-      "status": "auto"
+      "bot": "attack"
     },
     "AUGMENTED ASSAULT": {
-      "targetKw": [
-        "CTHONIAN BESERKS"
-      ],
       "choice": [
         {
           "label": "Charge after Advancing",
@@ -519,17 +342,9 @@
           ]
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "TECTONIC FRACTURE": {
-      "targetKw": [
-        "CTHONIAN EARTHSHAKERS"
-      ],
-      "unitIf": [
-        "shotThisTurn"
-      ],
       "enemy": {
         "hitBy": true
       },
@@ -560,46 +375,23 @@
           ]
         }
       ],
-      "enemyUntil": "nextTurnStart",
-      "bot": "never",
-      "status": "auto"
+      "enemyUntil": "nextTurnStart"
     },
     "WEAVEWËRKE BUTTRESS": {
-      "targetKw": [
-        "LEAGUES OF VOTANN",
-        "INFANTRY"
-      ],
-      "react": "targeted",
       "unitIf": [
-        "hostile",
-        "shootingPhase"
+        "hostile"
       ],
-      "buffs": [
-        "enemyWound-1"
-      ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "BASTION RUNNING": {
-      "targetKw": [
-        "HEKATON LAND FORTRESS"
-      ],
       "effects": [
         {
           "throughTerrain": true
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "SECURE POSITIONS": {
-      "targetKw": [
-        "LEAGUES OF VOTANN",
-        "TRANSPORT"
-      ],
-      "react": "anyPhaseEnd",
       "unitIf": [
-        "ownTurn",
         "hasEmbarked"
       ],
       "effects": [
@@ -613,49 +405,15 @@
           "disembarkOne": true
         }
       ],
-      "botReact": "always",
-      "status": "auto"
-    },
-    "INEXORABLE EFFICIENCY": {
-      "targetKw": [
-        "LEAGUES OF VOTANN"
-      ],
-      "effects": [
-        {
-          "eligible": [
-            "shootAfterFallBack"
-          ]
-        }
-      ],
-      "bot": "never",
-      "status": "auto"
+      "botReact": "always"
     },
     "OPPORTUNISTIC ESCALATION": {
-      "targetKw": [
-        "LEAGUES OF VOTANN",
-        "VEHICLE",
-        "!HEKATON LAND FORTRESS"
-      ],
-      "react": "enemyShot",
       "unitIf": [
-        "hostile",
-        "targetOfLast"
-      ],
-      "do": [
-        {
-          "move": "D6"
-        }
-      ],
-      "status": "auto"
+        "hostile"
+      ]
     },
     "VENGEANCE FLARE": {
-      "targetKw": [
-        "LEAGUES OF VOTANN",
-        "INFANTRY"
-      ],
-      "react": "enemyShot",
       "unitIf": [
-        "targetOfLast",
         "near:6:KAPRICUS|SAGITAUR|HEKATON LAND FORTRESS"
       ],
       "enemy": {
@@ -668,17 +426,9 @@
         }
       ],
       "botReact": "always",
-      "status": "auto",
       "note": "A KAPRICUS or SAGITAUR unit within 6\" shoots back; with 2YP a HEKATON LAND FORTRESS does instead"
     },
     "ILLUMINATED PRIORITY": {
-      "targetKw": [
-        "LEAGUES OF VOTANN",
-        "VEHICLE"
-      ],
-      "unitIf": [
-        "shotThisTurn"
-      ],
       "enemy": {
         "hitBy": true
       },
@@ -692,28 +442,39 @@
             "reroll": "hits1"
           }
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "UNWAVERING ACCURACY": {
-      "targetKw": [
-        "BRÔKHYR|IRONKIN STEELJACKS"
-      ],
-      "effects": [
-        {
-          "ignoreHitMods": true
-        }
-      ],
       "bot": "attack",
-      "status": "auto",
-      "note": "The 1YP option (wound roll modifiers too) is not offered"
+      "choice": [
+        {
+          "label": "Hit rolls and BS",
+          "effects": [
+            {
+              "ignoreHitMods": true
+            }
+          ]
+        },
+        {
+          "label": "Spend 1YP: Wound rolls too",
+          "if": [
+            "yp:1"
+          ],
+          "once": [
+            {
+              "lov": 1
+            }
+          ],
+          "effects": [
+            {
+              "ignoreHitMods": true,
+              "ignoreWoundMods": true
+            }
+          ]
+        }
+      ]
     },
     "WALL OF STEEL": {
-      "targetKw": [
-        "IRONKIN STEELJACKS"
-      ],
-      "react": "chargeMoveEnd",
       "enemy": {
         "engaged": true,
         "notKw": [
@@ -721,60 +482,66 @@
           "VEHICLE"
         ]
       },
-      "do": [
-        {
-          "on": "target",
-          "mortalRoll": {
-            "on": 4,
-            "all": true
-          }
-        }
-      ],
       "botReact": "always",
-      "note": "Spending 2YP for two more dice is not offered",
-      "status": "auto"
+      "choice": [
+        {
+          "label": "One D6 per model",
+          "do": [
+            {
+              "on": "target",
+              "mortalRoll": {
+                "on": 4,
+                "all": true,
+                "max": 6
+              }
+            }
+          ]
+        },
+        {
+          "label": "Spend 2YP: two more D6",
+          "if": [
+            "yp:2"
+          ],
+          "once": [
+            {
+              "lov": 2
+            }
+          ],
+          "do": [
+            {
+              "on": "target",
+              "mortalRoll": {
+                "on": 4,
+                "all": true,
+                "more": 2,
+                "max": 6
+              }
+            }
+          ]
+        }
+      ]
     },
     "FIRST CONCERN": {
-      "targetKw": [
-        "BRÔKHYR|IRONKIN STEELJACKS"
-      ],
-      "unitIf": [
-        "shotThisTurn",
-        "!engaged"
-      ],
       "do": [
         {
           "move": 5,
           "noCharge": true
         }
       ],
-      "bot": "never",
-      "status": "auto",
       "note": "The move must end within range of an objective marker: the player places it"
     },
     "COGITATED NEED": {
-      "targetKw": [
-        "IRONKIN STEELJACKS"
-      ],
-      "react": "enemyChargePhaseStart",
-      "unitIf": [
-        "!engaged"
-      ],
       "do": [
         {
           "move": "M"
         }
       ],
-      "note": "Offered at the start of the opponent's Charge phase (the card: end of their Movement phase); move towards the closest objective yourself",
-      "status": "auto"
+      "note": "Move it as close as possible to the closest objective marker"
     },
     "PREVENTATIVE PURGE": {
-      "targetKw": [
-        "BRÔKHYR THUNDERKYN|IRONKIN STEELJACKS"
-      ],
-      "react": "enemyFallBack",
       "enemy": {
-        "lastActor": true
+        "lastActor": true,
+        "fellBack": true
       },
       "effects": [
         {
@@ -784,16 +551,9 @@
       "special": [
         "shootAt"
       ],
-      "botReact": "shoot",
-      "status": "auto"
+      "botReact": "shoot"
     },
     "DELAYED-FIRE ROUNDS": {
-      "targetKw": [
-        "BRÔKHYR|IRONKIN STEELJACKS|ARKANYST EVALUATOR"
-      ],
-      "unitIf": [
-        "shotThisTurn"
-      ],
       "enemy": {
         "hitBy": true,
         "notKw": [
@@ -806,84 +566,58 @@
           "snared": true
         }
       ],
-      "enemyUntil": "nextTurnStart",
-      "bot": "never",
-      "status": "auto"
+      "enemyUntil": "nextTurnStart"
     },
     "GRAND ARTIFICE": {
-      "targetKw": [
-        "LEAGUES OF VOTANN"
-      ],
       "unitIf": [
         "fellBack"
       ],
-      "effects": [
-        {
-          "eligible": [
-            "shootAfterFallBack",
-            "chargeAfterFallBack"
-          ]
-        }
-      ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "NEW HORIZONS": {
-      "targetKw": [
-        "LEAGUES OF VOTANN",
-        "INFANTRY"
-      ],
-      "react": "fightPhaseEnd",
       "unitIf": [
-        "!ownTurn",
-        "!engaged",
         "near:6:LEAGUES OF VOTANN+TRANSPORT"
       ],
       "special": [
         "embark"
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "MOBILE EXPLOITATION": {
-      "targetKw": [
-        "HERNKYN"
-      ],
-      "react": "fightPhaseEnd",
-      "unitIf": [
-        "!ownTurn",
-        "!engaged"
-      ],
       "do": [
         {
           "reserves": true
         }
       ],
-      "bot": "never",
-      "note": "Spending 2YP for a second unit is not offered",
-      "status": "auto"
-    },
-    "AUXILIARY CONTRACT": {
-      "targetKw": [
-        "LEAGUES OF VOTANN",
-        "INFANTRY|MOUNTED"
-      ],
-      "effects": [
+      "choice": [
         {
-          "abilities": [
-            "precision"
+          "label": "One unit"
+        },
+        {
+          "label": "Spend 2YP: up to two units",
+          "if": [
+            "yp:2"
+          ],
+          "several": {
+            "min": 1,
+            "max": 2,
+            "of": [
+              {
+                "any": [
+                  "HERNKYN"
+                ],
+                "not": []
+              }
+            ]
+          },
+          "once": [
+            {
+              "lov": 2
+            }
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "OPTIMAL EXPENDITURE": {
-      "targetKw": [
-        "LEAGUES OF VOTANN",
-        "INFANTRY"
-      ],
       "choice": [
         {
           "label": "Re-roll Hit and Wound rolls of 1",
@@ -915,15 +649,9 @@
             }
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "PRIVATEER ARSENAL": {
-      "targetKw": [
-        "LEAGUES OF VOTANN",
-        "INFANTRY"
-      ],
       "choice": [
         {
           "label": "Re-roll Hit and Wound rolls of 1",
@@ -955,22 +683,11 @@
             }
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "COORDINATED CROSSFIRE": {
-      "targetKw": [
-        "SAGITAUR"
-      ],
-      "extraTargets": {
-        "count": 1,
-        "kw": [
-          "SAGITAUR"
-        ]
-      },
       "enemy": {
-        "visible": true
+        "canHit": true
       },
       "enemyMark": "Coordinated Crossfire",
       "effects": [
@@ -984,54 +701,25 @@
             "wounds1"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "BUILT TO LAST": {
-      "targetKw": [
-        "SAGITAUR"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "shootingPhase"
-      ],
-      "effects": [
-        {
-          "defend": {
-            "vs": "ranged",
-            "woundIfStronger": -1
-          }
-        }
-      ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "OUTFLANKING ARMOUR": {
-      "targetKw": [
-        "SAGITAUR"
-      ],
       "targetFrom": "reserves",
       "effects": [
         {
           "oppMoveIngress": true
         }
       ],
-      "extraTargets": {
-        "count": 1,
-        "kw": [
-          "SAGITAUR"
-        ]
-      },
       "until": "turn",
-      "bot": "never",
-      "note": "Use it in the opponent's Movement phase from the second battle round",
-      "status": "auto"
+      "note": "Set the units up in the Movement phase (end of the opponent's phase)",
+      "unitIf": [
+        "roundAtLeast:2"
+      ]
     },
     "SCORNFUL ANALYSIS": {
-      "targetKw": [
-        "HERNKYN"
-      ],
       "enemy": {
         "range": 12,
         "visible": true
@@ -1047,107 +735,7 @@
             ]
           }
         }
-      ],
-      "bot": "never",
-      "status": "auto"
-    },
-    "NO SHOT WASTED": {
-      "targetKw": [
-        "HERNKYN"
-      ],
-      "effects": [
-        {
-          "attack": "ranged",
-          "abilities": [
-            "lethal hits"
-          ]
-        }
-      ],
-      "bot": "attack",
-      "status": "auto"
-    },
-    "ECONOMY OF MOTION": {
-      "targetKw": [
-        "PIONEERS"
-      ],
-      "react": "enemyMoved",
-      "unitIf": [
-        "nearLast:8",
-        "!engaged"
-      ],
-      "do": [
-        {
-          "move": "D3+3"
-        }
-      ],
-      "status": "auto"
-    },
-    "MATERIALISATION MATRICES@Hearthguard Covenant": {
-      "targetKw": [
-        "EINHYR HEARTHGUARD"
-      ],
-      "targetFrom": "reserves",
-      "effects": [
-        {
-          "deepStrikeRange": 6
-        }
-      ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
-    },
-    "BRËKKEKNOTS@Hearthguard Covenant": {
-      "targetKw": [
-        "EINHYR HEARTHGUARD"
-      ],
-      "react": "targeted",
-      "effects": [
-        {
-          "defend": {
-            "inv": 4
-          }
-        }
-      ],
-      "botReact": "always",
-      "status": "auto"
-    },
-    "FURY OF THE HEARTH@Hearthguard Covenant": {
-      "targetKw": [
-        "EINHYR HEARTHGUARD"
-      ],
-      "choice": [
-        {
-          "label": "+1 Strength",
-          "effects": [
-            {
-              "attack": "ranged",
-              "strength": 1
-            }
-          ]
-        },
-        {
-          "label": "Spend 1YP: +1 Strength and [SUSTAINED HITS 1]",
-          "if": [
-            "yp:1"
-          ],
-          "do": [
-            {
-              "lov": 1
-            }
-          ],
-          "effects": [
-            {
-              "attack": "ranged",
-              "strength": 1,
-              "abilities": [
-                "sustained hits 1"
-              ]
-            }
-          ]
-        }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     }
   }
 }

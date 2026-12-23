@@ -87,7 +87,7 @@ describe('User Feedback Fixes Verification', () => {
 
     const targetUnit = s.units[0];
     // Core 20.01 FAQ: placed in the battle, a unit may take Strategic Reserves over 50% of the points
-    expect(stratagemBlock(s, 0, glimmershift, targetUnit, { react: true })).toBeNull();
+    expect(stratagemBlock(s, 0, glimmershift, targetUnit)).toBeNull();
   });
 
   it('Discarding an unachievable secondary gains 1CP; the replacement comes in the next Command phase', () => {

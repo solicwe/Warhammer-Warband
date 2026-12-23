@@ -1,10 +1,10 @@
 // Astra Militarum transports that act at the end of the opponent's Movement phase: Mount Up! (Stormlord: one INFANTRY
-// unit wholly within 6" gets in) and Airborne Insertion (Valkyrie: the units inside can get out). Used by themselves,
-// for the bot and the player alike: a unit near the enemy and off the objectives gets in, passengers get out when
-// enemies are close enough to fight or the battle is past its midpoint.
-import { baseDist } from '../engine/geometry';
-import { alive, boardUnits, hasKw, isEngaged, log, other, unitDistance } from '../engine/state';
-import { canEmbarkIn, disembarkUnit, embarkUnit, embarkedIn, placeNear, shootNow, validateDisembark } from '../engine/game';
+// unit wholly within 6" gets in) and Airborne Insertion (Valkyrie: the units inside can get out), as the bot plays them (a
+// person is asked): a unit near the enemy and off the objectives gets in, passengers get out when enemies are close enough
+// to fight or the battle is past its midpoint.
+import { baseDist, dist, polyCentroid } from '../engine/geometry';
+import { alive, boardUnits, hasKw, isEngaged, log, other, playsItself, unitDistance } from '../engine/state';
+import { canEmbarkIn, disembarkSpots, disembarkUnit, embarkUnit, embarkedIn, shootNow } from '../engine/game';
 import { buildShootPools, expectedDamage } from '../engine/attack';
 import { runActions } from '../rules-engine/activations';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
@@ -15,6 +15,7 @@ const foeWithin = (s: GameState, u: UnitState, r: number) => boardUnits(s, other
 
 export function amOppMovementEnd(s: GameState, p: PlayerId) {
   counterstrategist(s, p);
+  if (!playsItself(s, p)) return;
   for (const t of boardUnits(s, p)) {
     if (has(t, 'Mount Up!') && !embarkedIn(s, t).length && !isEngaged(s, t)) {
       const u = boardUnits(s, p).find((x) => x.id !== t.id && hasKw(x, 'INFANTRY') && !hasKw(x, 'ARTILLERY') && !isEngaged(s, x)
@@ -23,11 +24,7 @@ export function amOppMovementEnd(s: GameState, p: PlayerId) {
       if (u && !embarkUnit(s, u, t, false, true)) log(s, `Mount Up!: ${u.name} embarks within ${t.name}`, 'info', p);
     }
     if (has(t, 'Airborne Insertion') && (foeWithin(s, t, 15) || s.round >= 3)) {
-      const goal = [...s.objectives].sort((a, b) => Math.hypot(a.x - alive(t)[0].x, a.y - alive(t)[0].y) - Math.hypot(b.x - alive(t)[0].x, b.y - alive(t)[0].y))[0] ?? null;
-      for (const u of embarkedIn(s, t)) {
-        const pos = placeNear(s, u, t, 3, goal, (q) => validateDisembark(s, u, t, q).ok);
-        if (pos && disembarkUnit(s, u, t, pos).ok) log(s, `Airborne Insertion: ${u.name} disembarks from ${t.name}`, 'info', p);
-      }
+      for (const u of embarkedIn(s, t)) letOut(s, u, t, 'Airborne Insertion');
     }
   }
 }
@@ -62,16 +59,19 @@ export function shootWith(s: GameState, u: UnitState, weapon: string, label: str
   if (best) shootNow(s, u, best.e, label, 'normal', skip);
 }
 
-/** SECURE POSITIONS: one unit inside gets out (wholly within the transport's set-up distance), towards the closest objective. */
+/** `u` gets out of `t` on the side of the closest objective. */
+function letOut(s: GameState, u: UnitState, t: UnitState, label: string): boolean {
+  const at = alive(t)[0], goal = [...s.objectives].sort((a, b) => dist(a, at) - dist(b, at))[0] ?? at;
+  const [pos] = disembarkSpots(s, u, t).map((q) => ({ q, d: dist(polyCentroid([...q.values()]), goal) })).sort((a, b) => a.d - b.d);
+  if (!pos || !disembarkUnit(s, u, t, pos.q).ok) return false;
+  log(s, `${label}: ${u.name} disembarks from ${t.name}`, 'info', t.owner);
+  return true;
+}
+
+/** SECURE POSITIONS, Airborne Insertion: the next unit inside gets out. */
 export function disembarkOne(s: GameState, t: UnitState, label: string) {
   const u = embarkedIn(s, t)[0];
-  if (!u || !alive(t).length) return;
-  const at = alive(t)[0];
-  const goal = [...s.objectives].sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y))[0] ?? null;
-  const pos = placeNear(s, u, t, 6, goal, (q) => validateDisembark(s, u, t, q).ok);
-  if (!pos || !disembarkUnit(s, u, t, pos).ok) return;
-  u.cantCharge = true;
-  log(s, `${label}: ${u.name} disembarks from ${t.name}`, 'info', t.owner);
+  if (u && alive(t).length && letOut(s, u, t, label)) u.cantCharge = true;
 }
 
 /** VENGEANCE FLARE: a friendly unit of these keywords within 6" of `u` shoots `enemy` now. */

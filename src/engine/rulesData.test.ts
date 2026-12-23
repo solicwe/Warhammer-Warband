@@ -2,10 +2,12 @@
 // silently do nothing, while the app still shows it as automated.
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { cond, unknownConds } from '../rules-engine/effects';
+import { abilityRule, cond, unknownConds } from '../rules-engine/effects';
+import { WHERE } from '../rules-engine/stratagemCard';
 import { createGame } from './game';
+import { PRESSED } from '../ui/battle/shared';
 import { PRESETS } from '../ui/presets';
-import type { FactionData } from './types';
+import { load } from './testGame';
 
 const files = [
   ...fs.readdirSync('data/abilities').map((f) => `data/abilities/${f}`),
@@ -29,12 +31,8 @@ const each = (fn: (where: string, key: string, n: Record<string, unknown>) => vo
   for (const b of books) for (const [name, r] of Object.entries(b.rules)) for (const [k, n] of nodes(r)) fn(`${b.f}: ${name}`, k, n);
 };
 
-// triggers no code fires yet: the rules that use them are listed as known gaps in docs/RULES_STATUS.md
-const KNOWN_TRIGGER_GAPS = new Set<string>([]);
-
 describe('rules data matches the engine', () => {
   it('every condition is one cond() understands', () => {
-    const load = (id: string) => JSON.parse(fs.readFileSync(`public/data/factions/${id}.json`, 'utf8')) as FactionData;
     const s = createGame({ lists: [PRESETS.SM, PRESETS.ORK], factions: [load('SM'), load('ORK')], names: ['A', 'B'], seed: 1 });
     const A = s.units.find((u) => u.owner === 0)!;
     const T = s.units.find((u) => u.owner === 1)!;
@@ -54,15 +52,56 @@ describe('rules data matches the engine', () => {
     expect(bad).toEqual([]);
   });
 
-  it('every trigger (when / react) is fired somewhere', () => {
+  it('every trigger (when) is fired somewhere, every moment (react) reported', () => {
     const bad: string[] = [];
     each((where, _k, n) => {
-      for (const k of ['when', 'react']) {
-        const v = n[k];
-        if (typeof v === 'string' && !KNOWN_TRIGGER_GAPS.has(v) && !new RegExp(`['"]${v}['"]`).test(src)) bad.push(`${where}: ${k} ${v}`);
-      }
+      if (typeof n.when === 'string' && !new RegExp(`['"]${n.when}['"]`).test(src)) bad.push(`${where}: when ${n.when}`);
+      for (const on of [n.react ?? []].flat()) if (!(String(on) in WHERE)) bad.push(`${where}: react ${on}`);
     });
+    for (const on of Object.keys(WHERE)) if (!new RegExp(`(emitReact|handleReact|phaseEndReactions|queue)\\([^;\\n]*'${on}'`).test(src)) bad.push(`nothing reports ${on}`);
     expect(bad).toEqual([]);
+  });
+
+  // a player who has to press an ability needs a place to press it: a panel's list, a question at its moment, or the prompt of a move
+  it('every ability a player presses is on the screen, every automatic one is fired', () => {
+    const asked = /const ACTS_AT[\s\S]*?\n\};/.exec(src)![0], bad = new Set<string>();
+    const inPrompt = (w: string) => new RegExp(`offerReactions\\(s, '${w}'|when !== '${w}' \\|\\| !limitLeft`).test(src);
+    const fired = (w: string) => new RegExp(`(fire|fireFor|fireAll)\\([^;\\n]*'${w}'|\\.when !==? '${w}'`).test(src);
+    each((where, k, n) => {
+      if (!['act', 'acts'].includes(k) || typeof n.when !== 'string') return;
+      const w = n.when;
+      if (n.auto ? !fired(w) && !inPrompt(w) : !Object.values(PRESSED).some((l) => (l as string[]).includes(w)) && !asked.includes(`'${w}'`) && !inPrompt(w)) bad.add(`${where}: ${w}`);
+    });
+    expect([...bad]).toEqual([]);
+  });
+
+  // abilities are found by name: an entry no unit has is dead weight, and the same name in another army's book can be another rule
+  it('every ability entry is used, and no unit plays by the entry of another army that says something else', () => {
+    const own = import.meta.glob('../../data/abilities/*.json', { eager: true, import: 'default' }) as Record<string, Record<string, object>>;
+    const nameOf = new Map(Object.entries(own).flatMap(([f, b]) => Object.entries(b).filter(([, r]) => typeof r === 'object').map(([k, r]) => [r, `${/(\w+)\.json/.exec(f)![1]}: ${k}`] as const)));
+    const users = new Map<string, { army: string; who: string; text: string }[]>();
+    for (const f of fs.readdirSync('public/data/factions')) {
+      const d = load(f.slice(0, -5));
+      const see = (sheet: string, a: { name: string; text: string; det?: string }, keywords: string[] = []) => {
+        const r = abilityRule({ sources: [sheet], models: [{ source: sheet, keywords }] } as never, { type: 'Enhancement', ...a, faction: d.id, sheet } as never), k = r && nameOf.get(r);
+        if (k) users.set(k, [...(users.get(k) ?? []), { army: d.id, who: `${d.id} ${sheet}: ${a.name}`, text: a.text.replace(/<[^>]+>/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() }]);
+      };
+      for (const u of d.datasheets) for (const a of u.abilities) see(u.name, a, u.keywords);
+      for (const det of d.detachments) for (const e of det.enhancements ?? []) see(det.name, { ...e, det: det.name });
+    }
+    expect([...nameOf.values()].filter((k) => !users.has(k))).toEqual([]);
+    const other = [...users].flatMap(([k, us]) => us.filter((u) => !k.startsWith(`${u.army}: `) && !us.some((o) => k.startsWith(`${o.army}: `) && o.text === u.text)).map((u) => u.who));
+    // the same rule in other words
+    expect(other).toEqual(['AoI Watch Master: Watch Master', 'AoI Watch Master: Purgatus Quarry', 'GK Grey Knights Thunderhawk Gunship: Thunderhawk Cluster Bombs', 'GK Grey Knights Thunderhawk Gunship: Aerial Assault']);
+  });
+
+  it('every field of an effect is read by the engine (unitFlags only passes it on)', () => {
+    const rest = src.replace(/export function unitFlags[\s\S]*?\n\}\n/, ''), dead = new Set<string>();
+    each((where, key, n) => {
+      if (!['effects', 'enemyEffects', 'buff', 'aura'].includes(key)) return;
+      for (const k of Object.keys(n)) if (!new RegExp(`\\.${k}\\b|['"]${k}['"]|\\{ ${k} \\}`).test(rest)) dead.add(`${k} (${where})`);
+    });
+    expect([...dead]).toEqual([]);
   });
 
   it('melee / ranged is set with "attack" (a "kind" key is ignored)', () => {

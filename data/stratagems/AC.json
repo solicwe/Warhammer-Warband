@@ -10,9 +10,6 @@
      "ready": true
     }
    ],
-   "limit": "round",
-   "bot": "never",
-   "status": "auto",
    "note": "End of any phase · counted once per battle round"
   },
   "UNLIMITED ENDURANCE": {
@@ -32,21 +29,14 @@
      ]
     }
    ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
+   "until": "turn"
   },
   "SHIELD OF HONOUR": {
-   "targetKw": [
-    "INFANTRY|MOUNTED"
-   ],
    "effects": [
     {
      "shieldOfHonour": true
     }
    ],
-   "bot": "never",
-   "status": "auto",
    "note": "Enemy models engaged with this unit that attack another unit: −1 to Hit, −1 to Wound"
   },
   "PRIME TARGET": {
@@ -74,8 +64,7 @@
      ]
     }
    ],
-   "bot": "attack",
-   "status": "auto"
+   "bot": "attack"
   },
   "IN AURAMITE CLAD": {
    "unitIf": [
@@ -83,25 +72,7 @@
    ],
    "buffs": [
     "enemyAp-1"
-   ],
-   "bot": "defend",
-   "status": "auto"
-  },
-  "SWIFT AS THE EAGLE": {
-   "react": "enemyMoved",
-   "targetKw": [
-    "TRUSTED SENTINEL"
-   ],
-   "unitIf": [
-    "nearLast:8",
-    "!engaged"
-   ],
-   "do": [
-    {
-     "move": "D3+3"
-    }
-   ],
-   "status": "auto"
+   ]
   },
   "MANOEUVRE AND FIRE": {
    "unitIf": [
@@ -115,9 +86,7 @@
      ]
     }
    ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
+   "until": "turn"
   },
   "TIP OF THE TALON": {
    "effects": [
@@ -128,39 +97,27 @@
      ],
      "strength": 1
     }
-   ],
-   "bot": "attack",
-   "status": "auto"
+   ]
   },
   "RAPID REACTIONS": {
-   "react": "enemyFallBack",
-   "targetKw": [
-    "INFANTRY"
-   ],
-   "unitIf": [
-    "fellBackFromLast"
-   ],
    "enemy": {
     "lastActor": true
    },
    "special": [
     "shootAt"
    ],
-   "botReact": "shoot",
-   "status": "auto"
+   "botReact": "shoot"
   },
   "IMPENETRABLE BASTION": {
    "unitIf": [
     "!kw:MONSTER",
-    "!kw:VEHICLE",
-    "onControlledObjective"
+    "!kw:VEHICLE"
    ],
    "do": [
     {
      "secure": true
     }
-   ],
-   "status": "auto"
+   ]
   },
   "BEARERS OF HIS LIGHT": {
    "effects": [
@@ -170,8 +127,7 @@
      "ignoreWoundMods": true
     }
    ],
-   "bot": "attack",
-   "status": "auto"
+   "bot": "attack"
   },
   "SLAYERS OF NIGHTMARES": {
    "effects": [
@@ -182,14 +138,10 @@
      ],
      "wound": 1
     }
-   ],
-   "bot": "attack",
-   "status": "auto"
+   ]
   },
   "SELFLESS SERVICE": {
-   "react": "enemyChargePhaseEnd",
    "unitIf": [
-    "!engaged",
     "any:!kw:VEHICLE||kw:CHARACTER||kw:WALKER"
    ],
    "enemy": {
@@ -198,16 +150,14 @@
    "special": [
     "chargeCap6"
    ],
-   "botReact": "charge",
-   "status": "auto"
+   "botReact": "charge"
   },
   "LIGHTNING WRATH": {
    "do": [
     {
      "pileInRoll": "D3+3"
     }
-   ],
-   "status": "auto"
+   ]
   },
   "GOLDEN LIGHT OF THE MOIRAIDES": {
    "targetFrom": "reserves",
@@ -221,9 +171,7 @@
      "noSnapTarget": true
     }
    ],
-   "until": "nextTurnStart",
-   "bot": "never",
-   "status": "auto"
+   "until": "nextTurnStart"
   },
   "PRETERNATURAL RAPIDITY": {
    "unitIf": [
@@ -236,48 +184,18 @@
      ]
     }
    ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
-  },
-  "GRIM RESPONSIBILITY": {
-   "targetKw": [
-    "INFANTRY"
-   ],
-   "effects": [
-    {
-     "attack": "melee",
-     "abilities": [
-      "lethal hits: character/monster"
-     ]
-    }
-   ],
-   "bot": "attack",
-   "status": "auto"
+   "until": "turn"
   },
   "NO ESCAPE": {
-   "react": "enemyFallBack",
-   "targetKw": [
-    "INFANTRY"
-   ],
-   "unitIf": [
-    "!engaged",
-    "nearLast:6"
-   ],
    "enemy": {
     "lastActor": true
    },
    "special": [
     "charge"
    ],
-   "botReact": "charge",
-   "status": "auto"
+   "botReact": "charge"
   },
   "INDOMITABLE GUARDIANS": {
-   "unitIf": [
-    "onObjective",
-    "!ownTurn"
-   ],
    "effects": [
     {
      "fightsFirst": true
@@ -288,8 +206,7 @@
      "fightNext": true
     }
    ],
-   "bot": "never",
-   "status": "auto"
+   "botReact": "always"
   },
   "INEXORABLE": {
    "effects": [
@@ -297,9 +214,7 @@
      "ignoreMods": true
     }
    ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
+   "until": "turn"
   },
   "AT SPEAR'S LENGTH": {
    "unitIf": [
@@ -312,15 +227,9 @@
      ]
     }
    ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
+   "until": "turn"
   },
   "GRAVIMETRIC GRENADE": {
-   "react": "enemyChargePhaseStart",
-   "unitIf": [
-    "!engaged"
-   ],
    "enemy": {
     "range": 12,
     "visible": true
@@ -330,13 +239,9 @@
      "chargeBonus": -1
     }
    ],
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
   "GILDED CHAMPION": {
-   "targetKw": [
-    "CHARACTER"
-   ],
    "unitIf": [
     "usedBattleAbility"
    ],
@@ -345,8 +250,6 @@
      "moreBattleUses": true
     }
    ],
-   "bot": "never",
-   "status": "auto",
    "note": "Once per battle per model"
   },
   "DUTY UNTO DEATH": {
@@ -356,28 +259,16 @@
      "fightOnDeathCharBonus": 1
     }
    ],
-   "bot": "defend",
-   "status": "auto"
+   "bot": "defend"
   },
   "EMPEROR'S DOMAIN": {
-   "targetKw": [
-    "TRUSTED SENTINEL"
-   ],
    "effects": [
     {
      "objConsolidate": true
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "AVENGE THE FALLEN": {
-   "targetKw": [
-    "TRUSTED SENTINEL"
-   ],
-   "unitIf": [
-    "belowStarting"
-   ],
    "effects": [
     {
      "attack": "melee",
@@ -386,24 +277,14 @@
      ],
      "attacks": 2
     }
-   ],
-   "bot": "attack",
-   "status": "auto"
+   ]
   },
   "VIGIL UNENDING": {
-   "targetKw": [
-    "TERMINATOR"
-   ],
    "buffs": [
     "damage-1"
-   ],
-   "bot": "defend",
-   "status": "auto"
+   ]
   },
   "UNLEASH THE LIONS": {
-   "targetKw": [
-    "TERMINATOR"
-   ],
    "unitIf": [
     "minModels:2"
    ],
@@ -411,29 +292,14 @@
     {
      "splitSingles": true
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "FURY OF THE EMPEROR": {
-   "targetKw": [
-    "TERMINATOR"
-   ],
    "unitIf": [
     "ingressThisTurn"
-   ],
-   "effects": [
-    {
-     "chargeBonus": 2
-    }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "HONOURED INTERRED": {
-   "targetKw": [
-    "DREADNOUGHT"
-   ],
    "effects": [
     {
      "scope": "aura",
@@ -443,14 +309,9 @@
      ],
      "reroll": "hits1"
     }
-   ],
-   "bot": "attack",
-   "status": "auto"
+   ]
   },
   "UNCEASING ONSLAUGHT": {
-   "targetKw": [
-    "DREADNOUGHT"
-   ],
    "unitIf": [
     "advanced"
    ],
@@ -467,69 +328,33 @@
      ]
     }
    ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
+   "until": "turn"
   },
   "UNSTOPPABLE MOMENTUM": {
-   "targetKw": [
-    "DREADNOUGHT"
-   ],
-   "effects": [
-    {
-     "mobile": true
-    }
-   ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
+   "until": "turn"
   },
   "VICTORY BEFORE DEATH": {
-   "react": "ownDestroyed",
    "targetFrom": "destroyed",
-   "unitIf": [
-    "kw:GRAV-ASSAULT"
-   ],
    "do": [
     {
-     "secureDead": true
+     "secureDead": "clear"
     }
    ],
    "botReact": "always",
-   "status": "auto"
-  },
-  "ADVANCED STABILISERS": {
-   "targetKw": [
-    "GRAV-ASSAULT"
-   ],
-   "effects": [
-    {
-     "attack": "ranged",
-     "abilities": [
-      "assault"
-     ]
-    }
-   ],
-   "bot": "never",
-   "status": "auto"
+   "unitIf": [
+    "diedOnClear"
+   ]
   },
   "INEVITABLE ANNIHILATION": {
-   "targetKw": [
-    "GRAV-ASSAULT"
-   ],
    "effects": [
     {
      "attack": "ranged",
      "ignoreHitMods": true
     }
    ],
-   "bot": "attack",
-   "status": "auto"
+   "bot": "attack"
   },
   "ANATHEMA BLADEMASTERY": {
-   "targetKw": [
-    "VIGILATOR SQUAD|VIGILATORS"
-   ],
    "choice": [
     {
      "label": "[SUSTAINED HITS 1]",
@@ -551,14 +376,9 @@
       }
      ]
     }
-   ],
-   "bot": "attack",
-   "status": "auto"
+   ]
   },
   "PSY-CHAFF VOLLEY": {
-   "targetKw": [
-    "PROSECUTOR SQUAD|PROSECUTORS"
-   ],
    "enemy": {
     "hitBy": true
    },
@@ -571,13 +391,9 @@
      "until": "turn",
      "mark": "prosecuted"
     }
-   ],
-   "status": "auto"
+   ]
   },
   "PURGATION SWEEP": {
-   "targetKw": [
-    "WITCHSEEKER SQUAD|WITCHSEEKERS"
-   ],
    "effects": [
     {
      "attack": "ranged",
@@ -595,9 +411,7 @@
      ],
      "attacks": 2
     }
-   ],
-   "bot": "attack",
-   "status": "auto"
+   ]
   }
  }
 }

@@ -165,7 +165,7 @@
    {
     "scope": "model",
     "if": [
-     "!belowStartingW"
+     "!belowStarting"
     ],
     "defend": {
      "fnp": 5
@@ -174,7 +174,7 @@
    {
     "scope": "model",
     "if": [
-     "belowStartingW"
+     "belowStarting"
     ],
     "defend": {
      "fnp": 4
@@ -257,7 +257,7 @@
    "range": 8,
    "limit": "phase",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "do": [
     {
@@ -282,7 +282,8 @@
      "ids": [
       "heroic-intervention"
      ],
-     "limit": "phase"
+     "limit": "phase",
+     "apart": true
     }
    }
   ],
@@ -324,7 +325,7 @@
   "act": {
    "when": "opponentTurnEnd",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "botUse": "never",
    "label": "Death From Below: into Strategic Reserves",
@@ -342,7 +343,7 @@
    "when": "fightEndButton",
    "limit": "phase",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "botUse": "never",
    "label": "Subterranean Hunter: into Strategic Reserves",
@@ -545,9 +546,7 @@
      "side": "enemy",
      "range": 24,
      "visible": true,
-     "units": [
-      "!LONE OPERATIVE"
-     ]
+     "notLoneOperative": true
     },
     "do": [
      {
@@ -677,17 +676,6 @@
    }
   ]
  },
- "Malign Presence": {
-  "status": "auto",
-  "effects": [
-   {
-    "stratTax": {
-     "cp": 1,
-     "limit": "turn"
-    }
-   }
-  ]
- },
  "Malign Presence (Aura)": {
   "effects": [
    {
@@ -700,10 +688,6 @@
    }
   ],
   "status": "auto"
- },
- "Feed the Swarm": {
-  "status": "auto",
-  "code": true
  },
  "Elevated Might": {
   "effects": [
@@ -780,7 +764,7 @@
    "range": 8,
    "limit": "phase",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "do": [
     {
@@ -981,10 +965,14 @@
   "effects": [
    {
     "overwatchHitOn": 5
+   },
+   {
+    "if": [
+     "onControlledObjective"
+    ],
+    "overwatchHitOn": 4
    }
-  ],
-  "note": "5+ (the card: 4+ while within range of an objective marker)",
-  "status": "auto"
+  ]
  },
  "Feeder Tendrils": {
   "act": [
@@ -1038,7 +1026,7 @@
     "scope": "enemyAura",
     "range": 6,
     "if": [
-     "belowHalfStrength"
+     "belowHalf"
     ],
     "wound": -1
    }
@@ -1086,7 +1074,7 @@
    "when": "afterShootingButton",
    "limit": "phase",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Winged Swarm: Normal move of up to 6\" (no charge this turn)",
    "botUse": "never",
@@ -1105,93 +1093,15 @@
   "status": "auto",
   "note": "Enemy Advance moves cannot start or end within 6\""
  },
- "Floating Death": {
-  "act": [
-   {
-    "when": "enemyMovedNear",
-    "auto": true,
-    "range": 3,
-    "target": {
-     "side": "enemy",
-     "range": 3
-    },
-    "roll": "D6",
-    "table": [
-     {
-      "min": 2,
-      "max": 5,
-      "do": [
-       {
-        "on": "target",
-        "mortals": "1"
-       }
-      ]
-     },
-     {
-      "min": 6,
-      "do": [
-       {
-        "on": "target",
-        "mortals": "D3"
-       }
-      ]
-     }
-    ],
-    "do": [
-     {
-      "on": "self",
-      "sacrifice": {
-       "n": "1",
-       "name": "Spore"
-      }
-     }
-    ]
-   },
-   {
-    "when": "endOfNormalMove",
-    "auto": true,
-    "range": 3,
-    "target": {
-     "side": "enemy",
-     "range": 3
-    },
-    "roll": "D6",
-    "table": [
-     {
-      "min": 2,
-      "max": 5,
-      "do": [
-       {
-        "on": "target",
-        "mortals": "1"
-       }
-      ]
-     },
-     {
-      "min": 6,
-      "do": [
-       {
-        "on": "target",
-        "mortals": "D3"
-       }
-      ]
-     }
-    ],
-    "do": [
-     {
-      "on": "self",
-      "sacrifice": {
-       "n": "1",
-       "name": "Spore"
-      }
-     }
-    ]
-   }
-  ]
- },
  "Aerial Seeding": {
-  "status": "info",
-  "note": "It arrives from Reserves in battle rounds 1-3 and its passengers disembark (set up by hand more than 8\" from enemy models)"
+  "status": "auto",
+  "code": true,
+  "effects": [
+   {
+    "arriveFromRound": 1
+   }
+  ],
+  "note": "Starts in Reserves (no Reserves limit); passengers disembark at once more than 8\" from enemies. Not enforced: it cannot arrive after battle round 3, and nothing can embark in it"
  },
  "Hypertoxic Miasma (Aura)": {
   "act": {
@@ -1444,11 +1354,12 @@
  },
  "Harpoon Barbs": {
   "act": {
-   "when": "enemyFellBack",
+   "when": "enemyFallsBack",
    "auto": true,
    "limit": "turn",
    "target": {
-    "side": "enemy"
+    "side": "enemy",
+    "ctxUnit": true
    },
    "roll": "D6",
    "table": [
@@ -1521,7 +1432,8 @@
       "rapid-ingress",
       "heroic-intervention"
      ],
-     "limit": "phase"
+     "limit": "phase",
+     "apart": true
     }
    }
   ],
@@ -1543,19 +1455,6 @@
     "fightOnDeath": 2
    }
   ],
-  "status": "auto"
- },
- "Null Nodules": {
-  "effects": [
-   {
-    "scope": "model",
-    "defend": {
-     "fnp": 5,
-     "fnpVs": "psychic"
-    }
-   }
-  ],
-  "note": "Always (the card: once per battle, for a phase)",
   "status": "auto"
  },
  "Monstrous Nemesis": {
@@ -1763,179 +1662,6 @@
   "status": "auto",
   "note": "Army rule: once per battle every enemy unit takes a Battle-shock test (tyranids.ts)"
  },
- "Floating Death@Mucolid Spores": {
-  "act": [
-   {
-    "when": "enemyMovedNear",
-    "auto": true,
-    "range": 3,
-    "target": {
-     "side": "enemy",
-     "range": 3
-    },
-    "roll": "D6",
-    "table": [
-     {
-      "min": 2,
-      "max": 5,
-      "do": [
-       {
-        "on": "target",
-        "mortals": "D3"
-       }
-      ]
-     },
-     {
-      "min": 6,
-      "do": [
-       {
-        "on": "target",
-        "mortals": "D6"
-       }
-      ]
-     }
-    ],
-    "do": [
-     {
-      "on": "self",
-      "sacrifice": {
-       "n": "1",
-       "name": "Mucolid"
-      }
-     }
-    ]
-   },
-   {
-    "when": "endOfNormalMove",
-    "auto": true,
-    "range": 3,
-    "target": {
-     "side": "enemy",
-     "range": 3
-    },
-    "roll": "D6",
-    "table": [
-     {
-      "min": 2,
-      "max": 5,
-      "do": [
-       {
-        "on": "target",
-        "mortals": "D3"
-       }
-      ]
-     },
-     {
-      "min": 6,
-      "do": [
-       {
-        "on": "target",
-        "mortals": "D6"
-       }
-      ]
-     }
-    ],
-    "do": [
-     {
-      "on": "self",
-      "sacrifice": {
-       "n": "1",
-       "name": "Mucolid"
-      }
-     }
-    ]
-   }
-  ]
- },
- "Floating Death@Spore Mines": {
-  "act": [
-   {
-    "when": "enemyMovedNear",
-    "auto": true,
-    "range": 3,
-    "target": {
-     "side": "enemy",
-     "range": 3
-    },
-    "roll": "D6",
-    "table": [
-     {
-      "min": 2,
-      "max": 5,
-      "do": [
-       {
-        "on": "target",
-        "mortals": "1"
-       }
-      ]
-     },
-     {
-      "min": 6,
-      "do": [
-       {
-        "on": "target",
-        "mortals": "D3"
-       }
-      ]
-     }
-    ],
-    "do": [
-     {
-      "on": "self",
-      "sacrifice": {
-       "n": "1",
-       "name": "Spore"
-      }
-     }
-    ]
-   },
-   {
-    "when": "endOfNormalMove",
-    "auto": true,
-    "range": 3,
-    "target": {
-     "side": "enemy",
-     "range": 3
-    },
-    "roll": "D6",
-    "table": [
-     {
-      "min": 2,
-      "max": 5,
-      "do": [
-       {
-        "on": "target",
-        "mortals": "1"
-       }
-      ]
-     },
-     {
-      "min": 6,
-      "do": [
-       {
-        "on": "target",
-        "mortals": "D3"
-       }
-      ]
-     }
-    ],
-    "do": [
-     {
-      "on": "self",
-      "sacrifice": {
-       "n": "1",
-       "name": "Spore"
-      }
-     }
-    ]
-   }
-  ]
- },
- "Protean Purpose": {
-  "code": true,
-  "status": "auto",
-  "note": "Talons of the Norn Queen: a Command phase button picks a new Singular Purpose enemy once the first is gone"
- },
  "Enhanced Senses": {
   "effects": [
    {
@@ -1943,5 +1669,10 @@
     "skill": 1
    }
   ]
+ },
+ "Floating Death": {
+  "code": true,
+  "status": "auto",
+  "note": "It or an enemy unit ends any move: each model within 3\" of an enemy unit explodes (tyranids.ts)"
  }
 }

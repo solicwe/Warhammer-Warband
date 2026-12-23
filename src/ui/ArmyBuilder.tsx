@@ -131,7 +131,7 @@ export function getTacticalKeywordsForFaction(faction: FactionData | null | unde
     ...(faction.detachments || []).flatMap((d) => [
       d.name,
       ...(d.rules || []).map((r) => r.name + ' ' + r.text),
-      ...(d.stratagems || []).map((s) => s.name + ' ' + (s.short_summary || s.text || '')),
+      ...(d.stratagems || []).map((s) => s.name + ' ' + (s.text || '')),
       ...(d.enhancements || []).map((e) => e.name + ' ' + e.text),
     ]),
     ...(faction.armyRules || []).map((r) => r.name + ' ' + r.text),

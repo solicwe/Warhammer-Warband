@@ -10,13 +10,13 @@ import type {
   AttackReport, AttackSession, Die, GameState, ModelState, Pool, Pt, UnitState, WeaponData, WeaponProfileData,
 } from './types';
 import { condApplies, getAbility, hasAbility, isMelee } from './weapons';
-import { onUnitDestroyed } from './missions';
+import { modelTouchesObjective, objectivePolys, onUnitDestroyed } from './missions';
 import { hasCover, modelVisible, unitVisibleTo } from './visibility';
 
 /** A free "re-roll one hit, wound or damage roll" still unused (set by activations.ts): takes it and returns true. */
 let freeDamageHook: ((s: GameState) => boolean) | null = null;
 export const setFreeDamageHook = (h: (s: GameState) => boolean) => { freeDamageHook = h; };
-import { addToExpr, applyAttackEffects, applyLateEffects, canDo, fxKey, grants, incomingFor, effectsFor, isRiled, killDemiseOn, demiseSure, woundsGoTo, modelDefence, offenceFor, targetHasCover, targetHasStealth, unitFlags, unitGrants, untargetableAt, useNegate, weaponRangeFor } from '../rules-engine/effects';
+import { addToExpr, applyAttackEffects, applyLateEffects, canDo, fxKey, grants, incomingFor, effectsFor, isRiled, killDemiseOn, demiseSure, modelDefence, offenceFor, targetHasCover, targetHasStealth, unitFlags, unitGrants, untargetableAt, useNegate, weaponRangeFor } from '../rules-engine/effects';
 
 export type ShootMode = 'normal' | 'assault' | 'closeQuarters' | 'indirect' | 'snap';
 
@@ -98,7 +98,7 @@ function newPool(key: string, w: WeaponData, p: WeaponProfileData, target: UnitS
   const anti = p.abilities.length ? (getAbility(p, 'anti', tk)?.on ?? 7) : 7;
   return {
     key, weapon: w.name, profile: p, models: 0, instances: [], attacks: 0, attackNote: '',
-    skill: p.skill, skillNote: '', hitMod: 0, hitNote: '', hitOn6Only: false, autoHit: hasAbility(p, 'torrent', tk), noHitReroll: false,
+    skill: p.skill, skillNote: '', hitMod: 0, hitNote: '', autoHit: hasAbility(p, 'torrent', tk), noHitReroll: false,
     woundNeed: 4, woundMod: 0, woundNote: '', critWoundOn: Math.min(6, anti),
     sustained: sus ? (sus.value ?? '1') : null,
     lethal: hasAbility(p, 'lethal-hits', tk), devastating: hasAbility(p, 'devastating-wounds', tk), twinLinked: hasAbility(p, 'twin-linked', tk),
@@ -288,12 +288,11 @@ export function buildShootPools(s: GameState, attackerId: string, targetId: stri
         pool.skillNote = mods.skillNotes.join(' · ');
         pool.hitMod = fm.hit;
         pool.hitNote = mods.hitNotes.join(' · ') + (psychic ? ' (Psychic: ignores negative modifiers)' : '');
-        if (opt.mode === 'snap') { pool.hitOn6Only = true; pool.noHitReroll = true; pool.autoHit = false; pool.snap = true; pool.hitNote = 'Snap Shooting: hits only on a 6 (not Critical, no re-rolls)'; }
+        if (opt.mode === 'snap') { pool.hitOnly = aFlags.overwatchHitOn; pool.noHitReroll = true; pool.autoHit = false; pool.snap = true; pool.hitNote = `Snap Shooting: hits only on a ${pool.hitOnly < 6 ? `${pool.hitOnly}+` : 6} (not Critical, no re-rolls)`; }
         if (indirect) {
           pool.noHitReroll = true;
           const spotted = A.move === 'stationary' && s.units.some((f) => f.owner === A.owner && onBoard(f) && alive(f).some((fm2) => tModels.some((t) => modelVisible(s, fm2, T, t))));
-          pool.hitOn6Only = !spotted;
-          if (spotted) pool.minHitUnmodified = RULES.indirectFire.spottedStationaryHitOn;
+          if (spotted) pool.minHitUnmodified = RULES.indirectFire.spottedStationaryHitOn; else pool.hitOnly = 6;
           pool.hitNote += spotted ? ' · Indirect (stationary and spotted): 1-3 fail' : ' · Indirect: hits only on a 6';
         }
         const melta = getAbility(p, 'melta', T.keywords);
@@ -501,7 +500,7 @@ function attackChips(pools: Pool[]): AttackReport['chips'] {
     if (p.sustained) add('hit', `Sustained Hits ${p.sustained}`);
     if (p.lethal) add('hit', 'Lethal Hits');
     if (p.critHitOn && p.critHitOn < 6) add('hit', `Critical hits on ${p.critHitOn}+`);
-    if (p.autoHit && !p.hitOn6Only) add('hit', 'Torrent: hits automatically');
+    if (p.autoHit && !p.hitOnly) add('hit', 'Torrent: hits automatically');
     for (const part of p.woundNote.split(' · ')) add('wound', part);
     if (p.twinLinked) add('wound', 'Twin-linked');
     if (p.rerollAllWounds) add('wound', 'Re-roll wounds');
@@ -525,7 +524,7 @@ function attackNote(p: Pool): string {
 
 export function expectedDamage(s: GameState, pool: Pool, target: UnitState): { attacks: number; hits: number; wounds: number; unsaved: number; models: number } {
   const attacks = pool.instances.reduce((a, i) => a + exprAverage(i.A) + i.extras.reduce((b, e) => b + exprAverage(e), 0) + i.flat + (pool.attackBonus ?? 0), 0);
-  const pHit0 = pool.autoHit ? 1 : pool.hitOn6Only ? 1 / 6 : Math.max(1, Math.min(5, 7 - ((pool.skill ?? 7) - pool.hitMod))) / 6;
+  const pHit0 = pool.autoHit ? 1 : pool.hitOnly ? (7 - pool.hitOnly) / 6 : Math.max(1, Math.min(5, 7 - ((pool.skill ?? 7) - pool.hitMod))) / 6;
   // re-rolls: a failed (or a 1) hit is rolled again, which also brings more 6s
   const hitAgain = pool.autoHit ? 0 : pool.rerollAllHits ? 1 - pHit0 : pool.rerollHits1 ? 1 / 6 : 0;
   const pHit = pHit0 + hitAgain * pHit0;
@@ -680,8 +679,8 @@ export function forceDie(s: GameState, stage: 'hit' | 'wound' | 'save', index: n
 
 export function evalHit(p: Pool, v: number): Die['o'] {
   if (v === 1) return 'miss';
-  if (v >= (p.snap ? 6 : p.critHitOn ?? 6)) return p.snap ? (v === 6 ? 'hit' : 'miss') : 'crit';
-  if (p.hitOn6Only) return 'miss';
+  if (!p.snap && v >= (p.critHitOn ?? 6)) return 'crit';
+  if (p.hitOnly) return v >= p.hitOnly ? 'hit' : 'miss';
   if (p.minHitUnmodified && v < p.minHitUnmodified) return 'miss';
   return v + p.hitMod >= (p.skill ?? 7) ? 'hit' : 'miss';
 }
@@ -962,7 +961,7 @@ let transportHook: TransportHook | null = null;
 export const onTransportDestroyed = (fn: TransportHook) => { transportHook = fn; };
 
 /** Abilities that react to attacks and deaths register here (activations.ts), keeping this module free of them. */
-export interface AttackInfo { hits: number; hitWeapons: string[]; destroyed: boolean; woundsLost: number; modelsKilled: number; killedCharacter: boolean }
+export interface AttackInfo { hits: number; hitWeapons: string[]; destroyed: boolean; woundsLost: number; modelsKilled: number; killedCharacter: boolean; halved: boolean }
 type AttackHook = (s: GameState, at: AttackSession, info: AttackInfo) => void;
 type KillHook = (s: GameState, u: UnitState, m: ModelState, killerId?: string) => void;
 type MortalHook = (s: GameState, u: UnitState, n: number) => void;
@@ -976,8 +975,11 @@ export const onModelKilled = (fn: KillHook) => { killHooks.push(fn); };
 export const onMortalWounds = (fn: MortalHook) => { mortalHooks.push(fn); };
 export const onAttackStart = (fn: StartHook) => { startHooks.push(fn); };
 
+/** The Deadly Demise of a model ("D3"), if it has the ability. */
+export const demiseOf = (u: UnitState, m: ModelState) => m.deadlyDemise ?? (m.keywords.includes('VEHICLE') || m.keywords.includes('MONSTER') || u.models.length === 1 ? u.core.deadlyDemise || undefined : undefined);
+
 export function killModel(s: GameState, u: UnitState, m: ModelState, killer?: string) {
-  const dd0 = m.deadlyDemise ?? (u.core.deadlyDemise && (m.keywords.includes('VEHICLE') || m.keywords.includes('MONSTER') || u.models.length === 1) ? u.core.deadlyDemise : undefined);
+  const dd0 = demiseOf(u, m);
   // Gateway Unto Damnation: Deadly Demise D3+3 once the bearer has destroyed an enemy unit
   const dd = u.enhancements.some((e) => e.name === 'Gateway Unto Damnation') && u.used?.everKilled && (m.isCharacter || m.keywords.includes('MONSTER')) ? 'D3+3' : dd0;
   const at = s.attack, pl = at?.pools[at.idx];
@@ -1000,6 +1002,8 @@ export function killModel(s: GameState, u: UnitState, m: ModelState, killer?: st
   if (u.abilities.some((a) => a.name === 'Crewed Platform') && !alive(u).some((n) => !/platform/i.test(n.name))) for (const x of alive(u)) { x.dead = true; x.wounds = 0; }
   if (!alive(u).length) {
     u.status = 'destroyed';
+    u.lastStand = at?.targetId === u.id && at.aliveBefore ? [...at.aliveBefore] : [m.id];
+    u.diedOn = s.objectives.filter((o) => o.controller === u.owner && modelTouchesObjective(m, o, objectivePolys(s, o))).map((o) => o.id);
     const hekhtur = s.units.find((x) => x.id === `${u.id}-hekhtur`);
     if (hekhtur && alive(hekhtur).length > 0) {
       log(s, `${u.name} destroyed${killer ? ' by ' + killer : ''} — Sir Hekhtur disembarks (unit not destroyed while Sir Hekhtur survives)`, 'kill');
@@ -1037,8 +1041,6 @@ export function killModel(s: GameState, u: UnitState, m: ModelState, killer?: st
 /** Lose wounds on one model with Feel No Pain. Returns wounds actually lost. */
 function loseWounds(s: GameState, u: UnitState, m: ModelState, n: number, lines?: string[], kind: 'melee' | 'ranged' | 'mortal' = 'ranged', psychic = false): number {
   let lost = 0;
-  const thief = woundsGoTo(s, u);
-  if (thief && n > 0) { lines?.push(`${n} wound(s) go to ${thief.name} (THIEVES OF PAIN)`); applyMortalWounds(s, thief, n, 'THIEVES OF PAIN'); return 0; }
   const buffFnp = (u.buffs ?? []).some((b) => b.kind === 'fnp4') ? 4 : (u.buffs ?? []).some((b) => b.kind === 'fnp5') ? 5 : (u.buffs ?? []).some((b) => b.kind === 'fnp6') ? 6 : undefined;
   const fxFnp = modelDefence(s, u, m, kind, psychic).fnp ?? undefined;
   const fnp = [u.core?.fnp, buffFnp, fxFnp].filter((x): x is number => x !== undefined).reduce<number | undefined>((a, b) => (a === undefined ? b : Math.min(a, b)), undefined);
@@ -1385,13 +1387,16 @@ export function finishAttack(s: GameState) {
     if (at.kind === 'fight') { recordFightUse(s, A, at.pools); A.fought = !fightRemaining(s, A).length || !!(A.fightOnly && A.fightOnly.key === `${s.turn}:${s.phase}`); }
   }
   s.attack = null;
+  const was = at.aliveBefore?.length ?? 0, now = alive(T);
+  const halved = T.startingStrength > 1 ? now.length > 0 && now.length * 2 < T.startingStrength && was * 2 >= T.startingStrength
+    : now.length > 0 && now[0].wounds * 2 < now[0].profile.W && (at.woundsBefore ?? 0) * 2 >= now[0].profile.W;
   if (!at.free) {
     const L = s.lastAct?.kind === 'attack' && s.lastAct.unitId === A.id && s.lastAct.turn === s.turn && s.lastAct.phase === s.phase ? s.lastAct
       : (s.lastAct = { unitId: A.id, owner: A.owner, kind: 'attack', turn: s.turn, phase: s.phase, targets: [], lost: [], halved: [] });
     if (!L.targets.includes(T.id)) L.targets.push(T.id);
     if (killed && !L.lost.includes(T.id)) L.lost.push(T.id);
-    if (killed && alive(T).length && alive(T).length * 2 < T.startingStrength && (at.aliveBefore?.length ?? 0) * 2 >= T.startingStrength) L.halved.push(T.id);
-    if (T.models.length === 1 && alive(T).length && alive(T)[0].wounds * 2 < alive(T)[0].profile.W && (at.woundsBefore ?? 0) * 2 >= alive(T)[0].profile.W) L.halved.push(T.id);
+    if ((at.woundsBefore ?? 0) > alive(T).reduce((a, m) => a + m.wounds, 0) && !L.hurt?.includes(T.id)) (L.hurt ??= []).push(T.id);
+    if (halved) L.halved.push(T.id);
   }
   const info: AttackInfo = {
     hits: at.pools.reduce((a, p) => a + p.hits.filter((h) => h.o !== 'miss').length, 0),
@@ -1399,9 +1404,11 @@ export function finishAttack(s: GameState) {
     destroyed: !alive(T).length,
     woundsLost: Math.max(0, (at.woundsBefore ?? 0) - alive(T).reduce((a, m) => a + m.wounds, 0)),
     modelsKilled: killed,
+    halved,
     killedCharacter: T.models.some((m) => m.dead && (at.aliveBefore ?? []).includes(m.id) && (m.isCharacter || m.keywords.includes('CHARACTER'))),
   };
   for (const h of attackHooks) h(s, at, info);
+  if (at.kind === 'shoot' && !at.free && A.selectedToShoot) hasShot(s, A);
 }
 
 /** Ranged weapons the unit can still fire this phase: not fired yet, and of the kind its models chose (a model that
@@ -1423,7 +1430,17 @@ export function unfiredWeaponNames(u: UnitState): string[] {
   return [...out];
 }
 
-/** Split fire: the player is done with this unit even if some weapons were not used. */
-export function endUnitShooting(u: UnitState) {
+/** "Just after a unit has shot": all its attacks are done, not only the first of several. */
+function hasShot(s: GameState, u: UnitState) {
+  if (s.phase !== 'shooting' || u.owner !== s.active) return;
+  emitReact(s, u.owner, 'ownAttacked', { unitId: u.id });
+  emitReact(s, other(u.owner), 'enemyShot', { unitId: u.id });
+}
+
+/** Split fire: this unit is done shooting even if some weapons were not used. */
+export function endUnitShooting(s: GameState, u: UnitState) {
+  if (u.selectedToShoot) return;
   u.selectedToShoot = true;
+  const L = s.lastAct;
+  if (L?.kind === 'attack' && L.unitId === u.id && L.turn === s.turn && L.phase === 'shooting') hasShot(s, u);
 }

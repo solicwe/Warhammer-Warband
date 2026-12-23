@@ -7,7 +7,10 @@ the first unticked step, tick it in the same commit, and update **Where we are**
 ## Where we are
 
 - Last finished: step 1, the battle screen (22 Dec 2026).
-- Now: step 2, ready now (what can be used at this moment, and the opponent's-turn stratagems nobody is asked about).
+- Now: step 2, ready now. The code is in: the Abilities row, the question at the end of a phase, every opponent's-turn
+  stratagem asked at its moment, cards on several units, and the data of the 1,202 stratagems and of the abilities
+  corrected. Left: play every card that no test game used, the bot's choice of unit for "start of the phase"
+  stratagems, the docs of the area (`docs/EDITING.md`, `docs/RULES_STATUS.md`, the skills), then the full suite.
 - Nothing is half done outside the step above. `main` is always playable: a step reaches it only after the full suite.
 
 ## The goal, in one paragraph

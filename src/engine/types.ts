@@ -32,7 +32,7 @@ export interface ModelProfileData {
   base: BaseData;
 }
 
-export interface AbilityData { name: string; type: string; param?: string; model?: string; text: string; sheet?: string; faction?: string; mods?: { stat: string; type: 'increment' | 'set'; value: string }[] }
+export interface AbilityData { name: string; type: string; param?: string; model?: string; text: string; sheet?: string; det?: string; faction?: string; mods?: { stat: string; type: 'increment' | 'set'; value: string }[] }
 
 export interface CompositionData { name?: string; min?: number; max?: number; text: string }
 
@@ -43,6 +43,7 @@ export interface DatasheetData {
   name: string;
   role: string;
   keywords: string[];
+  only?: Record<string, string[]>; // keywords only these models have: { PSYKER: ['Aspiring Sorcerer'] }
   factionKeywords: string[];
   ally?: string; // an allied unit from another book (its faction id: QI, QT, TL, AoI, CD)
   allyName?: string;
@@ -94,7 +95,7 @@ export interface WargearOption {
 export interface WargearPick { opt: number; choice: number; count: number; picks?: string[] }
 
 export interface EnhancementData { id: string; name: string; pts: number; upgrade: boolean; text: string }
-export interface StratagemData { id: string; name: string; cp: number; type: string; turn: string; phase: string; text: string; short_summary?: string }
+export interface StratagemData { id: string; name: string; cp: number; type: string; turn: string; phase: string; text: string }
 
 export interface DetachmentData {
   id: string;
@@ -285,6 +286,8 @@ export interface UnitState {
   abilityPicks?: { pool: string[]; on: string[] }; // "select two of these abilities" (Author of the Codex …)
   used?: Record<string, string>; // ability limits: name -> last use key (battle / round / turn / phase)
   lastHits?: { key: string; ids: string[]; byWeapon?: Record<string, string[]> }; // enemy units hit this phase
+  diedOn?: string[]; // the objectives its side controlled where its last model fell
+  lastStand?: string[]; // the models it still had when the attack or wound that destroyed it came
   extraMove?: { max: number; label: string; kind: 'extra' | 'surge'; phase?: string; endIn?: 'dzOrObjective' | 'objective'; asMove?: boolean }; // a move granted by an ability, not yet made
   /** placed in Strategic Reserves by a rule during the battle (Core 20.02): not destroyed at the end of battle round 3 */
   repositioned?: boolean;
@@ -483,7 +486,9 @@ export interface PlayerState {
   cpGain?: { round: number; n: number }; // CP gained outside the Command phase this battle round (at most 1: Event Companion)
   /** detachment stratagems the player lets the game use by itself when their moment comes (e.g. Vengeful Animus) */
   autoStrats?: string[];
-  /** limited stratagems: id -> battle round it was last used ("once per battle round") or -1 (once per battle) */
+  /** … and those the player does not want to be asked about again this battle */
+  mutedStrats?: string[];
+  /** limited stratagems: the turn or battle round each was last used in (by id, and by unit or model when the limit is per unit) */
   stratLimits?: Record<string, number>;
   armyRules: { name: string; text: string }[];
   detachments: DetachmentData[];
@@ -585,7 +590,7 @@ export interface Pool {
   skillNote: string;
   hitMod: number;
   hitNote: string;
-  hitOn6Only: boolean;
+  hitOnly?: number; // only an unmodified roll of this or more hits (snap shooting, indirect fire nobody spots for)
   minHitUnmodified?: number;
   autoHit: boolean;
   noHitReroll: boolean;
@@ -707,7 +712,7 @@ export type Window =
   /** the roll-off winner (a person) decides who is the Attacker and who is the Defender (Event Companion) */
   | { kind: 'roleChoice'; player: PlayerId }
   /** abilities that let units react out of turn ("if an enemy unit ends a move within 8\", this unit can make a Normal move") */
-  | { kind: 'abilityMove'; player: PlayerId; offers: { unitId: string; key: string; label: string }[]; label: string }
+  | { kind: 'abilityMove'; player: PlayerId; offers: { unitId: string; key: string; label: string }[]; label: string; resume?: 'endPhase' }
   /** Coterie of the Conceited: the player pledges how many enemy units the army will destroy this battle round */
   | { kind: 'pledge'; player: PlayerId; max: number }
   | { kind: 'conqueror'; player: PlayerId }
@@ -720,7 +725,13 @@ export type Window =
   /** a rule asks the player to pick one unit ("select one enemy unit hit by those attacks"); `acts` go to it */
   | { kind: 'pickUnit'; player: PlayerId; label: string; units: string[]; holderId: string; acts: import('../rules-engine/activations').Action[] }
   /** detachment stratagems the player can use right now, at a moment the engine reported ("just after an enemy unit has shot") */
-  | { kind: 'stratReaction'; player: PlayerId; on: string; ctx: { unitId?: string; modelId?: string; killerId?: string }; offers: { stratId: string; units: string[] }[]; label: string; resume?: 'endPhase' };
+  | { kind: 'stratReaction'; player: PlayerId; on: string; ctx: ReactCtx; offers: { stratId: string; units: string[] }[]; acts?: { unitId: string; key: string }[]; label: string; resume?: 'endPhase' };
+
+/** What a stratagem's moment is about: the unit (and model) it happened to, who did it, the enemy unit it destroyed or cut down. */
+export interface ReactCtx { unitId?: string; modelId?: string; killerId?: string; six?: boolean; victimId?: string; killed?: string[]; halved?: boolean; n?: number }
+
+export type StratAsk = Extract<Window, { kind: 'stratReaction' }>;
+export interface StepAnswer { key: string; stratId: string | null; unitId?: string; use?: { enemyId?: string; choice?: number; extraIds?: string[] }; next?: { stratId: string; how: 'ask' | 'always' | 'never' } }
 
 export interface FightState {
   step: 'pileIn' | 'fight' | 'consolidate';
@@ -845,9 +856,13 @@ export interface GameState {
   redeploy?: { player: PlayerId; left: number; infantryOnly: boolean; source: string; done: PlayerId[]; units?: string[] };
   /** Priority Target Identified: terrain features identified this turn (enemy units within have +3" detection range) */
   identified?: { terrainId: string; by: PlayerId; turn: number }[];
-  lastAct?: { unitId: string; owner: PlayerId; kind: 'move' | 'attack' | 'charge'; turn: number; phase: Phase; targets: string[]; lost: string[]; halved: string[]; fellBackFrom?: string[] };
+  lastAct?: { unitId: string; owner: PlayerId; kind: 'move' | 'attack' | 'charge'; turn: number; phase: Phase; targets: string[]; lost: string[]; hurt?: string[]; halved: string[]; fellBackFrom?: string[] };
   /** stratagem prompts waiting for the current prompt / attack to finish */
-  reactQueue?: { player: PlayerId; on: string; ctx: { unitId?: string; modelId?: string; killerId?: string }; turn: number; phase: Phase }[];
+  reactQueue?: { player: PlayerId; on: string; ctx: ReactCtx; turn: number; phase: Phase }[];
+  /** units engaged when this Movement phase began */
+  engagedAtStart?: string[];
+  /** a person's answers to questions from the middle of the step that is running (runStep in state.ts); unset: nobody to ask */
+  answers?: StepAnswer[];
   /** "turn:phase:moment" keys already offered (so ending a phase twice does not prompt twice) */
   reactDone?: string[];
   deathQueue?: { unitId: string; modelIds: string[]; targetId: string; kind: 'fight' | 'shoot'; label: string; regain?: string; alive?: boolean }[];

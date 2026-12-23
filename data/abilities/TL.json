@@ -1,10 +1,5 @@
 {
  "_comment": "Adeptus Titanicus Faction Pack. Complete datasheet, wargear, and army rules.",
- "Towering Example": {
-  "status": "auto",
-  "note": "Muster without detachments (0 DP). Any Titanic model can be your Warlord without CHARACTER keyword.",
-  "code": true
- },
  "Striding Colossus": {
   "code": true,
   "status": "auto",

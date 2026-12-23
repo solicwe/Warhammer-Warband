@@ -1,12 +1,12 @@
 import { autoCharges, autoDeclareCharge, onAuto } from '../../../ai/autoPlay';
 import { p2d6 } from '../../../ai/botEval';
-import { autoApproach, canDetReroll, chargeBlockers, chargeEligibility, chargeNeed, crushingImpact, detReroll, heroicCandidates, rerollCharge, settleMove, validateMove } from '../../../engine/game';
+import { autoApproach, canDetReroll, canFly, chargeBlockers, chargeEligibility, chargeNeed, crushingImpact, detReroll, heroicCandidates, rerollCharge, settleMove, validateMove } from '../../../engine/game';
 import { alive, boardUnits, canUseStratagem, engagedEnemies, hasKw, isEngaged, unitById, unitDistance } from '../../../engine/state';
 import type { UnitState } from '../../../engine/types';
 import type { Dock } from '../dock';
-import { mergePaths, startPaths } from '../shared';
+import { mergePaths, PRESSED, startPaths } from '../shared';
 import type { Battle } from '../useBattle';
-import { abilityRows } from './abilities';
+import { armyAbilities, readyActs, unitAbilities } from './abilities';
 import { targetStrip } from './attack';
 
 /** The 2D6 are rolled: the enemies the roll reaches, and the move into contact. */
@@ -106,21 +106,23 @@ export function chargePanel(g: Battle): Dock {
       <>
         {selUnit && unitCard(selUnit)}
         {why && <div className="hint">Cannot charge: {why}</div>}
-        {((ready && hasKw(u, 'FLY')) || (onAuto(s, s.active) && can > 0)) && (
+        {((ready && canFly(s, u)) || (onAuto(s, s.active) && can > 0)) && (
           <div className="chip-picks">
-            {ready && hasKw(u, 'FLY') && <button type="button" className={`chip-pick ${fly ? 'on' : ''}`} aria-pressed={fly} onClick={() => setFly(!fly)}>Fly{fly ? ', -2"' : ''}</button>}
+            {ready && canFly(s, u) && <button type="button" className={`chip-pick ${fly ? 'on' : ''}`} aria-pressed={fly} onClick={() => setFly(!fly)}>Fly{fly ? ', -2"' : ''}</button>}
             {onAuto(s, s.active) && can > 0 && <button type="button" className="chip-pick" onClick={autoAll}>Charge for me</button>}
           </div>
         )}
-        {u && abilityRows(g, u.owner, { unitId: u.id, whens: ['anyPhase'] })}
+        {u && unitAbilities(g, u, PRESSED.charge)}
         {redoButton()}
         {can > 0 && <div className="unit-strip">{mine.filter(canAct).map((x) => { const n = chargeNeed(s, x); return unitTile(x, () => { setSel(x.id); setFocusUnit(x.id); }, `${Math.round(p2d6(n.near - n.bonus) * 100)}%`); })}</div>}
+        {!u && armyAbilities(g, readyActs(g, PRESSED.charge))}
       </>
     ),
     back: ready ? { label: 'Cancel', onClick: () => setSel(null) } : undefined,
     main: ready && need
       ? { label: 'Roll the charge', note: `${Math.max(2, Math.ceil(need.near - need.bonus - 1e-6))}+ on 2D6, ${Math.round(odds * 100)}%`, coach: 'charge', onClick: () => { act((g) => autoDeclareCharge(g, unitById(g, u.id), fly)); setMode({ k: 'charge', unitId: u.id, targets: [], fly }, startPaths(u)); } }
       : endAction('End Charge', {
+        acts: PRESSED.charge,
         idle: can > 0 && !mine.some((x) => x.declaredCharge), why: 'Some units can still charge', left: can,
         note: can ? `${can} can still charge` : 'Nobody left to charge',
       }),

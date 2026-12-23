@@ -2,9 +2,6 @@
   "_comment": "Stratagems written by hand (key: the card name, or NAME@Detachment); the rest are read from the card text.",
   "rules": {
     "COORDINATE TO ENGAGE": {
-      "targetKw": [
-        "T’AU EMPIRE"
-      ],
       "effects": [
         {
           "attack": "ranged",
@@ -24,14 +21,9 @@
           ]
         }
       ],
-      "bot": "never",
-      "note": "Its attacks at the unit it spotted as an Observer",
-      "status": "auto"
+      "note": "Its attacks at the unit it spotted as an Observer"
     },
     "POINT-BLANK AMBUSH": {
-      "targetKw": [
-        "T’AU EMPIRE"
-      ],
       "unitIf": [
         "roundAtLeast:3"
       ],
@@ -43,14 +35,9 @@
           ],
           "ap": 1
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "A TEMPTING TRAP": {
-      "targetKw": [
-        "T’AU EMPIRE"
-      ],
       "unitIf": [
         "roundAtLeast:3"
       ],
@@ -63,8 +50,6 @@
           "wound": 1
         }
       ],
-      "bot": "attack",
-      "status": "auto",
       "note": "The first use picks the Trap objective marker (not in the enemy deployment zone, where the most enemy points stand); +1 to wound against units in range of it",
       "do": [
         {
@@ -74,30 +59,12 @@
       ]
     },
     "WALL OF MIRRORS": {
-      "targetKw": [
-        "STEALTH BATTLESUITS|GHOSTKEEL BATTLESUIT|COMMANDER SHADOWSUN"
-      ],
-      "react": "fightPhaseEnd",
       "unitIf": [
-        "!ownTurn",
         "!engaged"
-      ],
-      "do": [
-        {
-          "reserves": true
-        }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "PHOTON GRENADES": {
-      "targetKw": [
-        "T’AU EMPIRE",
-        "GRENADES"
-      ],
-      "react": "enemyChargeDeclared",
       "unitIf": [
-        "targetOfLast",
         "!engaged"
       ],
       "enemy": {
@@ -114,33 +81,16 @@
           "chargeBonus": -1
         }
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "COMBAT EMBARKATION": {
-      "targetKw": [
-        "T’AU EMPIRE",
-        "INFANTRY"
-      ],
-      "react": "enemyChargeDeclared",
-      "unitIf": [
-        "targetOfLast"
-      ],
       "special": [
         "embark"
       ],
       "botReact": "always",
-      "note": "The charge keeps its targets (the card: new ones can be picked)",
-      "status": "auto"
+      "note": "The charge keeps its targets (the card: new ones can be picked)"
     },
     "COMBAT DEBARKATION": {
-      "targetKw": [
-        "T’AU EMPIRE",
-        "INFANTRY"
-      ],
-      "unitIf": [
-        "disembarkedThisTurn"
-      ],
       "effects": [
         {
           "if": [
@@ -148,58 +98,25 @@
           ],
           "reroll": "wounds"
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "FOCUSED FIRE": {
-      "targetKw": [
-        "T’AU EMPIRE"
-      ],
       "unitIf": [
         "!roundAtLeast:4"
       ],
-      "extraTargets": {
-        "count": 1,
-        "kw": [
-          "T’AU EMPIRE"
-        ]
-      },
       "enemy": {
-        "visible": true
+        "canHit": true
       },
       "enemyMark": "Focused Fire",
       "effects": [
         {
-          "if": [
-            "targetMarked:Focused Fire"
-          ],
-          "ap": 1
+          "ap": 1,
+          "onlyTargets": "targetMarked:Focused Fire"
         }
-      ],
-      "bot": "attack",
-      "status": "auto",
-      "note": "Pick a second unit; both may still shoot other units (the card: only that enemy unit)"
-    },
-    "AGGRESSIVE MOBILITY": {
-      "targetKw": [
-        "T’AU EMPIRE"
-      ],
-      "effects": [
-        {
-          "advanceFixed": 6
-        }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "PINPOINT COUNTER-OFFENSIVE": {
-      "react": "ownDestroyed",
       "targetFrom": "destroyed",
-      "targetKw": [
-        "T’AU EMPIRE",
-        "!KROOT"
-      ],
       "enemy": {
         "killer": true
       },
@@ -214,18 +131,9 @@
         }
       ],
       "enemyUntil": "battle",
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "PULSE ONSLAUGHT": {
-      "targetKw": [
-        "T’AU EMPIRE",
-        "INFANTRY",
-        "!KROOT"
-      ],
-      "unitIf": [
-        "shotThisTurn"
-      ],
       "enemy": {
         "hitBy": true,
         "notKw": [
@@ -241,29 +149,12 @@
         }
       ],
       "enemyUntil": "endOfNextTurn",
-      "enemyMark": "shaken",
-      "bot": "never",
-      "status": "auto"
+      "enemyMark": "shaken"
     },
     "COUNTERFIRE DEFENCE SYSTEMS": {
-      "targetKw": [
-        "T’AU EMPIRE"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "shootingPhase"
-      ],
-      "buffs": [
-        "damage-1"
-      ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "THE ARRO’KON PROTOCOL": {
-      "targetKw": [
-        "T’AU EMPIRE",
-        "BATTLESUIT"
-      ],
       "effects": [
         {
           "if": [
@@ -282,52 +173,30 @@
             "sustained hits 2"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "FAIL-SAFE DETONATOR": {
-      "targetKw": [
-        "BATTLESUIT"
-      ],
-      "react": "deadlyDemise",
       "botReact": "always",
-      "status": "auto",
       "note": "With Deadly Demise: it goes off without a roll. Without it: each unit within 6\" takes D3 mortal wounds on a 4+",
       "noDemise": {
         "range": 6,
         "on": 4,
         "expr": "D3"
-      }
+      },
+      "ctxModel": "BATTLESUIT"
     },
     "THE TORCHSTAR GAMBIT": {
-      "targetKw": [
-        "T’AU EMPIRE",
-        "BATTLESUIT",
-        "FLY"
-      ],
       "unitIf": [
-        "shotThisTurn",
-        "!engaged"
+        "shotThisTurn"
       ],
       "do": [
         {
           "move": "M",
           "noCharge": true
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "GRAV-INHIBITOR FIELD": {
-      "targetKw": [
-        "T’AU EMPIRE",
-        "BATTLESUIT"
-      ],
-      "react": "enemyChargeDeclared",
-      "unitIf": [
-        "targetOfLast"
-      ],
       "enemy": {
         "lastActor": true
       },
@@ -344,58 +213,33 @@
           }
         }
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "THE SHORTENED BLADE": {
-      "targetKw": [
-        "T’AU EMPIRE",
-        "BATTLESUIT"
-      ],
       "targetFrom": "reserves",
       "effects": [
         {
           "deepStrikeRange": 6
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "STIMM INJECTORS": {
-      "targetKw": [
-        "T’AU EMPIRE",
-        "BATTLESUIT"
-      ],
-      "react": "targeted",
-      "buffs": [
-        "fnp6"
-      ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "JOIN THE HUNT": {
-      "react": "ownDestroyed",
       "targetFrom": "destroyed",
       "targetKw": [
         "KROOT",
         "INFANTRY|KROOT HOUNDS",
         "!CHARACTER"
       ],
-      "limit": "battle",
       "special": [
         "reserveAgain"
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "A TRAP WELL LAID": {
-      "targetKw": [
-        "KROOT"
-      ],
-      "unitIf": [
-        "any:shotThisTurn||fightPhase"
-      ],
       "enemy": {
         "hitBy": true
       },
@@ -409,25 +253,15 @@
           }
         }
       ],
-      "bot": "never",
-      "note": "Used after your unit has attacked; Battle-shocked KROOT units still get it",
-      "status": "auto"
+      "react": "ownAttacked",
+      "botReact": "always",
+      "note": "Battle-shocked KROOT units still get it"
     },
     "THE GRISLY FEAST": {
-      "targetKw": [
-        "KROOT"
-      ],
-      "unitIf": [
-        "destroyedUnitThisPhase"
-      ],
       "mark": "grislyFeast",
-      "until": "battle",
-      "status": "auto"
+      "until": "battle"
     },
     "GUERRILLA WARRIORS": {
-      "targetKw": [
-        "KROOT"
-      ],
       "unitIf": [
         "fellBack"
       ],
@@ -439,35 +273,12 @@
           ]
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "HIDDEN HUNTERS": {
-      "targetKw": [
-        "KROOT"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "shootingPhase"
-      ],
-      "effects": [
-        {
-          "targetableWithin": 18
-        }
-      ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "EMP GRENADES": {
-      "targetKw": [
-        "KROOT",
-        "GRENADES"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "nearLast:8"
-      ],
       "enemy": {
         "lastActor": true,
         "kw": [
@@ -480,15 +291,10 @@
         }
       ],
       "botReact": "always",
-      "status": "auto",
       "note": "Any KROOT GRENADES unit within 8\" of the enemy VEHICLE that was just selected to shoot or fight",
       "anyUnit": true
     },
     "EXPERIMENTAL AMMUNITION": {
-      "targetKw": [
-        "BATTLESUIT",
-        "CHARACTER"
-      ],
       "choice": [
         {
           "label": "+1 S",
@@ -512,17 +318,10 @@
             }
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "AUTOREACTIVE CAMOUFLAGE": {
-      "targetKw": [
-        "PATHFINDER TEAM|STEALTH BATTLESUITS"
-      ],
-      "react": "targeted",
       "unitIf": [
-        "shootingPhase",
         "hidden"
       ],
       "effects": [
@@ -532,17 +331,9 @@
           }
         }
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "MICRODRONE SUPPORT": {
-      "targetKw": [
-        "PATHFINDER TEAM|STEALTH BATTLESUITS"
-      ],
-      "react": "actionStart",
-      "unitIf": [
-        "shootingPhase"
-      ],
       "effects": [
         {
           "eligible": [
@@ -550,28 +341,16 @@
           ]
         }
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "MARKER BEACON": {
-      "targetKw": [
-        "PATHFINDER TEAM|STEALTH BATTLESUITS"
-      ],
-      "unitIf": [
-        "onControlledObjective"
-      ],
       "do": [
         {
           "secure": true
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "ALIEN EXPERTISE": {
-      "targetKw": [
-        "KROOT|VESPID STINGWINGS"
-      ],
       "unitIf": [
         "advanced"
       ],
@@ -583,16 +362,9 @@
         }
       ],
       "until": "turn",
-      "bot": "never",
-      "status": "auto",
       "note": "After its Advance move (v1.7: when it ends an advance move)"
     },
     "GUIDED BY UNITY": {
-      "targetKw": [
-        "T’AU EMPIRE",
-        "!KROOT",
-        "!VESPID STINGWINGS"
-      ],
       "effects": [
         {
           "attack": "ranged",
@@ -612,10 +384,7 @@
             "lethal hits"
           ]
         }
-      ],
-      "until": "phase",
-      "bot": "attack",
-      "status": "auto"
+      ]
     }
   }
 }

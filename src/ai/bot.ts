@@ -1,19 +1,14 @@
 // Rules-legal bot. Used for full-game simulation tests and as the single-player opponent.
 // It plays one unit per step so the UI can animate each action.
 import { botRituals, ritualsPending } from './botRituals';
-import { buildFightPools, buildShootPools, expectedDamage, finishAttack, resolveAll, shootingModes, startAttack } from '../engine/attack';
+import { buildFightPools, buildShootPools, endUnitShooting, expectedDamage, finishAttack, resolveAll, shootingModes, startAttack } from '../engine/attack';
 import { exprAverage } from '../engine/dice';
 import { isMelee } from '../engine/weapons';
 import { RULES } from '../engine/config';
 import { smartPlacement } from './deploy';
 import { dist } from '../engine/geometry';
 import { detChoices, pickDetChoice } from '../rules-engine/detachments';
-import {
-  autoCharge, autoPileMove, callWaaagh, canOverrun, setEndOfTurnDiscardHook, swapSecondary, canIngress, chargeEligibility, chargeTargetOptions, closeWindow, commitMove, consolidateEligible, consolidateMode,
-  declareCharge, deployUnit, endConsolidateStep, endPhase, endPileInStep, endScouts, concludeFight, fightCandidates, findPlacement, ingressUnit, markFought,
-  openCounteroffensive, overwatchCandidates, overwatchTargets, pileInEligible, remainStationary, rerollCharge, rollAdvance, rollBattleShock, scoutFromReserves, scoutReserves, scoutUnits, scoutsOf,
-  sendToReserves, declareReserves, armyPoints, reservesPoints, setOathTarget, validateMove, validatePlacement, chooseFixedSecondaries, canDetReroll, detReroll, beginMove, hasDeepStrike, setOathBackup,
-  canEmbarkIn, disembarkMode, disembarkUnit, embarkedIn, embarkUnit, hullSpots, validateDisembark, endRedeploy, markRuleName, nextDeployer, startConsolidate } from '../engine/game';
+import { armyPoints, autoCharge, autoPileMove, beginMove, callWaaagh, canDetReroll, canEmbarkIn, canIngress, canOverrun, chargeEligibility, chargeTargetOptions, chooseFixedSecondaries, closeWindow, commitMove, concludeFight, consolidateEligible, consolidateMode, declareCharge, declareReserves, deployUnit, detReroll, disembarkMode, disembarkUnit, embarkedIn, embarkUnit, endConsolidateStep, endPhase, endPileInStep, endRedeploy, endScouts, fightCandidates, findPlacement, hasDeepStrike, hullSpots, ingressUnit, markFought, markRuleName, nextDeployer, openCounteroffensive, overwatchCandidates, overwatchTargets, pileInEligible, questionUsed, remainStationary, rerollCharge, reservesPoints, rollAdvance, rollBattleShock, scoutFromReserves, scoutReserves, scoutsOf, scoutUnits, sendToReserves, setEndOfTurnDiscardHook, setOathBackup, setOathTarget, startConsolidate, swapSecondary, validateDisembark, validateMove, validatePlacement } from '../engine/game';
 import { applyPick } from '../factions/blessings';
 import { botPledge, setPledge } from '../factions/emperorsChildren';
 import { botConqueror, setConqueror } from '../factions/tau';
@@ -30,7 +25,7 @@ import { botAllowChargeStratagem, botDetectionStratagem, botIgnorePenaltiesStrat
 import { botAdvanceChargeStratagem, botAfterShootStratagems, botArrivalDefence, botChargeBonusStratagem, botCommandExtras, botFightEndActs, botIgnoreModsStratagem, botReadyStratagem, botShieldStratagem, botTeleportActs } from './botPlus';
 import { botAdvanceActs, botArrivalStratagem, botCharacterStratagem, botFightChoice, botFightStartStratagems, botFightsFirstStratagem, botLooseDisembark, botMobileStratagem, botPileStratagem, botRedeployActs, botShootActs, botShootOnTheMove, botAdvanceStratagem, botAfterShootMove, botConsolidateStratagem, botCommandStratagems, botDoctrineActs, botEndOfMovement, botExtraMove, moveGain } from './botPlus';
 import { abilityRule, unitFlags, withRuleCache } from '../rules-engine/effects';
-import { alive, boardUnits, canUseStratagem, engagedEnemies, isEngaged, lastRound, log, onBoard, other, pace, spendStratagem, unitById, unitDistance } from '../engine/state';
+import { alive, boardUnits, canUseStratagem, engagedEnemies, isEngaged, lastRound, log, onBoard, other, pace, spendStratagem, stratCost, unitById, unitDistance } from '../engine/state';
 import { shouldUnleashShadow, unleashShadowInTheWarp } from '../factions/tyranids';
 import { actionOptions, startAction } from '../engine/missions';
 import { secondaryChance, secondaryDead } from '../engine/secondaries';
@@ -418,10 +413,19 @@ function cargoOffFirst(s: GameState, t: UnitState, plans: { paths?: Map<string, 
   return out;
 }
 
+/** Once in each phase, before anything else happens in it: abilities "at the start of any phase". */
+function phaseStartActs(s: GameState, p: PlayerId) {
+  const key = `${s.turn}|${s.phase}|start|${p}`;
+  if (s.botTried?.includes(key)) return;
+  (s.botTried ??= []).push(key);
+  botUseActs(s, p, ['anyPhase']);
+}
+
 /** Move (or bring in) one unit. Returns false when there is nothing left to do this phase. */
 export function botMoveOne(s: GameState): boolean {
   // once per turn, before anything moves: try the turn a few ways on copies of the game and keep the best style
   if (s.phase === 'movement' && !styleChosen(s)) applyStyle(s, s.active, chooseTurnStyle(s, s.active, lookBudget(s, s.active)));
+  phaseStartActs(s, s.active);
   botUseActs(s, s.active, ['movement']);
   botTeleportActs(s, s.active);
   if (!s.botTried?.includes(`${s.turn}|jump|${s.active}`)) { (s.botTried ??= []).push(`${s.turn}|jump|${s.active}`); botRedeployActs(s, s.active); }
@@ -485,8 +489,8 @@ export function botMoveOne(s: GameState): boolean {
       });
       if (!back) { remainStationary(s, u); return true; }
       botShootOnTheMove(s, u);
-      if (!beginMove(s, u, 'fallback')) return true;
-      if (onBoard(u) && validateMove(s, u, 'fallback', back).ok) commitMove(s, u, 'fallback', back);
+      if (!beginMove(s, u, 'fallback')) { if (s.window) s.botTried!.pop(); return true; } // (a person is asked about a stratagem first: this unit again after)
+      if (onBoard(u) && validateMove(s, u, 'fallback', back).ok) { commitMove(s, u, 'fallback', back); botUseActs(s, u.owner, ['endOfNormalMove'], u.id); }
       else remainStationary(s, u);
       return true;
     }
@@ -504,7 +508,7 @@ export function botMoveOne(s: GameState): boolean {
       const max = MM + (u.advanceRoll ?? 0) - 0.05;
       const aims = [adv.aim!, ...(normal.aim ? [normal.aim] : [])];
       const plan = onBoard(u) ? withRuleCache(() => bestMove(s, u, 'advance', max, ctxFor(s, u), { aims, noStay: true })) : null;
-      if (plan?.paths && validateMove(s, u, 'advance', plan.paths).ok) { commitMove(s, u, 'advance', plan.paths); botRapidDisembark(s, u); }
+      if (plan?.paths && validateMove(s, u, 'advance', plan.paths).ok) { commitMove(s, u, 'advance', plan.paths); botUseActs(s, u.owner, ['endOfNormalMove'], u.id); botRapidDisembark(s, u); }
       else remainStationary(s, u);
       return true;
     }
@@ -533,6 +537,7 @@ const shotValue = (s: GameState, u: UnitState, t: UnitState, ev: number) => shot
 
 export function botShootOne(s: GameState): boolean {
   // Thousand Sons: Rituals come first, at the start of the phase
+  phaseStartActs(s, s.active);
   if (ritualsPending(s, s.active)) { botRituals(s, s.active); return true; }
   const startKey = `${s.turn}|shootStart|${s.active}`;
   if (!(s.botTried ?? []).includes(startKey)) { s.botTried = [...(s.botTried ?? []), startKey]; botDetectionStratagem(s, s.active); }
@@ -674,7 +679,7 @@ export function botShootOne(s: GameState): boolean {
       if (!u.selectedToShoot) continue; // split fire: remaining weapons try the next target
       break;
     }
-    u.selectedToShoot = true;
+    endUnitShooting(s, u);
     if (!s.window && !s.attack) withRuleCache(() => botAfterShootMove(s, u));
     if (!s.window && !s.attack) botAfterShootStratagems(s, u);
     if (!s.window && !s.attack) botUnshotStratagem(s, u);
@@ -724,8 +729,12 @@ export function botShooting(s: GameState) {
 
 /** One charge for the active player. `eager` (the player tapped "Charge for me"): any unit with a fair chance goes in. */
 export function botChargeOne(s: GameState, eager = false): boolean {
+  phaseStartActs(s, s.active);
   for (const u of boardUnits(s, s.active)) {
-    if (!tried(s, u)) { botAdvanceChargeStratagem(s, u); botAllowChargeStratagem(s, u); }
+    if (!tried(s, u)) {
+      if (chargeEligibility(s, u) && boardUnits(s, other(u.owner)).some((e) => unitDistance(u, e) <= RULES.charge.declareRange)) botUseActs(s, u.owner, ['charge'], u.id); // may charge after all
+      botAdvanceChargeStratagem(s, u); botAllowChargeStratagem(s, u);
+    }
     if (tried(s, u) || chargeEligibility(s, u)) continue;
     markTried(s, u);
     const enemies = boardUnits(s, other(u.owner)).filter((e) => unitDistance(u, e) <= RULES.charge.declareRange);
@@ -758,6 +767,8 @@ export function botChargeOne(s: GameState, eager = false): boolean {
     const p = p2d6(unitDistance(u, best));
     // shooters only charge weak, close targets; brawlers accept long shots
     if (value(best) <= (eager ? -4 : 0) || p < (eager ? 0.2 : brawler ? 0.25 : 0.58)) continue;
+    botUseActs(s, u.owner, ['charge'], u.id);
+    if (!onBoard(u)) return true;
     botChargeBonusStratagem(s, u, unitDistance(u, best), best);
     declareCharge(s, u);
     let opts = chargeTargetOptions(s, u);
@@ -770,7 +781,7 @@ export function botChargeOne(s: GameState, eager = false): boolean {
     // Lethal Obsession / Refusal to be Outdone: the unit it must reach comes first
     const must = (u.chargeMust?.turn === s.turn ? opts.find((e) => e.id === u.chargeMust!.id) : undefined) ?? (unitFlags(s, u).chargeMustEngaged ? opts.find((e) => engagedEnemies(s, e).length > 0) : undefined);
     const target = must ?? [...opts].sort((a, b) => value(b) - value(a))[0];
-    if (autoCharge(s, u, [target.id])) { botCrushingImpact(s, u, target.id); return true; }
+    if (autoCharge(s, u, [target.id])) { botUseActs(s, u.owner, ['charge'], u.id); botCrushingImpact(s, u, target.id); return true; }
     // fall back to the nearest legal target
     const near = [...opts].sort((a, b) => unitDistance(u, a) - unitDistance(u, b))[0];
     if (autoCharge(s, u, [near.id])) botCrushingImpact(s, u, near.id);
@@ -787,12 +798,10 @@ function chargeAnswer(s: GameState, u: UnitState): { overwatch: number; heroic: 
   const p = other(u.owner);
   if (botOff('answer') || s.players[p].cp < 1) return { overwatch: 0, heroic: () => 0 };
   let ow = 0;
-  if (!canUseStratagem(s, p, 'fire-overwatch')) {
-    for (const e of boardUnits(s, p)) {
-      if (e.battleShocked || isEngaged(s, e) || unitDistance(u, e) > RULES.snapShooting.range) continue;
-      // hits on unmodified 6s: about a third of what its guns usually do
-      ow = Math.max(ow, Math.min(alive(u).length, rangedKills(e, u) * 0.3) * perModel(u));
-    }
+  for (const e of boardUnits(s, p)) {
+    if (isEngaged(s, e) || unitDistance(u, e) > RULES.snapShooting.range || canUseStratagem(s, p, 'fire-overwatch', e)) continue;
+    // hits on unmodified 6s: about a third of what its guns usually do
+    ow = Math.max(ow, Math.min(alive(u).length, rangedKills(e, u) * 0.3 * (7 - unitFlags(s, e).overwatchHitOn)) * perModel(u));
   }
   const fighters = boardUnits(s, p).filter((e) => !isEngaged(s, e) && isBrawler(s, e) && !canUseStratagem(s, p, 'heroic-intervention', e));
   return {
@@ -824,7 +833,7 @@ export function botFightStep(s: GameState, only?: PlayerId): boolean {
       botFightStartStratagems(s, f.stepPlayer);
       botShieldStratagem(s, f.stepPlayer);
       botTauntStratagem(s, f.stepPlayer);
-      botUseActs(s, f.stepPlayer, ['fightStartButton']);
+      botUseActs(s, f.stepPlayer, ['fightStartButton', 'anyPhase']);
     }
     for (const u of boardUnits(s, f.stepPlayer)) {
       if (f.step === 'pileIn' && !pileInEligible(s, u)) continue;
@@ -923,27 +932,30 @@ export function botWindow(s: GameState) {
       continue;
     }
     if (w.kind === 'stratReaction') { answerReaction(s, null); continue; } // bots decide their reactions as they happen
-    if (w.kind === 'rapidIngress') { botRapidIngress(s, w.player); closeWindow(s); continue; }
-    if (w.kind === 'smokescreen') { botSmokescreen(s, w.player); closeWindow(s); continue; }
+    if (w.kind === 'rapidIngress') { while (botRapidIngress(s, w.player)); closeWindow(s); continue; }
+    if (w.kind === 'smokescreen') { while (botSmokescreen(s, w.player)); closeWindow(s); continue; }
     if (w.kind === 'heroicIntervention') { botHeroic(s, w.player); closeWindow(s); continue; }
     if (w.kind === 'counteroffensive') { if (!botCounteroffensive(s, w.player)) closeWindow(s); continue; }
-    if (w.kind === 'fireOverwatch' && s.players[w.player].cp >= 2) {
+    if (w.kind === 'fireOverwatch') {
       let best: { u: UnitState; t: UnitState; v: number } | null = null;
+      const cost = (u: UnitState) => stratCost(s, 'fire-overwatch', u);
       // every pair builds shot pools, so only the closest pairs in snap range are weighed (a big army froze the bot here)
-      const pairs = overwatchCandidates(s, w.player).flatMap((u) => overwatchTargets(s, w.player).map((t) => ({ u, t, d: unitDistance(u, t) })))
+      const pairs = overwatchCandidates(s, w.player).filter((u) => !cost(u) || s.players[u.owner].cp > cost(u)).flatMap((u) => overwatchTargets(s, w.player).map((t) => ({ u, t, d: unitDistance(u, t) })))
         .filter((x) => x.d <= RULES.snapShooting.range).sort((x, y) => x.d - y.d).slice(0, 8);
       for (const { u, t } of pairs) {
         const r = buildShootPools(s, u.id, t.id, { mode: 'snap' });
         if (r.error || !r.pools.length) continue;
         const ev = r.pools.reduce((a, p) => a + expectedDamage(s, p, t).models, 0);
-        const v = shotValue(s, u, t, ev);
+        const v = shotValue(s, u, t, ev) - 12 * cost(u);
         if (!best || v > best.v) best = { u, t, v };
       }
-      if (best && best.v >= 12) {
+      if (best && best.v > 0) {
         spendStratagem(s, w.player, 'fire-overwatch', best.u);
         unitSelected(s, best.u, 'shoot'); // FAQ: the Overwatch unit is selected to shoot (a Dark Pact can be made)
         const r = buildShootPools(s, best.u.id, best.t.id, { mode: 'snap' });
         if (!botAttack(s, 'overwatch', best.u.id, best.t.id, r.pools)) return; // closing the dice tray closes the window
+        questionUsed(s);
+        continue;
       }
     }
     closeWindow(s);

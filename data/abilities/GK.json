@@ -1,9 +1,4 @@
 {
-  "Teleport Assault": {
-    "code": true,
-    "status": "auto",
-    "note": "Old name of Gate of Infinity (army rule)"
-  },
   "Deep Strike": {
     "code": true,
     "status": "auto",
@@ -288,7 +283,7 @@
       "when": "afterShootingButton",
       "limit": "phase",
       "if": [
-        "notEngaged",
+        "!engaged",
         "!marked:Echojump"
       ],
       "label": "Personal Teleporters: Normal move of up to 6\" (no charge this turn)",
@@ -491,7 +486,8 @@
           "ids": [
             "heroic-intervention"
           ],
-          "limit": "phase"
+          "limit": "phase",
+          "apart": true
         }
       }
     ],
@@ -616,11 +612,6 @@
     ],
     "status": "auto"
   },
-  "Hallowed Ground": {
-    "code": true,
-    "status": "auto",
-    "note": "Detachment rule (detachment-rules.json)"
-  },
   "Mandulian Reliquary": {
     "effects": [
       {
@@ -685,11 +676,6 @@
     },
     "status": "auto"
   },
-  "Fury of Titan": {
-    "code": true,
-    "status": "auto",
-    "note": "Detachment rule (detachment-rules.json)"
-  },
   "Banishing Wave (Psychic)": {
     "act": {
       "when": "arrived",
@@ -752,11 +738,6 @@
     "status": "auto",
     "note": "One more unit for Gate of Infinity"
   },
-  "Duty Before All": {
-    "code": true,
-    "status": "auto",
-    "note": "Detachment rule (detachment-rules.json)"
-  },
   "Eye of the Augurium": {
     "effects": [
       {
@@ -771,7 +752,8 @@
           "ids": [
             "heroic-intervention"
           ],
-          "limit": "phase"
+          "limit": "phase",
+          "apart": true
         }
       }
     ],
@@ -779,10 +761,11 @@
   },
   "Inescapable Judgement (Psychic)": {
     "act": {
-      "when": "enemyFellBack",
+      "when": "enemyFallsBack",
       "auto": true,
       "target": {
-        "side": "enemy"
+        "side": "enemy",
+        "ctxUnit": true
       },
       "roll": "D6",
       "table": [
@@ -827,11 +810,6 @@
     ],
     "status": "auto"
   },
-  "Channelled Force": {
-    "code": true,
-    "status": "auto",
-    "note": "Detachment rule (detachment-rules.json)"
-  },
   "Sigil of the Hunt": {
     "effects": [
       {
@@ -848,7 +826,7 @@
       "when": "shooting",
       "limit": "phase",
       "if": [
-        "notEngaged"
+        "!engaged"
       ],
       "label": "The Ephemeral Tome: Normal move of up to D6\" (no charge this turn)",
       "botUse": "never",
@@ -893,11 +871,6 @@
     },
     "status": "auto"
   },
-  "Mailed Fist": {
-    "code": true,
-    "status": "auto",
-    "note": "Detachment rule (detachment-rules.json)"
-  },
   "Driven by Duty": {
     "effects": [
       {
@@ -934,11 +907,6 @@
       }
     ],
     "status": "auto"
-  },
-  "Prescient Redeployment": {
-    "code": true,
-    "status": "auto",
-    "note": "Detachment rule (detachment-rules.json)"
   },
   "Grimoire of Conjunctions": {
     "act": {
@@ -1025,11 +993,6 @@
     },
     "status": "auto"
   },
-  "Dauntless Champions": {
-    "code": true,
-    "status": "auto",
-    "note": "Detachment rule (detachment-rules.json)"
-  },
   "Psychic Celerity": {
     "effects": [
       {
@@ -1064,11 +1027,6 @@
     "note": "The detection range is used for hidden units",
     "status": "auto"
   },
-  "Searing Soulflame": {
-    "code": true,
-    "status": "auto",
-    "note": "Detachment rule: Righteous Persecution also forces a Battle-shock test at -1"
-  },
   "Precognicient Volleys": {
     "effects": [
       {
@@ -1085,11 +1043,6 @@
       }
     ],
     "status": "auto"
-  },
-  "Echojump": {
-    "code": true,
-    "status": "auto",
-    "note": "Detachment rule (detachment-rules.json)"
   },
   "Predestined Coordinates": {
     "effects": [

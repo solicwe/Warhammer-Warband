@@ -18,6 +18,21 @@
 - Two units of the same name are told apart by their Enhancement on every tile.
 - Mission rows no longer say things twice ("Round 5: Round 5: ..."), and the round card shows the score, not a sum that was wrong after reloading.
 
+### Nothing usable is forgotten
+
+- One row, "Abilities", lists every ability, detachment rule and army rule that can be used at this moment, each with what it does and its own button. About 24 abilities had no button at all (14 at the end of the Fight phase, 7 in it, 3 in the Charge phase), and once-per-battle saves could not be used in the enemy's turn.
+- Ending a phase with something left asks once and names it. It never blocks.
+- Stratagems for the opponent's turn, and for the middle of a roll, are asked at their moment: which unit, which enemy, what it does, the real price (a free one no longer says 1 CP). For each card: "Ask me", "Just use it" or "Do not ask"; the Stratagem list turns a question back on. Before, about 90 of these cards were never offered to a person and at least 12 could not be used by anyone.
+- Every one of the 1,202 stratagems says in its row what it does. 221 were cut off before they got to it.
+- Stratagems for two or more units ("up to two", "one INFANTRY unit and one VEHICLE unit", "a second unit within 6\"") let you pick the second one; about 30 never did.
+- Stratagems that make a unit shoot or fight one enemy only are held to it, and abilities that improve Fire Overwatch (hits on 5+, 4+ or 2+: 13 of them) or let a stratagem be used again in the same phase now do so.
+- Who a card is for is read from its own words: about 180 cards now check that the unit has not shot, fought, moved or charged yet, 35 move cards that it is not engaged, and dozens that accepted the wrong units, or never the right ones, are corrected.
+- Rules that never ran because their filter could not match any unit now do. Among them: the Deathwatch, Ordo Hereticus and Ordo Malleus detachments of the Agents of the Imperium, three Armoured Infantry cards, the Lictors' Deep Strike, the Kastelan Robots' extra attacks, the Scout Sentinels' flares, Bridgehead Strike, the Battleline of Cthonian Beserks and Kroot Carnivores, and seven abilities that act by themselves (Floating Death, Tripwires, Harpoon Barbs and others).
+- Only the leader of a command squad is a Character, and only the sorcerer of a Rubric Marine unit a Psyker (61 ordinary models counted as Characters, each kill scored Assassination).
+- One-model units count as below Starting Strength and below Half-strength by the wounds they lost, as Core Rules 08.03 says.
+- The pile-in of a person is a step again: Pile in, by hand, or Skip. It always moved by itself.
+- A Valkyrie lets its passengers out at the end of the enemy's Movement phase, a unit held down by a Traktor Kannon cannot take to the skies, a Tyrannocyte can arrive from the first battle round, and an Enhancement whose name two Detachments share does what its own Detachment says.
+
 ### Everything else
 
 - Catachan Command Squad and Militarum Tempestus Command Squad now have a picture for each model (commander, standard bearer, vox, medic, gunner), as the Cadian Command Squad does, and the group photo as the unit's own picture.

@@ -2,8 +2,9 @@
 // Battle-shock tests (Domination of the Hive Mind, Neuroloids, Neurocytes, Psychic Terror, Spirit Leech, Fear of the
 // Unseen). Detachment rules, enhancements, the other abilities and stratagems are data.
 import { alive, boardUnits, centreOf, hasKw, log, other, pushFx, unitDistance } from '../engine/state';
-import { rollExpr } from '../engine/dice';
-import { applyMortalWounds } from '../engine/attack';
+import { d6, rollExpr } from '../engine/dice';
+import { applyMortalWounds, killModel } from '../engine/attack';
+import { baseDist } from '../engine/geometry';
 import { abilityOff, activeRules, unitFlags } from '../rules-engine/effects';
 import { heal, shockTest } from '../rules-engine/activations';
 import { formationAt, setUpNear, validatePlacement } from '../engine/game';
@@ -136,6 +137,21 @@ export function harpoonHit(s: GameState, A: UnitState, T: UnitState) {
   if (!(A.lastHits?.byWeapon?.[T.id] ?? []).some((w) => /harpoon/i.test(w)) || !alive(T).length) return;
   A.chargeMust = { turn: s.turn, id: T.id }; // its charge must end engaged with that unit (and gets +2)
   log(s, `Harpooned: ${A.name} reels in ${T.name} (+2 to its charge, which must reach it)`, 'info', A.owner);
+}
+
+/** Floating Death (Spore Mines, Mucolid Spores): they or an enemy unit ended a move, and each spore within 3" of an enemy unit
+ *  blows up on it (of several units, the one worth the most points). */
+export function floatingDeath(s: GameState, mover: UnitState) {
+  for (const u of boardUnits(s).filter((x) => hasAb(x, 'Floating Death') && (x.id === mover.id || x.owner !== mover.owner))) for (const m of alive(u)) {
+    const foe = boardUnits(s, other(u.owner)).filter((e) => alive(e).some((n) => baseDist(m, n) <= 3 + 1e-6)).sort((a, b) => b.pts - a.pts)[0];
+    if (!foe) continue;
+    const r = d6(s), big = /mucolid/i.test(m.name);
+    const n = r === 1 ? 0 : rollExpr(s, r < 6 ? (big ? 'D3' : '1') : big ? 'D6' : 'D3').total;
+    log(s, `Floating Death: ${m.name} explodes, rolled ${r} → ${foe.name} suffers ${n} mortal wounds`, 'roll', u.owner);
+    pushFx(s, { kind: 'explosion', at: { x: m.x, y: m.y }, range: 3, radius: 3 + m.r, hits: n ? 1 : 0, title: 'Floating Death' });
+    killModel(s, u, m);
+    if (n) applyMortalWounds(s, foe, n, 'Floating Death');
+  }
 }
 
 // ---------- Subterranean Assault: Tunnel Markers ----------

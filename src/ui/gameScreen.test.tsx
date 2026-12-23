@@ -1,0 +1,77 @@
+// The battle screen drawn whole, from a real game state: what the player reads and can press at a moment of the game.
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { botShouldAct, botStep } from '../ai/bot';
+import { setLookahead } from '../ai/botLook';
+import { buildShootPools, startAttack } from '../engine/attack';
+import { createGame, endPhase } from '../engine/game';
+import { emitReact, unitDistance } from '../engine/state';
+import { game, load, put } from '../engine/testGame';
+import type { GameState } from '../engine/types';
+import { GameScreen } from './GameScreen';
+import { withAutoRules } from './library';
+import { PRESETS } from './presets';
+
+/** The panel above the buttons and the buttons themselves, as text. */
+const read = (s: GameState) => {
+  const html = renderToStaticMarkup(<GameScreen initial={s} onExit={() => {}} />);
+  return html.slice(html.indexOf('class="dock')).replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '|').replace(/\|+/g, '|').replace(/&#x27;/g, "'").replace(/&quot;/g, '"');
+};
+
+describe('the battle screen', () => {
+  it('a question with only an ability in it: what it does, Use, and a way on', () => {
+    const s = game({ id: 'SM', units: [['Intercessor Squad', 5]] }, { id: 'TYR', units: [['Hive Tyrant', 1]] });
+    put(s, 'p0-x0', { x: 20, y: 20 }); put(s, 'p1-x0', { x: 20, y: 40 });
+    s.bots = [0];
+    emitReact(s, 1, 'enemyCommandStart');
+    expect(s.window).toMatchObject({ kind: 'stratReaction', player: 1, offers: [] });
+    expect(read(s)).toMatch(/Your opponent's Command phase\|You can use this ability\|.*Shadow in the Warp\|Hive Tyrant\. .*\|Use\|.*\|Carry on\|/);
+  });
+
+  it('the abilities a phase still has are one row, and the way out of the phase counts them', () => {
+    const s = game({ id: 'SM', units: [['Captain', 1], ['Intercessor Squad', 5]] });
+    put(s, 'p0-x0', { x: 20, y: 20 }); put(s, 'p0-x1', { x: 24, y: 20 }); put(s, 'p1-x0', { x: 20, y: 44 });
+    s.bots = [1];
+    expect(read(s)).toMatch(/\|Abilities\|Strategic Acumen\|Strategic Acumen\|Captain\..*\|To Movement\|1 choice open, 1 ability left\|/);
+  });
+
+  it('piling in is a step of its own: all units at once, by hand (a tile), or not at all', () => {
+    const s = game({ id: 'SM', units: [['Intercessor Squad', 5], ['Intercessor Squad', 5]] }, { id: 'ORK', units: [['Boyz', 10]] });
+    const boyz = put(s, 'p1-x0', { x: 20, y: 30 });
+    for (const [i, side] of [-1, 1].entries()) {
+      const u = put(s, `p0-x${i}`, { x: 20, y: 30 + side * 6 }), gap = unitDistance(u, boyz) - 1.5;
+      for (const m of u.models) m.y -= side * gap;
+    }
+    s.phase = 'charge'; s.bots = [1];
+    withAutoRules(s);
+    endPhase(s);
+    expect(s.fight?.step).toBe('pileIn');
+    expect(read(s)).toMatch(/\|Pile in\|Up to 3" towards an enemy\. Tap a unit to move it by hand\|Intercessor Squad\|.*\|Skip\|.*\|Pile in\|2 units\|/);
+  });
+
+  it('a question names the units it is about', () => {
+    const s = game({ id: 'SM', units: [['Hellblaster Squad', 5]] }, { id: 'SM', det: 'Gladius Task Force', units: [['Intercessor Squad', 5]] });
+    put(s, 'p0-x0', { x: 20, y: 20 }); put(s, 'p1-x0', { x: 20, y: 34 });
+    s.phase = 'shooting'; s.bots = [0];
+    withAutoRules(s);
+    startAttack(s, 'shoot', 'p0-x0', 'p1-x0', buildShootPools(s, 'p0-x0', 'p1-x0', { mode: 'normal' }).pools);
+    expect(read(s)).toMatch(/\|Armour of Contempt\?\|Hellblaster Squad selects Intercessor Squad as its target\. Attacks against it have −1 AP\.\|/);
+  });
+
+  it('every phase and every question of a game can be drawn, for both players', () => {
+    setLookahead(false);
+    const small = (id: string) => ({ ...PRESETS[id], units: PRESETS[id].units.slice(0, 5) });
+    const s = createGame({ lists: [small('TYR'), small('SM')], factions: [load('TYR'), load('SM')], names: ['A', 'B'], seed: 3 });
+    const seen = new Set<string>();
+    s.bots = [0, 1];
+    for (let n = 0; n < 900 && s.round < 2 && s.phase !== 'gameover'; n++) {
+      const key = `${s.phase}${s.window ? `-${s.window.kind}` : ''}-${s.active}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        for (const me of [0, 1] as const) expect(read({ ...structuredClone(s), bots: [me === 0 ? 1 : 0] }), key).not.toMatch(/undefined|NaN|\[object/);
+      }
+      if (botShouldAct(s, 0)) botStep(s, 0); else if (botShouldAct(s, 1)) botStep(s, 1); else endPhase(s);
+    }
+    expect(seen.size).toBeGreaterThan(12);
+  });
+});

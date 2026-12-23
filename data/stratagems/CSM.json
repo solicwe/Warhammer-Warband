@@ -2,13 +2,6 @@
  "_comment": "Chaos Space Marines stratagems (Faction Pack v1.3, 30 Sep 2026) in machine-readable form. Keys: stratagem NAME (as on the card) or NAME@Detachment. See docs/EDITING.md.",
  "rules": {
   "EYE OF THE GODS": {
-   "react": "ownKilled",
-   "targetKw": [
-    "CHARACTER",
-    "!DAMNED",
-    "!DAEMON",
-    "!EPIC HERO"
-   ],
    "until": "battle",
    "characterOnly": true,
    "addWounds": 1,
@@ -24,8 +17,7 @@
      "damage": 1
     }
    ],
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
   "SKINSHIFT": {
    "do": [
@@ -41,8 +33,7 @@
      ],
      "revive": 1
     }
-   ],
-   "status": "auto"
+   ]
   },
   "TORPEFYING REFRAIN": {
    "until": "turn",
@@ -63,8 +54,7 @@
       "chargeAfterFallBack"
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "FESTERING MIASMA": {
    "effects": [
@@ -78,8 +68,7 @@
      "targetableWithin": 18
     }
    ],
-   "bot": "defend",
-   "status": "auto"
+   "bot": "defend"
   },
   "ETERNAL HATE": {
    "effects": [
@@ -93,14 +82,9 @@
      "fightOnDeath": 3
     }
    ],
-   "bot": "defend",
-   "status": "auto"
+   "bot": "defend"
   },
   "ENDLESS IRE": {
-   "react": "oathDestroyed",
-   "targetKw": [
-    "CHARACTER"
-   ],
    "enemy": {
     "range": 12,
     "visible": true
@@ -112,8 +96,7 @@
     }
    ],
    "until": "nextCommand",
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
   "FROM ALL SIDES": {
    "choice": [
@@ -142,8 +125,6 @@
      ]
     }
    ],
-   "bot": "never",
-   "status": "auto",
    "note": "Pick how many other HERETIC ASTARTES units have made a Charge move this phase"
   },
   "SCRAMBLED COORDINATES": {
@@ -151,22 +132,13 @@
     {
      "omniScrambler": 12
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "DETONATOR": {
-   "react": "enemyDeadlyDemise",
-   "targetKw": [
-    "CHARACTER"
-   ],
-   "status": "auto",
-   "note": "Tick 'Use automatically': the game offers it the moment the model dies (within 18\" of one of your CHARACTER units)"
+   "nearCtx": 18,
+   "status": "auto"
   },
   "REAVERS’ HASTE": {
-   "targetKw": [
-    "INFANTRY|MOUNTED"
-   ],
    "choice": [
     {
      "label": "Charging a unit on an objective (+1)",
@@ -191,12 +163,9 @@
       }
      ]
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "OPPORTUNISTIC RAIDERS": {
-   "react": "fightPhaseEnd",
    "do": [
     {
      "on": "self",
@@ -213,12 +182,9 @@
      "move": "12"
     }
    ],
-   "status": "auto",
    "note": "If your unit is engaged, this is a Fall Back move"
   },
   "BLOODY EXAMPLE": {
-   "react": "ownKilled",
-   "killedKw": "CHARACTER",
    "botReact": "always",
    "enemy": {
     "range": 12,
@@ -231,30 +197,21 @@
      "shock": 0
     }
    ],
-   "status": "auto",
-   "note": "Use it just after the unit destroys an enemy CHARACTER unit"
+   "killed": {
+    "unit": "CHARACTER"
+   }
   },
   "MERCILESS PURSUIT": {
-   "targetKw": [
-    "INFANTRY"
-   ],
-   "unitIf": [
-    "notEngaged"
-   ],
    "enemy": {
     "range": 6,
     "fellBack": true
    },
    "special": [
     "charge"
-   ],
-   "status": "auto"
+   ]
   },
   "SCREAMING DESCENT": {
    "targetFrom": "reserves",
-   "targetKw": [
-    "JUMP PACKS"
-   ],
    "effects": [
     {
      "deepStrike": true
@@ -266,13 +223,9 @@
      "arriveShock": 9
     }
    ],
-   "until": "turn",
-   "status": "auto"
+   "until": "turn"
   },
   "POINT-BLANK DESTRUCTION": {
-   "unitIf": [
-    "engaged"
-   ],
    "effects": [
     {
      "attack": "ranged",
@@ -283,14 +236,9 @@
       "pistol"
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "BRUTAL ATTRITION": {
-   "targetKw": [
-    "INFANTRY",
-    "!DAMNED"
-   ],
    "effects": [
     {
      "retaliate": {
@@ -299,8 +247,7 @@
      }
     }
    ],
-   "bot": "defend",
-   "status": "auto"
+   "bot": "defend"
   },
   "SIEGECRAFT": {
    "effects": [
@@ -309,13 +256,9 @@
     }
    ],
    "bot": "defend",
-   "status": "auto",
    "note": "Every enemy charge that targets your unit gets -1 (not cumulative with other negative modifiers)"
   },
   "INFERNAL SACRIFICE": {
-   "targetKw": [
-    "DAMNED"
-   ],
    "do": [
     {
      "on": "self",
@@ -338,20 +281,15 @@
      "attack": "melee",
      "attacks": 1
     }
-   ],
-   "status": "auto"
+   ]
   },
   "SELFLESS DEMISE": {
-   "targetKw": [
-    "DAMNED"
-   ],
    "effects": [
     {
      "deathRetaliate": 6
     }
    ],
-   "bot": "defend",
-   "status": "auto"
+   "bot": "defend"
   },
   "MORTAL THRALLS": {
    "effects": [
@@ -360,56 +298,45 @@
     }
    ],
    "bot": "defend",
-   "status": "auto",
    "note": "Uses the friendly DAMNED unit within 3\" of your unit that the attackers can see"
   },
   "DAEMONIC POSSESSION": {
-   "targetKw": [
-    "VEHICLE",
-    "!DAEMON"
-   ],
    "do": [
     {
      "on": "self",
      "addKeyword": "DAEMON"
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "UNSTOPPABLE RAMPAGE": {
    "effects": [
     {
      "mobile": true
     }
-   ],
-   "status": "auto"
+   ]
   },
   "PREDATORY PURSUIT": {
-   "react": "enemyMoved",
-   "unitIf": [
-    "notEngaged",
-    "nearLast:8"
-   ],
    "do": [
     {
      "on": "self",
      "surge": "6"
     }
-   ],
-   "status": "auto"
+   ]
   },
   "FEEDING FRENZY": {
-   "targetKw": [
-    "DAEMON",
-    "VEHICLE"
-   ],
    "effects": [
     {
      "forceDesperate": true
     }
    ],
-   "status": "auto"
+   "enemy": {
+    "lastActor": true,
+    "notKw": [
+     "MONSTER",
+     "VEHICLE"
+    ]
+   },
+   "botReact": "always"
   },
   "GLUT OF SOULS": {
    "effects": [
@@ -424,14 +351,9 @@
     }
    ],
    "bot": "attack",
-   "status": "auto",
    "note": "Only after the unit invoked its contract (made a Dark Pact) this phase"
   },
   "DELAYED MUTATIONS": {
-   "targetKw": [
-    "INFANTRY",
-    "!DAMNED"
-   ],
    "until": "nextCommand",
    "do": [
     {
@@ -492,15 +414,9 @@
       }
      ]
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "DIABOLIC REGENERATION": {
-   "targetKw": [
-    "INFANTRY",
-    "!DAMNED"
-   ],
    "do": [
     {
      "on": "self",
@@ -516,13 +432,9 @@
      ],
      "reviveRoll": "D3"
     }
-   ],
-   "status": "auto"
+   ]
   },
   "SPECIMENS FOR THE SPIDER": {
-   "targetKw": [
-    "INFANTRY"
-   ],
    "effects": [
     {
      "attack": "melee",
@@ -534,14 +446,9 @@
     {
      "charKillShock": 6
     }
-   ],
-   "bot": "attack",
-   "status": "auto"
+   ]
   },
   "MASTERS ARE WATCHING": {
-   "targetKw": [
-    "INFANTRY"
-   ],
    "effects": [
     {
      "if": [
@@ -556,13 +463,9 @@
      "fightOnDeath": 5
     }
    ],
-   "bot": "defend",
-   "status": "auto"
+   "bot": "defend"
   },
   "FLESHY CURSE": {
-   "targetKw": [
-    "PSYKER"
-   ],
    "enemy": {
     "range": 12,
     "visible": true
@@ -585,13 +488,9 @@
       }
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "HORRIFIC INCURSION": {
-   "unitIf": [
-    "setUpThisTurn"
-   ],
    "enemy": {
     "range": 12,
     "visible": true,
@@ -605,11 +504,9 @@
      "on": "target",
      "shock": -1
     }
-   ],
-   "status": "auto"
+   ]
   },
   "SADISTIC DISPLAY": {
-   "react": "ownKilled",
    "botReact": "always",
    "enemy": {
     "range": 6,
@@ -625,14 +522,9 @@
      "on": "target",
      "shock": 0
     }
-   ],
-   "status": "auto",
-   "note": "Use it just after the unit destroys an enemy unit"
+   ]
   },
   "HARDENED KILLERS": {
-   "targetKw": [
-    "DAMNED"
-   ],
    "until": "nextCommand",
    "choice": [
     {
@@ -664,34 +556,22 @@
       }
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "REAVERS’ FLURRY": {
-   "unitIf": [
-    "charged"
-   ],
    "effects": [
     {
      "attack": "melee",
      "attacks": 1
     }
-   ],
-   "bot": "attack",
-   "status": "auto"
+   ]
   },
   "SEIZE THE PRIZE": {
-   "targetKw": [
-    "!MONSTER",
-    "!VEHICLE"
-   ],
    "effects": [
     {
      "advanceFixed": 6
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "CORRUPTED MUNITIONS": {
    "effects": [
@@ -699,9 +579,7 @@
      "attack": "ranged",
      "ap": 1
     }
-   ],
-   "bot": "attack",
-   "status": "auto"
+   ]
   },
   "NEVER OUTGUNNED": {
    "choice": [
@@ -725,20 +603,14 @@
       }
      ]
     }
-   ],
-   "bot": "attack",
-   "status": "auto"
+   ]
   },
   "RENEGADE CLAIM": {
-   "unitIf": [
-    "onControlledObjective"
-   ],
    "do": [
     {
      "secure": true
     }
-   ],
-   "status": "auto"
+   ]
   },
   "UNDYING HATRED": {
    "effects": [
@@ -746,38 +618,23 @@
      "fightOnDeath": 4
     }
    ],
-   "bot": "defend",
-   "status": "auto"
+   "bot": "defend"
   },
   "WARP-TAINTED": {
-   "targetKw": [
-    "TERMINATOR|OBLITERATORS|MUTILATORS"
-   ],
-   "unitIf": [
-    "onControlledObjective"
-   ],
    "do": [
     {
      "secure": true
     }
-   ],
-   "status": "auto"
+   ]
   },
   "TOUCH OF THE ARKIFANE": {
-   "targetKw": [
-    "!DAMNED"
-   ],
    "effects": [
     {
      "pactBoth": true
     }
-   ],
-   "status": "auto"
+   ]
   },
   "BIOMECHANOID REGENERATION": {
-   "targetKw": [
-    "!DAMNED"
-   ],
    "do": [
     {
      "on": "self",
@@ -793,8 +650,7 @@
      ],
      "heal": "3"
     }
-   ],
-   "status": "auto"
+   ]
   },
   "FORGE-FIRE SURGE": {
    "until": "turn",
@@ -812,13 +668,9 @@
       "chargeAfterAdvance"
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "WARP-TWISTED TERRORS": {
-   "targetKw": [
-    "WARP TALONS"
-   ],
    "enemy": {
     "range": 9,
     "visible": true,
@@ -832,14 +684,9 @@
      "on": "target",
      "shock": -1
     }
-   ],
-   "status": "auto"
+   ]
   },
   "RAKING PASS": {
-   "targetKw": [
-    "INFANTRY",
-    "FLY"
-   ],
    "until": "turn",
    "effects": [
     {
@@ -847,8 +694,7 @@
       "chargeAfterFallBack"
      ]
     }
-   ],
-   "status": "auto"
+   ]
   }
  }
 }

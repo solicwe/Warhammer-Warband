@@ -4,7 +4,7 @@
 // attacked. It keeps a CP back for a re-roll until the last round unless the play is worth more.
 import { botOff } from './botWeights';
 import { on } from '../engine/events';
-import { freeDiceNow, freeSaveDie, useFreeDie } from '../rules-engine/activations';
+import { freeDiceNow, freeSaveDie, guards, healable, setActJudge, useFreeDie } from '../rules-engine/activations';
 import { applyMortalWounds, buildFightPools, buildShootPools, expectedDamage, onAttackStart, onMortalWounds, rerollOne, setDiceHook, shootingModes, targetToughness, woundNeed } from '../engine/attack';
 import { chargeValue, isBrawler, maxRange, meleeKills, onObjective, oc, p2d6, perModel, rangedKills, unitValue } from './botEval';
 import { bestArrival } from './botMove';
@@ -17,7 +17,7 @@ import {
 import { addTimed, applyLateEffects, cond, targetHasCover, unitFlags, withRuleCache } from '../rules-engine/effects';
 import { botFightOnDeath } from './botPlus';
 import { alive, boardUnits, canUseStratagem, engagedEnemies, hasKw, isEngaged, lastRound, log, onBoard, other, pace, phaseKey, playsItself, spendStratagem, stratCost, unitById, unitDistance } from '../engine/state';
-import { applyDetachmentStratagem, stratagemBlock, stratChoices, stratRule, withChoice, type StratRule } from '../rules-engine/stratagems';
+import { applyDetachmentStratagem, reactionOffers, reactsTo, stratagemBlock, stratChoices, stratRule, withChoice, type StratRule } from '../rules-engine/stratagems';
 import { unitVisibleTo } from '../engine/visibility';
 import type { AttackSession, GameState, PlayerId, StratagemData, TimedEffect, UnitState } from '../engine/types';
 
@@ -82,7 +82,7 @@ setDiceHook((s, stage) => {
     if (canUseStratagem(s, A.owner, 'command-reroll', A) || !spare(s, A.owner, 1)) return;
     const i = dice.findIndex((d) => failed(d) && !d.rerolled);
     if (i < 0 || (stage === 'hit' && p.noHitReroll)) return;
-    const need = stage === 'hit' ? (p.hitOn6Only ? 6 : Math.max(2, Math.min(6, (p.skill ?? 7) - p.hitMod))) : Math.max(2, Math.min(6, p.woundNeed - p.woundMod));
+    const need = stage === 'hit' ? (p.hitOnly ?? Math.max(2, Math.min(6, (p.skill ?? 7) - p.hitMod))) : Math.max(2, Math.min(6, p.woundNeed - p.woundMod));
     const gain = dieWorth(s, at, stage) * ((7 - need) / 6);
     if (gain < cpWorth(s, A.owner) - 2) return;
     spendStratagem(s, A.owner, 'command-reroll', A);
@@ -104,7 +104,7 @@ setDiceHook((s, stage) => {
   // of the phase for that
   if (at.kind === 'shoot' && s.players[T.owner].detachments.some((d) => d.stratagems.some((st) => {
     const r = stratRule(st, s.players[T.owner].factionId, d.name);
-    return r.react === 'enemyShot' && !!r.botReact && s.players[T.owner].cp >= st.cp + 1;
+    return reactsTo(r, 'enemyShot') && !!r.botReact && s.players[T.owner].cp >= st.cp + 1;
   }))) return;
   spendStratagem(s, T.owner, 'command-reroll', T);
   rerollOne(s, 'save', i);
@@ -132,7 +132,7 @@ export function tryRule<R>(s: GameState, u: UnitState, label: string, rule: Stra
 /** The bot's usable stratagems for a unit of the kind it wants ('attack' / 'defend'), with their rules. */
 function usable(s: GameState, p: PlayerId, u: UnitState, use: 'attack' | 'defend') {
   return s.players[p].detachments.flatMap((d) => d.stratagems.map((st) => ({ st, rule: stratRule(st, s.players[p].factionId, d.name) })))
-    .filter(({ st, rule }) => rule.bot === use && (!rule.react || (use === 'defend' && rule.react === 'targeted')) && (!rule.enemy || !!rule.enemyMark) && !stratagemBlock(s, p, st, u) && spare(s, p, stratCost(s, st.id, u, st.cp)))
+    .filter(({ st, rule }) => rule.bot === use && (!rule.react || (use === 'defend' && reactsTo(rule, 'targeted'))) && (!rule.enemy || !!rule.enemyMark) && !stratagemBlock(s, p, st, u) && spare(s, p, stratCost(s, st.id, u, st.cp)))
     // "select either …": each option is a separate candidate (Red Thirst ones too: the bot only takes them when they pay)
     .flatMap(({ st, rule }) => (rule.choice?.length ? stratChoices(s, rule, u).filter(({ o }) => !o.shock).map(({ i }) => ({ st, rule: withChoice(rule, i) as StratRule, choice: i as number | undefined })) : [{ st, rule, choice: undefined as number | undefined }]));
 }
@@ -202,12 +202,21 @@ onAttackStart((s, at) => {
   if (!isBot(s, p) || T.battleShocked) return;
   const base = lossFrom(s, at, T);
   if (base < (surplus(s, p) ? 4 : 15)) return;
-  let best: { st: StratagemData; save: number; choice?: number } | null = null;
+  let best: { st: StratagemData; save: number; choice?: number; unitId: string } | null = null;
   for (const { st, rule, choice } of usable(s, p, T, 'defend')) {
     const save = base - tryRule(s, T, st.name, rule, () => lossFrom(s, at, T, rule));
-    if (save > (best?.save ?? 0)) best = { st, save, choice };
+    if (save > (best?.save ?? 0)) best = { st, save, choice, unitId: T.id };
   }
-  if (best && best.save >= (cpWorth(s, p) - 2) * best.st.cp) applyDetachmentStratagem(s, p, best.st, T.id, { choice: best.choice });
+  // Grot Shields: cheap models close by take the hits instead, one each
+  for (const { st, rule, units } of reactionOffers(s, p, 'targeted', { unitId: T.id })) {
+    if (!rule.effects?.some((e) => e.shieldsNear)) continue;
+    const hits = at.pools.reduce((a, q) => a + (q.autoHit ? 0 : expectedDamage(s, q, T).hits), 0);
+    for (const u of units) {
+      const taken = Math.min(hits, alive(u).length), save = base * taken / Math.max(1, hits) - taken * perModel(u);
+      if (save > (best?.save ?? 0)) best = { st, save, unitId: u.id };
+    }
+  }
+  if (best && best.save >= (cpWorth(s, p) - 2) * best.st.cp) applyDetachmentStratagem(s, p, best.st, best.unitId, { choice: best.choice });
   else if (at.kind === 'fight') botFightOnDeath(s, T, base / Math.max(1, alive(T).length * perModel(T)));
 });
 
@@ -244,7 +253,7 @@ export function botRapidIngress(s: GameState, p: PlayerId): boolean {
   const cands = [...rapidIngressCandidates(s, p)].sort((a, b) => unitValue(b) - unitValue(a));
   for (const u of cands) {
     const free = unitFlags(s, u).oppMoveIngress && s.round >= arrivalRound(s, u);
-    if (!free && (canUseStratagem(s, p, 'rapid-ingress', u) || !spare(s, p, 1))) continue;
+    if (!free && (canUseStratagem(s, p, 'rapid-ingress', u) || !affords(s, u, 'rapid-ingress'))) continue;
     const how = hasDeepStrike(s, u) ? 'deepStrike' : 'ingress';
     // Homing Beacon: the free Rapid Ingress lands within 3" of the bearer's unit (more than 8" from the enemy)
     const beacon = !free && !u.homer ? boardUnits(s, p).find((b) => b.abilities.some((a) => a.name === 'Homing Beacon') && !b.used?.beacon && alive(b).length) : undefined;
@@ -294,21 +303,43 @@ function incoming(s: GameState, u: UnitState): number {
   }, 0);
 }
 
+/** Abilities the bot weighs itself. A protection for one phase (mostly once per battle) waits for a phase that can take a quarter of the
+ *  unit, one against a single attack for an attack where it saves a tenth; a healing waits for 3 lost wounds. */
+setActJudge((s, { def, targets }) => {
+  const u = def.holder, acts = def.spec.do ?? [], n = Math.max(1, alive(u).length);
+  if (!(def.spec.botIf ?? []).every((c) => cond(c, { s, A: u, holder: u, bearers: def.bearers }))) return false;
+  const hits = () => engagedEnemies(s, u).reduce((a, e) => a + meleeKills(e, u), 0);
+  // Seductive Gambit: re-rolls for Fights First, not next to a unit that would strike hard before it
+  if (acts.some((a) => a.buff?.some((e) => e.noFightsFirst))) return hits() < n * 0.3;
+  const share = acts.some((a) => a.bearerOnly) ? def.bearers.filter((m) => !m.dead).length / n : 1;
+  if (def.spec.when === 'attacked' && s.attack) {
+    const rule: StratRule = { effects: acts.flatMap((a) => a.buff ?? []) }, at = s.attack;
+    return (lossFrom(s, at, u) - tryRule(s, u, def.name, rule, () => lossFrom(s, at, u, rule))) * share >= 0.1 * unitValue(u);
+  }
+  if (def.spec.when !== 'anyPhase' && def.spec.when !== 'anyCommand') return undefined;
+  const lost = healable(def, targets);
+  if (lost !== null) return lost >= 3;
+  if (!guards(def)) return undefined;
+  const risk = s.phase === 'fight' ? Math.min(n, hits()) * perModel(u) : s.phase === 'shooting' && s.active !== u.owner ? incoming(s, u) : 0;
+  return risk * share >= 0.25 * unitValue(u);
+});
+
 /** Smokescreen on the SMOKE unit that is about to take the most fire. */
 export function botSmokescreen(s: GameState, p: PlayerId): boolean {
-  if (!spare(s, p, 1)) return false;
-  const best = smokescreenCandidates(s, p).map((u) => ({ u, v: incoming(s, u) })).sort((a, b) => b.v - a.v)[0];
-  if (!best || best.v < 2 * cpWorth(s, p)) return false;
+  const best = smokescreenCandidates(s, p).filter((u) => affords(s, u, 'smokescreen')).map((u) => ({ u, v: incoming(s, u) - 2 * stratCost(s, 'smokescreen', u) * cpWorth(s, p) })).sort((a, b) => b.v - a.v)[0];
+  if (!best || best.v <= 0) return false;
   spendStratagem(s, p, 'smokescreen', best.u);
   best.u.buffs.push({ kind: 'smoke', until: 'phase', label: 'Smokescreen' });
   return true;
 }
 
+/** The bot can pay for this stratagem on this unit: with a command point to spare, or an ability makes it free. */
+export const affords = (s: GameState, u: UnitState, id: string) => { const cost = stratCost(s, id, u); return !cost || spare(s, u.owner, cost); };
+
 /** Heroic Intervention (Leap to Defend) into a unit that just charged, when the fight is worth it. */
 export function botHeroic(s: GameState, p: PlayerId): boolean {
-  if (!spare(s, p, 1)) return false;
   let best: { u: UnitState; v: number } | null = null;
-  for (const u of heroicCandidates(s, p)) {
+  for (const u of heroicCandidates(s, p).filter((x) => affords(s, x, 'heroic-intervention'))) {
     for (const e of boardUnits(s, other(p)).filter((x) => x.chargedTurn === s.turn)) {
       const gap = unitDistance(u, e);
       if (gap > RULES.charge.declareRange) continue;

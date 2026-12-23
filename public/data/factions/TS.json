@@ -1484,7 +1484,12 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/thousand-sons/Rubric-Marines"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/thousand-sons/Rubric-Marines",
+      "only": {
+        "PSYKER": [
+          "Aspiring Sorcerer"
+        ]
+      }
     },
     {
       "id": "000001021",
@@ -4733,7 +4738,12 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/thousand-sons/Scarab-Occult-Terminators"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/thousand-sons/Scarab-Occult-Terminators",
+      "only": {
+        "PSYKER": [
+          "Scarab Occult Sorcerer"
+        ]
+      }
     },
     {
       "id": "000001036",

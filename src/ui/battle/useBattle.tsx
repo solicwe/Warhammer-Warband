@@ -8,8 +8,8 @@ import { bestFightChoice, bestShootProfiles, buildFightPools, buildShootPools, e
 import { performActOfFaith } from '../../factions/sororitas';
 import { useFateDie } from '../../factions/aeldari';
 import { RULES } from '../../engine/config';
-import { autoApproach, autoPileMove, chargeEligibility, chargeTargetOptions, closeWindow, commitCharge, commitMove, consolidateEligible, consolidateMode, concludeFight, deployUnit, endConsolidateStep, endPhase, endPileInStep, fightCandidates, findPlacement, formationAt, heroicCandidates, rapidIngressCandidates, smokescreenCandidates, counteroffensiveCandidates, ingressUnit, maxMoveDistance, nudgePlacement, overwatchCandidates, overwatchTargets, pileInEligible, validateMove, validatePlacement, chargeBlockers, chargeReach, type MoveCheck, markRuleName, isRiledUp, disembarkMode, disembarkSpots, disembarkUnit, validateDisembark, scoutFromReserves, settleMove, beginMove, pileDistance, zoneOf, turnUnit, tightFormation, unitTouchedObjectives, assignedObjective, updateControl, rollAdvance } from '../../engine/game';
-import { manualActs, useActByKey } from '../../rules-engine/activations';
+import { assignedObjective, autoApproach, beginMove, canFly, chargeBlockers, chargeEligibility, chargeReach, chargeTargetOptions, closeWindow, commitCharge, commitMove, concludeFight, counteroffensiveCandidates, deployUnit, disembarkMode, disembarkSpots, disembarkUnit, endPhase, fightCandidates, findPlacement, formationAt, heroicCandidates, ingressUnit, isRiledUp, markRuleName, maxMoveDistance, nudgePlacement, overwatchCandidates, overwatchTargets, pileDistance, questionUsed, rapidIngressCandidates, rollAdvance, scoutFromReserves, settleMove, smokescreenCandidates, tightFormation, turnUnit, unitTouchedObjectives, updateControl, validateDisembark, validateMove, validatePlacement, zoneOf, type MoveCheck } from '../../engine/game';
+import { guards, manualActs, useActByKey, type ManualAct, type Trigger } from '../../rules-engine/activations';
 import { effectsFor, isRiled, unitFlags, withRuleCache } from '../../rules-engine/effects';
 import { activeIds, BLESSINGS, blessingById } from '../../factions/blessings';
 import { botAct, botShouldAct, botStep } from '../../ai/bot';
@@ -22,14 +22,15 @@ import { Joystick } from '../Joystick';
 import { TurnDial } from '../TurnDial';
 import { casters, ritualsLeft, ritualsPending, ritualTargets } from '../../factions/rituals';
 import { secondaryGoal } from '../../engine/secondaries';
-import { EFFECT_LABEL, stratagemsNow, stratEnemies } from '../../rules-engine/stratagems';
+import { actId, answerWithAct, EFFECT_LABEL, stratagemsNow, stratEnemies } from '../../rules-engine/stratagems';
 import { unfiredWeaponNames } from '../../engine/attack';
 import { dist, polyCentroid } from '../../engine/geometry';
 import { smartPlacement } from '../../ai/deploy';
-import { alive, boardUnits, engagedEnemies, hasKw, isEngaged, lastRound, onBoard, other, spendStratagem, strength, unitById, unitDistance } from '../../engine/state';
-import { GameState, ModelState, MoveKind, PlayerId, Pool, Pt, UnitState } from '../../engine/types';
+import { alive, boardUnits, engagedEnemies, isEngaged, lastRound, onBoard, other, spendStratagem, strength, unitById, unitDistance } from '../../engine/state';
+import { GameState, ModelState, MoveKind, PlayerId, Pool, Pt, StepAnswer, StratAsk, UnitState } from '../../engine/types';
 import { hasCover, hasLos, isHidden, modelVisible, unitVisibleTo } from '../../engine/visibility';
 import { baseDist } from '../../engine/geometry';
+import type { NextTime } from '../StratUse';
 import { UnitFace, UnitTile } from '../UnitTile';
 import { placementRings, type Paths, type Ring } from '../Board';
 import { replayFrameDuration } from '../BattleFx';
@@ -43,7 +44,7 @@ import { play, soundOn } from '../sfx';
 import { type VoiceEvent } from '../voice';
 import { getPlayerFactionTheme } from '../factionColors';
 import { designateDeathstrikeTarget, hasDeathstrikeMissile } from '../../factions/deathstrike';
-import { RITUAL_NAMES, FxLevel, loadFxLevel, type RitPick, explosiveModels, Mode, BUFFS, startPaths, placePaths, lastPos, mergePaths, pName, LookMsg, fxTags, PACT_BONUSES, BUFF_TAG } from './shared';
+import { RITUAL_NAMES, FxLevel, loadFxLevel, type RitPick, explosiveModels, Mode, BUFFS, pileNow, startPaths, placePaths, lastPos, mergePaths, pName, actNames, shortName, abilitiesLeft, LookMsg, fxTags, PACT_BONUSES, BUFF_TAG } from './shared';
 
 export type GameScreenProps = { initial: GameState; onExit: () => void; onWatchReplay?: (frames: GameState[]) => void; replay?: boolean; replayIndex?: number; replayCount?: number; replayStates?: GameState[]; onReplaySeek?: (index: number) => void };
 
@@ -57,7 +58,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       if (replayFrames.current.length > 1) replayFrames.current.pop();
     } else replayFrames.current.push(structuredClone(next));
   }, [replay]);
-  const { state: s, act, undo, canUndo } = useGame(initial, !replay, replay, recordReplayCommit);
+  const { state: s, act, undo, canUndo, askMid, midAnswers, answerMid } = useGame(initial, !replay, replay, recordReplayCommit);
   const [discardPick, setDiscardPick] = useState<string[]>([]);
   const [replayPlaying, setReplayPlaying] = useState(false);
   const [replaySpeed, setReplaySpeed] = useState(1); // 0.5, 1, 2 or 4 times as fast (owner, 14 Dec 2026)
@@ -131,7 +132,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       act((g) => {
         resolveAll(g);
         finishAttack(g);
-        if (at.kind === 'overwatch') closeWindow(g);
+        if (at.kind === 'overwatch') questionUsed(g);
         if (at.kind === 'fight' && attacker) {
           concludeFight(g, attacker.id);
         }
@@ -181,8 +182,9 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     return () => { w?.terminate(); };
   }, []);
   const isMobileScreen = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 640px)')?.matches;
-  // the player is reading (mission cards, the menu, a rule): the game waits instead of moving under them
-  const viewing = showCards || showMenu || !!summary;
+  const [showStrats, setShowStrats] = useState(false);
+  // the player is reading (mission cards, the menu, the Stratagem list, a rule): the game waits instead of moving under them
+  const viewing = showCards || showMenu || showStrats || !!summary;
   useEffect(() => {
     if (replay || !workerReady || !bots.length || rolling || reporting || thinking || stepping || viewing || s.phase === 'gameover' || (spectate && speed === 0)) return;
     const who = actingBot;
@@ -257,19 +259,20 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       // a slow phone can take many seconds over a big unit's move in a 2000+ point game: only a worker that hangs is given
       // up on (giving up early switched the bot to the screen's thread for good, and that froze the game)
       const giveUp = window.setTimeout(() => { worker.onmessage = null; setStepping(false); stepOnMain.current = true; if (sRef.current === sent) onMain(); }, workerAlive.current ? 90000 : 8000);
-      worker.onmessage = (e: MessageEvent<{ id: number; state: GameState | null; error?: string | null }>) => {
+      worker.onmessage = (e: MessageEvent<{ id: number; state?: GameState; ask?: StratAsk; given?: StepAnswer[]; error?: string }>) => {
         if (e.data.id !== id) return;
         workerAlive.current = true;
         window.clearTimeout(giveUp);
         worker.onmessage = null;
         setStepping(false);
         if (sRef.current !== sent) return; // the game changed meanwhile (undo …): the next round of this effect asks again
+        if (e.data.ask) { askMid(e.data.ask, e.data.given ?? []); return; } // the answer shows the same state again: this effect sends the step with it
         const next = e.data.state;
         if (!next) { stepOnMain.current = true; onMain(); return; }
         act((g) => { Object.assign(g, next); }, true);
       };
       worker.onerror = () => { window.clearTimeout(giveUp); worker.onmessage = null; setStepping(false); stepOnMain.current = true; if (sRef.current === sent) onMain(); };
-      try { worker.postMessage({ kind: 'step', state: s, who, id, style: styleRef.current ?? undefined }); }
+      try { worker.postMessage({ kind: 'step', state: s, who, id, style: styleRef.current ?? undefined, given: midAnswers() }); }
       catch { window.clearTimeout(giveUp); worker.onmessage = null; setStepping(false); stepOnMain.current = true; onMain(); }
     }, delay);
     return () => window.clearTimeout(t);
@@ -374,28 +377,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     }, s.phase === 'fight' ? 700 : 300);
     return () => window.clearTimeout(t);
   }, [s, autoWho, rolling, thinking, viewing, replay]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Pile-in and Consolidation are chosen in the phase panel (the bot's side does them by itself).
-  const pileKey = s.fight && (s.fight.step === 'pileIn' || s.fight.step === 'consolidate') ? `${s.turn}:${s.fight.step}:${s.fight.stepPlayer}` : null;
-  useEffect(() => {
-    if (replay || !pileKey || s.manualPile || s.fight?.step === 'consolidate' || s.fight?.step === 'pileIn' || s.attack || s.window) return;
-    const f = s.fight!;
-    if (bots.includes(f.stepPlayer) || onAuto(s, f.stepPlayer)) return;
-    const kind = f.step === 'pileIn' ? 'pileIn' : 'consolidate';
-    const t = window.setTimeout(() => {
-      const res = act((g) => {
-        const gf = g.fight!;
-        const units = boardUnits(g, gf.stepPlayer).filter((u) => !gf.movedThisStep.includes(u.id)
-          && (kind === 'pileIn' ? pileInEligible(g, u) : consolidateEligible(g, u) && consolidateMode(g, u).mode));
-        const moved = units.filter((u) => autoPileMove(g, u, kind)).map((u) => u.name);
-        const waiting = kind === 'pileIn' && manualActs(g, gf.stepPlayer).some((m) => ['fightStartButton'].includes(m.def.spec.when));
-        if (!waiting) { if (kind === 'pileIn') endPileInStep(g); else endConsolidateStep(g); }
-        return { moved, waiting };
-      });
-      if (res.moved.length) flash(`${kind === 'pileIn' ? 'Pile-in' : 'Consolidate'} (auto): ${res.moved.join(', ')}`);
-    }, 450);
-    return () => window.clearTimeout(t);
-  }, [pileKey, replay]); // eslint-disable-line react-hooks/exhaustive-deps
-
   const [sel, setSel] = useState<string | null>(null);
   const selUnit = sel ? s.units.find((u) => u.id === sel) ?? null : null;
   const [orderOfficerId, setOrderOfficerId] = useState<string | null>(null);
@@ -412,7 +393,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const [sheetModel] = useState<string | undefined>();
   const taps = useRef<{ unitId?: string; modelId?: string; t: number[] }>({ t: [] });
   const [fly, setFly] = useState(false);
-  const [showStrats, setShowStrats] = useState(false);
   const [stratOpen, setStratOpen] = useState(''); // the stratagem opened from the list
   const [crushDeclined, setCrushDeclined] = useState<Set<string>>(() => new Set());
   // the units each open stratagem card has picked (ringed on the map) and a unit tapped on the map for the cards to pick
@@ -427,8 +407,9 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const [mapPick, setMapPick] = useState<{ id: string; n: number } | null>(null);
   const [stratPlayer, setStratPlayer] = useState<PlayerId | null>(null); // whose stratagems the list shows (null = who acts now)
   useEffect(() => { if (!showStrats) { setStratOpen(''); setStratPlayer(null); } }, [showStrats]);
+  const [nextTime, setNextTime] = useState<NextTime>('ask'); // picked in a stratagem's prompt, kept with the answer
   // a question of the game comes before the list
-  useEffect(() => { if (s.window) setShowStrats(false); }, [s.window]);
+  useEffect(() => { if (s.window) setShowStrats(false); setNextTime('ask'); }, [s.window]);
   // the bot decides its own CP: against the bot the sheet always shows the player's own stratagems
   const human: PlayerId | null = bots.length === 1 ? (bots[0] === 0 ? 1 : 0) : null;
   const openStrats = (p: PlayerId | null = null) => {
@@ -460,7 +441,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       if (!el) { if (e.type === 'pointerdown' && target?.closest?.('button') && target.closest('.game-side, .tray')) pointRef.current.clearSpot(); return; }
       if (e.type === 'mouseover' && (e as MouseEvent).relatedTarget && el.contains((e as MouseEvent).relatedTarget as Node)) return;
       // a row that is picked already: pressing it picks it off again, so no ring (focus follows the press: same)
-      if (el.matches('.sel, .sel2')) { if (e.type !== 'mouseover') pointRef.current.clearSpot(); return; }
+      if (el.matches('.sel')) { if (e.type !== 'mouseover') pointRef.current.clearSpot(); return; }
       const ids = (el.dataset.spot ?? '').split(',').filter(Boolean);
       if (!ids.length) return;
       pointRef.current.pointAt(ids, e.type !== 'mouseover');
@@ -506,20 +487,32 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   // how far the player turned the moving unit's long bases, so Cancel can turn them back
   const turned = useRef(0);
   const recheck = useRef(false);
-  // ending a phase where nothing was done needs a second tap (protects against mis-taps)
+  // ending a phase where nothing was done, or with an ability left unused, needs a second tap
   const [armed, setArmed] = useState<string | null>(null);
+  const [reminded, setReminded] = useState(''); // the phase the unused abilities were named in: once in each
+  const named = useRef(new Set<string>()); // once-per-battle abilities are named once in the whole battle
   useEffect(() => { if (!armed) return; const tm = window.setTimeout(() => setArmed(null), 3500); return () => window.clearTimeout(tm); }, [armed]);
-  /** The way out of a phase as the main button: quiet while units can still act, and it asks once more when nothing was done. */
-  const endAction = (label: string, o: { idle: boolean; why: string; left: number; note?: string }): MainAction => {
+  /** The way out of a phase as the main button: quiet while something can still be done. It asks once more when nothing was done, or when
+   *  an ability of this phase (`acts`) was not used: it names it and opens the row it is in. What another phase can still use is left out. */
+  const endAction = (label: string, o: { idle: boolean; why: string; left: number; note?: string; acts: Trigger[] }): MainAction => {
     const sure = armed === s.phase;
+    const unused = acts.filter((m) => !m.why && o.acts.includes(m.def.spec.when) && !m.def.spec.when.startsWith('any') && !guards(m.def) && !s.players[actor].mutedStrats?.includes(actId(m.def.name)));
+    const names = actNames(unused);
     return {
       label: sure ? `${label}?` : label,
-      note: sure ? 'Tap again to confirm' : o.note,
-      quiet: o.left > 0 && !sure,
+      note: sure ? 'Tap again to confirm' : [o.note, abilitiesLeft(names.length)].filter(Boolean).join(', '),
+      quiet: (o.left > 0 || names.length > 0) && !sure,
       armed: sure,
       coach: 'end',
       onClick: () => {
-        if (o.idle && !sure) { setArmed(s.phase); flash(o.why); return; }
+        const again = reminded === `${s.turn}:${s.phase}` ? [] : unused.filter((m) => m.def.spec.limit !== 'battle' || !named.current.has(m.def.holder.id + m.def.name));
+        if (!sure && (o.idle || again.length)) {
+          for (const m of again) named.current.add(m.def.holder.id + m.def.name);
+          if (again.length) setReminded(`${s.turn}:${s.phase}`);
+          setArmed(s.phase);
+          flash([o.idle && o.why, again.length > 0 && `Not used: ${actNames(again).join(', ')}`].filter(Boolean).join('. '));
+          return;
+        }
         setArmed(null);
         play('turn');
         setSel(null);
@@ -604,6 +597,25 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     : s.phase === 'deploy' ? s.deployTurn
     : s.phase === 'fight' && s.fight ? (s.fight.step === 'fight' ? fc?.player ?? s.active : s.fight.stepPlayer)
     : s.active;
+  // the abilities a person can press now, worked out once for each state of the game
+  const acts = useMemo(() => (replay || spectate || bots.includes(actor) ? [] : manualActs(s, actor)), [s, actor, replay, spectate]); // eslint-disable-line react-hooks/exhaustive-deps
+  // pile-in and consolidate: the bot's units move by themselves, and a step with nothing left to do goes on
+  const pile = useMemo(() => (replay || spectate ? null : pileNow(s)), [s, replay, spectate]);
+  useEffect(() => {
+    if (pile?.byItself && !s.window && !s.attack && !showCards && !showStrats && actingBot === null && mode?.k !== 'pile') act(pile.byItself, true);
+  }, [pile, showCards, showStrats, actingBot, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Press an ability, or answer the game's question with it. A move it gives starts right away. */
+  const pressAbility = (m: ManualAct, targetId?: string, weapon?: string) => {
+    const res = act((g) => {
+      const err = (g.window?.kind === 'stratReaction' ? answerWithAct : useActByKey)(g, m.def.holder.id, m.def.key, targetId, weapon), w = g.window;
+      const move = !err && w?.kind === 'abilityMove' && w.offers.length === 1 && !w.offers[0].key ? w.offers[0].unitId : null;
+      return { err, move, kind: (move && unitById(g, move).extraMove?.kind) || 'extra' as const };
+    });
+    setActPick(null);
+    const [option, effect] = m.label.split(': ');
+    flash(res?.err ?? `${m.def.holder.name}: ${effect ? option : shortName(m.def.name)}`);
+    if (res?.move) { setSel(res.move); setMode({ k: 'move', unitId: res.move, kind: res.kind, fly: false }, startPaths(U(res.move))); }
+  };
 
   const modeUnit = mode ? U(mode.unitId) : null;
 
@@ -714,19 +726,20 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     setSel(u.id);
     setFocusUnit(u.id);
     if (u.move || !onBoard(u) || asksFirst(u)) { setMode(null); return; }
-    setMode({ k: 'move', unitId: u.id, kind: u.advanceRoll != null ? 'advance' : 'normal', fly: fly && hasKw(u, 'FLY') && !unitFlags(s, u).grounded }, startPaths(u));
+    setMode({ k: 'move', unitId: u.id, kind: u.advanceRoll != null ? 'advance' : 'normal', fly: fly && canFly(s, u) }, startPaths(u));
   };
   /** Normal, Advance or Fall Back as the player chose it; an Advance rolled before keeps its roll. */
   const startMove = (u: UnitState, kind: 'normal' | 'advance' | 'fallback') => {
-    const flying = fly && hasKw(u, 'FLY') && !unitFlags(s, u).grounded;
+    const flying = fly && canFly(s, u);
     if (u.advanceRoll != null) { setMode({ k: 'move', unitId: u.id, kind: 'advance', fly: flying }, startPaths(u)); return; }
     const ok = act((g) => {
       const gu = unitById(g, u.id);
-      if (!beginMove(g, gu, kind)) return false;
+      if (!beginMove(g, gu, kind)) return g.window ? null : false; // (the other player is asked first: choose the move again after)
       if (kind === 'advance') rollAdvance(g, gu);
       return true;
     });
-    if (!ok) { flash(`${u.name} must Remain Stationary`); setMode(null); setSel(null); return; }
+    if (ok === false) { flash(`${u.name} must Remain Stationary`); setMode(null); setSel(null); }
+    if (!ok) return;
     setMode({ k: 'move', unitId: u.id, kind, fly: flying }, startPaths(u));
   };
 
@@ -796,14 +809,14 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   // what is picked in the prompt on screen (a unit, a stratagem, an option) before its main button is pressed
   const [pick, setPick] = useState<string | null>(null);
   useEffect(() => { setPick(null); }, [s.window?.kind, s.window?.player, s.turn]);
-  const actTargets = actPick ? (manualActs(s, actor).find((m) => `${m.def.holder.id}|${m.def.key}` === actPick)?.targets.map((t) => t.id) ?? []) : [];
+  const actTargets = actPick ? (acts.find((m) => `${m.def.holder.id}|${m.def.key}` === actPick)?.targets.map((t) => t.id) ?? []) : [];
   const stratOwner = stratPlayer ?? human ?? actor;
   const stratRows = useMemo(() => (replay || spectate ? [] : stratagemsNow(s, stratOwner)), [s, stratOwner, replay, spectate]);
   // a Charge phase in which nobody can charge and nothing else can be used is over before it starts
   useEffect(() => {
     const p = s.active;
     if (s.phase !== 'charge' || s.window || s.attack || replay || spectate || autoPlay || viewing || bots.includes(p) || stratOwner !== p || eligibleChargeUnits.size) return;
-    if (s.units.some((u) => u.owner === p && u.declaredCharge) || stratRows.some((r) => !r.why && !r.asks) || manualActs(s, p).some((a) => !a.why)) return;
+    if (s.units.some((u) => u.owner === p && u.declaredCharge) || stratRows.some((r) => !r.why && !r.asks) || acts.some((a) => !a.why && !guards(a.def))) return;
     flash('No unit can charge');
     act((g) => endPhase(g), true);
   }, [s, viewing]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -858,17 +871,9 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       return;
     }
     if (actPick) {
-      const actEntry = manualActs(s, actor).find((m) => `${m.def.holder.id}|${m.def.key}` === actPick);
+      const actEntry = acts.find((m) => `${m.def.holder.id}|${m.def.key}` === actPick);
       if (actEntry && actEntry.targets.some((t) => t.id === unitId)) {
-        const hid = actEntry.def.holder.id;
-        const res = act((g) => {
-          const err = useActByKey(g, hid, actEntry.def.key, unitId);
-          const gu = unitById(g, hid);
-          return { err, move: gu.extraMove && gu.extraMove.phase === `${g.turn}:${g.phase}` && !g.window ? gu.extraMove.kind : null };
-        });
-        setActPick(null);
-        if (res.err) flash(res.err);
-        else flash(`${actEntry.def.holder.name}: ${actEntry.label}`);
+        pressAbility(actEntry, unitId);
         return;
       }
     }
@@ -1392,8 +1397,8 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       act((g) => {
         const gu = unitById(g, u.id);
         if (mode.rapid === true) spendStratagem(g, gu.owner, 'rapid-ingress', gu);
-        if (mode.rapid) g.window = null;
         ingressUnit(g, gu, pos);
+        if (g.window?.kind === 'rapidIngress' && !rapidIngressCandidates(g, gu.owner).length) closeWindow(g);
       });
     }
     setMode(null);
@@ -1431,7 +1436,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     const attacker = U(at.attackerId);
     act((g) => {
       finishAttack(g);
-      if (at.kind === 'overwatch') closeWindow(g);
+      if (at.kind === 'overwatch') questionUsed(g);
       if (at.kind === 'fight') concludeFight(g, attacker.id);
     });
     setMode(null);
@@ -1695,9 +1700,13 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   return {
     replayFrames,
     s,
+    pile,
     act,
     undo,
     canUndo,
+    answerMid,
+    nextTime,
+    setNextTime,
     discardPick,
     setDiscardPick,
     replayPlaying,
@@ -1777,6 +1786,9 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     setFreeAdvRR,
     actPick,
     setActPick,
+    acts,
+    pressAbility,
+    reminded,
     focusUnit,
     setFocusUnit,
     spot,

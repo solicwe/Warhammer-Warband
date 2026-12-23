@@ -5,7 +5,7 @@ import {
   declineReroll, finishAttack, needToHit, needToSave, needToWound, NO_PRECISION, precisionOptions, rerollable, rerollAttackCount, resolveAll,
   setPrecisionTarget, stepAttack, toggleRerollPick, unfiredWeaponNames,
 } from '../../../engine/attack';
-import { closeWindow, concludeFight } from '../../../engine/game';
+import { concludeFight, questionUsed } from '../../../engine/game';
 import { canUseStratagem, unitById } from '../../../engine/state';
 import type { Die, PlayerId } from '../../../engine/types';
 import { canUseFateDie } from '../../../factions/aeldari';
@@ -185,7 +185,7 @@ export function dicePanel(g: Battle): Dock {
     act((x) => {
       resolveAll(x);
       finishAttack(x);
-      if (at.kind === 'overwatch') closeWindow(x);
+      if (at.kind === 'overwatch') questionUsed(x);
       if (at.kind === 'fight') concludeFight(x, attacker.id);
     });
     setMode(null);

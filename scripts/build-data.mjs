@@ -124,6 +124,22 @@ function parseComposition(lines) {
     });
 }
 
+// "Psyker: Aspiring Sorcerer only" -> { PSYKER: ['Aspiring Sorcerer'] }, by the names of the unit's composition. A keyword
+// whose models cannot be told apart there stays with every model.
+function keywordsOfSome(rows, sheet) {
+  const short = (s) => s.toLowerCase().replace(/ (only|models?)$/, '').replace(/ – .*$/, '').replace(/[^a-z0-9]/g, '').replace(/ves$/, 'f').replace(/s$/, '');
+  const names = sheet.composition.map((c) => c.name?.replace(/ – .*$/, '')).filter(Boolean);
+  const some = rows.filter((r) => r.model && !/^all models$/i.test(r.model));
+  const only = {};
+  for (const kw of new Set(some.map((r) => r.keyword.toUpperCase()))) {
+    if (!sheet.keywords.includes(kw) || rows.some((r) => r.keyword.toUpperCase() === kw && !some.includes(r))) continue;
+    const found = some.filter((r) => r.keyword.toUpperCase() === kw).map((r) => names.filter((n) => short(n).includes(short(r.model)) || short(r.model).includes(short(n))));
+    const who = names.filter((n) => found.some((f) => f.includes(n)));
+    if (found.every((f) => f.length) && who.length < names.length) only[kw] = who;
+  }
+  return Object.keys(only).length ? only : undefined;
+}
+
 // "<b>Every Nob is equipped with:</b> 1 Kustom Choppa; 1 Kombi-skorcha." -> { Nob: [...] }
 function parseLoadout(html) {
   const out = {};
@@ -627,6 +643,7 @@ function build() {
     // published errata (data/errata/*.json, { "<ID>": patch }, read in name order): applied last, so they reach the
     // pack-built datasheets too and win over every earlier step
     for (const e of erratas) if (e[f.id]) faction = applyPatch(faction, e[f.id]);
+    for (const d of faction.datasheets) d.only = keywordsOfSome(by.keywords.get(d.id) ?? [], d);
     // unique tags (data/detachment-unique.json): two detachments with the same tag cannot be taken together
     for (const d of faction.detachments) { const tag = UNIQUE[f.id]?.[d.name]; if (tag) d.unique = tag; }
     // written the way the file in public/data already is (indented or on one line), so a rebuild changes no layout

@@ -51,7 +51,7 @@ export function autoStep(s: GameState, p: PlayerId): boolean {
   if (s.phase === 'command') { botCommand(s); return true; }
   if (s.phase === 'movement') {
     once(s, `${s.turn}|auto-move|${p}`);
-    botUseActs(s, p, ['movement']);
+    botUseActs(s, p, ['movement', 'anyPhase']);
     botTeleportActs(s, p);
     botDoctrineActs(s, p);
     return true;
@@ -67,7 +67,7 @@ export function autoSelectToShoot(s: GameState, u: UnitState) {
   // a player who decides presses the unit's ability buttons themselves (a once-per-battle one too)
   if (!onAuto(s, u.owner) || decides(s, u.owner)) return;
   botShootActs(s, u);
-  botUseActs(s, u.owner, ['selectedToShoot', 'shooting'], u.id);
+  botUseActs(s, u.owner, ['selectedToShoot', 'shooting', 'anyPhase'], u.id);
 }
 
 /** The player picked the target: the best attack stratagem goes on, the dice are rolled and the saves taken at once. */

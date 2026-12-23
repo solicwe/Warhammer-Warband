@@ -108,7 +108,7 @@ describe('Imperial Agents rule coverage', () => {
     const rule = abilityRule(probe, {
       name: 'Blackstar Cluster Launcher', type: 'Datasheet', text: '', sheet: 'Corvus Blackstar', faction: AoI.id,
     });
-    expect(rule?.act).toMatchObject({ when: 'endOfNormalMove', rollCount: 6, each: { on: 5 } });
+    expect(rule?.act).toMatchObject({ when: 'endOfNormalMove', do: [{ mortalRoll: { on: 4, n: 6 } }] }); // the Agents' own card says 4+
 
     const culexus = { sources: ['Culexus Assassin'], abilities: [], models: [] } as unknown as UnitState;
     const emergence = abilityRule(culexus, {

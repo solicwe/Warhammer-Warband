@@ -4,8 +4,7 @@
   "ARMOUR OF CONTEMPT": {
    "buffs": [
     "enemyAp-1"
-   ],
-   "status": "auto"
+   ]
   },
   "A WORTHY DEATH": {
    "effects": [
@@ -15,20 +14,7 @@
    ],
    "unitIf": [
     "any:targetOfAttack||targetOfLast"
-   ],
-   "bot": "never",
-   "status": "auto"
-  },
-  "MIGHT OF ANGELS": {
-   "effects": [
-    {
-     "attack": "melee",
-     "abilities": [
-      "lance"
-     ]
-    }
-   ],
-   "status": "auto"
+   ]
   },
   "ADAPTIVE STRATEGY": {
    "until": "nextCommand",
@@ -54,36 +40,7 @@
       {}
      ]
     }
-   ],
-   "bot": "never",
-   "status": "auto"
-  },
-  "STORM OF DEVASTATION": {
-   "effects": [
-    {
-     "attack": "ranged",
-     "abilities": [
-      "ignores cover"
-     ]
-    }
-   ],
-   "status": "auto"
-  },
-  "RESPONSIVE TACTICS": {
-   "targetKw": [
-    "INFANTRY|MOUNTED"
-   ],
-   "react": "enemyMoved",
-   "unitIf": [
-    "nearLast:8",
-    "!engaged"
-   ],
-   "do": [
-    {
-     "move": "D6"
-    }
-   ],
-   "status": "auto"
+   ]
   },
   "GENE-WROUGHT MIGHT": {
    "effects": [
@@ -100,8 +57,7 @@
       "doctrine:assault"
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "DUTY IN DEATH": {
    "effects": [
@@ -120,12 +76,9 @@
    ],
    "unitIf": [
     "any:targetOfAttack||targetOfLast"
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "DOMINATION FIRE": {
-   "react": "ownAttacked",
    "enemy": {
     "hitBy": true
    },
@@ -135,18 +88,9 @@
     }
    ],
    "enemyUntil": "nextTurnStart",
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
   "MASTERFUL TACTICS": {
-   "targetKw": [
-    "INFANTRY|MOUNTED"
-   ],
-   "react": "enemyMoved",
-   "unitIf": [
-    "nearLast:8",
-    "!engaged"
-   ],
    "do": [
     {
      "move": "6",
@@ -160,8 +104,7 @@
       "!doctrine:tactical"
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "STORM OF FIRE": {
    "effects": [
@@ -178,28 +121,21 @@
       "doctrine:devastator"
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "HAIL OF VENGEANCE": {
-   "react": "enemyShot",
    "enemy": {
     "lastActor": true
    },
    "special": [
     "shootAt"
    ],
-   "botReact": "shoot",
-   "unitIf": [
-    "lostToLast"
-   ],
-   "status": "auto"
+   "botReact": "shoot"
   },
   "TACTICAL DREADNOUGHT FORTITUDE": {
    "buffs": [
     "damage-1"
-   ],
-   "status": "auto"
+   ]
   },
   "MERCILESS VETERANS": {
    "effects": [
@@ -210,23 +146,7 @@
       "sustained hits 1"
      ]
     }
-   ],
-   "status": "auto"
-  },
-  "GUNSHIP EXTRACTION": {
-   "targetKw": [
-    "TERMINATOR"
-   ],
-   "react": "fightPhaseEnd",
-   "unitIf": [
-    "!engaged"
-   ],
-   "do": [
-    {
-     "reserves": true
-    }
-   ],
-   "status": "auto"
+   ]
   },
   "RELENTLESS ASSAULT": {
    "choice": [
@@ -250,8 +170,7 @@
       }
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "TRANSHUMAN SWIFTNESS": {
    "effects": [
@@ -259,35 +178,22 @@
      "fightsFirst": true
     }
    ],
-   "unitIf": [
-    "onObjective"
+   "do": [
+    {
+     "fightNext": true
+    }
    ],
-   "bot": "never",
-   "status": "auto"
+   "botReact": "always"
   },
   "TACTICAL FOCUS": {
-   "targetKw": [
-    "TACTICUS"
-   ],
    "do": [
     {
      "consolidateRoll": "D3+3"
     }
-   ],
-   "status": "auto"
+   ]
   },
   "FOR THE EMPEROR!": {
-   "effects": [
-    {
-     "oc": 1
-    }
-   ],
-   "unitIf": [
-    "onObjective"
-   ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
+   "until": "turn"
   },
   "POINT-BLANK BRUTALITY": {
    "effects": [
@@ -301,8 +207,7 @@
    ],
    "unitIf": [
     "engaged"
-   ],
-   "status": "auto"
+   ]
   },
   "STRIKE FROM THE SHADOWS": {
    "effects": [
@@ -315,12 +220,10 @@
    ],
    "unitIf": [
     "hidden"
-   ],
-   "status": "auto"
+   ]
   },
   "MORTIS SNARES": {
    "unitIf": [
-    "!engaged",
     "onControlledObjective"
    ],
    "do": [
@@ -328,33 +231,9 @@
      "snare": true
     }
    ],
-   "status": "auto",
    "note": "The objective this unit controls is trapped: the first enemy unit that ends a move within range rolls 2+ → D6 mortal wounds"
   },
-  "TACTICAL WITHDRAWAL": {
-   "targetKw": [
-    "PHOBOS|SCOUT SQUAD"
-   ],
-   "react": "fightPhaseEnd",
-   "unitIf": [
-    "!engaged"
-   ],
-   "do": [
-    {
-     "reserves": true
-    }
-   ],
-   "status": "auto"
-  },
   "TRANSHUMAN REACTIONS": {
-   "targetKw": [
-    "PHOBOS"
-   ],
-   "react": "enemyMoved",
-   "unitIf": [
-    "nearLast:8",
-    "!engaged"
-   ],
    "do": [
     {
      "move": "6",
@@ -368,34 +247,10 @@
       "!doctrine:tactical"
      ]
     }
-   ],
-   "status": "auto"
-  },
-  "UMBRAL EVASION": {
-   "effects": [
-    {
-     "defend": {
-      "vs": "ranged",
-      "hit": -1
-     }
-    }
-   ],
-   "status": "auto"
-  },
-  "ANNIHILATING FORCE": {
-   "effects": [
-    {
-     "abilities": [
-      "lethal hits"
-     ]
-    }
-   ],
-   "status": "auto"
+   ]
   },
   "PURGATION PUSH": {
-   "react": "ownAttacked",
    "unitIf": [
-    "!engaged",
     "kw:GRAVIS"
    ],
    "do": [
@@ -407,11 +262,9 @@
    "special": [
     "moveEndObjective"
    ],
-   "status": "auto",
    "note": "Move 5\", must end within range of an objective; cannot charge until end of turn"
   },
   "ARMOURED IMPACT": {
-   "react": "chargeMoveEnd",
    "enemy": {
     "engaged": true
    },
@@ -423,19 +276,16 @@
      }
     }
    ],
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
   "STAND UNYIELDING": {
    "do": [
     {
      "secure": true
     }
-   ],
-   "status": "auto"
+   ]
   },
   "SUPPRESSION VOLLEYS": {
-   "react": "ownAttacked",
    "enemy": {
     "hitBy": true
    },
@@ -445,20 +295,14 @@
      "shock": -1
     }
    ],
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
   "WIND-SWIFT EVASION": {
-   "react": "fightPhaseEnd",
-   "targetKw": [
-    "MOUNTED"
-   ],
    "do": [
     {
      "move": "M"
     }
    ],
-   "status": "auto",
    "note": "If engaged, this move is a Fall Back (must end outside Engagement Range)"
   },
   "SUDDEN ONSLAUGHT": {
@@ -466,20 +310,7 @@
     {
      "advanceFixed": 6
     }
-   ],
-   "bot": "never",
-   "status": "auto"
-  },
-  "HURTLING TARGETS": {
-   "effects": [
-    {
-     "defend": {
-      "vs": "ranged",
-      "hit": -1
-     }
-    }
-   ],
-   "status": "auto"
+   ]
   },
   "ADAMANTINE TERROR": {
    "enemy": {
@@ -492,8 +323,7 @@
      "shock": -1
     }
    ],
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
   "MERCY IS WEAKNESS": {
    "choice": [
@@ -517,17 +347,7 @@
       }
      ]
     }
-   ],
-   "status": "auto"
-  },
-  "UNSTOPPABLE ADVANCE": {
-   "effects": [
-    {
-     "mobile": true
-    }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "AGGRESSIVE DISEMBARKATION": {
    "targetFrom": "embarked",
@@ -536,22 +356,12 @@
      "looseDisembark": true
     }
    ],
-   "bot": "never",
-   "status": "auto",
    "note": "Use before disembarking: each model only needs to be set up within disembark range (not wholly)"
   },
   "DUTY IS NEVER DONE": {
-   "react": "fightPhaseEnd",
-   "targetKw": [
-    "INFANTRY"
-   ],
-   "unitIf": [
-    "!engaged"
-   ],
    "special": [
     "embark"
-   ],
-   "status": "auto"
+   ]
   },
   "STORM AND SECURE": {
    "do": [
@@ -561,20 +371,7 @@
    ],
    "unitIf": [
     "hasEmbarkedBattleline"
-   ],
-   "status": "auto"
-  },
-  "LAYERED CERAMITE": {
-   "effects": [
-    {
-     "defend": {
-      "fnp": 5,
-      "fnpVs": "mortal"
-     }
-    }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "MIGHT OF THE MACHINE SPIRIT": {
    "effects": [
@@ -582,68 +379,7 @@
      "ignoreMods": true
     }
    ],
-   "until": "nextCommand",
-   "bot": "never",
-   "status": "auto"
-  },
-  "HEADHUNTER DOCTRINE": {
-   "effects": [
-    {
-     "attack": "ranged",
-     "abilities": [
-      "lethal hits: monster/vehicle"
-     ]
-    }
-   ],
-   "status": "auto"
-  },
-  "PRACTICAL TACTICS": {
-   "targetKw": [
-    "INFANTRY|MOUNTED"
-   ],
-   "react": "enemyMoved",
-   "unitIf": [
-    "nearLast:8",
-    "!engaged"
-   ],
-   "do": [
-    {
-     "move": "D3+3"
-    }
-   ],
-   "status": "auto"
-  },
-  "COURAGE AND HONOUR!": {
-   "effects": [
-    {
-     "attack": "melee",
-     "abilities": [
-      "lance"
-     ]
-    }
-   ],
-   "status": "auto"
-  },
-  "TACTICAL FORESIGHT": {
-   "effects": [
-    {
-     "defend": {
-      "woundIfStronger": -1
-     }
-    }
-   ],
-   "status": "auto"
-  },
-  "EXEMPLARY VIGILANCE": {
-   "effects": [
-    {
-     "attack": "ranged",
-     "abilities": [
-      "ignores cover"
-     ]
-    }
-   ],
-   "status": "auto"
+   "until": "nextCommand"
   },
   "ULTRAMARIAN ADAPTIVITY": {
    "until": "nextCommand",
@@ -669,9 +405,7 @@
       {}
      ]
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "AUGMENTED TARGETING": {
    "choice": [
@@ -718,19 +452,7 @@
       }
      ]
     }
-   ],
-   "status": "auto"
-  },
-  "PRIORITY STRIKE": {
-   "effects": [
-    {
-     "wound": 1,
-     "if": [
-      "targetMV"
-     ]
-    }
-   ],
-   "status": "auto"
+   ]
   },
   "ESTABLISH SUPREMACY": {
    "unitIf": [
@@ -742,7 +464,6 @@
      "objConsolidate": true
     }
    ],
-   "status": "auto",
    "note": "Can Consolidate towards an objective even while engaged"
   },
   "STAND TO THE END": {
@@ -763,18 +484,9 @@
       "entrenched"
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "EVASIVE REPOSITIONING": {
-   "react": "enemyShot",
-   "targetKw": [
-    "INFANTRY|MOUNTED"
-   ],
-   "unitIf": [
-    "targetOfLast",
-    "!engaged"
-   ],
    "do": [
     {
      "move": "D6",
@@ -788,24 +500,12 @@
       "entrenched"
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "UNYIELDING MIGHT": {
-   "effects": [
-    {
-     "oc": 1
-    }
-   ],
-   "unitIf": [
-    "onObjective"
-   ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
+   "until": "turn"
   },
   "BLAZING EARTH": {
-   "react": "enemyChargePhaseStart",
    "unitIf": [
     "torrentWeapon"
    ],
@@ -817,8 +517,7 @@
      "chargeBonus": -1
     }
    ],
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
   "FORGED IN FIRE": {
    "effects": [
@@ -832,13 +531,10 @@
    ],
    "unitIf": [
     "engaged"
-   ],
-   "status": "auto"
+   ]
   },
   "BURNING VENGEANCE": {
-   "react": "enemyShot",
    "unitIf": [
-    "targetOfLast",
     "kw:TRANSPORT",
     "hasEmbarked"
    ],
@@ -848,8 +544,7 @@
    "special": [
     "disembarkShoot"
    ],
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
   "IMMOLATION PROTOCOLS": {
    "effects": [
@@ -860,8 +555,7 @@
       "torrentAttack"
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "CRUCIBLE OF BATTLE": {
    "effects": [
@@ -874,8 +568,7 @@
       "within:6"
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "WRATH AND RUIN": {
    "until": "turn",
@@ -894,9 +587,7 @@
       {}
      ]
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "ANCIENT FURY": {
    "effects": [
@@ -908,9 +599,7 @@
      "hit": 1
     }
    ],
-   "until": "nextCommand",
-   "bot": "never",
-   "status": "auto"
+   "until": "nextCommand"
   },
   "SPIRITS OF IRON": {
    "effects": [
@@ -920,9 +609,7 @@
       "fnpVs": "mortal"
      }
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "UNBOWED CONVICTION": {
    "effects": [
@@ -930,15 +617,9 @@
      "ignoreMods": true
     }
    ],
-   "unitIf": [
-    "belowStarting"
-   ],
-   "until": "nextCommand",
-   "bot": "never",
-   "status": "auto"
+   "until": "nextCommand"
   },
   "POWER OF THE MACHINE SPIRIT": {
-   "react": "enemyShot",
    "enemy": {
     "lastActor": true
    },
@@ -947,13 +628,10 @@
    ],
    "botReact": "shoot",
    "unitIf": [
-    "targetOfLast",
     "kw:VEHICLE"
-   ],
-   "status": "auto"
+   ]
   },
   "VENGEFUL ANIMUS": {
-   "react": "deadlyDemise",
    "targetFrom": "destroyed",
    "unitIf": [
     "kw:VEHICLE"
@@ -971,9 +649,7 @@
       {}
      ]
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "MURDEROUS FUSILLADE": {
    "effects": [
@@ -985,53 +661,19 @@
    ],
    "unitIf": [
     "ingressThisTurn"
-   ],
-   "status": "auto"
-  },
-  "INTO DARKNESS": {
-   "targetKw": [
-    "INFANTRY"
-   ],
-   "react": "fightPhaseEnd",
-   "unitIf": [
-    "!engaged"
-   ],
-   "do": [
-    {
-     "reserves": true
-    }
-   ],
-   "status": "auto"
-  },
-  "LAY LOW THE TYRANTS": {
-   "effects": [
-    {
-     "attack": "melee",
-     "abilities": [
-      "precision"
-     ]
-    }
-   ],
-   "status": "auto"
+   ]
   },
   "SUPPRESSED WEAPONS": {
-   "react": "ownAttacked",
-   "targetKw": [
-    "INFANTRY"
-   ],
    "do": [
     {
      "unshot": true
     }
    ],
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
-  "RAPTORIAL VIGILIANCE": {
-   "react": "enemyMoved",
+  "RAPTORIAL VIGILANCE": {
    "unitIf": [
-    "nearLast:8",
-    "!engaged"
+    "nearLast:8"
    ],
    "do": [
     {
@@ -1046,44 +688,14 @@
       "!kw:PHOBOS|SCOUT SQUAD"
      ]
     }
-   ],
-   "status": "auto"
-  },
-  "EVASIVE MANOEUVRES": {
-   "effects": [
-    {
-     "defend": {
-      "vs": "ranged",
-      "wound": -1
-     }
-    }
-   ],
-   "status": "auto"
+   ]
   },
   "FLAWLESS RIDERS": {
    "effects": [
     {
      "mobile": true
     }
-   ],
-   "bot": "never",
-   "status": "auto"
-  },
-  "HUNTER'S INSTINCTS": {
-   "targetKw": [
-    "INFANTRY|MOUNTED|SPEEDER"
-   ],
-   "react": "enemyMoved",
-   "unitIf": [
-    "nearLast:8",
-    "!engaged"
-   ],
-   "do": [
-    {
-     "move": "D3+3"
-    }
-   ],
-   "status": "auto"
+   ]
   },
   "MOBILE LETHALITY": {
    "effects": [
@@ -1099,9 +711,7 @@
      ]
     }
    ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
+   "until": "turn"
   },
   "SPEAR THRUST AND SABRE SWING": {
    "choice": [
@@ -1148,23 +758,7 @@
       }
      ]
     }
-   ],
-   "status": "auto"
-  },
-  "WITHDRAW AND REGROUP": {
-   "targetKw": [
-    "MOUNTED|SPEEDER"
-   ],
-   "react": "fightPhaseEnd",
-   "unitIf": [
-    "!engaged"
-   ],
-   "do": [
-    {
-     "reserves": true
-    }
-   ],
-   "status": "auto"
+   ]
   },
   "FOCUSED FURY": {
    "effects": [
@@ -1183,8 +777,7 @@
       "kw:CHARACTER"
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "IN THE SHADOW OF GREAT WINGS": {
    "effects": [
@@ -1195,19 +788,14 @@
      "detection": -3
     }
    ],
-   "status": "auto",
    "bot": "defend"
   },
   "INSTANT OF GRACE": {
-   "targetKw": [
-    "INFANTRY"
-   ],
    "do": [
     {
      "characterModel": true
     }
-   ],
-   "status": "auto"
+   ]
   },
   "MEASURED STRATEGIST": {
    "until": "nextCommand",
@@ -1233,35 +821,7 @@
       {}
      ]
     }
-   ],
-   "bot": "never",
-   "status": "auto"
-  },
-  "STRIKE NOW FOR GLORY": {
-   "effects": [
-    {
-     "attack": "ranged",
-     "abilities": [
-      "sustained hits 1"
-     ]
-    }
-   ],
-   "status": "auto"
-  },
-  "UNTO THE BURNING SKIES": {
-   "targetKw": [
-    "THE SANGUINOR|JUMP PACK"
-   ],
-   "react": "fightPhaseEnd",
-   "unitIf": [
-    "!engaged"
-   ],
-   "do": [
-    {
-     "reserves": true
-    }
-   ],
-   "status": "auto"
+   ]
   },
   "BINDING BLURS OF VENGEANCE": {
    "effects": [
@@ -1272,25 +832,14 @@
      "detection": -3
     }
    ],
-   "status": "auto",
    "bot": "defend"
   },
   "INEXORABLE VALOR": {
-   "react": "enemyMoved",
    "unitIf": [
-    "!engaged",
-    "fellBackFromLast",
     "kw:SANGUINARY GUARD"
-   ],
-   "do": [
-    {
-     "move": "D3+3"
-    }
-   ],
-   "status": "auto"
+   ]
   },
   "JUDGEMENT OF THE GOLDEN HOST": {
-   "react": "chargeMoveEnd",
    "unitIf": [
     "kw:SANGUINARY GUARD"
    ],
@@ -1305,11 +854,9 @@
      }
     }
    ],
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
   "DEATH BEGETS VENGEANCE": {
-   "react": "ownDestroyed",
    "targetFrom": "destroyed",
    "unitIf": [
     "kw:DEATH COMPANY"
@@ -1329,30 +876,14 @@
      "until": "battle"
     }
    ],
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
   "NO BARRIER TO RETRIBUTION": {
    "effects": [
     {
      "mobile": true
     }
-   ],
-   "bot": "never",
-   "status": "auto"
-  },
-  "RAGE-FUELLED RESPONSE": {
-   "react": "enemyShot",
-   "unitIf": [
-    "targetOfLast",
-    "!engaged"
-   ],
-   "do": [
-    {
-     "surge": "D6"
-    }
-   ],
-   "status": "auto"
+   ]
   },
   "DRAGONFIRE ROUNDS": {
    "effects": [
@@ -1363,8 +894,7 @@
       "ignores cover"
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "HELLFIRE ROUNDS": {
    "effects": [
@@ -1374,8 +904,7 @@
       "anti-non-vehicle 4+"
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "KRAKEN ROUNDS": {
    "effects": [
@@ -1386,46 +915,22 @@
     {
      "rangeBonus": 6
     }
-   ],
-   "status": "auto"
+   ]
   },
   "SITE-TO-SITE TELEPORTATION": {
-   "react": "fightPhaseEnd",
    "do": [
     {
      "reserves": true
     }
-   ],
-   "unitIf": [
-    "!engaged"
    ],
    "effects": [
     {
      "deepStrike": true
     }
    ],
-   "until": "battle",
-   "status": "auto"
-  },
-  "BLACKSTAR EXTRACTION": {
-   "targetKw": [
-    "KILL TEAM"
-   ],
-   "react": "fightPhaseEnd",
-   "unitIf": [
-    "!engaged"
-   ],
-   "do": [
-    {
-     "reserves": true
-    }
-   ],
-   "status": "auto"
+   "until": "battle"
   },
   "DUTY UNTO DEATH": {
-   "targetKw": [
-    "DEATHWING"
-   ],
    "unitIf": [
     "any:targetOfAttack||targetOfLast"
    ],
@@ -1442,28 +947,18 @@
       "onVowed"
      ]
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "RELIC TELEPORTARIUM": {
    "targetFrom": "reserves",
-   "targetKw": [
-    "DEATHWING"
-   ],
    "effects": [
     {
      "deepStrikeRange": 6
     }
    ],
-   "until": "turn",
-   "status": "auto"
+   "until": "turn"
   },
   "WRATH OF THE LION": {
-   "react": "chargeMoveEnd",
-   "targetKw": [
-    "DEATHWING"
-   ],
    "enemy": {
     "engaged": true
    },
@@ -1476,64 +971,26 @@
      }
     }
    ],
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
   "IN SACRIFICE, VICTORY": {
-   "react": "ownDestroyed",
    "targetFrom": "destroyed",
-   "targetKw": [
-    "DEATHWING|RAVENWING"
-   ],
    "do": [
     {
      "secureDead": true
     }
    ],
-   "botReact": "always",
-   "status": "auto"
-  },
-  "INESCAPABLE JUSTICE": {
-   "effects": [
-    {
-     "attack": "melee",
-     "abilities": [
-      "precision"
-     ]
-    }
-   ],
-   "status": "auto"
+   "botReact": "always"
   },
   "KNIGHTS OF IRON": {
    "effects": [
     {
      "mobile": true
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "LION'S WILL": {
-   "effects": [
-    {
-     "oc": 1
-    }
-   ],
-   "unitIf": [
-    "onObjective"
-   ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
-  },
-  "RELICS OF THE DARK AGE": {
-   "effects": [
-    {
-     "attack": "ranged",
-     "strength": 2
-    }
-   ],
-   "status": "auto"
+   "until": "turn"
   },
   "TACTICAL MASTERY": {
    "until": "nextCommand",
@@ -1559,12 +1016,9 @@
       {}
      ]
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "SKYBORNE SURVEILLANCE": {
-   "react": "ownAttacked",
    "unitIf": [
     "kw:RAVENWING",
     "kw:FLY"
@@ -1580,21 +1034,7 @@
     }
    ],
    "enemyUntil": "nextTurnStart",
-   "botReact": "always",
-   "status": "auto"
-  },
-  "WE ARE VENGEANCE": {
-   "react": "enemyShot",
-   "unitIf": [
-    "targetOfLast",
-    "!engaged"
-   ],
-   "do": [
-    {
-     "move": "D3+3"
-    }
-   ],
-   "status": "auto"
+   "botReact": "always"
   },
   "WINGS OF SHADOW": {
    "effects": [
@@ -1602,11 +1042,9 @@
      "stealth": true
     }
    ],
-   "status": "auto",
    "bot": "defend"
   },
   "BLADE OF DETESTATION": {
-   "react": "chargeMoveEnd",
    "unitIf": [
     "kw:SWORD BRETHREN SQUAD"
    ],
@@ -1622,39 +1060,20 @@
      }
     }
    ],
-   "botReact": "always",
-   "status": "auto"
-  },
-  "SLAYERS OF ABOMINATIONS": {
-   "effects": [
-    {
-     "attack": "melee",
-     "strength": 2,
-     "if": [
-      "targetMV"
-     ]
-    }
-   ],
-   "status": "auto"
+   "botReact": "always"
   },
   "UNSPARING EXECUTION": {
-   "react": "enemyFallBack",
    "unitIf": [
-    "kw:SWORD BRETHREN SQUAD",
-    "engagedWithLast"
+    "kw:SWORD BRETHREN SQUAD"
    ],
    "effects": [
     {
      "forceDesperate": true
     }
    ],
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
   "DEVOUT PUSH": {
-   "targetKw": [
-    "INFANTRY"
-   ],
    "do": [
     {
      "pileInRoll": "D3+3"
@@ -1662,17 +1081,9 @@
     {
      "consolidateRoll": "D3+3"
     }
-   ],
-   "status": "auto"
+   ]
   },
   "DREAD CRUSADERS": {
-   "react": "enemyChargeDeclared",
-   "targetKw": [
-    "INFANTRY"
-   ],
-   "unitIf": [
-    "nearLast:12"
-   ],
    "enemy": {
     "lastActor": true
    },
@@ -1682,35 +1093,7 @@
      "shock": -1
     }
    ],
-   "botReact": "always",
-   "status": "auto"
-  },
-  "FOR THE EMPEROR'S HONOUR": {
-   "effects": [
-    {
-     "attack": "melee",
-     "abilities": [
-      "precision"
-     ]
-    }
-   ],
-   "status": "auto"
-  },
-  "HERESY BEGETS RETRIBUTION": {
-   "targetKw": [
-    "INFANTRY"
-   ],
-   "react": "enemyMoved",
-   "unitIf": [
-    "nearLast:8",
-    "!engaged"
-   ],
-   "do": [
-    {
-     "surge": "D6"
-    }
-   ],
-   "status": "auto"
+   "botReact": "always"
   },
   "PIOUS ENMITY": {
    "effects": [
@@ -1725,8 +1108,7 @@
       "targetMV"
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "SPOOR OF THE UNHOLY": {
    "effects": [
@@ -1734,18 +1116,7 @@
      "ignoreHitMods": true
     }
    ],
-   "status": "auto",
    "bot": "attack"
-  },
-  "ANGELS DEFIANT": {
-   "effects": [
-    {
-     "defend": {
-      "woundIfStronger": -1
-     }
-    }
-   ],
-   "status": "auto"
   },
   "AVOWED DESTRUCTION": {
    "choice": [
@@ -1771,8 +1142,7 @@
       }
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "DOCTRINAL FLEXIBILITY": {
    "until": "nextCommand",
@@ -1798,9 +1168,7 @@
       {}
      ]
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "BIRTH OF A SAGA": {
    "unitIf": [
@@ -1811,8 +1179,7 @@
     {
      "characterModel": true
     }
-   ],
-   "status": "auto"
+   ]
   },
   "CHAMPION'S GUIDANCE": {
    "effects": [
@@ -1823,68 +1190,11 @@
       "wounds1"
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "HEROIC RESOLVE": {
    "buffs": [
     "damage-1"
-   ],
-   "status": "auto"
-  },
-  "CO-ORDINATED STRIKE": {
-   "targetKw": [
-    "BLOOD CLAWS|THUNDERWOLF CAVALRY|WULFEN"
-   ],
-   "react": "fightPhaseEnd",
-   "unitIf": [
-    "!engaged"
-   ],
-   "do": [
-    {
-     "reserves": true
-    }
-   ],
-   "status": "auto"
-  },
-  "IMPETUOSITY": {
-   "react": "enemyShot",
-   "unitIf": [
-    "targetOfLast",
-    "!engaged"
-   ],
-   "do": [
-    {
-     "surge": "D6"
-    }
-   ],
-   "status": "auto"
-  },
-  "UNBRIDLED FEROCITY": {
-   "effects": [
-    {
-     "attack": "melee",
-     "abilities": [
-      "lance"
-     ]
-    }
-   ],
-   "status": "auto"
-  },
-  "BATTLE INSTINCTS": {
-   "react": "enemyShot",
-   "unitIf": [
-    "targetOfLast",
-    "!engaged"
-   ],
-   "do": [
-    {
-     "move": "D3+3"
-    }
-   ],
-   "status": "auto",
-   "targetKw": [
-    "INFANTRY|MOUNTED"
    ]
   },
   "FENRISIAN FEROCITY": {
@@ -1892,17 +1202,14 @@
     {
      "mobile": true
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "EYE OF THE PACK": {
    "effects": [
     {
      "reroll": "wounds12"
     }
-   ],
-   "status": "auto"
+   ]
   },
   "GRIMNAR'S COMMAND": {
    "until": "nextCommand",
@@ -1928,9 +1235,7 @@
       {}
      ]
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "FANGS OF THE PACK": {
    "effects": [
@@ -1940,8 +1245,7 @@
       "precision"
      ]
     }
-   ],
-   "status": "auto"
+   ]
   },
   "WOLF TOTEMS": {
    "effects": [
@@ -1951,9 +1255,7 @@
       "fnpVs": "mortal"
      }
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   }
  }
 }

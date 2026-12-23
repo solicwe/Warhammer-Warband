@@ -2,12 +2,6 @@
   "_comment": "Stratagems written by hand (key: the card name, or NAME@Detachment); the rest are read from the card text.",
   "rules": {
     "SKYBORNE ANNIHILATION": {
-      "targetKw": [
-        "DRUKHARI"
-      ],
-      "unitIf": [
-        "disembarkedThisTurn"
-      ],
       "effects": [
         {
           "attack": "ranged",
@@ -27,15 +21,9 @@
             "sustained hits 2"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "VICIOUS BLADES": {
-      "targetKw": [
-        "DRUKHARI",
-        "TRANSPORT"
-      ],
       "unitIf": [
         "hasEmbarked"
       ],
@@ -56,15 +44,9 @@
           }
         }
       ],
-      "bot": "never",
-      "note": "Six dice (the card: one per embarked model)",
-      "status": "auto"
+      "note": "Six dice (the card: one per embarked model)"
     },
     "POUNCE ON THE PREY": {
-      "targetKw": [
-        "DRUKHARI",
-        "INFANTRY"
-      ],
       "unitIf": [
         "disembarkedThisTurn"
       ],
@@ -76,72 +58,40 @@
         }
       ],
       "until": "turn",
-      "bot": "never",
-      "note": "Assault disembark: the unit can still charge this turn",
-      "status": "auto"
+      "note": "Assault disembark: the unit can still charge this turn"
     },
     "SWOOPING MOCKERY": {
-      "targetKw": [
-        "DRUKHARI",
-        "TRANSPORT"
-      ],
-      "react": "enemyMoved",
-      "unitIf": [
-        "nearLast:8",
-        "!engaged"
-      ],
       "do": [
         {
           "move": "6"
         }
-      ],
-      "status": "auto"
+      ]
     },
     "WRAITHLIKE RETREAT": {
-      "targetKw": [
-        "DRUKHARI",
-        "INFANTRY"
-      ],
-      "react": "fightPhaseEnd",
-      "unitIf": [
-        "any:kw:WYCHES||near:3:DRUKHARI+TRANSPORT"
-      ],
-      "special": [
-        "embark"
-      ],
-      "bot": "never",
-      "note": "Wyches: a Normal or Fall Back move instead of embarking (move them yourself)",
-      "status": "auto"
-    },
-    "NIGHT SHIELD": {
-      "targetKw": [
-        "DRUKHARI",
-        "VEHICLE"
-      ],
-      "effects": [
+      "choice": [
         {
-          "defend": {
-            "inv": 4
-          }
+          "label": "Embark within a TRANSPORT",
+          "if": [
+            "near:3:DRUKHARI+TRANSPORT"
+          ],
+          "special": [
+            "embark"
+          ]
+        },
+        {
+          "label": "Normal or Fall Back move",
+          "if": [
+            "kw:WYCHES"
+          ],
+          "do": [
+            {
+              "move": "M"
+            }
+          ]
         }
-      ],
-      "bot": "defend",
-      "status": "auto"
-    },
-    "MURDERER’S CIRCUS": {
-      "targetKw": [
-        "DRUKHARI|HARLEQUINS"
-      ],
-      "buffs": [
-        "enemyHit-1"
-      ],
-      "bot": "defend",
-      "status": "auto"
+      ]
     },
     "MALICIOUS FRENZY": {
-      "targetKw": [
-        "DRUKHARI|HARLEQUINS"
-      ],
       "choice": [
         {
           "label": "[LETHAL HITS]",
@@ -155,46 +105,23 @@
             "sustained1"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "SHORTEN THE ODDS": {
-      "targetKw": [
-        "DRUKHARI|HARLEQUINS"
-      ],
       "unitIf": [
         "advanced"
       ],
-      "effects": [
-        {
-          "eligible": [
-            "shootAfterAdvance",
-            "chargeAfterAdvance"
-          ]
-        }
-      ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "SCINTILLATING TEMPO": {
-      "targetKw": [
-        "DRUKHARI|HARLEQUINS"
-      ],
       "effects": [
         {
           "noSnapTarget": true
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "FATEFUL ROLE": {
-      "targetKw": [
-        "DRUKHARI|HARLEQUINS"
-      ],
       "effects": [
         {
           "if": [
@@ -209,17 +136,10 @@
           "fightOnDeath": 3
         }
       ],
-      "bot": "defend",
-      "status": "auto"
+      "bot": "defend"
     },
     "DANCE MACABRE": {
-      "targetKw": [
-        "DRUKHARI|HARLEQUINS",
-        "INFANTRY"
-      ],
-      "react": "enemyMoved",
       "unitIf": [
-        "nearLast:8",
         "!engaged"
       ],
       "do": [
@@ -235,32 +155,15 @@
           ],
           "move": "6"
         }
-      ],
-      "status": "auto"
+      ]
     },
     "INSTINCTIVE SPITE": {
-      "targetKw": [
-        "DRUKHARI"
-      ],
-      "extraTargets": {
-        "count": 1,
-        "kw": [
-          "BATTLELINE"
-        ]
-      },
       "effects": [
         {
           "if": [
             "targetBelowHalf"
           ],
           "hit": 1
-        },
-        {
-          "if": [
-            "targetBelowHalf",
-            "marked:spite"
-          ],
-          "wound": 1
         }
       ],
       "choice": [
@@ -269,74 +172,33 @@
         },
         {
           "label": "Spend 1 Pain token: +1 to Wound too",
-          "do": [
-            {
-              "dru": "spend"
-            },
-            {
-              "buff": [],
-              "until": "phase",
-              "mark": "spite"
-            }
-          ],
           "if": [
             "painToken"
+          ],
+          "once": [
+            {
+              "dru": "spend"
+            }
+          ],
+          "effects": [
+            {
+              "if": [
+                "targetBelowHalf"
+              ],
+              "wound": 1
+            }
           ]
         }
-      ],
-      "bot": "attack",
-      "note": "Two units only if both are BATTLELINE",
-      "status": "auto"
+      ]
     },
     "EAGER FOR THE KILL": {
-      "targetKw": [
-        "DRUKHARI"
-      ],
-      "extraTargets": {
-        "count": 1,
-        "kw": [
-          "WYCHES"
-        ]
-      },
       "effects": [
         {
           "advanceFixed": 6
         }
-      ],
-      "bot": "never",
-      "status": "auto"
-    },
-    "FIGHTING SHADOWS": {
-      "targetKw": [
-        "DRUKHARI",
-        "!HAEMONCULUS COVENS"
-      ],
-      "buffs": [
-        "enemyHit-1"
-      ],
-      "bot": "defend",
-      "status": "auto"
-    },
-    "INSENSIBLE TO PAIN": {
-      "targetKw": [
-        "HAEMONCULUS COVENS"
-      ],
-      "buffs": [
-        "damage-1"
-      ],
-      "bot": "defend",
-      "status": "auto"
+      ]
     },
     "DARK HARVEST": {
-      "targetKw": [
-        "DRUKHARI"
-      ],
-      "extraTargets": {
-        "count": 1,
-        "kw": [
-          "WRACKS"
-        ]
-      },
       "effects": [
         {
           "attack": "melee",
@@ -344,43 +206,17 @@
             "lethal hits"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "RAID AND FADE": {
-      "targetKw": [
-        "DRUKHARI",
-        "!SCOURGES",
-        "!AIRCRAFT"
-      ],
-      "react": "shootingPhaseEnd",
-      "unitIf": [
-        "ownTurn",
-        "!engaged"
-      ],
-      "extraTargets": {
-        "count": 1,
-        "kw": [
-          "KABALITE WARRIORS"
-        ]
-      },
       "do": [
         {
           "move": "6",
           "noCharge": true
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "DEADLY DEBUT": {
-      "targetKw": [
-        "DRUKHARI"
-      ],
-      "unitIf": [
-        "charged"
-      ],
       "effects": [
         {
           "attack": "melee",
@@ -395,46 +231,18 @@
           ],
           "ap": 1
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
-    },
-    "ACROBATIC DISPLAY": {
-      "targetKw": [
-        "WYCH CULT"
-      ],
-      "effects": [
-        {
-          "defend": {
-            "inv": 5
-          }
-        }
-      ],
-      "bot": "defend",
-      "status": "auto"
+      ]
     },
     "A CHALLENGE MET": {
-      "targetKw": [
-        "WYCH CULT"
-      ],
-      "react": "enemyFallBack",
-      "unitIf": [
-        "!engaged",
-        "nearLast:6"
-      ],
       "enemy": {
         "lastActor": true
       },
       "special": [
         "charge"
       ],
-      "botReact": "charge",
-      "status": "auto"
+      "botReact": "charge"
     },
     "FEIGNED WEAKNESS": {
-      "targetKw": [
-        "DRUKHARI"
-      ],
       "unitIf": [
         "fellBack"
       ],
@@ -446,40 +254,21 @@
           ]
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "PRETERNATURAL AGILITY": {
-      "targetKw": [
-        "WYCH CULT"
-      ],
       "effects": [
         {
           "ignoreMoveMods": true,
           "moveThroughModels": true
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "BERSERK FUGUE": {
-      "targetKw": [
-        "WYCH CULT"
-      ],
-      "effects": [
-        {
-          "fightOnDeath": 1
-        }
-      ],
-      "bot": "defend",
-      "status": "auto"
+      "bot": "defend"
     },
     "CONNOISSEURS OF PAIN": {
-      "targetKw": [
-        "DRUKHARI"
-      ],
       "unitIf": [
         "painToken"
       ],
@@ -497,14 +286,9 @@
           "dru": "gain"
         }
       ],
-      "bot": "defend",
-      "status": "auto",
       "note": "A HAEMONCULUS COVENS unit gets its token back at once (the card: at the end of the phase if it is still on the battlefield)"
     },
     "POISONER’S ART": {
-      "targetKw": [
-        "HAEMONCULUS COVENS"
-      ],
       "enemy": {
         "hitBy": true,
         "notKw": [
@@ -516,17 +300,13 @@
           "poisoned": true
         }
       ],
-      "enemyUntil": "battle",
-      "bot": "never",
-      "status": "auto"
+      "enemyUntil": "battle"
     },
     "POSTMORTALITY": {
-      "react": "modelDestroyed",
       "ctxModel": "HAEMONCULUS",
       "unitIf": [
         "painToken"
       ],
-      "limit": "battle",
       "do": [
         {
           "dru": "spend"
@@ -539,16 +319,9 @@
         }
       ],
       "botReact": "always",
-      "note": "1 Pain token spent: it returns with 1 wound (the card: 1-3 tokens, as many wounds)",
-      "status": "auto"
+      "note": "1 Pain token spent: it returns with 1 wound (the card: 1-3 tokens, as many wounds)"
     },
     "SYMPHONY OF SUFFERING": {
-      "targetKw": [
-        "DRUKHARI"
-      ],
-      "unitIf": [
-        "destroyedUnitThisPhase"
-      ],
       "enemy": {
         "all": true,
         "range": 9,
@@ -570,29 +343,9 @@
           "shock": -1
         }
       ],
-      "bot": "never",
-      "status": "auto"
-    },
-    "ENFOLDING NIGHTMARE": {
-      "targetKw": [
-        "HAEMONCULUS COVENS"
-      ],
-      "react": "enemyShot",
-      "unitIf": [
-        "targetOfLast",
-        "!engaged"
-      ],
-      "do": [
-        {
-          "surge": "D6"
-        }
-      ],
-      "status": "auto"
+      "botReact": "always"
     },
     "DISTILLERS OF FEAR": {
-      "targetKw": [
-        "HAEMONCULUS COVENS"
-      ],
       "effects": [
         {
           "if": [
@@ -602,39 +355,23 @@
             "devastating wounds"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "MAKING A POINT": {
-      "targetKw": [
-        "KABALITE WARRIORS|HAND OF THE ARCHON"
-      ],
       "effects": [
         {
           "attack": "ranged",
           "skill": 1,
           "ap": 1
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "TAKEN ALIVE": {
-      "targetKw": [
-        "DRUKHARI"
-      ],
       "buffs": [
         "hit+1"
-      ],
-      "bot": "attack",
-      "note": "Destroying the Contract unit: every enemy unit takes a Battle-shock test (not automated)",
-      "status": "auto"
+      ]
     },
     "TAILORED TOXINS": {
-      "targetKw": [
-        "KABAL|BLADES FOR HIRE"
-      ],
       "effects": [
         {
           "if": [
@@ -642,14 +379,9 @@
           ],
           "critHitOn": 5
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "ENEMIES WITHOUT NUMBER": {
-      "targetKw": [
-        "ARCHON"
-      ],
       "unitIf": [
         "warlord",
         "contractDone"
@@ -658,39 +390,20 @@
         {
           "dru": "newContract"
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "DEADLY DECEIVERS": {
-      "targetKw": [
-        "KABAL|BLADES FOR HIRE"
-      ],
-      "effects": [
-        {
-          "targetableWithin": 18
-        }
-      ],
-      "bot": "defend",
-      "status": "auto"
+      "bot": "defend"
     },
     "DOUBLE-CROSS": {
-      "targetKw": [
-        "KABAL|BLADES FOR HIRE"
-      ],
       "effects": [
         {
           "thrallsKw": "DRUKHARI"
         }
       ],
-      "bot": "never",
-      "note": "End of the Wound roll step: each wound on your unit becomes mortal wounds equal to its Damage on a DRUKHARI unit engaged with the attackers, until it is destroyed (attack.ts)",
-      "status": "auto"
+      "note": "End of the Wound roll step: each wound on your unit becomes mortal wounds equal to its Damage on a DRUKHARI unit engaged with the attackers, until it is destroyed (attack.ts)"
     },
     "SCULPTING THE STAGE": {
-      "targetKw": [
-        "WYCH CULT"
-      ],
       "effects": [
         {
           "eligible": [
@@ -699,59 +412,16 @@
           ]
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
-    },
-    "PLANNED STRIKES": {
-      "targetKw": [
-        "WYCH CULT"
-      ],
-      "effects": [
-        {
-          "attack": "melee",
-          "abilities": [
-            "lethal hits"
-          ]
-        }
-      ],
-      "bot": "attack",
-      "status": "auto"
-    },
-    "KILLERS FROM THE DARK SPIRES": {
-      "targetKw": [
-        "KABALITE WARRIORS"
-      ],
-      "effects": [
-        {
-          "attack": "ranged",
-          "abilities": [
-            "ignores cover"
-          ]
-        }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      "until": "turn"
     },
     "SHADOWS’ REACH": {
-      "targetKw": [
-        "BLADES FOR HIRE|KABAL"
-      ],
-      "unitIf": [
-        "shotThisTurn"
-      ],
       "do": [
         {
           "unshot": true
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "PRIORITISED VICTIM": {
-      "targetKw": [
-        "BLADES FOR HIRE|KABAL"
-      ],
       "effects": [
         {
           "if": [
@@ -762,14 +432,9 @@
             "wounds1"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "URGENT METAMORPHOSIS": {
-      "targetKw": [
-        "HAEMONCULUS COVENS"
-      ],
       "unitIf": [
         "fellBack"
       ],
@@ -781,17 +446,9 @@
           ]
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "DIVIDENDS OF AGONY": {
-      "targetKw": [
-        "HAEMONCULUS COVENS"
-      ],
-      "unitIf": [
-        "destroyedUnitThisPhase"
-      ],
       "enemy": {
         "range": 12,
         "visible": true
@@ -802,14 +459,9 @@
           "shock": -1
         }
       ],
-      "bot": "never",
-      "status": "auto"
+      "botReact": "always"
     },
     "ARCHDISRUPTOR DARTS": {
-      "targetKw": [
-        "WYCH CULT"
-      ],
-      "react": "chargeMoveEnd",
       "enemy": {
         "engaged": true,
         "kw": [
@@ -825,22 +477,7 @@
           }
         }
       ],
-      "botReact": "always",
-      "status": "auto"
-    },
-    "SACRIFICIAL SLOUGHSKIN": {
-      "targetKw": [
-        "HAEMONCULUS COVENS"
-      ],
-      "effects": [
-        {
-          "defend": {
-            "ap": 1
-          }
-        }
-      ],
-      "bot": "defend",
-      "status": "auto"
+      "botReact": "always"
     }
   }
 }

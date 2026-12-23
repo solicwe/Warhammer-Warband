@@ -94,20 +94,6 @@
    }
   ]
  },
- "Accursed Horde": {
-  "act": {
-   "when": "shotByEnemy",
-   "auto": true,
-   "limit": "phase",
-   "needModelsLost": true,
-   "do": [
-    {
-     "on": "self",
-     "surge": "D6"
-    }
-   ]
-  }
- },
  "Bestial Raiders": {
   "effects": [
    {
@@ -221,7 +207,7 @@
    "auto": true,
    "limit": "phase",
    "if": [
-    "belowStartingW"
+    "belowStarting"
    ],
    "do": [
     {
@@ -325,7 +311,8 @@
      "ids": [
       "heroic-intervention"
      ],
-     "limit": "phase"
+     "limit": "phase",
+     "apart": true
     }
    }
   ]
@@ -831,7 +818,7 @@
    "when": "opponentTurnEnd",
    "limit": "battle",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "botUse": "damaged",
    "label": "Into Strategic Reserves",
@@ -853,7 +840,7 @@
    "when": "anyCommand",
    "limit": "battle",
    "if": [
-    "belowStartingW"
+    "belowStarting"
    ],
    "botUse": "damaged",
    "label": "Regain up to D6 lost wounds",
@@ -1039,7 +1026,7 @@
    "when": "shotByEnemy",
    "if": [
     "lostModelsThisPhase",
-    "notEngaged"
+    "!engaged"
    ],
    "limit": "phase",
    "label": "Howling Horde: surge move of up to D6\"",

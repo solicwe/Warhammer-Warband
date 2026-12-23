@@ -1,0 +1,228 @@
+// The moments of the game an ability belongs to: pressed in its phase, asked about in the enemy's turn, or done by itself.
+import { describe, expect, it } from 'vitest';
+import { answerWithAct } from '../rules-engine/stratagems';
+import { askedActs, manualActs, resolvePickUnit, useActByKey } from '../rules-engine/activations';
+import { abilityRule, addTimed, unitFlags } from '../rules-engine/effects';
+import { buildShootPools, effectiveInSv, killModel, startAttack } from './attack';
+import { afterReaction, beginMove, canFly, commitCharge, commitMove, embarkUnit, endPhase, validateMove } from './game';
+import { alive, unitById } from './state';
+import { asked, game, put, type Side } from './testGame';
+import type { GameState, Pt, UnitState } from './types';
+
+const SM: Side = { id: 'SM', units: [['Intercessor Squad', 5]] };
+const actsAsked = (s: GameState) => (s.window?.kind === 'stratReaction' ? (s.window.acts ?? []).map((a) => a.key) : null);
+const shoot = (s: GameState, a: string, t: string) => startAttack(s, 'shoot', a, t, buildShootPools(s, a, t, { mode: 'normal' }).pools);
+const inv = (s: GameState, u: UnitState) => effectiveInSv(s, u, alive(u)[0], true, false);
+const shift = (u: UnitState, dx: number, dy: number) => new Map<string, Pt[]>(alive(u).map((m) => [m.id, [{ x: m.x, y: m.y }, { x: m.x + dx, y: m.y + dy }]]));
+const said = (s: GameState, re: RegExp) => s.log.some((l) => re.test(l.text));
+const buttons = (s: GameState, p: 0 | 1) => manualActs(s, p).filter((m) => !m.why).map((m) => m.label);
+
+describe('asked in the enemy turn', () => {
+  it('a save "when attacks are allocated" is offered once the enemy has picked its target, and the attack goes on after it', () => {
+    const s = game({ id: 'SM', units: [['Hellblaster Squad', 5]] }, { id: 'SM', units: [['Lion El’jonson', 1]] });
+    put(s, 'p0-x0', { x: 20, y: 20 }); const lion = put(s, 'p1-x0', { x: 20, y: 34 });
+    s.phase = 'shooting';
+    const before = inv(s, lion);
+    shoot(s, 'p0-x0', lion.id);
+    expect(actsAsked(s)).toEqual(["The Emperor's Shield#0"]);
+    expect(answerWithAct(s, lion.id, "The Emperor's Shield#0")).toBeNull();
+    expect([before, inv(s, lion)]).toEqual([4, 3]);
+    expect(s.window).toBeNull(); // once per battle: nothing left to ask
+    expect(s.attack).not.toBeNull();
+  });
+
+  it('"in either player\'s Command phase" is asked at the start of the enemy\'s', () => {
+    const s = game(SM, { id: 'TYR', units: [['Hive Tyrant', 1]] });
+    put(s, 'p0-x0', { x: 20, y: 20 }); const tyrant = put(s, 'p1-x0', { x: 20, y: 40 });
+    s.active = 1; s.phase = 'fight'; s.fight = undefined as never;
+    for (let i = 0; i < 8 && !s.window; i++) endPhase(s);
+    expect([s.active, s.phase, s.window?.player]).toEqual([0, 'command', 1]);
+    expect(actsAsked(s)).toHaveLength(1);
+    expect(answerWithAct(s, tyrant.id, actsAsked(s)![0])).toBeNull();
+    expect(said(s, /Shadow in the Warp/)).toBe(true);
+  });
+
+  it('a protection is asked about when the enemy shoots or fights it, not when nothing can reach it', () => {
+    const s = game(SM, { id: 'CD', units: [['Daemon Prince of Chaos', 1]] });
+    const foe = put(s, 'p0-x0', { x: 20, y: 20 }), prince = put(s, 'p1-x0', { x: 20, y: 34 });
+    const names = (on: 'enemyShootingStart' | 'enemyFightStart') => askedActs(s, 1, on).map((m) => m.def.name);
+    s.phase = 'shooting';
+    expect(names('enemyShootingStart')).toContain('Unholy Vigour');
+    prince.status = 'reserves';
+    expect(names('enemyShootingStart')).toEqual([]);
+    prince.status = 'board';
+    s.phase = 'fight';
+    expect(names('enemyFightStart')).toEqual([]); // 14" away: no fight for it
+    put(s, foe.id, { x: 20, y: 30.5 });
+    expect(names('enemyFightStart')).toContain('Unholy Vigour');
+  });
+
+  it("Airborne Insertion and Mount Up!: the owner is asked at the end of the enemy's Movement phase, a bot decides", () => {
+    const at = () => {
+      const s = game({ id: 'SM', units: [['Intercessor Squad', 5]] }, { id: 'AM', units: [['Valkyrie', 1], ['Cadian Shock Troops', 10], ['Stormlord', 1], ['Cadian Shock Troops', 10]] });
+      put(s, 'p0-x0', { x: 8, y: 8 }); const plane = put(s, 'p1-x0', { x: 14, y: 40 }), tank = put(s, 'p1-x2', { x: 32, y: 40 }); put(s, 'p1-x3', { x: 32, y: 33 });
+      expect(embarkUnit(s, unitById(s, 'p1-x1'), plane, true)).toBeNull();
+      s.phase = 'movement';
+      return { s, plane, tank };
+    };
+    const { s, plane, tank } = at();
+    endPhase(s);
+    expect(actsAsked(s)).toEqual(['Airborne Insertion#0', 'Mount Up!#0']);
+    expect(answerWithAct(s, plane.id, 'Airborne Insertion#0')).toBeNull();
+    expect(unitById(s, 'p1-x1').status).toBe('board');
+    expect(answerWithAct(s, tank.id, 'Mount Up!#0', 'p1-x3')).toBeNull();
+    expect(unitById(s, 'p1-x3')).toMatchObject({ status: 'embarked', embarkedIn: tank.id });
+    const bot = at().s;
+    bot.bots = [1];
+    endPhase(bot);
+    expect(['stratReaction', 'abilityMove']).not.toContain(bot.window?.kind);
+  });
+
+  it('a question from the middle of an attack waits for its end, and never goes round in circles', () => {
+    const s = game({ id: 'SM', units: [['Hellblaster Squad', 5]] }, { id: 'AS', det: 'Hallowed Martyrs', units: [['Canoness', 1], ['Battle Sisters Squad', 10]] });
+    put(s, 'p0-x0', { x: 20, y: 20 }); const lady = put(s, 'p1-x0', { x: 20, y: 34 }); put(s, 'p1-x1', { x: 30, y: 40 });
+    s.phase = 'shooting';
+    shoot(s, 'p0-x0', lady.id);
+    s.window = null;
+    killModel(s, lady, lady.models[0], 'p0-x0');
+    expect(s.reactQueue).toHaveLength(1);
+    afterReaction(s); // (the old loop put the question back and took it out again for ever)
+    expect([s.window, s.reactQueue!.length]).toEqual([null, 1]);
+    s.attack = null;
+    afterReaction(s);
+    expect(asked(s).map((o) => o.name)).toEqual(['DIVINE INTERVENTION']);
+  });
+});
+
+describe('pressed in its phase', () => {
+  it('Spirit Mark: a Wraith Construct hits one enemy unit harder, and only that one', () => {
+    const s = game({ id: 'AE', units: [['Spiritseer', 1], ['Wraithguard', 5]] }, { id: 'SM', units: [['Intercessor Squad', 5], ['Hellblaster Squad', 5]] });
+    const seer = put(s, 'p0-x0', { x: 14, y: 20 }), guard = put(s, 'p0-x1', { x: 18, y: 22 });
+    put(s, 'p1-x0', { x: 14, y: 31 }); put(s, 'p1-x1', { x: 24, y: 31 });
+    s.phase = 'movement';
+    expect(useActByKey(s, seer.id, 'Spirit Mark (Psychic)#0', guard.id)).toBeNull();
+    expect(s.window?.kind).toBe('pickUnit');
+    resolvePickUnit(s, 'p1-x1');
+    s.phase = 'shooting';
+    const sustained = (t: string) => buildShootPools(s, guard.id, t, { mode: 'normal' }).pools.some((p) => !!p.sustained);
+    expect([sustained('p1-x0'), sustained('p1-x1')]).toEqual([false, true]);
+  });
+
+  it('detachment rules a player decides have a button at their moment', () => {
+    const cd = game({ id: 'CD', det: 'Legion of Excess', units: [['Daemonettes', 10]] });
+    const girls = put(cd, 'p0-x0', { x: 20, y: 20 }); put(cd, 'p1-x0', { x: 20, y: 40 });
+    cd.phase = 'charge';
+    expect(buttons(cd, 0)).toEqual([]);
+    girls.chargedTurn = cd.turn;
+    expect(buttons(cd, 0)).toEqual([expect.stringMatching(/^Seductive Gambit: /)]);
+
+    const gk = game({ id: 'GK', det: 'Augurium Task Force', units: [['Strike Squad', 5]] });
+    put(gk, 'p0-x0', { x: 20, y: 20 }); put(gk, 'p1-x0', { x: 20, y: 50 });
+    gk.phase = 'movement';
+    expect(buttons(gk, 0)).toContainEqual(expect.stringMatching(/^Prescient Redeployment: /));
+  });
+
+  it('Aerialists: only a unit that can embark in this Venom is offered, and it embarks there', () => {
+    const s = game({ id: 'DRU', units: [['Venom', 1], ['Wracks', 5], ['Wracks', 10], ['Wracks', 5], ['Venom', 1]] });
+    put(s, 'p0-x0', { x: 20, y: 24 }); put(s, 'p0-x1', { x: 20, y: 28 }); put(s, 'p0-x2', { x: 20, y: 19 }); put(s, 'p0-x3', { x: 34, y: 24 }); put(s, 'p0-x4', { x: 20, y: 31 }); put(s, 'p1-x0', { x: 20, y: 50 });
+    s.phase = 'fight'; s.fight = { step: 'consolidate', stepPlayer: 0, chooser: 0, eligible: [], fought: [], forcedNext: null, movedThisStep: [] };
+    const m = manualActs(s, 0).find((x) => x.def.holder.id === 'p0-x0')!;
+    expect([m.why, m.targets.map((x) => x.id)]).toEqual([null, ['p0-x1']]);
+    expect(useActByKey(s, 'p0-x0', m.def.key, 'p0-x1')).toBeNull();
+    expect(unitById(s, 'p0-x1')).toMatchObject({ status: 'embarked', embarkedIn: 'p0-x0' });
+  });
+
+  it('Warprot Talisman: back into Reserves at the end of the enemy turn', () => {
+    const s = game({ id: 'DG', det: 'Death Lord’s Chosen', enh: { 0: 'Warprot Talisman' }, units: [['Lord of Contagion', 1]] });
+    const lord = put(s, 'p0-x0', { x: 20, y: 20 }); put(s, 'p1-x0', { x: 20, y: 40 });
+    const m = manualActs(s, 0).find((x) => x.def.name.startsWith('Warprot'))!;
+    expect(m.why).toBeNull();
+    expect(useActByKey(s, lord.id, m.def.key)).toBeNull();
+    expect(lord.status).toBe('reserves');
+  });
+});
+
+describe('done by itself', () => {
+  it('Ram Jets: +D3" Move from the start of the Movement phase', () => {
+    const s = game({ id: 'QI', units: [['Knight Destrier', 1]] });
+    const k = put(s, 'p0-x0', { x: 20, y: 20 }); put(s, 'p1-x0', { x: 20, y: 45 });
+    const before = unitFlags(s, k).move;
+    endPhase(s);
+    expect(s.phase).toBe('movement');
+    expect([1, 2, 3]).toContain(unitFlags(s, k).move - before);
+  });
+
+  it('Harpoon Barbs: a D6 when an engaged enemy unit falls back, before it moves', () => {
+    const s = game({ id: 'SM', units: [['Hellblaster Squad', 5]] }, { id: 'TYR', units: [['Norn Assimilator', 1]] });
+    const u = put(s, 'p0-x0', { x: 20, y: 20 }), norn = put(s, 'p1-x0', { x: 20, y: 24.4 });
+    s.phase = 'movement';
+    beginMove(s, u, 'normal');
+    expect(said(s, /Harpoon Barbs/)).toBe(false);
+    beginMove(s, u, 'fallback');
+    expect(said(s, /Harpoon Barbs: rolled/)).toBe(true);
+    expect(norn.status).toBe('board');
+  });
+
+  it('Tripwires: an enemy INFANTRY unit that ends a move or a charge near it, but not a tank', () => {
+    const s = game({ id: 'ORK', units: [['Boyz', 10], ['Battlewagon', 1]] }, { id: 'AM', det: 'Recon Element', enh: { 0: 'Tripwires' }, units: [['Cadian Castellan', 1]] });
+    const boyz = put(s, 'p0-x0', { x: 14, y: 20 }), wagon = put(s, 'p0-x1', { x: 30, y: 18 });
+    put(s, 'p1-x0', { x: 20, y: 34 });
+    s.phase = 'movement';
+    const rolls = () => s.log.filter((l) => /Tripwires: rolled/.test(l.text)).length;
+    commitMove(s, wagon, 'normal', shift(wagon, -6, 8));
+    expect(rolls()).toBe(0);
+    commitMove(s, boyz, 'normal', shift(boyz, 2, 6));
+    expect(rolls()).toBe(1);
+  });
+
+  it('Floating Death: a spore that ends up near the enemy blows up, on either side\'s move', () => {
+    for (const mover of ['p0-x0', 'p1-x0']) {
+      const s = game({ id: 'ORK', units: [['Boyz', 10]] }, { id: 'TYR', units: [['Spore Mines', 3]] });
+      s.active = mover.startsWith('p0') ? 0 : 1; s.phase = 'movement';
+      const boyz = put(s, 'p0-x0', { x: 20, y: 20 }), mines = put(s, 'p1-x0', { x: 20, y: 30 });
+      commitMove(s, unitById(s, mover), 'normal', shift(unitById(s, mover), 0, mover.startsWith('p0') ? 5 : -5));
+      expect(alive(mines).length, mover).toBeLessThan(3);
+      expect(said(s, /Floating Death/), mover).toBe(true);
+      expect(alive(boyz).length).toBeGreaterThan(5);
+    }
+  });
+
+  it('Grotesque Regeneration: a wounded Beast of Nurgle is whole again at the end of a phase', () => {
+    const s = game({ id: 'CD', units: [['Beasts Of Nurgle', 1]] });
+    const b = put(s, 'p0-x0', { x: 20, y: 20 }); put(s, 'p1-x0', { x: 20, y: 45 });
+    b.models[0].wounds = 2;
+    endPhase(s);
+    expect(b.models[0].wounds).toBe(b.models[0].profile.W);
+  });
+
+  it('a unit held down by a Traktor Kannon cannot take to the skies', () => {
+    const s = game({ id: 'SM', units: [['Assault Intercessors With Jump Packs', 5]] });
+    const u = put(s, 'p0-x0', { x: 20, y: 20 }); put(s, 'p1-x0', { x: 20, y: 44 });
+    s.phase = 'movement';
+    beginMove(s, u, 'normal');
+    expect([canFly(s, u), validateMove(s, u, 'normal', shift(u, 0, 8), { fly: true }).errors.length]).toEqual([true, 0]);
+    addTimed(s, u, { e: { grounded: true }, label: 'Traktor Kannon', until: 'nextTurnStart', by: 1 });
+    expect([canFly(s, u), validateMove(s, u, 'normal', shift(u, 0, 8), { fly: true }).errors.length]).toEqual([false, 1]);
+  });
+
+  it('a reaction to a Normal, Advance or Fall Back move is not woken by a charge', () => {
+    const s = game({ id: 'ORK', units: [['Boyz', 10]] }, { id: 'SM', units: [['Infiltrator Squad', 5]] });
+    const boyz = put(s, 'p0-x0', { x: 20, y: 20 }), inf = put(s, 'p1-x0', { x: 20, y: 33 });
+    inf.abilities = [{ name: 'Evade and Survive (Once per phase, per unit)', text: '', type: 'Datasheet' } as never];
+    boyz.move = 'normal'; s.phase = 'charge';
+    commitCharge(s, boyz, shift(boyz, 0, 6), [inf.id]);
+    expect(s.window).toBeNull();
+    s.phase = 'movement';
+    commitMove(s, boyz, 'normal', shift(boyz, 0, -1));
+    expect((s.window as GameState['window'])?.kind).toBe('abilityMove');
+  });
+});
+
+it('an Enhancement that two Detachments share by name does what the one of its own Detachment does', () => {
+  const what = (det: string) => {
+    const u = unitById(game({ id: 'AM', det, enh: { 0: 'Grand Strategist' }, units: [['Cadian Castellan', 1]] }), 'p0-x0');
+    return abilityRule(u, u.abilities.find((a) => a.name.startsWith('Grand Strategist'))!)?.note;
+  };
+  expect(what('Armoured Infantry')).toMatch(/redeployed/);
+  expect(what('Combined Arms')).not.toMatch(/redeployed/);
+});

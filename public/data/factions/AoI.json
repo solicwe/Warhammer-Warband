@@ -3639,7 +3639,12 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/imperial-agents/Rogue-Trader-Entourage"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/imperial-agents/Rogue-Trader-Entourage",
+      "only": {
+        "CHARACTER": [
+          "Rogue Trader"
+        ]
+      }
     },
     {
       "id": "000002765",
@@ -7695,7 +7700,15 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/imperial-agents/Aquila-Kill-Team"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/imperial-agents/Aquila-Kill-Team",
+      "only": {
+        "TACTICUS": [
+          "Kill Team Sergeant"
+        ],
+        "GRAVIS": [
+          "Gravis Veteran"
+        ]
+      }
     },
     {
       "id": "000004214",

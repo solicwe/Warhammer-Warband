@@ -59,31 +59,6 @@
         "limit": "battle",
         "per": "army",
         "label": "3+ invulnerable save until end of phase",
-        "botUse": "never",
-        "do": [
-          {
-            "on": "self",
-            "bearerOnly": true,
-            "buff": [
-              {
-                "defend": {
-                  "inv": 3
-                }
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "when": "attacked",
-        "auto": true,
-        "botOnly": true,
-        "limit": "battle",
-        "per": "army",
-        "if": [
-          "dangerousAttack",
-          "!fightPhase"
-        ],
         "do": [
           {
             "on": "self",
@@ -167,7 +142,7 @@
       "auto": true,
       "limit": "battle",
       "if": [
-        "notEngaged"
+        "!engaged"
       ],
       "do": [
         {
@@ -182,7 +157,7 @@
       "when": "movement",
       "limit": "battle",
       "if": [
-        "notEngaged",
+        "!engaged",
         "notMovedYet"
       ],
       "botUse": "never",
@@ -200,13 +175,16 @@
     "act": {
       "when": "fightEndButton",
       "limit": "battle",
-      "label": "End of Fight phase: make a Normal move (if engaged = Fall Back)",
+      "label": "Make a Normal move (engaged: a Fall Back move)",
       "botUse": "never",
       "do": [
         {
           "on": "self",
           "move": "M"
         }
+      ],
+      "if": [
+        "wasFighting"
       ]
     }
   },
@@ -325,7 +303,7 @@
     "act": {
       "when": "opponentFightEnd",
       "if": [
-        "notEngaged"
+        "!engaged"
       ],
       "botUse": "never",
       "label": "Go into Strategic Reserves",
@@ -346,7 +324,7 @@
         "range": 3
       },
       "roll": "D6",
-      "label": "Enemies within 3\": 2+ → D3 mortal wounds (MONSTER/VEHICLE 2D3)",
+      "label": "An enemy unit within 3\": 2+ → D3 mortal wounds (MONSTER/VEHICLE 2D3)",
       "table": [
         {
           "min": 2,
@@ -386,7 +364,9 @@
           "ids": [
             "rapid-ingress"
           ],
-          "limit": "phase"
+          "limit": "phase",
+          "apart": true,
+          "perArmy": true
         }
       }
     ]
@@ -496,7 +476,7 @@
       "auto": true,
       "limit": "phase",
       "if": [
-        "notEngaged"
+        "!engaged"
       ],
       "do": [
         {
@@ -610,51 +590,25 @@
     "note": "After both players deploy: redeploy up to 3 CUSTODES units (set up again or place into Strategic Reserves)"
   },
   "Eagle's Eye": {
-    "act": [
-      {
-        "when": "anyPhase",
-        "limit": "battle",
-        "per": "army",
-        "label": "3+ invulnerable save until end of phase",
-        "botUse": "never",
-        "do": [
-          {
-            "on": "self",
-            "bearerOnly": true,
-            "buff": [
-              {
-                "defend": {
-                  "inv": 3
-                }
+    "act": {
+      "when": "attacked",
+      "limit": "battle",
+      "per": "army",
+      "label": "3+ invulnerable save until end of phase",
+      "do": [
+        {
+          "on": "self",
+          "bearerOnly": true,
+          "buff": [
+            {
+              "defend": {
+                "inv": 3
               }
-            ]
-          }
-        ]
-      },
-      {
-        "when": "attacked",
-        "auto": true,
-        "botOnly": true,
-        "limit": "battle",
-        "per": "army",
-        "if": [
-          "dangerousAttack"
-        ],
-        "do": [
-          {
-            "on": "self",
-            "bearerOnly": true,
-            "buff": [
-              {
-                "defend": {
-                  "inv": 3
-                }
-              }
-            ]
-          }
-        ]
-      }
-    ]
+            }
+          ]
+        }
+      ]
+    }
   },
   "Pareldor's Caducatrix": {
     "act": {
@@ -836,7 +790,7 @@
           "ADEPTUS CUSTODES"
         ]
       },
-      "label": "Friendly units within 9\" are no longer Battle-shocked",
+      "label": "A Battle-shocked unit within 9\" recovers",
       "do": [
         {
           "unshock": true
@@ -884,7 +838,8 @@
           "ids": [
             "heroic-intervention"
           ],
-          "limit": "phase"
+          "limit": "phase",
+          "apart": true
         }
       }
     ]
@@ -911,7 +866,9 @@
           "ids": [
             "rapid-ingress"
           ],
-          "limit": "phase"
+          "limit": "phase",
+          "apart": true,
+          "perArmy": true
         }
       }
     ]
@@ -1002,24 +959,6 @@
           "shock": -1
         }
       ]
-    }
-  },
-  "Golden Laurels": {
-    "effects": [
-      {
-        "scope": "led",
-        "defend": {
-          "vs": "melee",
-          "ap": 1
-        }
-      }
-    ]
-  },
-  "Hero of Lion's Gate": {
-    "freeDie": {
-      "kind": "setSix",
-      "stage": "any",
-      "limit": "battle"
     }
   },
   "Assault Dropship": {

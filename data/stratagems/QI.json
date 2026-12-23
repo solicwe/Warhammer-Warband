@@ -2,9 +2,6 @@
  "_comment": "Imperial Knights stratagems (Codex + Faction Pack v1.2, 26 Aug 2026) the card reader can't read. Keys: stratagem NAME (as on the card), NAME@Detachment when two share a name.",
  "rules": {
   "IN THE SHADOW OF GIANTS": {
-   "targetKw": [
-    "ADEPTUS MECHANICUS"
-   ],
    "effects": [
     {
      "eligible": [
@@ -13,9 +10,7 @@
      ]
     }
    ],
-   "until": "turn",
-   "bot": "never",
-   "status": "auto"
+   "until": "turn"
   },
   "FULL TILT@Valourstrike Lance": {
    "effects": [
@@ -23,9 +18,7 @@
      "move": 2,
      "advanceBonus": 2
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "RUN THEM THROUGH!": {
    "effects": [
@@ -35,23 +28,18 @@
       "lance"
      ]
     }
-   ],
-   "bot": "attack",
-   "status": "auto"
+   ]
   },
   "TACTICAL FOIL": {
-   "react": "enemyMoved",
    "unitIf": [
-    "nearLast:8",
-    "!engaged"
+    "nearLast:8"
    ],
    "do": [
     {
      "move": "D6"
     }
    ],
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
   "DRIVE THEM OUT!": {
    "effects": [
@@ -61,30 +49,16 @@
      ],
      "critHitOn": 5
     }
-   ],
-   "bot": "attack",
-   "status": "auto"
+   ]
   },
   "MARSHAL THE DEFENCE": {
    "effects": [
     {
      "move": 3
     }
-   ],
-   "extraTargets": {
-    "count": 1,
-    "kw": [
-     "IMPERIAL KNIGHTS"
-    ]
-   },
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "FORTRESS OF INTIMIDATION": {
-   "react": "enemyChargePhaseStart",
-   "targetKw": [
-    "TITANIC"
-   ],
    "unitIf": [
     "onLine"
    ],
@@ -94,45 +68,28 @@
     }
    ],
    "botReact": "always",
-   "status": "auto",
    "note": "An enemy unit declaring a charge within 12\" of it takes the test"
   },
   "MOMENT OF GLORY": {
-   "targetKw": [
-    "TITANIC"
-   ],
    "unitIf": [
     "engaged"
    ],
    "effects": [
     {
      "consolidate": 6,
-     "consolidateEngage": true
+     "consolidateEnd": "engaged"
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "HERO’S TREAD": {
-   "targetKw": [
-    "TITANIC"
-   ],
-   "unitIf": [
-    "onControlledObjective"
-   ],
    "do": [
     {
      "secure": true
     }
    ],
-   "bot": "never",
-   "status": "auto",
    "note": "The objective stays yours until your opponent controls it"
   },
   "EXEMPLAR’S WISDOM": {
-   "targetKw": [
-    "TITANIC"
-   ],
    "enemy": {
     "hitBy": true
    },
@@ -147,15 +104,9 @@
      },
      "until": "phase"
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "VIRTUE OF COURAGE": {
-   "react": "fightStart",
-   "targetKw": [
-    "ARMIGER|TITANIC"
-   ],
    "enemy": {},
    "do": [
     {
@@ -172,13 +123,9 @@
    "botReact": "always",
    "botIf": [
     "engaged"
-   ],
-   "status": "auto"
+   ]
   },
   "THIN THEIR RANKS": {
-   "targetKw": [
-    "ARMIGER|TITANIC"
-   ],
    "effects": [
     {
      "attack": "ranged",
@@ -208,14 +155,9 @@
       ]
      }
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "MANTLE OF THE MENTOR": {
-   "targetKw": [
-    "ARMIGER|TITANIC"
-   ],
    "effects": [
     {
      "units": [
@@ -243,12 +185,9 @@
       ]
      }
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "SQUIRES OFTHE HUNT": {
-   "react": "fightPhaseEnd",
    "targetKw": [
     "ARMIGER"
    ],
@@ -261,10 +200,9 @@
      "reserves": true
     }
    ],
-   "status": "auto"
+   "note": "One Armiger (the card: or a Titanic Knight, with every Armiger under its Bondsman ability)"
   },
   "NOBLE SACRIFICE": {
-   "react": "deadlyDemise",
    "targetFrom": "destroyed",
    "effects": [
     {
@@ -280,8 +218,7 @@
      "deadlyDemiseOn": 3
     }
    ],
-   "botReact": "always",
-   "status": "auto"
+   "botReact": "always"
   },
   "POINT‑BLANK BARRAGE": {
    "effects": [
@@ -298,8 +235,6 @@
    "unitIf": [
     "engaged"
    ],
-   "bot": "never",
-   "status": "auto",
    "note": "Hazard: an unmodified 1 to hit against an engaged unit is a mortal wound back (not rolled)"
   },
   "FULL TILT@Freeblade Company": {
@@ -316,14 +251,9 @@
      ],
      "advanceFixed": 9
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "FIRE SHOCKED": {
-   "targetKw": [
-    "DOMINUS"
-   ],
    "enemy": {
     "hitBy": true
    },
@@ -332,14 +262,9 @@
      "on": "target",
      "shock": -1
     }
-   ],
-   "bot": "never",
-   "status": "auto"
+   ]
   },
   "FOEBREAKER FIRESTORM": {
-   "targetKw": [
-    "DOMINUS"
-   ],
    "unitIf": [
     "engaged"
    ],
@@ -354,9 +279,7 @@
       "close-quarters"
      ]
     }
-   ],
-   "bot": "attack",
-   "status": "auto"
+   ]
   },
   "NEURAL LASH": {
    "targetKw": [
@@ -371,8 +294,6 @@
      "unshock": true
     }
    ],
-   "bot": "never",
-   "status": "auto",
    "note": "Use it on the Battle-shocked ARMIGER within 12\" of your TITANIC Knight"
   },
   "HELM CONDITIONING": {
@@ -385,23 +306,42 @@
      "bondFar": 18
     }
    ],
-   "bot": "never",
-   "status": "auto",
    "note": "A Bondsman ability of this Knight that found no ARMIGER within 12\" picks one within 18\""
   },
   "HONOURED TO SERVE": {
-   "targetKw": [
-    "ARMIGER"
-   ],
    "effects": [
     {
      "eligible": [
       "actionAfterShooting"
      ]
     }
+   ]
+  },
+  "VENGEANCE OF THE MACHINE CULT": {
+   "killed": {
+    "unit": "TITANIC"
+   },
+   "anyUnit": true,
+   "enemy": {
+    "killer": true
+   },
+   "enemyEffects": [
+    {
+     "incoming": {
+      "units": [
+       "ADEPTUS MECHANICUS"
+      ],
+      "reroll": "wounds"
+     }
+    }
    ],
-   "bot": "never",
-   "status": "auto"
+   "enemyUntil": "battle",
+   "botReact": "always"
+  },
+  "STEADFAST SUPERIORITY": {
+   "unitIf": [
+    "onLine"
+   ]
   }
  }
 }

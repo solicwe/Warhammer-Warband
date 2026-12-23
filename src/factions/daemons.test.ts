@@ -25,7 +25,7 @@ function makeMockState(): GameState {
         name: 'Player 0 (Daemons)',
         role: 'attacker',
         factionId: 'CD',
-        detachments: [{ name: 'Daemonic Incursion', dp: 3 }],
+        detachments: [{ name: 'Daemonic Incursion', dp: 3, stratagems: [] }],
         armyRules: [{ name: 'The Shadow of Chaos' }],
         cp: 2,
         vp: 0,
@@ -37,7 +37,7 @@ function makeMockState(): GameState {
         name: 'Player 1 (Enemy)',
         role: 'defender',
         factionId: 'SM',
-        detachments: [{ name: 'Gladius Task Force', dp: 3 }],
+        detachments: [{ name: 'Gladius Task Force', dp: 3, stratagems: [] }],
         armyRules: [],
         cp: 2,
         vp: 0,
@@ -165,7 +165,7 @@ describe('Chaos Daemons Engine', () => {
 
   it('handles Scintillating Legion Flux token economy', () => {
     const s = makeMockState();
-    s.players[0].detachments = [{ name: 'Scintillating Legion', dp: 2 }] as never;
+    s.players[0].detachments = [{ name: 'Scintillating Legion', dp: 2, stratagems: [] }] as never;
     daemonsBattleStart(s);
 
     expect(s.players[0].fluxTokens).toBe(3);
@@ -177,7 +177,7 @@ describe('Chaos Daemons Engine', () => {
 
   it('Blood Tainted: an objective both units were on stays under the Daemons player control', () => {
     const s = makeMockState();
-    s.players[0].detachments = [{ name: 'Blood Legion', dp: 2 }] as never;
+    s.players[0].detachments = [{ name: 'Blood Legion', dp: 2, stratagems: [] }] as never;
     const bloodletters = makeMockUnit('u1', 0, 'Bloodletters', ['BATTLELINE', 'INFANTRY', 'KHORNE', 'LEGIONES DAEMONICA']);
     const victim = makeMockUnit('u2', 1, 'Intercessors', ['INFANTRY']);
     for (const u of [victim, bloodletters]) { u.models[0].x = s.objectives[1].x; u.models[0].y = s.objectives[1].y; }
@@ -205,7 +205,7 @@ describe('Chaos Daemons Engine', () => {
     const s = makeMockState();
     s.players[0].factionId = 'CSM';
     s.players[0].armyRules = [{ name: 'Dark Pacts' }] as never;
-    s.players[0].detachments = [{ name: 'Veterans of the Long War', dp: 3 }] as never;
+    s.players[0].detachments = [{ name: 'Veterans of the Long War', dp: 3, stratagems: [] }] as never;
     expect(isUnderShadowOfChaos(s, 0, heldrake)).toBe(false);
   });
 });

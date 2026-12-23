@@ -1,14 +1,4 @@
 {
- "Surgical Precision": {
-  "effects": [
-   {
-    "scope": "led",
-    "abilities": [
-     "lethal hits"
-    ]
-   }
-  ]
- },
  "Assault Ramp": {
   "effects": [
    {
@@ -16,157 +6,15 @@
    }
   ]
  },
- "One Shot": {
-  "status": "info",
-  "note": "Weapon keyword, already handled by the engine"
- },
- "Suppression Fire": {
-  "act": {
-   "when": "afterShooting",
-   "auto": true,
-   "target": {
-    "side": "enemy",
-    "hit": true,
-    "hitWeapon": "accelerator autocannon"
-   },
-   "do": [
-    {
-     "buff": [
-      {
-       "hit": -1
-      }
-     ],
-     "until": "nextTurnStart",
-     "mark": "suppressed"
-    }
-   ]
-  }
- },
  "Combat Squads": {
   "split": "half",
   "note": "Can be split in the army builder (⋮ menu)"
- },
- "Bladeguard": {
-  "act": [
-   {
-    "when": "selectedToFight",
-    "auto": true,
-    "limit": "turn",
-    "do": [
-     {
-      "on": "self",
-      "buff": [
-       {
-        "attack": "melee",
-        "hit": 1
-       }
-      ],
-      "until": "phase"
-     }
-    ]
-   },
-   {
-    "when": "attacked",
-    "auto": true,
-    "limit": "turn",
-    "needMelee": true,
-    "if": [
-     "fightPhase"
-    ],
-    "do": [
-     {
-      "attackMod": {
-       "hit": -1
-      }
-     }
-    ]
-   }
-  ],
-  "note": "Used automatically: if attacked first = enemy −1 to Hit, if attacking first = +1 to Hit"
  },
  "Relic Shield": {
   "gear": true,
   "status": "auto",
   "note": "W6 (per wargear chosen in the list)",
   "code": true
- },
- "Rites of Battle": {
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "*"
-     ],
-     "cp": 1,
-     "limit": "round",
-     "perArmy": true
-    }
-   }
-  ]
- },
- "Finest Hour": {
-  "act": {
-   "when": "fightStartButton",
-   "limit": "battle",
-   "botUse": "valuable",
-   "label": "+3 A, [DEVASTATING WOUNDS] (this model)",
-   "do": [
-    {
-     "on": "self",
-     "bearerOnly": true,
-     "buff": [
-      {
-       "attack": "melee",
-       "attacks": 3,
-       "abilities": [
-        "devastating wounds"
-       ]
-      }
-     ],
-     "until": "phase"
-    }
-   ]
-  }
- },
- "Priority Objective Identified": {
-  "effects": [
-   {
-    "scope": "army",
-    "units": [
-     "ADEPTUS ASTARTES"
-    ],
-    "if": [
-     "holderOnBattlefield",
-     "targetOnPriority"
-    ],
-    "reroll": "wounds1"
-   }
-  ],
-  "act": {
-   "when": "battleStart",
-   "auto": true,
-   "limit": "battle",
-   "per": "army",
-   "do": [
-    {
-     "on": "self",
-     "setPriority": true
-    }
-   ]
-  }
- },
- "Evade and Survive": {
-  "act": {
-   "when": "enemyMovedNear",
-   "range": 8,
-   "limit": "phase",
-   "do": [
-    {
-     "on": "self",
-     "move": "6"
-    }
-   ]
-  }
  },
  "Psychic Hood": {
   "effects": [
@@ -176,24 +24,6 @@
      "fnp": 4,
      "fnpVs": "psychic"
     }
-   }
-  ]
- },
- "Interceptor": {
-  "effects": [
-   {
-    "attack": "ranged",
-    "if": [
-     "targetFly"
-    ],
-    "hit": 1
-   }
-  ]
- },
- "Sentinel Protocols": {
-  "effects": [
-   {
-    "overwatchHitOn": 4
    }
   ]
  },
@@ -260,22 +90,6 @@
     }
    ]
   }
- },
- "Fortification": {
-  "status": "info",
-  "note": "The engine does not yet have full FORTIFICATION rules (shooting a unit engaged with a fortification at −1 to Hit: add the buff manually)"
- },
- "Defensive Array": {
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "fire-overwatch"
-     ],
-     "cp": 1
-    }
-   }
-  ]
  },
  "Total Obliteration": {
   "effects": [
@@ -353,33 +167,6 @@
   "gear": true,
   "status": "auto",
   "note": "W / invulnerable save per wargear chosen in the list"
- },
- "Master of the Fleet": {
-  "act": {
-   "when": "formation",
-   "auto": true,
-   "limit": "battle",
-   "per": "army",
-   "target": {
-    "side": "friendly",
-    "units": [
-     "ADEPTUS ASTARTES",
-     "INFANTRY",
-     "PHOBOS|GRAVIS|TACTICUS"
-    ],
-    "anywhere": true
-   },
-   "do": [
-    {
-     "buff": [
-      {
-       "deepStrike": true
-      }
-     ],
-     "until": "battle"
-    }
-   ]
-  }
  },
  "Hailstrike": {
   "act": {
@@ -502,64 +289,6 @@
    }
   ]
  },
- "Fire Support": {
-  "act": {
-   "when": "afterShooting",
-   "auto": true,
-   "target": {
-    "side": "enemy",
-    "hit": true
-   },
-   "do": [
-    {
-     "incoming": {
-      "reroll": "wounds"
-     },
-     "fromThisTransport": true,
-     "until": "phase"
-    }
-   ]
-  }
- },
- "Brutalis Charge": {
-  "act": {
-   "when": "endOfCharge",
-   "auto": true,
-   "target": {
-    "side": "enemy",
-    "engaged": true
-   },
-   "roll": "D6",
-   "table": [
-    {
-     "min": 2,
-     "max": 3,
-     "do": [
-      {
-       "mortals": "D3"
-      }
-     ]
-    },
-    {
-     "min": 4,
-     "max": 5,
-     "do": [
-      {
-       "mortals": "3"
-      }
-     ]
-    },
-    {
-     "min": 6,
-     "do": [
-      {
-       "mortals": "D3+3"
-      }
-     ]
-    }
-   ]
-  }
- },
  "Author of the Codex": {
   "act": [
    {
@@ -633,28 +362,6 @@
    }
   ]
  },
- "Armour of Fate": {
-  "act": {
-   "when": "onDeath",
-   "auto": true,
-   "modelDeath": true,
-   "limit": "battle",
-   "do": [
-    {
-     "on": "self",
-     "reviveLater": {
-      "on": 3,
-      "wounds": 6
-     }
-    }
-   ]
-  }
- },
- "SUPREME COMMANDER": {
-  "code": true,
-  "status": "auto",
-  "note": "Checked by the army builder: must be your Warlord"
- },
  "Primarch of the XIII (Aura)": {
   "effects": [
    {
@@ -670,15 +377,6 @@
    }
   ]
  },
- "Master of Battle": {
-  "status": "auto",
-  "note": "Select a secondary Oath of Moment target in the Command phase",
-  "effects": [
-   {
-    "oathBackup": true
-   }
-  ]
- },
  "Techmarine": {
   "effects": [
    {
@@ -688,59 +386,6 @@
     ]
    }
   ]
- },
- "Blessing of the Omnissiah": {
-  "act": {
-   "when": "command",
-   "limit": "phase",
-   "target": {
-    "side": "friendly",
-    "range": 3,
-    "units": [
-     "ADEPTUS ASTARTES",
-     "VEHICLE"
-    ]
-   },
-   "label": "Vehicle within 3\": regain D3 W, +1 to Hit",
-   "do": [
-    {
-     "heal": "D3"
-    },
-    {
-     "buff": [
-      {
-       "hit": 1
-      }
-     ],
-     "until": "nextCommand"
-    }
-   ]
-  }
- },
- "Vengeance of the Omnissiah": {
-  "act": {
-   "when": "friendlyDeath",
-   "auto": true,
-   "range": 12,
-   "deathUnits": [
-    "ADEPTUS ASTARTES",
-    "VEHICLE"
-   ],
-   "limit": "battle",
-   "do": [
-    {
-     "on": "self",
-     "bearerOnly": true,
-     "buff": [
-      {
-       "weapon": "Omnissian power axe",
-       "attacksTo": 7
-      }
-     ],
-     "until": "battle"
-    }
-   ]
-  }
  },
  "Vanguard Assault": {
   "effects": [
@@ -787,11 +432,6 @@
    }
   ]
  },
- "Miraculous Saviour": {
-  "code": true,
-  "status": "auto",
-  "note": "End of opponent's Charge phase: arrive engaged with the charging unit (once)"
- },
  "Redeemer of the Lost": {
   "effects": [
    {
@@ -810,16 +450,6 @@
     "abilities": [
      "devastating wounds: non-monster/vehicle"
     ]
-   }
-  ]
- },
- "Sanguinary Priest": {
-  "effects": [
-   {
-    "scope": "led",
-    "defend": {
-     "fnp": 5
-    }
    }
   ]
  },
@@ -871,14 +501,6 @@
     }
    }
   ]
- },
- "ATTACHED UNIT": {
-  "status": "info",
-  "note": "Leader attachment permission (used in the army builder)"
- },
- "Attached Unit": {
-  "status": "info",
-  "note": "Leader attachment permission (used in the army builder)"
  },
  "Black Rage": {
   "effects": [
@@ -1080,28 +702,6 @@
    }
   ]
  },
- "Watcher in the Dark": {
-  "gear": true,
-  "act": {
-   "when": "mortalTaken",
-   "auto": true,
-   "limit": "battle",
-   "do": [
-    {
-     "on": "self",
-     "buff": [
-      {
-       "defend": {
-        "fnp": 4,
-        "fnpVs": "mortal"
-       }
-      }
-     ],
-     "until": "phase"
-    }
-   ]
-  }
- },
  "Inner Circle": {
   "effects": [
    {
@@ -1212,10 +812,6 @@
    ]
   }
  },
- "EMBARKING WITHIN TRANSPORTS": {
-  "status": "info",
-  "note": "Embark rules (capacity per transport data)"
- },
  "War Howl": {
   "effects": [
    {
@@ -1278,20 +874,6 @@
     }
    }
   ]
- },
- "Ancient Tactician": {
-  "act": {
-   "when": "commandStart",
-   "auto": true,
-   "if": [
-    "holderOnBattlefield"
-   ],
-   "do": [
-    {
-     "cp": 1
-    }
-   ]
-  }
  },
  "Berserk Charge": {
   "effects": [
@@ -1381,10 +963,6 @@
    }
   ]
  },
- "FORCE OF UNTAMED DESTRUCTION": {
-  "status": "info",
-  "note": "Cannot be the Warlord"
- },
  "Anvil of Endurance": {
   "effects": [
    {
@@ -1430,19 +1008,6 @@
    }
   ]
  },
- "Predatory Instinct": {
-  "act": {
-   "when": "enemyMovedNear",
-   "range": 9,
-   "limit": "turn",
-   "do": [
-    {
-     "on": "self",
-     "move": "D6"
-    }
-   ]
-  }
- },
  "Hunting Hounds@Fenrisian Wolves": {
   "effects": [
    {
@@ -1478,42 +1043,6 @@
    }
   ]
  },
- "Objective Secured": {
-  "act": {
-   "when": "commandEnd",
-   "auto": true,
-   "if": [
-    "onOwnObjective"
-   ],
-   "do": [
-    {
-     "on": "self",
-     "secure": true
-    }
-   ]
-  }
- },
- "Multi-spectrum Array": {
-  "act": {
-   "when": "afterShooting",
-   "auto": true,
-   "target": {
-    "side": "enemy",
-    "hit": true
-   },
-   "do": [
-    {
-     "incoming": {
-      "units": [
-       "ADEPTUS ASTARTES"
-      ],
-      "hit": 1
-     },
-     "until": "phase"
-    }
-   ]
-  }
- },
  "Haywire Mine": {
   "gear": true,
   "act": {
@@ -1524,7 +1053,7 @@
     "range": 3
    },
    "roll": "D6",
-   "label": "Enemies within 3\": 2+ → D3 mortal wounds (vehicles 2D3)",
+   "label": "An enemy unit within 3\": 2+ → D3 mortal wounds (VEHICLE 2D3)",
    "table": [
     {
      "min": 2,
@@ -1538,43 +1067,7 @@
    ]
   }
  },
- "Guerrilla Tactics": {
-  "act": {
-   "when": "opponentTurnEnd",
-   "if": [
-    "farFromEnemies:6"
-   ],
-   "botUse": "never",
-   "label": "Go into Strategic Reserves",
-   "do": [
-    {
-     "on": "self",
-     "reserves": true
-    }
-   ]
-  }
- },
- "Astartes Banner": {
-  "effects": [
-   {
-    "if": [
-     "contains:Ravenwing Ancient"
-    ],
-    "oc": 1
-   }
-  ]
- },
  "Astartes Banner@Ravenwing Command Squad": {
-  "effects": [
-   {
-    "if": [
-     "contains:Ancient"
-    ],
-    "oc": 1
-   }
-  ]
- },
- "Astartes Banner@Company Heroes": {
   "effects": [
    {
     "if": [
@@ -1593,26 +1086,6 @@
     }
    }
   ]
- },
- "Spiritual Leader": {
-  "act": {
-   "when": "anyPhase",
-   "limit": "battle",
-   "target": {
-    "side": "friendly",
-    "range": 12,
-    "shocked": true,
-    "units": [
-     "ADEPTUS ASTARTES"
-    ]
-   },
-   "label": "Friendly units within 12\" are no longer Battle-shocked",
-   "do": [
-    {
-     "unshock": true
-    }
-   ]
-  }
  },
  "Unyielding in the Face of the Foe": {
   "effects": [
@@ -1636,48 +1109,11 @@
    }
   ]
  },
- "Siege Shield": {
-  "effects": [
-   {
-    "noBigGunsPenalty": true
-   }
-  ]
- },
- "Strafing Run": {
-  "effects": [
-   {
-    "attack": "ranged",
-    "if": [
-     "targetNotFly"
-    ],
-    "hit": 1
-   }
-  ]
- },
- "Armoured Resilience": {
-  "effects": [
-   {
-    "defend": {
-     "damage": -1
-    }
-   }
-  ]
- },
  "Tactical Precision": {
   "effects": [
    {
     "abilities": [
      "lethal hits: non-monster/vehicle"
-    ]
-   }
-  ]
- },
- "Target Priority": {
-  "effects": [
-   {
-    "eligible": [
-     "shootAfterFallBack",
-     "chargeAfterFallBack"
     ]
    }
   ]
@@ -1690,17 +1126,6 @@
      "targetMV"
     ],
     "wound": 1
-   }
-  ]
- },
- "Hood of Hellfire": {
-  "effects": [
-   {
-    "scope": "led",
-    "defend": {
-     "fnp": 4,
-     "fnpVs": "mortalPsychic"
-    }
    }
   ]
  },
@@ -1747,13 +1172,6 @@
    }
   ]
  },
- "For the Chapter!": {
-  "effects": [
-   {
-    "shootOnDeath": 3
-   }
-  ]
- },
  "Unto the Anvil": {
   "effects": [
    {
@@ -1789,48 +1207,6 @@
     }
    }
   ]
- },
- "Rampart": {
-  "act": {
-   "when": "anyPhase",
-   "limit": "battle",
-   "botUse": "valuable",
-   "label": "2+ invulnerable save until end of phase",
-   "do": [
-    {
-     "on": "self",
-     "bearerOnly": true,
-     "buff": [
-      {
-       "defend": {
-        "inv": 2
-       }
-      }
-     ],
-     "until": "phase"
-    }
-   ]
-  }
- },
- "Signum": {
-  "effects": [
-   {
-    "attack": "ranged",
-    "if": [
-     "stationary"
-    ],
-    "abilities": [
-     "ignores cover"
-    ]
-   }
-  ]
- },
- "Armorium Cherub": {
-  "freeDie": {
-   "kind": "setSix",
-   "stage": "hit",
-   "limit": "battle"
-  }
  },
  "Targeter Optics": {
   "effects": [
@@ -1957,13 +1333,6 @@
    }
   ]
  },
- "Assault Vehicle": {
-  "effects": [
-   {
-    "disembarkAfterAdvance": true
-   }
-  ]
- },
  "Shield Dome": {
   "gear": true,
   "status": "auto",
@@ -1991,23 +1360,6 @@
     ]
    }
   ]
- },
- "Mist-wreathed Shadow Realms": {
-  "act": {
-   "when": "command",
-   "if": [
-    "notEngaged"
-   ],
-   "botUse": "never",
-   "label": "Go into Strategic Reserves, then arrive next turn",
-   "do": [
-    {
-     "on": "self",
-     "reserves": true,
-     "earlyArrival": true
-    }
-   ]
-  }
  },
  "Martial Exemplar (Aura)": {
   "effects": [
@@ -2038,11 +1390,6 @@
     }
    }
   ]
- },
- "Master of Deceit": {
-  "code": true,
-  "status": "auto",
-  "note": "After deployment: redeploy up to 3 INFANTRY units (set up again or place into Reserves)"
  },
  "Aquilon Optics": {
   "freeDie": [
@@ -2087,7 +1434,7 @@
   "act": {
    "when": "opponentFightEnd",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "botUse": "never",
    "label": "Go into Strategic Reserves",
@@ -2142,46 +1489,6 @@
    ]
   }
  },
- "To the Last": {
-  "effects": [
-   {
-    "scope": "led",
-    "if": [
-     "belowStarting"
-    ],
-    "hit": 1
-   },
-   {
-    "scope": "led",
-    "if": [
-     "belowHalf"
-    ],
-    "wound": 1
-   }
-  ]
- },
- "Annihilator": {
-  "effects": [
-   {
-    "attack": "ranged",
-    "if": [
-     "targetMV"
-    ],
-    "reroll": "damage"
-   }
-  ]
- },
- "Destructor": {
-  "effects": [
-   {
-    "attack": "ranged",
-    "if": [
-     "targetInfantry"
-    ],
-    "ap": 1
-   }
-  ]
- },
  "Duty Eternal": {
   "effects": [
    {
@@ -2216,38 +1523,16 @@
    }
   ]
  },
- "Grapnel Launcher": {
-  "gear": true,
-  "status": "info",
-  "note": "The 2D board has no vertical distance anyway"
- },
- "Emergency Combat Embarkation": {
-  "code": true,
-  "status": "auto",
-  "note": "Enemy declares a charge: a unit within 3\" embarks to escape (once per turn)"
- },
  "Executioner": {
   "effects": [
    {
     "attack": "ranged",
     "if": [
-     "targetNotBelowHalf"
+     "!targetBelowHalf"
     ],
     "hit": 1
    }
   ]
- },
- "Self Repair": {
-  "act": {
-   "when": "commandEnd",
-   "auto": true,
-   "do": [
-    {
-     "on": "self",
-     "heal": "1"
-    }
-   ]
-  }
  },
  "Forgefather": {
   "act": {
@@ -2387,11 +1672,6 @@
    }
   }
  },
- "Stabilised Disembarkation": {
-  "code": true,
-  "status": "auto",
-  "note": "Transport reduced to half wounds: units inside disembark automatically"
- },
  "Litanies of the Devout": {
   "effects": [
    {
@@ -2418,22 +1698,6 @@
     "Water from the Stoup of Elucidation"
    ]
   }
- },
- "Banner of the Emperor Victorious": {
-  "effects": [
-   {
-    "advanceBonus": 1,
-    "chargeBonus": 1
-   }
-  ]
- },
- "Water from the Stoup of Elucidation": {
-  "effects": [
-   {
-    "attack": "melee",
-    "ap": 1
-   }
-  ]
  },
  "Vehement Aggression": {
   "effects": [
@@ -2574,7 +1838,7 @@
    "when": "enemyFellBack",
    "limit": "phase",
    "if": [
-    "unengaged"
+    "!engaged"
    ],
    "do": [
     {
@@ -2865,13 +2129,6 @@
    ]
   }
  },
- "Judgement of the Weak": {
-  "effects": [
-   {
-    "forceDesperate": true
-   }
-  ]
- },
  "Master of Shadows": {
   "act": {
    "when": "command",
@@ -2895,19 +2152,6 @@
     }
    ]
   }
- },
- "Blackwing Mantle": {
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "rapid-ingress",
-      "heroic-intervention"
-     ],
-     "cp": 1
-    }
-   }
-  ]
  },
  "Cold and Calculating": {
   "effects": [
@@ -3068,19 +2312,6 @@
    }
   ]
  },
- "Knight Champion of Macragge": {
-  "act": {
-   "when": "enemyMovedNear",
-   "range": 8,
-   "limit": "phase",
-   "do": [
-    {
-     "on": "self",
-     "move": "6"
-    }
-   ]
-  }
- },
  "Glory of Ultramar": {
   "act": {
    "when": "shotByEnemy",
@@ -3191,20 +2422,6 @@
    }
   ]
  },
- "Oath of Moment": {
-  "code": true,
-  "status": "auto",
-  "note": "Automated: select a target in the Command phase (re-roll Hit, +1 to Wound for codex armies)"
- },
- "Templar Vows": {
-  "code": true,
-  "status": "auto",
-  "note": "Automated: select a Vow in the first Command phase (Black Templars)"
- },
- "Assigned Agents": {
-  "status": "info",
-  "note": "Muster rule: Deathwatch (Imperial Agents) units can be included in a Space Marines army"
- },
  "Tactical Instinct": {
   "effects": [
    {
@@ -3232,19 +2449,6 @@
    ]
   }
  },
- "Strategic Knowledge": {
-  "effects": [
-   {
-    "scope": "led",
-    "eligible": [
-     "shootAfterAdvance",
-     "shootAfterFallBack",
-     "chargeAfterAdvance",
-     "chargeAfterFallBack"
-    ]
-   }
-  ]
- },
  "Death to the Alien": {
   "effects": [
    {
@@ -3258,46 +2462,25 @@
    }
   ]
  },
- "Astartes Shield": {
-  "gear": true,
-  "effects": [
-   {
-    "scope": "model",
-    "defend": {
-     "inv": 4
-    }
-   }
-  ]
- },
  "Blackstar Cluster Launcher": {
-  "code": true,
-  "status": "auto",
-  "note": "End of Normal move: for each unit flown over, roll 6D6, each 5+ = 1 mortal wound (automatic)"
- },
- "Auspex Array": {
-  "gear": true,
-  "effects": [
-   {
-    "scope": "model",
-    "attack": "ranged",
-    "abilities": [
-     "ignores cover"
-    ]
-   }
-  ]
- },
- "Infernum Halo-launcher": {
-  "gear": true,
-  "status": "info",
-  "note": "Has the SMOKE keyword: can use Smokescreen"
- },
- "Kill Team": {
-  "status": "info",
-  "note": "Use the Toughness of the majority of the unit when rolling to wound · Gravis take 2 transport slots"
- },
- "Mission Tactics": {
-  "status": "info",
-  "note": "Deathwatch Army Rule: select a Mission Tactic at the start of the Command phase in the detachment rule panel (Black Spear Task Force)"
+  "act": {
+   "when": "endOfNormalMove",
+   "auto": true,
+   "ask": true,
+   "target": {
+    "side": "enemy",
+    "movedOver": true
+   },
+   "do": [
+    {
+     "on": "target",
+     "mortalRoll": {
+      "on": 5,
+      "n": 6
+     }
+    }
+   ]
+  }
  },
  "Spectrus Doctrines": {
   "act": {
@@ -3315,27 +2498,12 @@
    ]
   }
  },
- "Instigator Bolt Carbine": {
-  "gear": true,
-  "act": {
-   "when": "afterShootingButton",
-   "limit": "phase",
-   "label": "Make a Normal move after shooting (cannot charge)",
-   "do": [
-    {
-     "on": "self",
-     "move": "M",
-     "noCharge": true
-    }
-   ]
-  }
- },
  "Fortis Doctrines": {
   "effects": [
    {
     "if": [
      "targetBelowStarting",
-     "targetNotBelowHalf"
+     "!targetBelowHalf"
     ],
     "hit": 1
    },
@@ -3412,11 +2580,6 @@
  "Special Move Types": {
   "status": "auto",
   "note": "Shock / Assault disembark: done by the transport's ability",
-  "code": true
- },
- "Hunter": {
-  "status": "auto",
-  "note": "Hunter profile can only target units with the matching keyword",
   "code": true
  },
  "Codex Adept": {
@@ -3831,6 +2994,14 @@
      "cp": 1,
      "limit": "phase",
      "perArmy": true
+    },
+    "stratRepeat": {
+     "ids": [
+      "heroic-intervention"
+     ],
+     "limit": "phase",
+     "apart": true,
+     "perArmy": true
     }
    }
   ]
@@ -3859,7 +3030,7 @@
     "when": "afterShootingButton",
     "limit": "round",
     "if": [
-     "notEngaged"
+     "!engaged"
     ],
     "label": "Move D6\" after shooting",
     "do": [
@@ -3996,7 +3167,7 @@
      "ADEPTUS ASTARTES"
     ]
    },
-   "label": "Friendly units within 6\" are no longer Battle-shocked",
+   "label": "A Battle-shocked unit within 6\" recovers",
    "do": [
     {
      "unshock": true
@@ -4552,7 +3723,7 @@
   "act": {
    "when": "opponentFightEnd",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "botUse": "never",
    "label": "Go into Strategic Reserves",
@@ -4600,6 +3771,13 @@
      ],
      "cp": 1,
      "limit": "phase"
+    },
+    "stratRepeat": {
+     "ids": [
+      "smokescreen"
+     ],
+     "limit": "phase",
+     "apart": true
     }
    }
   ]
@@ -4615,7 +3793,14 @@
  "Sentinel Protocols (Once per phase, per unit)": {
   "effects": [
    {
-    "overwatchHitOn": 4
+    "overwatchHitOn": 4,
+    "stratRepeat": {
+     "ids": [
+      "fire-overwatch"
+     ],
+     "limit": "phase",
+     "apart": true
+    }
    }
   ]
  },
@@ -4659,6 +3844,13 @@
      ],
      "cp": 1,
      "limit": "phase"
+    },
+    "stratRepeat": {
+     "ids": [
+      "crushing-impact"
+     ],
+     "limit": "phase",
+     "apart": true
     }
    }
   ]
@@ -4794,52 +3986,25 @@
     }
    }
   ],
-  "act": [
-   {
-    "when": "anyPhase",
-    "limit": "battle",
-    "per": "army",
-    "label": "3+ invulnerable save until end of phase",
-    "botUse": "never",
-    "do": [
-     {
-      "on": "self",
-      "bearerOnly": true,
-      "buff": [
-       {
-        "defend": {
-         "inv": 3
-        }
+  "act": {
+   "when": "attacked",
+   "limit": "battle",
+   "per": "army",
+   "label": "3+ invulnerable save until end of phase",
+   "do": [
+    {
+     "on": "self",
+     "bearerOnly": true,
+     "buff": [
+      {
+       "defend": {
+        "inv": 3
        }
-      ]
-     }
-    ]
-   },
-   {
-    "when": "attacked",
-    "auto": true,
-    "botOnly": true,
-    "limit": "battle",
-    "per": "army",
-    "if": [
-     "dangerousAttack",
-     "!fightPhase"
-    ],
-    "do": [
-     {
-      "on": "self",
-      "bearerOnly": true,
-      "buff": [
-       {
-        "defend": {
-         "inv": 3
-        }
-       }
-      ]
-     }
-    ]
-   }
-  ]
+      }
+     ]
+    }
+   ]
+  }
  },
  "Master Strategist": {
   "act": [
@@ -5081,7 +4246,7 @@
    "limit": "round",
    "if": [
     "notMovedYet",
-    "unengaged"
+    "!engaged"
    ],
    "botUse": "never",
    "label": "Fealty to the Lion: remove this model and set it up again more than 9\" from enemies",
@@ -5106,7 +4271,6 @@
   "act": {
    "when": "anyPhase",
    "limit": "battle",
-   "botUse": "valuable",
    "label": "2+ invulnerable save until end of phase",
    "do": [
     {
@@ -5121,7 +4285,8 @@
      ],
      "until": "phase"
     }
-   ]
+   ],
+   "per": "army"
   }
  },
  "Standard of the Emperor Ascendant": {
@@ -5341,7 +4506,7 @@
    "when": "afterShootingButton",
    "limit": "phase",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Move 6\" after shooting (cannot charge)",
    "do": [
@@ -6317,6 +5482,15 @@
      "cp": 1,
      "limit": "round",
      "perArmy": true
+    },
+    "stratRepeat": {
+     "ids": [
+      "rapid-ingress",
+      "heroic-intervention"
+     ],
+     "limit": "round",
+     "apart": true,
+     "perArmy": true
     }
    }
   ]
@@ -6352,11 +5526,6 @@
   "status": "auto",
   "note": "W / invulnerable save adjusted per wargear chosen in the list",
   "code": true
- },
- "Blizzard shield": {
-  "code": true,
-  "status": "auto",
-  "note": "4+ invulnerable save through the wargear's own stat change"
  },
  "Grav-chutes": {
   "gear": true,
@@ -6457,7 +5626,12 @@
       "n": 6
      }
     }
-   ]
+   ],
+   "moves": [
+    "normal",
+    "advance"
+   ],
+   "ask": true
   }
  },
  "Aerial Assault": {
@@ -6481,60 +5655,6 @@
     }
    ]
   }
- },
- "Righteous Fury": {
-  "act": [
-   {
-    "when": "fightStartButton",
-    "limit": "phase",
-    "botUse": "valuable",
-    "label": "+1 S for the whole unit, then heal this model after fighting (D3, or 2D3 if it destroyed a model)",
-    "do": [
-     {
-      "on": "self",
-      "buff": [
-       {
-        "attack": "melee",
-        "strength": 1
-       }
-      ],
-      "until": "phase",
-      "mark": "righteousFury"
-     }
-    ]
-   },
-   {
-    "when": "afterFighting",
-    "auto": true,
-    "limit": "phase",
-    "if": [
-     "marked:righteousFury"
-    ],
-    "needModelsLost": true,
-    "do": [
-     {
-      "on": "self",
-      "bearerOnly": true,
-      "heal": "2D3"
-     }
-    ]
-   },
-   {
-    "when": "afterFighting",
-    "auto": true,
-    "limit": "phase",
-    "if": [
-     "marked:righteousFury"
-    ],
-    "do": [
-     {
-      "on": "self",
-      "bearerOnly": true,
-      "heal": "D3"
-     }
-    ]
-   }
-  ]
  },
  "Vengeful Spectres": {
   "act": [

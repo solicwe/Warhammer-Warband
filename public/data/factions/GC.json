@@ -7350,7 +7350,15 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Cadian-Command-Squad"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Cadian-Command-Squad",
+      "only": {
+        "OFFICER": [
+          "Cadian Commander"
+        ],
+        "CHARACTER": [
+          "Cadian Commander"
+        ]
+      }
     },
     {
       "id": "000003940",
@@ -7927,7 +7935,15 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Catachan-Command-Squad"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Catachan-Command-Squad",
+      "only": {
+        "OFFICER": [
+          "Catachan Commander"
+        ],
+        "CHARACTER": [
+          "Catachan Commander"
+        ]
+      }
     },
     {
       "id": "000003941",
@@ -8450,7 +8466,15 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Krieg-Command-Squad"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Krieg-Command-Squad",
+      "only": {
+        "OFFICER": [
+          "Lord Commissar"
+        ],
+        "CHARACTER": [
+          "Lord Commissar"
+        ]
+      }
     },
     {
       "id": "000003942",

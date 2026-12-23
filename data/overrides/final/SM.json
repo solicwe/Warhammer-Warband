@@ -1,14 +1,36 @@
 {
- "armyRules": [
-  {
-   "name": "The Deathwing",
-   "text": "If your Chapter is Dark Angels, the following ADEPTUS ASTARTES units gain the DEATHWING keyword:\n• TERMINATOR units\n• BLADEGUARD ANCIENT, BLADEGUARD VETERAN SQUAD, STERNGUARD VETERAN SQUAD, and VANGUARD VETERAN SQUAD WITH JUMP PACKS units\n• LAND RAIDER, LAND RAIDER CRUSADER, LAND RAIDER REDEEMER, REPULSOR, and REPULSOR EXECUTIONER units\n• DREADNOUGHT units"
-  },
-  {
-   "name": "The Ravenwing",
-   "text": "If your Chapter is Dark Angels, the following ADEPTUS ASTARTES units gain the RAVENWING keyword:\n• MOUNTED units\n• VEHICLE units with the FLY keyword"
-  }
- ],
+ "armyRules": {
+  "_replace": [
+   {
+    "name": "Combat Doctrines",
+    "text": "At the start of your Command phase, you can select one combat doctrine listed below. If you do, that combat doctrine is active for friendly ADEPTUS ASTARTES units with this ability until the start of your next Command phase.\n\nASSAULT DOCTRINE: When this unit is selected to make an advance move, that advance move does not prevent this unit from being eligible to declare a charge.\n\nDEVASTATOR DOCTRINE: This unit's ranged attacks have [ASSAULT].\n\nTACTICAL DOCTRINE: When this unit is selected to make a fall-back move, that fall-back move does not prevent this unit from being eligible to shoot and eligible to declare a charge.\n\nUnless otherwise stated:\n- You can only select each combat doctrine once per battle.\n- Only one combat doctrine can be active for each unit. If a rule makes a combat doctrine active for a unit, any combat doctrine previously active for that unit is no longer active for that unit.\n\nSPACE MARINE CHAPTERS: If an ADEPTUS ASTARTES unit has a second Faction keyword on its datasheet, that Faction keyword is the name of that unit's Chapter. You cannot include units from more than one Chapter in your army."
+   },
+   {
+    "name": "Transhuman Strategist",
+    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+   },
+   {
+    "name": "Librarius",
+    "text": "ADEPTUS ASTARTES PSYKER units with this ability have a psyker level of 1 or higher, specified in that unit's abilities. Each psychic ability has a psychic level of 1 or higher, specified in that ability's name.\n\nIn a battle round, a friendly ADEPTUS ASTARTES PSYKER unit can use a number of psychic abilities whose total psychic level does not exceed that PSYKER unit's psyker level.\n\nExample: In a battle round, a psyker level 3 PSYKER unit could use three psychic level 1 abilities, or one psychic level 1 ability and one psychic level 2 ability, or one psychic level 3 ability."
+   },
+   {
+    "name": "Hunter",
+    "text": "This profile may only be used against targets matching its Hunter keyword(s)."
+   },
+   {
+    "name": "Special Move Types",
+    "text": "SHOCK DISEMBARK MOVE. Set-up distance: 3\". Eligible if: As stated in the rule allowing this move type, if all of the following apply to your unit: embarked within a TRANSPORT model that is on the battlefield; did not embark within that TRANSPORT this phase. Effect: Your unit is set up as described in Set Up (Core Rules, 03.02). While moving: Set up each model in your unit wholly within the set-up distance of that TRANSPORT. After moving: Your unit is not eligible to declare a charge until the end of the turn.\n\nASSAULT DISEMBARK MOVE. Set-up distance: 3\". Eligible if: As stated in the rule allowing this move type, if all of the following apply to your unit: embarked within a TRANSPORT model that is on the battlefield; did not embark within that TRANSPORT this phase; that TRANSPORT has not made an advance/fall-back move this phase. Effect: Your unit is set up as described in Set Up (Core Rules, 03.02). While moving: Set up each model in your unit wholly within the set-up distance of that TRANSPORT."
+   },
+   {
+    "name": "The Ravenwing",
+    "text": "If your Chapter is Dark Angels, the following ADEPTUS ASTARTES units gain the RAVENWING keyword:\n• MOUNTED units\n• VEHICLE units with the FLY keyword"
+   },
+   {
+    "name": "The Deathwing",
+    "text": "If your Chapter is Dark Angels, the following ADEPTUS ASTARTES units gain the DEATHWING keyword:\n• TERMINATOR units (excluding DEATHWATCH TERMINATOR SQUAD)\n• BLADEGUARD ANCIENT, BLADEGUARD VETERAN SQUAD, STERNGUARD VETERAN SQUAD, and VANGUARD VETERAN SQUAD WITH JUMP PACKS units\n• LAND RAIDER, LAND RAIDER CRUSADER, LAND RAIDER REDEEMER, REPULSOR, and REPULSOR EXECUTIONER units\n• DREADNOUGHT units"
+   }
+  ]
+ },
  "datasheets": [
   {
    "name": "Cato Sicarius",
@@ -640,6 +662,24 @@
    ]
   },
   {
+   "name": "Lion El’jonson",
+   "weapons": [
+    {
+     "name": "Arma Luminis",
+     "profiles": [
+      {
+       "name": "bolt",
+       "range": 18
+      },
+      {
+       "name": "plasma",
+       "range": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
    "name": "Bjorn The Fell-handed",
    "weapons": [
     {
@@ -1090,24 +1130,6 @@
     {
      "name": "Watch Captain Artemis",
      "W": 4
-    }
-   ]
-  },
-  {
-   "name": "Lion El’jonson",
-   "weapons": [
-    {
-     "name": "Arma Luminis",
-     "profiles": [
-      {
-       "name": "bolt",
-       "range": 18
-      },
-      {
-       "name": "plasma",
-       "range": 18
-      }
-     ]
     }
    ]
   }

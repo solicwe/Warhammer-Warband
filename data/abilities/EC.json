@@ -232,7 +232,7 @@
     "hit": true
    },
    "botIf": [
-    "notEngaged"
+    "!engaged"
    ],
    "do": [
     {
@@ -495,7 +495,7 @@
    "range": 8,
    "limit": "phase",
    "if": [
-    "unengaged"
+    "!engaged"
    ],
    "do": [
     {
@@ -509,13 +509,13 @@
   "effects": [
    {
     "if": [
-     "belowStartingW"
+     "belowStarting"
     ],
     "hit": 1
    },
    {
     "if": [
-     "belowHalfW"
+     "belowHalf"
     ],
     "wound": 1
    }
@@ -541,7 +541,8 @@
       "dmg": "D3"
      }
     }
-   ]
+   ],
+   "ask": true
   }
  },
  "Scuttling Walker": {
@@ -557,7 +558,7 @@
    {
     "scope": "model",
     "if": [
-     "targetNotBelowHalf"
+     "!targetBelowHalf"
     ],
     "hit": 1
    }
@@ -740,7 +741,8 @@
      "ids": [
       "heroic-intervention"
      ],
-     "limit": "phase"
+     "limit": "phase",
+     "apart": true
     },
     "stratDiscount": {
      "ids": [
@@ -864,46 +866,24 @@
   ]
  },
  "Dark Blessings": {
-  "act": [
-   {
-    "when": "anyPhase",
-    "limit": "battle",
-    "botUse": "never",
-    "label": "3+ invulnerable save until the end of the phase",
-    "do": [
-     {
-      "on": "self",
-      "bearerOnly": true,
-      "buff": [
-       {
-        "defend": {
-         "inv": 3
-        }
+  "act": {
+   "when": "attacked",
+   "limit": "battle",
+   "label": "3+ invulnerable save until the end of the phase",
+   "do": [
+    {
+     "on": "self",
+     "bearerOnly": true,
+     "buff": [
+      {
+       "defend": {
+        "inv": 3
        }
-      ]
-     }
-    ]
-   },
-   {
-    "when": "attacked",
-    "auto": true,
-    "botOnly": true,
-    "limit": "battle",
-    "do": [
-     {
-      "on": "self",
-      "bearerOnly": true,
-      "buff": [
-       {
-        "defend": {
-         "inv": 3
-        }
-       }
-      ]
-     }
-    ]
-   }
-  ]
+      }
+     ]
+    }
+   ]
+  }
  },
  "Possessed Blade": {
   "effects": [

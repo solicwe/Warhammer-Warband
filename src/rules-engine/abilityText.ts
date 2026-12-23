@@ -215,7 +215,7 @@ function afterShot(t: string): AbilityRule | null {
     return { parsed: true, act: { when: 'afterShooting', auto: true, target: { side: 'enemy', hit: true, ...(units ? { units } : {}), ...(m[2] ? { hitWeapon: m[2] } : {}) }, do: fx } };
   }
   if ((m = /^in your shooting phase, after this (?:unit|model) has shot, (?:if it is not within engagement range of (?:one or more|any) enemy units, )?it can make a normal move(?: of up to (d6|d3|\d+)")?(?: as if it were your movement phase)?\. if it does, until the end of the turn, this (?:unit|model) is not eligible to declare a charge\.?$/.exec(t))) {
-    return { parsed: true, act: { when: 'afterShootingButton', limit: 'phase', if: ['notEngaged'], label: `Move ${m[1] ? `${m[1].toUpperCase()}"` : 'Normal move'} after shooting (no charge)`, do: [{ on: 'self', move: m[1] ? m[1].toUpperCase() : 'M', noCharge: true }] } };
+    return { parsed: true, act: { when: 'afterShootingButton', limit: 'phase', if: ['!engaged'], label: `Move ${m[1] ? `${m[1].toUpperCase()}"` : 'Normal move'} after shooting (no charge)`, do: [{ on: 'self', move: m[1] ? m[1].toUpperCase() : 'M', noCharge: true }] } };
   }
   return null;
 }
@@ -271,7 +271,7 @@ function wholeText(t: string): AbilityRule | null {
     return { parsed: true, act: { when: 'anyPhase', limit: 'battle', botUse: 'valuable', label: `${m[1]}+ invulnerable save until the end of the phase`, do: [{ on: 'self', bearerOnly: true, buff: [{ defend: { inv: Number(m[1]) } }], until: 'phase' }] } };
   }
   if ((m = /^in your shooting phase, after this unit has shot, if it is not within engagement range of (?:one or more|any) enemy units, it can make a normal move of up to (\d+)"\. if it does, until the end of the turn, this unit is not eligible to declare a charge\.?$/.exec(t))) {
-    return { parsed: true, act: { when: 'afterShootingButton', limit: 'phase', if: ['notEngaged'], label: `Move ${m[1]}" after shooting (no charge)`, do: [{ on: 'self', move: m[1], noCharge: true }] } };
+    return { parsed: true, act: { when: 'afterShootingButton', limit: 'phase', if: ['!engaged'], label: `Move ${m[1]}" after shooting (no charge)`, do: [{ on: 'self', move: m[1], noCharge: true }] } };
   }
   const shot = afterShot(t);
   if (shot) return shot;
@@ -307,7 +307,7 @@ function wholeText(t: string): AbilityRule | null {
     return { parsed: true, act: { when: 'endOfCharge', auto: true, target: { side: 'enemy', engaged: true, each: true }, do: [{ shock: m[1] ? -1 : 0 }] } };
   }
   if ((m = /^(?:in your opponent's movement phase, )?(?:each time|if|when) an enemy unit ends a (?:normal, advance or fall back |any kind of )?move within (\d+)" of this (?:unit|model), if this unit is (?:not within engagement range of (?:one or more|any) enemy units|unengaged), (?:this unit|it) can make a normal move of up to (d\d+(?:\+\d+)?|\d+)"?\.?$/.exec(t))) {
-    return { parsed: true, act: { when: 'enemyMovedNear', range: Number(m[1]), limit: 'phase', if: ['unengaged'], do: [{ on: 'self', move: m[2].toUpperCase() }] } };
+    return { parsed: true, act: { when: 'enemyMovedNear', range: Number(m[1]), limit: 'phase', if: ['!engaged'], do: [{ on: 'self', move: m[2].toUpperCase() }] } };
   }
   if (/^each time a model in this unit is destroyed, if that model has not fought this phase, do not remove it from play\. the destroyed model can fight after the attacking (?:model's )?unit has finished making its attacks, and is then removed from play\.?$/.test(t)) {
     return { parsed: true, effects: [{ fightOnDeath: 1 }] };
@@ -349,7 +349,7 @@ function wholeText(t: string): AbilityRule | null {
     return { parsed: true, effects: [{ stratDiscount: { ids: [m[1].replace(/\s+/g, '-')], cp: 9, limit: 'turn' } }] };
   }
   if (/^you can target this unit with the heroic intervention stratagem, regardless of any other uses of that stratagem this phase\./.test(t)) {
-    return { parsed: true, effects: [{ stratRepeat: { ids: ['heroic-intervention'], limit: 'phase' }, ...(/that use is -1 ?cp/.test(t) ? { stratDiscount: { ids: ['heroic-intervention'], cp: 1 } } : {}) }] };
+    return { parsed: true, effects: [{ stratRepeat: { ids: ['heroic-intervention'], limit: 'phase', apart: /that use does not prevent/.test(t) }, ...(/that use is -1 ?cp/.test(t) ? { stratDiscount: { ids: ['heroic-intervention'], cp: 1 } } : {}) }] };
   }
   return null;
 }

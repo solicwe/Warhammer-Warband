@@ -23,7 +23,7 @@ it('Glimmershift Portal: repositioned units survive round 3, over the 50% limit'
   const st = s.players[0].detachments.flatMap((d) => d.stratagems).find((x) => x.name === 'GLIMMERSHIFT PORTAL')!;
   // 310 pts of a 1000-pt army with 315 already in Reserves is over the declaration limit: it is still allowed in the battle
   p2.status = 'reserves'; p3.status = 'reserves';
-  expect(stratagemBlock(s, 0, st, lc, { react: true })).toBeNull();
+  expect(stratagemBlock(s, 0, st, lc)).toBeNull();
   applyDetachmentStratagem(s, 0, st, lc.id);
   expect(lc.status).toBe('reserves');
   expect(lc.repositioned).toBe(true);

@@ -7459,7 +7459,15 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/astra-militarum/Militarum-Tempestus-Command-Squad"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/astra-militarum/Militarum-Tempestus-Command-Squad",
+      "only": {
+        "OFFICER": [
+          "Tempestor Prime"
+        ],
+        "CHARACTER": [
+          "Tempestor Prime"
+        ]
+      }
     },
     {
       "id": "000000721",
@@ -9971,7 +9979,18 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/astra-militarum/Gaunt-s-Ghosts"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/astra-militarum/Gaunt-s-Ghosts",
+      "only": {
+        "EPIC HERO": [
+          "Ibram Gaunt"
+        ],
+        "OFFICER": [
+          "Ibram Gaunt"
+        ],
+        "CHARACTER": [
+          "Ibram Gaunt"
+        ]
+      }
     },
     {
       "id": "000002605",
@@ -11034,7 +11053,15 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/astra-militarum/Cadian-Command-Squad"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/astra-militarum/Cadian-Command-Squad",
+      "only": {
+        "CHARACTER": [
+          "Cadian Commander"
+        ],
+        "OFFICER": [
+          "Cadian Commander"
+        ]
+      }
     },
     {
       "id": "000002612",
@@ -16413,7 +16440,15 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/astra-militarum/Krieg-Command-Squad"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/astra-militarum/Krieg-Command-Squad",
+      "only": {
+        "OFFICER": [
+          "Lord Commissar"
+        ],
+        "CHARACTER": [
+          "Lord Commissar"
+        ]
+      }
     },
     {
       "id": "000003890",
@@ -17109,7 +17144,15 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/astra-militarum/Catachan-Command-Squad"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/astra-militarum/Catachan-Command-Squad",
+      "only": {
+        "OFFICER": [
+          "Catachan Commander"
+        ],
+        "CHARACTER": [
+          "Catachan Commander"
+        ]
+      }
     },
     {
       "id": "000003892",

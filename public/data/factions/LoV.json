@@ -1586,7 +1586,18 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Grimnyr"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Grimnyr",
+      "only": {
+        "CHARACTER": [
+          "Grimnyr"
+        ],
+        "PSYKER": [
+          "Grimnyr"
+        ],
+        "GRIMNYR": [
+          "Grimnyr"
+        ]
+      }
     },
     {
       "id": "000002597",
@@ -1845,7 +1856,15 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Brôkhyr-Iron-master"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Brôkhyr-Iron-master",
+      "only": {
+        "IRON-MASTER": [
+          "Brôkhyr Iron-master"
+        ],
+        "CHARACTER": [
+          "Brôkhyr Iron-master"
+        ]
+      }
     },
     {
       "id": "000002598",

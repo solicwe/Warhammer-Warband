@@ -28,6 +28,16 @@
     },
     "Ordo Xenos Alien Hunters": {
       "auto": "full",
+      "effects": [
+        {
+          "units": [
+            "DEATHWATCH KILL TEAM|AQUILA KILL TEAM|WATCH MASTER|WATCH CAPTAIN ARTEMIS|CORVUS BLACKSTAR"
+          ],
+          "addKeywords": [
+            "DEATHWATCH"
+          ]
+        }
+      ],
       "choice": {
         "name": "Mission Tactics",
         "when": "command",
@@ -89,17 +99,15 @@
             ]
           }
         ]
-      }
+      },
+      "manual": "The 11th edition datasheets no longer print the DEATHWATCH keyword this rule needs: the units that had it in the edition before have it here"
     },
     "Ordo Hereticus Purgation Force": {
       "auto": "full",
       "effects": [
         {
-          "units": [
-            "ADEPTUS ARBITES",
-            "INQUISITOR",
-            "INQUISITORIAL AGENTS",
-            "ORDO HERETICUS"
+          "if": [
+            "any:modelKw:ADEPTUS ARBITES||modelKw:INQUISITOR||modelKw:INQUISITORIAL AGENTS||modelKw:ORDO HERETICUS"
           ],
           "attack": "ranged",
           "abilities": [
@@ -107,13 +115,8 @@
           ]
         },
         {
-          "units": [
-            "ADEPTUS ARBITES",
-            "INQUISITOR",
-            "INQUISITORIAL AGENTS",
-            "ORDO HERETICUS"
-          ],
           "if": [
+            "any:modelKw:ADEPTUS ARBITES||modelKw:INQUISITOR||modelKw:INQUISITORIAL AGENTS||modelKw:ORDO HERETICUS",
             "targetKw:CHAOS",
             "targetModelsAtLeast:5"
           ],
@@ -127,20 +130,14 @@
       "auto": "full",
       "effects": [
         {
-          "units": [
-            "INQUISITOR",
-            "INQUISITORIAL AGENTS",
-            "ORDO MALLEUS"
+          "if": [
+            "any:modelKw:INQUISITOR||modelKw:INQUISITORIAL AGENTS||modelKw:ORDO MALLEUS"
           ],
           "reroll": "hits1"
         },
         {
-          "units": [
-            "INQUISITOR",
-            "INQUISITORIAL AGENTS",
-            "ORDO MALLEUS"
-          ],
           "if": [
+            "any:modelKw:INQUISITOR||modelKw:INQUISITORIAL AGENTS||modelKw:ORDO MALLEUS",
             "targetKw:DAEMON"
           ],
           "reroll": "wounds1"
@@ -872,7 +869,7 @@
                 "when": "afterShootingButton",
                 "limit": "phase",
                 "if": [
-                  "notEngaged"
+                  "!engaged"
                 ],
                 "label": "Move D6\" after shooting (cannot charge)",
                 "do": [
@@ -2334,7 +2331,7 @@
             "TERMINATOR"
           ],
           "if": [
-            "notEngaged"
+            "!engaged"
           ],
           "botUse": "never",
           "label": "On Gilded Wings: go into Strategic Reserves",
@@ -2356,7 +2353,7 @@
             "DREADNOUGHT"
           ],
           "if": [
-            "!belowStartingW"
+            "!belowStarting"
           ],
           "oc": 2
         },
@@ -2366,8 +2363,8 @@
             "DREADNOUGHT"
           ],
           "if": [
-            "belowStartingW",
-            "!belowHalfW"
+            "belowStarting",
+            "!belowHalf"
           ],
           "reroll": "hits1"
         },
@@ -2377,7 +2374,7 @@
             "DREADNOUGHT"
           ],
           "if": [
-            "belowHalfW"
+            "belowHalf"
           ],
           "reroll": [
             "hits1",
@@ -2647,12 +2644,11 @@
               },
               {
                 "when": "attacked",
-                "auto": true,
-                "botOnly": true,
                 "limit": "phase",
-                "if": [
+                "botIf": [
                   "dangerousAttack"
                 ],
+                "label": "Warpmeld Sacrifice: attacks that target it have -1 to wound this phase, D3 mortal wounds at the end of the phase",
                 "do": [
                   {
                     "on": "self",
@@ -2811,6 +2807,19 @@
     "Pactbound Zealots": {
       "auto": "full",
       "effects": [
+        {
+          "units": [
+            "HERETIC ASTARTES",
+            "!EPIC HERO",
+            "!KHORNE",
+            "!TZEENTCH",
+            "!NURGLE",
+            "!SLAANESH"
+          ],
+          "addKeywords": [
+            "CHAOS UNDIVIDED"
+          ]
+        },
         {
           "units": [
             "HERETIC ASTARTES",
@@ -3070,10 +3079,14 @@
                     ],
                     "until": "phase"
                   }
+                ],
+                "if": [
+                  "yetToMove",
+                  "!setUpThisTurn"
                 ]
               },
               {
-                "when": "chargeStart",
+                "when": "charge",
                 "limit": "phase",
                 "label": "Desperate Pact: Leadership test (failed: D3 mortal wounds), +2 to Charge rolls this phase",
                 "botUse": "healthy",
@@ -3103,6 +3116,10 @@
                     ],
                     "until": "phase"
                   }
+                ],
+                "if": [
+                  "canCharge",
+                  "!setUpThisTurn"
                 ]
               }
             ]
@@ -3482,7 +3499,7 @@
               "when": "opponentTurnEnd",
               "limit": "turn",
               "if": [
-                "notEngaged"
+                "!engaged"
               ],
               "label": "Warp Portals: into Strategic Reserves",
               "botUse": "never",
@@ -4661,7 +4678,7 @@
             "WALKER"
           ],
           "if": [
-            "belowStartingW"
+            "belowStarting"
           ],
           "do": [
             {
@@ -4929,6 +4946,15 @@
           "units": [
             "WAR DOG"
           ],
+          "addKeywords": [
+            "CHARACTER"
+          ],
+          "most": 3
+        },
+        {
+          "units": [
+            "WAR DOG"
+          ],
           "if": [
             "targetMarked:Marked Prey"
           ],
@@ -4937,7 +4963,7 @@
           ]
         }
       ],
-      "manual": "Start of your Command phase: the most dangerous enemy unit becomes the Marked Prey (the game always takes [SUSTAINED HITS 1], not [LETHAL HITS]); three WAR DOG units are CHARACTERS (Enhancements, Warlord) — knights.ts"
+      "manual": "Start of your Command phase: the most dangerous enemy unit becomes the Marked Prey (the game always takes [SUSTAINED HITS 1], not [LETHAL HITS]) — knights.ts. The three WAR DOG CHARACTERS are the Warlord, the bearers of Enhancements, then the most expensive"
     },
     "Helhunt Lance": {
       "auto": "full",
@@ -5128,14 +5154,41 @@
             "TITANIC|SQUADRON"
           ],
           "noBigGunsPenalty": true
+        },
+        {
+          "units": [
+            "ASTRA MILITARUM",
+            "TITANIC"
+          ],
+          "if": [
+            "any:warlord||enhanced"
+          ],
+          "addKeywords": [
+            "CHARACTER"
+          ]
         }
       ],
-      "manual": "TITANIC units taking the CHARACTER keyword is a list-building choice"
+      "manual": "A TITANIC unit is a CHARACTER when it is the Warlord or has an Enhancement"
     },
     "Armoured Infantry": {
       "auto": "full",
       "code": true,
-      "manual": "Officers can issue Orders to SQUADRON units, and On My Signal to ARMOURED SKIRMISHER units (orders.ts)"
+      "manual": "Officers can issue Orders to SQUADRON units, and On My Signal to ARMOURED SKIRMISHER units (orders.ts)",
+      "effects": [
+        {
+          "units": [
+            "ASTRA MILITARUM",
+            "SQUADRON",
+            "!ARTILLERY"
+          ],
+          "if": [
+            "maxWBelow:13"
+          ],
+          "addKeywords": [
+            "ARMOURED SKIRMISHER"
+          ]
+        }
+      ]
     },
     "Abhuman Auxiliaries": {
       "auto": "auto",
@@ -5199,7 +5252,7 @@
       "grants": [
         {
           "units": [
-            "SCOUT SENTINEL|SMOKE"
+            "SCOUT SENTINELS|kw:ASTRA MILITARUM INFANTRY SMOKE"
           ],
           "name": "Signal Flares",
           "rule": {
@@ -5230,7 +5283,7 @@
         },
         {
           "units": [
-            "SCOUT SENTINEL|SMOKE"
+            "SCOUT SENTINELS|kw:ASTRA MILITARUM INFANTRY SMOKE"
           ],
           "name": "Enemy Position Identified",
           "rule": {
@@ -5259,7 +5312,6 @@
           }
         }
       ],
-      "manual": "SMOKE units must be ASTRA MILITARUM INFANTRY (not checked)",
       "effects": [
         {
           "units": [
@@ -5505,63 +5557,6 @@
         ]
       }
     },
-    "Hyper-adaptations": {
-      "auto": "full",
-      "choice": {
-        "name": "Hyper-adaptations",
-        "when": "battle",
-        "uses": "eachOnce",
-        "pick": 1,
-        "options": [
-          {
-            "id": "swarm",
-            "name": "Swarm Instincts",
-            "text": "Each time a TYRANIDS model from your army makes an attack that targets an INFANTRY or SWARM unit, that attack has the [SUSTAINED HITS 1] ability.",
-            "effects": [
-              {
-                "if": [
-                  "targetKw:INFANTRY|SWARM"
-                ],
-                "abilities": [
-                  "sustained hits 1"
-                ]
-              }
-            ]
-          },
-          {
-            "id": "hyper",
-            "name": "Hyper-aggression",
-            "text": "Each time a TYRANIDS model from your army makes an attack that targets a MONSTER or VEHICLE unit, that attack has the [LETHAL HITS] ability.",
-            "effects": [
-              {
-                "if": [
-                  "targetKw:MONSTER|VEHICLE"
-                ],
-                "abilities": [
-                  "lethal hits"
-                ]
-              }
-            ]
-          },
-          {
-            "id": "predators",
-            "name": "Hive Predators",
-            "text": "Each time a TYRANIDS model from your army makes a melee attack that targets a CHARACTER unit, that attack has the [PRECISION] ability.",
-            "effects": [
-              {
-                "attack": "melee",
-                "if": [
-                  "targetKw:CHARACTER"
-                ],
-                "abilities": [
-                  "precision"
-                ]
-              }
-            ]
-          }
-        ]
-      }
-    },
     "Crusher Stampede": {
       "auto": "full",
       "effects": [
@@ -5571,7 +5566,7 @@
             "MONSTER"
           ],
           "if": [
-            "belowStartingStrength"
+            "belowStarting"
           ],
           "hit": 1
         },
@@ -5581,7 +5576,7 @@
             "MONSTER"
           ],
           "if": [
-            "belowHalfStrength"
+            "belowHalf"
           ],
           "wound": 1
         },
@@ -5591,33 +5586,10 @@
             "MONSTER"
           ],
           "if": [
-            "!belowStartingStrength",
+            "!belowStarting",
             "notBattleShocked"
           ],
           "oc": 2
-        }
-      ]
-    },
-    "Enraged Behemoths": {
-      "auto": "full",
-      "effects": [
-        {
-          "units": [
-            "MONSTER"
-          ],
-          "if": [
-            "belowStartingStrength"
-          ],
-          "hit": 1
-        },
-        {
-          "units": [
-            "MONSTER"
-          ],
-          "if": [
-            "belowHalfStrength"
-          ],
-          "wound": 1
         }
       ]
     },
@@ -5642,75 +5614,7 @@
         }
       ]
     },
-    "Questing Tendrils": {
-      "auto": "full",
-      "effects": [
-        {
-          "canChargeAfterFallBack": true
-        },
-        {
-          "units": [
-            "VANGUARD INVADER"
-          ],
-          "canChargeAfterAdvance": true
-        }
-      ]
-    },
     "Synaptic Nexus": {
-      "auto": "full",
-      "choice": {
-        "name": "Synaptic Imperatives",
-        "when": "round",
-        "uses": "eachOnce",
-        "pick": 1,
-        "options": [
-          {
-            "id": "aug",
-            "name": "Synaptic Augmentation",
-            "text": "While a friendly TYRANIDS unit is within Synapse Range of your army, models in that unit have a 5+ invulnerable save.",
-            "effects": [
-              {
-                "if": [
-                  "inSynapse"
-                ],
-                "defend": {
-                  "inv": 5
-                }
-              }
-            ]
-          },
-          {
-            "id": "surging",
-            "name": "Surging Vitality",
-            "text": "While a friendly TYRANIDS unit is within Synapse Range of your army, add 1 to Advance and Charge rolls made for that unit.",
-            "effects": [
-              {
-                "if": [
-                  "inSynapse"
-                ],
-                "advanceBonus": 1,
-                "chargeBonus": 1
-              }
-            ]
-          },
-          {
-            "id": "slaughter",
-            "name": "Goaded to Slaughter",
-            "text": "While a friendly TYRANIDS unit is within Synapse Range of your army, each time a model in that unit makes a melee attack, add 1 to the Hit roll.",
-            "effects": [
-              {
-                "attack": "melee",
-                "if": [
-                  "inSynapse"
-                ],
-                "hit": 1
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "Synaptic Imperatives": {
       "auto": "full",
       "choice": {
         "name": "Synaptic Imperatives",
@@ -5786,31 +5690,6 @@
         }
       ]
     },
-    "Leader-beasts": {
-      "auto": "full",
-      "effects": [
-        {
-          "units": [
-            "TYRANID WARRIORS WITH RANGED BIO-WEAPONS",
-            "TYRANID WARRIORS WITH MELEE BIO-WEAPONS"
-          ],
-          "addKeywords": [
-            "BATTLELINE",
-            "TYRANID WARRIORS"
-          ]
-        },
-        {
-          "units": [
-            "TYRANID WARRIORS",
-            "TYRANID PRIME WITH LASH WHIP",
-            "WINGED TYRANID PRIME"
-          ],
-          "defend": {
-            "inv": 5
-          }
-        }
-      ]
-    },
     "Subterranean Assault": {
       "auto": "full",
       "effects": [
@@ -5827,56 +5706,34 @@
           "addKeywords": [
             "BURROWER"
           ]
+        },
+        {
+          "units": [
+            "TRYGON"
+          ],
+          "if": [
+            "any:warlord||enhanced"
+          ],
+          "addKeywords": [
+            "CHARACTER"
+          ],
+          "most": 2
         }
       ],
       "manual": "Tunnel Markers: placed where a BURROWER arrives from Reserves, removed by enemy models ending a move within 3\"; Deep Strike within 9\" of one is allowed more than 6\" from enemies (other Reserves arrivals near a marker are not offered)"
-    },
-    "Surprise Assault": {
-      "auto": "full",
-      "effects": [
-        {
-          "reroll": "hits1"
-        }
-      ]
     },
     "Ambush Predators": {
       "auto": "full",
       "effects": [
         {
           "units": [
-            "DEATHLEAPER",
-            "LICTOR",
-            "NEUROLICTOR"
+            "DEATHLEAPER|LICTOR|NEUROLICTOR"
           ],
           "deepStrike": true
         },
         {
           "units": [
-            "LICTOR",
-            "NEUROLICTOR"
-          ],
-          "if": [
-            "targetKw:CHARACTER"
-          ],
-          "reroll": "hits1"
-        }
-      ]
-    },
-    "Mindhunger": {
-      "auto": "full",
-      "effects": [
-        {
-          "units": [
-            "DEATHLEAPER",
-            "LICTOR",
-            "NEUROLICTOR"
-          ],
-          "deepStrike": true
-        },
-        {
-          "units": [
-            "LICTOR",
-            "NEUROLICTOR"
+            "LICTOR|NEUROLICTOR"
           ],
           "if": [
             "targetKw:CHARACTER"
@@ -5913,9 +5770,6 @@
         }
       ]
     },
-    "Higher Imperatives": {
-      "auto": "full"
-    },
     "Unending Swarm": {
       "auto": "full",
       "acts": [
@@ -5938,9 +5792,6 @@
           ]
         }
       ]
-    },
-    "Insurmountable Odds": {
-      "auto": "full"
     },
     "Assimilation Swarm": {
       "auto": "full",
@@ -6076,9 +5927,6 @@
       ],
       "manual": "A unit can be regenerated more than once per phase by different HARVESTER units"
     },
-    "Feed the Swarm": {
-      "auto": "full"
-    },
     "Hallowed Martyrs": {
       "auto": "full",
       "effects": [
@@ -6087,7 +5935,7 @@
             "ADEPTA SORORITAS"
           ],
           "if": [
-            "belowStartingStrength"
+            "belowStarting"
           ],
           "hit": 1
         },
@@ -6096,30 +5944,7 @@
             "ADEPTA SORORITAS"
           ],
           "if": [
-            "belowHalfStrength"
-          ],
-          "wound": 1
-        }
-      ]
-    },
-    "The Blood of Martyrs": {
-      "auto": "full",
-      "effects": [
-        {
-          "units": [
-            "ADEPTA SORORITAS"
-          ],
-          "if": [
-            "belowStartingStrength"
-          ],
-          "hit": 1
-        },
-        {
-          "units": [
-            "ADEPTA SORORITAS"
-          ],
-          "if": [
-            "belowHalfStrength"
+            "belowHalf"
           ],
           "wound": 1
         }
@@ -6149,42 +5974,7 @@
         }
       ]
     },
-    "Fervent Purgation": {
-      "auto": "full",
-      "effects": [
-        {
-          "units": [
-            "ADEPTA SORORITAS"
-          ],
-          "attack": "ranged",
-          "abilities": [
-            "assault"
-          ]
-        },
-        {
-          "units": [
-            "ADEPTA SORORITAS"
-          ],
-          "attack": "ranged",
-          "if": [
-            "within6"
-          ],
-          "strength": 1
-        }
-      ]
-    },
     "Sacred Champions": {
-      "auto": "full",
-      "effects": [
-        {
-          "units": [
-            "CELESTIAN"
-          ],
-          "skill": 1
-        }
-      ]
-    },
-    "Holy Quest": {
       "auto": "full",
       "effects": [
         {
@@ -6250,9 +6040,6 @@
         ]
       }
     },
-    "Desperate for Redemption": {
-      "auto": "full"
-    },
     "Army of Faith": {
       "auto": "full",
       "code": true,
@@ -6317,9 +6104,6 @@
         }
       ],
       "manual": "The three Righteous units are picked for you (closest to the enemy)"
-    },
-    "Righteous Purpose": {
-      "auto": "full"
     },
     "Sanctified Orators": {
       "auto": "full",
@@ -6452,9 +6236,6 @@
           ]
         }
       ]
-    },
-    "Mont'ka": {
-      "auto": "full"
     },
     "Retaliation Cadre": {
       "auto": "full",
@@ -6732,27 +6513,6 @@
       ],
       "needKw": "ASURYANI"
     },
-    "Battle Host": {
-      "auto": "full",
-      "freeDie": [
-        {
-          "kind": "reroll",
-          "stage": "hit",
-          "limit": "phase",
-          "units": [
-            "AELDARI"
-          ]
-        },
-        {
-          "kind": "reroll",
-          "stage": "wound",
-          "limit": "phase",
-          "units": [
-            "AELDARI"
-          ]
-        }
-      ]
-    },
     "Warhost": {
       "auto": "full",
       "code": true,
@@ -6936,7 +6696,7 @@
           "limit": "turn",
           "uses": "battleSize",
           "if": [
-            "notEngaged"
+            "!engaged"
           ],
           "label": "Ride the Wind: into Strategic Reserves",
           "botUse": "never",
@@ -7003,16 +6763,6 @@
       "code": true,
       "manual": "Daemonic Manifestation and Daemonic Terror on Battle-shock tests (daemons.ts)"
     },
-    "Daemonic Manifestation": {
-      "auto": "full",
-      "armyRule": true,
-      "desc": "Friendly Legiones Daemonica within Shadow of Chaos get +1 to Battle-shock and heal D3 wounds (or return D3 Battleline models) on success."
-    },
-    "Daemonic Terror": {
-      "auto": "full",
-      "armyRule": true,
-      "desc": "Enemy units within Shadow of Chaos or within 6\" of Greater Daemons have -1 to Battle-shock and suffer D3 mortal wounds on failure."
-    },
     "Daemonic Pact": {
       "auto": "full",
       "armyRule": true,
@@ -7039,7 +6789,7 @@
       ],
       "acts": [
         {
-          "when": "endOfCharge",
+          "when": "charge",
           "units": [
             "LEGIONES DAEMONICA",
             "SLAANESH"
@@ -7112,6 +6862,14 @@
       "effects": [
         {
           "units": [
+            "BE’LAKOR"
+          ],
+          "addKeywords": [
+            "UNDIVIDED"
+          ]
+        },
+        {
+          "units": [
             "KHORNE"
           ],
           "eligible": [
@@ -7157,7 +6915,7 @@
           "deepStrike": true
         }
       ],
-      "manual": "UNDIVIDED units make Dark Pacts (Be'lakor's automatic pass is not applied); the HERETIC ASTARTES list is not checked when building"
+      "manual": "UNDIVIDED units make Dark Pacts (darkPacts.ts); the HERETIC ASTARTES list is not checked when building"
     },
     "Cavalcade of Chaos": {
       "auto": "full",
@@ -7243,10 +7001,6 @@
           ]
         }
       ]
-    },
-    "A Perfect Ambush": {
-      "auto": "full",
-      "desc": "Units arriving from Reserves get [SUSTAINED HITS 1] on ranged attacks and [CRITICAL HITS 5+] in melee."
     },
     "Xenocreed Congregation": {
       "auto": "full",
@@ -7424,6 +7178,14 @@
       "effects": [
         {
           "units": [
+            "KELERMORPH|LOCUS|REDUCTUS SABOTEUR|SANCTUS"
+          ],
+          "addKeywords": [
+            "KILLER"
+          ]
+        },
+        {
+          "units": [
             "GENESTEALER CULTS"
           ],
           "if": [
@@ -7481,7 +7243,7 @@
             "PURESTRAIN GENESTEALERS"
           ],
           "if": [
-            "notEngaged"
+            "!engaged"
           ],
           "botUse": "never",
           "label": "Enemy Within: go into Strategic Reserves",
@@ -7643,7 +7405,7 @@
             "NECRONS"
           ],
           "if": [
-            "notEngaged"
+            "!engaged"
           ],
           "limit": "turn",
           "per": "army",
@@ -8123,19 +7885,6 @@
         }
       ]
     },
-    "Teleport Assault": {
-      "auto": "full",
-      "armyRule": true,
-      "desc": "At the end of your opponent’s turn, select up to N Grey Knights units (Incursion: 2, Strike Force: 3, Onslaught: 4) and place them into Strategic Reserves. In your next Movement phase, they can arrive via Deep Strike."
-    },
-    "Teleport Strike Force": {
-      "auto": "full",
-      "desc": "Teleport Shunt: Each time a Grey Knights unit with Teleport Assault Advances, until the end of the phase it can Fly and is eligible to shoot and charge."
-    },
-    "Teleport Shunt": {
-      "auto": "full",
-      "desc": "Advance moves grant Fly and do not prevent shooting or charging."
-    },
     "Warpbane Task Force": {
       "auto": "full",
       "effects": [
@@ -8159,10 +7908,6 @@
         }
       ]
     },
-    "Hallowed Ground": {
-      "auto": "full",
-      "desc": "+1 to Hit rolls and improved invulnerable save while on controlled objectives or in own territory."
-    },
     "Brotherhood Strike": {
       "auto": "full",
       "effects": [
@@ -8178,20 +7923,6 @@
       ],
       "manual": "Also after an ingress move (the card: the Deep Strike ability only)"
     },
-    "Fury of Titan": {
-      "auto": "full",
-      "desc": "Brotherhood Terminator and Paladin models re-roll Hit rolls of 1.",
-      "effects": [
-        {
-          "units": [
-            "kw:TERMINATOR"
-          ],
-          "attack": {
-            "rerollHits1": true
-          }
-        }
-      ]
-    },
     "Hallowed Conclave": {
       "auto": "full",
       "effects": [
@@ -8206,10 +7937,6 @@
           ]
         }
       ]
-    },
-    "Duty Before All": {
-      "auto": "full",
-      "desc": "Character models gain +1 Melee Attack and +1 OC."
     },
     "Banishers": {
       "auto": "full",
@@ -8270,10 +7997,6 @@
         }
       ]
     },
-    "Channelled Force": {
-      "auto": "full",
-      "desc": "Melee weapons have [LETHAL HITS]; +1 Damage against Daemon and Psyker targets."
-    },
     "Sanctic Spearhead": {
       "auto": "full",
       "effects": [
@@ -8299,21 +8022,17 @@
         }
       ]
     },
-    "Mailed Fist": {
-      "auto": "full",
-      "desc": "+1 Damage to Nemesis Dreadknight melee attacks on the turn they charged."
-    },
     "Augurium Task Force": {
       "auto": "full",
       "acts": [
         {
-          "when": "movementStart",
+          "when": "movement",
           "units": [
             "GREY KNIGHTS"
           ],
           "if": [
             "roundAtLeast:2",
-            "notEngaged",
+            "!engaged",
             "hasAbility:Gate of Infinity"
           ],
           "limit": "turn",
@@ -8331,10 +8050,6 @@
       ],
       "manual": "Offered even when Gate of Infinity took the most units it could (the card: only when it did not)"
     },
-    "Prescient Redeployment": {
-      "auto": "full",
-      "desc": "Redeploy up to 3 units after first turn is determined."
-    },
     "Argent Assault": {
       "auto": "full",
       "effects": [
@@ -8350,18 +8065,10 @@
         }
       ]
     },
-    "Dauntless Champions": {
-      "auto": "full",
-      "desc": "Paladin Squad models get +1 to Wound when Strength < target Toughness."
-    },
     "Fires of Purgation": {
       "auto": "full",
       "code": true,
       "manual": "Righteous Persecution also forces a Battle-shock test at -1 (abilities/GK.json)"
-    },
-    "Searing Soulflame": {
-      "auto": "full",
-      "desc": "Pinned units test Battle-shock at -1."
     },
     "Immaterial Interdiction": {
       "auto": "full",
@@ -8391,10 +8098,6 @@
           ]
         }
       ]
-    },
-    "Echojump": {
-      "auto": "full",
-      "desc": "Interceptor Squads can make a D6\" surge move after shooting."
     },
     "Agile Manoeuvres": {
       "auto": "full",
@@ -9275,6 +8978,16 @@
             }
           ]
         }
+      ],
+      "effects": [
+        {
+          "units": [
+            "PTERAXII|INFILTRATORS|RANGERS|SERBERYS RAIDERS|SERBERYS SULPHURHOUNDS"
+          ],
+          "addKeywords": [
+            "RECON AUGURY"
+          ]
+        }
       ]
     },
     "Lords of the Forge": {
@@ -9625,7 +9338,7 @@
             "GREY KNIGHTS"
           ],
           "if": [
-            "notEngaged",
+            "!engaged",
             "hasAbility:Gate of Infinity",
             "!kw:AIRCRAFT"
           ],
@@ -9758,34 +9471,6 @@
       "armyRule": true,
       "info": true,
       "manual": "Army building: Scintillating Legions only as allies"
-    },
-    "Fire Zone Purge": {
-      "auto": "full",
-      "effects": [
-        {
-          "units": [
-            "TEMPESTUS SCIONS"
-          ],
-          "if": [
-            "warlordTempestusOfficer"
-          ],
-          "addKeywords": [
-            "BATTLELINE"
-          ],
-          "oc": 1
-        },
-        {
-          "units": [
-            "MILITARUM TEMPESTUS"
-          ],
-          "attack": "ranged",
-          "if": [
-            "warlordTempestusOfficer",
-            "setUpThisTurn"
-          ],
-          "hit": 1
-        }
-      ]
     }
   }
 }

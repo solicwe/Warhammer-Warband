@@ -1148,8 +1148,10 @@ function makeModels(sheet: DatasheetData, e: Pick<ArmyUnitEntry, 'models' | 'war
     const gear = p.items.filter((n) => !weaponNamed(sheet, n));
     const profile = gearProfile(sheet, gear, sheet.models[p.profile]);
     const isAttendant = sheet.models.length > 1 && profile.W < maxW && attendantRe.test(p.name || profile.name);
-    const modelIsChar = isCharUnit && !isAttendant;
-    const keywords = [...sheet.keywords, ...(sheet.factionKeywords || [])].filter((k) => modelIsChar || k !== 'CHARACTER');
+    // "Psyker: Aspiring Sorcerer only"
+    const has = (k: string) => !sheet.only?.[k] || sheet.only[k].some((n) => wkey(p.name).includes(wkey(n)) || wkey(n).includes(wkey(p.name)));
+    const modelIsChar = isCharUnit && (sheet.only?.CHARACTER ? has('CHARACTER') : !isAttendant);
+    const keywords = [...sheet.keywords, ...(sheet.factionKeywords || [])].filter((k) => (k === 'CHARACTER' ? modelIsChar : has(k)));
     return {
       id: `${unitId}-m${i}`,
       name: p.name,
@@ -1273,7 +1275,7 @@ export function buildUnits(list: ArmyList, faction: FactionData, owner: PlayerId
     for (const m of models) {
       const sh = sheets.find((s) => s.name === m.source);
       if (sh) {
-        const extra = effectiveKeywords(sh, list, faction).filter((k) => !m.keywords.includes(k));
+        const extra = effectiveKeywords(sh, list, faction).filter((k) => !m.keywords.includes(k) && !sh.keywords.includes(k));
         if (extra.length) m.keywords = [...new Set([...m.keywords, ...extra])];
       }
     }
@@ -1298,19 +1300,8 @@ export function buildUnits(list: ArmyList, faction: FactionData, owner: PlayerId
         ...(sheet.abilities.some((a) => a.name.startsWith('HORRORS ARE PINK')) ? (faction.datasheets.find((d) => d.name === 'Blue Horrors')?.abilities ?? [])
           .filter((a) => BLUE_ONLY.includes(a.name)).map((a) => ({ ...a, sheet: sheet.name, faction: sheet.ally ?? faction.id })) : []),
         // an Enhancement works like an ability of the character carrying it (rules in data/abilities)
-        ...[e, ...joiners].flatMap((x) => {
-          const list = (x.enhancements && x.enhancements.length > 0)
-            ? x.enhancements
-            : (x.enhancement ? [{ name: x.enhancement, pts: x.enhancementPts ?? 0 }] : []);
-          return list.map((item) => {
-            const enh = faction.detachments.flatMap((d) => d.enhancements).find((n) => n.name === item.name);
-            return { name: item.name, type: 'Enhancement' as const, text: enh?.text ?? '', sheet: x.datasheet, faction: faction.id, model: sheets.length > 1 ? x.datasheet : undefined };
-          });
-        }),
-        ...[e, ...joiners].flatMap((x) => {
-          const enh = extremisEnhancement(x, list, faction);
-          return enh ? [{ name: enh.name, type: 'Enhancement' as const, text: enh.text, sheet: x.datasheet, faction: faction.id, model: sheets.length > 1 ? x.datasheet : undefined }] : [];
-        }),
+        ...[e, ...joiners].flatMap((x) => enhancementsOf(x, list, faction).map(({ name, text, det }) => (
+          { name, type: 'Enhancement' as const, text, det, sheet: x.datasheet, faction: faction.id, model: sheets.length > 1 ? x.datasheet : undefined }))),
       ],
       core,
       // what the list says it costs: unit, enhancement, costed wargear and any duplicate tax
@@ -1325,38 +1316,16 @@ export function buildUnits(list: ArmyList, faction: FactionData, owner: PlayerId
       battleShocked: false,
       isWarlordUnit: !!(e.warlord || joiners.some((j) => j.warlord)),
       warlordSource: [e, ...joiners].find((j) => j.warlord)?.datasheet,
-      enhancements: [
-        ...[e, ...joiners].flatMap((x) => {
-          const activeDets = (faction.detachments || []).filter((d) => (list.detachments || []).includes(d.name));
-          const listEnh = (x.enhancements && x.enhancements.length > 0)
-            ? x.enhancements
-            : (x.enhancement ? [{ name: x.enhancement, pts: x.enhancementPts ?? 0 }] : []);
-          return listEnh.flatMap((item) => {
-            const enh = activeDets.flatMap((d) => d.enhancements || []).find((n) => n.name === item.name)
-              ?? (faction.detachments || []).flatMap((d) => d.enhancements || []).find((n) => n.name === item.name);
-            return enh ? [{ name: item.name, text: enh.text ?? '', model: x.datasheet }] : [];
-          });
-        }),
-        ...[e, ...joiners].flatMap((x) => {
-          const enh = extremisEnhancement(x, list, faction);
-          return enh ? [{ name: enh.name, text: enh.text, model: x.datasheet }] : [];
-        }),
-      ],
+      enhancements: [e, ...joiners].flatMap((x) => enhancementsOf(x, list, faction).map(({ name, text }) => ({ name, text, model: x.datasheet }))),
       move: null, advanceRoll: null, maxMoved: 0, setUpTurn: -10, shotTurn: -10,
       selectedToShoot: false, declaredCharge: false, chargeRoll: null, chargedTurn: -10, chargeTargets: [],
       fought: false, foughtFirstUntilTurn: -10, stratagemPhase: null, oneShotUsed: [], buffs: [],
     });
     // Enhancements that change the model itself: "+2 W", "the following weapon: Name: Melee | A 6 | WS 2+ | S 7 | AP -3 | D 3"
     for (const x of [e, ...joiners]) {
-      const activeDets = faction.detachments.filter((d) => list.detachments.includes(d.name));
-      const listEnh = (x.enhancements && x.enhancements.length > 0)
-        ? x.enhancements
-        : (x.enhancement ? [{ name: x.enhancement, pts: x.enhancementPts ?? 0 }] : []);
-      for (const item of listEnh) {
-        const enh = activeDets.flatMap((d) => d.enhancements).find((n) => n.name === item.name)
-          ?? faction.detachments.flatMap((d) => d.enhancements).find((n) => n.name === item.name);
+      for (const enh of enhancementsOf(x, list, faction)) {
         const m = units[units.length - 1].models.find((md) => md.source === x.datasheet && md.isCharacter) ?? units[units.length - 1].models.find((md) => md.source === x.datasheet);
-        if (!enh || !m) continue;
+        if (!m) continue;
         const w = /This model has \+(\d+) W\b/i.exec(enh.text);
         if (w) { m.profile = { ...m.profile, W: m.profile.W + +w[1] }; m.wounds = m.profile.W; }
         // "… and a Wounds characteristic of 5" (Flowing Flesh)
@@ -1433,6 +1402,14 @@ const EXTREMIS_ABILITIES: Record<string, string> = {
   'Eversor Assassin': 'Intraneural Biotech',
   'Vindicare Assassin': 'Micromelta Rounds',
 };
+
+/** The Enhancements of a list entry as the list's own Detachment prints them (two Detachments may use one name: Grand Strategist). */
+function enhancementsOf(x: ArmyUnitEntry, list: ArmyList, faction: FactionData): { name: string; text: string; det?: string }[] {
+  const all = faction.detachments.flatMap((d) => d.enhancements.map((e) => ({ name: e.name, text: e.text ?? '', det: d.name })));
+  all.sort((a, b) => Number(list.detachments.includes(b.det)) - Number(list.detachments.includes(a.det)));
+  const names = x.enhancements?.length ? x.enhancements.map((e) => e.name) : [x.enhancement, extremisEnhancement(x, list, faction)?.name];
+  return names.flatMap((n) => (n ? [all.find((e) => e.name === n) ?? { name: n, text: '' }] : []));
+}
 
 export function extremisEnhancement(u: ArmyUnitEntry, list: ArmyList, faction: FactionData) {
   if (u.enhancement) return undefined;

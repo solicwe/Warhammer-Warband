@@ -12,10 +12,11 @@ import type { GameState, PlayerId, UnitState } from '../engine/types';
 
 export type PactPick = 'lethal hits' | 'sustained hits 1';
 
-/** The unit can make a Dark Pact now: it has the ability, its army has the rule, and it has not made one this phase. */
+/** The unit can make a Dark Pact now: it has the ability, its army has the rule (Shadow Legion gives both to UNDIVIDED units), and it
+ *  has not made one this phase. */
 export function canMakePact(s: GameState, u: UnitState): boolean {
-  if (!u.abilities.some((a) => a.name === 'Dark Pacts')) return false;
-  if (!s.players[u.owner].armyRules.some((r) => r.name === 'Dark Pacts')) return false;
+  const legion = hasKw(u, 'UNDIVIDED') && activeRules(s, u.owner).includes('Shadow Legion');
+  if (!legion && !(u.abilities.some((a) => a.name === 'Dark Pacts') && s.players[u.owner].armyRules.some((r) => r.name === 'Dark Pacts'))) return false;
   if (activeRules(s, u.owner).includes('Renegade Warband')) return false; // Slaves to None: no Dark Pacts
   return (u.used ?? {}).darkPact !== phaseKey(s);
 }
@@ -28,6 +29,7 @@ export function makeDarkPact(s: GameState, u: UnitState, pick: PactPick): { pass
   // Debt to the Soul Forge: a DAEMON VEHICLE invokes its contract (always, here): the test is 1 harder, its attacks get better
   const contract = activeRules(s, u.owner).includes('Soulforged Warpack') && hasKw(u, 'DAEMON') && hasKw(u, 'VEHICLE');
   const ld = bestLd(u, s) + (contract ? 1 : 0);
+  if (hasKw(u, 'BE’LAKOR')) return finishDarkPact(s, u, pick, []); // passes without rolling
   let r = rollN(s, 2);
   if (r[0] + r[1] < ld && rollMods(s, u).rerollPactLd) {
     log(s, `${u.name}: Dark Pact Leadership test [${r.join('+')}] re-rolled`, 'roll', u.owner);
@@ -45,12 +47,12 @@ function finishDarkPact(s: GameState, u: UnitState, pick: PactPick, r: number[])
   const contract = activeRules(s, u.owner).includes('Soulforged Warpack') && hasKw(u, 'DAEMON') && hasKw(u, 'VEHICLE');
   const addendum = contract && boardUnits(s, u.owner).some((f) => f.enhancements.some((e) => e.name === 'Tempting Addendum') && unitDistance(u, f) <= 3);
   const ld = bestLd(u, s) + (contract ? 1 : 0);
-  const total = r[0] + r[1];
-  const passed = total >= ld;
+  const total = r.length ? r[0] + r[1] : 0;
+  const passed = !r.length || total >= ld;
   const both = rollMods(s, u).pactBoth;
   const gained = both ? 'Lethal Hits and Sustained Hits 1' : pick === 'lethal hits' ? 'Lethal Hits' : 'Sustained Hits 1';
-  pushFx(s, { kind: 'roll', owner: u.owner, title: `Dark Pact, ${u.name}`, dice: r, result: `${total} vs ${ld}+ → ${passed ? 'passed' : 'failed: D3 mortal wounds'}, ${gained}`, good: passed });
-  log(s, `${u.name} makes a Dark Pact (${gained}): Leadership [${r.join('+')}] = ${total} vs ${ld}+ → ${passed ? 'passed' : 'failed'}`, 'roll', u.owner);
+  if (r.length) pushFx(s, { kind: 'roll', owner: u.owner, title: `Dark Pact, ${u.name}`, dice: r, result: `${total} vs ${ld}+ → ${passed ? 'passed' : 'failed: D3 mortal wounds'}, ${gained}`, good: passed });
+  log(s, `${u.name} makes a Dark Pact (${gained}): ${r.length ? `Leadership [${r.join('+')}] = ${total} vs ${ld}+ → ` : 'Leadership test '}${passed ? 'passed' : 'failed'}`, 'roll', u.owner);
   if (!passed) applyMortalWounds(s, u, rollExpr(s, 'D3').total + (addendum ? 1 : 0), 'Dark Pact');
   if (!alive(u).length) return { passed, total };
   addTimed(s, u, { e: { abilities: both ? ['lethal hits', 'sustained hits 1'] : [pick] }, label: 'Dark Pact', until: 'phase', by: u.owner, mark: 'darkPact' });

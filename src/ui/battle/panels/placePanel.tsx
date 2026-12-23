@@ -1,5 +1,5 @@
 import { canEmbarkIn, embarkUnit, transportSpaceUsed } from '../../../engine/game';
-import { alive, unitById } from '../../../engine/state';
+import { alive, stratCost, unitById } from '../../../engine/state';
 import { unitFlags } from '../../../rules-engine/effects';
 import type { Dock } from '../dock';
 import type { Battle } from '../useBattle';
@@ -39,6 +39,6 @@ export function placePanel(g: Battle): Dock {
       </>
     ),
     back: setup && !draft ? undefined : cancel,
-    main: { label: 'Confirm', note: mode.rapid === true ? 'Rapid Ingress, 1 CP' : undefined, disabled: !draft, onClick: confirmPlace, coach: 'done' },
+    main: { label: 'Confirm', note: mode.rapid === true ? `Rapid Ingress, ${stratCost(s, 'rapid-ingress', u)} CP` : undefined, disabled: !draft, onClick: confirmPlace, coach: 'done' },
   };
 }

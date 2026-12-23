@@ -10972,7 +10972,18 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-daemons/Dark-Commune"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-daemons/Dark-Commune",
+      "only": {
+        "CULT DEMAGOGUE": [
+          "Cult Demagogue"
+        ],
+        "PSYKER": [
+          "Mindwitch"
+        ],
+        "CHARACTER": [
+          "Cult Demagogue"
+        ]
+      }
     },
     {
       "id": "000004047",
@@ -11179,7 +11190,15 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-daemons/Traitor-Enforcer"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-daemons/Traitor-Enforcer",
+      "only": {
+        "CHARACTER": [
+          "Traitor Enforcer"
+        ],
+        "TRAITOR ENFORCER": [
+          "Traitor Enforcer"
+        ]
+      }
     },
     {
       "id": "000004050",
@@ -12447,7 +12466,15 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-daemons/Dark-Apostle"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-daemons/Dark-Apostle",
+      "only": {
+        "DARK APOSTLE": [
+          "Dark Apostle"
+        ],
+        "CHARACTER": [
+          "Dark Apostle"
+        ]
+      }
     },
     {
       "id": "000004063",

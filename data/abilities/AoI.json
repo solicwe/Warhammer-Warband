@@ -187,19 +187,6 @@
    }
   ]
  },
- "Strategic Knowledge": {
-  "effects": [
-   {
-    "scope": "led",
-    "eligible": [
-     "shootAfterAdvance",
-     "chargeAfterAdvance",
-     "shootAfterFallBack",
-     "chargeAfterFallBack"
-    ]
-   }
-  ]
- },
  "Auspex Array": {
   "effects": [
    {
@@ -386,7 +373,7 @@
      "buff": [
       {
        "units": [
-        "AGENTS OF THE IMPERIUM|IMPERIUM INFANTRY BATTLELINE"
+        "AGENTS OF THE IMPERIUM|kw:IMPERIUM INFANTRY BATTLELINE"
        ],
        "reroll": "hits"
       }
@@ -604,7 +591,7 @@
   "act": {
    "when": "commandStart",
    "if": [
-    "belowStartingW"
+    "belowStarting"
    ],
    "auto": true,
    "do": [
@@ -664,7 +651,7 @@
    ]
   }
  },
- "Acrobatic Escape": {
+ "Acrobatic Escape@Callidus Assassin": {
   "note": "The Strategic Reserves option is automatic; the end-of-Fight-phase D6-inch Fall Back move is not represented.",
   "act": {
    "when": "opponentTurnEnd",
@@ -931,7 +918,7 @@
     "units": [
      "INFANTRY"
     ],
-    "unengaged": true
+    "!engaged": true
    },
    "do": [
     {
@@ -1034,23 +1021,21 @@
  "Blackstar Cluster Launcher": {
   "act": {
    "when": "endOfNormalMove",
-   "limit": "phase",
+   "auto": true,
+   "ask": true,
    "target": {
     "side": "enemy",
     "movedOver": true
    },
-   "roll": "D6",
-   "rollCount": 6,
-   "each": {
-    "on": 5,
-    "do": [
-     {
-      "on": "target",
-      "mortals": "1"
+   "do": [
+    {
+     "on": "target",
+     "mortalRoll": {
+      "on": 4,
+      "n": 6
      }
-    ]
-   },
-   "label": "Cluster Launcher: roll 6D6 for mortal wounds"
+    }
+   ]
   }
  },
  "Intraneural Biotech": {
@@ -1061,7 +1046,8 @@
      "ids": [
       "heroic-intervention"
      ],
-     "limit": "phase"
+     "limit": "phase",
+     "apart": true
     }
    },
    {
@@ -1265,36 +1251,12 @@
    }
   ]
  },
- "Rites of Battle": {
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "*"
-     ],
-     "cp": 1,
-     "limit": "round",
-     "perArmy": true
-    }
-   }
-  ]
- },
  "Soulguilt Scanner": {
   "effects": [
    {
     "attack": "ranged",
     "abilities": [
      "ignores cover"
-    ]
-   }
-  ]
- },
- "Infernum Halo-launcher": {
-  "effects": [
-   {
-    "scope": "model",
-    "addKeywords": [
-     "SMOKE"
     ]
    }
   ]

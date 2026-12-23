@@ -112,8 +112,8 @@ describe('Full System & Gameplay Audit — End-to-End Player Experience', () => 
       };
 
       // Core 20.01 FAQ: the 50% limit is for Declare Battle Formations; a unit placed in Strategic Reserves in the battle may exceed it
-      expect(stratagemBlock(s, 0, glimmershift, s.units[0], { react: true })).toBeNull();
-      const allowReason = stratagemBlock(s, 0, glimmershift, s.units[1], { react: true });
+      expect(stratagemBlock(s, 0, glimmershift, s.units[0])).toBeNull();
+      const allowReason = stratagemBlock(s, 0, glimmershift, s.units[1]);
       expect(allowReason).toBeNull();
     });
   });

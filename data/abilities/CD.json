@@ -199,7 +199,7 @@
   "act": {
    "when": "opponentTurnEnd",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Hunters from the Warp: into Strategic Reserves",
    "botUse": "never",
@@ -664,20 +664,9 @@
   ]
  },
  "Grotesque Regeneration": {
-  "act": {
-   "when": "anyPhase",
-   "auto": true,
-   "if": [
-    "belowStartingW"
-   ],
-   "do": [
-    {
-     "on": "self",
-     "heal": "99"
-    }
-   ]
-  },
-  "note": "Healed when its ability is checked (the card: at the end of each phase)"
+  "code": true,
+  "status": "auto",
+  "note": "End of each phase: a wounded Beast regains all its wounds"
  },
  "Death’s Heads": {
   "act": {
@@ -897,19 +886,6 @@
   "status": "auto",
   "note": "The area within 6\" is within the Shadow of Chaos"
  },
- "Shadow Form": {
-  "choice": {
-   "name": "Shadow Form",
-   "pick": 1,
-   "when": "command",
-   "options": [
-    "Wreathed in Shadows (Aura, Psychic)",
-    "Pall of Despair (Aura, Psychic)",
-    "Shadow Lord (Aura, Psychic)"
-   ]
-  },
-  "note": "Chosen in your Command phase (the card: at the start of the battle round)"
- },
  "SUPREME COMMANDER": {
   "status": "info",
   "note": "Army building: must be your WARLORD"
@@ -976,7 +952,6 @@
    "when": "anyPhase",
    "limit": "battle",
    "label": "Unholy Vigour: 3+ invulnerable save this phase",
-   "botUse": "damaged",
    "do": [
     {
      "on": "self",
@@ -1140,7 +1115,7 @@
    "when": "opponentTurnEnd",
    "limit": "battle",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Rider of the Immaterial Winds: into Strategic Reserves",
    "botUse": "never",
@@ -1229,7 +1204,8 @@
      "ids": [
       "heroic-intervention"
      ],
-     "limit": "battle"
+     "limit": "battle",
+     "apart": true
     }
    }
   ]
@@ -2037,7 +2013,7 @@
    "when": "fightEndButton",
    "if": [
     "destroyedUnitThisPhase",
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Fade to Darkness: into Strategic Reserves",
    "botUse": "never",

@@ -20,14 +20,14 @@ export interface Dock {
 }
 
 export function DockBar({ g, main, back, slot }: { g: Battle; slot?: (el: HTMLElement | null) => void } & Pick<Dock, 'main' | 'back'>) {
-  const { s, me, undo, canUndo, setMode, flash, openStrats, setCardSide, setShowCards, setShowMenu } = g;
-  const cards = s.players[me].secActive.length;
+  const { s, me, undo, canUndo, setMode, flash, openStrats, setCardSide, setShowCards, setShowMenu, stratRows } = g;
+  const cards = s.players[me].secActive.length, now = stratRows.filter((r) => !r.why && !r.asks).length;
   return (
     <div className="dock-bar">
       {back && <button type="button" className="dock-back" onClick={back.onClick}>{back.label}</button>}
       <div className="dock-tools">
-        <button type="button" className="dock-tool" onClick={() => openStrats()} aria-label={`Stratagems, ${s.players[me].cp} Command points`}>
-          <Icon name="zap" size={22} /><span>{s.players[me].cp} CP</span>
+        <button type="button" className="dock-tool" onClick={() => openStrats()} aria-label={`Stratagems, ${s.players[me].cp} Command points${now ? `, ${now} you can use now` : ''}`}>
+          <Icon name="zap" size={22} />{now > 0 && <i className="dock-dot" aria-hidden="true" />}<span>{s.players[me].cp} CP</span>
         </button>
         {!back && <>
           <button type="button" className="dock-tool" onClick={() => { setCardSide(null); setShowCards(true); }} aria-label={`Mission cards${cards ? `, ${cards} Secondary` : ''}`}>

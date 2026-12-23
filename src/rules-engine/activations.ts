@@ -10,13 +10,13 @@ import { RULES } from '../engine/config';
 import { d6, exprAverage, rollExpr, rollN } from '../engine/dice';
 import { battleShockMod, emit, rescueDie, runActionHandlers, shockDice } from '../engine/events';
 import {
-  abilityOff, abilityRule, abilitySheet, activeRules, addTimed, cond, DET_RULES, fightOnDeathFor, grantsOf, isRiled, retaliateFor, type AbilityRule, type Effect, type FreeDieSpec,
-  type Incoming, type Limit, unitFlags, unitMatches,
+  abilityOff, abilityRule, abilitySheet, activeRules, addTimed, cond, DET_RULES, fellOn, fightOnDeathFor, grantsOf, isRiled, retaliateFor, type AbilityRule, type Effect, type FreeDieSpec,
+  type Incoming, type Limit, unitFlags, unitMatches, wk,
 } from './effects';
 import { baseDist, bodyAt, bodyTouchesPoly, dist, gap, ptGap } from '../engine/geometry';
 import { unitInRange } from '../engine/missions';
-import { gainCp, alive, boardUnits, centreOf, emitReact, engagedEnemies, extractToReserves, hasKw, heroFx, log, notifyAbilityCpGain, onBoard, other, pace, phaseKey, playsItself, pushFx, tableH, tableW, unitById, unitDistance, bySize } from '../engine/state';
-import type { AbilityData, AttackSession, GameState, ModelState, PlayerId, TimedEffect, UnitState } from '../engine/types';
+import { gainCp, alive, type ReactOn, boardUnits, centreOf, emitReact, engagedEnemies, extractToReserves, hasKw, heroFx, log, notifyAbilityCpGain, onBoard, other, pace, phaseKey, playsItself, pushFx, tableH, tableW, unitById, unitDistance, bySize } from '../engine/state';
+import type { AbilityData, AttackSession, GameState, ModelState, MoveKind, PlayerId, ReactCtx, TimedEffect, UnitState } from '../engine/types';
 import { unitVisibleTo } from '../engine/visibility';
 
 export type Trigger =
@@ -24,6 +24,7 @@ export type Trigger =
   | 'movement' | 'endOfNormalMove' | 'movementEnd' | 'opponentMovementEnd' | 'shooting' | 'selectedToShoot' | 'afterShooting' | 'afterShootingButton'
   | 'selectedToFight' | 'fightStart' | 'fightStartButton' | 'afterFighting' | 'endOfCharge'
   | 'anyPhase' | 'opponentTurnEnd' | 'opponentFightEnd' | 'onDeath' | 'friendlyDeath' | 'shotByEnemy' | 'enemyMovedNear' | 'enemyFellBack'
+  | 'enemyFallsBack' // an enemy unit engaged with this one is selected to Fall Back: before it moves
   | 'mortalTaken' | 'becameShocked' | 'passengerDisembarks' | 'movementStart' | 'fightEnd' | 'attackStart'
   | 'attacked' | 'friendlyTargeted' | 'fightEndButton' | 'chargeStart' | 'chargeEnd'
   | 'shootingStart' | 'oppShootingStart' | 'eachCommandStart' | 'shootingEnd' | 'charge'
@@ -55,6 +56,7 @@ export interface TargetSpec {
   ctxUnit?: boolean; // the unit the trigger is about (e.g. the unit disembarking)
   advanced?: boolean; // a unit that made an Advance move this turn
   movedOver?: boolean; // an enemy unit this unit moved over in its last Normal move
+  embarks?: number; // can embark in this TRANSPORT now: wholly within `range`, unengaged, at most this many models (Rapid Embarkation)
   unengaged?: boolean; // an enemy unit not engaged with any unit of this army (Crushing Condemnation)
   nearCtx?: number; // within X" of the unit the trigger is about, even a destroyed one (Executioner)
 }
@@ -65,6 +67,7 @@ export interface Action {
   bearerOnly?: boolean; // … on the models that have the ability only ("this model")
   incoming?: Omit<Incoming, 'by'>; // mark: your attacks against that unit get better
   selfOnly?: boolean; // … for this unit's attacks only
+  thenEnemy?: { label: string; visible?: boolean; range?: number; do: Action[] }; // then select one enemy unit (seen by this unit); `do` runs with the first pick as the unit using it (Spirit Mark)
   fromThisTransport?: boolean; // … for units that disembarked from this transport this turn
   fromDisembarked?: boolean; // … for units that disembarked from any transport this turn
   until?: Until;
@@ -112,7 +115,6 @@ export interface Action {
   disembarkOne?: boolean; // one unit embarked within this TRANSPORT gets out now, towards the closest objective, and cannot charge this turn (SECURE POSITIONS)
   shootFrom?: string; // a friendly unit of these keywords (|) within 6" of this unit shoots the target unit now (VENGEANCE FLARE)
   lovHostile?: boolean; // spend YP down to 6: the army has Hostile Acquisition until its next turn (ADAPTABLE AVARICE)
-  redirectTo?: string; // a friendly unit of these keywords within 9" (visible) takes this unit's lost wounds as mortal wounds this phase (THIEVES OF PAIN)
   unshockNear?: number; // one Battle-shocked friendly unit (sharing its first Faction keyword) within X" of the unit is no longer Battle-shocked
   edgeArrival?: { edge: number; keep: number }; // from Reserves: wholly within X" of one battlefield edge, more than Y" from enemy units (Imposing Arrival)
   hallowedArrival?: number; // from Deep Strike: wholly within your Hallowed Ground, more than X" from enemy units (Hallowed Beacon)
@@ -132,7 +134,7 @@ export interface Action {
   log?: string;
   // stratagem actions
   if?: string[]; // only when these conditions hold (on the unit using it; "target…" ones on the other unit)
-  mortalRoll?: { on: number; max?: number; plus?: number; plusIf?: string[]; all?: boolean; allOn?: boolean; n?: number; nWounds?: boolean; dmg?: string; shockIfAny?: number; rerollIf?: string[] }; // one D6 per model engaged with the target (or n dice; all: per own model; allOn: per model of the unit it hits): each X+ is a mortal wound (dmg: that many each; shockIfAny: then a Battle-shock test with this modifier)
+  mortalRoll?: { on: number; max?: number; plus?: number; plusIf?: string[]; all?: boolean; allOn?: boolean; n?: number; more?: number; nWounds?: boolean; dmg?: string; shockIfAny?: number; rerollIf?: string[]; heal?: boolean }; // one D6 per model engaged with the target (or n dice; all: per own model; more: dice on top; allOn: per model of the unit it hits): each X+ is a mortal wound (dmg: that many each; shockIfAny: then a Battle-shock test with this modifier; heal: and a wound back for this unit)
   ldFail?: Effect[]; // the target takes a Leadership test; failed → these effects (until `until`)
   ldBranch?: { pass?: Effect[]; fail?: Effect[] }; // Leadership test branching: pass effects vs fail effects
   decoyTargets?: boolean; // Callidus Assassin replaces a friendly Infantry model, destroying it
@@ -146,7 +148,7 @@ export interface Action {
   sabotage?: boolean; // A Deadly Prize: the objective the unit holds becomes Sabotaged
   identifyTerrain?: boolean; // Priority Target Identified: the visible terrain feature with the most enemy points in it is identified
   snare?: boolean; // Mortis Snares: the objective the unit controls becomes snared
-  secureDead?: boolean; // In Sacrifice, Victory: objectives we control where the (destroyed) unit stood are secured
+  secureDead?: true | 'clear'; // In Sacrifice, Victory: the objective we controlled where the (destroyed) unit fell is secured ('clear': if no enemy unit is in range of it)
   ready?: boolean; // Martial Ka'tah: the unit is readied
   unready?: boolean; // … it used its ka'tah ability and is no longer readied
   setMark?: boolean; // Sword of the Throne: the target becomes this model's mark
@@ -171,7 +173,7 @@ export interface Action {
   ldFailMortals?: string; // the target takes a Leadership test; failed → it suffers these mortal wounds (Gift of Chaos)
   ldMod?: number; ldModIf?: string[]; // … with this modifier to the test (when these conditions hold for the target)
   expend?: string; // Valour's Reward: this Enhancement is expended until the army fulfils an Oath again
-  rallyNear?: { range: number; units?: string[] }; // Battle-shocked friendly units within X" take a Leadership test: passed, no longer Battle-shocked (Vox-howl)
+  rallyNear?: { range: number; units?: string[]; sure?: boolean }; // Battle-shocked friendly units within X" take a Leadership test: passed, no longer Battle-shocked (Vox-howl); sure: visible ones, without a test (Living Up To Legend)
   shockFail?: Effect[]; // the target takes a Battle-shock test; failed → these effects too (until `until`; Unleash Balefire)
   leash?: boolean; // A Long Leash: two War Dog units count as within range of this unit's auras
   bondFar?: number; // Helm Conditioning: the unit's Bondsman abilities that found no ARMIGER pick one within this range
@@ -196,8 +198,8 @@ export interface Action {
   falsehood?: boolean; // one model of the target unit is replaced by this unit's model, which joins it as its Leader (Falsehood)
 }
 
-/** Embarking by a rule lives with the transports (game.ts registers it). */
-let embarkNearHook: ((s: GameState, u: UnitState, range: number, why: string) => void) | null = null;
+/** Embarking by a rule lives with the transports (game.ts registers it): in `into`, else in any friendly one in range. No `why`: only asks. */
+let embarkNearHook: ((s: GameState, u: UnitState, range: number, into?: UnitState, why?: string) => boolean) | null = null;
 export const setEmbarkNear = (fn: typeof embarkNearHook) => { embarkNearHook = fn; };
 
 export interface ActSpec {
@@ -211,6 +213,7 @@ export interface ActSpec {
   if?: string[];
   target?: TargetSpec;
   range?: number; // enemyMovedNear / opponentMovementEnd / friendlyDeath: how close the event has to be
+  moves?: MoveKind[]; // endOfNormalMove / enemyMovedNear: the kinds of move that count, when the card names others than usual
   deathUnits?: string[]; // friendlyDeath: keywords of the destroyed model's unit
   modelDeath?: boolean; // onDeath: fires when a model with the ability dies (not only when the unit is wiped out)
   needDestroyed?: boolean; // afterFighting/afterShooting: the target unit was destroyed
@@ -248,8 +251,6 @@ function specsOf(rule: { act?: unknown } | undefined): ActSpec[] {
   if (!a) return [];
   return (Array.isArray(a) ? a : [a]) as ActSpec[];
 }
-
-const wk = (x: string) => x.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '');
 
 function gearBearers(a: AbilityData, rule: AbilityRule, ms: ModelState[]) {
   if (!rule.gear) return ms;
@@ -411,6 +412,8 @@ export function splitSingles(s: GameState, u: UnitState, label: string) {
   log(s, `${label}: ${u.name} splits into ${made.length + 1} units of one model each`, 'info', u.owner);
 }
 
+const moveCounts = (def: ActDef, kind: string | null) => (def.spec.moves ?? ['normal']).includes(kind as MoveKind);
+
 function timingOk(s: GameState, def: ActDef): string | null {
   const u = def.holder;
   const own = s.active === u.owner;
@@ -419,12 +422,13 @@ function timingOk(s: GameState, def: ActDef): string | null {
     case 'anyCommand': return s.phase === 'command' ? null : 'Command phase only';
     case 'movement': return s.phase === 'movement' && own ? null : 'Your Movement phase only';
     case 'opponentMovementEnd': return s.phase === 'movement' && !own ? null : "At the end of your opponent's Movement phase";
-    case 'endOfNormalMove': return s.phase === 'movement' && own && u.move === 'normal' ? null : 'After a Normal move';
+    case 'endOfNormalMove': return s.phase === 'movement' && own && moveCounts(def, u.move) ? null : 'After its move';
     case 'shooting': return s.phase === 'shooting' && own ? null : 'Your Shooting phase only';
     case 'charge': return s.phase === 'charge' && own ? null : 'Your Charge phase only';
     case 'selectedToShoot': return s.phase === 'shooting' && own && !u.selectedToShoot ? null : 'When this unit is selected to shoot';
     case 'afterShootingButton': return s.phase === 'shooting' && own && u.shotTurn === s.turn ? null : 'After this unit has shot';
     case 'selectedToFight': return s.phase === 'fight' && !u.fought && engagedEnemies(s, u).length > 0 ? null : 'When this unit is selected to fight';
+    case 'attacked': return s.attack?.targetId === u.id ? null : 'When this unit is attacked';
     case 'fightStartButton': return s.phase === 'fight' && (s.fight?.step === 'pileIn' || !s.fight?.fought.length) ? null : 'Start of the Fight phase';
     case 'anyPhase': return s.phase !== 'deploy' && s.phase !== 'gameover' && s.phase !== 'scouts' ? null : 'Not yet';
     case 'opponentTurnEnd': return s.phase === 'command' && own && s.turn > 0 ? null : "End of your opponent's turn (start of your Command phase)";
@@ -457,6 +461,7 @@ export function actTargets(s: GameState, def: ActDef, ctx: FireCtx = {}): UnitSt
     if (t.range !== undefined && x.id !== u.id && !near(ms, x, t.range + (t.rangeBonusIf && u.abilities.some((a) => a.name === t.rangeBonusIf!.ability) ? t.rangeBonusIf.add : 0))) return false;
     if (t.engaged && !engagedEnemies(s, u).some((e) => e.id === x.id)) return false;
     if (t.visible && !ms.some((m) => unitVisibleTo(s, m, x))) return false;
+    if (t.embarks && (alive(x).length > t.embarks || engagedEnemies(s, x).length || !embarkNearHook?.(s, x, t.range!, u))) return false;
     if (t.shocked && !x.battleShocked) return false;
     if (t.damaged && !alive(x).some((m) => m.wounds < m.profile.W) && !(x.models.some((m) => m.dead))) return false;
     if (t.charged && x.chargedTurn !== s.turn) return false;
@@ -600,12 +605,13 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
       const q = a.mortalRoll;
       const n = q.nWounds ? Math.min(q.max ?? 99, alive(u).reduce((x, m) => x + m.wounds, 0)) : q.n ?? (q.allOn ? alive(on).length : q.all ? alive(u).length : alive(u).filter((m) => alive(on).some((e) => baseDist(m, e) <= RULES.engagementRange + 1e-6)).length);
       const plus = q.plus && (q.plusIf ?? []).every((c) => cond(c, { s, A: u, T: on, holder: u })) ? q.plus : 0;
-      let dice = rollN(s, Math.max(1, n));
+      let dice = rollN(s, Math.max(1, n + (q.more ?? 0)));
       // Cluster Caltrops: failed dice are rolled again
       if (q.rerollIf?.every((c) => cond(c, { s, A: u, T: on, holder: u }))) dice = dice.map((v) => (v + plus >= q.on ? v : rollN(s, 1)[0]));
       const succ = dice.filter((v) => v + plus >= q.on).length;
       const hits = Math.min(q.max ?? 99, q.dmg ? Array.from({ length: succ }, () => rollExpr(s, q.dmg!).total).reduce((x, y) => x + y, 0) : succ);
       log(s, `${def.name}: rolled [${dice.join(' ')}]${plus ? ` +${plus}` : ''} → ${on.name} suffers ${hits} mortal wounds`, 'roll', u.owner);
+      if (q.heal && succ) log(s, `${def.name}: ${u.name} regains ${heal(s, u, succ)} wounds`, 'info', u.owner);
       if (hits) applyMortalWounds(s, on, hits, def.name);
       if (hits && q.shockIfAny !== undefined && onBoard(on)) shockTest(s, on, q.shockIfAny, def.name);
     }
@@ -726,7 +732,7 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
       log(s, `${def.name}: ${on.name} can use its (Once per battle) ability again`, 'info', u.owner);
     }
     if (a.splitSingles) splitSingles(s, on, def.name);
-    if (a.rallyNear) for (const f of boardUnits(s, on.owner).filter((x) => x.battleShocked && unitMatches(x, a.rallyNear!.units) && unitDistance(x, on) <= a.rallyNear!.range + 1e-6)) if (ldTest(s, f, def.name)) { f.battleShocked = false; log(s, `${f.name} is no longer Battle-shocked`, 'info', f.owner); }
+    if (a.rallyNear) for (const f of boardUnits(s, on.owner).filter((x) => x.battleShocked && unitMatches(x, a.rallyNear!.units) && unitDistance(x, on) <= a.rallyNear!.range + 1e-6)) if (a.rallyNear.sure ? alive(on).some((m) => unitVisibleTo(s, m, f)) : ldTest(s, f, def.name)) { f.battleShocked = false; log(s, `${f.name} is no longer Battle-shocked`, 'info', f.owner); }
     if (a.shockFail && !shockTest(s, on, 0, def.name)) for (const e of a.shockFail) addTimed(s, on, { e, label: def.name, until: a.until ?? 'phase', by: u.owner });
     if (a.thundershock && target) {
       for (const e of [target, ...boardUnits(s, target.owner).filter((x) => x.id !== target.id && unitDistance(x, target) <= 6 + 1e-6)]) {
@@ -899,7 +905,7 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
       else if (loe) { const n = heal(s, loe, 3); log(s, `${def.name}: ${loe.name} regains ${n} wounds`, 'info', u.owner); }
     }
     if (a.chargeOnlyTarget && target) { u.chargeMust = { turn: s.turn, id: target.id }; log(s, `${def.name}: ${u.name}'s charge must end engaged with ${target.name}`, 'info', u.owner); }
-    if (a.embarkNear) embarkNearHook?.(s, on, a.embarkNear, def.name);
+    if (a.embarkNear) embarkNearHook?.(s, on, a.embarkNear, u.transport ? u : undefined, def.name);
     if (a.jumpToDeath && ctx.deadModelId && alive(on).length === 1) {
       const dm = s.units.flatMap((x) => x.models).find((x) => x.id === ctx.deadModelId);
       const m = alive(on)[0];
@@ -946,9 +952,7 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
       }
     }
     if (a.secureDead) {
-      for (const o of s.objectives) {
-        if (o.controller === u.owner && on.models.some((m) => ptGap(m, o) <= 3 + 1e-6)) { o.secured = u.owner; log(s, `${def.name}: objective ${o.id} is secured`, 'info', u.owner); }
-      }
+      for (const o of fellOn(s, on, a.secureDead === 'clear')) { o.controller = o.secured = u.owner; log(s, `${def.name}: objective ${o.id} is secured`, 'info', u.owner); }
     }
     if (a.sabotage) {
       for (const o of s.objectives) {
@@ -1009,6 +1013,11 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
       const v = others.sort((x, y) => y.pts - x.pts)[0];
       if (v) { const n = rollExpr(s, a.splashMortals.expr).total; log(s, `${def.name}: ${v.name} suffers ${n} mortal wounds`, 'roll', u.owner); applyMortalWounds(s, v, n, def.name); }
     }
+    if (a.thenEnemy) {
+      const q = a.thenEnemy, ms = from(def);
+      const foes = boardUnits(s, other(u.owner)).filter((e) => (q.range === undefined || near(ms, e, q.range)) && (!q.visible || ms.some((m) => unitVisibleTo(s, m, e))));
+      if (foes.length) offerPickUnit(s, on, `${def.name}: ${q.label}`, foes, q.do);
+    }
     if (a.log) log(s, `${def.name}: ${a.log}`, 'info', u.owner);
   }
 }
@@ -1046,6 +1055,10 @@ function unleashHellDue(s: GameState, A: UnitState, force: boolean) {
   offerPickUnit(s, A, 'Unleash Hell: pick an enemy unit hit — it is suppressed (−1 to Hit) until your next turn', hit, [{ on: 'target', buff: [{ hit: -1 }], until: 'nextTurnStart', mark: 'suppressed' }]);
 }
 
+/** What goes on once a prompt of this file is answered (game.ts): the next waiting question, or the phase that was ending. */
+let goOn: (s: GameState, resume?: 'endPhase') => void = () => {};
+export const setGoOn = (fn: typeof goOn) => { goOn = fn; };
+
 /** A rule asks for one unit: the bot (or a player on auto rules) takes the most valuable one, a player gets a prompt. */
 function offerPickUnit(s: GameState, holder: UnitState, label: string, units: UnitState[], acts: Action[]) {
   const auto = playsItself(s, holder.owner);
@@ -1059,6 +1072,7 @@ export function resolvePickUnit(s: GameState, unitId: string | null) {
   if (w?.kind !== 'pickUnit') return;
   s.window = null;
   if (unitId && w.units.includes(unitId)) runActions(s, w.label.split(':')[0], unitById(s, w.holderId), w.acts, unitById(s, unitId));
+  goOn(s);
 }
 
 /** Use an ability now (button, or automatically at its trigger). Returns an error message or null. */
@@ -1123,7 +1137,7 @@ function eventOk(def: ActDef, ctx: FireCtx): boolean {
 export function fire(s: GameState, trigger: Trigger, units: UnitState[], ctx: FireCtx = {}) {
   for (const u of units) {
     for (const def of actsOfUnit(s, u, trigger === 'onDeath')) {
-      if (def.spec.when !== trigger || !def.spec.auto) continue;
+      if (def.spec.when !== trigger || !def.spec.auto || (trigger === 'endOfNormalMove' && !moveCounts(def, u.move))) continue;
       if (def.spec.botOnly && !playsItself(s, u.owner)) continue;
       if (trigger === 'onDeath') {
         // "when this model is destroyed": only the model that died; otherwise only when the whole unit is gone
@@ -1179,9 +1193,9 @@ export function bestTarget(s: GameState, def: ActDef, cands: UnitState[], ctx: F
 
 export interface ManualAct { def: ActDef; targets: UnitState[]; why: string | null; label: string }
 
-const AUTO_ONLY: Trigger[] = ['formation', 'roundStart', 'commandStart', 'commandEnd', 'movementEnd', 'opponentMovementEnd', 'fightStart', 'afterShooting', 'afterFighting', 'endOfCharge',
+const AUTO_ONLY: Trigger[] = ['formation', 'roundStart', 'commandStart', 'commandEnd', 'movementEnd', 'fightStart', 'afterShooting', 'afterFighting', 'endOfCharge',
   'onDeath', 'friendlyDeath', 'shotByEnemy', 'enemyMovedNear', 'enemyFellBack', 'mortalTaken', 'becameShocked', 'passengerDisembarks', 'movementStart', 'fightEnd', 'attackStart',
-  'attacked', 'friendlyTargeted', 'shootingStart', 'oppShootingStart', 'eachCommandStart', 'chargeEnd', 'shootingEnd', 'arrived', 'oppChargeStart', 'chargeStart'];
+  'enemyFallsBack', 'friendlyTargeted', 'chargeStart', 'shootingStart', 'oppShootingStart', 'eachCommandStart', 'chargeEnd', 'shootingEnd', 'arrived', 'oppChargeStart'];
 
 /** The abilities of a unit that a player presses as a button, whatever the phase and whether they are used up (the Damage Lab lists them); moves are left out. */
 export function pressableActs(s: GameState, u: UnitState): ActDef[] {
@@ -1206,6 +1220,37 @@ export function manualActs(s: GameState, p: PlayerId): ManualAct[] {
   return out;
 }
 
+/** Only a protection for the rest of the phase ("At the start of any phase …: 3+ invulnerable save"). */
+export const guards = (def: ActDef) => {
+  const acts = def.spec.do ?? [];
+  return acts.every((a) => a.buff?.every((e) => e.defend)) && acts.some((a) => a.buff?.length && (a.until ?? 'phase') === 'phase');
+};
+/** Wounds the ability can give back ("At the end of any phase … resurrects", "heals D3+3 wounds"); null: it does not heal. */
+export function healable(def: ActDef, targets: UnitState[]): number | null {
+  const a = def.spec.do?.find((x) => x.heal || x.nec === 'resurrect');
+  if (!a) return null;
+  return Math.max(0, ...targets.map((t) => (a.bearerOnly ? def.bearers : t.models).reduce((n, m) => n + (m.dead ? (a.nec ? m.profile.W : 0) : m.profile.W - m.wounds), 0)));
+}
+
+/** Can the unit be in the fighting of this phase: engaged, or an enemy unit can still pile in to it? */
+const inFight = (s: GameState, u: UnitState) => boardUnits(s, other(u.owner)).some((e) => unitDistance(u, e) <= RULES.pileIn.targetRange);
+
+/** The moments abilities are asked at together with the stratagems, because the player has no panel of their own open then. In their own
+ *  turn the panels list them: the start of a phase is a row there, not a question. */
+const ACTS_AT: Partial<Record<ReactOn, (s: GameState, m: ManualAct, ctx: ReactCtx) => boolean>> = {
+  targeted: (_s, { def }, ctx) => def.spec.when === 'attacked' && def.holder.id === ctx.unitId,
+  enemyCommandStart: (_s, { def, targets }) => def.spec.when === 'anyCommand' && (healable(def, targets) ?? 3) >= 3,
+  enemyMovementEnd: (_s, { def }) => def.spec.when === 'opponentMovementEnd' && !def.spec.do?.some((a) => a.move), // (a move has its own prompt: offerOpponentMovementEnd)
+  enemyShootingStart: (s, { def }) => def.spec.when === 'anyPhase' && guards(def) && boardUnits(s, other(def.holder.owner)).some((e) => !engagedEnemies(s, e).length && alive(e).some((m) => unitVisibleTo(s, m, def.holder))),
+  enemyFightStart: (s, { def }) => (def.spec.when === 'fightStartButton' || (def.spec.when === 'anyPhase' && guards(def))) && inFight(s, def.holder),
+  shootingPhaseEnd: (s, { def, targets }) => s.active !== def.holder.owner && def.spec.when === 'anyPhase' && (healable(def, targets) ?? 0) >= 3,
+  fightPhaseEnd: (_s, { def, targets }) => ['fightEndButton', 'opponentFightEnd'].includes(def.spec.when) || (def.spec.when === 'anyPhase' && (healable(def, targets) ?? 0) >= 3),
+};
+export const askedActs = (s: GameState, p: PlayerId, on: ReactOn, ctx: ReactCtx = {}): ManualAct[] => {
+  const fits = ACTS_AT[on];
+  return fits ? manualActs(s, p).filter((m) => !m.why && fits(s, m, ctx)) : [];
+};
+
 /** Press an ability button (by its key) for a unit. */
 export function useActByKey(s: GameState, unitId: string, key: string, targetId?: string, weapon?: string): string | null {
   const u = unitById(s, unitId);
@@ -1214,12 +1259,17 @@ export function useActByKey(s: GameState, unitId: string, key: string, targetId?
   return useAct(s, def, targetId, weapon ? { weapon } : {});
 }
 
+/** The bot's own view of an ability now (src/ai/botStrats.ts); undefined: it has none, and the data's `botUse` / `botIf` decide. */
+let judge: (s: GameState, m: ManualAct) => boolean | undefined = () => undefined;
+export const setActJudge = (fn: typeof judge) => { judge = fn; };
+export const judgeAct = (s: GameState, m: ManualAct) => judge(s, m);
+
 /** The bot presses the buttons that are worth it. */
 export function botUseActs(s: GameState, p: PlayerId, when?: Trigger[], unitId?: string) {
   for (const m of manualActs(s, p)) {
     if (m.why || (when && !when.includes(m.def.spec.when)) || (unitId && m.def.holder.id !== unitId)) continue;
     const use = m.def.spec.botUse ?? 'always';
-    if (use === 'never') continue;
+    if (use === 'never' || judge(s, m) === false) continue;
     if (use === 'damaged' && !m.targets.some((t) => alive(t).some((x) => x.wounds < x.profile.W) || t.models.some((x) => x.dead))) continue;
     if (use === 'valuable' && !(engagedEnemies(s, m.def.holder).some((e) => e.pts >= 100) || pace(s) >= 4)) continue;
     if (use === 'round2' && s.round < 2) continue;
@@ -1255,16 +1305,18 @@ export function unitSelected(s: GameState, u: UnitState, kind: 'shoot' | 'fight'
 
 // ---------- reactions: "if an enemy unit ends a move within 8" of this unit, this unit can make a Normal move" ----------
 
-/** After a unit of the active player moved: units of the other player with such abilities get a prompt. */
-export function offerReactions(s: GameState, trigger: 'enemyMovedNear' | 'enemyFellBack' | 'shotByEnemy', mover: UnitState, candidates?: UnitState[]) {
+/** After a unit of the active player moved: abilities of the other player's units happen (`auto`), or their player gets a prompt. */
+export function offerReactions(s: GameState, trigger: 'enemyMovedNear' | 'enemyFellBack' | 'shotByEnemy', mover: UnitState, o: { by?: UnitState[]; move?: MoveKind } = {}) {
   const p = other(mover.owner);
   const offers: { unitId: string; key: string; label: string }[] = [];
-  for (const u of candidates ?? boardUnits(s, p)) {
+  for (const u of o.by ?? boardUnits(s, p)) {
     if (!onBoard(u)) continue;
     for (const def of actsOfUnit(s, u)) {
-      if (def.spec.when !== trigger || def.spec.auto || !limitLeft(s, def)) continue;
-      if (trigger === 'enemyMovedNear' && !(alive(mover).length && near(from(def), mover, def.spec.range ?? 8))) continue;
+      if (def.spec.when !== trigger || !limitLeft(s, def)) continue;
+      if (trigger === 'enemyMovedNear' && !((def.spec.moves ?? ['normal', 'advance', 'fallback', 'ingress']).includes(o.move!)
+        && alive(mover).length && near(from(def), mover, def.spec.range ?? 8))) continue;
       if (!(def.spec.if ?? []).every((c) => cond(c, { s, A: u, holder: u, bearers: def.bearers }))) continue;
+      if (def.spec.auto) { useAct(s, def, mover.id); continue; }
       const mv = def.spec.do?.find((a) => a.move)?.move ?? def.spec.do?.find((a) => a.surge)?.surge ?? '';
       const kind = def.spec.do?.some((a) => a.surge) ? 'surge' : 'move';
       offers.push({ unitId: u.id, key: def.key, label: `${def.name}: ${kind} ${mv === 'M' ? 'Normal move' : `${mv}"`}` });
@@ -1289,18 +1341,18 @@ export function offerOpponentMovementEnd(s: GameState): boolean {
   const offers: { unitId: string; key: string; label: string }[] = [];
   for (const u of boardUnits(s, p)) {
     for (const def of actsOfUnit(s, u)) {
-      if (def.spec.when !== 'opponentMovementEnd' || !limitLeft(s, def)) continue;
+      const move = def.spec.do?.find((a) => a.move)?.move;
+      if (def.spec.when !== 'opponentMovementEnd' || !move || !limitLeft(s, def)) continue; // (one that moves nobody: askedActs)
       const offeredKey = `${baseKey(def)}:offered`;
       if ((u.used ??= {})[offeredKey] === phaseKey(s)) continue;
       if (!(def.spec.if ?? []).every((c) => cond(c, { s, A: u, holder: u, bearers: def.bearers }))) continue;
-      if (!foes.some((e) => near(from(def), e, def.spec.range ?? 0))) continue;
+      if (def.spec.range !== undefined && !foes.some((e) => near(from(def), e, def.spec.range!))) continue;
       u.used[offeredKey] = phaseKey(s);
-      const move = def.spec.do?.find((a) => a.move)?.move ?? '';
       offers.push({ unitId: u.id, key: def.key, label: `${def.name}: move ${move === 'M' ? 'Normal move' : `${move}"`}` });
     }
   }
   if (!offers.length) return false;
-  s.window = { kind: 'abilityMove', player: p, offers, label: `${s.players[s.active].name} finished moving` };
+  s.window = { kind: 'abilityMove', player: p, offers, label: `${s.players[s.active].name} finished moving`, resume: 'endPhase' };
   return true;
 }
 
@@ -1321,12 +1373,12 @@ export function acceptOffer(s: GameState, unitId: string, key: string): string |
   return u.extraMove ? null : 'No extra move';
 }
 
-/** A move from the prompt was made: drop its offer, close the prompt when nothing is left. */
+/** A move from the prompt was made (or let go): drop its offer, close the prompt when nothing is left. */
 export function offerDone(s: GameState, unitId: string) {
   const w = s.window;
   if (w?.kind !== 'abilityMove') return;
   w.offers = w.offers.filter((o) => o.unitId !== unitId);
-  if (!w.offers.length) s.window = null;
+  if (!w.offers.length) closeOffers(s);
 }
 
 /** Close the reaction prompt; moves that were not made are lost. */
@@ -1335,6 +1387,7 @@ export function closeOffers(s: GameState) {
   if (w?.kind !== 'abilityMove') return;
   for (const o of w.offers) { const u = unitById(s, o.unitId); if (!o.key) u.extraMove = undefined; }
   s.window = null;
+  goOn(s, w.resume);
 }
 
 // ---------- free dice from abilities (Armorium Cherub, Aquilon Optics) ----------
@@ -1551,7 +1604,7 @@ onAttackFinished((s, at, info) => {
   }
   if (at.kind !== 'fight' && info.woundsLost > 0 && T.owner !== s.active && onBoard(T)) {
     fire(s, 'shotByEnemy', [T], { targetId: A.id, modelsKilled: info.modelsKilled });
-    offerReactions(s, 'shotByEnemy', A, [T]); // Fade Back: a move the player chooses to make
+    offerReactions(s, 'shotByEnemy', A, { by: [T] }); // Fade Back: a move the player chooses to make
   }
   // Styrix's Duty: once per phase, one enemy unit it hit takes a Battle-shock test (−1)
   const sa = unitFlags(s, A).shockAfterAttack;

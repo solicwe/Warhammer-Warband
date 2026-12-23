@@ -5,92 +5,6 @@
   "status": "auto",
   "note": "Army rule: Observers spot enemy units; Guided units get +1 BS against them (tau.ts)"
  },
- "Patient Hunter": {
-  "effects": [
-   {
-    "attack": "ranged",
-    "if": [
-     "roundAtLeast:3"
-    ],
-    "abilities": [
-     "sustained hits 1"
-    ]
-   }
-  ],
-  "status": "partial",
-  "note": "Rounds 3+: [SUSTAINED HITS 1]. While Guided, also ignore modifiers to BS/Hit rolls (handled by For the Greater Good in tau.ts)"
- },
- "Killing Blow": {
-  "effects": [
-   {
-    "attack": "ranged",
-    "if": [
-     "roundAtMost:3"
-    ],
-    "abilities": [
-     "assault"
-    ]
-   }
-  ],
-  "status": "partial",
-  "note": "Rounds 1-3: ranged weapons have [ASSAULT]. While Guided, ranged attacks have [LETHAL HITS] (not automated yet)."
- },
- "Bonded Heroes": {
-  "effects": [
-   {
-    "scope": "model",
-    "attack": "ranged",
-    "if": [
-     "targetWithin:12"
-    ],
-    "str": 1
-   },
-   {
-    "scope": "model",
-    "attack": "ranged",
-    "if": [
-     "targetWithin:8"
-    ],
-    "ap": 1
-   }
-  ],
-  "note": "Battlesuit models only (scope:model)"
- },
- "Hunter’s Instincts": {
-  "effects": [
-   {
-    "attack": "melee",
-    "if": [
-     "targetBelowStarting"
-    ],
-    "hit": 1
-   },
-   {
-    "attack": "melee",
-    "if": [
-     "targetBelowHalf"
-    ],
-    "wound": 1
-   }
-  ],
-  "status": "auto"
- },
- "Skirmish Fighters": {
-  "effects": [
-   {
-    "defend": {
-     "inv": 6,
-     "vsKind": "melee"
-    }
-   },
-   {
-    "defend": {
-     "inv": 5,
-     "vsKind": "ranged"
-    }
-   }
-  ]
- },
  "Coldstar Commander": {
   "status": "auto",
   "effects": [
@@ -697,7 +611,7 @@
    "when": "afterShootingButton",
    "limit": "phase",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Fire and Fade: Normal move of up to 6\" (no charge this turn)",
    "botUse": "never",
@@ -783,7 +697,7 @@
    "range": 8,
    "limit": "phase",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "do": [
     {
@@ -894,6 +808,9 @@
      "on": "self",
      "move": "6"
     }
+   ],
+   "if": [
+    "wasFighting"
    ]
   },
   "note": "The Fall Back option is made by hand",
@@ -903,7 +820,7 @@
   "act": {
    "when": "opponentTurnEnd",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "botUse": "never",
    "label": "Airborne Agility: into Strategic Reserves",
@@ -941,9 +858,7 @@
     "side": "enemy",
     "range": 24,
     "visible": true,
-    "units": [
-     "!LONE OPERATIVE"
-    ]
+    "notLoneOperative": true
    },
    "do": [
     {
@@ -1104,7 +1019,8 @@
       "n": 6
      }
     }
-   ]
+   ],
+   "ask": true
   }
  },
  "Prototype Weapon System": {
@@ -1144,7 +1060,7 @@
   "act": {
    "when": "opponentTurnEnd",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "botUse": "never",
    "label": "Starflare Ignition System: into Strategic Reserves",
@@ -1346,31 +1262,6 @@
   },
   "status": "auto"
  },
- "KEYWORDS": {
-  "code": true,
-  "status": "auto",
-  "note": "Kroot Hunting Pack: Kroot Carnivores count as BATTLELINE (army builder)"
- },
- "Integrated Command Structure": {
-  "code": true,
-  "status": "auto",
-  "note": "Detachment rule: runs from data/detachment-rules.json"
- },
- "Superior Craftsmanship": {
-  "status": "auto",
-  "effects": [
-   {
-    "rangeBonus": 6,
-    "attack": "ranged"
-   }
-  ],
-  "note": "Battlesuit Character ranged attacks have +6\" Range."
- },
- "Expert Fieldcraft": {
-  "code": true,
-  "status": "auto",
-  "note": "Detachment rule: runs from data/detachment-rules.json"
- },
  "Coordinated Strike": {
   "effects": [
    {
@@ -1388,24 +1279,6 @@
   "code": true,
   "status": "auto",
   "note": "Moves over models (excluding TITANIC) and terrain"
- },
- "Hunter's Instincts": {
-  "effects": [
-   {
-    "attack": "melee",
-    "if": [
-     "targetBelowStarting"
-    ],
-    "hit": 1
-   },
-   {
-    "attack": "melee",
-    "if": [
-     "targetBelowHalf"
-    ],
-    "wound": 1
-   }
-  ]
  },
  "Strafing Run": {
   "act": {
@@ -1460,5 +1333,25 @@
   "code": true,
   "status": "auto",
   "note": "Each time you target this model with a Stratagem, you must spend three times that Stratagem’s stated CP cost to do so (stratCost)."
+ },
+ "Aggressive Deployment": {
+  "act": {
+   "when": "afterShooting",
+   "auto": true,
+   "limit": "phase",
+   "target": {
+    "side": "enemy",
+    "hit": true
+   },
+   "do": [
+    {
+     "incoming": {
+      "reroll": "wounds"
+     },
+     "fromThisTransport": true,
+     "until": "phase"
+    }
+   ]
+  }
  }
 }

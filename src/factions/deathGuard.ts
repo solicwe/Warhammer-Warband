@@ -202,7 +202,7 @@ export function dgCommandEnd(s: GameState) {
 export function dgPhaseEnd(s: GameState) {
   for (const u of boardUnits(s)) {
     if (!hasAb(u, 'Grotesque Regeneration')) continue;
-    for (const m of alive(u)) if (m.wounds < m.profile.W && m.source === 'Beasts of Nurgle') { m.wounds = m.profile.W; log(s, `Grotesque Regeneration: ${m.name} regains all lost wounds`, 'info', u.owner); }
+    for (const m of alive(u)) if (m.wounds < m.profile.W && /^beasts of nurgle$/i.test(m.source ?? '')) { m.wounds = m.profile.W; log(s, `Grotesque Regeneration: ${m.name} regains all lost wounds`, 'info', u.owner); }
   }
 }
 

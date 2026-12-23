@@ -5,16 +5,15 @@ import { boardUnits, canUseStratagem, onBoard, other } from '../../../engine/sta
 import type { PlayerId, UnitState } from '../../../engine/types';
 import { canDesignateDeathstrike, hasDeathstrikeMissile } from '../../../factions/deathstrike';
 import { canOfficerTarget, currentOrders, issueOrder, officerAllowedOrders, officersOf, ORDER_TEXT, ordersRemaining } from '../../../factions/orders';
-import { abilityChoices, manualActs, pickAbilities, type Trigger } from '../../../rules-engine/activations';
+import { abilityChoices, pickAbilities } from '../../../rules-engine/activations';
 import { detChoices, detSummary, pickDetChoice } from '../../../rules-engine/detachments';
 import { unitFlags } from '../../../rules-engine/effects';
 import { Icon } from '../../Icon';
 import type { Dock } from '../dock';
+import { PRESSED } from '../shared';
 import type { Battle } from '../useBattle';
-import { abilityRows } from './abilities';
+import { armyAbilities, readyActs } from './abilities';
 import { Ask, head } from './parts';
-
-const WHENS: Trigger[] = ['command', 'anyCommand', 'battleStart', 'opponentTurnEnd', 'anyPhase'];
 
 /** `todo`: still open. `must`: free to make and lost when the phase ends, so ending the phase asks once more. */
 interface Decision { key: string; title: string; now: ReactNode; todo?: boolean; must?: boolean; body: ReactNode }
@@ -143,11 +142,6 @@ function decisions(g: Battle, p: PlayerId): Decision[] {
     now: u.dsMarker ? `At ${u.dsMarker.x.toFixed(1)}", ${u.dsMarker.y.toFixed(1)}"` : 'Not placed',
     body: <div className="chip-picks"><button type="button" className="chip-pick" disabled={!canDesignateDeathstrike(s, u)} onClick={() => setMode({ k: 'deathstrike-target', unitId: u.id })}>{u.dsMarker ? 'Move it' : 'Place it on the map'}</button></div>,
   });
-  const ready = manualActs(s, p).filter((m) => !m.why && WHENS.includes(m.def.spec.when));
-  if (ready.length) out.push({
-    key: 'acts', title: 'Unit abilities', now: [...new Set(ready.map((m) => m.def.name))].join(', '),
-    body: abilityRows(g, p, { whens: WHENS }),
-  });
   return out;
 }
 
@@ -189,11 +183,12 @@ export function commandPanel(g: Battle): Dock {
         {selUnit ? unitCard(selUnit) : head('Command phase', `Both players gained 1 CP, you have ${s.players[s.active].cp}`)}
         {s.shockTests.length > 0 && shockRows(g)}
         {list.map((d) => <Ask key={d.key} title={d.title} now={d.now} open={!pending.length && d === first}>{d.body}</Ask>)}
+        {armyAbilities(g, readyActs(g, PRESSED.command))}
       </>
     ),
     // tests still to roll: one tap rolls them all (Insane Bravery stays a button on each row)
     main: pending.length
       ? { label: 'Roll Battle-shock', note: `${pending.length} ${pending.length === 1 ? 'unit' : 'units'}`, onClick: () => act((st) => { for (const t of pending) rollBattleShock(st, t.unitId); }) }
-      : endAction('To Movement', { idle: must.length > 0, why: `Not decided yet: ${must.map((d) => d.title).join(', ')}`, left, note: left ? `${left} ${left === 1 ? 'choice' : 'choices'} open` : undefined }),
+      : endAction('To Movement', { acts: PRESSED.command, idle: must.length > 0, why: `Not decided yet: ${must.map((d) => d.title).join(', ')}`, left, note: left ? `${left} ${left === 1 ? 'choice' : 'choices'} open` : undefined }),
   };
 }

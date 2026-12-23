@@ -347,9 +347,31 @@
   ]
  },
  "Mount Up!": {
-  "code": true,
-  "status": "auto",
-  "note": "At the end of the opponent's Movement phase an INFANTRY unit wholly within 6\" that is near the enemy and off the objectives embarks"
+  "act": {
+   "when": "opponentMovementEnd",
+   "if": [
+    "!hasEmbarked"
+   ],
+   "label": "Mount Up!: an INFANTRY unit wholly within 6\" gets in",
+   "botUse": "never",
+   "target": {
+    "side": "friendly",
+    "range": 6,
+    "units": [
+     "ASTRA MILITARUM",
+     "INFANTRY",
+     "!ARTILLERY"
+    ],
+    "notSelf": true,
+    "embarks": 99
+   },
+   "do": [
+    {
+     "on": "target",
+     "embarkNear": 6
+    }
+   ]
+  }
  },
  "Concussive Wave": {
   "act": {
@@ -542,7 +564,7 @@
   "act": {
    "when": "afterShootingButton",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Shoot Sharp and Scarper: Normal move (no charge)",
    "botUse": "never",
@@ -636,9 +658,19 @@
   "note": "Army building: joins a Command Squad"
  },
  "Airborne Insertion": {
-  "code": true,
-  "status": "auto",
-  "note": "At the end of the opponent's Movement phase the passengers get out when enemies are within 15\" or from round 3"
+  "act": {
+   "when": "opponentMovementEnd",
+   "if": [
+    "hasEmbarked"
+   ],
+   "label": "Airborne Insertion: a unit inside gets out",
+   "botUse": "never",
+   "do": [
+    {
+     "disembarkOne": true
+    }
+   ]
+  }
  },
  "Malign Wardings(Psychic)": {
   "effects": [
@@ -812,7 +844,7 @@
   "act": {
    "when": "afterShootingButton",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Like Fighting a Shadow: Normal move (no charge)",
    "botUse": "never",
@@ -842,7 +874,7 @@
   "act": {
    "when": "opponentTurnEnd",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Covert Stealth Team: into Strategic Reserves with Deep Strike",
    "botUse": "never",
@@ -1470,7 +1502,7 @@
    "range": 8,
    "limit": "phase",
    "if": [
-    "unengaged"
+    "!engaged"
    ],
    "do": [
     {
@@ -1648,7 +1680,7 @@
   "act": {
    "when": "afterShootingButton",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Convoy Escort Vehicle: Normal move of up to D6\" (no charge)",
    "botUse": "never",
@@ -1712,11 +1744,6 @@
     "oc": 3
    }
   ]
- },
- "Grand Strategist@Armoured Infantry": {
-  "code": true,
-  "status": "auto",
-  "note": "After deployment: up to two REGIMENT / SQUADRON units can be redeployed"
  },
  "Bombast-class Vox-array": {
   "code": true,
@@ -1905,7 +1932,6 @@
    "when": "enemyMovedNear",
    "auto": true,
    "range": 8,
-   "limit": "phase",
    "target": {
     "side": "enemy",
     "ctxUnit": true,
@@ -1930,9 +1956,14 @@
       }
      ]
     }
+   ],
+   "moves": [
+    "normal",
+    "advance",
+    "charge",
+    "fallback"
    ]
-  },
-  "note": "After Normal / Advance / Fall Back moves (not Charge moves)"
+  }
  },
  "Abhuman Detail": {
   "code": true,
@@ -2039,8 +2070,8 @@
   "act": {
    "when": "opponentFightEnd",
    "if": [
-    "notEngaged",
-    "near:3:ASTRA MILITARUM+TRANSPORT"
+    "!engaged",
+    "canEmbark"
    ],
    "label": "Master Manoeuvrist: embark in a TRANSPORT within 3\"",
    "botUse": "never",
@@ -2065,29 +2096,6 @@
     }
    }
   ]
- },
- "Sharp eyes, Light fingers": {
-  "act": {
-   "when": "selectedToShoot",
-   "auto": true,
-   "limit": "phase",
-   "target": {
-    "side": "enemy",
-    "each": true,
-    "range": 99
-   },
-   "do": [
-    {
-     "on": "target",
-     "buff": [
-      {
-       "detection": 6
-      }
-     ],
-     "until": "phase"
-    }
-   ]
-  }
  },
  "Exemplar of Duty": {
   "effects": [
@@ -2140,13 +2148,13 @@
   "effects": [
    {
     "if": [
-     "belowStartingStrength"
+     "belowStarting"
     ],
     "hit": 1
    },
    {
     "if": [
-     "belowHalfStrength"
+     "belowHalf"
     ],
     "wound": 1
    }
@@ -2160,7 +2168,7 @@
     "auto": true,
     "limit": "phase",
     "if": [
-     "belowStartingStrength",
+     "belowStarting",
      "!gearCount:2:medi-pack"
     ],
     "roll": "D3",
@@ -2201,7 +2209,7 @@
     "auto": true,
     "limit": "phase",
     "if": [
-     "belowStartingStrength",
+     "belowStarting",
      "gearCount:2:medi-pack"
     ],
     "roll": "D3",
@@ -2262,5 +2270,10 @@
   "code": true,
   "status": "auto",
   "note": "Once per turn a friendly Avenger shoots the FLY unit that destroyed an Astra Militarum unit within 6\" (fieryVengeance)"
+ },
+ "Grand Strategist@Armoured Infantry": {
+  "code": true,
+  "status": "auto",
+  "note": "After deployment: up to two REGIMENT / SQUADRON units can be redeployed"
  }
 }

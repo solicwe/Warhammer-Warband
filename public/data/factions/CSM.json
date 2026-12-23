@@ -2237,7 +2237,18 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-space-marines/Fabius-Bile"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-space-marines/Fabius-Bile",
+      "only": {
+        "FABIUS BILE": [
+          "Fabius Bile"
+        ],
+        "EPIC HERO": [
+          "Fabius Bile"
+        ],
+        "CHARACTER": [
+          "Fabius Bile"
+        ]
+      }
     },
     {
       "id": "000000929",
@@ -2880,7 +2891,15 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-space-marines/Dark-Apostle"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-space-marines/Dark-Apostle",
+      "only": {
+        "DARK APOSTLE": [
+          "Dark Apostle"
+        ],
+        "CHARACTER": [
+          "Dark Apostle"
+        ]
+      }
     },
     {
       "id": "000000937",
@@ -9971,7 +9990,18 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-space-marines/Dark-Commune"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-space-marines/Dark-Commune",
+      "only": {
+        "CULT DEMAGOGUE": [
+          "Cult Demagogue"
+        ],
+        "CHARACTER": [
+          "Cult Demagogue"
+        ],
+        "PSYKER": [
+          "Mindwitch"
+        ]
+      }
     },
     {
       "id": "000002570",
@@ -11097,7 +11127,15 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-space-marines/Traitor-Enforcer"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-space-marines/Traitor-Enforcer",
+      "only": {
+        "CHARACTER": [
+          "Traitor Enforcer"
+        ],
+        "TRAITOR ENFORCER": [
+          "Traitor Enforcer"
+        ]
+      }
     },
     {
       "id": "000002590",
@@ -12338,7 +12376,12 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-space-marines/Rubric-Marines"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-space-marines/Rubric-Marines",
+      "only": {
+        "PSYKER": [
+          "Aspiring Sorcerer"
+        ]
+      }
     },
     {
       "id": "000003584",
@@ -14231,7 +14274,12 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-space-marines/Masters-of-the-Maelstrom"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-space-marines/Masters-of-the-Maelstrom",
+      "only": {
+        "PSYKER": [
+          "Garlon Souleater"
+        ]
+      }
     },
     {
       "id": "000004191",

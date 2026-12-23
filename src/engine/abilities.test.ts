@@ -53,7 +53,7 @@ describe('ability data covers every Space Marine and Ork ability', () => {
   }
 });
 
-describe('2026 Codex: every Space Marine enhancement and stratagem has a rule', () => {
+describe('2026 Codex: every Space Marine enhancement has a rule', () => {
   it('enhancements', () => {
     const missing = SM.detachments.flatMap((d) => d.enhancements).filter((e) => {
       const u = { sources: [e.name], abilities: [] } as unknown as Parameters<typeof abilityRule>[0];
@@ -67,11 +67,6 @@ describe('2026 Codex: every Space Marine enhancement and stratagem has a rule', 
     const plain = mk('');
     expect(mk('Imperium\'s Sword').weapons.some((w) => w.name === 'Imperium\'s Sword' && w.profiles[0].S === 7 && w.profiles[0].AP === -3)).toBe(true);
     expect(mk('A Giant Amongst Giants').profile.W).toBe(plain.profile.W + 2);
-  });
-  it('stratagems', () => {
-    const rules = (JSON.parse(fs.readFileSync('data/stratagems/SM.json', 'utf8')) as { rules: Record<string, unknown> }).rules;
-    const missing = SM.detachments.flatMap((d) => d.stratagems.filter((st) => !rules[st.name] && !rules[`${st.name}@${d.name}`]).map((st) => `${st.name}@${d.name}`));
-    expect(missing).toEqual([]);
   });
 });
 

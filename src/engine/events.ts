@@ -40,6 +40,8 @@ export interface GameEvents {
   shockResult: { u: UnitState; passed: boolean };
   /** a unit finished a Normal, Advance or Fall Back move */
   moved: { u: UnitState; kind: MoveKind; paths: Map<string, Pt[]> };
+  /** a unit ended a move of any kind (charge, pile-in and surge moves too), not being set up */
+  moveEnded: { u: UnitState };
   /** a unit moved or arrived: the enemy may react (Cult Ambush markers) */
   unitMoved: { u: UnitState };
   /** a unit is selected to shoot or fight, before its weapons are picked */

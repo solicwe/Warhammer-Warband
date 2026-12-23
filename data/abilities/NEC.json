@@ -357,19 +357,16 @@
      "NECRONS",
      "INFANTRY"
     ],
-    "notSelf": true
+    "notSelf": true,
+    "embarks": 99
    },
    "do": [
     {
      "on": "target",
-     "if": [
-      "!engaged"
-     ],
      "embarkNear": 6
     }
    ]
-  },
-  "note": "Within 6\" (the card: wholly within)"
+  }
  },
  "Quantum Invader": {
   "effects": [
@@ -457,7 +454,7 @@
   "act": {
    "when": "afterShootingButton",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Evasion Engrams: Normal move of up to 6\" (no charge this turn)",
    "botUse": "never",
@@ -512,7 +509,7 @@
     "side": "friendly",
     "range": 6,
     "units": [
-     "CANOPTEK SCARAB SWARM"
+     "SCARAB SWARMS"
     ]
    },
    "do": [
@@ -699,31 +696,6 @@
     "loneOperative": true
    }
   ]
- },
- "Mechanical Augmentation (Aura)": {
-  "effects": [
-   {
-    "scope": "aura",
-    "range": 3,
-    "units": [
-     "NECRONS",
-     "BATTLELINE"
-    ],
-    "ap": 1
-   },
-   {
-    "scope": "aura",
-    "range": 3,
-    "units": [
-     "NECRONS",
-     "BATTLELINE"
-    ],
-    "defend": {
-     "ap": 1
-    }
-   }
-  ],
-  "note": "Atomic Energy Manipulator's longer range is not added"
  },
  "Atomic Energy Manipulator": {
   "act": [
@@ -1165,7 +1137,7 @@
   "act": {
    "when": "afterShootingButton",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Chronometron: Normal move of up to 5\" (no charge this turn)",
    "botUse": "never",
@@ -1196,7 +1168,8 @@
      "ids": [
       "fire-overwatch"
      ],
-     "limit": "turn"
+     "limit": "turn",
+     "perArmy": true
     }
    }
   ]
@@ -1254,7 +1227,7 @@
   "act": {
    "when": "opponentTurnEnd",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Tunnelling Horrors: into Strategic Reserves (must arrive next Movement phase)",
    "botUse": "never",
@@ -1285,19 +1258,6 @@
     "reroll": "hits"
    }
   ]
- },
- "Voice of the Triarch": {
-  "choice": {
-   "name": "Triarch ability",
-   "pick": 1,
-   "when": "command",
-   "options": [
-    "Phaeron of the Stars (Aura)",
-    "Phaeron of the Blades (Aura)",
-    "Relentless March (Aura)"
-   ]
-  },
-  "note": "Chosen in your Command phase (the card: at the start of the battle round)"
  },
  "The Silent King": {
   "effects": [
@@ -1605,7 +1565,7 @@
   "act": {
    "when": "opponentTurnEnd",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "limit": "battle",
    "per": "army",
@@ -1802,7 +1762,7 @@
     "units": [
      "NECRONS"
     ],
-    "unengaged": true
+    "!engaged": true
    },
    "do": [
     {
@@ -2060,7 +2020,7 @@
    "when": "shotByEnemy",
    "if": [
     "lostModelsThisPhase",
-    "notEngaged"
+    "!engaged"
    ],
    "limit": "phase",
    "label": "Cursed Circlet: surge move of up to D6\"",

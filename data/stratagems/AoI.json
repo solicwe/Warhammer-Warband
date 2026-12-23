@@ -2,9 +2,6 @@
   "_comment": "Imperial Agents Faction Pack v1.3. All 30 Detachment Stratagems supported.",
   "rules": {
     "CLOSE-QUARTERS BARRAGE": {
-      "targetKw": [
-        "VOIDFARERS"
-      ],
       "effects": [
         {
           "attack": "ranged",
@@ -14,14 +11,9 @@
             "targetWithin:12"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "ADAPTIVE TACTICS": {
-      "targetKw": [
-        "DEATHWATCH"
-      ],
       "choice": [
         {
           "label": "Furor Tactics",
@@ -60,14 +52,9 @@
           ]
         }
       ],
-      "until": "nextCommand",
-      "bot": "attack",
-      "status": "auto"
+      "until": "nextCommand"
     },
     "EXECUTION ORDER": {
-      "targetKw": [
-        "ADEPTUS ARBITES|INQUISITORIAL AGENTS|ORDO HERETICUS"
-      ],
       "enemy": {
         "kw": [
           "CHARACTER"
@@ -83,13 +70,9 @@
         }
       ],
       "enemyUntil": "nextCommand",
-      "bot": "attack",
-      "status": "auto"
+      "bot": "attack"
     },
     "KRAKEN ROUNDS": {
-      "targetKw": [
-        "DEATHWATCH INFANTRY"
-      ],
       "unitIf": [
         "!marked:agentsAmmo"
       ],
@@ -100,14 +83,9 @@
           "rangeBonus": 6
         }
       ],
-      "mark": "agentsAmmo",
-      "bot": "attack",
-      "status": "auto"
+      "mark": "agentsAmmo"
     },
     "DRAGONFIRE ROUNDS": {
-      "targetKw": [
-        "DEATHWATCH INFANTRY"
-      ],
       "unitIf": [
         "!marked:agentsAmmo"
       ],
@@ -120,14 +98,9 @@
           ]
         }
       ],
-      "mark": "agentsAmmo",
-      "bot": "attack",
-      "status": "auto"
+      "mark": "agentsAmmo"
     },
     "HELLFIRE ROUNDS": {
-      "targetKw": [
-        "DEATHWATCH INFANTRY"
-      ],
       "unitIf": [
         "!marked:agentsAmmo"
       ],
@@ -143,17 +116,9 @@
           ]
         }
       ],
-      "mark": "agentsAmmo",
-      "bot": "attack",
-      "status": "auto"
+      "mark": "agentsAmmo"
     },
     "STUN GRENADES": {
-      "targetKw": [
-        "ADEPTUS ARBITES|INQUISITORIAL AGENTS|ORDO HERETICUS"
-      ],
-      "unitIf": [
-        "unengaged"
-      ],
       "enemy": {
         "range": 8,
         "visible": true,
@@ -174,41 +139,26 @@
           "shock": 0
         }
       ],
-      "bot": "defend",
-      "status": "auto"
+      "bot": "defend"
     },
     "LINE OF FIRE": {
-      "targetKw": [
-        "ADEPTUS ARBITES|INQUISITORIAL AGENTS|ORDO HERETICUS"
-      ],
       "effects": [
         {
           "shootIntoEngagement": 12
         }
       ],
-      "bot": "attack",
-      "status": "auto"
+      "bot": "attack"
     },
     "RITUAL OF WARDING": {
-      "targetKw": [
-        "INQUISITOR|INQUISITORIAL AGENTS|ORDO MALLEUS"
-      ],
-      "unitIf": [
-        "onControlledObjective"
-      ],
       "do": [
         {
           "on": "self",
           "wardObjective": true
         }
       ],
-      "bot": "defend",
-      "status": "auto"
+      "bot": "defend"
     },
     "HEXAGRAMMIC WARDS": {
-      "targetKw": [
-        "ORDO MALLEUS"
-      ],
       "enemy": {
         "lastActor": true
       },
@@ -222,16 +172,11 @@
           }
         }
       ],
-      "until": "phase",
-      "bot": "defend",
-      "status": "auto"
+      "bot": "defend"
     },
     "ENSNARING TRAP": {
-      "targetKw": [
-        "AGENTS OF THE IMPERIUM INFANTRY"
-      ],
       "unitIf": [
-        "unengaged"
+        "!engaged"
       ],
       "enemy": {
         "range": 6
@@ -250,14 +195,9 @@
       "special": [
         "chargeWithCallidusWound"
       ],
-      "react": "enemyChargePhaseEnd",
-      "bot": "charge",
-      "status": "auto"
+      "bot": "charge"
     },
     "EXACT PUNISHMENT": {
-      "targetKw": [
-        "ADEPTUS ARBITES|INQUISITORIAL AGENTS|ORDO HERETICUS"
-      ],
       "react": "enemyShot",
       "enemy": {
         "lastActor": true
@@ -267,17 +207,10 @@
       ],
       "botReact": "shoot",
       "unitIf": [
-        "shootingPhase",
-        "!ownTurn",
-        "friendlyLostToLast"
-      ],
-      "status": "auto"
+        "nearFallen:6:AGENTS OF THE IMPERIUM"
+      ]
     },
     "SELFLESS BODYGUARD": {
-      "targetKw": [
-        "AGENTS OF THE IMPERIUM"
-      ],
-      "react": "targeted",
       "unitIf": [
         "attached"
       ],
@@ -286,23 +219,13 @@
           "protectPrecision": 2
         }
       ],
-      "until": "phase",
-      "bot": "defend",
-      "status": "auto"
+      "bot": "defend"
     },
     "MASTERS OF THE VOID": {
-      "targetKw": [
-        "VOIDFARERS CHARACTER"
-      ],
       "mark": "mastersOfTheVoid",
-      "until": "phase",
-      "bot": "defend",
-      "status": "auto"
+      "bot": "defend"
     },
     "RITES OF EXORCISM": {
-      "targetKw": [
-        "INQUISITOR|INQUISITORIAL AGENTS|ORDO MALLEUS"
-      ],
       "enemy": {
         "range": 12,
         "visible": true,
@@ -325,13 +248,9 @@
           ]
         }
       ],
-      "bot": "attack",
-      "status": "auto"
+      "bot": "attack"
     },
     "PRIME TARGET": {
-      "targetKw": [
-        "AGENTS OF THE IMPERIUM"
-      ],
       "effects": [
         {
           "if": [
@@ -346,15 +265,9 @@
           ],
           "reroll": "wounds"
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "BLIND GRENADES": {
-      "targetKw": [
-        "GRENADES|VINDICARE ASSASSIN"
-      ],
-      "react": "enemyChargeDeclared",
       "effects": [
         {
           "chargedMinus": 1
@@ -366,16 +279,11 @@
           ]
         }
       ],
-      "until": "phase",
-      "bot": "defend",
-      "status": "auto"
+      "bot": "defend"
     },
     "RAPID TACTICAL RELOCATION": {
-      "targetKw": [
-        "INQUISITOR|DEATHWATCH INFANTRY"
-      ],
       "unitIf": [
-        "unengaged"
+        "!engaged"
       ],
       "do": [
         {
@@ -383,14 +291,9 @@
           "reserves": true
         }
       ],
-      "react": "fightPhaseEnd",
-      "bot": "defend",
-      "status": "auto"
+      "bot": "defend"
     },
     "ORBITAL OVERSIGHT": {
-      "targetKw": [
-        "AGENTS OF THE IMPERIUM INFANTRY"
-      ],
       "effects": [
         {
           "targetableWithin": 18
@@ -402,14 +305,9 @@
           ]
         }
       ],
-      "until": "phase",
-      "bot": "defend",
-      "status": "auto"
+      "bot": "defend"
     },
     "DISPLACER FIELD": {
-      "targetKw": [
-        "AGENTS OF THE IMPERIUM CHARACTER"
-      ],
       "unitIf": [
         "!kw:OFFICIO ASSASSINORUM"
       ],
@@ -419,56 +317,24 @@
             "inv": 4
           }
         }
-      ],
-      "until": "phase",
-      "bot": "defend",
-      "status": "auto"
+      ]
     },
     "ARMOUR OF CONTEMPT": {
-      "targetKw": [
-        "DEATHWATCH"
-      ],
-      "buffs": [
-        "enemyAp-1"
-      ],
-      "react": "targeted",
-      "bot": "defend",
-      "status": "auto",
       "botReact": "always"
     },
     "TRUESILVER ARMOUR": {
-      "targetKw": [
-        "GREY KNIGHTS TERMINATOR SQUAD"
-      ],
-      "buffs": [
-        "enemyAp-1"
-      ],
-      "react": "targeted",
-      "bot": "defend",
-      "status": "auto",
       "botReact": "always"
     },
     "DISPENSE JUSTICE": {
-      "targetKw": [
-        "ADEPTUS ARBITES|INQUISITORIAL AGENTS|ORDO HERETICUS"
-      ],
       "effects": [
         {
           "abilities": [
             "lethal hits"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "INVIOLATE JURISDICTION": {
-      "targetKw": [
-        "ADEPTUS ARBITES|INQUISITORIAL AGENTS|ORDO HERETICUS"
-      ],
-      "unitIf": [
-        "onObjective"
-      ],
       "effects": [
         {
           "defend": {
@@ -476,31 +342,13 @@
           }
         }
       ],
-      "react": "targeted",
-      "bot": "defend",
-      "status": "auto",
       "botReact": "always"
     },
     "STEEL HEART": {
-      "targetKw": [
-        "GREY KNIGHTS TERMINATOR SQUAD"
-      ],
-      "effects": [
-        {
-          "eligible": [
-            "shootAfterFallBack",
-            "chargeAfterFallBack"
-          ]
-        }
-      ],
       "until": "turn",
-      "bot": "attack",
-      "status": "auto"
+      "bot": "attack"
     },
     "PSYBOLT AMMUNITION": {
-      "targetKw": [
-        "GREY KNIGHTS TERMINATOR SQUAD"
-      ],
       "effects": [
         {
           "attack": "ranged",
@@ -508,30 +356,12 @@
             "lethal hits"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "EMPEROR’S WILL": {
-      "targetKw": [
-        "AGENTS OF THE IMPERIUM"
-      ],
-      "effects": [
-        {
-          "eligible": [
-            "shootAfterAdvance",
-            "shootAfterFallBack"
-          ]
-        }
-      ],
-      "until": "phase",
-      "bot": "attack",
-      "status": "auto"
+      "bot": "attack"
     },
     "VIOLENT ACQUISITION": {
-      "targetKw": [
-        "AGENTS OF THE IMPERIUM"
-      ],
       "effects": [
         {
           "if": [
@@ -543,14 +373,9 @@
             "ignores cover"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "HYPERSTIMMS": {
-      "targetKw": [
-        "CHARACTER"
-      ],
       "effects": [
         {
           "toughness": 1
@@ -564,15 +389,9 @@
           }
         }
       ],
-      "react": "targeted",
-      "bot": "defend",
-      "status": "auto",
       "botReact": "always"
     },
     "WILL-SAPPING SALVO": {
-      "targetKw": [
-        "INFANTRY"
-      ],
       "effects": [
         {
           "attack": "ranged",
@@ -587,9 +406,7 @@
           "attack": "ranged",
           "damageTo": 3
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     }
   }
 }

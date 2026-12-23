@@ -2,16 +2,6 @@
   "_comment": "Stratagems written by hand (key: the card name, or NAME@Detachment); the rest are read from the card text.",
   "rules": {
     "PRE-CALIBRATED PURGE SOLUTION": {
-      "targetKw": [
-        "ADEPTUS MECHANICUS"
-      ],
-      "extraTargets": {
-        "count": 1,
-        "kw": [
-          "SKITARII",
-          "!BATTLELINE"
-        ]
-      },
       "effects": [
         {
           "attack": "ranged",
@@ -20,19 +10,9 @@
           ],
           "reroll": "hits"
         }
-      ],
-      "bot": "attack",
-      "note": "The second unit only when the first is BATTLELINE (check it yourself)",
-      "status": "auto"
+      ]
     },
     "BULWARK IMPERATIVE": {
-      "targetKw": [
-        "SKITARII"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "shootingPhase"
-      ],
       "effects": [
         {
           "defend": {
@@ -40,49 +20,20 @@
           }
         }
       ],
-      "botReact": "always",
-      "note": "The second unit is not offered",
-      "status": "auto"
+      "botReact": "always"
     },
     "AGGRESSOR IMPERATIVE": {
-      "targetKw": [
-        "SKITARII"
-      ],
-      "extraTargets": {
-        "count": 1,
-        "kw": [
-          "SKITARII",
-          "!BATTLELINE"
-        ]
-      },
       "effects": [
         {
           "advanceFixed": 6
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "BALEFUL HALO": {
-      "targetKw": [
-        "ADEPTUS MECHANICUS",
-        "!VEHICLE"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "fightPhase"
-      ],
-      "buffs": [
-        "enemyWound-1"
-      ],
       "until": "turn",
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "EXTINCTION ORDER": {
-      "targetKw": [
-        "TECH-PRIEST"
-      ],
       "enemy": {
         "all": true,
         "range": 24
@@ -100,14 +51,9 @@
           }
         }
       ],
-      "bot": "never",
-      "note": "Every enemy unit on an objective within 24\" (the card: one objective marker)",
-      "status": "auto"
+      "note": "Every enemy unit on an objective within 24\" (the card: one objective marker)"
     },
     "LETHAL DOSAGE": {
-      "targetKw": [
-        "ADEPTUS MECHANICUS"
-      ],
       "effects": [
         {
           "attack": "ranged",
@@ -115,69 +61,23 @@
             "lethal hits"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
-    },
-    "EXPEDITED PURGE PROTOCOL": {
-      "targetKw": [
-        "SKITARII"
-      ],
-      "effects": [
-        {
-          "eligible": [
-            "chargeAfterAdvance"
-          ]
-        }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "PROGRAMMED WITHDRAWAL": {
-      "targetKw": [
-        "SICARIAN|SKITARII"
-      ],
-      "react": "fightPhaseEnd",
       "unitIf": [
-        "!ownTurn",
         "!engaged",
         "farFromEnemies:3"
       ],
-      "extraTargets": {
-        "count": 1,
-        "kw": [
-          "SICARIAN"
-        ]
-      },
       "do": [
         {
           "reserves": true
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "SHROUD PROTOCOLS": {
-      "targetKw": [
-        "SKITARII",
-        "INFANTRY"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "shootingPhase"
-      ],
-      "effects": [
-        {
-          "targetableWithin": 18
-        }
-      ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "ISOLATE AND DESTROY": {
-      "targetKw": [
-        "SICARIAN|PTERAXII|SYDONIAN|IRONSTRIDER BALLISTARII|MOUNTED"
-      ],
       "effects": [
         {
           "if": [
@@ -185,51 +85,24 @@
           ],
           "wound": 1
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "BINHARIC OFFENCE": {
-      "targetKw": [
-        "SKITARII"
-      ],
-      "extraTargets": {
-        "count": 1,
-        "kw": [
-          "SKITARII"
-        ]
-      },
       "enemy": {
-        "visible": true
+        "canHit": true
       },
+      "enemyMark": "Binharic Offence",
       "effects": [
         {
-          "ap": 1
+          "ap": 1,
+          "onlyTargets": "targetMarked:Binharic Offence"
         }
-      ],
-      "bot": "attack",
-      "note": "Both units may still attack other units",
-      "status": "auto"
+      ]
     },
     "BIONIC ENDURANCE": {
-      "targetKw": [
-        "SICARIAN|PTERAXII|SYDONIAN"
-      ],
-      "react": "targeted",
-      "buffs": [
-        "fnp5"
-      ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "LUMINESCENT BLESSING": {
-      "targetKw": [
-        "CULT MECHANICUS"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "shootingPhase"
-      ],
       "effects": [
         {
           "defend": {
@@ -237,13 +110,9 @@
           }
         }
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "INCANTATION OF THE IRON SOUL": {
-      "targetKw": [
-        "CULT MECHANICUS"
-      ],
       "effects": [
         {
           "defend": {
@@ -251,28 +120,17 @@
             "fnpVs": "mortal"
           }
         }
-      ],
-      "botReact": "always",
-      "note": "Offered when the unit is attacked (the card: when it suffers a mortal wound)",
-      "status": "auto"
+      ]
     },
     "CHANT OF THE REMORSELESS FIST": {
-      "targetKw": [
-        "CULT MECHANICUS"
-      ],
       "effects": [
         {
           "attack": "melee",
           "wound": 1
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "TRIBUTE OF EMPHATIC VENERATION": {
-      "targetKw": [
-        "CULT MECHANICUS"
-      ],
       "enemy": {
         "range": 18
       },
@@ -287,30 +145,17 @@
           ],
           "until": "nextCommand"
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "VERSE OF VENGEANCE": {
-      "targetKw": [
-        "CULT MECHANICUS"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "fightPhase"
-      ],
       "effects": [
         {
           "fightOnDeath": 4
         }
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "LITANY OF THE ELECTROMANCER": {
-      "targetKw": [
-        "CULT MECHANICUS"
-      ],
       "enemy": {
         "all": true,
         "range": 6
@@ -340,34 +185,20 @@
             }
           ]
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "PRIORITY RECLAMATION": {
-      "targetKw": [
-        "ADEPTUS MECHANICUS"
-      ],
       "unitIf": [
-        "!engaged"
+        "farFromEnemies:3"
       ],
       "effects": [
         {
           "consolidate": 6,
-          "freeConsolidate": true
+          "consolidateEnd": "onAcquisition"
         }
-      ],
-      "bot": "never",
-      "note": "It must end within range of the Acquisition objective (check it yourself)",
-      "status": "auto"
+      ]
     },
     "AUTO-ORACULAR RETRIEVAL": {
-      "targetKw": [
-        "ADEPTUS MECHANICUS"
-      ],
-      "unitIf": [
-        "disembarkedThisTurn"
-      ],
       "effects": [
         {
           "attack": "ranged",
@@ -376,64 +207,37 @@
           ],
           "wound": 1
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "CACHED ACQUISITION": {
-      "react": "ownDestroyed",
       "targetFrom": "destroyed",
-      "targetKw": [
-        "ADEPTUS MECHANICUS"
-      ],
       "do": [
         {
           "secureDead": true
         }
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "REACTIVE SAFEGUARD": {
-      "targetKw": [
-        "ADEPTUS MECHANICUS",
-        "INFANTRY"
-      ],
-      "react": "enemyChargeDeclared",
       "unitIf": [
-        "targetOfLast",
         "onAcquisition",
         "near:3:ADEPTUS MECHANICUS+TRANSPORT"
       ],
       "special": [
         "embark"
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "INFOSLAVE SKULL": {
-      "targetKw": [
-        "TECH-PRIEST"
-      ],
       "do": [
         {
           "on": "self",
           "infoslave": true
         }
       ],
-      "status": "auto",
       "note": "The objective marker within 24\" we do not control, closest to our units, is also an Acquisition objective until the next Command phase"
     },
     "INCENSE EXHAUSTS": {
-      "targetKw": [
-        "ADEPTUS MECHANICUS",
-        "INFANTRY"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "shootingPhase",
-        "near:6:ADEPTUS MECHANICUS+SMOKE"
-      ],
       "effects": [
         {
           "stealth": true
@@ -445,14 +249,21 @@
         }
       ],
       "botReact": "always",
-      "note": "The SMOKE unit does not get it too",
-      "status": "auto"
+      "several": {
+        "min": 2,
+        "max": 2,
+        "of": [
+          {
+            "any": [
+              "ADEPTUS MECHANICUS SMOKE"
+            ],
+            "not": []
+          }
+        ],
+        "within": 6
+      }
     },
     "MOTIVE IMPERATIVE": {
-      "targetKw": [
-        "ADEPTUS MECHANICUS",
-        "VEHICLE"
-      ],
       "effects": [
         {
           "move": 3,
@@ -460,32 +271,23 @@
           "chargeBonus": 1
         }
       ],
-      "until": "nextCommand",
-      "bot": "never",
-      "status": "auto"
+      "until": "nextCommand"
     },
     "AUTO-DIVINATORY TARGETING": {
-      "targetKw": [
-        "LEGIO CYBERNETICA|VEHICLE"
-      ],
       "effects": [
         {
           "attack": "ranged",
           "skillSet": 3,
           "abilities": [
             "ignores cover"
-          ]
+          ],
+          "onlyTargets": "targetOnObjective"
         }
       ],
       "until": "nextCommand",
-      "bot": "never",
-      "note": "Shoot only at units on the chosen objective marker (not enforced)",
-      "status": "auto"
+      "note": "Any objective marker counts, not one chosen when the card is used"
     },
     "BENEVOLENCE OF THE OMNISSIAH": {
-      "targetKw": [
-        "LEGIO CYBERNETICA|VEHICLE"
-      ],
       "effects": [
         {
           "defend": {
@@ -499,17 +301,9 @@
           }
         }
       ],
-      "until": "nextCommand",
-      "bot": "never",
-      "status": "auto"
+      "until": "nextCommand"
     },
     "MACHINE SPIRIT RESURGENT": {
-      "targetKw": [
-        "LEGIO CYBERNETICA|VEHICLE"
-      ],
-      "unitIf": [
-        "belowStarting"
-      ],
       "effects": [
         {
           "reroll": "hits"
@@ -521,14 +315,9 @@
           "reroll": "wounds"
         }
       ],
-      "until": "nextCommand",
-      "bot": "never",
-      "status": "auto"
+      "until": "nextCommand"
     },
     "MACHINE SUPERIORITY": {
-      "targetKw": [
-        "LEGIO CYBERNETICA|VEHICLE"
-      ],
       "effects": [
         {
           "eligible": [
@@ -537,14 +326,9 @@
           "ignoreMods": true
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "TRANSCENDENT COGITATION": {
-      "targetKw": [
-        "LEGIO CYBERNETICA|VEHICLE"
-      ],
       "effects": [
         {
           "if": [
@@ -590,26 +374,9 @@
           "ap": 1
         }
       ],
-      "until": "nextCommand",
-      "bot": "never",
-      "status": "auto"
-    },
-    "TARGETING OVERRIDE": {
-      "targetKw": [
-        "ADEPTUS MECHANICUS"
-      ],
-      "effects": [
-        {
-          "critHitOn": 5
-        }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      "until": "nextCommand"
     },
     "ERADICATION PROTOCOLS": {
-      "targetKw": [
-        "ADEPTUS MECHANICUS"
-      ],
       "effects": [
         {
           "reroll": "wounds1"
@@ -620,21 +387,9 @@
           ],
           "reroll": "hits1"
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "ANALYTICAL DIVINATION": {
-      "targetKw": [
-        "ADEPTUS MECHANICUS",
-        "INFANTRY",
-        "!KATAPHRON"
-      ],
-      "react": "enemyMoved",
-      "unitIf": [
-        "nearLast:8",
-        "!engaged"
-      ],
       "do": [
         {
           "if": [
@@ -648,13 +403,9 @@
           ],
           "move": "6"
         }
-      ],
-      "status": "auto"
+      ]
     },
     "GUIDED RETREAT": {
-      "targetKw": [
-        "ADEPTUS MECHANICUS"
-      ],
       "unitIf": [
         "fellBack"
       ],
@@ -666,27 +417,17 @@
           ]
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "AGGRESSIVE IMPULSE": {
-      "targetKw": [
-        "SKORPIUS DUNERIDER"
-      ],
       "effects": [
         {
           "assaultDisembark": true
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "NEURAL OVERLOAD": {
-      "targetKw": [
-        "ADEPTUS MECHANICUS"
-      ],
       "choice": [
         {
           "label": "Electromotive Energisation (+2\" Move)",
@@ -755,14 +496,9 @@
           ]
         }
       ],
-      "until": "nextCommand",
-      "bot": "never",
-      "status": "auto"
+      "until": "nextCommand"
     },
     "PRECISION ONSLAUGHT": {
-      "targetKw": [
-        "SICARIAN"
-      ],
       "react": "chargeMoveEnd",
       "enemy": {
         "engaged": true
@@ -776,17 +512,10 @@
           }
         }
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "ANALYTIC REPRISALS": {
-      "targetKw": [
-        "SKITARII",
-        "INFANTRY"
-      ],
-      "react": "enemyShot",
       "unitIf": [
-        "lostToLast",
         "!engaged"
       ],
       "enemy": {
@@ -795,13 +524,9 @@
       "special": [
         "shootAt"
       ],
-      "botReact": "shoot",
-      "status": "auto"
+      "botReact": "shoot"
     },
     "UNRELENTING AGGRESSION": {
-      "targetKw": [
-        "ADEPTUS MECHANICUS"
-      ],
       "unitIf": [
         "fellBack"
       ],
@@ -820,14 +545,9 @@
           ]
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "UNSHACKLED WRATH": {
-      "targetKw": [
-        "SKITARII"
-      ],
       "choice": [
         {
           "label": "[SUSTAINED HITS 1]",
@@ -864,31 +584,17 @@
             }
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
-    },
-    "SERVO‑DRIVEN CHARGE": {
-      "targetKw": [
-        "ADEPTUS MECHANICUS"
-      ],
-      "effects": [
-        {
-          "attack": "melee",
-          "abilities": [
-            "lance"
-          ]
-        }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "DEFECT SCRUTINY": {
-      "targetKw": [
-        "ADEPTUS MECHANICUS"
-      ],
       "enemy": {
-        "visible": true
+        "visible": true,
+        "nearOurs": {
+          "range": 12,
+          "units": [
+            "RECON AUGURY"
+          ]
+        }
       },
       "enemyMark": "Defect Scrutiny",
       "effects": [
@@ -901,62 +607,23 @@
             "ignores cover"
           ]
         }
-      ],
-      "bot": "attack",
-      "note": "The enemy unit must be within 12\" of a RECON AUGURY unit (check it yourself)",
-      "status": "auto"
-    },
-    "CLANDESTINE REPOSITION": {
-      "targetKw": [
-        "INFILTRATORS|PTERAXII"
-      ],
-      "react": "fightPhaseEnd",
-      "unitIf": [
-        "!ownTurn",
-        "!engaged"
-      ],
-      "do": [
-        {
-          "reserves": true
-        }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "REPOLARISED AUGURS": {
-      "targetKw": [
-        "PTERAXII|INFILTRATORS|RANGERS|SERBERYS RAIDERS|SERBERYS SULPHURHOUNDS"
-      ],
-      "unitIf": [
-        "!engaged"
-      ],
       "effects": [
         {
           "detection": -3
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "SCRIPTURAL PROGNOSIS": {
-      "targetKw": [
-        "TECH-PRIEST"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "onObjective"
-      ],
       "buffs": [
         "enemyAp-1"
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "HOLY AVARICE": {
-      "targetKw": [
-        "TECH-PRIEST"
-      ],
       "effects": [
         {
           "eligible": [
@@ -964,14 +631,9 @@
           ]
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "OVERLOADED SAFEGUARDS": {
-      "targetKw": [
-        "TECH-PRIEST"
-      ],
       "effects": [
         {
           "eligible": [
@@ -980,14 +642,9 @@
           ]
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "ECHOES OF THE CONDUIT WARS": {
-      "targetKw": [
-        "ELECTRO-PRIESTS"
-      ],
       "effects": [
         {
           "if": [
@@ -998,14 +655,9 @@
             "wounds1"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "CHANT OF ELECTROTRACTION": {
-      "targetKw": [
-        "ELECTRO-PRIESTS"
-      ],
       "effects": [
         {
           "eligible": [
@@ -1013,31 +665,9 @@
           ]
         }
       ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
-    },
-    "MOMENTUM FEEDBACK": {
-      "targetKw": [
-        "ELECTRO-PRIESTS"
-      ],
-      "react": "enemyShot",
-      "unitIf": [
-        "targetOfLast",
-        "!engaged"
-      ],
-      "do": [
-        {
-          "surge": "D6"
-        }
-      ],
-      "status": "auto"
+      "until": "turn"
     },
     "THREAT‑COGITATION TARGETERS": {
-      "targetKw": [
-        "SKITARII",
-        "VEHICLE"
-      ],
       "effects": [
         {
           "attack": "ranged",
@@ -1047,9 +677,6 @@
           "reroll": "damage"
         }
       ],
-      "until": "phase",
-      "bot": "attack",
-      "status": "auto",
       "note": "Re-roll Damage against MONSTER / VEHICLE targets"
     }
   }

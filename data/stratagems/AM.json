@@ -2,17 +2,8 @@
   "_comment": "Astra Militarum Faction Pack v1.3. Complete detachment stratagems.",
   "rules": {
     "FIELDS OF FIRE": {
-      "targetKw": [
-        "REGIMENT|SQUADRON"
-      ],
-      "extraTargets": {
-        "count": 1,
-        "kw": [
-          "REGIMENT|SQUADRON"
-        ]
-      },
       "enemy": {
-        "visible": true
+        "canHit": true
       },
       "enemyMark": "Fields of Fire",
       "effects": [
@@ -22,16 +13,13 @@
           ],
           "ap": 1
         }
-      ],
-      "bot": "attack",
-      "note": "Pick one REGIMENT and one SQUADRON unit",
-      "status": "auto"
+      ]
     },
     "STALWART PROTECTOR": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "VEHICLE"
+      "ctxKw": [
+        "INFANTRY"
       ],
+      "anyUnit": true,
       "effects": [
         {
           "coverBehind": {
@@ -42,12 +30,9 @@
           }
         }
       ],
-      "status": "auto"
+      "note": "The bot does not use it"
     },
     "COORDINATED ACTION": {
-      "targetKw": [
-        "REGIMENT"
-      ],
       "unitIf": [
         "near:6:SQUADRON"
       ],
@@ -55,28 +40,17 @@
         {
           "copyOrders": "SQUADRON"
         }
-      ],
-      "status": "auto"
+      ]
     },
     "INSPIRED COMMAND": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "OFFICER"
-      ],
       "do": [
         {
           "order": 1
         }
       ],
-      "bot": "never",
-      "note": "The Order and the unit are picked for you",
-      "status": "auto"
+      "note": "The Order and the unit are picked for you"
     },
     "FLEXIBLE COMMAND": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "OFFICER"
-      ],
       "do": [
         {
           "buff": [],
@@ -84,12 +58,9 @@
           "until": "phase"
         }
       ],
-      "bot": "never",
-      "status": "auto",
       "note": "One Officer unit (the card: any number)"
     },
     "REINFORCEMENTS!": {
-      "react": "ownDestroyed",
       "targetFrom": "destroyed",
       "targetKw": [
         "ASTRA MILITARUM",
@@ -97,20 +68,12 @@
         "REGIMENT",
         "!CHARACTER"
       ],
-      "limit": "battle",
       "special": [
         "reserveAgain"
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "CLEAR AND SECURE": {
-      "targetKw": [
-        "ASTRA MILITARUM"
-      ],
-      "unitIf": [
-        "disembarkedThisTurn"
-      ],
       "effects": [
         {
           "if": [
@@ -121,50 +84,25 @@
             "wounds"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "SWIFT INTERCEPTION": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "TRANSPORT",
-        "!AIRCRAFT",
-        "!TITANIC"
-      ],
-      "react": "enemyMoved",
-      "unitIf": [
-        "nearLast:8",
-        "!engaged"
-      ],
       "do": [
         {
           "move": "6"
         }
-      ],
-      "status": "auto"
+      ]
     },
     "HASTY EXTRACTION": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "INFANTRY"
-      ],
-      "react": "enemyChargeDeclared",
       "unitIf": [
-        "targetOfLast",
         "!engaged"
       ],
       "special": [
         "embark"
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "RAPID DISPERSAL": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "INFANTRY"
-      ],
       "unitIf": [
         "disembarkedThisTurn"
       ],
@@ -172,44 +110,22 @@
         {
           "move": "D6"
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "MOVE OUT": {
-      "targetKw": [
-        "ASTRA MILITARUM"
-      ],
-      "react": "fightPhaseEnd",
       "unitIf": [
-        "!ownTurn",
         "!engaged"
       ],
       "special": [
         "embark"
       ],
-      "bot": "never",
-      "note": "Offered at the end of the opponent's Fight phase",
-      "status": "auto"
+      "note": "Offered at the end of the opponent's Fight phase"
     },
     "VOX-RELAY": {
-      "targetKw": [
-        "INFANTRY",
-        "OFFICER"
-      ],
       "targetFrom": "embarked",
-      "mark": "VOX-RELAY",
-      "status": "auto"
+      "mark": "VOX-RELAY"
     },
     "TRENCH FIGHTERS": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "INFANTRY"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "fightPhase"
-      ],
       "effects": [
         {
           "if": [
@@ -224,16 +140,9 @@
           "fightOnDeath": 4
         }
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "CALLOUS SACRIFICE": {
-      "targetKw": [
-        "PLATOON"
-      ],
-      "unitIf": [
-        "engaged"
-      ],
       "effects": [
         {
           "ignoreEngaged": {
@@ -242,29 +151,18 @@
           }
         }
       ],
-      "status": "auto",
       "note": "Each wound an enemy unit engaged with it loses: on a 4+ one of its models is destroyed after the attack"
     },
     "OVER THE TOP": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "OFFICER",
-        "INFANTRY"
-      ],
       "do": [
         {
           "buff": [],
           "mark": "Over the Top",
           "until": "phase"
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "FURIOUS FUSILLADE": {
-      "targetKw": [
-        "PLATOON"
-      ],
       "effects": [
         {
           "attack": "ranged",
@@ -273,40 +171,20 @@
           ],
           "attacks": 1
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "MINEFIELD": {
-      "targetKw": [
-        "PLATOON"
-      ],
-      "react": "enemyChargeMoveEnd",
-      "unitIf": [
-        "engagedWithLast"
-      ],
-      "enemy": {
-        "lastActor": true
-      },
-      "do": [
+      "effects": [
         {
-          "on": "target",
-          "mortalRoll": {
+          "mines": {
             "on": 5,
-            "max": 6,
-            "allOn": true
+            "max": 6
           }
         }
       ],
-      "botReact": "always",
-      "note": "Offered when the charge ends (the card: used at the start of the Charge phase)",
-      "status": "auto"
+      "bot": "defend"
     },
     "FLARE BURST": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "CHARACTER"
-      ],
       "effects": [
         {
           "attack": "ranged",
@@ -315,14 +193,9 @@
           ],
           "reroll": "hits"
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "FURIOUS CANNONADE": {
-      "targetKw": [
-        "SQUADRON"
-      ],
       "effects": [
         {
           "if": [
@@ -330,33 +203,15 @@
           ],
           "ap": 1
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "BLAZING ADVANCE": {
-      "targetKw": [
-        "SQUADRON"
-      ],
       "unitIf": [
         "advanced"
       ],
-      "effects": [
-        {
-          "eligible": [
-            "shootAfterAdvance"
-          ]
-        }
-      ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "FINAL HOUR": {
-      "targetKw": [
-        "SQUADRON",
-        "!OFFICER"
-      ],
       "unitIf": [
         "belowHalf"
       ],
@@ -370,64 +225,25 @@
         }
       ],
       "until": "turn",
-      "bot": "never",
-      "note": "[ONE SHOT] weapons also get [HAZARDOUS]",
-      "status": "auto"
+      "note": "[ONE SHOT] weapons also get [HAZARDOUS]"
     },
     "TACTICAL WITHDRAWAL": {
-      "targetKw": [
-        "SQUADRON"
-      ],
       "unitIf": [
         "fellBack"
       ],
-      "effects": [
-        {
-          "eligible": [
-            "shootAfterFallBack"
-          ]
-        }
-      ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "CRASH THROUGH": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "VEHICLE"
-      ],
       "effects": [
         {
           "throughTerrain": true
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "ABLATIVE PLATING": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "VEHICLE"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "shootingPhase"
-      ],
-      "buffs": [
-        "damage-1"
-      ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "ON MY POSITION": {
-      "targetKw": [
-        "REGIMENT"
-      ],
-      "react": "enemyChargePhaseEnd",
-      "unitIf": [
-        "engaged"
-      ],
       "enemy": {
         "engaged": true,
         "all": true
@@ -446,13 +262,9 @@
         }
       ],
       "botReact": "never",
-      "status": "auto",
       "note": "With two or more engaged enemy units your unit suffers 3D3 for each (the card: once)"
     },
     "FIRING HOT": {
-      "targetKw": [
-        "MILITARUM TEMPESTUS|KASRKIN"
-      ],
       "effects": [
         {
           "attack": "ranged",
@@ -463,17 +275,9 @@
           "strength": 1,
           "ap": 1
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "SERVO-DESIGNATORS": {
-      "targetKw": [
-        "MILITARUM TEMPESTUS"
-      ],
-      "unitIf": [
-        "shotThisTurn"
-      ],
       "enemy": {
         "hitBy": true
       },
@@ -487,49 +291,9 @@
             "noCover": true
           }
         }
-      ],
-      "bot": "never",
-      "status": "auto"
-    },
-    "SCOUTING OUTRIDERS": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "MOUNTED|WALKER"
-      ],
-      "react": "fightPhaseEnd",
-      "unitIf": [
-        "!ownTurn",
-        "!engaged",
-        "nearEdge:10"
-      ],
-      "do": [
-        {
-          "reserves": true
-        }
-      ],
-      "bot": "never",
-      "status": "auto"
-    },
-    "CRACK SHOTS": {
-      "targetKw": [
-        "PLATOON"
-      ],
-      "effects": [
-        {
-          "attack": "ranged",
-          "abilities": [
-            "precision"
-          ]
-        }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "COURAGEOUS DIVERSION": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "INFANTRY|MOUNTED"
-      ],
       "effects": [
         {
           "defend": {
@@ -547,44 +311,16 @@
           }
         }
       ],
-      "bot": "defend",
-      "status": "auto",
       "note": "Feel No Pain 6+, and -1 to Hit while it is the closest unit to the attacker"
     },
-    "DRAW THEM OUT": {
-      "targetKw": [
-        "PLATOON"
-      ],
-      "react": "enemyMoved",
-      "unitIf": [
-        "nearLast:8",
-        "!engaged"
-      ],
-      "do": [
-        {
-          "move": "6"
-        }
-      ],
-      "status": "auto"
-    },
     "SCRAMBLE FIELD": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "INFANTRY"
-      ],
       "effects": [
         {
           "omniScrambler": 12
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "TANGLEFOOT GRENADES": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "GRENADES"
-      ],
       "enemy": {
         "visible": true,
         "range": 12
@@ -593,14 +329,9 @@
         {
           "chargeBonus": -1
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "VETERAN SHARPSHOOTERS": {
-      "targetKw": [
-        "ASTRA MILITARUM"
-      ],
       "effects": [
         {
           "attack": "ranged",
@@ -608,14 +339,9 @@
             "ignores cover"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "PURGING FIRE": {
-      "targetKw": [
-        "ASTRA MILITARUM"
-      ],
       "unitIf": [
         "hasOrder",
         "onObjective"
@@ -627,29 +353,12 @@
             "lethal hits"
           ]
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "ADDITIONAL ARMOUR": {
-      "targetKw": [
-        "ASTRA MILITARUM"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "shootingPhase"
-      ],
-      "buffs": [
-        "enemyAp-1"
-      ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "MORDIAN MINUTE": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "INFANTRY"
-      ],
       "unitIf": [
         "marked:order:First Rank, Fire! Second Rank, Fire!"
       ],
@@ -657,14 +366,9 @@
         {
           "strength": 1
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "NO RETREAT!": {
-      "targetKw": [
-        "ASTRA MILITARUM"
-      ],
       "unitIf": [
         "marked:order:Duty and Honour!",
         "onControlledObjective"
@@ -673,64 +377,42 @@
         {
           "secure": true
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "SNAP TO IT": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "OFFICER"
-      ],
       "do": [
         {
           "order": 1
         }
       ],
-      "bot": "never",
-      "note": "The Order and the unit are picked for you",
-      "status": "auto"
+      "note": "The Order and the unit are picked for you"
     },
     "ACCURACY UNDER PRESSURE": {
-      "targetKw": [
-        "ASTRA MILITARUM"
-      ],
       "effects": [
         {
           "reroll": "hits"
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "ENGINE OF WRATH": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "TITANIC"
-      ],
-      "unitIf": [
-        "engaged"
-      ],
+      "enemy": {
+        "engaged": true
+      },
+      "enemyMark": "Engine of Wrath",
       "effects": [
         {
           "attack": "melee",
           "attacks": 6,
-          "ap": 2
+          "ap": 2,
+          "onlyTargets": "targetMarked:Engine of Wrath"
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "IMPOSING ARRIVAL": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "TITANIC"
-      ],
       "targetFrom": "reserves",
       "unitIf": [
         "roundAtLeast:2"
       ],
-      "status": "auto",
       "do": [
         {
           "on": "self",
@@ -742,13 +424,6 @@
       ]
     },
     "SHATTERING SALVO": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "TITANIC"
-      ],
-      "unitIf": [
-        "shotThisTurn"
-      ],
       "enemy": {
         "hitBy": true
       },
@@ -759,18 +434,9 @@
           }
         }
       ],
-      "bot": "never",
-      "note": "No cover against any of your attacks this phase",
-      "status": "auto"
+      "note": "No cover against any of your attacks this phase"
     },
     "WITHERING FIREPOWER": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "VEHICLE"
-      ],
-      "unitIf": [
-        "shotThisTurn"
-      ],
       "enemy": {
         "hitBy": true
       },
@@ -779,45 +445,23 @@
           "on": "target",
           "shock": -1
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "ADAMANTINE BEHEMOTH": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "VEHICLE"
-      ],
       "effects": [
         {
           "throughTerrain": true
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "OPENING SALVO": {
-      "targetKw": [
-        "ASTRA MILITARUM"
-      ],
-      "unitIf": [
-        "disembarkedThisTurn"
-      ],
       "effects": [
         {
           "wound": 1
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "COMBINED FIRE": {
-      "targetKw": [
-        "ARMOURED SKIRMISHER"
-      ],
-      "unitIf": [
-        "shotThisTurn"
-      ],
       "enemy": {
         "hitBy": true
       },
@@ -835,14 +479,9 @@
             "strength": 2
           }
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "SUPPORTING ORDNANCE": {
-      "targetKw": [
-        "ARMOURED SKIRMISHER"
-      ],
       "effects": [
         {
           "if": [
@@ -850,15 +489,9 @@
           ],
           "reroll": "hits"
         }
-      ],
-      "bot": "attack",
-      "status": "auto"
+      ]
     },
     "ORDER THE ADVANCE": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "OFFICER"
-      ],
       "effects": [
         {
           "scope": "aura",
@@ -868,96 +501,34 @@
           ],
           "rerollAdvance": true
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "MOBILE FIREBASE": {
-      "targetKw": [
-        "ARMOURED SKIRMISHER"
-      ],
       "unitIf": [
         "any:advanced||fellBack"
       ],
-      "effects": [
-        {
-          "eligible": [
-            "shootAfterAdvance",
-            "shootAfterFallBack"
-          ]
-        }
-      ],
-      "until": "turn",
-      "bot": "never",
-      "status": "auto"
+      "until": "turn"
     },
     "BURST OF SPEED": {
-      "targetKw": [
-        "ASTRA MILITARUM"
-      ],
       "unitIf": [
         "!stationary",
         "!setUpThisTurn"
-      ],
-      "do": [
-        {
-          "move": "D6"
-        }
-      ],
-      "bot": "never",
-      "status": "auto"
-    },
-    "STIRRED TO ACTION": {
-      "targetKw": [
-        "BULLGRYN SQUAD|OGRYN SQUAD"
-      ],
-      "react": "enemyShot",
-      "unitIf": [
-        "targetOfLast",
-        "!engaged"
-      ],
-      "do": [
-        {
-          "surge": "D6"
-        }
-      ],
-      "status": "auto"
+      ]
     },
     "LOW PROFILE": {
-      "targetKw": [
-        "RATLINGS"
-      ],
-      "unitIf": [
-        "shotThisTurn"
-      ],
       "do": [
         {
           "unshot": true
         }
-      ],
-      "bot": "never",
-      "status": "auto"
+      ]
     },
     "THICK-SKULLED OBDURANCE": {
-      "targetKw": [
-        "BULLGRYN SQUAD|OGRYN SQUAD"
-      ],
-      "react": "targeted",
-      "unitIf": [
-        "onObjective"
-      ],
       "buffs": [
         "enemyAp-1"
       ],
-      "botReact": "always",
-      "status": "auto"
+      "botReact": "always"
     },
     "SUMP-SMOG SCREEN": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "INFANTRY",
-        "SMOKE"
-      ],
       "effects": [
         {
           "defend": {
@@ -967,32 +538,9 @@
         {
           "coverBehind": {}
         }
-      ],
-      "bot": "defend",
-      "status": "auto"
-    },
-    "TRIGGERED ALERTS": {
-      "targetKw": [
-        "ASTRA MILITARUM",
-        "INFANTRY"
-      ],
-      "react": "enemyMoved",
-      "unitIf": [
-        "nearLast:8",
-        "!engaged"
-      ],
-      "do": [
-        {
-          "move": "D3+3"
-        }
-      ],
-      "status": "auto"
+      ]
     },
     "CLOSE-RANGE DETECTION": {
-      "targetKw": [
-        "SCOUT SENTINEL|INFANTRY"
-      ],
-      "status": "auto",
       "effects": [
         {
           "if": [
@@ -1000,8 +548,7 @@
           ],
           "detection": 3
         }
-      ],
-      "bot": "never"
+      ]
     }
   }
 }

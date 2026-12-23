@@ -41,7 +41,8 @@ describe('Space Marine abilities with their own moment', () => {
     put(s, 'p1-x0', { x: 22, y: 30 });
     const m = alive(c)[0];
     commitMove(s, c, 'normal', new Map([[m.id, [{ x: m.x, y: m.y }, { x: 36, y: 30 }]]]));
-    expect(s.log.some((l) => l.text.startsWith('Blackstar Cluster Launcher: Corvus Blackstar flies over Boyz'))).toBe(true);
+    const rolls = s.log.filter((l) => /Blackstar Cluster Launcher.*rolled \[(\d ){5}\d\]/.test(l.text));
+    expect(rolls).toHaveLength(1); // once, by itself: there is one unit to pick
   });
 
   it('Drop Pod Assault: the squad inside gets out at once, more than 8" from the enemy', () => {

@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildShootPools } from './attack';
-import { applyDetachmentStratagem, stratagemBlock } from '../rules-engine/stratagems';
+import { applyDetachmentStratagem, stratRule, stratagemBlock } from '../rules-engine/stratagems';
 import { botAct } from '../ai/bot';
 import { abilityRule, DET_RULES } from '../rules-engine/effects';
 import { listPoints, validateList } from './army';
@@ -72,9 +72,7 @@ describe('Thousand Sons: every rule has data', () => {
     expect(missing).toEqual([]);
   });
   it('stratagems', () => {
-    const rules = (JSON.parse(fs.readFileSync('data/stratagems/TS.json', 'utf8')) as { rules: Record<string, unknown> }).rules;
-    const missing = TS.detachments.flatMap((d) => d.stratagems.filter((st) => !rules[st.name] && !rules[`${st.name}@${d.name}`]).map((st) => `${st.name}@${d.name}`));
-    expect(missing).toEqual([]);
+    expect(TS.detachments.flatMap((d) => d.stratagems.filter((st) => stratRule(st, 'TS', d.name).status !== 'auto').map((st) => `${st.name}@${d.name}`))).toEqual([]);
   });
   it('Faction Pack v1.3 profile changes', () => {
     const sheet = (n: string) => TS.datasheets.find((d) => d.name === n)!;
@@ -627,6 +625,6 @@ describe('Hexwarp Thrallband stratagems the owner reported as unusable', () => {
     s.phase = 'shooting'; s.active = 1; s.players[0].cp = 5;
     const sorc = put(s, 'p0-x0', { x: 30, y: 10 });
     put(s, 'p1-x0', { x: 30, y: 30 });
-    expect(stratagemBlock(s, 0, strat('KALEIDOSCOPIC TEMPEST'), sorc, { react: true })).toBeNull();
+    expect(stratagemBlock(s, 0, strat('KALEIDOSCOPIC TEMPEST'), sorc)).toBeNull();
   });
 });

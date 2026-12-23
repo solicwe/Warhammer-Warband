@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { KEYS, readJSON, removeKey, writeJSON } from '../services/storage';
-import type { GameState } from '../engine/types';
-import { sanitizeGameState, updateControl } from '../engine/game';
+import { runStep } from '../engine/state';
+import type { GameState, StepAnswer, StratAsk } from '../engine/types';
+import { afterReaction, sanitizeGameState, updateControl } from '../engine/game';
 
 
 export const SAVE_VERSION = 3;
@@ -80,7 +81,15 @@ export function useGame(initial: GameState, persist = true, readOnly = false, on
   }, [initial, readOnly]);
   // a battle left before its first action is still there to continue from the home screen
   useEffect(() => { if (persist) queueSave(ref.current); }, [persist]);
+  // a question from the middle of a step (runStep): shown as the game's prompt, the step runs again with the answer
+  const mid = useRef<{ at: GameState; given: StepAnswer[]; again?: () => void } | null>(null);
+  const [ask, setAsk] = useState<StratAsk | null>(null);
+  const askMid = useCallback((window: StratAsk, given: StepAnswer[], again?: () => void) => { mid.current = { at: ref.current, given, again }; setAsk(window); }, []);
+  const midAnswers = useCallback(() => (mid.current?.at === ref.current ? mid.current.given : []), []);
+  const answerMid = useCallback((a: StepAnswer) => { const m = mid.current; setAsk(null); if (m) { m.given = [...m.given, a]; m.again?.(); } }, []);
   const commit = (next: GameState, undone = false) => {
+    mid.current = null;
+    setAsk(null);
     sanitizeGameState(next);
     // who holds an objective follows the models as they move (it was fixed only at the end of each phase)
     if (next.phase !== 'deploy' && next.phase !== 'scouts' && next.phase !== 'gameover') updateControl(next, true);
@@ -92,10 +101,15 @@ export function useGame(initial: GameState, persist = true, readOnly = false, on
   const act = useCallback(<T,>(fn: (s: GameState) => T, auto = false): T => {
     if (readOnly) return undefined as T;
     const prev = ref.current;
-    const next = structuredClone(prev);
-    let out: T;
+    let next: GameState, out: T;
     try {
-      out = fn(next);
+      const r = runStep(prev, (g) => {
+        const res = fn(g);
+        if (!g.window && !g.attack && g.reactQueue?.length) afterReaction(g); // a question that waited for the last one
+        return res;
+      }, midAnswers());
+      if ('ask' in r) { askMid(r.ask, r.given, () => act(fn, auto)); return undefined as T; }
+      ({ next, out } = r);
     } catch (e) {
       // a failed action never touches the saved game; tell the screen instead of crashing
       console.error(e);
@@ -114,5 +128,6 @@ export function useGame(initial: GameState, persist = true, readOnly = false, on
     setUndoCount(history.current.length);
     if (target) commit(target, true);
   }, [onCommit, persist, readOnly]);
-  return { state, act, undo, canUndo: undoCount > 0 };
+  const shown = useMemo(() => (ask ? { ...state, window: ask } : state), [state, ask]);
+  return { state: shown, act, undo, canUndo: undoCount > 0, askMid, midAnswers, answerMid: ask ? answerMid : null };
 }

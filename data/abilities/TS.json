@@ -19,10 +19,6 @@
   "note": "Checked by the army builder (allied units)",
   "code": true
  },
- "Dark Pacts": {
-  "status": "info",
-  "note": "Heretic Astartes army rule (not used by Thousand Sons)"
- },
  "Empyric Guidance (Psychic)": {
   "effects": [
    {
@@ -501,7 +497,7 @@
    }
   ]
  },
- "Terrifying Assault": {
+ "Terrifying Assault@Helbrute": {
   "act": [
    {
     "when": "afterShooting",
@@ -613,7 +609,8 @@
      "until": "turn",
      "mark": "Flame-wreathed"
     }
-   ]
+   ],
+   "ask": true
   }
  },
  "Assault Ramp": {
@@ -696,7 +693,8 @@
      "ids": [
       "heroic-intervention"
      ],
-     "limit": "phase"
+     "limit": "phase",
+     "apart": true
     }
    },
    {
@@ -848,47 +846,13 @@
    }
   ]
  },
- "Malign Trickery": {
-  "act": {
-   "when": "opponentMovementEnd",
-   "limit": "phase",
-   "range": 12,
-   "label": "Normal move D6 after the opponent's Movement phase",
-   "if": [
-    "notEngaged"
-   ],
-   "do": [
-    {
-     "on": "self",
-     "move": "D6"
-    }
-   ]
-  }
- },
- "Malign Trickery@Tzaangor Enlightened": {
-  "act": {
-   "when": "opponentMovementEnd",
-   "limit": "phase",
-   "range": 12,
-   "if": [
-    "notEngaged"
-   ],
-   "label": "Normal move D6 after the opponent's Movement phase",
-   "do": [
-    {
-     "on": "self",
-     "move": "D6"
-    }
-   ]
-  }
- },
  "Malign Trickery@Tzaangor Enlightened with Fatecaster Greatbows": {
   "act": {
    "when": "opponentMovementEnd",
    "limit": "phase",
    "range": 12,
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "label": "Normal move D6 after the opponent's Movement phase",
    "do": [
@@ -1009,19 +973,20 @@
   "act": {
    "when": "endOfNormalMove",
    "auto": true,
+   "ask": true,
    "target": {
     "side": "enemy",
     "movedOver": true
    },
-   "perModel": true,
-   "each": {
-    "on": 4,
-    "do": [
-     {
-      "mortals": "1"
+   "do": [
+    {
+     "on": "target",
+     "mortalRoll": {
+      "on": 4,
+      "all": true
      }
-    ]
-   }
+    }
+   ]
   }
  },
  "Split": {
@@ -1146,7 +1111,7 @@
    "limit": "battle",
    "per": "army",
    "if": [
-    "notEngaged"
+    "!engaged"
    ],
    "botUse": "never",
    "label": "Go into Strategic Reserves (Deep Strike), arrive next Movement phase",
@@ -1210,49 +1175,24 @@
   "note": "After both armies are deployed: redeploy up to three units (or put them into Strategic Reserves)"
  },
  "Tome of True Names": {
-  "act": [
-   {
-    "when": "anyPhase",
-    "limit": "battle",
-    "botUse": "never",
-    "label": "2+ invulnerable save until the end of the phase",
-    "do": [
-     {
-      "on": "self",
-      "bearerOnly": true,
-      "buff": [
-       {
-        "defend": {
-         "inv": 2
-        }
+  "act": {
+   "when": "anyPhase",
+   "limit": "battle",
+   "label": "2+ invulnerable save until the end of the phase",
+   "do": [
+    {
+     "on": "self",
+     "bearerOnly": true,
+     "buff": [
+      {
+       "defend": {
+        "inv": 2
        }
-      ]
-     }
-    ]
-   },
-   {
-    "when": "attacked",
-    "auto": true,
-    "botOnly": true,
-    "limit": "battle",
-    "if": [
-     "dangerousAttack"
-    ],
-    "do": [
-     {
-      "on": "self",
-      "bearerOnly": true,
-      "buff": [
-       {
-        "defend": {
-         "inv": 2
-        }
-       }
-      ]
-     }
-    ]
-   }
-  ]
+      }
+     ]
+    }
+   ]
+  }
  },
  "Warpmeld Dagger": {
   "code": true,
