@@ -575,7 +575,8 @@
    "special": [
     "disembarkShoot"
    ],
-   "botReact": "always"
+   "botReact": "always",
+   "note": "Its player says who gets out; the game sets them up (the card: placed by you)"
   },
   "IMMOLATION PROTOCOLS": {
    "effects": [

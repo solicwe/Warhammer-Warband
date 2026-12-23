@@ -159,6 +159,8 @@ export function engagedEnemies(s: GameState, u: UnitState): UnitState[] {
   }));
 }
 export const isEngaged = (s: GameState, u: UnitState) => engagedEnemies(s, u).length > 0;
+/** Fortification: a unit engaged only with FORTIFICATIONS can still be shot, at -1 to Hit, and falls back without Desperate Escape. */
+export const onlyFortifications = (foes: UnitState[]) => foes.length > 0 && foes.every((e) => hasKw(e, 'FORTIFICATION'));
 
 /** Starting strength / half-strength (01.02.01). */
 export function strength(u: UnitState): 'full' | 'below' | 'half' | 'belowHalf' {
@@ -268,7 +270,7 @@ export function withinTerrain(s: GameState, m: ModelState, categories: string[] 
 /** Moments a stratagem can react to (stratagems.ts registers the handler; the engine only reports the moment). */
 export type ReactOn = 'enemyCommandStart' | 'enemyMovementStart' | 'enemyFallBack' | 'enemyMoved' | 'enemyArrived' | 'enemyMovementEnd' | 'enemyShootingStart' | 'targeted' | 'enemyShot'
   | 'enemyChargePhaseStart' | 'enemyChargeDeclared' | 'enemyChargeMoveEnd' | 'enemyChargePhaseEnd' | 'enemyFightStart' | 'enemyFought' | 'enemyShockFailed' | 'enemyDeadlyDemise' | 'enemyWarlordDestroyed' | 'oathDestroyed'
-  | 'actionStart' | 'surgeStart' | 'chargeMoveEnd' | 'ownMortal' | 'ownAttacked' | 'ownKilled' | 'shootingPhaseEnd' | 'fightPhaseEnd' | 'anyPhaseEnd' | 'ownDestroyed' | 'modelDestroyed' | 'deadlyDemise' | 'deadlyDemiseSix';
+  | 'actionStart' | 'surgeStart' | 'ownShocked' | 'chargeMoveEnd' | 'ownMortal' | 'ownAttacked' | 'ownKilled' | 'shootingPhaseEnd' | 'fightPhaseEnd' | 'anyPhaseEnd' | 'ownDestroyed' | 'modelDestroyed' | 'deadlyDemise' | 'deadlyDemiseSix';
 type ReactHook = (s: GameState, p: PlayerId, on: ReactOn, ctx: ReactCtx) => boolean;
 let reactHook: ReactHook | null = null;
 export const setReactHook = (fn: ReactHook) => { reactHook = fn; };

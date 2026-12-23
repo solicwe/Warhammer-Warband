@@ -41,12 +41,26 @@ it('Deathwatch Allies count units, not points', () => {
   expect([kill.spent, kill.cap, kill.over]).toEqual([2, 1, true]);
 });
 
+// What a datasheet prints about mustering is read from the card
+it.each([
+  ['AE', ['Troupe Master', 'Troupe Master'], 'Troupe Master: maximum 1 per army'],
+  ['GC', ['Patriarch', 'Patriarch'], 'Patriarch: maximum 1 per army'],
+  ['AE', ['Yvraine', 'Asurmen'], 'Yvraine and Asurmen cannot be in the same army'],
+  ['AE', ['Yvraine', 'The Visarch'], null],
+  ['TAU', ['Commander Farsight', 'Ethereal'], 'Commander Farsight and Ethereal cannot be in the same army'],
+  ['AM', ['Commissar Graves', 'Commissar Graves on Foot'], 'Commissar Graves or Commissar Graves on Foot: only one of them per army'],
+  ['AM', ['Commissar Graves on Foot', 'Cadian Shock Troops'], null],
+] as const)('%s %s', (id, units, error) => {
+  const errs = validateList(list(id, units.map((u) => [u, 1, 50])), load(id), { points: 2000, dp: 3, unitLimit: 3, enhancements: 3 }).filter((e) => /maximum|same army|only one of them/.test(e));
+  expect(errs).toEqual(error ? [error] : []);
+});
+
 // A Class of Their Own: an Acastus Knight takes no Enhancement
 it('an Acastus Knight cannot take an Enhancement', () => {
   const QI = load('QI');
   const det = QI.detachments[0];
   const l = { name: 'qi', factionId: 'QI', battleSize: 'strike_force', detachments: [det.name], units: [{ uid: 'a', datasheet: 'Acastus Knight Porphyrion', models: 1, pts: 700, enhancement: det.enhancements[0].name }] } as never;
-  expect(validateList(l, QI, { points: 2000, dp: 3, unitLimit: 3, enhancements: 3 }).some((e) => /A Class of Their Own/.test(e))).toBe(true);
+  expect(validateList(l, QI, { points: 2000, dp: 3, unitLimit: 3, enhancements: 3 }).some((e) => /cannot be given Enhancements/.test(e))).toBe(true);
 });
 
 // Power from Pain: 2 Pain tokens at the start of the battle

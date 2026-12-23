@@ -105,6 +105,12 @@
    ]
   },
   "BREAKIN' HEADS": {
+   "unitIf": [
+    "attached"
+   ],
+   "botIf": [
+    "onObjective"
+   ],
    "do": [
     {
      "mortals": "D3"

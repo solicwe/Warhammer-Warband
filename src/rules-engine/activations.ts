@@ -589,11 +589,17 @@ export function rollShock(s: GameState, u: UnitState, mod: number, why: string):
   return { result, passed };
 }
 
+/** The unit failed a test and was not Battle-shocked before: what its abilities and its player's stratagems do then. */
+export function becameShocked(s: GameState, u: UnitState) {
+  fire(s, 'becameShocked', [u]);
+  emitReact(s, u.owner, 'ownShocked', { unitId: u.id });
+}
+
 /** Battle-shock test forced by a rule, outside the Battle-shock step. */
 export function shockTest(s: GameState, u: UnitState, mod: number, why: string): boolean {
   if (!onBoard(u)) return true;
   const { passed } = rollShock(s, u, mod, why);
-  if (!passed && !u.battleShocked) { u.battleShocked = true; pushFx(s, { kind: 'shock', unitId: u.id, owner: u.owner, at: centreOf(u) }); fire(s, 'becameShocked', [u]); }
+  if (!passed && !u.battleShocked) { u.battleShocked = true; pushFx(s, { kind: 'shock', unitId: u.id, owner: u.owner, at: centreOf(u) }); becameShocked(s, u); }
   emit(s, 'shockResult', { u, passed });
   return passed;
 }

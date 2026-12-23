@@ -204,7 +204,8 @@
       "special": [
         "disembarkShoot"
       ],
-      "botReact": "always"
+      "botReact": "always",
+      "note": "Its player says who gets out; the game sets them up (the card: placed by you)"
     },
     "CARRY FORTH THE FAITHFUL": {
       "effects": [
@@ -262,7 +263,8 @@
             "fnpVs": "mortal"
           }
         }
-      ]
+      ],
+      "note": "For the unit that suffers the wound (the card: or a JUMP PACK unit within 3\" of it)"
     },
     "FAITH AND FURY": {
       "effects": [

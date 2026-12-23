@@ -129,7 +129,8 @@
    "botIf": [
     "belowHalf",
     "hasEmbarked"
-   ]
+   ],
+   "note": "Its player says who gets out; the game sets them up (the card: placed by you)"
   },
   "SUSTAINED BY AGONY": {
    "enemy": {

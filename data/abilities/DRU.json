@@ -756,8 +756,14 @@
   }
  },
  "Speed of the Kill": {
-  "status": "info",
-  "note": "Disembarking Wyches must be set up wholly within 6\" (the normal 3\" rule is stricter in this app)"
+  "effects": [
+   {
+    "disembarkRange": 6,
+    "passengers": [
+     "WYCHES"
+    ]
+   }
+  ]
  },
  "Visions of Butchery": {
   "effects": [

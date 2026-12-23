@@ -155,7 +155,7 @@
  "Summon the Cult": {
   "code": true,
   "status": "auto",
-  "note": "Once per battle a Cult Ambush marker the enemy comes too close to is moved within 12\" of this model instead of removed"
+  "note": "The game picks the place of the marker, within 12\" of this model (the card: you do)"
  },
  "Cult Ambush": {
   "status": "auto",
@@ -507,7 +507,7 @@
  "Cult Infiltration": {
   "code": true,
   "status": "auto",
-  "note": "Start of each Command phase: one Cult Ambush marker moves up to 6\" (towards the enemy)"
+  "note": "The game moves the marker, up to 6\" towards the enemy (the card: you do)"
  },
  "Twisted Science": {
   "effects": [
@@ -1828,7 +1828,7 @@
  "Death Befitting An Officer@Leman Russ Commander": {
   "code": true,
   "status": "auto",
-  "note": "On a 2+ it shoots once more before it is removed (Astra Militarum: at the attacking unit, in the opponent's Shooting phase; its Deadly Demise is rolled first)"
+  "note": "On a 2+ it shoots the attacking unit once more before it is removed (the card: any target)"
  },
  "ORDERS@Leman Russ Commander": {
   "code": true,
@@ -1995,8 +1995,11 @@
   "note": "Terrain: models can stand on the platform"
  },
  "Reinforced Cover@Aegis Defence Line": {
-  "status": "info",
-  "note": "Cover from the Fortification is worked out by the terrain rules"
+  "effects": [
+   {
+    "coverBehind": {}
+   }
+  ]
  },
  "Defence Line@Aegis Defence Line": {
   "effects": [
@@ -2019,8 +2022,8 @@
   "note": "ASTRA MILITARUM INFANTRY within 3\" of the line and in cover have a 4+ invulnerable save"
  },
  "Fortification@Aegis Defence Line": {
-  "status": "info",
-  "note": "Core FORTIFICATION rules"
+  "code": true,
+  "status": "auto"
  },
  "Mobile Hunter-killers@Armoured Sentinels": {
   "effects": [
@@ -2199,7 +2202,7 @@
  "Deathstrike Missile@Deathstrike": {
   "code": true,
   "status": "auto",
-  "note": "Start of your Shooting phase: the marker goes on the enemy unit worth the most under a 6\" blast (moved again if nothing is left there)"
+  "note": "Its marker is placed in your Command, Movement or Shooting phase (the card: when selected to shoot)"
  },
  "Plasma Warhead@Deathstrike": {
   "code": true,

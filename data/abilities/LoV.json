@@ -190,13 +190,12 @@
   "effects": [
    {
     "if": [
-     "near:3:LEAGUES OF VOTANN+VEHICLE",
+     "any:near:3:LEAGUES OF VOTANN+VEHICLE||near:3:IRONKIN STEELJACKS",
      "!leaderAttached"
     ],
     "loneOperative": true
    }
-  ],
-  "note": "Also next to IRONKIN STEELJACKS (not checked)"
+  ]
  },
  "Multispectral Visor": {
   "gear": true,
@@ -748,7 +747,7 @@
     }
    }
   ],
-  "note": "Spending 1YP for 18\" is not offered"
+  "note": "Within 12\" (the card: 18\" for 1YP, not offered)"
  },
  "Quake Multigenerator": {
   "act": {
@@ -1201,7 +1200,8 @@
      "limit": "phase"
     }
    }
-  ]
+  ],
+  "note": "Within 6\" of a TRANSPORT (the card: wholly within)"
  },
  "Signature Restoration": {
   "code": true,

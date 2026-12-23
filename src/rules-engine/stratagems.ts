@@ -597,7 +597,8 @@ export function stratagemBlock(s: GameState, p: PlayerId, st: StratagemData, uni
     if (!opt.joins && rule.several && rule.several.min > 1 && !stratJoin(s, p, st, rule, [unit], opt.ctx, true).length) return 'No second unit to use it with';
   }
   // no points limit here: the 50% of Core 20.01 is for Declare Battle Formations, and units placed in Strategic Reserves in the battle may exceed it (Core FAQ)
-  return canUseStratagem(s, p, st.id, plan.target === 'own' && unit?.owner === p && rule.targetFrom !== 'destroyed' ? unit : undefined, st.cp);
+  const on = plan.target === 'own' && unit?.owner === p && rule.targetFrom !== 'destroyed' ? unit : undefined;
+  return canUseStratagem(s, p, st.id, on && /even though it is battle-shocked/i.test(st.text) ? { ...on, battleShocked: false } : on, st.cp);
 }
 
 const COND_TH: Record<string, string> = {
@@ -793,7 +794,7 @@ const MID_STEP = new Set<ReactOn>(['deadlyDemise', 'deadlyDemiseSix', 'enemyDead
 const momentsOf = (rule: StratRule) => [rule.react ?? [], rule.askAt ?? []].flat();
 export const reactsTo = (rule: StratRule, on: ReactOn) => momentsOf(rule).includes(on);
 /** Moments that are about one unit of ours, which is then the only possible target ("that unit"). */
-const ABOUT_ONE = new Set<ReactOn>(['deadlyDemise', 'deadlyDemiseSix', 'modelDestroyed', 'chargeMoveEnd', 'ownAttacked', 'ownKilled', 'ownMortal', 'actionStart', 'targeted', 'surgeStart']);
+const ABOUT_ONE = new Set<ReactOn>(['deadlyDemise', 'deadlyDemiseSix', 'modelDestroyed', 'chargeMoveEnd', 'ownAttacked', 'ownKilled', 'ownMortal', 'actionStart', 'targeted', 'surgeStart', 'ownShocked']);
 const kwOf = (m: { keywords: string[] }, kws: string) => kws.split('|').some((k) => m.keywords.includes(k));
 
 export interface ReactOffer { st: StratagemData; rule: StratRule; units: UnitState[] }
@@ -982,7 +983,7 @@ export const REACT_LABEL: Record<ReactOn, string> = {
   enemyFallBack: 'An enemy unit is about to Fall Back', enemyChargePhaseStart: "Start of your opponent's Charge phase", enemyChargeDeclared: 'An enemy unit just declared a charge', enemyChargeMoveEnd: 'An enemy unit just made a Charge move',
   enemyChargePhaseEnd: "End of your opponent's Charge phase", enemyCommandStart: "Your opponent's Command phase", enemyShockFailed: 'An enemy unit just failed a Battle-shock test', enemyWarlordDestroyed: "Your opponent's Warlord was just destroyed",
   enemyDeadlyDemise: 'An enemy model explodes', oathDestroyed: 'The Oath of Moment target was destroyed',
-  ownMortal: 'Your unit is about to suffer mortal wounds', actionStart: 'Your unit just started an action', shootingPhaseEnd: 'End of the Shooting phase', chargeMoveEnd: 'Your unit just made a Charge move', surgeStart: 'Your unit is about to make a surge move',
+  ownMortal: 'Your unit is about to suffer mortal wounds', actionStart: 'Your unit just started an action', shootingPhaseEnd: 'End of the Shooting phase', chargeMoveEnd: 'Your unit just made a Charge move', surgeStart: 'Your unit is about to make a surge move', ownShocked: 'Your unit just became Battle-shocked',
   fightPhaseEnd: 'End of the Fight phase', anyPhaseEnd: 'End of the phase', ownAttacked: 'Your unit has just attacked', ownKilled: 'Your unit just destroyed an enemy unit',
   ownDestroyed: 'Your unit was destroyed', modelDestroyed: 'Your model was destroyed', deadlyDemise: 'Your model rolls for Deadly Demise', deadlyDemiseSix: 'Your model explodes',
 };

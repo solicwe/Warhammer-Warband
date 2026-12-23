@@ -118,7 +118,7 @@ core stratagems' costs and timings, Toughness of an attached unit, Incursion and
 | Item | State |
 |---|---|
 | S1 | Done: `npm run test:slow` (`vitest.slow.config.ts`) runs the slow group; `scripts/elo.mjs` and `scripts/tune.mjs` use it. No nightly CI job yet |
-| S2 | Done: `src/engine/rulesStatus.test.ts` builds the summary table of `docs/RULES_STATUS.md` from the data and fails when it drifts (186 text-only unit abilities). The label-only `*Status.test.ts` files stay |
+| S2 | Done: `src/engine/rulesStatus.test.ts` writes `docs/RULES_STATUS.md` from the data: the counts, every place where a rule differs from its card, and the abilities that are only shown; it fails when they drift. The label-only `*Status.test.ts` files stay |
 | S3 | Closed by the way of working (owner, 20 Nov 2026): `main` is only fast-forwarded after the full suite passes on that code (CLAUDE.md), so the site never gets a red build from this repo's sessions. The workflow change (deploy after a passed CI run) stays possible if the owner grants the `workflow` scope, see below |
 | S4 | Decided not to rewrite (20 Nov 2026): a rewrite and force push would change every commit id and still leave the files in the read-only `refs/pull/*` of the 20 old pull requests. The way that works is a GitHub Support request to purge them; the files are out of the working tree and `*.pdf` is ignored |
 | S5 | Policy: move a named rule out of `src/engine` when a change touches it; `layers.test.ts` caps them per file (army 19, attack 8, game 12, state 2) so the number only goes down |
@@ -135,6 +135,21 @@ core stratagems' costs and timings, Toughness of an attached unit, Incursion and
 | S16 | After January 2027 |
 | S17 | No change needed until it breaks again |
 | S18 | Done: react 19.3.1, vite 8.3.8, vitest 5.1.1 (npm update) |
+
+### Known gaps in the rules (23 December 2026)
+
+Rules that differ from one card are in `docs/RULES_STATUS.md`. These are wider:
+
+- A unit that a rule lets out of its transport is placed by the game (its player says who), and an engaged transport with no
+  unengaged spot lets nobody out by a rule.
+- A unit keeps the keywords of a leader that died.
+- An ability "at the start of any phase" can be pressed at any time in that phase of your own turn.
+- A question about an enemy move that waits behind Fire Overwatch no longer knows which unit moved last.
+- The Command Re-roll of a hazard roll or a Dark Pact asks `canUseStratagem` without the unit.
+- A surge move (21.02) does not check that the unit is not Battle-shocked and has not moved this phase.
+- Falling Back over an enemy model while engaged only with a Fortification takes no Desperate Escape for that model.
+- Not in the game: the 1YP wound option of Unwavering Accuracy, the D3+3" move of Counterstrategist, First Concern's "must
+  end on an objective", per-model TACTICUS / GRAVIS keywords in the Deathwatch, the Auxiliary Cadre's stratagems.
 
 ### Open data gap
 

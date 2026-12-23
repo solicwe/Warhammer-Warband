@@ -1,12 +1,12 @@
 // Every Battle-shock test is the same roll: in the Battle-shock step or forced by a rule, with the same dice and modifiers.
 import { describe, expect, it } from 'vitest';
 import { rollBattleShock } from './game';
-import { unitById } from './state';
-import { card, game, put, type Side } from './testGame';
+import { alive, unitById } from './state';
+import { asked, card, game, put, type Side } from './testGame';
 import type { GameState } from './types';
 import { addTimed, bestLd } from '../rules-engine/effects';
 import { shockNeeds, shockTest } from '../rules-engine/activations';
-import { applyDetachmentStratagem } from '../rules-engine/stratagems';
+import { answerReaction, applyDetachmentStratagem } from '../rules-engine/stratagems';
 
 /** The dice and the total of a test of this unit, rolled on a copy: in the Battle-shock step, then forced by a rule. */
 function tests(s: GameState, id: string, mod = 0) {
@@ -75,5 +75,23 @@ describe('one Battle-shock roll for every test', () => {
     put(s, 'p0-x0', { x: 22, y: 20 }); put(s, 'p0-x1', { x: 14, y: 20 }); put(s, 'p0-x2', { x: 30, y: 20 });
     applyDetachmentStratagem(s, 0, card(s, 0, 'MOB MENTALITY'), 'p0-x0', { enemyId: 'p0-x2' });
     expect(['p0-x1', 'p0-x2'].map((id) => shockTest(s, unitById(s, id), -20, 'test'))).toEqual([false, true]);
+  });
+
+  it("Breakin' Heads: asked when an attached ORKS INFANTRY unit becomes Battle-shocked, in the step or by a rule", () => {
+    const s = game({ id: 'ORK', det: 'War Horde', units: [['Boyz', 10], ['Boyz', 10]] }, { id: 'SM', units: [['Intercessor Squad', 5]] });
+    const mob = put(s, 'p0-x0', { x: 14, y: 20 }), alone = put(s, 'p0-x1', { x: 30, y: 20 });
+    mob.sources = ['Boyz', 'Warboss'];
+    shockTest(s, alone, -20, 'test');
+    expect(asked(s)).toEqual([]);
+    for (const fail of [() => shockTest(s, mob, -20, 'test'), () => { s.turn += 2; s.shockTests = [{ unitId: mob.id, result: null, passed: null, mod: -20 }]; rollBattleShock(s, mob.id); }]) {
+      const before = alive(mob).length;
+      fail();
+      expect([asked(s), mob.battleShocked]).toEqual([[{ name: "BREAKIN' HEADS", units: ['p0-x0'] }], true]);
+      answerReaction(s, card(s, 0, "BREAKIN' HEADS").id, 'p0-x0');
+      expect([mob.battleShocked, alive(mob).length < before]).toEqual([false, true]);
+    }
+    mob.battleShocked = true; s.turn += 2; // it already was: it does not become so
+    shockTest(s, mob, -20, 'test');
+    expect(asked(s)).toEqual([]);
   });
 });

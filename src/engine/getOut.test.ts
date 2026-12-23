@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { applyDetachmentStratagem } from '../rules-engine/stratagems';
 import { offerReactions, useActByKey } from '../rules-engine/activations';
-import { answerPick, disembarkSpots, disembarkUnit } from './game';
+import { answerPick, disembarkMode, disembarkSpots, disembarkUnit, validateDisembark } from './game';
+import { ptGap, reachOf } from './geometry';
 import { isEngaged, unitById } from './state';
 import { card, game, put, type Side } from './testGame';
 import type { GameState } from './types';
@@ -76,6 +77,30 @@ describe('getting out of a transport by a rule', () => {
     disembarkUnit(s, u, t, pos);
     expect(u.cantCharge).toBe(false);
     expect((t.timed ?? []).some((x) => x.e.disembarkRange)).toBe(false);
+  });
+
+  it('Speed of the Kill: Wyches get out of a Raider within 6", Kabalites within 3"', () => {
+    const s = ride({ id: 'DRU', units: [['Raider', 1], ['Wyches', 5], ['Kabalite Warriors', 5]] });
+    s.active = 0; s.phase = 'movement';
+    const t = unitById(s, 'p0-x0');
+    t.abilityPicks = { pool: ['Speed of the Kill', 'Aethersails'], on: ['Speed of the Kill'] };
+    const [wyches, kabalites] = ['p0-x1', 'p0-x2'].map((id) => unitById(s, id));
+    const furthest = (u: typeof t) => Math.max(...disembarkSpots(s, u, t).flatMap((pos) => u.models.map((m) => ptGap(t.models[0], pos.get(m.id)!) + reachOf(m))));
+    expect(furthest(kabalites)).toBeLessThanOrEqual(3.02);
+    expect(furthest(wyches)).toBeGreaterThan(3.5);
+    // a spot of the Wyches for the Kabalites: too far
+    const spot = disembarkSpots(s, wyches, t)[0], at = [...spot.values()];
+    expect(validateDisembark(s, wyches, t, spot).errors).toEqual([]);
+    expect(validateDisembark(s, kabalites, t, new Map(kabalites.models.map((m, i) => [m.id, at[i]]))).errors).toEqual(['Must be set up wholly within 3" of the transport']);
+  });
+
+  it('an engaged transport: ten models get out on the free side, no hazard rolls', () => {
+    const s = ride({ id: 'SM', units: [['Rhino', 1], ['Intercessor Squad', 10]] });
+    s.active = 0; s.phase = 'movement';
+    put(s, 'p1-x0', { x: 22, y: 25 });
+    expect(isEngaged(s, unitById(s, 'p0-x0'))).toBe(true);
+    expect(disembarkMode(s, unitById(s, 'p0-x0'), unitById(s, 'p0-x1'))).toBe('tactical');
+    expect(disembarkSpots(s, unitById(s, 'p0-x1'), unitById(s, 'p0-x0')).length).toBeGreaterThan(0);
   });
 
   it('Airborne Insertion: any number of the units inside', () => {

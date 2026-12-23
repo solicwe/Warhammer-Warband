@@ -35,7 +35,7 @@
  "Death Befitting An Officer": {
   "code": true,
   "status": "auto",
-  "note": "On a 2+ it shoots once more before it is removed (Astra Militarum: at the attacking unit, in the opponent's Shooting phase; its Deadly Demise is rolled first)"
+  "note": "On a 2+ it shoots the attacking unit once more before it is removed (the card: any target)"
  },
  "ORDERS": {
   "code": true,
@@ -232,7 +232,7 @@
  "Deathstrike Missile": {
   "code": true,
   "status": "auto",
-  "note": "Start of your Shooting phase: the marker goes on the enemy unit worth the most under a 6\" blast (moved again if nothing is left there)"
+  "note": "Its marker is placed in your Command, Movement or Shooting phase (the card: when selected to shoot)"
  },
  "Plasma Warhead": {
   "code": true,
@@ -661,7 +661,8 @@
      "disembark": "any"
     }
    ]
-  }
+  },
+  "note": "Its player says who gets out; the game sets them up (the card: placed by you)"
  },
  "Malign Wardings(Psychic)": {
   "effects": [
@@ -1140,8 +1141,11 @@
   "note": "Terrain: models can stand on the platform"
  },
  "Reinforced Cover": {
-  "status": "info",
-  "note": "Cover from the Fortification is worked out by the terrain rules"
+  "effects": [
+   {
+    "coverBehind": {}
+   }
+  ]
  },
  "Defence Line": {
   "effects": [
@@ -1164,8 +1168,8 @@
   "note": "ASTRA MILITARUM INFANTRY within 3\" of the line and in cover have a 4+ invulnerable save"
  },
  "Fortification": {
-  "status": "info",
-  "note": "Core FORTIFICATION rules"
+  "code": true,
+  "status": "auto"
  },
  "DEPLOYMENT": {
   "status": "manual",

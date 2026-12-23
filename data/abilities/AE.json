@@ -18,7 +18,8 @@
    "if": [
     "leaderAttached"
    ]
-  }
+  },
+  "note": "Hit and Wound rolls (the card: also a Damage roll)"
  },
  "Doom (Psychic)": {
   "act": {

@@ -138,8 +138,7 @@
             }
           ]
         }
-      ],
-      "note": "With YP: +2 AP (the card's exact bonus is cut off in the data)"
+      ]
     },
     "ORDERED RETREAT": {
       "unitIf": [
@@ -406,7 +405,8 @@
           "disembark": "one"
         }
       ],
-      "botReact": "always"
+      "botReact": "always",
+      "note": "Its player says who gets out; the game sets them up (the card: placed by you)"
     },
     "OPPORTUNISTIC ESCALATION": {
       "unitIf": [

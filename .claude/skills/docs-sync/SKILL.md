@@ -28,8 +28,9 @@ and change it. A doc that describes something that no longer works is worse than
 
 ## How the docs are written
 
-- English for README, ARCHITECTURE, CONTRIBUTING and the skills (the GitHub audience); `docs/02`, `docs/03` and
-  `docs/EDITING.md` are in Thai and stay so.
+- English (the GitHub audience). `docs/02` and `docs/03` are older plans in Thai and stay as they are.
+- One list, one place: a table that repeats what the code declares drifts (the event list of ARCHITECTURE.md had lost six
+  events). Point to the file, or let a test write it (`docs/RULES_STATUS.md`).
 - Plain words, short sentences, no emoji, no marketing. Say what it does and where it lives.
 - Numbers that change (node counts, test counts, factions) are written as "about" or checked when you touch them.
 - A design change gets its reasoning in the area's doc ("why", not only "what"), so the next session does not undo it.

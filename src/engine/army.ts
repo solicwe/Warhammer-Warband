@@ -1536,12 +1536,16 @@ export function fitKeywords(sheet: DatasheetData, list: ArmyList, faction: Facti
     ...sheet.abilities.map((a) => `ABILITY:${a.name.toUpperCase()}`), ...(sheet.keywords.includes('DEEP STRIKE') ? ['ABILITY:DEEP STRIKE'] : [])];
 }
 
+// What a datasheet itself prints about mustering an army
+const prints = (d: DatasheetData, re: RegExp) => d.abilities.map((a) => re.exec((a.text ?? '').replace(/\s+/g, ' '))).find((m) => !!m);
+const onlyOne = (d: DatasheetData) => d.keywords.includes('EPIC HERO') || d.maxPerArmy === 1 || !!prints(d, /cannot include more than one (?:of this model|\S+ model) in your army/i);
+const noEnhancement = (d: DatasheetData) => !!prints(d, /cannot be given (?:an )?enhancements?/i);
+
 export function enhancementOptions(list: ArmyList, faction: FactionData, entry: ArmyUnitEntry) {
   const sheet = faction.datasheets.find((d) => d.name === entry.datasheet);
   // allied units take no Enhancements (Freeblades, Dreadblades, Daemonic Pact; the others' own detachments aren't ours)
-  // Loyal Protector (Ogryn Bodyguard / Nork Deddog): cannot be given Enhancements
   const isAlliedDaemon = !!sheet && sheet.factionKeywords.includes('LEGIONES DAEMONICA') && faction.id !== 'CD' && !list.detachments.includes('Tallyband Summoners');
-  if (!sheet || sheet.ally || isAlliedDaemon || sheet.keywords.includes('LOYAL PROTECTOR')) return [];
+  if (!sheet || sheet.ally || isAlliedDaemon) return [];
 
   // Officio Assassinorum in Veiled Blade Elimination Force can take enhancements despite EPIC HERO
   const isOfficioVeiled = faction.id === 'AoI' && list.detachments.includes('Veiled Blade Elimination Force') && sheet.keywords.includes('OFFICIO ASSASSINORUM');
@@ -1559,8 +1563,7 @@ export function enhancementOptions(list: ArmyList, faction: FactionData, entry: 
 
   // An EPIC HERO takes no enhancement, except Officio Assassinorum in Veiled Blade Elimination Force and an enhancement
   // whose own line names that datasheet (Pantheon of Woe: "C’tan Shard of the Deceiver model only", Prince Yriel).
-  // A Class of Their Own (Acastus Knights, MFM v1.7): no Enhancement unless otherwise stated, as an EPIC HERO
-  const epic = (sheet.keywords.includes('EPIC HERO') && !isOfficioVeiled) || !!sheet.noEnhancement;
+  const epic = (sheet.keywords.includes('EPIC HERO') && !isOfficioVeiled) || noEnhancement(sheet);
   const fitWords = fitKeywords(sheet, list, faction, entry.mark, isChar && !sheet.keywords.includes('CHARACTER'));
   return allDetEnhancements.filter((e) => {
     const fit = enhancementFits(e.text, fitWords);
@@ -1945,13 +1948,20 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
   for (const [name, n] of counts) {
     const sheet = faction.datasheets.find((d) => d.name === name);
     if (!sheet) continue;
-    const isEpicHero = sheet.keywords.includes('EPIC HERO') || sheet.maxPerArmy === 1;
     const isBattlelineOrTransport = isBattlelineUnit(sheet, list, faction)
       || sheet.role === 'Dedicated Transports'
       || sheet.keywords.includes('DEDICATED TRANSPORT')
       || sheet.maxPerArmy === 6;
-    const limit = isEpicHero ? 1 : isBattlelineOrTransport ? size.unitLimit * 2 : size.unitLimit;
+    const limit = onlyOne(sheet) ? 1 : isBattlelineOrTransport ? size.unitLimit * 2 : size.unitLimit;
     if (n > limit) errs.push(`${name}: maximum ${limit} per army`);
+    // "If your army includes YVRAINE, it cannot include any Epic Hero units (excluding Ynnari units)"; "only include one Commissar Graves or Commissar Graves on Foot unit"
+    const [, never, but] = prints(sheet, /it cannot include any (.+?) units(?: \(excluding (.+?) units\))?\./i) ?? [];
+    const pair = prints(sheet, /can only include one (.+?) or (.+?) unit\b/i);
+    for (const o of counts.keys()) if (o !== name) {
+      const d = faction.datasheets.find((x) => x.name === o), kws = d ? [...d.keywords, ...d.factionKeywords] : [];
+      if (never && kws.includes(never.toUpperCase()) && !(but && kws.includes(but.toUpperCase()))) errs.push(`${name} and ${o} cannot be in the same army`);
+      if (pair?.slice(1).includes(o)) errs.push(`${pair[1]} or ${pair[2]}: only one of them per army`);
+    }
   }
   // Bridgehead Strike: Scions need a Militarum Tempestus Officer Warlord for Battleline
   if (list.detachments.includes('Bridgehead Strike')) {
@@ -2078,7 +2088,7 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
     if (sheet?.keywords.includes('EPIC HERO') && !isAllowedEpic && !namesIt) {
       errs.push(`${u.datasheet} is an EPIC HERO and cannot take Enhancements`);
     }
-    if (sheet?.noEnhancement && !namesIt) errs.push(`${u.datasheet}: A Class of Their Own, it cannot be given Enhancements`);
+    if (sheet && noEnhancement(sheet) && !namesIt) errs.push(`${u.datasheet} cannot be given Enhancements`);
     const isAlliedDaemon = !!sheet && sheet.factionKeywords.includes('LEGIONES DAEMONICA') && faction.id !== 'CD' && !list.detachments.includes('Tallyband Summoners');
     if (sheet?.ally || isAlliedDaemon) {
       errs.push(`${u.datasheet} is an allied unit and cannot take Enhancements`);

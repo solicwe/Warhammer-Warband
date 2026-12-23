@@ -1096,8 +1096,7 @@
      "ACASTUS",
      "KNIGHT ASTERIUS",
      "CHARACTER"
-    ],
-    "noEnhancement": true
+    ]
    },
    {
     "name": "Chaos Acastus Knight Porphyrion",
@@ -1118,8 +1117,7 @@
      "WALKER",
      "VEHICLE",
      "CHARACTER"
-    ],
-    "noEnhancement": true
+    ]
    },
    {
     "name": "Chaos Cerastus Knight Acheron",
@@ -1327,8 +1325,7 @@
      "WALKER",
      "VEHICLE",
      "CHARACTER"
-    ],
-    "noEnhancement": true
+    ]
    },
    {
     "name": "Acastus Knight Porphyrion",
@@ -1349,8 +1346,7 @@
      "KNIGHT PORPHYRION",
      "FRAME",
      "CHARACTER"
-    ],
-    "noEnhancement": true
+    ]
    },
    {
     "name": "Cerastus Knight Acheron",

@@ -355,7 +355,8 @@
    "special": [
     "disembarkSurge"
    ],
-   "botReact": "always"
+   "botReact": "always",
+   "note": "Its player says who gets out; the game sets them up (the card: placed by you)"
   },
   "ENDLESS PURSUIT OF VIOLENCE": {
    "special": [

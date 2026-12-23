@@ -15,11 +15,15 @@
   "note": "Both parts are one model"
  },
  "Fortification": {
-  "status": "info"
+  "code": true,
+  "status": "auto"
  },
  "Diseased Cover": {
-  "status": "info",
-  "note": "Line of sight through the Malignifier is read as terrain by the board"
+  "effects": [
+   {
+    "coverBehind": {}
+   }
+  ]
  },
  "Infused with the Blessings of Nurgle": {
   "act": {

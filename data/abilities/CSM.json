@@ -1066,8 +1066,8 @@
   ]
  },
  "Fortification": {
-  "status": "info",
-  "note": "Fortification rules (engaged with a fortification: −1 to Hit for non-Pistol shots)"
+  "code": true,
+  "status": "auto"
  },
  "Bestial Raiders": {
   "effects": [

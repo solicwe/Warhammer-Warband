@@ -7,6 +7,7 @@ import type { GameState, Window } from '../../../engine/types';
 import { actAsked } from '../../../rules-engine/activations';
 import { abilityRuleText, RuleText } from '../../RuleText';
 import { Icon } from '../../Icon';
+import { stratName } from '../../StratUse';
 import { showPicked } from '../../UnitTile';
 import type { Dock } from '../dock';
 import type { Battle } from '../useBattle';
@@ -16,6 +17,7 @@ import { head } from './parts';
 type Pick = Omit<Extract<Window, { kind: 'pick' }>, 'kind'>;
 /** A question of a Detachment has the name of its rule ("Worthy Foes"), not of the Detachment. */
 const detRule = (s: GameState, w: Pick) => { const r = s.players[w.player].detachments.find((d) => d.name === w.rule)?.rules; return r?.length === 1 ? r[0] : undefined; };
+const ruleName = (s: GameState, w: Pick) => detRule(s, w)?.name ?? stratName({ name: w.rule });
 const pickName = (s: GameState, w: Pick, id: string) => (w.of === 'unit' ? s.units.find((u) => u.id === id)!.name : w.of === 'objective' ? `Objective ${objName(s, s.objectives.find((o) => o.id === id)!)}` : w.names![id]);
 
 /** What the player picked in this phase: it stays on the sheet after the question is gone. */
@@ -25,7 +27,7 @@ export function pickedRows(s: GameState) {
     <div className="form-list">
       {rows.map(({ q, ids }, i) => (
         <div key={i} className="form-row" data-spot={q.of === 'unit' ? ids.join(',') : undefined}>
-          <span className="grow form-text"><b>{detRule(s, q)?.name ?? q.rule}</b><small>{ids.map((id) => pickName(s, q, id)).join(', ')}</small></span>
+          <span className="grow form-text"><b>{ruleName(s, q)}</b><small>{ids.map((id) => pickName(s, q, id)).join(', ')}</small></span>
         </div>
       ))}
     </div>
@@ -44,7 +46,7 @@ export function pickPanel(g: Battle, w: Extract<Window, { kind: 'pick' }>): Dock
   return {
     body: (
       <>
-        {head(detRule(s, w)?.name ?? w.rule, <>{by && !(all && w.ids[0] === by.id) ? `${by.name}. ` : ''}{label ? effect(label, w.rule) : !all && (n > 1 ? `Pick up to ${n}` : 'Pick one')}</>)}
+        {head(ruleName(s, w), <>{by && !(all && w.ids[0] === by.id) && !label?.includes(by.name) ? `${by.name}. ` : ''}{label ? effect(label, w.rule) : !all && (n > 1 ? `Pick up to ${n}` : 'Pick one')}</>)}
         {text && <div className="act-text"><RuleText text={text} /></div>}
         {w.of === 'unit' ? <div className="unit-strip">{w.ids.map((id) => unitTile(U(id), () => { if (!all) choose(id); }, undefined, chosen.includes(id)))}</div>
           : w.of === 'objective' ? <div className="chip-picks">{w.ids.map((id) => <button key={id} ref={chosen.includes(id) ? showPicked : undefined} type="button" className={`chip-pick ${chosen.includes(id) ? 'on' : ''}`} aria-pressed={chosen.includes(id)} onClick={() => choose(id)}>{name(id)}</button>)}</div>

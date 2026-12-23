@@ -17,7 +17,8 @@ checklist for the common changes.
   `src/engine/`. Changing the order of rolls changes every seeded game; if you do it on purpose, say so in the commit.
 - After changing anything in `data/` run `npx vitest run src/engine/rulesData.test.ts`. It fails on conditions,
   triggers or keys the engine does not read.
-- Keep `docs/RULES_STATUS.md` honest: a rule entry with `"status": "auto"` and no `effects` / `act` does nothing.
+- Where the game plays a rule differently from its card, write it in the entry's `note` ("X (the card: Y)"): the player
+  sees it, and `docs/RULES_STATUS.md` lists it. An entry with `"status": "auto"` and no `effects` / `act` does nothing.
 
 ## Fix or add a unit ability / enhancement
 
@@ -33,9 +34,9 @@ checklist for the common changes.
 
 ## Fix or add a stratagem
 
-Entry in `data/stratagems/<ID>.json`, key = card name in capitals (or `NAME@Detachment`). Without an entry the
-card text is parsed; write one when the parse is wrong or partial. `bot` (`attack` / `defend` / `never`) says
-whether the generic bot logic considers it.
+The game reads the card: when it is offered, who it is for, how often, and most effects. Run
+`npx vitest run src/rules-engine/cards.test.ts`; what the words do not say, or what is read wrongly, goes in an entry of
+`data/stratagems/<ID>.json`, key = card name in capitals (or `NAME@Detachment`). The fields: `docs/EDITING.md`.
 
 ## Add a detachment rule or army rule
 
@@ -81,5 +82,5 @@ Load the `bot` skill. Measure before and after (mirror games, the arena or `scri
 ## Before you push
 
 `npx tsc --noEmit -p .`, the tests of what you touched, and for engine changes a seeded bot-vs-bot game for the
-factions involved. Run the full suite (`npx vitest run`, about 20 minutes) before anything reaches `main`; CI runs it
-too. Update the docs the change touches (`docs-sync`).
+factions involved. The full suite (`npx vitest run`, about 35 minutes) passes before anything reaches `main`; CI runs it on
+every push to a pull request. Update the docs the change touches (`docs-sync`).

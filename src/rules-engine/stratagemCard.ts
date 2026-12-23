@@ -35,7 +35,7 @@ export const WHERE: Record<ReactOn, { phase?: Phase; turn?: Side }> = {
   enemyChargePhaseStart: { phase: 'charge', turn: 'opponent' }, enemyChargeDeclared: { phase: 'charge', turn: 'opponent' }, enemyChargeMoveEnd: { phase: 'charge', turn: 'opponent' },
   enemyChargePhaseEnd: { phase: 'charge', turn: 'opponent' }, chargeMoveEnd: { phase: 'charge', turn: 'your' },
   enemyFightStart: { phase: 'fight', turn: 'opponent' }, enemyFought: { phase: 'fight' }, fightPhaseEnd: { phase: 'fight' }, actionStart: { turn: 'your' },
-  targeted: {}, ownMortal: {}, ownAttacked: {}, ownKilled: {}, ownDestroyed: {}, modelDestroyed: {}, anyPhaseEnd: {}, surgeStart: {},
+  targeted: {}, ownMortal: {}, ownAttacked: {}, ownKilled: {}, ownDestroyed: {}, modelDestroyed: {}, anyPhaseEnd: {}, surgeStart: {}, ownShocked: {},
   enemyShockFailed: {}, enemyDeadlyDemise: {}, enemyWarlordDestroyed: {}, oathDestroyed: {}, deadlyDemise: {}, deadlyDemiseSix: {},
 };
 
@@ -68,6 +68,7 @@ const MOMENTS: [RegExp, ReactOn[]][] = [
   [new RegExp(`end of (?:${THEIRS}|the|your|any) shooting phase`), ['shootingPhaseEnd']],
   [/end of (?:any(?: of your)? phases?|(?:your|any|the) (?:command|movement|charge) phase)/, ['anyPhaseEnd']],
   [/enemy unit fails a battle-shock test/, ['enemyShockFailed']],
+  [/friendly [\w ]*unit becomes battle-shocked/, ['ownShocked']],
   [/enemy model with the deadly demise ability is destroyed/, ['enemyDeadlyDemise']],
   [/suffers a mortal wound|mortal wound (?:or attack )?is allocated|allocate a mortal wound/, ['ownMortal']],
   [/destroy(?:s|ed) (?:an?|one or more) (?:(?!friendly|in a )[\w' ])*?(?:units?|models?)\b(?! from your army| in a friendly)|enemy [\w ]*models were destroyed as a result/, ['ownKilled']],

@@ -41,51 +41,16 @@ Faction rules (Knights' Code Chivalric, Drukhari Pain tokens, Daemons' Shadow of
 The engine and rules engine import no faction module. They emit events and ask the hooks in `src/engine/events.ts`
 and `src/engine/combatMods.ts`; each faction module registers in `src/factions/index.ts`.
 
-### Events (`on(name, handler)`)
+### Events and modifiers
 
-| Event | Emitted | Payload |
-|---|---|---|
-| `setup` | end of `createGame`, before deployment | - |
-| `battleSetup` | after battle formations, before the first turn | - |
-| `reservesChanged` | after a player moves units to Reserves | `p` |
-| `battleStart` | first turn, before its Command phase | - |
-| `turnBegin` | a turn begins, before anything else | `p` |
-| `roundStart` | the first player's turn starts a new round | - |
-| `turnStart` | after the round start, before the Command phase | `p` |
-| `commandStart` / `commandEnd` | Command phase | `p` |
-| `movementEnd` | end of Movement, after Reinforcements | `p` |
-| `shootingStart` | start of the Shooting phase | `p` |
-| `fightStart` | start of the Fight phase, before pile-in | - |
-| `phaseEnd` | any phase ends | `phase` |
-| `turnEnd` / `roundEnd` | end of a turn / battle round | `p` / - |
-| `shockResult` | any Battle-shock test is resolved | `u`, `passed` |
-| `moved` | a Normal, Advance or Fall Back move ends | `u`, `kind`, `paths` |
-| `unitMoved` | a unit moved or arrived (enemy reactions) | `u` |
-| `unitSelected` | a unit is selected to shoot or fight | `u`, `kind` |
-| `targetChosen` | a unit picked a target to shoot, fight or charge | `attackerId`, `targetId` |
-| `attackDone` | a unit finished attacking a target | `A`, `T` |
-| `unitDestroyed` | the last model of a unit was destroyed by an attack | `u`, `attackerId` |
-| `modelKilled` | a model was destroyed, after the core's own reactions | `u`, `m`, `killerId` |
-| `deadlyDemiseHit` | a Deadly Demise explosion hit a unit | `u`, `v` |
+`src/engine/events.ts` is the list, each with a line on when it is sent or asked and what it carries:
 
-### Modifiers (`addModifier(name, fn)`)
-
-Questions several rules can answer; `events.ts` combines the answers.
-
-| Modifier | Answer | Combined |
-|---|---|---|
-| `battleShock` | added to a Battle-shock test | sum |
-| `shockDice` | dice rolled for Battle-shock / Leadership | highest (2 by default) |
-| `deepStrikeDistance` | closest a Deep Striking unit may arrive | smallest |
-| `deepStrikeKeep` | closest it may arrive to one enemy unit | smallest |
-| `deepStrikeZone` | may it arrive here (units bound to a zone) | all must agree |
-| `moveBlock` | why a model's move is not allowed | first reason |
-| `targetBlock` | why a unit may not shoot / charge / fight a target | first reason |
-| `auraRange` | extra inches on aura abilities | sum |
-| `eligible` | may it do something it normally cannot (charge after Advancing ...) | any |
-| `assaultWeapons` | its ranged weapons count as [ASSAULT] | any |
-| `moveThroughModels` / `moveThroughTerrain` | what its moves pass through | first / any |
-| `meleeStrength` | melee Strength bonus with its note | all |
+- `on(name, handler)`: something happened. In order: `battleSetup`, `setup`, `preBattle`, `battleStart`,
+  `turnBegin`, `roundStart`, `turnStart`, `commandStart`, `commandEnd`, `movementStart`, `movementEnd`, `shootingStart`,
+  `fightStart`, `phaseEnd`, `turnEnd`, `roundEnd`. A unit: `arrived`, `moved`, `unitSelected`, `targetChosen`,
+  `attackDone`, `attacksDone`, `unitDestroyed`, `shockResult` ...
+- `addModifier(name, fn)`: a question several rules can answer; `events.ts` combines the answers (a sum, the smallest,
+  the first reason, any).
 
 ### Other extension points
 
@@ -117,11 +82,18 @@ Most rules are not code but data, read by three engines:
    `commandStart`, `selectedToShoot`, `enemyMovedNear`, `opponentMovementEnd`), `limit` (once per phase / turn /
    round / battle), a `target` filter and `do` (actions: `move`, `mortals`, `heal`, `buff` with `until`, `mark` ...).
    With `auto: true` it fires by itself; otherwise the player gets a button and the bot decides with `botUse` / `botIf`.
-   Phase-end triggers must be offered by the matching turn-loop path in `game.ts`; `opponentMovementEnd` opens its
-   reaction before the active player enters Shooting.
-3. **Stratagems** (`stratagems.ts`): a hand-written entry in `data/stratagems/<FACTION>.json` wins; otherwise the
-   card text (WHEN / TARGET / EFFECT) is read into the same `effects` / `do` form. `canUseStratagem` and
+3. **Stratagems** (`stratagems.ts`, `stratagemCard.ts`): the card's own words say when it is offered, who it is for, how
+   often, and most of what it does. An entry in `data/stratagems/<ID>.json` only corrects or adds. `canUseStratagem` and
    `spendStratagem` (`state.ts`) check the timing and target and take the CP for every stratagem.
+4. **Questions** (`picks.ts`): whatever a rule lets a player choose is asked, never decided for them. `askPick(s, ...)`
+   opens the question and `onPick(rule, handler)` does what was picked; a bot, or a person with one candidate, gets the
+   first of the list at once. Every question goes through `openQuestion`: it waits behind an open question or attack, and
+   a phase does not end while one is open (`stepsDone` in `game.ts` runs each step of the end of a phase once). A
+   question from the middle of a roll throws `MidStep`; `runStep` (`state.ts`) plays the step again with the answer.
+   Who is asked: `playsItself(s, p)`. `s.autoRules` holds every person of the app, so no rule reads it.
+
+One place does each thing: `rollShock` for every Battle-shock and Leadership test, `disembarkSpots` / `getOut` for every way
+out of a transport, `bestLd` for the Leadership of a unit, `updateControl` for who holds an objective.
 
 Timed effects (`addTimed`) carry an `until` (`phase`, `turn`, `nextCommand` ...) and are removed by `expireTimed`
 at that point, so nothing a rule grants outlives it.
@@ -130,8 +102,8 @@ Where the data cannot express a rule, the faction has a module (`knights.ts`, `d
 hooked in through `src/factions/index.ts`, and `cond()` / the effect collectors ask the module.
 
 `rulesData.test.ts` checks the data against the engine: an unknown condition, trigger or misused key fails the
-build, because the engine would otherwise skip that rule silently. `docs/RULES_STATUS.md` lists per faction which
-rules run and which are still text only.
+build, because the engine would otherwise skip that rule silently. `docs/RULES_STATUS.md` (written from the data) lists
+what runs, where the game differs from a card, and what is only shown.
 
 ## Data
 
@@ -212,6 +184,7 @@ Known bugs and technical debt, by priority, are in `docs/05-tech-debt.md`.
 
 ## Tests
 
-`npm test` runs everything (about 20 to 30 minutes: many tests play whole bot-vs-bot games). Per-faction rules have
-their own test files (`knights.test.ts`, `drukhari.test.ts` ...). CI (`.github/workflows/ci.yml`) builds and runs
-the full suite on every push to `main` and every pull request.
+`npx vitest run <file>` for what you touched: seconds. The whole suite takes about 35 minutes on 4 cores, 25 of them one
+file (`src/rules-engine/detachments.test.ts`, 35 whole games); without it, 10. CI (`.github/workflows/ci.yml`) builds and
+runs all of it on every push to `main` and to a pull request. Per-faction rules have their own test files; a rule test starts
+from `src/engine/testGame.ts` (two armies on an empty table in a few lines).

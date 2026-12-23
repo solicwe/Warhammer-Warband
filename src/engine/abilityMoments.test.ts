@@ -5,9 +5,10 @@ import { askedActs, freeDiceNow, manualActs, useActByKey } from '../rules-engine
 import { abilityRule, addTimed, unitFlags } from '../rules-engine/effects';
 import { buildFightPools, buildShootPools, effectiveInSv, killModel, rollHits, rollWounds, startAttack, stepAttack } from './attack';
 import { afterReaction, answerPick, beginMove, canFly, commitCharge, commitMove, embarkUnit, endPhase, validateMove } from './game';
-import { alive, unitById, unitDistance } from './state';
+import { alive, engagedEnemies, unitById, unitDistance } from './state';
 import { asked, game, put, type Side } from './testGame';
 import type { GameState, Pt, UnitState } from './types';
+import { hasCover } from './visibility';
 
 const SM: Side = { id: 'SM', units: [['Intercessor Squad', 5]] };
 const actsAsked = (s: GameState) => (s.window?.kind === 'stratReaction' ? (s.window.acts ?? []).map((a) => a.key) : null);
@@ -16,6 +17,32 @@ const inv = (s: GameState, u: UnitState) => effectiveInSv(s, u, alive(u)[0], tru
 const shift = (u: UnitState, dx: number, dy: number) => new Map<string, Pt[]>(alive(u).map((m) => [m.id, [{ x: m.x, y: m.y }, { x: m.x + dx, y: m.y + dy }]]));
 const said = (s: GameState, re: RegExp) => s.log.some((l) => re.test(l.text));
 const buttons = (s: GameState, p: 0 | 1) => manualActs(s, p).filter((m) => !m.why).map((m) => m.label);
+
+it('Fortification: an enemy unit engaged with the defence line only can be shot at -1 to Hit, and falls back without Desperate Escape', () => {
+  const s = game({ id: 'AM', units: [['Aegis Defence Line', 1], ['Cadian Shock Troops', 10], ['Bullgryn Squad', 3]] }, { id: 'ORK', units: [['Boyz', 10]] });
+  put(s, 'p0-x0', { x: 22, y: 20 }); put(s, 'p0-x1', { x: 22, y: 8 });
+  const boyz = put(s, 'p1-x0', { x: 22, y: 23.4 });
+  expect(engagedEnemies(s, boyz).map((u) => u.id)).toEqual(['p0-x0']);
+  s.phase = 'shooting';
+  const lasguns = () => buildShootPools(s, 'p0-x1', boyz.id, { mode: 'normal' });
+  expect(lasguns().pools.find((x) => /lasgun/i.test(x.weapon))?.hitMod).toBe(-1);
+  const alone = structuredClone(s);
+  put(s, 'p0-x2', { x: 22, y: 28 }); // engaged with another unit too: the usual rule
+  expect(lasguns().error).toContain('engaged');
+  const leave = (g: GameState) => { g.active = 1; g.phase = 'movement'; const u = unitById(g, boyz.id); u.battleShocked = true; beginMove(g, u, 'fallback'); commitMove(g, u, 'fallback', shift(u, 0, 6)); return said(g, /Desperate Escape/); };
+  expect([leave(alone), leave(s)]).toEqual([false, true]);
+});
+
+it.each([['AM', 'Aegis Defence Line'], ['GC', 'Aegis Defence Line'], ['CD', 'Feculent Gnarlmaw'], ['CD', 'Skull Altar'], ['CSM', 'Noctilith Crown'], ['DG', 'Miasmic Malignifier'],
+  ['NEC', 'Convergence Of Dominion'], ['ORK', 'Big’ed Bossbunka'], ['TAU', 'Tidewall Shieldline'], ['TAU', 'Tidewall Droneport'], ['TAU', 'Tidewall Gunrig']])('%s %s: a unit behind it has the Benefit of Cover, a unit beside it does not', (id, line) => {
+  const s = game({ id, units: [[line, 1]] }, { id: 'SM', units: [['Intercessor Squad', 5], ['Hellblaster Squad', 5]] });
+  put(s, 'p0-x0', { x: 22, y: 20 });
+  const target = put(s, 'p1-x0', { x: 22, y: 28 }), [gun] = alive(put(s, 'p1-x1', { x: 22, y: 8 }));
+  const covered = () => { s.turn++; return hasCover(s, gun, target); };
+  expect(covered()).toBe(true);
+  put(s, 'p0-x0', { x: 6, y: 40 });
+  expect(covered()).toBe(false);
+});
 
 describe('asked in the enemy turn', () => {
   it('a save "when attacks are allocated" is offered once the enemy has picked its target, and the attack goes on after it', () => {

@@ -122,7 +122,8 @@ export interface Effect {
   mortalPerWound?: number; // each attack that wounds also inflicts this many mortal wounds on the target (Rapturous Blows, Radiant Champion)
   onKill?: { miracle?: number; shock?: boolean }; // once per phase, after its attacks destroyed enemy models: gain Miracle dice / that unit takes a Battle-shock test (FAITH AND FURY, RIGHTEOUS BLOWS)
   ignoreEngaged?: { on: number; cost: 'mortal' | 'model' }; // shoots as if no enemy were in Engagement Range of it; each enemy model destroyed while engaged with it: D6, on X+ it suffers a mortal wound / loses a model (FICKLEFIRE, CALLOUS SACRIFICE)
-  disembarkRange?: number; // on a TRANSPORT: the next unit that gets out may be set up wholly within X" of it (SECURE POSITIONS)
+  disembarkRange?: number; // on a TRANSPORT: a unit that gets out may be set up wholly within X" of it (SECURE POSITIONS); a timed one is for one unit
+  passengers?: string[]; // … a unit of these keywords (Speed of the Kill)
   disembarkEngaged?: boolean; // … and engaged (World Eaters: AGGRESSIVE DISEMBARKATION)
   fallBackRoll?: number; // enemy aura: an enemy unit selected to Fall Back rolls a D6, on X+ it must Remain Stationary instead (Grasping Tendrils)
   coverBehind?: { friendly?: boolean; units?: string[] }; // units it hides (partly) have the Benefit of Cover (Ramshackle Cover, STALWART PROTECTOR)
@@ -1378,7 +1379,6 @@ export function unitFlags(s: GameState, u: UnitState) {
     blastProof: es.some((e) => e.blastProof),
     ignoreLdMods: es.some((e) => e.ignoreLdMods),
     ignoreTestMods: es.some((e) => e.ignoreTestMods),
-    disembarkRange: Math.max(0, ...es.map((e) => e.disembarkRange ?? 0)),
     disembarkEngaged: es.some((e) => e.disembarkEngaged),
     ignoreEngaged: es.find((e) => e.ignoreEngaged)?.ignoreEngaged,
     stealth: es.some((e) => e.stealth),

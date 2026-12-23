@@ -24,7 +24,7 @@
 - Ending a phase with something left asks once and names it. It never blocks.
 - Stratagems for the opponent's turn, and for the middle of a roll, are asked at their moment: which unit, which enemy, what it does, the real price (a free one no longer says 1 CP). For each card: "Ask me", "Just use it" or "Do not ask"; the Stratagem list turns a question back on. Before, about 90 of these cards were never offered to a person and at least 12 could not be used by anyone.
 - Every one of the 1,202 stratagems says in its row what it does. 221 were cut off before they got to it.
-- Stratagems for two or more units ("up to two", "one INFANTRY unit and one VEHICLE unit", "a second unit within 6\"") let you pick the second one; about 30 never did.
+- Stratagems for two or more units ("up to two", "one INFANTRY unit and one VEHICLE unit", "a second unit within 6"") let you pick the second one; about 30 never did.
 - Stratagems that make a unit shoot or fight one enemy only are held to it, and abilities that improve Fire Overwatch (hits on 5+, 4+ or 2+: 13 of them) or let a stratagem be used again in the same phase now do so.
 - Who a card is for is read from its own words: about 180 cards now check that the unit has not shot, fought, moved or charged yet, 35 move cards that it is not engaged, and dozens that accepted the wrong units, or never the right ones, are corrected.
 - Rules that never ran because their filter could not match any unit now do. Among them: the Deathwatch, Ordo Hereticus and Ordo Malleus detachments of the Agents of the Imperium, three Armoured Infantry cards, the Lictors' Deep Strike, the Kastelan Robots' extra attacks, the Scout Sentinels' flares, Bridgehead Strike, the Battleline of Cthonian Beserks and Kroot Carnivores, and seven abilities that act by themselves (Floating Death, Tripwires, Harpoon Barbs and others).
@@ -39,6 +39,14 @@
 - Only the leader of a command squad is a Character, and only the sorcerer of a Rubric Marine unit a Psyker (61 ordinary models counted as Characters, each kill scored Assassination).
 - One-model units count as below Starting Strength and below Half-strength by the wounds they lost, as Core Rules 08.03 says.
 - The pile-in of a person is a step again: Pile in, by hand, or Skip. It always moved by itself.
+- Passengers really get out when a rule says so. Burning Vengeance, Blazing Ire, Fury Unleashed, Pilin' Out, Meet Any Challenge and the like found no room for a unit of five or more and did nothing; now you say who gets out, and Aggressive Disembarkation is placed by hand. Finding the spots round a transport takes a tenth of the time (up to 1.3 s before), and Wyches leave a Raider within 6".
+- Asked now instead of done for you: Unleash Wrath, Relentless Rebirth (it spent your CP), Psionic Parasitism, Vox-relay Beacon, Strike Swiftly, A Long Leash, Solar Pulse, A Tempting Trap, Demolition Charges and the objective of the Seeker of the Unfound. Mob Mentality is for one unit, as its card says.
+- Battle-shock and Leadership tests are worked out one way everywhere: auras of +1 and -1, a Leadership a rule sets, re-rolls, automatic passes and the 3D6 of Synapse Range count in every test, and the Command sheet shows what is needed ("6+ on 3D6 - 1"). A card that lets a unit ignore modifiers ignores the ones it names.
+- Units another book lends to an army no longer count as that army's own faction (Guard and Tyranids in the Genestealer Cults, Skitarii with the Knights and others).
+- Singular Purpose can choose an objective, Archon's Will counts at the chosen objective only, a 6 against Mischief and Confusion or Horrible Fascination stops the shooting, and Prototype Weapon System, the Iron Ambassador and the Piledriver offer their choices.
+- A unit engaged only with a Fortification can be shot (-1 to Hit) and falls back without Desperate Escape; no army's defence line did this before. Units behind a Fortification that gives cover have it (11 of them in seven armies; the cards said so, the game did not).
+- Breakin' Heads is offered the moment an Orks mob with a Leader becomes Battle-shocked, and ends it; before, it only cost D3 wounds.
+- The army builder holds to what a datasheet prints about mustering: one Troupe Master, Shadowseer, Death Jester or Patriarch, no Epic Hero next to Yvraine, the Visarch or the Yncarne but Ynnari ones, no Ethereal with Commander Farsight, no Enhancement for an Exalted Flamer or a Transcendent C'tan.
 - A Valkyrie lets its passengers out at the end of the enemy's Movement phase, a unit held down by a Traktor Kannon cannot take to the skies, a Tyrannocyte can arrive from the first battle round, and an Enhancement whose name two Detachments share does what its own Detachment says.
 
 ### Everything else

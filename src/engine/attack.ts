@@ -5,7 +5,7 @@ import { assaultWeapons, emit, rescueDie, targetBlock } from './events';
 import { RULES } from './config';
 import { d6, exprAverage, rollExpr, rollN } from './dice';
 import { baseDist, clamp, coherencyProblems, gap, reachOf } from './geometry';
-import { alive, boardUnits, canUseStratagem, emitReact, unitDistance, engagedEnemies, hasKw, isEngaged, log, pushFx, modelEngagedWith, onBoard, other, playsItself, spendStratagem, unitById, wantsCR } from './state';
+import { alive, boardUnits, canUseStratagem, emitReact, unitDistance, engagedEnemies, hasKw, isEngaged, log, onlyFortifications, pushFx, modelEngagedWith, onBoard, other, playsItself, spendStratagem, unitById, wantsCR } from './state';
 import type {
   AttackReport, AttackSession, Die, GameState, ModelState, Pool, Pt, UnitState, WeaponData, WeaponProfileData,
 } from './types';
@@ -173,13 +173,14 @@ export function buildShootPools(s: GameState, attackerId: string, targetId: stri
   const tModels = alive(T);
   // All Is Rot: enemy units engaged only with that Plague Legions unit can still be shot
   // Steel Hammer: a TITANIC / SQUADRON unit shoots (Blast too) at a unit engaged only with itself
-  const tEngaged = engagedEnemies(s, T).some((f) => !unitFlags(s, f).allIsRot && !(f.id === A.id && (unitFlags(s, A).ignoreEngaged || unitFlags(s, A).noBigGunsPenalty)));
+  const tFoes = engagedEnemies(s, T), atWalls = onlyFortifications(tFoes);
+  const tEngaged = !atWalls && tFoes.some((f) => !unitFlags(s, f).allIsRot && !(f.id === A.id && (unitFlags(s, A).ignoreEngaged || unitFlags(s, A).noBigGunsPenalty)));
   const engagedWithTarget = engagedEnemies(s, A).some((e) => e.id === T.id);
   const tIsMV = tModels.some(isMV);
   const aFlags = unitFlags(s, A);
   const canShootIntoEngagement = aFlags.shootIntoEngagement > 0
     && unitDistance(A, T) <= aFlags.shootIntoEngagement + 1e-6
-    && engagedEnemies(s, T).some((f) => f.owner === A.owner);
+    && tFoes.some((f) => f.owner === A.owner);
   if (opt.mode !== 'closeQuarters' && tEngaged && !tIsMV && !canShootIntoEngagement) return { pools: [], notes, error: 'The target is engaged and cannot be shot (unless MONSTER / VEHICLE)' };
   if (opt.mode === 'closeQuarters' && !engagedWithTarget && !alive(A).some(isMV)) return { pools: [], notes, error: 'Close-quarters can only target a unit it is engaged with' };
   const T_T = targetToughness(T, s);
@@ -264,6 +265,7 @@ export function buildShootPools(s: GameState, attackerId: string, targetId: stri
       if (m.keywords.includes('TOWERING') && d <= RULES.plungingFire.toweringRange && !T.keywords.includes('AIRCRAFT')) { mods.skillDelta -= 1; mods.skillNotes.push('Plunging Fire +1 BS'); }
       const heavy = hasAbility(p, 'heavy') || grants(fx, inc, 'heavy') || cm.heavy;
       if (heavy && isOwnShootingPhase && !isEngaged(s, A) && A.setUpTurn !== s.turn && A.maxMoved <= RULES.heavyMaxMove + 1e-6) { mods.hit += 1; mods.hitNotes.push('Heavy +1'); }
+      if (atWalls && !hasAbility(p, 'close-quarters')) { mods.hit -= 1; mods.hitBad -= 1; mods.hitNotes.push('Engaged with a Fortification −1'); }
       if (tIsMV && tEngaged && !(hasAbility(p, 'close-quarters') && engagedWithTarget)) { mods.hit -= 1; mods.hitBad -= 1; mods.hitNotes.push('Engaged MONSTER/VEHICLE target −1'); }
       if (opt.mode === 'closeQuarters' && isMV(m) && !aFlags.noBigGunsPenalty && !(hasAbility(p, 'close-quarters') && engagedWithTarget)) { mods.hit -= 1; mods.hitBad -= 1; mods.hitNotes.push('Big guns in combat −1'); }
       if (damagedHit) { mods.hit -= 1; mods.hitBad -= 1; mods.hitNotes.push('Damaged −1'); }

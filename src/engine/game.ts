@@ -9,7 +9,7 @@ import { bankSecondary, drawUpTo, scoreSecondaries } from './secondaries';
 import { d6, nextRandom, rollExpr, rollN, rollOff } from './dice';
 import { axis, baseDist, bodyAt, bodyTouchesPoly, bodyWhollyInPoly, circleTouchesPoly, coherencyProblems, contactAt, dist, EPS, gap, girth, onTable, pointInPoly, pointSegDist, polyCentroid, ptGap, reachOf, segSegDist, type Body, bodyBox } from './geometry';
 import {
-  alive, boardUnits, canUseStratagem, centreOf, engagedEnemies, extractToReserves, gainCp, hasKw, isEngaged, lastRound, log, modelEngagedWith, playsItself, pushFx, onBoard, other, spendStratagem, strength, unitById, unitDistance, emitReact, type ReactOn, heroFx, phaseKey, tableH, tableW,
+  alive, boardUnits, canUseStratagem, centreOf, engagedEnemies, extractToReserves, gainCp, hasKw, isEngaged, lastRound, log, modelEngagedWith, onlyFortifications, playsItself, pushFx, onBoard, other, spendStratagem, strength, unitById, unitDistance, emitReact, type ReactOn, heroFx, phaseKey, tableH, tableW,
 } from './state';
 import RIPPERS from '../../data/extra/ripper-swarms.json';
 import type { ArmyList, FactionData, GameState, MissionState, ModelState, MoveKind, ObjectiveState, Phase, PlayerId, Pt, Seg, TerrainPiece, TransportInfo, UnitState, Window as Question } from './types';
@@ -18,8 +18,8 @@ import { isMelee } from './weapons';
 import { endSpotBlocked, isMV, pathBlocked, pathLength, settleMove } from './pathing';
 import { detOnCommandStart } from '../rules-engine/detachments';
 import { askPickAgain, openQuestion, takePick, askSeek } from './picks';
-import { abilityRule, activeRules, addTimed, applyStaticEffects, canDo, cond, effectsFor, expireTimed, isRiled, modelOc, rollMods, unitFlags } from '../rules-engine/effects';
-import { arrivalShock, fire, fireAll, fireFor, initAbilityChoices, ldTest, offerDone, offerOpponentMovementEnd, offerReactions, resolveRevivals, setEmbarkNear, rollShock, setGoOn, shockTest, type Trigger } from '../rules-engine/activations';
+import { abilityRule, activeRules, addTimed, applyStaticEffects, canDo, cond, effectsFor, expireTimed, isRiled, modelOc, rollMods, unitFlags, unitMatches } from '../rules-engine/effects';
+import { arrivalShock, becameShocked, fire, fireAll, fireFor, initAbilityChoices, ldTest, offerDone, offerOpponentMovementEnd, offerReactions, resolveRevivals, setEmbarkNear, rollShock, setGoOn, shockTest, type Trigger } from '../rules-engine/activations';
 
 
 
@@ -1248,15 +1248,13 @@ export function fitFormation(s: GameState, u: UnitState, tm: ModelState, angle: 
   return packFormation(u, tm, angle, within, free);
 }
 
-/** Ways to set a unit up round a hull, the side facing `angle` first: the plain packings, then packings round
- *  whatever is in the way (each tried only when the earlier ones were turned down). */
 /** Every legal way to set `u` up round its transport, one per direction (16 directions, the side facing the closest enemy
  *  first): the plain packing, then the packing round walls and models in the way. The Around buttons step through them. */
 export function disembarkSpots(s: GameState, u: UnitState, t: UnitState): Map<string, Pt>[] {
   const tm = alive(t)[0];
   if (!tm) return [];
   const flags = unitFlags(s, t), combat = disembarkMode(s, t, u) === 'combat';
-  const within = combat ? 6 : Math.max(3, flags.disembarkRange);
+  const within = disembarkReach(s, t, u);
   const foes = boardUnits(s, other(u.owner)).flatMap(alive);
   const near = foes.length ? foes.reduce((x, m) => (dist(m, tm) < dist(x, tm) ? m : x)) : null;
   const a0 = near ? Math.atan2(near.y - tm.y, near.x - tm.x) : 0;
@@ -1276,6 +1274,8 @@ export function disembarkSpots(s: GameState, u: UnitState, t: UnitState): Map<st
   return out.sort((x, y) => turn(x) - turn(y));
 }
 
+/** Ways to set a unit up round a hull, the side facing `angle` first: the plain packings, then packings round
+ *  whatever is in the way (each tried only when the earlier ones were turned down). */
 export function* hullSpots(s: GameState, u: UnitState, tm: ModelState, angle: number, within = 3, engage = false): Generator<Map<string, Pt>> {
   const turns = Array.from({ length: 16 }, (_, k) => angle + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 8));
   for (const arc of [Math.PI * 0.8, 2 * Math.PI]) for (const a of turns) yield ringFormation(u, tm, a, arc, within);
@@ -1680,7 +1680,7 @@ export function rollBattleShock(s: GameState, unitId: string, insaneBravery = fa
   const was = u.battleShocked;
   u.battleShocked = !t.passed;
   if (was && t.passed) log(s, `${u.name} is no longer Battle-shocked`, 'info', u.owner);
-  if (!was && !t.passed) { fire(s, 'becameShocked', [u]); }
+  if (!was && !t.passed) becameShocked(s, u);
   emit(s, 'shockResult', { u, passed: t.passed });
 }
 
@@ -1985,7 +1985,7 @@ export function commitMove(s: GameState, u: UnitState, kind: MoveKind, given: Ma
   if (kind === 'extra' || kind === 'surge') u.extraMove = undefined;
   if (kind === 'scout') u.scoutDone = true;
   u.maxMoved = Math.max(u.maxMoved, maxMoved);
-  if (kind === 'fallback' && (u.battleShocked || forced.length)) {
+  if (kind === 'fallback' && ((u.battleShocked && !onlyFortifications(engagedBefore)) || forced.length)) {
     // Desperate Escape: hazard roll per model, made before moving (resolved here for simplicity)
     // forced by an ability while also battle-shocked: −1 to each test; Repulsed by Weakness (Favoured Champions): −1 more
     const worse = (forced.length && u.battleShocked ? 1 : 0) + Math.max(0, ...forced.flatMap((e) => effectsFor(s, e).filter((a) => a.e.desperateMinus && (a.e.if ?? []).every((c) => cond(c, { s, A: e, T: u, holder: a.holder }))).map((a) => a.e.desperateMinus!)));
@@ -3183,19 +3183,16 @@ export function canSetUpUnengaged(s: GameState, u: UnitState, t: UnitState): boo
   return res;
 }
 
+/** How far from its transport a unit may be set up: wholly within 3", further by a rule, 6" for a Combat Disembark. */
+const unengagedReach = (s: GameState, t: UnitState, u: UnitState) => Math.max(3, ...effectsFor(s, t).filter(({ e }) => !e.passengers || unitMatches(u, e.passengers)).map(({ e }) => e.disembarkRange ?? 0));
+export const disembarkReach = (s: GameState, t: UnitState, u: UnitState) => (disembarkMode(s, t, u) === 'combat' ? 6 : unengagedReach(s, t, u));
+
 function canSetUpUnengagedNow(s: GameState, u: UnitState, t: UnitState): boolean {
-  const range = Math.max(3, unitFlags(s, t).disembarkRange);
-  for (const tm of alive(t)) {
-    for (let ring = 0; ring < 4; ring++) {
-      for (let a = 0; a < 12; a++) {
-        const ang = (a / 12) * Math.PI * 2;
-        const pos = formationAt(u, { x: tm.x + Math.cos(ang) * (tm.r + 1.2 + ring), y: tm.y + Math.sin(ang) * (tm.r + 1.2 + ring) });
-        const errs: string[] = [];
-        endChecks(s, u, pos, errs, new Set());
-        const within = alive(u).every((m) => { const p = pos.get(m.id)!; return alive(t).some((x) => ptGap(x, p) + reachOf(m) <= range + 0.02); });
-        if (!errs.length && within && !engagedAt(s, u, pos).length) return true;
-      }
-    }
+  const range = unengagedReach(s, t, u);
+  for (const tm of alive(t)) for (const pos of hullSpots(s, u, tm, 0, range)) {
+    const errs: string[] = [];
+    endChecks(s, u, pos, errs, new Set());
+    if (!errs.length && !engagedAt(s, u, pos).length && alive(u).every((m) => ptGap(tm, pos.get(m.id)!) + reachOf(m) <= range + 0.02)) return true;
   }
   return false;
 }
@@ -3221,7 +3218,7 @@ export function validateDisembark(s: GameState, u: UnitState, t: UnitState, pos:
   const bad = new Set<string>();
   if (!mode) return { ok: false, errors: ['The transport Advanced / Fell Back: no disembarking this phase'], bad: [] };
   const flags = unitFlags(s, t);
-  const range = Math.max(mode === 'combat' ? 6 : 3, flags.disembarkRange); // SECURE POSITIONS: within 6"
+  const range = disembarkReach(s, t, u);
   endChecks(s, u, pos, errors, bad);
   // Aggressive Disembarkation: within the set-up distance is enough, not wholly within
   const loose = unitFlags(s, u).looseDisembark;

@@ -339,7 +339,7 @@
     "PSI SURGE": {
       "mark": "PSI SURGE",
       "until": "nextCommand",
-      "note": "Catalyst reaches 9\" for this unit until your next Command phase"
+      "note": "Its restriction (the card: not again until the end of your next Command phase) is not checked"
     },
     "DARTING ATTACKS": {
       "until": "turn"

@@ -918,7 +918,8 @@
     "limit": "turn"
    }
   ],
-  "status": "auto"
+  "status": "auto",
+  "note": "Hit, Wound and Damage rolls (the card: also Advance and Charge rolls and saving throws)"
  },
  "Domination of the Hive Mind (Aura)": {
   "code": true,

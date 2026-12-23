@@ -1288,16 +1288,22 @@
   ]
  },
  "Diseased Cover": {
-  "status": "info",
-  "note": "Cover from the Fortification is worked out by the terrain rules"
+  "effects": [
+   {
+    "coverBehind": {}
+   }
+  ]
  },
  "Cover": {
-  "status": "info",
-  "note": "Cover from the Fortification is worked out by the terrain rules"
+  "effects": [
+   {
+    "coverBehind": {}
+   }
+  ]
  },
  "Fortification": {
-  "status": "info",
-  "note": "Core FORTIFICATION rules"
+  "code": true,
+  "status": "auto"
  },
  "Shadow of Khorne (Aura)": {
   "code": true,

@@ -2,14 +2,7 @@
   "_doc": [
     "Detachment rules the engine applies by itself, keyed by detachment name (Wahapedia spelling).",
     "auto: full = everything in the rule is automatic; partial = the main effect is automatic, the rest is in 'manual'.",
-    "units: every entry must match the unit; 'A|B' = either; 'name:X' = datasheet name X; plain words are keywords.",
-    "if: all must hold. charged, stationary, within12, targetMV, targetNotMV, targetCharMV, targetOath, belowStarting, belowHalf,",
-    "    battleShocked, notBattleShocked, inTerrain, onObjective, targetOnObjective, objectiveEitherWay, riled, setUpThisTurn,",
-    "    disembarkedThisTurn, heavyWeapon.",
-    "offence: hit, wound, ap, strength, attacks (numbers to add), reroll: hits1 | hits | wounds1 | wounds, abilities: weapon abilities.",
-    "defend: woundMinusIfStronger, stealthBeyond (Stealth against shooters more than X\" away), inv + rangedOnly, enemyStrengthMinus (when this army's unit is attacked).",
-    "eligible: shootAfterAdvance, shootAfterFallBack, chargeAfterAdvance, chargeAfterFallBack.",
-    "rolls: rerollAdvance, rerollCharge, advanceSix, advanceBonus, chargeBonus, move (+M), oc (+OC), shockedOc (OC while battle-shocked).",
+    "units, if, effects, defend, eligible, acts: the same words as an ability (docs/EDITING.md; every field is described where it is declared: Effect and Defend in src/rules-engine/effects.ts, ActSpec in activations.ts).",
     "choice: when = command (start of your Command phase, lasts until your next one) | round (each battle round) | battle (start of the battle, lasts all game);",
     "        uses = eachOnce (each option once per battle) | limit (at most 'limit' activations, no repeats) | free; pick = options chosen at once."
   ],
@@ -8879,7 +8872,7 @@
           ]
         }
       ],
-      "manual": "Bombardment: every enemy unit stands firm (D3 mortal wounds on a 3+); taking cover is not offered"
+      "manual": "Bombardment: every enemy unit stands firm, D3 mortal wounds on a 3+ (the card: its player may take cover instead)"
     },
     "Skitarii Hunter Cohort": {
       "auto": "full",
@@ -9190,7 +9183,7 @@
           ]
         }
       ],
-      "manual": "Staying hidden after shooting (the other option) is not offered"
+      "manual": "The Data Screed (the card: or the unit stays hidden after shooting, not offered)"
     },
     "Luminen Auto-choir": {
       "auto": "full",
@@ -9475,7 +9468,7 @@
       "auto": "full",
       "armyRule": true,
       "code": true,
-      "manual": "Orders are issued in the Command phase (orders.ts); issuing them after disembarking or arriving is not offered"
+      "manual": "Orders are issued in your Command phase (the card: also just after the Officer disembarks or arrives)"
     },
     "Gate of Infinity": {
       "auto": "full",

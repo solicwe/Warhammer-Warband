@@ -653,7 +653,7 @@
   }
  },
  "Acrobatic Escape@Callidus Assassin": {
-  "note": "The Strategic Reserves option is automatic; the end-of-Fight-phase D6-inch Fall Back move is not represented.",
+  "note": "Back to Strategic Reserves (the card: also a D6\" Fall Back move at the end of the Fight phase while engaged, not offered)",
   "act": {
    "when": "opponentTurnEnd",
    "limit": "turn",

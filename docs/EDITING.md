@@ -76,7 +76,7 @@ src/rules-engine/cards.test.ts` fails when a card has an effect the game does no
 |---|---|
 | `buffs` | short forms: `hit+1 wound+1 ap+1 lethal sustained1 devastating ignoresCover rerollHits rerollWounds ...`, for the unit under attack `enemyHit-1 enemyWound-1 enemyAp-1 damage-1 fnp5 cover save+1` |
 | `effects`, `until` | anything an ability can do, for the `phase` (default), `turn` or until `nextCommand` |
-| `do` | things that happen now: `move`, `surge`, `mortals`, `heal`, `revive`, `reserves`, `unshock` ... |
+| `do` | things that happen now: `move`, `surge`, `mortals`, `heal`, `revive`, `reserves`, `unshock`, `disembark` (`one` or `any` of the units inside; their player says who) ... |
 | `choice` | "select one of the following": a list of options, each with a `label` and its own effects |
 | `enemy` | the card also needs an enemy unit: `range`, `visible`, `kw` (any of them), `hitBy`, `lastActor` ... Its effects go in `enemyEffects` or in a `do` with `"on": "target"` |
 | `enemy.ours` | ... or one of your own units ("select one friendly WORLD EATERS unit within 6\""): the conditions that unit meets |
@@ -86,7 +86,7 @@ src/rules-engine/cards.test.ts` fails when a card has an effect the game does no
 | `unitIf` | conditions added to those read from the card |
 | `limit`, `limitPer`, `notWith` | "once per turn", "not the same unit twice", "not together with" |
 | `bot`, `botIf`, `botReact` | when the bot thinks of it (`attack`, `defend`, `never`); most are worked out from the effect |
-| `note` | what the game does differently from the card. It is shown to the player |
+| `note` | what the game does differently, as "X (the card: Y)". The player sees it and `docs/RULES_STATUS.md` lists it |
 
 Traps:
 
@@ -97,6 +97,9 @@ Traps:
 - `onlyTargets: <condition>` makes a unit attack one enemy unit only. `stratRepeat` lets a stratagem be used again in
   the phase, `stratDiscount` changes its price; both name the cards they are about.
 - Words in parentheses are not read. If one matters, it goes in the data.
+- "Ignore modifiers" is five fields, one for what the card names: `ignoreMods` (its attacks), `ignoreMoveMods` (Move, Advance
+  and Charge), `ignoreLdMods` (Leadership), `ignoreTestMods` (Battle-shock and Leadership tests), `[IGNORES COVER]`.
+- +1 to Battle-shock tests is `shockBonus`; to Battle-shock and Leadership tests, `testBonus`.
 
 ## When a person is asked
 
@@ -108,6 +111,7 @@ Nothing usable may stay hidden, and the game never chooses for a person or spend
 - "Select one unit / objective / option" is a **pick**: `askPick(s, {rule, player, of, ids})` and
   `onPick(rule, handler)` in `src/engine/picks.ts`. A person chooses; a bot, or a person with a single candidate, gets
   the first of `ids`, so list the best first. Abilities do this by themselves. Never sort by points and take the first.
+- A rule that asks who is a person calls `playsItself(s, p)`, never `s.autoRules` (a test checks it).
 - A question of any kind goes through `openQuestion`, never `s.window = ...`: it waits its turn behind an open question
   or attack, and a phase does not end while one is open.
 
@@ -132,11 +136,11 @@ character leads), `aura` / `enemyAura` with `range`, `army`. `act` is used at a 
 |---|---|
 | `when` | the trigger. A trigger a person presses is listed in `PRESSED` (`src/ui/battle/shared.tsx`) or asked through `ACTS_AT` (`activations.ts`); an `auto` one is fired by a `fire(...)` call in the turn loop. A new trigger needs one of the three |
 | `auto` | it happens by itself. If it says "select", a person still picks |
-| `ask` | with `auto`: "once per battle, you can": the person may keep it for later |
+| `ask` | with `auto`: "you can": the person is asked and may keep it for later |
 | `limit`, `battleUses`, `per` | `phase`, `turn`, `round`, `battle`; "twice per battle" on top of that; counted for the `army` instead of the unit. Counted by ability name: a granted ability counts for each unit that has it |
 | `target` | who can be picked: `side`, `range`, `visible`, `units`, `hit` (by this unit, this phase), `unengaged`, `far`, `ctxUnit` ("that unit"), `count` (up to N), `each` (all of them, no pick) |
 | `needDestroyed`, `needUnitDestroyed` | only when the attack destroyed an enemy unit; for `friendlyDeath`: only when the whole unit died |
-| `do` | the actions. `until`, `if`, `mark` and `bearerOnly` belong on the action, not on the `act`. `oneOf` is "select one of the following", `thenEnemy` "then select one enemy unit" |
+| `do` | the actions. `until`, `if`, `mark` and `bearerOnly` belong on the action, not on the `act`. `oneOf` is "select one of the following" (`need`: only while it holds), `thenEnemy` "then select one enemy unit", `setQuarry` "that unit becomes its prey" (`targetQuarry`, `quarryAlive`), `seek` "select one objective" (`onSeekerObjective`) |
 | `ldTest`, `pass`, `fail` | a Leadership test decides between two lists of actions (`ldBranch` inside an action holds effects instead) |
 | `roll`, `table`, `each`, `perModel` | dice and what each result does; `most` limits how many units it reaches |
 | `botUse`, `botIf`, `botOnly` | when the bot uses it; `botOnly` when a person has a button for the same thing |

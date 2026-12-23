@@ -8,7 +8,7 @@ import { bestFightChoice, bestShootProfiles, buildFightPools, buildShootPools, e
 import { performActOfFaith } from '../../factions/sororitas';
 import { useFateDie } from '../../factions/aeldari';
 import { RULES } from '../../engine/config';
-import { assignedObjective, autoApproach, beginMove, canFly, chargeBlockers, chargeEligibility, chargeReach, chargeTargetOptions, closeWindow, commitCharge, commitMove, concludeFight, counteroffensiveCandidates, deployUnit, disembarkMode, disembarkSpots, disembarkUnit, endPhase, fightCandidates, findPlacement, formationAt, heroicCandidates, ingressUnit, isRiledUp, markRuleName, maxMoveDistance, nudgePlacement, overwatchCandidates, overwatchTargets, pileDistance, questionUsed, rapidIngressCandidates, rollAdvance, scoutFromReserves, settleMove, smokescreenCandidates, tightFormation, turnUnit, unitTouchedObjectives, updateControl, validateDisembark, validateMove, validatePlacement, zoneOf, type MoveCheck } from '../../engine/game';
+import { assignedObjective, autoApproach, beginMove, canFly, chargeBlockers, chargeEligibility, chargeReach, chargeTargetOptions, closeWindow, commitCharge, commitMove, concludeFight, counteroffensiveCandidates, deployUnit, disembarkReach, disembarkSpots, disembarkUnit, endPhase, fightCandidates, findPlacement, formationAt, heroicCandidates, ingressUnit, isRiledUp, markRuleName, maxMoveDistance, nudgePlacement, overwatchCandidates, overwatchTargets, pileDistance, questionUsed, rapidIngressCandidates, rollAdvance, scoutFromReserves, settleMove, smokescreenCandidates, tightFormation, turnUnit, unitTouchedObjectives, updateControl, validateDisembark, validateMove, validatePlacement, zoneOf, type MoveCheck } from '../../engine/game';
 import { guards, manualActs, useActByKey, type ManualAct, type Trigger } from '../../rules-engine/activations';
 import { effectsFor, isRiled, unitFlags, withRuleCache } from '../../rules-engine/effects';
 import { activeIds, BLESSINGS, blessingById } from '../../factions/blessings';
@@ -1337,10 +1337,10 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       const keep = mode.how === 'deepStrike' ? unitFlags(s, modeUnit).deepStrikeRange : RULES.reserves.enemyDistance;
       r.push(...placementRings(s, boardUnits(s, other(modeUnit.owner)), keep, mode.how !== 'infiltrate'));
     }
-    // Disembark: the area the models may stand in, 3" round the transport (6" for a combat disembark)
+    // Disembark: the area the models may stand in round the transport
     if (mode?.k === 'place' && mode.how === 'disembark' && mode.transportId) {
       const tr = s.units.find((x) => x.id === mode.transportId);
-      if (tr) for (const m of alive(tr)) r.push({ c: m, r: (m.hl ? Math.max(m.r, m.hw ?? 0) + m.hl : m.r) + (disembarkMode(s, tr) === 'combat' ? 6 : 3), color: 'rgba(34,197,94,0.65)', dash: true });
+      if (tr && modeUnit) for (const m of alive(tr)) r.push({ c: m, r: (m.hl ? Math.max(m.r, m.hw ?? 0) + m.hl : m.r) + disembarkReach(s, tr, modeUnit), color: 'rgba(34,197,94,0.65)', dash: true });
     }
     return r;
   }, [mode, modeUnit, s]);

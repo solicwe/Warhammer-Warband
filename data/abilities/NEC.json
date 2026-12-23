@@ -399,7 +399,7 @@
     }
    ]
   },
-  "note": "The target always ducks for cover (-1 to Hit until your next turn); standing firm (Critical Hits on 5+) is not offered"
+  "note": "The target ducks for cover, -1 to Hit until your next turn (the card: its player may let it stand firm instead, Critical Hits on 5+)"
  },
  "Wraith Form": {
   "act": {
@@ -1352,12 +1352,15 @@
   ]
  },
  "Ancient Cover": {
-  "status": "info",
-  "note": "Cover from the Fortification is worked out by the terrain rules"
+  "effects": [
+   {
+    "coverBehind": {}
+   }
+  ]
  },
  "Fortification": {
-  "status": "info",
-  "note": "Core FORTIFICATION rules"
+  "code": true,
+  "status": "auto"
  },
  "DEPLOYMENT": {
   "code": true,

@@ -914,12 +914,15 @@
   "note": "The drone defender weapons are shot at eligible targets as usual"
  },
  "Fortification": {
-  "status": "info",
-  "note": "Rules for enemy units engaged only with Fortifications"
+  "code": true,
+  "status": "auto"
  },
  "Tidewall Cover": {
-  "status": "info",
-  "note": "Cover from this terrain-like model is worked out by line of sight"
+  "effects": [
+   {
+    "coverBehind": {}
+   }
+  ]
  },
  "Tidewall Defence Platform": {
   "status": "info",
