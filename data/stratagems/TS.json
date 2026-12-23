@@ -40,7 +40,8 @@
       "kw:SCARAB OCCULT TERMINATORS"
      ],
      "deepStrikeRange": 6,
-     "deepStrikeInFlow": true
+     "deepStrikeInFlow": true,
+     "arriveCharge": false
     }
    ],
    "note": "Scarab Occult: wholly within your Flow of Magic, more than 6\" away; no charge this turn"
@@ -292,7 +293,7 @@
    ],
    "do": [
     {
-     "reviveRoll": "D3+1"
+     "revive": "D3+1"
     }
    ]
   },
@@ -303,13 +304,15 @@
      "if": [
       "!kw:MONSTER"
      ],
-     "deepStrikeRange": 6
+     "deepStrikeRange": 6,
+     "arriveCharge": false
     },
     {
      "if": [
       "kw:MONSTER"
      ],
-     "deepStrikeRange": 8
+     "deepStrikeRange": 8,
+     "arriveCharge": false
     },
     {
      "deepStrike": true

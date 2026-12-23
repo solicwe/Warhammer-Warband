@@ -1,7 +1,9 @@
 // Chaos Daemons army rule The Shadow of Chaos (Daemonic Manifestation, Daemonic Terror), Warp Rifts (Daemonic Incursion),
 // Fates in Flux tokens (Scintillating Legion), Melancholic Miasma (Plague Legion), Blood Tainted (Blood Legion) and
 // Corrupt Realspace. Datasheet abilities, the other detachment rules and stratagems are data.
-import { alive, boardUnits, hasKw, log, other, phaseKey } from '../engine/state';
+import { askPick, onPick } from '../engine/picks';
+import { dearest, shockTest } from '../rules-engine/activations';
+import { alive, boardUnits, hasKw, log, other, phaseKey, unitById } from '../engine/state';
 import { dist, pointInPoly } from '../engine/geometry';
 import { zonePoly } from '../engine/missions';
 import { d6, rollExpr } from '../engine/dice';
@@ -145,13 +147,11 @@ export function daemonsCommandStart(s: GameState): void {
       log(s, `Fates in Flux: ${s.players[p].name} gains ${n} Flux token${n > 1 ? 's' : ''}`, 'info', p);
     }
     if (!hasDet(s, p, 'Plague Legion')) continue;
-    const t = boardUnits(s, other(p)).filter((u) => isUnderShadowOfChaos(s, p, u) && !u.battleShocked && !s.shockTests.some((x) => x.unitId === u.id))
-      .sort((a, b) => b.pts - a.pts)[0];
-    if (!t) continue;
-    log(s, `Melancholic Miasma: ${t.name} must take a Battle-shock test`, 'info', p);
-    s.shockTests.push({ unitId: t.id, mod: 0, passed: null, result: null });
+    const foes = boardUnits(s, other(p)).filter((u) => isUnderShadowOfChaos(s, p, u)), calm = foes.filter((u) => !u.battleShocked);
+    askPick(s, { rule: 'Melancholic Miasma', player: p, text: 'It must take a Battle-shock test', of: 'unit', ids: dearest(calm.length ? calm : foes) });
   }
 }
+onPick('Melancholic Miasma', (s, [id]) => { shockTest(s, unitById(s, id), 0, 'Melancholic Miasma'); });
 
 /** Blood Tainted: a LEGIONES DAEMONICA KHORNE unit destroys an enemy unit within range of an objective marker it also
  *  holds: that objective stays yours until the opponent's Level of Control is greater. */

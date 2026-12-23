@@ -15,6 +15,7 @@ function makeModel(id: string, x: number, y: number, r = 1, weapons: any[] = [])
     r,
     wounds: 10,
     dead: false,
+    keywords: [],
     weapons,
     profile: { M: 10, T: 10, Sv: 2, InSv: null, W: 10, Ld: 7, OC: 3 },
   } as unknown as ModelState;

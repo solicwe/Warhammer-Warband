@@ -812,7 +812,7 @@
   "act": {
    "when": "afterFighting",
    "auto": true,
-   "needUnitDestroyed": true,
+   "needDestroyed": true,
    "target": {
     "side": "enemy",
     "range": 6,
@@ -1032,7 +1032,7 @@
   "act": {
    "when": "afterFighting",
    "auto": true,
-   "needUnitDestroyed": true,
+   "needDestroyed": true,
    "do": [
     {
      "on": "self",
@@ -1287,8 +1287,7 @@
    "moves": [
     "normal",
     "advance"
-   ],
-   "ask": true
+   ]
   }
  },
  "Blessings of Khorne": {
@@ -1529,7 +1528,7 @@
    {
     "when": "afterFighting",
     "auto": true,
-    "needUnitDestroyed": true,
+    "needDestroyed": true,
     "limit": "battle",
     "do": [
      {
@@ -1549,7 +1548,7 @@
    {
     "when": "afterShooting",
     "auto": true,
-    "needUnitDestroyed": true,
+    "needDestroyed": true,
     "limit": "battle",
     "do": [
      {
@@ -1798,7 +1797,7 @@
   "freeDie": [
    {
     "kind": "reroll",
-    "stage": "any",
+    "stage": "hitOrWound",
     "limit": "turn"
    }
   ],
@@ -1846,7 +1845,9 @@
       "on": "self",
       "reserves": true
      }
-    ]
+    ],
+    "ask": true,
+    "label": "The bearer starts in Reserves and appears in the place of a model"
    },
    {
     "when": "movementStart",
@@ -1863,7 +1864,9 @@
       "on": "target",
       "falsehood": true
      }
-    ]
+    ],
+    "ask": true,
+    "label": "The bearer takes the place of one model of this unit and becomes its Leader"
    }
   ]
  },
@@ -2094,7 +2097,7 @@
    "do": [
     {
      "on": "self",
-     "reviveRoll": "D3"
+     "revive": "D3"
     }
    ],
    "botUse": "damaged"
@@ -2213,7 +2216,6 @@
    "when": "formation",
    "auto": true,
    "limit": "battle",
-   "bearerOnly": true,
    "do": [
     {
      "on": "self",

@@ -3,6 +3,7 @@
 // unit another unit already charged or attacked this phase; Daemonic Poisons; the Pledges to the Dark Prince (Coterie
 // of the Conceited) and the Favoured Champions (Slaanesh's Chosen).
 import { activeRules, unitFlags } from '../rules-engine/effects';
+import { openQuestion } from '../engine/picks';
 import { applyMortalWounds } from '../engine/attack';
 import { d6, rollExpr } from '../engine/dice';
 import { alive, engagedEnemies, log, onBoard, other, phaseKey, playsItself, unitDistance } from '../engine/state';
@@ -61,7 +62,7 @@ export function botPledge(s: GameState, p: PlayerId): number {
 export function pledgeRoundStart(s: GameState) {
   for (const p of [0, 1] as PlayerId[]) {
     if (!activeRules(s, p).includes('Coterie of the Conceited') || !warlordOnBoard(s, p)) continue;
-    if (!playsItself(s, p) && !s.window) { s.window = { kind: 'pledge', player: p, max: 6 }; continue; }
+    if (!playsItself(s, p)) { openQuestion(s, { kind: 'pledge', player: p, max: 6 }); continue; }
     setPledge(s, p, botPledge(s, p));
   }
 }

@@ -990,7 +990,7 @@
     "side": "enemy",
     "range": 12,
     "visible": true,
-    "!engaged": true
+    "unengaged": true
    },
    "do": [
     {

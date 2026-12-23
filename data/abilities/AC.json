@@ -149,7 +149,8 @@
           "on": "self",
           "surge": "D6+2"
         }
-      ]
+      ],
+      "ask": true
     }
   },
   "Archeotech Teleport-shunter (Once per battle, per unit)": {
@@ -744,8 +745,7 @@
           "ADEPTUS CUSTODES",
           "INFANTRY"
         ],
-        "advanced": true,
-        "closest": true
+        "advanced": true
       },
       "do": [
         {

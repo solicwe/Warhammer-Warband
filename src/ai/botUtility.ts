@@ -4,7 +4,8 @@
 // every phase each one is worth its CP or it is kept.
 import { on } from '../engine/events';
 import { exprAverage } from '../engine/dice';
-import { alive, boardUnits, log, onBoard, other, stratCost, unitDistance } from '../engine/state';
+import { alive, boardUnits, isEngaged, log, onBoard, other, stratCost, unitDistance } from '../engine/state';
+import { cond } from '../rules-engine/effects';
 import { applyDetachmentStratagem, stratagemBlock, stratChoices, stratEnemies, stratRule, withChoice, type StratRule } from '../rules-engine/stratagems';
 import { perModel } from './botEval';
 import { cpWorth, isBot, surplus } from './botStrats';
@@ -14,7 +15,7 @@ import type { GameState, PlayerId, StratagemData, UnitState } from '../engine/ty
 const wounds = (u: UnitState) => alive(u).reduce((a, m) => a + m.wounds, 0);
 const perWound = (u: UnitState) => u.pts / Math.max(1, u.models.reduce((a, m) => a + m.profile.W, 0));
 
-/** Points this stratagem is worth on unit u now (and the enemy unit to pick), or 0. */
+/** Points this stratagem is worth on unit u now (and the unit it picks: an enemy, or for some cards another of our own), or 0. */
 function worth(s: GameState, p: PlayerId, rule: StratRule, u: UnitState): { v: number; enemyId?: string } {
   const dos = rule.do ?? [];
   const es = rule.enemy ? stratEnemies(s, p, rule, u) : [];
@@ -23,10 +24,11 @@ function worth(s: GameState, p: PlayerId, rule: StratRule, u: UnitState): { v: n
   const consider = (v: number, e?: UnitState) => { if (v > best.v) best = { v, enemyId: e?.id ?? best.enemyId }; };
   const targets = es.length ? (rule.enemy?.all ? [null] : es) : [null];
   for (const e of targets) {
-    const foes = e ? [e] : rule.enemy?.all ? es : [];
+    const ours = rule.enemy?.ours && e ? e : undefined, foes = ours ? [] : e ? [e] : rule.enemy?.all ? es : [];
     let v = 0;
     for (const a of dos) {
-      if (a.if?.length) continue; // conditional actions: their own conditions are checked when used
+      if (a.if && !a.if.every((c) => cond(c, { s, A: u, T: e ?? undefined, holder: u }))) continue;
+      const on = a.on === 'target' ? ours : u;
       if (a.on === 'target') for (const f of foes) {
         if (a.mortals) v += Math.min(wounds(f), exprAverage(a.mortals)) * perWound(f);
         if (a.mortalRoll) {
@@ -38,17 +40,13 @@ function worth(s: GameState, p: PlayerId, rule: StratRule, u: UnitState): { v: n
         if (a.mortalsTable) v += Math.min(wounds(f), exprAverage(a.mortalsTable[0].expr) * (7 - a.mortalsTable[0].min) / 6) * perWound(f);
         if (a.shock !== undefined && !f.battleShocked) v += s.objectives.some((o) => alive(f).some((m) => Math.hypot(m.x - o.x, m.y - o.y) <= 4)) ? 25 : 6;
       }
-      if (a.on !== 'target') {
-        if (a.heal) v += Math.min(u.models.reduce((x, m) => x + (m.dead ? 0 : m.profile.W - m.wounds), 0), exprAverage(a.heal)) * perWound(u);
-        if (a.revive) v += Math.min(u.models.filter((m) => m.dead && !m.isCharacter).length, a.revive) * perModel(u);
-        if (a.unshock && u.battleShocked) v += 20;
-        if (a.unshockNear && boardUnits(s, p).some((x) => x.battleShocked && unitDistance(x, u) <= a.unshockNear!)) v += 18;
+      if (on) {
+        if (a.heal) v += Math.min(on.models.reduce((x, m) => x + (m.dead ? 0 : m.profile.W - m.wounds), 0), exprAverage(a.heal)) * perWound(on);
+        if (a.revive) v += Math.min(on.models.filter((m) => m.dead && !m.isCharacter).length, exprAverage(a.revive)) * perModel(on);
+        if (a.unshock && on.battleShocked) v += 20;
         if (a.order && isOfficer(u) && ordersRemaining(s, u) === 0) v += 12;
         if ((a.miracle ?? 0) > 0) v += 12 * a.miracle!;
         if ((a.cp ?? 0) > 0) v += 15 * a.cp!;
-        // SYNERGISTIC EMPOWERMENT: another unit with guns gets the CRYPTEK detachment abilities before it shoots
-        if (a.buffNear?.effects.some((x) => x.addKeywords) && s.active === p && s.phase === 'shooting'
-          && boardUnits(s, p).some((x) => x.id !== u.id && !x.selectedToShoot && unitDistance(x, u) <= a.buffNear!.range && !(a.buffNear!.effects[0].addKeywords ?? []).every((k) => x.keywords.includes(k)))) v += 8;
         // SOLAR PULSE: enemy units in cover on an objective it can reach
         if (a.solarPulse && s.active === p && s.phase === 'shooting' && s.objectives.some((o) => alive(u).some((m) => Math.hypot(m.x - o.x, m.y - o.y) <= a.solarPulse!)
           && boardUnits(s, other(p)).some((e) => alive(e).some((m) => Math.hypot(m.x - o.x, m.y - o.y) <= 4)))) v += 10;
@@ -58,10 +56,12 @@ function worth(s: GameState, p: PlayerId, rule: StratRule, u: UnitState): { v: n
         if (a.cd && a.cd !== 'flux' && s.phase === 'command') v += 6;
         // ADAPTABLE AVARICE: Hostile Acquisition for the bot's own shooting and fighting
         if (a.lovHostile && s.active === p && (s.phase === 'shooting' || s.phase === 'fight')) v += 10;
-        // Coordinated Action: worth it when this unit or a SQUADRON next to it has an Order the other lacks
-        if (a.copyOrders && boardUnits(s, p).some((x) => x.id !== u.id && x.keywords.includes(a.copyOrders!) && unitDistance(u, x) <= 6 && currentOrders(x).length !== currentOrders(u).length)) v += 10;
+        // Coordinated Action: worth it when one of the two has an Order the other lacks
+        if (a.copyOrders && currentOrders(on).length !== currentOrders(u).length) v += 10;
       }
     }
+    // a friendly unit made better at the attacks it still has to make this phase (SYNERGISTIC EMPOWERMENT, DAEMONIC FURY)
+    if (ours && rule.enemyEffects?.length && (s.phase === 'fight' ? isEngaged(s, ours) && !ours.fought : s.active === p && s.phase === 'shooting' && !ours.selectedToShoot)) v += Math.max(8, ours.pts / 20);
     // marks that help the bot's other units shoot or fight that enemy unit
     for (const fx of rule.enemyEffects ?? []) for (const f of foes) {
       if (fx.incoming) {

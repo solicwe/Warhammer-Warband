@@ -1,7 +1,7 @@
 // Deathstrike (Astra Militarum, and Brood Brothers): the Deathstrike Target marker and the plasma warhead.
 import { applyMortalWounds, expectedDamage, targetToughness, woundNeed } from '../engine/attack';
 import { rollExpr, rollN } from '../engine/dice';
-import { alive, boardUnits, log, other, playsItself, pushFx } from '../engine/state';
+import { alive, boardUnits, log, other, playsItself, pushFx, unitById } from '../engine/state';
 import { setUpAway, shootNow } from '../engine/game';
 import type { GameState, PlayerId, Pt, UnitState } from '../engine/types';
 
@@ -182,19 +182,26 @@ export function officerDeath(s: GameState, A: UnitState, T: UnitState) {
 
 /** Sigil of Exigence: once per battle, when the bearer's unit is selected as the target of a ranged attack in the
  *  opponent's Shooting phase, it is set up again more than 8" from every enemy unit and the attack is called off
- *  (the opponent picks new targets for those weapons). Used when the attack would cost a quarter of the unit or more. */
+ *  (the opponent picks new targets for those weapons). A bot uses it when the attack would cost a quarter of the unit or more. */
 export function sigilOfExigence(s: GameState, at: NonNullable<GameState['attack']>) {
   const T = s.units.find((x) => x.id === at.targetId), A = s.units.find((x) => x.id === at.attackerId);
   if (!T || !A || at.free || at.kind !== 'shoot' || s.phase !== 'shooting' || T.owner === s.active || !playsItself(s, T.owner)) return;
   if (!T.enhancements.some((e) => e.name === 'Sigil of Exigence') || (T.used ??= {}).sigil) return;
   const loss = at.pools.reduce((a, p) => a + expectedDamage(s, p, T).models, 0);
-  if (loss < Math.max(1, alive(T).length / 4)) return;
+  if (loss >= Math.max(1, alive(T).length / 4) && vanish(s)) T.used.sigil = 'yes';
+}
+
+/** The unit under attack is set up again more than 8" from every enemy unit; the attacker picks new targets. */
+export function vanish(s: GameState): boolean {
+  const at = s.attack;
+  if (!at) return false;
+  const T = unitById(s, at.targetId), A = unitById(s, at.attackerId);
   const back = alive(T).map((m) => ({ m, x: m.x, y: m.y }));
-  if (!setUpAway(s, T, 8, centre(T))) { for (const b of back) { b.m.x = b.x; b.m.y = b.y; } return; }
-  T.used.sigil = 'yes';
+  if (!setUpAway(s, T, 8, centre(T))) { for (const b of back) { b.m.x = b.x; b.m.y = b.y; } return false; }
   const weapons = new Set(at.pools.map((p) => p.weapon));
   A.weaponsFired = A.weaponsFired.filter((w) => !weapons.has(w));
   A.selectedToShoot = false;
   at.pools = []; at.stage = 'done';
   log(s, `Sigil of Exigence: ${T.name} vanishes and reappears more than 8" from the enemy; ${A.name} must pick new targets`, 'info', T.owner);
+  return true;
 }

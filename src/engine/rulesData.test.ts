@@ -58,7 +58,7 @@ describe('rules data matches the engine', () => {
       if (typeof n.when === 'string' && !new RegExp(`['"]${n.when}['"]`).test(src)) bad.push(`${where}: when ${n.when}`);
       for (const on of [n.react ?? []].flat()) if (!(String(on) in WHERE)) bad.push(`${where}: react ${on}`);
     });
-    for (const on of Object.keys(WHERE)) if (!new RegExp(`(emitReact|handleReact|phaseEndReactions|queue)\\([^;\\n]*'${on}'`).test(src)) bad.push(`nothing reports ${on}`);
+    for (const on of Object.keys(WHERE)) if (!new RegExp(`(emitReact|handleReact|phaseEndReactions|queue|endReacts)\\([^;\\n]*'${on}'`).test(src)) bad.push(`nothing reports ${on}`);
     expect(bad).toEqual([]);
   });
 
@@ -66,7 +66,7 @@ describe('rules data matches the engine', () => {
   it('every ability a player presses is on the screen, every automatic one is fired', () => {
     const asked = /const ACTS_AT[\s\S]*?\n\};/.exec(src)![0], bad = new Set<string>();
     const inPrompt = (w: string) => new RegExp(`offerReactions\\(s, '${w}'|when !== '${w}' \\|\\| !limitLeft`).test(src);
-    const fired = (w: string) => new RegExp(`(fire|fireFor|fireAll)\\([^;\\n]*'${w}'|\\.when !==? '${w}'`).test(src);
+    const fired = (w: string) => new RegExp(`(fire|fireFor|fireAll|endActs)\\([^;\\n]*'${w}'|\\.when !==? '${w}'|\\.when === '${w}' && def\\.spec\\.auto`).test(src);
     each((where, k, n) => {
       if (!['act', 'acts'].includes(k) || typeof n.when !== 'string') return;
       const w = n.when;
@@ -102,6 +102,20 @@ describe('rules data matches the engine', () => {
       for (const k of Object.keys(n)) if (!new RegExp(`\\.${k}\\b|['"]${k}['"]|\\{ ${k} \\}`).test(rest)) dead.add(`${k} (${where})`);
     });
     expect([...dead]).toEqual([]);
+  });
+
+  it('an ability uses only the fields the game knows', () => {
+    const code = fs.readFileSync('src/rules-engine/activations.ts', 'utf8');
+    const fields = (type: string) => new Set([...new RegExp(`interface ${type} \\{([\\s\\S]*?)\\n\\}`).exec(code)![1].matchAll(/^ {2}(\w+)\??:/gm)].map((m) => m[1]));
+    const [act, target, action] = ['ActSpec', 'TargetSpec', 'Action'].map(fields), bad: string[] = [];
+    each((where, key, n) => {
+      const known = ['act', 'acts'].includes(key) ? act : key === 'target' && 'side' in n ? target : key === 'do' ? action : null;
+      if (known) for (const k of Object.keys(n)) if (!known.has(k)) bad.push(`${where}: ${key}.${k}`);
+      if (known === act) for (const a of [n.pass, n.fail].flat()) for (const k of Object.keys(a ?? {})) if (!action.has(k)) bad.push(`${where}: ${k}`);
+      if (known === act && !['unit', 'army', undefined].includes(n.per as string)) bad.push(`${where}: per ${n.per}`);
+      if (known === act && n.needUnitDestroyed && n.when !== 'friendlyDeath') bad.push(`${where}: needUnitDestroyed is for friendlyDeath, "destroyed by those attacks" is needDestroyed`);
+    });
+    expect(bad).toEqual([]);
   });
 
   it('melee / ranged is set with "attack" (a "kind" key is ignored)', () => {

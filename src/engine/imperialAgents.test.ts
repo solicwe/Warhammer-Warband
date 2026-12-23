@@ -181,7 +181,7 @@ describe('Imperial Agents rule coverage', () => {
     const malleus = state.units.find((unit) => unit.owner === 0)!;
     const attacker = state.units.find((unit) => unit.owner === 1)!;
     placeUnit(state, attacker, formationAt(attacker, { x: 20, y: 20 }));
-    state.lastAct = { unitId: attacker.id, owner: 1, kind: 'attack', turn: state.turn, phase: state.phase, targets: [malleus.id], lost: [], halved: [] };
+    state.lastAct = { unitId: attacker.id, owner: 1, kind: 'attack', turn: state.turn, phase: state.phase, targets: [malleus.id], lost: [] };
     const hexStratagem = AoI.detachments.find((detachment) => detachment.name === 'Ordo Malleus Daemon Hunters')!.stratagems
       .find((stratagem) => stratagem.name === 'HEXAGRAMMIC WARDS')!;
     applyDetachmentStratagem(state, 0, hexStratagem, malleus.id);

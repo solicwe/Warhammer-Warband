@@ -539,8 +539,7 @@
       "n": 6
      }
     }
-   ],
-   "ask": true
+   ]
   }
  },
  "Loping Speed": {
@@ -894,7 +893,7 @@
    {
     "when": "afterFighting",
     "auto": true,
-    "needUnitDestroyed": true,
+    "needDestroyed": true,
     "roll": "D6",
     "table": [
      {
@@ -911,7 +910,7 @@
    {
     "when": "afterShooting",
     "auto": true,
-    "needUnitDestroyed": true,
+    "needDestroyed": true,
     "roll": "D6",
     "table": [
      {

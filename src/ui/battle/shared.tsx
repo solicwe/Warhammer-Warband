@@ -123,7 +123,6 @@ export function fxTags(e: Effect): [string, boolean][] {
   if (e.fightsFirst) o.push(['Fights first', true]);
   if (e.stealth) o.push(['Stealth', true]);
   if (e.loneOperative) o.push(['Lone Op', true]);
-  if (e.cannotFallBack) o.push(['No Fall Back', false]);
   if (e.noOverwatch) o.push(['No Overwatch', false]);
   if (e.grounded) o.push(['Grounded', false]);
   if (e.fightOnDeath) o.push([`Fight on death ${e.fightOnDeath}+`, true]);

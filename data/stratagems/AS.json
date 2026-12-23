@@ -172,7 +172,7 @@
         {
           "attack": "ranged",
           "if": [
-            "torrentWeapon"
+            "armed:torrent"
           ],
           "abilities": [
             "devastating wounds"
@@ -435,13 +435,17 @@
       ]
     },
     "INSPIRATIONAL BATTLE CANTICLES": {
-      "unitIf": [
-        "near:6:ADEPTA SORORITAS"
-      ],
+      "enemy": {
+        "ours": [
+          "kw:ADEPTA SORORITAS",
+          "battleShocked"
+        ],
+        "range": 6
+      },
       "do": [
         {
-          "on": "self",
-          "unshockNear": 6
+          "on": "target",
+          "unshock": true
         }
       ]
     },

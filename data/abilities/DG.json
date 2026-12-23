@@ -492,7 +492,7 @@
     "do": [
      {
       "on": "self",
-      "reviveRoll": "D3"
+      "revive": "D3"
      }
     ]
    }
@@ -681,7 +681,6 @@
  "Boon of Death": {
   "act": {
    "when": "friendlyTargeted",
-   "auto": true,
    "range": 6,
    "limit": "turn",
    "if": [
@@ -693,10 +692,7 @@
    ],
    "target": {
     "side": "friendly",
-    "range": 6,
-    "units": [
-     "DEATH GUARD"
-    ]
+    "ctxUnit": true
    },
    "do": [
     {
@@ -720,7 +716,6 @@
  "Inflamed Reprisal": {
   "act": {
    "when": "friendlyTargeted",
-   "auto": true,
    "range": 6,
    "limit": "turn",
    "oppShooting": true,
@@ -732,10 +727,7 @@
    ],
    "target": {
     "side": "friendly",
-    "range": 6,
-    "units": [
-     "DEATH GUARD"
-    ]
+    "ctxUnit": true
    },
    "do": [
     {
@@ -1158,7 +1150,7 @@
  "Cornucophagus": {
   "code": true,
   "status": "auto",
-  "note": "Enemy units within its Contagion Range also have a second Plague (the first one the army did not choose)"
+  "note": "The second Plague is selected before the battle"
  },
  "Beckoning Blight": {
   "code": true,
@@ -1353,9 +1345,7 @@
    "do": [
     {
      "on": "self",
-     "buff": [],
-     "until": "battle",
-     "mark": "Hybridised Pox"
+     "dg": "unitPlague"
     }
    ]
   }

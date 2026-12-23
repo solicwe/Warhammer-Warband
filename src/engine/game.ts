@@ -12,13 +12,14 @@ import {
   alive, boardUnits, canUseStratagem, centreOf, engagedEnemies, extractToReserves, gainCp, hasKw, isEngaged, lastRound, log, modelEngagedWith, playsItself, pushFx, onBoard, other, spendStratagem, strength, unitById, unitDistance, emitReact, type ReactOn, heroFx, phaseKey, tableH, tableW,
 } from './state';
 import RIPPERS from '../../data/extra/ripper-swarms.json';
-import type { ArmyList, FactionData, GameState, MissionState, ModelState, MoveKind, ObjectiveState, Phase, PlayerId, Pt, Seg, TerrainPiece, TransportInfo, UnitState } from './types';
+import type { ArmyList, FactionData, GameState, MissionState, ModelState, MoveKind, ObjectiveState, Phase, PlayerId, Pt, Seg, TerrainPiece, TransportInfo, UnitState, Window as Question } from './types';
 import { unitVisibleTo } from './visibility';
 import { isMelee } from './weapons';
 import { endSpotBlocked, isMV, pathBlocked, pathLength, settleMove } from './pathing';
 import { detOnCommandStart } from '../rules-engine/detachments';
+import { askPickAgain, openQuestion, takePick } from './picks';
 import { abilityRule, activeRules, addTimed, applyStaticEffects, canDo, cond, effectsFor, expireTimed, isRiled, modelOc, rollMods, unitFlags } from '../rules-engine/effects';
-import { arrivalShock, fire, fireAll, fireFor, initAbilityChoices, initSagas, ldTest, offerDone, offerOpponentMovementEnd, offerReactions, resolveRevivals, sagaBoasts, setEmbarkNear, setGoOn, setZoneCheck, shockTest } from '../rules-engine/activations';
+import { arrivalShock, fire, fireAll, fireFor, initAbilityChoices, ldTest, offerDone, offerOpponentMovementEnd, offerReactions, resolveRevivals, setEmbarkNear, setGoOn, shockTest, type Trigger } from '../rules-engine/activations';
 
 
 
@@ -626,6 +627,8 @@ export interface NewGameOptions {
   maxRounds?: number;
   /** override primary mission id */
   primaryId?: string;
+  /** the players the computer plays: they are not asked, everybody else is */
+  bots?: PlayerId[];
 }
 
 export const emptyMission = (): MissionState => ({ trapped: [], decoyed: [], consecrated: [], triangulated: [], condemned: [], consecrationUnits: [], surveilled: [], done: [] });
@@ -699,6 +702,7 @@ export function createGame(o: NewGameOptions): GameState {
     terrain, objectives,
     deploymentId: layoutId,
     attackerPlayer: 0,
+    ...(o.bots ? { bots: o.bots } : {}),
     table: { width: tableWidth, height: tableHeight },
     window: null, attack: null, fight: null, shockTests: [],
     destroyedByTurn: [], controlAtTurnStart: [], log: [], winner: null,
@@ -790,12 +794,12 @@ export function createGame(o: NewGameOptions): GameState {
       }
     }
   }
+  // the winner of the roll-off decides who is the Attacker (a bot stays it)
+  if (o.bots && !playsItself(s, s.attackerPlayer)) openQuestion(s, { kind: 'roleChoice', player: s.attackerPlayer });
   // Declare Battle Formations: abilities fixed for the battle, "choose two of these", Master of the Fleet …
   applyStaticEffects(s);
   initAbilityChoices(s);
   fireAll(s, 'formation', 'both');
-  // abilities that give a core rule at deployment (Blackwing Shroud, Masters of Misdirection: Infiltrators)
-  for (const u of s.units) if (!u.core.infiltrators && unitFlags(s, u).infiltrators) u.core.infiltrators = true;
   emit(s, 'battleSetup', {});
   startOfBattle(s);
   emit(s, 'setup', {});
@@ -811,7 +815,6 @@ export const zoneOf = (s: GameState, p: PlayerId) => {
   const h = s.table?.height ?? RULES.battlefield.height;
   return scaledPoly(deploymentById(s.deploymentId).zones[s.players[p].role], w, h);
 };
-setZoneCheck((s, u, owner) => alive(u).length > 0 && alive(u).every((m) => bodyWhollyInPoly(m, zoneOf(s, owner))));
 
 // ---------- placement / movement validation ----------
 
@@ -957,9 +960,7 @@ export function validateMove(s: GameState, u: UnitState, kind: MoveKind, paths: 
   // Rigid Discipline: the move must end wholly in the deployment zone or within range of an objective
   if (kind === 'extra' && u.extraMove?.endIn) {
     const at = alive(u).map((m) => { const pth = paths.get(m.id); return { ...m, ...(pth ? pth[pth.length - 1] : {}) }; });
-    const inDz = u.extraMove.endIn === 'dzOrObjective' && at.every((m) => bodyWhollyInPoly(m, zoneOf(s, u.owner)));
-    const onObj = s.objectives.some((o) => at.some((m) => ptGap(m, o) <= RULES.objectiveMarkerRange + 1e-6));
-    if (!inDz && !onObj) errors.push(u.extraMove.endIn === 'objective' ? 'Must end within range of an objective' : 'Must end wholly within your deployment zone or within range of an objective');
+    if (!s.objectives.some((o) => at.some((m) => ptGap(m, o) <= RULES.objectiveMarkerRange + 1e-6))) errors.push('Must end within range of an objective');
   }
   if (kind === 'charge' || kind === 'heroic' as MoveKind) {
     const targets = (opt.targets ?? []).map((id) => unitById(s, id));
@@ -1622,7 +1623,7 @@ export function startTurn(s: GameState, p: PlayerId) {
   onTurnStart(s);
   log(s, `Battle Round ${s.round}, ${s.players[p].name}'s turn`, 'info', p);
   detOnCommandStart(s, p, p === s.firstPlayer);
-  if (s.turn === 0) { initSagas(s); emit(s, 'battleStart', {}); fireAll(s, 'battleStart', 'both'); }
+  if (s.turn === 0) { emit(s, 'battleStart', {}); fireAll(s, 'battleStart', 'both'); }
   if (p === s.firstPlayer) {
     emit(s, 'roundStart', {});
     fireAll(s, 'roundStart', 'both');
@@ -1650,9 +1651,6 @@ function startCommand(s: GameState) {
   fireFor(s, 'eachCommandStart', 'both');
   drawUpTo(s, s.active);
   emitReact(s, other(s.active), 'enemyCommandStart', {});
-  // Terrifying Proficiency: enemy units near the marked unit must test too (−1 when Below Half-strength)
-  const terrors = boardUnits(s, other(s.active)).filter((e) => unitFlags(s, e).forceShockAura > 0);
-  const forced = (u: UnitState) => terrors.some((e) => unitDistance(u, e) <= unitFlags(s, e).forceShockAura + 1e-6);
   // Creeping Dread (Null Maiden Vigil): enemy PSYKER units and units below starting strength near it test at -1
   const dreads = boardUnits(s, other(s.active)).filter((e) => unitFlags(s, e).creepingDread > 0);
   const dreaded = (u: UnitState) => onBoard(u) && (hasKw(u, 'PSYKER') || alive(u).length < u.startingStrength)
@@ -1663,8 +1661,8 @@ function startCommand(s: GameState) {
   const terrorMod = (u: UnitState) => Math.min(0, ...terror(u).map((e) => unitFlags(s, e).terrorBelowMod + (hasKw(u, 'PSYKER') ? unitFlags(s, e).terrorPsykerMod : 0)));
   s.shockTests = s.units
     .filter((u) => u.owner === s.active && u.status !== 'destroyed' && u.status !== 'pending' && alive(u).length)
-    .filter((u) => u.battleShocked || strength(u) === 'half' || strength(u) === 'belowHalf' || (onBoard(u) && forced(u)) || dreaded(u) || terror(u).length > 0)
-    .map((u) => ({ unitId: u.id, result: null, passed: null, ...((forced(u) && strength(u) === 'belowHalf') || dreaded(u) ? { mod: -1 } : terrorMod(u) ? { mod: terrorMod(u) } : {}) }));
+    .filter((u) => u.battleShocked || strength(u) === 'half' || strength(u) === 'belowHalf' || dreaded(u) || terror(u).length > 0)
+    .map((u) => ({ unitId: u.id, result: null, passed: null, ...(dreaded(u) ? { mod: -1 } : terrorMod(u) ? { mod: terrorMod(u) } : {}) }));
 }
 
 export function bestLd(u: UnitState, s?: GameState) {
@@ -1737,20 +1735,51 @@ export function rerollBattleShock(s: GameState, unitId: string): string | null {
 let phaseEndHook: ((s: GameState, phase: Phase) => void) | null = null;
 export const setPhaseEndHook = (h: (s: GameState, phase: Phase) => void) => { phaseEndHook = h; };
 
-export function endPhase(s: GameState) {
-  if (s.phase === 'shooting' && s.lastAct?.kind === 'attack' && s.lastAct.turn === s.turn && s.lastAct.phase === s.phase) {
-    endUnitShooting(s, unitById(s, s.lastAct.unitId)); // the last unit to shoot kept some weapons back
-    if (s.window?.kind === 'stratReaction') s.window.resume = 'endPhase';
-    if (s.window) return;
+type EndStep = [name: string, run: () => void];
+const endReacts = (s: GameState, on: ReactOn, ...ps: PlayerId[]) => ps.map((p): EndStep => [`${on}${p}`, () => emitReact(s, p, on, {})]);
+const endActs = (s: GameState, when: Trigger, who: PlayerId | 'both'): EndStep => [when, () => fireFor(s, when, who)];
+
+/** What happens at the end of this phase, in order. */
+function endSteps(s: GameState): EndStep[] {
+  const me = s.active, opp = other(me);
+  const steps: Partial<Record<Phase, EndStep[]>> = {
+    command: [endActs(s, 'commandEnd', me)],
+    movement: [...endReacts(s, 'enemyMovementEnd', opp), ['opponentMovementEnd', () => offerOpponentMovementEnd(s)], endActs(s, 'movementEnd', me), ['movementOver', () => emit(s, 'movementEnd', { p: me })]],
+    shooting: [...endReacts(s, 'shootingPhaseEnd', opp, me), endActs(s, 'shootingEnd', 'both')],
+    charge: [...endReacts(s, 'enemyChargePhaseEnd', opp), ['saviour', () => miraculousSaviour(s)], endActs(s, 'chargeEnd', me)],
+    fight: [...endReacts(s, 'fightPhaseEnd', opp, me), endActs(s, 'fightEnd', 'both')],
+  };
+  return steps[s.phase] ? [...endReacts(s, 'anyPhaseEnd', opp, me), ...steps[s.phase]!] : [];
+}
+
+/** Runs the steps one after the other, each once. False: a question one of them asked is open; its answer goes on from here (afterReaction). */
+function stepsDone(s: GameState, steps: EndStep[]): boolean {
+  const done = (s.reactDone ??= []), at = phaseKey(s);
+  s.ending = true;
+  for (const [name, run] of steps) {
+    if (waits(s) || phaseKey(s) !== at) return false;
+    const key = `${at}:${name}`;
+    if (done.includes(key)) continue;
+    done.push(key);
+    if (done.length > 40) done.splice(0, done.length - 40);
+    run();
   }
-  // "end of any phase" stratagems (HEXWROUGHT REPRISAL): offered once, before the phase's own end
-  if (s.phase !== 'deploy' && s.phase !== 'scouts' && s.phase !== 'gameover' && phaseEndReactions(s, 'anyPhaseEnd', [other(s.active), s.active])) return;
-  if (s.phase === 'movement' && (phaseEndReactions(s, 'enemyMovementEnd', [other(s.active)]) || offerOpponentMovementEnd(s))) return;
+  if (waits(s) || phaseKey(s) !== at) return false;
+  s.ending = false;
+  return true;
+}
+
+export function endPhase(s: GameState) {
+  const L = s.lastAct;
+  if (s.phase === 'shooting' && L?.kind === 'attack' && L.turn === s.turn && L.phase === s.phase) endUnitShooting(s, unitById(s, L.unitId)); // the last unit to shoot kept some weapons back
+  if (!waits(s)) updateControl(s);
+  if (!stepsDone(s, endSteps(s))) return;
+  // Rise to the Challenge: a unit gets to fight once more before the phase ends
+  // (only while it is still alive and able to fight: a unit destroyed after Frenzy does not hold the phase open)
+  if (s.fight?.forcedNext && s.fight.eligible.includes(s.fight.forcedNext) && fightEligibleNow(s, unitById(s, s.fight.forcedNext))) return;
+  if (s.phase === 'fight' && !stepsDone(s, [endActs(s, 'opponentFightEnd', other(s.active))])) return;
   updateControl(s);
   if (s.phase === 'movement') {
-    fireFor(s, 'movementEnd', s.active);
-    emit(s, 'movementEnd', { p: s.active });
-    updateControl(s);
     // Uphold the Honour of the Emperor (Vow-sworn Crusaders): objectives INFANTRY control now are secured
     for (const u of boardUnits(s, s.active)) {
       if (!unitFlags(s, u).secureAtMovementEnd || !hasKw(u, 'INFANTRY')) continue;
@@ -1759,17 +1788,9 @@ export function endPhase(s: GameState) {
   }
   emit(s, 'phaseEnd', { phase: s.phase });
   resolveRevivals(s);
-  if (s.window?.kind === 'abilityMove') s.window = null;
   expireTimed(s, 'phaseEnd', s.active);
   if (s.phase === 'command') {
-    fireFor(s, 'commandEnd', s.active);
     emit(s, 'commandEnd', { p: s.active });
-    // Uphold the Honour of the Emperor (Templar Vows): objectives held now stay yours
-    for (const u of boardUnits(s, s.active)) {
-      if (!unitFlags(s, u).secureAtCommandEnd || !hasKw(u, 'INFANTRY')) continue;
-      for (const o of s.objectives) if (o.controller === s.active && assignedObjective(s, u) === o.id && alive(u).some((m) => ptGap(m, o) <= RULES.objectiveMarkerRange + 1e-6)) o.secured = s.active;
-    }
-    sagaBoasts(s, 'commandEnd');
     scoreTiming(s, 'endOfYourCommandPhase');
     s.phase = 'movement';
     expireTimed(s, 'movementStart', s.active);
@@ -1784,57 +1805,25 @@ export function endPhase(s: GameState) {
     s.phase = 'shooting';
     // "at the start of your (opponent's) Shooting phase" (Marked by Fate, Treason of Tzeentch …)
     emit(s, 'shootingStart', { p: s.active });
+    if (!openWindow(s, 'endOfMovement')) openWindow(s, 'startOfShooting');
     fireFor(s, 'shootingStart', s.active);
     fireFor(s, 'oppShootingStart', other(s.active));
-    openWindow(s, 'endOfMovement');
-    if (!s.window) openWindow(s, 'startOfShooting');
     emitReact(s, other(s.active), 'enemyShootingStart', {});
   } else if (s.phase === 'shooting') {
-    if (phaseEndReactions(s, 'shootingPhaseEnd', [other(s.active), s.active])) return;
-    fireFor(s, 'shootingEnd', 'both');
     s.phase = 'charge';
     fireFor(s, 'chargeStart', s.active);
     fireFor(s, 'oppChargeStart', other(s.active));
     emitReact(s, other(s.active), 'enemyChargePhaseStart', {});
   } else if (s.phase === 'charge') {
-    if (phaseEndReactions(s, 'enemyChargePhaseEnd', [other(s.active)])) return;
-    miraculousSaviour(s);
-    fireFor(s, 'chargeEnd', s.active);
     s.phase = 'fight';
     startFight(s);
-    openWindow(s, 'endOfCharge');
     emitReact(s, other(s.active), 'enemyFightStart', {});
   } else if (s.phase === 'fight') {
-    if (phaseEndReactions(s, 'fightPhaseEnd', [other(s.active), s.active])) return;
-    fireFor(s, 'fightEnd', 'both');
-    // Rise to the Challenge: a unit gets to fight once more before the phase ends
-    // (only while it is still alive and able to fight: a unit destroyed after Frenzy does not hold the phase open)
-    if (s.fight?.forcedNext && s.fight.eligible.includes(s.fight.forcedNext) && fightEligibleNow(s, unitById(s, s.fight.forcedNext))) return;
-    if (s.fight) s.fight.forcedNext = null;
     phaseEndHook?.(s, 'fight');
-    fireFor(s, 'opponentFightEnd', other(s.active));
     s.fight = null;
     endTurn(s);
   }
   s.units.forEach((u) => { if (u.buffs) u.buffs = u.buffs.filter((b) => b.until !== 'phase'); u.weaponsFired = []; });
-}
-
-/** Stratagems used "at the end of the … phase": offered once, before the phase actually ends. True = wait for a prompt. */
-function phaseEndReactions(s: GameState, on: ReactOn, players: PlayerId[]): boolean {
-  const key = `${s.turn}:${s.phase}:${on}`;
-  const done = (s.reactDone ??= []);
-  if (done.includes(key)) return false;
-  done.push(key);
-  if (done.length > 12) done.splice(0, done.length - 12);
-  for (const [i, p] of players.entries()) {
-    emitReact(s, p, on, {});
-    if (s.window) {
-      for (const q of players.slice(i + 1)) (s.reactQueue ??= []).push({ player: q, on, ctx: {}, turn: s.turn, phase: s.phase });
-      if (s.window.kind === 'stratReaction' || s.window.kind === 'abilityMove') s.window.resume = 'endPhase';
-      return true;
-    }
-  }
-  return false;
 }
 
 function endTurn(s: GameState) {
@@ -1857,7 +1846,6 @@ function endTurn(s: GameState) {
   for (const u of boardUnits(s, other(s.active))) if (hasKw(u, 'AIRCRAFT')) extractToReserves(s, u, 'Aircraft');
   updateControl(s);
   emit(s, 'turnEnd', { p: s.active });
-  sagaBoasts(s, 'turnEnd');
   onTurnEnd(s);
   scoreTiming(s, 'endOfYourTurn');
   for (const p of [0, 1] as PlayerId[]) scorePrimary(s, 'endOfAnyTurn', p);
@@ -1865,7 +1853,7 @@ function endTurn(s: GameState) {
   // Event Companion: after scoring, in your own turn, Tactical cards may be discarded (once per turn that gains 1CP)
   const P = s.players[s.active];
   if (P.secMode === 'tactical' && P.secActive.length) {
-    if (!playsItself(s, s.active)) { s.window = { kind: 'discardCards', player: s.active }; return; }
+    if (!playsItself(s, s.active)) { openQuestion(s, { kind: 'discardCards', player: s.active }); return; }
     const ids = endOfTurnDiscardHook?.(s, s.active) ?? [];
     if (ids.length) discardCards(s, s.active, ids);
   }
@@ -1922,11 +1910,6 @@ export function rollAdvance(s: GameState, u: UnitState) {
   u.advanceRoll = raw + bonus;
   pushFx(s, { kind: 'roll', owner: u.owner, title: `Advance, ${u.name}`, dice: [raw], result: `M + ${u.advanceRoll}"${bonus ? ` (+${bonus})` : ''}${det.advanceSix ? ' (Detachment: 6)' : ''}`, good: u.advanceRoll >= 4 });
   log(s, `${u.name} Advance: rolled ${u.advanceRoll}${det.advanceSix ? ' (Detachment rule: counts as 6)' : ''}`, 'roll', u.owner);
-  if (det.advanceSelfMortals && !u.detAdvanceHurt?.startsWith(`${s.turn}:`)) {
-    u.detAdvanceHurt = `${s.turn}:advance`;
-    const mw = rollExpr(s, det.advanceSelfMortals).total;
-    applyMortalWounds(s, u, mw, 'Detachment rule (Advance)');
-  }
 }
 
 /** Free re-roll of an Advance or Charge roll from a detachment rule (once per roll). */
@@ -2027,7 +2010,7 @@ export function commitMove(s: GameState, u: UnitState, kind: MoveKind, given: Ma
   }
   if (['normal', 'advance', 'fallback'].includes(kind)) emit(s, 'moved', { u, kind, paths });
   if (['normal', 'advance', 'fallback', 'stationary', 'ingress'].includes(kind)) u.move = kind;
-  if (['normal', 'advance', 'fallback'].includes(kind)) s.lastAct = { unitId: u.id, owner: u.owner, kind: 'move', turn: s.turn, phase: s.phase, targets: [], lost: [], halved: [] };
+  if (['normal', 'advance', 'fallback'].includes(kind)) s.lastAct = { unitId: u.id, owner: u.owner, kind: 'move', turn: s.turn, phase: s.phase, targets: [], lost: [] };
   const reactAfterMove = ['normal', 'advance', 'fallback'].includes(kind) && u.owner === s.active && s.phase === 'movement';
   if (kind === 'extra' && u.extraMove?.asMove) u.move = 'normal';
   if (kind === 'extra' || kind === 'surge') u.extraMove = undefined;
@@ -2063,7 +2046,7 @@ export function commitMove(s: GameState, u: UnitState, kind: MoveKind, given: Ma
   // remember whom it fell back from ("an enemy unit that was engaged with your unit ends a Fall Back move")
   if (kind === 'fallback' && s.lastAct?.unitId === u.id) s.lastAct.fellBackFrom = engagedBefore.map((e) => e.id);
   if (['normal', 'advance', 'fallback', 'charge'].includes(kind)) {
-    sabotageCheck(s, u);
+    trapCheck(s, u);
     emit(s, 'unitMoved', { u });
   }
   emit(s, 'moveEnded', { u });
@@ -2073,8 +2056,8 @@ export function commitMove(s: GameState, u: UnitState, kind: MoveKind, given: Ma
   if (kind === 'extra' || kind === 'surge') offerDone(s, u.id); // last: the phase that waited for this move goes on
 }
 
-/** A Deadly Prize: an enemy unit ending a move on a Sabotaged objective rolls a D6, on 2+ it suffers D3 mortal wounds. */
-function sabotageCheck(s: GameState, u: UnitState) {
+/** A trapped objective (Mortis Snares, Mutate Landscape): an enemy unit that ends a move on it may suffer mortal wounds. */
+function trapCheck(s: GameState, u: UnitState) {
   for (const o of s.objectives) {
     // Mortis Snares: one trap, sprung by the first enemy unit that ends a move in range
     if (o.snared !== undefined && o.snared !== null && o.snared !== u.owner && alive(u).some((m) => ptGap(m, o) <= RULES.objectiveMarkerRange + 1e-6)) {
@@ -2093,12 +2076,6 @@ function sabotageCheck(s: GameState, u: UnitState) {
       if (mw) applyMortalWounds(s, u, mw, 'Mutate Landscape');
       if (!onBoard(u)) return;
     }
-    if (o.sabotaged === undefined || o.sabotaged === null || o.sabotaged === u.owner || o.controller !== o.sabotaged) continue;
-    if (!alive(u).some((m) => ptGap(m, o) <= RULES.objectiveMarkerRange + 1e-6)) continue;
-    const r = d6(s);
-    const mw = r >= 2 ? rollExpr(s, 'D3').total : 0;
-    log(s, `A Deadly Prize: ${u.name} ended a move on the sabotaged objective — rolled ${r}${mw ? ` → ${mw} mortal wounds` : ''}`, 'roll', o.sabotaged);
-    if (mw) applyMortalWounds(s, u, mw, 'A Deadly Prize');
   }
 }
 
@@ -2108,7 +2085,7 @@ function sabotageCheck(s: GameState, u: UnitState) {
 export function beginMove(s: GameState, u: UnitState, kind: 'normal' | 'advance' | 'fallback'): boolean {
   if (kind === 'fallback' && u.owner === s.active && (u.used ??= {}).fallBack !== String(s.turn)) {
     u.used.fallBack = String(s.turn);
-    s.lastAct = { unitId: u.id, owner: u.owner, kind: 'move', turn: s.turn, phase: s.phase, targets: [], lost: [], halved: [] };
+    s.lastAct = { unitId: u.id, owner: u.owner, kind: 'move', turn: s.turn, phase: s.phase, targets: [], lost: [] };
     fire(s, 'enemyFallsBack', engagedEnemies(s, u), { targetId: u.id });
     if (!onBoard(u)) return false;
     emitReact(s, other(u.owner), 'enemyFallBack', { unitId: u.id });
@@ -2161,11 +2138,13 @@ export function ingressUnit(s: GameState, u: UnitState, pos: Map<string, Pt>): M
   placeUnit(s, u, pos);
   pushFx(s, { kind: 'place', unitId: u.id, owner: u.owner });
   const fl = unitFlags(s, u);
-  const closerReserves = (fl.deepStrikeRange && fl.deepStrikeRange < 8.9) || (fl.ingressRange && fl.ingressRange < 8.9) || fl.deepStrikeInFlow;
-  if (closerReserves && closest < (RULES.reserves.enemyDistance - 0.05)) u.noChargeTurn = s.turn;
-  log(s, `${u.name} arrives (${how === 'deepStrike' ? 'Deep Strike' : 'Ingress'})${closerReserves && closest < (RULES.reserves.enemyDistance - 0.05) ? ' within 9" of the enemy → cannot charge this turn' : ''}`, 'info', u.owner);
+  // a rule that lets it arrive closer than normal takes its charge away, unless the card says otherwise
+  const noCharge = fl.arriveCharge === false || (!fl.arriveCharge && closest < RULES.reserves.enemyDistance - 0.05
+    && Math.min(fl.deepStrikeRange, fl.ingressRange ?? 99) < RULES.reserves.enemyDistance);
+  if (noCharge) u.noChargeTurn = s.turn;
+  log(s, `${u.name} arrives (${how === 'deepStrike' ? 'Deep Strike' : 'Ingress'})${noCharge ? ' → cannot charge this turn' : ''}`, 'info', u.owner);
   if (u.owner === s.active && s.phase === 'movement') {
-    s.lastAct = { unitId: u.id, owner: u.owner, kind: 'move', turn: s.turn, phase: s.phase, targets: [], lost: [], halved: [] };
+    s.lastAct = { unitId: u.id, owner: u.owner, kind: 'move', turn: s.turn, phase: s.phase, targets: [], lost: [] };
     offerReactions(s, 'enemyMovedNear', u, { move: 'ingress' });
     emit(s, 'unitMoved', { u });
     emitReact(s, other(u.owner), 'enemyArrived', { unitId: u.id });
@@ -2220,12 +2199,6 @@ export function setOathTarget(s: GameState, p: PlayerId, targetId: string) {
   log(s, `${markRuleName(s, p) ?? 'Oath of Moment'}: ${unitById(s, targetId).name}`, 'info', p);
 }
 
-/** Master of Battle: the second enemy unit that becomes the Oath of Moment target if the first one is destroyed. */
-export function setOathBackup(s: GameState, p: PlayerId, targetId: string) {
-  s.players[p].oathBackup = targetId;
-  log(s, `Master of Battle: backup target ${unitById(s, targetId).name}`, 'info', p);
-}
-
 export function callWaaagh(s: GameState, p: PlayerId) {
   s.players[p].waaaghUsed = true;
   s.players[p].riledUntilTurn = s.turn + 1;
@@ -2241,7 +2214,7 @@ export function chargeEligibility(s: GameState, u: UnitState): string | null {
   if (isEngaged(s, u)) return 'Engaged';
   if (u.move === 'fallback' && !canDo(s, u, 'chargeAfterFallBack')) return 'Fell Back this turn';
   if (u.cantCharge) return 'Disembarked (Rapid / Combat) or used an ability that prevents charging this turn';
-  if (u.noChargeTurn === s.turn) return 'Arrived closer to the enemy than normal (Meteoric Descent): cannot charge this turn';
+  if (u.noChargeTurn === s.turn) return 'The rule it arrived with does not let it charge this turn';
   // Orion Assault Dropship: an Adeptus Custodes unit that disembarked from it this turn can Advance and still charge
   const droppedBy = u.disembarkedFrom && u.disembarkedTurn === s.turn ? s.units.find((x) => x.id === u.disembarkedFrom) : undefined;
   const dropship = !!droppedBy && u.factionKeywords.includes('ADEPTUS CUSTODES') && droppedBy.abilities.some((a) => /advance move does not prevent that unit from being eligible to declare a charge/i.test(a.text));
@@ -2262,7 +2235,7 @@ export function chargeNeed(s: GameState, u: UnitState, fly = false): { near: num
 export function declareCharge(s: GameState, u: UnitState, fly = false, cap?: number) {
   u.declaredCharge = true;
   u.chargeFly = fly;
-  s.lastAct = { unitId: u.id, owner: u.owner, kind: 'charge', turn: s.turn, phase: s.phase, targets: [], lost: [], halved: [] };
+  s.lastAct = { unitId: u.id, owner: u.owner, kind: 'charge', turn: s.turn, phase: s.phase, targets: [], lost: [] };
   const declaredInOwnTurn = u.owner === s.active && s.phase === 'charge';
   const r = rollN(s, 2);
   const { near, bonus } = chargeNeed(s, u, fly);
@@ -2391,8 +2364,6 @@ export function chargeTargetOptions(s: GameState, u: UnitState, opts: { onlyChar
     if (opts.within !== undefined && d > opts.within) return false;
     if (u.chargeOnly?.turn === s.turn && !u.chargeOnly.ids.includes(e.id)) return false;
     if (opts.onlyChargedThisPhase && e.chargedTurn !== s.turn) return false;
-    const only = unitFlags(s, u).onlyTargetMarked;
-    if (only && (u.move === 'advance' || u.move === 'fallback') && !(e.timed ?? []).some((t) => t.mark === only && t.by === u.owner)) return false;
     if (targetBlock(s, u, e, 'charge')) return false;
     const by = unitFlags(s, u).chargeNeedEngagedBy;
     if (by && (u.move === 'advance' || u.move === 'fallback') && !engagedEnemies(s, e).some((f) => hasKw(f, by) || f.factionKeywords.includes(by))) return false;
@@ -2640,6 +2611,7 @@ export function autoApproach(s: GameState, u: UnitState, targets: UnitState[], m
 function startFight(s: GameState) {
   s.fight = { step: 'pileIn', stepPlayer: s.active, chooser: s.active, eligible: [], fought: [], pendingConsolidate: null, consolidated: [], forcedNext: null, movedThisStep: [] };
   emit(s, 'fightStart', {});
+  openWindow(s, 'endOfCharge');
   // Acheron's Duty, Unrestrained Terror, Nightmare's Master: enemy units engaged with them take a Battle-shock test
   for (const u of boardUnits(s)) {
     const mod = unitFlags(s, u).fightStartShock;
@@ -2708,6 +2680,7 @@ export function concludeFight(s: GameState, attackerId: string, now = false): bo
   const u = unitById(s, attackerId);
   if (!now && onBoard(u) && !u.fought && fightRemaining(s, u).length) return false;
   markFought(s, u);
+  emit(s, 'attacksDone', { u, kind: 'fight' });
   emitReact(s, u.owner, 'ownAttacked', { unitId: u.id });
   emitReact(s, other(u.owner), 'enemyFought', { unitId: u.id });
   openCounteroffensive(s, u.owner);
@@ -2853,24 +2826,19 @@ export function rapidIngressCandidates(s: GameState, p: PlayerId): UnitState[] {
   return [...new Set([...s.units.filter((u) => u.owner === p && u.status === 'reserves' && !hasKw(u, 'AIRCRAFT') && !u.cultAmbush && !canUseStratagem(s, p, 'rapid-ingress', u)), ...free])];
 }
 
-function openWindow(s: GameState, at: 'endOfMovement' | 'startOfShooting' | 'endOfCharge') {
-  const opp = other(s.active);
-  if (at === 'endOfMovement') {
-    // windows at the end of the opponent's movement phase; phase already set to shooting, keep it as "movement" for stratagem bookkeeping
-    if (overwatchCandidates(s, opp).length) s.window = { kind: 'fireOverwatch', player: opp };
-    else if (rapidIngressCandidates(s, opp).length) s.window = { kind: 'rapidIngress', player: opp };
-  } else if (at === 'startOfShooting') {
-    if (smokescreenCandidates(s, opp).length) s.window = { kind: 'smokescreen', player: opp };
-  } else if (at === 'endOfCharge') {
-    if (heroicCandidates(s, opp).length) s.window = { kind: 'heroicIntervention', player: opp };
-  }
+/** The Stratagems of the core rules asked about between two phases (the next phase is set already). True: there is one to ask about. */
+function openWindow(s: GameState, at: 'endOfMovement' | 'startOfShooting' | 'endOfCharge'): boolean {
+  const player = other(s.active);
+  const kind = at === 'endOfMovement' ? (overwatchCandidates(s, player).length ? 'fireOverwatch' : rapidIngressCandidates(s, player).length && 'rapidIngress')
+    : at === 'startOfShooting' ? smokescreenCandidates(s, player).length && 'smokescreen' : heroicCandidates(s, player).length && 'heroicIntervention';
+  if (kind) openQuestion(s, { kind, player });
+  return !!kind;
 }
 
 export function closeWindow(s: GameState) {
   const w = s.window;
   s.window = null;
   if (!w) return;
-  if (w.kind === 'stratReaction') { afterReaction(s, w.resume); return; }
   if (w.kind === 'fireOverwatch' && rapidIngressCandidates(s, w.player).length) { s.window = { kind: 'rapidIngress', player: w.player }; return; }
   if (w.kind === 'fireOverwatch' || w.kind === 'rapidIngress') openWindow(s, 'startOfShooting');
   afterReaction(s);
@@ -2878,30 +2846,49 @@ export function closeWindow(s: GameState) {
 
 /** A unit used the stratagem the question is about: ask on while another unit still may ("that use does not prevent any uses of that stratagem on other units"). */
 export function questionUsed(s: GameState) {
-  const w = s.window, again = w?.kind === 'fireOverwatch' ? overwatchCandidates : w?.kind === 'smokescreen' ? smokescreenCandidates : null;
+  const w = s.window, again = w?.kind === 'fireOverwatch' ? overwatchCandidates : w?.kind === 'smokescreen' ? smokescreenCandidates : w?.kind === 'heroicIntervention' ? heroicCandidates : null;
   if (!w || !again?.(s, w.player).length) closeWindow(s);
 }
 
-/** A prompt was answered: show the next waiting stratagem question, else carry on with what was paused. */
-export function afterReaction(s: GameState, resume?: 'endPhase') {
-  if (s.window) return;
-  const due = s.reactQueue ?? [];
-  s.reactQueue = []; // (what cannot be asked yet, because an attack is open, goes back in it)
-  while (due.length) {
-    const q = due.shift()!;
-    if (q.turn !== s.turn || q.phase !== s.phase) continue;
-    if (q.on !== 'counteroffensive') emitReact(s, q.player, q.on as ReactOn, q.ctx);
-    else if (!s.fight?.forcedNext) openCounteroffensive(s, other(q.player));
-    const w = s.window as GameState['window'];
-    if (w) {
-      if (resume && (w.kind === 'stratReaction' || w.kind === 'abilityMove')) w.resume = resume;
-      s.reactQueue.push(...due);
-      return;
+/** A question that waited is asked, if there is still something to ask. */
+function askAgain(s: GameState, w: Question) {
+  if (w.kind === 'pick') askPickAgain(s, w);
+  else if (w.kind === 'counteroffensive') { if (!s.fight?.forcedNext) openCounteroffensive(s, other(w.player)); }
+  else if (w.kind === 'fireOverwatch' || w.kind === 'rapidIngress') openWindow(s, 'endOfMovement');
+  else if (w.kind === 'smokescreen') openWindow(s, 'startOfShooting');
+  else if (w.kind === 'heroicIntervention') openWindow(s, 'endOfCharge');
+  else if (w.kind === 'abilityMove') {
+    const offers = w.offers.filter((o) => { const u = unitById(s, o.unitId); return onBoard(u) && (o.key || u.extraMove); });
+    if (offers.length) openQuestion(s, { ...w, offers });
+  } else openQuestion(s, w);
+}
+
+/** Is there something to answer or roll first? The next question that waited opens when none is open. */
+function waits(s: GameState): boolean {
+  if (!s.window) {
+    const due = s.reactQueue ?? [];
+    s.reactQueue = []; // (what cannot be asked yet, because an attack is open, goes back in it)
+    while (due.length && !s.window) {
+      const q = due.shift()!;
+      if ('ask' in q) askAgain(s, q.ask);
+      else if (q.turn === s.turn && q.phase === s.phase) emitReact(s, q.player, q.on as ReactOn, q.ctx);
     }
+    s.reactQueue.push(...due);
   }
-  if (resume === 'endPhase') endPhase(s);
+  return !!s.window || !!s.attack;
+}
+
+/** A question was answered or an attack is over: the next one that waits opens, else a phase that was ending ends. */
+export function afterReaction(s: GameState) {
+  if (!waits(s) && s.ending) endPhase(s);
 }
 setGoOn(afterReaction);
+
+/** The player answers a rule that says "select one …" (null: none). */
+export function answerPick(s: GameState, ids: string[] | null) {
+  takePick(s, ids);
+  afterReaction(s);
+}
 
 /** The roll-off winner decides (Event Companion, Attacker and Defender): the game made them the Attacker; Defender swaps. */
 export function answerRoleChoice(s: GameState, attacker: boolean): string | null {
@@ -2922,8 +2909,7 @@ export function answerRoleChoice(s: GameState, attacker: boolean): string | null
 export function openCounteroffensive(s: GameState, attackerOwner: PlayerId) {
   const p = other(attackerOwner);
   if (s.fight?.step !== 'fight' || !counteroffensiveCandidates(s, p).length) return;
-  if (s.window) (s.reactQueue ??= []).push({ player: p, on: 'counteroffensive', ctx: {}, turn: s.turn, phase: s.phase });
-  else s.window = { kind: 'counteroffensive', player: p };
+  openQuestion(s, { kind: 'counteroffensive', player: p });
 }
 
 export function useCounteroffensive(s: GameState, u: UnitState): string | null {
@@ -2978,7 +2964,7 @@ export function updateControl(s: GameState, live = false) {
     // "secured" objectives (Objective Secured …) stay yours until the opponent controls them
     if (o.secured !== undefined && o.secured !== null) {
       const mine = o.secured === 0 ? a : b, theirs = o.secured === 0 ? b : a;
-      if (theirs > mine) { if (!live) { o.secured = null; o.sabotaged = null; } } else c = o.secured;
+      if (theirs > mine) { if (!live) o.secured = null; } else c = o.secured;
     }
     o.controller = c;
     if (!live && o.warded != null && c === other(o.warded)) o.warded = null;

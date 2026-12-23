@@ -12,7 +12,7 @@ import { buildUnits, newUid } from '../engine/army';
 import { autoCharge, autoPileMove, createGame, formationAt, listDisposition, markRuleName, placeUnit } from '../engine/game';
 import { alive, lastRound, phaseKey, unitById, unitDistance } from '../engine/state';
 import { cond, DOCTRINES } from '../rules-engine/effects';
-import { actTargets, bestTarget, pressableActs, unitSelected, useAct, type ActDef, type ActSpec, type Action } from '../rules-engine/activations';
+import { actTargets, pressableActs, unitSelected, useAct, type ActDef, type ActSpec, type Action } from '../rules-engine/activations';
 import type { Effect } from '../rules-engine/effects';
 import { detChoices, pickDetChoice } from '../rules-engine/detachments';
 import { casters, endRituals, manifestRitual, ritualsLeft, ritualTargets, RITUALS } from '../factions/rituals';
@@ -184,13 +184,12 @@ function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: La
   const tList: ArmyList = { ...input.target.list, units: tGroup.map((x) => { const e = structuredClone(x); delete (e as { embarkIn?: string }).embarkIn; delete (e as { reserve?: string }).reserve; return e; }) };
   const s = createGame({
     lists: [aList, tList], factions: [g.faction, input.target.faction], names: ['Attackers', 'Target'], seed: 1,
-    dispositions: [listDisposition(aList, g.faction), listDisposition(tList, input.target.faction)],
+    dispositions: [listDisposition(aList, g.faction), listDisposition(tList, input.target.faction)], bots: [0, 1],
   });
   // a flat table: no ruin walls, nothing to hide behind
   s.terrain = [];
   s.objectives = [];
   s.round = 2; s.turn = 2; s.active = 0; s.phase = input.mode === 'shoot' ? 'shooting' : 'fight';
-  s.bots = [0, 1]; s.botPlayer = null; s.decides = []; s.autoRules = [0, 1];
   const rerolls = input.rerolls ?? input.stratagems;
   s.players[0].cp = input.stratagems || rerolls ? CP_FOR_STRATAGEMS : 0;
   // the bot spends a Command point on a stratagem only when it is worth more than the point is worth later: on the last turn of the
@@ -281,8 +280,7 @@ function pressAbilities(s: GameState, a: LabAttacker, kind: 'shoot' | 'fight', d
     const k = `${a.id}|${def.key}`;
     if (!a.fire.use.includes(def.key) || done.has(k) || (fightTimed(def) && kind === 'shoot')) continue;
     done.add(k);
-    const t = def.spec.target;
-    useAct(s, def, t && t.side !== 'self' && !t.each ? bestTarget(s, def, actTargets(s, def)) : undefined);
+    useAct(s, def);
   }
 }
 

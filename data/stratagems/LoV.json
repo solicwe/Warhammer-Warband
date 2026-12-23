@@ -41,7 +41,8 @@
       "targetFrom": "reserves",
       "effects": [
         {
-          "deepStrikeRange": 6
+          "deepStrikeRange": 6,
+          "arriveCharge": false
         }
       ],
       "until": "turn"

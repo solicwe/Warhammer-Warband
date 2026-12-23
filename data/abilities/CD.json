@@ -149,8 +149,7 @@
    "target": {
     "side": "enemy",
     "range": 18,
-    "visible": true,
-    "closest": true
+    "visible": true
    },
    "do": [
     {
@@ -248,8 +247,7 @@
    "limit": "phase",
    "target": {
     "side": "enemy",
-    "engaged": true,
-    "closest": true
+    "engaged": true
    },
    "do": [
     {
@@ -306,8 +304,7 @@
    "target": {
     "side": "enemy",
     "range": 12,
-    "visible": true,
-    "closest": true
+    "visible": true
    },
    "roll": "D6",
    "table": [
@@ -613,8 +610,7 @@
    "limit": "phase",
    "target": {
     "side": "enemy",
-    "range": 12,
-    "closest": true
+    "range": 12
    },
    "do": [
     {
@@ -700,8 +696,7 @@
    "limit": "phase",
    "target": {
     "side": "enemy",
-    "range": 6,
-    "closest": true
+    "range": 6
    },
    "do": [
     {
@@ -797,8 +792,7 @@
    "target": {
     "side": "enemy",
     "range": 12,
-    "shocked": true,
-    "closest": true
+    "shocked": true
    },
    "do": [
     {
@@ -1157,8 +1151,7 @@
    "target": {
     "side": "enemy",
     "range": 24,
-    "visible": true,
-    "closest": true
+    "visible": true
    },
    "do": [
     {
@@ -1374,8 +1367,7 @@
    "target": {
     "side": "enemy",
     "range": 12,
-    "visible": true,
-    "closest": true
+    "visible": true
    },
    "roll": "D6",
    "table": [
@@ -1507,8 +1499,7 @@
    "limit": "phase",
    "target": {
     "side": "enemy",
-    "engaged": true,
-    "closest": true
+    "engaged": true
    },
    "roll": "D6",
    "rollCount": 8,
@@ -2032,8 +2023,7 @@
    "limit": "phase",
    "target": {
     "side": "enemy",
-    "engaged": true,
-    "closest": true
+    "engaged": true
    },
    "roll": "D6",
    "table": [

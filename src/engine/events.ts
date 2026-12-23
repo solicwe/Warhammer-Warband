@@ -50,6 +50,8 @@ export interface GameEvents {
   targetChosen: { attackerId: string; targetId: string };
   /** a unit finished an attack against a target */
   attackDone: { A: UnitState; T: UnitState };
+  /** a unit has shot / fought: all its attacks of the phase are done, not only the first of several */
+  attacksDone: { u: UnitState; kind: 'shoot' | 'fight' };
   /** the last model of a unit was destroyed by an attack */
   unitDestroyed: { u: UnitState; attackerId?: string };
   /** a Deadly Demise explosion of unit u hit unit v */

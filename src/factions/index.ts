@@ -4,7 +4,7 @@
 // Modules that register themselves when loaded:
 import './rituals';
 import './thousandSons';
-import { deathstrikeShooting, officerDeath, sigilOfExigence } from './deathstrike';
+import { deathstrikeShooting, officerDeath, sigilOfExigence, vanish } from './deathstrike';
 import { copyOrders, extraOrder, orderTo, isOfficer } from './orders';
 import { demolitionCharges } from './demolition';
 import { fieryVengeance } from './fieryVengeance';
@@ -26,7 +26,7 @@ import { activeIds, blessingEffects, blessingsRoll, blessingsRoundStart, butcher
 import './crTests';
 import { autoPact } from './darkPacts';
 import { destroyedThisRound, ecUnitWiped, initFavoured, noteTarget, pledgeRoundEnd, pledgeRoundStart, poisonTick, raisePledge, sensationalBlock, sensationalOk, snapshotEngaged, thrillBlock } from './emperorsChildren';
-import { attachNear, blightedLand, dgBattleStart, dgCommandEnd, dgCommandStart, dgEffects, dgPhaseEnd, dgRoundStart, dsKeep, extraPlague, eyestingerStorm, inContagionOf, isAfflicted, leechspore, PLAGUE_IDS, putridHit, setPlague, signalPox, stinkBlocks } from './deathGuard';
+import { attachNear, canJoinNow, blightedLand, dgBattleStart, dgCommandEnd, dgCommandStart, dgEffects, dgPhaseEnd, dgRoundStart, dsKeep, extraPlague, eyestingerStorm, inContagionOf, isAfflicted, leechspore, PLAGUE_IDS, putridHit, setPlague, signalPox, unitPlague, stinkBlocks } from './deathGuard';
 import { auraBonus, bondAgain, choicePicked, expend, knightsAttackDone, knightsBattleStart, knightsCommandStart, knightsCond, knightsEffects, knightsMoved, knightsRoundEnd, knightsUnitDestroyed, knightsRoundStart, knightsShockFailed, knightsShootingStart, knightsTurnEnd, knightsTurnStart, longLeash, maleficSurge, superHeavy } from './knights';
 import { discardMiracle, gainMiracleDice, resetPhaseActsOfFaith, sororitasCommandEnd, sororitasCommandStart, sororitasTurnStart, sororitasUnitDestroyed, tryActOfFaith } from './sororitas';
 import { aeldariBattleStart, aeldariRoundStart, canFocus, lucidEye, noteVibro, relentlessRaiders, resetPhaseStrandsOfFate, seerDiscounts, shadowFieldCheck, sonicDestruction, spendFocus, tryFateDie, voidThieves } from './aeldari';
@@ -39,7 +39,7 @@ import { activateReanimation, necCommandEnd, repairBarge, resurrect } from './ne
 import { inHallowedGround, whollyHallowed } from './greyKnights';
 import { circleInFlow, inFlow, isThousandSonsArmy } from './flow';
 import { RULES } from '../engine/config';
-import { floatingDeath, harpoonHit, inSynapse, nearTunnel, parasiteDone, parasiteKill, seedSpores, tunnelArrived, tunnelDeepStrike, tunnelEnemyMoved, tunnelNetwork, tyranidsCommandStart, tyranidsShockResult, unleashShadowInTheWarp } from './tyranids';
+import { floatingDeath, harpoonHit, inSynapse, nearTunnel, parasiteDone, parasiteKill, seedSpores, tunnelArrived, tunnelDeepStrike, tunnelEnemyMoved, tunnelNetwork, tyranidsShockResult, unleashShadowInTheWarp } from './tyranids';
 
 const unitOf = (s: GameState, id?: string) => (id ? s.units.find((x) => x.id === id) : undefined);
 
@@ -85,7 +85,8 @@ on('deadlyDemiseHit', (s, e) => putridHit(s, e.u, e.v));
 addCondition('targetAfflicted', (_c, x) => !!x.T && isAfflicted(x.s, x.T));
 // Afflicted (-1 T) and the Plagues
 addEffectSource((s, u) => dgEffects(s, u));
-addStratSpecial('attachNear', (s, x) => attachNear(s, x.u, x.label));
+addStratSpecial('attachNear', (s, x) => { if (x.enemy) attachNear(s, x.u, x.enemy, x.label); });
+addCondition('ledByHolder', (_c, x) => canJoinNow(x.holder ?? x.A, x.A));
 addTargetFilter('contagion', (s, u, e) => inContagionOf(s, u, e));
 // Nurgle's Gift / Manifold Maladies: the Plague picked
 addChoiceHooks({ picked: (s, p, _rule, ids) => { if (PLAGUE_IDS.includes(ids[0])) setPlague(s, p, ids[0]); } });
@@ -93,7 +94,8 @@ addActionHandler((s, a, x) => {
   if (a.dg === 'signalPox') signalPox(s, x.u, x.label);
   if (a.dg === 'blightedLand') blightedLand(s, x.u, x.label);
   if (a.dg === 'extraPlague') extraPlague(s, x.u.owner, x.label);
-  if (a.dg === 'eyestinger') eyestingerStorm(s, x.u, x.label, (e) => shockTest(s, e, 0, x.label));
+  if (a.dg === 'unitPlague') unitPlague(s, x.u, x.label);
+  if (a.dg === 'eyestinger') eyestingerStorm(s, x.u, x.label);
   if (a.dg === 'leechspore' && x.target) leechspore(s, x.u, x.target, x.label);
 });
 
@@ -116,19 +118,19 @@ on('attackDone', (s, e) => knightsAttackDone(s, e.A, e.T)); // Malefic Surge: Di
 addStratSpecial('maleficSurge', (s, x) => maleficSurge(s, x.u));
 // Code Chivalric's Oath, Harbingers of Dread
 addChoiceHooks({ picked: (s, p, rule, ids, randomly) => choicePicked(s, p, rule, ids, randomly) });
-addActionHandler((s, a, x) => { if (a.order) extraOrder(s, x.u, a.order); if (a.copyOrders) copyOrders(s, x.u, a.copyOrders); if (a.shootWith) shootWith(s, x.u, a.shootWith, 'Servo-sentry'); });
+addActionHandler((s, a, x) => { if (a.order) extraOrder(s, x.u, x.label); if (a.copyOrders && x.target) copyOrders(s, x.u, x.target); if (a.shootWith) shootWith(s, x.u, a.shootWith, 'Servo-sentry'); });
 on('movementEnd', (s, e) => amOppMovementEnd(s, other(e.p)));
 on('attackDone', (s, e) => fieryVengeance(s, e.A, e.T));
 // Mechanised Spearhead: a REGIMENT unit getting out of a transport near this Commissar gets an Order at once
 on('disembarked', (s, { u, t }) => {
   if (s.phase !== 'movement' || u.owner !== s.active || !u.keywords.includes('REGIMENT')) return;
   const o = boardUnits(s, u.owner).find((x) => isOfficer(x) && x.abilities.some((a) => a.name === 'Mechanised Spearhead') && unitDistance(x, t) <= 12 + 1e-6); // 12" since MFM v1.7
-  if (o) orderTo(s, o, u);
+  if (o) orderTo(s, o, u, 'Mechanised Spearhead');
 });
 // Reactive Command: an enemy unit set up within 8" of the bearer's unit → one more Order
 on('unitMoved', (s, e) => {
   if (e.u.move !== 'ingress') return;
-  for (const o of boardUnits(s, other(e.u.owner))) if (o.enhancements.some((x) => x.name === 'Reactive Command') && unitDistance(o, e.u) <= 8 + 1e-6) extraOrder(s, o);
+  for (const o of boardUnits(s, other(e.u.owner))) if (o.enhancements.some((x) => x.name === 'Reactive Command') && unitDistance(o, e.u) <= 8 + 1e-6) extraOrder(s, o, 'Reactive Command');
 });
 addActionHandler((s, a, x) => {
   if (a.bondFar) bondAgain(s, x.on, a.bondFar);
@@ -150,7 +152,7 @@ on('commandStart', (s, e) => sororitasCommandStart(s, e.p));
 // Miracle dice spent or gained by abilities and enhancements (data: { "miracle": 1 } gains, { "miracle": -1 } discards)
 addActionHandler((s, a, x) => {
   if (!a.miracle) return;
-  if (a.miracle > 0) gainMiracleDice(s, x.u.owner, a.miracle, a.miracleValue, x.label);
+  if (a.miracle > 0) gainMiracleDice(s, x.u.owner, a.miracle, undefined, x.label);
   else discardMiracle(s, x.u.owner, -a.miracle);
 });
 addCondition(/^miracle:\d+$/, (c, { s, A }) => (s.players[A.owner].miracleDice ?? []).length >= Number(c.slice(8)));
@@ -269,6 +271,7 @@ on('attackDone', (s, e) => harpoonHit(s, e.A, e.T));
 addCondition('harpooned', (_c, x) => x.A.chargeMust?.turn === x.s.turn && x.A.abilities.some((a) => a.name === 'Harpooned') && (x.s.units.find((u) => u.id === x.A.chargeMust!.id)?.status === 'board') && unitDistance(x.A, x.s.units.find((u) => u.id === x.A.chargeMust!.id)!) <= 12 + 1e-6);
 on('attackDone', (s, e) => officerDeath(s, e.A, e.T));
 onAttackStart((s, at) => sigilOfExigence(s, at));
+addActionHandler((s, a) => { if (a.vanish) vanish(s); });
 addActionHandler((s, a, x) => {
   if (a.nec === 'reanimate') activateReanimation(s, x.on);
   if (a.nec === 'resurrect') resurrect(s, x.on);
@@ -295,7 +298,6 @@ addModifier('shockDice', (s, u) => (inSynapse(s, u) ? 3 : 2));
 addModifier('meleeStrength', (s, u) => (inSynapse(s, u) ? { n: 1, note: 'Synapse +1 S' } : null));
 addCondition('inSynapse', (_c, x) => inSynapse(x.s, x.A));
 on('shockResult', (s, e) => tyranidsShockResult(s, e.u, e.passed));
-on('commandStart', (s) => tyranidsCommandStart(s));
 addActionHandler((s, a, x) => { if (a.tyr === 'shadow' && !s.players[x.u.owner].shadowInTheWarpUsed) unleashShadowInTheWarp(s, x.u.owner); });
 
 // Grey Knights
@@ -450,12 +452,6 @@ on('modelKilled', (s, { u, m }) => {
   gainMiracleDice(s, u.owner, rollExpr(s, 'D3').total, undefined, 'Recount the Deeds of the Saints');
 });
 on('unitDestroyed', (s, { u, attackerId }) => {
-  // Denuncia Oratory: the quarry is gone, a new one is picked (the most valuable enemy unit)
-  const q = (u.timed ?? []).find((t) => t.mark === 'Quarry');
-  if (q && boardUnits(s, q.by).some((x) => x.abilities.some((a) => a.name === 'Denuncia Oratory'))) {
-    const next = boardUnits(s, u.owner).filter((x) => x.id !== u.id).sort((a, b) => b.pts - a.pts)[0];
-    if (next) { addTimed(s, next, { e: {}, label: q.label, until: 'battle', by: q.by, mark: 'Quarry' }); log(s, `Denuncia Oratory: ${next.name} is the new quarry`, 'info', q.by); }
-  }
   // Psalm of Righteous Judgement: a PENITENT unit destroyed an enemy unit → one Miracle dice becomes a 6
   const k = attackerId ? s.units.find((x) => x.id === attackerId) : undefined;
   if (!k || k.owner === u.owner || !k.keywords.includes('PENITENT') || !boardUnits(s, k.owner).some((x) => x.enhancements.some((e) => e.name === 'Psalm of Righteous Judgement'))) return;
@@ -514,25 +510,6 @@ on('modelKilled', (s, { u, m, killerId }) => {
   me.wounds += n;
   log(s, `Swallow Whole: ${k.name} regains ${n} wound${n === 1 ? '' : 's'}`, 'info', k.owner);
 });
-
-// RECLAIM BIOMASS: the HARVESTER regenerates a friendly TYRANIDS unit within 6" (models back for INFANTRY, else D3+1 wounds)
-addActionHandler((s, a, x) => {
-  if (!a.regenNear) return;
-  const near = boardUnits(s, x.on.owner).filter((f) => f.factionKeywords.includes('TYRANIDS') && unitDistance(f, x.on) <= a.regenNear! + 1e-6);
-  const inf = near.find((f) => f.keywords.includes('INFANTRY') && f.models.some((m) => m.dead && !m.isCharacter));
-  if (inf) {
-    let back = 0;
-    for (const m of inf.models.filter((y) => y.dead && !y.isCharacter).slice(0, inf.keywords.includes('ENDLESS MULTITUDE') ? 3 : 1)) {
-      m.dead = false; m.wounds = m.profile.W;
-      if (setBackUp(s, inf, m, alive(inf).find((y) => y.id !== m.id) ?? m)) back++; else { m.dead = true; m.wounds = 0; }
-    }
-    if (back) log(s, `${x.label}: ${back} model(s) return to ${inf.name}`, 'info', x.on.owner);
-    return;
-  }
-  const hurt = near.find((f) => alive(f).some((m) => m.wounds < m.profile.W));
-  if (hurt) heal(s, hurt, rollExpr(s, 'D3+1').total);
-});
-
 
 // Metalodermal Tesla Weave: an enemy unit picks the bearer's unit as a charge target (once per phase): 2-5 D3, 6: 3 mortal wounds
 on('targetChosen', (s, { attackerId, targetId }) => {

@@ -217,7 +217,8 @@
      "deepStrike": true
     },
     {
-     "deepStrikeRange": 6
+     "deepStrikeRange": 6,
+     "arriveCharge": false
     },
     {
      "arriveShock": 9
@@ -430,7 +431,7 @@
      "if": [
       "kw:BATTLELINE"
      ],
-     "reviveRoll": "D3"
+     "revive": "D3"
     }
    ]
   },
@@ -612,7 +613,7 @@
     }
    ]
   },
-  "UNDYING HATRED": {
+  "UNDYING HATRED@Renegade Warband": {
    "effects": [
     {
      "fightOnDeath": 4

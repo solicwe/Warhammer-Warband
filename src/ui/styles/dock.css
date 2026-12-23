@@ -150,11 +150,13 @@ button.die.picked { outline-width: 4px; }
 .act-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 10px 6px 14px; }
 .act-row > button.mv-text { padding: 2px 0; border: 0; background: none; cursor: pointer; }
 .act-list .chip-picks, .act-list .unit-strip, .act-text { margin: 0 14px 10px; }
+.panel > .act-text { margin-inline: 0; }
 .act-text { display: flex; flex-direction: column; gap: 6px; font: 400 15px/1.4 var(--font-ui); color: var(--text-2); }
 
 /* units as tiles: a row that scrolls sideways; inside a card or a tray they wrap */
 .unit-strip { display: flex; gap: 8px; }
 .panel > .unit-strip, .panel > .chip-picks, .ask-body > .unit-strip, .act-list .unit-strip { margin-inline: -14px; padding-inline: 14px; overflow-x: auto; scrollbar-width: none; scroll-padding-inline: 14px; }
+@media (prefers-reduced-motion: no-preference) { .unit-strip, .chip-picks { scroll-behavior: smooth; } }
 .panel > .chip-picks { flex-wrap: nowrap; }
 .panel > .chip-picks > * { flex: none; }
 .unit-strip::-webkit-scrollbar, .panel > .chip-picks::-webkit-scrollbar { display: none; }

@@ -51,8 +51,7 @@
    "limit": "turn",
    "target": {
     "side": "enemy",
-    "anywhere": true,
-    "closest": true
+    "anywhere": true
    },
    "do": [
     {
@@ -68,7 +67,7 @@
     }
    ]
   },
-  "note": "The closest enemy unit"
+  "note": "You pick the enemy unit"
  },
  "Mantra of Discipline": {
   "effects": [
@@ -132,8 +131,7 @@
     "engaged": true,
     "units": [
      "VEHICLE"
-    ],
-    "closest": true
+    ]
    },
    "roll": "D6",
    "table": [
@@ -180,8 +178,7 @@
     "units": [
      "ADEPTUS MECHANICUS"
     ],
-    "damaged": true,
-    "closest": true
+    "damaged": true
    },
    "do": [
     {
@@ -628,8 +625,7 @@
    "limit": "phase",
    "target": {
     "side": "enemy",
-    "engaged": true,
-    "closest": true
+    "engaged": true
    },
    "do": [
     {
@@ -782,8 +778,7 @@
     "side": "enemy",
     "range": 24,
     "visible": true,
-    "notLoneOperative": true,
-    "closest": true
+    "notLoneOperative": true
    },
    "roll": "D6",
    "rollCount": 6,
@@ -944,8 +939,7 @@
     "range": 12,
     "units": [
      "VEHICLE"
-    ],
-    "closest": true
+    ]
    },
    "roll": "D6",
    "table": [
@@ -1426,8 +1420,7 @@
     "visible": true,
     "units": [
      "VEHICLE"
-    ],
-    "closest": true
+    ]
    },
    "do": [
     {
@@ -1440,15 +1433,13 @@
       ],
       "fail": [
        {
-        "hit": -6
+        "cannotShoot": true
        }
       ]
      }
     }
-   ],
-   "until": "phase"
-  },
-  "note": "A failed test leaves the unit hitting only on 6s (the card: it cannot shoot)"
+   ]
+  }
  },
  "Emotionless Clarity": {
   "effects": [

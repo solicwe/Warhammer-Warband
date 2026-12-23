@@ -14,18 +14,18 @@ import { Ask } from './parts';
 const LIMIT: Record<string, string> = { battle: 'Once per battle', round: 'Once per battle round', turn: 'Once per turn', phase: 'Once per phase' };
 const optionName = (label: string) => (label.split(':')[0] || label).replace(/\s*\(.*\)\s*$/, '').trim();
 /** What it does, without the ability's own name in front of it. */
-const effect = (label: string, name: string) => { const [first, ...rest] = label.split(': '), t = rest.length && name.toLowerCase().startsWith(first.toLowerCase().slice(0, 8)) ? rest.join(': ') : label; return t.charAt(0).toUpperCase() + t.slice(1); };
+export const effect = (label: string, name: string) => { const [first, ...rest] = label.split(': '), t = rest.length && name.toLowerCase().startsWith(first.toLowerCase().slice(0, 8)) ? rest.join(': ') : label; return t.charAt(0).toUpperCase() + t.slice(1); };
 
 /** One row for each ability of the list. `one`: all of one unit, so its name is left out; `asked`: the game stopped to ask about them. */
 function rows(g: Battle, list: ManualAct[], { one, asked }: { one?: boolean; asked?: boolean } = {}) {
   const { s, act, flash, pressAbility, explain, setExplain, actPick, setActPick, unitTile } = g;
   if (!list.length) return null;
   const guns = (m: ManualAct) => { const pw = m.def.spec.pickWeapon; return pw ? [...new Set(alive(m.def.holder).flatMap((x) => x.weapons).filter((w) => w.profiles?.length && isMelee(w.profiles[0]) === (pw === 'melee')).map((w) => w.name))] : []; };
-  const asksTarget = (m: ManualAct) => { const t = m.def.spec.target; return !!t && t.side !== 'self' && !t.each && m.targets.length > 1; };
+  const asksTarget = (m: ManualAct) => { const t = m.def.spec.target; return !!t && t.side !== 'self' && !t.each && t.count === undefined && m.targets.length > 1; };
   const press = (m: ManualAct) => {
     const k = `${m.def.holder.id}|${m.def.key}`;
     if (asksTarget(m) || guns(m).length > 1) setActPick(actPick === k ? null : k);
-    else pressAbility(m, m.targets[0]?.id, guns(m)[0]);
+    else pressAbility(m, undefined, guns(m)[0]);
   };
 
   return (
@@ -49,7 +49,7 @@ function rows(g: Battle, list: ManualAct[], { one, asked }: { one?: boolean; ask
             </div>
             {several && (actPick === key || picking) && <div className="chip-picks">{opts.map((m) => <button key={m.def.key} type="button" className={`chip-pick ${m === picking ? 'on' : ''}`} disabled={!!m.why} title={m.why ?? m.label} onClick={() => press(m)}>{optionName(m.label)}</button>)}</div>}
             {picking && (guns(picking).length > 1
-              ? <div className="chip-picks">{guns(picking).map((w) => <button key={w} type="button" className="chip-pick" onClick={() => pressAbility(picking, picking.targets[0]?.id, w)}>{w}</button>)}</div>
+              ? <div className="chip-picks">{guns(picking).map((w) => <button key={w} type="button" className="chip-pick" onClick={() => pressAbility(picking, undefined, w)}>{w}</button>)}</div>
               : <div className="unit-strip">{picking.targets.map((x) => unitTile(x, () => pressAbility(picking, x.id)))}</div>)}
             {open && (
               <div className="act-text">

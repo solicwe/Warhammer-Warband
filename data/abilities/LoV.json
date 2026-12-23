@@ -97,8 +97,7 @@
    "limit": "phase",
    "target": {
     "side": "enemy",
-    "engaged": true,
-    "closest": true
+    "engaged": true
    },
    "roll": "D6",
    "table": [
@@ -220,8 +219,7 @@
     "units": [
      "LEAGUES OF VOTANN",
      "VEHICLE|EXOFRAME|IRONKIN STEELJACKS"
-    ],
-    "closest": true
+    ]
    },
    "do": [
     {
@@ -477,23 +475,40 @@
   "note": "Offered after the unit is shot (check it lost wounds)"
  },
  "Computational Mastermind": {
-  "act": [
-   {
-    "when": "commandEnd",
-    "auto": true,
-    "if": [
-     "onControlledObjective"
-    ],
-    "limit": "phase",
-    "do": [
-     {
-      "on": "self",
-      "lov": -1
-     }
-    ]
-   }
-  ],
-  "note": "Always gains 1YP (spending instead is not offered)"
+  "act": {
+   "when": "commandEnd",
+   "auto": true,
+   "if": [
+    "onControlledObjective"
+   ],
+   "limit": "phase",
+   "do": [
+    {
+     "oneOf": [
+      {
+       "name": "Gain 1YP",
+       "do": [
+        {
+         "on": "self",
+         "lov": -1
+        }
+       ]
+      },
+      {
+       "name": "Spend 1YP",
+       "do": [
+        {
+         "on": "self",
+         "lov": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "ask": true,
+   "label": "Your Yield Points"
+  }
  },
  "Predictive Guidance": {
   "effects": [
@@ -739,7 +754,6 @@
   "act": {
    "when": "afterShooting",
    "auto": true,
-   "ask": true,
    "limit": "phase",
    "target": {
     "side": "enemy",
@@ -913,8 +927,7 @@
    "limit": "phase",
    "target": {
     "side": "enemy",
-    "hit": true,
-    "closest": true
+    "hit": true
    },
    "do": [
     {
@@ -1137,8 +1150,7 @@
     "limit": "phase",
     "target": {
      "side": "enemy",
-     "hit": true,
-     "closest": true
+     "hit": true
     },
     "do": [
      {
@@ -1159,8 +1171,7 @@
     "limit": "phase",
     "target": {
      "side": "enemy",
-     "hit": true,
-     "closest": true
+     "hit": true
     },
     "do": [
      {

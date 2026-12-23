@@ -881,23 +881,21 @@
   "act": {
    "when": "battleStart",
    "auto": true,
+   "limit": "battle",
    "target": {
     "side": "enemy",
     "anywhere": true
    },
    "do": [
     {
-     "on": "target",
-     "buff": [],
-     "mark": "Quarry",
-     "until": "battle"
+     "setQuarry": true
     }
    ]
   },
   "effects": [
    {
     "if": [
-     "targetMarked:Quarry"
+     "targetQuarry"
     ],
     "abilities": [
      "precision"
@@ -910,7 +908,7 @@
  "Denuncia Oratory": {
   "code": true,
   "status": "auto",
-  "note": "When the quarry is destroyed, the most valuable enemy unit becomes the new quarry"
+  "note": "When the quarry is destroyed, a new one is selected"
  },
  "Righteous Denunciation": {
   "act": {
@@ -1090,69 +1088,70 @@
   "note": "A PENITENT unit destroys an enemy unit: the lowest Miracle dice becomes a 6"
  },
  "Verse of Holy Piety": {
-  "act": [
-   {
-    "when": "roundStart",
-    "auto": true,
-    "limit": "battle",
-    "label": "Verse of Holy Piety: The Path of the Penitent for the bearer's unit",
-    "if": [
-     "!marked:verse",
-     "farFromEnemies:12"
-    ],
-    "do": [
-     {
-      "on": "self",
-      "buff": [
-       {
-        "move": 3
-       }
-      ],
-      "until": "endOfNextTurn"
-     },
-     {
-      "on": "self",
-      "buff": [],
-      "mark": "verse",
-      "until": "battle"
-     }
-    ]
-   },
-   {
-    "when": "roundStart",
-    "auto": true,
-    "limit": "battle",
-    "label": "Verse of Holy Piety: Absolution in Battle for the bearer's unit",
-    "if": [
-     "!marked:verse",
-     "!farFromEnemies:12"
-    ],
-    "do": [
-     {
-      "on": "self",
-      "buff": [
-       {
-        "attack": "melee",
-        "if": [
-         "charged"
-        ],
-        "attacks": 1,
-        "strength": 1
-       }
-      ],
-      "until": "endOfNextTurn"
-     },
-     {
-      "on": "self",
-      "buff": [],
-      "mark": "verse",
-      "until": "battle"
-     }
-    ]
-   }
-  ],
-  "status": "auto",
-  "note": "Once per battle at the start of a round: +3\" Move while the enemy is more than 12\" away, otherwise Absolution in Battle"
+  "act": {
+   "when": "roundStart",
+   "auto": true,
+   "ask": true,
+   "limit": "battle",
+   "label": "One more Vow of Atonement for the bearer's unit this battle round",
+   "do": [
+    {
+     "oneOf": [
+      {
+       "name": "The Path of the Penitent: +3\" Move",
+       "if": [
+        "farFromEnemies:12"
+       ],
+       "do": [
+        {
+         "on": "self",
+         "buff": [
+          {
+           "move": 3
+          }
+         ],
+         "until": "endOfNextTurn"
+        }
+       ]
+      },
+      {
+       "name": "Absolution in Battle: +1 Attack and +1 Strength in melee after a charge",
+       "do": [
+        {
+         "on": "self",
+         "buff": [
+          {
+           "attack": "melee",
+           "if": [
+            "charged"
+           ],
+           "attacks": 1,
+           "strength": 1
+          }
+         ],
+         "until": "endOfNextTurn"
+        }
+       ]
+      },
+      {
+       "name": "Death Before Disgrace: models destroyed in melee fight on a 2+",
+       "do": [
+        {
+         "on": "self",
+         "buff": [
+          {
+           "fightOnDeath": 2
+          }
+         ],
+         "until": "endOfNextTurn"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "status": "auto"
  },
  "Refrain of Enduring Faith": {
   "effects": [
@@ -1217,7 +1216,7 @@
     "scope": "led",
     "attack": "ranged",
     "if": [
-     "torrentWeapon"
+     "armed:torrent"
     ],
     "attacks": 1
    },
@@ -1225,7 +1224,7 @@
     "scope": "led",
     "attack": "ranged",
     "if": [
-     "!torrentWeapon"
+     "!armed:torrent"
     ],
     "abilities": [
      "sustained hits 1"

@@ -542,6 +542,7 @@
    {
     "when": "opponentFightEnd",
     "auto": true,
+    "botOnly": true,
     "target": {
      "side": "enemy",
      "range": 24,
@@ -561,6 +562,9 @@
    {
     "when": "opponentFightEnd",
     "auto": true,
+    "botOnly": true,
+    "limit": "turn",
+    "per": "army",
     "if": [
      "farFromEnemies:24"
     ],
@@ -572,6 +576,61 @@
        "n": "D3",
        "range": 6
       }
+     }
+    ]
+   },
+   {
+    "when": "opponentFightEnd",
+    "botUse": "never",
+    "if": [
+     "!marked:Spore Mine Cysts"
+    ],
+    "target": {
+     "side": "enemy",
+     "range": 24,
+     "visible": true,
+     "notLoneOperative": true
+    },
+    "label": "Six D6 at an enemy unit: each 3+ is a mortal wound",
+    "do": [
+     {
+      "on": "target",
+      "mortalRoll": {
+       "on": 3,
+       "n": 6
+      }
+     },
+     {
+      "on": "self",
+      "buff": [],
+      "mark": "Spore Mine Cysts",
+      "until": "phase"
+     }
+    ]
+   },
+   {
+    "when": "opponentFightEnd",
+    "botUse": "never",
+    "limit": "turn",
+    "per": "army",
+    "if": [
+     "!marked:Spore Mine Cysts"
+    ],
+    "label": "A new unit of D3 Spore Mines within 6\"",
+    "do": [
+     {
+      "on": "self",
+      "seed": {
+       "name": "Spore Mines",
+       "n": "D3",
+       "range": 6
+      }
+     },
+     {
+      "on": "self",
+      "buff": [],
+      "mark": "Spore Mine Cysts",
+      "until": "phase"
      }
     ]
    }
@@ -1054,16 +1113,17 @@
   "status": "auto"
  },
  "Fear of the Unseen (Aura)": {
-  "code": true,
   "effects": [
    {
     "scope": "enemyAura",
     "range": 6,
     "ld": -1
+   },
+   {
+    "scope": "model",
+    "terrorBelow": 6
    }
-  ],
-  "note": "Enemy units within 6\" below Starting Strength also take a Battle-shock test in their Command phase (tyranids.ts)",
-  "status": "auto"
+  ]
  },
  "HUNTER ORGANISM": {
   "status": "info",
@@ -1300,25 +1360,46 @@
   "status": "auto"
  },
  "Adaptive Instincts (Once per turn, per unit)": {
-  "act": {
-   "when": "selectedToFight",
-   "limit": "turn",
-   "label": "Adaptive Instincts: +1 Strength to melee attacks",
-   "botUse": "always",
-   "do": [
-    {
-     "on": "self",
-     "buff": [
-      {
-       "attack": "melee",
-       "strength": 1
-      }
-     ],
-     "until": "phase"
-    }
-   ]
-  },
-  "note": "The +1 Toughness option is not offered",
+  "act": [
+   {
+    "when": "selectedToFight",
+    "limit": "turn",
+    "label": "+1 Strength for its melee attacks this phase",
+    "botUse": "always",
+    "do": [
+     {
+      "on": "self",
+      "buff": [
+       {
+        "attack": "melee",
+        "strength": 1
+       }
+      ],
+      "until": "phase"
+     }
+    ]
+   },
+   {
+    "when": "attacked",
+    "limit": "turn",
+    "botUse": "never",
+    "if": [
+     "fightPhase"
+    ],
+    "label": "+1 Toughness this phase",
+    "do": [
+     {
+      "on": "self",
+      "buff": [
+       {
+        "toughness": 1
+       }
+      ],
+      "until": "phase"
+     }
+    ]
+   }
+  ],
   "status": "auto"
  },
  "Adaptable Predators": {
@@ -1565,7 +1646,7 @@
   "act": {
    "when": "afterFighting",
    "auto": true,
-   "needUnitDestroyed": true,
+   "needDestroyed": true,
    "limit": "battle",
    "if": [
     "near:6:HARVESTER"

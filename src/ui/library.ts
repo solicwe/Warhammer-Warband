@@ -84,6 +84,7 @@ export function withAutoRules(s: GameState): GameState {
   // people make every choice themselves (stratagem prompts, reactions, Rituals, Blessings); bots make their own
   s.decides = ([0, 1] as PlayerId[]).filter((p) => !(s.bots ?? []).includes(p));
   // battles saved before faction fixes still carry army rules that are not theirs
+  if (['pickUnit', 'conqueror'].includes(s.window?.kind as string)) s.window = null; // questions the game no longer asks this way
   for (const P of s.players) {
     const cleanName = (r: unknown) => (typeof r === 'string' ? r : (r as any)?.name)?.trim();
     if (P.factionId === 'TS') P.armyRules = P.armyRules.filter((r) => { const n = cleanName(r); return n !== 'Oath of Moment' && n !== 'Dark Pacts'; });

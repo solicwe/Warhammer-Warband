@@ -162,6 +162,52 @@
    }
   ]
  },
+ "Terminatus Assault@Deathwatch Terminator Squad": {
+  "effects": [
+   {
+    "rerollCharge": true
+   }
+  ],
+  "act": [
+   {
+    "when": "endOfCharge",
+    "auto": true,
+    "target": {
+     "side": "enemy",
+     "engaged": true,
+     "each": true,
+     "units": [
+      "IMPERIUM|CHAOS"
+     ]
+    },
+    "do": [
+     {
+      "on": "target",
+      "shock": 0
+     }
+    ]
+   },
+   {
+    "when": "endOfCharge",
+    "auto": true,
+    "target": {
+     "side": "enemy",
+     "engaged": true,
+     "each": true,
+     "units": [
+      "!IMPERIUM",
+      "!CHAOS"
+     ]
+    },
+    "do": [
+     {
+      "on": "target",
+      "shock": -1
+     }
+    ]
+   }
+  ]
+ },
  "Storm Shield": {
   "code": true,
   "gear": true,
@@ -539,25 +585,48 @@
     }
    }
   ],
-  "act": {
-   "when": "mortalTaken",
-   "auto": true,
-   "limit": "battle",
-   "do": [
-    {
-     "on": "self",
-     "buff": [
-      {
-       "defend": {
-        "fnp": 4,
-        "fnpVs": "mortal"
+  "act": [
+   {
+    "when": "mortalTaken",
+    "auto": true,
+    "botOnly": true,
+    "limit": "battle",
+    "do": [
+     {
+      "on": "self",
+      "buff": [
+       {
+        "defend": {
+         "fnp": 4,
+         "fnpVs": "mortal"
+        }
        }
-      }
-     ],
-     "until": "phase"
-    }
-   ]
-  }
+      ],
+      "until": "phase"
+     }
+    ]
+   },
+   {
+    "when": "anyPhase",
+    "limit": "battle",
+    "botUse": "never",
+    "label": "Feel No Pain 4+ against mortal wounds this phase",
+    "do": [
+     {
+      "on": "self",
+      "buff": [
+       {
+        "defend": {
+         "fnp": 4,
+         "fnpVs": "mortal"
+        }
+       }
+      ],
+      "until": "phase"
+     }
+    ]
+   }
+  ]
  },
  "Supreme Grand Master": {
   "effects": [
@@ -859,7 +928,7 @@
     "scope": "led",
     "attack": "melee",
     "if": [
-     "targetSlayer"
+     "targetQuarry"
     ],
     "wound": 1
    }
@@ -2340,8 +2409,7 @@
       "on": "self",
       "secure": true
      }
-    ],
-    "limit": "battle"
+    ]
    },
    {
     "when": "selectedToFight",
@@ -2466,7 +2534,6 @@
   "act": {
    "when": "endOfNormalMove",
    "auto": true,
-   "ask": true,
    "target": {
     "side": "enemy",
     "movedOver": true
@@ -3518,6 +3585,7 @@
    {
     "when": "selectedToFight",
     "auto": true,
+    "botOnly": true,
     "limit": "turn",
     "do": [
      {
@@ -3535,6 +3603,7 @@
    {
     "when": "attacked",
     "auto": true,
+    "botOnly": true,
     "limit": "turn",
     "needMelee": true,
     "if": [
@@ -3542,14 +3611,59 @@
     ],
     "do": [
      {
-      "attackMod": {
-       "hit": -1
-      }
+      "on": "self",
+      "buff": [
+       {
+        "defend": {
+         "hit": -1
+        }
+       }
+      ],
+      "until": "phase"
+     }
+    ]
+   },
+   {
+    "when": "selectedToFight",
+    "limit": "turn",
+    "botUse": "never",
+    "label": "+1 to Hit with its melee attacks this phase",
+    "do": [
+     {
+      "on": "self",
+      "buff": [
+       {
+        "attack": "melee",
+        "hit": 1
+       }
+      ],
+      "until": "phase"
+     }
+    ]
+   },
+   {
+    "when": "attacked",
+    "limit": "turn",
+    "botUse": "never",
+    "if": [
+     "fightPhase"
+    ],
+    "label": "-1 to Hit for attacks against it this phase",
+    "do": [
+     {
+      "on": "self",
+      "buff": [
+       {
+        "defend": {
+         "hit": -1
+        }
+       }
+      ],
+      "until": "phase"
      }
     ]
    }
-  ],
-  "note": "The engine uses it when attacked first, if not used yet (otherwise +1 to Hit when attacking)"
+  ]
  },
  "Veteran Marksmen": {
   "effects": [
@@ -3864,7 +3978,21 @@
     ],
     "reroll": "wounds1"
    }
-  ]
+  ],
+  "act": {
+   "when": "battleStart",
+   "auto": true,
+   "limit": "battle",
+   "target": {
+    "side": "enemy",
+    "anywhere": true
+   },
+   "do": [
+    {
+     "setQuarry": true
+    }
+   ]
+  }
  },
  "Shattered Defences": {
   "act": {
@@ -4191,18 +4319,31 @@
   }
  },
  "Slayer's Oath": {
-  "note": "The engine selects the keyword (the one with the most enemy points) · destroying a unit with that keyword = this unit gains the completed Saga's effect",
   "act": {
    "when": "battleStart",
    "auto": true,
    "limit": "battle",
+   "target": {
+    "side": "enemy",
+    "anywhere": true,
+    "units": [
+     "CHARACTER|MONSTER|VEHICLE"
+    ]
+   },
    "do": [
     {
-     "on": "self",
-     "setSlayer": true
+     "setQuarry": true
     }
    ]
-  }
+  },
+  "effects": [
+   {
+    "if": [
+     "targetQuarry"
+    ],
+    "ignoreHitMods": true
+   }
+  ]
  },
  "Servitors": {
   "code": true,
@@ -4238,7 +4379,21 @@
     "reroll": "wounds1"
    }
   ],
-  "status": "auto"
+  "status": "auto",
+  "act": {
+   "when": "battleStart",
+   "auto": true,
+   "limit": "battle",
+   "target": {
+    "side": "enemy",
+    "anywhere": true
+   },
+   "do": [
+    {
+     "setQuarry": true
+    }
+   ]
+  }
  },
  "Fealty to the Lion": {
   "act": {
@@ -4865,7 +5020,8 @@
     "VEHICLE"
    ],
    "target": {
-    "side": "friendly"
+    "side": "friendly",
+    "ctxUnit": true
    },
    "do": [
     {
@@ -5630,8 +5786,7 @@
    "moves": [
     "normal",
     "advance"
-   ],
-   "ask": true
+   ]
   }
  },
  "Aerial Assault": {

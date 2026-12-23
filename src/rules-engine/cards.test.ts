@@ -50,6 +50,26 @@ describe('stratagem cards', () => {
     expect(['Boyz', 'Gretchin'].map((u) => ok('ORK', 'GROT SHIELDS', u))).toEqual([false, true]);
   });
 
+  it('only the card that says "That enemy unit" is aimed at an enemy; a unit near one, or not engaged with one, is ours', () => {
+    expect(cards.filter((c) => planStratagem(c.st).target !== 'own').map((c) => c.at)).toEqual(['QT Iconoclast Fiefdom: AVENGE THE MASTERS!']);
+  });
+
+  // (LEAGUES OF VOTANN: the two Hearth Detachments word these three differently for the same effect)
+  const SAME = ['BRËKKEKNOTS', 'FURY OF THE HEARTH', 'MATERIALISATION MATRICES'];
+  it('a name two Detachments share has an entry for each, unless both cards say the same', () => {
+    const effect = (st: StratagemData) => section(st.text, 'EFFECT').toLowerCase().replace(/[^a-z0-9+-]+/g, '');
+    const bad = factions.flatMap((f) => {
+      const book = (books.find(([n]) => n === `stratagems/${f.id}.json`)?.[1] as { rules?: Record<string, StratRule> } | undefined)?.rules ?? {};
+      return cards.filter((c) => c.f === f && !SAME.includes(c.st.name) && book[c.st.name] && !book[`${c.st.name}@${c.d}`]
+        && cards.some((o) => o.f === f && o.d !== c.d && o.st.name === c.st.name && effect(o.st) !== effect(c.st))).map((c) => c.at);
+    });
+    expect(bad).toEqual([]);
+  });
+
+  it('a list of keywords holds one keyword an entry: "MONSTER|VEHICLE" matches nothing there', () => {
+    expect(books.flatMap(([f, b]) => [...objects(b)].flatMap(([at, o]) => ['kw', 'notKw', 'addKeywords'].flatMap((k) => [o[k] ?? []].flat().filter((x) => typeof x === 'string' && x.includes('|')).map((x) => `${f}${at}: ${x}`))))).toEqual([]);
+  });
+
   it('the game plays every card in full', () => {
     expect(cards.filter((c) => c.rule.status !== 'auto').map((c) => `${c.at}: ${c.rule.status}`)).toEqual([]);
   });

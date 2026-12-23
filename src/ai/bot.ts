@@ -8,14 +8,13 @@ import { RULES } from '../engine/config';
 import { smartPlacement } from './deploy';
 import { dist } from '../engine/geometry';
 import { detChoices, pickDetChoice } from '../rules-engine/detachments';
-import { armyPoints, autoCharge, autoPileMove, beginMove, callWaaagh, canDetReroll, canEmbarkIn, canIngress, canOverrun, chargeEligibility, chargeTargetOptions, chooseFixedSecondaries, closeWindow, commitMove, concludeFight, consolidateEligible, consolidateMode, declareCharge, declareReserves, deployUnit, detReroll, disembarkMode, disembarkUnit, embarkedIn, embarkUnit, endConsolidateStep, endPhase, endPileInStep, endRedeploy, endScouts, fightCandidates, findPlacement, hasDeepStrike, hullSpots, ingressUnit, markFought, markRuleName, nextDeployer, openCounteroffensive, overwatchCandidates, overwatchTargets, pileInEligible, questionUsed, remainStationary, rerollCharge, reservesPoints, rollAdvance, rollBattleShock, scoutFromReserves, scoutReserves, scoutsOf, scoutUnits, sendToReserves, setEndOfTurnDiscardHook, setOathBackup, setOathTarget, startConsolidate, swapSecondary, validateDisembark, validateMove, validatePlacement } from '../engine/game';
+import { answerPick, armyPoints, autoCharge, autoPileMove, beginMove, callWaaagh, canDetReroll, canEmbarkIn, canIngress, canOverrun, chargeEligibility, chargeTargetOptions, chooseFixedSecondaries, closeWindow, commitMove, concludeFight, consolidateEligible, consolidateMode, declareCharge, declareReserves, deployUnit, detReroll, disembarkMode, disembarkUnit, embarkedIn, embarkUnit, endConsolidateStep, endPhase, endPileInStep, endRedeploy, endScouts, fightCandidates, findPlacement, hasDeepStrike, hullSpots, ingressUnit, markFought, markRuleName, nextDeployer, openCounteroffensive, overwatchCandidates, overwatchTargets, pileInEligible, questionUsed, remainStationary, rerollCharge, reservesPoints, rollAdvance, rollBattleShock, scoutFromReserves, scoutReserves, scoutsOf, scoutUnits, sendToReserves, setEndOfTurnDiscardHook, setOathTarget, startConsolidate, swapSecondary, validateDisembark, validateMove, validatePlacement } from '../engine/game';
 import { applyPick } from '../factions/blessings';
 import { botPledge, setPledge } from '../factions/emperorsChildren';
-import { botConqueror, setConqueror } from '../factions/tau';
 import { botPlague, PLAGUE_IDS } from '../factions/deathGuard';
 import { crTestDone } from '../factions/crTests';
 import { answerCpAsk } from '../factions/cult';
-import { abilityChoices, acceptOffer, botUseActs, closeOffers, pickAbilities, resolvePickUnit, unitSelected } from '../rules-engine/activations';
+import { abilityChoices, acceptOffer, botUseActs, closeOffers, pickAbilities, unitSelected } from '../rules-engine/activations';
 import { botOff, W } from './botWeights';
 import { applyStyle, chooseTurnStyle, lookBudget, styleChosen } from './botLook';
 import { roughLos } from '../engine/visibility';
@@ -138,7 +137,7 @@ export function botDeploy(s: GameState) {
   }
   // a vehicle must not be set up where ruin walls box it in for the whole game
   // Infiltrators set up forward, on an objective or in cover near one
-  if (u.core.infiltrators) {
+  if (u.core.infiltrators || unitFlags(s, u).infiltrators) {
     const fwd = smartPlacement(s, u, { how: 'infiltrate' });
     if (fwd && deployUnit(s, u.id, fwd, 'infiltrate').ok) return;
   }
@@ -224,11 +223,6 @@ export function botCommandChoices(s: GameState, p: PlayerId) {
     if (shouldUnleashShadow(s, p)) unleashShadowInTheWarp(s, p);
   }
   botDetachmentChoices(s, p, mine, enemies);
-  // Master of Battle: a second Oath of Moment target
-  if (P.oathTarget && mine.some((u) => unitFlags(s, u).oathBackup)) {
-    const second = [...enemies].filter((e) => e.id !== P.oathTarget).sort((a, b) => unitValue(b) - unitValue(a))[0];
-    if (second) setOathBackup(s, p, second.id);
-  }
   // "select two of these abilities": keep the ones that do something by themselves
   for (const c of abilityChoices(s, p)) {
     const score = (name: string) => {
@@ -900,10 +894,9 @@ export function botWindow(s: GameState) {
     const w = s.window;
     if (w.kind === 'blessings') { applyPick(s, w.player, w.picks[0] ?? null, w.extra); continue; }
     if (w.kind === 'pledge') { setPledge(s, w.player, botPledge(s, w.player)); continue; }
-    if (w.kind === 'conqueror') { setConqueror(s, w.player, botConqueror(s, w.player)); continue; }
     if (w.kind === 'crTest') { crTestDone(s); continue; }
     if (w.kind === 'cpAsk') { answerCpAsk(s, false); continue; } // asked of people only; a bot pays by itself
-    if (w.kind === 'pickUnit') { resolvePickUnit(s, [...w.units].sort((a, b) => unitById(s, b).pts - unitById(s, a).pts)[0]); continue; }
+    if (w.kind === 'pick') { answerPick(s, w.ids.slice(0, w.n ?? 1)); continue; } // the best first
     if (w.kind === 'abilityMove') {
       // reaction moves ("an enemy ended a move near this unit") are taken when there is somewhere better to be
       for (const o of [...w.offers]) {

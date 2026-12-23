@@ -1,12 +1,12 @@
 // The moments of the game a stratagem can answer, and the units it is asked about: each test plays the moment.
 import { describe, expect, it } from 'vitest';
 import { applyMortalWounds, buildShootPools, endUnitShooting, finishAttack, killModel, resolveAll, startAttack } from './attack';
-import { beginMove, commitCharge, commitMove } from './game';
-import { alive, midKey, runStep, strength, unitById } from './state';
+import { autoCharge, beginMove, chargeEligibility, commitCharge, commitMove, declareCharge, endPhase, formationAt, ingressUnit, rapidIngressCandidates } from './game';
+import { alive, midKey, runStep, strength, unitById, unitDistance } from './state';
 import { canMakePact, makeDarkPact } from '../factions/darkPacts';
 import { answerReaction, applyDetachmentStratagem, stratagemBlock } from '../rules-engine/stratagems';
 import { cond } from '../rules-engine/effects';
-import { asked, card, game, ORKS, put } from './testGame';
+import { asked, card, game, ORKS, put, type Side } from './testGame';
 import type { GameState } from './types';
 
 describe('who a card is for', () => {
@@ -163,5 +163,87 @@ describe('after the shooting of a unit', () => {
     endUnitShooting(s, unitById(s, 'p0-x0'));
     while (s.window) { names.push(asked(s).map((o) => o.name)); answerReaction(s, null); }
     expect(names.filter((n) => n.includes('HAIL OF VENGEANCE')).length).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('cards that name an enemy unit but are played on one of ours', () => {
+  /** The enemy unit makes this move; what the player is asked then. */
+  const after = (s: GameState, kind: 'normal' | 'fallback', dy: number) => {
+    s.phase = 'movement'; s.active = 1;
+    const foe = unitById(s, 'p1-x0');
+    beginMove(s, foe, kind);
+    commitMove(s, foe, kind, new Map(alive(foe).map((m) => [m.id, [{ x: m.x, y: m.y }, { x: m.x, y: m.y + dy }]])));
+    return asked(s);
+  };
+
+  it('Whirligig Evasion: an unengaged Deffkoptas unit within 8" of the enemy that moved', () => {
+    const s = game({ id: 'ORK', det: 'Flyboyz', units: [['Deffkoptas', 3]] });
+    put(s, 'p0-x0', { x: 20, y: 20 }); put(s, 'p1-x0', { x: 20, y: 32 });
+    expect(after(s, 'normal', -4)).toContainEqual({ name: 'WHIRLIGIG EVASION', units: ['p0-x0'] });
+  });
+
+  it('A Challenge Met: only for a WYCH CULT unit', () => {
+    const s = game({ id: 'DRU', det: 'Spectacle of Spite', units: [['Wyches', 10], ['Kabalite Warriors', 10]] });
+    put(s, 'p0-x0', { x: 16, y: 20 }); put(s, 'p0-x1', { x: 26, y: 20 }); put(s, 'p1-x0', { x: 21, y: 32 });
+    expect(after(s, 'normal', -4.5)).toContainEqual({ name: 'A CHALLENGE MET', units: ['p0-x0'] });
+  });
+
+  it('Duty Unending: the unit the enemy fell back from', () => {
+    const s = game({ id: 'GK', det: 'Brotherhood Strike', units: [['Strike Squad', 5]] });
+    const a = put(s, 'p0-x0', { x: 20, y: 20 }), foe = put(s, 'p1-x0', { x: 20, y: 27 }), gap = unitDistance(a, foe) - 0.8;
+    for (const m of foe.models) m.y -= gap;
+    expect(after(s, 'fallback', 5.5)).toContainEqual({ name: 'DUTY UNENDING', units: ['p0-x0'] });
+  });
+
+  it('Exact Punishment: the unit next to the one that was shot dead', () => {
+    const s = game({ id: 'AoI', det: 'Ordo Hereticus Purgation Force', units: [['Inquisitorial Agents', 6], ['Inquisitorial Agents', 6]] }, { id: 'SM', units: [['Intercessor Squad', 10]] });
+    const dead = put(s, 'p0-x0', { x: 17, y: 20 }); put(s, 'p0-x1', { x: 20, y: 20 }); put(s, 'p1-x0', { x: 18, y: 36 });
+    for (const m of dead.models.slice(1)) { m.dead = true; m.wounds = 0; }
+    s.phase = 'shooting'; s.active = 1;
+    startAttack(s, 'shoot', 'p1-x0', dead.id, buildShootPools(s, 'p1-x0', dead.id, { mode: 'normal' }).pools);
+    resolveAll(s); finishAttack(s); endUnitShooting(s, unitById(s, 'p1-x0'));
+    expect(dead.status).toBe('destroyed');
+    expect(asked(s)).toContainEqual({ name: 'EXACT PUNISHMENT', units: ['p0-x1'] });
+  });
+
+  it('Archdisruptor Darts: a VEHICLE the charge ended engaged with', () => {
+    const s = game({ id: 'DRU', det: 'Exhibition of Slaughter', units: [['Wyches', 10]] }, { id: 'ORK', units: [['Battlewagon', 1]] });
+    const wyches = put(s, 'p0-x0', { x: 20, y: 20 }); put(s, 'p1-x0', { x: 20, y: 30 });
+    s.phase = 'charge';
+    declareCharge(s, wyches); wyches.chargeRoll = 12;
+    expect(autoCharge(s, wyches, ['p1-x0'])).toBe(true);
+    expect(asked(s)).toContainEqual({ name: 'ARCHDISRUPTOR DARTS', units: ['p0-x0'] });
+  });
+
+  it('Blazing Earth: a unit with [MELTA] weapons as well as one with [TORRENT] ones', () => {
+    const s = game({ id: 'SM', det: "Forgefather's Seekers", units: [['Infernus Squad', 5], ['Eradicator Squad with Melta Rifles', 3], ['Intercessor Squad', 5]] });
+    put(s, 'p0-x0', { x: 14, y: 20 }); put(s, 'p0-x1', { x: 22, y: 20 }); put(s, 'p0-x2', { x: 30, y: 20 }); put(s, 'p1-x0', { x: 22, y: 28 });
+    s.phase = 'shooting'; s.active = 1;
+    endPhase(s);
+    expect(asked(s).find((o) => o.name === 'BLAZING EARTH')?.units.sort()).toEqual(['p0-x0', 'p0-x1']);
+  });
+
+  it('From Beyond the Veil: a unit in Reserves arrives at the end of the enemy Movement phase, also in round 1', () => {
+    const s = game({ id: 'CD', det: 'Cavalcade of Chaos', units: [['Bloodcrushers', 3]] });
+    const u = unitById(s, 'p0-x0');
+    u.status = 'reserves'; s.round = 1; s.phase = 'movement'; s.active = 1;
+    expect(rapidIngressCandidates(s, 0)).toEqual([]);
+    applyDetachmentStratagem(s, 0, card(s, 0, 'FROM BEYOND THE VEIL'), u.id);
+    expect(rapidIngressCandidates(s, 0)).toEqual([u]);
+  });
+
+  it('a unit that a card sets up more than 6" away charges only if that card lets it', () => {
+    const chargeAfter = (side: Side, name: string, y: number) => {
+      const s = game(side), u = unitById(s, 'p0-x0');
+      put(s, 'p1-x0', { x: 22, y: 40 });
+      u.status = 'reserves'; s.phase = 'movement';
+      applyDetachmentStratagem(s, 0, card(s, 0, name), u.id);
+      const r = ingressUnit(s, u, formationAt(u, { x: 22, y }));
+      expect(r.ok, r.errors?.join()).toBe(true);
+      s.phase = 'charge';
+      return chargeEligibility(s, u);
+    };
+    expect(chargeAfter({ id: 'CD', det: 'Daemonic Incursion', units: [['Bloodletters', 10]] }, 'DENIZENS OF THE WARP', 28)).toBeNull();
+    expect(chargeAfter({ id: 'NEC', det: 'Hypercrypt Legion', units: [['Canoptek Wraiths', 3]] }, 'COSMIC PRECISION', 28)).toMatch(/does not let it charge/);
   });
 });

@@ -8,8 +8,7 @@ import { applyPick, rerollBlessings } from '../../../factions/blessings';
 import { crTestDone, crTestReroll } from '../../../factions/crTests';
 import { answerCpAsk } from '../../../factions/cult';
 import { botPledge, setPledge } from '../../../factions/emperorsChildren';
-import { botConqueror, setConqueror } from '../../../factions/tau';
-import { acceptOffer, closeOffers, resolvePickUnit } from '../../../rules-engine/activations';
+import { acceptOffer, closeOffers } from '../../../rules-engine/activations';
 import { unitFlags } from '../../../rules-engine/effects';
 import { cardSummary } from '../../../rules-engine/stratagemCard';
 import { answerReaction, setAsking, stratRuleFor, type StratUse as Use } from '../../../rules-engine/stratagems';
@@ -24,6 +23,7 @@ import { askedAbilities } from './abilities';
 import { chargePanel } from './chargePanel';
 import { extraMovePanel } from './extraMovePanel';
 import { DieTile, head } from './parts';
+import { pickPanel } from './pickPanel';
 import { placePanel } from './placePanel';
 import { shootPanel } from './shootPanel';
 
@@ -98,7 +98,7 @@ export function windowPanel(g: Battle): Dock {
       questionUsed(st);
     }));
     case 'counteroffensive': return one('Counteroffensive?', 'One of your units fights next', 'Use', `, ${price('counteroffensive')}`, (u) => act((st) => useCounteroffensive(st, unitById(st, u.id))), { label: 'Decline', onClick: () => act((st) => closeWindow(st)) });
-    case 'pickUnit': return one(w.label, 'Tap a tile, or the unit on the map', 'Choose', '', (u) => act((st) => resolvePickUnit(st, u.id)), { label: 'Skip', onClick: () => act((st) => resolvePickUnit(st, null)) });
+    case 'pick': return pickPanel(g, w);
     case 'abilityMove': {
       if (mode?.k === 'move') return extraMovePanel(g);
       return {
@@ -138,29 +138,17 @@ export function windowPanel(g: Battle): Dock {
         main: { label: 'Pledge', note: n === 1 ? '1 pledge' : `${n} pledges`, onClick: () => { setPick(null); act((st) => setPledge(st, p, n)); } },
       };
     }
-    case 'conqueror': {
-      const id = pick ?? botConqueror(s, p);
-      return {
-        body: (
-          <>
-            {head('Strategic Conqueror', 'Friendly T’AU EMPIRE models in range of the objective have +1 Objective Control while the bearer is on the battlefield')}
-            <div className="chip-picks">{s.objectives.map((o, i) => <button key={o.id} type="button" className={`chip-pick ${o.id === id ? 'on' : ''}`} aria-pressed={o.id === id} onClick={() => setPick(o.id)}>Objective {i + 1}{o.type === 'home' ? ', home' : ''}</button>)}</div>
-          </>
-        ),
-        main: { label: 'Choose', note: id ? `Objective ${s.objectives.findIndex((o) => o.id === id) + 1}` : 'Pick an objective', disabled: !id, onClick: () => { setPick(null); act((st) => setConqueror(st, p, id!)); } },
-      };
-    }
     case 'roleChoice': return {
       body: (
         <>
           {head('You won the roll-off', 'Choose your role')}
           <div className="form-list">
-            {row('att', 'Attacker', 'Sets up second, redeploys first', pick === 'att', () => setPick('att'))}
+            {row('att', 'Attacker', 'Sets up second, redeploys first', pick !== 'def', () => setPick('att'))}
             {row('def', 'Defender', 'Sets up first', pick === 'def', () => setPick('def'))}
           </div>
         </>
       ),
-      main: { label: pick === 'def' ? 'Be the Defender' : pick === 'att' ? 'Be the Attacker' : 'Choose', disabled: !pick, onClick: () => { setPick(null); act((st) => answerRoleChoice(st, pick === 'att')); } },
+      main: { label: pick === 'def' ? 'Be the Defender' : 'Be the Attacker', onClick: () => { setPick(null); act((st) => answerRoleChoice(st, pick !== 'def')); } },
     };
     case 'discardCards': return {
       tall: true,

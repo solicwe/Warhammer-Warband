@@ -281,14 +281,12 @@ export interface UnitState {
   cherubUses?: number; // Adepta Sororitas: Cherub (once per battle) / Cherubs (twice) used
   timed?: TimedEffect[]; // temporary effects and marks from abilities
   split?: string; // split off another unit at Declare Battle Formations (Combat Squads …): the other unit's id
-  sagaDone?: boolean; // Slayer's Oath: this unit has the completed-Saga benefits
-  oathKills?: number; // Saga of the Bold: Oath of Moment targets this unit destroyed
   abilityPicks?: { pool: string[]; on: string[] }; // "select two of these abilities" (Author of the Codex …)
   used?: Record<string, string>; // ability limits: name -> last use key (battle / round / turn / phase)
   lastHits?: { key: string; ids: string[]; byWeapon?: Record<string, string[]> }; // enemy units hit this phase
   diedOn?: string[]; // the objectives its side controlled where its last model fell
   lastStand?: string[]; // the models it still had when the attack or wound that destroyed it came
-  extraMove?: { max: number; label: string; kind: 'extra' | 'surge'; phase?: string; endIn?: 'dzOrObjective' | 'objective'; asMove?: boolean }; // a move granted by an ability, not yet made
+  extraMove?: { max: number; label: string; kind: 'extra' | 'surge'; phase?: string; endIn?: 'objective'; asMove?: boolean }; // a move granted by an ability, not yet made
   /** placed in Strategic Reserves by a rule during the battle (Core 20.02): not destroyed at the end of battle round 3 */
   repositioned?: boolean;
   arriveEarly?: number; // battle round in which this unit may already arrive from Reserves (High King of Fenris …)
@@ -361,7 +359,6 @@ export interface ObjectiveState {
   terrainIds?: string[];
   controller: PlayerId | null;
   secured?: PlayerId | null; // stays under this player's control until the opponent controls it (Objective Secured …)
-  sabotaged?: PlayerId | null; // A Deadly Prize: enemy units ending a move on it may suffer mortal wounds while this player holds it
   mutated?: PlayerId | null; // Mutate Landscape: enemy units ending a move on it roll a D6, 4+ = D3 mortal wounds
   snared?: PlayerId | null; // Mortis Snares: the next enemy unit ending a move in range rolls a D6, 2+ = D6 mortal wounds
   warded?: PlayerId | null; // Ritual of Warding: enemy Daemons cannot be set up within 6" while this player controls it
@@ -494,13 +491,10 @@ export interface PlayerState {
   detachments: DetachmentData[];
   /** choice-type detachment rules (Combat Doctrines …): what is active and what was used, by detachment name */
   det?: Record<string, DetChoiceState>;
-  vowed?: string[]; // Inner Circle: vowed objective ids
-  priorityObjective?: string; // Priority Objective Identified
-  oathBackup?: string | null; // Master of Battle: second Oath of Moment target
-  slayer?: Record<string, string>; // Slayer's Oath: unit id -> keyword
+  vowed?: string[]; // Inner Circle Task Force: the vowed objective
+  slayer?: Record<string, string>; // Fated Hero: unit id -> keyword
   subfaction?: string; // chapter / sub-faction picked in the army builder
   battleSize?: string; // a battleSizes id in data/core-rules.json; rules scale with it through bySize (state.ts)
-  saga?: { kind: 'hunter' | 'beastslayer' | 'bold'; tally: number; target: number; done: boolean; boasts: string[] }; // Space Wolves Sagas
   abilityUsed?: Record<string, string>; // per-army ability limits: name -> last use key
   /** Thousand Sons Cabal of Sorcerers: Ritual attempts and failed Rituals available to retry this turn. */
   rituals?: {
@@ -712,20 +706,21 @@ export type Window =
   /** the roll-off winner (a person) decides who is the Attacker and who is the Defender (Event Companion) */
   | { kind: 'roleChoice'; player: PlayerId }
   /** abilities that let units react out of turn ("if an enemy unit ends a move within 8\", this unit can make a Normal move") */
-  | { kind: 'abilityMove'; player: PlayerId; offers: { unitId: string; key: string; label: string }[]; label: string; resume?: 'endPhase' }
+  | { kind: 'abilityMove'; player: PlayerId; offers: { unitId: string; key: string; label: string }[]; label: string }
   /** Coterie of the Conceited: the player pledges how many enemy units the army will destroy this battle round */
   | { kind: 'pledge'; player: PlayerId; max: number }
-  | { kind: 'conqueror'; player: PlayerId }
   /** a stratagem the game would use at this moment: a person says yes (and pays) or no (factions/cult.ts) */
   | { kind: 'cpAsk'; player: PlayerId; label: string; stratId: string; name: string; cp: number; act: 'cultSave' | 'lyingInWait' | 'downtrodden'; unitId?: string; at?: Pt; marker?: Pt }
   /** a one-roll test that came out badly: the player may Command Re-roll a die before it counts (factions/crTests.ts) */
   | { kind: 'crTest'; player: PlayerId; test: 'pact' | 'surge' | 'vectors' | 'hazard'; unitId: string; label: string; dice: number[]; bad: { op: 'lt' | 'gt'; n: number; adj: number }; rerolled?: boolean; pick?: string; below?: boolean; queue?: string[]; hz?: { worse: number; source: string } }
   /** Blessings of Khorne: the dice rolled and the ways to use them; the player picks one (or none) */
   | { kind: 'blessings'; player: PlayerId; dice: number[]; picks: import('../factions/blessings').BlessingPick[]; extra?: { label: string; kw?: string; until: 'phase' | 'round' }; rerolls?: number; rerollFrom?: string }
-  /** a rule asks the player to pick one unit ("select one enemy unit hit by those attacks"); `acts` go to it */
-  | { kind: 'pickUnit'; player: PlayerId; label: string; units: string[]; holderId: string; acts: import('../rules-engine/activations').Action[] }
+  /** a rule says "select one …" (picks.ts): up to `n` units, objective markers or options (`names`); `acts` go to the unit picked */
+  | { kind: 'pick'; player: PlayerId; rule: string; of: 'unit' | 'objective' | 'option'; ids: string[]; names?: Record<string, string>; n?: number; optional?: boolean;
+      /** what the pick does; without it the panel shows the ability's own text */
+      text?: string; key?: string; by?: string; act?: string; ctx?: import('../rules-engine/activations').FireCtx; acts?: import('../rules-engine/activations').Action[]; data?: string }
   /** detachment stratagems the player can use right now, at a moment the engine reported ("just after an enemy unit has shot") */
-  | { kind: 'stratReaction'; player: PlayerId; on: string; ctx: ReactCtx; offers: { stratId: string; units: string[] }[]; acts?: { unitId: string; key: string }[]; label: string; resume?: 'endPhase' };
+  | { kind: 'stratReaction'; player: PlayerId; on: string; ctx: ReactCtx; offers: { stratId: string; units: string[] }[]; acts?: { unitId: string; key: string }[]; label: string };
 
 /** What a stratagem's moment is about: the unit (and model) it happened to, who did it, the enemy unit it destroyed or cut down. */
 export interface ReactCtx { unitId?: string; modelId?: string; killerId?: string; six?: boolean; victimId?: string; killed?: string[]; halved?: boolean; n?: number }
@@ -856,16 +851,19 @@ export interface GameState {
   redeploy?: { player: PlayerId; left: number; infantryOnly: boolean; source: string; done: PlayerId[]; units?: string[] };
   /** Priority Target Identified: terrain features identified this turn (enemy units within have +3" detection range) */
   identified?: { terrainId: string; by: PlayerId; turn: number }[];
-  lastAct?: { unitId: string; owner: PlayerId; kind: 'move' | 'attack' | 'charge'; turn: number; phase: Phase; targets: string[]; lost: string[]; hurt?: string[]; halved: string[]; fellBackFrom?: string[] };
-  /** stratagem prompts waiting for the current prompt / attack to finish */
-  reactQueue?: { player: PlayerId; on: string; ctx: ReactCtx; turn: number; phase: Phase }[];
+  lastAct?: { unitId: string; owner: PlayerId; kind: 'move' | 'attack' | 'charge'; turn: number; phase: Phase; targets: string[]; lost: string[]; hurt?: string[]; fellBackFrom?: string[] };
+  /** waiting for the question or the attack that is open: a stratagem's moment, or a question of its own */
+  reactQueue?: ({ player: PlayerId; on: string; ctx: ReactCtx; turn: number; phase: Phase } | { ask: Window })[];
+  /** the phase ends once the questions its end asked are answered */
+  picked?: { at: string; q: Omit<Extract<Window, { kind: 'pick' }>, 'kind'>; ids: string[] }[]; // what a person picked this phase
+  ending?: boolean;
   /** units engaged when this Movement phase began */
   engagedAtStart?: string[];
   /** a person's answers to questions from the middle of the step that is running (runStep in state.ts); unset: nobody to ask */
   answers?: StepAnswer[];
   /** "turn:phase:moment" keys already offered (so ending a phase twice does not prompt twice) */
   reactDone?: string[];
-  deathQueue?: { unitId: string; modelIds: string[]; targetId: string; kind: 'fight' | 'shoot'; label: string; regain?: string; alive?: boolean }[];
+  deathQueue?: { unitId: string; modelIds: string[]; targetId: string; kind: 'fight' | 'shoot'; label: string; alive?: boolean }[];
   /** models destroyed this phase that roll to come back at the end of it (Armour of Fate) */
   /** models made CHARACTERs for a while (Instant of Grace, Birth of a Saga): undone at their player's next Command phase */
   tempCharacters?: { unitId: string; modelId: string; by: PlayerId }[];

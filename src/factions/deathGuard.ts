@@ -3,6 +3,8 @@
 // Deadly Vectors, Numberless Horde, Blighted Land, Signal Pox, Eyestinger Storm …).
 import { activeRules, addTimed, type Effect } from '../rules-engine/effects';
 import { applyMortalWounds } from '../engine/attack';
+import { askPick, onPick } from '../engine/picks';
+import { dearest, shockTest } from '../rules-engine/activations';
 import { onCrTestDone, openCrTest } from './crTests';
 import { rollExpr, rollN } from '../engine/dice';
 import { baseDist, bodyAt, bodyTouchesPoly, circleTouchesPoly, dist, gap } from '../engine/geometry';
@@ -13,10 +15,10 @@ import type { GameState, ModelState, PlayerId, Pt, UnitState } from '../engine/t
 export const GIFT = 'Nurgle’s Gift (Aura)';
 
 /** The Plagues of Nurgle's Gift: what an Afflicted unit suffers besides -1 Toughness. Listed in the bot's order of preference. */
-export const PLAGUES: Record<string, { name: string; effects: Effect[] }> = {
-  rattlejoint: { name: 'Rattlejoint Ague', effects: [{ defend: { save: -1 } }] },
-  skullsquirm: { name: 'Skullsquirm Blight', effects: [{ attack: 'ranged', givesCover: true }, { attack: 'melee', hit: -1 }] },
-  scabrous: { name: 'Scabrous Soulrot', effects: [{ move: -1, ld: -1, oc: -1, ocMin1: true }] },
+export const PLAGUES: Record<string, { name: string; text: string; effects: Effect[] }> = {
+  rattlejoint: { name: 'Rattlejoint Ague', text: '-1 to saves', effects: [{ defend: { save: -1 } }] },
+  skullsquirm: { name: 'Skullsquirm Blight', text: '-1 to BS and WS', effects: [{ attack: 'ranged', givesCover: true }, { attack: 'melee', hit: -1 }] },
+  scabrous: { name: 'Scabrous Soulrot', text: '-1 Move, Leadership and OC', effects: [{ move: -1, ld: -1, oc: -1, ocMin1: true }] },
 };
 export const PLAGUE_IDS = Object.keys(PLAGUES);
 
@@ -81,8 +83,15 @@ export function isAfflicted(s: GameState, T: UnitState): boolean {
 /** The army's chosen Plague (Nurgle's Gift, or Manifold Maladies' newest pick). */
 export const chosenPlague = (s: GameState, p: PlayerId) => s.players[p].plague;
 
-/** A second Plague picked by an ability: the first one the army has not chosen. */
-const otherPlague = (s: GameState, p: PlayerId) => PLAGUE_IDS.find((k) => k !== chosenPlague(s, p)) ?? PLAGUE_IDS[0];
+/** Pick a second Plague: for the whole army, or (`by`) for the enemy units in this unit's Contagion Range. */
+function askPlague(s: GameState, p: PlayerId, rule: string, text: string, by?: string) {
+  const ids = PLAGUE_IDS.filter((k) => k !== chosenPlague(s, p) && k !== s.players[p].extraPlague);
+  askPick(s, { rule, key: 'plague', player: p, text, of: 'option', ids, names: Object.fromEntries(ids.map((k) => [k, `${PLAGUES[k].name}: ${PLAGUES[k].text}`])), by });
+}
+onPick('plague', (s, [id], { rule, player, by }) => {
+  if (by) unitById(s, by).plagueExtra = id; else s.players[player].extraPlague = id;
+  log(s, `${rule}: ${PLAGUES[id].name}`, 'info', player);
+});
 
 /** Plagues whose effects T has now. */
 export function plaguesOn(s: GameState, T: UnitState): string[] {
@@ -94,9 +103,7 @@ export function plaguesOn(s: GameState, T: UnitState): string[] {
   if (P.plague) out.add(P.plague);
   if (P.extraPlague) out.add(P.extraPlague); // Final Ingredient
   // Cornucophagus / Host of the Hybridised Pox: within Contagion Range of that unit
-  for (const u of boardUnits(s, p)) {
-    if ((u.enhancements.some((e) => e.name === 'Cornucophagus') || marked(u, 'Hybridised Pox', p)) && inContagionOf(s, u, T)) out.add(u.plagueExtra ?? otherPlague(s, p));
-  }
+  for (const u of boardUnits(s, p)) if (u.plagueExtra && inContagionOf(s, u, T)) out.add(u.plagueExtra);
   return [...out];
 }
 
@@ -125,22 +132,27 @@ export function botPlague(s: GameState, p: PlayerId): string {
 
 // ---------- detachment rules on the clock ----------
 
-/** Start of the battle: Cornucophagus picks its Plague; the bot picks the army's Plague. */
+const NEAR = 'Enemy units within its Contagion Range have this Plague too, until the end of the battle';
+/** Start of the battle: Cornucophagus picks its Plague. */
 export function dgBattleStart(s: GameState) {
-  for (const u of s.units) if (u.enhancements.some((e) => e.name === 'Cornucophagus')) u.plagueExtra = otherPlague(s, u.owner);
+  for (const u of s.units) if (u.enhancements.some((e) => e.name === 'Cornucophagus')) askPlague(s, u.owner, 'Cornucophagus', NEAR, u.id);
 }
+/** Host of the Hybridised Pox. */
+export const unitPlague = (s: GameState, u: UnitState, label: string) => askPlague(s, u.owner, label, NEAR, u.id);
 
 /** Start of each battle round: Miasmic Bombardment (Mortarion's Hammer). */
 export function dgRoundStart(s: GameState) {
   for (const p of [0, 1] as PlayerId[]) {
     if (!activeRules(s, p).includes('Mortarion’s Hammer')) continue;
     const mine = boardUnits(s, p);
-    const far = boardUnits(s, other(p)).filter((e) => mine.every((f) => unitDistance(e, f) > 12 + 1e-6)).sort((a, b) => b.pts - a.pts);
-    const n = bySize(s, p, [1, 2, 3]);
-    for (const e of far.slice(0, n)) addTimed(s, e, { e: {}, label: 'Miasmic Bombardment', until: 'endOfNextTurn', by: p, mark: 'Afflicted' });
-    if (far.length) log(s, `Miasmic Bombardment: ${far.slice(0, n).map((e) => e.name).join(', ')} are Afflicted this battle round`, 'info', p);
+    const far = boardUnits(s, other(p)).filter((e) => mine.every((f) => unitDistance(e, f) > 12 + 1e-6));
+    askPick(s, { rule: 'Miasmic Bombardment', player: p, text: 'Afflicted this battle round', of: 'unit', ids: dearest(far), n: bySize(s, p, [1, 2, 3]) });
   }
 }
+onPick('Miasmic Bombardment', (s, ids, { player }) => {
+  for (const id of ids) addTimed(s, unitById(s, id), { e: {}, label: 'Miasmic Bombardment', until: 'endOfNextTurn', by: player, mark: 'Afflicted' });
+  log(s, `Miasmic Bombardment: Afflicted this battle round: ${ids.map((id) => unitById(s, id).name).join(', ')}`, 'info', player);
+});
 
 /** Deadly Vectors on each Afflicted unit in turn. A total over 6 lets the unit off, so that is what the Death Guard player may Command Re-roll. */
 function deadlyVectors(s: GameState, ids: string[]) {
@@ -152,7 +164,7 @@ function deadlyVectors(s: GameState, ids: string[]) {
     let r = rollN(s, 2);
     const label = `Deadly Vectors on ${e.name}${below ? ' (-1)' : ''}`;
     const bad = { op: 'gt' as const, n: 6, adj: below ? -1 : 0 };
-    if (openCrTest(s, { player: dg, test: 'vectors', unitId: e.id, label, dice: r, bad, below, queue: [...ids] }) === 'opened') return;
+    if (openCrTest(s, { player: dg, test: 'vectors', unitId: e.id, label, dice: r, bad, below, queue: [...ids] })) return;
     r = crTest(s, dg, label, r, (sum) => sum - (below ? 1 : 0) > 6);
     finishVectors(s, e, r, below);
   }
@@ -208,50 +220,47 @@ export function dgPhaseEnd(s: GameState) {
 
 // ---------- stratagems and abilities that pick a place ----------
 
-/** Signal Pox: the objective within 30" of the Lord of Virulence with the most enemy points in range; Afflicted until your next turn. */
+/** Signal Pox: an objective within 30" of the Lord of Virulence (the most enemy points in range first): Afflicted until your next turn. */
 export function signalPox(s: GameState, u: UnitState, label: string) {
   const near = s.objectives.filter((o) => alive(u).some((m) => dist(m, o) <= 30 + 1e-6));
   const score = (o: (typeof near)[number]) => boardUnits(s, other(u.owner)).filter((e) => unitInRange(s, e, o)).reduce((a, e) => a + e.pts, 0);
-  const o = near.sort((a, b) => score(b) - score(a))[0];
-  if (!o) { log(s, `${label}: no objective within 30"`, 'info', u.owner); return; }
-  const P = s.players[u.owner];
-  P.blight = [...(P.blight ?? []), { objId: o.id, untilTurn: s.turn + 2 }];
-  log(s, `${label}: enemy units within range of objective ${o.id} are Afflicted until your next turn`, 'info', u.owner);
+  if (!near.length) log(s, `${label}: no objective within 30"`, 'info', u.owner);
+  askPick(s, { rule: label, key: 'signalPox', player: u.owner, text: 'Enemy units in range of it are Afflicted until your next turn', of: 'objective', ids: near.sort((a, b) => score(b) - score(a)).map((o) => o.id), by: u.id });
 }
+const blight = (s: GameState, p: PlayerId, at: { objId?: string; terrain?: number }) => { s.players[p].blight = [...(s.players[p].blight ?? []), { ...at, untilTurn: s.turn + 2 }]; };
+onPick('signalPox', (s, [id], { rule, player }) => { blight(s, player, { objId: id }); log(s, `${rule}: enemy units within range of objective ${id} are Afflicted until your next turn`, 'info', player); });
 
-/** Blighted Land: the terrain feature within 24" with the most enemy points within 3"; Afflicted until your next turn. */
+/** Blighted Land: a terrain feature within 24" (the most enemy points within 3" first): Afflicted until your next turn. */
 export function blightedLand(s: GameState, u: UnitState, label: string) {
   const foes = boardUnits(s, other(u.owner));
   const idx = s.terrain.map((t, i) => ({ t, i })).filter(({ t }) => alive(u).some((m) => circleTouchesPoly(m, 24, t.poly)));
-  const score = (i: number) => foes.filter((e) => alive(e).some((n) => bodyTouchesPoly(n, 3, s.terrain[i].poly))).reduce((a, e) => a + e.pts, 0);
-  const best = idx.sort((a, b) => score(b.i) - score(a.i))[0];
-  if (!best) { log(s, `${label}: no terrain feature within 24"`, 'info', u.owner); return; }
-  const P = s.players[u.owner];
-  P.blight = [...(P.blight ?? []), { terrain: best.i, untilTurn: s.turn + 2 }];
-  log(s, `${label}: enemy units within 3" of ${best.t.label ?? 'that terrain feature'} are Afflicted until your next turn`, 'info', u.owner);
+  const there = (i: number) => foes.filter((e) => alive(e).some((n) => bodyTouchesPoly(n, 3, s.terrain[i].poly)));
+  const score = (i: number) => there(i).reduce((a, e) => a + e.pts, 0);
+  if (!idx.length) log(s, `${label}: no terrain feature within 24"`, 'info', u.owner);
+  const all = idx.map(({ i }) => i).sort((a, b) => score(b) - score(a)), used = all.filter((i) => score(i) > 0);
+  // (a terrain feature nobody stands at is worth nothing: they are offered only when there is no other)
+  const ids = (used.length ? used : all.slice(0, 1)).map(String);
+  askPick(s, { rule: label, key: 'blightedLand', player: u.owner, text: 'A terrain feature: enemy units within 3" of it are Afflicted until your next turn', of: 'option', ids, names: Object.fromEntries(ids.map((i) => [i, `The terrain at ${there(Number(i)).map((e) => e.name).join(', ')}`])), by: u.id });
 }
+onPick('blightedLand', (s, [i], { rule, player }) => { blight(s, player, { terrain: Number(i) }); log(s, `${rule}: enemy units within 3" of ${s.terrain[Number(i)].label ?? 'that terrain feature'} are Afflicted until your next turn`, 'info', player); });
 
-/** Eyestinger Storm: every Afflicted enemy unit within range of the objective the vehicle sees with the most of them tests. */
-export function eyestingerStorm(s: GameState, u: UnitState, label: string, test: (e: UnitState) => void) {
-  const foes = boardUnits(s, other(u.owner)).filter((e) => isAfflicted(s, e));
-  const o = [...s.objectives].sort((a, b) => foes.filter((e) => unitInRange(s, e, b)).length - foes.filter((e) => unitInRange(s, e, a)).length)[0];
-  const hit = o ? foes.filter((e) => unitInRange(s, e, o)) : [];
-  if (!hit.length) { log(s, `${label}: no Afflicted enemy unit within range of an objective`, 'info', u.owner); return; }
-  for (const e of hit) test(e);
+const afflictedAt = (s: GameState, p: PlayerId, id: string) => { const o = s.objectives.find((x) => x.id === id)!; return boardUnits(s, other(p)).filter((e) => isAfflicted(s, e) && unitInRange(s, e, o)); };
+/** Eyestinger Storm: every Afflicted enemy unit within range of one objective takes a Battle-shock test. */
+export function eyestingerStorm(s: GameState, u: UnitState, label: string) {
+  const n = (id: string) => afflictedAt(s, u.owner, id).length, ids = s.objectives.map((o) => o.id).filter(n).sort((a, b) => n(b) - n(a));
+  if (!ids.length) log(s, `${label}: no Afflicted enemy unit within range of an objective`, 'info', u.owner);
+  askPick(s, { rule: label, key: 'eyestinger', player: u.owner, text: 'Afflicted enemy units in range of it take a Battle-shock test', of: 'objective', ids, by: u.id });
 }
+onPick('eyestinger', (s, [id], { rule, player }) => { for (const e of afflictedAt(s, player, id)) shockTest(s, e, 0, rule); });
 
-/** Final Ingredient / Host of the Hybridised Pox: the army gains another Plague. */
-export function extraPlague(s: GameState, p: PlayerId, label: string) {
-  const P = s.players[p];
-  P.extraPlague = otherPlague(s, p);
-  log(s, `${label}: Afflicted enemy units also have ${PLAGUES[P.extraPlague].name}`, 'info', p);
-}
+/** Final Ingredient: the army gains another Plague. */
+export const extraPlague = (s: GameState, p: PlayerId, label: string) => askPlague(s, p, label, 'Afflicted enemy units have this Plague too, until the end of the battle');
 
-/** Mobile Vector: a lone CHARACTER joins a friendly unit within 2" it can lead (not Battle-shocked, not already led). */
-export function attachNear(s: GameState, u: UnitState, label: string) {
-  const f = boardUnits(s, u.owner).find((x) => x.id !== u.id && !x.battleShocked && x.sources.length === 1 && (u.leads ?? []).includes(x.sources[0])
-    && alive(u).every((m) => alive(x).some((n) => baseDist(m, n) <= 2 + 1e-6)));
-  if (!f) { log(s, `${label}: no unit within 2" ${u.name} can lead`, 'info', u.owner); return; }
+/** Mobile Vector: a friendly unit within 2" this lone CHARACTER can lead (not Battle-shocked, not already led). */
+export const canJoinNow = (u: UnitState, x: UnitState) => x.id !== u.id && !x.battleShocked && x.sources.length === 1 && (u.leads ?? []).includes(x.sources[0])
+  && alive(u).every((m) => alive(x).some((n) => baseDist(m, n) <= 2 + 1e-6));
+
+export function attachNear(s: GameState, u: UnitState, f: UnitState, label: string) {
   for (const m of u.models) m.isBodyguard = false;
   for (const m of f.models) m.isBodyguard = true;
   f.models.push(...u.models);
@@ -262,9 +271,9 @@ export function attachNear(s: GameState, u: UnitState, label: string) {
   f.pts += u.pts;
   f.isWarlordUnit ||= u.isWarlordUnit;
   f.startingStrength += u.models.length;
+  log(s, `${label}: ${u.name} now leads ${f.name}`, 'info', u.owner);
   f.name = `${u.name} + ${f.name}`;
   s.units = s.units.filter((x) => x.id !== u.id);
-  log(s, `${label}: ${u.name} now leads ${f.name}`, 'info', u.owner);
 }
 
 /** Putrid Detonation: the units its Deadly Demise hurt are Afflicted until the start of your next turn. */

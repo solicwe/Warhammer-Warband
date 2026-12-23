@@ -282,19 +282,19 @@
    ]
   },
   "NEURAL LASH": {
-   "targetKw": [
-    "ARMIGER"
-   ],
-   "unitIf": [
-    "battleShocked",
-    "near:12:TITANIC"
-   ],
+   "enemy": {
+    "ours": [
+     "kw:ARMIGER",
+     "battleShocked"
+    ],
+    "range": 12
+   },
    "do": [
     {
+     "on": "target",
      "unshock": true
     }
-   ],
-   "note": "Use it on the Battle-shocked ARMIGER within 12\" of your TITANIC Knight"
+   ]
   },
   "HELM CONDITIONING": {
    "targetKw": [

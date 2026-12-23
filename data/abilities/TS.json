@@ -609,8 +609,7 @@
      "until": "turn",
      "mark": "Flame-wreathed"
     }
-   ],
-   "ask": true
+   ]
   }
  },
  "Assault Ramp": {
@@ -973,7 +972,6 @@
   "act": {
    "when": "endOfNormalMove",
    "auto": true,
-   "ask": true,
    "target": {
     "side": "enemy",
     "movedOver": true

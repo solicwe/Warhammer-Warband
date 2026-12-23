@@ -60,6 +60,8 @@ export interface BoardProps {
   marked?: string[];
   picked?: string[];
   rings?: Ring[];
+  /** objectives that can be picked now, numbered as the panel names them (a tap on the board picks the nearest) */
+  asks?: { ids: string[]; on: string[] };
   zones?: boolean;
   badges?: Record<string, string[]>;
   /** temporary buffs / debuffs on a unit ("+1 Hit", "−2\" M"): green good, red bad, under the unit */
@@ -225,16 +227,16 @@ export function getObjectiveEffects(s: GameState, o: ObjectiveState): ObjectiveD
     });
   }
 
-  // 9. Sabotaged / Mutated / Snared (3" hazard)
-  if (o.sabotaged != null || o.mutated != null || o.snared != null) {
+  // 9. Mutated / Snared (3" hazard)
+  if (o.mutated != null || o.snared != null) {
     effects.push({
-      id: 'sabotaged-hazard',
+      id: 'trapped-hazard',
       radius: 3.0,
       color: '#f87171',
-      fill: 'url(#sabotaged-ground)',
+      fill: 'url(#trapped-ground)',
       badgeBg: 'rgba(127, 29, 29, 0.92)',
       badgeBorder: '#dc2626',
-      title: o.sabotaged != null ? 'SABOTAGED (3")' : o.snared != null ? 'MORTIS SNARE (3")' : 'MUTATED LANDSCAPE (3")',
+      title: o.snared != null ? 'MORTIS SNARE (3")' : 'MUTATED LANDSCAPE (3")',
       desc: 'Enemy moving here takes D3 Mortal Wounds',
     });
   }
@@ -1649,7 +1651,7 @@ function BoardImpl(props: BoardProps) {
           <stop offset="60%" stopColor="#059669" stopOpacity="0.15" />
           <stop offset="100%" stopColor="#047857" stopOpacity="0" />
         </radialGradient>
-        <radialGradient id="sabotaged-ground" cx="50%" cy="50%" r="50%">
+        <radialGradient id="trapped-ground" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#f87171" stopOpacity="0.4" />
           <stop offset="60%" stopColor="#dc2626" stopOpacity="0.2" />
           <stop offset="100%" stopColor="#991b1b" stopOpacity="0" />
@@ -1982,6 +1984,12 @@ function BoardImpl(props: BoardProps) {
       })}
       {props.rings?.map((r, i) => (
         <circle key={`r${i}`} cx={r.c.x} cy={r.c.y} r={r.r} fill="none" stroke={r.color} strokeWidth={0.08} strokeDasharray={r.dash ? '0.35 0.25' : undefined} />
+      ))}
+      {props.asks && s.objectives.map((o, i) => props.asks!.ids.includes(o.id) && (
+        <g key={`ask${o.id}`} className={`ask-obj ${props.asks!.on.includes(o.id) ? 'on' : ''}`} pointerEvents="none">
+          <circle cx={o.x} cy={o.y} r={1.6} strokeWidth={0.16} />
+          <text x={o.x} y={o.y + 0.62} fontSize={1.8} textAnchor="middle">{i + 1}</text>
+        </g>
       ))}
       {props.losLines?.map((l, i) => (
         <line key={`los${i}`} x1={l.a.x} y1={l.a.y} x2={l.b.x} y2={l.b.y} stroke={l.cover ? '#fbbf24' : '#86efac'} strokeWidth={0.07} strokeDasharray="0.3 0.2" opacity={0.85} pointerEvents="none" />

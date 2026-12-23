@@ -321,7 +321,7 @@
      "do": [
       {
        "on": "self",
-       "reviveRoll": "D3+1"
+       "revive": "D3+1"
       }
      ]
     }
@@ -1199,7 +1199,7 @@
     }
    ]
   },
-  "note": "The keyword with the most enemy points is selected"
+  "note": "The keyword with the most enemy points is offered first"
  },
  "Titanic Strides": {
   "effects": [

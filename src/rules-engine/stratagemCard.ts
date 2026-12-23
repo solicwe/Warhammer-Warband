@@ -142,7 +142,7 @@ export function readTargetConds(st: StratagemData, on = readMoments(st)): string
   if (later) {
     add('hitByLast', /^(?!.*enemy unit (?:that was )?hit by).*hit by (?:one or more of )?(?:those|the attacking unit's) attacks/, target);
     add('woundedByLast', /lost (?:a|one or more) wounds?\b.* attacks/, target);
-    add('lostToLast', /destroyed as (?:a|the) result of|those attacks destroyed (?:a|one or more) models?|lost one or more models/);
+    add('lostToLast', /^(?!.* of the destroyed unit).*(?:destroyed as (?:a|the) result of|those attacks destroyed (?:a|one or more) models?|lost one or more models)/);
     add('targetOfLast', /(?:was|were) (?:selected as )?(?:the |a |one (?:or more )?of the )?targets? (?:of|as)|was targeted by|that targeted a friendly|those attacks targeted a friendly|is a target of that charge/);
   }
   if (on.includes('enemyMoved')) add('fellBackFromLast', /engaged with a friendly|was (?:engaged with|within engagement range of) that enemy unit|started the phase within engagement range|within engagement range of one or more [\w' ]*units from your army falls back/);

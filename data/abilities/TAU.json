@@ -368,7 +368,7 @@
   "act": {
    "when": "afterFighting",
    "auto": true,
-   "needUnitDestroyed": true,
+   "needDestroyed": true,
    "limit": "battle",
    "do": [
     {
@@ -495,12 +495,10 @@
   "freeDie": [
    {
     "kind": "reroll",
-    "stage": "any",
+    "stage": "hitOrWound",
     "limit": "phase"
    }
-  ],
-  "note": "One Hit, Wound or Damage roll (the card: Hit or Wound)",
-  "status": "auto"
+  ]
  },
  "SUPREME COMMANDER": {
   "code": true,
@@ -770,7 +768,6 @@
   "act": {
    "when": "oppChargeStart",
    "auto": true,
-   "ask": true,
    "target": {
     "side": "enemy",
     "range": 12,
@@ -1019,8 +1016,7 @@
       "n": 6
      }
     }
-   ],
-   "ask": true
+   ]
   }
  },
  "Prototype Weapon System": {

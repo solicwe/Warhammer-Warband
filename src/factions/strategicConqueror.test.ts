@@ -2,10 +2,10 @@
 // friendly T'AU EMPIRE units in range of it get +1 OC while the bearer lives.
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
-import { createGame, formationAt, placeUnit } from '../engine/game';
+import { answerPick, createGame, formationAt, placeUnit } from '../engine/game';
 import { ocOf } from '../rules-engine/effects';
 import { alive } from '../engine/state';
-import { botConqueror, conquerorStart, setConqueror } from './tau';
+import { conquerorStart } from './tau';
 import type { FactionData } from '../engine/types';
 
 const tau = JSON.parse(fs.readFileSync('public/data/factions/TAU.json', 'utf8')) as FactionData;
@@ -23,10 +23,14 @@ it('asks a person, picks for a bot, and gives +1 OC near the picked objective', 
   const bearer = s.units.find((u) => u.owner === 0 && u.enhancements.some((e) => e.name === 'Strategic Conqueror'));
   expect(bearer).toBeTruthy();
   conquerorStart(s);
-  expect(s.window?.kind).toBe('conqueror');
+  const w = s.window;
+  if (w?.kind !== 'pick') throw new Error('not asked');
+  expect(w).toMatchObject({ rule: 'Strategic Conqueror', player: 0, of: 'objective', by: bearer!.id });
+  expect(new Set(w.ids)).toEqual(new Set(s.objectives.map((o) => o.id)));
   expect(s.players[1].conqueror).toBeTruthy(); // the bot picked by itself
-  const obj = s.objectives.find((o) => o.id === botConqueror(s, 0))!;
-  setConqueror(s, 0, obj.id);
+  const obj = s.objectives.find((o) => o.id === w.ids[1])!;
+  answerPick(s, [obj.id]);
+  expect(s.players[0].conqueror).toBe(obj.id);
   expect(s.window).toBeNull();
   const fw = s.units.find((u) => u.owner === 0 && u.name === 'Strike Team')!;
   placeUnit(s, bearer!, formationAt(bearer!, { x: 5, y: 5 }));

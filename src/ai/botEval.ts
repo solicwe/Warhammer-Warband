@@ -194,7 +194,7 @@ function killCardVp(id: string, t: UnitState, onObj: boolean): number {
 /** Can this unit make objectives stay ours after it leaves them (sticky objectives)? */
 export function securesObjectives(s: GameState, u: UnitState): boolean {
   const f = unitFlags(s, u);
-  if (f.secureAtMovementEnd || f.secureAtCommandEnd) return true;
+  if (f.secureAtMovementEnd) return true;
   if (actsOfUnit(s, u).some((d) => d.spec.do?.some((a) => a.secure || a.wardObjective || (a as any).mutate))) return true;
   for (const a of u.abilities ?? []) {
     const t = (a.text ?? '').toLowerCase();

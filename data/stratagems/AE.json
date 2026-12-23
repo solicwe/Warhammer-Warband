@@ -96,8 +96,7 @@
           "deepStrikeRange": 6
         }
       ],
-      "until": "turn",
-      "note": "Set up more than 6\" away; it cannot charge this turn (the card: only within 8\")"
+      "until": "turn"
     },
     "SEER’S EYE": {
       "targetKw": [

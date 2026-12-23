@@ -16,7 +16,7 @@ import { hasCover, modelVisible, unitVisibleTo } from './visibility';
 /** A free "re-roll one hit, wound or damage roll" still unused (set by activations.ts): takes it and returns true. */
 let freeDamageHook: ((s: GameState) => boolean) | null = null;
 export const setFreeDamageHook = (h: (s: GameState) => boolean) => { freeDamageHook = h; };
-import { addToExpr, applyAttackEffects, applyLateEffects, canDo, fxKey, grants, incomingFor, effectsFor, isRiled, killDemiseOn, demiseSure, modelDefence, offenceFor, targetHasCover, targetHasStealth, unitFlags, unitGrants, untargetableAt, useNegate, weaponRangeFor } from '../rules-engine/effects';
+import { addToExpr, applyAttackEffects, applyLateEffects, canDo, fxKey, grants, incomingFor, effectsFor, isRiled, killDemiseOn, demiseSure, modelDefence, offenceFor, targetHasCover, targetHasStealth, unitFlags, unitGrants, useNegate, weaponRangeFor } from '../rules-engine/effects';
 
 export type ShootMode = 'normal' | 'assault' | 'closeQuarters' | 'indirect' | 'snap';
 
@@ -185,8 +185,6 @@ export function buildShootPools(s: GameState, attackerId: string, targetId: stri
   const T_T = targetToughness(T, s);
   const isOwnShootingPhase = s.phase === 'shooting' && A.owner === s.active;
   if (aFlags.cannotShoot) return { pools: [], notes, error: 'This unit is not eligible to shoot this phase' };
-  // Heresy Undone: after Advancing / Falling Back it may only shoot auspex scanned units
-  if (aFlags.onlyTargetMarked && (A.move === 'advance' || A.move === 'fallback') && !(T.timed ?? []).some((t) => t.mark === aFlags.onlyTargetMarked && t.by === A.owner)) return { pools: [], notes, error: 'After Advancing / Falling Back it can only shoot a unit marked by the auspex scan' };
 
   // Advancing with [ASSAULT] weapons does not need Thrill Seekers, so no restriction then
   const thrill = targetBlock(s, A, T, 'shoot', opt.mode === 'assault');
@@ -236,7 +234,7 @@ export function buildShootPools(s: GameState, attackerId: string, targetId: stri
       const p = w.profiles[pi];
       if (hasAbility(p, 'one-shot') && A.oneShotUsed.includes(w.name)) continue;
       const baseRange = typeof p.range === 'number' ? p.range : 0;
-      const range0 = (aFlags.rangeMinus ? Math.max(Math.min(baseRange, 12), baseRange - aFlags.rangeMinus) : baseRange) + (baseRange > 0 ? aFlags.rangeBonus + weaponRangeFor(s, A, m, T, w, p) : 0);
+      const range0 = baseRange + (baseRange > 0 ? aFlags.rangeBonus + weaponRangeFor(s, A, m, T, w, p) : 0);
       const range = aFlags.rangeBonus < 0 ? Math.max(range0, Math.min(baseRange, 6)) : range0; // a Range penalty stops at 6" (hallucinating)
       const d = Math.min(...tModels.map((t) => baseDist(m, t)));
       const fx = offenceFor(s, A, m, T, w, p, 'ranged', d);
@@ -249,7 +247,6 @@ export function buildShootPools(s: GameState, attackerId: string, targetId: stri
       const linked = p.abilities.includes('linked fire') && (d > maxRange + 1e-6 || !seesT(m)) && s.units.some((f) => f.owner === A.owner && f.id !== A.id && onBoard(f)
         && alive(f).some((r) => /Fire Prism/i.test(r.source) && modelVisible(s, m, f, r) && tModels.some((t) => baseDist(r, t) <= maxRange + 1e-6 && modelVisible(s, r, T, t))));
       if (d > maxRange + 1e-6 && !linked) continue;
-      if (untargetableAt(s, T, d)) continue;
       if (d > unitFlags(s, T).targetableWithin + 1e-6) continue; // In the Shadow of Great Wings
       if (T.core.loneOperative && T.sources.length === 1 && d > T.core.loneOperative && !aFlags.ignoreLoneOperative) continue;
       if (opt.mode === 'closeQuarters' && !isMV(m) && !engagedWithTarget) continue;
@@ -638,7 +635,7 @@ export function startAttack(s: GameState, kind: AttackSession['kind'], attackerI
   emit(s, 'targetChosen', { attackerId: s.attack.attackerId, targetId: s.attack.targetId });
   // "just after an enemy unit has selected its targets": that unit is the last one to act from now on
   if (!opts.free && !(s.lastAct?.kind === 'attack' && s.lastAct.unitId === A.id && s.lastAct.turn === s.turn && s.lastAct.phase === s.phase)) {
-    s.lastAct = { unitId: A.id, owner: A.owner, kind: 'attack', turn: s.turn, phase: s.phase, targets: [], lost: [], halved: [] };
+    s.lastAct = { unitId: A.id, owner: A.owner, kind: 'attack', turn: s.turn, phase: s.phase, targets: [], lost: [] };
   }
   for (const h of startHooks) h(s, s.attack);
 }
@@ -1305,8 +1302,9 @@ export function hazardTest(s: GameState, u: UnitState, n: number, label: string,
   }
   const i = rolls.findIndex(failed);
   // a person decides: the dice wait in a window (the mortal wounds come when they carry on, factions/crTests.ts)
-  if (i >= 0 && ask && !playsItself(s, u.owner) && !s.window && !canUseStratagem(s, u.owner, 'command-reroll')) {
-    s.window = { kind: 'crTest', player: u.owner, test: 'hazard', unitId: u.id, label: `${label} ${u.name}: hazard roll (${RULES.hazard.failOn + worse} or less fails)`, dice: [...rolls], bad: { op: 'lt', n: 0, adj: 0 }, hz: { worse, source: label } };
+  if (i >= 0 && ask && !playsItself(s, u.owner) && !canUseStratagem(s, u.owner, 'command-reroll')) {
+    const w: GameState['window'] = { kind: 'crTest', player: u.owner, test: 'hazard', unitId: u.id, label: `${label} ${u.name}: hazard roll (${RULES.hazard.failOn + worse} or less fails)`, dice: [...rolls], bad: { op: 'lt', n: 0, adj: 0 }, hz: { worse, source: label } };
+    if (s.window) (s.reactQueue ??= []).push({ ask: w }); else s.window = w;
     log(s, `${label} ${u.name}: hazard [${rolls.join(' ')}]${note}: Command Re-roll?`, 'roll', u.owner);
     return { rolls, fails: 0 };
   }
@@ -1392,11 +1390,10 @@ export function finishAttack(s: GameState) {
     : now.length > 0 && now[0].wounds * 2 < now[0].profile.W && (at.woundsBefore ?? 0) * 2 >= now[0].profile.W;
   if (!at.free) {
     const L = s.lastAct?.kind === 'attack' && s.lastAct.unitId === A.id && s.lastAct.turn === s.turn && s.lastAct.phase === s.phase ? s.lastAct
-      : (s.lastAct = { unitId: A.id, owner: A.owner, kind: 'attack', turn: s.turn, phase: s.phase, targets: [], lost: [], halved: [] });
+      : (s.lastAct = { unitId: A.id, owner: A.owner, kind: 'attack', turn: s.turn, phase: s.phase, targets: [], lost: [] });
     if (!L.targets.includes(T.id)) L.targets.push(T.id);
     if (killed && !L.lost.includes(T.id)) L.lost.push(T.id);
     if ((at.woundsBefore ?? 0) > alive(T).reduce((a, m) => a + m.wounds, 0) && !L.hurt?.includes(T.id)) (L.hurt ??= []).push(T.id);
-    if (halved) L.halved.push(T.id);
   }
   const info: AttackInfo = {
     hits: at.pools.reduce((a, p) => a + p.hits.filter((h) => h.o !== 'miss').length, 0),
@@ -1433,6 +1430,9 @@ export function unfiredWeaponNames(u: UnitState): string[] {
 /** "Just after a unit has shot": all its attacks are done, not only the first of several. */
 function hasShot(s: GameState, u: UnitState) {
   if (s.phase !== 'shooting' || u.owner !== s.active) return;
+  emit(s, 'attacksDone', { u, kind: 'shoot' });
+  const L = s.lastAct;
+  if (L?.kind !== 'attack' || L.unitId !== u.id || L.turn !== s.turn || L.phase !== s.phase) return;
   emitReact(s, u.owner, 'ownAttacked', { unitId: u.id });
   emitReact(s, other(u.owner), 'enemyShot', { unitId: u.id });
 }
@@ -1441,6 +1441,5 @@ function hasShot(s: GameState, u: UnitState) {
 export function endUnitShooting(s: GameState, u: UnitState) {
   if (u.selectedToShoot) return;
   u.selectedToShoot = true;
-  const L = s.lastAct;
-  if (L?.kind === 'attack' && L.unitId === u.id && L.turn === s.turn && L.phase === 'shooting') hasShot(s, u);
+  if (u.weaponsFired.length) hasShot(s, u);
 }

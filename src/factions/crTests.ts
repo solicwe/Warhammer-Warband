@@ -2,9 +2,10 @@
 // who can spare a Command Re-roll: the dice wait in a window, the player taps a die to re-roll it (1CP) or carries on.
 // Bots and automatic rules never wait: `crTest` (state.ts) re-rolls for them when a CP can be spared.
 import { applyMortalWounds, hazardFailed, hazardWounds } from '../engine/attack';
+import { openQuestion } from '../engine/picks';
 import { d6 } from '../engine/dice';
 import { alive, canUseStratagem, log, playsItself, spendStratagem, unitById } from '../engine/state';
-import type { GameState, PlayerId } from '../engine/types';
+import type { GameState } from '../engine/types';
 
 type CrWindow = Extract<NonNullable<GameState['window']>, { kind: 'crTest' }>;
 const finishers: Partial<Record<CrWindow['test'], (s: GameState, w: CrWindow) => void>> = {};
@@ -17,13 +18,11 @@ const isBad = (w: Pick<CrWindow, 'dice' | 'bad' | 'hz'>) => {
   return w.bad.op === 'lt' ? v < w.bad.n : v > w.bad.n;
 };
 
-/** Open the window when a person can still do something about this roll. 'busy': another window is open, no re-roll then. */
-export function openCrTest(s: GameState, w: Omit<CrWindow, 'kind' | 'rerolled'>): 'opened' | 'busy' | 'no' {
-  const p: PlayerId = w.player;
-  if (playsItself(s, p) || !isBad(w) || canUseStratagem(s, p, 'command-reroll')) return 'no';
-  if (s.window) return 'busy';
-  s.window = { ...w, kind: 'crTest' };
-  return 'opened';
+/** Ask, when a person can still do something about this roll. True: asked, `onCrTestDone` goes on from the answer. */
+export function openCrTest(s: GameState, w: Omit<CrWindow, 'kind' | 'rerolled'>): boolean {
+  if (playsItself(s, w.player) || !isBad(w) || canUseStratagem(s, w.player, 'command-reroll')) return false;
+  openQuestion(s, { ...w, kind: 'crTest' });
+  return true;
 }
 
 /** Command Re-roll (1CP) on one die of the test in the window, once. */

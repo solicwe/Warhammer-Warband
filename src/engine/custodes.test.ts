@@ -62,10 +62,7 @@ describe('Adeptus Custodes: every rule has data', () => {
     expect(missing).toEqual([]);
   });
   it('stratagems', () => {
-    const rules = (JSON.parse(fs.readFileSync('data/stratagems/AC.json', 'utf8')) as { rules: Record<string, unknown> }).rules;
-    const missing = AC.detachments.flatMap((d) => d.stratagems.filter((st) => !rules[st.name] && !rules[`${st.name}@${d.name}`]).map((st) => `${st.name}@${d.name}`));
-    expect(missing).toEqual([]);
-    // 6 in Guardians of the Throne, 3 in every other detachment (the pack has only 2 for Auric Champions)
+    // (that every card does something is checked for all armies in cards.test.ts) 6 in Guardians of the Throne, 3 in every other detachment (the pack has only 2 for Auric Champions)
     expect(AC.detachments.reduce((a, d) => a + d.stratagems.length, 0)).toBe(41);
   });
   it('enhancement restrictions read "X/Y unit only (excluding Z units)" and enhancement weapons', () => {
@@ -184,7 +181,9 @@ describe('Custodes rules that needed new engine parts', () => {
     s.phase = 'fight';
     s.fight = { step: 'consolidate', stepPlayer: 0, chooser: 0, eligible: [], fought: [], forcedNext: null, movedThisStep: [] };
     const m = manualActs(s, 0).find((x) => x.def.name.startsWith('Sweeping Advance'))!;
-    expect(m.why).toBeNull();
+    expect(m.why).toBe('Conditions not met'); // it was not eligible to fight this phase
+    s.fight.fought = [u.id];
+    expect(manualActs(s, 0).find((x) => x.def.key === m.def.key)!.why).toBeNull();
     expect(useActByKey(s, u.id, m.def.key)).toBeNull();
     expect(u.extraMove?.max).toBeGreaterThan(0);
   });

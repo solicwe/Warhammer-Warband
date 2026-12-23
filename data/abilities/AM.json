@@ -74,8 +74,7 @@
    "target": {
     "side": "enemy",
     "range": 18,
-    "visible": true,
-    "closest": true
+    "visible": true
    },
    "do": [
     {
@@ -122,8 +121,7 @@
    "limit": "phase",
    "target": {
     "side": "enemy",
-    "hit": true,
-    "closest": true
+    "hit": true
    },
    "do": [
     {
@@ -145,7 +143,6 @@
    "target": {
     "side": "enemy",
     "hit": true,
-    "closest": true,
     "hitWeapon": "earthshaker cannon",
     "units": [
      "INFANTRY"
@@ -184,7 +181,6 @@
    "target": {
     "side": "enemy",
     "hit": true,
-    "closest": true,
     "hitWeapon": "stormshard mortar",
     "units": [
      "!MONSTER",
@@ -213,7 +209,6 @@
    "target": {
     "side": "enemy",
     "hit": true,
-    "closest": true,
     "hitWeapon": "storm eagle rockets",
     "units": [
      "!MONSTER",
@@ -293,8 +288,7 @@
    "target": {
     "side": "enemy",
     "hit": true,
-    "hitWeapon": "tremor cannon",
-    "closest": true
+    "hitWeapon": "tremor cannon"
    },
    "do": [
     {
@@ -381,8 +375,7 @@
    "target": {
     "side": "enemy",
     "hit": true,
-    "hitWeapon": "siege cannon",
-    "closest": true
+    "hitWeapon": "siege cannon"
    },
    "roll": "D6",
    "table": [
@@ -493,8 +486,7 @@
    "limit": "phase",
    "target": {
     "side": "enemy",
-    "hit": true,
-    "closest": true
+    "hit": true
    },
    "do": [
     {
@@ -626,8 +618,7 @@
    "limit": "phase",
    "target": {
     "side": "enemy",
-    "engaged": true,
-    "closest": true
+    "engaged": true
    },
    "roll": "D6",
    "table": [
@@ -763,8 +754,7 @@
      "ASTRA MILITARUM",
      "VEHICLE"
     ],
-    "damaged": true,
-    "closest": true
+    "damaged": true
    },
    "do": [
     {
@@ -1213,8 +1203,7 @@
    "target": {
     "side": "enemy",
     "hit": true,
-    "hitWeapon": "exterminator autocannon",
-    "closest": true
+    "hitWeapon": "exterminator autocannon"
    },
    "do": [
     {
@@ -1314,9 +1303,9 @@
  },
  "Servo-scribes": {
   "act": {
-   "when": "commandStart",
-   "auto": true,
+   "when": "command",
    "limit": "battle",
+   "label": "One more Order",
    "do": [
     {
      "on": "self",
@@ -1470,8 +1459,7 @@
    "limit": "phase",
    "target": {
     "side": "enemy",
-    "hit": true,
-    "closest": true
+    "hit": true
    },
    "do": [
     {
@@ -1533,7 +1521,7 @@
  "Counterstrategist": {
   "code": true,
   "status": "auto",
-  "note": "When an enemy unit ends a move within 8\", Yarrick's unit snap-shoots it, or surges D6\" when no snap shot is worth it (the D3+3\" move is left to a person)"
+  "note": "Asked when an enemy unit ends a move within 8\" of Yarrick's unit; a bot shoots with snap shooting, or surges when no shot is worth it"
  },
  "Decisive Command": {
   "code": true,
@@ -1625,8 +1613,7 @@
    "limit": "phase",
    "target": {
     "side": "enemy",
-    "engaged": true,
-    "closest": true
+    "engaged": true
    },
    "roll": "D6",
    "table": [
@@ -1735,7 +1722,7 @@
  "Reactive Command": {
   "code": true,
   "status": "auto",
-  "note": "An enemy unit set up within 8\" of the bearer's unit: one more Order (picked for you)"
+  "note": "Asked when an enemy unit is set up within 8\" of the bearer's unit"
  },
  "Regimental Banner": {
   "effects": [
@@ -1828,8 +1815,7 @@
      "TRANSPORT",
      "!AIRCRAFT",
      "!TITANIC"
-    ],
-    "closest": true
+    ]
    },
    "do": [
     {

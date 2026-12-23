@@ -1290,7 +1290,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
           )}
 
           {(() => {
-            const sp = splitRuleOf(sheet, list.detachments);
+            const sp = splitRuleOf(sheet);
             if (!sp) return null;
             return sp.must
               ? <div className="tiny muted">{sp.name}: {sp.label}</div>

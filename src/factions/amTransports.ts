@@ -3,7 +3,9 @@
 // person is asked): a unit near the enemy and off the objectives gets in, passengers get out when enemies are close enough
 // to fight or the battle is past its midpoint.
 import { baseDist, dist, polyCentroid } from '../engine/geometry';
-import { alive, boardUnits, hasKw, isEngaged, log, other, playsItself, unitDistance } from '../engine/state';
+import { on } from '../engine/events';
+import { askPick, onPick } from '../engine/picks';
+import { alive, boardUnits, hasKw, isEngaged, log, other, playsItself, unitById, unitDistance } from '../engine/state';
 import { canEmbarkIn, disembarkSpots, disembarkUnit, embarkUnit, embarkedIn, shootNow } from '../engine/game';
 import { buildShootPools, expectedDamage } from '../engine/attack';
 import { runActions } from '../rules-engine/activations';
@@ -14,8 +16,11 @@ const nearObjective = (s: GameState, u: UnitState) => s.objectives.some((o) => a
 const foeWithin = (s: GameState, u: UnitState, r: number) => boardUnits(s, other(u.owner)).some((e) => unitDistance(u, e) <= r);
 
 export function amOppMovementEnd(s: GameState, p: PlayerId) {
-  counterstrategist(s, p);
   if (!playsItself(s, p)) return;
+  for (const y of boardUnits(s, p).filter((x) => has(x, 'Counterstrategist'))) {
+    const foes = boardUnits(s, other(p)).filter((e) => e.move !== 'stationary' || e.setUpTurn === s.turn).sort((a, b) => snapWorth(s, y, b) - snapWorth(s, y, a));
+    if (foes[0]) counterstrategist(s, y, foes[0]);
+  }
   for (const t of boardUnits(s, p)) {
     if (has(t, 'Mount Up!') && !embarkedIn(s, t).length && !isEngaged(s, t)) {
       const u = boardUnits(s, p).find((x) => x.id !== t.id && hasKw(x, 'INFANTRY') && !hasKw(x, 'ARTILLERY') && !isEngaged(s, x)
@@ -29,35 +34,43 @@ export function amOppMovementEnd(s: GameState, p: PlayerId) {
   }
 }
 
-/** Counterstrategist (Yarrick, MFM v1.7): when an enemy unit ends a move within 8" of his unengaged unit, his unit
- *  snap-shoots it (hits on 6s only) or, when no snap shot is worth it, surges D6" at it. (The D3+3" normal move option is
- *  left to a person: the bot does not use it.) */
-function counterstrategist(s: GameState, p: PlayerId) {
-  for (const y of boardUnits(s, p).filter((x) => has(x, 'Counterstrategist') && !isEngaged(s, x))) {
-    const foes = boardUnits(s, other(p)).filter((e) => unitDistance(y, e) <= 8 + 1e-6 && (e.move !== 'stationary' || e.setUpTurn === s.turn));
-    let best: { e: UnitState; v: number } | null = null;
-    for (const e of foes) {
-      const r = buildShootPools(s, y.id, e.id, { mode: 'snap' });
-      const v = r.error ? 0 : r.pools.reduce((a, q) => a + expectedDamage(s, q, e).models, 0);
-      if (v > (best?.v ?? 0)) best = { e, v };
-    }
-    if (best && best.v >= 0.3) { shootNow(s, y, best.e, 'Counterstrategist', 'snap'); continue; }
-    if (!y.extraMove && foes.some((e) => unitDistance(y, e) <= 9)) runActions(s, 'Counterstrategist', y, [{ on: 'self', surge: 'D6' }], null);
-  }
+/** Models of `e` a snap shot of `u` would destroy, on average. */
+function snapWorth(s: GameState, u: UnitState, e: UnitState) {
+  const r = buildShootPools(s, u.id, e.id, { mode: 'snap' });
+  return r.error ? -1 : r.pools.reduce((a, q) => a + expectedDamage(s, q, e).models, 0);
 }
 
-/** "This unit can shoot with its X now" (Servo-sentry): at the enemy unit those weapons hurt most. */
-export function shootWith(s: GameState, u: UnitState, weapon: string, label: string) {
-  const w = weapon.toLowerCase();
-  const skip = [...new Set(alive(u).flatMap((m) => m.weapons.map((x) => x.name)))].filter((n) => !n.toLowerCase().includes(w));
-  let best: { e: UnitState; v: number } | null = null;
-  for (const e of boardUnits(s, other(u.owner))) {
-    const r = buildShootPools(s, u.id, e.id, { mode: 'normal', skipWeapons: skip });
-    const v = r.error ? 0 : r.pools.reduce((a, q) => a + expectedDamage(s, q, e).models, 0) * (e.pts / Math.max(1, e.startingStrength));
-    if (v > (best?.v ?? 0)) best = { e, v };
-  }
-  if (best) shootNow(s, u, best.e, label, 'normal', skip);
+/** Counterstrategist (Yarrick): an enemy unit ended a move within 8" of his unengaged unit. A person is asked after every move,
+ *  a bot reacts once, at the end of the phase: a snap shot when it is worth one, else a surge move. */
+function counterstrategist(s: GameState, y: UnitState, e: UnitState) {
+  if (isEngaged(s, y) || unitDistance(y, e) > 8 + 1e-6) return;
+  const v = snapWorth(s, y, e), ids = v >= 0.3 ? ['snap', 'surge', 'move'] : v < 0 ? ['surge', 'move'] : ['surge', 'snap', 'move'];
+  askPick(s, {
+    rule: 'Counterstrategist', player: y.owner, text: `${e.name} ended a move within 8"`, of: 'option', ids, optional: true, by: y.id, ctx: { targetId: e.id },
+    names: { snap: 'Shoot at it with snap shooting', surge: 'Surge move of up to D6"', move: 'Normal move of up to D3+3"' },
+  });
 }
+onPick('Counterstrategist', (s, [how], { by, ctx }) => {
+  const y = unitById(s, by!), e = unitById(s, ctx!.targetId!);
+  if (how === 'snap') shootNow(s, y, e, 'Counterstrategist', 'snap');
+  else runActions(s, 'Counterstrategist', y, [how === 'surge' ? { on: 'self', surge: 'D6' } : { on: 'self', move: 'D3+3' }], null);
+});
+on('unitMoved', (s, { u }) => {
+  if (s.phase !== 'movement' || u.owner !== s.active || playsItself(s, other(u.owner))) return;
+  for (const y of boardUnits(s, other(u.owner)).filter((x) => has(x, 'Counterstrategist'))) counterstrategist(s, y, u);
+});
+
+/** "This unit can shoot with its X now" (Servo-sentry): the enemy unit those weapons hurt most first. */
+export function shootWith(s: GameState, u: UnitState, weapon: string, label: string) {
+  const worth = (e: UnitState) => {
+    const r = buildShootPools(s, u.id, e.id, { mode: 'normal', skipWeapons: others(u, weapon) });
+    return r.error ? 0 : r.pools.reduce((a, q) => a + expectedDamage(s, q, e).models, 0) * (e.pts / Math.max(1, e.startingStrength));
+  };
+  const foes = boardUnits(s, other(u.owner)).map((e) => ({ id: e.id, v: worth(e) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
+  askPick(s, { rule: label, key: 'shootWith', player: u.owner, text: `Shoot with the ${weapon} weapon now: at which unit?`, of: 'unit', ids: foes.map((x) => x.id), optional: true, by: u.id, data: weapon });
+}
+const others = (u: UnitState, weapon: string) => [...new Set(alive(u).flatMap((m) => m.weapons.map((x) => x.name)))].filter((n) => !n.toLowerCase().includes(weapon.toLowerCase()));
+onPick('shootWith', (s, [id], { rule, by, data }) => { shootNow(s, unitById(s, by!), unitById(s, id), rule, 'normal', others(unitById(s, by!), data!)); });
 
 /** `u` gets out of `t` on the side of the closest objective. */
 function letOut(s: GameState, u: UnitState, t: UnitState, label: string): boolean {

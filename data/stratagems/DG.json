@@ -180,10 +180,14 @@
    "unitIf": [
     "!leaderAttached"
    ],
+   "enemy": {
+    "ours": [
+     "ledByHolder"
+    ]
+   },
    "special": [
     "attachNear"
-   ],
-   "note": "Joins the closest friendly unit within 2\" it can lead"
+   ]
   },
   "DEATH’S HEADS": {
    "enemy": {

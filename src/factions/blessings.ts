@@ -3,6 +3,7 @@
 // Skulls); re-rolls: The Blood God's Favour (Angron, up to 6), Favoured of Khorne (up to 2). Reborn in Blood spends a
 // triple 6 to bring Angron back. Butchers of Khorne and Skulls for the Skull Throne add one more Blessing for a while.
 // The bot and a player on automatic rules pick the best pair; a player who decides gets the dice and the choices.
+import { openQuestion } from '../engine/picks';
 import { rollN } from '../engine/dice';
 import { activeRules, type Active } from '../rules-engine/effects';
 import { alive, boardUnits, isEngaged, log, onBoard, other, phaseKey, playsItself, pushFx, unitDistance } from '../engine/state';
@@ -88,7 +89,7 @@ export function blessingsRoll(s: GameState, p: PlayerId, extra?: { label: string
   const P = s.players[p];
   const n = 8 + (P.bloodshed ?? 0) + (mine(s, p).some((u) => hasAb(u, 'Idol of Blessed Blood')) ? 1 : 0);
   P.bloodshed = 0;
-  const bot = auto(s, p) || !!s.window; // another prompt is open: the game takes the best for the player too
+  const bot = auto(s, p);
   const raw = rollN(s, n);
   const dice = (bot ? rerollUseless(s, p, raw) : raw).sort((a, b) => a - b);
   const options = picksFor(s, p, dice, extra);
@@ -97,7 +98,7 @@ export function blessingsRoll(s: GameState, p: PlayerId, extra?: { label: string
   if (bot) { if (options.length) applyPick(s, p, options[0], extra); return; }
   const rr = rerollBudget(s, p);
   if (!options.length && !rr.n) return;
-  s.window = { kind: 'blessings', player: p, dice, picks: options, extra, rerolls: rr.n, rerollFrom: rr.from };
+  openQuestion(s, { kind: 'blessings', player: p, dice, picks: options, extra, rerolls: rr.n, rerollFrom: rr.from });
 }
 
 /** What this roll can pay for (Reborn in Blood first when Angron is down and three 6s came up). */

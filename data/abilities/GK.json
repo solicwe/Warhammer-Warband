@@ -894,7 +894,20 @@
   "Sigil of Exigence": {
     "code": true,
     "status": "auto",
-    "note": "Used when the attack would cost a quarter of the unit or more; the unit is set up more than 8\" from every enemy unit and the attacker picks new targets"
+    "act": {
+      "when": "attacked",
+      "limit": "battle",
+      "oppShooting": true,
+      "botUse": "never",
+      "label": "The unit is set up again more than 8\" from every enemy unit, and the attacker selects new targets",
+      "do": [
+        {
+          "on": "self",
+          "vanish": true
+        }
+      ]
+    },
+    "note": "A bot uses it when the attack would cost a quarter of the unit or more"
   },
   "Spiritus Machina": {
     "effects": [
@@ -938,9 +951,6 @@
       "when": "roundStart",
       "auto": true,
       "limit": "battle",
-      "if": [
-        "roundAtLeast:2"
-      ],
       "do": [
         {
           "on": "self",
@@ -949,11 +959,15 @@
               "toughness": 2
             }
           ],
-          "until": "turn"
+          "until": "endOfNextTurn"
         }
-      ]
+      ],
+      "ask": true,
+      "botIf": [
+        "roundAtLeast:2"
+      ],
+      "label": "+2 Toughness for this battle round"
     },
-    "note": "Used at the start of battle round 2, for one turn (the card: you pick the round; it lasts the whole round)",
     "status": "auto"
   },
   "One Foot in the Future": {

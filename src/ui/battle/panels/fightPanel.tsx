@@ -1,9 +1,9 @@
 import { buildFightPools, effectiveInSv, expectedDamage, fightCanSplit, finishAttack, meleeWeapons, resolveAll, startAttack } from '../../../engine/attack';
 import { concludeFight, markFought, pileDistance } from '../../../engine/game';
-import { alive, canUseStratagem, isEngaged, spendStratagem, unitById } from '../../../engine/state';
-import type { ModelState, UnitState } from '../../../engine/types';
+import { alive, canUseStratagem, isEngaged, onBoard, spendStratagem, unitById } from '../../../engine/state';
+import type { GameState, ModelState, UnitState } from '../../../engine/types';
 import { hasAbility } from '../../../engine/weapons';
-import { guards } from '../../../rules-engine/activations';
+import { guards, unitSelected } from '../../../rules-engine/activations';
 import { WeaponChips } from '../../WeaponChips';
 import { unitDisplayName } from '../../loadout';
 import type { Dock } from '../dock';
@@ -35,6 +35,8 @@ function pileStep(g: Battle): Dock {
   };
 }
 
+const asks = (st: GameState) => !!st.window;
+
 function strikePanel(g: Battle, u: UnitState): Dock {
   const { best, s, act, fastShooting, setSel, mode, setModeRaw, setMode, fightTargets, attacksText, U } = g;
   if (mode?.k !== 'fight') return {};
@@ -43,7 +45,7 @@ function strikePanel(g: Battle, u: UnitState): Dock {
   // the best weapon and profiles are picked to start with; the player's own picks come first
   const chosen = { weapon: mode.weapon ?? best.weapon, profile: { ...best.profile, ...mode.profile } };
   const opt = { ...chosen, epicChallengeModel: mode.epic ? chars[0]?.id : undefined, split: mode.split };
-  const T = mode.target ? U(mode.target) : null;
+  const T = mode.target && onBoard(U(mode.target)) ? U(mode.target) : null;
   const res = T ? buildFightPools(s, u.id, T.id, opt) : null;
   const canHit = !!res?.pools.length;
   const partly = u.fightPart?.key === `${s.turn}:${s.phase}`;
@@ -115,16 +117,20 @@ function strikePanel(g: Battle, u: UnitState): Dock {
     main: !fightTargets.length || (T && !canHit) ? { label: 'Does not fight', onClick: pass } : {
       label: 'Fight', note: T ? T.name : 'Pick an enemy', disabled: !canHit, coach: 'fire', onClick: () => {
         const skip = fastShooting;
-        act((st) => {
+        const wait = act((st) => {
           const gu = unitById(st, u.id);
+          unitSelected(st, gu, 'fight');
+          if (asks(st) || !onBoard(unitById(st, T!.id))) return true; // a rule of the unit asks something first, or slew the enemy already
           if (mode.epic) spendStratagem(st, gu.owner, 'epic-challenge', gu);
           startAttack(st, 'fight', gu.id, T!.id, buildFightPools(st, gu.id, T!.id, opt).pools);
-          if (skip && st.window?.kind !== 'stratReaction') { // a stratagem question for the target waits first
+          if (skip && !asks(st)) { // a stratagem question for the target waits first
             resolveAll(st);
             finishAttack(st);
             concludeFight(st, gu.id);
           }
+          return false;
         });
+        if (wait) return;
         setMode(null);
         if (skip) setSel(null);
       },

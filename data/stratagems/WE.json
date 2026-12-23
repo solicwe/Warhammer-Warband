@@ -155,37 +155,30 @@
    ]
   },
   "DAEMONIC FURY": {
-   "do": [
+   "enemy": {
+    "ours": [
+     "kw:WORLD EATERS"
+    ],
+    "range": 6
+   },
+   "enemyEffects": [
     {
-     "on": "self",
-     "buffNear": {
-      "range": 6,
-      "units": [
-       "WORLD EATERS"
-      ],
-      "one": true,
-      "effects": [
-       {
-        "attack": "melee",
-        "abilities": [
-         "lance"
-        ]
-       },
-       {
-        "attack": "melee",
-        "if": [
-         "detActive:rage"
-        ],
-        "abilities": [
-         "twin-linked"
-        ]
-       }
-      ]
-     }
+     "attack": "melee",
+     "abilities": [
+      "lance"
+     ]
+    },
+    {
+     "attack": "melee",
+     "if": [
+      "detActive:rage"
+     ],
+     "abilities": [
+      "twin-linked"
+     ]
     }
    ],
-   "until": "turn",
-   "bot": "attack"
+   "enemyUntil": "turn"
   },
   "BLESSING OF BURNING BLOOD": {
    "targetKw": [
@@ -224,18 +217,36 @@
    }
   },
   "DAEMONTIDE": {
+   "enemy": {
+    "ours": [
+     "kw:BLOOD LEGIONS",
+     "lostModels"
+    ],
+    "range": 6
+   },
    "do": [
     {
-     "on": "self",
-     "reviveNear": {
-      "range": 6,
-      "units": [
-       "BLOOD LEGIONS"
-      ]
-     }
+     "on": "target",
+     "if": [
+      "targetKw:MOUNTED"
+     ],
+     "revive": 1
+    },
+    {
+     "on": "target",
+     "if": [
+      "targetKw:BEAST"
+     ],
+     "revive": "D3"
+    },
+    {
+     "on": "target",
+     "if": [
+      "targetKw:INFANTRY"
+     ],
+     "revive": "D6"
     }
-   ],
-   "note": "Mounted: 1 model, Beast: D3, Infantry: D6 back in the closest Blood Legions unit within 6\""
+   ]
   },
   "MURDER-CALL": {
    "do": [
@@ -309,7 +320,8 @@
    "targetFrom": "reserves",
    "effects": [
     {
-     "deepStrikeRange": 6
+     "deepStrikeRange": 6,
+     "arriveCharge": false
     }
    ],
    "until": "turn"

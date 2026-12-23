@@ -1,6 +1,7 @@
 // Genestealer Cults army rule Cult Ambush: Resurgence points, destroyed units coming back into Cult Ambush,
 // Cult Ambush markers and the units arriving at them (Faction Pack). Datasheet abilities and detachment rules
 // are data (data/abilities/GC.json, data/detachment-rules.json).
+import { openQuestion } from '../engine/picks';
 import { setBackUp } from '../rules-engine/activations';
 import { addTimed } from '../rules-engine/effects';
 import { dist } from '../engine/geometry';
@@ -101,8 +102,7 @@ function saveMarker(s: GameState, p: PlayerId, mk: Pt): Pt | 'asked' | null {
     const spot = markerSpot(s, p, anchor);
     if (!spot) continue;
     if (!playsItself(s, p)) {
-      if (s.window) return null;
-      s.window = { kind: 'cpAsk', player: p, label: `An enemy unit came within 8" of a Cult Ambush marker: use ${st.name} (1CP) to move it to (${spot.x.toFixed(0)}, ${spot.y.toFixed(0)}) instead of losing it?`, stratId: st.id, name: st.name, cp: 1, act: 'cultSave', at: spot, marker: mk };
+      openQuestion(s, { kind: 'cpAsk', player: p, label: `An enemy unit came within 8" of a Cult Ambush marker: use ${st.name} (1CP) to move it to (${spot.x.toFixed(0)}, ${spot.y.toFixed(0)}) instead of losing it?`, stratId: st.id, name: st.name, cp: 1, act: 'cultSave', at: spot, marker: mk });
       return 'asked';
     }
     spendStratagem(s, p, st.id, undefined, 1);
@@ -171,8 +171,8 @@ export function cultAmbushArrival(s: GameState) {
     if (placeAround(s, u, mk, 3)) { arrive(s, u, `at the marker (${mk.x.toFixed(0)}, ${mk.y.toFixed(0)})`); continue; }
     // Lying in Wait: a BATTLELINE unit can be set up wholly within 6" of the marker instead
     const lying = hasKw(u, 'BATTLELINE') && P.detachments?.some((d) => d.stratagems?.some((x) => x.id === LYING_IN_WAIT)) && !canUseStratagem(s, p, LYING_IN_WAIT, u, 1);
-    if (lying && !playsItself(s, p) && !s.window) {
-      s.window = { kind: 'cpAsk', player: p, label: `${u.name} has no room at the Cult Ambush marker: use Lying in Wait (1CP) to set it up wholly within 6" of it?`, stratId: LYING_IN_WAIT, name: 'Lying in Wait', cp: 1, act: 'lyingInWait', unitId: u.id, marker: mk };
+    if (lying && !playsItself(s, p)) {
+      openQuestion(s, { kind: 'cpAsk', player: p, label: `${u.name} has no room at the Cult Ambush marker: use Lying in Wait (1CP) to set it up wholly within 6" of it?`, stratId: LYING_IN_WAIT, name: 'Lying in Wait', cp: 1, act: 'lyingInWait', unitId: u.id, marker: mk });
       left.push(mk);
       continue;
     }
@@ -190,7 +190,7 @@ export function cultAmbushArrival(s: GameState) {
   if (u && P.detachments?.some((d) => d.stratagems?.some((x) => x.id === DOWNTRODDEN)) && !canUseStratagem(s, p, DOWNTRODDEN, u, 2)) {
     const at = markerSpot(s, p);
     if (at && !playsItself(s, p)) {
-      if (!s.window) s.window = { kind: 'cpAsk', player: p, label: `Use The Downtrodden Rise (2CP): ${u.name} arrives at (${at.x.toFixed(0)}, ${at.y.toFixed(0)}) without a marker?`, stratId: DOWNTRODDEN, name: 'The Downtrodden Rise', cp: 2, act: 'downtrodden', unitId: u.id, at };
+      openQuestion(s, { kind: 'cpAsk', player: p, label: `Use The Downtrodden Rise (2CP): ${u.name} arrives at (${at.x.toFixed(0)}, ${at.y.toFixed(0)}) without a marker?`, stratId: DOWNTRODDEN, name: 'The Downtrodden Rise', cp: 2, act: 'downtrodden', unitId: u.id, at });
     } else if (at && placeAround(s, u, at, 3)) {
       spendStratagem(s, p, DOWNTRODDEN, u, 2);
       log(s, 'The Downtrodden Rise (−2CP)', 'cp', p);

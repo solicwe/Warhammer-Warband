@@ -150,11 +150,13 @@ export function botOffensiveStratagem(s: GameState, u: UnitState, kind: 'shoot' 
   const all = usable(s, p, u, 'attack');
   for (const { st, rule, choice } of all) {
     if (rule.enemyMark) {
-      // "select one enemy unit: against it …" (Devoted Duellists): the target it gains most against
+      // "select one enemy unit: against it …" (Devoted Duellists): the target it gains most against. A card that lets it
+      // attack nothing else (Focused Fire) has to beat its best target without the card.
+      const only = (rule.effects ?? []).some((e) => e.onlyTargets);
       for (const t of targets) {
         const nt = t.timed?.length ?? 0;
         (t.timed ??= []).push({ e: {}, label: st.name, until: 'phase', by: p, mark: rule.enemyMark, turn: s.turn });
-        const gain = (() => { try { return tryRule(s, u, st.name, rule, () => attackValue(s, u, t, kind)) - attackValue(s, u, t, kind); } finally { t.timed!.length = nt; } })();
+        const gain = (() => { try { return tryRule(s, u, st.name, rule, () => attackValue(s, u, t, kind)) - (only ? base : attackValue(s, u, t, kind)); } finally { t.timed!.length = nt; } })();
         if (gain > (best?.gain ?? 0)) best = { st, gain, choice, enemyId: t.id };
       }
       continue;
@@ -185,7 +187,7 @@ function lossFrom(s: GameState, at: AttackSession, T: UnitState, rule?: StratRul
       if (b.includes('damage-1')) p.damage = String(Math.max(1, exprAverage(p.damage) - 1));
       for (const k of ['fnp4', 'fnp5', 'fnp6'] as const) if (b.includes(k)) fnp = Math.min(fnp, Number(k.slice(3)));
       const late = (rule.effects ?? []).map((e) => ({ e, label: 'try', until: 'phase', by: T.owner, turn: s.turn }) as TimedEffect);
-      if (late.length) applyLateEffects(s, A, T, p, { attacker: [], target: late }, kind, targetToughness(T, s), woundNeed);
+      if (late.length) applyLateEffects(s, A, T, p, { attacker: [], target: late }, kind, targetToughness(T, s) + (rule.effects ?? []).reduce((n, e) => n + (e.toughness ?? 0), 0), woundNeed);
       for (const e of rule.effects ?? []) if (e.defend?.fnp && (!e.defend.fnpVs)) fnp = Math.min(fnp, e.defend.fnp);
       for (const e of rule.effects ?? []) if (e.defend?.damage) p.damage = String(Math.max(1, exprAverage(p.damage) + e.defend.damage));
     }

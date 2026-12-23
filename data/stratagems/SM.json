@@ -325,7 +325,7 @@
    ],
    "botReact": "always"
   },
-  "MERCY IS WEAKNESS": {
+  "MERCY IS WEAKNESS@Ironclad Champions": {
    "choice": [
     {
      "label": "[LETHAL HITS]",
@@ -344,6 +344,35 @@
        "abilities": [
         "sustained hits 1"
        ]
+      }
+     ]
+    }
+   ]
+  },
+  "MERCY IS WEAKNESS@Medusa's Wrath": {
+   "choice": [
+    {
+     "label": "[SUSTAINED HITS 1]",
+     "effects": [
+      {
+       "abilities": [
+        "sustained hits 1"
+       ]
+      }
+     ]
+    },
+    {
+     "label": "[SUSTAINED HITS 1] and +1 to wound (+1CP)",
+     "if": [
+      "kw:VEHICLE"
+     ],
+     "cpExtra": 1,
+     "effects": [
+      {
+       "abilities": [
+        "sustained hits 1"
+       ],
+       "wound": 1
       }
      ]
     }
@@ -507,7 +536,7 @@
   },
   "BLAZING EARTH": {
    "unitIf": [
-    "torrentWeapon"
+    "any:armed:torrent||armed:melta"
    ],
    "enemy": {
     "range": 12
@@ -953,7 +982,8 @@
    "targetFrom": "reserves",
    "effects": [
     {
-     "deepStrikeRange": 6
+     "deepStrikeRange": 6,
+     "arriveCharge": false
     }
    ],
    "until": "turn"

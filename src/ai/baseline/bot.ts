@@ -11,7 +11,7 @@ import {
   autoApproach, autoCharge, autoPileMove, callWaaagh, discardCards, swapSecondary, canIngress, chargeEligibility, chargeTargetOptions, closeWindow, commitCharge, commitMove, consolidateEligible, consolidateMode,
   declareCharge, deployUnit, endConsolidateStep, endPhase, endPileInStep, endScouts, fightCandidates, findPlacement, ingressUnit, levelOfControl, markFought,
   objectiveTerrain, openCounteroffensive, overwatchCandidates, pileInEligible, remainStationary, rerollCharge, rollAdvance, rollBattleShock, scoutUnits, scoutsOf,
-  sendToReserves, setOathTarget, validateMove, validatePlacement, chooseFixedSecondaries, canDetReroll, detReroll, beginMove, hasDeepStrike, setOathBackup,
+  sendToReserves, setOathTarget, validateMove, validatePlacement, chooseFixedSecondaries, canDetReroll, detReroll, beginMove, hasDeepStrike,
   canEmbarkIn, disembarkMode, disembarkUnit, embarkedIn, embarkUnit, hullSpots, validateDisembark, endRedeploy } from '../../engine/game';
 import { abilityChoices, acceptOffer, botUseActs, closeOffers, pickAbilities, unitSelected } from '../../rules-engine/activations';
 import { botOff, W } from '../botWeights';
@@ -158,11 +158,6 @@ export function botCommand(s: GameState) {
     if (s.round >= 3 || close.length >= Math.max(1, brawlers.length / 2)) callWaaagh(s, p);
   }
   botDetachmentChoices(s, p, mine, enemies);
-  // Master of Battle: a second Oath of Moment target
-  if (P.oathTarget && mine.some((u) => unitFlags(s, u).oathBackup)) {
-    const second = [...enemies].filter((e) => e.id !== P.oathTarget).sort((a, b) => unitValue(b) - unitValue(a))[0];
-    if (second) setOathBackup(s, p, second.id);
-  }
   // "select two of these abilities": keep the ones that do something by themselves
   for (const c of abilityChoices(s, p)) {
     const score = (name: string) => {

@@ -5,7 +5,7 @@ import type { GameState, UnitState } from '../engine/types';
 const unit = (owner: 0 | 1, x: number, y: number) => ({ id: `u${owner}${x}`, owner, status: 'board', models: [{ id: 'm', x, y, r: 0.5, dead: false, wounds: 1, profile: { W: 1, OC: 2 } }] }) as unknown as UnitState;
 
 describe('Adeptus Mechanicus', () => {
-  it('Acquisition At Any Cost: the closest objective not controlled becomes the Acquisition objective', () => {
+  it('Acquisition At Any Cost: the player picks the Acquisition objective, a bot takes the closest one it does not control', () => {
     const u = unit(0, 10, 10);
     const s = {
       players: [{ name: 'A', detachments: [{ name: 'Explorator Maniple' }] }, { name: 'B', detachments: [] }],
@@ -14,6 +14,10 @@ describe('Adeptus Mechanicus', () => {
       log: [],
       terrain: [],
     } as unknown as GameState;
+    pickAcquisition(s, 0);
+    expect(s.window).toMatchObject({ kind: 'pick', of: 'objective', ids: ['b', 'c', 'a'] });
+    s.window = null;
+    s.bots = [0];
     pickAcquisition(s, 0);
     expect(s.players[0].acquisitionId).toBe('b');
     expect(onAcquisition(s, 0, unit(1, 20, 11))).toBe(true);

@@ -79,7 +79,7 @@ export function botCommandStratagems(s: GameState, p: PlayerId) {
       continue;
     }
     // "return destroyed models" (Blessed Transmutations): the unit that lost the most
-    if ((rule.do ?? []).some((a) => a.reviveRoll || a.revive)) {
+    if ((rule.do ?? []).some((a) => a.revive)) {
       const u = mine.filter((x) => ok(x) && x.startingStrength - alive(x).length >= 2).sort((a, b) => (b.startingStrength - alive(b).length) - (a.startingStrength - alive(a).length))[0];
       if (u) applyDetachmentStratagem(s, p, st, u.id);
       continue;

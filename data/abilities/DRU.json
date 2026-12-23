@@ -257,14 +257,14 @@
      "if": [
       "!enh:Master Regenesist"
      ],
-     "reviveRoll": "D3+1"
+     "revive": "D3+1"
     },
     {
      "on": "self",
      "if": [
       "enh:Master Regenesist"
      ],
-     "reviveRoll": "D3+3"
+     "revive": "D3+3"
     }
    ]
   }
@@ -452,7 +452,18 @@
   "effects": [
    {
     "addKeywords": [
+     "SMOKE",
      "GRENADES"
+    ]
+   }
+  ]
+ },
+ "Phantasm Grenade Launcher@Hand of the Archon": {
+  "gear": true,
+  "effects": [
+   {
+    "addKeywords": [
+     "SMOKE"
     ]
    }
   ]
@@ -2664,17 +2675,6 @@
     }
    ]
   }
- },
- "Phantasm Grenade Launcher@Kabalite Warriors": {
-  "gear": true,
-  "effects": [
-   {
-    "addKeywords": [
-     "SMOKE",
-     "GRENADES"
-    ]
-   }
-  ]
  },
  "Tormentors@Incubi": {
   "effects": [

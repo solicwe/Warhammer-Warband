@@ -26,14 +26,14 @@ import tauStrats from '../../data/stratagems/TAU.json';
 import { parseAbilityText } from './abilityText';
 import { rollExpr, rollN } from '../engine/dice';
 import { addModifier, emit, reactWorth, runStratSpecial, targetFilter } from '../engine/events';
-import { askedActs, bestTarget, judgeAct, ldTest, runActions, runDeathQueue, shockTest, useAct, useActByKey, type Action } from './activations';
+import { askedActs, judgeAct, ldTest, runActions, runDeathQueue, useAct, useActByKey, type Action } from './activations';
 import { applyMortalWounds, buildShootPools, demiseOf, expectedDamage, onAttackFinished, onAttackStart, onModelKilled, onMortalWounds, shootingModes } from '../engine/attack';
-import { addTimed, cond, effectsFor, lastEnemyAct, unitFlags, unitMatches, withRuleCache, type Effect } from './effects';
+import { addTimed, cond, effectsFor, lastEnemyAct, unitMatches, withRuleCache, type Effect } from './effects';
 import { phaseOwners, PHASES, readLimit, readMoments, readNotWith, readSeveral, readTargetConds, readTargetKw, section, WHERE, type CardTarget, type Limit, type NamedUnit, type Several, type Side } from './stratagemCard';
 import { afterReaction, autoCharge, setUnleashWrath, placeNear, shootNow, findPlacement, ingressUnit, canEmbarkIn, chargeTargetOptions, declareCharge, disembarkUnit, embarkedIn, validateDisembark } from '../engine/game';
 import { baseDist, bodyAt, dist, gap, ptGap } from '../engine/geometry';
 import { alive, boardUnits, canUseStratagem, phaseKey, engagedEnemies, lastStood, log, onBoard, other, setReactHook, MidStep, midKey, spendStratagem, stratCost, unitById, unitDistance, type ReactOn, heroFx, playsItself } from '../engine/state';
-import type { BuffKind, GameState, Phase, PlayerId, Pt, ReactCtx, StratagemData, StratAsk, UnitState } from '../engine/types';
+import type { BuffKind, GameState, Phase, PlayerId, ReactCtx, StratagemData, StratAsk, UnitState } from '../engine/types';
 import { unitVisibleTo } from '../engine/visibility';
 
 /** What a stratagem does, in terms the engine and the bot understand. Hand-written ones live in
@@ -113,7 +113,7 @@ export interface StratRule {
 }
 
 type TimedUntil = 'phase' | 'turn' | 'nextCommand' | 'nextTurnStart' | 'battle';
-export type Special = 'deathStrike' | 'maleficSurge' | 'reserveAgain' | 'spawnAtDeath' | 'blessingOne' | 'summonNear' | 'disembarkSurge' | 'shootAt' | 'charge' | 'chargeCap6' | 'chargeWithCallidusWound' | 'embark' | 'embarkEmpty' | 'embarkHeavy' | 'disembarkShoot' | 'disembarkNear6' | 'wreckMove' | 'moveEndDzOrObjective' | 'moveEndObjective' | 'shootAtSnap' | 'raisePledge' | 'putrid' | 'attachNear' | 'mireslick' | 'regimental';
+export type Special = 'deathStrike' | 'maleficSurge' | 'reserveAgain' | 'spawnAtDeath' | 'blessingOne' | 'summonNear' | 'disembarkSurge' | 'shootAt' | 'charge' | 'chargeCap6' | 'chargeWithCallidusWound' | 'embark' | 'disembarkShoot' | 'disembarkNear6' | 'moveEndObjective' | 'shootAtSnap' | 'raisePledge' | 'putrid' | 'attachNear' | 'mireslick' | 'regimental';
 
 export interface StratOption {
   label: string; buffs?: BuffKind[]; effects?: Effect[]; do?: Action[]; enemyEffects?: Effect[];
@@ -129,6 +129,8 @@ export interface StratOption {
   several?: Several; once?: Action[]; special?: Special[];
 }
 export interface EnemyPick {
+  /** one of your own units instead, meeting these conditions ("Select one friendly World Eaters unit within 6\"") */
+  ours?: string[];
   range?: number; engaged?: boolean; visible?: boolean; kw?: string[]; notKw?: string[];
   /** a unit it can attack now: in range and sight of a ranged weapon, or engaged with it in the Fight phase */
   canHit?: boolean;
@@ -418,7 +420,7 @@ export function planStratagem(st: StratagemData): StratagemPlan {
   const tt = st.turn.toLowerCase();
   const turn: Side = /any of your phases/i.test(st.text) || tt.startsWith('your') ? 'your' : tt.startsWith('opponent') ? 'opponent' : 'either';
   const tgt = section(st.text, 'TARGET').toLowerCase();
-  const target = /from your army/.test(tgt) ? 'own' : /enemy unit/.test(tgt) ? 'enemy' : tgt ? 'own' : 'none';
+  const target = !tgt ? 'none' : /^(that|an|one|the) enemy unit/.test(tgt) && !/from your army|friendly/.test(tgt) ? 'enemy' : 'own';
   const eff = section(st.text, 'EFFECT').toLowerCase().replace(/’/g, "'");
   const effects: BuffKind[] = [];
   for (const [re, k] of [...OFFENSE, ...DEFENSE, ...OTHER]) if (re.test(eff) && !effects.includes(k)) effects.push(k);
@@ -468,7 +470,7 @@ export function stratCandidates(s: GameState, p: PlayerId, st: StratagemData, ct
   return boardUnits(s, p);
 }
 
-/** A unit it can attack now. Sight is asked first (it is remembered; the dice pools are not). */
+/** A unit it can attack now. Range and sight are asked first: cheaper than the dice pools. */
 function canHit(s: GameState, u: UnitState, e: UnitState): boolean {
   if (s.phase === 'fight') return engagedEnemies(s, u).some((x) => x.id === e.id);
   const [mode, more] = shootingModes(s, u);
@@ -480,6 +482,7 @@ function canHit(s: GameState, u: UnitState, e: UnitState): boolean {
 export function stratEnemies(s: GameState, p: PlayerId, rule: StratRule, u: UnitState | undefined, ctx: ReactCtx = {}, one = false): UnitState[] {
   const q = rule.enemy;
   if (!q) return [];
+  if (q.ours) return boardUnits(s, p).filter((x) => q.ours!.every((c) => cond(c, { s, A: x, holder: u ?? x })) && (!u || ((q.range === undefined || unitDistance(u, x) <= q.range + 1e-6) && (!q.visible || alive(u).some((m) => unitVisibleTo(s, m, x)))))).sort((a, b) => b.pts - a.pts);
   if (q.killer) return ctx.killerId ? [unitById(s, ctx.killerId)].filter(onBoard) : [];
   if (q.ctxUnit) return ctx.unitId ? [unitById(s, ctx.unitId)].filter((e) => onBoard(e) && e.owner !== p) : [];
   if (q.lastActor) { const L = lastEnemyAct(s, p); return L && onBoard(L.u) && !(q.fellBack && L.u.move !== 'fallback') && !q.notKw?.some((k) => L.u.keywords.includes(k)) ? [L.u] : []; }
@@ -589,7 +592,7 @@ export function stratagemBlock(s: GameState, p: PlayerId, st: StratagemData, uni
     if (twin) return `Not on a unit that used ${twin.name} this phase`;
     if (rule.limitPer && limitUsed(s, p, st, rule, unit, opt.ctx)) return `${LIMIT_TEXT[rule.limit!]} for each ${rule.limitPer}`;
     if (onlyMends(rule) && unit.models.every((m) => !m.dead && m.wounds >= m.profile.W)) return 'This unit has lost nothing';
-    if (!opt.joins && rule.enemy && !rule.enemy.all && !stratEnemies(s, p, rule, unit, opt.ctx, true).length) return 'No enemy unit can be selected';
+    if (!opt.joins && rule.enemy && !rule.enemy.all && !stratEnemies(s, p, rule, unit, opt.ctx, true).length) return rule.enemy.ours ? 'No friendly unit can be selected' : 'No enemy unit can be selected';
     if (!opt.joins && rule.several && rule.several.min > 1 && !stratJoin(s, p, st, rule, [unit], opt.ctx, true).length) return 'No second unit to use it with';
   }
   // no points limit here: the 50% of Core 20.01 is for Declare Battle Formations, and units placed in Strategic Reserves in the battle may exceed it (Core FAQ)
@@ -597,12 +600,12 @@ export function stratagemBlock(s: GameState, p: PlayerId, st: StratagemData, uni
 }
 
 const COND_TH: Record<string, string> = {
-  targetOfLast: 'must be the target of the enemy unit that just attacked', lostToLast: 'must have lost models to that attack', halvedByLast: 'must be Below Half-strength after that attack',
+  targetOfLast: 'must be the target of the enemy unit that just attacked', lostToLast: 'must have lost models to that attack',
   woundedByLast: 'must have lost a wound to that attack', hitByLast: 'must have been hit by that attack', engagedWithLast: 'must be engaged with that enemy unit', engagedAtStart: 'must have been engaged when the phase began',
   yetToShoot: 'has already been selected to shoot', yetToFight: 'has already been selected to fight', yetToMove: 'has already moved', yetToCharge: 'has already declared a charge',
   canFight: 'must be able to fight and not have fought yet', wasFighting: 'must have been eligible to fight this phase', diedOnObjective: 'must have fallen on an objective you controlled', setUpThisTurn: 'must have been set up this turn',
   '!engaged': 'must be unengaged', engaged: 'must be engaged', belowStarting: 'must be below Starting Strength', onObjective: 'must be within range of an objective', charged: 'must have charged this turn',
-  killedThisPhase: 'must have destroyed an enemy unit this phase', disembarkedThisTurn: 'must have disembarked this turn', entrenched: 'must be ENTRENCHED',
+  disembarkedThisTurn: 'must have disembarked this turn', entrenched: 'must be ENTRENCHED',
   inFlow: "every model must be wholly within your army's Flow of Magic (your deployment zone, plus No Man's Land or the enemy zone while you hold half its objectives)", onControlledObjective: 'must control an objective', objInFlow: "must be in range of an objective you control that is wholly within your Flow of Magic", hasEmbarkedBattleline: 'must have a BATTLELINE unit embarked', fellBackFromLast: 'the enemy unit must have Fallen Back from this unit',
 };
 const condText = (c: string) => COND_TH[c] ?? (c.startsWith('nearLast:') ? `must be within ${c.slice(9)}" of that enemy unit`
@@ -691,7 +694,7 @@ export function applyDetachmentStratagem(s: GameState, p: PlayerId, st: Stratage
   const hero = own.find((x) => alive(x).some((m) => m.keywords.includes('EPIC HERO') || (st.cp >= 2 && m.isCharacter)));
   if (hero) heroFx(s, hero, st.name, buffs.some((k) => /^enemy|fnp|damage-|save|cover/.test(k)) || (rule.effects ?? []).some((e) => !!e.defend), undefined, rule.limit === 'battle');
   const what = [...buffs.map((k) => EFFECT_LABEL[k] ?? k), ...(base.choice?.length && use.choice !== undefined ? [base.choice[use.choice].label] : []), ...(rule.effects?.length && !base.choice ? ['applied'] : [])].join(', ');
-  log(s, `${s.players[p].name} uses ${st.name} (${cp}CP)${u ? ` → ${(own.length ? own : [u]).map((x) => x.name).join(' and ')}` : ''}${enemies.length ? `, enemy: ${enemies.map((e) => e.name).join(', ')}` : ''}${what ? `: ${what}` : ''}${rule.status === 'auto' || !rule.status ? '' : ' — resolve the rest as written'}`, 'cp', p);
+  log(s, `${s.players[p].name} uses ${st.name} (${cp}CP)${u ? ` → ${(own.length ? own : [u]).map((x) => x.name).join(' and ')}` : ''}${enemies.length ? `, ${rule.enemy?.ours ? 'for' : 'enemy:'} ${enemies.map((e) => e.name).join(', ')}` : ''}${what ? `: ${what}` : ''}${rule.status === 'auto' || !rule.status ? '' : ' — resolve the rest as written'}`, 'cp', p);
   return buffs;
 }
 
@@ -763,9 +766,8 @@ function runSpecial(s: GameState, p: PlayerId, sp: Special, label: string, u: Un
       log(s, `${label}: a new ${u.name} waits in Strategic Reserves`, 'info', p);
       return;
     }
-    case 'embark': case 'embarkEmpty': case 'embarkHeavy': {
-      const ts = boardUnits(s, p).filter((t) => t.transport && !canEmbarkIn(s, u, t) && (sp !== 'embarkHeavy' || Math.max(...t.models.map((m) => m.profile.W)) >= 14)
-        && (sp !== 'embarkEmpty' || !embarkedIn(s, t).length)
+    case 'embark': {
+      const ts = boardUnits(s, p).filter((t) => t.transport && !canEmbarkIn(s, u, t)
         && alive(u).every((m) => alive(t).some((n) => baseDist(m, n) <= 6 + 1e-6)));
       const t = ts.sort((a, b) => unitDistance(u, a) - unitDistance(u, b))[0];
       if (!t) { log(s, `${label}: no transport to embark within 6"`, 'info', p); return; }
@@ -805,26 +807,8 @@ function runSpecial(s: GameState, p: PlayerId, sp: Special, label: string, u: Un
       log(s, `${label}: ${x.name} disembarks from ${u.name} within 6"`, 'info', p);
       return;
     }
-    case 'wreckMove': {
-      // Machine Wrath: the wreck moves before it blows up, to catch as many enemy units as it can
-      const m = u.models.find((x) => x.id === ctx.modelId) ?? u.models[0];
-      const M = m.profile.M ?? 0;
-      const val = (pt: Pt) => s.units.filter((v) => v.id !== u.id && onBoard(v) && alive(v).some((n) => gap(n, bodyAt(m, pt)) <= 6))
-        .reduce((a, v) => a + (v.owner === p ? -1.5 : 1) * v.pts, 0);
-      let best = { pt: { x: m.x, y: m.y }, v: val(m) };
-      for (let a = 0; a < 16; a++) for (const f of [0.5, 1]) {
-        const pt = { x: m.x + Math.cos((a / 16) * Math.PI * 2) * M * f, y: m.y + Math.sin((a / 16) * Math.PI * 2) * M * f };
-        const v = val(pt);
-        if (v > best.v) best = { pt, v };
-      }
-      if (best.pt.x !== m.x || best.pt.y !== m.y) { m.x = best.pt.x; m.y = best.pt.y; log(s, `${label}: ${u.name} lurches towards the enemy before exploding`, 'info', p); }
-      return;
-    }
     case 'moveEndObjective':
       if (u.extraMove) u.extraMove.endIn = 'objective';
-      return;
-    case 'moveEndDzOrObjective':
-      if (u.extraMove) u.extraMove.endIn = 'dzOrObjective';
       return;
   }
 }
@@ -938,7 +922,7 @@ function handleReact(s: GameState, p: PlayerId, on: ReactOn, ctx: ReactCtx): boo
   if (on === 'enemyMoved') pilinOut(s, p, ctx);
   const bot = playsItself(s, p);
   const acts = askedActs(s, p, on, ctx).filter((m) => bot || !s.players[p].mutedStrats?.includes(actId(m.def.name)));
-  if (bot) for (const m of acts) if (judgeAct(s, m)) useAct(s, m.def, m.def.spec.target ? bestTarget(s, m.def, m.targets) : undefined);
+  if (bot) for (const m of acts) if (judgeAct(s, m)) useAct(s, m.def);
   const offers = reactionOffers(s, p, on, ctx);
   if (!offers.length && (bot || !acts.length)) return false;
   const autos = s.players[p].autoStrats ?? [];
@@ -1039,12 +1023,7 @@ onAttackStart((s, at) => { if (!at.free && (at.kind === 'fight' || s.phase === '
 // the attack sequence: "just after an enemy unit has shot", "after your unit has shot / fought"
 onAttackFinished((s, at, info) => {
   const A = unitById(s, at.attackerId);
-  // Onslaught of Fire / Strike from the Shadows: models destroyed → that unit takes a Battle-shock test
   const T = unitById(s, at.targetId);
-  if (info.modelsKilled > 0 && onBoard(T) && unitFlags(s, A).shockOnKill && (T.used ??= {}).shockOnKill !== `${s.turn}:${s.phase}`) {
-    T.used.shockOnKill = `${s.turn}:${s.phase}`;
-    shockTest(s, T, 0, 'Stratagem');
-  }
   if (at.free) return;
   // "just after a unit from your army destroys an enemy unit" (Bloody Example, Sadistic Display, Eye of the Gods), or a model of one
   if (info.modelsKilled || info.halved) handleReact(s, A.owner, 'ownKilled', { unitId: A.id, victimId: T.id, halved: info.halved, killed: T.models.filter((m) => m.dead && at.aliveBefore?.includes(m.id)).map((m) => m.id) });
@@ -1095,8 +1074,7 @@ export function answerReaction(s: GameState, stratId: string | null, unitId?: st
     const st = s.players[w.player].detachments.flatMap((d) => d.stratagems).find((x) => x.id === stratId);
     if (st) applyDetachmentStratagem(s, w.player, st, unitId, { ...use, ctx: w.ctx });
   }
-  if (!s.window) afterReaction(s, w.resume);
-  else if ((s.window as GameState['window'])?.kind === 'abilityMove') (s.window as unknown as StratAsk).resume = w.resume;
+  afterReaction(s);
 }
 
 /** Use an ability the game asked about; the question comes back for whatever is left of it. */
@@ -1107,9 +1085,7 @@ export function answerWithAct(s: GameState, unitId: string, key: string, targetI
   const err = useActByKey(s, unitId, key, targetId, weapon);
   if (err) { s.window = w; return err; }
   (s.reactQueue ??= []).unshift({ player: w.player, on: w.on, ctx: w.ctx, turn: s.turn, phase: s.phase });
-  const open = s.window as GameState['window']; // the ability gave a move: made first
-  if (open?.kind === 'abilityMove') open.resume = w.resume;
-  else if (!open) afterReaction(s, w.resume);
+  afterReaction(s);
   return null;
 }
 

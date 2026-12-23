@@ -1,5 +1,6 @@
 import { addTimed, type Effect, activeRules } from '../rules-engine/effects';
-import { alive, boardUnits, centreOf, log, onBoard, pushFx, unitById, unitDistance } from '../engine/state';
+import { alive, boardUnits, centreOf, log, onBoard, playsItself, pushFx, unitById, unitDistance } from '../engine/state';
+import { askPick, onPick } from '../engine/picks';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
 
 export type OrderName =
@@ -155,7 +156,12 @@ export function issueOrder(s: GameState, officerId: string, targetId: string, or
   if (!officerAllowedOrders(officer, s).includes(order)) return `${officer.name} cannot issue ${order}`;
   if (!canOfficerTarget(officer, target, s)) return `${target.name} is not an eligible target for ${officer.name}`;
   if (order === 'On My Signal' && !target.keywords.includes('ARMOURED SKIRMISHER')) return 'On My Signal: only ARMOURED SKIRMISHER units';
+  (s.ordersUsed ??= {})[officer.id] = ((s.ordersUsed ?? {})[officer.id] ?? 0) + 1;
+  giveOrder(s, officer, target, order);
+  return null;
+}
 
+function giveOrder(s: GameState, officer: UnitState, target: UnitState, order: OrderName) {
   // Unless Creed's Lord Castellan allows 2 orders to a Regiment unit, clear existing orders
   const creedAllowance = officer.name.includes('Creed') && target.keywords.includes('REGIMENT') && currentOrders(target).length === 1;
   if (!creedAllowance) {
@@ -163,25 +169,28 @@ export function issueOrder(s: GameState, officerId: string, targetId: string, or
   }
 
   const dc = decisive(s, officer);
-  (s.ordersUsed ??= {})[officer.id] = ((s.ordersUsed ?? {})[officer.id] ?? 0) + 1;
   applyOrder(s, officer, target, order);
   if (dc) {
     boardUnits(s, officer.owner).filter((u) => u.id !== target.id && !u.battleShocked && unitDistance(u, target) <= 6 + 1e-6 && canOfficerTarget(officer, u, s, true) && !currentOrders(u).length).forEach((u) => applyOrder(s, officer, u, order));
     s.decisiveTurn = s.round;
   }
-  // the same Order to more units: Exemplary Officer (own unit → two PLATOON units within 3"), Calm Under Fire
-  // (once per turn, SQUADRON → another SQUADRON), Bombast-class Vox-array (Master Vox: up to three REGIMENT units)
-  const more = (n: number, ok: (u: UnitState) => boolean) => boardUnits(s, officer.owner)
-    .filter((u) => u.id !== target.id && !u.battleShocked && ok(u) && !currentOrders(u).length).sort((a, b) => b.pts - a.pts).slice(0, n)
-    .forEach((u) => applyOrder(s, officer, u, order));
+  const others = (ok: (u: UnitState) => boolean) => boardUnits(s, officer.owner)
+    .filter((u) => u.id !== target.id && !u.battleShocked && ok(u) && !currentOrders(u).length).sort((a, b) => b.pts - a.pts);
   // Over the Top: Move! Move! Move! to every INFANTRY REGIMENT unit, at any range
-  if (order === 'Move! Move! Move!' && (officer.timed ?? []).some((t) => t.mark === 'Over the Top')) more(99, (u) => u.keywords.includes('INFANTRY') && u.keywords.includes('REGIMENT'));
-  if (hasEnh(officer, 'Exemplary Officer') && target.id === officer.id) more(2, (u) => u.keywords.includes('PLATOON') && unitDistance(officer, u) <= 3 + 1e-6);
-  if (hasEnh(officer, 'Calm Under Fire') && target.keywords.includes('SQUADRON') && s.calmUnderFireTurn !== s.turn) { s.calmUnderFireTurn = s.turn; more(1, (u) => u.keywords.includes('SQUADRON')); }
+  if (order === 'Move! Move! Move!' && (officer.timed ?? []).some((t) => t.mark === 'Over the Top')) others((u) => u.keywords.includes('INFANTRY') && u.keywords.includes('REGIMENT')).forEach((u) => applyOrder(s, officer, u, order));
+  // the same Order to up to n more units
+  const more = (rule: string, n: number, ok: (u: UnitState) => boolean) => askPick(s, {
+    rule, key: 'sameOrder', player: officer.owner, text: `They get ${order} too: ${ORDER_TEXT[order]}`, of: 'unit', ids: others(ok).map((u) => u.id), n, optional: true, by: officer.id, data: order,
+  });
+  if (hasEnh(officer, 'Exemplary Officer') && target.id === officer.id) more('Exemplary Officer', 2, (u) => u.keywords.includes('PLATOON') && unitDistance(officer, u) <= 3 + 1e-6);
+  if (hasEnh(officer, 'Calm Under Fire') && target.keywords.includes('SQUADRON') && s.calmUnderFireTurn !== s.turn) more('Calm Under Fire', 1, (u) => u.keywords.includes('SQUADRON'));
   if (hasEnh(officer, 'Bombast-class Vox-array') && officer.abilities.some((a) => a.name.toLowerCase() === 'master vox') && target.keywords.includes('REGIMENT'))
-    more(2, (u) => u.keywords.includes('REGIMENT') && canOfficerTarget(officer, u, s));
-  return null;
+    more('Bombast-class Vox-array', 2, (u) => u.keywords.includes('REGIMENT') && canOfficerTarget(officer, u, s));
 }
+onPick('sameOrder', (s, ids, { rule, by, data }) => {
+  if (rule === 'Calm Under Fire') s.calmUnderFireTurn = s.turn;
+  for (const id of ids) applyOrder(s, unitById(s, by!), unitById(s, id), data as OrderName);
+});
 
 function applyOrder(s: GameState, officer: UnitState, target: UnitState, order: OrderName) {
   for (const e of ORDER_EFFECTS[order]) {
@@ -193,11 +202,8 @@ function applyOrder(s: GameState, officer: UnitState, target: UnitState, order: 
   log(s, `[Order] Voice of Command (Army Rule): ${officer.name} issued order: ${order} to ${target.name}`, 'info', officer.owner);
 }
 
-/** Coordinated Action: Orders on this unit and on one friendly `kw` unit within 6" (visible) affect both, this phase. */
-export function copyOrders(s: GameState, u: UnitState, kw: string) {
-  const o = boardUnits(s, u.owner).filter((x) => x.id !== u.id && x.keywords.includes(kw) && unitDistance(u, x) <= 6 + 1e-6)
-    .sort((a, b) => Number(!!currentOrders(a).length) - Number(!!currentOrders(b).length) || b.pts - a.pts)[0];
-  if (!o) return;
+/** Coordinated Action: Orders on either of these two units affect both, this phase. */
+export function copyOrders(s: GameState, u: UnitState, o: UnitState) {
   const share = (from: UnitState, to: UnitState) => {
     for (const t of (from.timed ?? []).filter((x) => x.label.startsWith('Order: ')))
       if (!currentOrders(to).includes(t.label.slice(7))) addTimed(s, to, { ...t, until: 'phase' });
@@ -206,20 +212,18 @@ export function copyOrders(s: GameState, u: UnitState, kw: string) {
   log(s, `Coordinated Action: ${u.name} and ${o.name} share their Orders this phase`, 'info', u.owner);
 }
 
-/** A unit that becomes Battle-shocked loses its Orders (not with Grim Determination). */
-/** Auto-issues orders for a player (called for AI bot during Command phase). */
+/** The bot's Orders. */
 export function autoIssueOrders(s: GameState, p: PlayerId) {
   for (const officer of officersOf(s, p)) autoIssueFor(s, officer);
 }
 
-/** An Order issued outside the usual count (Inspired Command, Snap To It, Servo-scribes): the bot's pick, for either player. */
-export function extraOrder(s: GameState, officer: UnitState, n = 1) {
+/** One Order outside the usual count (Inspired Command, Snap To It, Servo-scribes, Reactive Command): the unit, then the Order. */
+export function extraOrder(s: GameState, officer: UnitState, rule: string) {
   if (!isOfficer(officer) || !orderOrigin(s, officer)) return;
-  const used = (s.ordersUsed ??= {});
-  const before = ordersRemaining(s, officer);
-  used[officer.id] = Math.min(used[officer.id] ?? 0, officerOrderCapacity(officer, s)) - n;
-  autoIssueFor(s, officer, before);
+  const [free, ordered] = [false, true].map((has) => boardUnits(s, officer.owner).filter((t) => canOfficerTarget(officer, t, s) && !!currentOrders(t).length === has).sort((a, b) => worth(s, b) - worth(s, a)));
+  askPick(s, { rule, key: 'orderTarget', player: officer.owner, text: `${officer.name} issues one more Order: to which unit?`, of: 'unit', ids: (playsItself(s, officer.owner) ? free : [...free, ...ordered]).map((t) => t.id), by: officer.id });
 }
+onPick('orderTarget', (s, [id], { rule, by }) => orderTo(s, unitById(s, by!), unitById(s, id), rule));
 
 /** The Order the bot gives this unit. */
 function pickOrder(officer: UnitState, target: UnitState, s: GameState): OrderName {
@@ -275,39 +279,34 @@ function pickOrder(officer: UnitState, target: UnitState, s: GameState): OrderNa
   return allowed[0] ?? 'Take Aim!';
 }
 
-/** Mechanised Spearhead: one Order to this unit outside the count. */
-export function orderTo(s: GameState, officer: UnitState, target: UnitState) {
-  target.timed = (target.timed ?? []).filter((t) => !t.label.startsWith('Order: '));
-  applyOrder(s, officer, target, pickOrder(officer, target, s));
+/** One Order to this unit, outside the count. */
+export function orderTo(s: GameState, officer: UnitState, target: UnitState, rule: string) {
+  const best = pickOrder(officer, target, s);
+  const ids = officerAllowedOrders(officer, s).filter((o) => o !== 'On My Signal' || target.keywords.includes('ARMOURED SKIRMISHER')).sort((a, b) => Number(b === best) - Number(a === best));
+  askPick(s, { rule, key: 'order', player: officer.owner, text: `The Order for ${target.name}`, of: 'option', ids, names: Object.fromEntries(ids.map((o) => [o, `${o} ${ORDER_TEXT[o]}`])), by: officer.id, data: target.id });
+}
+onPick('order', (s, [order], { by, data }) => { if (onBoard(unitById(s, data!))) giveOrder(s, unitById(s, by!), unitById(s, data!), order as OrderName); });
+
+/** What an Order on this unit is worth: battleline and infantry on an objective, tanks and heavy guns, the expensive ones. */
+function worth(s: GameState, u: UnitState) {
+  const c = centreOf(u), near = (s.objectives ?? []).some((o) => Math.hypot(o.x - c.x, o.y - c.y) <= 4);
+  return (u.pts ?? 50) + (near && (u.keywords.includes('BATTLELINE') || u.keywords.includes('REGIMENT')) ? 120 : 0)
+    + (u.keywords.includes('SQUADRON') || u.keywords.includes('VEHICLE') ? 80 : 0) + (u.keywords.includes('ARTILLERY') ? 70 : 0);
 }
 
-function autoIssueFor(s: GameState, officer: UnitState, keep = 0) {
+function autoIssueFor(s: GameState, officer: UnitState) {
   const p = officer.owner;
   let guard = 0;
   const failedTargetIds = new Set<string>();
 
-  while (ordersRemaining(s, officer) > keep && ++guard < 25) {
+  while (ordersRemaining(s, officer) > 0 && ++guard < 25) {
     const targets = boardUnits(s, p).filter((t) => !failedTargetIds.has(t.id) && canOfficerTarget(officer, t, s));
     // prioritize targets that don't have an order yet
     const unissued = targets.filter((t) => currentOrders(t).length === 0);
     const pool = unissued.length ? unissued : targets.filter((t) => officer.name.includes('Creed') && currentOrders(t).length === 1);
     if (!pool.length) break;
 
-    // Smart tournament scoring priority:
-    // 1. Objectives: Battleline/Infantry within 4" of an objective (needs Duty and Honour for primary VP)
-    // 2. High-firepower assets (Tanks, Artillery, Heavy Weapons) that benefit massively from Take Aim
-    // 3. Advancing infantry rushing to objectives
-    const scoreTarget = (u: UnitState) => {
-      let score = u.pts ?? 50;
-      const uc = centreOf(u);
-      const nearObj = (s.objectives ?? []).some((o) => Math.hypot(o.x - uc.x, o.y - uc.y) <= 4.0);
-      if (nearObj && (u.keywords.includes('BATTLELINE') || u.keywords.includes('REGIMENT'))) score += 120;
-      if (u.keywords.includes('SQUADRON') || u.keywords.includes('VEHICLE')) score += 80;
-      if (u.keywords.includes('ARTILLERY')) score += 70;
-      return score;
-    };
-
-    const bestTarget = pool.sort((a, b) => scoreTarget(b) - scoreTarget(a))[0];
+    const bestTarget = pool.sort((a, b) => worth(s, b) - worth(s, a))[0];
     const allowed = officerAllowedOrders(officer, s);
     const preferred = pickOrder(officer, bestTarget, s);
 

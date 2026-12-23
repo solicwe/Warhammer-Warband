@@ -5,7 +5,7 @@ import { attachOptions, buildUnits, enhancementOptions, transportFit, validateLi
 import { parseTransport } from './army';
 import { botAct } from '../ai/bot';
 import { modelDefence, targetHasStealth } from '../rules-engine/effects';
-import { createGame } from './game';
+import { answerPick, createGame } from './game';
 import {
   isOfficer,
   officerOrderCapacity,
@@ -330,8 +330,12 @@ describe('Astra Militarum Order count', () => {
     expect(issueOrder(s, 'o', 'a', 'Take Aim!')).toBeNull();
     expect(ordersRemaining(s, off)).toBe(0);
     expect(issueOrder(s, 'o', 'b', 'Take Aim!')).not.toBeNull();
-    extraOrder(s, off);
-    expect(currentOrders(b).length).toBe(1);
+    extraOrder(s, off, 'Inspired Command'); // which unit, then which Order
+    expect(s.window).toMatchObject({ kind: 'pick', of: 'unit', ids: ['b', 'a'] });
+    answerPick(s, ['b']);
+    expect(s.window).toMatchObject({ kind: 'pick', of: 'option' });
+    answerPick(s, ['Take Cover!']);
+    expect(currentOrders(b)).toEqual(['Take Cover!']);
     expect(ordersRemaining(s, off)).toBe(0);
   });
 });

@@ -20,31 +20,31 @@ That a rule runs does not prove its numbers match the card: see "Accuracy" below
 | Faction | Unit abilities: data / code / text only | Stratagems: auto / partial / manual |
 |---|---|---|
 | Adepta Sororitas (AS) | 71 / 20 / 3 | 36 / 0 / 0 |
-| Adeptus Custodes (AC) | 66 / 4 / 0 | 41 / 0 / 0 |
+| Adeptus Custodes (AC) | 64 / 4 / 0 | 41 / 0 / 0 |
 | Adeptus Mechanicus (AdM) | 90 / 3 / 5 | 51 / 0 / 0 |
-| Adeptus Titanicus (TL) | 5 / 2 / 0 | 0 / 0 / 0 |
-| Aeldari (AE) | 156 / 20 / 6 | 78 / 0 / 0 |
-| Astra Militarum (AM) | 117 / 33 / 9 | 57 / 0 / 0 |
-| Chaos Daemons (CD) | 121 / 14 / 7 | 46 / 0 / 0 |
-| Chaos Knights (QT) | 71 / 3 / 1 | 39 / 0 / 0 |
-| Chaos Space Marines (CSM) | 160 / 11 / 3 | 93 / 0 / 0 |
+| Adeptus Titanicus (TL) | 5 / 1 / 0 | 0 / 0 / 0 |
+| Aeldari (AE) | 155 / 18 / 6 | 78 / 0 / 0 |
+| Astra Militarum (AM) | 118 / 31 / 9 | 57 / 0 / 0 |
+| Chaos Daemons (CD) | 119 / 15 / 7 | 46 / 0 / 0 |
+| Chaos Knights (QT) | 70 / 3 / 1 | 39 / 0 / 0 |
+| Chaos Space Marines (CSM) | 157 / 11 / 3 | 93 / 0 / 0 |
 | Death Guard (DG) | 85 / 10 / 3 | 45 / 0 / 0 |
-| Drukhari (DRU) | 112 / 23 / 4 | 45 / 0 / 0 |
+| Drukhari (DRU) | 108 / 23 / 4 | 45 / 0 / 0 |
 | Emperor’s Children (EC) | 75 / 4 / 0 | 51 / 0 / 0 |
-| Genestealer Cults (GC) | 194 / 82 / 16 | 45 / 0 / 0 |
-| Grey Knights (GK) | 62 / 20 / 0 | 45 / 0 / 0 |
-| Imperial Agents (AoI) | 83 / 6 / 4 | 30 / 0 / 0 |
+| Genestealer Cults (GC) | 148 / 63 / 10 | 45 / 0 / 0 |
+| Grey Knights (GK) | 62 / 10 / 0 | 45 / 0 / 0 |
+| Imperial Agents (AoI) | 80 / 6 / 4 | 30 / 0 / 0 |
 | Imperial Knights (QI) | 72 / 3 / 1 | 39 / 0 / 0 |
-| Leagues of Votann (LoV) | 73 / 10 / 0 | 51 / 0 / 0 |
-| Necrons (NEC) | 123 / 14 / 8 | 63 / 0 / 0 |
+| Leagues of Votann (LoV) | 71 / 10 / 0 | 51 / 0 / 0 |
+| Necrons (NEC) | 121 / 14 / 8 | 63 / 0 / 0 |
 | Orks (ORK) | 127 / 13 / 0 | 40 / 0 / 0 |
-| Space Marines (SM) | 398 / 35 / 11 | 141 / 0 / 0 |
-| T’au Empire (TAU) | 85 / 18 / 9 | 31 / 0 / 0 |
-| Thousand Sons (TS) | 73 / 22 / 1 | 45 / 0 / 0 |
-| Tyranids (TYR) | 94 / 20 / 2 | 51 / 0 / 0 |
+| Space Marines (SM) | 348 / 25 / 0 | 141 / 0 / 0 |
+| T’au Empire (TAU) | 79 / 15 / 9 | 31 / 0 / 0 |
+| Thousand Sons (TS) | 71 / 22 / 0 | 45 / 0 / 0 |
+| Tyranids (TYR) | 90 / 19 / 1 | 51 / 0 / 0 |
 | Unbound Adversaries (UA) | 0 / 0 / 0 | 0 / 0 / 0 |
 | World Eaters (WE) | 69 / 14 / 0 | 39 / 0 / 0 |
-| **All** | 2582 / 404 / 93 | 1202 / 0 / 0 |
+| **All** | 2455 / 357 / 74 | 1202 / 0 / 0 |
 <!-- status:end -->
 
 ## Known bugs (engine work needed)

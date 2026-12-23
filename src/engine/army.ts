@@ -1,5 +1,4 @@
 // Turns an army list (datasheet names + sizes + attachments) into UnitState objects.
-import detData from '../../data/detachment-rules.json';
 import wargearMeta from '../../data/wargear-meta.json';
 import { allyErrors, DETACHMENT_ALLIES, detachmentAllyOf, subPointsList } from './allies';
 import { groupOf, groupRoot, reserveOf } from './armyGroups';
@@ -1177,14 +1176,9 @@ export const SPLITS: Record<string, { how: 'half' | 'byModel'; byName?: string; 
   'Taktikal Know-wotz': { how: 'half', drop: [['Found ’Em!'], ['Bomb Squig (Once per battle, per unit)']], label: 'Split into two units of 5 (one keeps Bomb Squig, the other Found ’Em!)' },
   'Let Loose the Wolves': { how: 'byModel', byName: 'Hunting Wol', must: true, label: 'Headtakers and Hunting Wolves always become separate units' },
 };
-/** Detachments that let units split (Veterans of the Fang: Grey Hunters). */
-const DET_SPLITS = Object.entries((detData as unknown as { rules: Record<string, { splits?: { datasheets: string[]; how: 'half'; label: string } }> }).rules)
-  .filter(([, r]) => r.splits).map(([name, r]) => ({ name, ...r.splits! }));
-export const splitRuleOf = (sheet: DatasheetData | undefined, detachments: string[] = []) => {
+export const splitRuleOf = (sheet: DatasheetData | undefined) => {
   const a = sheet?.abilities.find((x) => SPLITS[x.name]);
-  if (a) return { name: a.name, ...SPLITS[a.name] };
-  const d = DET_SPLITS.find((x) => detachments.includes(x.name) && !!sheet && x.datasheets.includes(sheet.name));
-  return d ? { name: d.name, how: d.how, label: d.label } as { name: string; how: 'half' | 'byModel'; byName?: string; must?: boolean; drop?: [string[], string[]]; label: string } : undefined;
+  return a && { name: a.name, ...SPLITS[a.name] };
 };
 
 /** Split one built unit into two (the leader, Warlord and enhancement stay with the first). */
@@ -1348,7 +1342,7 @@ export function buildUnits(list: ArmyList, faction: FactionData, owner: PlayerId
       const base = u0.models[0];
       u0.templates = sheet.models.map((pr, i) => ({ ...structuredClone(base), id: `${id}-t${i}`, name: pr.name, profile: pr, wounds: pr.W, dead: true }));
     }
-    const sp = splitRuleOf(sheet, list.detachments);
+    const sp = splitRuleOf(sheet);
     if (sp && (e.split || sp.must)) {
       const second = splitUnit(units[units.length - 1], sheet, sp, e.pts + (e.wargearPts ?? 0));
       if (second) units.push(second);

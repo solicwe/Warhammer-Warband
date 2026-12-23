@@ -420,7 +420,7 @@
  "Seething Hatred": {
   "freeDie": {
    "kind": "reroll",
-   "stage": "any",
+   "stage": "hitOrWound",
    "limit": "phase"
   }
  },
@@ -947,7 +947,7 @@
  "Throne Tyrannicus": {
   "code": true,
   "status": "auto",
-  "note": "Your Command phase: the closest other CHARACTER Knight within 9\" is affected by the bearer’s War Dog auras (knights.ts)"
+  "note": "Your Command phase: you pick another CHARACTER Knight within 9\"; the bearer’s War Dog auras affect it too (knights.ts)"
  },
  "Pterrorshade Rookery": {
   "act": {
@@ -956,8 +956,7 @@
    "limit": "phase",
    "target": {
     "side": "enemy",
-    "range": 24,
-    "closest": true
+    "range": 24
    },
    "do": [
     {

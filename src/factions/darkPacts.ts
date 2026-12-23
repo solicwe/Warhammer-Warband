@@ -37,7 +37,7 @@ export function makeDarkPact(s: GameState, u: UnitState, pick: PactPick): { pass
   }
   // a person may Command Re-roll a die first (the window carries on in finishDarkPact); bots and automatic rules re-roll by themselves
   const label = `${u.name}: Dark Pact Leadership test (needs ${ld}+)`;
-  if (openCrTest(s, { player: u.owner, test: 'pact', unitId: u.id, label, dice: r, bad: { op: 'lt', n: ld, adj: 0 }, pick }) === 'opened') return { passed: false, total: 0 };
+  if (openCrTest(s, { player: u.owner, test: 'pact', unitId: u.id, label, dice: r, bad: { op: 'lt', n: ld, adj: 0 }, pick })) return { passed: false, total: 0 };
   r = crTest(s, u.owner, label, r, (v) => v < ld);
   return finishDarkPact(s, u, pick, r);
 }

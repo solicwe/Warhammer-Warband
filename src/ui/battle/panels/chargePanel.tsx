@@ -1,6 +1,6 @@
 import { autoCharges, autoDeclareCharge, onAuto } from '../../../ai/autoPlay';
 import { p2d6 } from '../../../ai/botEval';
-import { autoApproach, canDetReroll, canFly, chargeBlockers, chargeEligibility, chargeNeed, crushingImpact, detReroll, heroicCandidates, rerollCharge, settleMove, validateMove } from '../../../engine/game';
+import { autoApproach, canDetReroll, canFly, chargeBlockers, chargeEligibility, chargeNeed, crushingImpact, detReroll, questionUsed, rerollCharge, settleMove, validateMove } from '../../../engine/game';
 import { alive, boardUnits, canUseStratagem, engagedEnemies, hasKw, isEngaged, unitById, unitDistance } from '../../../engine/state';
 import type { UnitState } from '../../../engine/types';
 import type { Dock } from '../dock';
@@ -15,11 +15,8 @@ function chargeMove(g: Battle, u: UnitState): Dock {
   if (mode?.k !== 'charge') return {};
   const roll = u.chargeRoll ?? 0;
   const six = mode.heroic === 'fray' ? 6 : undefined;
-  const finish = () => {
-    if (!mode.heroic) return;
-    // Countercharge (Champions of Fenris) lets another CHARACTER intervene in the same phase
-    act((g) => { g.window = heroicCandidates(g, u.owner).length ? { kind: 'heroicIntervention', player: u.owner } : null; });
-  };
+  // (Countercharge of Champions of Fenris lets another CHARACTER intervene in the same phase)
+  const finish = () => { if (mode.heroic) act((g) => questionUsed(g)); };
   const fail = () => { setMode(null); finish(); flash(`${u.name}: charge failed`); };
   // who stands so close behind a target that no model can touch it without being near them too
   const blockers = (id: string) => chargeBlockers(s, u, U(id), mode.targets, roll);

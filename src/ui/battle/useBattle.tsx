@@ -802,13 +802,18 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       case 'heroicIntervention': return heroicCandidates(s, w.player);
       case 'smokescreen': return smokescreenCandidates(s, w.player);
       case 'counteroffensive': return counteroffensiveCandidates(s, w.player);
-      case 'pickUnit': return w.units.map(U);
       default: return [];
     }
   }, [s]);
   // what is picked in the prompt on screen (a unit, a stratagem, an option) before its main button is pressed
   const [pick, setPick] = useState<string | null>(null);
   useEffect(() => { setPick(null); }, [s.window?.kind, s.window?.player, s.turn]);
+  // a rule that says "select one …": the best is picked until the player taps another
+  const asks = s.window?.kind === 'pick' && !bots.includes(s.window.player) ? s.window : null;
+  const [picks, setPicks] = useState({ q: '', ids: [] as string[] });
+  const asked = asks ? `${s.turn}${s.phase}${JSON.stringify(asks)}` : '';
+  const chosen = asks ? (picks.q === asked ? picks.ids : asks.ids.slice(0, asks.n ?? 1)) : [];
+  const choose = (id: string) => setPicks({ q: asked, ids: (asks?.n ?? 1) === 1 ? [id] : chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id].slice(-asks!.n!) });
   const actTargets = actPick ? (acts.find((m) => `${m.def.holder.id}|${m.def.key}` === actPick)?.targets.map((t) => t.id) ?? []) : [];
   const stratOwner = stratPlayer ?? human ?? actor;
   const stratRows = useMemo(() => (replay || spectate ? [] : stratagemsNow(s, stratOwner)), [s, stratOwner, replay, spectate]);
@@ -829,7 +834,8 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     const foes = r.rule.enemy && !r.rule.enemy.all ? r.units.flatMap((u) => stratEnemies(s, stratOwner, r.rule, u)) : [];
     return [...new Set([...r.units, ...foes].map((u) => u.id))];
   }, [s, bots, showStrats, stratOpen, stratRows, stratOwner]);
-  const targets = !mode && askUnits.length ? askUnits.map((u) => u.id)
+  const targets = asks?.of === 'unit' ? asks.ids
+    : !mode && askUnits.length ? askUnits.map((u) => u.id)
     : actPick ? actTargets
     : ritMap ? ritMap.targets
     : stratUnits.length ? stratUnits
@@ -841,7 +847,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const destinyRuinTargets = s.phase === 'shooting'
     ? s.units.filter((u) => u.owner !== s.active && u.timed?.some((t) => t.mark === "Destiny's Ruin" && t.by === s.active && t.turn === s.turn)).map((u) => u.id)
     : [];
-  const picked = !mode && pick && askUnits.length ? [pick] : ritMap ? ritMap.picked : mode?.k === 'shoot' || mode?.k === 'fight' || mode?.k === 'explosives' ? (mode.target ? [mode.target] : []) : mode?.k === 'charge' ? mode.targets : stratMarks;
+  const picked = asks?.of === 'unit' ? chosen : !mode && pick && askUnits.length ? [pick] : ritMap ? ritMap.picked : mode?.k === 'shoot' || mode?.k === 'fight' || mode?.k === 'explosives' ? (mode.target ? [mode.target] : []) : mode?.k === 'charge' ? mode.targets : stratMarks;
 
   // an arrow from the unit that shoots, charges, fights, casts or uses a stratagem to each enemy it picked
   const aims = ((): [string, string][] => {
@@ -877,6 +883,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
         return;
       }
     }
+    if (asks?.of === 'unit' && asks.ids.includes(unitId)) { choose(unitId); return; }
     if (!mode && askUnits.some((u) => u.id === unitId)) { setPick(unitId); return; }
     if (stratUnits.includes(unitId)) {
       setMapPick({ id: unitId, n: (mapPick?.n ?? 0) + 1 });
@@ -957,6 +964,11 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   };
   const onTapBoard = (p: Pt) => {
     if (tape.on) { measureTap(p); return; }
+    if (asks?.of === 'objective') {
+      const near = s.objectives.filter((o) => asks.ids.includes(o.id)).sort((a, b) => dist(a, p) - dist(b, p))[0];
+      if (dist(near, p) < 6) choose(near.id);
+      return;
+    }
     if (mode?.k === 'deathstrike-target') {
       act((g) => {
         const gu = unitById(g, mode.unitId);
@@ -1827,6 +1839,9 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     askUnits,
     pick,
     setPick,
+    asks,
+    chosen,
+    choose,
     pickToDeploy,
     toggleIdle,
     targets,

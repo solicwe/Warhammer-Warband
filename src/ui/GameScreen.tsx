@@ -28,7 +28,7 @@ export function GameScreen(props: GameScreenProps) {
     s, act, bots, spectate, actingBot, speed, rush, showMenu, setShowCards, setCardSide, fxLevel, shake, reporting, setReporting, summary, setSummary, rolling, setRolling,
     setFinalSeen, sel, setSel, mode, setMode, draft, setDraft, check, setCheck, toast, sheet, setSheet, sheetModel, focusUnit, setFocusUnit, spot, spotLook, flash, triggerShake, U,
     canAct, actor, modeUnit, targets, destinyRuinTargets, picked, onTapUnit, onTapBoard, maxFor, walkDraft, onDragEnd, me, goals, buffTags, riled, badges, losLines, aims, noLos,
-    tape, setTape, tapeInfo, rings, zoneGuide, draftUnit, sideLabel, turnText, final, sideCards, p0Theme, p1Theme, replayFrames, onExit, onWatchReplay, replay,
+    tape, setTape, tapeInfo, rings, asks, chosen, zoneGuide, draftUnit, sideLabel, turnText, final, sideCards, p0Theme, p1Theme, replayFrames, onExit, onWatchReplay, replay,
   } = g;
   return (
     <div
@@ -82,6 +82,7 @@ export function GameScreen(props: GameScreenProps) {
             marked={destinyRuinTargets}
             picked={picked}
             rings={rings}
+            asks={asks?.of === 'objective' ? { ids: asks.ids, on: chosen } : undefined}
             badges={badges}
             buffTags={buffTags}
             riled={riled}

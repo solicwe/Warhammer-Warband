@@ -104,7 +104,7 @@
     "ENDLESS SWARM": {
       "do": [
         {
-          "reviveRoll": "D3+3"
+          "revive": "D3+3"
         }
       ]
     },
@@ -315,10 +315,38 @@
       ]
     },
     "RECLAIM BIOMASS": {
+      "enemy": {
+        "ours": [
+          "kw:TYRANIDS",
+          "hurt"
+        ],
+        "range": 6
+      },
       "do": [
         {
-          "on": "self",
-          "regenNear": 6
+          "on": "target",
+          "if": [
+            "any:!targetKw:INFANTRY||!targetLostModels"
+          ],
+          "heal": "D3+1"
+        },
+        {
+          "on": "target",
+          "if": [
+            "targetKw:INFANTRY",
+            "targetKw:ENDLESS MULTITUDE",
+            "targetLostModels"
+          ],
+          "revive": 3
+        },
+        {
+          "on": "target",
+          "if": [
+            "targetKw:INFANTRY",
+            "!targetKw:ENDLESS MULTITUDE",
+            "targetLostModels"
+          ],
+          "revive": 1
         }
       ],
       "botReact": "always",
@@ -571,7 +599,7 @@
           "do": [
             {
               "on": "self",
-              "reviveRoll": "D3+1",
+              "revive": "D3+1",
               "reviveW1": true
             }
           ]

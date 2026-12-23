@@ -1600,14 +1600,14 @@
      "if": [
       "!onControlledObjective"
      ],
-     "reviveRoll": "D3"
+     "revive": "D3"
     },
     {
      "on": "self",
      "if": [
       "onControlledObjective"
      ],
-     "reviveRoll": "3"
+     "revive": "3"
     }
    ]
   }
@@ -1627,14 +1627,14 @@
      "if": [
       "!onControlledObjective"
      ],
-     "reviveRoll": "3"
+     "revive": "3"
     },
     {
      "on": "self",
      "if": [
       "onControlledObjective"
      ],
-     "reviveRoll": "D3+3"
+     "revive": "D3+3"
     }
    ]
   }
@@ -1809,9 +1809,9 @@
  },
  "Servo-scribes@Krieg Command Squad": {
   "act": {
-   "when": "commandStart",
-   "auto": true,
+   "when": "command",
    "limit": "battle",
+   "label": "One more Order",
    "do": [
     {
      "on": "self",
@@ -1975,8 +1975,7 @@
    "limit": "phase",
    "target": {
     "side": "enemy",
-    "hit": true,
-    "closest": true
+    "hit": true
    },
    "do": [
     {
@@ -2045,8 +2044,7 @@
    "limit": "phase",
    "target": {
     "side": "enemy",
-    "hit": true,
-    "closest": true
+    "hit": true
    },
    "do": [
     {
@@ -2091,8 +2089,7 @@
    "target": {
     "side": "enemy",
     "hit": true,
-    "hitWeapon": "tremor cannon",
-    "closest": true
+    "hitWeapon": "tremor cannon"
    },
    "do": [
     {
@@ -2120,7 +2117,6 @@
    "target": {
     "side": "enemy",
     "hit": true,
-    "closest": true,
     "hitWeapon": "earthshaker cannon",
     "units": [
      "INFANTRY"
@@ -2255,8 +2251,7 @@
    "limit": "phase",
    "target": {
     "side": "enemy",
-    "hit": true,
-    "closest": true
+    "hit": true
    },
    "do": [
     {
@@ -2587,8 +2582,7 @@
    "target": {
     "side": "enemy",
     "hit": true,
-    "hitWeapon": "exterminator autocannon",
-    "closest": true
+    "hitWeapon": "exterminator autocannon"
    },
    "do": [
     {
@@ -2652,7 +2646,6 @@
    "target": {
     "side": "enemy",
     "hit": true,
-    "closest": true,
     "hitWeapon": "storm eagle rockets",
     "units": [
      "!MONSTER",
@@ -2695,8 +2688,7 @@
    "target": {
     "side": "enemy",
     "range": 18,
-    "visible": true,
-    "closest": true
+    "visible": true
    },
    "do": [
     {
@@ -2744,8 +2736,7 @@
    "target": {
     "side": "enemy",
     "hit": true,
-    "hitWeapon": "siege cannon",
-    "closest": true
+    "hitWeapon": "siege cannon"
    },
    "roll": "D6",
    "table": [
@@ -2770,7 +2761,6 @@
    "target": {
     "side": "enemy",
     "hit": true,
-    "closest": true,
     "hitWeapon": "stormshard mortar",
     "units": [
      "!MONSTER",

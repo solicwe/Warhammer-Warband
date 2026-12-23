@@ -234,8 +234,7 @@
           "on": "self",
           "infoslave": true
         }
-      ],
-      "note": "The objective marker within 24\" we do not control, closest to our units, is also an Acquisition objective until the next Command phase"
+      ]
     },
     "INCENSE EXHAUSTS": {
       "effects": [

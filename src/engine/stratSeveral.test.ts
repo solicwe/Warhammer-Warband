@@ -1,11 +1,11 @@
 // Stratagems played on more than one unit, with a payment, or that say which enemy unit may be attacked; and snap shooting that hits on more than a 6.
 import { describe, expect, it } from 'vitest';
-import { applyDetachmentStratagem, stratagemBlock, stratChoices, stratFoes, stratJoin, stratRuleFor, withChoice } from '../rules-engine/stratagems';
+import { applyDetachmentStratagem, stratagemBlock, stratChoices, stratEnemies, stratFoes, stratJoin, stratRuleFor, withChoice } from '../rules-engine/stratagems';
 import { addTimed, effectsFor, unitFlags } from '../rules-engine/effects';
 import { buildFightPools, buildShootPools, expectedDamage, resolveAll, startAttack } from './attack';
 import { targetBlock } from './events';
 import { overwatchCandidates, questionUsed, smokescreenCandidates, validateMove } from './game';
-import { alive, spendStratagem, unitById } from './state';
+import { alive, spendStratagem, unitById, unitDistance } from './state';
 import { card, game, ORKS, put, type Side } from './testGame';
 import type { GameState, UnitState } from './types';
 
@@ -194,4 +194,56 @@ it('Taken Alive: the Contract unit dies to these attacks, every enemy unit is te
   expect(foe.status).toBe('destroyed');
   expect(s.log.filter((l) => /Taken Alive/.test(l.text))).toHaveLength(3);
   expect(s.players[0].painTokens).toBeLessThanOrEqual(1 + 3); // 1 for the kill
+});
+
+describe('"Select one friendly unit": the player picks which one', () => {
+  /** One unit with two friends next to it, all of them 1.2" apart. */
+  const three = (side: Side) => {
+    const s = game(side), [a, b, c] = [put(s, 'p0-x0', { x: 14, y: 20 }), put(s, 'p0-x1', { x: 14, y: 26 }), put(s, 'p0-x2', { x: 24, y: 20 })];
+    put(s, 'p1-x0', { x: 40, y: 56 });
+    const up = unitDistance(a, b) - 1.2, left = unitDistance(a, c) - 1.2;
+    for (const m of b.models) m.y -= up;
+    for (const m of c.models) m.x -= left;
+    return { s, a, b, c };
+  };
+  const picks = (s: GameState, name: string, u: UnitState) => stratEnemies(s, 0, stratRuleFor(s, 0, card(s, 0, name)), u).map((x) => x.id).sort();
+
+  it('Neural Lash is played on the TITANIC Knight, for a Battle-shocked ARMIGER', () => {
+    const { s, a, b, c } = three({ id: 'QI', det: 'Throne-Bonded Outriders', units: [['Knight Paladin', 1], ['Armiger Warglaive', 1], ['Armiger Warglaive', 1]] });
+    const st = card(s, 0, 'NEURAL LASH');
+    expect(stratagemBlock(s, 0, st, a)).toBe('No friendly unit can be selected');
+    b.battleShocked = c.battleShocked = true;
+    expect(stratagemBlock(s, 0, st, a)).toBeNull();
+    expect(stratagemBlock(s, 0, st, b)).not.toBeNull();
+    applyDetachmentStratagem(s, 0, st, a.id, { enemyId: c.id });
+    expect([b.battleShocked, c.battleShocked]).toEqual([true, false]);
+  });
+
+  it('Daemontide brings models back to the picked unit only: up to D6 of them', () => {
+    const { s, a, b, c } = three({ id: 'WE', det: 'Khorne Daemonkin', units: [['Khorne Berzerkers', 10], ['Bloodletters', 10], ['Bloodletters', 10]] });
+    expect(picks(s, 'DAEMONTIDE', a)).toEqual([]);
+    for (const u of [b, c]) for (const m of u.models.slice(0, 8)) { m.dead = true; m.wounds = 0; }
+    expect(picks(s, 'DAEMONTIDE', a)).toEqual(['p0-x1', 'p0-x2']);
+    applyDetachmentStratagem(s, 0, card(s, 0, 'DAEMONTIDE'), a.id, { enemyId: c.id });
+    expect(alive(b)).toHaveLength(2);
+    expect(alive(c).length).toBeGreaterThan(2); expect(alive(c).length).toBeLessThanOrEqual(8);
+  });
+
+  it('Mobile Vector: the CHARACTER joins the unit that was picked', () => {
+    const { s, a, b, c } = three({ id: 'DG', det: 'Champions of Contagion', units: [['Foul Blightspawn', 1], ['Plague Marines', 5], ['Plague Marines', 5]] });
+    s.phase = 'movement';
+    applyDetachmentStratagem(s, 0, card(s, 0, 'MOBILE VECTOR'), a.id, { enemyId: c.id });
+    expect([alive(b).length, alive(c).length, s.units.includes(a)]).toEqual([5, 6, false]);
+  });
+});
+
+it('"up to D3 destroyed models" is a roll, not all of them', () => {
+  const back = [1, 2, 3, 4, 5, 6].map((seed) => {
+    const s = game({ id: 'CD', det: 'Plague Legion', units: [['Plaguebearers', 10]] }), u = put(s, 'p0-x0', { x: 20, y: 30 });
+    s.rng = seed * 7919;
+    for (const m of u.models.slice(0, 9)) { m.dead = true; m.wounds = 0; }
+    applyDetachmentStratagem(s, 0, card(s, 0, 'FOETID RESURGENCE'), u.id);
+    return alive(u).length - 1;
+  });
+  expect(Math.min(...back)).toBeGreaterThanOrEqual(1); expect(Math.max(...back)).toBeLessThanOrEqual(3);
 });

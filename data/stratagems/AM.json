@@ -36,9 +36,17 @@
       "unitIf": [
         "near:6:SQUADRON"
       ],
+      "enemy": {
+        "ours": [
+          "kw:SQUADRON"
+        ],
+        "range": 6,
+        "visible": true
+      },
       "do": [
         {
-          "copyOrders": "SQUADRON"
+          "on": "target",
+          "copyOrders": true
         }
       ]
     },
@@ -47,8 +55,7 @@
         {
           "order": 1
         }
-      ],
-      "note": "The Order and the unit are picked for you"
+      ]
     },
     "FLEXIBLE COMMAND": {
       "do": [
@@ -384,8 +391,7 @@
         {
           "order": 1
         }
-      ],
-      "note": "The Order and the unit are picked for you"
+      ]
     },
     "ACCURACY UNDER PRESSURE": {
       "effects": [

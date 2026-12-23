@@ -14,12 +14,17 @@ description: How to prove a change to Warhammer Warband really works, per kind o
 | Types | `npx tsc --noEmit -p .` | seconds |
 | Build | `npx tsc -b && npx vite build` | must print `built in` |
 | Tests of what you touched | `npx vitest run <files>` | name the files and the count that passed |
-| Full suite before `main` | `npx vitest run` | about 30 minutes on a 4-core cloud box (149 files, 1,203 tests on 19 Dec 2026; it was 35 minutes for 114 files); run it in the background with no `timeout` shorter than 45 minutes and wait for it; never fast-forward `main` on a red or unfinished run |
+| Full suite before `main` | `npx vitest run` | about 35 minutes on a 4-core cloud box (160 files, 1,280 tests on 23 Dec 2026), and 25 of them are one file, `src/rules-engine/detachments.test.ts`: `--exclude` it for a 10-minute answer and run it on its own beside. CI runs all of it on every push to a pull request. Never fast-forward `main` on a red or unfinished run |
 | A dependency change | `npm ci` | CI and deploy install with `npm ci`; it refuses a lockfile that does not match `package.json` |
 | The site after `main` moves | the "Deploy to GitHub Pages" run, then the live `index.html` names the new `assets/index-*.js` | the player sees nothing until this is green. `actions/deploy-pages@v4` defaults to a 10-minute timeout; this repo sets 30 minutes because Pages may queue deployments. If a deployment still times out, rerunning that commit can be cancelled; a new commit is needed to create a fresh deployment. |
 
 A test that passes without the change proves nothing. For a fix, make the new test fail first (comment the fix out
 or run it on the old code), then pass.
+
+Keep working while the suite runs: copy the tree to a second worktree (`git worktree add --detach <dir>`, link
+`node_modules`, copy the changed and untracked files over) and run it there. Files that change under a running suite
+give wrong results. Run the whole suite before a push, not only the files near the change: four red files on 23 Dec 2026
+were far from it.
 
 ## By kind of change
 

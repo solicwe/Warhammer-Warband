@@ -1,11 +1,11 @@
 // The moments of the game an ability belongs to: pressed in its phase, asked about in the enemy's turn, or done by itself.
 import { describe, expect, it } from 'vitest';
 import { answerWithAct } from '../rules-engine/stratagems';
-import { askedActs, manualActs, resolvePickUnit, useActByKey } from '../rules-engine/activations';
+import { askedActs, freeDiceNow, manualActs, useActByKey } from '../rules-engine/activations';
 import { abilityRule, addTimed, unitFlags } from '../rules-engine/effects';
-import { buildShootPools, effectiveInSv, killModel, startAttack } from './attack';
-import { afterReaction, beginMove, canFly, commitCharge, commitMove, embarkUnit, endPhase, validateMove } from './game';
-import { alive, unitById } from './state';
+import { buildFightPools, buildShootPools, effectiveInSv, killModel, rollHits, rollWounds, startAttack, stepAttack } from './attack';
+import { afterReaction, answerPick, beginMove, canFly, commitCharge, commitMove, embarkUnit, endPhase, validateMove } from './game';
+import { alive, unitById, unitDistance } from './state';
 import { asked, game, put, type Side } from './testGame';
 import type { GameState, Pt, UnitState } from './types';
 
@@ -101,8 +101,8 @@ describe('pressed in its phase', () => {
     put(s, 'p1-x0', { x: 14, y: 31 }); put(s, 'p1-x1', { x: 24, y: 31 });
     s.phase = 'movement';
     expect(useActByKey(s, seer.id, 'Spirit Mark (Psychic)#0', guard.id)).toBeNull();
-    expect(s.window?.kind).toBe('pickUnit');
-    resolvePickUnit(s, 'p1-x1');
+    expect(s.window).toMatchObject({ kind: 'pick', rule: expect.stringMatching(/^Spirit Mark/), by: guard.id });
+    answerPick(s, ['p1-x1']);
     s.phase = 'shooting';
     const sustained = (t: string) => buildShootPools(s, guard.id, t, { mode: 'normal' }).pools.some((p) => !!p.sustained);
     expect([sustained('p1-x0'), sustained('p1-x1')]).toEqual([false, true]);
@@ -215,6 +215,59 @@ describe('done by itself', () => {
     s.phase = 'movement';
     commitMove(s, boyz, 'normal', shift(boyz, 0, -1));
     expect((s.window as GameState['window'])?.kind).toBe('abilityMove');
+  });
+});
+
+describe('what an ability may be used on', () => {
+  it('Targeting Array: one Hit or Wound roll again, never the Damage roll', () => {
+    const s = game({ id: 'TAU', units: [['Hammerhead Gunship', 1]] }, { id: 'ORK', units: [['Battlewagon', 1]] });
+    put(s, 'p0-x0', { x: 20, y: 20 }); put(s, 'p1-x0', { x: 20, y: 34 });
+    s.phase = 'shooting';
+    shoot(s, 'p0-x0', 'p1-x0');
+    const seen = new Set<string>();
+    for (let i = 0; i < 40 && s.attack; i++) { for (const f of freeDiceNow(s)) if (f.name === 'Targeting Array') seen.add(f.stage); stepAttack(s); }
+    expect([...seen].sort()).toEqual(['hit', 'wound']);
+  });
+
+  it('Decoy Targets: twice per battle, once a round, never on a model that is engaged', () => {
+    const s = game({ id: 'AoI', det: 'Veiled Blade Elimination Force', units: [['Callidus Assassin', 1], ['Inquisitorial Agents', 6], ['Inquisitorial Agents', 6]], enh: { 0: 'Decoy Targets' } });
+    put(s, 'p0-x0', { x: 10, y: 14 }); put(s, 'p0-x1', { x: 22, y: 14 }); const held = put(s, 'p0-x2', { x: 34, y: 14 }), foe = put(s, 'p1-x0', { x: 34, y: 24 });
+    const gap = unitDistance(held, foe) - 0.8;
+    for (const m of foe.models) m.y -= gap;
+    s.phase = 'movement';
+    const now = () => manualActs(s, 0).find((m) => m.def.name === 'Decoy Targets')!;
+    expect(now().targets.map((t) => t.id)).toEqual(['p0-x1']);
+    const key = now().def.key, play = () => useActByKey(s, 'p0-x0', key, 'p0-x1');
+    expect(play()).toBeNull();
+    expect(play()).not.toBeNull(); // not twice in a round
+    s.round++; s.turn += 2;
+    expect(play()).toBeNull();
+    s.round++; s.turn += 2;
+    expect(play()).not.toBeNull(); // twice per battle
+  });
+
+  it('Adaptive Instincts: +1 Toughness counts for the attack that asked for it', () => {
+    const s = game({ id: 'SM', units: [['Assault Intercessor Squad', 5]] }, { id: 'TYR', units: [['Tyranid Warriors With Melee Bio-weapons', 3]] });
+    const me = put(s, 'p0-x0', { x: 20, y: 20 }), bugs = put(s, 'p1-x0', { x: 20, y: 30 }), gap = unitDistance(me, bugs) - 0.8;
+    for (const m of bugs.models) m.y -= gap;
+    s.phase = 'fight';
+    const need = () => Math.max(...s.attack!.pools.map((p) => p.woundNeed ?? 0));
+    startAttack(s, 'fight', me.id, bugs.id, buildFightPools(s, me.id, bugs.id).pools);
+    const key = actsAsked(s)!.find((k) => k.startsWith('Adaptive Instincts'))!;
+    const before = need();
+    expect(answerWithAct(s, bugs.id, key)).toBeNull();
+    rollHits(s); rollWounds(s);
+    expect([before, need()]).toEqual([4, 5]);
+  });
+
+  it('"at the end of your opponent\'s Fight phase": Stasis Bomb slows the enemy unit picked', () => {
+    const s = game({ id: 'SM', units: [['Ravenwing Dark Talon', 1]] }, { id: 'SM', units: [['Intercessor Squad', 5], ['Hellblaster Squad', 5]] });
+    put(s, 'p0-x0', { x: 22, y: 24 }); put(s, 'p1-x0', { x: 14, y: 36 }); put(s, 'p1-x1', { x: 30, y: 36 });
+    s.active = 1; s.phase = 'fight';
+    endPhase(s);
+    expect(s.window).toMatchObject({ kind: 'pick', rule: 'Stasis Bomb', ids: expect.arrayContaining(['p1-x0', 'p1-x1']) });
+    answerPick(s, ['p1-x1']);
+    expect(['p1-x0', 'p1-x1'].map((id) => unitFlags(s, unitById(s, id)).slowed)).toEqual([false, true]);
   });
 });
 

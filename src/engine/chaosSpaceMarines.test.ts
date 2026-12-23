@@ -7,7 +7,7 @@ import { botAct } from '../ai/bot';
 import { abilityRule, abilityStatus, DET_RULES, effectsFor } from '../rules-engine/effects';
 import { abilityChoices, fire } from '../rules-engine/activations';
 import { buildUnits, listPoints, validateList } from './army';
-import { chargeReach, createGame, formationAt, markRuleName, placeUnit, setOathTarget, startTurn } from './game';
+import { answerPick, chargeReach, createGame, formationAt, markRuleName, placeUnit, setOathTarget, startTurn } from './game';
 import { buildShootPools, rollHits, rollWounds, startAttack } from './attack';
 import { pickDetChoice } from '../rules-engine/detachments';
 import { canMakePact, makeDarkPact } from '../factions/darkPacts';
@@ -221,6 +221,8 @@ describe('everything automatic', () => {
     lord.abilities.push({ name: 'Falsehood', type: 'Enhancement', text: '', sheet: 'Chaos Lord', faction: 'CSM' });
     lord.status = 'reserves';
     fire(s, 'movementStart', [lord]);
+    expect(s.window).toMatchObject({ kind: 'pick', rule: 'Falsehood', optional: true }); // "you can": now, or kept for later
+    answerPick(s, [leg.id]);
     expect(s.units.some((u) => u.id === lord.id)).toBe(false);
     expect(leg.sources).toContain('Chaos Lord');
     expect(alive(leg).length).toBe(5);

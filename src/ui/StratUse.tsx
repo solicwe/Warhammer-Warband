@@ -74,8 +74,8 @@ export function StratUse({ s, p, st, rule, units, ctx, onUse, onMark, mapPick }:
   useEffect(() => { markRef.current(st.id, marked ? marked.split(',') : []); }, [marked, st.id]);
   useEffect(() => () => markRef.current(st.id, []), [st.id]);
 
-  const on = [extra.length ? `${picked.length} units` : unit?.name, pickedEnemy && `at ${pickedEnemy.name}`].filter(Boolean).join(' ');
-  const need = why ?? (needChoice ? 'Pick an option' : picked.length && picked.length < (chosen.several?.min ?? 1) ? 'Pick one more unit' : needEnemy ? 'Pick an enemy unit' : null);
+  const on = [extra.length ? `${picked.length} units` : unit?.name, pickedEnemy && `${rule.enemy?.ours ? 'for' : 'at'} ${pickedEnemy.name}`].filter(Boolean).join(' ');
+  const need = why ?? (needChoice ? 'Pick an option' : picked.length && picked.length < (chosen.several?.min ?? 1) ? 'Pick one more unit' : needEnemy ? (rule.enemy?.ours ? 'Pick the unit it is for' : 'Pick an enemy unit') : null);
   return (
     <>
       {tiles.length > 1 && (
@@ -90,7 +90,7 @@ export function StratUse({ s, p, st, rule, units, ctx, onUse, onMark, mapPick }:
         </div>
       )}
       {enemies.length > 1 && (
-        <div className="unit-strip" role="group" aria-label="Enemy units">
+        <div className="unit-strip" role="group" aria-label={rule.enemy?.ours ? 'Friendly units' : 'Enemy units'}>
           {enemies.map((e) => <UnitTile key={e.id} u={e} on={pickedEnemy === e} onClick={() => setEnemyId(pickedEnemy === e ? '' : e.id)} />)}
         </div>
       )}

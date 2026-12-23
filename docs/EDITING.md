@@ -1,76 +1,161 @@
-# แก้ / เพิ่ม / ลบ กฎ — คู่มือไฟล์ข้อมูล
+# Editing the rules
 
-กฎทั้งหมดของเกมอยู่ในไฟล์ JSON ข้างล่าง แก้แล้วรัน `npm test` เพื่อเช็ก แล้ว `npm run build` เพื่อ build ใหม่
-ตอนนี้โฟกัส **Space Marines (SM)**, **Orks (ORK)**, **Adeptus Custodes (AC)**, **Thousand Sons (TS)** และ **Chaos Space Marines (CSM)** — faction อื่นใช้ได้แต่ระบบอ่านจากข้อความการ์ดเท่าที่อ่านได้
+Every rule of the game is data. Change the file, run `npx vitest run src/engine/rulesData.test.ts src/rules-engine/cards.test.ts`
+(seconds: a field, condition or moment the engine does not read fails), then the faction's own test file. Step lists for
+the common jobs are in `CONTRIBUTING.md`; the fields themselves are documented where they are declared: `Effect` in
+`src/rules-engine/effects.ts`, `ActSpec`, `TargetSpec` and `Action` in `activations.ts`, `StratRule` in `stratagems.ts`.
 
-| อยากแก้อะไร | ไฟล์ |
+## Which file holds what
+
+| To change | Edit |
 |---|---|
-| ค่าบนการ์ด (M/T/Sv/W, อาวุธ, แต้ม, keyword) | `data/overrides/<FACTION>.json` (ดู `data/overrides/README.md`) — อย่าแก้ `public/data/factions/*.json` ตรง ๆ เพราะถูกสร้างใหม่จาก Wahapedia |
-| **แต้ม (Munitorum Field Manual)**: ราคา unit, ราคาตัวที่ 3/4 ขึ้นไป, ราคา enhancement, DP และ Force Disposition ของ detachment, ราคา wargear | `data/points/mfm-YYYY-MM.txt` (ไฟล์ใหม่ต่อการอัปเดตแต่ละครั้ง อ่านเรียงชื่อไฟล์ ไฟล์หลังทับไฟล์ก่อน) รูปแบบอยู่หัว "points updates" ใน `scripts/build-data.mjs` แล้วรัน `npm run data` (ดึง Wahapedia: `node scripts/build-data.mjs --fetch`) unit ที่ MFM ตั้งราคาจะถูกใส่ในเกมแม้มาจาก Forge World |
-| **Errata ของ Munitorum Field Manual / FAQ** (ข้อความการ์ด, อาวุธ, keyword, stratagem, enhancement ที่ errata เปลี่ยน) | `data/errata/*.json` รูปแบบ `{FACTION_ID: patch}` แบบเดียวกับ `data/overrides` ใส่ทีหลังสุดตอน `npm run data` (หลัง points, leaders, final) อ่านเรียงชื่อไฟล์; ไฟล์ปัจจุบัน `mfm-2026-12.json` (Strategic Commander / Tactical Leader) และ `mfm-2026-12-units.json` (errata ราย unit/detachment ของ v1.7) กติกาที่ engine รันแก้ที่ `data/abilities`, `data/stratagems`, `data/detachment-rules.json` ตามเดิม |
-| wargear เริ่มต้นของ unit ใหม่ (ตาม meta ทัวร์นาเมนต์) | `data/wargear-meta.json` สร้างด้วย `npm run data:meta` (ดึงลิสต์ GT จาก listhammer.info, แคชใน `node_modules/.cache/listhammer`); โค้ดคือ `metaWargear` ใน `src/engine/army.ts` ตัวเลือกที่เสีย point ไม่ใส่ให้ |
-| **Space Marines (Codex 2026)** | `data/packs/SM.listforge-pack.json` (ไฟล์ ListForge) + `data/packs/SM.cards.txt` (การ์ด stratagem) — `npm run data` สร้าง SM จาก pack นี้แทน Wahapedia (ดู `scripts/pack.mjs`) |
-| **Adeptus Custodes (Codex 2026)** | `data/packs/AC.listforge-pack.json` — Martial Ka'tah (readied) อยู่ใน `data/detachment-rules.json` key `Martial Ka'tah` |
-| **Thousand Sons (Faction Pack v1.3)** | ค่าที่ pack เปลี่ยน (T, inferno S/AP, stratagem) อยู่ใน `data/overrides/TS.json`; Rituals (Cabal of Sorcerers) อยู่ใน `src/factions/rituals.ts` + bot ใน `src/ai/botRituals.ts`; Flow of Magic ใน `src/factions/flow.ts` |
-| **Chaos Space Marines (Faction Pack v1.3)** | ค่าที่ pack เปลี่ยน (T5/T6, boltgun S5 AP-1 …) อยู่ใน `data/overrides/CSM.json`; Dark Pacts อยู่ใน `src/factions/darkPacts.ts` (mark `darkPact`, ผ่านเทสต์ได้ mark `pactOk:lethal` / `pactOk:sustained`); focus of hatred / Vendetta ใช้ช่องเดียวกับ Oath of Moment (`markRuleName` ใน `src/engine/game.ts`) |
-| **Emperor's Children (Faction Pack v1.3)** | ค่าที่ pack เปลี่ยน (T5/T6, W3, bolt S5 AP-1, Frantic Focus, Vengeful Surge) อยู่ใน `data/overrides/EC.json`; Thrill Seekers (ข้อจำกัดเป้า), Pledges to the Dark Prince (Pact points), Favoured Champions, Sensational Performance, Daemonic Poisons อยู่ใน `src/factions/emperorsChildren.ts` |
-| **Death Guard (Faction Pack v1.3)** | ค่าที่ pack เปลี่ยน (bolt/combi S5 AP-1, ตาราง Contagion Range) อยู่ใน `data/overrides/DG.json`; Nurgle's Gift (Contagion Range, Afflicted, Plagues), Worldblight, Miasmic Bombardment, Deadly Vectors, Numberless Horde, Blighted Land, Signal Pox อยู่ใน `src/factions/deathGuard.ts` |
-| ขนาด/รูปทรงฐาน (วงรี, ตัวรถ) | ตาราง `HULLS` (ยาว × กว้าง นิ้ว) และ `ROUND` ใน `src/engine/army.ts` → `baseShape()` |
-| **Imperial / Chaos Knights** | Code Chivalric (Deeds/Qualities), Harbingers of Dread, Bondsman, Super-heavy Walker และกฎ detachment ทุกอัน อยู่ใน `src/factions/knights.ts` + `data/detachment-rules.json`; ค่าที่ pack เปลี่ยนอยู่ใน `data/overrides/QI.json`, `data/overrides/QT.json` |
-| Ability ของ datasheet | `data/abilities/SM.json`, `data/abilities/ORK.json`, `data/abilities/AC.json`, `data/abilities/TS.json`, `data/abilities/CSM.json`, `data/abilities/WE.json`, `data/abilities/EC.json`, `data/abilities/DG.json`, `data/abilities/QI.json`, `data/abilities/QT.json` (รวม enhancement) |
-| กฎ Detachment / Army rule | `data/detachment-rules.json` |
-| **Unique tag ของ Detachment** (MFM: "UNIQUE: PHOBOS" ใต้ชื่อ detachment; สองอันที่ tag เดียวกันอยู่ในกองทัพเดียวกันไม่ได้) | `data/detachment-unique.json` `{FACTION_ID: {ชื่อ detachment: TAG}}` อ่านตอน `npm run data` เป็น `DetachmentData.unique`; ตรวจใน `uniqueClash` / `validateList` (`src/engine/army.ts`) |
-| **Stratagem ของ detachment** | `data/stratagems/SM.json`, `data/stratagems/ORK.json`, `data/stratagems/AC.json`, `data/stratagems/TS.json`, `data/stratagems/CSM.json`, `data/stratagems/WE.json`, `data/stratagems/EC.json`, `data/stratagems/DG.json`, `data/stratagems/QI.json`, `data/stratagems/QT.json` |
-| Core rules, core stratagems (Command Re-roll ฯลฯ) | `data/core-rules.json` |
-| Mission, secondary, terrain kind | `data/missions.json` |
-| แผนที่ (layout, objective, ruin) | `data/layouts.json` |
+| A number on a datasheet (M, T, Sv, W, weapons, keywords) | `data/overrides/<ID>.json` (format: `data/overrides/README.md`), then `npm run data`. Never `public/data/factions/*.json`: it is generated |
+| Space Marines, Adeptus Custodes datasheets | `data/packs/<ID>.listforge-pack.json` (and `SM.cards.txt` for the stratagem cards): their codex packs replace the Wahapedia export |
+| Points, enhancement prices, Detachment Points, Force Dispositions | a new `data/points/mfm-YYYY-MM.txt` (files are read in name order, a later one wins; format in `scripts/build-data.mjs`, "points updates") |
+| Errata and FAQ wording (card text, weapons, keywords) | `data/errata/*.json`, `{ID: patch}`, applied last. The rule that runs is changed in the files below as well |
+| A hand edit already made in `public/data` | `npm run data:capture` turns it into `data/overrides/final/<ID>.json` and checks that a rebuild gives the same files. It drops a patch the export already contains, and matches list entries by `name`: a rename belongs in the pack |
+| A unit's ability, an Enhancement | `data/abilities/<ID>.json` |
+| An ability any army can have (Strategic Commander, Tactical Leader) | `data/ability-rules.json` |
+| A stratagem | `data/stratagems/<ID>.json` |
+| A detachment rule, an army rule | `data/detachment-rules.json` |
+| Detachments that exclude each other | `data/detachment-unique.json` |
+| Core rules and core stratagems | `data/core-rules.json` |
+| Missions, secondaries | `data/missions.json`; terrain layouts `data/layouts.json` |
+| The loadout a new unit starts with | `data/wargear-meta.json`, made by `npm run data:meta` |
+| Base sizes and hulls | `HULLS` and `ROUND` in `src/engine/army.ts` |
+| Pictures | `public/images/README.md` |
 
-## Stratagem (`data/stratagems/<FACTION>.json`)
+Rules that keep a state of their own live in code, in `src/factions/`: Rituals (`rituals.ts`), Flow of Magic (`flow.ts`),
+Dark Pacts (`darkPacts.ts`), Pledges and Favoured Champions (`emperorsChildren.ts`), Plagues and Contagion
+(`deathGuard.ts`), Knights (`knights.ts`), Orders (`orders.ts`) and so on. `src/factions/index.ts` registers them.
 
-key = ชื่อ stratagem ตามการ์ด (ตัวพิมพ์ใหญ่) หรือ `ชื่อ@Detachment` ถ้าชื่อซ้ำกัน
-ถ้าไม่มี entry ระบบจะอ่านจากข้อความ EFFECT เอง (`src/rules-engine/stratagems.ts`) — เขียน entry เมื่ออ่านไม่ได้หรืออ่านผิด
+## How the game finds a rule
+
+An ability is looked up by its card name, in this order:
+
+1. `Name@Datasheet` (an Enhancement: `Name@Detachment`), 2. `Name`, 3. the name without its last parenthesis, all in the
+army's own file; 4. `data/ability-rules.json`; 5. the other armies' files; 6. for some armies, the text of the card.
+
+A stratagem: `NAME@Detachment`, then `NAME`, then the card's own words.
+
+**A bare name counts for every card that has it.** Two datasheets or Detachments that share a name with different rules
+each need an `@` entry, or one of them silently plays the other's rule.
+
+`"status": "auto"` with neither `effects` nor `act` does nothing. When the rule runs from `detachment-rules.json` or a
+faction module, say so with `"code": true`.
+
+## Conditions
+
+`if` (and `unitIf`, `botIf`) is a list, and every entry must hold; `any:a||b` is either, `!x` is not. The words are the
+cases of `cond()` in `effects.ts`: `charged`, `onControlledObjective`, `belowHalf`, `within:9`, `targetKw:VEHICLE|MONSTER`,
+`near:6:PSYKER`, `yetToShoot` ... `target…` ones look at the other unit.
+
+A `units` list is a filter in which **every entry must fit**: `["INFANTRY", "!TERMINATOR", "KHORNE|SLAANESH"]`. `|` is
+either, `!` is not, `kw:`, `name:` and `id:` are exact. A misspelled keyword matches nothing, without an error.
+
+Some models of a unit may have a keyword the others lack (the leader of a command squad is a CHARACTER, his men are not):
+`DatasheetData.only`, read from the model column of the export.
+
+## Stratagems
+
+The card is read first (`src/rules-engine/stratagemCard.ts`): its phase and whose turn, the moment ("just after an enemy
+unit has selected its targets"), who it is for, what that unit must or must not have done, how often it may be used, and
+its effect. **Write only what the card's words do not say, or what is read wrongly.** `npx vitest run
+src/rules-engine/cards.test.ts` fails when a card has an effect the game does not play.
 
 ```json
 "ARMOUR OF CONTEMPT": { "buffs": ["enemyAp-1"] },
-"KRAKEN ROUNDS": { "effects": [{ "attack": "ranged", "ap": 1 }, { "rangeBonus": 6 }] },
-"FURIOUS DEDICATION": { "effects": [{ "chargeBonus": 2 }, { "attack": "melee", "attacks": 1 }], "until": "turn" },
-"BREAKIN' HEADS": { "do": [{ "mortals": "D3" }, { "unshock": true }] },
-"SQUAD TACTICS": { "do": [{ "move": "D6" }], "status": "partial", "note": "6\" ถ้าอยู่ใต้ Tactical Doctrine: ทำเอง" }
+"MOTIVE IMPERATIVE": { "effects": [{ "move": 3, "advanceBonus": 1, "chargeBonus": 1 }], "until": "nextCommand" },
+"RAPID DISPERSAL": { "unitIf": ["disembarkedThisTurn"], "do": [{ "move": "D6" }] },
+"GRAVIMETRIC GRENADE": { "enemy": { "range": 12, "visible": true }, "enemyEffects": [{ "chargeBonus": -1 }] },
+"INSPIRATIONAL BATTLE CANTICLES": {
+  "enemy": { "ours": ["kw:ADEPTA SORORITAS", "battleShocked"], "range": 6 }, "do": [{ "on": "target", "unshock": true }] }
 ```
 
-| ฟิลด์ | ความหมาย |
+| Field | Meaning |
 |---|---|
-| `buffs` | buff ด่วน: `hit+1 wound+1 ap+1 lethal sustained1 devastating ignoresCover rerollHits rerollHits1 rerollWounds rerollWounds1` / ฝ่ายรับ `enemyHit-1 enemyWound-1 enemyAp-1 damage-1 fnp4 fnp5 fnp6 cover save+1` |
-| `effects` | อะไรก็ได้ที่ ability ทำได้ (ดู `Effect` ใน `src/rules-engine/effects.ts`): `hit wound ap strength attacks damage reroll abilities if` (โจมตี), `defend: { hit, wound, woundIfStronger, ap, damage, fnp, inv, minHit, vs }` (โดนโจมตี), `move chargeBonus advanceBonus oc toughness mobile stealth riled eligible fightOnDeath rangeBonus forceDesperate …` |
-| `do` | ทำทันที (ดู `Action` ใน `src/rules-engine/activations.ts`): `move`, `surge`, `mortals`, `heal`, `reserves`, `secure`, `unshock`, `shock`, `noCharge` … |
-| `until` | `phase` (ค่าเริ่มต้น) / `turn` / `nextCommand` |
-| `bot` | `attack` / `defend` / `never` — ปกติระบบเดาให้: มีผลกับการโจมตี = attack, มีผลตอนโดนโจมตี = defend |
-| `status`, `note` | `auto` / `partial` / `manual` และข้อความบอกผู้เล่นว่าส่วนไหนต้องทำเอง (โชว์บนการ์ด stratagem) |
+| `buffs` | short forms: `hit+1 wound+1 ap+1 lethal sustained1 devastating ignoresCover rerollHits rerollWounds ...`, for the unit under attack `enemyHit-1 enemyWound-1 enemyAp-1 damage-1 fnp5 cover save+1` |
+| `effects`, `until` | anything an ability can do, for the `phase` (default), `turn` or until `nextCommand` |
+| `do` | things that happen now: `move`, `surge`, `mortals`, `heal`, `revive`, `reserves`, `unshock` ... |
+| `choice` | "select one of the following": a list of options, each with a `label` and its own effects |
+| `enemy` | the card also needs an enemy unit: `range`, `visible`, `kw` (any of them), `hitBy`, `lastActor` ... Its effects go in `enemyEffects` or in a `do` with `"on": "target"` |
+| `enemy.ours` | ... or one of your own units ("select one friendly WORLD EATERS unit within 6\""): the conditions that unit meets |
+| `several` | "up to two units", "one INFANTRY unit and one VEHICLE unit": `{min, max, of: [{kw, ...}], within}`. Mostly read from the card. `once` in an option is done one time, not per unit; `each` in `enemy` means each of them must be able to pick it |
+| `targetFrom` | `reserves`, `destroyed` or `embarked`: the unit it is for is not on the battlefield |
+| `react`, `askAt` | the moment it is offered at, when the words do not tell. `askAt`: a person is asked, the bot has its own routine |
+| `unitIf` | conditions added to those read from the card |
+| `limit`, `limitPer`, `notWith` | "once per turn", "not the same unit twice", "not together with" |
+| `bot`, `botIf`, `botReact` | when the bot thinks of it (`attack`, `defend`, `never`); most are worked out from the effect |
+| `note` | what the game does differently from the card. It is shown to the player |
 
-เงื่อนไขใน `if`: `targetMV targetCharacter targetInfantry targetFly targetBelowStarting targetOnObjective targetBattleShocked within:9 beyond:12 detActive:assault plasmaWeapon charged riled onObjective …` (ดู `cond()` ใน `effects.ts`)
+Traps:
 
-**บอท** ใช้ stratagem ทุกตัวที่ `bot` เป็น `attack`/`defend` เอง: ลองใส่ผลแล้วคำนวณดาเมจที่คาดว่าจะทำได้/เสียไป ใช้ตัวที่คุ้ม CP ที่สุด ส่วน `do` (เดิน, reserves ฯลฯ) ผู้เล่นกดใช้จากหน้า Stratagem
+- A card that says an arriving unit "can be set up anywhere" needs `"deepStrike": true` next to `deepStrikeRange`: the
+  range alone only changes the distance of a unit that already has Deep Strike.
+- A unit set up closer than 8" by a rule cannot charge that turn. `"arriveCharge": true` when its card says it may,
+  `false` when the card forbids the charge wherever the unit lands.
+- `onlyTargets: <condition>` makes a unit attack one enemy unit only. `stratRepeat` lets a stratagem be used again in
+  the phase, `stratDiscount` changes its price; both name the cards they are about.
+- Words in parentheses are not read. If one matters, it goes in the data.
 
-TARGET ของ stratagem เช็กจาก keyword ตัวพิมพ์ใหญ่บนการ์ด (เช่น `That MEGANOBZ/NOBZ unit`) ถ้าหน่วยไม่ตรงจะใช้ไม่ได้
+## When a person is asked
 
-## Ability (`data/abilities/<FACTION>.json`)
-key = ชื่อ ability (หรือ `ชื่อ@Datasheet`) ค่า: `effects` (เหมือนข้างบน + `scope: unit | model | led | aura | enemyAura`, `range`), `act` (ปุ่ม/trigger: `when`, `limit`, `target`, `do`) — ดูตัวอย่างในไฟล์
+Nothing usable may stay hidden, and the game never chooses for a person or spends their CP.
 
-## Detachment (`data/detachment-rules.json`)
-key = ชื่อ detachment: `effects`, `choice` (เลือก doctrine ฯลฯ), `grants` (ให้ ability กับหน่วย), `freeDie`, `auto`
+- In your own turn, cards and abilities of the phase are **listed** (the Abilities row, the Stratagem list).
+- In the opponent's turn, and in the middle of a roll, they are **asked at their moment**. The moments are the
+  `ReactOn` list in `src/engine/state.ts`: `targeted`, `enemyMoved`, `enemyShot`, `ownDestroyed`, `fightPhaseEnd` ...
+- "Select one unit / objective / option" is a **pick**: `askPick(s, {rule, player, of, ids})` and
+  `onPick(rule, handler)` in `src/engine/picks.ts`. A person chooses; a bot, or a person with a single candidate, gets
+  the first of `ids`, so list the best first. Abilities do this by themselves. Never sort by points and take the first.
+- A question of any kind goes through `openQuestion`, never `s.window = ...`: it waits its turn behind an open question
+  or attack, and a phase does not end while one is open.
 
-Combat Doctrines (army rule ของ SM) อยู่ใน key `Combat Doctrines` — detachment เพิ่มจำนวนครั้งที่เลือกได้ด้วย `doctrineExtra` และบังคับ doctrine ให้หน่วยด้วย `doctrines` (เช่น Wrath of the Doomed)
+## Abilities
 
-Enhancement: เขียนกฎใน `data/abilities/<FACTION>.json` ด้วยชื่อ enhancement (ทำงานเหมือน ability ของตัวที่ถือ)
+```json
+"Example": {
+  "effects": [{ "if": ["charged"], "attack": "melee", "ap": 1 }],
+  "act": {
+    "when": "afterShooting", "limit": "turn", "auto": true,
+    "target": { "side": "enemy", "hit": true, "units": ["INFANTRY"] },
+    "do": [{ "on": "target", "buff": [{ "move": -2 }], "until": "nextTurnStart" }],
+    "label": "-2\" Move to a unit it hit"
+  }
+}
+```
 
-## Faction / datasheet ใหม่
-1. `npm run data -- --fetch` ดึงข้อมูลล่าสุดจาก Wahapedia (หรือวาง CSV ใน `data/raw`)
-2. แก้ค่าที่ผิดด้วย `data/overrides/<FACTION>.json`
-3. เพิ่ม `data/abilities/<FACTION>.json` และ `data/stratagems/<FACTION>.json` แล้ว import ใน `src/rules-engine/effects.ts` (`FACTION_RULES`) และ `src/rules-engine/stratagems.ts` (`BOOKS`)
-4. กฎ detachment ใส่ใน `data/detachment-rules.json` (key = ชื่อ detachment, `auto` = `full` / `partial` / `manual`)
-5. (ไม่บังคับ) ทัพสำเร็จรูปให้เลือกตอน New battle: เพิ่มใน `PRESETS` ของ `src/ui/presets.ts` (key = faction id)
+`effects` hold as long as their conditions do. `scope` says for whom: `unit` (default), `model`, `led` (the unit this
+character leads), `aura` / `enemyAura` with `range`, `army`. `act` is used at a moment:
 
-หน้าแรก (รายการทัพ), หน้า New battle, ตัวจัดทัพ และเกม ใช้ได้กับทุก faction อยู่แล้ว: เพิ่มข้อมูลตามข้างบนแล้ว `npm test` + `npm run build` จบ ไม่ต้องแก้ UI
+| Field | Meaning |
+|---|---|
+| `when` | the trigger. A trigger a person presses is listed in `PRESSED` (`src/ui/battle/shared.tsx`) or asked through `ACTS_AT` (`activations.ts`); an `auto` one is fired by a `fire(...)` call in the turn loop. A new trigger needs one of the three |
+| `auto` | it happens by itself. If it says "select", a person still picks |
+| `ask` | with `auto`: "once per battle, you can": the person may keep it for later |
+| `limit`, `battleUses`, `per` | `phase`, `turn`, `round`, `battle`; "twice per battle" on top of that; counted for the `army` instead of the unit. Counted by ability name: a granted ability counts for each unit that has it |
+| `target` | who can be picked: `side`, `range`, `visible`, `units`, `hit` (by this unit, this phase), `unengaged`, `far`, `ctxUnit` ("that unit"), `count` (up to N), `each` (all of them, no pick) |
+| `needDestroyed`, `needUnitDestroyed` | only when the attack destroyed an enemy unit; for `friendlyDeath`: only when the whole unit died |
+| `do` | the actions. `until`, `if`, `mark` and `bearerOnly` belong on the action, not on the `act`. `oneOf` is "select one of the following", `thenEnemy` "then select one enemy unit" |
+| `ldTest`, `pass`, `fail` | a Leadership test decides between two lists of actions (`ldBranch` inside an action holds effects instead) |
+| `roll`, `table`, `each`, `perModel` | dice and what each result does; `most` limits how many units it reaches |
+| `botUse`, `botIf`, `botOnly` | when the bot uses it; `botOnly` when a person has a button for the same thing |
+| `label` | what the button does, in a few words |
 
-## รูปภาพหน่วย
-ดู `public/images/README.md`
+Things that have gone wrong before, and what the data tests catch, are in the `rules-data` skill.
+
+## Detachments and army rules
+
+`data/detachment-rules.json`, key = the Detachment (an army rule: its name plus `"armyRule": true`): `effects`, `choice`
+(doctrines and the like), `grants` (abilities given to units), `acts` (used at a moment; `armyWide` for one button for the
+army), `addKeywords`, `freeDie`. `auto` is `full`, `partial` or `manual`, with what is missing in `manual`.
+
+## A new faction
+
+1. `npm run data -- --fetch` (or CSV files in `data/raw`), then correct values in `data/overrides/<ID>.json`.
+2. `data/abilities/<ID>.json` and `data/stratagems/<ID>.json`, registered in `FACTION_RULES` (`effects.ts`) and `BOOKS`
+   (`stratagems.ts`).
+3. Its Detachments in `data/detachment-rules.json`; state of its own in `src/factions/<faction>.ts`.
+4. `UPDATE_STATUS=1 npx vitest run src/engine/rulesStatus.test.ts` rewrites the table in `docs/RULES_STATUS.md`.
+
+The army list, New battle, the builder and the battle need no change for a new faction.

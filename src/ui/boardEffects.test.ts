@@ -164,7 +164,7 @@ describe('getObjectiveEffects', () => {
     expect(sticky?.title).toContain('SECURED (STICKY)');
   });
 
-  it('detects Warded 6" anti-daemon aura and Sabotaged hazard', () => {
+  it('detects Warded 6" anti-daemon aura and a trapped objective', () => {
     const s = mockGameState();
     const o: ObjectiveState = {
       id: 'obj-7',
@@ -173,16 +173,16 @@ describe('getObjectiveEffects', () => {
       terrainId: 't-7',
       controller: 0,
       warded: 0,
-      sabotaged: 0,
+      mutated: 0,
       type: 'central',
     };
 
     const effects = getObjectiveEffects(s, o);
     const ward = effects.find((e) => e.id === 'warded-zone');
-    const sab = effects.find((e) => e.id === 'sabotaged-hazard');
+    const trap = effects.find((e) => e.id === 'trapped-hazard');
     expect(ward).toBeDefined();
     expect(ward?.radius).toBe(6.0);
-    expect(sab).toBeDefined();
-    expect(sab?.radius).toBe(3.0);
+    expect(trap).toBeDefined();
+    expect(trap?.radius).toBe(3.0);
   });
 });

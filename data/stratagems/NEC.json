@@ -243,7 +243,9 @@
       "targetFrom": "reserves",
       "effects": [
         {
-          "deepStrikeRange": 6
+          "deepStrike": true,
+          "deepStrikeRange": 6,
+          "arriveCharge": false
         }
       ],
       "until": "turn"
@@ -410,30 +412,23 @@
       "bot": "attack"
     },
     "SYNERGISTIC EMPOWERMENT": {
-      "do": [
+      "enemy": {
+        "ours": [
+          "kw:NECRONS",
+          "!kw:MONSTER",
+          "!kw:VEHICLE",
+          "!kw:CRYPTEK"
+        ],
+        "range": 12
+      },
+      "enemyEffects": [
         {
-          "on": "self",
-          "buffNear": {
-            "range": 12,
-            "units": [
-              "NECRONS",
-              "!MONSTER",
-              "!VEHICLE",
-              "!CRYPTEK"
-            ],
-            "one": true,
-            "effects": [
-              {
-                "addKeywords": [
-                  "CRYPTEK"
-                ]
-              }
-            ]
-          },
-          "until": "phase"
+          "addKeywords": [
+            "CRYPTEK"
+          ]
         }
       ],
-      "note": "The most valuable NECRONS unit within 12\" (not MONSTER / VEHICLE) counts as CRYPTEK this phase"
+      "note": "The whole unit counts as CRYPTEK this phase (the card: one model)"
     },
     "POTENTIALITY SYPHON": {
       "do": [

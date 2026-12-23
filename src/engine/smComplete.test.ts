@@ -7,6 +7,7 @@ import { applyMortalWounds, buildShootPools, finishAttack, resolveAll, startAtta
 import { createGame, formationAt, placeUnit } from './game';
 import { applyDetachmentStratagem } from '../rules-engine/stratagems';
 import { manualActs, useAct } from '../rules-engine/activations';
+import { unitFlags } from '../rules-engine/effects';
 import { canUseStratagem, stratCost } from './state';
 import { commitMove } from './game';
 import type { ArmyList, FactionData, GameState, Pt } from './types';
@@ -99,7 +100,7 @@ describe('Space Marines: the last manual rules now run by themselves', () => {
 
   it('Blackwing Shroud: the bearer\'s unit has Infiltrators', () => {
     const s = game([['Captain', 1, 80, { enhancement: 'Blackwing Shroud' }]], [['Boyz', 10, 90]]);
-    expect(s.units.find((u) => u.owner === 0)!.core.infiltrators).toBe(true);
+    expect(unitFlags(s, s.units.find((u) => u.owner === 0)!).infiltrators).toBe(true);
   });
 
   it('Combined Deployment: an enemy unit hit by a transport is assailed for units that got out this turn', () => {

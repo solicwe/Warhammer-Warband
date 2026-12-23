@@ -5,7 +5,7 @@ import { MISSIONS } from '../../../engine/config';
 import { rollN } from '../../../engine/dice';
 import { baseDist } from '../../../engine/geometry';
 import { actionOptions, startAction } from '../../../engine/missions';
-import { alive, boardUnits, canUseStratagem, hasKw, isEngaged, spendStratagem, stratCost, unitById, unitDistance } from '../../../engine/state';
+import { alive, boardUnits, canUseStratagem, hasKw, isEngaged, onBoard, spendStratagem, stratCost, unitById, unitDistance } from '../../../engine/state';
 import type { UnitState, WeaponData } from '../../../engine/types';
 import { isMelee, hasAbility } from '../../../engine/weapons';
 import { canDesignateDeathstrike, canFireDeathstrike, fireDeathstrikeWarhead, hasDeathstrikeMissile } from '../../../factions/deathstrike';
@@ -156,7 +156,7 @@ function firePanel(g: Battle, u: UnitState): Dock {
   const { best, s, act, bots, fastShooting, setSel, mode, setModeRaw, setMode, U, shootTargets } = g;
   if (mode?.k !== 'shoot') return {};
   const opt = { mode: mode.smode, useCloseQuarters: mode.useCQ, profile: { ...best.profile, ...mode.profile }, skipWeapons: mode.skip };
-  const T = mode.target ? U(mode.target) : null;
+  const T = mode.target && onBoard(U(mode.target)) ? U(mode.target) : null;
   const res = T ? buildShootPools(s, u.id, T.id, opt) : null;
   const guns = alive(u).flatMap((m) => m.weapons ?? []).filter((w) => w.profiles?.length && !isMelee(w.profiles[0]));
   const pistols = guns.some((w) => hasAbility(w.profiles[0], 'close-quarters')) && guns.some((w) => !hasAbility(w.profiles[0], 'close-quarters'));
@@ -193,13 +193,20 @@ function firePanel(g: Battle, u: UnitState): Dock {
       note: T ? `at ${T.name}${mode.overwatch ? `, ${stratCost(s, 'fire-overwatch', u)} CP` : ''}` : 'Pick an enemy',
       onClick: () => {
         const skip = fastShooting || bots.includes(u.owner);
-        act((g) => {
+        const wait = act((g) => {
           const gu = unitById(g, u.id);
           if (mode.overwatch) spendStratagem(g, gu.owner, 'fire-overwatch', gu);
-          if (skip) { autoShoot(g, gu.id, mode.target!, opt, !!mode.overwatch); return; }
+          else {
+            // one unit shoots at a time: the guns another one kept back are done, and what its shooting asks comes first
+            for (const o of boardUnits(g, u.owner)) if (o.id !== u.id && o.weaponsFired.length) endUnitShooting(g, o);
+            if (g.window) return true;
+          }
+          if (skip) { autoShoot(g, gu.id, mode.target!, opt, !!mode.overwatch); return false; }
           const r = buildShootPools(g, gu.id, mode.target!, opt);
           startAttack(g, mode.overwatch ? 'overwatch' : 'shoot', gu.id, mode.target!, r.pools);
+          return false;
         });
+        if (wait) return;
         setMode(null);
         if (skip) setSel(null);
       },

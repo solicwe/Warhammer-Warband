@@ -1,12 +1,13 @@
 // Tyranids army rules Synapse and Shadow in the Warp, and the abilities that change Synapse Range or hook into
 // Battle-shock tests (Domination of the Hive Mind, Neuroloids, Neurocytes, Psychic Terror, Spirit Leech, Fear of the
 // Unseen). Detachment rules, enhancements, the other abilities and stratagems are data.
-import { alive, boardUnits, centreOf, hasKw, log, other, pushFx, unitDistance } from '../engine/state';
+import { askPick, onPick } from '../engine/picks';
+import { alive, boardUnits, centreOf, hasKw, log, onBoard, other, pushFx, unitById, unitDistance } from '../engine/state';
 import { d6, rollExpr } from '../engine/dice';
 import { applyMortalWounds, killModel } from '../engine/attack';
 import { baseDist } from '../engine/geometry';
 import { abilityOff, activeRules, unitFlags } from '../rules-engine/effects';
-import { heal, shockTest } from '../rules-engine/activations';
+import { dearest, heal, shockTest } from '../rules-engine/activations';
 import { formationAt, setUpNear, validatePlacement } from '../engine/game';
 import type { GameState, ModelState, PlayerId, UnitState } from '../engine/types';
 
@@ -61,19 +62,6 @@ export function tyranidsShockResult(s: GameState, u: UnitState, passed: boolean)
     applyMortalWounds(s, u, rollExpr(s, 'D3').total, 'Spirit Leech');
     heal(s, z, rollExpr(s, 'D3').total);
     pushFx(s, { kind: 'skill', unitId: z.id, owner: z.owner, at: centreOf(z), name: 'Spirit Leech', who: z.name, style: 'psychic', epic: false });
-  }
-}
-
-/** Fear of the Unseen (Aura): in the opponent's Command phase, enemy units within 6" of Deathleaper that are below their
- *  Starting Strength take a Battle-shock test. */
-export function tyranidsCommandStart(s: GameState) {
-  const p = s.active;
-  for (const d of boardUnits(s, other(p)).filter((f) => hasAb(f, 'Fear of the Unseen (Aura)'))) {
-    for (const e of boardUnits(s, p)) {
-      if (unitDistance(d, e) > 6 + 1e-6 || alive(e).length >= e.startingStrength || e.battleShocked || s.shockTests.some((x) => x.unitId === e.id)) continue;
-      log(s, `Fear of the Unseen: ${e.name} must take a Battle-shock test`, 'info', d.owner);
-      s.shockTests.push({ unitId: e.id, mod: 0, passed: null, result: null });
-    }
   }
 }
 
@@ -140,10 +128,18 @@ export function harpoonHit(s: GameState, A: UnitState, T: UnitState) {
 }
 
 /** Floating Death (Spore Mines, Mucolid Spores): they or an enemy unit ended a move, and each spore within 3" of an enemy unit
- *  blows up on it (of several units, the one worth the most points). */
+ *  blows up on it (the owner picks between several). */
 export function floatingDeath(s: GameState, mover: UnitState) {
-  for (const u of boardUnits(s).filter((x) => hasAb(x, 'Floating Death') && (x.id === mover.id || x.owner !== mover.owner))) for (const m of alive(u)) {
-    const foe = boardUnits(s, other(u.owner)).filter((e) => alive(e).some((n) => baseDist(m, n) <= 3 + 1e-6)).sort((a, b) => b.pts - a.pts)[0];
+  for (const u of boardUnits(s).filter((x) => hasAb(x, 'Floating Death') && (x.id === mover.id || x.owner !== mover.owner))) {
+    const near = boardUnits(s, other(u.owner)).filter((e) => alive(u).some((m) => sporeNear(m, e)));
+    askPick(s, { rule: 'Floating Death', player: u.owner, text: 'The spores explode: at which unit? One that is out of its reach goes for another', of: 'unit', ids: dearest(near), by: u.id });
+  }
+}
+const sporeNear = (m: ModelState, e: UnitState) => alive(e).some((n) => baseDist(m, n) <= 3 + 1e-6);
+onPick('Floating Death', (s, [first], { by, ids }) => {
+  const u = unitById(s, by!);
+  for (const m of alive(u)) {
+    const foe = [first, ...ids].map((id) => unitById(s, id)).find((e) => onBoard(e) && sporeNear(m, e));
     if (!foe) continue;
     const r = d6(s), big = /mucolid/i.test(m.name);
     const n = r === 1 ? 0 : rollExpr(s, r < 6 ? (big ? 'D3' : '1') : big ? 'D6' : 'D3').total;
@@ -152,7 +148,7 @@ export function floatingDeath(s: GameState, mover: UnitState) {
     killModel(s, u, m);
     if (n) applyMortalWounds(s, foe, n, 'Floating Death');
   }
-}
+});
 
 // ---------- Subterranean Assault: Tunnel Markers ----------
 const isBurrower = (u: UnitState) => /^(Mawloc|Trygon)/.test(u.sources[0] ?? u.name);

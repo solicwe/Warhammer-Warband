@@ -5,7 +5,7 @@
     "units: every entry must match the unit; 'A|B' = either; 'name:X' = datasheet name X; plain words are keywords.",
     "if: all must hold. charged, stationary, within12, targetMV, targetNotMV, targetCharMV, targetOath, belowStarting, belowHalf,",
     "    battleShocked, notBattleShocked, inTerrain, onObjective, targetOnObjective, objectiveEitherWay, riled, setUpThisTurn,",
-    "    chargedOrArrived, disembarkedThisTurn, heavyWeapon, plasmaWeapon, outnumberOrGangUp.",
+    "    disembarkedThisTurn, heavyWeapon.",
     "offence: hit, wound, ap, strength, attacks (numbers to add), reroll: hits1 | hits | wounds1 | wounds, abilities: weapon abilities.",
     "defend: woundMinusIfStronger, stealthBeyond (Stealth against shooters more than X\" away), inv + rangedOnly, enemyStrengthMinus (when this army's unit is attacked).",
     "eligible: shootAfterAdvance, shootAfterFallBack, chargeAfterAdvance, chargeAfterFallBack.",
@@ -682,7 +682,7 @@
       ],
       "acts": [
         {
-          "when": "movementStart",
+          "when": "commandStart",
           "auto": true,
           "armyWide": true,
           "units": [
@@ -691,12 +691,11 @@
           "do": [
             {
               "on": "self",
-              "vow": "aggressive"
+              "vow": true
             }
           ]
         }
-      ],
-      "note": "The engine selects Aggressive Push (all objectives not yet controlled are Vowed)"
+      ]
     },
     "Combat Doctrines": {
       "auto": "full",
@@ -2910,74 +2909,64 @@
     },
     "Deceptors": {
       "auto": "full",
-      "grants": [
+      "acts": [
         {
+          "when": "formation",
+          "auto": true,
+          "armyWide": true,
           "units": [
             "LEGIONARIES"
           ],
-          "name": "Masters of Misdirection",
-          "rule": {
-            "act": [
-              {
-                "when": "formation",
-                "auto": true,
-                "limit": "battle",
-                "target": {
-                  "side": "friendly",
-                  "units": [
-                    "LEGIONARIES"
-                  ],
-                  "anywhere": true,
-                  "each": true,
-                  "count": "battleSize"
-                },
-                "do": [
-                  {
-                    "buff": [
-                      {
-                        "infiltrators": true
-                      }
-                    ],
-                    "until": "battle"
-                  }
-                ]
-              }
-            ]
-          }
+          "limit": "battle",
+          "label": "Legionaries units with Infiltrators",
+          "target": {
+            "side": "friendly",
+            "units": [
+              "LEGIONARIES"
+            ],
+            "anywhere": true,
+            "count": "battleSize"
+          },
+          "do": [
+            {
+              "on": "target",
+              "buff": [
+                {
+                  "infiltrators": true
+                }
+              ],
+              "until": "battle"
+            }
+          ]
         },
         {
+          "when": "formation",
+          "auto": true,
+          "armyWide": true,
           "units": [
             "CULTIST MOB"
           ],
-          "name": "Masters of Misdirection (Cultist Mobs)",
-          "rule": {
-            "act": [
-              {
-                "when": "formation",
-                "auto": true,
-                "limit": "battle",
-                "target": {
-                  "side": "friendly",
-                  "units": [
-                    "CULTIST MOB"
-                  ],
-                  "anywhere": true,
-                  "each": true,
-                  "count": "battleSize"
-                },
-                "do": [
-                  {
-                    "buff": [
-                      {
-                        "infiltrators": true
-                      }
-                    ],
-                    "until": "battle"
-                  }
-                ]
-              }
-            ]
-          }
+          "limit": "battle",
+          "label": "Cultist Mob units with Infiltrators",
+          "target": {
+            "side": "friendly",
+            "units": [
+              "CULTIST MOB"
+            ],
+            "anywhere": true,
+            "count": "battleSize"
+          },
+          "do": [
+            {
+              "on": "target",
+              "buff": [
+                {
+                  "infiltrators": true
+                }
+              ],
+              "until": "battle"
+            }
+          ]
         }
       ]
     },
@@ -3642,21 +3631,62 @@
     },
     "Vessels of Wrath": {
       "auto": "full",
-      "effects": [
+      "acts": [
         {
+          "when": "selectedToFight",
+          "auto": true,
           "units": [
             "WORLD EATERS",
             "CHARACTER",
             "!EPIC HERO"
           ],
-          "attack": "melee",
-          "if": [
-            "!notCharacterModel"
-          ],
-          "ap": 1
+          "label": "The melee attacks of its CHARACTER models have",
+          "do": [
+            {
+              "oneOf": [
+                {
+                  "name": "+1 AP",
+                  "do": [
+                    {
+                      "on": "self",
+                      "buff": [
+                        {
+                          "attack": "melee",
+                          "if": [
+                            "!notCharacterModel"
+                          ],
+                          "ap": 1
+                        }
+                      ],
+                      "until": "phase"
+                    }
+                  ]
+                },
+                {
+                  "name": "[CLEAVE 1]",
+                  "do": [
+                    {
+                      "on": "self",
+                      "buff": [
+                        {
+                          "attack": "melee",
+                          "if": [
+                            "!notCharacterModel"
+                          ],
+                          "abilities": [
+                            "cleave 1"
+                          ]
+                        }
+                      ],
+                      "until": "phase"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
-      ],
-      "manual": "Wrath of Khorne: the game takes +1 AP (not [CLEAVE 1])"
+      ]
     },
     "Cult of Blood": {
       "auto": "full",
@@ -4283,40 +4313,35 @@
     },
     "Flyblown Host": {
       "auto": "full",
-      "grants": [
+      "acts": [
         {
+          "when": "formation",
+          "auto": true,
+          "armyWide": true,
           "units": [
             "PLAGUE MARINES"
           ],
-          "name": "Verminous Haze",
-          "rule": {
-            "act": [
-              {
-                "when": "formation",
-                "auto": true,
-                "limit": "battle",
-                "target": {
-                  "side": "friendly",
-                  "units": [
-                    "PLAGUE MARINES"
-                  ],
-                  "anywhere": true,
-                  "each": true,
-                  "count": 2
-                },
-                "do": [
-                  {
-                    "buff": [
-                      {
-                        "infiltrators": true
-                      }
-                    ],
-                    "until": "battle"
-                  }
-                ]
-              }
-            ]
-          }
+          "limit": "battle",
+          "label": "Plague Marines units with Infiltrators",
+          "target": {
+            "side": "friendly",
+            "units": [
+              "PLAGUE MARINES"
+            ],
+            "anywhere": true,
+            "count": 2
+          },
+          "do": [
+            {
+              "on": "target",
+              "buff": [
+                {
+                  "infiltrators": true
+                }
+              ],
+              "until": "battle"
+            }
+          ]
         }
       ]
     },
@@ -4326,7 +4351,7 @@
     },
     "Mortarion’s Hammer": {
       "auto": "full",
-      "manual": "Start of each battle round: the most valuable enemy units (1/2/3 by battle size) more than 12\" from your army are Afflicted this round"
+      "manual": "Start of each battle round: you pick up to 1/2/3 enemy units (by battle size) more than 12\" from your army; they are Afflicted this round"
     },
     "Champions of Contagion": {
       "auto": "full",
@@ -4531,7 +4556,7 @@
       "auto": "full",
       "armyRule": true,
       "needKw": "IMPERIAL KNIGHTS",
-      "manual": "Your Command phase: each Knight with a Bondsman ability affects the closest friendly ARMIGER model within 12\" that no other Bondsman ability affects (knights.ts)"
+      "manual": "Your Command phase: for each Knight with a Bondsman ability you pick a friendly ARMIGER model within 12\" that no other Bondsman ability affects (knights.ts)"
     },
     "Super-heavy Walker": {
       "auto": "full",
@@ -4636,7 +4661,7 @@
           ]
         }
       ],
-      "manual": "Start of the first battle round: the two objectives closest to your deployment zone become your foundations; Knights whose base crosses the line between them are on your defensive line (knights.ts)"
+      "manual": "Start of the first battle round: you pick the two objectives that become your foundations; Knights whose base crosses the line between them are on your defensive line (knights.ts)"
     },
     "Questoris Companions": {
       "auto": "full",
@@ -4950,20 +4975,127 @@
             "CHARACTER"
           ],
           "most": 3
-        },
+        }
+      ],
+      "manual": "The three WAR DOG CHARACTERS are the Warlord, the bearers of Enhancements, then the most expensive",
+      "acts": [
         {
+          "when": "selectedToShoot",
+          "auto": true,
           "units": [
             "WAR DOG"
           ],
           "if": [
-            "targetMarked:Marked Prey"
+            "nearMarked:Marked Prey:99"
           ],
-          "abilities": [
-            "sustained hits 1"
+          "label": "Its attacks against the Marked Prey have",
+          "do": [
+            {
+              "oneOf": [
+                {
+                  "name": "[LETHAL HITS]",
+                  "if": [
+                    "lethalBetter"
+                  ],
+                  "do": [
+                    {
+                      "on": "self",
+                      "buff": [
+                        {
+                          "if": [
+                            "targetMarked:Marked Prey"
+                          ],
+                          "abilities": [
+                            "lethal hits"
+                          ]
+                        }
+                      ],
+                      "until": "phase"
+                    }
+                  ]
+                },
+                {
+                  "name": "[SUSTAINED HITS 1]",
+                  "do": [
+                    {
+                      "on": "self",
+                      "buff": [
+                        {
+                          "if": [
+                            "targetMarked:Marked Prey"
+                          ],
+                          "abilities": [
+                            "sustained hits 1"
+                          ]
+                        }
+                      ],
+                      "until": "phase"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "when": "selectedToFight",
+          "auto": true,
+          "units": [
+            "WAR DOG"
+          ],
+          "if": [
+            "nearMarked:Marked Prey:99"
+          ],
+          "label": "Its attacks against the Marked Prey have",
+          "do": [
+            {
+              "oneOf": [
+                {
+                  "name": "[LETHAL HITS]",
+                  "if": [
+                    "lethalBetter"
+                  ],
+                  "do": [
+                    {
+                      "on": "self",
+                      "buff": [
+                        {
+                          "if": [
+                            "targetMarked:Marked Prey"
+                          ],
+                          "abilities": [
+                            "lethal hits"
+                          ]
+                        }
+                      ],
+                      "until": "phase"
+                    }
+                  ]
+                },
+                {
+                  "name": "[SUSTAINED HITS 1]",
+                  "do": [
+                    {
+                      "on": "self",
+                      "buff": [
+                        {
+                          "if": [
+                            "targetMarked:Marked Prey"
+                          ],
+                          "abilities": [
+                            "sustained hits 1"
+                          ]
+                        }
+                      ],
+                      "until": "phase"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
-      ],
-      "manual": "Start of your Command phase: the most dangerous enemy unit becomes the Marked Prey (the game always takes [SUSTAINED HITS 1], not [LETHAL HITS]) — knights.ts. The three WAR DOG CHARACTERS are the Warlord, the bearers of Enhancements, then the most expensive"
+      ]
     },
     "Helhunt Lance": {
       "auto": "full",
@@ -5369,9 +5501,8 @@
           ],
           "target": {
             "side": "enemy",
-            "anywhere": true,
             "each": true,
-            "count": "battleSize"
+            "far": 12
           },
           "roll": "D6",
           "table": [
@@ -5380,9 +5511,6 @@
               "do": [
                 {
                   "on": "target",
-                  "if": [
-                    "targetFar:12"
-                  ],
                   "buff": [
                     {
                       "move": -2,
@@ -5394,7 +5522,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "most": "battleSize"
         },
         {
           "when": "commandEnd",
@@ -5409,23 +5538,20 @@
           ],
           "target": {
             "side": "enemy",
-            "anywhere": true,
-            "each": true,
-            "count": "battleSize"
+            "count": "battleSize",
+            "far": 12
           },
           "do": [
             {
               "on": "target",
-              "if": [
-                "targetFar:12"
-              ],
               "incoming": {
                 "noCover": true
               },
               "until": "nextCommand",
               "mark": "scattered"
             }
-          ]
+          ],
+          "label": "No Benefit of Cover for this battle round"
         },
         {
           "when": "commandEnd",
@@ -5440,9 +5566,8 @@
           ],
           "target": {
             "side": "friendly",
-            "each": true,
-            "count": "battleSize",
-            "range": 99
+            "anywhere": true,
+            "count": "battleSize"
           },
           "do": [
             {
@@ -5454,7 +5579,8 @@
               ],
               "until": "nextCommand"
             }
-          ]
+          ],
+          "label": "Stealth for this battle round"
         }
       ],
       "manual": "Lasts until your next Command phase (the card: until the end of the battle round)"
@@ -6059,7 +6185,6 @@
           "target": {
             "side": "friendly",
             "anywhere": true,
-            "each": true,
             "count": 3,
             "units": [
               "ADEPTA SORORITAS"
@@ -6089,7 +6214,8 @@
               ],
               "until": "nextCommand"
             }
-          ]
+          ],
+          "label": "Righteous until your next Command phase: +1\" Move, better Leadership, and better hits for some units"
         }
       ],
       "effects": [
@@ -6102,8 +6228,7 @@
           ],
           "oc": 1
         }
-      ],
-      "manual": "The three Righteous units are picked for you (closest to the enemy)"
+      ]
     },
     "Sanctified Orators": {
       "auto": "full",
@@ -7097,7 +7222,8 @@
           "target": {
             "side": "enemy",
             "range": 18,
-            "visible": true
+            "visible": true,
+            "ctxUnit": true
           },
           "label": "Integrated Tactics: overlapping fire (GENESTEALER CULTS ranged attacks +1 to Hit against it)",
           "botUse": "always",
@@ -7370,7 +7496,6 @@
         {
           "when": "commandStart",
           "auto": true,
-          "ask": true,
           "armyWide": true,
           "units": [
             "NECRONS"
@@ -7393,8 +7518,7 @@
             }
           ]
         }
-      ],
-      "note": "The closest enemy unit becomes the Worthy Foe"
+      ]
     },
     "Hypercrypt Legion": {
       "auto": "full",
@@ -8483,7 +8607,7 @@
     "Kabalite Cartel": {
       "auto": "full",
       "code": true,
-      "manual": "Murderous Agenda: the Contract and its unit are picked at the start of the first battle round (the most valuable fitting enemy unit)"
+      "manual": "Murderous Agenda: you pick the Contract and its unit at the start of the first battle round"
     },
     "Exhibition of Slaughter": {
       "auto": "full",
@@ -8813,7 +8937,7 @@
           "reroll": "wounds1"
         }
       ],
-      "manual": "The Acquisition objective is picked in your Command phase: the closest one you do not control (admech.ts)"
+      "manual": "You pick the Acquisition objective in your Command phase, among those you do not control (admech.ts)"
     },
     "Cohort Cybernetica": {
       "auto": "full",
@@ -9163,8 +9287,7 @@
           "label": "Guerrilla Adepts: one enemy unit hit becomes assailed",
           "target": {
             "side": "enemy",
-            "hit": true,
-            "closest": true
+            "hit": true
           },
           "do": [
             {

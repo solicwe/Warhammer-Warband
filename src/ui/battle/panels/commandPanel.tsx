@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { bestLd, callWaaagh, hasArmyRule, markRuleName, rerollBattleShock, rollBattleShock, setOathBackup, setOathTarget } from '../../../engine/game';
+import { bestLd, callWaaagh, hasArmyRule, markRuleName, rerollBattleShock, rollBattleShock, setOathTarget } from '../../../engine/game';
 import { beaconCandidates, guardOptions, objLocationDesc, setBeacon, setGuard, setTemptingTarget, temptingTargetCandidates } from '../../../engine/secondaries';
 import { boardUnits, canUseStratagem, onBoard, other } from '../../../engine/state';
 import type { PlayerId, UnitState } from '../../../engine/types';
@@ -7,13 +7,13 @@ import { canDesignateDeathstrike, hasDeathstrikeMissile } from '../../../faction
 import { canOfficerTarget, currentOrders, issueOrder, officerAllowedOrders, officersOf, ORDER_TEXT, ordersRemaining } from '../../../factions/orders';
 import { abilityChoices, pickAbilities } from '../../../rules-engine/activations';
 import { detChoices, detSummary, pickDetChoice } from '../../../rules-engine/detachments';
-import { unitFlags } from '../../../rules-engine/effects';
 import { Icon } from '../../Icon';
 import type { Dock } from '../dock';
 import { PRESSED } from '../shared';
 import type { Battle } from '../useBattle';
 import { armyAbilities, readyActs } from './abilities';
 import { Ask, head } from './parts';
+import { pickedRows } from './pickPanel';
 
 /** `todo`: still open. `must`: free to make and lost when the phase ends, so ending the phase asks once more. */
 interface Decision { key: string; title: string; now: ReactNode; todo?: boolean; must?: boolean; body: ReactNode }
@@ -63,11 +63,6 @@ function decisions(g: Battle, p: PlayerId): Decision[] {
     key: 'mark', title: mark, todo: !P.oathTarget, must: !P.oathTarget,
     now: P.oathTarget ? nameOf(P.oathTarget) : `Pick an enemy: attacks against it re-roll the Hit roll${P.oathWoundBonus ? ', +1 to wound' : ''}`,
     body: tiles(foes, P.oathTarget, (e) => { act((st) => setOathTarget(st, p, e.id)); setSel(null); }),
-  });
-  if (hasArmyRule(s, p, 'Oath of Moment') && P.oathTarget && mine.some((x) => unitFlags(s, x).oathBackup)) out.push({
-    key: 'backup', title: 'Master of Battle', todo: !P.oathBackup,
-    now: nameOf(P.oathBackup) ?? 'The next target if the first is destroyed',
-    body: tiles(foes.filter((e) => e.id !== P.oathTarget), P.oathBackup, (e) => act((st) => setOathBackup(st, p, e.id))),
   });
   if (hasArmyRule(s, p, 'Waaagh!') && (!P.waaaghUsed || P.riledUntilTurn >= s.turn)) out.push({
     key: 'waaagh', title: 'WAAAGH!', now: P.riledUntilTurn >= s.turn ? 'Active until the end of the next turn' : 'Ready, once per battle',
@@ -182,6 +177,7 @@ export function commandPanel(g: Battle): Dock {
       <>
         {selUnit ? unitCard(selUnit) : head('Command phase', `Both players gained 1 CP, you have ${s.players[s.active].cp}`)}
         {s.shockTests.length > 0 && shockRows(g)}
+        {pickedRows(s)}
         {list.map((d) => <Ask key={d.key} title={d.title} now={d.now} open={!pending.length && d === first}>{d.body}</Ask>)}
         {armyAbilities(g, readyActs(g, PRESSED.command))}
       </>

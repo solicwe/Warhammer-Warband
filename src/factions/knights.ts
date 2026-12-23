@@ -4,6 +4,8 @@
 // The rest of both armies' rules are data: data/detachment-rules.json, data/abilities/QI.json, QT.json.
 import { activeRules, addTimed, bondOf, DET_RULES, type Effect } from '../rules-engine/effects';
 import { applyMortalWounds } from '../engine/attack';
+import { askPick, onPick } from '../engine/picks';
+import { dearest } from '../rules-engine/activations';
 import { onCrTestDone, openCrTest } from './crTests';
 import { rollExpr, rollN } from '../engine/dice';
 import { baseDist, girth, polyCentroid, segSegDist } from '../engine/geometry';
@@ -75,12 +77,14 @@ export function choicePicked(s: GameState, p: PlayerId, rule: string, ids: strin
     K.random = randomly;
     K.roundBase ??= enemyDestroyed(s, p);
     if (deed === 'tyrant') {
-      const t = s.units.filter((u) => u.owner !== p && u.status !== 'destroyed' && (hasKw(u, 'CHARACTER') || u.models.some((m) => m.isCharacter))).sort((a, b) => b.pts - a.pts)[0];
-      K.tyrant = t?.id;
-      log(s, t ? `We vow to lay low the tyrant: ${t.name}` : 'We vow to lay low the tyrant: the enemy has no CHARACTER', 'info', p);
+      const foes = s.units.filter((u) => u.owner !== p && u.status !== 'destroyed' && (hasKw(u, 'CHARACTER') || u.models.some((m) => m.isCharacter)));
+      K.tyrant = undefined;
+      if (!foes.length) log(s, 'We vow to lay low the tyrant: the enemy has no CHARACTER', 'info', p);
+      askPick(s, { rule: 'Lay Low the Tyrant', player: p, text: 'The enemy Character unit you vow to destroy', of: 'unit', ids: dearest(foes) });
     }
   }
 }
+onPick('Lay Low the Tyrant', (s, [id], { player }) => { kn(s, player).tyrant = id; log(s, `We vow to lay low the tyrant: ${unitById(s, id).name}`, 'info', player); });
 
 /** The current Oath's Deed is done: Honoured, CP, Enhancements back. MFM v1.7: 1CP, or 2CP when the Deed and/or Quality
  *  was rolled, and those CP are an exception to the 1CP-per-battle-round limit; an additional Oath gives 1CP as before. */
@@ -160,15 +164,19 @@ export function knightsBattleStart(s: GameState) {
 
 // ---------- Gate Warden Lance: the defensive line ----------
 
-/** The two objectives closest to the army's deployment zone become its foundations. */
+/** Two objectives become the foundations of the line, one after the other; the ones closest to the army first. */
 function pickFoundations(s: GameState, p: PlayerId) {
   const mine = boardUnits(s, p);
   const c = mine.length ? polyCentroid(mine.flatMap(alive)) : { x: 30, y: 22 };
-  const two = [...s.objectives].sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y)).slice(0, 2);
-  if (two.length < 2) return;
-  kn(s, p).line = two.map((o) => o.id);
-  log(s, `Dauntless Defenders: objectives ${two.map((o) => o.id).join(' and ')} are the foundations of the defensive line`, 'info', p);
+  const ids = [...s.objectives].sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y)).map((o) => o.id);
+  if (ids.length > 1) askPick(s, { rule: 'Dauntless Defenders', player: p, text: 'The first foundation of your defensive line', of: 'objective', ids });
 }
+onPick('Dauntless Defenders', (s, [id], { player, ids }) => {
+  const line = [...(kn(s, player).line ?? []), id];
+  kn(s, player).line = line;
+  if (line.length < 2) askPick(s, { rule: 'Dauntless Defenders', player, text: 'The second foundation of your defensive line', of: 'objective', ids: ids.filter((x) => x !== id) });
+  else log(s, `Dauntless Defenders: objectives ${line.join(' and ')} are the foundations of the defensive line`, 'info', player);
+});
 
 /** Is any part of the unit's bases on the line drawn between player p's foundation markers (40mm)? */
 export function onDefensiveLine(s: GameState, u: UnitState, p: PlayerId = u.owner): boolean {
@@ -206,15 +214,15 @@ export function knightsCommandStart(s: GameState) {
   if (rules.includes('Bondsman') || boardUnits(s, p).some((u) => u.abilities.some((a) => /\(Bondsman\)/.test(a.name)))) bondsman(s, p);
   if (rules.includes('Infernal Lance')) for (const u of boardUnits(s, p).filter((x) => x.factionKeywords.includes('CHAOS KNIGHTS') && hasKw(x, 'WALKER'))) maleficSurge(s, u);
   if (rules.includes('Houndpack Lance')) markedPrey(s, p);
-  // Throne Tyrannicus: the closest other CHARACTER Knight within 9" is affected by the bearer's War Dog auras
+  // Throne Tyrannicus: another CHARACTER Knight within 9" is affected by the bearer's War Dog auras
   for (const u of boardUnits(s, p).filter((x) => hasEnh(x, 'Throne Tyrannicus'))) {
-    const c = boardUnits(s, p).filter((x) => x.id !== u.id && hasKw(x, 'CHARACTER') && x.factionKeywords.includes('CHAOS KNIGHTS') && unitDistance(u, x) <= 9 + 1e-6).sort((a, b) => unitDistance(u, a) - unitDistance(u, b))[0];
-    if (c) { addTimed(s, c, { e: {}, label: 'Throne Tyrannicus', until: 'nextCommand', by: p, mark: `tyrannicus:${u.id}` }); log(s, `Throne Tyrannicus: ${c.name} is affected by ${u.name}’s War Dog auras`, 'info', p); }
+    const near = boardUnits(s, p).filter((x) => x.id !== u.id && hasKw(x, 'CHARACTER') && x.factionKeywords.includes('CHAOS KNIGHTS') && unitDistance(u, x) <= 9 + 1e-6).sort((a, b) => unitDistance(u, a) - unitDistance(u, b));
+    askPick(s, { rule: 'Throne Tyrannicus', player: p, text: 'The auras for War Dogs affect it too until your next Command phase', of: 'unit', ids: near.map((x) => x.id), by: u.id, acts: [{ on: 'target', buff: [], until: 'nextCommand', mark: `tyrannicus:${u.id}` }] });
   }
 }
 
-/** Bondsman: each Knight with a Bondsman ability affects the closest friendly ARMIGER model within 12" no other Bondsman
- *  ability affects (Knightly Teachings: up to three, 15" while Honoured, when no other model used that ability). */
+/** Bondsman: each Knight with a Bondsman ability affects one friendly ARMIGER model within 12" no other Bondsman ability
+ *  affects (Knightly Teachings: up to three, 15" while Honoured, when no other model used that ability). */
 function bondsman(s: GameState, p: PlayerId) {
   for (const u of boardUnits(s, p)) bondUnit(s, u, 12);
 }
@@ -231,23 +239,24 @@ function bondUnit(s: GameState, u: UnitState, baseRange: number) {
   // Knightly Teachings: only when no other model used that Bondsman ability this turn
   const usedNames = new Set(boardUnits(s, p).flatMap((x) => (x.timed ?? []).filter((t) => t.mark === 'Bondsman' && t.turn === s.turn).map((t) => t.label)));
   for (const a of u.abilities.filter((x) => /\(Bondsman\)/.test(x.name))) {
-    const bond = bondEffects(u, a.name);
-    if (!bond) continue;
+    if (!bondOf(u, a.name)) continue;
     const many = teachings && !usedNames.has(a.name);
     const range = Math.max(baseRange, many && s.players[p].knights?.honoured ? 15 : 12);
     const free = armigers.filter((x) => x.id !== u.id && !marked(x, 'Bondsman') && alive(u).some((m) => alive(x).some((n) => baseDist(m, n) <= range + 1e-6)))
-      .sort((x, y) => unitDistance(u, x) - unitDistance(u, y)).slice(0, many ? 3 : 1);
-    for (const x of free) {
-      for (const e of bond) addTimed(s, x, { e, label: a.name, until: 'nextCommand', by: p });
-      addTimed(s, x, { e: {}, label: a.name, until: 'nextCommand', by: p, mark: 'Bondsman' });
-      addTimed(s, x, { e: {}, label: a.name, until: 'nextCommand', by: p, mark: `bond:${u.id}` });
-    }
-    if (free.length) log(s, `${a.name}: ${free.map((x) => x.name).join(', ')}`, 'info', p);
+      .sort((x, y) => unitDistance(u, x) - unitDistance(u, y));
+    askPick(s, { rule: a.name, key: 'bond', player: p, of: 'unit', ids: free.map((x) => x.id), n: many ? 3 : 1, by: u.id });
   }
 }
-
-/** What a Bondsman ability does to the ARMIGER it affects (abilities JSON: "bond"). */
-const bondEffects = (u: UnitState, name: string) => bondOf(u, name);
+// (what it does to the ARMIGER is "bond" in the abilities JSON)
+onPick('bond', (s, ids, { rule, by, player }) => {
+  const mark = (x: UnitState, e: Effect, m?: string) => addTimed(s, x, { e, label: rule, until: 'nextCommand', by: player, mark: m });
+  for (const x of ids.map((id) => unitById(s, id))) {
+    for (const e of bondOf(unitById(s, by!), rule) ?? []) mark(x, e);
+    mark(x, {}, 'Bondsman');
+    mark(x, {}, `bond:${by}`);
+  }
+  log(s, `${rule}: ${ids.map((id) => unitById(s, id).name).join(', ')}`, 'info', player);
+}, (s, w) => w.ids.filter((id) => onBoard(unitById(s, id)) && !marked(unitById(s, id), 'Bondsman')));
 
 /** Malefic Surge: a Leadership test (failed: D3 mortal wounds; Blasphemous Engine re-rolls it), then Empowered. */
 export function maleficSurge(s: GameState, u: UnitState) {
@@ -255,7 +264,7 @@ export function maleficSurge(s: GameState, u: UnitState) {
   let r = rollN(s, 2);
   if (r[0] + r[1] < ld && hasEnh(u, 'Blasphemous Engine')) r = rollN(s, 2);
   const label = `${u.name}: Malefic Surge Leadership test (needs ${ld}+)`;
-  if (openCrTest(s, { player: u.owner, test: 'surge', unitId: u.id, label, dice: r, bad: { op: 'lt', n: ld, adj: 0 } }) === 'opened') return;
+  if (openCrTest(s, { player: u.owner, test: 'surge', unitId: u.id, label, dice: r, bad: { op: 'lt', n: ld, adj: 0 } })) return;
   r = crTest(s, u.owner, label, r, (v) => v < ld);
   finishSurge(s, u, r);
 }
@@ -273,13 +282,11 @@ function finishSurge(s: GameState, u: UnitState, r: number[]) {
 
 onCrTestDone('surge', (s, w) => { const u = unitById(s, w.unitId); if (alive(u).length) finishSurge(s, u, w.dice); });
 
-/** Marked Prey: the most valuable enemy unit on the battlefield. */
-function markedPrey(s: GameState, p: PlayerId) {
-  const t = boardUnits(s, other(p)).sort((a, b) => b.pts - a.pts)[0];
-  if (!t) return;
-  addTimed(s, t, { e: {}, label: 'Marked Prey', until: 'nextCommand', by: p, mark: 'Marked Prey' });
-  log(s, `Marked Prey: ${t.name}`, 'info', p);
-}
+const markedPrey = (s: GameState, p: PlayerId) => askPick(s, { rule: 'Marked Prey', player: p, text: 'War Dogs get [SUSTAINED HITS 1] or [LETHAL HITS] against it this turn', of: 'unit', ids: dearest(boardUnits(s, other(p))) });
+onPick('Marked Prey', (s, [id], { player }) => {
+  addTimed(s, unitById(s, id), { e: {}, label: 'Marked Prey', until: 'turn', by: player, mark: 'Marked Prey' });
+  log(s, `Marked Prey: ${unitById(s, id).name}`, 'info', player);
+});
 
 /** Start of the active player's Shooting phase: Scenting Fear (MFM v1.7): each War Dog unit can scent one visible enemy
  *  unit within 24" (+3" detection range); the game picks the most valuable one not yet scented. */

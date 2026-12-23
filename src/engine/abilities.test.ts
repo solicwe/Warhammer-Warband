@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { acceptOffer, actsOfUnit, fire, freeDiceNow, manualActs, resolveRevivals, useActByKey, useFreeDie } from '../rules-engine/activations';
 import { detChoices, pickDetChoice } from '../rules-engine/detachments';
+import { answerWithAct } from '../rules-engine/stratagems';
 import { buildFightPools, buildShootPools, finishAttack, resolveAll, rollHits, startAttack } from './attack';
 import { abilityRule, effectsFor } from '../rules-engine/effects';
 import { commitMove, createGame, endPhase, formationAt, placeUnit, updateControl } from './game';
@@ -371,6 +372,9 @@ describe('reactions to being attacked', () => {
     const r = buildFightPools(s, boyz.id, bg.id);
     const before = r.pools.map((p) => p.hitMod);
     startAttack(s, 'fight', boyz.id, bg.id, r.pools);
+    expect(s.window).toMatchObject({ kind: 'stratReaction', on: 'targeted', acts: [{ key: 'Bladeguard (Once per turn, per unit)#3' }] }); // its player is asked: now, or for its own attacks
+    expect(answerWithAct(s, bg.id, 'Bladeguard (Once per turn, per unit)#3')).toBeNull();
+    resolveAll(s);
     expect(s.attack!.pools.map((p) => p.hitMod)).toEqual(before.map((h) => Math.max(-1, h - 1)));
   });
 

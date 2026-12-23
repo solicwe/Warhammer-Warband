@@ -124,15 +124,30 @@
    ]
   },
   "SUSTAINED BY AGONY": {
+   "enemy": {
+    "ours": [
+     "kw:LEGIONS OF EXCESS",
+     "hurt"
+    ],
+    "range": 6
+   },
    "do": [
     {
-     "agonyHeal": 6
+     "on": "target",
+     "if": [
+      "targetKw:DAEMONETTES"
+     ],
+     "revive": "D3+3"
+    },
+    {
+     "on": "target",
+     "if": [
+      "!targetKw:DAEMONETTES"
+     ],
+     "heal": "3"
     }
    ],
-   "botReact": "always",
-   "botIf": [
-    "loeHurtNear6"
-   ]
+   "botReact": "always"
   },
   "SYCOPHANTIC SURGE": {
    "effects": [
@@ -179,7 +194,8 @@
      "deepStrikeNear": {
       "range": 8,
       "kw": "EMPEROR’S CHILDREN"
-     }
+     },
+     "arriveCharge": true
     }
    ],
    "until": "nextTurnStart"

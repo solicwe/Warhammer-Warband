@@ -8,8 +8,8 @@ import { reactionOffers } from '../rules-engine/stratagems';
 import { PRESETS } from '../ui/presets';
 import { reopenRituals, ritualsPending, ritualsReopenable } from '../factions/rituals';
 import { abilityOff, addTimed, effectsFor, unitFlags } from '../rules-engine/effects';
-import { actsOfUnit, resolvePickUnit, resolveRevivals } from '../rules-engine/activations';
-import { commitMove, createGame, deployUnit, findPlacement, formationAt, placeUnit, validatePlacement } from './game';
+import { actsOfUnit, resolveRevivals } from '../rules-engine/activations';
+import { answerPick, commitMove, createGame, deployUnit, findPlacement, formationAt, placeUnit, validatePlacement } from './game';
 import type { ArmyList, FactionData, GameState, Pt } from './types';
 
 const load = (id: string) => JSON.parse(fs.readFileSync(`public/data/factions/${id}.json`, 'utf8')) as FactionData;
@@ -122,8 +122,8 @@ describe('Thousand Sons', () => {
     const s = game([['Rubric Marines', 5]], 'Hexwarp Thrallband', [['Boyz', 10], ['Boyz', 10]], 'Brute Bosses');
     const rub = put(s, 'p0-x0', { x: 20, y: 20 });
     const [a, b] = [put(s, 'p1-x0', { x: 20, y: 34 }), put(s, 'p1-x1', { x: 35, y: 34 })];
-    s.window = { kind: 'pickUnit', player: 0, label: 'Scouring Warpflame: pick', units: [a.id, b.id], holderId: rub.id, acts: [{ on: 'target', incoming: { attack: 'ranged', noCover: true }, until: 'phase' }] };
-    resolvePickUnit(s, b.id);
+    s.window = { kind: 'pick', player: 0, rule: 'Scouring Warpflame', of: 'unit', ids: [a.id, b.id], by: rub.id, acts: [{ on: 'target', incoming: { attack: 'ranged', noCover: true }, until: 'phase' }] };
+    answerPick(s, [b.id]);
     expect(s.window).toBeNull();
     expect((b.timed ?? []).length + (rub.timed ?? []).length + (a.timed ?? []).length).toBeGreaterThan(0);
     expect(actsOfUnit(s, rub).length).toBeGreaterThanOrEqual(0);

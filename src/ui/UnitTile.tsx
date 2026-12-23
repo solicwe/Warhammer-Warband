@@ -22,9 +22,18 @@ export function BodyguardFace({ u, size }: { u: UnitState; size: number }) {
   return body ? <Portrait kind={unitToken(u)} owner={u.owner} character={false} size={size} datasheet={modelPortraitKeyFor(body) ?? body.source} fallback={body.source} /> : null;
 }
 
+/** A strip scrolls sideways to the tile that gets picked (also from the map); the sheet itself stays where it is. */
+export const showPicked = (el: HTMLElement | null) => {
+  const strip = el?.parentElement;
+  if (!el || !strip || strip.querySelectorAll('[aria-pressed="true"]').length > 1) return;
+  const a = el.getBoundingClientRect(), b = strip.getBoundingClientRect(), gap = 14;
+  if (a.left < b.left + gap) strip.scrollLeft -= b.left + gap - a.left;
+  else if (a.right > b.right - gap) strip.scrollLeft += a.right - b.right + gap;
+};
+
 export function UnitTile({ u, on, tag, onClick }: { u: UnitState; on?: boolean; tag?: string; onClick: () => void }) {
   return (
-    <button type="button" data-spot={u.id} aria-pressed={!!on} className={`unit-pill ${on ? 'sel' : ''} ${u.battleShocked ? 'shock' : ''}`} onClick={onClick}>
+    <button ref={on ? showPicked : undefined} type="button" data-spot={u.id} aria-pressed={!!on} className={`unit-pill ${on ? 'sel' : ''} ${u.battleShocked ? 'shock' : ''}`} onClick={onClick}>
       <span className="pill-face" aria-hidden="true"><UnitFace u={u} size={36} /></span>
       <span className="pill-text">
         <span className="pill-name">{unitDisplayName(u)}</span>

@@ -5,8 +5,9 @@
 // of the phase: those are `act` buttons in data/abilities/DRU.json (condition `painReady`, action `dru: "empower"`)
 // and the abilities' effects check `painEmpowered`.
 import { d6 } from '../engine/dice';
-import { alive, boardUnits, hasKw, log, other, phaseKey, unitDistance } from '../engine/state';
-import { shockTest } from '../rules-engine/activations';
+import { askPick, onPick } from '../engine/picks';
+import { alive, boardUnits, hasKw, log, other, phaseKey, unitById, unitDistance } from '../engine/state';
+import { dearest, shockTest } from '../rules-engine/activations';
 import type { CombatMods } from '../engine/combatMods';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
 
@@ -74,21 +75,30 @@ export function drukhariBattleStart(s: GameState) {
   }
 }
 
-/** Murderous Agenda (Kabalite Cartel): the Contract and its unit, picked at the start of the first battle round. */
+/** Murderous Agenda (Kabalite Cartel): the Contract, then its unit, picked at the start of the first battle round. */
 export function pickContract(s: GameState, p: PlayerId) {
   const P = s.players[p];
   if (!hasDet(s, p, 'Kabalite Cartel') || P.contract) return;
   const foes = s.units.filter((u) => u.owner === other(p) && u.status !== 'destroyed' && alive(u).length);
-  const best = (f: (u: UnitState) => boolean) => foes.filter(f).sort((a, b) => b.pts - a.pts)[0];
-  const ch = best((u) => hasKw(u, 'CHARACTER'));
-  const mv = best((u) => hasKw(u, 'MONSTER') || hasKw(u, 'VEHICLE'));
-  const inf = best((u) => (hasKw(u, 'INFANTRY') || hasKw(u, 'MOUNTED')) && alive(u).some((m) => !m.isCharacter));
-  const pick = mv && (!ch || mv.pts > ch.pts) ? { kind: 'strength' as const, u: mv } : ch ? { kind: 'trophy' as const, u: ch } : inf ? { kind: 'fear' as const, u: inf } : mv ? { kind: 'strength' as const, u: mv } : null;
-  if (!pick) return;
-  P.contract = { kind: pick.kind, unitId: pick.u.id };
-  const name = { trophy: 'Trophy Hunters', fear: 'Sow Fear and Terror', strength: 'Show of Strength' }[pick.kind];
-  log(s, `Murderous Agenda: ${name} — the Contract unit is ${pick.u.name}`, 'info', p);
+  const kinds = (Object.keys(CONTRACTS) as Contract[]).filter((k) => foes.some(CONTRACTS[k].fits));
+  const most = (k: Contract) => Math.max(...foes.filter(CONTRACTS[k].fits).map((u) => u.pts)) * (k === 'fear' ? 0 : 1); // (a bot takes "fear" only when there is nothing else)
+  kinds.sort((a, b) => most(b) - most(a));
+  askPick(s, { rule: 'Murderous Agenda', key: 'contract', player: p, text: 'Your Contract: destroy the unit you pick next for 3 Pain tokens', of: 'option', ids: kinds, names: Object.fromEntries(kinds.map((k) => [k, `${CONTRACTS[k].name}: ${CONTRACTS[k].text}`])) });
 }
+type Contract = NonNullable<GameState['players'][0]['contract']>['kind'];
+const CONTRACTS: Record<Contract, { name: string; text: string; fits: (u: UnitState) => boolean }> = {
+  trophy: { name: 'Trophy Hunters', text: 'a Character unit; [PRECISION] against it', fits: (u) => hasKw(u, 'CHARACTER') },
+  strength: { name: 'Show of Strength', text: 'a Monster or Vehicle unit', fits: (u) => hasKw(u, 'MONSTER') || hasKw(u, 'VEHICLE') },
+  fear: { name: 'Sow Fear and Terror', text: 'an Infantry or Mounted unit', fits: (u) => (hasKw(u, 'INFANTRY') || hasKw(u, 'MOUNTED')) && alive(u).some((m) => !m.isCharacter) },
+};
+onPick('contract', (s, [kind], { rule, player }) => askPick(s, {
+  rule, key: 'contractUnit', player, text: `${CONTRACTS[kind as Contract].name}: the Contract unit`, of: 'unit', data: kind,
+  ids: dearest(s.units.filter((u) => u.owner === other(player) && u.status !== 'destroyed' && alive(u).length && CONTRACTS[kind as Contract].fits(u))),
+}));
+onPick('contractUnit', (s, [id], { player, data }) => {
+  s.players[player].contract = { kind: data as Contract, unitId: id };
+  log(s, `Murderous Agenda: ${CONTRACTS[data as Contract].name}: the Contract unit is ${unitById(s, id).name}`, 'info', player);
+});
 
 export function drukhariCommandStart(s: GameState, p: PlayerId) {
   if (!isDrukhariArmy(s, p)) return;

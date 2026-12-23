@@ -3,7 +3,6 @@ import { actsOfUnit } from '../rules-engine/activations';
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createGame, rerollBattleShock, rollBattleShock } from './game';
-import { daemonsCommandStart } from '../factions/daemons';
 import { PRESETS } from '../ui/presets';
 import type { FactionData } from './types';
 
@@ -19,14 +18,6 @@ describe('faction hooks', () => {
     rollBattleShock(s, u.id);
     expect(s.shockTests.find((t) => t.unitId === u.id)!.passed).toBe(false);
     expect(s.players[0].painTokens).toBe(1);
-  });
-
-  it('Melancholic Miasma: the Daemonic Terror modifier is not added to the queued test (it is added when rolled)', () => {
-    const s = createGame({ lists: [{ ...PRESETS.CD, detachments: ['Plague Legion'] }, PRESETS.SM], factions: [load('CD'), load('SM')], names: ['A', 'B'], seed: 3 });
-    for (const u of s.units) u.status = 'board';
-    daemonsCommandStart(s);
-    expect(s.shockTests.length).toBeGreaterThan(0);
-    for (const t of s.shockTests) expect(t.mod).toBe(0);
   });
 
   it('Channelled Force (Banishers): a Grey Knights unit selected to fight can take a Leadership test for [LETHAL HITS] / [SUSTAINED HITS 1]', () => {

@@ -162,7 +162,7 @@ export interface Ctx {
 /** Can this unit make objectives stay ours after it leaves them? */
 export function securesObjectives(s: GameState, u: UnitState): boolean {
   const f = unitFlags(s, u);
-  return f.secureAtMovementEnd || f.secureAtCommandEnd || actsOfUnit(s, u).some((d) => d.spec.do?.some((a) => a.secure));
+  return f.secureAtMovementEnd || actsOfUnit(s, u).some((d) => d.spec.do?.some((a) => a.secure));
 }
 
 /**

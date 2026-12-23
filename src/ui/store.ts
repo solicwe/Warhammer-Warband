@@ -105,7 +105,7 @@ export function useGame(initial: GameState, persist = true, readOnly = false, on
     try {
       const r = runStep(prev, (g) => {
         const res = fn(g);
-        if (!g.window && !g.attack && g.reactQueue?.length) afterReaction(g); // a question that waited for the last one
+        if (!g.window && !g.attack && (g.reactQueue?.length || g.ending)) afterReaction(g); // a question that waited for the last one
         return res;
       }, midAnswers());
       if ('ask' in r) { askMid(r.ask, r.given, () => act(fn, auto)); return undefined as T; }

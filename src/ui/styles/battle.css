@@ -16,6 +16,11 @@
   opacity: 0.9;
 }
 .goal-ring { opacity: 0.9; }
+/* an objective that can be picked */
+.ask-obj circle { fill: var(--surface); stroke: var(--accent); }
+.ask-obj text { fill: var(--accent); font-weight: 700; }
+.ask-obj.on circle { fill: var(--accent); }
+.ask-obj.on text { fill: var(--on-fill); }
 /* the line to the picked enemy */
 .aim-line { animation: aim-in 0.25s ease-out backwards; }
 @keyframes aim-in { from { opacity: 0; } }

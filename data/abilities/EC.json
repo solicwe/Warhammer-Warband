@@ -180,7 +180,7 @@
    {
     "when": "afterShooting",
     "auto": true,
-    "needUnitDestroyed": true,
+    "needDestroyed": true,
     "limit": "phase",
     "ldTest": true,
     "pass": [
@@ -193,7 +193,7 @@
    {
     "when": "afterFighting",
     "auto": true,
-    "needUnitDestroyed": true,
+    "needDestroyed": true,
     "limit": "phase",
     "ldTest": true,
     "pass": [
@@ -541,8 +541,7 @@
       "dmg": "D3"
      }
     }
-   ],
-   "ask": true
+   ]
   }
  },
  "Scuttling Walker": {
@@ -600,7 +599,7 @@
     }
    ]
   },
-  "note": "Quarry: the most valuable enemy unit; a new one when it is destroyed"
+  "note": "Quarry: you pick an enemy unit, and a new one when it is destroyed"
  },
  "Horrifying Beauty": {
   "act": {
@@ -794,13 +793,62 @@
    ],
    "do": [
     {
-     "on": "self",
-     "bearerOnly": true,
-     "fightAgain": true
+     "oneOf": [
+      {
+       "name": "[LETHAL HITS]",
+       "if": [
+        "lethalBetter"
+       ],
+       "do": [
+        {
+         "on": "self",
+         "bearerOnly": true,
+         "buff": [
+          {
+           "attack": "melee",
+           "abilities": [
+            "lethal hits"
+           ]
+          }
+         ],
+         "until": "phase"
+        },
+        {
+         "on": "self",
+         "bearerOnly": true,
+         "fightAgain": true
+        }
+       ]
+      },
+      {
+       "name": "[SUSTAINED HITS 1]",
+       "do": [
+        {
+         "on": "self",
+         "bearerOnly": true,
+         "buff": [
+          {
+           "attack": "melee",
+           "abilities": [
+            "sustained hits 1"
+           ]
+          }
+         ],
+         "until": "phase"
+        },
+        {
+         "on": "self",
+         "bearerOnly": true,
+         "fightAgain": true
+        }
+       ]
+      }
+     ]
     }
-   ]
-  },
-  "note": "At the end of the Fight phase, engaged with 3+ enemy models: the bearer fights once more"
+   ],
+   "ask": true,
+   "label": "The bearer fights one more time"
+  }
  },
  "Sublime Prescience": {
   "act": {

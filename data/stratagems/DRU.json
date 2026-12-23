@@ -465,7 +465,8 @@
       "enemy": {
         "engaged": true,
         "kw": [
-          "MONSTER|VEHICLE"
+          "MONSTER",
+          "VEHICLE"
         ]
       },
       "do": [
