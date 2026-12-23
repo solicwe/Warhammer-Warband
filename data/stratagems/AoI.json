@@ -51,8 +51,7 @@
             }
           ]
         }
-      ],
-      "until": "nextCommand"
+      ]
     },
     "EXECUTION ORDER": {
       "enemy": {
@@ -69,7 +68,6 @@
           }
         }
       ],
-      "enemyUntil": "nextCommand",
       "bot": "attack"
     },
     "KRAKEN ROUNDS": {
@@ -132,7 +130,6 @@
           "hit": -1
         }
       ],
-      "enemyUntil": "phase",
       "do": [
         {
           "on": "target",
@@ -162,17 +159,17 @@
       "enemy": {
         "lastActor": true
       },
-      "effects": [
+      "bot": "defend",
+      "enemyEffects": [
         {
-          "incoming": {
-            "abilities": [
-              "hazardous"
-            ],
-            "psychic": true
-          }
+          "if": [
+            "weaponHas:psychic"
+          ],
+          "abilities": [
+            "hazardous"
+          ]
         }
-      ],
-      "bot": "defend"
+      ]
     },
     "ENSNARING TRAP": {
       "unitIf": [
@@ -191,7 +188,6 @@
           ]
         }
       ],
-      "until": "turn",
       "special": [
         "chargeWithCallidusWound"
       ],
@@ -315,7 +311,8 @@
         {
           "defend": {
             "inv": 4
-          }
+          },
+          "moveAfter": "6"
         }
       ]
     },
@@ -345,7 +342,6 @@
       "botReact": "always"
     },
     "STEEL HEART": {
-      "until": "turn",
       "bot": "attack"
     },
     "PSYBOLT AMMUNITION": {

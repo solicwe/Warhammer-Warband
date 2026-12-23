@@ -2,11 +2,11 @@
   "id": "AoI",
   "name": "Imperial Agents",
   "link": "https://wahapedia.ru/wh40k11ed/factions/imperial-agents",
-  "lastUpdate": "2026-12-04 20:51:58",
+  "lastUpdate": "2026-12-19 23:15:11",
   "armyRules": [
     {
       "name": "Assigned Agents",
-      "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+      "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
     },
     {
       "name": "Kill Team",
@@ -70,6 +70,15 @@
           "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One DEATHwATCH unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1."
         },
         {
+          "id": "000009127007",
+          "name": "RAPID TACTICAL RELOCATION",
+          "cp": 1,
+          "type": "Alien Hunters – Strategic Ploy Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Fight phase",
+          "text": "WHEN: End of your opponent’s Fight phase.\nTARGET: One INQUISITOR or DEATHwATCH INFANTRy unit from your army.\nEFFECT: Remove your unit from the battlefield. In the Reinforcements step of your next Movement phase, set your unit up anywhere on the battlefield that is more than 8\" horizontally away from all enemy models.\nRESTRICTIONS: You cannot select a unit that is within Engagement Range of one or more enemy units."
+        },
+        {
           "id": "000009127003",
           "name": "ADAPTIVE TACTICS",
           "cp": 1,
@@ -79,13 +88,13 @@
           "text": "WHEN: Your Command phase.\nTARGET: One DEATHwATCH unit from your army.\nEFFECT: Select the Furor Tactics, Malleus Tactics or Purgatus Tactics. Until the start of your next Command phase, that Deathwatch Mission Tactic is active for your unit instead of any other Deathwatch Mission Tactic that is active for your army, even if you have already selected that Deathwatch Mission Tactic this battle."
         },
         {
-          "id": "000009127007",
-          "name": "RAPID TACTICAL RELOCATION",
+          "id": "000009127006",
+          "name": "KRAKEN ROUNDS",
           "cp": 1,
-          "type": "Alien Hunters – Strategic Ploy Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Fight phase",
-          "text": "WHEN: End of your opponent’s Fight phase.\nTARGET: One INQUISITOR or DEATHwATCH INFANTRy unit from your army.\nEFFECT: Remove your unit from the battlefield. In the Reinforcements step of your next Movement phase, set your unit up anywhere on the battlefield that is more than 8\" horizontally away from all enemy models.\nRESTRICTIONS: You cannot select a unit that is within Engagement Range of one or more enemy units."
+          "type": "Alien Hunters – Wargear Stratagem",
+          "turn": "Your turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase.\nTARGET: One DEATHwATCH INFANTRy unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, improve the Armour Penetration characteristic of ranged weapons equipped by models in your unit by 1 and improve the Range characteristic of those weapons by 6\".\nRESTRICTIONS: You cannot select any units that have already been targeted with either the Dragonfire Rounds or Hellfire Rounds Stratagems this phase."
         },
         {
           "id": "000009127005",
@@ -104,15 +113,6 @@
           "turn": "Your turn",
           "phase": "Shooting phase",
           "text": "WHEN: Your Shooting phase.\nTARGET: One DEATHwATCH INFANTRy unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, ranged weapons (excluding Devastating Wounds weapons) equipped by models in your unit have the [ANTI-INFANTRY 2+] and [ANTI-MONSTER 5+] abilities.\nRESTRICTIONS: You cannot select any units that have already been targeted with either the Kraken Rounds or Dragonfire Rounds Stratagems this phase."
-        },
-        {
-          "id": "000009127006",
-          "name": "KRAKEN ROUNDS",
-          "cp": 1,
-          "type": "Alien Hunters – Wargear Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase.\nTARGET: One DEATHwATCH INFANTRy unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, improve the Armour Penetration characteristic of ranged weapons equipped by models in your unit by 1 and improve the Range characteristic of those weapons by 6\".\nRESTRICTIONS: You cannot select any units that have already been targeted with either the Dragonfire Rounds or Hellfire Rounds Stratagems this phase."
         }
       ]
     },
@@ -177,13 +177,13 @@
           "text": "WHEN: Your Command phase.\nTARGET: One ADEpTUS ARbITES, INQUISITORIAl AGENTS or ORDO HERETICUS INFANTRy unit from your army.\nEFFECT: Select one enemy CHARACTER unit on the battlefield. Until the start of your next Command phase, each time a model in your unit targets that CHARACTER unit, its weapons have the [PRECISION] ability."
         },
         {
-          "id": "000009131006",
-          "name": "LINE OF FIRE",
+          "id": "000009131004",
+          "name": "INVIOLATE JURISDICTION",
           "cp": 1,
           "type": "Purgation Force – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase.\nTARGET: One ADEpTUS ARbITES, INQUISITORIAl AGENTS or ORDO HERETICUS unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, models in your unit can target enemy units that are within Engagement Range of one or more friendly units with ranged weapons (excluding Blast weapons), provided the target is within 12\"."
+          "turn": "Either player’s turn",
+          "phase": "Shooting or Fight phase",
+          "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One ADEpTUS ARbITES, INQUISITORIAl AGENTS or ORDO HERETICUS INFANTRy unit from your army within range of an objective marker and that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, models in your unit have the Feel No Pain 5+ ability."
         },
         {
           "id": "000009131007",
@@ -195,13 +195,13 @@
           "text": "WHEN: Your opponent’s Shooting phase, just after an AGENTS OF THE IMpERIUM unit from your army is destroyed as the result of an enemy unit's attacks.\nTARGET: One ADEpTUS ARbITES, INQUISITORIAl AGENTS or ORDO HERETICUS unit from your army that was within 6\" of the destroyed unit (you cannot target the destroyed unit with the Stratagem).\nEFFECT: After the attacking unit has shot, your unit can shoot as if it were your Shooting phase, but when resolving those attacks it can only target that enemy unit (and only if it is an eligible target)."
         },
         {
-          "id": "000009131004",
-          "name": "INVIOLATE JURISDICTION",
+          "id": "000009131006",
+          "name": "LINE OF FIRE",
           "cp": 1,
           "type": "Purgation Force – Strategic Ploy Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Shooting or Fight phase",
-          "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One ADEpTUS ARbITES, INQUISITORIAl AGENTS or ORDO HERETICUS INFANTRy unit from your army within range of an objective marker and that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, models in your unit have the Feel No Pain 5+ ability."
+          "turn": "Your turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase.\nTARGET: One ADEpTUS ARbITES, INQUISITORIAl AGENTS or ORDO HERETICUS unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, models in your unit can target enemy units that are within Engagement Range of one or more friendly units with ranged weapons (excluding Blast weapons), provided the target is within 12\"."
         },
         {
           "id": "000009131002",
@@ -257,13 +257,13 @@
       ],
       "stratagems": [
         {
-          "id": "000009135002",
-          "name": "RITUAL OF WARDING",
+          "id": "000009135004",
+          "name": "STEEL HEART",
           "cp": 1,
           "type": "Daemon Hunters – Strategic Ploy Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Command phase",
-          "text": "WHEN: Start of any Command phase.\nTARGET: One INQUISITOR, INQUISITORIAl AGENTS or ORDO MAllEUS unit from your army that is within range of an objective marker you control.\nEFFECT: That objective marker is said to be Warded and remains under your control, even if you have no models within range of it, until your opponent controls it at the start or end of any turn. While an objective marker is Warded and under your control, enemy DAEMON units cannot be set up on the battlefield within 6\" of it."
+          "turn": "Your turn",
+          "phase": "Movement phase",
+          "text": "WHEN: Your Movement phase, just after a GREy KNIGHTS TERMINATOR SQUAD unit from your army Falls Back.\nTARGET: That GREY KNIGHTS TERMINATOR SQUAD unit.\nEFFECT: Until the end of the turn, your unit is eligible to shoot and declare a charge in a turn in which it Fell Back."
         },
         {
           "id": "000009135003",
@@ -275,22 +275,22 @@
           "text": "WHEN: Your Shooting phase or the Fight phase.\nTARGET: One INQUISITOR, INQUISITORIAl AGENTS or ORDO MAllEUS unit from your army.\nEFFECT: Select one enemy DAEMON unit within 12\" and visible to your unit. That unit must take a Battle-shock test. If that test is failed, then until the end of the phase, each time a friendly AGENTS OF THE IMpERIUM unit makes an attack that targets that DAEMON unit, that attack has the [DEVASTATING WOUNDS] ability."
         },
         {
-          "id": "000009135004",
-          "name": "STEEL HEART",
+          "id": "000009135002",
+          "name": "RITUAL OF WARDING",
           "cp": 1,
           "type": "Daemon Hunters – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Movement phase",
-          "text": "WHEN: Your Movement phase, just after a GREy KNIGHTS TERMINATOR SQUAD unit from your army Falls Back.\nTARGET: That GREY KNIGHTS TERMINATOR SQUAD unit.\nEFFECT: Until the end of the turn, your unit is eligible to shoot and declare a charge in a turn in which it Fell Back."
+          "turn": "Either player’s turn",
+          "phase": "Command phase",
+          "text": "WHEN: Start of any Command phase.\nTARGET: One INQUISITOR, INQUISITORIAl AGENTS or ORDO MAllEUS unit from your army that is within range of an objective marker you control.\nEFFECT: That objective marker is said to be Warded and remains under your control, even if you have no models within range of it, until your opponent controls it at the start or end of any turn. While an objective marker is Warded and under your control, enemy DAEMON units cannot be set up on the battlefield within 6\" of it."
         },
         {
-          "id": "000009135007",
-          "name": "PSYBOLT AMMUNITION",
+          "id": "000009135006",
+          "name": "HEXAGRAMMIC WARDS",
           "cp": 1,
           "type": "Daemon Hunters – Wargear Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase.\nTARGET: One GREy KNIGHTS TERMINATOR SQUAD unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, ranged weapons equipped by models in your unit have the [LETHAL HITS] and [PSYCHIC] abilities."
+          "turn": "Either player’s turn",
+          "phase": "Shooting or Fight phase",
+          "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One ORDO MAllEUS unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, all Psychic weapons equipped by models in the attacking unit have the [HAZARDOUS] ability."
         },
         {
           "id": "000009135005",
@@ -302,13 +302,13 @@
           "text": "WHEN: Your opponent’s Shooting phase orthe Fight phase, just after an enemy unit has selected its targets.\nTARGET: One GREy KNIGHTS TERMINATOR SQUAD unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1."
         },
         {
-          "id": "000009135006",
-          "name": "HEXAGRAMMIC WARDS",
+          "id": "000009135007",
+          "name": "PSYBOLT AMMUNITION",
           "cp": 1,
           "type": "Daemon Hunters – Wargear Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Shooting or Fight phase",
-          "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One ORDO MAllEUS unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, all Psychic weapons equipped by models in the attacking unit have the [HAZARDOUS] ability."
+          "turn": "Your turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase.\nTARGET: One GREy KNIGHTS TERMINATOR SQUAD unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, ranged weapons equipped by models in your unit have the [LETHAL HITS] and [PSYCHIC] abilities."
         }
       ]
     },
@@ -382,15 +382,6 @@
           "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One AGENTS OF THE IMpERIUM Attached unit that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time an attack with the [PRECISION] ability is allocated to a CHARACTER model in your unit, if there are one or more Bodyguard models in your unit, roll one D6: on a 2+, that attack is allocated to a Bodyguard model of your choice in your unit instead."
         },
         {
-          "id": "000009139002",
-          "name": "VIOLENT ACQUISITION",
-          "cp": 2,
-          "type": "Imperialis Fleet – Strategic Ploy Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Shooting or Fight phase",
-          "text": "WHEN: Your Shooting phase or the Fight phase.\nTARGET: One AGENTS OF THE IMpERIUM unit from your army.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack that targets an enemy unit within range of an objective marker, that attack has the [SUSTAINED HITS 1], [LANCE] and [IGNORES COVER] abilities."
-        },
-        {
           "id": "000009139005",
           "name": "EMPEROR’S WILL",
           "cp": 1,
@@ -398,6 +389,15 @@
           "turn": "Your turn",
           "phase": "Movement phase",
           "text": "WHEN: Your Movement phase.\nTARGET: One AGENTS OF THE IMpERIUM unit from your army.\nEFFECT: Until the end of the phase, your unit is eligible to shoot in a turn in which it Advanced or Fell Back."
+        },
+        {
+          "id": "000009139002",
+          "name": "VIOLENT ACQUISITION",
+          "cp": 2,
+          "type": "Imperialis Fleet – Strategic Ploy Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Shooting or Fight phase",
+          "text": "WHEN: Your Shooting phase or the Fight phase.\nTARGET: One AGENTS OF THE IMpERIUM unit from your army.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack that targets an enemy unit within range of an objective marker, that attack has the [SUSTAINED HITS 1], [LANCE] and [IGNORES COVER] abilities."
         },
         {
           "id": "000009139006",
@@ -453,15 +453,6 @@
       ],
       "stratagems": [
         {
-          "id": "000009758002",
-          "name": "PRIME TARGET",
-          "cp": 1,
-          "type": "Veiled Blade Elimination Force – Battle Tactic Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Shooting or Fight phase",
-          "text": "WHEN: Your Shooting phase or the Fight phase.\nTARGET: One Agents of the Imperium unit from your army that has not been selected to shoot or fight this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack that targets a CHARACTER unit, re-roll a Wound roll of 1. If that attack is made by an Officio Assassinorum model and it targets the enemy WARLORD, you can re-roll the Wound roll instead."
-        },
-        {
           "id": "000009758003",
           "name": "HYPERSTIMMS",
           "cp": 2,
@@ -469,6 +460,15 @@
           "turn": "Either player’s turn",
           "phase": "Shooting or Fight phase",
           "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Agents of the Imperium Character unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, add 1 to the Toughness characteristic of models in your unit. In addition, if it is an Eversor Assassin unit, until the end of the phase, it has the Feel No Pain 4+ ability."
+        },
+        {
+          "id": "000009758002",
+          "name": "PRIME TARGET",
+          "cp": 1,
+          "type": "Veiled Blade Elimination Force – Battle Tactic Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Shooting or Fight phase",
+          "text": "WHEN: Your Shooting phase or the Fight phase.\nTARGET: One Agents of the Imperium unit from your army that has not been selected to shoot or fight this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack that targets a CHARACTER unit, re-roll a Wound roll of 1. If that attack is made by an Officio Assassinorum model and it targets the enemy WARLORD, you can re-roll the Wound roll instead."
         },
         {
           "id": "000009758007",
@@ -480,13 +480,13 @@
           "text": "WHEN: End of your opponent’s Charge phase.\nTARGET: One Agents of the Imperium Infantry unit from your army that is within 6\" of one or more enemy units and would be eligible to declare a charge against one or more of those enemy units.\nEFFECT: Your unit can declare a charge. When doing so, you must select one or more of those enemy units as the targets of that charge. In addition, if it is a CALLIDUS ASSASSIN unit and it makes a Charge move as a result of this Stratagem, until the end of the turn, each time a model in your unit makes a melee attack, add 1 to the Wound roll"
         },
         {
-          "id": "000009758004",
-          "name": "WILL‑SAPPING SALVO",
+          "id": "000009758006",
+          "name": "BLIND GRENADES",
           "cp": 1,
           "type": "Veiled Blade Elimination Force – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase.\nTARGET: One Agents of the Imperium Infantry unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, ranged weapons equipped by models in your unit have the [SUSTAINED HITS 1] ability. In addition, if it is a Culexus Assassin unit, until the end of the phase, change the Damage characteristic of ranged weapons equipped by models in your unit to 3."
+          "turn": "Opponent’s turn",
+          "phase": "Charge phase",
+          "text": "WHEN: Your opponent’s Charge phase, just after an enemy unit has declared a charge.\nTARGET: One Agents of the Imperium Grenades or Vindicare Assassin unit from your army that was selected as one of the targets of that charge and is not within Engagement Range of one or more enemy units.\nEFFECT: Until the end of the phase, subtract 1 from Charge rolls made for that enemy unit, or, if your unit is a VINDICARE ASSASSIN, subtract 2 from Charge rolls made for that enemy unit instead."
         },
         {
           "id": "000009758005",
@@ -498,13 +498,13 @@
           "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One Agents of the Imperium Infantry unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, your unit can only be selected as the target of a ranged attack if the attacking model is within 18\", or, if your unit has the Lone Operative ability, if the attacking model is within 6\"."
         },
         {
-          "id": "000009758006",
-          "name": "BLIND GRENADES",
+          "id": "000009758004",
+          "name": "WILL‑SAPPING SALVO",
           "cp": 1,
           "type": "Veiled Blade Elimination Force – Strategic Ploy Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Charge phase",
-          "text": "WHEN: Your opponent’s Charge phase, just after an enemy unit has declared a charge.\nTARGET: One Agents of the Imperium Grenades or Vindicare Assassin unit from your army that was selected as one of the targets of that charge and is not within Engagement Range of one or more enemy units.\nEFFECT: Until the end of the phase, subtract 1 from Charge rolls made for that enemy unit, or, if your unit is a VINDICARE ASSASSIN, subtract 2 from Charge rolls made for that enemy unit instead."
+          "turn": "Your turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase.\nTARGET: One Agents of the Imperium Infantry unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, ranged weapons equipped by models in your unit have the [SUSTAINED HITS 1] ability. In addition, if it is a Culexus Assassin unit, until the end of the phase, change the Damage characteristic of ranged weapons equipped by models in your unit to 3."
         }
       ]
     }
@@ -515,13 +515,13 @@
       "name": "Vindicare Assassin",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "INFANTRY",
-        "CHARACTER",
-        "EPIC HERO",
-        "SMOKE",
         "IMPERIUM",
+        "SMOKE",
+        "EPIC HERO",
+        "INFANTRY",
         "OFFICIO ASSASSINORUM",
-        "VINDICARE ASSASSIN"
+        "VINDICARE ASSASSIN",
+        "CHARACTER"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -637,7 +637,7 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
           "name": "Deadshot",
@@ -666,7 +666,9 @@
               "pts": 100
             }
           ]
-        },
+        }
+      ],
+      "allyPoints": [
         {
           "label": "YOUR UNIT COSTS",
           "options": [
@@ -685,11 +687,11 @@
       "name": "Callidus Assassin",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "CHARACTER",
         "IMPERIUM",
+        "EPIC HERO",
         "OFFICIO ASSASSINORUM",
         "CALLIDUS ASSASSIN",
-        "EPIC HERO",
+        "CHARACTER",
         "INFANTRY"
       ],
       "factionKeywords": [
@@ -792,7 +794,7 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
           "name": "Acrobatic Escape",
@@ -823,6 +825,17 @@
           ]
         }
       ],
+      "allyPoints": [
+        {
+          "label": "YOUR UNIT COSTS",
+          "options": [
+            {
+              "models": 1,
+              "pts": 100
+            }
+          ]
+        }
+      ],
       "wargearCosts": [],
       "link": "https://wahapedia.ru/wh40k11ed/factions/imperial-agents/Callidus-Assassin"
     },
@@ -831,13 +844,13 @@
       "name": "Eversor Assassin",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "EPIC HERO",
-        "EVERSOR ASSASSIN",
-        "OFFICIO ASSASSINORUM",
         "INFANTRY",
-        "CHARACTER",
+        "EPIC HERO",
+        "GRENADES",
         "IMPERIUM",
-        "GRENADES"
+        "OFFICIO ASSASSINORUM",
+        "EVERSOR ASSASSIN",
+        "CHARACTER"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -938,7 +951,7 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
           "name": "Frenzon",
@@ -967,7 +980,9 @@
               "pts": 90
             }
           ]
-        },
+        }
+      ],
+      "allyPoints": [
         {
           "label": "YOUR UNIT COSTS",
           "options": [
@@ -986,13 +1001,13 @@
       "name": "Culexus Assassin",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "CHARACTER",
-        "GRENADES",
-        "INFANTRY",
-        "IMPERIUM",
         "OFFICIO ASSASSINORUM",
         "CULEXUS ASSASSIN",
-        "EPIC HERO"
+        "IMPERIUM",
+        "GRENADES",
+        "EPIC HERO",
+        "CHARACTER",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -1091,7 +1106,7 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
           "name": "Etheric Emergence",
@@ -1132,6 +1147,17 @@
           ]
         }
       ],
+      "allyPoints": [
+        {
+          "label": "YOUR UNIT COSTS",
+          "options": [
+            {
+              "models": 1,
+              "pts": 85
+            }
+          ]
+        }
+      ],
       "wargearCosts": [],
       "link": "https://wahapedia.ru/wh40k11ed/factions/imperial-agents/Culexus-Assassin"
     },
@@ -1140,15 +1166,15 @@
       "name": "Inquisitor Greyfax",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "IMPERIUM",
-        "GREYFAX",
+        "PSYKER",
+        "EPIC HERO",
+        "CHARACTER",
+        "INFANTRY",
         "ORDO HERETICUS",
         "INQUISITOR",
-        "INFANTRY",
-        "CHARACTER",
-        "EPIC HERO",
-        "PSYKER",
-        "GRENADES"
+        "IMPERIUM",
+        "GRENADES",
+        "GREYFAX"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -1182,7 +1208,7 @@
         "*": [
           "Castigation",
           "condemnor stake",
-          "master-crafter power sword"
+          "Master-crafted power sword"
         ]
       },
       "loadoutText": "This model is equipped with: Castigation; condemnor stake; master-crafter power sword.",
@@ -1254,7 +1280,12 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         },
         {
           "name": "Authority of the Inquisition",
@@ -1270,23 +1301,18 @@
           "name": "No Mercy",
           "type": "Datasheet",
           "text": "While this model is leading a unit, each time a model in that unit makes an attack that targets a unit that is Below Half-strength, add 1 to the Hit roll."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
-        "Vigilant Squad",
-        "Deathwatch Kill Team",
-        "Aquila Kill Team",
-        "Sanctifiers",
+        "Exaction Squad",
+        "Sisters of Battle Squad",
         "Imperial Navy Breachers",
         "Inquisitorial Agents",
-        "Sisters of Battle Squad",
         "Subductor Squad",
-        "Exaction Squad"
+        "Sanctifiers",
+        "Deathwatch Kill Team",
+        "Vigilant Squad",
+        "Aquila Kill Team"
       ],
       "isSupport": false,
       "points": [
@@ -1308,14 +1334,14 @@
       "name": "Inquisitor Coteaz",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "ORDO MALLEUS",
-        "COTEAZ",
-        "INQUISITOR",
-        "IMPERIUM",
         "PSYKER",
-        "EPIC HERO",
+        "INQUISITOR",
         "CHARACTER",
-        "INFANTRY"
+        "EPIC HERO",
+        "ORDO MALLEUS",
+        "IMPERIUM",
+        "INFANTRY",
+        "COTEAZ"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -1421,7 +1447,12 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         },
         {
           "name": "Authority of the Inquisition",
@@ -1434,30 +1465,25 @@
           "text": "While this model is leading a unit, models in that unit have a 6+ invulnerable save, and a 4+ invulnerable save against Psychic Attacks and attacks made by DAEMON models."
         },
         {
+          "name": "Tactical Leader (Once per battle round, per army)",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
+        },
+        {
           "name": "Glovodan Psyber-eagle",
           "type": "Wargear",
           "text": "In your Command phase, you can select one enemy unit within 18\" of the bearer. Until the start of your next Command phase, that unit cannot have the Benefit of Cover.\nDesigner’s Note: Place a Glovodan Psyber-eagle token next to the selected unit to remind you."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-        },
-        {
-          "name": "Tactical Leader",
-          "type": "Datasheet",
-          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
-        "Inquisitorial Agents",
-        "Grey Knights Terminator Squad",
-        "Imperial Navy Breachers",
-        "Vigilant Squad",
-        "Aquila Kill Team",
         "Subductor Squad",
+        "Inquisitorial Agents",
         "Exaction Squad",
-        "Deathwatch Kill Team"
+        "Vigilant Squad",
+        "Deathwatch Kill Team",
+        "Grey Knights Terminator Squad",
+        "Aquila Kill Team",
+        "Imperial Navy Breachers"
       ],
       "isSupport": false,
       "points": [
@@ -1469,7 +1495,9 @@
               "pts": 75
             }
           ]
-        },
+        }
+      ],
+      "allyPoints": [
         {
           "label": "YOUR UNIT COSTS",
           "options": [
@@ -1488,11 +1516,11 @@
       "name": "Inquisitor",
       "role": "Infantry Character",
       "keywords": [
-        "IMPERIUM",
-        "INQUISITOR",
-        "CHARACTER",
         "INFANTRY",
-        "GRENADES"
+        "CHARACTER",
+        "GRENADES",
+        "IMPERIUM",
+        "INQUISITOR"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -1678,12 +1706,22 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         },
         {
           "name": "Authority of the Inquisition",
           "type": "Datasheet",
           "text": "While this model is leading a unit, it can embark within any Transport that its Bodyguard unit can embark within."
+        },
+        {
+          "name": "Tactical Leader (Once per battle round, per army)",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Blessed Wardings",
@@ -1694,29 +1732,19 @@
           "name": "Psychic Gifts",
           "type": "Wargear",
           "text": "The bearer has the PSYKER keyword."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-        },
-        {
-          "name": "Tactical Leader",
-          "type": "Datasheet",
-          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
-        "Grey Knights Terminator Squad",
-        "Imperial Navy Breachers",
-        "Sanctifiers",
-        "Deathwatch Kill Team",
-        "Aquila Kill Team",
         "Inquisitorial Agents",
-        "Vigilant Squad",
-        "Sisters of Battle Squad",
         "Subductor Squad",
-        "Exaction Squad"
+        "Deathwatch Kill Team",
+        "Imperial Navy Breachers",
+        "Vigilant Squad",
+        "Aquila Kill Team",
+        "Grey Knights Terminator Squad",
+        "Exaction Squad",
+        "Sisters of Battle Squad",
+        "Sanctifiers"
       ],
       "isSupport": false,
       "points": [
@@ -1728,7 +1756,9 @@
               "pts": 55
             }
           ]
-        },
+        }
+      ],
+      "allyPoints": [
         {
           "label": "YOUR UNIT COSTS",
           "options": [
@@ -1747,15 +1777,15 @@
       "name": "Inquisitor Draxus",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "EPIC HERO",
-        "PSYKER",
-        "INQUISITOR",
-        "DRAXUS",
-        "ORDO XENOS",
         "IMPERIUM",
         "GRENADES",
+        "PSYKER",
+        "EPIC HERO",
         "CHARACTER",
-        "INFANTRY"
+        "INFANTRY",
+        "DRAXUS",
+        "INQUISITOR",
+        "ORDO XENOS"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -1858,7 +1888,12 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         },
         {
           "name": "Authority of the Inquisition",
@@ -1874,22 +1909,17 @@
           "name": "Psychic Veil (Psychic)",
           "type": "Datasheet",
           "text": "In your Command phase, this PSYKER can use this ability. If it does, roll one D6: on a 1, this PSYKER’s unit suffers D3 mortal wounds; on a 2+, until the start of your next Command phase, this PSYKER’s unit can only be selected as the target of a ranged attack if the attacking model is within 18\"."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
-        "Aquila Kill Team",
-        "Deathwatch Kill Team",
         "Exaction Squad",
+        "Vigilant Squad",
         "Imperial Navy Breachers",
-        "Inquisitorial Agents",
+        "Aquila Kill Team",
         "Sanctifiers",
         "Subductor Squad",
-        "Vigilant Squad"
+        "Deathwatch Kill Team",
+        "Inquisitorial Agents"
       ],
       "isSupport": false,
       "points": [
@@ -1901,7 +1931,9 @@
               "pts": 75
             }
           ]
-        },
+        }
+      ],
+      "allyPoints": [
         {
           "label": "YOUR UNIT COSTS",
           "options": [
@@ -2095,7 +2127,7 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
           "name": "Masters of Close Confines",
@@ -2119,7 +2151,9 @@
               "pts": 50
             }
           ]
-        },
+        }
+      ],
+      "allyPoints": [
         {
           "label": "YOUR UNIT COSTS",
           "options": [
@@ -2138,14 +2172,14 @@
       "name": "Imperial Navy Breachers",
       "role": "Battleline",
       "keywords": [
-        "BATTLELINE",
         "IMPERIAL NAVY BREACHERS",
-        "RETINUE",
+        "INFANTRY",
+        "BATTLELINE",
         "GRENADES",
         "SMOKE",
         "IMPERIUM",
         "VOIDFARERS",
-        "INFANTRY"
+        "RETINUE"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -2505,7 +2539,7 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
           "name": "Breaching Team",
@@ -2546,6 +2580,17 @@
           ]
         }
       ],
+      "allyPoints": [
+        {
+          "label": "YOUR UNIT COSTS",
+          "options": [
+            {
+              "models": 10,
+              "pts": 90
+            }
+          ]
+        }
+      ],
       "wargearCosts": [],
       "link": "https://wahapedia.ru/wh40k11ed/factions/imperial-agents/Imperial-Navy-Breachers"
     },
@@ -2554,13 +2599,13 @@
       "name": "Vigilant Squad",
       "role": "Battleline",
       "keywords": [
-        "ADEPTUS ARBITES",
-        "VIGILANT SQUAD",
         "RETINUE",
         "IMPERIUM",
         "GRENADES",
         "BATTLELINE",
-        "INFANTRY"
+        "INFANTRY",
+        "ADEPTUS ARBITES",
+        "VIGILANT SQUAD"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -2606,7 +2651,7 @@
         "Proctor-Vigilant and Vigilant": [
           "Arbites combat shotgun",
           "Arbites shotpistol",
-          "close combat weapon."
+          "close combat weapon"
         ],
         "Cyber-mastiff": [
           "mechanical bite"
@@ -2805,7 +2850,7 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
           "name": "Merciless Judgement",
@@ -2831,6 +2876,17 @@
           ]
         }
       ],
+      "allyPoints": [
+        {
+          "label": "YOUR UNIT COSTS",
+          "options": [
+            {
+              "models": 11,
+              "pts": 85
+            }
+          ]
+        }
+      ],
       "wargearCosts": [],
       "link": "https://wahapedia.ru/wh40k11ed/factions/imperial-agents/Vigilant-Squad"
     },
@@ -2839,12 +2895,12 @@
       "name": "Subductor Squad",
       "role": "Infantry",
       "keywords": [
-        "SUBDUCTOR SQUAD",
-        "ADEPTUS ARBITES",
         "RETINUE",
         "IMPERIUM",
-        "GRENADES",
-        "INFANTRY"
+        "INFANTRY",
+        "ADEPTUS ARBITES",
+        "SUBDUCTOR SQUAD",
+        "GRENADES"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -2889,7 +2945,7 @@
       "loadout": {
         "Proctor-Subductor and Subductor": [
           "Arbites shotpistol",
-          "shock maul."
+          "shock maul"
         ],
         "Cyber-mastiff": [
           "mechanical bite"
@@ -2965,7 +3021,7 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
           "name": "Dedication to Duty",
@@ -2989,7 +3045,9 @@
               "pts": 85
             }
           ]
-        },
+        }
+      ],
+      "allyPoints": [
         {
           "label": "YOUR UNIT COSTS",
           "options": [
@@ -3008,12 +3066,12 @@
       "name": "Exaction Squad",
       "role": "Infantry",
       "keywords": [
-        "EXACTION SQUAD",
-        "ADEPTUS ARBITES",
-        "RETINUE",
-        "IMPERIUM",
+        "INFANTRY",
         "GRENADES",
-        "INFANTRY"
+        "IMPERIUM",
+        "RETINUE",
+        "ADEPTUS ARBITES",
+        "EXACTION SQUAD"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -3322,7 +3380,7 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
           "name": "Imperial Law",
@@ -3356,7 +3414,9 @@
               "pts": 80
             }
           ]
-        },
+        }
+      ],
+      "allyPoints": [
         {
           "label": "YOUR UNIT COSTS",
           "options": [
@@ -3375,10 +3435,10 @@
       "name": "Rogue Trader Entourage",
       "role": "Infantry Character",
       "keywords": [
+        "ROGUE TRADER ENTOURAGE",
         "INFANTRY",
         "GRENADES",
         "VOIDFARERS",
-        "ROGUE TRADER ENTOURAGE",
         "CHARACTER",
         "IMPERIUM"
       ],
@@ -3595,7 +3655,7 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
           "name": "Backroom Deals",
@@ -3627,7 +3687,9 @@
               "pts": 75
             }
           ]
-        },
+        }
+      ],
+      "allyPoints": [
         {
           "label": "YOUR UNIT COSTS",
           "options": [
@@ -3651,12 +3713,12 @@
       "name": "Navigator",
       "role": "Infantry Character",
       "keywords": [
-        "CHARACTER",
+        "NAVIGATOR",
         "VOIDFARERS",
-        "PSYKER",
         "IMPERIUM",
-        "INFANTRY",
-        "NAVIGATOR"
+        "PSYKER",
+        "CHARACTER",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -3740,7 +3802,7 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
           "name": "Gaze into the Empyrean (Psychic)",
@@ -3767,7 +3829,9 @@
               "pts": 60
             }
           ]
-        },
+        }
+      ],
+      "allyPoints": [
         {
           "label": "YOUR UNIT COSTS",
           "options": [
@@ -3786,11 +3850,11 @@
       "name": "Inquisitorial Agents",
       "role": "Infantry",
       "keywords": [
-        "INQUISITORIAL AGENTS",
-        "RETINUE",
         "IMPERIUM",
+        "INFANTRY",
         "GRENADES",
-        "INFANTRY"
+        "RETINUE",
+        "INQUISITORIAL AGENTS"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -3843,7 +3907,7 @@
         "For every 5 Inquisitorial Agents in this unit, 1 Inquisitorial Agent can be equipped with 1 eviscerator.**",
         "For every 5 Inquisitorial Agents in this unit, 1 Inquisitorial Agent can be equipped with 1 mystic stave.**",
         "Any number of Gun Servitors can each have their heavy bolter replaced with one of the following:• 1 multi-melta\n• 1 plasma cannon",
-        "**The some model cannot be equipped with more than one of these wargear options."
+        "**The same model cannot be equipped with more than one of these wargear options."
       ],
       "wargearOptions": [
         {
@@ -4090,7 +4154,7 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
           "name": "Loyal Henchmen",
@@ -4127,7 +4191,9 @@
               "pts": 100
             }
           ]
-        },
+        }
+      ],
+      "allyPoints": [
         {
           "label": "YOUR UNIT COSTS",
           "options": [
@@ -4154,11 +4220,11 @@
       "name": "Ministorum Priest",
       "role": "Infantry Character",
       "keywords": [
+        "MINISTORUM PRIEST",
         "INFANTRY",
-        "CHARACTER",
         "IMPERIUM",
         "ORDO HERETICUS",
-        "MINISTORUM PRIEST"
+        "CHARACTER"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -4246,6 +4312,16 @@
                 "ignores cover",
                 "torrent"
               ]
+            },
+            {
+              "name": "Zealot's vindictor",
+              "range": "Melee",
+              "A": "3",
+              "skill": 4,
+              "S": 5,
+              "AP": -1,
+              "D": "2",
+              "abilities": []
             }
           ]
         },
@@ -4263,21 +4339,6 @@
               "abilities": []
             }
           ]
-        },
-        {
-          "name": "Zealot's vindictor",
-          "profiles": [
-            {
-              "name": "Zealot's vindictor",
-              "range": "Melee",
-              "A": "3",
-              "skill": 4,
-              "S": 5,
-              "AP": -1,
-              "D": "2",
-              "abilities": []
-            }
-          ]
         }
       ],
       "abilities": [
@@ -4289,7 +4350,7 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
           "name": "Holy Hatred",
@@ -4304,12 +4365,12 @@
       ],
       "leads": [
         "Vigilant Squad",
-        "Sanctifiers",
-        "Subductor Squad",
-        "Sisters of Battle Squad",
-        "Inquisitorial Agents",
         "Exaction Squad",
-        "Imperial Navy Breachers"
+        "Subductor Squad",
+        "Inquisitorial Agents",
+        "Sanctifiers",
+        "Imperial Navy Breachers",
+        "Sisters of Battle Squad"
       ],
       "isSupport": true,
       "points": [
@@ -4331,14 +4392,14 @@
       "name": "Grey Knights Terminator Squad",
       "role": "Infantry",
       "keywords": [
-        "PSYKER",
-        "REQUISITIONED",
-        "GRENADES",
-        "IMPERIUM",
-        "ORDO MALLEUS",
-        "GREY KNIGHTS TERMINATOR SQUAD",
         "INFANTRY",
-        "TERMINATOR"
+        "GREY KNIGHTS TERMINATOR SQUAD",
+        "REQUISITIONED",
+        "ORDO MALLEUS",
+        "IMPERIUM",
+        "TERMINATOR",
+        "GRENADES",
+        "PSYKER"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -4416,7 +4477,7 @@
           "replace": [],
           "choices": [
             [
-              "Banner"
+              "Ancient's banner"
             ]
           ],
           "max": 1
@@ -4535,7 +4596,7 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
           "name": "Hammerhand (Psychic)",
@@ -4569,7 +4630,9 @@
               "pts": 175
             }
           ]
-        },
+        }
+      ],
+      "allyPoints": [
         {
           "label": "YOUR UNIT COSTS",
           "options": [
@@ -4595,10 +4658,10 @@
       "keywords": [
         "CHARACTER",
         "INFANTRY",
-        "EXPLOSIVES",
         "CAPTAIN",
         "ORDO XENOS",
         "IMPERIUM",
+        "EXPLOSIVES",
         "EPIC HERO"
       ],
       "factionKeywords": [
@@ -4688,6 +4751,11 @@
           "text": "LEADER24.22\nMighty heroes fight at the forefront of battle.\nBefore the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.\nUnless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
           "name": "Tactical Instinct",
           "type": "Datasheet",
           "text": "This unit’s attacks have [Sustained Hits 1]."
@@ -4696,16 +4764,11 @@
           "name": "Unstoppable Champion (Once per battle, per army)",
           "type": "Datasheet",
           "text": "At the end of a phase in which this model is destroyed, roll one D6:\n• On a 2+, set this model back up on the battlefield as close as possible to where it was destroyed, unengaged with 3 wounds remaining."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
-        "Deathwatch Kill Team",
-        "Aquila Kill Team"
+        "Aquila Kill Team",
+        "Deathwatch Kill Team"
       ],
       "isSupport": false,
       "points": [
@@ -4727,11 +4790,12 @@
       "name": "Watch Master",
       "role": "Infantry Character",
       "keywords": [
-        "INFANTRY",
-        "CHARACTER",
-        "IMPERIUM",
         "ORDO XENOS",
-        "EXPLOSIVES"
+        "INFANTRY",
+        "CAPTAIN",
+        "CHARACTER",
+        "EXPLOSIVES",
+        "IMPERIUM"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -4805,6 +4869,11 @@
           "text": "LEADER24.22\nMighty heroes fight at the forefront of battle.\nBefore the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.\nUnless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
           "name": "Watch Master",
           "type": "Datasheet",
           "text": "This model’s attacks that target a CHARACTER unit can:\n• Re-roll hit rolls of 1.\n• Re-roll wound rolls of 1."
@@ -4818,16 +4887,11 @@
           "name": "Purgatus Quarry",
           "type": "Datasheet",
           "text": "At the start of the first battle round, select up to one enemy unit to be this unit’s hunted: \n• This unit’s attacks that target this unit’s hunted unit can re-roll wound rolls of 1. \n• Each time this unit’s hunted is destroyed, select up to one enemy unit to be this unit’s hunted."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
-        "Deathwatch Kill Team",
-        "Aquila Kill Team"
+        "Aquila Kill Team",
+        "Deathwatch Kill Team"
       ],
       "isSupport": false,
       "points": [
@@ -4850,12 +4914,12 @@
       "role": "Battleline",
       "keywords": [
         "BATTLELINE",
-        "INFANTRY",
-        "IMPERIUM",
         "EXPLOSIVES",
-        "ORDO XENOS",
+        "IMPERIUM",
+        "INFANTRY",
         "KILL TEAM",
-        "RETINUE"
+        "RETINUE",
+        "ORDO XENOS"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -5291,7 +5355,7 @@
           "text": "This unit’s attacks can:\n• Re-roll hit rolls of 1.\n• Or: If the target of those attacks does not have IMPERIUM/CHAOS, re-roll hit rolls."
         },
         {
-          "name": "Astartes Shield",
+          "name": "Storm Shield",
           "type": "Wargear",
           "text": "This model has a 4+ InSv."
         }
@@ -5321,13 +5385,13 @@
       "name": "Corvus Blackstar",
       "role": "Transport",
       "keywords": [
-        "FLY",
         "IMPERIUM",
-        "ORDO XENOS",
+        "VEHICLE",
         "SMOKE",
         "TRANSPORT",
-        "VEHICLE",
-        "RETINUE"
+        "RETINUE",
+        "FLY",
+        "ORDO XENOS"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -5526,7 +5590,7 @@
           "name": "Damaged",
           "type": "Core",
           "param": "5",
-          "text": "DAMAGED24.39\nThis ability always takes the form Damaged X. While a model’s remaining wounds are equal to or less than X, that model is damaged: while damaged, that model’s attacks have -1 to hit rolls."
+          "text": "DAMAGED24.39\nThis ability always takes the form Damaged X. While a model’s remaining wounds are equal to or less than X, that model is damaged:\n• While a model is damaged, that model’s attacks have -1 to hit rolls."
         },
         {
           "name": "Hover",
@@ -5571,9 +5635,9 @@
       "name": "Sisters of Battle Squad",
       "role": "Infantry",
       "keywords": [
+        "IMPERIUM",
         "INFANTRY",
         "GRENADES",
-        "IMPERIUM",
         "ORDO HERETICUS",
         "REQUISITIONED",
         "SISTERS OF BATTLE SQUAD"
@@ -5792,8 +5856,8 @@
               "range": 24,
               "A": "1",
               "skill": 4,
-              "S": 4,
-              "AP": 0,
+              "S": 5,
+              "AP": -1,
               "D": "1",
               "abilities": [
                 "anti-infantry 4+",
@@ -6029,7 +6093,7 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
           "name": "Defenders of the Faith",
@@ -6042,7 +6106,7 @@
           "text": "Once per battle, you can target this unit with the Command Re-roll Stratagem for 0CP, and can do so even if you have already targeted a different unit with that Stratagem this phase.\nDesigner’s Note: Place an Incensor Cherub token next to the unit, removing it once this ability has been used."
         },
         {
-          "name": "Simulacrum Imperials",
+          "name": "Simulacrum Imperialis",
           "type": "Wargear",
           "text": "Improve the Leadership characteristic of models in the bearer’s unit by 1."
         }
@@ -6058,7 +6122,9 @@
               "pts": 90
             }
           ]
-        },
+        }
+      ],
+      "allyPoints": [
         {
           "label": "YOUR UNIT COSTS",
           "options": [
@@ -6079,12 +6145,12 @@
       "keywords": [
         "VEHICLE",
         "SMOKE",
-        "TRANSPORT",
         "FRAME",
         "DEDICATED TRANSPORT",
         "IMPERIUM",
         "ORDO HERETICUS",
-        "SISTERS OF BATTLE IMMOLATOR"
+        "SISTERS OF BATTLE IMMOLATOR",
+        "TRANSPORT"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -6270,7 +6336,7 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
           "name": "Purge and Cleanse",
@@ -6304,13 +6370,15 @@
               "pts": 110
             }
           ]
-        },
+        }
+      ],
+      "allyPoints": [
         {
           "label": "YOUR 1ST TO 3RD UNITS COST",
           "options": [
             {
               "models": 1,
-              "pts": 105
+              "pts": 115
             }
           ]
         },
@@ -6319,7 +6387,7 @@
           "options": [
             {
               "models": 1,
-              "pts": 115
+              "pts": 125
             }
           ]
         }
@@ -6337,13 +6405,13 @@
       "name": "Inquisitorial Chimera",
       "role": "Dedicated Transports",
       "keywords": [
-        "FRAME",
         "DEDICATED TRANSPORT",
-        "IMPERIUM",
-        "INQUISITORIAL CHIMERA",
-        "VEHICLE",
+        "FRAME",
+        "TRANSPORT",
         "SMOKE",
-        "TRANSPORT"
+        "INQUISITORIAL CHIMERA",
+        "IMPERIUM",
+        "VEHICLE"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -6596,7 +6664,7 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
           "name": "Rapid Deployment",
@@ -6641,12 +6709,12 @@
       "role": "Dedicated Transports",
       "keywords": [
         "VEHICLE",
-        "TRANSPORT",
-        "FRAME",
-        "DEDICATED TRANSPORT",
         "IMPERIAL RHINO",
-        "SMOKE",
-        "IMPERIUM"
+        "IMPERIUM",
+        "DEDICATED TRANSPORT",
+        "FRAME",
+        "TRANSPORT",
+        "SMOKE"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -6766,7 +6834,7 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
           "name": "Self Repair",
@@ -6810,11 +6878,11 @@
       "name": "Sanctifiers",
       "role": "Infantry",
       "keywords": [
-        "INFANTRY",
-        "SANCTIFIERS",
-        "RETINUE",
         "IMPERIUM",
-        "GRENADES"
+        "GRENADES",
+        "RETINUE",
+        "INFANTRY",
+        "SANCTIFIERS"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -6882,6 +6950,10 @@
         ],
         "1 Missionary": [
           "plasma gun",
+          "Sanctifier melee weapon"
+        ],
+        "1 Missionary (2)": [
+          "Ministorum flamer",
           "Sanctifier melee weapon"
         ],
         "Sanctifier": [
@@ -7133,7 +7205,7 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
         },
         {
           "name": "One Shot",
@@ -7152,7 +7224,7 @@
         },
         {
           "name": "ATTACHED UNIT",
-          "type": "Fortification (левая колонка)",
+          "type": "Fortification",
           "text": "If a Ministorum Priest or Inquisitor model from your army with the Leader ability can be attached to a Sisters of Battle Squad, it can be attached to this unit instead. If a MINISTORUM PRIEST or INQUISITOR model from your army is attached to this unit during the Declare Battle Formations step, that model gains the Scouts 6\" ability."
         },
         {
@@ -7187,15 +7259,15 @@
       "name": "Aquila Kill Team",
       "role": "Battleline",
       "keywords": [
-        "KILL TEAM",
-        "TACTICUS",
         "GRAVIS",
-        "RETINUE",
+        "TACTICUS",
         "BATTLELINE",
-        "INFANTRY",
         "EXPLOSIVES",
         "IMPERIUM",
-        "ORDO XENOS"
+        "KILL TEAM",
+        "INFANTRY",
+        "ORDO XENOS",
+        "RETINUE"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -7235,9 +7307,9 @@
       "composition": [
         {
           "name": "Deathwatch Veteran with Xenophase Blade and Special-issue Bolt Pistol",
-          "min": 1,
+          "min": 0,
           "max": 1,
-          "text": "1 Deathwatch Veteran with Xenophase Blade and Special-issue Bolt Pistol model"
+          "text": "0-1 Deathwatch Veteran with Xenophase Blade and Special-issue Bolt Pistol model"
         },
         {
           "name": "Kill Team Sergeant",
@@ -7334,7 +7406,7 @@
             ],
             [
               "Hellstorm Bolt Rifle",
-              "Grenade Launcher"
+              "Astartes Grenade Launcher"
             ]
           ],
           "per": 5,
@@ -7672,14 +7744,14 @@
           "text": "Each time an attack targets this unit, if it contains models with different T characteristics, until the attacking models has finished making it’s attacks, use the T characteristic of the majority of the models in the unit when determining what roll is required for that attack to successfully wound. If two or more T characteristics are tied for majority, use the highest value.\nFor the purpose of determining which models in this unit can embark within a Transport, Gravis Veteran models take up the space of 2 models, but can otherwise embark within any Transport their unit can embark within, even though similar models in other units have the Gravis keyword."
         },
         {
-          "name": "Astartes Shield",
-          "type": "Wargear",
-          "text": "This model has a 4+ InSv."
+          "name": "ATTACHED UNIT",
+          "type": "Fortification",
+          "text": "If a Character unit from your army can be attached to a Deathwatch Kill Team unit, it can be attached to this unit instead."
         },
         {
-          "name": "ATTACHED UNIT",
-          "type": "Fortification (левая колонка)",
-          "text": "If a Character unit from your army can be attached to a Deathwatch Kill Team unit, it can be attached to this unit instead."
+          "name": "Storm Shield",
+          "type": "Wargear",
+          "text": "This model has a 4+ InSv."
         }
       ],
       "leads": [],
@@ -7702,27 +7774,39 @@
       "wargearCosts": [],
       "link": "https://wahapedia.ru/wh40k11ed/factions/imperial-agents/Aquila-Kill-Team",
       "only": {
-        "TACTICUS": [
-          "Kill Team Sergeant"
-        ],
         "GRAVIS": [
           "Gravis Veteran"
+        ],
+        "TACTICUS": [
+          "Kill Team Sergeant"
         ]
-      }
+      },
+      "optionsWere": [
+        [
+          "|stalkerboltrifle|plasmaincinerator"
+        ],
+        [
+          "gravisveteran|infernusheavybolter|fragcannon",
+          "gravisveteran|infernusheavybolter|grenadelauncher+hellstormboltrifle"
+        ],
+        [
+          "deathwatchveteranwithheavythunderhammerandboltpistol|heavythunderhammer|powerweapon+stormshield"
+        ]
+      ]
     },
     {
       "id": "000004214",
       "name": "Inquisitor Kroyle",
       "role": "Mounted Epic Hero",
       "keywords": [
-        "EPIC HERO",
-        "IMPERIUM",
+        "CHARACTER",
         "KROYLE",
+        "INQUISITOR",
         "ORDO XENOS",
         "GRENADES",
-        "INQUISITOR",
-        "MOUNTED",
-        "CHARACTER"
+        "IMPERIUM",
+        "EPIC HERO",
+        "MOUNTED"
       ],
       "factionKeywords": [
         "AGENTS OF THE IMPERIUM"
@@ -7850,7 +7934,12 @@
         {
           "name": "Assigned Agents",
           "type": "Faction",
-          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one of the available Detachments from this book as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+          "text": "If your Army Faction is AGENTS OF THE IMPERIUM, then in the Select Detachment Rules step, you can select one or more of the available Detachments as normal.\nIf your Army Faction is not AGENTS OF THE IMPERIUM, but every model in your army has the IMPERIUM keyword, you can include AGENTS OF THE IMPERIUM units in your army even if they do not have the Faction keyword you selected in the Select Army Faction step. In this case, the maximum number of AGENTS OF THE IMPERIUM units you can include in your army depends on the battle size, as shown below.\nBATTLE SIZE ¦ RETINUE UNITS ¦ CHARACTER UNITS ¦ REQUISITIONED UNITS\nIncursion ¦ 1 ¦ 1 ¦ 1\nStrike Force ¦ 2 ¦ 2 ¦ 1\nOnslaught ¦ 3 ¦ 3 ¦ 2\nNote that you can include AGENTS OF THE IMPERIUM DEDICATED TRANSPORT units in such an army as normal, but each unit must start the battle with one or more units embarked within it, or it cannot be deployed for that battle and will count as having been destroyed during the first battle round."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         },
         {
           "name": "On My Signal, Fire!",
@@ -7861,11 +7950,6 @@
           "name": "Tox-cycler",
           "type": "Datasheet",
           "text": "In your Shooting phase, after this unit has shot, if this model scored a hit with its Jindarii tox-cycler, until the end of the battle, add 2 to the Strength and Damage characteristics of that weapon (to a maximum Damage characteristic of 6)."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],

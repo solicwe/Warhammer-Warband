@@ -160,7 +160,7 @@
     "if": [
      "weaponHas:melta"
     ],
-    "weaponRange": 6
+    "rangeBonus": 6
    }
   ]
  },
@@ -545,7 +545,6 @@
   "note": "The board is flat: vertical distance never counts"
  },
  "Forceshield": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -556,7 +555,6 @@
   ]
  },
  "Scattershield": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -568,7 +566,6 @@
   ]
  },
  "Shimmershield": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -584,7 +581,6 @@
   "note": "The 2+ invulnerable save is lost for the rest of the battle once the bearer loses wounds to an attack"
  },
  "Mistshield": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -906,8 +902,7 @@
  },
  "Crewed Platform": {
   "code": true,
-  "status": "auto",
-  "note": "The platforms are removed with the last crew model"
+  "status": "auto"
  },
  "Stormblades": {
   "act": {
@@ -925,7 +920,6 @@
   }
  },
  "Serpent Shield": {
-  "gear": true,
   "effects": [
    {
     "defend": {
@@ -968,13 +962,13 @@
  "Aspect Shrine Token": {
   "freeDie": {
    "kind": "setSix",
-   "stage": "hit",
+   "stage": "hitOrWound",
    "limit": "battle",
+   "usesPer": 5,
    "if": [
     "notCharacterModel"
    ]
-  },
-  "note": "One token: one Hit roll becomes a 6 once per battle"
+  }
  },
  "Acrobatic": {
   "effects": [
@@ -1240,7 +1234,6 @@
   ]
  },
  "Channeller Stones": {
-  "gear": true,
   "effects": [
    {
     "defend": {
@@ -1250,7 +1243,6 @@
   ]
  },
  "Faolchú": {
-  "gear": true,
   "effects": [
    {
     "attack": "ranged",
@@ -1708,7 +1700,6 @@
   ]
  },
  "Phantasm Grenade Launcher": {
-  "gear": true,
   "effects": [
    {
     "addKeywords": [
@@ -1780,7 +1771,6 @@
   "note": "Eviscerating Fly-by re-rolls its failed dice (all of the unit's dice, not only the bearer's)"
  },
  "Grav-talon": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -1882,7 +1872,8 @@
     "units": [
      "!MONSTER",
      "!VEHICLE"
-    ]
+    ],
+    "hitWeapon": "starfang grenade launcher"
    },
    "do": [
     {
@@ -1952,7 +1943,8 @@
       }
      ]
     }
-   ]
+   ],
+   "uses": "items"
   }
  },
  "Panicked Quarry": {
@@ -2157,7 +2149,7 @@
     "scope": "model",
     "attack": "ranged",
     "if": [
-     "psychicWeapon"
+     "weaponHas:psychic"
     ],
     "damage": 1
    }
@@ -2184,7 +2176,7 @@
    {
     "scope": "model",
     "if": [
-     "psychicWeapon"
+     "weaponHas:psychic"
     ],
     "abilities": [
      "anti-monster 2+",
@@ -2531,9 +2523,9 @@
     "scope": "model",
     "attack": "ranged",
     "if": [
-     "psychicWeapon"
+     "weaponHas:psychic"
     ],
-    "weaponRange": 12
+    "rangeBonus": 12
    }
   ]
  },

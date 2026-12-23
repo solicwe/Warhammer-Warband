@@ -82,6 +82,7 @@ describe('stratagem reactions', () => {
   it('Hail of Vengeance (bot): after the Orks kill some of its models, the unit shoots back', () => {
     const s = game([['Hellblaster Squad', 10, 230]], ['Devastator Brethren'], [['Boyz', 20, 180]]);
     s.bots = [0];
+    s.players[0].cp = 3; // too few to pay for Armour of Contempt on the same unit first
     put(s, 'p0-x0', { x: 22, y: 30 });
     const boyz = put(s, 'p1-x0', { x: 22, y: 38 });
     const w0 = alive(boyz).reduce((a, m) => a + m.wounds, 0);
@@ -143,7 +144,7 @@ describe('stratagem reactions', () => {
     put(s, 'p1-x0', { x: 22, y: 40 });
     s.phase = 'shooting'; s.active = 1;
     applyDetachmentStratagem(s, 0, strat(s, 0, 'TACTICAL DREADNOUGHT FORTITUDE'), t.id);
-    expect(t.buffs.some((b) => b.kind === 'damage-1')).toBe(true);
+    expect(t.timed?.some((x) => x.e.defend?.damage === -1)).toBe(true);
   });
 });
 

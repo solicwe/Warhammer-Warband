@@ -1,0 +1,20 @@
+{
+ "_comment": "Tesseract Vault: Powers of the C’tan gives it two of these three weapons in its Shooting phase (buildShootPools in src/engine/attack.ts).",
+ "datasheets": [
+  {
+   "name": "Tesseract Vault",
+   "loadout": {
+    "*": [
+     "tesla spheres",
+     "tesla spheres",
+     "tesla spheres",
+     "tesla spheres",
+     "armoured bulk",
+     "Antimatter Meteor",
+     "Cosmic Fire",
+     "Time’s Arrow"
+    ]
+   }
+  }
+ ]
+}

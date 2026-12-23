@@ -153,8 +153,6 @@ function wargearOf(u, weaponName) {
   const options = [];
   const costs = [];
   for (const o of u.models.flatMap((m) => m.wargear.flatMap((s) => s.options))) if (o.pts > 0) { const n = items(o)[0]; if (n && !costs.some((c) => c.name === n)) costs.push({ name: n, pts: o.pts }); }
-  // optional extra models with their own price (Victrix Honour Guard: +1 Chapter Champion 10 pts, +1 Chapter Ancient 15 pts)
-  for (const m of u.models) if (m.min === 0 && m.max === 1 && !(m.perModels > 0) && m.pts > 0 && !m.isDefault && u.models.some((x) => x.isDefault && x.min >= 1) && !costs.some((c) => c.name === m.name)) costs.push({ name: m.name, pts: m.pts });
   for (const m of u.models) {
     if (m.perModels > 0 && m !== defModel) {
       // the variant's own slots: ones the default model lacks, or with other weapons (Sword Brother w/ Thunder Hammer: "Melee weapon")
@@ -243,7 +241,9 @@ export function factionFromPack(packFile, ref, meta) {
     const models = u.models.map((m) => statModel(m.name, m.stats, oldBase(m.name) ?? defaultBase(u.categories, u.keywords, W)));
     const { options, costs, loadout } = wargearOf(u, weaponName);
     const comp = u.models.filter((m) => !(m.perModels > 0 && !m.isDefault && u.models.length > 1));
-    let composition = comp.map((m) => ({ name: m.name, min: m.min, max: m.max, text: `${m.min === m.max ? m.min : `${m.min}-${m.max}`} ${m.name}` }));
+    // a unit of one model leaves its count at 0
+    const count = (m) => (comp.length === 1 && !m.max ? { min: u.minModels, max: u.maxModels } : m);
+    let composition = comp.map((m) => ({ name: m.name, min: count(m).min, max: count(m).max, text: `${count(m).min === count(m).max ? count(m).min : `${count(m).min}-${count(m).max}`} ${m.name}` }));
     if (u.sizeOptions?.length) {
       const byName = new Map();
       for (const so of u.sizeOptions) for (const c of so.counts) { const e = byName.get(c.modelName) ?? { min: Infinity, max: 0 }; byName.set(c.modelName, { min: Math.min(e.min, c.min), max: Math.max(e.max, c.max) }); }

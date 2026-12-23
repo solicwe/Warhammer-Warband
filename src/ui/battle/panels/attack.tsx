@@ -1,7 +1,7 @@
 // What the Shooting and Fight sheets share: the enemies in reach as tiles, the outcome in one line, the weapons behind it.
 import type { ReactNode } from 'react';
-import { expectedDamage } from '../../../engine/attack';
-import { alive, unitById } from '../../../engine/state';
+import { effectiveInSv, expectedDamage, targetToughness } from '../../../engine/attack';
+import { alive, unitById, usualModel } from '../../../engine/state';
 import type { Pool, UnitState } from '../../../engine/types';
 import type { Battle } from '../useBattle';
 import { Ask } from './parts';
@@ -18,6 +18,20 @@ export function targetStrip(g: Battle, ids: string[], picked: string[], tag?: (u
       {by.map((id) => { const t = unitById(s, id); return unitTile(t, () => onTapUnit(id), tag ? tag(t) : `${slainText(odds[id] ?? 0)} of ${alive(t).length} slain`, picked.includes(id)); })}
     </div>
   );
+}
+
+/** What protects the target: its Toughness, and the saves and Wounds of the profile most of its models have. */
+export function targetLine(g: Battle, u: UnitState, T: UnitState, ranged: boolean) {
+  const m = usualModel(T);
+  if (!m) return null;
+  const inv = effectiveInSv(g.s, T, m, ranged, false, u);
+  return <div className="stat-line">T{targetToughness(T, g.s)}, save {m.profile.Sv}+{inv !== null ? `, invulnerable ${inv}+` : ''}, {m.profile.W} {m.profile.W === 1 ? 'wound' : 'wounds'} a model</div>;
+}
+
+/** The save most of its models make against this weapon, for the weapon's chips. */
+export function saveAgainst(g: Battle, u: UnitState, T: UnitState, p: Pool, ranged: boolean) {
+  const m = usualModel(T);
+  return m ? Math.min(m.profile.Sv - p.ap, effectiveInSv(g.s, T, m, ranged, false, u) ?? 7) : null;
 }
 
 /** "About 3 of 10 slain" and the weapons in a line; a tap opens every weapon, its profiles and what changes the rolls. */

@@ -1,7 +1,7 @@
 // Death Guard (Codex + Faction Pack v1.3, 30 Sep 2026): Nurgle's Gift — Contagion Range, Afflicted enemy units (-1 T
 // and the army's Plague) — and the detachment rules that keep state of their own (Worldblight, Miasmic Bombardment,
 // Deadly Vectors, Numberless Horde, Blighted Land, Signal Pox, Eyestinger Storm …).
-import { activeRules, addTimed, type Effect } from '../rules-engine/effects';
+import { activeRules, addTimed, type Effect, hasAb } from '../rules-engine/effects';
 import { applyMortalWounds } from '../engine/attack';
 import { askPick, onPick } from '../engine/picks';
 import { dearest, shockTest } from '../rules-engine/activations';
@@ -23,7 +23,6 @@ export const PLAGUES: Record<string, { name: string; text: string; effects: Effe
 export const PLAGUE_IDS = Object.keys(PLAGUES);
 
 const dgArmy = (s: GameState, p: PlayerId) => activeRules(s, p).includes(GIFT);
-const hasAb = (u: UnitState, name: string) => u.abilities.some((a) => a.name === name);
 const timedOn = (u: UnitState, key: 'contagion' | 'contagionArmy') => (u.timed ?? []).reduce((a, t) => a + (t.e[key] ?? 0), 0);
 
 /** Units of player p whose models spread Nurgle's Gift: Death Guard units with the ability, and (Tallyband Summoners)

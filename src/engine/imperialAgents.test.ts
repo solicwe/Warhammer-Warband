@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { abilityRule, abilityStatus, DET_RULES, incomingFor, modelDefence, unitFlags, unitGrants } from '../rules-engine/effects';
+import { abilityRule, abilityStatus, DET_RULES, modelDefence, unitFlags, unitGrants } from '../rules-engine/effects';
 import { buildUnits, listPoints, validateList } from './army';
 import { botAct } from '../ai/bot';
 import { botExplosives } from '../ai/botStrats';
@@ -27,7 +27,7 @@ describe('Imperial Agents rule coverage', () => {
 
   it('automatically resolves implemented Aquila Kill Team and Veiled Blade rules', () => {
     const probe = { sources: ['Aquila Kill Team'], abilities: [], models: [] } as unknown as UnitState;
-    for (const name of ['Kill Team', 'Death to the Alien', 'Astartes Shield']) {
+    for (const name of ['Kill Team', 'Death to the Alien', 'Storm Shield']) {
       expect(abilityStatus(probe, { name, type: 'Datasheet', text: '', sheet: 'Aquila Kill Team', faction: AoI.id }).status).toBe('auto');
     }
     expect(abilityStatus(probe, { name: 'Micromelta Rounds', type: 'Enhancement', text: '', sheet: 'Vindicare Assassin', faction: AoI.id }).status).toBe('auto');
@@ -149,9 +149,7 @@ describe('Imperial Agents rule coverage', () => {
 
     const hexagrammic = stratRule(find('HEXAGRAMMIC WARDS'), AoI.id, 'Ordo Malleus Daemon Hunters');
     expect(hexagrammic.status).toBe('auto');
-    expect(hexagrammic.effects).toContainEqual({
-      incoming: { abilities: ['hazardous'], psychic: true },
-    });
+    expect(hexagrammic.enemyEffects).toEqual([{ if: ['weaponHas:psychic'], abilities: ['hazardous'] }]);
 
     const orbital = stratRule(find('ORBITAL OVERSIGHT'), AoI.id, 'Veiled Blade Elimination Force');
     expect(orbital.status).toBe('auto');
@@ -163,7 +161,7 @@ describe('Imperial Agents rule coverage', () => {
 
     const displacer = stratRule(find('DISPLACER FIELD'), AoI.id, 'Imperialis Fleet');
     expect(displacer.status).toBe('auto');
-    expect(displacer.effects).toContainEqual({ defend: { inv: 4 } });
+    expect(displacer.effects).toContainEqual({ defend: { inv: 4 }, moveAfter: '6' });
 
     const own = {
       name: 'Agents', factionId: 'AoI', battleSize: 'incursion', detachments: ['Ordo Malleus Daemon Hunters'],
@@ -185,9 +183,7 @@ describe('Imperial Agents rule coverage', () => {
     const hexStratagem = AoI.detachments.find((detachment) => detachment.name === 'Ordo Malleus Daemon Hunters')!.stratagems
       .find((stratagem) => stratagem.name === 'HEXAGRAMMIC WARDS')!;
     applyDetachmentStratagem(state, 0, hexStratagem, malleus.id);
-    expect(incomingFor(state, attacker, attacker.models[0], malleus, 'ranged')).toContainEqual(
-      expect.objectContaining({ abilities: ['hazardous'], by: attacker.owner, psychic: true, units: [`id:${attacker.id}`] }),
-    );
+    expect(attacker.timed?.map((t) => t.e)).toEqual([{ if: ['weaponHas:psychic'], abilities: ['hazardous'] }]);
   });
 
   it('applies Coteaz’s invulnerable saves against Psychic and Daemon attacks', () => {
@@ -257,7 +253,7 @@ describe('Imperial Agents rule coverage', () => {
       dispositions: ['take-and-hold', 'take-and-hold'], seed: 42,
     });
     const coteaz = state.units.find((unit) => unit.owner === 0)!;
-    expect(coteaz.abilities.map((a) => a.name)).toEqual(expect.arrayContaining(['Strategic Commander', 'Tactical Leader']));
+    expect(coteaz.abilities.map((a) => a.name)).toEqual(expect.arrayContaining(['Strategic Commander', 'Tactical Leader (Once per battle round, per army)']));
     placeUnit(state, coteaz, formationAt(coteaz, { x: 20, y: 20 }));
     const before = state.players[0].cp;
     state.players[1].cp += 1;
@@ -506,7 +502,7 @@ describe('Imperial Agents rule coverage', () => {
     const list = {
       name: 'Agents', factionId: 'AoI', battleSize: 'incursion', detachments: ['Ordo Hereticus Purgation Force'],
       units: [
-        { uid: 'sanctifiers', datasheet: 'Sanctifiers', models: 5, pts: 70 },
+        { uid: 'sanctifiers', datasheet: 'Sanctifiers', models: 9, pts: 100 },
         { uid: 'inquisitor', datasheet: 'Inquisitor', models: 1, pts: 55, attachTo: 'sanctifiers', warlord: true },
         { uid: 'aquila', datasheet: 'Aquila Kill Team', models: 5, pts: 110 },
         { uid: 'artemis', datasheet: 'Watch Captain Artemis', models: 1, pts: 65, attachTo: 'aquila' },
@@ -561,7 +557,7 @@ describe('Imperial Agents rule coverage', () => {
       name: 'Agents', factionId: 'AoI', battleSize: 'incursion', detachments: ['Ordo Hereticus Purgation Force'],
       units: [
         { uid: 'inquisitor', datasheet: 'Inquisitor', models: 1, pts: 55, enhancement: 'Liber Heresius', warlord: true },
-        { uid: 'sanctifiers', datasheet: 'Sanctifiers', models: 5, pts: 70 },
+        { uid: 'sanctifiers', datasheet: 'Sanctifiers', models: 9, pts: 100 },
         { uid: 'breachers', datasheet: 'Imperial Navy Breachers', models: 10, pts: 90 },
       ],
     };

@@ -64,10 +64,13 @@
    "unitIf": [
     "inFlow"
    ],
-   "buffs": [
-    "ignoresCover"
-   ],
    "effects": [
+    {
+     "attack": "ranged",
+     "abilities": [
+      "ignores cover"
+     ]
+    },
     {
      "afterShootNoCover": true
     }
@@ -113,15 +116,14 @@
       }
      ]
     }
-   ],
-   "until": "turn"
+   ]
   },
   "DEVASTATING SORCERY": {
    "effects": [
     {
      "attack": "ranged",
      "if": [
-      "psychicWeapon"
+      "weaponHas:psychic"
      ],
      "reroll": [
       "hits",
@@ -129,7 +131,10 @@
      ]
     },
     {
-     "weaponRange": 9
+     "if": [
+      "weaponHas:psychic"
+     ],
+     "rangeBonus": 9
     }
    ],
    "note": "+9\" to Psychic weapons' Range"
@@ -141,19 +146,14 @@
       "fnp": 4,
       "fnpVs": "psychic"
      }
-    }
-   ],
-   "enemy": {
-    "lastActor": true
-   },
-   "enemyEffects": [
+    },
     {
-     "if": [
-      "psychicWeapon"
-     ],
-     "abilities": [
-      "hazardous"
-     ]
+     "incoming": {
+      "abilities": [
+       "hazardous"
+      ],
+      "psychic": true
+     }
     }
    ]
   },
@@ -183,9 +183,9 @@
      "label": "Imbued Manifestation",
      "effects": [
       {
-       "weaponRange": 6,
+       "rangeBonus": 6,
        "if": [
-        "psychicWeapon"
+        "weaponHas:psychic"
        ]
       }
      ]
@@ -195,7 +195,7 @@
      "effects": [
       {
        "if": [
-        "psychicWeapon"
+        "weaponHas:psychic"
        ],
        "wound": 1
       }
@@ -206,21 +206,19 @@
      "effects": [
       {
        "if": [
-        "psychicWeapon"
+        "weaponHas:psychic"
        ],
        "abilities": [
-        "devastating"
+        "devastating wounds"
        ]
       }
      ]
     }
-   ],
-   "until": "nextCommand"
+   ]
   },
   "GLIMMERSHIFT PORTAL": {
    "unitIf": [
-    "!engaged",
-    "farFromEnemies:6"
+    "farFromEnemies:3"
    ],
    "do": [
     {
@@ -249,7 +247,16 @@
   "ETHEREAL PHANTASM": {
    "do": [
     {
+     "if": [
+      "!whollyNear:6:THOUSAND SONS"
+     ],
      "move": "D6"
+    },
+    {
+     "if": [
+      "whollyNear:6:THOUSAND SONS"
+     ],
+     "move": "6"
     }
    ]
   },
@@ -281,7 +288,6 @@
      ]
     }
    ],
-   "until": "turn",
    "note": "Shoot OR charge after Advancing"
   },
   "BLESSED TRANSMUTATIONS": {
@@ -317,8 +323,7 @@
     {
      "deepStrike": true
     }
-   ],
-   "until": "turn"
+   ]
   },
   "DERANGED FEROCITY": {
    "effects": [
@@ -331,7 +336,6 @@
    "bot": "attack"
   },
   "UNWAVERING PHALANX": {
-   "until": "turn",
    "botReact": "always"
   },
   "IMPLACABLE GUARDIANS": {
@@ -361,8 +365,7 @@
   "ARDENT AUTOMATA": {
    "unitIf": [
     "fellBack"
-   ],
-   "until": "turn"
+   ]
   },
   "INEXORABLE ADVANCE": {
    "effects": [
@@ -376,7 +379,6 @@
      "ignoreMoveMods": true
     }
    ],
-   "until": "turn",
    "note": "Modifiers to Charge rolls are ignored too (the card: Move and Advance rolls)"
   },
   "INFERNAL FUSILLADE": {
@@ -425,8 +427,7 @@
      "ignoreLdMods": true,
      "ignoreTestMods": true
     }
-   ],
-   "until": "nextCommand"
+   ]
   },
   "CYBERSPIRIT MACHINATIONS": {
    "unitIf": [
@@ -440,8 +441,7 @@
       "chargeAfterFallBack"
      ]
     }
-   ],
-   "until": "turn"
+   ]
   },
   "WARPFLAME GARGOYLES": {
    "enemy": {
@@ -473,8 +473,7 @@
       "actionAfterFallBack"
      ]
     }
-   ],
-   "until": "turn"
+   ]
   },
   "RELENTLESS REBIRTH": {
    "unitIf": [
@@ -519,8 +518,7 @@
       "shootAfterAction"
      ]
     }
-   ],
-   "until": "turn"
+   ]
   },
   "ARCANE VENTING": {
    "do": [
@@ -532,8 +530,7 @@
   "THE LAND WRITHES": {
    "unitIf": [
     "kw:MUTANT"
-   ],
-   "until": "turn"
+   ]
   },
   "TEMPORAL INSTABILITY": {
    "unitIf": [
@@ -546,8 +543,7 @@
       "actionAfterFallBack"
      ]
     }
-   ],
-   "until": "turn"
+   ]
   },
   "PRISMATIC DISPLACEMENT": {
    "unitIf": [
@@ -568,8 +564,7 @@
       "chargeAfterFallBack"
      ]
     }
-   ],
-   "until": "turn"
+   ]
   }
  }
 }

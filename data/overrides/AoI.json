@@ -1,0 +1,54 @@
+{
+ "_comment": "The options call these items a Storm Shield and a Simulacrum Imperialis. A Kill Team of 5 has no Xenophase Blade (its price line).",
+ "datasheets": [
+  {
+   "name": "Deathwatch Kill Team",
+   "abilities": [
+    {
+     "name": "Astartes Shield",
+     "_delete": true
+    },
+    {
+     "name": "Storm Shield",
+     "type": "Wargear",
+     "text": "This model has a 4+ InSv."
+    }
+   ]
+  },
+  {
+   "name": "Aquila Kill Team",
+   "abilities": [
+    {
+     "name": "Astartes Shield",
+     "_delete": true
+    },
+    {
+     "name": "Storm Shield",
+     "type": "Wargear",
+     "text": "This model has a 4+ InSv."
+    }
+   ],
+   "composition": [
+    {
+     "name": "Deathwatch Veteran with Xenophase Blade and Special-issue Bolt Pistol",
+     "min": 0,
+     "text": "0-1 Deathwatch Veteran with Xenophase Blade and Special-issue Bolt Pistol model"
+    }
+   ]
+  },
+  {
+   "name": "Sisters of Battle Squad",
+   "abilities": [
+    {
+     "name": "Simulacrum Imperials",
+     "_delete": true
+    },
+    {
+     "name": "Simulacrum Imperialis",
+     "type": "Wargear",
+     "text": "Improve the Leadership characteristic of models in the bearer’s unit by 1."
+    }
+   ]
+  }
+ ]
+}

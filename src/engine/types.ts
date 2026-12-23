@@ -32,7 +32,18 @@ export interface ModelProfileData {
   base: BaseData;
 }
 
-export interface AbilityData { name: string; type: string; param?: string; model?: string; text: string; sheet?: string; det?: string; faction?: string; mods?: { stat: string; type: 'increment' | 'set'; value: string }[] }
+export interface AbilityData {
+  name: string;
+  type: string;
+  param?: string;
+  model?: string;
+  text: string;
+  sheet?: string;
+  det?: string;
+  faction?: string;
+  mods?: { stat: string; type: 'increment' | 'set'; value: string }[];
+  item?: string; // set by buildUnits: the item a model must carry to have the ability
+}
 
 export interface CompositionData { name?: string; min?: number; max?: number; text: string }
 
@@ -60,9 +71,12 @@ export interface DatasheetData {
   transport?: string;
   damaged?: { w: string; text: string };
   points: PointsTier[];
+  allyPoints?: PointsTier[]; // Imperial Agents: the price in another army
   wargearOptions?: WargearOption[];
+  optionsWere?: string[][]; // the choices in words as they were numbered before 24 Dec 2026 (data/options-were.json)
   wargearCosts?: { name: string; pts: number }[]; // "per thunder hammer +5": charged per item carried
   hiddenFor?: string[]; // not available to armies of these Chapters (Black Templars have no Librarians …)
+  replaces?: string; // the Chapter's own card of this unit (Black Templars Impulsor: Impulsor), which that Chapter takes instead
   maxPerArmy?: number;
   dupTax?: { pts: number; from: number }; // 11e: each copy of this datasheet from the Nth on costs this much more
   link: string;
@@ -78,11 +92,12 @@ export interface WargearOption {
   max?: number;
   stack?: boolean; // "This model can be equipped with up to 4 X": count = copies on the one model
   minModels?: number; // "If this unit contains 12 models, …"
+  maxModels?: number; // "If this unit contains 9 or fewer models, …"
+  each?: number; // "Any number of models can each be equipped with up to 2 …": how often one model may take it
   who: string; // model name the option applies to, '*' = any model
   replace: string[]; // items removed (weapon names, or equipment such as "Storm shield")
+  or?: string[][]; // "its X or Y can be replaced": the other items a model may give up instead
   choices: string[][]; // each choice: items gained (repeated for "2 x")
-  pick?: number; // "two different weapons from the following list"
-  pickFrom?: string[];
   requires?: string[]; // the model must carry these
   requiresNot?: string[]; // the model must NOT carry these ("not equipped with X")
   perItem?: string; // "For each [item] this model is equipped with"
@@ -90,10 +105,12 @@ export interface WargearOption {
   distinct?: boolean; // "duplicates are not allowed" / "you cannot select the same option more than once": each choice once
 }
 
-/** A wargear choice in an army list: `count` models take choice `choice` of option `opt` (choice -1 = the `picks` list). */
-export interface WargearPick { opt: number; choice: number; count: number; picks?: string[] }
+/** A wargear choice in an army list: `count` models take choice `choice` of option `opt`. `key`: the choice in words
+ *  (`choiceKey`), so that a saved list finds it again when a new card numbers its options another way. */
+export interface WargearPick { opt: number; choice: number; count: number; key?: string }
 
-export interface EnhancementData { id: string; name: string; pts: number; upgrade: boolean; text: string }
+/** `leads`: squads its bearer may join besides those on its datasheet. */
+export interface EnhancementData { id: string; name: string; pts: number; upgrade: boolean; text: string; leads?: string[] }
 export interface StratagemData { id: string; name: string; cp: number; type: string; turn: string; phase: string; text: string }
 
 export interface DetachmentData {
@@ -190,6 +207,9 @@ export interface ModelState {
   rot?: number; // oval base / hull: which way its long axis points (radians)
   keepRot?: boolean; // turned by hand during the current move: the move keeps that facing instead of facing its travel
   hull?: true; // set up without a base: drawn as the vehicle's hull, not an oval
+  room?: number; // places it takes in any transport, when its own card says so (a CORV 0, a heavy weapons gunner 2)
+  deckRoom?: number; // how many of the weapons Firing Deck allows its own weapon counts as
+  diesWith?: string; // the model of its unit whose death takes it along (a CORV with its Grimnyr, a platform with its last crew)
   wounds: number;
   dead: boolean;
 }
@@ -225,6 +245,8 @@ export interface TransportInfo {
   /** this pool may carry VEHICLE models, and TRANSPORT models (the Manta carries Devilfish) */
   allowHeavy?: boolean;
   allowTransport?: boolean;
+  /** an item bought for it makes it bigger (Tidewall defence platform) */
+  bigger?: { item: string; capacity: number };
 }
 
 export interface UnitState {
@@ -284,7 +306,7 @@ export interface UnitState {
   lastHits?: { key: string; ids: string[]; byWeapon?: Record<string, string[]> }; // enemy units hit this phase
   diedOn?: string[]; // the objectives its side controlled where its last model fell
   lastStand?: string[]; // the models it still had when the attack or wound that destroyed it came
-  extraMove?: { max: number; label: string; kind: 'extra' | 'surge'; phase?: string; endIn?: 'objective'; asMove?: boolean }; // a move granted by an ability, not yet made
+  extraMove?: { max: number; label: string; kind: 'extra' | 'surge'; phase?: string; endIn?: 'objective'; asMove?: boolean; fly?: boolean }; // a move granted by an ability, not yet made
   /** placed in Strategic Reserves by a rule during the battle (Core 20.02): not destroyed at the end of battle round 3 */
   repositioned?: boolean;
   arriveEarly?: number; // battle round in which this unit may already arrive from Reserves (High King of Fenris …)
@@ -325,9 +347,10 @@ export interface UnitState {
   buffs: Buff[];
 }
 
-export type BuffKind = 'hit+1' | 'hit-1' | 'wound+1' | 'wound-1' | 'rerollHits1' | 'rerollHits' | 'rerollWounds1' | 'rerollWounds' | 'ap+1' | 'lethal' | 'sustained1' | 'devastating' | 'ignoresCover' | 'fnp5' | 'fnp6' | 'save+1' | 'damage-1' | 'smoke'
-  // defensive buffs on the unit being attacked, and other stratagem effects
-  | 'enemyHit-1' | 'enemyWound-1' | 'enemyAp-1' | 'fnp4' | 'cover' | 'fightsFirst' | 'advanceCharge+1';
+/** Quick modifiers with no rule behind them: Smokescreen and the extras of the Damage Lab. A rule gives effects (`timed`). */
+export type BuffKind = 'hit+1' | 'wound+1' | 'rerollHits1' | 'rerollHits' | 'rerollWounds1' | 'rerollWounds' | 'ap+1' | 'lethal' | 'sustained1' | 'devastating' | 'ignoresCover' | 'fnp5' | 'fnp6' | 'save+1' | 'damage-1' | 'smoke'
+  // … on the unit being attacked
+  | 'enemyHit-1' | 'enemyWound-1' | 'enemyAp-1' | 'fnp4' | 'cover';
 export interface Buff { kind: BuffKind; until: 'phase' | 'turn' | 'battle'; label?: string }
 
 export interface TerrainPiece {
@@ -357,6 +380,7 @@ export interface ObjectiveState {
   terrainIds?: string[];
   controller: PlayerId | null;
   secured?: PlayerId | null; // stays under this player's control until the opponent controls it (Objective Secured …)
+  floor?: { p: PlayerId; n: number }; // this player's Level of Control here is at least n, whoever stands on it, until the opponent's is higher (Claimed for the Dark Gods)
   mutated?: PlayerId | null; // Mutate Landscape: enemy units ending a move on it roll a D6, 4+ = D3 mortal wounds
   snared?: PlayerId | null; // Mortis Snares: the next enemy unit ending a move in range rolls a D6, 2+ = D6 mortal wounds
   warded?: PlayerId | null; // Ritual of Warding: enemy Daemons cannot be set up within 6" while this player controls it
@@ -519,7 +543,9 @@ export interface DetChoiceState { active: string[]; used: string[]; count: numbe
 export interface TimedEffect {
   e: Effect;
   label: string;
-  until: 'phase' | 'turn' | 'nextTurnStart' | 'nextCommand' | 'nextMovement' | 'endOfNextTurn' | 'opponentNextMovementEnd' | 'battle';
+  /** 'next…': the next one of `by`; 'endOfNextTurn': of the turn after this one, whoever plays it */
+  until: 'phase' | 'turn' | 'round' | 'battle' | 'attacks' | 'nextCommand' | 'nextMovement' | 'nextMovementEnd' | 'nextShooting' | 'nextTurnStart' | 'nextTurnEnd' | 'endOfNextTurn' | 'opponentNextMovementEnd';
+  of?: string; // until 'attacks': the unit that ends it by finishing its attacks ("until that enemy unit has attacked")
   by: PlayerId;
   turn: number;
   mark?: string;
@@ -580,7 +606,10 @@ export interface Pool {
   attackNote: string;
   skill: number | null; // effective BS/WS after cover/plunging
   skillNote: string;
+  cover?: boolean; // ranged: the target's Benefit of Cover is counted in `skill`
+  ignoresCover?: boolean; // … or left out by [IGNORES COVER] (which does nothing against Stealth)
   hitMod: number;
+  mods?: { hit: [number, number]; wound: [number, number] }; // the pluses and the minuses behind hitMod and woundMod (combatMods.ts addMod)
   hitNote: string;
   hitOnly?: number; // only an unmodified roll of this or more hits (snap shooting, indirect fire nobody spots for)
   minHitUnmodified?: number;
@@ -605,7 +634,6 @@ export interface Pool {
   ignoreHitMods?: boolean; // ignore negative modifiers to hit / BS / WS
   ignoreWoundMods?: boolean; // … and to the wound roll
   effS?: number; // Strength after rule modifiers (for "if S > T" effects)
-  hazardousAll?: boolean;
   psychic?: boolean;
   woundNeed: number;
   woundMod: number;
@@ -618,11 +646,10 @@ export interface Pool {
   precision: boolean;
   precisionTarget?: string; // the attacker picked this CHARACTER model for its [PRECISION] attacks (default: the first one it sees)
   precisionOnCrit?: boolean; // only attacks that scored a critical hit have [PRECISION]
-  noHazard?: boolean; // hazardous tests automatically passed
   ap: number;
   critWoundAp?: number; // extra AP on a critical wound (Titanic Fire Support)
   damage: string;
-  hazardous: number;
+  hazardous?: boolean; // printed or given: one hazard roll for the weapon after the attacks
   hits: Die[];
   wounds: Die[];
   /** an ability lets the attacker re-roll some of these dice: they pick which (the failures by default) */
@@ -647,7 +674,6 @@ export interface AttackSession {
   hazardousRolls: number[];
   summary: string[];
   aliveBefore?: string[]; // model ids alive when the attack started (for effects)
-  attackerBuffsAtStart?: string[]; // attacker buffs already counted when the pools were built
   woundsBefore?: number;
   free?: boolean; // attacks made by a destroyed model ("fights on death"): the unit is not marked as having fought / shot
   allocated?: Record<string, number>; // melee attacks allocated per target model id (Strikes of Retribution)

@@ -2,7 +2,7 @@
   "id": "TAU",
   "name": "T’au Empire",
   "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire",
-  "lastUpdate": "2026-12-04 20:51:58",
+  "lastUpdate": "2026-12-19 23:15:11",
   "armyRules": [
     {
       "name": "For the Greater Good",
@@ -57,24 +57,6 @@
       ],
       "stratagems": [
         {
-          "id": "000008443003",
-          "name": "POINT-BLANK AMBUSH",
-          "cp": 1,
-          "type": "Kauyon – Battle Tactic Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase.\nTARGET: One T’AU EMPIRE unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes a ranged attack that targets an enemy unit within 9\", improve the Armour Penetration characteristic of that attack by 1.\nRESTRICTIONS: You cannot use this Stratagem during the first or second battle rounds."
-        },
-        {
-          "id": "000008443002",
-          "name": "A TEMPTING TRAP",
-          "cp": 1,
-          "type": "Kauyon – Battle Tactic Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase.\nTARGET: One T’AU EMPIRE unit from your army that has not been selected to shoot this phase. The first time you use this Stratagem, you must also select one objective marker that is not in your opponent’s deployment zone; until the end of the battle, this becomes your Trap objective marker.\nEFFECT: Until the end of the phase, each time a model in your unit makes a ranged attack that targets an enemy unit within range of your Trap objective marker, add 1 to the Wound roll.\nRESTRICTIONS: You cannot use this Stratagem during the first or second battle rounds."
-        },
-        {
           "id": "000008443007",
           "name": "WALL OF MIRRORS",
           "cp": 1,
@@ -93,13 +75,22 @@
           "text": "WHEN: Your Shooting phase.\nTARGET: One T’AU EMPIRE unit from your army that has just been selected as an Observer unit (see For the Greater Good).\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack that targets their Spotted unit, improve the Ballistic Skill characteristic of that attack by 1 and, if your unit has the Markerlight keyword, that attack has the [IGNORES COVER] ability."
         },
         {
-          "id": "000008443005",
-          "name": "COMBAT EMBARKATION",
+          "id": "000008443003",
+          "name": "POINT-BLANK AMBUSH",
           "cp": 1,
-          "type": "Kauyon – Wargear Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Charge phase",
-          "text": "WHEN: Your opponent’s Charge phase, just after an enemy unit has declared a charge.\nTARGET: One T’au Empire Infantry unit from your army that was selected as one of the targets of that charge, and one friendly Transport.\nEFFECT: Your unit can embark within that TRANSPORT. If it does, your opponent can select new targets for that charge.\nRESTRICTIONS: Every model in your T’AU EMPIRE INFANTRY unit must be within 3\" of that TRANSPORT and there must be sufficient transport capacity to embark the entire unit."
+          "type": "Kauyon – Battle Tactic Stratagem",
+          "turn": "Your turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase.\nTARGET: One T’AU EMPIRE unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes a ranged attack that targets an enemy unit within 9\", improve the Armour Penetration characteristic of that attack by 1.\nRESTRICTIONS: You cannot use this Stratagem during the first or second battle rounds."
+        },
+        {
+          "id": "000008443002",
+          "name": "A TEMPTING TRAP",
+          "cp": 1,
+          "type": "Kauyon – Battle Tactic Stratagem",
+          "turn": "Your turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase.\nTARGET: One T’AU EMPIRE unit from your army that has not been selected to shoot this phase. The first time you use this Stratagem, you must also select one objective marker that is not in your opponent’s deployment zone; until the end of the battle, this becomes your Trap objective marker.\nEFFECT: Until the end of the phase, each time a model in your unit makes a ranged attack that targets an enemy unit within range of your Trap objective marker, add 1 to the Wound roll.\nRESTRICTIONS: You cannot use this Stratagem during the first or second battle rounds."
         },
         {
           "id": "000008443006",
@@ -108,7 +99,16 @@
           "type": "Kauyon – Wargear Stratagem",
           "turn": "Opponent’s turn",
           "phase": "Charge phase",
-          "text": "WHEN: Your opponent's charge phase, just after an enemy unit has selected its charge target.\nTARGET: One T’AU EMPIRE GRENADES unit from your army that was selected as one of the targets of that charge.\nEFFECT: That enemy unit must immediately take a Battle-shock test, and until the end of the phase, subtract 1 from Charge rolls made for that enemy unit.\nRESTRICTION: You cannot target a unit that is within Engagement Range of one or more enemy units."
+          "text": "WHEN: Your opponent’s charge phase, just after an enemy unit has selected its charge target.\nTARGET: One T’AU EMPIRE GRENADES unit from your army that was selected as one of the targets of that charge.\nEFFECT: That enemy unit must immediately take a Battle-shock test, and until the end of the phase, subtract 1 from Charge rolls made for that enemy unit. \nRESTRICTION: You cannot target a unit that is within Engagement Range of one or more enemy units."
+        },
+        {
+          "id": "000008443005",
+          "name": "COMBAT EMBARKATION",
+          "cp": 1,
+          "type": "Kauyon – Wargear Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Charge phase",
+          "text": "WHEN: Your opponent’s Charge phase, just after an enemy unit has declared a charge.\nTARGET: One T’au Empire Infantry unit from your army that was selected as one of the targets of that charge, and one friendly Transport.\nEFFECT: Your unit can embark within that TRANSPORT. If it does, your opponent can select new targets for that charge.\nRESTRICTIONS: Every model in your T’AU EMPIRE INFANTRY unit must be within 3\" of that TRANSPORT and there must be sufficient transport capacity to embark the entire unit."
         }
       ]
     },
@@ -155,6 +155,15 @@
       ],
       "stratagems": [
         {
+          "id": "000008812005",
+          "name": "COMBAT DEBARKATION",
+          "cp": 1,
+          "type": "Mont’ka – Battle Tactic Stratagem",
+          "turn": "Your turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase.\nTARGET: One T’au Empire Infantry unit from your army that disembarked from a TRANSPORT this turn.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack that targets the closest enemy unit, you can re-roll the Wound roll."
+        },
+        {
           "id": "000008812004",
           "name": "FOCUSED FIRE",
           "cp": 1,
@@ -162,15 +171,6 @@
           "turn": "Your turn",
           "phase": "Shooting phase",
           "text": "WHEN: Start of your Shooting phase.\nTARGET: Two T’AU EMPIRE units from your army that have not been selected to shoot this phase, and one enemy unit.\nEFFECT: Until the end of the phase, each time a model in either of your units makes an attack, it can only target that enemy unit (and only if it is an eligible target for that attack), and when resolving that attack, improve the Armour Penetration characteristic by 1.\nRESTRICTIONS: You cannot use this Stratagem during the fourth or fifth battle rounds."
-        },
-        {
-          "id": "000008812002",
-          "name": "PINPOINT COUNTER-OFFENSIVE",
-          "cp": 1,
-          "type": "Mont’ka – Battle Tactic Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Any phase",
-          "text": "WHEN: Any phase.\nTARGET: One T’AU EMPIRE unit (excluding Kroot units) from your army that was just destroyed. You can use this Stratagem on that unit even though it was just destroyed.\nEFFECT: Until the end of the battle, each time a T’AU EMPIRE unit (excluding KROOT units) from your army makes an attack that targets the enemy unit that just destroyed your unit, you can re-roll the Hit roll."
         },
         {
           "id": "000008812003",
@@ -182,13 +182,13 @@
           "text": "WHEN: Your Movement phase.\nTARGET: One T’AU EMPIRE unit from your army that has not been selected to move this phase.\nEFFECT: Until the end of the phase, if your unit Advances, do not make an Advance roll for it. Instead, until the end of the phase, add 6\" to the Move characteristic of models in your unit."
         },
         {
-          "id": "000008812005",
-          "name": "COMBAT DEBARKATION",
+          "id": "000008812002",
+          "name": "PINPOINT COUNTER-OFFENSIVE",
           "cp": 1,
           "type": "Mont’ka – Battle Tactic Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase.\nTARGET: One T’au Empire Infantry unit from your army that disembarked from a TRANSPORT this turn.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack that targets the closest enemy unit, you can re-roll the Wound roll."
+          "turn": "Either player’s turn",
+          "phase": "Any phase",
+          "text": "WHEN: Any phase.\nTARGET: One T’AU EMPIRE unit (excluding Kroot units) from your army that was just destroyed. You can use this Stratagem on that unit even though it was just destroyed.\nEFFECT: Until the end of the battle, each time a T’AU EMPIRE unit (excluding KROOT units) from your army makes an attack that targets the enemy unit that just destroyed your unit, you can re-roll the Hit roll."
         },
         {
           "id": "000008812006",
@@ -271,6 +271,15 @@
           "text": "WHEN: Any phase, just after a T’au Empire Battlesuit model from your army is destroyed.\nTARGET: That destroyed model’s unit. You can use this Stratagem on that unit even if that unit was just destroyed.\nEFFECT: Before removing your model from play, if it has the Deadly Demise ability, do not roll for that ability; instead, you can choose whether the result of that roll is a 1 or a 6. If your model does not have the Deadly Demise ability, roll one D6 for each unit within 6\" of it: on a 4+, that unit suffers D3 mortal wounds."
         },
         {
+          "id": "000008816007",
+          "name": "GRAV-INHIBITOR FIELD",
+          "cp": 1,
+          "type": "Retaliation Cadre – Strategic Ploy Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Charge phase",
+          "text": "WHEN: Your opponent’s Charge phase, just after an enemy unit has declared a charge.\nTARGET: One T’au Empire Battlesuit unit from your army that was selected as a target of that charge.\nEFFECT: That enemy unit must immediately take a Battle-shock test and you must roll one D6 for each model in that enemy unit: for each 6, that enemy unit suffers 1 mortal wound."
+        },
+        {
           "id": "000008816006",
           "name": "THE TORCHSTAR GAMBIT",
           "cp": 1,
@@ -287,15 +296,6 @@
           "turn": "Your turn",
           "phase": "Movement phase",
           "text": "WHEN: Your Movement phase.\nTARGET: One T’au Empire Battlesuit unit from your army that is arriving using the Deep Strike ability this phase.\nEFFECT: Your unit can be set up anywhere on the battlefield that is more than 6\" horizontally away from all enemy models.\nRESTRICTIONS: A unit targeted with this Stratagem is not eligible to declare a charge in the same turn."
-        },
-        {
-          "id": "000008816007",
-          "name": "GRAV-INHIBITOR FIELD",
-          "cp": 1,
-          "type": "Retaliation Cadre – Strategic Ploy Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Charge phase",
-          "text": "WHEN: Your opponent’s Charge phase, just after an enemy unit has declared a charge.\nTARGET: One T’au Empire Battlesuit unit from your army that was selected as a target of that charge.\nEFFECT: That enemy unit must immediately take a Battle-shock test and you must roll one D6 for each model in that enemy unit: for each 6, that enemy unit suffers 1 mortal wound."
         },
         {
           "id": "000008816003",
@@ -360,15 +360,6 @@
       ],
       "stratagems": [
         {
-          "id": "000008822002",
-          "name": "JOIN THE HUNT",
-          "cp": 2,
-          "type": "Kroot Hunting Pack – Battle Tactic Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Any phase",
-          "text": "WHEN: Any phase.\nTARGET: One Kroot Infantry or Kroot Hounds unit from your army that was just destroyed. You can use this Stratagem on that unit even though it was just destroyed.\nEFFECT: Add a new unit to your army identical to your destroyed unit, in Strategic Reserves, at its Starting Strength.\nRESTRICTIONS: This Stratagem cannot be used to return destroyed Character units to Attached units. You can only use this Stratagem once per battle."
-        },
-        {
           "id": "000008822003",
           "name": "A TRAP WELL LAID",
           "cp": 1,
@@ -376,6 +367,15 @@
           "turn": "Either player’s turn",
           "phase": "Shooting or Fight phase",
           "text": "WHEN: Your Shooting phase or the Fight phase.\nTARGET: One Kroot unit from your army that has not been selected to shoot or fight this phase.\nEFFECT: After your unit has resolved its attacks this phase, select one enemy unit that was hit by one or more of those attacks. Until the end of the phase, each time a KROOT model from your army makes an attack that targets that enemy unit, unless the attacking unit is Battle-shocked, improve the Armour Penetration characteristic of that attack by 1."
+        },
+        {
+          "id": "000008822002",
+          "name": "JOIN THE HUNT",
+          "cp": 2,
+          "type": "Kroot Hunting Pack – Battle Tactic Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Any phase",
+          "text": "WHEN: Any phase.\nTARGET: One Kroot Infantry or Kroot Hounds unit from your army that was just destroyed. You can use this Stratagem on that unit even though it was just destroyed.\nEFFECT: Add a new unit to your army identical to your destroyed unit, in Strategic Reserves, at its Starting Strength.\nRESTRICTIONS: This Stratagem cannot be used to return destroyed Character units to Attached units. You can only use this Stratagem once per battle."
         },
         {
           "id": "000008822007",
@@ -387,15 +387,6 @@
           "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One Kroot unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, your unit can only be selected as the target of a ranged attack if the attacking model is within 18\"."
         },
         {
-          "id": "000008822005",
-          "name": "THE GRISLY FEAST",
-          "cp": 1,
-          "type": "Kroot Hunting Pack – Strategic Ploy Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Fight phase",
-          "text": "WHEN: Fight phase.\nTARGET: One Kroot unit from your army that destroyed one or more enemy units this phase.\nEFFECT: In your opponent’s next Command phase, each enemy unit within 6\" of your unit must take a Battle-shock test. If the unit taking that test is Below Half-strength, subtract 1 from that test. Enemy units affected by this Stratagem do not need to take any other Battle-shock tests in the same phase."
-        },
-        {
           "id": "000008822006",
           "name": "GUERRILLA WARRIORS",
           "cp": 1,
@@ -403,6 +394,15 @@
           "turn": "Your turn",
           "phase": "Movement phase",
           "text": "WHEN: Your Movement phase, just after a Kroot unit from your army Falls Back.\nTARGET: That KROOT unit.\nEFFECT: Until the end of the turn, your unit is eligible to shoot and declare a charge."
+        },
+        {
+          "id": "000008822005",
+          "name": "THE GRISLY FEAST",
+          "cp": 1,
+          "type": "Kroot Hunting Pack – Strategic Ploy Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Fight phase",
+          "text": "WHEN: Fight phase.\nTARGET: One Kroot unit from your army that destroyed one or more enemy units this phase.\nEFFECT: In your opponent’s next Command phase, each enemy unit within 6\" of your unit must take a Battle-shock test. If the unit taking that test is Below Half-strength, subtract 1 from that test. Enemy units affected by this Stratagem do not need to take any other Battle-shock tests in the same phase."
         },
         {
           "id": "000008822004",
@@ -424,7 +424,7 @@
       "rules": [
         {
           "name": "Integrated Command Structure",
-          "text": "Friendly KROOT/VESPID STINGWINGS units have the following ability:\nHarnessed Alien Instincts: In your Shooting phase, this unit can select one visible enemy unit within 24\". That enemy unit is prey-marked:\n• While a unit is prey-marked, that unit has +3\" detection range.\nFriendly GHOSTKEEL BATTLESUIT/PATHFINDER TEAM/STEALTH BATTLESUITS units have the following ability:\nLocalised Stealth Projectors (Aura): When a friendly KROOT/VESPID STINGWINGS unit within 9\" of this unit has shot, those attacks do not prevent that unit from being hidden.\nThis detachment has the AUXILIARIES tag and cannot be taken with another AUXILIARIES detachment."
+          "text": "Friendly KROOT/VESPID STINGWINGS units have the following ability:\nHarnessed Alien Instincts: In your Shooting phase, this unit can select one visible enemy unit within 24\". That enemy unit is prey-marked:\n• While a unit is prey-marked, that unit has +3\" detection range\nFriendly GHOSTKEEL BATTLESUIT/PATHFINDER TEAM/STEALTH BATTLESUITS units have the following ability:\nLocalised Stealth Projectors (Aura): When a friendly KROOT/VESPID STINGWINGS unit within 9\" of this unit has shot, those attacks do not prevent that unit from being hidden."
         }
       ],
       "enhancements": [
@@ -550,6 +550,15 @@
       ],
       "stratagems": [
         {
+          "id": "000010897002",
+          "name": "MARKER BEACON",
+          "cp": 1,
+          "type": "Advanced Acquisition Cadre Stratagem",
+          "turn": "Your turn",
+          "phase": "Movement phase",
+          "text": "WHEN: End of your Movement phase.\nTARGET: One friendly PATHFINDER TEAM/STEALTH BATTLESUITS unit.\nEFFECT: Select one objective your unit is controlling. That objective is secured."
+        },
+        {
           "id": "000010897003",
           "name": "MICRODRONE SUPPORT",
           "cp": 1,
@@ -566,15 +575,6 @@
           "turn": "Opponent’s turn",
           "phase": "Shooting phase",
           "text": "WHEN: Your opponent’s Shooting phase, when an enemy unit targets a friendly PATHFINDER TEAM/ STEALTH BATTLESUITS unit, if that friendly unit is hidden.\nTARGET: That PATHFINDER TEAM/STEALTH BATTLESUITS unit.\nEFFECT: Your unit has +1 Sv."
-        },
-        {
-          "id": "000010897002",
-          "name": "MARKER BEACON",
-          "cp": 1,
-          "type": "Advanced Acquisition Cadre Stratagem",
-          "turn": "Your turn",
-          "phase": "Movement phase",
-          "text": "WHEN: End of your Movement phase.\nTARGET: One friendly PATHFINDER TEAM/STEALTH BATTLESUITS unit.\nEFFECT: Select one objective your unit is controlling. That objective is secured."
         }
       ]
     }
@@ -585,12 +585,12 @@
       "name": "Commander In Coldstar Battlesuit",
       "role": "Vehicle Character",
       "keywords": [
-        "VEHICLE",
-        "WALKER",
-        "FLY",
         "COMMANDER IN COLDSTAR BATTLESUIT",
         "CHARACTER",
-        "BATTLESUIT"
+        "VEHICLE",
+        "WALKER",
+        "BATTLESUIT",
+        "FLY"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -681,7 +681,8 @@
           "replace": [],
           "choices": [
             [
-              "Gun drone"
+              "Gun drone",
+              "Twin pulse carbine"
             ],
             [
               "Marker drone"
@@ -889,6 +890,24 @@
               "abilities": []
             }
           ]
+        },
+        {
+          "name": "Twin pulse carbine",
+          "profiles": [
+            {
+              "name": "Twin pulse carbine",
+              "range": 20,
+              "A": "2",
+              "skill": 5,
+              "S": 5,
+              "AP": 0,
+              "D": "1",
+              "abilities": [
+                "assault",
+                "twin-linked"
+              ]
+            }
+          ]
         }
       ],
       "abilities": [
@@ -906,6 +925,11 @@
           "name": "For the Greater Good",
           "type": "Faction",
           "text": "If your Army Faction is T’AU EMPIRE, at the start of your Shooting phase you can select units from your army with this ability to become Observer units.\nDuring your Shooting phase, for each Observer unit from your army that has not been selected to shoot this phase and is eligible to shoot (excluding Fortification and Battle-shocked units) select one enemy unit that is visible to be marked as their Spotted unit until the end of the phase. Each enemy unit can only be marked as a Spotted unit once per phase.\nUnits from your army with the For the Greater Good ability (excluding Observer units) are Guided units while targeting one or more Spotted units.\nUntil the end of the phase, each time a model from your army in a Guided unit makes an attack that targets a Spotted unit, improve the Ballistic Skill characteristic of that attack by 1 and, if the Spotted unit was marked by an Observer unit that has the Markerlight keyword, that attack has the [IGNORES COVER] ability."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         },
         {
           "name": "Coldstar Commander",
@@ -928,15 +952,32 @@
           "text": "Each time the bearer makes a ranged attack, you can ignore any or all modifiers to the Hit roll."
         },
         {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+          "name": "Gun drone",
+          "type": "Wargear",
+          "text": "The bearer is equipped with 1 twin pulse carbine."
+        },
+        {
+          "name": "Marker drone",
+          "type": "Wargear",
+          "text": "The bearer’s unit has the MARKERLIGHT keyword and can act as an Observer unit for another unit even if it Advanced this turn."
+        },
+        {
+          "name": "Shield drone",
+          "type": "Wargear",
+          "text": "Add 1 to the bearer’s Wounds characteristic.",
+          "mods": [
+            {
+              "stat": "W",
+              "type": "increment",
+              "value": "1"
+            }
+          ]
         }
       ],
       "leads": [
-        "Crisis Fireknife Battlesuits",
         "Crisis Starscythe Battlesuits",
-        "Crisis Sunforge Battlesuits"
+        "Crisis Sunforge Battlesuits",
+        "Crisis Fireknife Battlesuits"
       ],
       "isSupport": false,
       "points": [
@@ -951,15 +992,46 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Commander-In-Coldstar-Battlesuit"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Commander-In-Coldstar-Battlesuit",
+      "optionsWere": [
+        [
+          "|highoutputburstcannon|airburstingfragmentationprojector",
+          "|highoutputburstcannon|battlesuitsupportsystem",
+          "|highoutputburstcannon|burstcannon",
+          "|highoutputburstcannon|cyclicionblaster",
+          "|highoutputburstcannon|fusionblaster",
+          "|highoutputburstcannon|missilepod",
+          "|highoutputburstcannon|plasmarifle",
+          "|highoutputburstcannon|shieldgenerator",
+          "|highoutputburstcannon|tauflamer",
+          "|highoutputburstcannon|weaponsupportsystem"
+        ],
+        [
+          "||gundrone",
+          "||markerdrone",
+          "||shielddrone"
+        ],
+        [
+          "||airburstingfragmentationprojector",
+          "||battlesuitsupportsystem",
+          "||burstcannon",
+          "||cyclicionblaster",
+          "||fusionblaster",
+          "||missilepod",
+          "||plasmarifle",
+          "||shieldgenerator",
+          "||tauflamer",
+          "||weaponsupportsystem"
+        ]
+      ]
     },
     {
       "id": "000000404",
       "name": "Ethereal",
       "role": "Infantry Character",
       "keywords": [
-        "CHARACTER",
         "ETHEREAL",
+        "CHARACTER",
         "INFANTRY"
       ],
       "factionKeywords": [
@@ -1019,7 +1091,8 @@
           "replace": [],
           "choices": [
             [
-              "Gun drone"
+              "Gun drone",
+              "Twin pulse carbine"
             ],
             [
               "Marker drone"
@@ -1045,6 +1118,24 @@
               "AP": 0,
               "D": "1",
               "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Twin pulse carbine",
+          "profiles": [
+            {
+              "name": "Twin pulse carbine",
+              "range": 20,
+              "A": "2",
+              "skill": 5,
+              "S": 5,
+              "AP": 0,
+              "D": "1",
+              "abilities": [
+                "assault",
+                "twin-linked"
+              ]
             }
           ]
         }
@@ -1074,6 +1165,28 @@
           "name": "Coordinated Leadership",
           "type": "Datasheet",
           "text": "At the end of your Command phase, roll one D6: on a 4+, you gain 1CP."
+        },
+        {
+          "name": "Gun drone",
+          "type": "Wargear",
+          "text": "The bearer is equipped with 1 twin pulse carbine."
+        },
+        {
+          "name": "Marker drone",
+          "type": "Wargear",
+          "text": "The bearer’s unit has the MARKERLIGHT keyword and can act as an Observer unit for another unit even if it Advanced this turn."
+        },
+        {
+          "name": "Shield drone",
+          "type": "Wargear",
+          "text": "Add 1 to the bearer’s Wounds characteristic.",
+          "mods": [
+            {
+              "stat": "W",
+              "type": "increment",
+              "value": "1"
+            }
+          ]
         }
       ],
       "leads": [
@@ -1093,7 +1206,17 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Ethereal"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Ethereal",
+      "optionsWere": [
+        [
+          "||hoverdrone"
+        ],
+        [
+          "||gundrone",
+          "||markerdrone",
+          "||shielddrone"
+        ]
+      ]
     },
     {
       "id": "000000405",
@@ -1101,9 +1224,9 @@
       "role": "Infantry Character",
       "keywords": [
         "GRENADES",
-        "CADRE FIREBLADE",
         "INFANTRY",
-        "CHARACTER"
+        "CHARACTER",
+        "CADRE FIREBLADE"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -1151,7 +1274,8 @@
           "replace": [],
           "choices": [
             [
-              "Gun drone"
+              "Gun drone",
+              "Twin pulse carbine"
             ],
             [
               "Marker drone"
@@ -1196,6 +1320,24 @@
               "abilities": []
             }
           ]
+        },
+        {
+          "name": "Twin pulse carbine",
+          "profiles": [
+            {
+              "name": "Twin pulse carbine",
+              "range": 20,
+              "A": "2",
+              "skill": 5,
+              "S": 5,
+              "AP": 0,
+              "D": "1",
+              "abilities": [
+                "assault",
+                "twin-linked"
+              ]
+            }
+          ]
         }
       ],
       "abilities": [
@@ -1218,6 +1360,28 @@
           "name": "Crack Shot",
           "type": "Datasheet",
           "text": "Each time this model makes a ranged attack, on a Critical Wound, that attack has an Armour Penetration characteristic of -3."
+        },
+        {
+          "name": "Gun drone",
+          "type": "Wargear",
+          "text": "The bearer is equipped with 1 twin pulse carbine."
+        },
+        {
+          "name": "Marker drone",
+          "type": "Wargear",
+          "text": "The bearer’s unit has the MARKERLIGHT keyword and can act as an Observer unit for another unit even if it Advanced this turn."
+        },
+        {
+          "name": "Shield drone",
+          "type": "Wargear",
+          "text": "Add 1 to the bearer’s Wounds characteristic.",
+          "mods": [
+            {
+              "stat": "W",
+              "type": "increment",
+              "value": "1"
+            }
+          ]
         }
       ],
       "leads": [
@@ -1237,20 +1401,27 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Cadre-Fireblade"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Cadre-Fireblade",
+      "optionsWere": [
+        [
+          "||gundrone",
+          "||markerdrone",
+          "||shielddrone"
+        ]
+      ]
     },
     {
       "id": "000000406",
       "name": "Commander Farsight",
       "role": "Vehicle Epic Hero",
       "keywords": [
-        "VEHICLE",
-        "WALKER",
-        "FLY",
         "CHARACTER",
-        "EPIC HERO",
+        "WALKER",
+        "COMMANDER FARSIGHT",
+        "FLY",
         "BATTLESUIT",
-        "COMMANDER FARSIGHT"
+        "EPIC HERO",
+        "VEHICLE"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -1348,24 +1519,24 @@
           "text": "If your Army Faction is T’AU EMPIRE, at the start of your Shooting phase you can select units from your army with this ability to become Observer units.\nDuring your Shooting phase, for each Observer unit from your army that has not been selected to shoot this phase and is eligible to shoot (excluding Fortification and Battle-shocked units) select one enemy unit that is visible to be marked as their Spotted unit until the end of the phase. Each enemy unit can only be marked as a Spotted unit once per phase.\nUnits from your army with the For the Greater Good ability (excluding Observer units) are Guided units while targeting one or more Spotted units.\nUntil the end of the phase, each time a model from your army in a Guided unit makes an attack that targets a Spotted unit, improve the Ballistic Skill characteristic of that attack by 1 and, if the Spotted unit was marked by an Observer unit that has the Markerlight keyword, that attack has the [IGNORES COVER] ability."
         },
         {
-          "name": "Way of the Short Blade",
-          "type": "Datasheet",
-          "text": "While this model is leading a unit, each time a model in that unit makes an attack that targets an enemy unit within 9\", add 1 to the Wound roll."
-        },
-        {
-          "name": "INDEPENDENT POWER",
-          "type": "Special (правая колонка)",
-          "text": "If your army includes COMMANDER FARSIGHT, it cannot include any Ethereal units. If your army includes any ETHEREAL units, it cannot include COMMANDER FARSIGHT."
-        },
-        {
           "name": "Strategic Commander",
           "type": "Faction",
           "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         },
         {
-          "name": "Tactical Leader",
+          "name": "Way of the Short Blade",
+          "type": "Datasheet",
+          "text": "While this model is leading a unit, each time a model in that unit makes an attack that targets an enemy unit within 9\", add 1 to the Wound roll."
+        },
+        {
+          "name": "Tactical Leader (Once per battle round, per army)",
           "type": "Datasheet",
           "text": "When you target this unit with a core stratagem, that use is -1 CP."
+        },
+        {
+          "name": "INDEPENDENT POWER",
+          "type": "Special (правая колонка)",
+          "text": "If your army includes COMMANDER FARSIGHT, it cannot include any Ethereal units. If your army includes any ETHEREAL units, it cannot include COMMANDER FARSIGHT."
         }
       ],
       "leads": [
@@ -1393,12 +1564,12 @@
       "name": "Commander Shadowsun",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "INFANTRY",
-        "FLY",
-        "CHARACTER",
+        "COMMANDER SHADOWSUN",
         "EPIC HERO",
-        "BATTLESUIT",
-        "COMMANDER SHADOWSUN"
+        "CHARACTER",
+        "FLY",
+        "INFANTRY",
+        "BATTLESUIT"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -1546,6 +1717,11 @@
           "text": "If your Army Faction is T’AU EMPIRE, at the start of your Shooting phase you can select units from your army with this ability to become Observer units.\nDuring your Shooting phase, for each Observer unit from your army that has not been selected to shoot this phase and is eligible to shoot (excluding Fortification and Battle-shocked units) select one enemy unit that is visible to be marked as their Spotted unit until the end of the phase. Each enemy unit can only be marked as a Spotted unit once per phase.\nUnits from your army with the For the Greater Good ability (excluding Observer units) are Guided units while targeting one or more Spotted units.\nUntil the end of the phase, each time a model from your army in a Guided unit makes an attack that targets a Spotted unit, improve the Ballistic Skill characteristic of that attack by 1 and, if the Spotted unit was marked by an Observer unit that has the Markerlight keyword, that attack has the [IGNORES COVER] ability."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
           "name": "Advanced Guardian Drone",
           "type": "Wargear",
           "text": "Each time a ranged attack targets the bearer, subtract 1 from the Wound roll."
@@ -1569,11 +1745,6 @@
           "name": "SUPREME COMMANDER",
           "type": "Special (правая колонка)",
           "text": "If this model is in your army, it must be your Warlord."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -1597,11 +1768,11 @@
       "name": "Darkstrider",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "EPIC HERO",
-        "MARKERLIGHT",
         "DARKSTRIDER",
         "INFANTRY",
-        "CHARACTER"
+        "CHARACTER",
+        "EPIC HERO",
+        "MARKERLIGHT"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -1730,12 +1901,12 @@
       "name": "Strike Team",
       "role": "Battleline",
       "keywords": [
-        "INFANTRY",
-        "BATTLELINE",
-        "MARKERLIGHT",
-        "FIRE WARRIOR",
         "STRIKE TEAM",
-        "GRENADES"
+        "FIRE WARRIOR",
+        "MARKERLIGHT",
+        "GRENADES",
+        "BATTLELINE",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -1776,6 +1947,12 @@
           "pulse pistol",
           "pulse rifle",
           "close combat weapon"
+        ],
+        "Fire Warrior Shas’ui": [
+          "pulse pistol",
+          "pulse rifle",
+          "close combat weapon",
+          "Support turret"
         ]
       },
       "loadoutText": "Every model is equipped with: pulse pistol; pulse rifle; close combat weapon.",
@@ -1786,15 +1963,16 @@
       "wargearOptions": [
         {
           "text": "The Fire Warrior Shas'ui can be equipped with up to two of the following, and can take duplicates:• 1 guardian drone (it cannot take duplicates of this piece of wargear) • 1 gun drone • 1 marker drone • 1 shield drone",
-          "scope": "one",
-          "who": "*",
+          "scope": "upTo",
+          "who": "Fire Warrior Shas'ui",
           "replace": [],
           "choices": [
             [
               "Guardian drone"
             ],
             [
-              "Gun drone"
+              "Gun drone",
+              "Twin pulse carbine"
             ],
             [
               "Marker drone"
@@ -1802,7 +1980,12 @@
             [
               "Shield drone"
             ]
-          ]
+          ],
+          "unique": [
+            "Guardian drone"
+          ],
+          "max": 2,
+          "stack": true
         },
         {
           "text": "Any number of Fire Warrior models can each have their pulse rifle replaced with 1 pulse carbine.",
@@ -1900,6 +2083,24 @@
               "abilities": []
             }
           ]
+        },
+        {
+          "name": "Twin pulse carbine",
+          "profiles": [
+            {
+              "name": "Twin pulse carbine",
+              "range": 20,
+              "A": "2",
+              "skill": 5,
+              "S": 5,
+              "AP": 0,
+              "D": "1",
+              "abilities": [
+                "assault",
+                "twin-linked"
+              ]
+            }
+          ]
         }
       ],
       "abilities": [
@@ -1917,6 +2118,33 @@
           "name": "DS8 Support Turret",
           "type": "Datasheet",
           "text": "In your Movement phase, if this unit Remains Stationary, until the start of your next turn, its Shas’ui model is equipped with the support turret weapon. \nDesigner’s Note: Place a Support Turret token next to this unit to remind you."
+        },
+        {
+          "name": "Guardian drone",
+          "type": "Wargear",
+          "text": "Each time a model makes a ranged attack that targets the bearer’s unit, subtract 1 from the Wound roll."
+        },
+        {
+          "name": "Gun drone",
+          "type": "Wargear",
+          "text": "The bearer is equipped with 1 twin pulse carbine."
+        },
+        {
+          "name": "Marker drone",
+          "type": "Wargear",
+          "text": "The bearer’s unit has the MARKERLIGHT keyword and can act as an Observer unit for another unit even if it Advanced this turn."
+        },
+        {
+          "name": "Shield drone",
+          "type": "Wargear",
+          "text": "Add 1 to the bearer’s Wounds characteristic.",
+          "mods": [
+            {
+              "stat": "W",
+              "type": "increment",
+              "value": "1"
+            }
+          ]
         }
       ],
       "leads": [],
@@ -1933,19 +2161,30 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Strike-Team"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Strike-Team",
+      "optionsWere": [
+        [
+          "||guardiandrone",
+          "||gundrone",
+          "||markerdrone",
+          "||shielddrone"
+        ],
+        [
+          "firewarrior|pulserifle|pulsecarbine"
+        ]
+      ]
     },
     {
       "id": "000000412",
       "name": "Breacher Team",
       "role": "Battleline",
       "keywords": [
-        "INFANTRY",
-        "BATTLELINE",
         "GRENADES",
+        "MARKERLIGHT",
+        "BATTLELINE",
+        "INFANTRY",
         "FIRE WARRIOR",
-        "BREACHER TEAM",
-        "MARKERLIGHT"
+        "BREACHER TEAM"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -1986,6 +2225,12 @@
           "pulse blaster",
           "pulse pistol",
           "close combat weapon"
+        ],
+        "Breacher Fire Warrior Shas’ui": [
+          "pulse blaster",
+          "pulse pistol",
+          "close combat weapon",
+          "Support turret"
         ]
       },
       "loadoutText": "Every model is equipped with: pulse blaster; pulse pistol; close combat weapon.",
@@ -1995,15 +2240,16 @@
       "wargearOptions": [
         {
           "text": "The Breacher Fire Warrior Shas'ui can be equipped with up to two of the following, and can take duplicates:• 1 guardian drone (it cannot take duplicates of this piece of wargear) • 1 gun drone • 1 marker drone • 1 shield drone",
-          "scope": "one",
-          "who": "*",
+          "scope": "upTo",
+          "who": "Breacher Fire Warrior Shas'ui",
           "replace": [],
           "choices": [
             [
               "Guardian drone"
             ],
             [
-              "Gun drone"
+              "Gun drone",
+              "Twin pulse carbine"
             ],
             [
               "Marker drone"
@@ -2011,7 +2257,12 @@
             [
               "Shield drone"
             ]
-          ]
+          ],
+          "unique": [
+            "Guardian drone"
+          ],
+          "max": 2,
+          "stack": true
         }
       ],
       "weapons": [
@@ -2081,6 +2332,24 @@
               "abilities": []
             }
           ]
+        },
+        {
+          "name": "Twin pulse carbine",
+          "profiles": [
+            {
+              "name": "Twin pulse carbine",
+              "range": 20,
+              "A": "2",
+              "skill": 5,
+              "S": 5,
+              "AP": 0,
+              "D": "1",
+              "abilities": [
+                "assault",
+                "twin-linked"
+              ]
+            }
+          ]
         }
       ],
       "abilities": [
@@ -2098,6 +2367,33 @@
           "name": "DS8 Support Turret",
           "type": "Datasheet",
           "text": "In your Movement phase, if this unit Remains Stationary, until the start of your next turn, its Shas’ui model is equipped with the support turret weapon. \nDesigner’s Note: Place a Support Turret token next to this unit to remind you."
+        },
+        {
+          "name": "Guardian drone",
+          "type": "Wargear",
+          "text": "Each time a model makes a ranged attack that targets the bearer’s unit, subtract 1 from the Wound roll."
+        },
+        {
+          "name": "Gun drone",
+          "type": "Wargear",
+          "text": "The bearer is equipped with 1 twin pulse carbine."
+        },
+        {
+          "name": "Marker drone",
+          "type": "Wargear",
+          "text": "The bearer’s unit has the MARKERLIGHT keyword and can act as an Observer unit for another unit even if it Advanced this turn."
+        },
+        {
+          "name": "Shield drone",
+          "type": "Wargear",
+          "text": "Add 1 to the bearer’s Wounds characteristic.",
+          "mods": [
+            {
+              "stat": "W",
+              "type": "increment",
+              "value": "1"
+            }
+          ]
         }
       ],
       "leads": [],
@@ -2114,17 +2410,25 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Breacher-Team"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Breacher-Team",
+      "optionsWere": [
+        [
+          "||guardiandrone",
+          "||gundrone",
+          "||markerdrone",
+          "||shielddrone"
+        ]
+      ]
     },
     {
       "id": "000000413",
       "name": "Kroot Carnivores",
       "role": "Infantry",
       "keywords": [
-        "INFANTRY",
-        "GRENADES",
+        "CARNIVORES",
         "KROOT",
-        "CARNIVORES"
+        "GRENADES",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -2337,10 +2641,10 @@
       "name": "Krootox Riders",
       "role": "Mounted",
       "keywords": [
-        "MOUNTED",
-        "KROOTOX RIDERS",
+        "GRENADES",
         "KROOT",
-        "GRENADES"
+        "MOUNTED",
+        "KROOTOX RIDERS"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -2507,9 +2811,9 @@
       "name": "Kroot Hounds",
       "role": "Beast",
       "keywords": [
+        "BEASTS",
         "KROOT",
-        "HOUNDS",
-        "BEASTS"
+        "HOUNDS"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -2612,12 +2916,12 @@
       "name": "Stealth Battlesuits",
       "role": "Infantry",
       "keywords": [
+        "GRENADES",
         "MARKERLIGHT",
-        "STEALTH",
+        "BATTLESUIT",
         "INFANTRY",
         "FLY",
-        "BATTLESUIT",
-        "GRENADES"
+        "STEALTH"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -2671,18 +2975,19 @@
         {
           "text": "The Stealth Shas'vre can be equipped with 1 gun drone.",
           "scope": "one",
-          "who": "*",
+          "who": "Stealth Shas'vre",
           "replace": [],
           "choices": [
             [
-              "Gun drone"
+              "Gun drone",
+              "Twin pulse carbine"
             ]
           ]
         },
         {
           "text": "The Stealth Shas'vre can be equipped with 1 marker drone.",
           "scope": "one",
-          "who": "*",
+          "who": "Stealth Shas'vre",
           "replace": [],
           "choices": [
             [
@@ -2693,7 +2998,7 @@
         {
           "text": "The Stealth Shas'vre can be equipped with 1 pulse pistol.",
           "scope": "one",
-          "who": "*",
+          "who": "Stealth Shas'vre",
           "replace": [],
           "choices": [
             [
@@ -2704,7 +3009,7 @@
         {
           "text": "1 Stealth Shas'ui can be equipped with 1 homing beacon.",
           "scope": "upTo",
-          "who": "*",
+          "who": "Stealth Shas'ui",
           "replace": [],
           "choices": [
             [
@@ -2715,7 +3020,7 @@
         },
         {
           "text": "2 models can each have their burst cannon replaced with 1 fusion blaster.",
-          "scope": "one",
+          "scope": "upTo",
           "who": "*",
           "replace": [
             "Burst cannon"
@@ -2724,7 +3029,8 @@
             [
               "Fusion blaster"
             ]
-          ]
+          ],
+          "max": 2
         }
       ],
       "weapons": [
@@ -2791,6 +3097,24 @@
               "abilities": []
             }
           ]
+        },
+        {
+          "name": "Twin pulse carbine",
+          "profiles": [
+            {
+              "name": "Twin pulse carbine",
+              "range": 20,
+              "A": "2",
+              "skill": 5,
+              "S": 5,
+              "AP": 0,
+              "D": "1",
+              "abilities": [
+                "assault",
+                "twin-linked"
+              ]
+            }
+          ]
         }
       ],
       "abilities": [
@@ -2818,6 +3142,16 @@
           "name": "Homing Beacon",
           "type": "Wargear",
           "text": "Once per battle, you can use the Rapid Ingress Stratagem for 0CP. The target must be set up within 3\" of the bearer’s unit and more than 8\" away from all enemy units.\nDesigner’s Note: Place a Homing Beacon token next to this unit, removing it once this ability is used."
+        },
+        {
+          "name": "Gun drone",
+          "type": "Wargear",
+          "text": "The bearer is equipped with 1 twin pulse carbine."
+        },
+        {
+          "name": "Marker drone",
+          "type": "Wargear",
+          "text": "The bearer’s unit has the MARKERLIGHT keyword and can act as an Observer unit for another unit even if it Advanced this turn."
         }
       ],
       "leads": [],
@@ -2843,19 +3177,36 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Stealth-Battlesuits"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Stealth-Battlesuits",
+      "optionsWere": [
+        [
+          "||gundrone"
+        ],
+        [
+          "||markerdrone"
+        ],
+        [
+          "||pulsepistol"
+        ],
+        [
+          "||homingbeacon"
+        ],
+        [
+          "|burstcannon|fusionblaster"
+        ]
+      ]
     },
     {
       "id": "000000420",
       "name": "Ghostkeel Battlesuit",
       "role": "Walker",
       "keywords": [
-        "VEHICLE",
-        "WALKER",
         "FLY",
         "SMOKE",
         "BATTLESUIT",
-        "GHOSTKEEL"
+        "GHOSTKEEL",
+        "VEHICLE",
+        "WALKER"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -3216,7 +3567,8 @@
           "replace": [],
           "choices": [
             [
-              "Missile drones"
+              "Missile drone",
+              "Missile pod"
             ]
           ],
           "max": 2,
@@ -3333,6 +3685,21 @@
               "abilities": []
             }
           ]
+        },
+        {
+          "name": "Missile pod",
+          "profiles": [
+            {
+              "name": "Missile pod",
+              "range": 30,
+              "A": "2",
+              "skill": 5,
+              "S": 7,
+              "AP": -1,
+              "D": "2",
+              "abilities": []
+            }
+          ]
         }
       ],
       "abilities": [
@@ -3361,6 +3728,11 @@
           "name": "Weapon Support System",
           "type": "Datasheet",
           "text": "Each time the bearer makes a ranged attack, you can ignore any or all modifiers to the Hit roll."
+        },
+        {
+          "name": "Missile drone",
+          "type": "Wargear",
+          "text": "The bearer is equipped with 1 missile pod."
         }
       ],
       "leads": [],
@@ -3395,7 +3767,19 @@
           "pts": 25
         }
       ],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Riptide-Battlesuit"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Riptide-Battlesuit",
+      "optionsWere": [
+        [
+          "|heavyburstcannon|ionaccelerator"
+        ],
+        [
+          "|twinplasmarifle|twinfusionblaster",
+          "|twinplasmarifle|twinsmartmissilesystem"
+        ],
+        [
+          "||missiledrone"
+        ]
+      ]
     },
     {
       "id": "000000422",
@@ -3459,7 +3843,7 @@
         {
           "text": "The Pathfinder Shas'ui can be equipped with one of the following:• 1 grav-inhibitor drone • 1 pulse accelerator drone • 1 recon drone",
           "scope": "one",
-          "who": "*",
+          "who": "Pathfinder Shas'ui",
           "replace": [],
           "choices": [
             [
@@ -3469,18 +3853,20 @@
               "Pulse accelerator drone"
             ],
             [
-              "Recon drone"
+              "Recon drone",
+              "Drone burst cannon"
             ]
           ]
         },
         {
           "text": "The Pathfinder Shas'ui can be equipped with up to two of the following, and can take duplicates:• 1 gun drone • 1 marker drone • 1 shield drone",
-          "scope": "one",
-          "who": "*",
+          "scope": "upTo",
+          "who": "Pathfinder Shas'ui",
           "replace": [],
           "choices": [
             [
-              "Gun drone"
+              "Gun drone",
+              "Twin pulse carbine"
             ],
             [
               "Marker drone"
@@ -3488,7 +3874,9 @@
             [
               "Shield drone"
             ]
-          ]
+          ],
+          "max": 2,
+          "stack": true
         },
         {
           "text": "Up to 3 Pathfinders can each have their pulse carbine replaced with one of the following:• 1 ion rifle • 1 rail rifle",
@@ -3658,6 +4046,24 @@
               "abilities": []
             }
           ]
+        },
+        {
+          "name": "Twin pulse carbine",
+          "profiles": [
+            {
+              "name": "Twin pulse carbine",
+              "range": 20,
+              "A": "2",
+              "skill": 5,
+              "S": 5,
+              "AP": 0,
+              "D": "1",
+              "abilities": [
+                "assault",
+                "twin-linked"
+              ]
+            }
+          ]
         }
       ],
       "abilities": [
@@ -3691,6 +4097,28 @@
           "name": "Recon Drone",
           "type": "Wargear",
           "text": "The bearer is equipped with 1 drone burst cannon and the bearer’s unit has the Infiltrators ability."
+        },
+        {
+          "name": "Gun drone",
+          "type": "Wargear",
+          "text": "The bearer is equipped with 1 twin pulse carbine."
+        },
+        {
+          "name": "Marker drone",
+          "type": "Wargear",
+          "text": "The bearer’s unit has the MARKERLIGHT keyword and can act as an Observer unit for another unit even if it Advanced this turn."
+        },
+        {
+          "name": "Shield drone",
+          "type": "Wargear",
+          "text": "Add 1 to the bearer’s Wounds characteristic.",
+          "mods": [
+            {
+              "stat": "W",
+              "type": "increment",
+              "value": "1"
+            }
+          ]
         }
       ],
       "leads": [],
@@ -3721,7 +4149,26 @@
           "pts": 5
         }
       ],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Pathfinder-Team"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Pathfinder-Team",
+      "optionsWere": [
+        [
+          "||gravinhibitordrone",
+          "||pulseacceleratordrone",
+          "||recondrone"
+        ],
+        [
+          "||gundrone",
+          "||markerdrone",
+          "||shielddrone"
+        ],
+        [
+          "pathfinders|pulsecarbine|ionrifle",
+          "pathfinders|pulsecarbine|railrifle"
+        ],
+        [
+          "||semiautomaticgrenadelauncher"
+        ]
+      ]
     },
     {
       "id": "000000423",
@@ -3729,8 +4176,8 @@
       "role": "Vehicle",
       "keywords": [
         "FRAME",
-        "FLY",
         "VEHICLE",
+        "FLY",
         "PIRANHAS"
       ],
       "factionKeywords": [
@@ -3779,7 +4226,9 @@
           "text": "Any number of models can each have their Piranha burst cannon can be replaced with 1 Piranha fusion blaster.",
           "scope": "any",
           "who": "*",
-          "replace": [],
+          "replace": [
+            "Piranha burst cannon"
+          ],
           "choices": [
             [
               "Piranha fusion blaster"
@@ -3795,7 +4244,8 @@
             [
               "Seeker missile"
             ]
-          ]
+          ],
+          "each": 2
         }
       ],
       "weapons": [
@@ -3950,18 +4400,26 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Piranhas"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Piranhas",
+      "optionsWere": [
+        [
+          "||piranhafusionblaster"
+        ],
+        [
+          "||seekermissile"
+        ]
+      ]
     },
     {
       "id": "000000424",
       "name": "Devilfish",
       "role": "Dedicated Transports",
       "keywords": [
-        "FLY",
         "DEVILFISH",
-        "FRAME",
-        "TRANSPORT",
         "DEDICATED TRANSPORT",
+        "TRANSPORT",
+        "FRAME",
+        "FLY",
         "VEHICLE"
       ],
       "factionKeywords": [
@@ -4176,8 +4634,8 @@
         "RAZORSHARK STRIKE FIGHTER",
         "FRAME",
         "FLY",
-        "VEHICLE",
-        "AIRCRAFT"
+        "AIRCRAFT",
+        "VEHICLE"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -4377,11 +4835,11 @@
       "name": "Sun Shark Bomber",
       "role": "Aircraft",
       "keywords": [
+        "SUN SHARK BOMBER",
         "VEHICLE",
         "AIRCRAFT",
         "FLY",
-        "FRAME",
-        "SUN SHARK BOMBER"
+        "FRAME"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -4584,9 +5042,9 @@
       "name": "Vespid Stingwings",
       "role": "Infantry",
       "keywords": [
-        "VESPID STINGWINGS",
         "INFANTRY",
-        "FLY"
+        "FLY",
+        "VESPID STINGWINGS"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -4634,9 +5092,9 @@
       ],
       "wargearOptions": [
         {
-          "text": "If this unit contains 10 models:• The Vespid Strain Leader can be equipped with 1 Oversight Drone. • 1 Vespid Stingwing can replace its neutron blaster with 1 T'au flamer • 1 Vespid Stingwing can replace its neutron blaster with 1 neutron grenade launcher • 1 Vespid Stingwing can replace its neutron blaster with 1 neutron rail rifle.",
-          "scope": "one",
-          "who": "*",
+          "text": "If this unit contains 10 models, 1 Vespid Stingwing can replace its neutron blaster with 1 T'au flamer",
+          "scope": "upTo",
+          "who": "Vespid Stingwing",
           "replace": [
             "Neutron blaster"
           ],
@@ -4644,7 +5102,51 @@
             [
               "T’au flamer"
             ]
-          ]
+          ],
+          "minModels": 10,
+          "max": 1
+        },
+        {
+          "text": "If this unit contains 10 models, the Vespid Strain Leader can be equipped with 1 Oversight Drone.",
+          "scope": "one",
+          "who": "Vespid Strain Leader",
+          "replace": [],
+          "choices": [
+            [
+              "Oversight Drone"
+            ]
+          ],
+          "minModels": 10
+        },
+        {
+          "text": "If this unit contains 10 models, 1 Vespid Stingwing can replace its neutron blaster with 1 neutron grenade launcher",
+          "scope": "upTo",
+          "who": "Vespid Stingwing",
+          "replace": [
+            "Neutron blaster"
+          ],
+          "choices": [
+            [
+              "Neutron grenade launcher"
+            ]
+          ],
+          "minModels": 10,
+          "max": 1
+        },
+        {
+          "text": "If this unit contains 10 models, 1 Vespid Stingwing can replace its neutron blaster with 1 neutron rail rifle.",
+          "scope": "upTo",
+          "who": "Vespid Stingwing",
+          "replace": [
+            "Neutron blaster"
+          ],
+          "choices": [
+            [
+              "Neutron rail rifle"
+            ]
+          ],
+          "minModels": 10,
+          "max": 1
         }
       ],
       "weapons": [
@@ -4769,17 +5271,22 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Vespid-Stingwings"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Vespid-Stingwings",
+      "optionsWere": [
+        [
+          "|neutronblaster|tauflamer"
+        ]
+      ]
     },
     {
       "id": "000000428",
       "name": "Firesight Team",
       "role": "Infantry Character",
       "keywords": [
-        "INFANTRY",
-        "CHARACTER",
+        "MARKERLIGHT",
         "FIRESIGHT TEAM",
-        "MARKERLIGHT"
+        "CHARACTER",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -4813,7 +5320,7 @@
         "*": [
           "longshot pulse rifles",
           "pulse pistol",
-          "close combat weapons."
+          "close combat weapons"
         ]
       },
       "loadoutText": "This model is equipped with: longshot pulse rifles; pulse pistol; close combat weapons. \nDesigner’s Note: The Firesight Marksman model and sniper drone models are treated as a single model for all rules purposes. All distances are measured to and from the Firesight Marksman model. The sniper drone models do not count as models for any rules purposes.",
@@ -4922,9 +5429,9 @@
       "role": "Vehicle",
       "keywords": [
         "VEHICLE",
-        "MARKERLIGHT",
-        "FRAME",
         "FLY",
+        "FRAME",
+        "MARKERLIGHT",
         "SKY RAY GUNSHIP"
       ],
       "factionKeywords": [
@@ -5407,9 +5914,9 @@
       "name": "Broadside Battlesuits",
       "role": "Walker",
       "keywords": [
-        "VEHICLE",
         "WALKER",
         "BATTLESUIT",
+        "VEHICLE",
         "BROADSIDE"
       ],
       "factionKeywords": [
@@ -5492,7 +5999,8 @@
               "Weapon support system"
             ]
           ],
-          "distinct": true
+          "distinct": true,
+          "each": 2
         },
         {
           "text": "Any number of models can each be equipped with up to two of the following, and can take duplicates:• 1 gun drone • 1 marker drone • 1 missile drone • 1 shield drone",
@@ -5501,18 +6009,21 @@
           "replace": [],
           "choices": [
             [
-              "Gun drone"
+              "Gun drone",
+              "Twin pulse carbine"
             ],
             [
               "Marker drone"
             ],
             [
-              "Missile drone"
+              "Missile drone",
+              "Missile pod"
             ],
             [
               "Shield drone"
             ]
-          ]
+          ],
+          "each": 2
         }
       ],
       "weapons": [
@@ -5617,6 +6128,39 @@
               "abilities": []
             }
           ]
+        },
+        {
+          "name": "Twin pulse carbine",
+          "profiles": [
+            {
+              "name": "Twin pulse carbine",
+              "range": 20,
+              "A": "2",
+              "skill": 5,
+              "S": 5,
+              "AP": 0,
+              "D": "1",
+              "abilities": [
+                "assault",
+                "twin-linked"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Missile pod",
+          "profiles": [
+            {
+              "name": "Missile pod",
+              "range": 30,
+              "A": "2",
+              "skill": 5,
+              "S": 7,
+              "AP": -1,
+              "D": "2",
+              "abilities": []
+            }
+          ]
         }
       ],
       "abilities": [
@@ -5639,6 +6183,33 @@
           "name": "One Shot",
           "type": "Wargear profile",
           "text": "The bearer can only shoot with this weapon once per battle."
+        },
+        {
+          "name": "Gun drone",
+          "type": "Wargear",
+          "text": "The bearer is equipped with 1 twin pulse carbine."
+        },
+        {
+          "name": "Marker drone",
+          "type": "Wargear",
+          "text": "The bearer’s unit has the MARKERLIGHT keyword and can act as an Observer unit for another unit even if it Advanced this turn."
+        },
+        {
+          "name": "Missile drone",
+          "type": "Wargear",
+          "text": "The bearer is equipped with 1 missile pod."
+        },
+        {
+          "name": "Shield drone",
+          "type": "Wargear",
+          "text": "Add 1 to the bearer’s Wounds characteristic.",
+          "mods": [
+            {
+              "stat": "W",
+              "type": "increment",
+              "value": "1"
+            }
+          ]
         }
       ],
       "leads": [],
@@ -5685,18 +6256,35 @@
           "pts": 5
         }
       ],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Broadside-Battlesuits"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Broadside-Battlesuits",
+      "optionsWere": [
+        [
+          "|heavyrailrifle|highyieldmissilepods"
+        ],
+        [
+          "||seekermissile",
+          "||twinplasmarifle",
+          "||twinsmartmissilesystem",
+          "||weaponsupportsystem"
+        ],
+        [
+          "||gundrone",
+          "||markerdrone",
+          "||missiledrone",
+          "||shielddrone"
+        ]
+      ]
     },
     {
       "id": "000000434",
       "name": "Stormsurge",
       "role": "Titanic",
       "keywords": [
-        "VEHICLE",
-        "WALKER",
-        "TITANIC",
+        "STORMSURGE",
         "TOWERING",
-        "STORMSURGE"
+        "TITANIC",
+        "WALKER",
+        "VEHICLE"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -6010,11 +6598,11 @@
       "name": "Tidewall Droneport",
       "role": "Fortifications",
       "keywords": [
-        "FLY",
+        "VEHICLE",
         "TIDEWALL DRONEPORT",
         "FRAME",
+        "FLY",
         "TRANSPORT",
-        "VEHICLE",
         "FORTIFICATION"
       ],
       "factionKeywords": [
@@ -6126,12 +6714,12 @@
       "name": "Tidewall Shieldline",
       "role": "Fortifications",
       "keywords": [
-        "FRAME",
+        "VEHICLE",
         "TRANSPORT",
-        "TIDEWALL SHIELDLINE",
+        "FRAME",
         "FLY",
-        "FORTIFICATION",
-        "VEHICLE"
+        "TIDEWALL SHIELDLINE",
+        "FORTIFICATION"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -6179,23 +6767,7 @@
           ]
         }
       ],
-      "weapons": [
-        {
-          "name": "",
-          "profiles": [
-            {
-              "name": "",
-              "range": null,
-              "A": "0",
-              "skill": null,
-              "S": null,
-              "AP": 0,
-              "D": "-",
-              "abilities": []
-            }
-          ]
-        }
-      ],
+      "weapons": [],
       "abilities": [
         {
           "name": "Deadly Demise",
@@ -6222,7 +6794,14 @@
         {
           "name": "Tidewall Defence Platform",
           "type": "Datasheet",
-          "text": "If equipped with a Tidewall defence platform, this FORTIFICATION has a Wounds characteristic of 15."
+          "text": "If equipped with a Tidewall defence platform, this FORTIFICATION has a Wounds characteristic of 15.",
+          "mods": [
+            {
+              "stat": "W",
+              "type": "set",
+              "value": "15"
+            }
+          ]
         }
       ],
       "leads": [],
@@ -6235,15 +6814,16 @@
             {
               "models": 1,
               "pts": 85
-            },
-            {
-              "models": 2,
-              "pts": 105
             }
           ]
         }
       ],
-      "wargearCosts": [],
+      "wargearCosts": [
+        {
+          "name": "Tidewall defence platform",
+          "pts": 20
+        }
+      ],
       "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Tidewall-Shieldline"
     },
     {
@@ -6251,12 +6831,12 @@
       "name": "Tidewall Gunrig",
       "role": "Fortifications",
       "keywords": [
-        "TRANSPORT",
         "VEHICLE",
+        "TRANSPORT",
         "FLY",
-        "FORTIFICATION",
         "FRAME",
-        "TIDEWALL GUNRIG"
+        "TIDEWALL GUNRIG",
+        "FORTIFICATION"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -6362,12 +6942,12 @@
       "name": "Ta’unar Supremacy Armour",
       "role": "Titanic",
       "keywords": [
-        "VEHICLE",
         "WALKER",
-        "TOWERING",
-        "FRAME",
         "TA’UNAR SUPREMACY ARMOUR",
-        "TITANIC"
+        "FRAME",
+        "TOWERING",
+        "TITANIC",
+        "VEHICLE"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -6642,7 +7222,7 @@
         {
           "name": "Super-heavy Walker",
           "type": "Core",
-          "text": "SUPER-HEAVY WALKER24.35\nMonstrous creatures and gigantic engines of war loom over the battlefield like gods given form, striding over combatants and smashing through almost any obstacle that bars their passage.\nEach time a unit with this ability makes a normal, advance or fall-back move:\n• Models in that unit can move through models (including MONSTER/VEHICLE models, but excluding TITANIC models) and can move horizontally through sections of terrain features that are 4\" or less in height.\n• Before moving that unit, you can select for all models in that unit to have the MOBILE keyword until that move ends. If you do, when that move ends, roll one D6: on a 1, that unit is battle-shocked.\nDesigner’s Note: Gaining the MOBILE keyword for the duration of a move will enable models in that unit to move horizontally through dense terrain features (13.06)."
+          "text": "SUPER-HEAVY WALKER24.35\nMonstrous creatures and gigantic engines of war loom over the battlefield like gods given form, striding over combatants and smashing through almost any obstacle that bars their passage.\nEach time a unit with this ability makes a normal, advance or fall-back move:\n• Models in that unit can move through enemy models (including MONSTER/VEHICLE models, but excluding TITANIC models) and can move horizontally through sections of terrain features that are 4\" or less in height.\n• Before moving that unit, you can select for all models in that unit to have the MOBILE keyword until that move ends. If you do, when that move ends, roll one D6: on a 1, that unit suffers D3 mortal wounds.\nDesigner’s Note: Gaining the MOBILE keyword for the duration of a move will enable models in that unit to move horizontally through dense terrain features (13.06)."
         },
         {
           "name": "For the Greater Good",
@@ -6689,10 +7269,10 @@
       "name": "Tiger Shark",
       "role": "Aircraft",
       "keywords": [
-        "TIGER SHARK",
-        "FLY",
+        "VEHICLE",
         "AIRCRAFT",
-        "VEHICLE"
+        "FLY",
+        "TIGER SHARK"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -7037,10 +7617,10 @@
       "name": "AX-1-0 Tiger Shark",
       "role": "Aircraft",
       "keywords": [
-        "AX-1-0 TIGER SHARK",
         "AIRCRAFT",
-        "VEHICLE",
-        "FLY"
+        "FLY",
+        "AX-1-0 TIGER SHARK",
+        "VEHICLE"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -7516,12 +8096,12 @@
       "name": "Commander In Enforcer Battlesuit",
       "role": "Vehicle Character",
       "keywords": [
+        "VEHICLE",
+        "WALKER",
+        "FLY",
         "CHARACTER",
         "BATTLESUIT",
-        "COMMANDER IN ENFORCER BATTLESUIT",
-        "WALKER",
-        "VEHICLE",
-        "FLY"
+        "COMMANDER IN ENFORCER BATTLESUIT"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -7609,7 +8189,8 @@
           "replace": [],
           "choices": [
             [
-              "Gun drone"
+              "Gun drone",
+              "Twin pulse carbine"
             ],
             [
               "Marker drone"
@@ -7802,6 +8383,24 @@
               "abilities": []
             }
           ]
+        },
+        {
+          "name": "Twin pulse carbine",
+          "profiles": [
+            {
+              "name": "Twin pulse carbine",
+              "range": 20,
+              "A": "2",
+              "skill": 5,
+              "S": 5,
+              "AP": 0,
+              "D": "1",
+              "abilities": [
+                "assault",
+                "twin-linked"
+              ]
+            }
+          ]
         }
       ],
       "abilities": [
@@ -7819,6 +8418,11 @@
           "name": "For the Greater Good",
           "type": "Faction",
           "text": "If your Army Faction is T’AU EMPIRE, at the start of your Shooting phase you can select units from your army with this ability to become Observer units.\nDuring your Shooting phase, for each Observer unit from your army that has not been selected to shoot this phase and is eligible to shoot (excluding Fortification and Battle-shocked units) select one enemy unit that is visible to be marked as their Spotted unit until the end of the phase. Each enemy unit can only be marked as a Spotted unit once per phase.\nUnits from your army with the For the Greater Good ability (excluding Observer units) are Guided units while targeting one or more Spotted units.\nUntil the end of the phase, each time a model from your army in a Guided unit makes an attack that targets a Spotted unit, improve the Ballistic Skill characteristic of that attack by 1 and, if the Spotted unit was marked by an Observer unit that has the Markerlight keyword, that attack has the [IGNORES COVER] ability."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         },
         {
           "name": "Enforcer Commander",
@@ -7841,9 +8445,26 @@
           "text": "Each time the bearer makes a ranged attack, you can ignore any or all modifiers to the Hit roll."
         },
         {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+          "name": "Gun drone",
+          "type": "Wargear",
+          "text": "The bearer is equipped with 1 twin pulse carbine."
+        },
+        {
+          "name": "Marker drone",
+          "type": "Wargear",
+          "text": "The bearer’s unit has the MARKERLIGHT keyword and can act as an Observer unit for another unit even if it Advanced this turn."
+        },
+        {
+          "name": "Shield drone",
+          "type": "Wargear",
+          "text": "Add 1 to the bearer’s Wounds characteristic.",
+          "mods": [
+            {
+              "stat": "W",
+              "type": "increment",
+              "value": "1"
+            }
+          ]
         }
       ],
       "leads": [
@@ -7864,17 +8485,47 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Commander-In-Enforcer-Battlesuit"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Commander-In-Enforcer-Battlesuit",
+      "optionsWere": [
+        [
+          "|burstcannon|airburstingfragmentationprojector",
+          "|burstcannon|battlesuitsupportsystem",
+          "|burstcannon|cyclicionblaster",
+          "|burstcannon|fusionblaster",
+          "|burstcannon|missilepod",
+          "|burstcannon|plasmarifle",
+          "|burstcannon|shieldgenerator",
+          "|burstcannon|tauflamer",
+          "|burstcannon|weaponsupportsystem"
+        ],
+        [
+          "||gundrone",
+          "||markerdrone",
+          "||shielddrone"
+        ],
+        [
+          "||airburstingfragmentationprojector",
+          "||battlesuitsupportsystem",
+          "||burstcannon",
+          "||cyclicionblaster",
+          "||fusionblaster",
+          "||missilepod",
+          "||plasmarifle",
+          "||shieldgenerator",
+          "||tauflamer",
+          "||weaponsupportsystem"
+        ]
+      ]
     },
     {
       "id": "000002588",
       "name": "Kroot Farstalkers",
       "role": "Infantry",
       "keywords": [
-        "INFANTRY",
-        "GRENADES",
         "FARSTALKERS",
-        "KROOT"
+        "INFANTRY",
+        "KROOT",
+        "GRENADES"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -7935,12 +8586,12 @@
         "Kroot Kill-broker": [
           "Farstalker firearm",
           "Kroot pistol",
-          "ritual blade."
+          "ritual blade"
         ],
         "Kroot Farstalker": [
           "Farstalker firearm",
           "Kroot pistol",
-          "close combat weapon."
+          "close combat weapon"
         ],
         "Kroot Hound": [
           "ripping fangs"
@@ -8183,12 +8834,12 @@
       "name": "Crisis Sunforge Battlesuits",
       "role": "Walker",
       "keywords": [
-        "VEHICLE",
-        "WALKER",
-        "FLY",
-        "CRISIS",
         "SUNFORGE",
-        "BATTLESUIT"
+        "CRISIS",
+        "BATTLESUIT",
+        "FLY",
+        "WALKER",
+        "VEHICLE"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -8243,7 +8894,8 @@
           "replace": [],
           "choices": [
             [
-              "Gun drone"
+              "Gun drone",
+              "Twin pulse carbine"
             ],
             [
               "Marker drone"
@@ -8252,7 +8904,8 @@
               "Shield drone"
             ]
           ],
-          "distinct": true
+          "distinct": true,
+          "each": 2
         }
       ],
       "weapons": [
@@ -8287,6 +8940,24 @@
               "abilities": []
             }
           ]
+        },
+        {
+          "name": "Twin pulse carbine",
+          "profiles": [
+            {
+              "name": "Twin pulse carbine",
+              "range": 20,
+              "A": "2",
+              "skill": 5,
+              "S": 5,
+              "AP": 0,
+              "D": "1",
+              "abilities": [
+                "assault",
+                "twin-linked"
+              ]
+            }
+          ]
         }
       ],
       "abilities": [
@@ -8304,6 +8975,28 @@
           "name": "Sunforge",
           "type": "Datasheet",
           "text": "Each time a model in this unit makes a ranged attack that targets a MONSTER or VEHICLE unit, you can re-roll the Wound roll and you can re-roll the Damage roll."
+        },
+        {
+          "name": "Gun drone",
+          "type": "Wargear",
+          "text": "The bearer is equipped with 1 twin pulse carbine."
+        },
+        {
+          "name": "Marker drone",
+          "type": "Wargear",
+          "text": "The bearer’s unit has the MARKERLIGHT keyword and can act as an Observer unit for another unit even if it Advanced this turn."
+        },
+        {
+          "name": "Shield drone",
+          "type": "Wargear",
+          "text": "Add 1 to the bearer’s Wounds characteristic.",
+          "mods": [
+            {
+              "stat": "W",
+              "type": "increment",
+              "value": "1"
+            }
+          ]
         }
       ],
       "leads": [],
@@ -8329,19 +9022,26 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Crisis-Sunforge-Battlesuits"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Crisis-Sunforge-Battlesuits",
+      "optionsWere": [
+        [
+          "||gundrone",
+          "||markerdrone",
+          "||shielddrone"
+        ]
+      ]
     },
     {
       "id": "000003700",
       "name": "Crisis Fireknife Battlesuits",
       "role": "Walker",
       "keywords": [
-        "WALKER",
-        "VEHICLE",
+        "FLY",
+        "BATTLESUIT",
         "FIREKNIFE",
         "CRISIS",
-        "BATTLESUIT",
-        "FLY"
+        "VEHICLE",
+        "WALKER"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -8424,7 +9124,8 @@
           "replace": [],
           "choices": [
             [
-              "Gun drone"
+              "Gun drone",
+              "Twin pulse carbine"
             ],
             [
               "Marker drone"
@@ -8433,7 +9134,8 @@
               "Shield drone"
             ]
           ],
-          "distinct": true
+          "distinct": true,
+          "each": 2
         }
       ],
       "weapons": [
@@ -8481,6 +9183,24 @@
               "abilities": []
             }
           ]
+        },
+        {
+          "name": "Twin pulse carbine",
+          "profiles": [
+            {
+              "name": "Twin pulse carbine",
+              "range": 20,
+              "A": "2",
+              "skill": 5,
+              "S": 5,
+              "AP": 0,
+              "D": "1",
+              "abilities": [
+                "assault",
+                "twin-linked"
+              ]
+            }
+          ]
         }
       ],
       "abilities": [
@@ -8503,6 +9223,28 @@
           "name": "Weapon Support System",
           "type": "Datasheet",
           "text": "Each time a model in this unit makes a ranged attack, you can ignore any or all modifiers to the Hit roll."
+        },
+        {
+          "name": "Gun drone",
+          "type": "Wargear",
+          "text": "The bearer is equipped with 1 twin pulse carbine."
+        },
+        {
+          "name": "Marker drone",
+          "type": "Wargear",
+          "text": "The bearer’s unit has the MARKERLIGHT keyword and can act as an Observer unit for another unit even if it Advanced this turn."
+        },
+        {
+          "name": "Shield drone",
+          "type": "Wargear",
+          "text": "Add 1 to the bearer’s Wounds characteristic.",
+          "mods": [
+            {
+              "stat": "W",
+              "type": "increment",
+              "value": "1"
+            }
+          ]
         }
       ],
       "leads": [],
@@ -8533,19 +9275,32 @@
           "pts": 5
         }
       ],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Crisis-Fireknife-Battlesuits"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Crisis-Fireknife-Battlesuits",
+      "optionsWere": [
+        [
+          "|plasmarifle|missilepod"
+        ],
+        [
+          "|missilepod|plasmarifle"
+        ],
+        [
+          "||gundrone",
+          "||markerdrone",
+          "||shielddrone"
+        ]
+      ]
     },
     {
       "id": "000003701",
       "name": "Crisis Starscythe Battlesuits",
       "role": "Walker",
       "keywords": [
-        "BATTLESUIT",
         "STARSCYTHE",
-        "CRISIS",
-        "FLY",
         "VEHICLE",
-        "WALKER"
+        "WALKER",
+        "FLY",
+        "BATTLESUIT",
+        "CRISIS"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -8628,7 +9383,8 @@
           "replace": [],
           "choices": [
             [
-              "Gun drone"
+              "Gun drone",
+              "Twin pulse carbine"
             ],
             [
               "Marker drone"
@@ -8637,7 +9393,8 @@
               "Shield drone"
             ]
           ],
-          "distinct": true
+          "distinct": true,
+          "each": 2
         }
       ],
       "weapons": [
@@ -8688,6 +9445,24 @@
               "abilities": []
             }
           ]
+        },
+        {
+          "name": "Twin pulse carbine",
+          "profiles": [
+            {
+              "name": "Twin pulse carbine",
+              "range": 20,
+              "A": "2",
+              "skill": 5,
+              "S": 5,
+              "AP": 0,
+              "D": "1",
+              "abilities": [
+                "assault",
+                "twin-linked"
+              ]
+            }
+          ]
         }
       ],
       "abilities": [
@@ -8710,6 +9485,28 @@
           "name": "Battlesuit Support System",
           "type": "Datasheet",
           "text": "This unit is eligible to shoot in a turn in which it Fell Back."
+        },
+        {
+          "name": "Gun drone",
+          "type": "Wargear",
+          "text": "The bearer is equipped with 1 twin pulse carbine."
+        },
+        {
+          "name": "Marker drone",
+          "type": "Wargear",
+          "text": "The bearer’s unit has the MARKERLIGHT keyword and can act as an Observer unit for another unit even if it Advanced this turn."
+        },
+        {
+          "name": "Shield drone",
+          "type": "Wargear",
+          "text": "Add 1 to the bearer’s Wounds characteristic.",
+          "mods": [
+            {
+              "stat": "W",
+              "type": "increment",
+              "value": "1"
+            }
+          ]
         }
       ],
       "leads": [],
@@ -8740,18 +9537,31 @@
           "pts": 5
         }
       ],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Crisis-Starscythe-Battlesuits"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/t-au-empire/Crisis-Starscythe-Battlesuits",
+      "optionsWere": [
+        [
+          "|burstcannon|tauflamer"
+        ],
+        [
+          "|tauflamer|burstcannon"
+        ],
+        [
+          "||gundrone",
+          "||markerdrone",
+          "||shielddrone"
+        ]
+      ]
     },
     {
       "id": "000003702",
       "name": "Kroot Trail Shaper",
       "role": "Infantry Character",
       "keywords": [
-        "TRAIL SHAPER",
         "SHAPER",
+        "TRAIL SHAPER",
         "KROOT",
-        "CHARACTER",
-        "INFANTRY"
+        "INFANTRY",
+        "CHARACTER"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -8881,11 +9691,11 @@
       "name": "Kroot War Shaper",
       "role": "Infantry Character",
       "keywords": [
-        "WAR SHAPER",
-        "SHAPER",
-        "KROOT",
         "INFANTRY",
-        "CHARACTER"
+        "CHARACTER",
+        "KROOT",
+        "SHAPER",
+        "WAR SHAPER"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -9034,14 +9844,14 @@
           "text": "STEALTH24.33\nThe stealthiest warriors can evade the attentions, and the bullets, of their foes.\nIf every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the benefit of cover against that attack (13.08)."
         },
         {
+          "name": "Tactical Leader (Once per battle round, per army)",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
+        },
+        {
           "name": "Root of Honour",
           "type": "Datasheet",
           "text": "Once per battle, at the start of any phase, you can select one friendly Kroot unit that is Battle-shocked and within 12\" of this model. That unit is no longer Battle-shocked."
-        },
-        {
-          "name": "Tactical Leader",
-          "type": "Datasheet",
-          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
@@ -9068,11 +9878,11 @@
       "name": "Kroot Flesh Shaper",
       "role": "Infantry Character",
       "keywords": [
-        "FLESH SHAPER",
-        "SHAPER",
+        "INFANTRY",
         "KROOT",
-        "CHARACTER",
-        "INFANTRY"
+        "SHAPER",
+        "FLESH SHAPER",
+        "CHARACTER"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -9205,9 +10015,9 @@
       "role": "Mounted Character",
       "keywords": [
         "MOUNTED",
-        "LONE-SPEAR",
         "CHARACTER",
-        "KROOT"
+        "KROOT",
+        "LONE-SPEAR"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -9309,7 +10119,7 @@
               "range": "Melee",
               "A": "3",
               "skill": 3,
-              "S": 4,
+              "S": 5,
               "AP": 0,
               "D": "1",
               "abilities": []
@@ -9400,10 +10210,10 @@
       "name": "Krootox Rampagers",
       "role": "Mounted",
       "keywords": [
-        "KROOTOX RAMPAGERS",
+        "MOUNTED",
         "KROOT",
-        "GRENADES",
-        "MOUNTED"
+        "KROOTOX RAMPAGERS",
+        "GRENADES"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -9463,10 +10273,10 @@
           ]
         },
         {
-          "name": "Close combat weapon",
+          "name": "Hunting blades",
           "profiles": [
             {
-              "name": "Close combat weapon",
+              "name": "Hunting blades",
               "range": "Melee",
               "A": "3",
               "skill": 3,
@@ -9480,10 +10290,10 @@
           ]
         },
         {
-          "name": "Krootox fists",
+          "name": "Rampager fists",
           "profiles": [
             {
-              "name": "Krootox fists",
+              "name": "Rampager fists",
               "range": "Melee",
               "A": "4",
               "skill": 3,
@@ -9549,13 +10359,13 @@
       "name": "The Twin Lance",
       "role": "Vehicle Epic Hero",
       "keywords": [
-        "VEHICLE",
-        "CHARACTER",
-        "EPIC HERO",
-        "BATTLESUIT",
         "THE TWIN LANCE",
-        "WALKER",
-        "FLY"
+        "BATTLESUIT",
+        "EPIC HERO",
+        "CHARACTER",
+        "FLY",
+        "VEHICLE",
+        "WALKER"
       ],
       "factionKeywords": [
         "T’AU EMPIRE"
@@ -9596,13 +10406,15 @@
           "fusion eliminator",
           "XV pulse pistol",
           "shardstorm burst system",
-          "MV15 gun drone"
+          "MV15 gun drone",
+          "Twin pulse blaster"
         ],
         "Ri’Locai": [
           "ion scattercannon",
           "XV pulse pistol",
           "shardstorm burst system",
-          "MV15 gun drone"
+          "MV15 gun drone",
+          "Twin pulse blaster"
         ]
       },
       "loadoutText": "Ri’Lantar is equipped with: 1 fusion eliminator; 1 XV pulse pistol; 1 shardstorm burst system; 1 MV15 gun drone.\nRi’Locai is equipped with: 1 ion scattercannon; 1 XV pulse pistol; 1 shardstorm burst system; 1 MV15 gun drone.",

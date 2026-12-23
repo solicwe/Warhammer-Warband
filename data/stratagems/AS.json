@@ -88,8 +88,7 @@
           ],
           "advanceFixed": 6
         }
-      ],
-      "until": "turn"
+      ]
     },
     "FINAL REDEMPTION": {
       "targetFrom": "destroyed",
@@ -139,8 +138,7 @@
             }
           ]
         }
-      ],
-      "until": "turn"
+      ]
     },
     "DEVOUT FANATICISM": {
       "do": [
@@ -213,8 +211,7 @@
           "rerollAdvance": true,
           "disembarkAfterAdvance": true
         }
-      ],
-      "until": "turn"
+      ]
     },
     "LIGHT OF THE EMPEROR": {
       "effects": [
@@ -226,7 +223,7 @@
         },
         {
           "if": [
-            "kw:JUMP PACK"
+            "holderKw:JUMP PACK"
           ],
           "scope": "aura",
           "range": 3,
@@ -236,10 +233,10 @@
           "ignoreMods": true,
           "ignoreMoveMods": true,
           "ignoreLdMods": true,
-          "ignoreTestMods": true
+          "ignoreTestMods": true,
+          "notSelf": true
         }
-      ],
-      "until": "turn"
+      ]
     },
     "SHIELD OF FAITH": {
       "effects": [
@@ -251,7 +248,7 @@
         },
         {
           "if": [
-            "kw:JUMP PACK"
+            "holderKw:JUMP PACK"
           ],
           "scope": "aura",
           "range": 3,
@@ -261,7 +258,8 @@
           "defend": {
             "fnp": 5,
             "fnpVs": "mortal"
-          }
+          },
+          "notSelf": true
         }
       ],
       "note": "For the unit that suffers the wound (the card: or a JUMP PACK unit within 3\" of it)"
@@ -302,7 +300,7 @@
         },
         {
           "if": [
-            "kw:JUMP PACK"
+            "holderKw:JUMP PACK"
           ],
           "scope": "aura",
           "range": 3,
@@ -312,10 +310,12 @@
           ],
           "defend": {
             "hit": -1
-          }
+          },
+          "notSelf": true
         }
       ],
-      "botReact": "always"
+      "botReact": "always",
+      "note": "For the unit that was targeted (the card: or a JUMP PACK unit within 3\" of it)"
     },
     "ANGELIC DESCENT": {
       "unitIf": [
@@ -350,23 +350,23 @@
           "defend": {
             "hit": -1
           }
-        },
-        {
-          "if": [
-            "marked:Righteous"
-          ],
-          "scope": "aura",
-          "range": 6,
-          "units": [
-            "CELESTIAN SACRESANTS"
-          ],
-          "defend": {
-            "hit": -1
-          }
         }
       ],
       "botReact": "always",
-      "note": "While Righteous: every CELESTIAN SACRESANTS unit within 6\" (the card: one)"
+      "several": {
+        "min": 1,
+        "max": 2,
+        "of": [
+          {
+            "any": [
+              "CELESTIAN SACRESANTS"
+            ],
+            "not": []
+          }
+        ],
+        "lead": "marked:Righteous",
+        "within": 6
+      }
     },
     "PATH OF THE RIGHTEOUS": {
       "effects": [
@@ -375,7 +375,6 @@
           "consolidate": 6
         }
       ],
-      "until": "turn",
       "bot": "attack"
     },
     "TO THE HEART OF HERESY": {
@@ -391,8 +390,7 @@
           ],
           "ap": 1
         }
-      ],
-      "until": "turn"
+      ]
     },
     "INDEFATIGABLE DEDICATION": {
       "unitIf": [
@@ -412,8 +410,7 @@
             "chargeAfterFallBack"
           ]
         }
-      ],
-      "until": "turn"
+      ]
     },
     "SUFFER NOT THE UNFAITHFUL": {
       "unitIf": [
@@ -517,8 +514,7 @@
             "chargeAfterAdvance"
           ]
         }
-      ],
-      "until": "turn"
+      ]
     },
     "FAITHFUL FORTITUDE": {
       "effects": [

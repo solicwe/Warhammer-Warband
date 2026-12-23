@@ -878,23 +878,23 @@
           "name": "Trajann Valoris",
           "min": 1,
           "max": 1,
-          "text": "1 Trajann Valoris"
+          "text": "1 Trajann Valoris model"
         }
       ],
       "loadout": {
-        "Trajann Valoris": [
-          "eagle's scream",
-          "watcher's axe"
+        "*": [
+          "Eagle’s Scream",
+          "Watcher’s Axe"
         ]
       },
-      "loadoutText": "Trajann Valoris: eagle's scream, watcher's axe",
+      "loadoutText": "This model is equipped with: 1 Eagle’s Scream; 1 Watcher’s Axe.",
       "options": [],
       "weapons": [
         {
-          "name": "Eagle's Scream",
+          "name": "Eagle’s Scream",
           "profiles": [
             {
-              "name": "Eagle's Scream",
+              "name": "Eagle’s Scream",
               "range": 24,
               "A": "2",
               "skill": 2,
@@ -909,10 +909,10 @@
           ]
         },
         {
-          "name": "Watcher's Axe",
+          "name": "Watcher’s Axe",
           "profiles": [
             {
-              "name": "Watcher's Axe",
+              "name": "Watcher’s Axe",
               "range": "Melee",
               "A": "6",
               "skill": 2,
@@ -995,7 +995,8 @@
         }
       ],
       "wargearOptions": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Trajann-Valoris"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Trajann-Valoris",
+      "wargearCosts": []
     },
     {
       "id": "000001447",
@@ -1032,17 +1033,19 @@
           "name": "Shield-Captain",
           "min": 1,
           "max": 1,
-          "text": "1 Shield-Captain"
+          "text": "1 Shield-Captain model"
         }
       ],
       "loadout": {
-        "Shield-Captain": [
-          "castellan axe"
+        "*": [
+          "Praesidium Shield",
+          "Pyrithite Spear"
         ]
       },
-      "loadoutText": "Shield-Captain: castellan axe",
+      "loadoutText": "This model is equipped with: 1 Praesidium Shield; 1 Pyrithite Spear.",
       "options": [
-        "Shield-Captain: Castellan Axe can be replaced with Pyrithite Spear + Praesidium Shield / Eternity-pattern Paragon Blade + Praesidium Shield / Guardian Spear"
+        "This model’s Pyrithite Spear can be replaced with 1 Eternity-pattern Paragon Blade.",
+        "This model’s Pyrithite Spear and Praesidium Shield can be replaced with one of the following:• Castellan Axe\n• Guardian Spear"
       ],
       "weapons": [
         {
@@ -1212,20 +1215,29 @@
       ],
       "wargearOptions": [
         {
-          "text": "Shield-Captain: Castellan Axe can be replaced with Pyrithite Spear + Praesidium Shield / Eternity-pattern Paragon Blade + Praesidium Shield / Guardian Spear",
+          "text": "This model's Pyrithite Spear can be replaced with 1 Eternity-pattern Paragon Blade.",
           "scope": "one",
-          "who": "Shield-Captain",
+          "who": "*",
           "replace": [
-            "Castellan Axe"
+            "Pyrithite Spear"
           ],
           "choices": [
             [
-              "Pyrithite Spear",
-              "Praesidium Shield"
-            ],
+              "Eternity-pattern Paragon Blade"
+            ]
+          ]
+        },
+        {
+          "text": "This model's Pyrithite Spear and Praesidium Shield can be replaced with one of the following:• Castellan Axe • Guardian Spear",
+          "scope": "one",
+          "who": "*",
+          "replace": [
+            "Pyrithite Spear",
+            "Praesidium Shield"
+          ],
+          "choices": [
             [
-              "Eternity-pattern Paragon Blade",
-              "Praesidium Shield"
+              "Castellan Axe"
             ],
             [
               "Guardian Spear"
@@ -1234,14 +1246,6 @@
         }
       ],
       "wargearCosts": [
-        {
-          "name": "Pyrithite Spear",
-          "pts": 25
-        },
-        {
-          "name": "Eternity-pattern Paragon Blade",
-          "pts": 25
-        },
         {
           "name": "Praesidium Shield",
           "pts": 35
@@ -1252,7 +1256,14 @@
         "pts": 20,
         "from": 2
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Shield-Captain"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Shield-Captain",
+      "optionsWere": [
+        [
+          "shieldcaptain|castellanaxe|praesidiumshield+pyrithitespear",
+          "shieldcaptain|castellanaxe|eternitypatternparagonblade+praesidiumshield",
+          "shieldcaptain|castellanaxe|guardianspear"
+        ]
+      ]
     },
     {
       "id": "000001448",
@@ -1291,18 +1302,18 @@
           "name": "Shield-Captain in Allarus Terminator Armour",
           "min": 1,
           "max": 1,
-          "text": "1 Shield-Captain in Allarus Terminator Armour"
+          "text": "1 Shield-Captain in Allarus Terminator Armour model"
         }
       ],
       "loadout": {
-        "Shield-Captain in Allarus Terminator Armour": [
-          "balistus grenade launcher",
-          "guardian spear"
+        "*": [
+          "Balistus Grenade Launcher",
+          "Guardian Spear"
         ]
       },
-      "loadoutText": "Shield-Captain in Allarus Terminator Armour: balistus grenade launcher, guardian spear",
+      "loadoutText": "This model is equipped with: 1 Balistus Grenade Launcher; 1 Guardian Spear.",
       "options": [
-        "Shield-Captain in Allarus Terminator Armour: Guardian Spear can be replaced with Castellan Axe"
+        "This model’s Guardian Spear can be replaced with 1 Castellan Axe."
       ],
       "weapons": [
         {
@@ -1438,9 +1449,9 @@
       ],
       "wargearOptions": [
         {
-          "text": "Shield-Captain in Allarus Terminator Armour: Guardian Spear can be replaced with Castellan Axe",
+          "text": "This model's Guardian Spear can be replaced with 1 Castellan Axe.",
           "scope": "one",
-          "who": "Shield-Captain in Allarus Terminator Armour",
+          "who": "*",
           "replace": [
             "Guardian Spear"
           ],
@@ -1456,7 +1467,13 @@
         "pts": 20,
         "from": 2
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Shield-Captain-in-Allarus-Terminator-Armour"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Shield-Captain-in-Allarus-Terminator-Armour",
+      "wargearCosts": [],
+      "optionsWere": [
+        [
+          "shieldcaptaininallarusterminatorarmour|guardianspear|castellanaxe"
+        ]
+      ]
     },
     {
       "id": "000001449",
@@ -1495,18 +1512,18 @@
           "name": "Shield-Captain on Dawneagle Jetbike",
           "min": 1,
           "max": 1,
-          "text": "1 Shield-Captain on Dawneagle Jetbike"
+          "text": "1 Shield-Captain on Dawneagle Jetbike model"
         }
       ],
       "loadout": {
-        "Shield-Captain on Dawneagle Jetbike": [
-          "interceptor lance",
-          "salvo launcher"
+        "*": [
+          "Interceptor Lance",
+          "Salvo Launcher"
         ]
       },
-      "loadoutText": "Shield-Captain on Dawneagle Jetbike: interceptor lance, salvo launcher",
+      "loadoutText": "This model is equipped with: 1 Interceptor Lance; 1 Salvo Launcher.",
       "options": [
-        "Shield-Captain on Dawneagle Jetbike: Salvo Launcher can be replaced with Hurricane Bolter"
+        "This model’s Salvo Launcher can be replaced with 1 Hurricane Bolter."
       ],
       "weapons": [
         {
@@ -1615,9 +1632,9 @@
       ],
       "wargearOptions": [
         {
-          "text": "Shield-Captain on Dawneagle Jetbike: Salvo Launcher can be replaced with Hurricane Bolter",
+          "text": "This model's Salvo Launcher can be replaced with 1 Hurricane Bolter.",
           "scope": "one",
-          "who": "Shield-Captain on Dawneagle Jetbike",
+          "who": "*",
           "replace": [
             "Salvo Launcher"
           ],
@@ -1633,7 +1650,13 @@
         "pts": 20,
         "from": 2
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Shield-Captain-on-Dawneagle-Jetbike"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Shield-Captain-on-Dawneagle-Jetbike",
+      "wargearCosts": [],
+      "optionsWere": [
+        [
+          "shieldcaptainondawneaglejetbike|salvolauncher|hurricanebolter"
+        ]
+      ]
     },
     {
       "id": "000002518",
@@ -1670,22 +1693,22 @@
           "name": "Blade Champion",
           "min": 1,
           "max": 1,
-          "text": "1 Blade Champion"
+          "text": "1 Blade Champion model"
         }
       ],
       "loadout": {
-        "Blade Champion": [
-          "vaultswords"
+        "*": [
+          "Vaultswords"
         ]
       },
-      "loadoutText": "Blade Champion: vaultswords",
+      "loadoutText": "This model is equipped with: 1 Vaultswords.",
       "options": [],
       "weapons": [
         {
           "name": "Vaultswords",
           "profiles": [
             {
-              "name": "behemor",
+              "name": "Behemor",
               "range": "Melee",
               "A": "5",
               "skill": 2,
@@ -1697,7 +1720,7 @@
               ]
             },
             {
-              "name": "hurricanis",
+              "name": "Hurricanis",
               "range": "Melee",
               "A": "10",
               "skill": 2,
@@ -1710,7 +1733,7 @@
               ]
             },
             {
-              "name": "victus",
+              "name": "Victus",
               "range": "Melee",
               "A": "8",
               "skill": 2,
@@ -1779,7 +1802,8 @@
         "pts": 20,
         "from": 3
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Blade-Champion"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Blade-Champion",
+      "wargearCosts": []
     },
     {
       "id": "000004255",
@@ -1869,7 +1893,7 @@
         {
           "name": "Vexilla",
           "type": "Wargear",
-          "text": "- This unit has +1 OC.\n- This unit can ignore modifiers to this unit's Ld.",
+          "text": "• This unit has +1 OC. \n• This unit can ignore modifiers to this unit’s Ld.",
           "mods": [
             {
               "stat": "OC",
@@ -1895,8 +1919,8 @@
         },
         {
           "name": "Praesidium Shield",
-          "type": "Datasheet",
-          "text": "Attacks that target this unit with a S greater than this unit's T have -1 to wound rolls."
+          "type": "Wargear",
+          "text": "Attacks that target this unit with a S greater than this unit’s T have -1 to wound rolls."
         }
       ],
       "leads": [],
@@ -1932,8 +1956,7 @@
         "from": 4
       },
       "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Sentinel-Guard-Sodality",
-      "wargearCosts": [],
-      "wargearFrom": "wahapedia"
+      "wargearCosts": []
     },
     {
       "id": "000004251",
@@ -2022,7 +2045,7 @@
         {
           "name": "Vexilla",
           "type": "Wargear",
-          "text": "- This unit has +1 OC.\n- This unit can ignore modifiers to this unit's Ld.",
+          "text": "• This unit has +1 OC.\n• This unit can ignore modifiers to this unit’s Ld.",
           "mods": [
             {
               "stat": "OC",
@@ -2080,8 +2103,7 @@
         "from": 4
       },
       "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Custodian-Guard-Sodality",
-      "wargearCosts": [],
-      "wargearFrom": "wahapedia"
+      "wargearCosts": []
     },
     {
       "id": "000001450",
@@ -2098,22 +2120,7 @@
       ],
       "models": [
         {
-          "name": "Custodian Warden",
-          "M": 8,
-          "T": 7,
-          "Sv": 2,
-          "InSv": 4,
-          "W": 6,
-          "Ld": 5,
-          "OC": 2,
-          "base": {
-            "w": 40,
-            "h": 40,
-            "text": "40mm"
-          }
-        },
-        {
-          "name": "Custodian Warden with Vexilla",
+          "name": "Custodian Wardens",
           "M": 8,
           "T": 7,
           "Sv": 2,
@@ -2134,57 +2141,19 @@
           "min": 2,
           "max": 3,
           "text": "2-3 Custodian Warden"
-        },
-        {
-          "name": "Custodian Warden with Vexilla",
-          "min": 0,
-          "max": 1,
-          "text": "0-1 Custodian Warden with Vexilla"
         }
       ],
       "loadout": {
-        "Custodian Warden": [
-          "guardian spear"
-        ],
-        "Custodian Warden with Vexilla": [
-          "guardian spear",
-          "vexilla"
+        "*": [
+          "Guardian Spear"
         ]
       },
-      "loadoutText": "Custodian Warden: guardian spear. Custodian Warden with Vexilla: guardian spear, vexilla",
+      "loadoutText": "Every model is equipped with: 1 Guardian Spear.",
       "options": [
-        "Custodian Warden: Guardian Spear can be replaced with Castellan Axe",
-        "Custodian Warden with Vexilla: Guardian Spear can be replaced with Castellan Axe"
+        "All models in this unit can each have their Guardian Spear replaced with 1 Castellan Axe.",
+        "1 model can be equipped with 1 Vexilla."
       ],
       "weapons": [
-        {
-          "name": "Guardian Spear",
-          "profiles": [
-            {
-              "name": "Guardian Spear",
-              "range": 24,
-              "A": "2",
-              "skill": 2,
-              "S": 5,
-              "AP": -1,
-              "D": "2",
-              "abilities": [
-                "assault",
-                "rapid fire 2"
-              ]
-            },
-            {
-              "name": "Guardian Spear",
-              "range": "Melee",
-              "A": "6",
-              "skill": 2,
-              "S": 8,
-              "AP": -2,
-              "D": "2",
-              "abilities": []
-            }
-          ]
-        },
         {
           "name": "Castellan Axe",
           "profiles": [
@@ -2212,6 +2181,34 @@
               "abilities": []
             }
           ]
+        },
+        {
+          "name": "Guardian Spear",
+          "profiles": [
+            {
+              "name": "Guardian Spear",
+              "range": 24,
+              "A": "2",
+              "skill": 2,
+              "S": 5,
+              "AP": -1,
+              "D": "2",
+              "abilities": [
+                "assault",
+                "rapid fire 2"
+              ]
+            },
+            {
+              "name": "Guardian Spear",
+              "range": "Melee",
+              "A": "6",
+              "skill": 2,
+              "S": 8,
+              "AP": -2,
+              "D": "2",
+              "abilities": []
+            }
+          ]
         }
       ],
       "abilities": [
@@ -2223,7 +2220,7 @@
         {
           "name": "Vexilla",
           "type": "Wargear",
-          "text": "- This unit has +1 OC.\n- This unit can ignore modifiers to this unit's Ld.",
+          "text": "• This unit has +1 OC. \n• This unit can ignore modifiers to this unit’s Ld.",
           "mods": [
             {
               "stat": "OC",
@@ -2267,9 +2264,9 @@
       ],
       "wargearOptions": [
         {
-          "text": "Custodian Warden: Guardian Spear can be replaced with Castellan Axe",
-          "scope": "any",
-          "who": "Custodian Warden",
+          "text": "All models in this unit can each have their Guardian Spear replaced with 1 Castellan Axe.",
+          "scope": "all",
+          "who": "*",
           "replace": [
             "Guardian Spear"
           ],
@@ -2280,17 +2277,16 @@
           ]
         },
         {
-          "text": "Custodian Warden with Vexilla: Guardian Spear can be replaced with Castellan Axe",
-          "scope": "one",
-          "who": "Custodian Warden with Vexilla",
-          "replace": [
-            "Guardian Spear"
-          ],
+          "text": "1 model can be equipped with 1 Vexilla.",
+          "scope": "upTo",
+          "who": "*",
+          "replace": [],
           "choices": [
             [
-              "Castellan Axe"
+              "Vexilla"
             ]
-          ]
+          ],
+          "max": 1
         }
       ],
       "maxPerArmy": 3,
@@ -2298,7 +2294,16 @@
         "pts": 30,
         "from": 3
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Custodian-Wardens"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Custodian-Wardens",
+      "wargearCosts": [],
+      "optionsWere": [
+        [
+          "custodianwarden|guardianspear|castellanaxe"
+        ],
+        [
+          "custodianwardenwithvexilla|guardianspear|castellanaxe"
+        ]
+      ]
     },
     {
       "id": "000001453",
@@ -2315,22 +2320,7 @@
       ],
       "models": [
         {
-          "name": "Allarus Custodian",
-          "M": 7,
-          "T": 8,
-          "Sv": 2,
-          "InSv": 4,
-          "W": 6,
-          "Ld": 5,
-          "OC": 2,
-          "base": {
-            "w": 40,
-            "h": 40,
-            "text": "40mm"
-          }
-        },
-        {
-          "name": "Allarus Custodian with Vexilla",
+          "name": "Allarus Custodians",
           "M": 7,
           "T": 8,
           "Sv": 2,
@@ -2351,29 +2341,18 @@
           "min": 2,
           "max": 3,
           "text": "2-3 Allarus Custodian"
-        },
-        {
-          "name": "Allarus Custodian with Vexilla",
-          "min": 0,
-          "max": 1,
-          "text": "0-1 Allarus Custodian with Vexilla"
         }
       ],
       "loadout": {
-        "Allarus Custodian": [
-          "balistus grenade launcher",
-          "guardian spear"
-        ],
-        "Allarus Custodian with Vexilla": [
-          "balistus grenade launcher",
-          "guardian spear",
-          "vexilla"
+        "*": [
+          "Balistus Grenade Launcher",
+          "Guardian Spear"
         ]
       },
-      "loadoutText": "Allarus Custodian: balistus grenade launcher, guardian spear. Allarus Custodian with Vexilla: balistus grenade launcher, guardian spear, vexilla",
+      "loadoutText": "Every model is equipped with: 1 Balistus Grenade Launcher; 1 Guardian Spear.",
       "options": [
-        "Allarus Custodian: Guardian Spear can be replaced with Castellan Axe",
-        "Allarus Custodian with Vexilla: Guardian Spear can be replaced with Castellan Axe"
+        "1 model can be equipped with 1 Vexilla.",
+        "All models in this unit can each have their Guardian Spear replaced with 1 Castellan Axe."
       ],
       "weapons": [
         {
@@ -2391,34 +2370,6 @@
                 "assault",
                 "blast 1"
               ]
-            }
-          ]
-        },
-        {
-          "name": "Guardian Spear",
-          "profiles": [
-            {
-              "name": "Guardian Spear",
-              "range": 24,
-              "A": "2",
-              "skill": 2,
-              "S": 5,
-              "AP": -1,
-              "D": "2",
-              "abilities": [
-                "assault",
-                "rapid fire 2"
-              ]
-            },
-            {
-              "name": "Guardian Spear",
-              "range": "Melee",
-              "A": "6",
-              "skill": 2,
-              "S": 8,
-              "AP": -2,
-              "D": "2",
-              "abilities": []
             }
           ]
         },
@@ -2449,6 +2400,34 @@
               "abilities": []
             }
           ]
+        },
+        {
+          "name": "Guardian Spear",
+          "profiles": [
+            {
+              "name": "Guardian Spear",
+              "range": 24,
+              "A": "2",
+              "skill": 2,
+              "S": 5,
+              "AP": -1,
+              "D": "2",
+              "abilities": [
+                "assault",
+                "rapid fire 2"
+              ]
+            },
+            {
+              "name": "Guardian Spear",
+              "range": "Melee",
+              "A": "6",
+              "skill": 2,
+              "S": 8,
+              "AP": -2,
+              "D": "2",
+              "abilities": []
+            }
+          ]
         }
       ],
       "abilities": [
@@ -2460,7 +2439,7 @@
         {
           "name": "Vexilla",
           "type": "Wargear",
-          "text": "- This unit has +1 OC.\n- This unit can ignore modifiers to this unit's Ld.",
+          "text": "• This unit has +1 OC.\n• This unit can ignore modifiers to this unit’s Ld.",
           "mods": [
             {
               "stat": "OC",
@@ -2504,22 +2483,21 @@
       ],
       "wargearOptions": [
         {
-          "text": "Allarus Custodian: Guardian Spear can be replaced with Castellan Axe",
-          "scope": "any",
-          "who": "Allarus Custodian",
-          "replace": [
-            "Guardian Spear"
-          ],
+          "text": "1 model can be equipped with 1 Vexilla.",
+          "scope": "upTo",
+          "who": "*",
+          "replace": [],
           "choices": [
             [
-              "Castellan Axe"
+              "Vexilla"
             ]
-          ]
+          ],
+          "max": 1
         },
         {
-          "text": "Allarus Custodian with Vexilla: Guardian Spear can be replaced with Castellan Axe",
-          "scope": "one",
-          "who": "Allarus Custodian with Vexilla",
+          "text": "All models in this unit can each have their Guardian Spear replaced with 1 Castellan Axe.",
+          "scope": "all",
+          "who": "*",
           "replace": [
             "Guardian Spear"
           ],
@@ -2535,7 +2513,16 @@
         "pts": 30,
         "from": 3
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Allarus-Custodians"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Allarus-Custodians",
+      "wargearCosts": [],
+      "optionsWere": [
+        [
+          "allaruscustodian|guardianspear|castellanaxe"
+        ],
+        [
+          "allaruscustodianwithvexilla|guardianspear|castellanaxe"
+        ]
+      ]
     },
     {
       "id": "000004254",
@@ -2552,7 +2539,7 @@
       ],
       "models": [
         {
-          "name": "Aquilon Terminator",
+          "name": "Aquilon Custodians",
           "M": 7,
           "T": 8,
           "Sv": 2,
@@ -2572,16 +2559,16 @@
           "name": "Aquilon Terminator",
           "min": 3,
           "max": 3,
-          "text": "3 Aquilon Terminator"
+          "text": "3 Aquilon Terminator models"
         }
       ],
       "loadout": {
-        "Aquilon Terminator": [
-          "adrathic combi-destructor",
-          "solarite power gauntlet"
+        "*": [
+          "Adrathic Combi-destructor",
+          "Solarite Power Gauntlet"
         ]
       },
-      "loadoutText": "Aquilon Terminator: adrathic combi-destructor, solarite power gauntlet",
+      "loadoutText": "Every model is equipped with: 1 Adrathic Combi-destructor; 1 Solarite Power Gauntlet.",
       "options": [],
       "weapons": [
         {
@@ -2656,7 +2643,8 @@
         "pts": 30,
         "from": 3
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Aquilon-Terminators-with-Solarite-Power-Gauntlets"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Aquilon-Terminators-with-Solarite-Power-Gauntlets",
+      "wargearCosts": []
     },
     {
       "id": "000004259",
@@ -2673,7 +2661,7 @@
       ],
       "models": [
         {
-          "name": "Aquilon Terminator",
+          "name": "Aquilon Custodians",
           "M": 7,
           "T": 8,
           "Sv": 2,
@@ -2693,18 +2681,18 @@
           "name": "Aquilon Terminator",
           "min": 3,
           "max": 3,
-          "text": "3 Aquilon Terminator"
+          "text": "3 Aquilon Terminator models"
         }
       ],
       "loadout": {
-        "Aquilon Terminator": [
-          "lastrum storm bolter",
-          "solarite power talon"
+        "*": [
+          "Lastrum Storm Bolter",
+          "Solarite Power Talon"
         ]
       },
-      "loadoutText": "Aquilon Terminator: lastrum storm bolter, solarite power talon",
+      "loadoutText": "Every model is equipped with: 1 Lastrum Storm Bolter; 1 Solarite Power Talon.",
       "options": [
-        "Aquilon Terminator: Lastrum Storm Bolter can be replaced with Infernus Firepike"
+        "All models in this unit can each have their Lastrum Storm Bolter replaced with 1 Infernus Firepike."
       ],
       "weapons": [
         {
@@ -2797,9 +2785,9 @@
       ],
       "wargearOptions": [
         {
-          "text": "Aquilon Terminator: Lastrum Storm Bolter can be replaced with Infernus Firepike",
-          "scope": "any",
-          "who": "Aquilon Terminator",
+          "text": "All models in this unit can each have their Lastrum Storm Bolter replaced with 1 Infernus Firepike.",
+          "scope": "all",
+          "who": "*",
           "replace": [
             "Lastrum Storm Bolter"
           ],
@@ -2815,7 +2803,13 @@
         "pts": 30,
         "from": 3
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Aquilon-Terminators-with-Solarite-Power-Talons"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Aquilon-Terminators-with-Solarite-Power-Talons",
+      "wargearCosts": [],
+      "optionsWere": [
+        [
+          "aquilonterminator|lastrumstormbolter|infernusfirepike"
+        ]
+      ]
     },
     {
       "id": "000004262",
@@ -2854,16 +2848,16 @@
           "name": "Venatari",
           "min": 3,
           "max": 3,
-          "text": "3 Venatari"
+          "text": "3 Venatari models"
         }
       ],
       "loadout": {
-        "Venatari": [
-          "kinetic destroyer",
-          "tarsus buckler"
+        "*": [
+          "Kinetic Destroyer",
+          "Tarsus Buckler"
         ]
       },
-      "loadoutText": "Venatari: kinetic destroyer, tarsus buckler",
+      "loadoutText": "Every model is equipped with: 1 Kinetic Destroyer; 1 Tarsus Buckler.",
       "options": [],
       "weapons": [
         {
@@ -2954,7 +2948,8 @@
         "pts": 25,
         "from": 3
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Venatari-with-Kinetic-Destroyers"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Venatari-with-Kinetic-Destroyers",
+      "wargearCosts": []
     },
     {
       "id": "000004253",
@@ -2993,15 +2988,15 @@
           "name": "Venatari",
           "min": 3,
           "max": 3,
-          "text": "3 Venatari"
+          "text": "3 Venatari models"
         }
       ],
       "loadout": {
-        "Venatari": [
-          "verutum lance"
+        "*": [
+          "Verutum Lance"
         ]
       },
-      "loadoutText": "Venatari: verutum lance",
+      "loadoutText": "Every model is equipped with: 1 Verutum Lance.",
       "options": [],
       "weapons": [
         {
@@ -3086,7 +3081,8 @@
         "pts": 30,
         "from": 3
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Venatari-with-Verutum-Lances"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Venatari-with-Verutum-Lances",
+      "wargearCosts": []
     },
     {
       "id": "000001479",
@@ -3104,7 +3100,7 @@
       ],
       "models": [
         {
-          "name": "Telemon Heavy Dreadnought",
+          "name": "Telemon Dreadnought",
           "M": 10,
           "T": 11,
           "Sv": 2,
@@ -3124,20 +3120,20 @@
           "name": "Telemon Heavy Dreadnought",
           "min": 1,
           "max": 1,
-          "text": "1 Telemon Heavy Dreadnought"
+          "text": "1 Telemon Heavy Dreadnought model"
         }
       ],
       "loadout": {
-        "Telemon Heavy Dreadnought": [
-          "spiculus bolt launcher",
-          "dual caestus fists",
-          "twin neutronium cascade projectors",
-          "twin neutronium cascade projectors"
+        "*": [
+          "Dual Caestus Fists",
+          "Spiculus Bolt Launcher",
+          "Twin Neutronium Cascade Projectors",
+          "Twin Neutronium Cascade Projectors"
         ]
       },
-      "loadoutText": "Telemon Heavy Dreadnought: spiculus bolt launcher, dual caestus fists, twin neutronium cascade projectors, twin neutronium cascade projectors",
+      "loadoutText": "This model is equipped with: 1 Dual Caestus Fists; 1 Spiculus Bolt Launcher; 2 Twin Neutronium Cascade Projectors.",
       "options": [
-        "Telemon Heavy Dreadnought: Dual Caestus Fists + Twin Neutronium Cascade Projectors + Twin Neutronium Cascade Projectors can be replaced with Adrathic Desolator + Caestus Fist + Twin Neutronium Cascade Projectors / Arachnus Storm Cannon + Caestus Fist + Twin Neutronium Cascade Projectors / Caestus Fist + Iliastus Accelerator Culverin + Twin Neutronium Cascade Projectors"
+        "This model’s Dual Caestus Fists and 2 Twin Neutronium Cascade Projectors can be replaced with one of the following:• 1 Adrathic Desolator, 1 Caestus Fist and 1 Twin Neutronium Cascade Projectors\n• 1 Arachnus Storm Cannon, 1 Caestus Fist and 1 Twin Neutronium Cascade Projectors\n• 1 Caestus Fist, 1 Iliastus Accelerator Culverin and 1 Twin Neutronium Cascade Projectors"
       ],
       "weapons": [
         {
@@ -3257,25 +3253,6 @@
               ]
             }
           ]
-        },
-        {
-          "name": "Twin Neutronium Cascade Projectors",
-          "profiles": [
-            {
-              "name": "Twin Neutronium Cascade Projectors",
-              "range": 12,
-              "A": "3",
-              "skill": null,
-              "S": 7,
-              "AP": -2,
-              "D": "1",
-              "abilities": [
-                "blast 1",
-                "torrent",
-                "twin-linked"
-              ]
-            }
-          ]
         }
       ],
       "abilities": [
@@ -3320,9 +3297,9 @@
       ],
       "wargearOptions": [
         {
-          "text": "Telemon Heavy Dreadnought: Dual Caestus Fists + Twin Neutronium Cascade Projectors + Twin Neutronium Cascade Projectors can be replaced with Adrathic Desolator + Caestus Fist + Twin Neutronium Cascade Projectors / Arachnus Storm Cannon + Caestus Fist + Twin Neutronium Cascade Projectors / Caestus Fist + Iliastus Accelerator Culverin + Twin Neutronium Cascade Projectors",
+          "text": "This model's Dual Caestus Fists and 2 Twin Neutronium Cascade Projectors can be replaced with one of the following:• 1 Adrathic Desolator, 1 Caestus Fist and 1 Twin Neutronium Cascade Projectors • 1 Arachnus Storm Cannon, 1 Caestus Fist and 1 Twin Neutronium Cascade Projectors • 1 Caestus Fist, 1 Iliastus Accelerator Culverin and 1 Twin Neutronium Cascade Projectors",
           "scope": "one",
-          "who": "Telemon Heavy Dreadnought",
+          "who": "*",
           "replace": [
             "Dual Caestus Fists",
             "Twin Neutronium Cascade Projectors",
@@ -3352,7 +3329,15 @@
         "pts": 30,
         "from": 3
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Telemon-Heavy-Dreadnought"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Telemon-Heavy-Dreadnought",
+      "wargearCosts": [],
+      "optionsWere": [
+        [
+          "telemonheavydreadnought|dualcaestusfists+twinneutroniumcascadeprojectors+twinneutroniumcascadeprojectors|adrathicdesolator+caestusfist+twinneutroniumcascadeprojectors",
+          "telemonheavydreadnought|dualcaestusfists+twinneutroniumcascadeprojectors+twinneutroniumcascadeprojectors|arachnusstormcannon+caestusfist+twinneutroniumcascadeprojectors",
+          "telemonheavydreadnought|dualcaestusfists+twinneutroniumcascadeprojectors+twinneutroniumcascadeprojectors|caestusfist+iliastusacceleratorculverin+twinneutroniumcascadeprojectors"
+        ]
+      ]
     },
     {
       "id": "000001557",
@@ -3390,15 +3375,15 @@
           "name": "Contemptor-Galatus Dreadnought",
           "min": 1,
           "max": 1,
-          "text": "1 Contemptor-Galatus Dreadnought"
+          "text": "1 Contemptor-Galatus Dreadnought model"
         }
       ],
       "loadout": {
-        "Contemptor-Galatus Dreadnought": [
-          "warblade"
+        "*": [
+          "Warblade"
         ]
       },
-      "loadoutText": "Contemptor-Galatus Dreadnought: warblade",
+      "loadoutText": "This model is equipped with: 1 Warblade.",
       "options": [],
       "weapons": [
         {
@@ -3480,7 +3465,8 @@
         "pts": 30,
         "from": 3
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Contemptor-Galatus-Dreadnought"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Contemptor-Galatus-Dreadnought",
+      "wargearCosts": []
     },
     {
       "id": "000001458",
@@ -3518,19 +3504,19 @@
           "name": "Contemptor-Achillus Dreadnought",
           "min": 1,
           "max": 1,
-          "text": "1 Contemptor-Achillus Dreadnought"
+          "text": "1 Contemptor-Achillus Dreadnought model"
         }
       ],
       "loadout": {
-        "Contemptor-Achillus Dreadnought": [
-          "dreadspear",
-          "lastrum storm bolter",
-          "lastrum storm bolter"
+        "*": [
+          "Dreadspear",
+          "Lastrum Storm Bolter",
+          "Lastrum Storm Bolter"
         ]
       },
-      "loadoutText": "Contemptor-Achillus Dreadnought: dreadspear, lastrum storm bolter, lastrum storm bolter",
+      "loadoutText": "This model is equipped with: 1 Dreadspear; 2 Lastrum Storm Bolter.",
       "options": [
-        "Contemptor-Achillus Dreadnought: Lastrum Storm Bolter + Lastrum Storm Bolter can be replaced with Adrathic Combi-destructor + Adrathic Combi-destructor / Twin Infernus Incinerator + Twin Infernus Incinerator"
+        "This model’s 2 Lastrum Storm Bolter can be replaced with one of the following:• 2 Adrathic Combi-destructor\n• 2 Twin Infernus Incinerator"
       ],
       "weapons": [
         {
@@ -3572,57 +3558,6 @@
               "abilities": [
                 "lance"
               ]
-            }
-          ]
-        },
-        {
-          "name": "Lastrum Storm Bolter",
-          "profiles": [
-            {
-              "name": "Lastrum Storm Bolter",
-              "range": 24,
-              "A": "3",
-              "skill": 2,
-              "S": 5,
-              "AP": -1,
-              "D": "1",
-              "abilities": [
-                "rapid fire 3"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Twin Infernus Incinerator",
-          "profiles": [
-            {
-              "name": "Twin Infernus Incinerator",
-              "range": 12,
-              "A": "3",
-              "skill": null,
-              "S": 6,
-              "AP": -1,
-              "D": "1",
-              "abilities": [
-                "blast 2",
-                "torrent",
-                "twin-linked"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Adrathic Combi-destructor",
-          "profiles": [
-            {
-              "name": "Adrathic Combi-destructor",
-              "range": 12,
-              "A": "2",
-              "skill": 2,
-              "S": 5,
-              "AP": -2,
-              "D": "3",
-              "abilities": []
             }
           ]
         },
@@ -3705,9 +3640,9 @@
       ],
       "wargearOptions": [
         {
-          "text": "Contemptor-Achillus Dreadnought: Lastrum Storm Bolter + Lastrum Storm Bolter can be replaced with Adrathic Combi-destructor + Adrathic Combi-destructor / Twin Infernus Incinerator + Twin Infernus Incinerator",
+          "text": "This model's 2 Lastrum Storm Bolter can be replaced with one of the following:• 2 Adrathic Combi-destructor • 2 Twin Infernus Incinerator",
           "scope": "one",
-          "who": "Contemptor-Achillus Dreadnought",
+          "who": "*",
           "replace": [
             "Lastrum Storm Bolter",
             "Lastrum Storm Bolter"
@@ -3729,7 +3664,14 @@
         "pts": 30,
         "from": 3
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Contemptor-Achillus-Dreadnought"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Contemptor-Achillus-Dreadnought",
+      "wargearCosts": [],
+      "optionsWere": [
+        [
+          "contemptorachillusdreadnought|lastrumstormbolter+lastrumstormbolter|adrathiccombidestructor+adrathiccombidestructor",
+          "contemptorachillusdreadnought|lastrumstormbolter+lastrumstormbolter|twininfernusincinerator+twininfernusincinerator"
+        ]
+      ]
     },
     {
       "id": "000001454",
@@ -3746,7 +3688,7 @@
       ],
       "models": [
         {
-          "name": "Vertus Praetor",
+          "name": "Vertus Praetors",
           "M": 12,
           "T": 8,
           "Sv": 2,
@@ -3766,18 +3708,18 @@
           "name": "Vertus Praetor",
           "min": 2,
           "max": 3,
-          "text": "2-3 Vertus Praetor"
+          "text": "2-3 Vertus Praetor models"
         }
       ],
       "loadout": {
-        "Vertus Praetor": [
-          "interceptor lance",
-          "salvo launcher"
+        "*": [
+          "Interceptor Lance",
+          "Salvo Launcher"
         ]
       },
-      "loadoutText": "Vertus Praetor: interceptor lance, salvo launcher",
+      "loadoutText": "Every model is equipped with: 1 Interceptor Lance; 1 Salvo Launcher.",
       "options": [
-        "Vertus Praetor: Salvo Launcher can be replaced with Hurricane Bolter"
+        "All models in this unit can each have their Salvo Launcher replaced with 1 Hurricane Bolter."
       ],
       "weapons": [
         {
@@ -3872,9 +3814,9 @@
       ],
       "wargearOptions": [
         {
-          "text": "Vertus Praetor: Salvo Launcher can be replaced with Hurricane Bolter",
-          "scope": "any",
-          "who": "Vertus Praetor",
+          "text": "All models in this unit can each have their Salvo Launcher replaced with 1 Hurricane Bolter.",
+          "scope": "all",
+          "who": "*",
           "replace": [
             "Salvo Launcher"
           ],
@@ -3890,7 +3832,13 @@
         "pts": 20,
         "from": 3
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Vertus-Praetors"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Vertus-Praetors",
+      "wargearCosts": [],
+      "optionsWere": [
+        [
+          "vertuspraetor|salvolauncher|hurricanebolter"
+        ]
+      ]
     },
     {
       "id": "000004257",
@@ -3907,7 +3855,7 @@
       ],
       "models": [
         {
-          "name": "Gyrfalcon Jetbiker",
+          "name": "Agamatus Custodians",
           "M": 12,
           "T": 8,
           "Sv": 2,
@@ -3927,18 +3875,18 @@
           "name": "Gyrfalcon Jetbiker",
           "min": 2,
           "max": 2,
-          "text": "2 Gyrfalcon Jetbiker"
+          "text": "2 Gyrfalcon Jetbiker models"
         }
       ],
       "loadout": {
-        "Gyrfalcon Jetbiker": [
-          "solarite power lance",
-          "lastrum bolt cannon"
+        "*": [
+          "Lastrum Bolt Cannon",
+          "Solarite Power Lance"
         ]
       },
-      "loadoutText": "Gyrfalcon Jetbiker: solarite power lance, lastrum bolt cannon",
+      "loadoutText": "Every model is equipped with: 1 Lastrum Bolt Cannon; 1 Solarite Power Lance.",
       "options": [
-        "Gyrfalcon Jetbiker: Lastrum Bolt Cannon can be replaced with Adrathic Devastator / Arachnus Volley Cannon / Twin Corvae Las-pulser"
+        "All models in this unit can each have their Lastrum Bolt Cannon replaced with one of the following:• 1 Adrathic Devastator\n• 1 Arachnus Volley Cannon\n• 1 Twin Corvae Las-pulser"
       ],
       "weapons": [
         {
@@ -4063,9 +4011,9 @@
       ],
       "wargearOptions": [
         {
-          "text": "Gyrfalcon Jetbiker: Lastrum Bolt Cannon can be replaced with Adrathic Devastator / Arachnus Volley Cannon / Twin Corvae Las-pulser",
-          "scope": "any",
-          "who": "Gyrfalcon Jetbiker",
+          "text": "All models in this unit can each have their Lastrum Bolt Cannon replaced with one of the following:• 1 Adrathic Devastator • 1 Arachnus Volley Cannon • 1 Twin Corvae Las-pulser",
+          "scope": "all",
+          "who": "*",
           "replace": [
             "Lastrum Bolt Cannon"
           ],
@@ -4087,7 +4035,15 @@
         "pts": 30,
         "from": 3
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Gyrfalcon-Jetbike-Sodality"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Gyrfalcon-Jetbike-Sodality",
+      "wargearCosts": [],
+      "optionsWere": [
+        [
+          "gyrfalconjetbiker|lastrumboltcannon|adrathicdevastator",
+          "gyrfalconjetbiker|lastrumboltcannon|arachnusvolleycannon",
+          "gyrfalconjetbiker|lastrumboltcannon|twincorvaelaspulser"
+        ]
+      ]
     },
     {
       "id": "000001460",
@@ -4107,7 +4063,7 @@
       ],
       "models": [
         {
-          "name": "Caladius Grav-tank",
+          "name": "Caladius Grav-Tank",
           "M": 10,
           "T": 11,
           "Sv": 2,
@@ -4127,19 +4083,19 @@
           "name": "Caladius Grav-tank",
           "min": 1,
           "max": 1,
-          "text": "1 Caladius Grav-tank"
+          "text": "1 Caladius Grav-tank model"
         }
       ],
       "loadout": {
-        "Caladius Grav-tank": [
-          "armoured hull",
-          "iliastus accelerator cannon",
-          "twin lastrum bolt cannon"
+        "*": [
+          "Armoured Hull",
+          "Iliastus Accelerator Cannon",
+          "Twin Lastrum Bolt Cannon"
         ]
       },
-      "loadoutText": "Caladius Grav-tank: armoured hull, iliastus accelerator cannon, twin lastrum bolt cannon",
+      "loadoutText": "This model is equipped with: 1 Armoured Hull; 1 Iliastus Accelerator Cannon; 1 Twin Lastrum Bolt Cannon.",
       "options": [
-        "Caladius Grav-tank: Twin Lastrum Bolt Cannon can be replaced with Twin Neutronium Cascade Projectors"
+        "This model’s Twin Lastrum Bolt Cannon can be replaced with 1 Twin Neutronium Cascade Projectors."
       ],
       "weapons": [
         {
@@ -4255,9 +4211,9 @@
       ],
       "wargearOptions": [
         {
-          "text": "Caladius Grav-tank: Twin Lastrum Bolt Cannon can be replaced with Twin Neutronium Cascade Projectors",
+          "text": "This model's Twin Lastrum Bolt Cannon can be replaced with 1 Twin Neutronium Cascade Projectors.",
           "scope": "one",
-          "who": "Caladius Grav-tank",
+          "who": "*",
           "replace": [
             "Twin Lastrum Bolt Cannon"
           ],
@@ -4273,7 +4229,13 @@
         "pts": 30,
         "from": 3
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Caladius-Grav-Tank"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Caladius-Grav-Tank",
+      "wargearCosts": [],
+      "optionsWere": [
+        [
+          "caladiusgravtank|twinlastrumboltcannon|twinneutroniumcascadeprojectors"
+        ]
+      ]
     },
     {
       "id": "000004261",
@@ -4293,7 +4255,7 @@
       ],
       "models": [
         {
-          "name": "Caladius Annihilator Grav-tank",
+          "name": "Caladius Annihilator Grav Tank",
           "M": 10,
           "T": 11,
           "Sv": 2,
@@ -4313,19 +4275,19 @@
           "name": "Caladius Annihilator Grav-tank",
           "min": 1,
           "max": 1,
-          "text": "1 Caladius Annihilator Grav-tank"
+          "text": "1 Caladius Annihilator Grav-tank model"
         }
       ],
       "loadout": {
-        "Caladius Annihilator Grav-tank": [
-          "armoured hull",
-          "arachnus blaze carronade",
-          "twin lastrum bolt cannon"
+        "*": [
+          "Arachnus Blaze Carronade",
+          "Armoured Hull",
+          "Twin Lastrum Bolt Cannon"
         ]
       },
-      "loadoutText": "Caladius Annihilator Grav-tank: armoured hull, arachnus blaze carronade, twin lastrum bolt cannon",
+      "loadoutText": "This model is equipped with: 1 Arachnus Blaze Carronade; 1 Armoured Hull; 1 Twin Lastrum Bolt Cannon.",
       "options": [
-        "Caladius Annihilator Grav-tank: Twin Lastrum Bolt Cannon can be replaced with Twin Neutronium Cascade Projectors"
+        "This model’s Twin Lastrum Bolt Cannon can be replaced with 1 Twin Neutronium Cascade Projectors."
       ],
       "weapons": [
         {
@@ -4440,9 +4402,9 @@
       ],
       "wargearOptions": [
         {
-          "text": "Caladius Annihilator Grav-tank: Twin Lastrum Bolt Cannon can be replaced with Twin Neutronium Cascade Projectors",
+          "text": "This model's Twin Lastrum Bolt Cannon can be replaced with 1 Twin Neutronium Cascade Projectors.",
           "scope": "one",
-          "who": "Caladius Annihilator Grav-tank",
+          "who": "*",
           "replace": [
             "Twin Lastrum Bolt Cannon"
           ],
@@ -4458,7 +4420,13 @@
         "pts": 30,
         "from": 3
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Caladius-Annihilator-Grav-Tank"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Caladius-Annihilator-Grav-Tank",
+      "wargearCosts": [],
+      "optionsWere": [
+        [
+          "caladiusannihilatorgravtank|twinlastrumboltcannon|twinneutroniumcascadeprojectors"
+        ]
+      ]
     },
     {
       "id": "000001562",
@@ -4497,18 +4465,18 @@
           "name": "Pallas Grav-attack",
           "min": 1,
           "max": 1,
-          "text": "1 Pallas Grav-attack"
+          "text": "1 Pallas Grav-attack model"
         }
       ],
       "loadout": {
-        "Pallas Grav-attack": [
-          "armoured hull",
-          "twin arachnus blaze cannon"
+        "*": [
+          "Armoured Hull",
+          "Twin Arachnus Blaze Cannon"
         ]
       },
-      "loadoutText": "Pallas Grav-attack: armoured hull, twin arachnus blaze cannon",
+      "loadoutText": "This model is equipped with: 1 Armoured Hull; 1 Twin Arachnus Blaze Cannon.",
       "options": [
-        "Pallas Grav-attack: Twin Arachnus Blaze Cannon can be replaced with Twin Iliastus Accelerator Fusil"
+        "This model’s Twin Arachnus Blaze Cannon can be replaced with 1 Twin Iliastus Accelerator Fusil."
       ],
       "weapons": [
         {
@@ -4609,9 +4577,9 @@
       ],
       "wargearOptions": [
         {
-          "text": "Pallas Grav-attack: Twin Arachnus Blaze Cannon can be replaced with Twin Iliastus Accelerator Fusil",
+          "text": "This model's Twin Arachnus Blaze Cannon can be replaced with 1 Twin Iliastus Accelerator Fusil.",
           "scope": "one",
-          "who": "Pallas Grav-attack",
+          "who": "*",
           "replace": [
             "Twin Arachnus Blaze Cannon"
           ],
@@ -4623,7 +4591,13 @@
         }
       ],
       "maxPerArmy": 3,
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Pallas-Grav-Attack"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Pallas-Grav-Attack",
+      "wargearCosts": [],
+      "optionsWere": [
+        [
+          "pallasgravattack|twinarachnusblazecannon|twiniliastusacceleratorfusil"
+        ]
+      ]
     },
     {
       "id": "000001461",
@@ -4643,7 +4617,7 @@
       ],
       "models": [
         {
-          "name": "Coronus Grav-carrier",
+          "name": "Coronus Grav-Carrier",
           "M": 12,
           "T": 12,
           "Sv": 2,
@@ -4663,19 +4637,19 @@
           "name": "Coronus Grav-carrier",
           "min": 1,
           "max": 1,
-          "text": "1 Coronus Grav-carrier"
+          "text": "1 Coronus Grav-carrier model"
         }
       ],
       "loadout": {
-        "Coronus Grav-carrier": [
-          "armoured hull",
-          "twin arachnus blaze cannon",
-          "twin lastrum bolt cannon"
+        "*": [
+          "Armoured Hull",
+          "Twin Arachnus Blaze Cannon",
+          "Twin Lastrum Bolt Cannon"
         ]
       },
-      "loadoutText": "Coronus Grav-carrier: armoured hull, twin arachnus blaze cannon, twin lastrum bolt cannon",
+      "loadoutText": "This model is equipped with: 1 Armoured Hull; 1 Twin Arachnus Blaze Cannon; 1 Twin Lastrum Bolt Cannon.",
       "options": [
-        "Coronus Grav-carrier: Twin Lastrum Bolt Cannon can be replaced with Twin Neutronium Cascade Projectors"
+        "This model’s Twin Lastrum Bolt Cannon can be replaced with 1 Twin Neutronium Cascade Projectors."
       ],
       "weapons": [
         {
@@ -4801,9 +4775,9 @@
       ],
       "wargearOptions": [
         {
-          "text": "Coronus Grav-carrier: Twin Lastrum Bolt Cannon can be replaced with Twin Neutronium Cascade Projectors",
+          "text": "This model's Twin Lastrum Bolt Cannon can be replaced with 1 Twin Neutronium Cascade Projectors.",
           "scope": "one",
-          "who": "Coronus Grav-carrier",
+          "who": "*",
           "replace": [
             "Twin Lastrum Bolt Cannon"
           ],
@@ -4819,7 +4793,13 @@
         "pts": 20,
         "from": 3
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Coronus-Grav-Carrier"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Coronus-Grav-Carrier",
+      "wargearCosts": [],
+      "optionsWere": [
+        [
+          "coronusgravcarrier|twinlastrumboltcannon|twinneutroniumcascadeprojectors"
+        ]
+      ]
     },
     {
       "id": "000002520",
@@ -4858,17 +4838,17 @@
           "name": "Knight-Centura",
           "min": 1,
           "max": 1,
-          "text": "1 Knight-Centura"
+          "text": "1 Knight-Centura model"
         }
       ],
       "loadout": {
-        "Knight-Centura": [
-          "executioner greatblade"
+        "*": [
+          "Executioner Greatblade"
         ]
       },
-      "loadoutText": "Knight-Centura: executioner greatblade",
+      "loadoutText": "This model is equipped with: 1 Executioner Greatblade.",
       "options": [
-        "Knight-Centura: Executioner Greatblade can be replaced with Master-crafted Boltgun + Gun Stock / Master-crafted Flamer + Gun Stock"
+        "This model’s Executioner Greatblade can be replaced with one of the following:• 1 Master-crafted Boltgun and 1 Gun Stock\n• 1 Master-crafted Flamer and 1 Gun Stock"
       ],
       "weapons": [
         {
@@ -4992,9 +4972,9 @@
       ],
       "wargearOptions": [
         {
-          "text": "Knight-Centura: Executioner Greatblade can be replaced with Master-crafted Boltgun + Gun Stock / Master-crafted Flamer + Gun Stock",
+          "text": "This model's Executioner Greatblade can be replaced with one of the following:• 1 Master-crafted Boltgun and 1 Gun Stock • 1 Master-crafted Flamer and 1 Gun Stock",
           "scope": "one",
-          "who": "Knight-Centura",
+          "who": "*",
           "replace": [
             "Executioner Greatblade"
           ],
@@ -5011,7 +4991,14 @@
         }
       ],
       "maxPerArmy": 3,
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Knight-Centura"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Knight-Centura",
+      "wargearCosts": [],
+      "optionsWere": [
+        [
+          "knightcentura|executionergreatblade|gunstock+mastercraftedboltgun",
+          "knightcentura|executionergreatblade|gunstock+mastercraftedflamer"
+        ]
+      ]
     },
     {
       "id": "000004252",
@@ -5028,7 +5015,7 @@
       ],
       "models": [
         {
-          "name": "Prosecutor",
+          "name": "Prosecutors",
           "M": 7,
           "T": 3,
           "Sv": 3,
@@ -5048,16 +5035,16 @@
           "name": "Prosecutor",
           "min": 4,
           "max": 10,
-          "text": "4-10 Prosecutor"
+          "text": "4-10 Prosecutor models"
         }
       ],
       "loadout": {
-        "Prosecutor": [
-          "boltgun",
-          "gun stock"
+        "*": [
+          "Boltgun",
+          "Gun Stock"
         ]
       },
-      "loadoutText": "Prosecutor: boltgun, gun stock",
+      "loadoutText": "Every model is equipped with: 1 Boltgun; 1 Gun Stock.",
       "options": [],
       "weapons": [
         {
@@ -5134,7 +5121,8 @@
       ],
       "wargearOptions": [],
       "maxPerArmy": 3,
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Prosecutor-Squad"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Prosecutor-Squad",
+      "wargearCosts": []
     },
     {
       "id": "000004258",
@@ -5151,7 +5139,7 @@
       ],
       "models": [
         {
-          "name": "Vigilator",
+          "name": "Vigilators",
           "M": 7,
           "T": 3,
           "Sv": 3,
@@ -5171,15 +5159,15 @@
           "name": "Vigilator",
           "min": 4,
           "max": 10,
-          "text": "4-10 Vigilator"
+          "text": "4-10 Vigilator models"
         }
       ],
       "loadout": {
-        "Vigilator": [
-          "executioner greatblade"
+        "*": [
+          "Executioner Greatblade"
         ]
       },
-      "loadoutText": "Vigilator: executioner greatblade",
+      "loadoutText": "Every model is equipped with: 1 Executioner Greatblade.",
       "options": [],
       "weapons": [
         {
@@ -5240,7 +5228,8 @@
       ],
       "wargearOptions": [],
       "maxPerArmy": 3,
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Vigilator-Squad"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Vigilator-Squad",
+      "wargearCosts": []
     },
     {
       "id": "000004256",
@@ -5257,7 +5246,7 @@
       ],
       "models": [
         {
-          "name": "Witchseeker",
+          "name": "Witchseekers",
           "M": 7,
           "T": 3,
           "Sv": 3,
@@ -5277,16 +5266,16 @@
           "name": "Witchseeker",
           "min": 4,
           "max": 10,
-          "text": "4-10 Witchseeker"
+          "text": "4-10 Witchseeker models"
         }
       ],
       "loadout": {
-        "Witchseeker": [
-          "flamer",
-          "gun stock"
+        "*": [
+          "Flamer",
+          "Gun Stock"
         ]
       },
-      "loadoutText": "Witchseeker: flamer, gun stock",
+      "loadoutText": "Every model is equipped with: 1 Flamer; 1 Gun Stock.",
       "options": [],
       "weapons": [
         {
@@ -5370,7 +5359,8 @@
       ],
       "wargearOptions": [],
       "maxPerArmy": 3,
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Witchseeker-Squad"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Witchseeker-Squad",
+      "wargearCosts": []
     },
     {
       "id": "000002524",
@@ -5411,18 +5401,18 @@
           "name": "Anathema Psykana Rhino",
           "min": 1,
           "max": 1,
-          "text": "1 Anathema Psykana Rhino"
+          "text": "1 Anathema Psykana Rhino model"
         }
       ],
       "loadout": {
-        "Anathema Psykana Rhino": [
-          "armoured tracks",
-          "storm bolter"
+        "*": [
+          "Armoured Tracks",
+          "Storm Bolter"
         ]
       },
-      "loadoutText": "Anathema Psykana Rhino: armoured tracks, storm bolter",
+      "loadoutText": "This model is equipped with: 1 Armoured Tracks; 1 Storm Bolter.",
       "options": [
-        "Anathema Psykana Rhino: can be equipped with Hunter-killer Missile"
+        "This model can be equipped with 1 Hunter-killer Missile."
       ],
       "weapons": [
         {
@@ -5520,9 +5510,9 @@
       ],
       "wargearOptions": [
         {
-          "text": "Anathema Psykana Rhino: can be equipped with Hunter-killer Missile",
+          "text": "This model can be equipped with 1 Hunter-killer Missile.",
           "scope": "one",
-          "who": "Anathema Psykana Rhino",
+          "who": "*",
           "replace": [],
           "choices": [
             [
@@ -5536,17 +5526,23 @@
         "pts": 10,
         "from": 4
       },
-      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Anathema-Psykana-Rhino"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Anathema-Psykana-Rhino",
+      "wargearCosts": [],
+      "optionsWere": [
+        [
+          "anathemapsykanarhino||hunterkillermissile"
+        ]
+      ]
     },
     {
       "id": "000001564",
       "name": "Orion Assault Dropship",
       "role": "Transport",
       "keywords": [
-        "IMPERIUM",
         "FLY",
-        "VEHICLE",
-        "TRANSPORT"
+        "TRANSPORT",
+        "IMPERIUM",
+        "VEHICLE"
       ],
       "factionKeywords": [
         "ADEPTUS CUSTODES"
@@ -5662,7 +5658,7 @@
           "name": "Damaged",
           "type": "Core",
           "param": "7",
-          "text": "DAMAGED24.39\nThis ability always takes the form Damaged X. While a model’s remaining wounds are equal to or less than X, that model is damaged: while damaged, that model’s attacks have -1 to hit rolls."
+          "text": "DAMAGED24.39\nThis ability always takes the form Damaged X. While a model’s remaining wounds are equal to or less than X, that model is damaged:\n• While a model is damaged, that model’s attacks have -1 to hit rolls."
         },
         {
           "name": "Deadly Demise",
@@ -5718,9 +5714,9 @@
       "role": "Aircraft",
       "keywords": [
         "IMPERIUM",
-        "FLY",
         "VEHICLE",
-        "AIRCRAFT"
+        "AIRCRAFT",
+        "FLY"
       ],
       "factionKeywords": [
         "ADEPTUS CUSTODES"
@@ -5819,7 +5815,7 @@
           "name": "Damaged",
           "type": "Core",
           "param": "7",
-          "text": "DAMAGED24.39\nThis ability always takes the form Damaged X. While a model’s remaining wounds are equal to or less than X, that model is damaged: while damaged, that model’s attacks have -1 to hit rolls."
+          "text": "DAMAGED24.39\nThis ability always takes the form Damaged X. While a model’s remaining wounds are equal to or less than X, that model is damaged:\n• While a model is damaged, that model’s attacks have -1 to hit rolls."
         },
         {
           "name": "Aegis of the Emperor",

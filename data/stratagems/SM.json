@@ -1,11 +1,6 @@
 {
  "_comment": "Space Marine stratagems in machine-readable form. Keys: stratagem NAME (as on the card) or NAME@Detachment. Anything not listed here is read from the card text (src/engine/stratagems.ts). See docs/EDITING.md.",
  "rules": {
-  "ARMOUR OF CONTEMPT": {
-   "buffs": [
-    "enemyAp-1"
-   ]
-  },
   "A WORTHY DEATH": {
    "effects": [
     {
@@ -17,7 +12,6 @@
    ]
   },
   "ADAPTIVE STRATEGY": {
-   "until": "nextCommand",
    "choice": [
     {
      "label": "Assault Doctrine",
@@ -87,7 +81,6 @@
      "hit": -1
     }
    ],
-   "enemyUntil": "nextTurnStart",
    "botReact": "always"
   },
   "MASTERFUL TACTICS": {
@@ -131,11 +124,6 @@
     "shootAt"
    ],
    "botReact": "shoot"
-  },
-  "TACTICAL DREADNOUGHT FORTITUDE": {
-   "buffs": [
-    "damage-1"
-   ]
   },
   "MERCILESS VETERANS": {
    "effects": [
@@ -192,13 +180,13 @@
     }
    ]
   },
-  "FOR THE EMPEROR!": {
-   "until": "turn"
-  },
   "POINT-BLANK BRUTALITY": {
    "effects": [
     {
      "attack": "ranged",
+     "if": [
+      "!weaponHas:blast"
+     ],
      "abilities": [
       "close-quarters",
       "ignores cover"
@@ -409,11 +397,9 @@
      "ignoreMoveMods": true
     }
    ],
-   "until": "nextCommand",
    "note": "Modifiers to Advance and Charge rolls are ignored too (the card: M, BS, Hit and Wound rolls)"
   },
   "ULTRAMARIAN ADAPTIVITY": {
-   "until": "nextCommand",
    "choice": [
     {
      "label": "Assault Doctrine",
@@ -533,9 +519,6 @@
     }
    ]
   },
-  "UNYIELDING MIGHT": {
-   "until": "turn"
-  },
   "BLAZING EARTH": {
    "unitIf": [
     "any:armed:torrent||armed:melta"
@@ -554,6 +537,9 @@
    "effects": [
     {
      "attack": "ranged",
+     "without": [
+      "blast"
+     ],
      "abilities": [
       "close-quarters"
      ],
@@ -584,7 +570,7 @@
      "attack": "ranged",
      "ap": 1,
      "if": [
-      "torrentAttack"
+      "weaponHas:torrent"
      ]
     }
    ]
@@ -603,7 +589,6 @@
    ]
   },
   "WRATH AND RUIN": {
-   "until": "turn",
    "choice": [
     {
      "label": "Assault Doctrine",
@@ -630,8 +615,7 @@
      "oc": 1,
      "hit": 1
     }
-   ],
-   "until": "nextCommand"
+   ]
   },
   "SPIRITS OF IRON": {
    "effects": [
@@ -648,8 +632,7 @@
     {
      "ignoreMods": true
     }
-   ],
-   "until": "nextCommand"
+   ]
   },
   "POWER OF THE MACHINE SPIRIT": {
    "enemy": {
@@ -672,7 +655,6 @@
    "status": "auto"
   },
   "FEINT AND THRUST": {
-   "until": "nextCommand",
    "choice": [
     {
      "label": "Tactical Doctrine",
@@ -722,13 +704,6 @@
     }
    ]
   },
-  "FLAWLESS RIDERS": {
-   "effects": [
-    {
-     "mobile": true
-    }
-   ]
-  },
   "MOBILE LETHALITY": {
    "effects": [
     {
@@ -742,8 +717,7 @@
       "shootAfterFallBack"
      ]
     }
-   ],
-   "until": "turn"
+   ]
   },
   "SPEAR THRUST AND SABRE SWING": {
    "choice": [
@@ -830,7 +804,6 @@
    ]
   },
   "MEASURED STRATEGIST": {
-   "until": "nextCommand",
    "choice": [
     {
      "label": "Assault Doctrine",
@@ -910,13 +883,6 @@
    ],
    "botReact": "always"
   },
-  "NO BARRIER TO RETRIBUTION": {
-   "effects": [
-    {
-     "mobile": true
-    }
-   ]
-  },
   "DRAGONFIRE ROUNDS": {
    "effects": [
     {
@@ -932,6 +898,9 @@
    "effects": [
     {
      "attack": "ranged",
+     "if": [
+      "!weaponHas:devastating wounds"
+     ],
      "abilities": [
       "anti-non-vehicle 4+"
      ]
@@ -959,8 +928,7 @@
     {
      "deepStrike": true
     }
-   ],
-   "until": "battle"
+   ]
   },
   "DUTY UNTO DEATH": {
    "unitIf": [
@@ -988,8 +956,7 @@
      "deepStrikeRange": 6,
      "arriveCharge": false
     }
-   ],
-   "until": "turn"
+   ]
   },
   "WRATH OF THE LION": {
    "enemy": {
@@ -1015,18 +982,7 @@
    ],
    "botReact": "always"
   },
-  "KNIGHTS OF IRON": {
-   "effects": [
-    {
-     "mobile": true
-    }
-   ]
-  },
-  "LION'S WILL": {
-   "until": "turn"
-  },
   "TACTICAL MASTERY": {
-   "until": "nextCommand",
    "choice": [
     {
      "label": "Assault Doctrine",
@@ -1066,7 +1022,6 @@
      "detection": 3
     }
    ],
-   "enemyUntil": "nextTurnStart",
    "botReact": "always"
   },
   "WINGS OF SHADOW": {
@@ -1178,7 +1133,6 @@
    ]
   },
   "DOCTRINAL FLEXIBILITY": {
-   "until": "nextCommand",
    "choice": [
     {
      "label": "Assault Doctrine",
@@ -1225,18 +1179,6 @@
     }
    ]
   },
-  "HEROIC RESOLVE": {
-   "buffs": [
-    "damage-1"
-   ]
-  },
-  "FENRISIAN FEROCITY": {
-   "effects": [
-    {
-     "mobile": true
-    }
-   ]
-  },
   "EYE OF THE PACK": {
    "effects": [
     {
@@ -1245,7 +1187,6 @@
    ]
   },
   "GRIMNAR'S COMMAND": {
-   "until": "nextCommand",
    "choice": [
     {
      "label": "Assault Doctrine",

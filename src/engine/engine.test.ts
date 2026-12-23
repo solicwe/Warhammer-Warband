@@ -264,7 +264,7 @@ describe('transports, split fire, secondaries', () => {
     startAttack(s, 'shoot', a.id, t.id, pools);
     while (s.attack!.stage !== 'done') stepAttack(s);
     finishAttack(s);
-    expect(unfiredWeaponNames(a)).not.toContain('Bolt Pistol');
+    expect(unfiredWeaponNames(s, a)).not.toContain('Bolt Pistol');
     expect(a.selectedToShoot).toBe(true);
     const pistols = buildShootPools(s, a.id, t.id, { mode: 'normal', useCloseQuarters: true }).pools;
     expect(pistols.some((p) => p.weapon === 'Bolt Pistol')).toBe(false);
@@ -378,7 +378,7 @@ describe('detachment stratagems', () => {
     expect(plan.turn).toBe('either');
     expect(plan.phases).toEqual(['shooting', 'fight']);
     expect(plan.target).toBe('own');
-    expect(plan.effects).toEqual(['enemyAp-1']);
+    expect(plan.effects).toEqual([{ defend: { ap: 1 } }]);
   });
   it('blocks the wrong phase and applies a defensive effect when the dice are rolled', async () => {
     const { applyDetachmentStratagem, stratagemBlock } = await import('../rules-engine/stratagems');
@@ -516,7 +516,7 @@ describe('wargear', () => {
     expect(Object.values(SM.datasheets.find((d) => d.name === 'Land Raider')!.loadout).flat().filter((x) => /godhammer/i.test(x))).toHaveLength(2);
   });
   it('swaps the sergeant weapon and adds grenade launchers to rank-and-file models', () => {
-    const sgtOpt = opt('Intercessor Squad', SM, /Sergeant: Bolt Rifle/);
+    const sgtOpt = opt('Intercessor Squad', SM, /Sergeant can have their Bolt Rifle/);
     const pw = SM.datasheets.find((d) => d.name === 'Intercessor Squad')!.wargearOptions![sgtOpt].choices.findIndex((c) => c[0] === 'Power Weapon');
     const glOpt = opt('Intercessor Squad', SM, /Grenade Launcher/);
     const u = one(SM, 'SM', { uid: 'a', datasheet: 'Intercessor Squad', models: 10, pts: 170, wargear: [{ opt: sgtOpt, choice: pw, count: 1 }, { opt: glOpt, choice: 0, count: 2 }] });
@@ -526,15 +526,15 @@ describe('wargear', () => {
     const gl = u.models.filter((m) => m.weapons.some((w) => w.name === 'Grenade Launcher'));
     expect(gl).toHaveLength(2);
     expect(gl.every((m) => m.name !== 'Intercessor Sergeant' && m.weapons.some((w) => w.name === 'Bolt Rifle'))).toBe(true);
-    expect(wargearMax(SM.datasheets.find((d) => d.name === 'Intercessor Squad')!, SM.datasheets.find((d) => d.name === 'Intercessor Squad')!.wargearOptions![glOpt], 5)).toBe(1);
+    expect(wargearMax(SM.datasheets.find((d) => d.name === 'Intercessor Squad')!, SM.datasheets.find((d) => d.name === 'Intercessor Squad')!.wargearOptions![glOpt], { models: 5 })).toBe(1);
   });
   it('charges per-item wargear points and applies storm shields (+1 W)', () => {
     const tas = SM.datasheets.find((d) => d.name === 'Terminator Assault Squad')!;
-    const hammers = tas.wargearOptions!.findIndex((o) => o.who === 'Terminator' && o.choices.some((c) => c.includes('Thunder Hammer')));
+    const hammers = tas.wargearOptions!.findIndex((o) => o.choices.some((c) => c.includes('Thunder Hammer')));
     expect(wargearPoints(tas, { models: 5 })).toBe(0); // lightning claws by default
-    expect(wargearPoints(tas, { models: 5, wargear: [{ opt: hammers, choice: 0, count: 2 }] })).toBe(30); // MFM v1.7: hammer 5 + storm shield 10, per model
+    expect(wargearPoints(tas, { models: 5, wargear: [{ opt: hammers, choice: 0, count: 2 }] })).toBe(20); // MFM v1.7: 10 a Storm Shield, the hammer is free
     const u = one(SM, 'SM', syncWargear(tas, { uid: 'a', datasheet: tas.name, models: 5, pts: 170, wargear: [{ opt: hammers, choice: 0, count: 2 }] }));
-    expect(u.pts).toBe((tas.points[0].options.find((o) => o.models === 5)?.pts ?? 0) + 30); // the unit's current price + 2 hammers and shields
+    expect(u.pts).toBe((tas.points[0].options.find((o) => o.models === 5)?.pts ?? 0) + 20); // the unit's current price + 2 shields
     expect(u.models.filter((m) => m.weapons.some((w) => w.name === 'Thunder Hammer') && m.profile.W === 4)).toHaveLength(2);
     expect(u.models.filter((m) => m.profile.W === 3)).toHaveLength(3);
   });
@@ -560,7 +560,7 @@ describe('wargear', () => {
     // the cap counts Agents only (every 5 Agents), not the Gun Servitors
     for (const size of [6, 10, 12]) {
       const agents = one(AOI, 'AoI', { uid: 'b', datasheet: sheet.name, models: size, pts: 0 }).models.filter((m) => m.name === 'Inquisitorial Agents').length;
-      expect(wargearMax(sheet, sheet.wargearOptions![evi], size)).toBe(Math.floor(agents / 5));
+      expect(wargearMax(sheet, sheet.wargearOptions![evi], { models: size })).toBe(Math.floor(agents / 5));
     }
   });
   it('vehicles carry every listed weapon', () => {
@@ -571,9 +571,9 @@ describe('wargear', () => {
   it('sizes clamp choices: Boyz get one special weapon per 10 models', () => {
     const boyz = ORK.datasheets.find((d) => d.name === 'Boyz')!;
     const big = boyz.wargearOptions!.findIndex((o) => o.choices.some((c) => c[0] === 'Big Shoota'));
-    expect(wargearMax(boyz, boyz.wargearOptions![big], 20)).toBe(2);
+    expect(wargearMax(boyz, boyz.wargearOptions![big], { models: 20 })).toBe(2);
     const e = syncWargear(boyz, { uid: 'b', datasheet: 'Boyz', models: 10, pts: 90, wargear: [{ opt: big, choice: 0, count: 2 }] });
-    expect(e.wargear).toEqual([{ opt: big, choice: 0, count: 1 }]);
+    expect(e.wargear).toMatchObject([{ opt: big, choice: 0, count: 1 }]);
   });
 });
 

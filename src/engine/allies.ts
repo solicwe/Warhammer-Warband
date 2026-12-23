@@ -54,7 +54,7 @@ export function withAllies(f: FactionData, allies: { src: AllySource; data: Fact
     for (const d of data.datasheets) {
       if (names.has(d.name) || !src.unit(d) || src.notFor?.[d.name]?.includes(f.id)) continue;
       names.add(d.name);
-      extra.push({ ...d, ally: src.id, allyName: data.name });
+      extra.push({ ...d, points: d.allyPoints ?? d.points, ally: src.id, allyName: data.name });
     }
   }
   return extra.length ? { ...f, datasheets: [...f.datasheets, ...extra] } : f;

@@ -212,7 +212,7 @@ describe('the bot spends Command Points', () => {
   it('a defensive detachment stratagem when its unit is about to be shot hard', () => {
     const s = game([['Intercessor Squad', 5, 80]], [['Gorkanaut', 1, 255]]);
     // a detachment with a stratagem that only protects (Armour of Contempt …)
-    const det = SM.detachments.find((d) => d.stratagems.some((st) => { const p = planStratagem(st); return p.target === 'own' && p.effects.includes('enemyAp-1') && p.turn !== 'your'; }))!;
+    const det = SM.detachments.find((d) => d.stratagems.some((st) => { const p = planStratagem(st); return p.target === 'own' && p.effects.some((e) => e.defend?.ap) && p.turn !== 'your'; }))!;
     s.players[0].detachments = [det];
     s.bots = [0, 1];
     s.players[0].cp = 4;
@@ -222,7 +222,7 @@ describe('the bot spends Command Points', () => {
     const cp = s.players[0].cp;
     startAttack(s, 'shoot', gork.id, ints.id, buildShootPools(s, gork.id, ints.id, { mode: 'normal' }).pools);
     expect(s.players[0].cp).toBeLessThan(cp);
-    expect(ints.buffs.some((b) => b.kind === 'enemyAp-1')).toBe(true);
+    expect(ints.timed?.some((t) => t.e.defend?.ap === 1)).toBe(true);
   });
 
   it('Smokescreen on the SMOKE unit that is about to be shot', () => {

@@ -2,7 +2,7 @@
   "id": "TYR",
   "name": "Tyranids",
   "link": "https://wahapedia.ru/wh40k11ed/factions/tyranids",
-  "lastUpdate": "2026-12-04 20:51:58",
+  "lastUpdate": "2026-12-19 23:15:11",
   "armyRules": [
     {
       "name": "Synapse",
@@ -14,7 +14,7 @@
     },
     {
       "name": "Strategic Commander",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
     }
   ],
   "detachments": [
@@ -22,7 +22,7 @@
       "id": "000000748",
       "name": "Invasion Fleet",
       "dp": 3,
-      "forceDisposition": "Priority Assets, Take and Hold",
+      "forceDisposition": "Take and Hold, Priority Assets",
       "rules": [
         {
           "name": "Hyper-adaptations",
@@ -61,15 +61,6 @@
       ],
       "stratagems": [
         {
-          "id": "000008349003",
-          "name": "ADRENAL SURGE",
-          "cp": 2,
-          "type": "Invasion Fleet – Battle Tactic Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Fight phase",
-          "text": "WHEN: Fight phase.\nTARGET: Up to two TYRANIDS units from your army that are within Synapse Range of your army and are eligible to fight, or one other TYRANIDS unit from your army that is eligible to fight.\nEFFECT: Until the end of the phase, each time a model in any of those selected units makes an attack, an unmodified Hit roll of 5+ scores a Critical Hit."
-        },
-        {
           "id": "000008349002",
           "name": "RAPID REGENERATION",
           "cp": 1,
@@ -79,22 +70,13 @@
           "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One TYRANIDS unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, models in your unit have the Feel No Pain 6+ ability. If your unit is within Synapse Range of your army, models in your unit have the Feel No Pain 5+ ability instead."
         },
         {
-          "id": "000008349004",
-          "name": "DEATH FRENZY",
-          "cp": 1,
-          "type": "Invasion Fleet – Strategic Ploy Stratagem",
+          "id": "000008349003",
+          "name": "ADRENAL SURGE",
+          "cp": 2,
+          "type": "Invasion Fleet – Battle Tactic Stratagem",
           "turn": "Either player’s turn",
           "phase": "Fight phase",
-          "text": "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One TYRANIDS unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6: on a 4+, do not remove it from play. The destroyed model can fight after the attacking model’s unit has finished making its attacks, and is then removed from play."
-        },
-        {
-          "id": "000008349005",
-          "name": "OVERRUN",
-          "cp": 1,
-          "type": "Invasion Fleet – Strategic Ploy Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Fight phase",
-          "text": "WHEN: Fight phase, just before a TYRANIDS unit from your army Consolidates.\nTARGET: That TYRANIDS unit.\nEFFECT: Until the end of the phase, each time your unit Consolidates, models in it can move an additional 3\" as long as your unit can end that move within Engagement Range of one or more enemy units. If your unit is within Synapse Range of your army and not within Engagement Range of any enemy units, instead of making that Consolidation move, it can make a Normal move of up to 6\"."
+          "text": "WHEN: Fight phase.\nTARGET: Up to two TYRANIDS units from your army that are within Synapse Range of your army and are eligible to fight, or one other TYRANIDS unit from your army that is eligible to fight.\nEFFECT: Until the end of the phase, each time a model in any of those selected units makes an attack, an unmodified Hit roll of 5+ scores a Critical Hit."
         },
         {
           "id": "000008349006",
@@ -113,6 +95,24 @@
           "turn": "Your turn",
           "phase": "Command phase",
           "text": "WHEN: Your Command phase.\nTARGET: Up to two Endless Multitude units from your army that are within Synapse Range of your army, or one other ENDLESS MULTITUDE unit from your army.\nEFFECT: You can return up to D3+3 destroyed models to each of the selected units."
+        },
+        {
+          "id": "000008349004",
+          "name": "DEATH FRENZY",
+          "cp": 1,
+          "type": "Invasion Fleet – Strategic Ploy Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Fight phase",
+          "text": "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One TYRANIDS unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6: on a 4+, do not remove it from play. The destroyed model can fight after the attacking model’s unit has finished making its attacks, and is then removed from play."
+        },
+        {
+          "id": "000008349005",
+          "name": "OVERRUN",
+          "cp": 1,
+          "type": "Invasion Fleet – Strategic Ploy Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Fight phase",
+          "text": "WHEN: Fight phase, just before a TYRANIDS unit from your army Consolidates.\nTARGET: That TYRANIDS unit.\nEFFECT: Until the end of the phase, each time your unit Consolidates, models in it can move an additional 3\" as long as your unit can end that move within Engagement Range of one or more enemy units. If your unit is within Synapse Range of your army and not within Engagement Range of any enemy units, instead of making that Consolidation move, it can make a Normal move of up to 6\"."
         }
       ]
     },
@@ -140,7 +140,14 @@
           "name": "Enraged Reserves",
           "pts": 20,
           "upgrade": false,
-          "text": "TYRANIDS MONSTER model only. If the bearer is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 2+, do not remove it from play. It can fight after the attacking model’s unit has finished making its attacks, and is then removed from play."
+          "text": "Tyranids Monster model only. If the bearer is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 2+, do not remove it from play. It can fight after the attacking model’s unit has finished making its attacks, and is then removed from play."
+        },
+        {
+          "id": "000008404004",
+          "name": "Enhanced Senses",
+          "pts": 10,
+          "upgrade": true,
+          "text": "CARNIFEXES unit only. This unit has +1 BS."
         },
         {
           "id": "000008404005",
@@ -148,24 +155,17 @@
           "pts": 25,
           "upgrade": false,
           "text": "Tyranids Monster model only. Each time the bearer makes a melee attack that targets a MONSTER or VEHICLE unit, add 1 to the Wound roll."
-        },
-        {
-          "id": "000008404004-v17",
-          "pts": 10,
-          "upgrade": true,
-          "text": "CARNIFEXES unit only. This unit has +1 BS.",
-          "name": "Enhanced Senses"
         }
       ],
       "stratagems": [
         {
-          "id": "000008422003",
-          "name": "RAMPAGING MONSTROSITIES",
+          "id": "000008422006",
+          "name": "SWARM-GUIDED SALVOES",
           "cp": 1,
           "type": "Crusher Stampede – Battle Tactic Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Fight phase",
-          "text": "WHEN: Fight phase.\nTARGET: One Tyranids Monster unit from your army that has not been selected to fight this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack, you can re-roll the Hit roll."
+          "turn": "Your turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase.\nTARGET: One Tyranids Monster unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, ranged weapons equipped by models in your unit have the [IGNORES COVER] ability, and until the end of the phase each time a model in your unit makes an attack, you can ignore any or all modifiers to that model’s Ballistic Skill characteristic and any or all modifiers to the Hit roll."
         },
         {
           "id": "000008422004",
@@ -177,13 +177,31 @@
           "text": "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Tyranids Monster unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: That enemy unit must take a Battle-shock test and, until the end of the phase, each time a model in that enemy unit makes an attack that targets your unit, subtract 1 from the Hit roll. If that Battle-shock test was failed, subtract 1 from the Wound roll as well."
         },
         {
-          "id": "000008422006",
-          "name": "SWARM-GUIDED SALVOES",
+          "id": "000008422003",
+          "name": "RAMPAGING MONSTROSITIES",
           "cp": 1,
           "type": "Crusher Stampede – Battle Tactic Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Fight phase",
+          "text": "WHEN: Fight phase.\nTARGET: One Tyranids Monster unit from your army that has not been selected to fight this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack, you can re-roll the Hit roll."
+        },
+        {
+          "id": "000008422007",
+          "name": "SUBDERMAL CYSTS",
+          "cp": 2,
+          "type": "Crusher Stampede – Epic Deed Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Shooting or Fight phase",
+          "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, when an enemy unit targets a friendly TYRANIDS MONSTER unit.\nTARGET: That TYRANIDS MONSTER unit.\nEFFECT: Attacks that target your unit have -1 D until that enemy unit has attacked."
+        },
+        {
+          "id": "000008422005",
+          "name": "UNTRAMMELLED FEROCITY",
+          "cp": 1,
+          "type": "Crusher Stampede – Strategic Ploy Stratagem",
           "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase.\nTARGET: One Tyranids Monster unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, ranged weapons equipped by models in your unit have the [IGNORES COVER] ability, and until the end of the phase each time a model in your unit makes an attack, you can ignore any or all modifiers to that model’s Ballistic Skill characteristic and any or all modifiers to the Hit roll."
+          "phase": "Movement or Charge phase",
+          "text": "WHEN: Your Movement/Charge phase, when a friendly TYRANIDS MONSTER unit is selected to move or declares a charge.\nTARGET: That TYRANIDS MONSTER unit.\nEFFECT: Your unit has MOBILE."
         },
         {
           "id": "000008422002",
@@ -193,24 +211,6 @@
           "turn": "Either player’s turn",
           "phase": "Shooting or Fight phase",
           "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after a Tyranids Monster model from your army with the Deadly Demise ability that cannot FLY is destroyed.\nTARGET: That TYRANIDS MONSTER model. You can use this Stratagem on that model even though it was just destroyed.\nEFFECT: Do not roll one D6 to determine whether mortal wounds are inflicted by your model’s Deadly Demise ability. Instead, mortal wounds are automatically inflicted."
-        },
-        {
-          "id": "000008422005",
-          "name": "UNTRAMMELLED FEROCITY",
-          "cp": 1,
-          "type": "Crusher Stampede – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Movement phase",
-          "text": "WHEN: Your Movement/Charge phase, when a friendly TYRANIDS MONSTER unit is selected to move or declares a charge.\nTARGET: That TYRANIDS MONSTER unit.\nEFFECT: Your unit has MOBILE."
-        },
-        {
-          "type": "Crusher Stampede – Epic Deed Stratagem",
-          "turn": "Your turn",
-          "phase": "Charge phase",
-          "name": "SUBDERMAL CYSTS",
-          "cp": 2,
-          "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, when an enemy unit targets a friendly TYRANIDS MONSTER unit.\nTARGET: That TYRANIDS MONSTER unit.\nEFFECT: Attacks that target your unit have -1 D until that enemy unit has attacked.",
-          "id": "000008422007-v17"
         }
       ]
     },
@@ -293,15 +293,6 @@
           "text": "WHEN: Any phase, just before an Endless Multitude unit from your army that is within Synapse Range of your army makes a surge move.\nTARGET: That ENDLESS MULTITUDE unit.\nEFFECT: When making that surge move, you can re-roll the D6 to determine how far your unit moves, and your unit can end that move as close as possible to the closest objective marker (instead of as close as possible to the closest enemy unit]. All other rules for making surge moves still apply."
         },
         {
-          "id": "000008409007",
-          "name": "PRESERVATION IMPERATIVE",
-          "cp": 1,
-          "type": "Unending Swarm – Strategic Ploy Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One Endless Multitude unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, your unit is treated as containing fewer than five models for the purpose of the [BLAST] ability."
-        },
-        {
           "id": "000008409003",
           "name": "UNENDING WAVES",
           "cp": 2,
@@ -309,6 +300,15 @@
           "turn": "Either player’s turn",
           "phase": "Any phase",
           "text": "WHEN: Any phase.\nTARGET: One Endless Multitude unit from your army that was just destroyed. You can use this Stratagem on that unit even though it was just destroyed.\nEFFECT: Add a new unit to your army identical to your destroyed unit, in Strategic Reserves, at its Starting Strength.\nRESTRICTIONS: Any destroyed Character units that were attached to your unit are not returned. You can only use this Stratagem once per battle."
+        },
+        {
+          "id": "000008409007",
+          "name": "PRESERVATION IMPERATIVE",
+          "cp": 1,
+          "type": "Unending Swarm – Strategic Ploy Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One Endless Multitude unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, your unit is treated as containing fewer than five models for the purpose of the [BLAST] ability."
         }
       ]
     },
@@ -364,15 +364,6 @@
           "text": "WHEN: Your Fight phase.\nTARGET: One TYRANIDS unit from your army that just destroyed an enemy unit.\nEFFECT: Your unit immediately Regenerates (See Feed the Swarm). When doing so, if your unit is a Harvester unit and you choose for one model to regain up to D3 lost wounds, that model regains up to 3 lost wounds instead."
         },
         {
-          "id": "000008413002",
-          "name": "BROODGUARD IMPULSE",
-          "cp": 1,
-          "type": "Assimilation Swarm – Epic Deed Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Any phase",
-          "text": "WHEN: Any phase.\nTARGET: One Harvester unit from your army that was just destroyed. You can use this Stratagem on that unit even though it was just destroyed.\nEFFECT: Until the end of the battle, each time a friendly TYRANIDS model makes an attack that targets the enemy unit that just destroyed your HARVESTER unit, add 1 to the Wound roll."
-        },
-        {
           "id": "000008413005",
           "name": "ABLATIVE CARAPACE",
           "cp": 2,
@@ -380,6 +371,15 @@
           "turn": "Either player’s turn",
           "phase": "Shooting or Fight phase",
           "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Harvester unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, models in your unit have the Feel No Pain 5+ ability. If your unit is within range of an objective marker you control, until the end of the phase models in your unit have the Feel No Pain 4+ ability instead."
+        },
+        {
+          "id": "000008413002",
+          "name": "BROODGUARD IMPULSE",
+          "cp": 1,
+          "type": "Assimilation Swarm – Epic Deed Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Any phase",
+          "text": "WHEN: Any phase.\nTARGET: One Harvester unit from your army that was just destroyed. You can use this Stratagem on that unit even though it was just destroyed.\nEFFECT: Until the end of the battle, each time a friendly TYRANIDS model makes an attack that targets the enemy unit that just destroyed your HARVESTER unit, add 1 to the Wound roll."
         },
         {
           "id": "000008413004",
@@ -391,15 +391,6 @@
           "text": "WHEN: Command phase.\nTARGET: One Harvester unit from your army that is within range of an objective marker you control.\nEFFECT: That objective marker remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase."
         },
         {
-          "id": "000008413003",
-          "name": "RECLAIM BIOMASS",
-          "cp": 1,
-          "type": "Assimilation Swarm – Strategic Ploy Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Any phase",
-          "text": "WHEN: Any phase, when a TYRANIDS unit from your army is destroyed, before the last model in it is removed from play.\nTARGET: One Harvester unit from your army that is within 6\" of that destroyed unit.\nEFFECT: Regenerate one friendly TYRANIDS unit within 6\" of your HARVESTER unit (See Feed the Swarm)."
-        },
-        {
           "id": "000008413006",
           "name": "SECURE BIOMASS",
           "cp": 1,
@@ -407,6 +398,15 @@
           "turn": "Either player’s turn",
           "phase": "Fight phase",
           "text": "WHEN: Fight phase.\nTARGET: One TYRANIDS unit from your army that has not been selected to fight this phase.\nEFFECT: Until the end of the phase, melee weapons equipped by models in your unit have the [LETHAL HITS] ability. If your unit is a Harvester unit, each time a model in that unit makes a melee attack, a successful unmodified Hit roll of 5+ scores a Critical Hit as well."
+        },
+        {
+          "id": "000008413003",
+          "name": "RECLAIM BIOMASS",
+          "cp": 1,
+          "type": "Assimilation Swarm – Strategic Ploy Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Any phase",
+          "text": "WHEN: Any phase, when a TYRANIDS unit from your army is destroyed, before the last model in it is removed from play.\nTARGET: One Harvester unit from your army that is within 6\" of that destroyed unit.\nEFFECT: Regenerate one friendly TYRANIDS unit within 6\" of your HARVESTER unit (See Feed the Swarm)."
         }
       ]
     },
@@ -480,15 +480,6 @@
           "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One Vanguard Invader unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, your unit can only be selected as the target of a ranged attack if the attacking model is within 18\" or, if your unit has the Lone Operative ability, if the attacking model is within 6\". Your opponent can select new targets for the attacking unit’s attacks."
         },
         {
-          "id": "000008418007",
-          "name": "INVISIBLE HUNTER",
-          "cp": 1,
-          "type": "Vanguard Onslaught – Strategic Ploy Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Fight phase",
-          "text": "WHEN: End of your opponent’s Fight phase.\nTARGET: Up to two Vanguard Invader units from your army, or one Tyranids Infantry unit from your army.\nEFFECT: Remove the targeted units from the battlefield and place them into Strategic Reserves.\nRESTRICTIONS: The targeted units must be more than 3\" away from all enemy units."
-        },
-        {
           "id": "000008418004",
           "name": "SEEDED BROODS",
           "cp": 1,
@@ -505,6 +496,15 @@
           "turn": "Opponent’s turn",
           "phase": "Movement phase",
           "text": "WHEN: Your opponent’s Movement phase, just after an enemy unit ends a Normal, Advance or Fall Back move.\nTARGET: Up to two Vanguard Invader units from your army that are within 8\" of that enemy unit, or one other Tyranids Infantry unit from your army that is within 8\" of that enemy unit.\nEFFECT: Those selected units can each make a Normal move of up to 6\".\nRESTRICTIONS: You cannot target units that are within Engagement Range of one or more enemy units."
+        },
+        {
+          "id": "000008418007",
+          "name": "INVISIBLE HUNTER",
+          "cp": 1,
+          "type": "Vanguard Onslaught – Strategic Ploy Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Fight phase",
+          "text": "WHEN: End of your opponent’s Fight phase.\nTARGET: Up to two Vanguard Invader units from your army, or one Tyranids Infantry unit from your army.\nEFFECT: Remove the targeted units from the battlefield and place them into Strategic Reserves.\nRESTRICTIONS: The targeted units must be more than 3\" away from all enemy units."
         }
       ]
     },
@@ -578,6 +578,15 @@
           "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Synapse unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1."
         },
         {
+          "id": "000008556002",
+          "name": "THE SMOTHERING SHADOW",
+          "cp": 1,
+          "type": "Synaptic Nexus – Strategic Ploy Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Any phase",
+          "text": "WHEN: Any phase, just after an enemy unit fails a Battle-shock test.\nTARGET: One Synapse unit from your army within 12\" of that enemy unit.\nEFFECT: Roll six D6: for each 3+, that enemy unit suffers 1 mortal wound."
+        },
+        {
           "id": "000008556006",
           "name": "IMPERATIVE DOMINANCE",
           "cp": 1,
@@ -594,15 +603,6 @@
           "turn": "Your turn",
           "phase": "Movement phase",
           "text": "WHEN: Your Movement phase.\nTARGET: One TYRANIDS unit from your army that is within Synapse Range of your army and made a Fall Back move this phase.\nEFFECT: Your unit is eligible to shoot and declare a charge this turn."
-        },
-        {
-          "id": "000008556002",
-          "name": "THE SMOTHERING SHADOW",
-          "cp": 1,
-          "type": "Synaptic Nexus – Strategic Ploy Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Any phase",
-          "text": "WHEN: Any phase, just after an enemy unit fails a Battle-shock test.\nTARGET: One Synapse unit from your army within 12\" of that enemy unit.\nEFFECT: Roll six D6: for each 3+, that enemy unit suffers 1 mortal wound."
         }
       ]
     },
@@ -635,15 +635,6 @@
       ],
       "stratagems": [
         {
-          "id": "000009738004",
-          "name": "PARASITIC PAYLOAD",
-          "cp": 1,
-          "type": "Warrior Bioform Onslaught Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase, when a friendly TYRANID WARRIORS unit is selected to shoot.\nTARGET: That TYRANID WARRIORS unit.\nEFFECT: Your unit’s ranged attacks have [IGNORE COVER]."
-        },
-        {
           "id": "000009738003",
           "name": "SYNAPTIC MICRONODES",
           "cp": 1,
@@ -651,6 +642,15 @@
           "turn": "Your turn",
           "phase": "Movement phase",
           "text": "WHEN: End of your Movement phase.\nTARGET: One friendly TYRANID WARRIORS unit.\nEFFECT: Select one objective your unit is controlling. That objective is secured."
+        },
+        {
+          "id": "000009738004",
+          "name": "PARASITIC PAYLOAD",
+          "cp": 1,
+          "type": "Warrior Bioform Onslaught Stratagem",
+          "turn": "Your turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase, when a friendly TYRANID WARRIORS unit is selected to shoot.\nTARGET: That TYRANID WARRIORS unit.\nEFFECT: Your unit’s ranged attacks have [IGNORE COVER]."
         },
         {
           "id": "000009738002",
@@ -667,7 +667,7 @@
       "id": "000001057",
       "name": "Subterranean Assault",
       "dp": 3,
-      "forceDisposition": "Reconnaissance, Disruption",
+      "forceDisposition": "Disruption, Reconnaissance",
       "rules": [
         {
           "name": "Surprise Assault",
@@ -715,13 +715,13 @@
           "text": "WHEN: End of your opponent’s Fight phase.\nTARGET: One Tyranids unit or up to two Burrower units from your army that are not within Engagement Range of one or more enemy units.\nEFFECT: Remove your unit from the battlefield and place it into Strategic Reserves."
         },
         {
-          "id": "000010148004",
-          "name": "ENFILADING EMERGENCE",
+          "id": "000010148006",
+          "name": "SWARMING ASSAULT",
           "cp": 1,
           "type": "Subterranean Assault – Strategic Ploy Stratagem",
           "turn": "Your turn",
-          "phase": "Movement phase",
-          "text": "WHEN: End of your Movement phase.\nTARGET: One Tyranids unit from your army that was set up as Reinforcements this turn.\nEFFECT: Until the end of your next Fight phase, weapons equipped by models in your unit have the [SUSTAINED HITS 1] and [IGNORES COVER] abilities."
+          "phase": "Charge phase",
+          "text": "WHEN: Your Charge phase.\nTARGET: One Tyranids Monster unit from your army that was set up as Reinforcements this turn.\nEFFECT: Until the end of the phase, friendly Tyranids units within 6\" of your unit can re-roll Charge rolls."
         },
         {
           "id": "000010148005",
@@ -733,13 +733,13 @@
           "text": "WHEN: End of your Movement phase.\nTARGET: One Tyranids unit from your army that is wholly within 9\" of one or more of your Tunnel Markers and not within Engagement Range of one or more enemy units.\nEFFECT: Remove your unit from the battlefield and set it up again, wholly within 9\" of another Tunnel Marker you placed, and more than 6\" horizontally away from all enemy units."
         },
         {
-          "id": "000010148006",
-          "name": "SWARMING ASSAULT",
+          "id": "000010148004",
+          "name": "ENFILADING EMERGENCE",
           "cp": 1,
           "type": "Subterranean Assault – Strategic Ploy Stratagem",
           "turn": "Your turn",
-          "phase": "Charge phase",
-          "text": "WHEN: Your Charge phase.\nTARGET: One Tyranids Monster unit from your army that was set up as Reinforcements this turn.\nEFFECT: Until the end of the phase, friendly Tyranids units within 6\" of your unit can re-roll Charge rolls."
+          "phase": "Movement phase",
+          "text": "WHEN: End of your Movement phase.\nTARGET: One Tyranids unit from your army that was set up as Reinforcements this turn.\nEFFECT: Until the end of your next Fight phase, weapons equipped by models in your unit have the [SUSTAINED HITS 1] and [IGNORES COVER] abilities."
         },
         {
           "id": "000010148002",
@@ -847,6 +847,15 @@
       ],
       "stratagems": [
         {
+          "id": "000010941003",
+          "name": "LESSER PREY",
+          "cp": 1,
+          "type": "Talons of the Norn Queen Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Fight phase",
+          "text": "WHEN: Fight phase, when a friendly NORN ASSIMILATOR/NORN EMISSARY unit is selected to fight.\nTARGET: That NORN ASSIMILATOR/NORN EMISSARY unit.\nEFFECT: Your unit’s melee attacks have +2 S."
+        },
+        {
           "id": "000010941004",
           "name": "TANGLESTRIKE ROUNDS",
           "cp": 1,
@@ -863,15 +872,6 @@
           "turn": "Either player’s turn",
           "phase": "Any phase",
           "text": "WHEN: Any phase, when a friendly NORN ASSIMILATOR unit suffers a mortal wound.\nTARGET: That NORN ASSIMILATOR unit.\nEFFECT: Your unit has Feel No Pain 4+ against mortal wounds."
-        },
-        {
-          "id": "000010941003",
-          "name": "LESSER PREY",
-          "cp": 1,
-          "type": "Talons of the Norn Queen Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Fight phase",
-          "text": "WHEN: Fight phase, when a friendly NORN ASSIMILATOR/NORN EMISSARY unit is selected to fight.\nTARGET: That NORN ASSIMILATOR/NORN EMISSARY unit.\nEFFECT: Your unit’s melee attacks have +2 S."
         }
       ]
     }
@@ -1057,19 +1057,19 @@
           "text": "If your Army Faction is TYRANIDS, while a TYRANIDS unit from your army is within 6\" of one or more friendly Synapse models, that TYRANIDS unit is said to be within Synapse Range of that model and of your army. While a TYRANIDS unit from your army is within Synapse Range of your army: \n• Each time that unit takes a Battle-shock test, take that test on 3D6 instead of 2D6. \n• Each time a model in that unit makes a melee attack, add 1 to the Strength characteristic of that attack."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
+          "name": "Tactical Leader (Once per battle round, per army)",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
+        },
+        {
           "name": "Onslaught (Aura, Psychic)",
           "type": "Datasheet",
           "text": "While a friendly TYRANIDS unit is within 6\" of this model, ranged weapons equipped by models in that unit have the [ASSAULT] and [LETHAL HITS] abilities."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-        },
-        {
-          "name": "Tactical Leader",
-          "type": "Datasheet",
-          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
@@ -1089,7 +1089,7 @@
       ],
       "wargearCosts": [
         {
-          "name": "Heavy Venom Cannon",
+          "name": "Heavy venom cannon",
           "pts": 10
         }
       ],
@@ -1100,14 +1100,14 @@
       "name": "The Swarmlord",
       "role": "Monster Epic Hero",
       "keywords": [
-        "PSYKER",
-        "MONSTER",
-        "CHARACTER",
+        "SYNAPSE",
         "THE SWARMLORD",
         "HIVE TYRANT",
-        "SYNAPSE",
         "GREAT DEVOURER",
-        "EPIC HERO"
+        "PSYKER",
+        "EPIC HERO",
+        "MONSTER",
+        "CHARACTER"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -1206,6 +1206,16 @@
           "text": "If your Army Faction is TYRANIDS, while a TYRANIDS unit from your army is within 6\" of one or more friendly Synapse models, that TYRANIDS unit is said to be within Synapse Range of that model and of your army. While a TYRANIDS unit from your army is within Synapse Range of your army: \n• Each time that unit takes a Battle-shock test, take that test on 3D6 instead of 2D6. \n• Each time a model in that unit makes a melee attack, add 1 to the Strength characteristic of that attack."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
+          "name": "Tactical Leader (Once per battle round, per army)",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
+        },
+        {
           "name": "Malign Presence (Aura)",
           "type": "Datasheet",
           "text": "If this model is your WARLORD, each time your opponent targets a unit from their army with a Stratagem, if that unit is within 12\" of this model, increase the cost of that use of that Stratagem by 1CP.\nDesigner’s Note: This ability takes precedence over the Lord of Deceit ability presented in the Balance Dataslate June 2024."
@@ -1214,16 +1224,6 @@
           "name": "Domination of the Hive Mind (Aura)",
           "type": "Datasheet",
           "text": "While a friendly TYRANIDS unit is within 9\" of this model, that unit is within your army’s Synapse Range."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-        },
-        {
-          "name": "Tactical Leader",
-          "type": "Datasheet",
-          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
@@ -1251,9 +1251,9 @@
       "keywords": [
         "MONSTER",
         "CHARACTER",
+        "EPIC HERO",
         "GREAT DEVOURER",
-        "OLD ONE EYE",
-        "EPIC HERO"
+        "OLD ONE EYE"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -1369,13 +1369,13 @@
       "name": "Broodlord",
       "role": "Infantry Character",
       "keywords": [
-        "SYNAPSE",
         "GREAT DEVOURER",
+        "CHARACTER",
+        "SYNAPSE",
         "PSYKER",
         "BROODLORD",
-        "INFANTRY",
-        "CHARACTER",
-        "VANGUARD INVADER"
+        "VANGUARD INVADER",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -1489,12 +1489,12 @@
       "name": "Tervigon",
       "role": "Monster Character",
       "keywords": [
-        "MONSTER",
-        "CHARACTER",
-        "PSYKER",
-        "GREAT DEVOURER",
+        "TERVIGON",
         "SYNAPSE",
-        "TERVIGON"
+        "GREAT DEVOURER",
+        "PSYKER",
+        "CHARACTER",
+        "MONSTER"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -1624,6 +1624,11 @@
           "text": "If your Army Faction is TYRANIDS, while a TYRANIDS unit from your army is within 6\" of one or more friendly Synapse models, that TYRANIDS unit is said to be within Synapse Range of that model and of your army. While a TYRANIDS unit from your army is within Synapse Range of your army: \n• Each time that unit takes a Battle-shock test, take that test on 3D6 instead of 2D6. \n• Each time a model in that unit makes a melee attack, add 1 to the Strength characteristic of that attack."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "Spawn Termagants",
           "type": "Datasheet",
           "text": "In your Command phase, you can select one friendly Termagants unit within 6\" of this model and return up to D3+3 destroyed models to that unit. A TERMAGANTS unit cannot be selected for this ability more than once per phase."
@@ -1632,11 +1637,6 @@
           "name": "Brood Progenitor (Aura, Psychic)",
           "type": "Datasheet",
           "text": "While a friendly Termagants unit is within 6\" of this model, ranged weapons equipped by models in that unit have the [LETHAL HITS] ability."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -1664,10 +1664,10 @@
       "name": "Genestealers",
       "role": "Infantry",
       "keywords": [
-        "INFANTRY",
-        "GREAT DEVOURER",
+        "GENESTEALERS",
         "VANGUARD INVADER",
-        "GENESTEALERS"
+        "GREAT DEVOURER",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -1778,11 +1778,11 @@
       "name": "Termagants",
       "role": "Battleline",
       "keywords": [
-        "INFANTRY",
         "BATTLELINE",
         "GREAT DEVOURER",
-        "ENDLESS MULTITUDE",
-        "TERMAGANTS"
+        "INFANTRY",
+        "TERMAGANTS",
+        "ENDLESS MULTITUDE"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -2058,11 +2058,11 @@
       "name": "Hormagaunts",
       "role": "Battleline",
       "keywords": [
-        "BATTLELINE",
-        "GREAT DEVOURER",
-        "HORMAGAUNTS",
         "ENDLESS MULTITUDE",
-        "INFANTRY"
+        "INFANTRY",
+        "HORMAGAUNTS",
+        "GREAT DEVOURER",
+        "BATTLELINE"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -2154,10 +2154,10 @@
       "name": "Ripper Swarms",
       "role": "Swarm",
       "keywords": [
-        "SWARM",
-        "GREAT DEVOURER",
+        "RIPPER SWARMS",
         "HARVESTER",
-        "RIPPER SWARMS"
+        "GREAT DEVOURER",
+        "SWARM"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -2291,9 +2291,9 @@
       "name": "Tyrant Guard",
       "role": "Infantry",
       "keywords": [
+        "INFANTRY",
         "TYRANT GUARD",
-        "GREAT DEVOURER",
-        "INFANTRY"
+        "GREAT DEVOURER"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -2595,10 +2595,10 @@
       "name": "Lictor",
       "role": "Infantry",
       "keywords": [
-        "LICTOR",
-        "VANGUARD INVADER",
         "GREAT DEVOURER",
-        "INFANTRY"
+        "INFANTRY",
+        "VANGUARD INVADER",
+        "LICTOR"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -2713,11 +2713,11 @@
       "name": "Maleceptor",
       "role": "Monster",
       "keywords": [
-        "SYNAPSE",
-        "GREAT DEVOURER",
         "PSYKER",
-        "MONSTER",
-        "MALECEPTOR"
+        "GREAT DEVOURER",
+        "MALECEPTOR",
+        "SYNAPSE",
+        "MONSTER"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -2858,10 +2858,10 @@
       "name": "Zoanthropes",
       "role": "Infantry",
       "keywords": [
+        "INFANTRY",
         "ZOANTHROPES",
         "SYNAPSE",
         "GREAT DEVOURER",
-        "INFANTRY",
         "PSYKER",
         "FLY"
       ],
@@ -3003,9 +3003,9 @@
       "name": "Venomthropes",
       "role": "Infantry",
       "keywords": [
-        "FLY",
         "INFANTRY",
         "GREAT DEVOURER",
+        "FLY",
         "VENOMTHROPES"
       ],
       "factionKeywords": [
@@ -3105,10 +3105,10 @@
       "name": "Pyrovores",
       "role": "Infantry",
       "keywords": [
-        "INFANTRY",
         "GREAT DEVOURER",
-        "HARVESTER",
-        "PYROVORES"
+        "INFANTRY",
+        "PYROVORES",
+        "HARVESTER"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -3248,9 +3248,9 @@
       "role": "Monster",
       "keywords": [
         "GREAT DEVOURER",
-        "HARVESTER",
         "MONSTER",
-        "HARUSPEX"
+        "HARUSPEX",
+        "HARVESTER"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -3393,12 +3393,12 @@
       "name": "Deathleaper",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "EPIC HERO",
-        "INFANTRY",
+        "DEATHLEAPER",
         "CHARACTER",
-        "GREAT DEVOURER",
         "VANGUARD INVADER",
-        "DEATHLEAPER"
+        "GREAT DEVOURER",
+        "EPIC HERO",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -3518,11 +3518,11 @@
       "name": "Raveners",
       "role": "Infantry",
       "keywords": [
+        "RAVENERS",
+        "BURROWERS",
         "VANGUARD INVADER",
         "GREAT DEVOURER",
-        "INFANTRY",
-        "RAVENERS",
-        "BURROWERS"
+        "INFANTRY"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -3628,13 +3628,13 @@
       "name": "Gargoyles",
       "role": "Battleline",
       "keywords": [
-        "INFANTRY",
-        "ENDLESS MULTITUDE",
-        "VANGUARD INVADER",
         "GARGOYLES",
-        "BATTLELINE",
+        "VANGUARD INVADER",
+        "ENDLESS MULTITUDE",
         "GREAT DEVOURER",
-        "FLY"
+        "FLY",
+        "BATTLELINE",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -3750,11 +3750,11 @@
       "role": "Monster",
       "keywords": [
         "MONSTER",
-        "FLY",
-        "AIRCRAFT",
+        "GREAT DEVOURER",
         "VANGUARD INVADER",
         "HARPY",
-        "GREAT DEVOURER"
+        "FLY",
+        "AIRCRAFT"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -3920,12 +3920,12 @@
       "name": "Hive Crone",
       "role": "Monster",
       "keywords": [
-        "MONSTER",
         "FLY",
-        "AIRCRAFT",
-        "HIVE CRONE",
+        "MONSTER",
+        "GREAT DEVOURER",
         "VANGUARD INVADER",
-        "GREAT DEVOURER"
+        "AIRCRAFT",
+        "HIVE CRONE"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -4095,10 +4095,10 @@
       "name": "Mucolid Spores",
       "role": "Beast",
       "keywords": [
-        "GREAT DEVOURER",
-        "FLY",
+        "MUCOLID SPORES",
         "BEAST",
-        "MUCOLID SPORES"
+        "FLY",
+        "GREAT DEVOURER"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -4136,23 +4136,7 @@
       "loadoutText": "Every model is equipped with: nothing.",
       "options": [],
       "wargearOptions": [],
-      "weapons": [
-        {
-          "name": "",
-          "profiles": [
-            {
-              "name": "",
-              "range": null,
-              "A": "0",
-              "skill": null,
-              "S": null,
-              "AP": 0,
-              "D": "-",
-              "abilities": []
-            }
-          ]
-        }
-      ],
+      "weapons": [],
       "abilities": [
         {
           "name": "Deep Strike",
@@ -4200,10 +4184,10 @@
       "name": "Spore Mines",
       "role": "Beast",
       "keywords": [
-        "SPORE MINES",
-        "GREAT DEVOURER",
+        "BEAST",
         "FLY",
-        "BEAST"
+        "GREAT DEVOURER",
+        "SPORE MINES"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -4241,23 +4225,7 @@
       "loadoutText": "Every model is equipped with: nothing.",
       "options": [],
       "wargearOptions": [],
-      "weapons": [
-        {
-          "name": "",
-          "profiles": [
-            {
-              "name": "",
-              "range": null,
-              "A": "0",
-              "skill": null,
-              "S": null,
-              "AP": 0,
-              "D": "-",
-              "abilities": []
-            }
-          ]
-        }
-      ],
+      "weapons": [],
       "abilities": [
         {
           "name": "Deep Strike",
@@ -4305,13 +4273,13 @@
       "name": "Tyrannocyte",
       "role": "Dedicated Transports",
       "keywords": [
-        "FRAME",
-        "TRANSPORT",
-        "DEDICATED TRANSPORT",
-        "GREAT DEVOURER",
         "VANGUARD INVADER",
-        "TYRANNOCYTE",
         "MONSTER",
+        "TYRANNOCYTE",
+        "GREAT DEVOURER",
+        "DEDICATED TRANSPORT",
+        "TRANSPORT",
+        "FRAME",
         "FLY"
       ],
       "factionKeywords": [
@@ -4749,7 +4717,7 @@
       ],
       "wargearCosts": [
         {
-          "name": "Heavy Venom Cannon",
+          "name": "Heavy venom cannon",
           "pts": 5
         }
       ],
@@ -4885,9 +4853,9 @@
       "name": "Trygon",
       "role": "Monster",
       "keywords": [
-        "MONSTER",
-        "GREAT DEVOURER",
         "TRYGON",
+        "GREAT DEVOURER",
+        "MONSTER",
         "VANGUARD INVADER",
         "BURROWER"
       ],
@@ -5004,8 +4972,8 @@
       "name": "Mawloc",
       "role": "Monster",
       "keywords": [
-        "MONSTER",
         "GREAT DEVOURER",
+        "MONSTER",
         "VANGUARD INVADER",
         "MAWLOC",
         "BURROWER"
@@ -5125,9 +5093,9 @@
       "name": "Exocrine",
       "role": "Monster",
       "keywords": [
-        "EXOCRINE",
+        "MONSTER",
         "GREAT DEVOURER",
-        "MONSTER"
+        "EXOCRINE"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -5253,9 +5221,9 @@
       "name": "Tyrannofex",
       "role": "Monster",
       "keywords": [
-        "TYRANNOFEX",
-        "FRAME",
         "GREAT DEVOURER",
+        "FRAME",
+        "TYRANNOFEX",
         "MONSTER"
       ],
       "factionKeywords": [
@@ -5461,10 +5429,10 @@
       "name": "Toxicrene",
       "role": "Monster",
       "keywords": [
+        "TOXICRENE",
         "FRAME",
-        "MONSTER",
         "GREAT DEVOURER",
-        "TOXICRENE"
+        "MONSTER"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -5578,8 +5546,8 @@
       "role": "Monster",
       "keywords": [
         "SPOROCYST",
-        "MONSTER",
-        "GREAT DEVOURER"
+        "GREAT DEVOURER",
+        "MONSTER"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -5694,12 +5662,12 @@
       "name": "Harridan",
       "role": "Monster",
       "keywords": [
-        "TRANSPORT",
-        "MONSTER",
+        "TITANIC",
+        "FLY",
         "GREAT DEVOURER",
         "HARRIDAN",
-        "FLY",
-        "TITANIC"
+        "TRANSPORT",
+        "MONSTER"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -5833,13 +5801,13 @@
       "name": "Hierophant",
       "role": "Monster",
       "keywords": [
+        "FRAME",
+        "TITANIC",
+        "MONSTER",
+        "TOWERING",
         "HIEROPHANT",
         "GREAT DEVOURER",
-        "TRANSPORT",
-        "MONSTER",
-        "TITANIC",
-        "TOWERING",
-        "FRAME"
+        "TRANSPORT"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -6010,15 +5978,15 @@
       "name": "Winged Hive Tyrant",
       "role": "Monster Character",
       "keywords": [
-        "GREAT DEVOURER",
-        "WINGED HIVE TYRANT",
         "MONSTER",
+        "FLY",
         "CHARACTER",
         "PSYKER",
-        "FLY",
+        "GREAT DEVOURER",
         "SYNAPSE",
         "VANGUARD INVADER",
-        "HIVE TYRANT"
+        "HIVE TYRANT",
+        "WINGED HIVE TYRANT"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -6185,19 +6153,19 @@
           "text": "If your Army Faction is TYRANIDS, while a TYRANIDS unit from your army is within 6\" of one or more friendly Synapse models, that TYRANIDS unit is said to be within Synapse Range of that model and of your army. While a TYRANIDS unit from your army is within Synapse Range of your army: \n• Each time that unit takes a Battle-shock test, take that test on 3D6 instead of 2D6. \n• Each time a model in that unit makes a melee attack, add 1 to the Strength characteristic of that attack."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
+          "name": "Tactical Leader (Once per battle round, per army)",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
+        },
+        {
           "name": "Paroxysm (Psychic)",
           "type": "Datasheet",
           "text": "At the start of the Fight phase, you can select one enemy unit within 12\" of and visible to this model and roll one D6: on a 1, this PSYKER suffers D3 mortal wounds; on a 2+, until the end of the phase, subtract 1 from the Attacks characteristic of weapons equipped by models in that unit."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-        },
-        {
-          "name": "Tactical Leader",
-          "type": "Datasheet",
-          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [],
@@ -6221,13 +6189,13 @@
       "name": "Parasite Of Mortrex",
       "role": "Infantry Character",
       "keywords": [
-        "FLY",
-        "INFANTRY",
-        "CHARACTER",
-        "SYNAPSE",
-        "GREAT DEVOURER",
+        "PARASITE OF MORTREX",
         "VANGUARD INVADER",
-        "PARASITE OF MORTREX"
+        "GREAT DEVOURER",
+        "SYNAPSE",
+        "FLY",
+        "CHARACTER",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -6360,8 +6328,8 @@
       "role": "Infantry",
       "keywords": [
         "BARBGAUNTS",
-        "GREAT DEVOURER",
-        "INFANTRY"
+        "INFANTRY",
+        "GREAT DEVOURER"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -6472,10 +6440,10 @@
       "name": "Neurogaunts",
       "role": "Infantry",
       "keywords": [
-        "NEUROGAUNTS",
-        "GREAT DEVOURER",
         "INFANTRY",
-        "ENDLESS MULTITUDE"
+        "NEUROGAUNTS",
+        "ENDLESS MULTITUDE",
+        "GREAT DEVOURER"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -6513,7 +6481,7 @@
       ],
       "loadout": {
         "*": [
-          "chitinous claws and teeth."
+          "chitinous claws and teeth"
         ]
       },
       "loadoutText": "Every model is equipped with: chitinous claws and teeth. \n*This unit can only contain 2 Neurogaunt Nodebeasts if it contains 20 Neurogaunts.",
@@ -6577,13 +6545,13 @@
       "name": "Neurotyrant",
       "role": "Monster Character",
       "keywords": [
-        "MONSTER",
-        "SYNAPSE",
-        "NEUROTYRANT",
         "GREAT DEVOURER",
         "PSYKER",
         "FLY",
-        "CHARACTER"
+        "CHARACTER",
+        "NEUROTYRANT",
+        "MONSTER",
+        "SYNAPSE"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -6677,6 +6645,11 @@
           "text": "If your Army Faction is TYRANIDS, once per battle, in either player’s Command phase, if one or more units from your army with this ability are on the battlefield, you can unleash the Shadow in the Warp. When you do, each enemy unit on the battlefield must take a Battle-shock test. Each time an enemy unit takes such a Battle-shock test, if it is within 6\" of one or more Synapse units from your army, subtract 1 from that test."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "Node Lash (Psychic)",
           "type": "Datasheet",
           "text": "While this model is leading a unit, each time a model in that unit makes an attack, add 1 to the Hit roll. If the target is Battle-shocked, add 1 to the Wound roll as well."
@@ -6717,11 +6690,11 @@
       "name": "Psychophage",
       "role": "Monster",
       "keywords": [
-        "GREAT DEVOURER",
         "HARVESTER",
-        "PSYCHOPHAGE",
         "SMOKE",
-        "MONSTER"
+        "PSYCHOPHAGE",
+        "MONSTER",
+        "GREAT DEVOURER"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -6848,9 +6821,9 @@
       "name": "Screamer-killer",
       "role": "Monster",
       "keywords": [
+        "MONSTER",
         "SCREAMER-KILLER",
-        "GREAT DEVOURER",
-        "MONSTER"
+        "GREAT DEVOURER"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -6972,10 +6945,10 @@
       "name": "Tyranid Warriors With Melee Bio-weapons",
       "role": "Infantry",
       "keywords": [
-        "TYRANID WARRIORS WITH MELEE BIO-WEAPONS",
-        "SYNAPSE",
+        "INFANTRY",
         "GREAT DEVOURER",
-        "INFANTRY"
+        "SYNAPSE",
+        "TYRANID WARRIORS WITH MELEE BIO-WEAPONS"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -7080,10 +7053,10 @@
       "name": "Tyranid Warriors With Ranged Bio-weapons",
       "role": "Infantry",
       "keywords": [
-        "TYRANID WARRIORS WITH RANGED BIO-WEAPONS",
-        "SYNAPSE",
+        "INFANTRY",
         "GREAT DEVOURER",
-        "INFANTRY"
+        "SYNAPSE",
+        "TYRANID WARRIORS WITH RANGED BIO-WEAPONS"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -7322,8 +7295,8 @@
       "role": "Infantry",
       "keywords": [
         "VANGUARD INVADER",
-        "VON RYAN’S LEAPERS",
         "INFANTRY",
+        "VON RYAN’S LEAPERS",
         "GREAT DEVOURER"
       ],
       "factionKeywords": [
@@ -7431,13 +7404,13 @@
       "name": "Winged Tyranid Prime",
       "role": "Infantry Character",
       "keywords": [
-        "GREAT DEVOURER",
-        "FLY",
-        "INFANTRY",
-        "CHARACTER",
-        "WINGED TYRANID PRIME",
         "VANGUARD INVADER",
-        "SYNAPSE"
+        "SYNAPSE",
+        "CHARACTER",
+        "GREAT DEVOURER",
+        "INFANTRY",
+        "FLY",
+        "WINGED TYRANID PRIME"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -7527,8 +7500,8 @@
         }
       ],
       "leads": [
-        "Tyranid Warriors With Ranged Bio-weapons",
         "Gargoyles",
+        "Tyranid Warriors With Ranged Bio-weapons",
         "Tyranid Warriors With Melee Bio-weapons"
       ],
       "isSupport": false,
@@ -7551,10 +7524,10 @@
       "name": "Norn Emissary",
       "role": "Monster",
       "keywords": [
-        "GREAT DEVOURER",
-        "MONSTER",
-        "PSYKER",
         "SYNAPSE",
+        "GREAT DEVOURER",
+        "PSYKER",
+        "MONSTER",
         "NORN EMISSARY"
       ],
       "factionKeywords": [
@@ -7735,11 +7708,11 @@
       "name": "Norn Assimilator",
       "role": "Monster",
       "keywords": [
-        "HARVESTER",
         "NORN ASSIMILATOR",
+        "HARVESTER",
         "SYNAPSE",
-        "MONSTER",
-        "GREAT DEVOURER"
+        "GREAT DEVOURER",
+        "MONSTER"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -7892,10 +7865,10 @@
       "role": "Infantry",
       "keywords": [
         "VANGUARD INVADER",
-        "SYNAPSE",
         "GREAT DEVOURER",
-        "NEUROLICTOR",
-        "INFANTRY"
+        "INFANTRY",
+        "SYNAPSE",
+        "NEUROLICTOR"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -8024,12 +7997,12 @@
       "name": "Hyperadapted Raveners",
       "role": "Infantry Character",
       "keywords": [
-        "CHARACTER",
-        "INFANTRY",
         "GREAT DEVOURER",
+        "INFANTRY",
         "VANGUARD INVADER",
-        "BURROWERS",
         "HYPERADAPTED RAVENERS",
+        "CHARACTER",
+        "BURROWERS",
         "SYNAPSE"
       ],
       "factionKeywords": [
@@ -8219,11 +8192,11 @@
       "name": "Tyranid Prime with Lash Whip",
       "role": "Infantry Character",
       "keywords": [
+        "INFANTRY",
         "TYRANID PRIME WITH LASH WHIP",
-        "CHARACTER",
-        "SYNAPSE",
         "GREAT DEVOURER",
-        "INFANTRY"
+        "SYNAPSE",
+        "CHARACTER"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -8342,10 +8315,10 @@
         }
       ],
       "leads": [
-        "Hormagaunts",
-        "Termagants",
+        "Tyranid Warriors With Melee Bio-weapons",
         "Tyranid Warriors With Ranged Bio-weapons",
-        "Tyranid Warriors With Melee Bio-weapons"
+        "Hormagaunts",
+        "Termagants"
       ],
       "isSupport": false,
       "points": [
@@ -8367,14 +8340,14 @@
       "name": "The Red Terror",
       "role": "Monster Epic Hero",
       "keywords": [
-        "THE RED TERROR",
         "CHARACTER",
         "EPIC HERO",
         "GREAT DEVOURER",
         "MONSTER",
         "MOBILE",
         "BURROWER",
-        "VANGUARD INVADER"
+        "VANGUARD INVADER",
+        "THE RED TERROR"
       ],
       "factionKeywords": [
         "TYRANIDS"
@@ -8406,7 +8379,8 @@
       ],
       "loadout": {
         "*": [
-          "scything talons, gaping maw"
+          "scything talons",
+          "gaping maw"
         ]
       },
       "loadoutText": "This model is equipped with: scything talons, gaping maw.",

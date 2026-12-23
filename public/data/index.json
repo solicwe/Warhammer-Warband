@@ -1,7 +1,7 @@
 {
  "source": "Wahapedia 40k 11th edition data export",
  "sourceUrl": "https://wahapedia.ru/wh40k11ed/",
- "lastUpdate": "2026-12-04 20:51:58",
+ "lastUpdate": "2026-12-19 23:15:11",
  "factions": [
   {
    "id": "AS",
@@ -133,14 +133,14 @@
    "id": "ORK",
    "name": "Orks",
    "group": "Xenos",
-   "datasheets": 55,
+   "datasheets": 56,
    "detachments": 15
   },
   {
    "id": "SM",
    "name": "Space Marines",
    "group": "Imperium",
-   "datasheets": 164,
+   "datasheets": 165,
    "detachments": 35,
    "subfactions": [
     "Ultramarines",

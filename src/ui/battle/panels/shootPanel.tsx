@@ -1,23 +1,24 @@
 import { autoShoot } from '../../../ai/autoPlay';
 import { autoActions } from '../../../ai/bot';
-import { applyMortalWounds, buildShootPools, effectiveInSv, endUnitShooting, expectedDamage, shootingModes, startAttack, unfiredWeaponNames } from '../../../engine/attack';
+import { applyMortalWounds, buildShootPools, closeQuarters, endUnitShooting, expectedDamage, shootingModes, startAttack, unfiredWeaponNames } from '../../../engine/attack';
 import { MISSIONS } from '../../../engine/config';
 import { rollN } from '../../../engine/dice';
 import { baseDist } from '../../../engine/geometry';
 import { actionOptions, startAction } from '../../../engine/missions';
+import { isMV } from '../../../engine/pathing';
 import { alive, boardUnits, canUseStratagem, hasKw, isEngaged, onBoard, spendStratagem, stratCost, unitById, unitDistance } from '../../../engine/state';
-import type { UnitState, WeaponData } from '../../../engine/types';
-import { isMelee, hasAbility } from '../../../engine/weapons';
+import type { UnitState } from '../../../engine/types';
+import { isMelee } from '../../../engine/weapons';
 import { canDesignateDeathstrike, canFireDeathstrike, fireDeathstrikeWarhead, hasDeathstrikeMissile } from '../../../factions/deathstrike';
 import { reopenRituals, ritualsReopenable } from '../../../factions/rituals';
 import { loneOperativeNow, unitFlags } from '../../../rules-engine/effects';
 import { play } from '../../sfx';
-import { WeaponChips } from '../../WeaponChips';
+import { WeaponChips, WeaponProfiles } from '../../WeaponChips';
 import type { Dock } from '../dock';
 import { explosiveModels, PRESSED } from '../shared';
 import type { Battle } from '../useBattle';
 import { armyAbilities, pactRow, readyActs, unitAbilities } from './abilities';
-import { outcome, slainText, targetStrip } from './attack';
+import { outcome, saveAgainst, slainText, targetLine, targetStrip } from './attack';
 import { Ask, head } from './parts';
 import { ritualPanel } from './ritualPanel';
 
@@ -98,15 +99,14 @@ function otherWays(g: Battle, u: UnitState, fired: boolean) {
 function weaponDetails(g: Battle, u: UnitState, T: UnitState, res: ReturnType<typeof buildShootPools>, profile: Record<string, number>) {
   const { s, mode, setModeRaw, attacksText } = g;
   if (mode?.k !== 'shoot') return null;
-  const dm = alive(T)[0];
-  const inv = dm ? effectiveInSv(s, T, dm, true, false, u) : null;
   const guns = alive(u).map((m) => ({ m, ws: (m.weapons ?? []).filter((w) => w.profiles?.length && !isMelee(w.profiles[0])) }));
-  const isCq = (w: WeaponData) => hasAbility(w.profiles[0], 'close-quarters');
+  const cq = closeQuarters(s, u), pistols = mode.useCQ || mode.smode === 'closeQuarters';
   const byName = new Map(guns.flatMap(({ ws }) => ws).map((w) => [w.name, w]));
-  const remaining = unfiredWeaponNames(u);
-  // pistols or the other guns, never both; a model whose only gun is a pistol fires it with the rest
-  const fires = (n: string) => mode.overwatch || !byName.has(n) || (isCq(byName.get(n)!) ? mode.useCQ || guns.some(({ ws }) => ws.some((w) => w.name === n) && ws.every(isCq)) : !mode.useCQ);
-  const names = mode.overwatch ? [...new Set(res.pools.map((p) => p.weapon))] : remaining;
+  const remaining = unfiredWeaponNames(s, u);
+  // pistols or the other guns, never both (a MONSTER / VEHICLE fires all); a model whose only gun is a pistol fires it with the rest
+  const fires = (n: string) => mode.overwatch || !byName.has(n) || guns.some(({ m, ws }) => ws.some((w) => w.name === n && (isMV(m) || cq(m, w) === pistols || ws.every((x) => cq(m, x)))));
+  const waits = mode.smode === 'closeQuarters' ? 'Engaged: only its pistols fire' : pistols ? 'Not with the pistols' : 'A pistol: not with the other guns';
+  const names = mode.overwatch ? [...new Set(res.pools.map((p) => p.weapon))] : [...new Set([...remaining, ...res.held!.keys()])];
   const sources = new Set(alive(u).map((x) => x.source));
   const owners = (n: string) => (sources.size < 2 ? '' : [...new Set(guns.filter(({ ws }) => ws.some((w) => w.name === n)).map(({ m }) => m.source))].join(' + '));
   const tFlags = unitFlags(s, T);
@@ -117,29 +117,25 @@ function weaponDetails(g: Battle, u: UnitState, T: UnitState, res: ReturnType<ty
   ])];
   return (
     <>
-      {dm && <div className="stat-line">T{dm.profile.T}, save {dm.profile.Sv}+{inv !== null ? `, invulnerable ${inv}+` : ''}, {dm.profile.W} {dm.profile.W === 1 ? 'wound' : 'wounds'} a model</div>}
+      {targetLine(g, u, T, true)}
       <div className="wpn-list">
         {names.map((n) => {
           const ps = res.pools.filter((p) => p.weapon === n), p = ps[0], w = byName.get(n);
-          const can = fires(n), off = (mode.skip ?? []).includes(n);
+          const why = res.held?.get(n) ?? (fires(n) ? '' : waits), can = !why, off = (mode.skip ?? []).includes(n);
           const models = ps.reduce((a, x) => a + x.models, 0);
           return (
             <div key={n} className={`wpn-row ${can && !off ? '' : 'off'}`}>
               <div className="wpn-line">
-                {!mode.overwatch && can && names.filter(fires).length > 1
+                {!mode.overwatch && can && names.filter((x) => fires(x) && !res.held?.has(x)).length > 1
                   ? <button type="button" className={`switch ${off ? '' : 'on'}`} role="switch" aria-checked={!off} aria-label={n} onClick={() => setModeRaw({ ...mode, skip: off ? (mode.skip ?? []).filter((x) => x !== n) : [...(mode.skip ?? []), n] })}><i /></button>
                   : <span className={`wpn-dot ${can && p ? 'on' : ''}`} aria-hidden="true" />}
                 <span className="grow wpn-name"><b>{n}{models ? <small> x{models}</small> : null}</b>
                   {owners(n) && <small className="wpn-own">{owners(n)}</small>}
-                  <span>{!can ? 'A pistol: not with the other guns' : off ? 'Not firing' : p ? attacksText(ps).replace(/^A (.*)$/, '$1 attacks') : 'Out of range or sight'}</span></span>
+                  <span>{why ? why : off ? 'Not firing' : p ? attacksText(ps).replace(/^A (.*)$/, '$1 attacks') : 'Out of range or sight'}</span></span>
               </div>
-              {w && w.profiles.length > 1 && can && !off && (
-                <div className="seg" role="group" aria-label={`${n} profile`}>
-                  {w.profiles.map((pr, i) => <button key={pr.name} type="button" className={(profile[n] ?? 0) === i ? 'on' : ''} onClick={() => setModeRaw({ ...mode, profile: { ...mode.profile, [n]: i } })}>{pr.name.replace(n, '').replace(/^\s*[-–]\s*/, '') || pr.name}</button>)}
-                </div>
-              )}
+              {w && can && !off && <WeaponProfiles w={w} T={T} picked={profile[n]} pick={(i) => setModeRaw({ ...mode, profile: { ...mode.profile, [n]: i } })} />}
               {p && !off && (
-                <WeaponChips p={p} save={dm ? Math.min(dm.profile.Sv - p.ap, inv ?? 7) : null}>
+                <WeaponChips p={p} save={saveAgainst(g, u, T, p, true)}>
                   <span className="wpn-exp"><b>{slainText(ps.reduce((a, x) => a + expectedDamage(s, x, T).models, 0))}</b> slain</span>
                 </WeaponChips>
               )}
@@ -158,8 +154,8 @@ function firePanel(g: Battle, u: UnitState): Dock {
   const opt = { mode: mode.smode, useCloseQuarters: mode.useCQ, profile: { ...best.profile, ...mode.profile }, skipWeapons: mode.skip };
   const T = mode.target && onBoard(U(mode.target)) ? U(mode.target) : null;
   const res = T ? buildShootPools(s, u.id, T.id, opt) : null;
-  const guns = alive(u).flatMap((m) => m.weapons ?? []).filter((w) => w.profiles?.length && !isMelee(w.profiles[0]));
-  const pistols = guns.some((w) => hasAbility(w.profiles[0], 'close-quarters')) && guns.some((w) => !hasAbility(w.profiles[0], 'close-quarters'));
+  const cq = closeQuarters(s, u), guns = alive(u).filter((m) => !isMV(m)).flatMap((m) => (m.weapons ?? []).filter((w) => w.profiles?.length && !isMelee(w.profiles[0])).map((w) => cq(m, w)));
+  const pistols = guns.includes(true) && guns.includes(false);
   const modes = mode.overwatch ? [] : shootingModes(s, u);
   // how it fires: at what it sees, over walls with its [INDIRECT FIRE] guns, or with its pistols
   const ways = [

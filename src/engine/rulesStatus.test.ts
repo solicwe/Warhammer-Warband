@@ -8,7 +8,7 @@ import { stratRule } from '../rules-engine/stratagems';
 import type { FactionData } from './types';
 
 const START = '<!-- status:start -->', END = '<!-- status:end -->';
-const TEXT_ONLY = new Set(['note', 'status', 'gear', 'model', 'sheet']);
+const TEXT_ONLY = new Set(['note', 'status', 'model', 'sheet']);
 const DIFFERS = /the card:|not automated|not offered|not checked|not represented|by hand/i;
 type Rule = Record<string, unknown> & { note?: string; manual?: string };
 const read = <T,>(file: string) => JSON.parse(fs.readFileSync(file, 'utf8')) as T;

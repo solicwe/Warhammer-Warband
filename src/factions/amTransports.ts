@@ -9,26 +9,26 @@ import { alive, boardUnits, hasKw, isEngaged, log, other, playsItself, unitById,
 import { canEmbarkIn, getOut, embarkUnit, embarkedIn, shootNow } from '../engine/game';
 import { buildShootPools, expectedDamage } from '../engine/attack';
 import { runActions } from '../rules-engine/activations';
+import { hasAb } from '../rules-engine/effects';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
 
-const has = (u: UnitState, name: string) => u.abilities.some((a) => a.name === name);
 const nearObjective = (s: GameState, u: UnitState) => s.objectives.some((o) => alive(u).some((m) => Math.hypot(m.x - o.x, m.y - o.y) <= 3 + m.r));
 const foeWithin = (s: GameState, u: UnitState, r: number) => boardUnits(s, other(u.owner)).some((e) => unitDistance(u, e) <= r);
 
 export function amOppMovementEnd(s: GameState, p: PlayerId) {
   if (!playsItself(s, p)) return;
-  for (const y of boardUnits(s, p).filter((x) => has(x, 'Counterstrategist'))) {
+  for (const y of boardUnits(s, p).filter((x) => hasAb(x, 'Counterstrategist'))) {
     const foes = boardUnits(s, other(p)).filter((e) => e.move !== 'stationary' || e.setUpTurn === s.turn).sort((a, b) => snapWorth(s, y, b) - snapWorth(s, y, a));
     if (foes[0]) counterstrategist(s, y, foes[0]);
   }
   for (const t of boardUnits(s, p)) {
-    if (has(t, 'Mount Up!') && !embarkedIn(s, t).length && !isEngaged(s, t)) {
+    if (hasAb(t, 'Mount Up!') && !embarkedIn(s, t).length && !isEngaged(s, t)) {
       const u = boardUnits(s, p).find((x) => x.id !== t.id && hasKw(x, 'INFANTRY') && !hasKw(x, 'ARTILLERY') && !isEngaged(s, x)
         && alive(x).every((m) => alive(t).some((n) => baseDist(m, n) <= 6 + 1e-6)) && !canEmbarkIn(s, x, t)
         && !nearObjective(s, x) && (foeWithin(s, x, 9) || alive(x).length * 2 <= x.startingStrength));
       if (u && !embarkUnit(s, u, t, false, true)) log(s, `Mount Up!: ${u.name} embarks within ${t.name}`, 'info', p);
     }
-    if (has(t, 'Airborne Insertion') && (foeWithin(s, t, 15) || s.round >= 3)) {
+    if (hasAb(t, 'Airborne Insertion') && (foeWithin(s, t, 15) || s.round >= 3)) {
       for (const u of embarkedIn(s, t)) if (getOut(s, u, t)) log(s, `Airborne Insertion: ${u.name} disembarks from ${t.name}`, 'info', p);
     }
   }
@@ -57,7 +57,7 @@ onPick('Counterstrategist', (s, [how], { by, ctx }) => {
 });
 on('unitMoved', (s, { u }) => {
   if (s.phase !== 'movement' || u.owner !== s.active || playsItself(s, other(u.owner))) return;
-  for (const y of boardUnits(s, other(u.owner)).filter((x) => has(x, 'Counterstrategist'))) counterstrategist(s, y, u);
+  for (const y of boardUnits(s, other(u.owner)).filter((x) => hasAb(x, 'Counterstrategist'))) counterstrategist(s, y, u);
 });
 
 /** "This unit can shoot with its X now" (Servo-sentry): the enemy unit those weapons hurt most first. */

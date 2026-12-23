@@ -1,16 +1,16 @@
-import { buildFightPools, effectiveInSv, expectedDamage, fightCanSplit, finishAttack, meleeWeapons, resolveAll, startAttack } from '../../../engine/attack';
+import { buildFightPools, expectedDamage, fightCanSplit, finishAttack, meleeWeapons, resolveAll, startAttack } from '../../../engine/attack';
 import { concludeFight, markFought, pileDistance } from '../../../engine/game';
 import { alive, canUseStratagem, isEngaged, onBoard, spendStratagem, unitById } from '../../../engine/state';
 import type { GameState, ModelState, UnitState } from '../../../engine/types';
 import { hasAbility } from '../../../engine/weapons';
 import { guards, unitSelected } from '../../../rules-engine/activations';
-import { WeaponChips } from '../../WeaponChips';
+import { WeaponChips, WeaponProfiles } from '../../WeaponChips';
 import { unitDisplayName } from '../../loadout';
 import type { Dock } from '../dock';
 import { abilitiesLeft, actNames, PRESSED, startPaths } from '../shared';
 import type { Battle } from '../useBattle';
 import { armyAbilities, pactRow, readyActs, unitAbilities } from './abilities';
-import { outcome, slainText, targetStrip } from './attack';
+import { outcome, saveAgainst, slainText, targetLine, targetStrip } from './attack';
 import { head } from './parts';
 import { pilePanel } from './pilePanel';
 
@@ -60,12 +60,10 @@ function strikePanel(g: Battle, u: UnitState): Dock {
     const picks = new Set(alive(u).filter((m) => own(m).length > 1).flatMap(own).map((w) => w.name));
     // a weapon the build does not use still shows its numbers against this target
     const poolsOf = (name: string) => { const used = res.pools.filter((x) => x.weapon === name); return used.length ? used : buildFightPools(s, u.id, T.id, { weapon: name, profile: chosen.profile }).pools.filter((x) => x.weapon === name); };
-    const dm = alive(T)[0];
-    const inv = dm ? effectiveInSv(s, T, dm, false, false, u) : null;
     const notes = [...new Set([...res.notes, ...res.pools.flatMap((x) => [x.attackNote, x.skillNote, x.hitNote, x.woundNote]).flatMap((n) => (n ?? '').split(/, | · /)).map((n) => n.trim()).filter((n) => n && !/^\d+ models? × A/.test(n) && !/^S\d+ vs T\d+/.test(n))])];
     return (
       <>
-        {dm && <div className="stat-line">T{dm.profile.T}, save {dm.profile.Sv}+{inv !== null ? `, invulnerable ${inv}+` : ''}, {dm.profile.W} {dm.profile.W === 1 ? 'wound' : 'wounds'} a model</div>}
+        {targetLine(g, u, T, false)}
         <div className="wpn-list">
           {[...byName].map(([name, w]) => {
             const ps = poolsOf(name), used = res.pools.filter((x) => x.weapon === name);
@@ -78,12 +76,8 @@ function strikePanel(g: Battle, u: UnitState): Dock {
                   {picks.has(name) ? <button type="button" className={`wpn-radio ${on ? 'on' : ''}`} role="radio" aria-checked={on} aria-label={name} onClick={() => setModeRaw({ ...mode, weapon: name })} /> : <span className="wpn-dot on" aria-hidden="true" />}
                   <span className="grow wpn-name"><b>{name}{models ? <small> x{models}</small> : null}</b><span>{used.length ? attacksText(used).replace(/^A (.*)$/, '$1 attacks') : 'Not used'}</span></span>
                 </div>
-                {w.profiles.length > 1 && on && (
-                  <div className="seg" role="group" aria-label={`${name} profile`}>
-                    {w.profiles.map((pr, i) => <button key={pr.name} type="button" className={(chosen.profile[name] ?? 0) === i ? 'on' : ''} onClick={() => setModeRaw({ ...mode, profile: { ...mode.profile, [name]: i } })}>{pr.name.replace(name, '').replace(/^\s*[-–]\s*/, '') || pr.name}</button>)}
-                  </div>
-                )}
-                <WeaponChips p={ps[0]} save={dm ? Math.min(dm.profile.Sv - ps[0].ap, inv ?? 7) : null}>
+                {on && <WeaponProfiles w={w} T={T} picked={chosen.profile[name]} pick={(i) => setModeRaw({ ...mode, profile: { ...mode.profile, [name]: i } })} />}
+                <WeaponChips p={ps[0]} save={saveAgainst(g, u, T, ps[0], false)}>
                   <span className="wpn-exp"><b>{slainText(ps.reduce((a, x) => a + expectedDamage(s, x, T).models, 0))}</b> slain</span>
                 </WeaponChips>
               </div>

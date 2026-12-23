@@ -81,7 +81,6 @@
     "note": "Army builder: this model must be your Warlord"
   },
   "Praesidium Shield": {
-    "gear": true,
     "effects": [
       {
         "scope": "model",
@@ -530,7 +529,7 @@
               "detection": 3
             }
           ],
-          "until": "turn",
+          "until": "phase",
           "mark": "detected"
         }
       ]
@@ -988,7 +987,7 @@
             "attack": "ranged",
             "noCover": true
           },
-          "until": "endOfNextTurn"
+          "until": "nextTurnEnd"
         },
         {
           "on": "target",

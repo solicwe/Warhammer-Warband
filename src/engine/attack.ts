@@ -1,22 +1,27 @@
 // Making Attacks (04) + Attack Sequence (05), resolved stage by stage so the UI can show every roll.
 import { flameTint, weaponFx, weaponPow } from './weaponFx';
-import { combatMods, runPoolFinishers, type CombinedMods } from './combatMods';
+import { addMod, combatMods, runPoolFinishers, type CombinedMods } from './combatMods';
 import { assaultWeapons, emit, rescueDie, targetBlock } from './events';
 import { RULES } from './config';
 import { d6, exprAverage, rollExpr, rollN } from './dice';
 import { baseDist, clamp, coherencyProblems, gap, reachOf } from './geometry';
-import { alive, boardUnits, canUseStratagem, emitReact, unitDistance, engagedEnemies, hasKw, isEngaged, log, onlyFortifications, pushFx, modelEngagedWith, onBoard, other, playsItself, spendStratagem, unitById, wantsCR } from './state';
+import { alive, boardUnits, canUseStratagem, emitReact, unitDistance, engagedEnemies, hasKw, isEngaged, log, onlyFortifications, pushFx, modelEngagedWith, onBoard, other, playsItself, spendStratagem, unitById, usualModel, wantsCR } from './state';
 import type {
   AttackReport, AttackSession, Die, GameState, ModelState, Pool, Pt, UnitState, WeaponData, WeaponProfileData,
 } from './types';
-import { condApplies, getAbility, hasAbility, isMelee } from './weapons';
+import { abilitiesOf, condApplies, getAbility, hasAbility, isMelee } from './weapons';
 import { modelTouchesObjective, objectivePolys, onUnitDestroyed } from './missions';
+import { isMV } from './pathing';
 import { hasCover, modelVisible, unitVisibleTo } from './visibility';
+
+import {
+  addToExpr, applyAttackEffects, applyLateEffects, canDo, everyTargetWeapons, fxKey, givenTo, grants, heldWeapons, incomingFor, effectsFor, isRiled, killDemiseOn, demiseSure, modelDefence, offenceFor, profileNow, targetHasCover, targetHasStealth,
+  rangeNow, unitFlags, unitGrants, useNegate,
+} from '../rules-engine/effects';
 
 /** A free "re-roll one hit, wound or damage roll" still unused (set by activations.ts): takes it and returns true. */
 let freeDamageHook: ((s: GameState) => boolean) | null = null;
 export const setFreeDamageHook = (h: (s: GameState) => boolean) => { freeDamageHook = h; };
-import { addToExpr, applyAttackEffects, applyLateEffects, canDo, fxKey, grants, incomingFor, effectsFor, isRiled, killDemiseOn, demiseSure, modelDefence, offenceFor, targetHasCover, targetHasStealth, unitFlags, unitGrants, useNegate, weaponRangeFor } from '../rules-engine/effects';
 
 export type ShootMode = 'normal' | 'assault' | 'closeQuarters' | 'indirect' | 'snap';
 
@@ -70,14 +75,14 @@ function applyOath(s: GameState, A: UnitState, T: UnitState, pool: Pool) {
   pool.rerollAllHits = true;
   pool.hitNote = [pool.hitNote, 'Oath: re-roll hit'].filter(Boolean).join(' · ');
   if (P.oathWoundBonus) {
-    pool.woundMod = clamp(pool.woundMod + 1, -RULES.modifierCaps.woundRoll, RULES.modifierCaps.woundRoll);
+    addMod(pool, 'wound', 1);
     pool.woundNote += ' · Oath +1';
   }
 }
 
-const isMV = (m: ModelState) => (m.keywords ?? []).includes('MONSTER') || (m.keywords ?? []).includes('VEHICLE');
-const buffSum = (u: UnitState, plus: string, minus: string) => u.buffs.filter((b) => b.kind === plus).length - u.buffs.filter((b) => b.kind === minus).length;
 const buffCount = (u: UnitState, kind: string) => u.buffs.filter((b) => b.kind === kind).length;
+/** The pluses and minuses to its Wound rolls from the quick buffs and from army rules. */
+const woundMods = (A: UnitState, cm: CombinedMods) => [buffCount(A, 'wound+1') + cm.woundMod - cm.woundBad, cm.woundBad];
 const has = (u: UnitState, kind: string) => u.buffs.some((b) => b.kind === kind);
 
 /** skillBad / hitBad: the detrimental modifiers alone, which a [PSYCHIC] attack ignores (24.29) while keeping the good ones */
@@ -85,24 +90,24 @@ interface Mods { skillDelta: number; skillNotes: string[]; hit: number; hitNotes
 
 function finishPoolMods(p: WeaponProfileData, mods: Mods, psychic: boolean) {
   let skillDelta = mods.skillDelta;
-  let hit = mods.hit;
   // 24.29 [PSYCHIC]: any or all modifiers to BS/WS and to the hit roll can be ignored: every detrimental one is (cover included)
-  if (psychic) { skillDelta -= mods.skillBad; hit -= mods.hitBad; }
+  if (psychic) skillDelta -= mods.skillBad;
   const skill = p.skill === null ? null : clamp(p.skill + skillDelta, RULES.modifierCaps.bestSkill, RULES.modifierCaps.worstSkill);
-  return { skill, hit: clamp(hit, -RULES.modifierCaps.hitRoll, RULES.modifierCaps.hitRoll) };
+  return { skill, hit: [mods.hit - mods.hitBad, psychic ? 0 : mods.hitBad] };
 }
 
-function newPool(key: string, w: WeaponData, p: WeaponProfileData, target: UnitState): Pool {
+/** `p` = the profile as the rules change it; the pool shows the abilities printed on the card. */
+function newPool(key: string, w: WeaponData, p: WeaponProfileData, target: UnitState, card = p): Pool {
   const tk = target.keywords;
   const sus = getAbility(p, 'sustained-hits', tk);
   const anti = p.abilities.length ? (getAbility(p, 'anti', tk)?.on ?? 7) : 7;
   return {
-    key, weapon: w.name, profile: p, models: 0, instances: [], attacks: 0, attackNote: '',
+    key, weapon: w.name, profile: { ...p, abilities: card.abilities }, models: 0, instances: [], attacks: 0, attackNote: '',
     skill: p.skill, skillNote: '', hitMod: 0, hitNote: '', autoHit: hasAbility(p, 'torrent', tk), noHitReroll: false,
     woundNeed: 4, woundMod: 0, woundNote: '', critWoundOn: Math.min(6, anti),
     sustained: sus ? (sus.value ?? '1') : null,
     lethal: hasAbility(p, 'lethal-hits', tk), devastating: hasAbility(p, 'devastating-wounds', tk), twinLinked: hasAbility(p, 'twin-linked', tk),
-    precision: hasAbility(p, 'precision', tk), psychic: hasAbility(p, 'psychic'), ap: p.AP, damage: p.D, hazardous: 0,
+    precision: hasAbility(p, 'precision', tk), psychic: hasAbility(p, 'psychic'), ap: p.AP, damage: p.D, hazardous: hasAbility(p, 'hazardous'),
     hits: [], wounds: [], autoWounds: 0, saves: [], saveTargets: [], mortalFromDev: [], damageLines: [], killed: 0, done: false,
   };
 }
@@ -118,24 +123,39 @@ function applyUnitBuffs(pool: Pool, u: UnitState) {
 /** "Ignore any or all modifiers to BS/WS and the Hit roll": drop the bad ones once everything is folded in. */
 function finishIgnore(pool: Pool, all = false) {
   // Unbowed Conviction: ignore every modifier to its rolls (saving throws excepted)
-  if (all) { pool.ignoreHitMods = true; pool.ignoreWoundMods = true; pool.woundMod = Math.max(0, pool.woundMod); }
+  if (all) { pool.ignoreHitMods = true; pool.ignoreWoundMods = true; }
+  if (pool.psychic) pool.ignoreHitMods = true; // 24.29: bad modifiers to BS/WS and the Hit roll; those to the Wound roll stay
+  addMod(pool, 'hit'); addMod(pool, 'wound');
   if (!pool.ignoreHitMods) return;
-  pool.hitMod = Math.max(0, pool.hitMod);
   if (pool.skill !== null && pool.profile.skill !== null) pool.skill = Math.min(pool.skill, pool.profile.skill);
 }
 
 // ---------- building pools ----------
 
-export interface BuildResult { pools: Pool[]; notes: string[]; error?: string }
+export interface BuildResult { pools: Pool[]; notes: string[]; error?: string; held?: Map<string, string> } // held: weapons it cannot use now, and why
+
+/** Powers of the C'tan: when it is selected to shoot in its own turn, the model picks up to two of these weapons for the phase. */
+const isPower = (w: WeaponData) => w.profiles[0].abilities.includes("c'tan power");
+const POWERS = 2;
+function heldBack(s: GameState, u: UnitState): Map<string, string> {
+  const held = heldWeapons(s, u);
+  const powers = [...new Set(alive(u).flatMap((m) => m.weapons).filter(isPower).map((w) => w.name))];
+  const why = s.active !== u.owner ? 'Only in your Shooting phase' : powers.filter((n) => u.weaponsFired.includes(n)).length >= POWERS ? 'Two powers a phase' : '';
+  if (why) for (const n of powers) if (!u.weaponsFired.includes(n)) held.set(n, why);
+  return held;
+}
+/** The enemy units it has attacked in this phase. */
+const attackedNow = (s: GameState, u: UnitState) => (s.lastAct?.kind === 'attack' && s.lastAct.unitId === u.id && s.lastAct.turn === s.turn && s.lastAct.phase === s.phase ? s.lastAct.targets : []);
 
 export function shootingModes(s: GameState, u: UnitState): ShootMode[] {
   if (!onBoard(u) || u.selectedToShoot || unitFlags(s, u).cannotShoot || (u.move === 'fallback' && !canDo(s, u, 'shootAfterFallBack') && !hasKw(u, 'TITANIC'))) return [];
-  const weps = alive(u).flatMap((m) => m.weapons.flatMap((w) => w.profiles)).filter((p) => !isMelee(p));
+  const held = heldBack(s, u);
+  const weps = alive(u).flatMap((m) => m.weapons.filter((w) => !held.has(w.name)).flatMap((w) => w.profiles)).filter((p) => !isMelee(p));
   if (!weps.length) return [];
   const engaged = isEngaged(s, u) && !unitFlags(s, u).ignoreEngaged;
   const modes: ShootMode[] = [];
   if (engaged) {
-    if (u.move !== 'advance' && (weps.some((p) => hasAbility(p, 'close-quarters')) || alive(u).some(isMV))) modes.push('closeQuarters');
+    if (u.move !== 'advance' && (weps.some((p) => hasAbility(p, 'close-quarters')) || unitGrants(s, u, 'close-quarters', 'ranged') || alive(u).some(isMV))) modes.push('closeQuarters');
     return modes;
   }
   if (u.move === 'advance' && !canDo(s, u, 'shootAfterAdvance')) {
@@ -143,9 +163,15 @@ export function shootingModes(s: GameState, u: UnitState): ShootMode[] {
     return modes;
   }
   modes.push('normal');
-  if (weps.some((p) => hasAbility(p, 'indirect-fire'))) modes.push('indirect');
+  if (weps.some((p) => hasAbility(p, 'indirect-fire')) || unitGrants(s, u, 'indirect fire', 'ranged')) modes.push('indirect');
   return modes;
 }
+
+/** Which weapons are [CLOSE-QUARTERS] now, printed or by a rule (Blades of Asuryan). */
+export const closeQuarters = (s: GameState, u: UnitState) => {
+  const given = givenTo(s, u, 'close-quarters', 'ranged');
+  return (m: ModelState, w: WeaponData) => hasAbility(w.profiles[0], 'close-quarters') || given(m, w);
+};
 
 /**
  * Firing Deck X (24.14): when the transport shoots, up to X ranged weapons of the models embarked within it shoot
@@ -157,11 +183,12 @@ function firingDeck(s: GameState, A: UnitState, opt: ShootOptions): ModelState[]
   const hull = alive(A)[0];
   if (!X || !hull || opt.mode === 'closeQuarters') return [];
   const strength = (w: WeaponData) => { const p = w.profiles[0]; return (exprAverage(String(p.A)) || 1) * (p.S ?? 3) * (exprAverage(String(p.D)) || 1); };
+  let left = X;
   const picks = s.units.filter((u) => u.status === 'embarked' && u.embarkedIn === A.id).flatMap((u) => alive(u))
     .map((m) => ({ m, w: m.weapons.filter((w) => !isMelee(w.profiles[0]) && !A.weaponsFired.includes(w.name)).sort((a, b) => strength(b) - strength(a))[0] }))
     .filter((x): x is { m: ModelState; w: WeaponData } => !!x.w)
-    .sort((a, b) => strength(b.w) - strength(a.w))
-    .slice(0, X);
+    .sort((a, b) => strength(b.w) / (b.m.deckRoom ?? 1) - strength(a.w) / (a.m.deckRoom ?? 1))
+    .filter(({ m }) => (m.deckRoom ?? 1) <= left && ((left -= m.deckRoom ?? 1), true));
   return picks.map(({ m, w }) => ({ ...m, x: hull.x, y: hull.y, r: hull.r, weapons: [w] }));
 }
 
@@ -194,55 +221,54 @@ export function buildShootPools(s: GameState, attackerId: string, targetId: stri
   // Seal of Shrouding / Blazing Icon / Linebreaker Onslaught: enemy units cannot snap-shoot this unit
   if (opt.mode === 'snap' && unitFlags(s, T).noSnapTarget) return { pools: [], notes, error: 'This unit cannot be targeted by snap shooting' };
   const deck = opt.models ? [] : firingDeck(s, A, opt);
-  const shooters = opt.models ? A.models.filter((m) => opt.models!.includes(m.id)) : [...alive(A), ...deck];
+  // Battlesuit Support System: after a Fall Back only the models that carry it shoot
+  const able = A.move === 'fallback' && !hasKw(A, 'TITANIC') && canDo(s, A, 'shootAfterFallBack') ? alive(A).filter((m) => canDo(s, A, 'shootAfterFallBack', m)) : alive(A);
+  const shooters = opt.models ? A.models.filter((m) => opt.models!.includes(m.id)) : [...able, ...deck];
+  const held = heldBack(s, A);
+  const done = attackedNow(s, A).includes(T.id) ? everyTargetWeapons(s, A) : [];
   // Cartographic Data-leech: a bearer embarked within this TRANSPORT improves its Firing Deck weapons' BS by 1
   const leech = deck.length > 0 && s.units.some((x) => x.embarkedIn === A.id && x.status === 'embarked' && x.enhancements.some((e) => e.name === 'Cartographic Data-leech'));
-  // sight and cover depend on the model, not the weapon: worked out once per model
+  // each model needs its own line of sight and range to a model of the target (04.02); sight and cover are worked out once per model
   const sees = new Map<ModelState, boolean>();
   const seesT = (m: ModelState) => { let v = sees.get(m); if (v === undefined) { v = tModels.some((t) => modelVisible(s, m, T, t, aFlags.ignoreLoneOperative)); sees.set(m, v); } return v; };
-  // Under Warhammer 40k 10th Edition rules (Select Targets), each attacking model must independently have
-  // line of sight to at least one model in the target unit (and range to at least one model) to make ranged attacks.
+  const isCq = closeQuarters(s, A);
   const covered = new Map<ModelState, boolean>();
   const coverOf = (m: ModelState) => { let v = covered.get(m); if (v === undefined) { v = hasCover(s, m, T); covered.set(m, v); } return v; };
   for (const m of shooters) {
-    const ranged = m.weapons.filter((w) => !isMelee(w.profiles[0]) && !/deathstrike missile/i.test(w.name) && !(opt.skipWeapons ?? []).includes(w.name) && (!!opt.models || !A.weaponsFired.includes(w.name)));
-    const cqOnly = ranged.filter((w) => hasAbility(w.profiles[0], 'close-quarters'));
-    const others = ranged.filter((w) => !hasAbility(w.profiles[0], 'close-quarters'));
+    const ranged = m.weapons.filter((w) => !isMelee(w.profiles[0]) && !/deathstrike missile/i.test(w.name) && !held.has(w.name) && !done.includes(w.name) && !(opt.skipWeapons ?? []).includes(w.name) && (!!opt.models || !A.weaponsFired.includes(w.name)));
+    const cqOnly = ranged.filter((w) => isCq(m, w));
+    const others = ranged.filter((w) => !isCq(m, w));
     let chosen = ranged;
     if (!isMV(m)) {
       // a model shoots either its [CLOSE-QUARTERS] (pistol) weapons or its others, never both (24.07): once one kind
       // has fired at a target, only that kind can fire at another
       const all = m.weapons.filter((w) => !isMelee(w.profiles[0]));
-      const firedCq = !opt.models && all.some((w) => hasAbility(w.profiles[0], 'close-quarters') && A.weaponsFired.includes(w.name));
-      const firedOther = !opt.models && all.some((w) => !hasAbility(w.profiles[0], 'close-quarters') && A.weaponsFired.includes(w.name));
+      const firedCq = !opt.models && all.some((w) => isCq(m, w) && A.weaponsFired.includes(w.name));
+      const firedOther = !opt.models && all.some((w) => !isCq(m, w) && A.weaponsFired.includes(w.name));
       if (opt.mode === 'closeQuarters') chosen = firedOther ? [] : cqOnly;
       else if (firedOther) chosen = others;
       else if (firedCq) chosen = cqOnly;
       // pistols only when chosen, or when the model carries no other gun (skipping its guns never fires its pistols instead)
-      else chosen = opt.useCloseQuarters || !all.some((w) => !hasAbility(w.profiles[0], 'close-quarters')) ? cqOnly : others;
+      else chosen = opt.useCloseQuarters || !all.some((w) => !isCq(m, w)) ? cqOnly : others;
     }
     const damagedHit = A.core.damaged !== undefined && A.core.damagedHit !== false && m.wounds <= A.core.damaged;
     for (const w of chosen) {
-      // Hunter (army rule): a profile marked "Hunter: MONSTER/VEHICLE" only shoots at those; the weapon's other profile then
-      const hunts = (q: WeaponProfileData) => { const h = getAbility(q, 'hunter'); return !h || condApplies(h.cond, T.keywords); };
-      let pi = Math.min(opt.profile?.[w.name] ?? 0, w.profiles.length - 1);
-      if (!hunts(w.profiles[pi])) pi = w.profiles.findIndex(hunts);
+      let pi = profileFor(w, T, opt.profile?.[w.name]);
       if (pi < 0) continue;
       if ((opt.mode === 'assault' || A.move === 'advance') && !canDo(s, A, 'shootAfterAdvance') && !riled(s, A) && !hasAbility(w.profiles[pi], 'assault')) {
-        const assaultIdx = w.profiles.findIndex((q) => hasAbility(q, 'assault') && hunts(q));
+        const assaultIdx = w.profiles.findIndex((q) => hasAbility(q, 'assault') && hunts(q, T));
         if (assaultIdx >= 0) pi = assaultIdx;
       }
-      const p = w.profiles[pi];
-      if (hasAbility(p, 'one-shot') && A.oneShotUsed.includes(w.name)) continue;
-      const baseRange = typeof p.range === 'number' ? p.range : 0;
-      const range0 = baseRange + (baseRange > 0 ? aFlags.rangeBonus + weaponRangeFor(s, A, m, T, w, p) : 0);
-      const range = aFlags.rangeBonus < 0 ? Math.max(range0, Math.min(baseRange, 6)) : range0; // a Range penalty stops at 6" (hallucinating)
+      const card = w.profiles[pi];
+      if (hasAbility(card, 'one-shot') && A.oneShotUsed.includes(w.name)) continue;
+      const range = rangeNow(s, A, m, T, w, card);
       const d = Math.min(...tModels.map((t) => baseDist(m, t)));
-      const fx = offenceFor(s, A, m, T, w, p, 'ranged', d);
-      const psy = hasAbility(p, 'psychic') || grants(fx, [], 'psychic');
-      const inc = incomingFor(s, A, m, T, 'ranged').filter((i) => (!i.psychic || psy) && (!i.weaponAbilities || i.weaponAbilities.some((x) => hasAbility(p, x))));
+      const fx = offenceFor(s, A, m, T, w, card, 'ranged', d);
+      const psy = hasAbility(card, 'psychic') || grants(fx, 'psychic');
+      const inc = incomingFor(s, A, T, 'ranged', card, psy);
+      const p = profileNow(card, fx, inc);
       const cm = combatMods({ s, A, T, m, psychic: psy, mode: 'ranged', d, p, weapon: w.name });
-      if ((opt.mode === 'assault' || A.move === 'advance') && !canDo(s, A, 'shootAfterAdvance') && !riled(s, A) && !hasAbility(p, 'assault') && !grants(fx, inc, 'assault') && !assaultWeapons(s, A) && !cm.assault) continue;
+      if ((opt.mode === 'assault' || A.move === 'advance') && !canDo(s, A, 'shootAfterAdvance') && !riled(s, A) && !hasAbility(p, 'assault') && !assaultWeapons(s, A) && !cm.assault) continue;
       const maxRange = opt.mode === 'snap' ? Math.min(range, RULES.snapShooting.range) : range;
       // Linked Fire (Fire Prism): range and visibility from another friendly FIRE PRISM the bearer can see; then 1 attack
       const linked = p.abilities.includes('linked fire') && (d > maxRange + 1e-6 || !seesT(m)) && s.units.some((f) => f.owner === A.owner && f.id !== A.id && onBoard(f)
@@ -258,20 +284,19 @@ export function buildShootPools(s: GameState, attackerId: string, targetId: stri
 
       const mods: Mods = { skillDelta: -cm.skillBonus, skillNotes: [...cm.skillNotes], hit: cm.hitMod, hitNotes: [...cm.hitNotes], skillBad: cm.skillBad, hitBad: cm.hitBad };
       // 24.18 (MFM v1.7): [IGNORES COVER] has no effect against a unit with Stealth
-      const ignoresCover = !targetHasStealth(s, T, d) && (cm.ignoresCover || hasAbility(p, 'ignores-cover', T.keywords) || A.buffs.some((b) => b.kind === 'ignoresCover') || grants(fx, inc, 'ignores cover') || inc.some((i) => i.noCover));
+      const ignoresCover = !targetHasStealth(s, T, d) && (cm.ignoresCover || hasAbility(p, 'ignores-cover', T.keywords) || A.buffs.some((b) => b.kind === 'ignoresCover') || inc.some((i) => i.noCover));
       const cover = indirect || aFlags.givesCover || (!ignoresCover && (coverOf(m) || targetHasCover(s, T, d)));
       if (cover) { mods.skillDelta += 1; mods.skillBad += 1; mods.skillNotes.push('Cover −1 BS'); }
       if (leech && deck.includes(m)) { mods.skillDelta -= 1; mods.skillNotes.push('Cartographic Data-leech +1 BS'); }
       if (m.keywords.includes('TOWERING') && d <= RULES.plungingFire.toweringRange && !T.keywords.includes('AIRCRAFT')) { mods.skillDelta -= 1; mods.skillNotes.push('Plunging Fire +1 BS'); }
-      const heavy = hasAbility(p, 'heavy') || grants(fx, inc, 'heavy') || cm.heavy;
+      const heavy = hasAbility(p, 'heavy') || cm.heavy;
       if (heavy && isOwnShootingPhase && !isEngaged(s, A) && A.setUpTurn !== s.turn && A.maxMoved <= RULES.heavyMaxMove + 1e-6) { mods.hit += 1; mods.hitNotes.push('Heavy +1'); }
       if (atWalls && !hasAbility(p, 'close-quarters')) { mods.hit -= 1; mods.hitBad -= 1; mods.hitNotes.push('Engaged with a Fortification −1'); }
       if (tIsMV && tEngaged && !(hasAbility(p, 'close-quarters') && engagedWithTarget)) { mods.hit -= 1; mods.hitBad -= 1; mods.hitNotes.push('Engaged MONSTER/VEHICLE target −1'); }
       if (opt.mode === 'closeQuarters' && isMV(m) && !aFlags.noBigGunsPenalty && !(hasAbility(p, 'close-quarters') && engagedWithTarget)) { mods.hit -= 1; mods.hitBad -= 1; mods.hitNotes.push('Big guns in combat −1'); }
       if (damagedHit) { mods.hit -= 1; mods.hitBad -= 1; mods.hitNotes.push('Damaged −1'); }
-      const bh = buffSum(A, 'hit+1', 'hit-1');
-      if (bh) { mods.hit += bh; mods.hitNotes.push(`Buff ${bh > 0 ? '+' : ''}${bh}`); }
-      mods.hitBad -= buffCount(A, 'hit-1');
+      const bh = buffCount(A, 'hit+1');
+      if (bh) { mods.hit += bh; mods.hitNotes.push(`Buff +${bh}`); }
       for (const a of fx) {
         if (a.e.skill) { mods.skillDelta -= a.e.skill; if (a.e.skill < 0) mods.skillBad -= a.e.skill; mods.skillNotes.push(`${a.label} +${a.e.skill} BS`); }
         if (a.e.skillSet && p.skill !== null && p.skill > a.e.skillSet) { mods.skillDelta -= p.skill - a.e.skillSet; mods.skillNotes.push(`${a.label} BS ${a.e.skillSet}+`); }
@@ -282,10 +307,12 @@ export function buildShootPools(s: GameState, attackerId: string, targetId: stri
       const key = [m.source, w.name, p.name, cover, half, fm.skill, fm.hit, fxKey(fx, inc), linked].join('|');
       let pool = pools.get(key);
       if (!pool) {
-        pool = newPool(key, w, p, T);
+        pool = newPool(key, w, p, T, card);
         pool.skill = fm.skill;
+        pool.cover = cover;
+        pool.ignoresCover = ignoresCover;
         pool.skillNote = mods.skillNotes.join(' · ');
-        pool.hitMod = fm.hit;
+        for (const n of fm.hit) addMod(pool, 'hit', n);
         pool.hitNote = mods.hitNotes.join(' · ') + (psychic ? ' (Psychic: ignores negative modifiers)' : '');
         if (opt.mode === 'snap') { pool.hitOnly = aFlags.overwatchHitOn; pool.noHitReroll = true; pool.autoHit = false; pool.snap = true; pool.hitNote = `Snap Shooting: hits only on a ${pool.hitOnly < 6 ? `${pool.hitOnly}+` : 6} (not Critical, no re-rolls)`; }
         if (indirect) {
@@ -299,10 +326,10 @@ export function buildShootPools(s: GameState, attackerId: string, targetId: stri
         let strength = (p.S ?? 1) + cm.strengthBonus;
         pool.woundNeed = woundNeed(strength, T_T);
         applyCombatMods(pool, cm);
-        const wm = clamp(buffSum(A, 'wound+1', 'wound-1') + cm.woundMod, -RULES.modifierCaps.woundRoll, RULES.modifierCaps.woundRoll);
-        pool.woundMod = wm;
+        const wm = buffCount(A, 'wound+1') + cm.woundMod;
+        for (const n of woundMods(A, cm)) addMod(pool, 'wound', n);
         pool.woundNote = [`S${strength} vs T${T_T}`, ...(wm ? [`Buff ${wm > 0 ? '+' : ''}${wm}`] : []), ...cm.otherNotes].join(' · ');
-        if (psy) pool.psychic = true; // 24.29: BS/WS and hit modifiers only (finishPoolMods); wound modifiers stay
+        if (psy) pool.psychic = true;
         applyUnitBuffs(pool, A);
         applyOath(s, A, T, pool);
         runPoolFinishers({ s, A, T, m, psychic: psy, mode: 'ranged', d, p, weapon: w.name }, pool);
@@ -315,30 +342,39 @@ export function buildShootPools(s: GameState, attackerId: string, targetId: stri
       const extras: string[] = [];
       let flat = 0;
       const rf = getAbility(p, 'rapid-fire', T.keywords);
-      // Close-range Dakka: a granted [RAPID FIRE 1] on a weapon that has it already adds 1 to its value
-      const rfPlus = grants(fx, inc, 'rapid fire +1') ? 1 : 0;
-      if (rf && (half || fx.some((a) => a.e.rapidFireFullRange))) extras.push(rfPlus ? `${rf.value ?? '1'}+1` : rf.value ?? '1');
-      else if (half && (grants(fx, inc, 'rapid fire 1') || rfPlus)) extras.push('1');
+      if (rf && (half || fx.some((a) => a.e.rapidFireFullRange))) extras.push(rf.value ?? '1');
       const blast = getAbility(p, 'blast', T.keywords);
       const fives = unitFlags(s, T).blastProof ? 0 : Math.floor(tModels.length / 5);
       if (blast) flat += parseInt(blast.value ?? '1', 10) * fives;
-      else if (grants(fx, inc, 'blast 1')) flat += fives;
       if (hasAbility(p, 'rapid-fire')) {
         for (const a of fx) if (a.e.rapidFireAttacks) flat += a.e.rapidFireAttacks;
       }
       flat += cm.attacksBonus;
       pool.instances.push(linked ? { A: '1', extras: [], flat: 0 } : { A: p.A, extras, flat });
-      if (hasAbility(p, 'hazardous') || pool.hazardousAll) pool.hazardous += 1;
     }
   }
-  const list = [...pools.values()];
+  let list = [...pools.values()];
+  // more powers switched on than it may still use: the ones that do the most to this target
+  const powers = [...new Set(alive(A).flatMap((m) => m.weapons).filter(isPower).map((w) => w.name))], left = POWERS - powers.filter((n) => A.weaponsFired.includes(n)).length;
+  const does = (n: string) => list.filter((p) => p.weapon === n).reduce((a, p) => a + expectedDamage(s, p, T).models, 0);
+  for (const n of powers.filter((x) => list.some((p) => p.weapon === x)).sort((a, b) => does(b) - does(a)).slice(left)) held.set(n, 'Two powers a phase: switch another one off to use it');
+  if (powers.length) list = list.filter((p) => !held.has(p.weapon));
   for (const pl of list) pl.attackNote = attackNote(pl);
   if (!list.length) notes.push('No weapon in range with the target visible');
-  return { pools: list, notes };
+  return { pools: list, notes, held };
 }
 
 export function meleeWeapons(m: ModelState): WeaponData[] {
   return m.weapons.filter((w) => isMelee(w.profiles[0]));
+}
+
+/** May this profile attack that unit? One marked "Hunter: MONSTER/VEHICLE" only attacks those. */
+export const hunts = (p: WeaponProfileData, T: UnitState) => abilitiesOf(p).every((a) => a.key !== 'hunter' || condApplies(a.cond, T.keywords));
+
+/** The profile a weapon uses on that unit: the one picked, else its first that may attack it (-1: none may). */
+export function profileFor(w: WeaponData, T: UnitState, picked = 0): number {
+  const i = Math.min(picked, w.profiles.length - 1);
+  return hunts(w.profiles[i], T) ? i : w.profiles.findIndex((p) => hunts(p, T));
 }
 
 function scoreMelee(p: WeaponProfileData, T: number) {
@@ -375,8 +411,10 @@ export function buildFightPools(s: GameState, attackerId: string, targetId: stri
     // 04.01: one melee weapon per model, chosen once; 04.02: its attacks may be split between the enemy units it is engaged with
     const carry = fp?.left[m.id];
     let main = carry ? normal.find((w) => w.name === carry.w) : normal.find((w) => w.name === opt.weapon);
-    if (!main) main = [...normal].sort((a, b) => scoreMelee(b.profiles[0], T_T) - scoreMelee(a.profiles[0], T_T))[0];
-    const fixedA = main && /^\d+$/.test(main.profiles[0].A) ? +main.profiles[0].A : null;
+    const score = (w: WeaponData) => scoreMelee(w.profiles[Math.max(0, profileFor(w, T))], T_T);
+    if (!main) main = [...normal].sort((a, b) => score(b) - score(a))[0];
+    const mainA = opt.split && main ? profileNow(main.profiles[0], offenceFor(s, A, m, T, main, main.profiles[0], 'melee', d), []).A : '';
+    const fixedA = /^\d+$/.test(mainA) ? +mainA : null;
     const engagedCount = engagedEnemies(s, A).filter((e) => modelEngagedWith(m, e)).length;
     const nHere = carry ? carry.n : opt.split && engagedCount > 1 && fixedA && fixedA >= 2 ? Math.ceil(fixedA / 2) : null;
     const use = [...(main ? [main] : []), ...(carry ? [] : extra)];
@@ -384,19 +422,20 @@ export function buildFightPools(s: GameState, attackerId: string, targetId: stri
     const damagedHit = A.core.damaged !== undefined && A.core.damagedHit !== false && m.wounds <= A.core.damaged;
     for (const w of use) {
       // a weapon with several profiles (strike / sweep) fights with the one picked, else the first
-      const p = w.profiles[Math.min(opt.profile?.[w.name] ?? 0, w.profiles.length - 1)];
-      const fx = offenceFor(s, A, m, T, w, p, 'melee', d);
-      const psy = hasAbility(p, 'psychic') || grants(fx, [], 'psychic');
-      const inc = incomingFor(s, A, m, T, 'melee').filter((i) => (!i.psychic || psy) && (!i.weaponAbilities || i.weaponAbilities.some((x) => hasAbility(p, x))));
+      const card = w.profiles[profileFor(w, T, opt.profile?.[w.name])];
+      if (!card) continue;
+      const fx = offenceFor(s, A, m, T, w, card, 'melee', d);
+      const psy = hasAbility(card, 'psychic') || grants(fx, 'psychic');
+      const inc = incomingFor(s, A, T, 'melee', card, psy);
+      const p = profileNow(card, fx, inc);
       const cm = combatMods({ s, A, T, m, psychic: psy, mode: 'melee', d: 0, p, weapon: w.name });
       const mods: Mods = { skillDelta: -cm.skillBonus, skillNotes: [...cm.skillNotes], hit: cm.hitMod, hitNotes: [...cm.hitNotes], skillBad: cm.skillBad, hitBad: cm.hitBad };
       if (damagedHit) { mods.hit -= 1; mods.hitBad -= 1; mods.hitNotes.push('Damaged −1'); }
       // Shield of Honour: this model is engaged with that unit but attacks another one
       const shamed = engagedEnemies(s, A).some((e) => e.id !== T.id && unitFlags(s, e).shieldOfHonour && modelEngagedWith(m, e));
       if (shamed) { mods.hit -= 1; mods.hitBad -= 1; mods.hitNotes.push('Shield of Honour −1'); }
-      const bh = buffSum(A, 'hit+1', 'hit-1');
-      if (bh) { mods.hit += bh; mods.hitNotes.push(`Buff ${bh > 0 ? '+' : ''}${bh}`); }
-      mods.hitBad -= buffCount(A, 'hit-1');
+      const bh = buffCount(A, 'hit+1');
+      if (bh) { mods.hit += bh; mods.hitNotes.push(`Buff +${bh}`); }
       for (const a of fx) {
         if (a.e.skill) { mods.skillDelta -= a.e.skill; if (a.e.skill < 0) mods.skillBad -= a.e.skill; mods.skillNotes.push(`${a.label} +${a.e.skill} WS`); }
         if (a.e.skillSet && p.skill !== null && p.skill > a.e.skillSet) { mods.skillDelta -= p.skill - a.e.skillSet; mods.skillNotes.push(`${a.label} WS ${a.e.skillSet}+`); }
@@ -406,21 +445,21 @@ export function buildFightPools(s: GameState, attackerId: string, targetId: stri
       const key = [m.source, w.name, fm.skill, fm.hit, precision, shamed, fxKey(fx, inc)].join('|');
       let pool = pools.get(key);
       if (!pool) {
-        pool = newPool(key, w, p, T);
-        pool.skill = fm.skill; pool.hitMod = fm.hit; pool.hitNote = mods.hitNotes.join(' · ');
+        pool = newPool(key, w, p, T, card);
+        for (const n of fm.hit) addMod(pool, 'hit', n);
+        pool.skill = fm.skill; pool.hitNote = mods.hitNotes.join(' · ');
         pool.skillNote = mods.skillNotes.join(' · '); // the +1 WS of a rule or aura (it was set for shooting only, so a melee buff did not show)
         if (precision) pool.precision = true;
         let strength = (p.S ?? 1) + cm.strengthBonus;
         pool.woundNeed = woundNeed(strength, T_T);
-        let wm = buffSum(A, 'wound+1', 'wound-1') + cm.woundMod;
+        for (const n of woundMods(A, cm)) addMod(pool, 'wound', n);
         const notes = [`S${strength} vs T${T_T}`];
-        if (hasAbility(p, 'lance', T.keywords) && A.chargedTurn === s.turn) { wm += 1; notes.push('Lance +1'); }
-        if (shamed) { wm -= 1; notes.push('Shield of Honour −1'); }
+        if (hasAbility(p, 'lance', T.keywords) && A.chargedTurn === s.turn) { addMod(pool, 'wound', 1); notes.push('Lance +1'); }
+        if (shamed) { addMod(pool, 'wound', -1); notes.push('Shield of Honour −1'); }
         notes.push(...cm.otherNotes);
-        pool.woundMod = clamp(wm, -RULES.modifierCaps.woundRoll, RULES.modifierCaps.woundRoll);
         pool.woundNote = notes.join(' · ');
         applyCombatMods(pool, cm);
-        if (psy) pool.psychic = true; // 24.29: BS/WS and hit modifiers only (finishPoolMods); wound modifiers stay
+        if (psy) pool.psychic = true;
         applyUnitBuffs(pool, A);
         applyOath(s, A, T, pool);
         runPoolFinishers({ s, A, T, m, psychic: psy, mode: 'melee', d: 0, p, weapon: w.name }, pool);
@@ -433,10 +472,9 @@ export function buildFightPools(s: GameState, attackerId: string, targetId: stri
       const isMain = !extra.includes(w);
       (pool.fightUse ??= []).push({ id: m.id, w: w.name, left: isMain && !carry && nHere !== null && fixedA ? fixedA - nHere : 0, extra: !isMain });
       const cleave = getAbility(p, 'cleave', T.keywords);
-      const cleaveN = (cleave ? parseInt(cleave.value ?? '1', 10) : grants(fx, inc, 'cleave 1') || grants(fx, inc, 'cleave +1') ? 1 : 0) + (cleave && grants(fx, inc, 'cleave +1') ? 1 : 0); // Into the Fray; Mow 'Em Down: +1
+      const cleaveN = cleave ? parseInt(cleave.value ?? '1', 10) : 0;
       const damagedA = A.core.damagedMeleeA && A.core.damaged !== undefined && m.wounds <= A.core.damaged ? A.core.damagedMeleeA : 0;
       pool.instances.push({ A: isMain && nHere !== null ? String(nHere) : p.A, extras: [], flat: cleaveN * Math.floor(alive(T).length / 5) + cm.attacksBonus + damagedA });
-      if (hasAbility(p, 'hazardous') || pool.hazardousAll) pool.hazardous += 1;
     }
   }
   const list = [...pools.values()];
@@ -534,7 +572,7 @@ export function expectedDamage(s: GameState, pool: Pool, target: UnitState): { a
   const pW = pW0 + (pool.rerollAllWounds ? 1 - pW0 : pool.rerollWounds12 ? Math.min(2 / 6, 1 - pW0) : pool.rerollWounds1 ? 1 / 6 : 0) * pW0;
   const lethal = pool.lethal ? attacks * pCrit : 0;
   const wounds = (hits - lethal) * pW + lethal;
-  const m = alive(target)[0] || target.models[0];
+  const m = usualModel(target) ?? target.models[0];
   if (!m || !m.profile) return { attacks: 0, hits: 0, wounds: 0, unsaved: 0, models: 0 };
   const sv = m.profile.Sv - pool.ap;
   const best = Math.min(sv, effectiveInSv(s, target, m) ?? 7);
@@ -593,6 +631,9 @@ export function bestFightChoice(s: GameState, attackerId: string, targetId: stri
 
 export function startAttack(s: GameState, kind: AttackSession['kind'], attackerId: string, targetId: string, pools: Pool[], opts: { free?: boolean } = {}) {
   const A = unitById(s, attackerId);
+  // a weapon that attacks every eligible enemy unit is not done while one is left
+  const every = kind === 'shoot' && !opts.free ? everyTargetWeapons(s, A) : [];
+  const others = every.filter((w) => boardUnits(s, other(A.owner)).some((e) => e.id !== targetId && buildShootPools(s, A.id, e.id, { mode: shootingModes(s, A)[0] ?? 'normal' }).pools.some((p) => p.weapon === w)));
   for (const p of pools) {
     let total = 0;
     const parts: string[] = [];
@@ -607,7 +648,7 @@ export function startAttack(s: GameState, kind: AttackSession['kind'], attackerI
     if (parts.length) p.attackNote += ` · Attacks rolled: ${parts.join(', ')}`;
     if (!p.attackRolls.length) delete p.attackRolls;
     if (hasAbility(p.profile, 'one-shot') && !A.oneShotUsed.includes(p.weapon)) A.oneShotUsed.push(p.weapon);
-    if (kind === 'shoot' && !opts.free && !A.weaponsFired.includes(p.weapon)) A.weaponsFired.push(p.weapon);
+    if (kind === 'shoot' && !opts.free && !A.weaponsFired.includes(p.weapon) && !others.includes(p.weapon)) A.weaponsFired.push(p.weapon);
   }
   if (kind === 'shoot' || kind === 'overwatch') {
     A.shotTurn = s.turn;
@@ -617,7 +658,7 @@ export function startAttack(s: GameState, kind: AttackSession['kind'], attackerI
   s.attack = {
     kind, attackerId, targetId, pools, idx: 0, stage: pools.length ? 'hit' : 'done', hazardousRolls: [], summary: [],
     aliveBefore: alive(T).map((m) => m.id), woundsBefore: alive(T).reduce((a, m) => a + m.wounds, 0),
-    attackerBuffsAtStart: A.buffs.map((b) => b.kind), free: opts.free,
+    free: opts.free,
     timedAtStart: { a: A.timed?.length ?? 0, t: T.timed?.length ?? 0 },
   };
   // Nightforged Battery: ranged weapons re-roll a low number of attacks for free
@@ -695,7 +736,6 @@ function applyDefense(s: GameState, p: Pool) {
   if (p.defApplied) return;
   p.defApplied = true;
   const T = unitById(s, s.attack!.targetId);
-  const notes: string[] = [];
   // stratagem effects (either side) used after the attack was declared
   const at0 = s.attack!.timedAtStart;
   if (at0) {
@@ -703,22 +743,12 @@ function applyDefense(s: GameState, p: Pool) {
     const late = { attacker: (A0.timed ?? []).slice(at0.a), target: (T.timed ?? []).slice(at0.t) };
     if (late.attacker.length || late.target.length) applyLateEffects(s, A0, T, p, late, s.attack!.kind === 'fight' ? 'melee' : 'ranged', targetToughness(T, s), woundNeed);
   }
-  if (has(T, 'enemyHit-1') && !p.autoHit && !p.ignoreHitMods) { p.hitMod = clamp(p.hitMod - 1, -RULES.modifierCaps.hitRoll, RULES.modifierCaps.hitRoll); notes.push('−1 Hit'); }
-  if (has(T, 'enemyWound-1') && !p.ignoreWoundMods) { p.woundMod = clamp(p.woundMod - 1, -RULES.modifierCaps.woundRoll, RULES.modifierCaps.woundRoll); p.woundNote += ' · Stratagem −1'; }
+  // the Damage Lab's extras on the target
+  const notes: string[] = [];
+  if (has(T, 'enemyHit-1') && !p.autoHit && !p.ignoreHitMods) { addMod(p, 'hit', -1); notes.push('−1 Hit'); }
+  if (has(T, 'enemyWound-1') && !p.ignoreWoundMods) { addMod(p, 'wound', -1); p.woundNote += ' · Extras −1'; }
   if (has(T, 'enemyAp-1') && p.ap < 0) { p.ap += 1; notes.push('AP worsened by 1'); }
-  if (notes.length) p.hitNote = [p.hitNote, `Defender's Stratagem: ${notes.join(', ')}`].filter(Boolean).join(' · ');
-  // attacker stratagems used after the attack was declared (e.g. from the dice tray)
-  const A = unitById(s, s.attack!.attackerId);
-  const before = s.attack!.attackerBuffsAtStart ?? [];
-  const late = A.buffs.map((b) => b.kind).filter((k) => !before.includes(k));
-  const lateNotes: string[] = [];
-  if (late.includes('hit+1') && !p.autoHit) { p.hitMod = clamp(p.hitMod + 1, -RULES.modifierCaps.hitRoll, RULES.modifierCaps.hitRoll); lateNotes.push('+1 Hit'); }
-  if (late.includes('wound+1')) { p.woundMod = clamp(p.woundMod + 1, -RULES.modifierCaps.woundRoll, RULES.modifierCaps.woundRoll); p.woundNote += ' · Stratagem +1'; }
-  if (late.includes('ap+1')) { p.ap -= 1; lateNotes.push('AP +1'); }
-  if (late.includes('lethal')) { p.lethal = true; lateNotes.push('Lethal Hits'); }
-  if (late.includes('sustained1') && !p.sustained) { p.sustained = '1'; lateNotes.push('Sustained 1'); }
-  if (late.includes('devastating')) { p.devastating = true; lateNotes.push('Dev Wounds'); }
-  if (lateNotes.length) p.hitNote = [p.hitNote, `Stratagem: ${lateNotes.join(', ')}`].filter(Boolean).join(' · ');
+  if (notes.length) p.hitNote = [p.hitNote, `Extras: ${notes.join(', ')}`].filter(Boolean).join(' · ');
 }
 
 export function rollHits(s: GameState) {
@@ -997,8 +1027,7 @@ export function killModel(s: GameState, u: UnitState, m: ModelState, killer?: st
       if (f.abilities.some((a) => a.name === 'Vengeance for the Omnissiah') && alive(f).some((fm) => gap(fm, m) <= 12 + 1e-6)) (f.triggered ??= []).push('avengeVehicle');
     }
   }
-  // Crewed Platform: the weapon platforms go when the last crew model does
-  if (u.abilities.some((a) => a.name === 'Crewed Platform') && !alive(u).some((n) => !/platform/i.test(n.name))) for (const x of alive(u)) { x.dead = true; x.wounds = 0; }
+  for (const x of alive(u)) if (x.diesWith && !alive(u).some((n) => n.name === x.diesWith && n.source === x.source)) { x.dead = true; x.wounds = 0; }
   if (!alive(u).length) {
     u.status = 'destroyed';
     u.lastStand = at?.targetId === u.id && at.aliveBefore ? [...at.aliveBefore] : [m.id];
@@ -1041,7 +1070,7 @@ export function killModel(s: GameState, u: UnitState, m: ModelState, killer?: st
 function loseWounds(s: GameState, u: UnitState, m: ModelState, n: number, lines?: string[], kind: 'melee' | 'ranged' | 'mortal' = 'ranged', psychic = false): number {
   let lost = 0;
   const buffFnp = (u.buffs ?? []).some((b) => b.kind === 'fnp4') ? 4 : (u.buffs ?? []).some((b) => b.kind === 'fnp5') ? 5 : (u.buffs ?? []).some((b) => b.kind === 'fnp6') ? 6 : undefined;
-  const fxFnp = modelDefence(s, u, m, kind, psychic).fnp ?? undefined;
+  const fxFnp = modelDefence(s, u, m, kind, psychic, s.attack?.targetId === u.id ? unitById(s, s.attack.attackerId) : undefined).fnp ?? undefined;
   const fnp = [u.core?.fnp, buffFnp, fxFnp].filter((x): x is number => x !== undefined).reduce<number | undefined>((a, b) => (a === undefined ? b : Math.min(a, b)), undefined);
   const fnpRolls: number[] = [];
   for (let i = 0; i < n && !m.dead; i++) {
@@ -1327,12 +1356,12 @@ export function finishAttack(s: GameState) {
   const T = unitById(s, at.targetId);
   if (at.reflected && alive(A).length) applyMortalWounds(s, A, at.reflected, 'Repulsor Grid');
   // one hazard roll per Hazardous weapon used in the attack, however many models fired it
-  const haz = at.pools.filter((p) => p.hazardous > 0).length;
+  const haz = at.pools.filter((p) => p.hazardous).length;
   if (haz && alive(A).length) {
     // Rites of Thermal Appeasement: +1 to hazard rolls for its plasma weapons
     const plasma = A.abilities.some((a) => a.name === 'Rites of Thermal Appeasement') && at.pools.every((p) => !p.hazardous || /plasma/i.test(p.weapon));
     // Overcharge profile (Arkanyst Evaluator): subtract 2 from its Hazardous test results
-    const over = at.pools.some((p) => p.hazardous > 0 && hasAbility(p.profile, 'overcharge')) ? 2 : 0;
+    const over = at.pools.some((p) => p.hazardous && hasAbility(p.profile, 'overcharge')) ? 2 : 0;
     const { rolls, fails } = hazardTest(s, A, haz, 'Hazardous', (plasma ? -1 : 0) + over);
     at.hazardousRolls = rolls;
     if (fails) {
@@ -1383,7 +1412,7 @@ export function finishAttack(s: GameState) {
     A.hasFiredThisTurn = true;
   }
   if (!at.free) {
-    if (at.kind === 'shoot' && !unfiredWeaponNames(A).length) A.selectedToShoot = true;
+    if (at.kind === 'shoot' && !unfiredWeaponNames(s, A).length) A.selectedToShoot = true;
     if (at.kind === 'fight') { recordFightUse(s, A, at.pools); A.fought = !fightRemaining(s, A).length || !!(A.fightOnly && A.fightOnly.key === `${s.turn}:${s.phase}`); }
   }
   s.attack = null;
@@ -1412,16 +1441,16 @@ export function finishAttack(s: GameState) {
 
 /** Ranged weapons the unit can still fire this phase: not fired yet, and of the kind its models chose (a model that
  *  fired its pistols can't fire its other guns, and the other way round; MONSTER / VEHICLE models fire both). */
-export function unfiredWeaponNames(u: UnitState): string[] {
-  const out = new Set<string>();
+export function unfiredWeaponNames(s: GameState, u: UnitState): string[] {
+  const out = new Set<string>(), held = heldBack(s, u), isCq = closeQuarters(s, u);
   for (const m of alive(u)) {
     const all = m.weapons.filter((w) => !isMelee(w.profiles[0]));
-    const cq = (w: WeaponData) => hasAbility(w.profiles[0], 'close-quarters');
+    const cq = (w: WeaponData) => isCq(m, w);
     const firedCq = all.some((w) => cq(w) && u.weaponsFired.includes(w.name));
     const firedOther = all.some((w) => !cq(w) && u.weaponsFired.includes(w.name));
     for (const w of all) {
       if (/deathstrike missile/i.test(w.name)) continue;
-      if (u.weaponsFired.includes(w.name)) continue;
+      if (u.weaponsFired.includes(w.name) || held.has(w.name)) continue;
       if (!isMV(m) && ((firedOther && cq(w)) || (firedCq && !cq(w)))) continue;
       out.add(w.name);
     }

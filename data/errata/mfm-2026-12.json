@@ -1,52 +1,20 @@
 {
- "AS": {
-  "armyRules": [
-   {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-   }
-  ],
+ "_comment": "What the newest Wahapedia export (data/raw, see Last_update.csv) still lacks of the Munitorum Field Manual v1.7 of 9 Dec 2026: the cards other books lend keep the abilities of their own book. SM and AC are built from a pack that is older than the update, so all their changes are here. Delete an entry once the export has it.",
+ "AE": {
   "datasheets": [
    {
-    "name": "Canoness",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Sacred Command",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
+    "name": "Farseer Skyrunner",
+    "leads": [
+     "Warlock Skyrunners",
+     "Windriders"
     ]
-   },
+   }
+  ]
+ },
+ "DG": {
+  "datasheets": [
    {
-    "name": "Canoness with Jump Pack",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Sacred Command",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Intranzia Fraye",
+    "name": "Great Unclean One",
     "abilities": [
      {
       "name": "Strategic Commander",
@@ -56,26 +24,7 @@
     ]
    },
    {
-    "name": "Junith Eruita",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Fiery Conviction",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Morvenn Vahl",
+    "name": "Rotigus",
     "abilities": [
      {
       "name": "Strategic Commander",
@@ -86,16 +35,10 @@
    }
   ]
  },
- "AdM": {
-  "armyRules": [
-   {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-   }
-  ],
+ "EC": {
   "datasheets": [
    {
-    "name": "Belisarius Cawl",
+    "name": "Keeper of Secrets",
     "abilities": [
      {
       "name": "Strategic Commander",
@@ -105,471 +48,12 @@
     ]
    },
    {
-    "name": "Tech-priest Dominus",
+    "name": "Shalaxi Helbane",
     "abilities": [
      {
       "name": "Strategic Commander",
       "type": "Faction",
       "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Tech-priest Manipulus",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Thulia Ghuld",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   }
-  ]
- },
- "QI": {
-  "datasheets": [
-   {
-    "name": "Tech-priest Dominus",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Tech-priest Manipulus",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Acastus Knight Asterius",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Acastus Knight Porphyrion",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Canis Rex",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Legendary Freeblade",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Cerastus Knight Acheron",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Cerastus Knight Atrapos",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Cerastus Knight Castigator",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Cerastus Knight Lancer",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Knight Castellan",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Knight Crusader",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Knight Defender",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Knight Errant",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Knight Gallant",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Knight Paladin",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Knight Preceptor",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Knight Valiant",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Knight Warden",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Questoris Knight Magaera",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Questoris Knight Styrix",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   }
-  ],
-  "armyRules": [
-   {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-   }
-  ]
- },
- "AoI": {
-  "armyRules": [
-   {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-   }
-  ],
-  "datasheets": [
-   {
-    "name": "Inquisitor",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Power of the Rosette",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Inquisitor Coteaz",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Spy Network",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Inquisitor Draxus",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Inquisitor Greyfax",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Inquisitor Kroyle",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Watch Captain Artemis",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Watch Master",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   }
-  ]
- },
- "SM": {
-  "datasheets": [
-   {
-    "name": "Watch Captain Artemis",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Watch Master",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   }
-  ]
- },
- "AM": {
-  "armyRules": [
-   {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-   }
-  ],
-  "datasheets": [
-   {
-    "name": "Cadian Castellan",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Commissar Yarrick",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Leman Russ Commander",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Lord Marshal Dreir",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Lord Solar Leontus",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "The Lord Solar",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Rogal Dorn Commander",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Ursula Creed",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Tactical Genius",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
      }
     ]
    }
@@ -606,896 +90,27 @@
       "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
      }
     ]
-   },
-   {
-    "name": "Patriarch",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Primus",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Winged Hive Tyrant",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Will of the Hive Mind",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Nexos",
-    "abilities": [
-     {
-      "name": "Battlefield Analysis",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   }
-  ],
-  "armyRules": [
-   {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
    }
   ]
  },
- "AE": {
-  "armyRules": [
-   {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-   }
-  ],
+ "TS": {
   "datasheets": [
-   {
-    "name": "Autarch",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Path of Command",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Autarch Wayleaper",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Path of Command",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Eldrad Ulthran",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Diviner of Futures",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Prince Yriel",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Ynnari Archon",
-    "abilities": [
-     {
-      "name": "Reborn Mastermind",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   }
-  ]
- },
- "DRU": {
-  "datasheets": [
-   {
-    "name": "Prince Yriel",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Archon",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Devious Mastermind",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Lady Malys",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   }
-  ],
-  "armyRules": [
-   {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-   }
-  ]
- },
- "QT": {
-  "armyRules": [
-   {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-   }
-  ],
-  "datasheets": [
-   {
-    "name": "Chaos Acastus Knight Asterius",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Chaos Acastus Knight Porphyrion",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Chaos Cerastus Knight Acheron",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Chaos Cerastus Knight Atrapos",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Chaos Cerastus Knight Castigator",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Chaos Cerastus Knight Lancer",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Chaos Questoris Knight Magaera",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Chaos Questoris Knight Styrix",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Knight Abominant",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Knight Desecrator",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Knight Despoiler",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Knight Rampager",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Knight Ruinator",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Knight Tyrant",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   }
-  ]
- },
- "DG": {
-  "armyRules": [
-   {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-   }
-  ],
-  "datasheets": [
-   {
-    "name": "Daemon Prince of Nurgle",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Fevered Strategist",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Daemon Prince of Nurgle with Wings",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Lord of Contagion",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Lord of Poxes",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Lord of Virulence",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Mortarion",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Typhus",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Great Unclean One",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Rotigus",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   }
-  ]
- },
- "EC": {
-  "armyRules": [
-   {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-   }
-  ],
-  "datasheets": [
-   {
-    "name": "Daemon Prince of Slaanesh",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Daemon Prince of Slaanesh with Wings",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Fulgrim",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Lord Exultant",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Lucius the Eternal",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Keeper of Secrets",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Shalaxi Helbane",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   }
-  ]
- },
- "GK": {
-  "armyRules": [
-   {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-   }
-  ],
-  "datasheets": [
-   {
-    "name": "Castellan Crowe",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Grand Master",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Warrior Strategist",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Grand Master In Nemesis Dreadknight",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Warrior Strategist",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Grand Master Voldus",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   }
-  ]
- },
- "CSM": {
-  "armyRules": [
-   {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-   }
-  ],
-  "datasheets": [
-   {
-    "name": "Abaddon The Despoiler",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Dark Destiny",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Chaos Lord",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Lord of Chaos",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Chaos Lord In Terminator Armour",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Lord of Chaos",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Chaos Lord with Jump Pack",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Lord of Chaos",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Haarken Worldclaimer",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Heretic Astartes Daemon Prince",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Heretic Astartes Daemon Prince With Wings",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Huron Blackheart",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Kravek Morne",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Lord Discordant On Helstalker",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Red Corsairs Reave-Captain",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Vashtorr The Arkifane",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   }
-  ]
- },
- "CD": {
-  "datasheets": [
-   {
-    "name": "Chaos Lord",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Lord of Chaos",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Chaos Lord In Terminator Armour",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Lord of Chaos",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Chaos Lord with Jump Pack",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Lord of Chaos",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Be’lakor",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Bloodthirster",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Great Unclean One",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
    {
     "name": "Kairos Fateweaver",
     "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
      {
       "name": "One Head Looks Forward",
       "_delete": true
      },
      {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Keeper Of Secrets",
-    "abilities": [
-     {
       "name": "Strategic Commander",
       "type": "Faction",
       "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+     },
+     {
+      "name": "Tactical Leader (Once per battle round, per army)",
+      "type": "Datasheet",
+      "text": "When you target this unit with a core stratagem, that use is -1 CP."
      }
     ]
    },
@@ -1506,101 +121,6 @@
       "name": "Strategic Commander",
       "type": "Faction",
       "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Rotigus",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Shalaxi Helbane",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Skarbrand",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   }
-  ],
-  "armyRules": [
-   {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-   }
-  ]
- },
- "LoV": {
-  "armyRules": [
-   {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-   }
-  ],
-  "datasheets": [
-   {
-    "name": "Berehk Stornbröw",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Buri Aegnirssen",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Kâhl",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Ûthar the Destined",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Grim Efficiency",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
      }
     ]
    }
@@ -1627,97 +147,325 @@
       "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
      }
     ]
-   },
-   {
-    "name": "Angron",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Daemon Prince of Khorne",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Direct the Slaughter",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Daemon Prince of Khorne with Wings",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Lord Invocatus",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Lord on Juggernaut",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   }
-  ],
-  "armyRules": [
-   {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
    }
   ]
  },
- "TS": {
+ "SM": {
   "datasheets": [
    {
-    "name": "Kairos Fateweaver",
+    "name": "Vulkan He’stan",
+    "leads": [
+     "Assault Intercessor Squad",
+     "Bladeguard Veteran Squad",
+     "Company Heroes",
+     "Eradicator Squad with Melta Rifles",
+     "Infernus Squad",
+     "Sternguard Veteran Squad"
+    ]
+   },
+   {
+    "name": "Aggressor Squad",
+    "weapons": [
+     {
+      "name": "Auto Boltstorm Gauntlets",
+      "profiles": [
+       {
+        "name": "Auto Boltstorm Gauntlets",
+        "abilities": [
+         "twin-linked"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Indomitor Kill Team",
+    "weapons": [
+     {
+      "name": "Auto Boltstorm Gauntlets",
+      "profiles": [
+       {
+        "name": "Auto Boltstorm Gauntlets",
+        "abilities": [
+         "twin-linked"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Chaplain On Bike",
+    "weapons": [
+     {
+      "name": "Twin Bolt Rifle",
+      "profiles": [
+       {
+        "name": "Twin Bolt Rifle",
+        "abilities": [
+         "rapid fire 2",
+         "twin-linked",
+         "assault"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Chief Librarian Tigurius",
+    "keywords": [
+     "INFANTRY",
+     "CHARACTER",
+     "EPIC HERO",
+     "PSYKER",
+     "EXPLOSIVES",
+     "TACTICUS",
+     "CHIEF LIBRARIAN TIGURIUS",
+     "IMPERIUM"
+    ]
+   },
+   {
+    "name": "Kaius Konorius",
+    "keywords": [
+     "INFANTRY",
+     "CHARACTER",
+     "EPIC HERO",
+     "EXPLOSIVES",
+     "TACTICUS",
+     "SUPPORT",
+     "KAIUS KONORIUS",
+     "IMPERIUM"
+    ]
+   },
+   {
+    "name": "Land Raider Crusader",
+    "weapons": [
+     {
+      "name": "Multi-melta",
+      "profiles": [
+       {
+        "name": "Multi-melta",
+        "D": "D3+2"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Outrider Squad",
+    "weapons": [
+     {
+      "name": "Twin Bolt Rifle",
+      "profiles": [
+       {
+        "name": "Twin Bolt Rifle",
+        "skill": 3
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Chaplain Grimaldus",
     "abilities": [
      {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+      "name": "Servitors",
+      "text": "While embarking within a TRANSPORT and while embarked within a TRANSPORT, each Cenobyte Servitor model in this unit takes up the space of 0 models."
+     }
+    ]
+   },
+   {
+    "name": "Lion El’jonson",
+    "abilities": [
+     {
+      "name": "The Emperor's Shield",
+      "text": "Attacks that target this unit with a S greater than this unit's T have -1 to wound rolls.\n(Once per battle, per army) When attacks are allocated to this model, you can use this ability. If you do, this model has 3+ InSv."
      },
      {
-      "name": "One Head Looks Forward",
+      "name": "The Watchers",
       "_delete": true
      },
      {
-      "name": "Tactical Leader",
+      "name": "Martial Exemplar (Aura)",
       "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
+      "text": "While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, that unit's attacks can re-roll hit rolls of 1 and wound rolls of 1."
+     },
+     {
+      "name": "No Hiding From the Watchers (Aura)",
+      "type": "Datasheet",
+      "text": "While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, that unit has Feel No Pain 5+ against psychic attacks and mortal wounds."
+     },
+     {
+      "name": "Fealty to the Lion",
+      "type": "Datasheet",
+      "text": "In your Movement phase, you can remove this model from the battlefield and set it up again anywhere on the battlefield that is more than 9\" horizontally away from all enemy models."
+     },
+     {
+      "name": "Primarch of the First Legion",
+      "text": "At the start of your Command phase, select two of the following abilities. Until the start of your next Command phase, this model has those abilities:\n- Martial Exemplar (Aura): While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, that unit's attacks can re-roll hit rolls of 1 and wound rolls of 1.\n- No Hiding From the Watchers (Aura): While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, that unit has Feel No Pain 5+ against psychic attacks and mortal wounds.\n- Fealty to the Lion: In your Movement phase, you can remove this model from the battlefield and set it up again anywhere on the battlefield that is more than 9\" horizontally away from all enemy models."
+     }
+    ],
+    "models": [
+     {
+      "name": "Lion El'Jonson",
+      "InSv": 4
      }
     ]
    },
    {
-    "name": "Lord of Change",
+    "name": "Deathwatch Veterans",
+    "weapons": [
+     {
+      "name": "Combi-weapon",
+      "profiles": [
+       {
+        "name": "Damnatus",
+        "abilities": [
+         "melta 2"
+        ]
+       },
+       {
+        "name": "Purgatus",
+        "abilities": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Deathwatch Terminator Squad",
+    "weapons": [
+     {
+      "name": "Plasma Cannon",
+      "profiles": [
+       {
+        "name": "standard",
+        "S": 7
+       },
+       {
+        "name": "supercharge",
+        "S": 8
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Wolf Scouts",
+    "weapons": [
+     {
+      "name": "Combat Knife",
+      "profiles": [
+       {
+        "name": "Combat Knife",
+        "S": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Ravenwing Darkshroud",
+    "abilities": [
+     {
+      "name": "Icon of Old Caliban (Aura)",
+      "text": "While a friendly ADEPTUS ASTARTES unit is within 6\" of this unit, that unit has Stealth."
+     }
+    ]
+   },
+   {
+    "name": "Fenrisian Wolves",
+    "abilities": [
+     {
+      "name": "Hunting Hounds",
+      "text": "While this unit is within 6\" of one or more ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models), if this unit is not Battle-shocked, models in it have an Objective Control characteristic of 1"
+     }
+    ]
+   },
+   {
+    "name": "Iron Priest",
+    "abilities": [
+     {
+      "name": "Iron Priest",
+      "text": "While this model is within 3\" of one or more friendly ADEPTUS ASTARTES VEHICLE units, this model has the Lone Operative ability"
+     },
+     {
+      "name": "Gift of the Iron Wolf",
+      "text": "In your Movement phase, at the start or end of this unit's move, you can select one friendly ADEPTUS ASTARTES VEHICLE model within 3\" of this model:\n- That VEHICLE model heals D3 wounds.\n- That VEHICLE model's attacks can ignore modifiers to hit rolls and wound rolls until the start of your next Movement phase."
+     },
+     {
+      "name": "Judgement of the Omnissiah",
+      "text": "This model's melee attacks that target an enemy unit engaged with one or more friendly ADEPTUS ASTARTES VEHICLE units can re-roll wound rolls."
+     }
+    ]
+   },
+   {
+    "name": "Murderfang",
+    "abilities": [
+     {
+      "name": "Curse of the Wulfen",
+      "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
+     }
+    ]
+   },
+   {
+    "name": "Venerable Dreadnought",
+    "abilities": [
+     {
+      "name": "Fervour of the Ancients (Aura)",
+      "text": "While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, add 1 to Advance and Charge rolls made for that unit."
+     }
+    ]
+   },
+   {
+    "name": "Wolf Guard Headtakers",
+    "abilities": [
+     {
+      "name": "Hunting Hounds",
+      "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models), if this unit is not Battle-shocked, HUNTING WOLVES models in it have an Objective Control characteristic of 1"
+     }
+    ]
+   },
+   {
+    "name": "Wulfen",
+    "abilities": [
+     {
+      "name": "Curse of the Wulfen",
+      "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
+     }
+    ]
+   },
+   {
+    "name": "Wulfen Dreadnought",
+    "abilities": [
+     {
+      "name": "Curse of the Wulfen",
+      "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
+     }
+    ]
+   },
+   {
+    "name": "Wulfen with Storm Shields",
+    "abilities": [
+     {
+      "name": "Curse of the Wulfen",
+      "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
+     }
+    ]
+   },
+   {
+    "name": "Belial",
+    "leads": [
+     "Deathwing Knights",
+     "Deathwing Terminator Squad",
+     "Terminator Squad",
+     "Terminator Assault Squad"
+    ]
+   },
+   {
+    "name": "Watch Captain Artemis",
     "abilities": [
      {
       "name": "Strategic Commander",
@@ -1727,57 +475,7 @@
     ]
    },
    {
-    "name": "Ahriman",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Daemon Prince of Tzeentch",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Daemon Prince of Tzeentch with Wings",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Exalted Sorcerer",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Exalted Sorcerer on Disc of Tzeentch",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Magnus The Red",
+    "name": "Watch Master",
     "abilities": [
      {
       "name": "Strategic Commander",
@@ -1787,255 +485,59 @@
     ]
    }
   ],
+  "detachments": [
+   {
+    "name": "Angelic Inheritors",
+    "rules": [
+     {
+      "name": "Legacy of the Angel",
+      "text": "Friendly ADEPTUS ASTARTES CHARACTER units' attacks can re-roll hit rolls of 1 and wound rolls of 1."
+     }
+    ]
+   },
+   {
+    "name": "Deathwatch Support",
+    "rules": [
+     {
+      "name": "Mission Tactics and Deathwatch Allies",
+      "text": "MISSION TACTICS\n- Furor Tactics: While the devastator doctrine is active for a friendly KILL TEAM unit, that unit's attacks have [SUSTAINED HITS 1].\n- Malleus Tactics: While the tactical doctrine is active for a friendly KILL TEAM unit, that unit's attacks have [LETHAL HITS].\n- Purgatus Tactics: While the assault doctrine is active for a friendly KILL TEAM unit, that unit's attacks that target a unit within 9\" have [PRECISION].\n\nDEATHWATCH ALLIES\nYou can include up to one DEATHWATCH KILL TEAM unit and up to one DEATHWATCH CHARACTER unit in your army, even though they do not have the same Chapter faction keyword as other units in your army.\nWhen mustering your army, unless otherwise stated, you cannot select a DEATHWATCH model to be your WARLORD. In addition DEATHWATCH units can only contain enhancements taken from this detachment.\nThis is an exception to the Space Marine Chapters army rule, as well as to the specific Chapter restrictions listed in detachments."
+     }
+    ]
+   },
+   {
+    "name": "Saga of the Beastslayer",
+    "enhancements": [
+     {
+      "name": "Wolf-Touched",
+      "text": "ADEPTUS ASTARTES INFANTRY model only. This model has:\n• The WULFEN keyword.\n• +2\" M."
+     }
+    ]
+   },
+   {
+    "name": "Shadowmark Talon",
+    "rules": [
+     {
+      "name": "Masters of Shadow",
+      "text": "In your opponent's Shooting phase, when an enemy unit is selected to shoot, friendly ADEPTUS ASTARTES units more than 12\" from that enemy unit have Stealth until that unit has shot.\nFriendly PHOBOS/SCOUT SQUAD units have -3\" detection range.\nFriendly AETHON SHAAN units have the following ability:\nUnparalleled Tactician: (Once per battle round, per army) When you use the Into Darkness stratagem, that use is -1CP.\nRestrictions: Your army can include RAVEN GUARD units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter."
+     }
+    ]
+   }
+  ],
   "armyRules": [
    {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+    "name": "The Deathwing",
+    "text": "If your Chapter is Dark Angels, the following ADEPTUS ASTARTES units gain the DEATHWING keyword:\n• TERMINATOR units (excluding DEATHWATCH TERMINATOR SQUAD)\n• BLADEGUARD ANCIENT, BLADEGUARD VETERAN SQUAD, STERNGUARD VETERAN SQUAD, and VANGUARD VETERAN SQUAD WITH JUMP PACKS units\n• LAND RAIDER, LAND RAIDER CRUSADER, LAND RAIDER REDEEMER, REPULSOR, and REPULSOR EXECUTIONER units\n• DREADNOUGHT units"
    }
   ]
  },
- "NEC": {
-  "armyRules": [
+ "AC": {
+  "detachments": [
    {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-   }
-  ],
-  "datasheets": [
-   {
-    "name": "Catacomb Command Barge",
-    "abilities": [
+    "name": "Lions of the Emperor",
+    "stratagems": [
      {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Imotekh The Stormlord",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Grand Strategist",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Overlord",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "My Will Be Done",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Overlord with translocation shroud",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "My Will Be Done",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "The Silent King",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Trazyn The Infinite",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   }
-  ]
- },
- "TAU": {
-  "armyRules": [
-   {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-   }
-  ],
-  "datasheets": [
-   {
-    "name": "Commander Farsight",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Puretide's Teachings",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Commander In Coldstar Battlesuit",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Commander In Enforcer Battlesuit",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Commander Shadowsun",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Kroot War Shaper",
-    "abilities": [
-     {
-      "name": "War Leader",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   }
-  ]
- },
- "TYR": {
-  "armyRules": [
-   {
-    "name": "Strategic Commander",
-    "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-   }
-  ],
-  "datasheets": [
-   {
-    "name": "Hive Tyrant",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Will of the Hive Mind",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Tervigon",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "The Swarmlord",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Hive Commander",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Winged Hive Tyrant",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Will of the Hive Mind",
-      "_delete": true
-     },
-     {
-      "name": "Tactical Leader",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
+      "name": "UNLEASH THE LIONS",
+      "text": "WHEN: Your Command phase.\nTARGET: One friendly ADEPTUS CUSTODES TERMINATOR unit that has 2+ models.\nEFFECT: One model remains in your unit (that model must be a CHARACTER model if your unit is an attached unit), and the remaining models in your unit are split into separate new units, each containing one model. These units (including your original unit) each have a starting strength of 1. Any 'once per battle' abilities your original unit has already used cannot be used again by the new units.\nThe new units do not have any of the persisting effects of your original unit (e.g. if your unit was selected as an enemy Blade Champion's mark, only your original unit is that unit's mark). Models from your original unit that had lost any wounds do not regain any lost wounds, models with enhancements still have those enhancements, and if one of those models was your WARLORD, that model is still your WARLORD."
      }
     ]
    }

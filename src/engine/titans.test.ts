@@ -106,7 +106,7 @@ describe('Titan Abilities', () => {
       keywords: ['VEHICLE', 'TITANIC', 'WALKER'],
       factionKeywords: ['ADEPTUS TITANICUS'],
       abilities: [{ name: 'Super-heavy Walker', type: 'Faction', text: '...' }],
-      models: [],
+      models: [{ source: 'Warhound Titan' }],
       sources: ['Warhound Titan'],
     } as unknown as UnitState;
 
@@ -316,7 +316,6 @@ describe('Titan Abilities', () => {
           ap: -1,
           critWoundAp: 1, // +1 AP on critical wound => AP becomes -2
           damage: '3',
-          hazardous: 0,
           woundNeed: 3,
           woundMod: 0,
           woundNote: '',

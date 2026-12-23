@@ -471,7 +471,6 @@ function parse(text: string): AbilityRule | undefined {
   if (whole) return whole;
   // a choice or a limited-use ability: its parts are not always on, so only the whole-text templates above can read it
   if (/select one of the following|choose one of the following|once per (?:battle|turn|phase|battle round)|can use this ability|you can select|the first time|each time this (?:model|unit) is selected to/.test(t)) return undefined;
-  const gear = /\bthe bearer\b|bearer's unit/.test(t);
   const sents = t.split(/(?<=\.)\s+|\s*•\s*/).map((x) => x.trim().replace(/\.$/, '')).filter((x) => x.length > 3);
   const effects: Effect[] = [];
   let missed = 0;
@@ -486,7 +485,6 @@ function parse(text: string): AbilityRule | undefined {
   }
   if (!effects.length) return undefined;
   const rule: AbilityRule = { parsed: true, effects };
-  if (gear) rule.gear = true;
   if (missed) { rule.status = 'partial'; rule.note = 'Partly read by the app: resolve the rest yourself'; }
   return rule;
 }

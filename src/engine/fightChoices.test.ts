@@ -27,9 +27,9 @@ it('a melee weapon with strike and sweep fights with the profile picked', () => 
   const near = alive(boyz).sort((a, b) => a.y - b.y)[0];
   k.models[0].x = near.x; k.models[0].y = near.y - near.r - k.models[0].r - 0.2;
   const w = k.models[0].weapons.find((x) => x.profiles.length > 1 && x.profiles[0].range === 'Melee')!;
-  expect(w.profiles.map((p) => p.name)).toEqual(['strike', 'sweep']);
-  expect(buildFightPools(s, k.id, boyz.id).pools[0].profile.name).toBe('strike');
-  expect(buildFightPools(s, k.id, boyz.id, { profile: { [w.name]: 1 } }).pools[0].profile.name).toBe('sweep');
+  expect(w.profiles.map((p) => p.name)).toEqual(['Strike', 'Sweep']);
+  expect(buildFightPools(s, k.id, boyz.id).pools[0].profile.name).toBe('Strike');
+  expect(buildFightPools(s, k.id, boyz.id, { profile: { [w.name]: 1 } }).pools[0].profile.name).toBe('Sweep');
 });
 
 it('a unit whose foe was destroyed is done on its own when no enemy is within 5", and may Overrun when one is', () => {

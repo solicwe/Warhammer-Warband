@@ -5,6 +5,8 @@ import type { FxEvent, GameState, LogEntry, ModelState, PlayerId, ReactCtx, Skil
 
 export const unitById = (s: GameState, id: string) => s.units.find((u) => u.id === id)!;
 export const alive = (u: UnitState) => u.models.filter((m) => !m.dead);
+/** A model like most of the unit: sergeants and leaders stand at an end of the list, never in its middle. */
+export const usualModel = (u: UnitState): ModelState | undefined => { const ms = alive(u); return ms[ms.length >> 1]; };
 export const onBoard = (u: UnitState) => u.status === 'board' && alive(u).length > 0;
 /** The models of the unit, or of a destroyed one those that still stood when the last blow came. */
 export const lastStood = (u: UnitState) => (alive(u).length ? alive(u) : u.models.filter((m) => u.lastStand?.includes(m.id)));

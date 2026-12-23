@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import type { Pool, WeaponProfileData } from '../engine/types';
+import { hunts, profileFor } from '../engine/attack';
+import type { Pool, UnitState, WeaponData, WeaponProfileData } from '../engine/types';
 import { exprAverage } from '../engine/dice';
 
 type Eff = { S?: string; AP?: string; D?: string; skill?: string };
@@ -40,6 +41,17 @@ export function WeaponChips({ p, save, children }: { p: Pool; save: number | nul
       {save !== null && <Chip label="Save" value={save > 6 ? 'none' : `${save}+`} />}
       <Chip label="Damage" value={p.damage} was={e.D !== undefined ? pr.D : undefined} better={e.D !== undefined && exprAverage(e.D) > exprAverage(pr.D)} />
       {children}
+    </div>
+  );
+}
+
+/** The modes of a weapon that has several (strike or sweep, frag or krak); one that may not attack this target is greyed out. */
+export function WeaponProfiles({ w, T, picked, pick }: { w: WeaponData; T: UnitState; picked?: number; pick: (i: number) => void }) {
+  if (w.profiles.length < 2) return null;
+  const on = profileFor(w, T, picked);
+  return (
+    <div className="seg" role="group" aria-label={`${w.name} profile`}>
+      {w.profiles.map((p, i) => <button key={p.name} type="button" className={i === on ? 'on' : ''} disabled={!hunts(p, T)} onClick={() => pick(i)}>{p.name.replace(w.name, '').replace(/^\s*[-–]\s*/, '') || p.name}</button>)}
     </div>
   );
 }

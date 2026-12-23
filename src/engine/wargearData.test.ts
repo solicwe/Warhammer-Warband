@@ -15,7 +15,7 @@ it('wargear options name items, not rule text, in every faction', () => {
           const key = [...c].sort().join('+');
           if (seen.has(key)) bad.push(`${d.id} ${u.name}: ${key} listed twice`);
           seen.add(key);
-          if (o.replace.length && key === [...o.replace].sort().join('+')) bad.push(`${d.id} ${u.name}: ${key} replaces itself`);
+          if (o.replace.length && !o.or && key === [...o.replace].sort().join('+')) bad.push(`${d.id} ${u.name}: ${key} replaces itself`);
           for (const w of c) if (/ is replaced| can be | with one of|^\d|^options?$|^following$/i.test(w) || w.length > 45) bad.push(`${d.id} ${u.name}: "${w}"`);
         }
       }

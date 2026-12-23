@@ -12,7 +12,10 @@ function parseCond(s?: string): KwCond | undefined {
   return { neg, kws: t.split('/').map((k) => k.trim()).filter(Boolean) };
 }
 
-export function parseAbility(raw: string): ParsedAbility {
+const parsed = new Map<string, ParsedAbility>();
+export const parseAbility = (raw: string): ParsedAbility => parsed.get(raw) ?? parsed.set(raw, readAbility(raw)).get(raw)!;
+
+function readAbility(raw: string): ParsedAbility {
   const s = raw.trim().toLowerCase();
   const anti = /^anti-(non-)?(.+?)\s+(\d)\+$/.exec(s);
   if (anti) return { key: 'anti', on: +anti[3], cond: parseCond((anti[1] ?? '') + anti[2]) };

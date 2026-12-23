@@ -133,7 +133,7 @@ function spendSurplus(s: GameState, p: PlayerId) {
   const times = (id: string) => P.stratagemsUsed.filter((x) => x.split(':').pop() === id).length;
   const cands = P.detachments.flatMap((d) => (d.stratagems as StratagemData[]).map((st) => ({ st, rule: stratRule(st, P.factionId, d.name) })))
     .filter(({ rule }) => !rule.react && !rule.code && rule.status !== 'manual' && !rule.targetFrom && rule.bot !== 'attack' && rule.bot !== 'defend'
-      && !!(rule.effects?.length || rule.do?.length || rule.buffs?.length || rule.enemyEffects?.length || rule.choice?.length || rule.mark))
+      && !!(rule.effects?.length || rule.do?.length || rule.enemyEffects?.length || rule.choice?.length || rule.mark))
     .sort((a, b) => times(a.st.id) - times(b.st.id));
   for (const { st, rule } of cands) {
     const u = boardUnits(s, p).filter((x) => !x.battleShocked && P.cp >= stratCost(s, st.id, x, st.cp) && !stratagemBlock(s, p, st, x)

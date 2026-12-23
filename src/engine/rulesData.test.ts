@@ -104,10 +104,29 @@ describe('rules data matches the engine', () => {
     expect([...dead]).toEqual([]);
   });
 
+  /** The field names of an interface, read from the source. */
+  const fields = (file: string) => (type: string) => new Set([...new RegExp(`interface ${type} \\{([\\s\\S]*?)\\n\\}`).exec(fs.readFileSync(`src/rules-engine/${file}.ts`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''))![1].matchAll(/(?:^ {2}|; )(\w+)\??:/gm)].map((m) => m[1]));
+
+  it('an effect uses only the fields of its kind ("fnp" belongs in "defend")', () => {
+    const [effect, defend, incoming] = ['Effect', 'Defend', 'Incoming'].map(fields('effects')), bad: string[] = [];
+    each((where, key, n) => {
+      const known = ['effects', 'enemyEffects', 'buff', 'ldFail', 'shockFail'].includes(key) ? effect : key === 'defend' ? defend : key === 'incoming' ? incoming : null;
+      if (known) for (const k of Object.keys(n)) if (!known.has(k)) bad.push(`${where}: ${key}.${k}`);
+    });
+    expect(bad).toEqual([]);
+  });
+
+  it('a stratagem uses only the fields the game knows', () => {
+    const [rule, option, enemy] = ['StratRule', 'StratOption', 'EnemyPick'].map(fields('stratagems')), bad: string[] = [];
+    for (const b of books.filter((x) => x.f.includes('/stratagems/'))) for (const [name, r] of Object.entries(b.rules)) for (const [k, n] of nodes(r)) {
+      const known = n === r ? rule : k === 'choice' ? option : k === 'enemy' ? enemy : null;
+      if (known) for (const x of Object.keys(n)) if (!known.has(x)) bad.push(`${b.f}: ${name}: ${k} ${x}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
   it('an ability uses only the fields the game knows', () => {
-    const code = fs.readFileSync('src/rules-engine/activations.ts', 'utf8');
-    const fields = (type: string) => new Set([...new RegExp(`interface ${type} \\{([\\s\\S]*?)\\n\\}`).exec(code)![1].matchAll(/^ {2}(\w+)\??:/gm)].map((m) => m[1]));
-    const [act, target, action] = ['ActSpec', 'TargetSpec', 'Action'].map(fields), bad: string[] = [];
+    const [act, target, action] = ['ActSpec', 'TargetSpec', 'Action'].map(fields('activations')), bad: string[] = [];
     each((where, key, n) => {
       const known = ['act', 'acts'].includes(key) ? act : key === 'target' && 'side' in n ? target : key === 'do' ? action : null;
       if (known) for (const k of Object.keys(n)) if (!known.has(k)) bad.push(`${where}: ${key}.${k}`);
@@ -115,12 +134,6 @@ describe('rules data matches the engine', () => {
       if (known === act && !['unit', 'army', undefined].includes(n.per as string)) bad.push(`${where}: per ${n.per}`);
       if (known === act && n.needUnitDestroyed && n.when !== 'friendlyDeath') bad.push(`${where}: needUnitDestroyed is for friendlyDeath, "destroyed by those attacks" is needDestroyed`);
     });
-    expect(bad).toEqual([]);
-  });
-
-  it('melee / ranged is set with "attack" (a "kind" key is ignored)', () => {
-    const bad: string[] = [];
-    each((where, _k, n) => { if (n.kind === 'melee' || n.kind === 'ranged') bad.push(where); });
     expect(bad).toEqual([]);
   });
 

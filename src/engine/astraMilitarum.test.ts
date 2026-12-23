@@ -220,16 +220,16 @@ describe('Astra Militarum Detachment Rules and Abilities', () => {
     expect(def.damage).toBe(-1);
   });
 
-  it('Death Korps Of Krieg: Grim Demeanour gives +1 hit below starting strength and +1 wound below half strength', () => {
+  it('Death Korps of Krieg: Grim Demeanour gives +1 hit below starting strength and +1 wound below half strength', () => {
     const list = {
       ...PRESETS.AM,
       units: [
         { uid: 'cmd', datasheet: 'Cadian Castellan', models: 1, pts: 55, warlord: true },
-        { uid: 'krieg', datasheet: 'Death Korps Of Krieg', models: 10, pts: 70 },
+        { uid: 'krieg', datasheet: 'Death Korps of Krieg', models: 10, pts: 70 },
       ],
     };
     const state = createGame({ lists: [list, PRESETS.SM], factions: [AM, SM], names: ['Astra', 'Marines'], seed: 108 });
-    const krieg = state.units.find((u) => u.name === 'Death Korps Of Krieg')!;
+    const krieg = state.units.find((u) => u.name === 'Death Korps of Krieg')!;
     const marines = state.units.find((u) => u.owner === 1)!;
     krieg.status = 'board';
     marines.status = 'board';

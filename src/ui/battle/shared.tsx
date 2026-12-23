@@ -7,7 +7,7 @@ import { isBot } from '../../ai/botStrats';
 import { RITUALS } from '../../factions/rituals';
 import { autoPileMove, consolidateEligible, consolidateMode, endConsolidateStep, endPileInStep, pileInEligible } from '../../engine/game';
 import { alive, boardUnits } from '../../engine/state';
-import type { BuffKind, GameState, PlayerId, Pt, UnitState } from '../../engine/types';
+import type { GameState, PlayerId, Pt, UnitState } from '../../engine/types';
 import { type Paths } from '../Board';
 
 export const RITUAL_NAMES = new Set(RITUALS.map((r) => r.name));
@@ -78,13 +78,6 @@ export const actNames = (list: ManualAct[]) => [...new Set(actGroups(list).map((
 
 export const phaseName = (phase: string) => phase[0].toUpperCase() + phase.slice(1);
 
-export const BUFFS: { kind: BuffKind; label: string }[] = [
-  { kind: 'hit+1', label: '+1 Hit' }, { kind: 'hit-1', label: '−1 Hit' }, { kind: 'rerollHits1', label: 'Re-roll Hit 1' }, { kind: 'rerollHits', label: 'Re-roll Hits' },
-  { kind: 'wound+1', label: '+1 Wound' }, { kind: 'rerollWounds1', label: 'Re-roll Wound 1' }, { kind: 'rerollWounds', label: 'Re-roll Wounds' },
-  { kind: 'ap+1', label: '+1 AP' }, { kind: 'lethal', label: 'Lethal Hits' }, { kind: 'sustained1', label: 'Sustained 1' }, { kind: 'devastating', label: 'Dev Wounds' },
-  { kind: 'ignoresCover', label: 'Ignores Cover' }, { kind: 'save+1', label: '+1 Save' }, { kind: 'fnp5', label: 'FNP 5+' }, { kind: 'fnp6', label: 'FNP 6+' }, { kind: 'damage-1', label: '−1 Damage' },
-];
-
 export const startPaths = (u: UnitState): Paths => new Map(alive(u).map((m) => [m.id, [{ x: m.x, y: m.y }, { x: m.x, y: m.y }]]));
 export const placePaths = (pos: Map<string, Pt>): Paths => new Map([...pos].map(([id, p]) => [id, [p]]));
 export const lastPos = (d: Paths): Map<string, Pt> => new Map([...d].map(([id, p]) => [id, p[p.length - 1]]));
@@ -131,11 +124,3 @@ export function fxTags(e: Effect): [string, boolean][] {
   return o;
 }
 export const PACT_BONUSES = 'Pact bonuses: 1+ re-roll Hit 1s, 3+ re-roll Wound 1s, 5+ [LETHAL HITS] + [SUSTAINED HITS 1] in melee, 7+ Critical Hits on 5+';
-export const BUFF_TAG: Partial<Record<BuffKind, [string, boolean]>> = {
-  'hit+1': ['+1 Hit', true], 'hit-1': ['−1 Hit', false], 'wound+1': ['+1 Wound', true], 'wound-1': ['−1 Wound', false],
-  rerollHits1: ['Re-roll Hit 1s', true], rerollHits: ['Re-roll Hits', true], rerollWounds1: ['Re-roll Wound 1s', true], rerollWounds: ['Re-roll Wounds', true],
-  'ap+1': ['+1 AP', true], lethal: ['Lethal Hits', true], sustained1: ['Sustained 1', true], devastating: ['Dev Wounds', true], ignoresCover: ['Ignores Cover', true],
-  fnp4: ['FNP 4+', true], fnp5: ['FNP 5+', true], fnp6: ['FNP 6+', true], 'save+1': ['+1 Sv', true], 'damage-1': ['−1 D vs it', true], smoke: ['Smoke', true],
-  'enemyHit-1': ['−1 to be hit', true], 'enemyWound-1': ['−1 to be wounded', true], 'enemyAp-1': ['AP −1 vs it', true], cover: ['Cover', true],
-  fightsFirst: ['Fights first', true], 'advanceCharge+1': ['+1 Adv/Charge', true],
-};

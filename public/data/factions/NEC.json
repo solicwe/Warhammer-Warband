@@ -2,7 +2,7 @@
   "id": "NEC",
   "name": "Necrons",
   "link": "https://wahapedia.ru/wh40k11ed/factions/necrons",
-  "lastUpdate": "2026-12-04 20:51:58",
+  "lastUpdate": "2026-12-19 23:15:11",
   "armyRules": [
     {
       "name": "Reanimation Protocols",
@@ -10,7 +10,7 @@
     },
     {
       "name": "Strategic Commander",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
     }
   ],
   "detachments": [
@@ -57,15 +57,6 @@
       ],
       "stratagems": [
         {
-          "id": "000008371006",
-          "name": "PROTOCOL OF THE CONQUERING TYRANT",
-          "cp": 1,
-          "type": "Awakened Dynasty – Battle Tactic Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase.\nTARGET: One NECRONS unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack that targets a unit within half range, re-roll a Hit roll of 1. If a NECRONS CHARACTER is leading your unit, until the end of the phase, you can re-roll the Hit roll for that attack instead."
-        },
-        {
           "id": "000008371004",
           "name": "PROTOCOL OF THE HUNGRY VOID",
           "cp": 1,
@@ -73,6 +64,15 @@
           "turn": "Either player’s turn",
           "phase": "Fight phase",
           "text": "WHEN: Fight phase.\nTARGET: One NECRONS unit from your army that has not been selected to fight this phase.\nEFFECT: Until the end of the phase, add 1 to the Strength characteristic of melee weapons equipped by models in your unit. In addition, If a Necrons Character is leading your unit, until the end of the phase, improve the Armour Penetration characteristic of melee weapons equipped by models in your unit by 1. (this is not cumulative with any other modifiers that improve Armour Penetration]."
+        },
+        {
+          "id": "000008371006",
+          "name": "PROTOCOL OF THE CONQUERING TYRANT",
+          "cp": 1,
+          "type": "Awakened Dynasty – Battle Tactic Stratagem",
+          "turn": "Your turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase.\nTARGET: One NECRONS unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack that targets a unit within half range, re-roll a Hit roll of 1. If a NECRONS CHARACTER is leading your unit, until the end of the phase, you can re-roll the Hit roll for that attack instead."
         },
         {
           "id": "000008371002",
@@ -84,13 +84,13 @@
           "text": "WHEN: Any phase.\nTARGET: One NECRONS INFANTRY CHARACTER model from your army that was just destroyed. You can use this Stratagem on that model even though it was just destroyed.\nEFFECT: At the end of the phase, set up the destroyed model on the battlefield, unengaged and as close as possible to where it was destroyed. That model is not part of an attached unit and its unit has a starting strength of 1. That model has half of its starting number of wounds remaining.\nRESTRICTION: Each model can only be targeted with this Stratagem once per battle."
         },
         {
-          "id": "000008371007",
-          "name": "PROTOCOL OF THE VENGEFUL STARS",
-          "cp": 2,
+          "id": "000008371003",
+          "name": "PROTOCOL OF THE UNDYING LEGIONS",
+          "cp": 1,
           "type": "Awakened Dynasty – Strategic Ploy Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit destroys a NECRONS unit from your army.\nTARGET: One NECRONS CHARACTER unit from your army that was within 6\" of that NECRONS unit when it was destroyed.\nEFFECT: After the attacking unit has resolved its attacks, your unit can shoot as if it were your Shooting phase, but it must target only that enemy unit when doing so, and can only do so if that enemy unit is an eligible target."
+          "turn": "Either player’s turn",
+          "phase": "Shooting or Fight phase",
+          "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has resolved its attacks.\nTARGET: One NECRONS unit from your army that had one or more of its models destroyed as a result of the attacking unit’s attacks.\nEFFECT: Your unit activates its Reanimation Protocols and reanimates D3 wounds (or D3+1 wounds if a NECRONS CHARACTER is leading your unit]."
         },
         {
           "id": "000008371005",
@@ -102,13 +102,13 @@
           "text": "WHEN: Your Movement phase.\nTARGET: One NECRONS unit from your army.\nEFFECT: Until the end of the turn, ranged weapons equipped by models in your unit have the [ASSAULT] ability. In addition, if a Necrons Character is leading your unit, until the end of the phase, you can re-roll Advance rolls made for your unit."
         },
         {
-          "id": "000008371003",
-          "name": "PROTOCOL OF THE UNDYING LEGIONS",
-          "cp": 1,
+          "id": "000008371007",
+          "name": "PROTOCOL OF THE VENGEFUL STARS",
+          "cp": 2,
           "type": "Awakened Dynasty – Strategic Ploy Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Shooting or Fight phase",
-          "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has resolved its attacks.\nTARGET: One NECRONS unit from your army that had one or more of its models destroyed as a result of the attacking unit’s attacks.\nEFFECT: Your unit activates its Reanimation Protocols and reanimates D3 wounds (or D3+1 wounds if a NECRONS CHARACTER is leading your unit]."
+          "turn": "Opponent’s turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit destroys a NECRONS unit from your army.\nTARGET: One NECRONS CHARACTER unit from your army that was within 6\" of that NECRONS unit when it was destroyed.\nEFFECT: After the attacking unit has resolved its attacks, your unit can shoot as if it were your Shooting phase, but it must target only that enemy unit when doing so, and can only do so if that enemy unit is an eligible target."
         }
       ],
       "unique": "DYNASTY"
@@ -121,7 +121,7 @@
       "rules": [
         {
           "name": "Annihilation Protocol",
-          "text": "Each time a DESTROYER CULT or FLAYED ONES unit from your army declares a charge, you can re-roll the Charge roll. If one or more targets of that charge are Below Half-strength, add 1 to the Charge roll as well.\nEach time a DESTROYER CULT unit from your army makes a ranged attack that targets the closest eligible target, add 1 to the Armour Penetration characteristic of that attack.\nFriendly NEKROSOR AMMENTAR models have Strategic Commander."
+          "text": "• Each time a DESTROYER CULT or FLAYED ONES unit from your army declares a charge, you can re-roll the Charge roll. If one or more targets of that charge are Below Half-strength, add 1 to the Charge roll as well.\n• Friendly NEKROSOR AMMENTAR models have Strategic Commander.\n• Each time a DESTROYER CULT unit from your army makes a ranged attack that targets the closest eligible target, add 1 to the Armour Penetration characteristic of that attack."
         }
       ],
       "enhancements": [
@@ -156,15 +156,6 @@
       ],
       "stratagems": [
         {
-          "id": "000008405002",
-          "name": "MASKS OF DEATH",
-          "cp": 1,
-          "type": "Annihilation Legion  – Strategic Ploy Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Shooting or Fight phase",
-          "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One DESTROYER CULT or FLAYED ONES unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll."
-        },
-        {
           "id": "000008405007",
           "name": "INSANITY’S IRE",
           "cp": 1,
@@ -172,6 +163,15 @@
           "turn": "Opponent’s turn",
           "phase": "Shooting phase",
           "text": "WHEN: Your opponent’s Shooting phase, when an enemy unit that targeted a friendly unengaged DESTROYER CULT/FLAYED ONES unit this phase has shot.\nTARGET: That DESTROYER CULT/FLAYED ONES unit.\nEFFECT: Your unit can make a surge move of up to D6\"."
+        },
+        {
+          "id": "000008405002",
+          "name": "MASKS OF DEATH",
+          "cp": 1,
+          "type": "Annihilation Legion  – Strategic Ploy Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Shooting or Fight phase",
+          "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One DESTROYER CULT or FLAYED ONES unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll."
         },
         {
           "id": "000008405006",
@@ -254,15 +254,6 @@
       ],
       "stratagems": [
         {
-          "id": "000008547002",
-          "name": "CURSE OF THE CRYPTEK",
-          "cp": 1,
-          "type": "Canoptek Court – Battle Tactic Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Shooting or Fight phase",
-          "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has shot or fought.\nTARGET: One CRYPTEK model from your army that was destroyed by one of the attacking unit’s attacks. \nYou can use this Stratagem on that model even though it was just destroyed.\nEFFECT: Until the end of the battle, each time a friendly CANOPTEK model makes an attack that targets the attacking unit, add 1 to the Hit roll and add 1 to the Wound roll."
-        },
-        {
           "id": "000008547003",
           "name": "CYNOSURE OF ERADICATION",
           "cp": 2,
@@ -272,13 +263,13 @@
           "text": "WHEN: The start of your Shooting phase or the start of the Fight phase.\nTARGET: One CRYPTEK or CANOPTEK unit from your army that is wholly within your army’s Power Matrix.\nEFFECT: Until the end of the phase, weapons equipped by CRYPTEK or CANOPTEK models in your unit have the [DEVASTATING WOUNDS] ability."
         },
         {
-          "id": "000008547004",
-          "name": "SOLAR PULSE",
+          "id": "000008547002",
+          "name": "CURSE OF THE CRYPTEK",
           "cp": 1,
-          "type": "Canoptek Court – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Start of your Shooting phase.\nTARGET: One CRYPTEK model from your army.\nEFFECT: Select one objective marker within 18\" of your CRYPTEK model. Until the end of the phase, weapons equipped by friendly NECRONS models have the [IGNORES COVER] ability while targeting units within range of that objective marker."
+          "type": "Canoptek Court – Battle Tactic Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Shooting or Fight phase",
+          "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has shot or fought.\nTARGET: One CRYPTEK model from your army that was destroyed by one of the attacking unit’s attacks. \nYou can use this Stratagem on that model even though it was just destroyed.\nEFFECT: Until the end of the battle, each time a friendly CANOPTEK model makes an attack that targets the attacking unit, add 1 to the Hit roll and add 1 to the Wound roll."
         },
         {
           "id": "000008547007",
@@ -297,6 +288,15 @@
           "turn": "Opponent’s turn",
           "phase": "Shooting phase",
           "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One CANOPTEK unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, your unit can only be selected as the target of a ranged attack if the attacking model is within 18\"."
+        },
+        {
+          "id": "000008547004",
+          "name": "SOLAR PULSE",
+          "cp": 1,
+          "type": "Canoptek Court – Strategic Ploy Stratagem",
+          "turn": "Your turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Start of your Shooting phase.\nTARGET: One CRYPTEK model from your army.\nEFFECT: Select one objective marker within 18\" of your CRYPTEK model. Until the end of the phase, weapons equipped by friendly NECRONS models have the [IGNORES COVER] ability while targeting units within range of that objective marker."
         },
         {
           "id": "000008547005",
@@ -361,15 +361,6 @@
           "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One NECRONS VEHICLE unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time an attack is allocated to a model in your unit, subtract 1 from the Damage characteristic of that attack."
         },
         {
-          "id": "000008551006",
-          "name": "SUFFER NO RIVAL",
-          "cp": 1,
-          "type": "Obeisance Phalanx – Battle Tactic Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Fight phase",
-          "text": "WHEN: Fight phase.\nTARGET: One LYCHGUARD or TRIARCH unit from your army that has not been selected to fight this phase.\nEFFECT: Until the end of the phase, melee weapons equipped by models in your unit have the [PRECISION] ability."
-        },
-        {
           "id": "000008551003",
           "name": "ENSLAVED ARTIFICE",
           "cp": 1,
@@ -377,6 +368,15 @@
           "turn": "Either player’s turn",
           "phase": "Shooting or Fight phase",
           "text": "WHEN: Your Shooting phase or the Fight phase.\nTARGET: One NECRONS unit from your army (excluding TITANIC units) that has not been selected to shoot or fight this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack, an unmodified Hit roll of 5+ scores a Critical Hit."
+        },
+        {
+          "id": "000008551006",
+          "name": "SUFFER NO RIVAL",
+          "cp": 1,
+          "type": "Obeisance Phalanx – Battle Tactic Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Fight phase",
+          "text": "WHEN: Fight phase.\nTARGET: One LYCHGUARD or TRIARCH unit from your army that has not been selected to fight this phase.\nEFFECT: Until the end of the phase, melee weapons equipped by models in your unit have the [PRECISION] ability."
         },
         {
           "id": "000008551005",
@@ -486,15 +486,6 @@
           "text": "WHEN: Your Charge phase.\nTARGET: One NECRONS unit from your army that was set up on the battlefield this turn using the Eternity Gate ability of a MONOLITH model that started the turn on the battlefield.\nEFFECT: Your unit is eligible to charge this phase."
         },
         {
-          "id": "000008555007",
-          "name": "ENTROPIC DAMPING",
-          "cp": 1,
-          "type": "Hypercrypt Legion – Wargear Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One TITANIC model from your army that was selected as the target of one or more of the attacking unit’s attacks and is within 18\" of the attacking unit.\nEFFECT: Until the end of the phase, weapons equipped by models in the attacking unit have the [HAZARDOUS] ability."
-        },
-        {
           "id": "000008555003",
           "name": "QUANTUM DEFLECTION",
           "cp": 1,
@@ -502,6 +493,15 @@
           "turn": "Either player’s turn",
           "phase": "Shooting or Fight phase",
           "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One NECRONS VEHICLE unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, models in your unit have a 4+ invulnerable save."
+        },
+        {
+          "id": "000008555007",
+          "name": "ENTROPIC DAMPING",
+          "cp": 1,
+          "type": "Hypercrypt Legion – Wargear Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One TITANIC model from your army that was selected as the target of one or more of the attacking unit’s attacks and is within 18\" of the attacking unit.\nEFFECT: Until the end of the phase, weapons equipped by models in the attacking unit have the [HAZARDOUS] ability."
         }
       ],
       "unique": "HYPERCRYPT"
@@ -567,24 +567,6 @@
           "text": "WHEN: Your Shooting phase or the Fight phase.\nTARGET: One NECRONS unit (excluding Monster and Titanic units) from your army that has not been selected to shoot or fight this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack, if the target of that attack is within range of one or more objective markers, add 1 to the Wound roll."
         },
         {
-          "id": "000009750005",
-          "name": "DIMENSIONAL TUNNEL",
-          "cp": 1,
-          "type": "Starshatter Arsenal – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Movement phase",
-          "text": "WHEN: Your Movement phase.\nTARGET: One Necrons Vehicle or Necrons Mounted unit (excluding Titanic units) from your army.\nEFFECT: Until the end of the phase, models in your unit can move horizontally through models and terrain features."
-        },
-        {
-          "id": "000009750004",
-          "name": "CHRONOSHIFT",
-          "cp": 1,
-          "type": "Starshatter Arsenal – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Movement phase",
-          "text": "WHEN: Your Movement phase.\nTARGET: One Necrons Vehicle or Necrons Mounted unit (excluding Titanic units) from your army that has not been selected to move this phase.\nEFFECT: Until the end of the phase, if your unit Advances, do not make an Advance roll for it. Instead, until the end of the phase, add 6\" to the Move characteristic of models in your unit."
-        },
-        {
           "id": "000009750007",
           "name": "REACTIVE REPOSITION",
           "cp": 1,
@@ -601,6 +583,24 @@
           "turn": "Your turn",
           "phase": "Fight phase",
           "text": "WHEN: End of your Fight phase.\nTARGET: One NECRONS unit (excluding Monster and Titanic units) from your army that is within range of one or more objective markers you control.\nEFFECT: Your unit’s Reanimation Protocols activate."
+        },
+        {
+          "id": "000009750004",
+          "name": "CHRONOSHIFT",
+          "cp": 1,
+          "type": "Starshatter Arsenal – Strategic Ploy Stratagem",
+          "turn": "Your turn",
+          "phase": "Movement phase",
+          "text": "WHEN: Your Movement phase.\nTARGET: One Necrons Vehicle or Necrons Mounted unit (excluding Titanic units) from your army that has not been selected to move this phase.\nEFFECT: Until the end of the phase, if your unit Advances, do not make an Advance roll for it. Instead, until the end of the phase, add 6\" to the Move characteristic of models in your unit."
+        },
+        {
+          "id": "000009750005",
+          "name": "DIMENSIONAL TUNNEL",
+          "cp": 1,
+          "type": "Starshatter Arsenal – Strategic Ploy Stratagem",
+          "turn": "Your turn",
+          "phase": "Movement phase",
+          "text": "WHEN: Your Movement phase.\nTARGET: One Necrons Vehicle or Necrons Mounted unit (excluding Titanic units) from your army.\nEFFECT: Until the end of the phase, models in your unit can move horizontally through models and terrain features."
         }
       ]
     },
@@ -647,15 +647,6 @@
       ],
       "stratagems": [
         {
-          "id": "000010665002",
-          "name": "MOLECULAR TARGETING",
-          "cp": 1,
-          "type": "Cryptek Conclave – Battle Tactic Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Shooting or Fight phase",
-          "text": "WHEN: Your Shooting phase or the Fight phase.\nTARGET: One NECRONS unit from your army that has not been selected to shoot or fight this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack, you can ignore any or all modifiers to the following: that attack’s Ballistic Skill or Weapon Skill characteristic; the Hit roll. If your unit has the Cryptek keyword, you can also ignore any or all modifiers to the Wound roll."
-        },
-        {
           "id": "000010665006",
           "name": "UNTAPPED POWER",
           "cp": 1,
@@ -665,13 +656,13 @@
           "text": "WHEN: Your Shooting phase.\nTARGET: One Cryptek unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, each time your unit is selected to shoot, when selecting an ability for the Technosorcerous Augmentations Detachment Rule, you can select one additional ability from those available."
         },
         {
-          "id": "000010665005",
-          "name": "SYNERGISTIC EMPOWERMENT",
+          "id": "000010665002",
+          "name": "MOLECULAR TARGETING",
           "cp": 1,
-          "type": "Cryptek Conclave – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Start of your Shooting phase.\nTARGET: One Cryptek unit from your army.\nEFFECT: Select one friendly NECRONS model (excluding Monsters and Vehicles) within 12\" of a CRYPTEK model in your unit. Until the end of the phase, that friendly NECRONS model has the CRYPTEK keyword."
+          "type": "Cryptek Conclave – Battle Tactic Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Shooting or Fight phase",
+          "text": "WHEN: Your Shooting phase or the Fight phase.\nTARGET: One NECRONS unit from your army that has not been selected to shoot or fight this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack, you can ignore any or all modifiers to the following: that attack’s Ballistic Skill or Weapon Skill characteristic; the Hit roll. If your unit has the Cryptek keyword, you can also ignore any or all modifiers to the Wound roll."
         },
         {
           "id": "000010665007",
@@ -681,6 +672,15 @@
           "turn": "Opponent’s turn",
           "phase": "Command phase",
           "text": "WHEN: Your opponent’s Command phase.\nTARGET: One NECRONS unit from your army within range of one or more objective markers.\nEFFECT: Your unit’s Reanimation Protocols activate. If it is a Cryptek unit, it reanimates an additional 1 wound."
+        },
+        {
+          "id": "000010665005",
+          "name": "SYNERGISTIC EMPOWERMENT",
+          "cp": 1,
+          "type": "Cryptek Conclave – Strategic Ploy Stratagem",
+          "turn": "Your turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Start of your Shooting phase.\nTARGET: One Cryptek unit from your army.\nEFFECT: Select one friendly NECRONS model (excluding Monsters and Vehicles) within 12\" of a CRYPTEK model in your unit. Until the end of the phase, that friendly NECRONS model has the CRYPTEK keyword."
         },
         {
           "id": "000010665003",
@@ -710,7 +710,7 @@
       "rules": [
         {
           "name": "Cold Fervour",
-          "text": "• Add 2 to the Strength characteristic of weapons equipped by Destroyer Cult models from your army.\n• The first time each turn that a DESTROYER CULT unit from your army makes attacks that destroy a unit or cause it to become Below Half-strength, after that unit has finished resolving its attacks, until the end of the turn, add 2 to the Strength characteristic of weapons equipped by friendly NECRONS models (excluding DESTROYER CULT, Monster and Titanic models).\nFriendly NEKROSOR AMMENTAR models have Strategic Commander."
+          "text": "• Add 2 to the Strength characteristic of weapons equipped by Destroyer Cult models from your army.\n• The first time each turn that a DESTROYER CULT unit from your army makes attacks that destroy a unit or cause it to become Below Half-strength, after that unit has finished resolving its attacks, until the end of the turn, add 2 to the Strength characteristic of weapons equipped by friendly NECRONS models (excluding DESTROYER CULT, Monster and Titanic models).\n• Friendly NEKROSOR AMMENTAR models have Strategic Commander."
         }
       ],
       "enhancements": [
@@ -726,7 +726,13 @@
           "name": "Murdermind",
           "pts": 15,
           "upgrade": false,
-          "text": "CRYPTEK model only. The bearer has the DESTROYER CULT keyword. Add 3\" to the Move characteristic of the bearer."
+          "text": "CRYPTEK model only. The bearer has the DESTROYER CULT keyword. Add 3\" to the Move characteristic of the bearer.\nSUPPORT: Lokhust Destroyers, Lokhust Heavy Destroyers, Ophydian Destroyers, Skorpekh Destroyers.",
+          "leads": [
+            "Lokhust Destroyers",
+            "Lokhust Heavy Destroyers",
+            "Ophydian Destroyers",
+            "Skorpekh Destroyers"
+          ]
         },
         {
           "id": "000010668004",
@@ -745,15 +751,6 @@
       ],
       "stratagems": [
         {
-          "id": "000010669006",
-          "name": "SPREADING MADNESS",
-          "cp": 1,
-          "type": "Cursed Legion – Battle Tactic Stratagem",
-          "turn": "Your turn",
-          "phase": "Charge phase",
-          "text": "WHEN: Your Charge phase.\nTARGET: One NECRONS unit (excluding Monsters and Vehicles) from your army that has not declared a charge this phase.\nEFFECT: Until the end of the phase, each time your unit declares a charge, if one or more targets of that charge are within Engagement Range of one or more friendly units, add 2 to the Charge roll."
-        },
-        {
           "id": "000010669002",
           "name": "METHODICAL MURDER",
           "cp": 1,
@@ -761,6 +758,15 @@
           "turn": "Either player’s turn",
           "phase": "Shooting or Fight phase",
           "text": "WHEN: Your Shooting phase or the Fight phase.\nTARGET: One NECRONS unit (excluding Monsters and Vehicles) from your army that has not been selected to shoot or fight this phase.\nEFFECT: Until the end of the phase, weapons equipped by models in your unit have the [SUSTAINED HITS 1] ability."
+        },
+        {
+          "id": "000010669006",
+          "name": "SPREADING MADNESS",
+          "cp": 1,
+          "type": "Cursed Legion – Battle Tactic Stratagem",
+          "turn": "Your turn",
+          "phase": "Charge phase",
+          "text": "WHEN: Your Charge phase.\nTARGET: One NECRONS unit (excluding Monsters and Vehicles) from your army that has not declared a charge this phase.\nEFFECT: Until the end of the phase, each time your unit declares a charge, if one or more targets of that charge are within Engagement Range of one or more friendly units, add 2 to the Charge roll."
         },
         {
           "id": "000010669003",
@@ -843,15 +849,6 @@
       ],
       "stratagems": [
         {
-          "id": "000010673006",
-          "name": "CHRONODISTORTION",
-          "cp": 1,
-          "type": "Pantheon of Woe – Battle Tactic Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Fight phase",
-          "text": "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One NECRONS unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6, adding 1 if the attacking unit is unravelling: on a 4+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play."
-        },
-        {
           "id": "000010673005",
           "name": "ENTROPHASIC AURA TARGETING",
           "cp": 1,
@@ -859,6 +856,15 @@
           "turn": "Either player’s turn",
           "phase": "Shooting or Fight phase",
           "text": "WHEN: Your Shooting phase or the Fight phase.\nTARGET: One NECRONS unit (excluding Monsters) from your army that has not been selected to shoot or fight this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack that targets an enemy unit, re-roll a Hit roll of 1. If the target of that attack is unravelling, re-roll a Wound roll of 1 as well."
+        },
+        {
+          "id": "000010673006",
+          "name": "CHRONODISTORTION",
+          "cp": 1,
+          "type": "Pantheon of Woe – Battle Tactic Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Fight phase",
+          "text": "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One NECRONS unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6, adding 1 if the attacking unit is unravelling: on a 4+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play."
         },
         {
           "id": "000010673004",
@@ -936,15 +942,6 @@
           "text": "WHEN: Command phase.\nTARGET: One friendly IMMORTALS unit.\nEFFECT: Your unit has +1 OC until the end of the turn."
         },
         {
-          "id": "000010884003",
-          "name": "WILL OF THE CONQUEROR",
-          "cp": 1,
-          "type": "Hand of the Dynasty Stratagem",
-          "turn": "Your turn",
-          "phase": "Movement phase",
-          "text": "WHEN: End of your Movement phase.\nTARGET: One friendly IMMORTALS/NECRON WARRIORS unit.\nEFFECT: Select one objective your unit is controlling. That objective is secured."
-        },
-        {
           "id": "000010884004",
           "name": "NANOSATURATION",
           "cp": 1,
@@ -952,6 +949,15 @@
           "turn": "Opponent’s turn",
           "phase": "Shooting phase",
           "text": "WHEN: Your opponent’s Shooting phase, when an enemy unit that targeted a friendly IMMORTALS/NECRON WARRIORS unit has shot.\nTARGET: That IMMORTALS/NECRON WARRIORS unit.\nEFFECT: Your unit shoots using snap shooting, but while doing so your unit can only target that enemy unit."
+        },
+        {
+          "id": "000010884003",
+          "name": "WILL OF THE CONQUEROR",
+          "cp": 1,
+          "type": "Hand of the Dynasty Stratagem",
+          "turn": "Your turn",
+          "phase": "Movement phase",
+          "text": "WHEN: End of your Movement phase.\nTARGET: One friendly IMMORTALS/NECRON WARRIORS unit.\nEFFECT: Select one objective your unit is controlling. That objective is secured."
         }
       ],
       "unique": "DYNASTY"
@@ -985,13 +991,13 @@
       ],
       "stratagems": [
         {
-          "id": "000010888004",
-          "name": "EVASIVE PROTOCOLS",
+          "id": "000010888002",
+          "name": "OMNILOCKED STRAFING",
           "cp": 1,
           "type": "Skyshroud Spearhead Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your opponent’s Shooting phase, when an enemy unit targets a friendly NECRONS MOUNTED unit.\nTARGET: That NECRONS MOUNTED unit.\nEFFECT: Ranged attacks that target your unit with a S greater than your unit’s T have -1 to wound rolls."
+          "turn": "Your turn",
+          "phase": "Movement phase",
+          "text": "WHEN: Your Movement phase, when a friendly NECRONS MOUNTED unit is selected to make a fall-back move.\nTARGET: That NECRONS MOUNTED unit.\nEFFECT: That move does not prevent your unit from being eligible to shoot."
         },
         {
           "id": "000010888003",
@@ -1003,13 +1009,13 @@
           "text": "WHEN: Your opponent’s Movement phase, when an enemy unit ends a move within 8\" of a friendly unengaged NECRONS MOUNTED unit.\nTARGET: That NECRONS MOUNTED unit.\nEFFECT: Your unit can make a normal move of up to D3+3\"."
         },
         {
-          "id": "000010888002",
-          "name": "OMNILOCKED STRAFING",
+          "id": "000010888004",
+          "name": "EVASIVE PROTOCOLS",
           "cp": 1,
           "type": "Skyshroud Spearhead Stratagem",
-          "turn": "Your turn",
-          "phase": "Movement phase",
-          "text": "WHEN: Your Movement phase, when a friendly NECRONS MOUNTED unit is selected to make a fall-back move.\nTARGET: That NECRONS MOUNTED unit.\nEFFECT: That move does not prevent your unit from being eligible to shoot."
+          "turn": "Opponent’s turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your opponent’s Shooting phase, when an enemy unit targets a friendly NECRONS MOUNTED unit.\nTARGET: That NECRONS MOUNTED unit.\nEFFECT: Ranged attacks that target your unit with a S greater than your unit’s T have -1 to wound rolls."
         }
       ]
     },
@@ -1042,6 +1048,15 @@
       ],
       "stratagems": [
         {
+          "id": "000010892002",
+          "name": "SUBSURFACE QUANTUMWEAVE",
+          "cp": 1,
+          "type": "The Phaeron's Armoury Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Shooting or Fight phase",
+          "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, when an enemy unit targets a friendly NECRONS TITANIC FLY unit.\nTARGET: That NECRONS TITANIC FLY unit.\nEFFECT: Attacks that target your unit have -1 AP until that enemy unit has attacked."
+        },
+        {
           "id": "000010892003",
           "name": "PARTICLE PULSE",
           "cp": 1,
@@ -1058,15 +1073,6 @@
           "turn": "Your turn",
           "phase": "Shooting phase",
           "text": "WHEN: Your Shooting phase, when a friendly OBELISK/TESSERACT VAULT unit is selected to shoot.\nTARGET: That OBELISK/TESSERACT VAULT unit.\nEFFECT: Your unit’s Tesla Sphere weapons have +1 AP."
-        },
-        {
-          "id": "000010892002",
-          "name": "SUBSURFACE QUANTUMWEAVE",
-          "cp": 1,
-          "type": "The Phaeron's Armoury Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Shooting or Fight phase",
-          "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, when an enemy unit targets a friendly NECRONS TITANIC FLY unit.\nTARGET: That NECRONS TITANIC FLY unit.\nEFFECT: Attacks that target your unit have -1 AP until that enemy unit has attacked."
         }
       ],
       "unique": "HYPERCRYPT"
@@ -1078,11 +1084,11 @@
       "name": "Imotekh The Stormlord",
       "role": "Infantry Epic Hero",
       "keywords": [
+        "INFANTRY",
         "IMOTEKH THE STORMLORD",
-        "NOBLE",
         "EPIC HERO",
         "CHARACTER",
-        "INFANTRY"
+        "NOBLE"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -1177,28 +1183,28 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
+          "name": "Tactical Leader (Once per battle round, per army)",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Lord of the Storm",
           "type": "Datasheet",
           "text": "Once per battle, at the end of your Command phase, this model can use this ability. If it does, roll one D6 for each enemy unit within 12\" of this model: on a 2-5, that enemy unit suffers D3 mortal wounds; on a 6, that enemy unit suffers D3+3 mortal wounds."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-        },
-        {
-          "name": "Tactical Leader",
-          "type": "Datasheet",
-          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
         "Necron Warriors",
-        "Immortals",
-        "Lychguard"
+        "Lychguard",
+        "Immortals"
       ],
       "isSupport": false,
       "points": [
@@ -1220,10 +1226,10 @@
       "name": "Overlord",
       "role": "Infantry Character",
       "keywords": [
-        "CHARACTER",
         "INFANTRY",
-        "OVERLORD",
-        "NOBLE"
+        "CHARACTER",
+        "NOBLE",
+        "OVERLORD"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -1384,12 +1390,22 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
-          "name": "Resurrection Orb",
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
+          "name": "Resurrection Orb (Once per battle, per unit)",
           "type": "Wargear",
-          "text": "(Once per battle, per unit) At the end of any phase, you can use this ability. If you do, this unit resurrects:\n• When a unit resurrects, that unit’s Reanimation Protocols activate, but that unit heals D6 wounds (instead of D3 wounds). You cannot resurrect more than one unit per turn."
+          "text": "At the end of any phase, you can use this ability. If you do, this unit resurrects:\n• When a unit resurrects, that unit’s Reanimation Protocols activate, but that unit heals D6 wounds (instead of D3 wounds). You cannot resurrect more than one unit per turn."
+        },
+        {
+          "name": "Tactical Leader (Once per battle round, per army)",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Implacable Resilience",
@@ -1400,16 +1416,6 @@
           "name": "One Shot",
           "type": "Wargear profile",
           "text": "The bearer can only shoot with this weapon once per battle."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-        },
-        {
-          "name": "Tactical Leader",
-          "type": "Datasheet",
-          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
@@ -1437,12 +1443,12 @@
       "name": "Orikan The Diviner",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "EPIC HERO",
-        "CRYPTEK",
-        "CHRONOMANCER",
         "ORIKAN THE DIVINER",
         "INFANTRY",
-        "CHARACTER"
+        "CHARACTER",
+        "EPIC HERO",
+        "CRYPTEK",
+        "CHRONOMANCER"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -1508,7 +1514,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Master Chronomancer",
@@ -1545,11 +1551,11 @@
       "name": "Trazyn The Infinite",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "INFANTRY",
-        "CHARACTER",
-        "EPIC HERO",
+        "TRAZYN THE INFINITE",
         "NOBLE",
-        "TRAZYN THE INFINITE"
+        "EPIC HERO",
+        "CHARACTER",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -1615,7 +1621,12 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
         },
         {
           "name": "Ancient Collector",
@@ -1626,11 +1637,6 @@
           "name": "Surrogate Hosts",
           "type": "Datasheet",
           "text": "At the start of your Command phase, if this model is on the battlefield, you can select one other friendly Necrons Infantry Character model on the battlefield (excluding Skorpekh Lord or Epic Hero models). The selected model is destroyed (ignoring any rules that are triggered when a model is destroyed) and this model is put in its place, with all of its wounds remaining (if the selected model was leading a unit, this model now attaches to that unit as its Leader)."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -1658,12 +1664,12 @@
       "name": "Catacomb Command Barge",
       "role": "Vehicle Character",
       "keywords": [
-        "FRAME",
-        "CATACOMB COMMAND BARGE",
         "VEHICLE",
         "CHARACTER",
         "NOBLE",
-        "FLY"
+        "FLY",
+        "FRAME",
+        "CATACOMB COMMAND BARGE"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -1832,12 +1838,17 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
-          "name": "Resurrection Orb",
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
+          "name": "Resurrection Orb (Once per battle, per unit)",
           "type": "Wargear",
-          "text": "(Once per battle, per unit) At the end of any phase, you can use this ability. If you do, select up to one friendly NECRONS INFANTRY/NECRONS MOUNTED unit within 6\" of this unit. That unit resurrects:\n• When a unit resurrects, that unit’s Reanimation Protocols activate, but that unit heals D6 wounds (instead of D3 wounds). You cannot resurrect more than one unit per turn."
+          "text": "At the end of any phase, you can use this ability. If you do, select up to one friendly NECRONS INFANTRY/NECRONS MOUNTED unit within 6\" of this unit. That unit resurrects:\n• When a unit resurrects, that unit’s Reanimation Protocols activate, but that unit heals D6 wounds (instead of D3 wounds). You cannot resurrect more than one unit per turn."
         },
         {
           "name": "Carrier Wave (Aura)",
@@ -1848,11 +1859,6 @@
           "name": "Advanced Quantum Shielding",
           "type": "Datasheet",
           "text": "Each time an attack targets this model, if the Strength characteristic of that attack is greater than this model’s Toughness characteristic, subtract 1 from the Wound roll."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -1876,8 +1882,8 @@
       "name": "Necron Warriors",
       "role": "Battleline",
       "keywords": [
-        "NECRON WARRIORS",
         "BATTLELINE",
+        "NECRON WARRIORS",
         "INFANTRY"
       ],
       "factionKeywords": [
@@ -1989,7 +1995,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Their Number is Legion",
@@ -2022,9 +2028,9 @@
       "name": "Immortals",
       "role": "Battleline",
       "keywords": [
-        "IMMORTALS",
+        "INFANTRY",
         "BATTLELINE",
-        "INFANTRY"
+        "IMMORTALS"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -2135,7 +2141,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Implacable Eradication",
@@ -2262,7 +2268,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Dispersion Shield",
@@ -2384,7 +2390,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Hyperspace Hunters",
@@ -2430,8 +2436,8 @@
       "name": "Flayed Ones",
       "role": "Infantry",
       "keywords": [
-        "INFANTRY",
-        "FLAYED ONES"
+        "FLAYED ONES",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -2503,7 +2509,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Flesh Hunger",
@@ -2536,10 +2542,10 @@
       "name": "Triarch Praetorians",
       "role": "Infantry",
       "keywords": [
-        "INFANTRY",
         "FLY",
+        "TRIARCH",
         "PRAETORIANS",
-        "TRIARCH"
+        "INFANTRY"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -2663,7 +2669,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Relentless Combatants",
@@ -2696,8 +2702,8 @@
       "name": "Triarch Stalker",
       "role": "Walker",
       "keywords": [
-        "WALKER",
         "VEHICLE",
+        "WALKER",
         "TRIARCH",
         "FRAME",
         "STALKER"
@@ -2856,7 +2862,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Targeting Relay",
@@ -2896,9 +2902,9 @@
       "keywords": [
         "CHARACTER",
         "MONSTER",
-        "EPIC HERO",
+        "C’TAN SHARD OF THE NIGHTBRINGER",
         "FLY",
-        "C’TAN SHARD OF THE NIGHTBRINGER"
+        "EPIC HERO"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -3002,7 +3008,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Drain Life",
@@ -3016,7 +3022,7 @@
         },
         {
           "name": "ENSLAVED STAR GOD",
-          "type": "Fortification (левая колонка)",
+          "type": "Fortification",
           "text": "This model cannot be your WARLORD."
         }
       ],
@@ -3041,11 +3047,11 @@
       "name": "C’tan Shard of the Deceiver",
       "role": "Monster Epic Hero",
       "keywords": [
-        "C’TAN SHARD OF THE DECEIVER",
+        "FLY",
         "CHARACTER",
         "MONSTER",
-        "EPIC HERO",
-        "FLY"
+        "C’TAN SHARD OF THE DECEIVER",
+        "EPIC HERO"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -3146,7 +3152,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Grand Illusion",
@@ -3160,7 +3166,7 @@
         },
         {
           "name": "ENSLAVED STAR GOD",
-          "type": "Fortification (левая колонка)",
+          "type": "Fortification",
           "text": "This model cannot be your WARLORD."
         }
       ],
@@ -3185,12 +3191,12 @@
       "name": "Ghost Ark",
       "role": "Dedicated Transports",
       "keywords": [
-        "GHOST ARK",
-        "DEDICATED TRANSPORT",
-        "TRANSPORT",
-        "FRAME",
+        "VEHICLE",
         "FLY",
-        "VEHICLE"
+        "FRAME",
+        "TRANSPORT",
+        "DEDICATED TRANSPORT",
+        "GHOST ARK"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -3275,7 +3281,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Repair Barge",
@@ -3397,7 +3403,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Invasion Beams",
@@ -3441,10 +3447,10 @@
       "name": "Doom Scythe",
       "role": "Aircraft",
       "keywords": [
-        "AIRCRAFT",
-        "VEHICLE",
         "DOOM SCYTHE",
-        "FLY"
+        "FLY",
+        "AIRCRAFT",
+        "VEHICLE"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -3546,7 +3552,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Atavistic Instigation",
@@ -3579,8 +3585,8 @@
       "name": "Canoptek Wraiths",
       "role": "Beast",
       "keywords": [
-        "FLY",
         "BEASTS",
+        "FLY",
         "CANOPTEK",
         "WRAITHS"
       ],
@@ -3720,7 +3726,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Wraith Form",
@@ -3766,9 +3772,9 @@
       "name": "Tomb Blades",
       "role": "Mounted",
       "keywords": [
-        "MOUNTED",
+        "FLY",
         "TOMB BLADES",
-        "FLY"
+        "MOUNTED"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -3935,7 +3941,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Nebuloscope",
@@ -3996,10 +4002,10 @@
       "name": "Canoptek Spyders",
       "role": "Vehicle",
       "keywords": [
+        "VEHICLE",
         "FLY",
         "CANOPTEK",
-        "SPYDERS",
-        "VEHICLE"
+        "SPYDERS"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -4121,7 +4127,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Fabricator Claw Array (Aura)",
@@ -4165,11 +4171,11 @@
       "role": "Titanic",
       "keywords": [
         "VEHICLE",
+        "FLY",
         "TITANIC",
         "MONOLITH",
-        "FRAME",
-        "FLY",
-        "TOWERING"
+        "TOWERING",
+        "FRAME"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -4319,7 +4325,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Eternity Gate",
@@ -4361,10 +4367,10 @@
       "name": "Annihilation Barge",
       "role": "Vehicle",
       "keywords": [
-        "VEHICLE",
+        "ANNIHILATION BARGE",
         "FLY",
         "FRAME",
-        "ANNIHILATION BARGE"
+        "VEHICLE"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -4499,12 +4505,12 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Malevolent Arcing",
           "type": "Datasheet",
-          "text": "In your Shooting phase, each time you select a target for this model’s twin tesla destructor, roll one D6 for the target unit and one D6 for every other enemy unit within 3\" of the target unit. On a 5+, the unit being rolled for is struck by arcing energies; after resolving all of this model’s attacks against the target unit, each unit struck by arcing energies suffers D3 mortal wounds."
+          "text": "In your Shooting phase, after this model has shot, select up to one enemy unit hit by an attack made by this model’s Twin Tesla Destructor this phase. Roll one D6 for that enemy unit and one D6 for every other enemy unit within 3\" of the target unit. On a 5+, the unit being rolled for is struck by arcing energies; after resolving all of this model’s attacks against the target unit, each unit struck by arcing energies suffers D3 mortal wounds."
         }
       ],
       "leads": [],
@@ -4528,10 +4534,10 @@
       "name": "Doomsday Ark",
       "role": "Vehicle",
       "keywords": [
+        "FLY",
         "DOOMSDAY ARK",
         "FRAME",
-        "VEHICLE",
-        "FLY"
+        "VEHICLE"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -4635,7 +4641,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Overwhelming Obliteration",
@@ -4678,8 +4684,8 @@
       "role": "Monster Character",
       "keywords": [
         "FLY",
-        "CHARACTER",
         "MONSTER",
+        "CHARACTER",
         "TRANSCENDENT C’TAN"
       ],
       "factionKeywords": [
@@ -4777,7 +4783,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Transdimensional Displacement",
@@ -4791,12 +4797,12 @@
         },
         {
           "name": "ENSLAVED STAR GOD",
-          "type": "Fortification (левая колонка)",
+          "type": "Fortification",
           "text": "This model cannot be your WARLORD."
         },
         {
           "name": "C’TAN SHARD",
-          "type": "Fortification (левая колонка)",
+          "type": "Fortification",
           "text": "This model cannot be given Enhancements."
         }
       ],
@@ -4830,11 +4836,11 @@
       "name": "Tesseract Vault",
       "role": "Titanic",
       "keywords": [
-        "FLY",
+        "TESSERACT VAULT",
         "VEHICLE",
         "TITANIC",
+        "FLY",
         "FRAME",
-        "TESSERACT VAULT",
         "TOWERING"
       ],
       "factionKeywords": [
@@ -4871,7 +4877,10 @@
           "tesla spheres",
           "tesla spheres",
           "tesla spheres",
-          "armoured bulk"
+          "armoured bulk",
+          "Antimatter Meteor",
+          "Cosmic Fire",
+          "Time’s Arrow"
         ]
       },
       "loadoutText": "This model is equipped with: 4 tesla spheres; armoured bulk.",
@@ -4981,7 +4990,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Powers of the C’tan",
@@ -5023,11 +5032,11 @@
       "name": "Obelisk",
       "role": "Titanic",
       "keywords": [
-        "VEHICLE",
-        "TITANIC",
-        "FLY",
-        "FRAME",
         "TOWERING",
+        "FRAME",
+        "FLY",
+        "TITANIC",
+        "VEHICLE",
         "OBELISK"
       ],
       "factionKeywords": [
@@ -5120,7 +5129,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Gravitic Pulse",
@@ -5162,12 +5171,12 @@
       "name": "Seraptek Heavy Construct",
       "role": "Titanic",
       "keywords": [
+        "VEHICLE",
+        "TOWERING",
         "FRAME",
         "SERAPTEK HEAVY CONSTRUCT",
-        "TOWERING",
-        "TITANIC",
         "WALKER",
-        "VEHICLE"
+        "TITANIC"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -5314,12 +5323,12 @@
         {
           "name": "Super-heavy Walker",
           "type": "Core",
-          "text": "SUPER-HEAVY WALKER24.35\nMonstrous creatures and gigantic engines of war loom over the battlefield like gods given form, striding over combatants and smashing through almost any obstacle that bars their passage.\nEach time a unit with this ability makes a normal, advance or fall-back move:\n• Models in that unit can move through models (including MONSTER/VEHICLE models, but excluding TITANIC models) and can move horizontally through sections of terrain features that are 4\" or less in height.\n• Before moving that unit, you can select for all models in that unit to have the MOBILE keyword until that move ends. If you do, when that move ends, roll one D6: on a 1, that unit is battle-shocked.\nDesigner’s Note: Gaining the MOBILE keyword for the duration of a move will enable models in that unit to move horizontally through dense terrain features (13.06)."
+          "text": "SUPER-HEAVY WALKER24.35\nMonstrous creatures and gigantic engines of war loom over the battlefield like gods given form, striding over combatants and smashing through almost any obstacle that bars their passage.\nEach time a unit with this ability makes a normal, advance or fall-back move:\n• Models in that unit can move through enemy models (including MONSTER/VEHICLE models, but excluding TITANIC models) and can move horizontally through sections of terrain features that are 4\" or less in height.\n• Before moving that unit, you can select for all models in that unit to have the MOBILE keyword until that move ends. If you do, when that move ends, roll one D6: on a 1, that unit suffers D3 mortal wounds.\nDesigner’s Note: Gaining the MOBILE keyword for the duration of a move will enable models in that unit to move horizontally through dense terrain features (13.06)."
         },
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Terrifying Monstrosity",
@@ -5361,11 +5370,11 @@
       "name": "Illuminor Szeras",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "ILLUMINOR SZERAS",
-        "EPIC HERO",
         "CHARACTER",
         "INFANTRY",
-        "CRYPTEK"
+        "EPIC HERO",
+        "CRYPTEK",
+        "ILLUMINOR SZERAS"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -5458,7 +5467,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Illuminor",
@@ -5497,10 +5506,10 @@
       "name": "Plasmancer",
       "role": "Infantry Character",
       "keywords": [
-        "CHARACTER",
-        "INFANTRY",
         "PLASMANCER",
-        "CRYPTEK"
+        "CRYPTEK",
+        "CHARACTER",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -5574,7 +5583,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Harbinger of Destruction",
@@ -5611,10 +5620,10 @@
       "name": "Skorpekh Lord",
       "role": "Infantry Character",
       "keywords": [
+        "INFANTRY",
         "DESTROYER CULT",
-        "CHARACTER",
         "SKORPEKH LORD",
-        "INFANTRY"
+        "CHARACTER"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -5712,7 +5721,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "United In Destruction",
@@ -5757,8 +5766,8 @@
       "name": "Skorpekh Destroyers",
       "role": "Infantry",
       "keywords": [
-        "DESTROYER CULT",
         "INFANTRY",
+        "DESTROYER CULT",
         "SKORPEKH DESTROYERS"
       ],
       "factionKeywords": [
@@ -5820,7 +5829,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Plasmacyte",
@@ -5947,7 +5956,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Bound Creation",
@@ -5986,8 +5995,8 @@
       "name": "Canoptek Reanimator",
       "role": "Walker",
       "keywords": [
-        "CANOPTEK",
         "REANIMATOR",
+        "CANOPTEK",
         "WALKER",
         "VEHICLE"
       ],
@@ -6071,7 +6080,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Nanoscarab Reanimation Beam (Aura)",
@@ -6100,10 +6109,10 @@
       "name": "Canoptek Scarab Swarms",
       "role": "Swarm",
       "keywords": [
-        "SCARAB SWARMS",
         "CANOPTEK",
-        "FLY",
-        "SWARM"
+        "SCARAB SWARMS",
+        "SWARM",
+        "FLY"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -6164,7 +6173,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Self-destruction",
@@ -6202,9 +6211,9 @@
       "name": "Canoptek Doomstalker",
       "role": "Walker",
       "keywords": [
+        "VEHICLE",
         "CANOPTEK",
         "DOOMSTALKER",
-        "VEHICLE",
         "WALKER"
       ],
       "factionKeywords": [
@@ -6309,7 +6318,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Sentinel Construct",
@@ -6342,10 +6351,10 @@
       "name": "Lokhust Heavy Destroyers",
       "role": "Mounted",
       "keywords": [
-        "LOKHUST HEAVY DESTROYERS",
-        "DESTROYER CULT",
         "MOUNTED",
-        "FLY"
+        "FLY",
+        "DESTROYER CULT",
+        "LOKHUST HEAVY DESTROYERS"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -6458,7 +6467,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Optimised for Slaughter",
@@ -6597,7 +6606,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Adaptive Strategy",
@@ -6635,10 +6644,10 @@
       "role": "Mounted Character",
       "keywords": [
         "LOKHUST LORD",
-        "DESTROYER CULT",
-        "FLY",
         "CHARACTER",
-        "MOUNTED"
+        "MOUNTED",
+        "DESTROYER CULT",
+        "FLY"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -6760,7 +6769,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Nanoscarab Amulet",
@@ -6768,9 +6777,9 @@
           "text": "The bearer has the Feel No Pain 5+ ability."
         },
         {
-          "name": "Resurrection Orb",
+          "name": "Resurrection Orb (Once per battle, per unit)",
           "type": "Wargear",
-          "text": "(Once per battle, per unit) At the end of any phase, you can use this ability. If you do, this unit resurrects:\n• When a unit resurrects, that unit’s Reanimation Protocols activate, but that unit heals D6 wounds (instead of D3 wounds). You cannot resurrect more than one unit per turn."
+          "text": "At the end of any phase, you can use this ability. If you do, this unit resurrects:\n• When a unit resurrects, that unit’s Reanimation Protocols activate, but that unit heals D6 wounds (instead of D3 wounds). You cannot resurrect more than one unit per turn."
         },
         {
           "name": "Destroyer Cult",
@@ -6807,11 +6816,11 @@
       "name": "Technomancer",
       "role": "Infantry Character",
       "keywords": [
-        "CHARACTER",
-        "TECHNOMANCER",
         "CRYPTEK",
+        "CHARACTER",
         "INFANTRY",
-        "FLY"
+        "FLY",
+        "TECHNOMANCER"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -6885,7 +6894,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Rites of Reanimation",
@@ -6899,9 +6908,9 @@
         }
       ],
       "leads": [
+        "Immortals",
         "Canoptek Wraiths",
-        "Necron Warriors",
-        "Immortals"
+        "Necron Warriors"
       ],
       "isSupport": true,
       "points": [
@@ -6933,9 +6942,9 @@
       "role": "Infantry Character",
       "keywords": [
         "PSYCHOMANCER",
-        "CRYPTEK",
         "CHARACTER",
-        "INFANTRY"
+        "INFANTRY",
+        "CRYPTEK"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -7009,7 +7018,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Nightmare Shroud (Aura)",
@@ -7048,8 +7057,8 @@
       "keywords": [
         "CHRONOMANCER",
         "CRYPTEK",
-        "CHARACTER",
-        "INFANTRY"
+        "INFANTRY",
+        "CHARACTER"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -7089,10 +7098,10 @@
       "wargearOptions": [],
       "weapons": [
         {
-          "name": "Aeonstave",
+          "name": "Chronomancer’s stave",
           "profiles": [
             {
-              "name": "Aeonstave",
+              "name": "Chronomancer’s stave",
               "range": 18,
               "A": "D6",
               "skill": 4,
@@ -7104,7 +7113,7 @@
               ]
             },
             {
-              "name": "Aeonstave",
+              "name": "Chronomancer’s stave",
               "range": "Melee",
               "A": "3",
               "skill": 4,
@@ -7125,7 +7134,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Timesplinter Mantle",
@@ -7135,7 +7144,7 @@
         {
           "name": "Chronometron",
           "type": "Datasheet",
-          "text": "In your Shooting phase, after this model’s unit has shot, if it is not within Engagement Range of any enemy units, that unit can make a Normal move of up to 5\" as if it were your Movement phase. If it does, until the end of the turn, that unit is not eligible to declare a charge."
+          "text": "In your Shooting phase, after this model’s unit has shot, if it is not within Engagement Range of any enemy units, that unit can make a Normal move of up to 5\". If it does, until the end of the turn, that unit is not eligible to declare a charge."
         }
       ],
       "leads": [
@@ -7173,8 +7182,8 @@
       "keywords": [
         "HEXMARK DESTROYER",
         "DESTROYER CULT",
-        "CHARACTER",
-        "INFANTRY"
+        "INFANTRY",
+        "CHARACTER"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -7262,7 +7271,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Inescapable Death",
@@ -7296,11 +7305,11 @@
       "name": "C’tan Shard of the Void Dragon",
       "role": "Monster Epic Hero",
       "keywords": [
+        "C’TAN SHARD OF THE VOID DRAGON",
+        "MONSTER",
         "CHARACTER",
         "EPIC HERO",
-        "FLY",
-        "C’TAN SHARD OF THE VOID DRAGON",
-        "MONSTER"
+        "FLY"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -7437,7 +7446,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Matter Absorption",
@@ -7451,7 +7460,7 @@
         },
         {
           "name": "ENSLAVED STAR GOD",
-          "type": "Fortification (левая колонка)",
+          "type": "Fortification",
           "text": "This model cannot be your WARLORD."
         }
       ],
@@ -7477,8 +7486,8 @@
       "role": "Infantry",
       "keywords": [
         "DESTROYER CULT",
-        "INFANTRY",
-        "OPHYDIAN DESTROYERS"
+        "OPHYDIAN DESTROYERS",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -7544,7 +7553,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Plasmacyte",
@@ -7595,8 +7604,8 @@
       "name": "Lokhust Destroyers",
       "role": "Mounted",
       "keywords": [
-        "LOKHUST DESTROYERS",
         "DESTROYER CULT",
+        "LOKHUST DESTROYERS",
         "FLY",
         "MOUNTED"
       ],
@@ -7675,7 +7684,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Hard-wired for Destruction",
@@ -7737,11 +7746,11 @@
       "name": "The Silent King",
       "role": "Vehicle Epic Hero",
       "keywords": [
-        "THE SILENT KING",
         "CHARACTER",
         "TRIARCH",
         "EPIC HERO",
-        "VEHICLE"
+        "VEHICLE",
+        "THE SILENT KING"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -7899,7 +7908,12 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
         },
         {
           "name": "Triarch Abilities",
@@ -7935,11 +7949,6 @@
           "name": "Relentless March (Aura)",
           "type": "Primarch",
           "text": "While a friendly NECRONS unit (excluding Monster units) is within 6\" of this unit’s Szarekh model, add 2\" to the Move characteristic of models in that unit."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -7962,10 +7971,10 @@
       "wargearCosts": [],
       "link": "https://wahapedia.ru/wh40k11ed/factions/necrons/The-Silent-King",
       "only": {
-        "THE SILENT KING": [
+        "CHARACTER": [
           "Szarekh"
         ],
-        "CHARACTER": [
+        "THE SILENT KING": [
           "Szarekh"
         ]
       }
@@ -7975,10 +7984,10 @@
       "name": "Convergence Of Dominion",
       "role": "Fortifications",
       "keywords": [
+        "CONVERGENCE OF DOMINION",
         "FRAME",
-        "FORTIFICATION",
         "VEHICLE",
-        "CONVERGENCE OF DOMINION"
+        "FORTIFICATION"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -8037,7 +8046,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Reanimation Nodes (Aura)",
@@ -8086,12 +8095,12 @@
     },
     {
       "id": "000003693",
-      "name": "Overlord with translocation shroud",
+      "name": "Overlord with Translocation Shroud",
       "role": "Infantry Character",
       "keywords": [
-        "NOBLE",
-        "OVERLORD",
         "OVERLORD WITH TRANSLOCATION SHROUD",
+        "OVERLORD",
+        "NOBLE",
         "CHARACTER",
         "INFANTRY"
       ],
@@ -8160,33 +8169,33 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
-          "name": "Resurrection Orb",
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
+          "name": "Resurrection Orb (Once per battle, per unit)",
           "type": "Wargear",
-          "text": "(Once per battle, per unit) At the end of any phase, you can use this ability. If you do, this unit resurrects:\n• When a unit resurrects, that unit’s Reanimation Protocols activate, but that unit heals D6 wounds (instead of D3 wounds). You cannot resurrect more than one unit per turn."
+          "text": "At the end of any phase, you can use this ability. If you do, this unit resurrects:\n• When a unit resurrects, that unit’s Reanimation Protocols activate, but that unit heals D6 wounds (instead of D3 wounds). You cannot resurrect more than one unit per turn."
+        },
+        {
+          "name": "Tactical Leader (Once per battle round, per army)",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "Translocation Shroud",
           "type": "Datasheet",
           "text": "Each time this model’s unit Advances, do not make an Advance roll for it. Instead, until the end of the phase, add 6\" to the Move characteristic of models in that unit. In addition, each time a model in that unit makes a Normal, Advance or Fall Back move, until that move is finished, it can move horizontally through models and terrain features (it cannot finish a move on top of another model or its base)."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-        },
-        {
-          "name": "Tactical Leader",
-          "type": "Datasheet",
-          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
         "Necron Warriors",
-        "Lychguard",
-        "Immortals"
+        "Immortals",
+        "Lychguard"
       ],
       "isSupport": false,
       "points": [
@@ -8201,17 +8210,17 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/necrons/Overlord-with-translocation-shroud"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/necrons/Overlord-with-Translocation-Shroud"
     },
     {
       "id": "000004176",
       "name": "Canoptek Macrocytes",
       "role": "Beast",
       "keywords": [
-        "BEASTS",
-        "FLY",
         "CANOPTEK",
-        "MACROCYTES"
+        "BEASTS",
+        "MACROCYTES",
+        "FLY"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -8272,8 +8281,7 @@
           "scope": "upTo",
           "who": "*",
           "replace": [
-            "Gauss scalpel",
-            "Tesla caster"
+            "Gauss scalpel"
           ],
           "choices": [
             [
@@ -8281,22 +8289,31 @@
               "Nanoscarab projector"
             ]
           ],
-          "max": 1
+          "max": 1,
+          "or": [
+            [
+              "Tesla caster"
+            ]
+          ]
         },
         {
           "text": "1 model's gauss scalpel or tesla caster can be replaced with 1 accelerator mandible.",
           "scope": "upTo",
           "who": "*",
           "replace": [
-            "Gauss scalpel",
-            "Tesla caster"
+            "Gauss scalpel"
           ],
           "choices": [
             [
               "Accelerator mandible"
             ]
           ],
-          "max": 1
+          "max": 1,
+          "or": [
+            [
+              "Tesla caster"
+            ]
+          ]
         }
       ],
       "weapons": [
@@ -8376,7 +8393,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Harassment Swarm (Aura)",
@@ -8408,16 +8425,27 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/necrons/Canoptek-Macrocytes"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/necrons/Canoptek-Macrocytes",
+      "optionsWere": [
+        [
+          "|gaussscalpel|teslacaster"
+        ],
+        [
+          "|gaussscalpel+teslacaster|atomiserbeam+nanoscarabprojector"
+        ],
+        [
+          "|gaussscalpel+teslacaster|acceleratormandible"
+        ]
+      ]
     },
     {
       "id": "000004177",
       "name": "Canoptek Tomb Crawlers",
       "role": "Beast",
       "keywords": [
+        "TOMB CRAWLERS",
         "CANOPTEK",
-        "BEASTS",
-        "TOMB CRAWLERS"
+        "BEASTS"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -8527,7 +8555,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Weapon Sentinels",
@@ -8536,7 +8564,7 @@
         },
         {
           "name": "CANOPTEK RETINUE",
-          "type": "Fortification (левая колонка)",
+          "type": "Fortification",
           "text": "At the start of the Declare Battle Formations step, this unit can join one other unit from your army that is being led by a Cryptek model (a unit cannot have more than one TOMB CRAWLERS unit joined to it and cannot have both a TOMB CRAWLERS and a Cryptothralls unit joined to it). If it does, until the end of the battle, every model in this unit counts as being part of that Bodyguard unit, and that Bodyguard unit’s Starting Strength is increased accordingly."
         }
       ],
@@ -8561,10 +8589,10 @@
       "name": "Geomancer",
       "role": "Infantry Character",
       "keywords": [
-        "INFANTRY",
-        "CHARACTER",
+        "GEOMANCER",
         "CRYPTEK",
-        "GEOMANCER"
+        "INFANTRY",
+        "CHARACTER"
       ],
       "factionKeywords": [
         "NECRONS"
@@ -8653,7 +8681,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Tectonic Reverberations",
@@ -8667,14 +8695,14 @@
         },
         {
           "name": "VANGUARD PROTOCOLS",
-          "type": "Fortification (левая колонка)",
+          "type": "Fortification",
           "text": "If this model is attached to a Canoptek Macrocytes unit during the Declare Battle Formations step, this model has the Scouts 8\" ability."
         }
       ],
       "leads": [
+        "Immortals",
         "Necron Warriors",
-        "Canoptek Macrocytes",
-        "Immortals"
+        "Canoptek Macrocytes"
       ],
       "isSupport": true,
       "points": [
@@ -8696,9 +8724,9 @@
       "name": "Nekrosor Ammentar",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "EPIC HERO",
         "INFANTRY",
         "CHARACTER",
+        "EPIC HERO",
         "DESTROYER CULT",
         "NEKROSOR AMMENTAR"
       ],
@@ -8808,7 +8836,7 @@
         {
           "name": "Reanimation Protocols",
           "type": "Faction",
-          "text": "If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
+          "text": "If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols:\n• When a unit’s Reanimation Protocols activate, that unit heals D3 wounds.\nExample: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining."
         },
         {
           "name": "Protective Disciples",

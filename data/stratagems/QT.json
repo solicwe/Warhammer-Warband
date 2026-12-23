@@ -175,11 +175,10 @@
   "CLAIMED FOR THE DARK GODS": {
    "do": [
     {
-     "secure": true
+     "secure": 5
     }
    ],
-   "botReact": "always",
-   "note": "The objective stays yours until your opponent controls it"
+   "botReact": "always"
   },
   "CRUSHED LIKE VERMIN": {
    "enemy": {
@@ -243,21 +242,26 @@
    "botReact": "always"
   },
   "FLUSH THE QUARRY": {
-   "do": [
-    {
-     "on": "self",
-     "buffNear": {
-      "range": 9,
-      "units": [
+   "several": {
+    "min": 2,
+    "max": 4,
+    "of": [
+     {
+      "any": [
        "WAR DOG"
       ],
-      "effects": [
-       {
-        "moveThroughModels": true,
-        "throughTerrain": true
-       }
-      ]
+      "not": []
      }
+    ],
+    "lead": "kw:TITANIC",
+    "within": 9
+   },
+   "effects": [
+    {
+     "units": [
+      "WAR DOG"
+     ],
+     "mobile": true
     }
    ]
   },
@@ -299,8 +303,7 @@
     {
      "hit": -1
     }
-   ],
-   "enemyUntil": "nextCommand"
+   ]
   },
   "PITILESS FOCUS": {
    "effects": [
@@ -309,8 +312,7 @@
       "shootAfterFallBack"
      ]
     }
-   ],
-   "until": "turn"
+   ]
   },
   "LEASH OF THE MASTERS": {
    "effects": [
@@ -319,8 +321,7 @@
       "actionAfterShooting"
      ]
     }
-   ],
-   "until": "turn"
+   ]
   },
   "AVENGE THE MASTERS!": {
    "targetFrom": "destroyed",
@@ -342,8 +343,24 @@
      }
     }
    ],
-   "enemyUntil": "battle",
    "botReact": "always"
+  },
+  "DISDAIN FOR THE WEAK": {
+   "effects": [
+    {
+     "defend": {
+      "fnp": 6
+     }
+    },
+    {
+     "if": [
+      "targetBattleShocked"
+     ],
+     "defend": {
+      "fnp": 5
+     }
+    }
+   ]
   }
  }
 }

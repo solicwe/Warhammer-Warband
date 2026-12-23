@@ -2,7 +2,7 @@
   "id": "AM",
   "name": "Astra Militarum",
   "link": "https://wahapedia.ru/wh40k11ed/factions/astra-militarum",
-  "lastUpdate": "2026-12-04 20:51:58",
+  "lastUpdate": "2026-12-19 23:15:11",
   "armyRules": [
     {
       "name": "Voice of Command",
@@ -57,15 +57,6 @@
       ],
       "stratagems": [
         {
-          "id": "000008381007",
-          "name": "STALWART PROTECTOR",
-          "cp": 1,
-          "type": "Combined Arms – Battle Tactic Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One Astra Militarum Vehicle unit from your army.\nEFFECT: Until the end of the phase, each time a ranged attack is allocated to an INFANTRY model from your army, if that model is not fully visible to every model in the attacking unit because of your VEHICLE, that model has the Benefit of Cover against that attack."
-        },
-        {
           "id": "000008381002",
           "name": "COORDINATED ACTION",
           "cp": 1,
@@ -73,6 +64,15 @@
           "turn": "Either player’s turn",
           "phase": "Any phase",
           "text": "WHEN: Start of any phase.\nTARGET: One Regiment unit from your army and one Squadron unit from your army within 6\" of and visible to that REGIMENT unit.\nEFFECT: Until the end of the phase, Orders affecting one of your units affect the other, and vice versa."
+        },
+        {
+          "id": "000008381007",
+          "name": "STALWART PROTECTOR",
+          "cp": 1,
+          "type": "Combined Arms – Battle Tactic Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One Astra Militarum Vehicle unit from your army.\nEFFECT: Until the end of the phase, each time a ranged attack is allocated to an INFANTRY model from your army, if that model is not fully visible to every model in the attacking unit because of your VEHICLE, that model has the Benefit of Cover against that attack."
         },
         {
           "id": "000008381005",
@@ -120,7 +120,7 @@
       "rules": [
         {
           "name": "Fire Zone Purge",
-          "text": "• If a friendly MILITARUM TEMPESTUS OFFICER model is your WARLORD, friendly TEMPESTUS SCIONS units have:\n• BATTLELINE.\n• +1 OC.\n• When a friendly MILITARUM TEMPESTUS unit is selected to shoot, if that unit was set up this turn, that unit’s ranged attacks have +1 to hit rolls.\nFriendly MILITARUM TEMPESTUS COMMAND SQUAD units have the following ability:\nEnemy Position Identified (Once per phase, per army): In your Shooting phase, you can select one visible enemy unit within 18\" of this unit. Friendly ASTRA MILITARUM units’ ranged attacks that target that enemy unit have [IGNORES COVER]."
+          "text": "• If a friendly MILITARUM TEMPESTUS OFFICER model is your WARLORD, friendly TEMPESTUS SCIONS units have:\n• BATTLELINE.\n• +1 OC.\n• When a friendly MILITARUM TEMPESTUS unit is selected to shoot, if that unit was set up this turn, that unit’s ranged attacks have +1 to hit rolls.\n• Friendly MILITARUM TEMPESTUS COMMAND SQUAD units have the following ability:\nEnemy Position Identified (Once per phase, per army): In your Shooting phase, you can select one visible enemy unit within 18\" of this unit. Friendly ASTRA MILITARUM units’ ranged attacks that target that enemy unit have [IGNORES COVER]."
         }
       ],
       "enhancements": [
@@ -141,13 +141,13 @@
       ],
       "stratagems": [
         {
-          "id": "000009802004",
-          "name": "SERVO‑DESIGNATORS",
+          "id": "000009802002",
+          "name": "ON MY POSITION",
           "cp": 1,
           "type": "Bridgehead Strike Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase, when a friendly MILITARUM TEMPESTUS unit has shot.\nTARGET: That MILITARUM TEMPESTUS unit.\nEFFECT: Select one enemy unit hit by those ranged attacks. Friendly MILITARUM TEMPESTUS units’ ranged attacks that target that enemy unit have [IGNORES COVER]."
+          "turn": "Opponent’s turn",
+          "phase": "Charge phase",
+          "text": "WHEN: End of your opponent’s Charge phase.\nTARGET: One friendly engaged REGIMENT unit.\nEFFECT: Roll one D6 for each enemy unit engaged with your unit:\n• On a 2+ that enemy unit suffers D6 mortal wounds.\nThen, your unit suffers 3D3 mortal wounds."
         },
         {
           "id": "000009802003",
@@ -159,13 +159,13 @@
           "text": "WHEN: Your Shooting phase, when a friendly MILITARUM TEMPESTUS/KASRKIN unit is selected to shoot.\nTARGET: That MILITARUM TEMPESTUS/KASRKIN unit.\nEFFECT: Your unit’s Hot-shot Lascarbines, Hot-shot Lasguns, Hot-shot Laspistols, Hot-shot Marksman Rifles, Hot-shot Volley Guns and Sentry Hot-shot Volley Guns weapons that targeted an enemy unit within 12\" have +1 S and AP."
         },
         {
-          "id": "000009802002",
-          "name": "ON MY POSITION",
+          "id": "000009802004",
+          "name": "SERVO‑DESIGNATORS",
           "cp": 1,
           "type": "Bridgehead Strike Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Charge phase",
-          "text": "WHEN: End of your opponent’s Charge phase.\nTARGET: One friendly engaged REGIMENT unit.\nEFFECT: Roll one D6 for each enemy unit engaged with your unit:\n• On a 2+ that enemy unit suffers D6 mortal wounds.\nThen, your unit suffers 3D3 mortal wounds."
+          "turn": "Your turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase, when a friendly MILITARUM TEMPESTUS unit has shot.\nTARGET: That MILITARUM TEMPESTUS unit.\nEFFECT: Select one enemy unit hit by those ranged attacks. Friendly MILITARUM TEMPESTUS units’ ranged attacks that target that enemy unit have [IGNORES COVER]."
         }
       ]
     },
@@ -212,15 +212,6 @@
       ],
       "stratagems": [
         {
-          "id": "000009858002",
-          "name": "TRENCH FIGHTERS",
-          "cp": 1,
-          "type": "Siege Regiment – Battle Tactic Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Fight phase",
-          "text": "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Astra Militarum Infantry unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6, adding 2 to the result if it is a Regiment model. On a 4+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play."
-        },
-        {
           "id": "000009858005",
           "name": "CALLOUS SACRIFICE",
           "cp": 1,
@@ -228,6 +219,15 @@
           "turn": "Your turn",
           "phase": "Shooting phase",
           "text": "WHEN: Your Shooting phase.\nTARGET: One Platoon unit from your army that is within Engagement Range of one or more enemy units.\nEFFECT: Until the end of the phase, enemy units are not considered to be within Engagement Range of your unit for the purposes of selecting targets of ranged weapons. Until the end of the phase, each time an enemy model loses a wound, while that model’s unit is within Engagement Range of your unit, roll one D6: on a 4+, one model from your unit is destroyed after the attacking unit has finished making its attacks."
+        },
+        {
+          "id": "000009858002",
+          "name": "TRENCH FIGHTERS",
+          "cp": 1,
+          "type": "Siege Regiment – Battle Tactic Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Fight phase",
+          "text": "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Astra Militarum Infantry unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6, adding 2 to the result if it is a Regiment model. On a 4+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play."
         },
         {
           "id": "000009858003",
@@ -248,15 +248,6 @@
           "text": "WHEN: Your Shooting phase.\nTARGET: One Platoon unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, add 1 to the Attacks characteristic of ranged weapons equipped by models in your unit while targeting an enemy unit within half range."
         },
         {
-          "id": "000009858004",
-          "name": "FLARE BURST",
-          "cp": 1,
-          "type": "Siege Regiment – Wargear Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase.\nTARGET: One Astra Militarum Character unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, each time your unit makes an attack that targets a visible enemy unit within 12\", you can re-roll the Hit roll."
-        },
-        {
           "id": "000009858007",
           "name": "MINEFIELD",
           "cp": 1,
@@ -264,6 +255,15 @@
           "turn": "Opponent’s turn",
           "phase": "Charge phase",
           "text": "WHEN: Start of your opponent’s Charge phase.\nTARGET: One Platoon unit from your army.\nEFFECT: Until the end of the phase, each time an enemy unit ends a Charge move within Engagement Range of your unit, roll one D6 for each model in that enemy unit: for each 5+, that enemy unit suffers 1 mortal wound (to a maximum of 6 mortal wounds)."
+        },
+        {
+          "id": "000009858004",
+          "name": "FLARE BURST",
+          "cp": 1,
+          "type": "Siege Regiment – Wargear Stratagem",
+          "turn": "Your turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase.\nTARGET: One Astra Militarum Character unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, each time your unit makes an attack that targets a visible enemy unit within 12\", you can re-roll the Hit roll."
         }
       ]
     },
@@ -310,15 +310,6 @@
       ],
       "stratagems": [
         {
-          "id": "000009862004",
-          "name": "CLEAR AND SECURE",
-          "cp": 1,
-          "type": "Mechanised Assault – Battle Tactic Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase.\nTARGET: One ASTRA MILITARUM unit from your army that disembarked from a Transport this turn and has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack that targets a unit within range of an objective marker, you can re-roll the Hit roll and you can re-roll the Wound roll."
-        },
-        {
           "id": "000009862005",
           "name": "SWIFT INTERCEPTION",
           "cp": 1,
@@ -337,13 +328,13 @@
           "text": "WHEN: Your opponent’s Charge phase, after an enemy unit has selected targets for its charge but before it makes a Charge move.\nTARGET: One Astra Militarum Infantry unit from your army that was selected as a target of that charge.\nEFFECT: Provided your unit is not within Engagement Range of one or more enemy units and every model in your unit is within 3\" of an AsTRA Militarum Transport from your army, it can embark within that TRANSPORT."
         },
         {
-          "id": "000009862003",
-          "name": "RAPID DISPERSAL",
+          "id": "000009862004",
+          "name": "CLEAR AND SECURE",
           "cp": 1,
-          "type": "Mechanised Assault – Strategic Ploy Stratagem",
+          "type": "Mechanised Assault – Battle Tactic Stratagem",
           "turn": "Your turn",
-          "phase": "Movement phase",
-          "text": "WHEN: Your Movement phase.\nTARGET: One Astra Militarum Infantry unit from your army that disembarked from a Transport this phase. \nEFFECT: Your INFANTRY unit can make a Normal move of up to D6\"."
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase.\nTARGET: One ASTRA MILITARUM unit from your army that disembarked from a Transport this turn and has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack that targets a unit within range of an objective marker, you can re-roll the Hit roll and you can re-roll the Wound roll."
         },
         {
           "id": "000009862007",
@@ -353,6 +344,15 @@
           "turn": "Opponent’s turn",
           "phase": "Any phase",
           "text": "WHEN: End of your opponent’s turn.\nTARGET: One ASTRA MILITARUM unit from your army.\nEFFECT: Provided your unit is not within Engagement Range of one or more enemy units and every model in your unit is within 3\" of an Astra Militarum Transport from your army, it can embark within that TRANSPORT."
+        },
+        {
+          "id": "000009862003",
+          "name": "RAPID DISPERSAL",
+          "cp": 1,
+          "type": "Mechanised Assault – Strategic Ploy Stratagem",
+          "turn": "Your turn",
+          "phase": "Movement phase",
+          "text": "WHEN: Your Movement phase.\nTARGET: One Astra Militarum Infantry unit from your army that disembarked from a Transport this phase. \nEFFECT: Your INFANTRY unit can make a Normal move of up to D6\"."
         },
         {
           "id": "000009862002",
@@ -435,15 +435,6 @@
           "text": "WHEN: Your Command phase.\nTARGET: One Squadron unit from your army that is Below Half-strength (excluding Officer units).\nEFFECT: Until the end of the battle round, ranged weapons equipped by models in your unit (excluding [ONE SHOT] weapons) have the [HAZARDOUS] ability, and each time a model in your unit makes a ranged attack, you can ignore any or all modifiers to that attack’s Ballistic Skill characteristic and to the Hit roll."
         },
         {
-          "id": "000009866004",
-          "name": "TACTICAL WITHDRAWAL",
-          "cp": 1,
-          "type": "Hammer of the Emperor – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Movement phase",
-          "text": "WHEN: Your Movement phase, just after a Squadron unit from your army Falls Back.\nTARGET: That SQUADRON unit.\nEFFECT: Until the end of the turn, your unit is eligible to shoot in a turn in which it Fell Back."
-        },
-        {
           "id": "000009866005",
           "name": "CRASH THROUGH",
           "cp": 1,
@@ -451,6 +442,15 @@
           "turn": "Your turn",
           "phase": "Movement or Charge phase",
           "text": "WHEN: Your Movement phase or your Charge phase.\nTARGET: One Astra Militarum Vehicle unit from your army that has not been selected to move or charge this phase.\nEFFECT: Until the end of the phase, each time your unit makes a Normal, Advance or Charge move, it can move horizontally through terrain features as if they were not there."
+        },
+        {
+          "id": "000009866004",
+          "name": "TACTICAL WITHDRAWAL",
+          "cp": 1,
+          "type": "Hammer of the Emperor – Strategic Ploy Stratagem",
+          "turn": "Your turn",
+          "phase": "Movement phase",
+          "text": "WHEN: Your Movement phase, just after a Squadron unit from your army Falls Back.\nTARGET: That SQUADRON unit.\nEFFECT: Until the end of the turn, your unit is eligible to shoot in a turn in which it Fell Back."
         },
         {
           "id": "000009866007",
@@ -471,7 +471,7 @@
       "rules": [
         {
           "name": "Masters of Camouflage",
-          "text": "In your opponent's Shooting phase, when an enemy unit is selected to shoot, friendly ASTRA MILITARUM units (excluding TITANIC units) more than 12\" from that enemy unit have Stealth until that unit has shot."
+          "text": "In your opponent’s Shooting phase, when an enemy unit is selected to shoot, friendly ASTRA MILITARUM units (excluding TITANIC units) more than 12\" from that enemy unit have Stealth until that unit has shot."
         }
       ],
       "enhancements": [
@@ -506,15 +506,6 @@
       ],
       "stratagems": [
         {
-          "id": "000009870007",
-          "name": "SCOUTING OUTRIDERS",
-          "cp": 1,
-          "type": "Recon Element – Battle Tactic Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Any phase",
-          "text": "WHEN: End of your opponent’s turn.\nTARGET: One Astra Militarum Mounted or Astra Militarum Walker unit from your army that is wholly within 10\" of one or more battlefield edges and not within Engagement Range of one or more enemy units.\nEFFECT: Remove your unit from the battlefield and place it into Strategic Reserves."
-        },
-        {
           "id": "000009870002",
           "name": "CRACK SHOTS",
           "cp": 1,
@@ -524,13 +515,13 @@
           "text": "WHEN: Your Shooting phase.\nTARGET: One Platoon unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, ranged weapons equipped by models in your unit have the [PRECISION] ability."
         },
         {
-          "id": "000009870003",
-          "name": "DRAW THEM OUT",
+          "id": "000009870007",
+          "name": "SCOUTING OUTRIDERS",
           "cp": 1,
-          "type": "Recon Element – Strategic Ploy Stratagem",
+          "type": "Recon Element – Battle Tactic Stratagem",
           "turn": "Opponent’s turn",
-          "phase": "Movement phase",
-          "text": "WHEN: Your opponent’s Movement phase, just after an enemy unit ends a Normal, Advance or Fall Back move.\nTARGET: One Platoon unit from your army that is within 8\" of that enemy unit, and is not within Engagement Range of one or more enemy units.\nEFFECT: Your unit can make a Normal move of up to 6\"."
+          "phase": "Any phase",
+          "text": "WHEN: End of your opponent’s turn.\nTARGET: One Astra Militarum Mounted or Astra Militarum Walker unit from your army that is wholly within 10\" of one or more battlefield edges and not within Engagement Range of one or more enemy units.\nEFFECT: Remove your unit from the battlefield and place it into Strategic Reserves."
         },
         {
           "id": "000009870005",
@@ -540,6 +531,15 @@
           "turn": "Opponent’s turn",
           "phase": "Shooting phase",
           "text": "WHEN: Start of your opponent’s Shooting phase.\nTARGET: One Astra Militarum Infantry or Astra Militarum Mounted unit from your army.\nEFFECT: Until the end of the phase, your unit has the Feel No Pain 6+ ability, and each time an enemy model makes an attack, if your unit is the closest eligible target, subtract 1 from the Hit roll."
+        },
+        {
+          "id": "000009870003",
+          "name": "DRAW THEM OUT",
+          "cp": 1,
+          "type": "Recon Element – Strategic Ploy Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Movement phase",
+          "text": "WHEN: Your opponent’s Movement phase, just after an enemy unit ends a Normal, Advance or Fall Back move.\nTARGET: One Platoon unit from your army that is within 8\" of that enemy unit, and is not within Engagement Range of one or more enemy units.\nEFFECT: Your unit can make a Normal move of up to 6\"."
         },
         {
           "id": "000009870004",
@@ -566,7 +566,7 @@
       "id": "000001121",
       "name": "Grizzled Company",
       "dp": 3,
-      "forceDisposition": "Take and Hold, Purge the Foe",
+      "forceDisposition": "Purge the Foe, Take and Hold",
       "rules": [
         {
           "name": "Ruthless Discipline",
@@ -579,7 +579,11 @@
           "name": "Abhuman Detail",
           "pts": 20,
           "upgrade": false,
-          "text": "Commissar model only. Add the Ogryn keyword to the list of units this model can issue Orders too (as stated on its datasheet).\nIn the Declare Battle Formations step, the bearer can be attached to an Ogryn Squad or Bullgryn squad unit."
+          "text": "Commissar model only. Add the Ogryn keyword to the list of units this model can issue Orders too (as stated on its datasheet).\nIn the Declare Battle Formations step, the bearer can be attached to an Ogryn Squad or Bullgryn squad unit.",
+          "leads": [
+            "Ogryn Squad",
+            "Bullgryn Squad"
+          ]
         },
         {
           "id": "000010637003",
@@ -605,13 +609,13 @@
       ],
       "stratagems": [
         {
-          "id": "000010638007",
-          "name": "ADDITIONAL ARMOUR",
+          "id": "000010638002",
+          "name": "SNAP TO IT",
           "cp": 1,
           "type": "Grizzled Company Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One ASTRA MILITARUM unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1."
+          "turn": "Either player’s turn",
+          "phase": "Any phase",
+          "text": "WHEN: Start of any phase.\nTARGET: One Astra Militarum Officer unit from your army.\nEFFECT: Your unit’s OFFICER model can issue 1 Order as if it were your Command phase."
         },
         {
           "id": "000010638004",
@@ -621,24 +625,6 @@
           "turn": "Your turn",
           "phase": "Shooting phase",
           "text": "WHEN: Your Shooting phase.\nTARGET: One ASTRA MILITARUM unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, ranged weapons equipped by models in your unit have the [IGNORES COVER] ability."
-        },
-        {
-          "id": "000010638003",
-          "name": "NO RETREAT!",
-          "cp": 1,
-          "type": "Grizzled Company Stratagem",
-          "turn": "Your turn",
-          "phase": "Command phase",
-          "text": "WHEN: Your Command phase.\nTARGET: One ASTRA MILITARUM unit from your army affected by the Duty and Honour! Order.\nEFFECT: If your unit is within range of an objective marker you control, that objective marker remains under your control, even if you have no models within range of it, until your opponent controls it at the start or end of a phase."
-        },
-        {
-          "id": "000010638002",
-          "name": "SNAP TO IT",
-          "cp": 1,
-          "type": "Grizzled Company Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Any phase",
-          "text": "WHEN: Start of any phase.\nTARGET: One Astra Militarum Officer unit from your army.\nEFFECT: Your unit’s OFFICER model can issue 1 Order as if it were your Command phase."
         },
         {
           "id": "000010638005",
@@ -657,6 +643,24 @@
           "turn": "Your turn",
           "phase": "Shooting phase",
           "text": "WHEN: Your Shooting phase.\nTARGET: One Astra Militarum Infantry unit from your army affected by the First Rank, Fire! Second Rank, Fire! Order.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack, improve the Strength characteristic of that attack by 1."
+        },
+        {
+          "id": "000010638007",
+          "name": "ADDITIONAL ARMOUR",
+          "cp": 1,
+          "type": "Grizzled Company Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One ASTRA MILITARUM unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1."
+        },
+        {
+          "id": "000010638003",
+          "name": "NO RETREAT!",
+          "cp": 1,
+          "type": "Grizzled Company Stratagem",
+          "turn": "Your turn",
+          "phase": "Command phase",
+          "text": "WHEN: Your Command phase.\nTARGET: One ASTRA MILITARUM unit from your army affected by the Duty and Honour! Order.\nEFFECT: If your unit is within range of an objective marker you control, that objective marker remains under your control, even if you have no models within range of it, until your opponent controls it at the start or end of a phase."
         }
       ],
       "unique": "ABHUMAN"
@@ -722,6 +726,15 @@
           "text": "WHEN: Fight phase.\nTARGET: One Astra Militarum Titanic unit from your army that has not been selected to fight this phase.\nEFFECT: Select one enemy unit within Engagement Range of your unit. Until the end of the phase, add 6 to the Attacks characteristic of melee weapons equipped by models in your unit, improve the Armour Penetration characteristic of those weapons by 2, and each time a model in your unit fights, it can only target that enemy unit."
         },
         {
+          "id": "000010788006",
+          "name": "WITHERING FIREPOWER",
+          "cp": 1,
+          "type": "Steel Hammer – Strategic Ploy Stratagem",
+          "turn": "Your turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase, just after an Astra Militarum Vehicle unit from your army has shot.\nTARGET: That ASTRA MILITARUM VEHICLE unit.\nEFFECT: Select one enemy unit hit by one or more of those attacks. That enemy unit must take a Battle-shock test, subtracting 1 from that test."
+        },
+        {
           "id": "000010788004",
           "name": "ADAMANTINE BEHEMOTH",
           "cp": 1,
@@ -738,15 +751,6 @@
           "turn": "Your turn",
           "phase": "Movement phase",
           "text": "WHEN: Reinforcements step of your Movement phase, from the second battle round onwards.\nTARGET: One Astra Militarum Titanic unit from your army that is in Reserves.\nEFFECT: Set up your unit on the battlefield, wholly within 8\" of the battlefield edge and more than 6\" horizontally away from all enemy units."
-        },
-        {
-          "id": "000010788006",
-          "name": "WITHERING FIREPOWER",
-          "cp": 1,
-          "type": "Steel Hammer – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase, just after an Astra Militarum Vehicle unit from your army has shot.\nTARGET: That ASTRA MILITARUM VEHICLE unit.\nEFFECT: Select one enemy unit hit by one or more of those attacks. That enemy unit must take a Battle-shock test, subtracting 1 from that test."
         },
         {
           "id": "000010788005",
@@ -820,15 +824,6 @@
           "text": "WHEN: Your Shooting phase.\nTARGET: One ASTRA MILITARUM unit from your army that disembarked from a Transport this turn and has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack, add 1 to the Wound roll."
         },
         {
-          "id": "000010792006",
-          "name": "COMBINED FIRE",
-          "cp": 1,
-          "type": "Armoured Infantry – Battle Tactic Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase, just after an Armoured Skirmisher unit from your army has shot.\nTARGET: That ARMOURED SKIRMISHER unit.\nEFFECT: Select one enemy unit hit by one or more of those attacks. Until the end of the phase, that enemy unit cannot have the Benefit of Cover, and each time an ARMOURED SKIRMISHER unit from your army makes an attack that targets that unit, improve the Strength characteristic of that attack by 2."
-        },
-        {
           "id": "000010792005",
           "name": "SUPPORTING ORDNANCE",
           "cp": 1,
@@ -838,13 +833,13 @@
           "text": "WHEN: Your Shooting phase.\nTARGET: One Armoured Skirmisher unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack that targets a visible MONSTER or VEHICLE unit, you can re-roll the Hit roll."
         },
         {
-          "id": "000010792003",
-          "name": "MOBILE FIREBASE",
+          "id": "000010792006",
+          "name": "COMBINED FIRE",
           "cp": 1,
-          "type": "Armoured Infantry – Strategic Ploy Stratagem",
+          "type": "Armoured Infantry – Battle Tactic Stratagem",
           "turn": "Your turn",
-          "phase": "Movement phase",
-          "text": "WHEN: Your Movement phase, just after an Armoured Skirmisher unit from your army Advances or Falls Back.\nTARGET: That ARMOURED SKIRMISHER unit.\nEFFECT: Until the end of the turn, your unit is eligible to shoot in a turn in which it Advanced or Fell Back."
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase, just after an Armoured Skirmisher unit from your army has shot.\nTARGET: That ARMOURED SKIRMISHER unit.\nEFFECT: Select one enemy unit hit by one or more of those attacks. Until the end of the phase, that enemy unit cannot have the Benefit of Cover, and each time an ARMOURED SKIRMISHER unit from your army makes an attack that targets that unit, improve the Strength characteristic of that attack by 2."
         },
         {
           "id": "000010792004",
@@ -854,6 +849,15 @@
           "turn": "Your turn",
           "phase": "Movement phase",
           "text": "WHEN: End of your Movement phase.\nTARGET: One ASTRA MILITARUM unit from your army that did not Remain Stationary or arrive from Reserves this phase.\nEFFECT: Your unit can make a Normal move of up to D6\"."
+        },
+        {
+          "id": "000010792003",
+          "name": "MOBILE FIREBASE",
+          "cp": 1,
+          "type": "Armoured Infantry – Strategic Ploy Stratagem",
+          "turn": "Your turn",
+          "phase": "Movement phase",
+          "text": "WHEN: Your Movement phase, just after an Armoured Skirmisher unit from your army Advances or Falls Back.\nTARGET: That ARMOURED SKIRMISHER unit.\nEFFECT: Until the end of the turn, your unit is eligible to shoot in a turn in which it Advanced or Fell Back."
         }
       ]
     },
@@ -865,7 +869,7 @@
       "rules": [
         {
           "name": "Absolutist Principles",
-          "text": "• Friendly BULLGRYN SQUAD/OGRYN SQUAD/RATLINGS units have ABHUMAN.\n• Friendly COMMISSAR models can:\n• Issue the Take Aim! Order.\n• Issue 1 Order to a friendly ABHUMAN unit.\nThis detachment has the ABHUMAN tag and cannot be taken with another ABHUMAN detachment.\nFriendly COMMISSAR/RATLINGS units have the following ability:\nEnemy Position Identified (Once per phase, per army): In your Shooting phase, you can select one visible enemy unit within 18\" of this unit. Friendly ASTRA MILITARUM units’ ranged attacks that target that enemy unit have [IGNORES COVER]."
+          "text": "• Friendly BULLGRYN SQUAD/OGRYN SQUAD/RATLINGS units have ABHUMAN.\n• Friendly COMMISSAR models can:\n• Issue the Take Aim! Order.\n• Issue 1 Order to a friendly ABHUMAN unit.\n• Friendly COMMISSAR/RATLINGS units have the following ability:\nEnemy Position Identified (Once per phase, per army): In your Shooting phase, you can select one visible enemy unit within 18\" of this unit. Friendly ASTRA MILITARUM units’ ranged attacks that target that enemy unit have [IGNORES COVER].\nThis detachment has the ABHUMAN tag and cannot be taken with another ABHUMAN detachment."
         }
       ],
       "enhancements": [
@@ -881,19 +885,14 @@
           "name": "Exemplar of Duty",
           "pts": 10,
           "upgrade": true,
-          "text": "COMMISSAR model only. This model has Feel No Pain 4+."
+          "text": "COMMISSAR model only. This model has Feel No Pain 4+.\nLEADER: Ogryn Squad, Bullgryn Squad.",
+          "leads": [
+            "Ogryn Squad",
+            "Bullgryn Squad"
+          ]
         }
       ],
       "stratagems": [
-        {
-          "id": "000010913004",
-          "name": "STIRRED TO ACTION",
-          "cp": 1,
-          "type": "Abhuman Auxiliaries Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your opponent’s Shooting phase, when an enemy unit that targeted a friendly unengaged BULLGRYN SQUAD/OGRYN SQUAD unit has shot.\nTARGET: That BULLGRYN SQUAD/OGRYN SQUAD unit.\nEFFECT: Your unit can make a surge move of up to D6\"."
-        },
         {
           "id": "000010913003",
           "name": "LOW PROFILE",
@@ -902,6 +901,15 @@
           "turn": "Your turn",
           "phase": "Shooting phase",
           "text": "WHEN: Your Shooting phase, when a friendly RATLINGS unit has shot.\nTARGET: That RATLINGS unit.\nEFFECT: Those ranged attacks do not prevent your unit from being hidden."
+        },
+        {
+          "id": "000010913004",
+          "name": "STIRRED TO ACTION",
+          "cp": 1,
+          "type": "Abhuman Auxiliaries Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your opponent’s Shooting phase, when an enemy unit that targeted a friendly unengaged BULLGRYN SQUAD/OGRYN SQUAD unit has shot.\nTARGET: That BULLGRYN SQUAD/OGRYN SQUAD unit.\nEFFECT: Your unit can make a surge move of up to D6\"."
         },
         {
           "id": "000010913002",
@@ -923,7 +931,7 @@
       "rules": [
         {
           "name": "Designated Targets",
-          "text": "Friendly SCOUT SENTINEL/ASTRA MILITARUM INFANTRY SMOKE units have the following abilities:\nSignal Flares: In your Shooting phase, this unit can select one visible enemy unit within 24\". That enemy unit is designated:\n• While a unit is designated, that unit has +3\" detection range.\nEnemy Position Identified (Once per phase, per army): In your Shooting phase, you can select one visible enemy unit within 18\" of this unit. Friendly ASTRA MILITARUM units’ ranged attacks that target that enemy unit have [IGNORES COVER].\nThis detachment has the RECON tag and cannot be taken with another RECON detachment."
+          "text": "Friendly SCOUT SENTINEL/ASTRA MILITARUM INFANTRY SMOKE units have the following abilities:\nSignal Flares: In your Shooting phase, this unit can select one visible enemy unit within 24\". That enemy unit is designated:\n• While a unit is designated, that unit has +3\" detection range.\nEnemy Position Identified (Once per phase, per army): In your Shooting phase, you can select one visible enemy unit within 18\" of this unit. Friendly ASTRA MILITARUM units’ ranged attacks that target that enemy unit have [IGNORES COVER]."
         }
       ],
       "enhancements": [
@@ -953,15 +961,6 @@
           "text": "WHEN: Your opponent’s Movement phase, when an enemy unit ends a move within 8\" of a friendly unengaged ASTRA MILITARUM INFANTRY unit.\nTARGET: That ASTRA MILITARUM INFANTRY unit.\nEFFECT: Your unit can make a normal move of up to D3+3\""
         },
         {
-          "id": "000010917002",
-          "name": "CLOSE-RANGE DETECTION",
-          "cp": 1,
-          "type": "Designation Force Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Start of your Shooting phase.\nTARGET: One friendly SCOUT SENTINEL/ASTRA MILITARUM INFANTRY unit.\nEFFECT: While a visible enemy unit is within 6\" of your unit, that unit has +3\" detection range."
-        },
-        {
           "id": "000010917004",
           "name": "SUMP-SMOG SCREEN",
           "cp": 1,
@@ -969,6 +968,15 @@
           "turn": "Opponent’s turn",
           "phase": "Shooting phase",
           "text": "WHEN: Start of your opponent’s Shooting phase\nTARGET: One friendly ASTRA MILITARUM INFANTRY SMOKE unit.\nEFFECT: When an attack targets either your unit, or a unit that is not fully visible to the attacking model because of one or more models in your unit, the target has the benefit of cover against that attack."
+        },
+        {
+          "id": "000010917002",
+          "name": "CLOSE-RANGE DETECTION",
+          "cp": 1,
+          "type": "Designation Force Stratagem",
+          "turn": "Your turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Start of your Shooting phase.\nTARGET: One friendly SCOUT SENTINEL/ASTRA MILITARUM INFANTRY unit.\nEFFECT: While a visible enemy unit is within 6\" of your unit, that unit has +3\" detection range."
         }
       ],
       "unique": "RECON"
@@ -980,14 +988,14 @@
       "name": "Leman Russ Commander",
       "role": "Vehicle Character",
       "keywords": [
-        "SMOKE",
-        "SQUADRON",
         "VEHICLE",
-        "FRAME",
-        "OFFICER",
-        "IMPERIUM",
         "CHARACTER",
-        "LEMAN RUSS COMMANDER"
+        "SMOKE",
+        "FRAME",
+        "LEMAN RUSS COMMANDER",
+        "SQUADRON",
+        "IMPERIUM",
+        "OFFICER"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -1096,8 +1104,8 @@
               "Multi-melta"
             ],
             [
-              "Plasma cannons",
-              "Plasma cannons"
+              "Plasma cannon",
+              "Plasma cannon"
             ]
           ]
         },
@@ -1392,6 +1400,36 @@
               "abilities": []
             }
           ]
+        },
+        {
+          "name": "Plasma cannon",
+          "profiles": [
+            {
+              "name": "standard",
+              "range": 36,
+              "A": "D3",
+              "skill": 4,
+              "S": 7,
+              "AP": -2,
+              "D": "1",
+              "abilities": [
+                "blast"
+              ]
+            },
+            {
+              "name": "supercharge",
+              "range": 36,
+              "A": "D3",
+              "skill": 4,
+              "S": 8,
+              "AP": -3,
+              "D": "2",
+              "abilities": [
+                "blast",
+                "hazardous"
+              ]
+            }
+          ]
         }
       ],
       "abilities": [
@@ -1402,9 +1440,14 @@
           "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
           "name": "Voice of Command",
           "type": "Faction",
-          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
         },
         {
           "name": "Vox-net",
@@ -1425,11 +1468,6 @@
           "name": "One Shot",
           "type": "Wargear profile",
           "text": "The bearer can only shoot with this weapon once per battle."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -1483,11 +1521,11 @@
       "name": "Cadian Heavy Weapons Squad",
       "role": "Infantry",
       "keywords": [
-        "IMPERIUM",
-        "INFANTRY",
         "GRENADES",
         "CADIAN HEAVY WEAPONS SQUAD",
-        "REGIMENT"
+        "REGIMENT",
+        "IMPERIUM",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -1720,13 +1758,13 @@
       "name": "Scout Sentinels",
       "role": "Walker",
       "keywords": [
+        "REGIMENT",
+        "SQUADRON",
         "SCOUT SENTINELS",
         "VEHICLE",
         "WALKER",
         "SMOKE",
-        "IMPERIUM",
-        "REGIMENT",
-        "SQUADRON"
+        "IMPERIUM"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -2038,13 +2076,13 @@
       "name": "Armoured Sentinels",
       "role": "Walker",
       "keywords": [
-        "VEHICLE",
-        "WALKER",
-        "SMOKE",
         "REGIMENT",
-        "SQUADRON",
         "ARMOURED SENTINELS",
-        "IMPERIUM"
+        "SQUADRON",
+        "IMPERIUM",
+        "SMOKE",
+        "WALKER",
+        "VEHICLE"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -2350,14 +2388,14 @@
       "name": "Chimera",
       "role": "Dedicated Transports",
       "keywords": [
-        "FRAME",
-        "CHIMERA",
         "SQUADRON",
+        "CHIMERA",
         "DEDICATED TRANSPORT",
         "TRANSPORT",
-        "VEHICLE",
+        "IMPERIUM",
         "SMOKE",
-        "IMPERIUM"
+        "VEHICLE",
+        "FRAME"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -2649,13 +2687,13 @@
       "name": "Taurox",
       "role": "Dedicated Transports",
       "keywords": [
-        "SQUADRON",
-        "IMPERIUM",
-        "TAUROX",
-        "TRANSPORT",
-        "FRAME",
         "VEHICLE",
-        "DEDICATED TRANSPORT"
+        "IMPERIUM",
+        "SQUADRON",
+        "FRAME",
+        "TRANSPORT",
+        "DEDICATED TRANSPORT",
+        "TAUROX"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -2803,12 +2841,12 @@
       "name": "Hellhound",
       "role": "Vehicle",
       "keywords": [
-        "SMOKE",
-        "VEHICLE",
+        "FRAME",
         "HELLHOUND",
-        "IMPERIUM",
         "SQUADRON",
-        "FRAME"
+        "VEHICLE",
+        "SMOKE",
+        "IMPERIUM"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -3088,12 +3126,12 @@
       "name": "Basilisk",
       "role": "Artillery",
       "keywords": [
-        "SQUADRON",
-        "BASILISK",
-        "FRAME",
         "SMOKE",
         "ARTILLERY",
         "VEHICLE",
+        "FRAME",
+        "BASILISK",
+        "SQUADRON",
         "IMPERIUM"
       ],
       "factionKeywords": [
@@ -3301,12 +3339,12 @@
       "name": "Hydra",
       "role": "Vehicle",
       "keywords": [
-        "SMOKE",
-        "SQUADRON",
-        "HYDRA",
-        "IMPERIUM",
+        "FRAME",
         "VEHICLE",
-        "FRAME"
+        "HYDRA",
+        "SQUADRON",
+        "IMPERIUM",
+        "SMOKE"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -3504,13 +3542,13 @@
       "name": "Wyvern",
       "role": "Artillery",
       "keywords": [
-        "IMPERIUM",
-        "SQUADRON",
-        "WYVERN",
         "VEHICLE",
-        "FRAME",
         "ARTILLERY",
-        "SMOKE"
+        "SMOKE",
+        "IMPERIUM",
+        "FRAME",
+        "SQUADRON",
+        "WYVERN"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -3718,13 +3756,13 @@
       "name": "Manticore",
       "role": "Artillery",
       "keywords": [
-        "SQUADRON",
-        "IMPERIUM",
-        "MANTICORE",
         "VEHICLE",
         "ARTILLERY",
-        "FRAME",
-        "SMOKE"
+        "SMOKE",
+        "IMPERIUM",
+        "SQUADRON",
+        "MANTICORE",
+        "FRAME"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -3932,13 +3970,13 @@
       "name": "Deathstrike",
       "role": "Artillery",
       "keywords": [
-        "SMOKE",
-        "IMPERIUM",
-        "SQUADRON",
-        "DEATHSTRIKE",
-        "FRAME",
         "VEHICLE",
-        "ARTILLERY"
+        "ARTILLERY",
+        "SMOKE",
+        "FRAME",
+        "DEATHSTRIKE",
+        "SQUADRON",
+        "IMPERIUM"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -4151,12 +4189,12 @@
       "name": "Leman Russ Battle Tank",
       "role": "Vehicle",
       "keywords": [
-        "SMOKE",
-        "LEMAN RUSS BATTLE TANK",
-        "FRAME",
         "SQUADRON",
-        "IMPERIUM",
-        "VEHICLE"
+        "FRAME",
+        "LEMAN RUSS BATTLE TANK",
+        "VEHICLE",
+        "SMOKE",
+        "IMPERIUM"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -4514,12 +4552,12 @@
       "name": "Leman Russ Demolisher",
       "role": "Vehicle",
       "keywords": [
-        "VEHICLE",
-        "LEMAN RUSS DEMOLISHER",
         "FRAME",
         "SQUADRON",
         "IMPERIUM",
-        "SMOKE"
+        "SMOKE",
+        "VEHICLE",
+        "LEMAN RUSS DEMOLISHER"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -4877,10 +4915,10 @@
       "name": "Baneblade",
       "role": "Titanic",
       "keywords": [
-        "FRAME",
-        "BANEBLADE",
-        "IMPERIUM",
         "SMOKE",
+        "BANEBLADE",
+        "FRAME",
+        "IMPERIUM",
         "TITANIC",
         "VEHICLE"
       ],
@@ -5150,13 +5188,13 @@
       "name": "Banehammer",
       "role": "Titanic",
       "keywords": [
-        "FRAME",
-        "BANEHAMMER",
-        "TRANSPORT",
         "IMPERIUM",
-        "SMOKE",
+        "VEHICLE",
         "TITANIC",
-        "VEHICLE"
+        "SMOKE",
+        "FRAME",
+        "TRANSPORT",
+        "BANEHAMMER"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -5379,12 +5417,12 @@
       "name": "Banesword",
       "role": "Titanic",
       "keywords": [
-        "FRAME",
+        "VEHICLE",
         "TITANIC",
-        "BANESWORD",
-        "IMPERIUM",
         "SMOKE",
-        "VEHICLE"
+        "IMPERIUM",
+        "BANESWORD",
+        "FRAME"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -5601,13 +5639,13 @@
       "name": "Doomhammer",
       "role": "Titanic",
       "keywords": [
-        "SMOKE",
-        "IMPERIUM",
-        "FRAME",
-        "DOOMHAMMER",
-        "TRANSPORT",
         "VEHICLE",
-        "TITANIC"
+        "TRANSPORT",
+        "DOOMHAMMER",
+        "FRAME",
+        "TITANIC",
+        "SMOKE",
+        "IMPERIUM"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -5831,12 +5869,12 @@
       "name": "Hellhammer",
       "role": "Titanic",
       "keywords": [
-        "IMPERIUM",
-        "HELLHAMMER",
-        "FRAME",
         "VEHICLE",
         "TITANIC",
-        "SMOKE"
+        "SMOKE",
+        "IMPERIUM",
+        "HELLHAMMER",
+        "FRAME"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -6106,11 +6144,11 @@
       "role": "Titanic",
       "keywords": [
         "SHADOWSWORD",
-        "VEHICLE",
-        "SMOKE",
-        "TITANIC",
         "FRAME",
-        "IMPERIUM"
+        "IMPERIUM",
+        "TITANIC",
+        "SMOKE",
+        "VEHICLE"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -6327,13 +6365,13 @@
       "name": "Stormlord",
       "role": "Titanic",
       "keywords": [
-        "TRANSPORT",
-        "STORMLORD",
-        "FRAME",
-        "IMPERIUM",
         "SMOKE",
-        "TITANIC",
-        "VEHICLE"
+        "IMPERIUM",
+        "STORMLORD",
+        "TRANSPORT",
+        "FRAME",
+        "VEHICLE",
+        "TITANIC"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -6576,11 +6614,11 @@
       "role": "Titanic",
       "keywords": [
         "STORMSWORD",
+        "FRAME",
         "VEHICLE",
-        "SMOKE",
-        "TITANIC",
         "IMPERIUM",
-        "FRAME"
+        "SMOKE",
+        "TITANIC"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -6797,11 +6835,11 @@
       "name": "Commissar",
       "role": "Infantry Character",
       "keywords": [
-        "INFANTRY",
+        "COMMISSAR",
         "OFFICER",
         "IMPERIUM",
-        "COMMISSAR",
-        "CHARACTER"
+        "CHARACTER",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -6958,7 +6996,7 @@
         {
           "name": "Voice of Command",
           "type": "Faction",
-          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
         },
         {
           "name": "Summary Execution",
@@ -6972,17 +7010,17 @@
         },
         {
           "name": "ORDERS",
-          "type": "Fortification (левая колонка)",
+          "type": "Fortification",
           "text": "This OFFICER can issue 1 Order to a Regiment unit. This OFFICER can only issue the Duty and Honour! and Fix Bayonets! Orders."
         }
       ],
       "leads": [
-        "Krieg Combat Engineers",
-        "Tempestus Scions",
-        "Kasrkin",
         "Cadian Shock Troops",
-        "Death Korps Of Krieg",
-        "Catachan Jungle Fighters"
+        "Catachan Jungle Fighters",
+        "Death Korps of Krieg",
+        "Tempestus Scions",
+        "Krieg Combat Engineers",
+        "Kasrkin"
       ],
       "isSupport": false,
       "points": [
@@ -7004,13 +7042,13 @@
       "name": "Militarum Tempestus Command Squad",
       "role": "Infantry Character",
       "keywords": [
+        "OFFICER",
+        "CHARACTER",
+        "INFANTRY",
         "GRENADES",
         "IMPERIUM",
-        "OFFICER",
         "MILITARUM TEMPESTUS",
-        "COMMAND SQUAD",
-        "CHARACTER",
-        "INFANTRY"
+        "COMMAND SQUAD"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -7064,7 +7102,7 @@
       "loadout": {
         "Tempestor Prime": [
           "bolt pistol",
-          "Tempestus dagger."
+          "Tempestus dagger"
         ],
         "Tempestus Scion": [
           "hot-shot lasgun",
@@ -7142,6 +7180,11 @@
           ],
           "choices": [
             [
+              "Hot-shot laspistol",
+              "Medi-pack"
+            ],
+            [
+              "Hot-shot lasgun",
               "Hot-shot laspistol",
               "Medi-pack"
             ]
@@ -7401,7 +7444,7 @@
         {
           "name": "Voice of Command",
           "type": "Faction",
-          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
         },
         {
           "name": "Tempestor Prime",
@@ -7474,13 +7517,13 @@
       "name": "Taurox Prime",
       "role": "Dedicated Transports",
       "keywords": [
+        "FRAME",
+        "TRANSPORT",
+        "SQUADRON",
         "IMPERIUM",
         "VEHICLE",
         "DEDICATED TRANSPORT",
-        "TAUROX PRIME",
-        "TRANSPORT",
-        "SQUADRON",
-        "FRAME"
+        "TAUROX PRIME"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -7743,11 +7786,11 @@
       "name": "Ogryn Squad",
       "role": "Infantry",
       "keywords": [
+        "OGRYN SQUAD",
         "OGRYN",
-        "IMPERIUM",
-        "GRENADES",
         "INFANTRY",
-        "OGRYN SQUAD"
+        "GRENADES",
+        "IMPERIUM"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -7860,11 +7903,11 @@
       "name": "Bullgryn Squad",
       "role": "Infantry",
       "keywords": [
-        "IMPERIUM",
         "OGRYN",
-        "BULLGRYN SQUAD",
         "GRENADES",
-        "INFANTRY"
+        "INFANTRY",
+        "IMPERIUM",
+        "BULLGRYN SQUAD"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -8240,14 +8283,14 @@
       "name": "Nork Deddog",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "INFANTRY",
-        "CHARACTER",
-        "NORK DEDDOG",
-        "OGRYN",
-        "IMPERIUM",
+        "GRENADES",
         "LOYAL PROTECTOR",
+        "OGRYN",
+        "INFANTRY",
+        "NORK DEDDOG",
+        "IMPERIUM",
         "EPIC HERO",
-        "GRENADES"
+        "CHARACTER"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -8341,7 +8384,7 @@
         },
         {
           "name": "LOYAL PROTECTOR",
-          "type": "Fortification (левая колонка)",
+          "type": "Fortification",
           "text": "At the start of the Declare Battle Formations step, this model must join one Command Squad unit from your army (a COMMAND SQUAD cannot have more than one Loyal Protector model joined to it). This model then counts as part of that COMMAND SQUAD for the rest of the battle, and its Starting Strength is increased accordingly. If it is not possible to join this model to a COMMAND SQUAD, it does not take part in the battle and counts as having been destroyed.\nWhile this model is joined to a unit, it can embark within any Transport that unit can embark within, and takes up the space of 3 models.\nThis model cannot be selected as your WARLORD."
         }
       ],
@@ -8366,11 +8409,11 @@
       "name": "Valkyrie",
       "role": "Transport",
       "keywords": [
+        "VEHICLE",
         "TRANSPORT",
         "VALKYRIE",
-        "FLY",
-        "VEHICLE",
-        "IMPERIUM"
+        "IMPERIUM",
+        "FLY"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -8403,7 +8446,7 @@
       "loadout": {
         "*": [
           "hellstrike missiles",
-          "Militarum multi-laser",
+          "Multi-laser",
           "armoured hull"
         ]
       },
@@ -8647,23 +8690,7 @@
         "None"
       ],
       "wargearOptions": [],
-      "weapons": [
-        {
-          "name": "",
-          "profiles": [
-            {
-              "name": "",
-              "range": null,
-              "A": "0",
-              "skill": null,
-              "S": null,
-              "AP": 0,
-              "D": "-",
-              "abilities": []
-            }
-          ]
-        }
-      ],
+      "weapons": [],
       "abilities": [
         {
           "name": "Deadly Demise",
@@ -8717,11 +8744,11 @@
       "name": "Avenger Strike Fighter",
       "role": "Aircraft",
       "keywords": [
-        "IMPERIUM",
         "VEHICLE",
-        "FLY",
         "AIRCRAFT",
-        "AVENGER STRIKE FIGHTER"
+        "IMPERIUM",
+        "AVENGER STRIKE FIGHTER",
+        "FLY"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -8870,10 +8897,10 @@
       "role": "Infantry Character",
       "keywords": [
         "INFANTRY",
-        "PSYKER",
+        "CHARACTER",
         "IMPERIUM",
         "PRIMARIS PSYKER",
-        "CHARACTER"
+        "PSYKER"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -9001,12 +9028,12 @@
         }
       ],
       "leads": [
-        "Cadian Shock Troops",
-        "Catachan Jungle Fighters",
         "Tempestus Scions",
         "Kasrkin",
-        "Death Korps Of Krieg",
-        "Krieg Combat Engineers"
+        "Catachan Jungle Fighters",
+        "Death Korps of Krieg",
+        "Krieg Combat Engineers",
+        "Cadian Shock Troops"
       ],
       "isSupport": false,
       "points": [
@@ -9028,11 +9055,11 @@
       "name": "Ministorum Priest",
       "role": "Infantry Character",
       "keywords": [
-        "INFANTRY",
         "CHARACTER",
-        "GRENADES",
         "MINISTORUM PRIEST",
-        "IMPERIUM"
+        "IMPERIUM",
+        "GRENADES",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -9167,12 +9194,12 @@
         }
       ],
       "leads": [
-        "Krieg Combat Engineers",
+        "Cadian Shock Troops",
+        "Death Korps of Krieg",
+        "Catachan Jungle Fighters",
         "Kasrkin",
         "Tempestus Scions",
-        "Catachan Jungle Fighters",
-        "Cadian Shock Troops",
-        "Death Korps Of Krieg"
+        "Krieg Combat Engineers"
       ],
       "isSupport": false,
       "points": [
@@ -9195,9 +9222,9 @@
       "role": "Infantry Character",
       "keywords": [
         "TECH-PRIEST ENGINSEER",
+        "IMPERIUM",
         "INFANTRY",
-        "CHARACTER",
-        "IMPERIUM"
+        "CHARACTER"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -9314,11 +9341,11 @@
         }
       ],
       "leads": [
-        "Death Korps Of Krieg",
-        "Krieg Combat Engineers",
+        "Kasrkin",
         "Cadian Shock Troops",
-        "Catachan Jungle Fighters",
-        "Kasrkin"
+        "Krieg Combat Engineers",
+        "Death Korps of Krieg",
+        "Catachan Jungle Fighters"
       ],
       "isSupport": false,
       "points": [
@@ -9340,13 +9367,13 @@
       "name": "Ogryn Bodyguard",
       "role": "Infantry Character",
       "keywords": [
+        "OGRYN",
+        "LOYAL PROTECTOR",
+        "INFANTRY",
         "IMPERIUM",
         "GRENADES",
         "CHARACTER",
-        "INFANTRY",
-        "BODYGUARD",
-        "OGRYN",
-        "LOYAL PROTECTOR"
+        "BODYGUARD"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -9537,7 +9564,7 @@
         },
         {
           "name": "LOYAL PROTECTOR",
-          "type": "Fortification (левая колонка)",
+          "type": "Fortification",
           "text": "At the start of the Declare Battle Formations step, this model must join one Command Squad unit from your army (a COMMAND SQUAD cannot have more than one Loyal Protector model joined to it). This model then counts as part of that COMMAND SQUAD for the rest of the battle, and its Starting Strength is increased accordingly. If it is not possible to join this model to a COMMAND SQUAD, it does not take part in the battle and counts as having been destroyed.\nWhile this model is joined to a unit, it can embark within any Transport that unit can embark within, and takes up the space of 3 models.\nThis model cannot be selected as your WARLORD and cannot be given Enhancements."
         }
       ],
@@ -9562,13 +9589,13 @@
       "name": "Sly Marbo",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "INFANTRY",
+        "CHARACTER",
         "EPIC HERO",
         "GRENADES",
-        "CHARACTER",
-        "SLY MARBO",
+        "IMPERIUM",
         "REGIMENT",
-        "IMPERIUM"
+        "SLY MARBO",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -9699,13 +9726,13 @@
       "name": "Gaunt’s Ghosts",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "IMPERIUM",
-        "GRENADES",
         "EPIC HERO",
         "INFANTRY",
         "OFFICER",
         "GAUNT’S GHOSTS",
-        "CHARACTER"
+        "CHARACTER",
+        "IMPERIUM",
+        "GRENADES"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -9759,11 +9786,27 @@
       "loadout": {
         "Ibram Gaunt": [
           "bolt pistol",
-          "Gaunt’s chainsword."
+          "Gaunt’s chainsword"
         ],
         "1 Tanith Ghost": [
           "Corbec’s hot-shot lascarbine",
-          "straight silver knife."
+          "straight silver knife"
+        ],
+        "1 Tanith Ghost (2)": [
+          "Rawne’s lascarbine",
+          "straight silver knife"
+        ],
+        "1 Tanith Ghost (3)": [
+          "Larkin’s long-las",
+          "straight silver knife"
+        ],
+        "1 Tanith Ghost (4)": [
+          "Bragg’s autocannon",
+          "straight silver knife"
+        ],
+        "1 Tanith Ghost (5)": [
+          "lascarbine",
+          "Mkoll’s straight silver knife"
         ]
       },
       "loadoutText": "Ibram Gaunt is equipped with: bolt pistol; Gaunt’s chainsword. \n1 Tanith Ghost is equipped with: Corbec’s hot-shot lascarbine; straight silver knife. \n1 Tanith Ghost is equipped with: Rawne’s lascarbine; straight silver knife. \n1 Tanith Ghost is equipped with: Larkin’s long-las; straight silver knife. \n1 Tanith Ghost is equipped with: Bragg’s autocannon; straight silver knife. \n1 Tanith Ghost is equipped with: lascarbine; Mkoll’s straight silver knife.",
@@ -9947,7 +9990,7 @@
         {
           "name": "Voice of Command",
           "type": "Faction",
-          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
         },
         {
           "name": "Tanith Camo-cloaks",
@@ -9999,10 +10042,10 @@
       "keywords": [
         "OFFICER",
         "LORD SOLAR LEONTUS",
-        "IMPERIUM",
         "MOUNTED",
         "CHARACTER",
-        "EPIC HERO"
+        "EPIC HERO",
+        "IMPERIUM"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -10100,9 +10143,19 @@
           "text": "LEADER24.22\nMighty heroes fight at the forefront of battle.\nBefore the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.\nUnless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
           "name": "Voice of Command",
           "type": "Faction",
-          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+        },
+        {
+          "name": "Tactical Leader (Once per battle round, per army)",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         },
         {
           "name": "The Collegiate Astrolex",
@@ -10118,26 +10171,16 @@
           "name": "ORDERS",
           "type": "Special (правая колонка)",
           "text": "This OFFICER can issue up to 3 Orders to:\n• Regiment units\n• Squadron units\n• Titanic units"
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-        },
-        {
-          "name": "Tactical Leader",
-          "type": "Datasheet",
-          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
-        "Cadian Shock Troops",
-        "Attilan Rough Riders",
-        "Death Korps Of Krieg",
-        "Catachan Jungle Fighters",
-        "Krieg Combat Engineers",
         "Death Riders",
-        "Kasrkin"
+        "Attilan Rough Riders",
+        "Kasrkin",
+        "Krieg Combat Engineers",
+        "Cadian Shock Troops",
+        "Catachan Jungle Fighters",
+        "Death Korps of Krieg"
       ],
       "isSupport": false,
       "points": [
@@ -10159,12 +10202,12 @@
       "name": "Ursula Creed",
       "role": "Infantry Epic Hero",
       "keywords": [
+        "INFANTRY",
+        "CHARACTER",
         "EPIC HERO",
         "IMPERIUM",
         "OFFICER",
-        "URSULA CREED",
-        "INFANTRY",
-        "CHARACTER"
+        "URSULA CREED"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -10244,9 +10287,14 @@
           "text": "LEADER24.22\nMighty heroes fight at the forefront of battle.\nBefore the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.\nUnless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
           "name": "Voice of Command",
           "type": "Faction",
-          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
         },
         {
           "name": "Lord Castellan",
@@ -10254,19 +10302,14 @@
           "text": "While this model is leading a unit, that unit can be affected by up to two different Orders at the same time."
         },
         {
+          "name": "Tactical Leader (Once per battle round, per army)",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
+        },
+        {
           "name": "ORDERS",
           "type": "Special (правая колонка)",
           "text": "This OFFICER can issue up to 3 Orders to Regiment units."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-        },
-        {
-          "name": "Tactical Leader",
-          "type": "Datasheet",
-          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
@@ -10293,12 +10336,12 @@
       "name": "Cadian Castellan",
       "role": "Infantry Character",
       "keywords": [
-        "GRENADES",
-        "CHARACTER",
         "IMPERIUM",
         "OFFICER",
         "CADIAN CASTELLAN",
-        "INFANTRY"
+        "INFANTRY",
+        "CHARACTER",
+        "GRENADES"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -10529,7 +10572,12 @@
         {
           "name": "Voice of Command",
           "type": "Faction",
-          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+        },
+        {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         },
         {
           "name": "Senior Officer",
@@ -10545,11 +10593,6 @@
           "name": "ORDERS",
           "type": "Special (правая колонка)",
           "text": "This OFFICER can issue 2 Orders to Regiment units."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -10576,14 +10619,14 @@
       "name": "Cadian Command Squad",
       "role": "Infantry Character",
       "keywords": [
-        "PLATOON",
+        "COMMAND SQUAD",
+        "CHARACTER",
+        "OFFICER",
         "INFANTRY",
         "GRENADES",
         "IMPERIUM",
-        "CADIAN",
-        "COMMAND SQUAD",
-        "CHARACTER",
-        "OFFICER"
+        "PLATOON",
+        "CADIAN"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -10646,6 +10689,16 @@
         "1 other Cadian Veteran Guardsman": [
           "lasgun",
           "master vox",
+          "close combat weapon"
+        ],
+        "1 other Cadian Veteran Guardsman (2)": [
+          "lasgun",
+          "medi-pack",
+          "close combat weapon"
+        ],
+        "1 other Cadian Veteran Guardsman (3)": [
+          "lasgun",
+          "regimental standard",
           "close combat weapon"
         ]
       },
@@ -11009,7 +11062,7 @@
         {
           "name": "Voice of Command",
           "type": "Faction",
-          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
         },
         {
           "name": "Cadia Stands!",
@@ -11068,13 +11121,13 @@
       "name": "Cadian Shock Troops",
       "role": "Battleline",
       "keywords": [
-        "CADIAN SHOCK TROOPS",
         "PLATOON",
-        "REGIMENT",
+        "INFANTRY",
         "BATTLELINE",
-        "GRENADES",
         "IMPERIUM",
-        "INFANTRY"
+        "GRENADES",
+        "REGIMENT",
+        "CADIAN SHOCK TROOPS"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -11128,14 +11181,14 @@
       "loadout": {
         "Shock Trooper Sergeant": [
           "laspistol",
-          "chainsword."
+          "chainsword"
         ],
         "Shock Trooper": [
           "lasgun",
           "close combat weapon"
         ]
       },
-      "loadoutText": "Every Shock Trooper Sergeant is equipped with: laspistol; chainsword. \nEvery Shock Trooper is equipped with: lasgun; close combat weapon.\nThis unit can have up to two Leader units attached to it, provided no more than one of those units is a Command Squad unit. If it does, and this Bodyguard unit is destroyed, the Leader units attached to it become separate units, with their original Starting Strengths.",
+      "loadoutText": "Every Shock Trooper Sergeant is equipped with: laspistol; chainsword. \nEvery Shock Trooper is equipped with: lasgun; close combat weapon.\nThis unit can have up to two Leader units attached to it, provided no more than one of those units is a Command Squad unit.",
       "options": [
         "For every 10 models in this unit, up to 2 Shock Troopers can each have their lasgun replaced with one of the following*:• 1 flamer\n• 1 grenade launcher\n• 1 meltagun\n• 1 plasma gun",
         "For every 10 models in this unit, 1 Shock Trooper equipped with a lasgun can be equipped with 1 vox-caster (that model’s lasgun cannot be replaced).",
@@ -11434,16 +11487,16 @@
     },
     {
       "id": "000002613",
-      "name": "Death Korps Of Krieg",
+      "name": "Death Korps of Krieg",
       "role": "Battleline",
       "keywords": [
         "INFANTRY",
-        "DEATH KORPS OF KRIEG",
         "PLATOON",
-        "REGIMENT",
         "GRENADES",
         "IMPERIUM",
-        "BATTLELINE"
+        "BATTLELINE",
+        "REGIMENT",
+        "DEATH KORPS OF KRIEG"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -11497,14 +11550,14 @@
       "loadout": {
         "Death Korps Watchmaster": [
           "laspistol",
-          "chainsword."
+          "chainsword"
         ],
         "Death Korps Trooper": [
           "lasgun",
           "close combat weapon"
         ]
       },
-      "loadoutText": "Every Death Korps Watchmaster is equipped with: laspistol; chainsword. \nEvery Death Korps Trooper is equipped with: lasgun; close combat weapon.\nThis unit can have up to two Leader units attached to it, provided no more than one of those units is a Command Squad unit. If it does, and this Bodyguard unit is destroyed, the Leader units attached to it become separate units, with their original Starting Strengths.",
+      "loadoutText": "Every Death Korps Watchmaster is equipped with: laspistol; chainsword. \nEvery Death Korps Trooper is equipped with: lasgun; close combat weapon.\nThis unit can have up to two Leader units attached to it, provided no more than one of those units is a Command Squad unit.",
       "options": [
         "For every 10 models in this unit, up to 2 Death Korps Troopers can each have their lasgun replaced with one of the following*:• 1 flamer\n• 1 grenade launcher\n• 1 long-las\n• 1 meltagun\n• 1 plasma gun",
         "For every 10 models in this unit, 1 Death Korps Trooper equipped with a lasgun can be equipped with 1 Death Korps medi-pack (that model’s lasgun cannot be replaced)**.",
@@ -11904,20 +11957,20 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/astra-militarum/Death-Korps-Of-Krieg"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/astra-militarum/Death-Korps-of-Krieg"
     },
     {
       "id": "000002614",
       "name": "Catachan Jungle Fighters",
       "role": "Battleline",
       "keywords": [
-        "INFANTRY",
-        "GRENADES",
+        "REGIMENT",
+        "BATTLELINE",
         "CATACHAN JUNGLE FIGHTERS",
         "PLATOON",
         "IMPERIUM",
-        "REGIMENT",
-        "BATTLELINE"
+        "GRENADES",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -11971,14 +12024,14 @@
       "loadout": {
         "Jungle Fighter Sergeant": [
           "laspistol",
-          "close combat weapon."
+          "close combat weapon"
         ],
         "Jungle Fighter": [
           "lasgun",
           "close combat weapon"
         ]
       },
-      "loadoutText": "Every Jungle Fighter Sergeant is equipped with: laspistol; close combat weapon. \nEvery Jungle Fighter is equipped with: lasgun; close combat weapon.\nThis unit can have up to two Leader units attached to it, provided no more than one of those units is a Command Squad unit. If it does, and this Bodyguard unit is destroyed, the Leader units attached to it become separate units, with their original Starting Strengths.",
+      "loadoutText": "Every Jungle Fighter Sergeant is equipped with: laspistol; close combat weapon. \nEvery Jungle Fighter is equipped with: lasgun; close combat weapon.\nThis unit can have up to two Leader units attached to it, provided no more than one of those units is a Command Squad unit.",
       "options": [
         "For every 5 models in this unit, 1 Jungle Fighter’s lasgun can be replaced with 1 flamer.",
         "For every 10 models in this unit, 1 Jungle Fighter equipped with a lasgun can be equipped with 1 vox-caster (that model’s lasgun cannot be replaced)."
@@ -12125,11 +12178,11 @@
       "name": "Kasrkin",
       "role": "Infantry",
       "keywords": [
-        "GRENADES",
         "REGIMENT",
-        "IMPERIUM",
+        "KASRKIN",
         "INFANTRY",
-        "KASRKIN"
+        "GRENADES",
+        "IMPERIUM"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -12168,7 +12221,7 @@
       "loadout": {
         "Kasrkin Sergeant": [
           "hot-shot laspistol",
-          "chainsword."
+          "chainsword"
         ],
         "Kasrkin Trooper": [
           "hot-shot lasgun",
@@ -12591,11 +12644,11 @@
       "name": "Attilan Rough Riders",
       "role": "Mounted",
       "keywords": [
+        "MOUNTED",
+        "GRENADES",
         "ATTILAN ROUGH RIDERS",
         "REGIMENT",
-        "IMPERIUM",
-        "GRENADES",
-        "MOUNTED"
+        "IMPERIUM"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -12831,12 +12884,12 @@
       "name": "Rogal Dorn Battle Tank",
       "role": "Vehicle",
       "keywords": [
-        "ROGAL DORN BATTLE TANK",
         "FRAME",
-        "IMPERIUM",
-        "SMOKE",
         "VEHICLE",
-        "SQUADRON"
+        "SQUADRON",
+        "IMPERIUM",
+        "ROGAL DORN BATTLE TANK",
+        "SMOKE"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -13156,10 +13209,10 @@
       "name": "Aegis Defence Line",
       "role": "Fortifications",
       "keywords": [
-        "FORTIFICATION",
-        "IMPERIUM",
+        "AEGIS DEFENCE LINE",
         "FRAME",
-        "AEGIS DEFENCE LINE"
+        "FORTIFICATION",
+        "IMPERIUM"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -13195,23 +13248,7 @@
         "None"
       ],
       "wargearOptions": [],
-      "weapons": [
-        {
-          "name": "",
-          "profiles": [
-            {
-              "name": "",
-              "range": null,
-              "A": "0",
-              "skill": null,
-              "S": null,
-              "AP": 0,
-              "D": "-",
-              "abilities": []
-            }
-          ]
-        }
-      ],
+      "weapons": [],
       "abilities": [
         {
           "name": "Emplacement Platform",
@@ -13261,11 +13298,11 @@
       "role": "Vehicle",
       "keywords": [
         "VEHICLE",
-        "LEMAN RUSS ERADICATOR",
-        "FRAME",
-        "SQUADRON",
+        "SMOKE",
         "IMPERIUM",
-        "SMOKE"
+        "SQUADRON",
+        "FRAME",
+        "LEMAN RUSS ERADICATOR"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -13624,11 +13661,11 @@
       "name": "Leman Russ Executioner",
       "role": "Vehicle",
       "keywords": [
-        "LEMAN RUSS EXECUTIONER",
-        "SMOKE",
         "SQUADRON",
-        "VEHICLE",
         "IMPERIUM",
+        "SMOKE",
+        "VEHICLE",
+        "LEMAN RUSS EXECUTIONER",
         "FRAME"
       ],
       "factionKeywords": [
@@ -14000,11 +14037,11 @@
       "name": "Leman Russ Exterminator",
       "role": "Vehicle",
       "keywords": [
-        "VEHICLE",
         "SMOKE",
+        "FRAME",
         "SQUADRON",
         "IMPERIUM",
-        "FRAME",
+        "VEHICLE",
         "LEMAN RUSS EXTERMINATOR"
       ],
       "factionKeywords": [
@@ -14364,12 +14401,12 @@
       "name": "Leman Russ Punisher",
       "role": "Vehicle",
       "keywords": [
-        "SMOKE",
-        "IMPERIUM",
-        "VEHICLE",
+        "FRAME",
         "SQUADRON",
         "LEMAN RUSS PUNISHER",
-        "FRAME"
+        "IMPERIUM",
+        "SMOKE",
+        "VEHICLE"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -14725,11 +14762,11 @@
       "name": "Leman Russ Vanquisher",
       "role": "Vehicle",
       "keywords": [
+        "FRAME",
+        "LEMAN RUSS VANQUISHER",
+        "SQUADRON",
         "IMPERIUM",
         "SMOKE",
-        "LEMAN RUSS VANQUISHER",
-        "FRAME",
-        "SQUADRON",
         "VEHICLE"
       ],
       "factionKeywords": [
@@ -15088,12 +15125,12 @@
       "name": "Tempestus Scions",
       "role": "Infantry",
       "keywords": [
-        "MILITARUM TEMPESTUS",
-        "TEMPESTUS SCIONS",
+        "INFANTRY",
+        "GRENADES",
         "IMPERIUM",
         "REGIMENT",
-        "INFANTRY",
-        "GRENADES"
+        "MILITARUM TEMPESTUS",
+        "TEMPESTUS SCIONS"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -15132,14 +15169,14 @@
       "loadout": {
         "Tempestor": [
           "hot-shot laspistol",
-          "chainsword."
+          "chainsword"
         ],
         "Tempestus Scion": [
           "hot-shot lasgun",
           "close combat weapon"
         ]
       },
-      "loadoutText": "The Tempestor is equipped with: hot-shot laspistol; chainsword. \nEvery Tempestus Scion is equipped with: hot-shot lasgun; close combat weapon.\nThis unit can have up to two Leader units attached to it, provided no more than one of those units is a Command Squad unit. If it does, and this Bodyguard unit is destroyed, the Leader units attached to it become separate units, with their original Starting Strengths.",
+      "loadoutText": "The Tempestor is equipped with: hot-shot laspistol; chainsword. \nEvery Tempestus Scion is equipped with: hot-shot lasgun; close combat weapon.\nThis unit can have up to two Leader units attached to it, provided no more than one of those units is a Command Squad unit.",
       "options": [
         "For every 5 models in this unit, up to two Tempestus Scions can each have their hot-shot lasgun replaced with one of the following*:• 1 flamer\n• 1 grenade launcher\n• 1 hot-shot volley gun\n• 1 meltagun\n• 1 plasma gun",
         "1 Tempestus Scion’s hot-shot lasgun can be replaced with 1 hot-shot laspistol and 1 vox-caster.",
@@ -15518,12 +15555,12 @@
       "role": "Infantry",
       "keywords": [
         "INFANTRY",
-        "GRENADES",
-        "SMOKE",
-        "REGIMENT",
         "MILITARUM TEMPESTUS",
+        "REGIMENT",
+        "IMPERIUM",
         "TEMPESTUS AQUILONS",
-        "IMPERIUM"
+        "SMOKE",
+        "GRENADES"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -15955,13 +15992,13 @@
       "name": "Krieg Command Squad",
       "role": "Infantry Character",
       "keywords": [
-        "IMPERIUM",
-        "PLATOON",
         "INFANTRY",
         "GRENADES",
-        "OFFICER",
-        "CHARACTER",
+        "PLATOON",
         "COMMAND SQUAD",
+        "CHARACTER",
+        "IMPERIUM",
+        "OFFICER",
         "KRIEG"
       ],
       "factionKeywords": [
@@ -16021,6 +16058,26 @@
         "One Veteran Guardsman": [
           "laspistol",
           "chainsword"
+        ],
+        "One Veteran Guardsman (2)": [
+          "laspistol",
+          "close combat weapon",
+          "alchemyk counteragents",
+          "servo-scribes"
+        ],
+        "One Veteran Guardsman (3)": [
+          "lasgun",
+          "close combat weapon",
+          "master vox"
+        ],
+        "One Veteran Guardsman (4)": [
+          "lasgun",
+          "close combat weapon",
+          "regimental standard"
+        ],
+        "One Veteran Guardsman (5)": [
+          "boltgun",
+          "close combat weapon"
         ]
       },
       "loadoutText": "The Lord Commissar is equipped with: laspistol; power weapon.\nOne Veteran Guardsman is equipped with: laspistol; chainsword.\nOne Veteran Guardsman is equipped with: laspistol; close combat weapon; alchemyk counteragents; servo-scribes.\nOne Veteran Guardsman is equipped with: lasgun; close combat weapon; master vox.\nOne Veteran Guardsman is equipped with: lasgun; close combat weapon; regimental standard.\nOne Veteran Guardsman is equipped with: boltgun; close combat weapon.",
@@ -16099,7 +16156,7 @@
         {
           "text": "1 Veteran Guardsman not equipped with alchemyk counteragents can replace its laspistol with one of the following: • 1 bolt pistol • 1 plasma pistol",
           "scope": "upTo",
-          "who": "Veteran Guardsman not",
+          "who": "Veteran Guardsman",
           "replace": [
             "Laspistol"
           ],
@@ -16390,7 +16447,7 @@
         {
           "name": "Voice of Command",
           "type": "Faction",
-          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
         },
         {
           "name": "Grim Determination",
@@ -16424,8 +16481,8 @@
         }
       ],
       "leads": [
-        "Krieg Combat Engineers",
-        "Death Korps Of Krieg"
+        "Death Korps of Krieg",
+        "Krieg Combat Engineers"
       ],
       "isSupport": false,
       "points": [
@@ -16442,26 +16499,48 @@
       "wargearCosts": [],
       "link": "https://wahapedia.ru/wh40k11ed/factions/astra-militarum/Krieg-Command-Squad",
       "only": {
-        "OFFICER": [
-          "Lord Commissar"
-        ],
         "CHARACTER": [
           "Lord Commissar"
+        ],
+        "OFFICER": [
+          "Lord Commissar"
         ]
-      }
+      },
+      "optionsWere": [
+        [
+          "veteranguardsman|boltgun|flamer",
+          "veteranguardsman|boltgun|grenadelauncher",
+          "veteranguardsman|boltgun|meltagun",
+          "veteranguardsman|boltgun|plasmagun"
+        ],
+        [
+          "lordcommissar|powerweapon|powerfist"
+        ],
+        [
+          "lordcommissar||plasmapistol"
+        ],
+        [
+          "veteranguardsman|chainsword|trenchclub",
+          "veteranguardsman|chainsword|powerweapon"
+        ],
+        [
+          "veteranguardsmannot|laspistol|boltpistol",
+          "veteranguardsmannot|laspistol|plasmapistol"
+        ]
+      ]
     },
     {
       "id": "000003890",
       "name": "Lord Marshal Dreir",
       "role": "Mounted Epic Hero",
       "keywords": [
-        "LORD MARSHAL DREIR",
-        "EPIC HERO",
         "OFFICER",
+        "MOUNTED",
         "IMPERIUM",
+        "LORD MARSHAL DREIR",
         "GRENADES",
-        "CHARACTER",
-        "MOUNTED"
+        "EPIC HERO",
+        "CHARACTER"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -16567,9 +16646,14 @@
           "text": "FEEL NO PAIN24.12\nThe hardiest warriors refuse to be laid low, even by wounds that should by all rights prove lethal.\nThis ability always takes the form Feel No Pain X+. Each time a model with this ability would lose a wound, roll one D6: on an X+, that wound is not lost."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
           "name": "Voice of Command",
           "type": "Faction",
-          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
         },
         {
           "name": "Tough to Kill",
@@ -16585,11 +16669,6 @@
           "name": "ORDERS",
           "type": "Special (правая колонка)",
           "text": "This OFFICER can issue up to 3 Orders to Regiment units."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -16615,14 +16694,14 @@
       "name": "Catachan Command Squad",
       "role": "Infantry Character",
       "keywords": [
-        "OFFICER",
-        "PLATOON",
+        "IMPERIUM",
         "GRENADES",
         "INFANTRY",
+        "OFFICER",
         "CHARACTER",
-        "CATACHAN",
         "COMMAND SQUAD",
-        "IMPERIUM"
+        "CATACHAN",
+        "PLATOON"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -17100,7 +17179,7 @@
         {
           "name": "Voice of Command",
           "type": "Faction",
-          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
         },
         {
           "name": "Gung-ho Command",
@@ -17159,14 +17238,14 @@
       "name": "Rogal Dorn Commander",
       "role": "Vehicle Character",
       "keywords": [
-        "VEHICLE",
         "FRAME",
-        "OFFICER",
-        "CHARACTER",
-        "ROGAL DORN COMMANDER",
         "SMOKE",
         "SQUADRON",
-        "IMPERIUM"
+        "OFFICER",
+        "ROGAL DORN COMMANDER",
+        "VEHICLE",
+        "IMPERIUM",
+        "CHARACTER"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -17447,9 +17526,14 @@
           "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
           "name": "Voice of Command",
           "type": "Faction",
-          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
         },
         {
           "name": "Vox-net",
@@ -17465,11 +17549,6 @@
           "name": "ORDERS",
           "type": "Special (правая колонка)",
           "text": "This OFFICER can issue up to 2 Orders to Squadron units."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -17507,11 +17586,11 @@
       "role": "Infantry",
       "keywords": [
         "INFANTRY",
+        "SMOKE",
         "GRENADES",
-        "REGIMENT",
         "IMPERIUM",
-        "KRIEG COMBAT ENGINEERS",
-        "SMOKE"
+        "REGIMENT",
+        "KRIEG COMBAT ENGINEERS"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -17883,10 +17962,10 @@
       "role": "Infantry",
       "keywords": [
         "REGIMENT",
-        "CATACHAN HEAVY WEAPONS SQUAD",
-        "INFANTRY",
+        "IMPERIUM",
         "GRENADES",
-        "IMPERIUM"
+        "INFANTRY",
+        "CATACHAN HEAVY WEAPONS SQUAD"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -18096,7 +18175,7 @@
         {
           "name": "Bring it Down!",
           "type": "Datasheet",
-          "text": "Each time a model in this unit makes a ranged attack that targets a MONSTER of VEHICLE unit, re-roll a Hit roll of 1 and re-roll a Wound roll of 1."
+          "text": "Each time a model in this unit makes a ranged attack that targets a MONSTER or VEHICLE unit, re-roll a Hit roll of 1 and re-roll a Wound roll of 1."
         },
         {
           "name": "EMBARKING",
@@ -18125,9 +18204,9 @@
       "name": "Krieg Heavy Weapons Squad",
       "role": "Infantry",
       "keywords": [
-        "INFANTRY",
-        "GRENADES",
         "IMPERIUM",
+        "GRENADES",
+        "INFANTRY",
         "REGIMENT",
         "KRIEG HEAVY WEAPONS SQUAD"
       ],
@@ -18340,11 +18419,11 @@
       "role": "Infantry",
       "keywords": [
         "IMPERIUM",
-        "INFANTRY",
         "ARTILLERY",
-        "GRENADES",
+        "REGIMENT",
         "ARTILLERY TEAM",
-        "REGIMENT"
+        "GRENADES",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -18550,8 +18629,8 @@
         "ARTILLERY",
         "INFANTRY",
         "IMPERIUM",
-        "REGIMENT",
-        "FIELD ORDNANCE BATTERY"
+        "FIELD ORDNANCE BATTERY",
+        "REGIMENT"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -18749,11 +18828,11 @@
       "name": "Death Riders",
       "role": "Mounted",
       "keywords": [
+        "DEATH RIDERS",
         "MOUNTED",
         "GRENADES",
         "IMPERIUM",
-        "REGIMENT",
-        "DEATH RIDERS"
+        "REGIMENT"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -18900,13 +18979,13 @@
       "name": "Commissar Yarrick",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "COMMISSAR YARRICK",
+        "EPIC HERO",
+        "COMMISSAR",
         "OFFICER",
         "IMPERIUM",
-        "EPIC HERO",
-        "CHARACTER",
         "INFANTRY",
-        "COMMISSAR"
+        "CHARACTER",
+        "COMMISSAR YARRICK"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -19040,9 +19119,14 @@
           "text": "LEADER24.22\nMighty heroes fight at the forefront of battle.\nBefore the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.\nUnless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
           "name": "Voice of Command",
           "type": "Faction",
-          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
         },
         {
           "name": "Will of Iron",
@@ -19050,19 +19134,14 @@
           "text": "The first time this model is destroyed, remove it from play, then, at the end of the phase, roll one D6: on a 2+, set this model back up on the battlefield as close as possible to where it was destroyed and not within Engagement Range of one or more enemy units, with 3 wounds remaining."
         },
         {
-          "name": "ORDERS",
-          "type": "Fortification (левая колонка)",
-          "text": "This OFFICER can issue up to 2 Orders to Regiment, Squadron or Titanic units."
-        },
-        {
           "name": "Counterstrategist",
           "type": "Datasheet",
           "text": "In your opponent’s Movement phase, if this unit is unengaged, when an enemy unit ends a move within 8\" of this unit, you can use this ability. If you do, this unit can:\n• Make a normal move of up to D3+3\".\n• Or: Make a surge move of up to D6\".\n• Or: Shoot at that enemy unit using snap shooting."
         },
         {
-          "name": "Decisive Command",
+          "name": "Decisive Command (Once per battle round, per army)",
           "type": "Datasheet",
-          "text": "Decisive Command (Once per battle round, per army): When this model issues an Order to a friendly unit, you can use this ability. If you do, that Order is also issued to each eligible unit within 6\" of that friendly unit."
+          "text": "When this model issues an Order to a friendly unit, you can use this ability. If you do, that Order is also issued to each eligible unit within 6\" of that friendly unit."
         },
         {
           "name": "Inspiring Hero (Aura)",
@@ -19070,18 +19149,18 @@
           "text": "Friendly ASTRA MILITARUM units within 6\" of this model can re-roll leadership rolls."
         },
         {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+          "name": "ORDERS",
+          "type": "Fortification",
+          "text": "This OFFICER can issue up to 2 Orders to Regiment, Squadron or Titanic units."
         }
       ],
       "leads": [
+        "Death Korps of Krieg",
         "Cadian Shock Troops",
         "Catachan Jungle Fighters",
-        "Death Korps Of Krieg",
-        "Krieg Combat Engineers",
         "Kasrkin",
-        "Tempestus Scions"
+        "Tempestus Scions",
+        "Krieg Combat Engineers"
       ],
       "isSupport": false,
       "points": [
@@ -19103,15 +19182,15 @@
       "name": "Commissar Graves",
       "role": "Vehicle Epic Hero",
       "keywords": [
-        "IMPERIUM",
-        "OFFICER",
-        "COMMISSAR GRAVES",
-        "VEHICLE",
         "CHARACTER",
-        "SQUADRON",
-        "EPIC HERO",
+        "COMMISSAR GRAVES",
+        "COMMISSAR",
+        "OFFICER",
+        "IMPERIUM",
         "FRAME",
-        "COMMISSAR"
+        "EPIC HERO",
+        "SQUADRON",
+        "VEHICLE"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -19252,27 +19331,17 @@
         {
           "name": "Voice of Command",
           "type": "Faction",
-          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
         },
         {
           "name": "Mechanised Spearhead",
           "type": "Datasheet",
-          "text": "In your Movement phase, each time a friendly Astra Militarum Regiment unit disembarks from a Transport that is within 12\" of this model, after that unit has been set up, this model can issue 1 Order to that Regiment unit, regardless of how many Orders this model has already issued this turn."
+          "text": "In your Movement phase, each time a friendly Astra Militarum Regiment unit disembarks from a Transport that is within 12\" of this model, after that unit has been set up, this model can issue 1 Order to that REGIMENT unit, regardless of how many Orders this model has already issued this turn."
         },
         {
           "name": "Brutal Disciplinarian",
           "type": "Datasheet",
           "text": "Once per turn, at the start of any phase, you can select one friendly Astra Militarum Infantry unit (excluding units that only contain one model) that is Battle-shocked and within 24\" of and visible to this model. If you do, one model in that unit is destroyed, and that unit is no longer Battle-shocked."
-        },
-        {
-          "name": "Aquiline Prow",
-          "type": "Wargear",
-          "text": "Each time this unit ends a Charge move, you can select one enemy unit within Engagement Range of it, then roll one D6: on a 2-3, that enemy unit suffers D3 mortal wounds; on a 4-5, that enemy unit suffers 3 mortal wounds; on a 6, that enemy unit suffers D3+3 mortal wounds."
-        },
-        {
-          "name": "ORDERS",
-          "type": "Fortification (левая колонка)",
-          "text": "This OFFICER can issue 1 Order to Regiment or Squadron units. This OFFICER can only issue the Move! Move! Move!, Duty and Honour! and Fix Bayonets! Orders."
         },
         {
           "name": "Rush Them!",
@@ -19283,6 +19352,16 @@
           "name": "Vox-net",
           "type": "Datasheet",
           "text": "Each time this model issues an Order, it can issue that Order to an eligible unit up to 12\" away."
+        },
+        {
+          "name": "Aquiline Prow",
+          "type": "Wargear",
+          "text": "Each time this unit ends a Charge move, you can select one enemy unit within Engagement Range of it, then roll one D6: on a 2-3, that enemy unit suffers D3 mortal wounds; on a 4-5, that enemy unit suffers 3 mortal wounds; on a 6, that enemy unit suffers D3+3 mortal wounds."
+        },
+        {
+          "name": "ORDERS",
+          "type": "Fortification",
+          "text": "This OFFICER can issue 1 Order to Regiment or Squadron units. This OFFICER can only issue the Move! Move! Move!, Duty and Honour! and Fix Bayonets! Orders."
         }
       ],
       "leads": [],
@@ -19306,12 +19385,12 @@
       "name": "Commissar Graves on Foot",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "COMMISSAR GRAVES ON FOOT",
         "INFANTRY",
         "CHARACTER",
         "EPIC HERO",
         "IMPERIUM",
         "OFFICER",
+        "COMMISSAR GRAVES ON FOOT",
         "COMMISSAR"
       ],
       "factionKeywords": [
@@ -19396,7 +19475,7 @@
         {
           "name": "Voice of Command",
           "type": "Faction",
-          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+          "text": "If your Army Faction is ASTRA MILITARUM, Officer models with this ability can issue Orders. Each OFFICER’s datasheet will specify how many Orders it can issue in a battle round and which units are eligible to receive those Orders. Each time an Officer model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that Officer model to issue it to.\nOFFICER models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a Transport or were set up on the battlefield.\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units.\nOnly ASTRA MILITARUM models gain the benefit of an Order issued to their unit.\nMove! Move! Move!\nM\n+3\"\nAdd 3\" to the Move characteristic of models in this unit.\nFix Bayonets!\nWS\n+1\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\nTake Aim!\nBS\n+1\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\nFirst Rank, Fire! Second Rank, Fire!\nA\n+1\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\nTake Cover!\nSV\n+1\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\nDuty and Honour!\nLD\n+1\nOC\n+1\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
         },
         {
           "name": "Icon of Discipline",
@@ -19409,28 +19488,28 @@
           "text": "Once per turn, at the start of any phase, you can select one friendly Astra Militarum Infantry (excluding units that only contain one model) unit that is Battle-shocked and within 12\" of this model. If you do, one model in that unit is destroyed, and that unit is no longer Battle-shocked."
         },
         {
+          "name": "Rush Them!",
+          "type": "Datasheet",
+          "text": "In your Movement phase, select up to one visible friendly REGIMENT unit within 9\" of this model. That unit has +1 to advance/charge rolls until the end of the turn."
+        },
+        {
           "name": "ORDERS",
-          "type": "Fortification (левая колонка)",
+          "type": "Fortification",
           "text": "This OFFICER can issue 1 Order to Regiment units. This OFFICER can only issue the Move! Move! Move!, Duty and Honour! and Fix Bayonets! Orders."
         },
         {
           "name": "USING COMMISSAR GRAVES",
-          "type": "Fortification (левая колонка)",
+          "type": "Fortification",
           "text": "Your army can only include one Commissar Graves or Commissar Graves on Foot unit."
-        },
-        {
-          "name": "Rush Them!",
-          "type": "Datasheet",
-          "text": "In your Movement phase, select up to one visible friendly REGIMENT unit within 9\" of this model. That unit has +1 to advance/charge rolls until the end of the turn."
         }
       ],
       "leads": [
+        "Death Korps of Krieg",
         "Catachan Jungle Fighters",
         "Cadian Shock Troops",
-        "Death Korps Of Krieg",
-        "Kasrkin",
         "Krieg Combat Engineers",
-        "Tempestus Scions"
+        "Tempestus Scions",
+        "Kasrkin"
       ],
       "isSupport": false,
       "points": [
@@ -19452,12 +19531,12 @@
       "name": "Hippogriff AFV",
       "role": "Vehicle",
       "keywords": [
+        "HIPPOGRIFF AFV",
         "VEHICLE",
         "IMPERIUM",
         "SMOKE",
         "FRAME",
-        "SQUADRON",
-        "HIPPOGRIFF AFV"
+        "SQUADRON"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"
@@ -19826,12 +19905,12 @@
       "name": "Cadian Recon Squad",
       "role": "Infantry",
       "keywords": [
+        "REGIMENT",
+        "CADIAN RECON SQUAD",
+        "IMPERIUM",
         "INFANTRY",
         "GRENADES",
-        "SMOKE",
-        "IMPERIUM",
-        "REGIMENT",
-        "CADIAN RECON SQUAD"
+        "SMOKE"
       ],
       "factionKeywords": [
         "ASTRA MILITARUM"

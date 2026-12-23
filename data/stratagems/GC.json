@@ -25,8 +25,7 @@
           "deepStrikeRange": 6,
           "arriveCharge": false
         }
-      ],
-      "until": "turn"
+      ]
     },
     "A DEADLY SNARE": {
       "enemy": {
@@ -87,7 +86,6 @@
           }
         }
       ],
-      "enemyUntil": "battle",
       "botReact": "always",
       "ctxModel": "CHARACTER",
       "anyUnit": true
@@ -116,7 +114,6 @@
           "chargeMustEngaged": true
         }
       ],
-      "until": "turn",
       "note": "The charge must end engaged with an enemy unit already engaged (the card: engaged with a friendly CHARACTER unit)"
     },
     "GENE-TWISTED MUSCLE": {
@@ -234,13 +231,11 @@
           "noSnapTarget": true
         }
       ],
-      "enemyUntil": "turn",
       "enemyMark": "Suppress and Overwhelm",
       "do": [
         {
           "on": "self",
           "buffNear": {
-            "range": 99,
             "units": [
               "GENESTEALER CULTS"
             ],
@@ -314,8 +309,7 @@
             }
           ]
         }
-      ],
-      "until": "turn"
+      ]
     },
     "AVENGE THE STAR CHILDREN": {
       "targetFrom": "destroyed",
@@ -333,16 +327,11 @@
           }
         }
       ],
-      "enemyUntil": "battle",
       "botReact": "always"
     },
     "PSI SURGE": {
       "mark": "PSI SURGE",
-      "until": "nextCommand",
       "note": "Its restriction (the card: not again until the end of your next Command phase) is not checked"
-    },
-    "DARTING ATTACKS": {
-      "until": "turn"
     },
     "SURGING BROODWORSHIP": {
       "effects": [
@@ -388,23 +377,18 @@
             "chargeAfterFallBack"
           ]
         }
-      ],
-      "until": "turn"
+      ]
     },
     "CRAWLING HORROR": {
       "effects": [
         {
           "detection": -6
         }
-      ],
-      "until": "turn"
+      ]
     },
     "SLUNK FROM THE UNDERBELLY": {
       "unitIf": [
         "inTerrain"
-      ],
-      "buffs": [
-        "enemyAp-1"
       ],
       "botReact": "always"
     },
@@ -421,7 +405,6 @@
           "detection": 6
         }
       ],
-      "enemyUntil": "turn",
       "note": "Enemy units within 6\" (the card: within the same terrain area)"
     },
     "FANATICAL HAIL": {

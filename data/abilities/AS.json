@@ -210,7 +210,6 @@
  },
  "Null Rod": {
   "status": "auto",
-  "gear": true,
   "effects": [
    {
     "defend": {
@@ -222,7 +221,6 @@
  },
  "Rod of Office": {
   "status": "auto",
-  "gear": true,
   "effects": [
    {
     "reroll": "hits1"
@@ -322,7 +320,6 @@
   "status": "auto"
  },
  "Simulacrum Imperialis": {
-  "gear": true,
   "code": true,
   "status": "auto",
   "note": "End of the Command phase: a Miracle dice on a 4+ for each controlled objective marker it is on"
@@ -644,7 +641,6 @@
  },
  "Sacred Banner": {
   "status": "auto",
-  "gear": true,
   "effects": [
    {
     "rerollAdvance": true,
@@ -661,7 +657,6 @@
   "status": "auto"
  },
  "Anchorite Sarcophagus": {
-  "gear": true,
   "effects": [
    {
     "moveSet": 7,
@@ -731,11 +726,8 @@
   "status": "auto",
   "effects": [
    {
-    "scope": "aura",
+    "scope": "enemyAura",
     "range": 6,
-    "units": [
-     "!ADEPTA SORORITAS"
-    ],
     "ld": -1
    }
   ]
@@ -861,7 +853,6 @@
   "status": "auto"
  },
  "Salvationist Medikit": {
-  "gear": true,
   "code": true,
   "status": "auto",
   "note": "Command phase: up to D3 destroyed models return"
@@ -1110,7 +1101,7 @@
            "move": 3
           }
          ],
-         "until": "endOfNextTurn"
+         "until": "round"
         }
        ]
       },
@@ -1129,7 +1120,7 @@
            "strength": 1
           }
          ],
-         "until": "endOfNextTurn"
+         "until": "round"
         }
        ]
       },
@@ -1143,7 +1134,7 @@
            "fightOnDeath": 2
           }
          ],
-         "until": "endOfNextTurn"
+         "until": "round"
         }
        ]
       }
@@ -1437,7 +1428,7 @@
       "on": "self",
       "buff": [
        {
-        "detection": 6
+        "spotting": 6
        }
       ],
       "until": "phase"

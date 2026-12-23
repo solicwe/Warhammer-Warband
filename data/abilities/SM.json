@@ -11,7 +11,6 @@
   "note": "Can be split in the army builder (⋮ menu)"
  },
  "Relic Shield": {
-  "gear": true,
   "status": "auto",
   "note": "W6 (per wargear chosen in the list)",
   "code": true
@@ -73,7 +72,6 @@
    "limit": "phase",
    "target": {
     "side": "enemy",
-    "range": 12,
     "visible": true
    },
    "label": "Select a target: attacks gain [DEVASTATING WOUNDS]",
@@ -210,7 +208,6 @@
  },
  "Storm Shield": {
   "code": true,
-  "gear": true,
   "status": "auto",
   "note": "W / invulnerable save per wargear chosen in the list"
  },
@@ -289,7 +286,7 @@
        "ignoreMods": true
       }
      ],
-     "until": "nextTurnStart"
+     "until": "nextMovement"
     }
    ]
   }
@@ -311,29 +308,24 @@
        "detection": 3
       }
      ],
-     "until": "turn",
+     "until": "phase",
      "mark": "detected"
     }
    ]
   }
  },
  "Helix Gauntlet": {
-  "gear": true,
-  "effects": [
-   {
-    "defend": {
-     "fnp": 6
+  "act": {
+   "when": "commandStart",
+   "auto": true,
+   "botUse": "damaged",
+   "do": [
+    {
+     "on": "self",
+     "heal": "D3"
     }
-   }
-  ]
- },
- "Infiltrator Comms Array": {
-  "gear": true,
-  "effects": [
-   {
-    "stratCpChance": 5
-   }
-  ]
+   ]
+  }
  },
  "Author of the Codex": {
   "act": [
@@ -576,8 +568,51 @@
    }
   ]
  },
+ "Watcher in the Dark": {
+  "act": [
+   {
+    "when": "mortalTaken",
+    "auto": true,
+    "botOnly": true,
+    "limit": "battle",
+    "do": [
+     {
+      "on": "self",
+      "buff": [
+       {
+        "defend": {
+         "fnp": 4,
+         "fnpVs": "mortal"
+        }
+       }
+      ],
+      "until": "phase"
+     }
+    ]
+   },
+   {
+    "when": "anyPhase",
+    "limit": "battle",
+    "botUse": "never",
+    "label": "Feel No Pain 4+ against mortal wounds this phase",
+    "do": [
+     {
+      "on": "self",
+      "buff": [
+       {
+        "defend": {
+         "fnp": 4,
+         "fnpVs": "mortal"
+        }
+       }
+      ],
+      "until": "phase"
+     }
+    ]
+   }
+  ]
+ },
  "The Lion Helm": {
-  "gear": true,
   "effects": [
    {
     "defend": {
@@ -755,7 +790,6 @@
   }
  },
  "Book of Salvation": {
-  "gear": true,
   "effects": [
    {
     "scope": "led",
@@ -998,7 +1032,7 @@
        "ignoreMods": true
       }
      ],
-     "until": "nextTurnStart"
+     "until": "nextMovement"
     }
    ]
   }
@@ -1023,7 +1057,6 @@
   ]
  },
  "Death Totem": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -1111,30 +1144,6 @@
     "ocSet": 1
    }
   ]
- },
- "Haywire Mine": {
-  "gear": true,
-  "act": {
-   "when": "anyPhase",
-   "limit": "battle",
-   "target": {
-    "side": "enemy",
-    "range": 3
-   },
-   "roll": "D6",
-   "label": "An enemy unit within 3\": 2+ → D3 mortal wounds (VEHICLE 2D3)",
-   "table": [
-    {
-     "min": 2,
-     "do": [
-      {
-       "mortals": "D3",
-       "mortalsVehicle": "2D3"
-      }
-     ]
-    }
-   ]
-  }
  },
  "Astartes Banner@Ravenwing Command Squad": {
   "effects": [
@@ -1403,7 +1412,6 @@
   ]
  },
  "Shield Dome": {
-  "gear": true,
   "status": "auto",
   "note": "5+ invulnerable save (per wargear chosen in the list)",
   "code": true
@@ -1945,7 +1953,6 @@
   ]
  },
  "Blizzard Shield": {
-  "gear": true,
   "status": "auto",
   "note": "4+ invulnerable save (per wargear chosen in the list)",
   "code": true
@@ -2396,7 +2403,6 @@
   }
  },
  "Banner of Macragge": {
-  "gear": true,
   "act": [
    {
     "when": "movementEnd",
@@ -3527,7 +3533,7 @@
        "ignoreMods": true
       }
      ],
-     "until": "nextTurnStart"
+     "until": "nextMovement"
     }
    ]
   }
@@ -3775,7 +3781,7 @@
         "detection": 6
        }
       ],
-      "until": "phase"
+      "until": "attacks"
      }
     ]
    }
@@ -4268,7 +4274,7 @@
        "hit": -1
       }
      ],
-     "until": "nextTurnStart"
+     "until": "nextTurnEnd"
     }
    ]
   }
@@ -4415,7 +4421,7 @@
        "deepStrike": true
       }
      ],
-     "until": "turn"
+     "until": "phase"
     }
    ]
   },
@@ -4560,6 +4566,9 @@
    {
     "scope": "model",
     "attack": "ranged",
+    "if": [
+     "!weaponHas:psychic"
+    ],
     "attacks": 1,
     "strength": 1,
     "ap": 1,
@@ -4740,7 +4749,7 @@
        "detection": 3
       }
      ],
-     "until": "turn",
+     "until": "phase",
      "mark": "spotted"
     }
    ]
@@ -4802,11 +4811,15 @@
     ],
     "target": {
      "side": "friendly",
+     "range": 6,
      "units": [
       "ADEPTUS ASTARTES",
       "INFANTRY"
      ]
-    }
+    },
+    "if": [
+     "embarked"
+    ]
    },
    {
     "when": "movement",
@@ -4824,11 +4837,15 @@
     ],
     "target": {
      "side": "friendly",
+     "range": 6,
      "units": [
       "ADEPTUS ASTARTES",
       "INFANTRY"
      ]
-    }
+    },
+    "if": [
+     "embarked"
+    ]
    },
    {
     "when": "movement",
@@ -4846,11 +4863,15 @@
     ],
     "target": {
      "side": "friendly",
+     "range": 6,
      "units": [
       "ADEPTUS ASTARTES",
       "INFANTRY"
      ]
-    }
+    },
+    "if": [
+     "embarked"
+    ]
    }
   ]
  },
@@ -4995,7 +5016,7 @@
    {
     "attack": "ranged",
     "if": [
-     "torrentAttack"
+     "weaponHas:torrent"
     ],
     "attacks": 1
    }
@@ -5033,7 +5054,7 @@
        }
       }
      ],
-     "until": "phase"
+     "until": "attacks"
     }
    ]
   }
@@ -5678,13 +5699,11 @@
   ]
  },
  "Combat Shield": {
-  "gear": true,
   "status": "auto",
   "note": "W / invulnerable save adjusted per wargear chosen in the list",
   "code": true
  },
  "Grav-chutes": {
-  "gear": true,
   "effects": [
    {
     "deepStrike": true
@@ -5692,7 +5711,6 @@
   ]
  },
  "Grapnel Launchers": {
-  "gear": true,
   "effects": [
    {
     "moveThroughModels": true,
@@ -5702,15 +5720,13 @@
   "status": "auto"
  },
  "Orbital Comms Array": {
-  "gear": true,
   "effects": [
    {
     "scouts": 6
    }
   ]
  },
- "Auspex array": {
-  "gear": true,
+ "Auspex Array": {
   "effects": [
    {
     "attack": "ranged",
@@ -5719,30 +5735,6 @@
     ]
    }
   ]
- },
- "Infernum halo-launcher": {
-  "gear": true,
-  "effects": [
-   {
-    "addKeywords": [
-     "SMOKE"
-    ]
-   }
-  ]
- },
- "Helix Gauntlet@Infiltrator Squad": {
-  "gear": true,
-  "act": {
-   "when": "commandStart",
-   "auto": true,
-   "botUse": "damaged",
-   "do": [
-    {
-     "on": "self",
-     "heal": "D3"
-    }
-   ]
-  }
  },
  "Suppression Fire@Astraeus": {
   "act": {
@@ -5767,7 +5759,6 @@
   }
  },
  "Thunderhawk Cluster Bombs": {
-  "gear": true,
   "act": {
    "when": "endOfNormalMove",
    "auto": true,
@@ -5856,11 +5847,14 @@
  },
  "Legionnaire Banner": {
   "status": "auto",
-  "gear": true,
   "effects": [
    {
     "secureAtMovementEnd": true
    }
   ]
+ },
+ "Aid Unlooked For": {
+  "status": "info",
+  "note": "Army building: this unit cannot be given an Enhancement"
  }
 }

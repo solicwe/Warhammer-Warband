@@ -2,7 +2,7 @@
 // target must have gone through, and how often. Read from the card's own words, so a new card is offered at the right time with
 // no data; an entry in data/stratagems only corrects or adds.
 import type { ReactOn } from '../engine/state';
-import type { Phase, StratagemData } from '../engine/types';
+import type { Phase, StratagemData, TimedEffect } from '../engine/types';
 
 export const section = (text: string, key: string) => {
   const m = text.match(new RegExp(`${key}:\\s*([\\s\\S]*?)(?=\\n?(?:WHEN|TARGET|EFFECT|RESTRICTIONS):|$)`, 'i'));
@@ -201,13 +201,13 @@ export function readTargetKw(st: StratagemData): CardTarget {
 }
 
 /** A card played on several units: from `min` to `max` of them, each a unit of `of`, or one of each when that names two ("one REGIMENT unit and one
- *  SQUADRON unit"). `within`: the others only join the card's own target, when that is a `lead` ("If that unit is BATTLELINE, you can also target ..."). */
+ *  SQUADRON unit"). `within`: the others only join the card's own target, when `lead` holds for that ("If that unit is BATTLELINE, you can also target ..."). */
 export interface Several { min: number; max: number; of: NamedUnit[]; within?: number; lead?: string; if?: string[] }
 
 export function readSeveral(st: StratagemData): Several | undefined {
   const t = lineOf(st, 'TARGET');
   const also = /If that unit is ([A-Z ]+), you can also target one friendly .*? within (\d+)" of it/.exec(t);
-  if (also) return { min: 1, max: 2, of: [namedUnit(t.slice(also.index).split(' target ')[1])], lead: also[1], within: +also[2] };
+  if (also) return { min: 1, max: 2, of: [namedUnit(t.slice(also.index).split(' target ')[1])], lead: `kw:${also[1]}`, within: +also[2] };
   const pair = pairOf(t);
   if (pair) return { min: /^One/.test(t) ? 2 : 1, max: 2, of: pair };
   const many = /(?:^|^One .* or )(up to two|two or more|two) /i.exec(t);
@@ -221,6 +221,22 @@ export function readSeveral(st: StratagemData): Several | undefined {
 export function readNotWith(st: StratagemData): string[] {
   const m = /(?:targeted by this stratagem and the|target the same unit with the) ([^.]*?) stratagems? in the same phase/.exec(plain(st.text));
   return m ? m[1].toUpperCase().split(' AND ').filter((x) => x !== st.name) : [];
+}
+
+type Until = TimedEffect['until'];
+const UNTIL: [RegExp, Until][] = [
+  [/^the end of (?:the|that) phase/, 'phase'], [/^the (?:end of the turn|start of the next command phase)/, 'turn'], [/^the (?:end of the|start of the next) battle round/, 'round'], [/^the end of the battle/, 'battle'],
+  [/^the start of your next command phase/, 'nextCommand'], [/^the start of your next shooting phase/, 'nextShooting'],
+  [/^the start of your next movement phase/, 'nextMovement'], [/^the end of your next movement phase/, 'nextMovementEnd'], [/^the end of your opponent's next movement phase/, 'opponentNextMovementEnd'],
+  [/^the start of your next turn/, 'nextTurnStart'], [/^the end of your next turn/, 'nextTurnEnd'], [/^the end of (?:the|your opponent's) next turn/, 'endOfNextTurn'],
+  [/^(?:the attacking|that enemy|that friendly|that|your|this) unit has (?:attacked|shot|fought|finished|resolved)/, 'attacks'],
+];
+/** How long a rule's text says its effects last, in the order it says so. */
+export const readUntils = (text: string): Until[] => plain(text).split(/\buntil /).slice(1).flatMap((said) => UNTIL.find(([re]) => re.test(said))?.[1] ?? []);
+/** … a stratagem's. None said: the phase it is used in (Core Rules 01.02.02); that a move or an action does not stop the unit from doing something holds for the turn. */
+export function readUntil(st: StratagemData): Until {
+  const text = section(st.text, 'EFFECT');
+  return readUntils(text)[0] ?? (/prevent your units? from/.test(plain(text)) ? 'turn' : 'phase');
 }
 
 export type Limit = 'turn' | 'round' | 'battle';

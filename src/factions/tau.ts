@@ -3,27 +3,30 @@
 // Observer has MARKERLIGHT. The Observer is picked for the player when a Guided shot is made (the best one that can
 // see the target), so a shot only becomes Guided when some unit could have spotted it.
 // Detachment rules, enhancements, datasheet abilities and stratagems are data.
-import { alive, boardUnits, hasKw, log, onBoard, pushFx, unitById } from '../engine/state';
+import { shootingModes } from '../engine/attack';
+import { alive, boardUnits, hasKw, isEngaged, log, onBoard, pushFx, unitById } from '../engine/state';
 import { objName, unitInRange, zonePoly } from '../engine/missions';
 import { dist, polyCentroid } from '../engine/geometry';
 import { askPick, onPick } from '../engine/picks';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
 import { modelVisible } from '../engine/visibility';
+import { canDo, hasAb } from '../rules-engine/effects';
 
 type Spot = NonNullable<GameState['ftggPairs']>[number];
 
 export const isTauArmy = (s: GameState, p: PlayerId) => !!s.players[p]?.armyRules?.some((r) => r.name === 'For the Greater Good');
 export const hasFtgg = (u: UnitState) => u.abilities.some((a) => a.name === 'For the Greater Good');
-export const hasMarkerlight = (u: UnitState) => u.keywords.includes('MARKERLIGHT');
-const has = (u: UnitState, n: string) => u.abilities.some((a) => a.name === n);
+export const hasMarkerlight = (u: UnitState) => alive(u).some((m) => m.keywords.includes('MARKERLIGHT')); // (a Marker drone goes with its bearer)
 
 const spotsNow = (s: GameState) => (s.ftggPairs ?? []).filter((p) => p.turn === s.turn && p.phase === s.phase);
 export const spotOf = (s: GameState, T: UnitState): Spot | undefined => spotsNow(s).find((p) => p.spottedId === T.id);
 export const isObserver = (s: GameState, u: UnitState) => spotsNow(s).some((p) => p.observerId === u.id);
 
-/** Can this unit still become an Observer this phase (not shot yet, not Battle-shocked, not a FORTIFICATION)? */
+/** Can this unit still become an Observer this phase: eligible to shoot and not shot yet, not Battle-shocked, not a FORTIFICATION?
+ *  With a Marker drone it can even if it Advanced. */
 export function canBeObserver(s: GameState, u: UnitState): boolean {
-  return onBoard(u) && hasFtgg(u) && !u.battleShocked && !hasKw(u, 'FORTIFICATION') && u.shotTurn !== s.turn && !isObserver(s, u);
+  return onBoard(u) && hasFtgg(u) && !u.battleShocked && !hasKw(u, 'FORTIFICATION') && u.shotTurn !== s.turn && !isObserver(s, u)
+    && (shootingModes(s, u).length > 0 || (u.move === 'advance' && !isEngaged(s, u) && canDo(s, u, 'observeAfterAdvance')));
 }
 
 const sees = (s: GameState, o: UnitState, t: UnitState) => alive(o).some((m) => alive(t).some((n) => modelVisible(s, m, t, n)));
@@ -34,19 +37,19 @@ export function observerFor(s: GameState, A: UnitState, T: UnitState): UnitState
   if (s.phase !== 'shooting' || s.active !== A.owner || !isTauArmy(s, A.owner)) return undefined;
   const sp = spotOf(s, T);
   if (sp) return unitById(s, sp.observerId);
-  if (has(A, 'Target Uploaded') && canBeObserver(s, A) && sees(s, A, T)) return A;
+  if (hasAb(A, 'Target Uploaded') && canBeObserver(s, A) && sees(s, A, T)) return A;
   if (!hasFtgg(A) || isObserver(s, A)) return undefined;
-  const score = (u: UnitState) => (has(u, 'Forward Observers') ? 1000 : 0) + (hasMarkerlight(u) ? 500 : 0) - u.pts;
-  return boardUnits(s, A.owner).filter((u) => u.id !== A.id && canBeObserver(s, u) && sees(s, u, T)).sort((a, b) => score(b) - score(a))[0];
+  const score = (u: UnitState) => (hasAb(u, 'Forward Observers') ? 1000 : 0) + (hasMarkerlight(u) ? 500 : 0) - u.pts;
+  return boardUnits(s, A.owner).filter((u) => u.id !== A.id && hasFtgg(u)).sort((a, b) => score(b) - score(a)).find((u) => canBeObserver(s, u) && sees(s, u, T));
 }
 
 /** A's attacks on T: Guided against a Spotted unit (or its own Spotted unit, for Target Uploaded). */
 export function ftggMods(s: GameState, A: UnitState, T: UnitState) {
   const o = observerFor(s, A, T);
   if (!o) return null;
-  if (o.id === A.id) return has(A, 'Target Uploaded') ? { skillBonus: 1, ignoresCover: true, notes: ['Target Uploaded: +1 BS, [IGNORES COVER]'] } : null;
+  if (o.id === A.id) return hasAb(A, 'Target Uploaded') ? { skillBonus: 1, ignoresCover: true, notes: ['Target Uploaded: +1 BS, [IGNORES COVER]'] } : null;
   if (!hasFtgg(A) || isObserver(s, A)) return null;
-  const fo = has(o, 'Forward Observers');
+  const fo = hasAb(o, 'Forward Observers');
   return {
     skillBonus: 1, ignoresCover: hasMarkerlight(o), rerollHits1: fo, rerollWounds1: fo,
     notes: [`For the Greater Good (${o.name}): +1 BS${hasMarkerlight(o) ? ', [IGNORES COVER]' : ''}${fo ? ', re-roll 1s' : ''}`],

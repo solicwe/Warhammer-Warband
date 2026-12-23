@@ -180,7 +180,7 @@ describe('Dynamic Detachment Battleline System', () => {
 
 
   it('Wulfen and Wulfen Dreadnought wargear options work correctly', async () => {
-    const { wargearMax, wargearProblems } = await import('./army');
+    const { wargearMax, wargearProblems, wkey } = await import('./army');
     const SM = loadFaction('SM');
     const wulfen = SM.datasheets.find((d) => d.name === 'Wulfen')!;
     const wulfenShields = SM.datasheets.find((d) => d.name === 'Wulfen with Storm Shields')!;
@@ -192,15 +192,15 @@ describe('Dynamic Detachment Battleline System', () => {
 
     // Wulfen: can swap up to 5 Death totems for Stormfrag auto-launchers
     const optWulfen = wulfen.wargearOptions![0];
-    expect(optWulfen.replace).toEqual(['Death totem']);
-    expect(optWulfen.choices).toEqual([['Stormfrag auto-launcher']]);
-    expect(wargearMax(wulfen, optWulfen, 5)).toBe(5);
+    expect(optWulfen.replace.map(wkey)).toEqual(['deathtotem']);
+    expect(optWulfen.choices.flat().map(wkey)).toEqual(['stormfragautolauncher']);
+    expect(wargearMax(wulfen, optWulfen, { models: 5 })).toBe(5);
 
     // Wulfen with Storm Shields: can swap up to 5 Stormfrag auto-launchers for Death totems
     const optShields = wulfenShields.wargearOptions![0];
-    expect(optShields.replace).toEqual(['Stormfrag auto-launcher']);
-    expect(optShields.choices).toEqual([['Death totem']]);
-    expect(wargearMax(wulfenShields, optShields, 5)).toBe(5);
+    expect(optShields.replace.map(wkey)).toEqual(['stormfragautolauncher']);
+    expect(optShields.choices.flat().map(wkey)).toEqual(['deathtotem']);
+    expect(wargearMax(wulfenShields, optShields, { models: 5 })).toBe(5);
 
     // Wulfen Dreadnought:
     // Option 0: Storm Bolter -> Heavy Flamer (max 1)
@@ -212,8 +212,8 @@ describe('Dynamic Detachment Battleline System', () => {
     expect(optBlizzard.replace).toEqual(['Fenrisian Great Axe']);
     expect(optBlizzard.choices).toEqual([['Blizzard Shield']]);
 
-    expect(wargearMax(dread, optFlamer, 1)).toBe(1);
-    expect(wargearMax(dread, optBlizzard, 1)).toBe(1);
+    expect(wargearMax(dread, optFlamer, { models: 1 })).toBe(1);
+    expect(wargearMax(dread, optBlizzard, { models: 1 })).toBe(1);
 
     // Legal dreadnought with Heavy Flamer and Blizzard Shield
     const legalDread = {

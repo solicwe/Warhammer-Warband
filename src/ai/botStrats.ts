@@ -14,9 +14,9 @@ import {
   arrivalRound, autoApproach, chargeReach, chargeTargetOptions, commitCharge, counteroffensiveCandidates, declareCharge, heroicCandidates, hasDeepStrike,
   ingressUnit, rapidIngressCandidates, smokescreenCandidates, useCounteroffensive, validateMove, validatePlacement, crushingImpact,
 } from '../engine/game';
-import { addTimed, applyLateEffects, cond, targetHasCover, unitFlags, withRuleCache } from '../rules-engine/effects';
+import { addTimed, applyLateEffects, cond, hasAb, unitFlags, withRuleCache } from '../rules-engine/effects';
 import { botFightOnDeath } from './botPlus';
-import { alive, boardUnits, canUseStratagem, engagedEnemies, hasKw, isEngaged, lastRound, log, onBoard, other, pace, phaseKey, playsItself, spendStratagem, stratCost, unitById, unitDistance } from '../engine/state';
+import { alive, boardUnits, canUseStratagem, engagedEnemies, hasKw, isEngaged, lastRound, log, onBoard, other, pace, phaseKey, playsItself, spendStratagem, stratCost, unitById, unitDistance, usualModel } from '../engine/state';
 import { applyDetachmentStratagem, reactionOffers, reactsTo, stratagemBlock, stratChoices, stratRule, withChoice, type StratRule } from '../rules-engine/stratagems';
 import { unitVisibleTo } from '../engine/visibility';
 import type { AttackSession, GameState, PlayerId, StratagemData, TimedEffect, UnitState } from '../engine/types';
@@ -52,7 +52,7 @@ export function cpWorth(s: GameState, p: PlayerId): number {
 function dieWorth(s: GameState, at: AttackSession, stage: 'hit' | 'wound' | 'save'): number {
   const p = at.pools[at.idx];
   const T = unitById(s, at.targetId);
-  const m = alive(T)[0];
+  const m = usualModel(T);
   if (!p || !m) return 0;
   const ev = expectedDamage(s, { ...p, instances: [{ A: '1', extras: [], flat: 0 }] as typeof p.instances, attackBonus: 0 }, T);
   const perUnsaved = (Math.min(exprAverage(p.damage), m.profile.W) / m.profile.W) * perModel(T);
@@ -93,7 +93,7 @@ setDiceHook((s, stage) => {
   freeSaveDie(s); // Artisan / Altered Reality: one failed save becomes a 6
   // saves: the defender re-rolls its lowest failed save when the damage it stops is worth the CP
   if (!isBot(s, T.owner) || canUseStratagem(s, T.owner, 'command-reroll', T) || !spare(s, T.owner, 1)) return;
-  const m = alive(T)[0];
+  const m = usualModel(T);
   if (!m) return;
   const sv = Math.min(m.profile.Sv - p.ap, m.profile.InSv ?? 7);
   const i = p.saves.map((d, k) => ({ d, k })).filter(({ d }) => !d.rerolled && (d.v === 1 || d.v < sv)).sort((a, b) => a.d.v - b.d.v)[0]?.k;
@@ -123,10 +123,9 @@ function attackValue(s: GameState, u: UnitState, t: UnitState, kind: 'shoot' | '
 
 /** Put a stratagem's effects on a unit for a moment, measure something, and take them off again. */
 export function tryRule<R>(s: GameState, u: UnitState, label: string, rule: StratRule, fn: () => R): R {
-  const nb = u.buffs.length, nt = u.timed?.length ?? 0;
-  for (const k of rule.buffs ?? []) u.buffs.push({ kind: k, until: 'phase', label });
+  const nt = u.timed?.length ?? 0;
   for (const e of rule.effects ?? []) addTimed(s, u, { e, label, until: 'phase', by: u.owner });
-  try { return fn(); } finally { u.buffs.length = nb; if (u.timed) u.timed.length = nt; }
+  try { return fn(); } finally { if (u.timed) u.timed.length = nt; }
 }
 
 /** The bot's usable stratagems for a unit of the kind it wants ('attack' / 'defend'), with their rules. */
@@ -179,13 +178,6 @@ function lossFrom(s: GameState, at: AttackSession, T: UnitState, rule?: StratRul
   const ev = at.pools.reduce((a, p0) => {
     const p = structuredClone(p0);
     if (rule) {
-      const b = rule.buffs ?? [];
-      if (b.includes('enemyHit-1') && !p.autoHit) p.hitMod -= 1;
-      if (b.includes('enemyWound-1')) p.woundMod -= 1;
-      if (b.includes('enemyAp-1') && p.ap < 0) p.ap += 1;
-      if ((b.includes('cover') || (rule.effects ?? []).some((e) => e.stealth) && !targetHasCover(s, T, unitDistance(A, T))) && kind === 'ranged' && p.skill !== null) p.skill = Math.min(6, (p.skill ?? 6) + 1);
-      if (b.includes('damage-1')) p.damage = String(Math.max(1, exprAverage(p.damage) - 1));
-      for (const k of ['fnp4', 'fnp5', 'fnp6'] as const) if (b.includes(k)) fnp = Math.min(fnp, Number(k.slice(3)));
       const late = (rule.effects ?? []).map((e) => ({ e, label: 'try', until: 'phase', by: T.owner, turn: s.turn }) as TimedEffect);
       if (late.length) applyLateEffects(s, A, T, p, { attacker: [], target: late }, kind, targetToughness(T, s) + (rule.effects ?? []).reduce((n, e) => n + (e.toughness ?? 0), 0), woundNeed);
       for (const e of rule.effects ?? []) if (e.defend?.fnp && (!e.defend.fnpVs)) fnp = Math.min(fnp, e.defend.fnp);
@@ -227,7 +219,7 @@ onMortalWounds((s, u, n) => {
   const p = u.owner;
   if (!isBot(s, p) || u.battleShocked) return;
 
-  const loss = Math.min(alive(u).length, n / Math.max(1, alive(u)[0]?.profile.W ?? 1)) * perModel(u);
+  const loss = Math.min(alive(u).length, n / Math.max(1, usualModel(u)?.profile.W ?? 1)) * perModel(u);
   if (loss < 8 && n < 3) return;
   for (const d of s.players[p].detachments) for (const st of d.stratagems) {
     const rule = stratRule(st, s.players[p].factionId, d.name);
@@ -259,7 +251,7 @@ export function botRapidIngress(s: GameState, p: PlayerId): boolean {
     if (!free && (canUseStratagem(s, p, 'rapid-ingress', u) || !affords(s, u, 'rapid-ingress'))) continue;
     const how = hasDeepStrike(s, u) ? 'deepStrike' : 'ingress';
     // Homing Beacon: the free Rapid Ingress lands within 3" of the bearer's unit (more than 8" from the enemy)
-    const beacon = !free && !u.homer ? boardUnits(s, p).find((b) => b.abilities.some((a) => a.name === 'Homing Beacon') && !b.used?.beacon && alive(b).length) : undefined;
+    const beacon = !free && !u.homer ? boardUnits(s, p).find((b) => hasAb(b, 'Homing Beacon') && !b.used?.beacon) : undefined;
     if (beacon) u.homer = { x: alive(beacon)[0].x, y: alive(beacon)[0].y };
     const pos = withRuleCache(() => bestArrival(s, u, how));
     if (!pos || !validatePlacement(s, u, pos, how).ok) { if (beacon) u.homer = undefined; continue; }
@@ -386,7 +378,7 @@ export function botExplosives(s: GameState, u: UnitState): boolean {
   const expectedMortal = threshold === 3 ? 4 : 3;
   // mortal wounds on average: worth most against a few tough models with good saves
   const worth = (t: UnitState) => {
-    const m = alive(t)[0];
+    const m = usualModel(t)!;
     return Math.min(expectedMortal / m.profile.W, alive(t).length) * perModel(t);
   };
   const t = boardUnits(s, other(p)).filter((e) => !isEngaged(s, e) && unitDistance(u, e) <= maxRange && alive(u).some((m) => unitVisibleTo(s, m, e)))
@@ -408,7 +400,7 @@ export function botCrushingImpact(s: GameState, u: UnitState, targetId: string) 
   if (!(hasKw(u, 'MONSTER') || hasKw(u, 'VEHICLE')) || canUseStratagem(s, u.owner, 'crushing-impact', u) || !spare(s, u.owner, 1)) return;
   const t = unitById(s, targetId);
   const T = alive(u)[0]?.profile.T ?? 0;
-  const worth = Math.min(6, T / 3) * (perModel(t) / Math.max(1, alive(t)[0]?.profile.W ?? 1)) - (T / 6) * (perModel(u) / Math.max(1, alive(u)[0]?.profile.W ?? 1));
+  const worth = Math.min(6, T / 3) * (perModel(t) / Math.max(1, usualModel(t)?.profile.W ?? 1)) - (T / 6) * (perModel(u) / Math.max(1, usualModel(u)?.profile.W ?? 1));
   if (worth < cpWorth(s, u.owner)) return;
   crushingImpact(s, u, targetId);
 }

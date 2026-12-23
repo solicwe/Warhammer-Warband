@@ -218,7 +218,6 @@
   ]
  },
  "Dispersion Shield": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -394,12 +393,12 @@
        "hit": -1
       }
      ],
-     "until": "nextTurnStart",
+     "until": "nextShooting",
      "mark": "ducked for cover"
     }
    ]
   },
-  "note": "The target ducks for cover, -1 to Hit until your next turn (the card: its player may let it stand firm instead, Critical Hits on 5+)"
+  "note": "The target ducks for cover, -1 to Hit until your next Shooting phase (the card: its player may let it stand firm instead, Critical Hits on 5+)"
  },
  "Wraith Form": {
   "act": {
@@ -422,7 +421,6 @@
   }
  },
  "Nebuloscope": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -434,7 +432,6 @@
   ]
  },
  "Shadowloom": {
-  "gear": true,
   "effects": [
    {
     "stealth": true
@@ -442,7 +439,6 @@
   ]
  },
  "Shieldvanes": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -469,7 +465,6 @@
   }
  },
  "Fabricator Claw Array (Aura)": {
-  "gear": true,
   "effects": [
    {
     "scope": "aura",
@@ -485,7 +480,6 @@
   ]
  },
  "Gloom Prism (Aura)": {
-  "gear": true,
   "effects": [
    {
     "scope": "aura",
@@ -644,8 +638,8 @@
   "note": "Counts as an Advance; the bot uses it to close in when the enemy is more than 16\" away"
  },
  "Powers of the C’tan": {
-  "status": "info",
-  "note": "Pick the two C'tan Powers weapons yourself (all are listed)"
+  "code": true,
+  "status": "auto"
  },
  "Gravitic Pulse": {
   "act": {
@@ -681,7 +675,7 @@
        "graviticFly": true
       }
      ],
-     "until": "nextTurnStart"
+     "until": "nextMovement"
     }
    ]
   },
@@ -855,9 +849,9 @@
      ],
      "until": "phase"
     }
-   ]
-  },
-  "note": "Once per battle (the card: once per Plasmacyte)"
+   ],
+   "usesPer": 3
+  }
  },
  "Whirling Onslaught": {
   "effects": [
@@ -902,12 +896,12 @@
   "note": "CRYPTOTHRALL models"
  },
  "CRYPTEK RETINUE": {
-  "status": "info",
-  "note": "Army building: joins a unit led by a CRYPTEK INFANTRY model"
+  "code": true,
+  "status": "auto"
  },
  "CANOPTEK RETINUE": {
-  "status": "info",
-  "note": "Army building: joins a unit led by a CRYPTEK model"
+  "code": true,
+  "status": "auto"
  },
  "Nanoscarab Reanimation Beam (Aura)": {
   "code": true,
@@ -966,8 +960,9 @@
   "effects": [
    {
     "scope": "enemyAura",
-    "range": 1,
-    "oc": -1
+    "range": 2,
+    "oc": -1,
+    "ocMin1": true
    },
    {
     "if": [
@@ -1035,7 +1030,6 @@
   }
  },
  "Nanoscarab Amulet": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -1281,8 +1275,7 @@
  },
  "TRIARCHAL MENHIRS": {
   "code": true,
-  "status": "auto",
-  "note": "Like a Crewed Platform: the Menhirs go with Szarekh"
+  "status": "auto"
  },
  "Phaeron of the Stars (Aura)": {
   "effects": [
@@ -1390,7 +1383,6 @@
   ]
  },
  "Accelerator Mandible": {
-  "gear": true,
   "act": {
    "when": "fightStart",
    "auto": true,
@@ -1417,7 +1409,6 @@
   }
  },
  "Nanoscarab Projector": {
-  "gear": true,
   "code": true,
   "status": "auto",
   "note": "Once per battle round, a unit within 3\" reanimates 1 more wound"
@@ -1555,7 +1546,6 @@
   "note": "Checked after it fights (the card: also after it shoots)"
  },
  "Nullstone Field Generator (Aura)": {
-  "gear": true,
   "effects": [
    {
     "scope": "aura",
@@ -1592,7 +1582,7 @@
        "deepStrike": true
       }
      ],
-     "until": "endOfNextTurn"
+     "until": "nextShooting"
     }
    ]
   },
@@ -1960,7 +1950,7 @@
   "effects": [
    {
     "attack": "ranged",
-    "weaponRange": 6
+    "rangeBonus": 6
    }
   ]
  },

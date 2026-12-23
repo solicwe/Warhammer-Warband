@@ -273,6 +273,13 @@ describe('what an ability may be used on', () => {
     expect(play()).not.toBeNull(); // twice per battle
   });
 
+  it('Extremis Sanction: a once-per-battle ability of an Assassin twice, once a round', () => {
+    const s = game({ id: 'AoI', det: 'Veiled Blade Elimination Force', units: [['Culexus Assassin', 1]] });
+    put(s, 'p0-x0', { x: 20, y: 20 }); put(s, 'p1-x0', { x: 20, y: 27 });
+    const play = () => useActByKey(s, 'p0-x0', 'Soulless Horror#0', 'p1-x0') === null, later = () => { s.round++; s.turn += 2; return play(); };
+    expect([play(), play(), later(), later()]).toEqual([true, false, true, false]);
+  });
+
   it('Adaptive Instincts: +1 Toughness counts for the attack that asked for it', () => {
     const s = game({ id: 'SM', units: [['Assault Intercessor Squad', 5]] }, { id: 'TYR', units: [['Tyranid Warriors With Melee Bio-weapons', 3]] });
     const me = put(s, 'p0-x0', { x: 20, y: 20 }), bugs = put(s, 'p1-x0', { x: 20, y: 30 }), gap = unitDistance(me, bugs) - 0.8;

@@ -13,7 +13,7 @@ const entry = (wargear: ArmyUnitEntry['wargear']): ArmyUnitEntry => ({ uid: 'x',
 const weapons = (e: ArmyUnitEntry) => buildUnits({ name: 't', factionId: 'SM', battleSize: 'strike', detachments: [], units: [e] } as ArmyList, SM, 0)[0].models.flatMap((m) => m.weapons.map((w) => w.name));
 
 it('Deathwatch Veterans pick their weapons per model', () => {
-  expect(loadoutLines(sheet)).toEqual([]);
+  expect(loadoutLines(sheet, 5)).toEqual([]);
   const e = entry([{ opt: opt('Heavy Thunder Hammer'), choice: 0, count: 2 }, { opt: opt('Xenophase Blade'), choice: 0, count: 1 }, { opt: opt('Frag Cannon'), choice: 0, count: 1 }]);
   expect(wargearProblems(sheet, e)).toEqual([]);
   const w = weapons(e);

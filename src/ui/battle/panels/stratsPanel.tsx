@@ -3,7 +3,7 @@
 import { RULES } from '../../../engine/config';
 import type { PlayerId } from '../../../engine/types';
 import { cardSummary } from '../../../rules-engine/stratagemCard';
-import { actId, applyDetachmentStratagem, askingOf, EFFECT_LABEL, setAsking, type StratNow } from '../../../rules-engine/stratagems';
+import { actId, applyDetachmentStratagem, askingOf, setAsking, type StratNow } from '../../../rules-engine/stratagems';
 import { Icon } from '../../Icon';
 import { StratRows } from '../../RuleTable';
 import { NextTimePick, stratName, StratUse } from '../../StratUse';
@@ -31,8 +31,8 @@ export function stratsPanel(g: Battle): Dock {
               </>
             : <StratUse key={st.id} s={s} p={p} st={st} rule={rule} units={units} onMark={markStrat} mapPick={mapPick}
                 onUse={(unitId, use) => {
-                  const eff = act((x) => applyDetachmentStratagem(x, p, st, unitId, use));
-                  flash([name, unitId && s.units.find((u) => u.id === unitId)?.name, ...(eff ?? []).map((k) => EFFECT_LABEL[k] ?? k)].filter(Boolean).join(', '));
+                  act((x) => applyDetachmentStratagem(x, p, st, unitId, use));
+                  flash([name, unitId && s.units.find((u) => u.id === unitId)?.name].filter(Boolean).join(', '));
                   if (unitId) setSel(unitId);
                   close();
                 }} />}

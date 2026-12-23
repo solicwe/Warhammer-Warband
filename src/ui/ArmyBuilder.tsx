@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { hasFactionRules } from '../rules-engine/effects';
 import {
-  addonLines, distributeModels, loadoutLines, supportIn, attachOptions, buildUnits, deepStrikeGap, canLeaderAttach, CHAOS_MARKS, bestMark, markable, chapterRules, defaultWargear, dupTaxes, embarkCheck, riderSpace, extremisPoints, forChapter, enhancementFits, enhancementOptions, fitKeywords, listPoints, newUid, optPerItem, optRequires, optRequiresNot, parseTransport, pointsOptions, splitRuleOf, syncList, uniqueClash, syncWargear, transportFit, wargearProblems, transportLoads, unitPoints, validateList, wargearMax, wargearSummary, wkey, isBattlelineUnit, effectiveKeywords,
+  addonLines, distributeModels, loadoutLines, supportIn, attachOptions, buildUnits, deepStrikeGap, canLeaderAttach, enhancementOf, CHAOS_MARKS, bestMark, markable, chapterRules, defaultWargear, dupTaxes, embarkCheck, riderSpace, allegiance, GODS, isRetinue, leadersProblem, transportOf, extremisPoints, forChapter, enhancementFits, enhancementOptions, fitKeywords, listPoints, newUid, optPerItem, parseTransport, pointsOptions, splitRuleOf, syncList, uniqueClash, syncWargear, transportFit, wargearProblems, transportLoads, unitPoints, validateList, wargearMax, wargearSummary, whyNot, wkey, isBattlelineUnit, effectiveKeywords,
 } from '../engine/army';
 import { RuleText } from './RuleText';
 import { ALLIES, detachmentAllyOf, subPointsList } from '../engine/allies';
@@ -263,6 +263,7 @@ function scopeLabel(o: WargearOption, max: number) {
   const once = max > 1 && onceEach(o) ? ', each option once' : '';
   const perIt = optPerItem(o);
   if (perIt) return `1 per ${perIt} (max ${max})`;
+  if (o.each) return `up to ${o.each} a model${o.distinct ? ', not the same twice' : ''} (max ${max})`;
   if (o.stack) return `up to ${max}${once}`;
   if (o.scope === 'all') return 'whole unit';
   if (o.scope === 'perN') return `${max} per ${o.per} models${once}`;
@@ -276,8 +277,8 @@ const onceEach = (o: WargearOption) => !!o.distinct && o.scope !== 'any' && o.sc
 /** Wargear choices of one list entry: swaps, extra weapons, "pick two from the list", add-on models. */
 export function WargearEditor({ sheet, u, onChange }: { sheet: DatasheetData; u: ArmyUnitEntry; onChange: (patch: Partial<ArmyUnitEntry>) => void }) {
   const opts = sheet.wargearOptions ?? [];
-  const addons = addonLines(sheet);
-  const lines = loadoutLines(sheet);
+  const addons = addonLines(sheet, u.models);
+  const lines = loadoutLines(sheet, u.models);
   if (!opts.length && !addons.length && !lines.length) return null;
   const picks = u.wargear ?? defaultWargear(sheet, u).wargear ?? [];
   const cost = (items: string[]) => items.reduce((a, n) => a + (sheet.wargearCosts?.find((c) => wkey(c.name) === wkey(n))?.pts ?? 0), 0);
@@ -308,73 +309,39 @@ export function WargearEditor({ sheet, u, onChange }: { sheet: DatasheetData; u:
           if (!giver) return;
           onChange({ comp: { ...now, [to]: now[to] + 1, [giver]: now[giver] - 1 } });
         };
+        const most = lines.reduce((a, b) => (b.max > a.max ? b : a));
         const taker = (from: string) => lines.filter((l) => l.name !== from && now[l.name] < l.max).sort((a, b) => (b.max - now[b.name]) - (a.max - now[a.name]))[0]?.name;
-        return lines.map((l) => (
-          <div key={l.name} className="wg-step">
-            <span className="grow">{l.name} <span className="tiny muted">max {l.max}</span></span>
-            <button type="button" aria-label={`Remove ${l.name}`} disabled={now[l.name] <= l.min || !taker(l.name)} onClick={() => { const t = taker(l.name); if (t) move(t, l.name); }}>−</button>
-            <b>{now[l.name]}</b>
-            <button type="button" aria-label={`Add ${l.name}`} disabled={now[l.name] >= l.max || !lines.some((o) => o.name !== l.name && now[o.name] > o.min)} onClick={() => move(l.name)}>+</button>
-          </div>
-        ));
+        return lines.map((l) => {
+          const own = l.items.filter((x) => !most.items.includes(x));
+          return (
+            <div key={l.name} className="wg-step">
+              <span className="grow">{l.name}{costTag(l.items, most.items)} <span className="tiny muted">{own.length ? `${itemsLabel(own)}, ` : ''}max {l.max}</span></span>
+              <button type="button" aria-label={`Remove ${l.name}`} disabled={now[l.name] <= l.min || !taker(l.name)} onClick={() => { const t = taker(l.name); if (t) move(t, l.name); }}>−</button>
+              <b>{now[l.name]}</b>
+              <button type="button" aria-label={`Add ${l.name}`} disabled={now[l.name] >= l.max || !lines.some((o) => o.name !== l.name && now[o.name] > o.min)} onClick={() => move(l.name)}>+</button>
+            </div>
+          );
+        });
       })()}
       {opts.map((o, i) => {
-        const max = wargearMax(sheet, o, u.models, u.addons, picks);
+        const max = wargearMax(sheet, o, u, picks);
         const mine = picks.filter((p) => p.opt === i);
         const used = mine.reduce((a, p) => a + p.count, 0);
         const who = o.who !== '*' && !single ? `${o.who}: ` : '';
-        const head = `${who}${o.replace.length ? `${itemsLabel(o.replace)} →` : 'Add'}`;
+        const head = `${who}${o.replace.length ? `${[o.replace, ...(o.or ?? [])].map(itemsLabel).join(' or ')} →` : 'Add'}`;
         if (max <= 0) {
-          const perIt = optPerItem(o);
-          const req = optRequires(o);
-          const notReq = optRequiresNot(o);
-          const reqItem = perIt ?? req[0];
-          const reason = reqItem
-            ? `requires ${reqItem}`
-            : notReq.length
-            ? `unavailable with ${notReq.join('/')}`
-            : o.minModels
-            ? `needs ${o.minModels}+ models`
-            : 'not available with current loadout';
           return (
             <div key={i} className="wg-opt off">
               <div className="wg-head">{head}</div>
-              <div className="tiny muted">{reason}</div>
+              <div className="tiny muted">{whyNot(sheet, o, u, picks)}</div>
             </div>
           );
         }
-        const pickSel = mine.find((p) => p.choice < 0);
-        const pickDefault = (): string[] => (o.pickFrom ?? []).slice(0, o.pick ?? 2);
         const radio = (max === 1 && o.scope !== 'any') || o.scope === 'all';
         return (
           <div key={i} className="wg-opt">
             <div className="wg-head">{head} <span className="tiny muted">{scopeLabel(o, max)}</span></div>
-            {radio && o.choices.length > 8 && !o.pick ? (() => {
-              // a long list of whole loadouts (the Lieutenant has 27): pick weapon by weapon, each step offering only
-              // what a legal loadout allows after the ones before it
-              const all = [o.replace, ...o.choices];
-              const cur = mine.length ? o.choices[mine[0].choice] : o.replace;
-              const len = Math.max(...all.map((c) => c.length));
-              const same = (a: string[], b: string[], n: number) => a.slice(0, n).every((x, k) => x === b[k]);
-              const choose = (k: number, v: string | undefined) => {
-                const fits = all.map((c, ci) => ({ c, ci })).filter(({ c }) => same(c, cur, k) && c[k] === v);
-                // keep as much of the rest of the current loadout as still fits
-                const best = fits.sort((a, b) => b.c.filter((x, j) => j > k && x === cur[j]).length - a.c.filter((x, j) => j > k && x === cur[j]).length)[0];
-                if (!best) return;
-                put(i, best.ci === 0 ? [] : [{ opt: i, choice: best.ci - 1, count: 1 }]);
-              };
-              return Array.from({ length: len }, (_, k) => {
-                const vals = [...new Set(all.filter((c) => same(c, cur, k)).map((c) => c[k]))];
-                if (vals.length < 2 && vals[0] === cur[k]) return null;
-                return (
-                  <div key={k} className="wg-chips">
-                    {vals.map((v) => (
-                      <button type="button" key={v ?? '-'} className={v === cur[k] ? 'on' : ''} onClick={() => choose(k, v)}>{v ?? 'None'}{v && v !== cur[k] ? costTag([v], cur[k] ? [cur[k]] : []) : null}</button>
-                    ))}
-                  </div>
-                );
-              });
-            })() : radio ? (
+            {radio ? (
               <div className="wg-chips">
                 <button type="button" className={!mine.length ? 'on' : ''} onClick={() => put(i, [])}>{o.replace.length ? 'Keep' : 'None'}</button>
                 {o.choices.map((c, ci) => {
@@ -392,15 +359,6 @@ export function WargearEditor({ sheet, u, onChange }: { sheet: DatasheetData; u:
                     </button>
                   );
                 })}
-                {o.pick && (
-                  <button
-                    type="button"
-                    className={pickSel ? 'on' : ''}
-                    onClick={() => put(i, pickSel ? [] : [{ opt: i, choice: -1, count: 1, picks: pickDefault() }])}
-                  >
-                    Select {o.pick} from the list
-                  </button>
-                )}
               </div>
             ) : (
               o.choices.map((c, ci) => {
@@ -426,19 +384,6 @@ export function WargearEditor({ sheet, u, onChange }: { sheet: DatasheetData; u:
                 );
               })
             )}
-            {pickSel && o.pickFrom && (
-              <div className="wg-picks">
-                {Array.from({ length: o.pick ?? 2 }, (_, k) => (
-                  <select key={k} value={pickSel.picks?.[k] ?? ''} aria-label={`Weapon ${k + 1}`} onChange={(e) => {
-                    const next = [...(pickSel.picks ?? pickDefault())];
-                    next[k] = e.target.value;
-                    put(i, [{ ...pickSel, picks: next }]);
-                  }}>
-                    {o.pickFrom!.map((n) => <option key={n} value={n}>{n}{cost([n]) ? ` (+${cost([n])})` : ''}</option>)}
-                  </select>
-                ))}
-              </div>
-            )}
           </div>
         );
       })}
@@ -449,7 +394,7 @@ export function WargearEditor({ sheet, u, onChange }: { sheet: DatasheetData; u:
             <div className="wg-head">Additional models</div>
             <div className="wg-chips">
               <button type="button" className={!on ? 'on' : ''} onClick={() => onChange({ addons: (u.addons ?? []).filter((x) => x !== a.name) })}>None</button>
-              <button type="button" className={on ? 'on' : ''} onClick={() => onChange({ addons: [...(u.addons ?? []).filter((x) => x !== a.name), a.name] })}>+1 {a.name}<span className="wg-cost">+{a.pts}</span></button>
+              <button type="button" className={on ? 'on' : ''} onClick={() => onChange({ addons: [...(u.addons ?? []).filter((x) => x !== a.name), a.name] })}>+{a.n} {a.name}<span className="wg-cost">+{a.pts}</span></button>
             </div>
           </div>
         );
@@ -506,7 +451,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
   const [openDet, setOpenDet] = useState<string | null>(null);
   const [openSecs, setOpenSecs] = useState<string[]>([]);
   const [addSizePop, setAddSizePop] = useState<{ d: DatasheetData; x: number; y: number; top: number } | null>(null); // floating unit size picker for adding
-  const [pop, setPop] = useState<{ uid: string; x: number; y: number; mode?: 'squad' | 'leader' | 'support' | 'embark' | 'size' } | null>(null); // the ⋮ quick menu
+  const [pop, setPop] = useState<{ uid: string; x: number; y: number; mode?: 'squad' | 'leader' | 'support' | 'retinue' | 'embark' | 'size' } | null>(null); // the ⋮ quick menu
   const [picker, setPicker] = useState<{ factionId: string | null } | null>(startPicker ? { factionId: null } : null); // faction → sub-faction chooser
   const [fresh, setFresh] = useState(!!startPicker); // a new army: nothing is picked and the builder stays hidden until a faction is tapped
   const [view, setView] = useState<string | null>(null);
@@ -614,10 +559,11 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
     if (x.uid !== uid) return x;
     const d = sheetOf(x.datasheet);
     // a new size keeps the best free loadout when the player hadn't changed it (more models, more special weapons)
-    const untouched = patch.models !== undefined && patch.models !== x.models
-      && JSON.stringify(x.wargear ?? []) === JSON.stringify(defaultWargear(d, { ...x, wargear: undefined }).wargear ?? []);
     const next = { ...x, ...patch };
-    return syncWargear(d, untouched ? defaultWargear(d, { ...next, wargear: undefined }) : next);
+    const fresh = (e: ArmyUnitEntry) => syncWargear(d, defaultWargear(d, { ...e, wargear: undefined, comp: undefined }));
+    const picked = (e: ArmyUnitEntry) => JSON.stringify([e.wargear ?? [], e.comp ?? {}]);
+    const untouched = patch.models !== undefined && patch.models !== x.models && picked(x) === picked(fresh(x));
+    return syncWargear(d, untouched ? fresh(next) : next);
   }) });
   const removeUnit = (uid: string) => {
     if (menu === uid) setMenu(null);
@@ -1164,6 +1110,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
   const unitPanel = (u: ArmyUnitEntry) => {
     if (!faction) return null;
     const sheet = sheetOf(u.datasheet);
+    const gods = allegiance(sheet);
     const enh = enhancementOptions(list, faction, u);
 
     const isSheetOpen = panelCollapse[u.uid]?.sheet !== false;
@@ -1251,19 +1198,19 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
             </div>
           )}
 
-          {sheet && sheet.abilities.some((x) => x.name === 'Daemonic Allegiance') && (
-            <div className="field"><span>Daemonic Allegiance <span className="tiny muted">the god this Daemon Prince serves (keyword + bonus)</span></span>
+          {gods && sheet && (
+            <div className="field"><span>Daemonic Allegiance <span className="tiny muted">the god it serves: a keyword and a bonus</span></span>
               <div className="wg-chips">
                 <button type="button" onClick={() => setUnit(u.uid, { mark: bestMark(sheet) })}>Best for this unit</button>
-                {['NURGLE', 'KHORNE', 'TZEENTCH', 'SLAANESH'].map((k) => {
-                  const on = (u.mark ?? 'NURGLE') === k;
-                  return <button key={k} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={() => setUnit(u.uid, { mark: k })}>{on && <Icon name="check" size={16} />}{k.charAt(0) + k.slice(1).toLowerCase()}</button>;
+                {GODS.map((k) => {
+                  const on = (u.mark ?? GODS[0]) === k;
+                  return <button key={k} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={() => setUnit(u.uid, { mark: k })}>{on && <Icon name="check" size={16} />}{k.charAt(0) + k.slice(1).toLowerCase()}{gods[k] ? `, ${gods[k]}` : ''}</button>;
                 })}
               </div>
             </div>
           )}
 
-          {sheet && list.detachments.includes('Pactbound Zealots') && markable(sheet) && !sheet.abilities.some((x) => x.name === 'Daemonic Allegiance') && (
+          {sheet && list.detachments.includes('Pactbound Zealots') && markable(sheet) && !gods && (
             <div className="field"><span>Mark of Chaos <span className="tiny muted">Pactbound Zealots, after a passed Dark Pact</span></span>
               <div className="wg-chips">
                 <button type="button" onClick={() => setUnit(u.uid, { mark: bestMark(sheet) })}>Best for this unit</button>
@@ -1275,7 +1222,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
             </div>
           )}
 
-          {sheet && Boolean((sheet.wargearOptions?.length ?? 0) > 0 || addonLines(sheet).length > 0 || loadoutLines(sheet).length > 0) && (
+          {sheet && Boolean(sheet.wargearOptions?.length || addonLines(sheet, u.models).length || loadoutLines(sheet, u.models).length) && (
             <div className="ab-collapsible-section field">
               <button type="button" className="ab-section-toggle" onClick={() => toggleSection('wargear')}>
                 <span className="ab-toggle-in">
@@ -1359,7 +1306,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
     };
     const compatibleFactionTransports = isTransport ? [] : allFactionTransports.filter(canRideInTransportSheet);
 
-    const tInfoForThisTransport = parseTransport(sheet?.transport);
+    const tInfoForThisTransport = transportOf(sheet, u);
     const canSquadRideInThis = (squadSheet: DatasheetData) => {
       if (!tInfoForThisTransport) return false;
       const fit = transportFit(tInfoForThisTransport, [...squadSheet.keywords, ...squadSheet.factionKeywords, squadSheet.name]);
@@ -1375,10 +1322,12 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
       || !!sheet?.keywords.includes('ADEPTUS TITANICUS')
       || !!sheet?.factionKeywords.includes('ADEPTUS TITANICUS');
     // characters that could join this squad: Leader slot, then Support slot
-    const leadersFor = (support: boolean) => faction.datasheets.filter((d) => allowed(d) && sheet && canLeaderAttach(d, sheet) && supportIn(list, d) === support && pointsOptions(d).length);
-    const hasLeader = joined.some((x) => x.d && !supportIn(list, x.d));
+    const led = joined.map((x) => x.d).filter((d): d is DatasheetData => !!d && !supportIn(list, d) && !isRetinue(d));
+    const leadersFor = (support: boolean) => faction.datasheets.filter((d) => allowed(d) && sheet && canLeaderAttach(d, sheet) && supportIn(list, d) === support && pointsOptions(d).length
+      && (support || !leadersProblem(sheet, u.models, [...led, d])));
     const hasSupport = joined.some((x) => supportIn(list, x.d));
-    const canLeader = !u.attachTo && !hasLeader && leadersFor(false).length > 0;
+    const canLeader = !u.attachTo && leadersFor(false).length > 0;
+    const retinues = !u.attachTo && joined.some((x) => x.d?.keywords.includes('CRYPTEK')) && !joined.some((x) => isRetinue(x.d)) ? faction.datasheets.filter((d) => allowed(d) && isRetinue(d)) : [];
     const canSupport = !u.attachTo && !hasSupport && leadersFor(true).length > 0;
     // a Leader in a squad: Add Support works on the squad it leads
     const bodySheet = body ? sheetOf(body.datasheet) : undefined;
@@ -1386,7 +1335,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
       && faction.datasheets.some((d) => allowed(d) && supportIn(list, d) && canLeaderAttach(d, bodySheet) && pointsOptions(d).length);
     const bodyLeader = body && bodySheet && supportIn(list, sheet) && !list.units.some((c) => c.attachTo === body.uid && !supportIn(list, sheetOf(c.datasheet)))
       && faction.datasheets.some((d) => allowed(d) && !supportIn(list, d) && canLeaderAttach(d, bodySheet) && pointsOptions(d).length);
-    const squadsFor = (sheet?.leads.length || sheet?.keywords.includes('LOYAL PROTECTOR')) && !body ? faction.datasheets.filter((d) => allowed(d) && pointsOptions(d).length > 0 && canLeaderAttach(sheet, d)) : [];
+    const squadsFor = body ? [] : isRetinue(sheet) ? faction.datasheets.filter((d) => attachOptions(list, faction, u).some((b) => b.datasheet === d.name)) : sheet ? faction.datasheets.filter((d) => allowed(d) && pointsOptions(d).length > 0 && canLeaderAttach(sheet, d, enhancementOf(faction, u.enhancement))) : [];
     const close = () => { setPop(null); setPeek(null); };
     const w = pop.mode && pop.mode !== 'size' ? Math.min(340, window.innerWidth - 16) : Math.min(300, window.innerWidth - 16);
     const left = Math.max(8, Math.min(window.innerWidth - w - 8, pop.x - w));
@@ -1472,12 +1421,12 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
       const existing = attachOptions(list, faction, u).filter((b) => squadsFor.some((d) => d.name === b.datasheet));
       const mainExisting = existing.filter((b) => !isAlly(sheetOf(b.datasheet)!));
       const allyExisting = existing.filter((b) => isAlly(sheetOf(b.datasheet)!));
-      const mainNew = squadsFor.filter((d) => !isAlly(d));
-      const allyNew = squadsFor.filter(isAlly);
+      const mainNew = isRetinue(sheet) ? [] : squadsFor.filter((d) => !isAlly(d));
+      const allyNew = isRetinue(sheet) ? [] : squadsFor.filter(isAlly);
 
       content = (
         <>
-          <div className="ab-pop-head">{supportIn(list, sheet) ? 'Add Squad (as Support)' : 'Add Squad (as Leader)'}</div>
+          <div className="ab-pop-head">{isRetinue(sheet) ? 'Join a squad a Cryptek leads' : supportIn(list, sheet) ? 'Add Squad (as Support)' : 'Add Squad (as Leader)'}</div>
           {(mainExisting.length > 0 || mainNew.length > 0) && (
             <div className="ab-pop-tier-title">{factionName} (Main Army)</div>
           )}
@@ -1500,10 +1449,10 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
           }))}
         </>
       );
-    } else if (pop.mode === 'leader' || pop.mode === 'support') {
+    } else if (pop.mode === 'leader' || pop.mode === 'support' || pop.mode === 'retinue') {
       const support = pop.mode === 'support';
       const isAlly = (d: DatasheetData) => !!(d.ally || detAlly(d));
-      const candidates = leadersFor(support);
+      const candidates = pop.mode === 'retinue' ? retinues : leadersFor(support);
       const existing = list.units.filter((c) => candidates.some((d) => d.name === c.datasheet) && attachOptions(list, faction, c).some((b) => b.uid === u.uid));
       const mainExisting = existing.filter((c) => !isAlly(sheetOf(c.datasheet)!));
       const allyExisting = existing.filter((c) => isAlly(sheetOf(c.datasheet)!));
@@ -1512,7 +1461,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
 
       content = (
         <>
-          <div className="ab-pop-head">{support ? 'Add Support' : 'Add Leader'}, {u.datasheet}</div>
+          <div className="ab-pop-head">{pop.mode === 'retinue' ? 'Add Retinue' : support ? 'Add Support' : 'Add Leader'}, {u.datasheet}</div>
           {(mainExisting.length > 0 || mainNew.length > 0) && (
             <div className="ab-pop-tier-title">{factionName} (Main Army)</div>
           )}
@@ -1649,9 +1598,10 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
     } else {
       content = (
         <>
-          {squadsFor.length > 0 && <button type="button" onClick={() => setPop({ ...pop, mode: 'squad' })}><Icon name="plus" size={22} />Add Squad</button>}
+          {squadsFor.length > 0 && <button type="button" onClick={() => setPop({ ...pop, mode: 'squad' })}><Icon name="plus" size={22} />{isRetinue(sheet) ? 'Join a squad' : 'Add Squad'}</button>}
           {canLeader && <button type="button" onClick={() => setPop({ ...pop, mode: 'leader' })}><Icon name="plus" size={22} />Add Leader</button>}
           {canSupport && <button type="button" onClick={() => setPop({ ...pop, mode: 'support' })}><Icon name="plus" size={22} />Add Support</button>}
+          {retinues.length > 0 && <button type="button" onClick={() => setPop({ ...pop, mode: 'retinue' })}><Icon name="plus" size={22} />Add Retinue</button>}
           {bodySupport && <button type="button" onClick={() => setPop({ ...pop, uid: body!.uid, mode: 'support' })}><Icon name="plus" size={22} />Add Support <span className="ab-pop-val">{body!.datasheet}</span></button>}
           {bodyLeader && <button type="button" onClick={() => setPop({ ...pop, uid: body!.uid, mode: 'leader' })}><Icon name="plus" size={22} />Add Leader <span className="ab-pop-val">{body!.datasheet}</span></button>}
           {body && (

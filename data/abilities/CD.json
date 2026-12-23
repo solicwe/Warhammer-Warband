@@ -40,7 +40,6 @@
   "note": "A new prey when it is destroyed"
  },
  "Brass Collar of Bloody Vengeance": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -183,7 +182,6 @@
   "note": "Regaining D6 wounds after destroying one is not automated"
  },
  "Collar of Khorne": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -211,7 +209,6 @@
   }
  },
  "Daemonic Icon": {
-  "gear": true,
   "effects": [
    {
     "ldSet": 6
@@ -219,7 +216,6 @@
   ]
  },
  "Instrument of Chaos": {
-  "gear": true,
   "effects": [
    {
     "chargeBonus": 1
@@ -346,7 +342,7 @@
     "scope": "enemyAura",
     "range": 12,
     "if": [
-     "psychicWeapon"
+     "weaponHas:psychic"
     ],
     "wound": -1
    }
@@ -649,7 +645,7 @@
   "effects": [
    {
     "scope": "enemyAura",
-    "range": 1,
+    "range": 2,
     "if": [
      "!kw:TITANIC"
     ],
@@ -735,7 +731,6 @@
   ]
  },
  "Shining Aegis": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -961,8 +956,9 @@
   }
  },
  "DAEMONIC ALLEGIANCE": {
-  "status": "info",
-  "note": "Army building: pick KHORNE, TZEENTCH, NURGLE or SLAANESH"
+  "code": true,
+  "status": "auto",
+  "note": "Picked in the army builder (Nurgle when nothing is picked)"
  },
  "Daemon Prince of Khorne": {
   "effects": [
@@ -1344,7 +1340,7 @@
     "range": 12,
     "if": [
      "kw:PSYKER",
-     "psychicWeapon"
+     "weaponHas:psychic"
     ],
     "abilities": [
      "hazardous"
@@ -1558,8 +1554,9 @@
   }
  },
  "HORRORS ARE PINK. HORRORS ARE BLUE. WHEREONCE THERE WAS ONE, NOW THERE ARE TWO.": {
-  "status": "info",
-  "note": "Datasheet change when no Pink Horror is left"
+  "code": true,
+  "status": "auto",
+  "note": "With no Pink Horror left the unit has the Blue Horrors abilities; every model keeps its own profile"
  },
  "Malefic Destruction": {
   "act": {
@@ -1737,7 +1734,7 @@
      "!inShadow"
     ],
     "strength": 1,
-    "weaponRange": 3
+    "rangeBonus": 3
    },
    {
     "scope": "model",
@@ -1746,7 +1743,7 @@
      "inShadow"
     ],
     "strength": 2,
-    "weaponRange": 6
+    "rangeBonus": 6
    }
   ]
  },
@@ -1820,7 +1817,10 @@
    "limit": "phase",
    "target": {
     "side": "enemy",
-    "visible": true,
+    "seenBy": [
+     "LEGIONES DAEMONICA",
+     "TZEENTCH"
+    ],
     "each": true
    },
    "do": [
@@ -1831,11 +1831,10 @@
        "detection": 9
       }
      ],
-     "until": "phase"
+     "until": "attacks"
     }
    ]
-  },
-  "note": "Every enemy unit visible to it (the card: visible to any friendly LEGIONES DAEMONICA TZEENTCH unit)"
+  }
  },
  "Neverblade": {
   "effects": [
@@ -1998,7 +1997,7 @@
   "effects": [
    {
     "scope": "enemyAura",
-    "range": 1,
+    "range": 2,
     "oc": -1
    }
   ]

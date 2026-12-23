@@ -183,16 +183,7 @@
     },
     "Veiled Blade Elimination Force": {
       "auto": "full",
-      "effects": [
-        {
-          "units": [
-            "OFFICIO ASSASSINORUM"
-          ],
-          "abilities": [
-            "stealth"
-          ]
-        }
-      ]
+      "code": true
     },
     "War Horde": {
       "auto": "full",
@@ -488,7 +479,7 @@
                           }
                         }
                       ],
-                      "until": "phase",
+                      "until": "attacks",
                       "mark": "weird"
                     }
                   ]
@@ -579,7 +570,7 @@
             "effects": [
               {
                 "if": [
-                  "psychicWeapon"
+                  "weaponHas:psychic"
                 ],
                 "strength": 1,
                 "strengthPer5Models": true
@@ -2438,7 +2429,7 @@
             "THOUSAND SONS"
           ],
           "if": [
-            "psychicWeapon",
+            "weaponHas:psychic",
             "!inFlow"
           ],
           "reroll": "wounds1"
@@ -2449,7 +2440,7 @@
             "VEHICLE"
           ],
           "if": [
-            "psychicWeapon",
+            "weaponHas:psychic",
             "inFlow"
           ],
           "reroll": "wounds1"
@@ -2460,7 +2451,7 @@
             "!VEHICLE"
           ],
           "if": [
-            "psychicWeapon",
+            "weaponHas:psychic",
             "inFlow"
           ],
           "wound": 1
@@ -2486,9 +2477,9 @@
                 ],
                 "attack": "ranged",
                 "if": [
-                  "psychicWeapon"
+                  "weaponHas:psychic"
                 ],
-                "weaponRange": 6
+                "rangeBonus": 6
               }
             ]
           },
@@ -2502,7 +2493,7 @@
                   "THOUSAND SONS"
                 ],
                 "if": [
-                  "psychicWeapon"
+                  "weaponHas:psychic"
                 ],
                 "wound": 1
               }
@@ -2518,7 +2509,7 @@
                   "THOUSAND SONS"
                 ],
                 "if": [
-                  "psychicWeapon"
+                  "weaponHas:psychic"
                 ],
                 "abilities": [
                   "devastating wounds"
@@ -4067,7 +4058,7 @@
           ],
           "if": [
             "near:6:LEGIONS OF EXCESS",
-            "sustainedWeapon"
+            "weaponHas:sustained hits"
           ],
           "critHitOn": 5
         },
@@ -4088,7 +4079,7 @@
           ],
           "if": [
             "near:6:EMPEROR’S CHILDREN",
-            "sustainedWeapon"
+            "weaponHas:sustained hits"
           ],
           "critHitOn": 5
         }
@@ -5399,7 +5390,7 @@
                       "detection": 3
                     }
                   ],
-                  "until": "turn",
+                  "until": "phase",
                   "mark": "designated"
                 }
               ]
@@ -6284,7 +6275,7 @@
                   "detection": 3
                 }
               ],
-              "until": "turn",
+              "until": "phase",
               "mark": "condemned"
             }
           ]
@@ -8100,7 +8091,7 @@
                 {
                   "attack": "melee",
                   "if": [
-                    "psychicWeapon"
+                    "weaponHas:psychic"
                   ],
                   "abilities": [
                     "lethal hits"
@@ -8127,7 +8118,7 @@
                 {
                   "attack": "melee",
                   "if": [
-                    "psychicWeapon"
+                    "weaponHas:psychic"
                   ],
                   "abilities": [
                     "sustained hits 1"
@@ -8236,7 +8227,7 @@
               "on": "self",
               "buff": [],
               "mark": "Echojump",
-              "until": "turn"
+              "until": "phase"
             }
           ]
         }
@@ -8437,7 +8428,7 @@
           "units": [
             "RANGERS|SHROUD RUNNERS"
           ],
-          "detection": 6
+          "spotting": 6
         }
       ]
     },
@@ -9116,7 +9107,7 @@
                   "detection": 3
                 }
               ],
-              "until": "turn",
+              "until": "phase",
               "mark": "analysed"
             }
           ]
@@ -9312,7 +9303,7 @@
             {
               "on": "target",
               "buff": [],
-              "until": "nextTurnStart",
+              "until": "phase",
               "mark": "assailed"
             }
           ]
@@ -9529,7 +9520,7 @@
                   "detection": 3
                 }
               ],
-              "until": "turn",
+              "until": "phase",
               "mark": "prey-marked"
             }
           ]
@@ -9550,8 +9541,7 @@
             }
           ]
         }
-      ],
-      "manual": "Prey-marked lasts until the end of the turn"
+      ]
     },
     "Experimental Prototype Cadre": {
       "auto": "full",
@@ -9613,6 +9603,17 @@
       "armyRule": true,
       "info": true,
       "manual": "Army building: Scintillating Legions only as allies"
+    },
+    "Aerialist Reactions": {
+      "armyRule": true,
+      "effects": [
+        {
+          "units": [
+            "DRUKHARI"
+          ],
+          "disembarkHazard": 1
+        }
+      ]
     }
   }
 }

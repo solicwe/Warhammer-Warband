@@ -4,12 +4,12 @@ import { alive, boardUnits, hasKw, log } from '../engine/state';
 import { dist } from '../engine/geometry';
 import { rollExpr } from '../engine/dice';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
+import { hasAb } from '../rules-engine/effects';
 
 export function isNecronArmy(s: GameState, p: PlayerId): boolean {
   return !!s.players[p]?.armyRules?.some((r) => r.name === 'Reanimation Protocols');
 }
 
-const has = (u: UnitState, name: string) => u.abilities.some((a) => a.name === name);
 const within = (a: UnitState, b: UnitState, r: number) => alive(a).some((m) => alive(b).some((n) => dist(m, n) - m.r - n.r <= r + 1e-6));
 
 /** Heals `n` wounds the Reanimation Protocols way: wounded models first, then a destroyed model returns with 1 wound
@@ -34,12 +34,12 @@ export function activateReanimation(s: GameState, u: UnitState, die: 'D3' | 'D6'
   if (!alive(u).length) return 0;
   let n = rollExpr(s, die).total;
   // Their Number is Legion: re-roll a low result
-  if (has(u, 'Their Number is Legion') && n <= (die === 'D3' ? 1 : 3)) n = rollExpr(s, die).total;
+  if (hasAb(u, 'Their Number is Legion') && n <= (die === 'D3' ? 1 : 3)) n = rollExpr(s, die).total;
   if (u.enhancements?.some((e) => e.name === 'Recursive Reanimation')) n += 1;
   if (s.players[u.owner]?.dynasticGridMode === 'resurrection') n += 1;
   const friends = boardUnits(s, u.owner).filter((f) => f.id !== u.id);
-  if (friends.some((f) => has(f, 'Nanoscarab Reanimation Beam (Aura)') && within(f, u, 3))) n += rollExpr(s, 'D3').total;
-  const projector = friends.find((f) => has(f, 'Nanoscarab Projector') && within(f, u, 3) && f.used?.nanoscarab !== `${s.round}`);
+  if (friends.some((f) => hasAb(f, 'Nanoscarab Reanimation Beam (Aura)') && within(f, u, 3))) n += rollExpr(s, 'D3').total;
+  const projector = friends.find((f) => hasAb(f, 'Nanoscarab Projector') && within(f, u, 3) && f.used?.nanoscarab !== `${s.round}`);
   if (projector) { (projector.used ??= {}).nanoscarab = `${s.round}`; n += 1; }
   const before = alive(u).length;
   const healed = reanimateWounds(u, n);
@@ -50,7 +50,7 @@ export function activateReanimation(s: GameState, u: UnitState, die: 'D3' | 'D6'
 /** End of your Command phase: every unit with Reanimation Protocols on the battlefield activates them. */
 export function necCommandEnd(s: GameState, p: PlayerId) {
   if (!isNecronArmy(s, p)) return;
-  for (const u of boardUnits(s, p)) if (has(u, 'Reanimation Protocols')) activateReanimation(s, u);
+  for (const u of boardUnits(s, p)) if (hasAb(u, 'Reanimation Protocols')) activateReanimation(s, u);
 }
 
 /** Resurrection Orb: once per turn for the army, the unit's Reanimation Protocols activate with D6. */
@@ -67,7 +67,7 @@ export function resurrect(s: GameState, u: UnitState): boolean {
 export function repairBarge(s: GameState, T: UnitState) {
   if (!hasKw(T, 'NECRON WARRIORS') || T.used?.repairBarge === `${s.turn}` || !alive(T).length) return;
   if (alive(T).length === T.models.filter((m) => !m.isCharacter).length && alive(T).every((m) => m.wounds >= m.profile.W)) return;
-  const ark = boardUnits(s, T.owner).find((a) => has(a, 'Repair Barge') && a.used?.repairBargeArk !== `${s.turn}` && within(a, T, 3));
+  const ark = boardUnits(s, T.owner).find((a) => hasAb(a, 'Repair Barge') && a.used?.repairBargeArk !== `${s.turn}` && within(a, T, 3));
   if (!ark) return;
   (ark.used ??= {}).repairBargeArk = `${s.turn}`;
   (T.used ??= {}).repairBarge = `${s.turn}`;

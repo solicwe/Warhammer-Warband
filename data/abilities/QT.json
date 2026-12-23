@@ -50,7 +50,6 @@
   }
  },
  "Chaos Icon": {
-  "gear": true,
   "effects": [
    {
     "rerollPactLd": true
@@ -966,7 +965,7 @@
        "detection": 6
       }
      ],
-     "until": "phase"
+     "until": "attacks"
     }
    ]
   }

@@ -1,7 +1,8 @@
 # Editing the rules
 
-Every rule of the game is data. Change the file, run `npx vitest run src/engine/rulesData.test.ts src/rules-engine/cards.test.ts`
-(seconds: a field, condition or moment the engine does not read fails), then the faction's own test file. Step lists for
+Every rule of the game is data. Change the file, run `npx vitest run src/engine/rulesData.test.ts src/rules-engine`
+with `--exclude src/rules-engine/detachments.test.ts` (seconds: a field, condition or moment the engine does not read, a
+field that changes nothing, or a duration that is not the card's fails), then the faction's own test file. Step lists for
 the common jobs are in `CONTRIBUTING.md`; the fields themselves are documented where they are declared: `Effect` in
 `src/rules-engine/effects.ts`, `ActSpec`, `TargetSpec` and `Action` in `activations.ts`, `StratRule` in `stratagems.ts`.
 
@@ -11,8 +12,10 @@ the common jobs are in `CONTRIBUTING.md`; the fields themselves are documented w
 |---|---|
 | A number on a datasheet (M, T, Sv, W, weapons, keywords) | `data/overrides/<ID>.json` (format: `data/overrides/README.md`), then `npm run data`. Never `public/data/factions/*.json`: it is generated |
 | Space Marines, Adeptus Custodes datasheets | `data/packs/<ID>.listforge-pack.json` (and `SM.cards.txt` for the stratagem cards): their codex packs replace the Wahapedia export |
-| Points, enhancement prices, Detachment Points, Force Dispositions | a new `data/points/mfm-YYYY-MM.txt` (files are read in name order, a later one wins; format in `scripts/build-data.mjs`, "points updates") |
-| Errata and FAQ wording (card text, weapons, keywords) | `data/errata/*.json`, `{ID: patch}`, applied last. The rule that runs is changed in the files below as well |
+| Points, enhancement prices, Detachment Points, Force Dispositions | `data/points/mfm-YYYY-MM.txt` (files are read in name order, a later one wins; format in `scripts/build-data.mjs`, "points updates"). Only what the newest export lacks |
+| Errata and FAQ wording (card text, weapons, keywords) | `data/errata/*.json`, `{ID: patch}`, applied last. Only what the newest export lacks. The rule that runs is changed in the files below as well |
+| A piece of wargear the export only names (its rule, its weapon) | `data/gear.json` |
+| The old numbers of wargear options, for armies saved before 24 Dec 2026 | `data/options-were.json` (generated; `keepWargear` in `src/engine/army.ts` reads it) |
 | A hand edit already made in `public/data` | `npm run data:capture` turns it into `data/overrides/final/<ID>.json` and checks that a rebuild gives the same files. It drops a patch the export already contains, and matches list entries by `name`: a rename belongs in the pack |
 | A unit's ability, an Enhancement | `data/abilities/<ID>.json` |
 | An ability any army can have (Strategic Commander, Tactical Leader) | `data/ability-rules.json` |
@@ -44,6 +47,9 @@ each need an `@` entry, or one of them silently plays the other's rule.
 `"status": "auto"` with neither `effects` nor `act` does nothing. When the rule runs from `detachment-rules.json` or a
 faction module, say so with `"code": true`.
 
+**An ability that belongs to an item** (Medi-pack, Vexilla, a drone) works for the models that carry an item of that name,
+found by name: write nothing for it. `modelOk` in `effects.ts` keeps an effect to its bearers, `bearersOf` lists them.
+
 ## Conditions
 
 `if` (and `unitIf`, `botIf`) is a list, and every entry must hold; `any:a||b` is either, `!x` is not. The words are the
@@ -53,19 +59,63 @@ cases of `cond()` in `effects.ts`: `charged`, `onControlledObjective`, `belowHal
 A `units` list is a filter in which **every entry must fit**: `["INFANTRY", "!TERMINATOR", "KHORNE|SLAANESH"]`. `|` is
 either, `!` is not, `kw:`, `name:` and `id:` are exact. A misspelled keyword matches nothing, without an error.
 
+A few that are easy to mix up:
+
+| Words of the card | Condition |
+|---|---|
+| "Blast weapons", "attacks with a Melta weapon" | `weaponHas:blast`, `weaponHas:melta`: the kind of ability, whatever its number, printed or given. The only condition about a weapon's abilities |
+| "equipped with a plasma gun", "except blasters" | `weapon`: a filter on the NAME of the weapon or its profile; `a\|b` either, a leading `!` every weapon but those |
+| "within 6\" of a friendly PSYKER", "wholly within 6\"" | `near:6:PSYKER`, `whollyNear:6:PSYKER` |
+| "within Engagement Range" | 2", as in the rest of the game: `range: 2`, `nearLast:2` |
+| "the enemy unit that just acted" | `nearLast:N`, `engagedWithLast`, `hitByLast`; in a defence `target...` is the attacker |
+| of an aura: about its holder | `holderKw:`, `holderMarked:`, `holderNotShocked`; plain `kw:` asks the unit the aura reaches |
+| "while embarked" | `embarked`. Units inside a transport or in Reserves measure and see nothing by themselves |
+| "spend an Aspect Shrine token" | `freeDie:<name>` (one is left) with the action `spendToken` |
+
 Some models of a unit may have a keyword the others lack (the leader of a command squad is a CHARACTER, his men are not):
 `DatasheetData.only`, read from the model column of the export.
+
+## Effects
+
+An effect is one object, the same in an ability, a stratagem and a detachment rule. Its fields are declared in `Effect`
+(`effects.ts`). `src/rules-engine/effectFields.test.ts` gives every field and every weapon ability the data uses, alone, to a
+unit and fails when nothing changes: a new field needs code that reads it on the path you use.
+
+- **Own attacks** (`hit`, `wound`, `strength`, `ap`, `attacks`, `damage`, `reroll`, `abilities` ...): plus is better. The list
+  is `OFFENCE`; a new field that changes attacks goes into it. `attack: "melee"` or `"ranged"` limits it.
+- **Being attacked** goes inside `defend`: `hit`, `wound`, `damage` protect with a MINUS, `ap` and `save` with a plus, and
+  Feel No Pain is `defend.fnp`. Beside `defend` it does nothing.
+- **Weapon abilities**: `abilities` gives one, `"rapid fire +1"` raises one the weapon has, `without: ["blast"]` takes one away,
+  `attacksTo` and `damageTo` set the number. They change the weapon's profile (`profileNow`), so a given ability counts
+  exactly like a printed one.
+- **Range**: `rangeBonus`, for the weapons its `weapon` / `if` fit.
+- **Against one enemy unit**: a mark, `incoming`, on the ACTION that picks it (or in `enemyEffects`): "your attacks against
+  that unit get ...". A plain `buff` on an enemy unit helps the enemy. On one's own unit in a stratagem's `effects`, `incoming`
+  is about the attacks against it.
+- **Sight**: `detection` = the unit that HAS it is seen from further away (put it on the enemy); `spotting` = it finds hidden
+  enemies from further away (put it on your unit).
+- **Around a unit**: `scope: "aura"` or `"enemyAura"` with `range`, also from a stratagem. `buffNear` on an action gives timed
+  effects to the friendly units in range at that moment (`bonded`: those under this model's Bondsman ability).
+- **Objective Control**: `oc`, with `ocMin1` when the card says "to a minimum of 1". `secure: 5` on an action keeps an
+  objective with that Level of Control.
+- **How long** (`until`): a rule without a duration ends with the phase (Core Rules 01.02.02). `attacks` ends when the unit it
+  answers has finished its attacks; `nextCommand`, `nextMovement`, `nextShooting`, `nextTurnStart`, `nextTurnEnd` belong to the
+  player who gave it. A stratagem's duration is read from its card: write one only when the game needs another end, and
+  name it in `src/rules-engine/cardWords.test.ts`, which compares every duration with the words.
+- Modifiers to one roll are added up first and then held to 1: `addMod` (`src/engine/combatMods.ts`), never `pool.hitMod +=`.
 
 ## Stratagems
 
 The card is read first (`src/rules-engine/stratagemCard.ts`): its phase and whose turn, the moment ("just after an enemy
-unit has selected its targets"), who it is for, what that unit must or must not have done, how often it may be used, and
-its effect. **Write only what the card's words do not say, or what is read wrongly.** `npx vitest run
-src/rules-engine/cards.test.ts` fails when a card has an effect the game does not play.
+unit has selected its targets"), who it is for, what that unit must or must not have done, how often it may be used, how
+long it lasts, and its effect. The effect is read in this order: the short wording of this edition, whole sentences only;
+the ability reader (`abilityText.ts`), which knows conditions, when it understands all of it; single phrases, only for a
+text without any condition; else the card is `partial`. **Write only what the card's words do not say, or what is read
+wrongly.** `npx vitest run src/rules-engine/cards.test.ts` fails when a card has an effect the game does not play.
 
 ```json
-"ARMOUR OF CONTEMPT": { "buffs": ["enemyAp-1"] },
-"MOTIVE IMPERATIVE": { "effects": [{ "move": 3, "advanceBonus": 1, "chargeBonus": 1 }], "until": "nextCommand" },
+"DISPLACER FIELD": { "effects": [{ "defend": { "inv": 4 }, "moveAfter": "6" }] },
+"MOTIVE IMPERATIVE": { "effects": [{ "move": 3, "advanceBonus": 1, "chargeBonus": 1 }] },
 "RAPID DISPERSAL": { "unitIf": ["disembarkedThisTurn"], "do": [{ "move": "D6" }] },
 "GRAVIMETRIC GRENADE": { "enemy": { "range": 12, "visible": true }, "enemyEffects": [{ "chargeBonus": -1 }] },
 "INSPIRATIONAL BATTLE CANTICLES": {
@@ -74,13 +124,12 @@ src/rules-engine/cards.test.ts` fails when a card has an effect the game does no
 
 | Field | Meaning |
 |---|---|
-| `buffs` | short forms: `hit+1 wound+1 ap+1 lethal sustained1 devastating ignoresCover rerollHits rerollWounds ...`, for the unit under attack `enemyHit-1 enemyWound-1 enemyAp-1 damage-1 fnp5 cover save+1` |
-| `effects`, `until` | anything an ability can do, for the `phase` (default), `turn` or until `nextCommand` |
+| `effects` | anything an ability can do (see Effects), for as long as the card says |
 | `do` | things that happen now: `move`, `surge`, `mortals`, `heal`, `revive`, `reserves`, `unshock`, `disembark` (`one` or `any` of the units inside; their player says who) ... |
 | `choice` | "select one of the following": a list of options, each with a `label` and its own effects |
 | `enemy` | the card also needs an enemy unit: `range`, `visible`, `kw` (any of them), `hitBy`, `lastActor` ... Its effects go in `enemyEffects` or in a `do` with `"on": "target"` |
 | `enemy.ours` | ... or one of your own units ("select one friendly WORLD EATERS unit within 6\""): the conditions that unit meets |
-| `several` | "up to two units", "one INFANTRY unit and one VEHICLE unit": `{min, max, of: [{kw, ...}], within}`. Mostly read from the card. `once` in an option is done one time, not per unit; `each` in `enemy` means each of them must be able to pick it |
+| `several` | "up to two units", "one INFANTRY unit and one VEHICLE unit": `{min, max, of: [{kw, ...}], within}`. Mostly read from the card. `lead`: a condition the card's own target must meet before others may join ("if your unit is Righteous, one other ..."). `once` in an option is done one time, not per unit; `each` in `enemy` means each of them must be able to pick it |
 | `targetFrom` | `reserves`, `destroyed` or `embarked`: the unit it is for is not on the battlefield |
 | `react`, `askAt` | the moment it is offered at, when the words do not tell. `askAt`: a person is asked, the bot has its own routine |
 | `unitIf` | conditions added to those read from the card |

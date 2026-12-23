@@ -6,13 +6,12 @@ import { alive, boardUnits, centreOf, hasKw, log, onBoard, other, pushFx, unitBy
 import { d6, rollExpr } from '../engine/dice';
 import { applyMortalWounds, killModel } from '../engine/attack';
 import { baseDist } from '../engine/geometry';
-import { abilityOff, activeRules, unitFlags } from '../rules-engine/effects';
+import { activeRules, hasAb, unitFlags } from '../rules-engine/effects';
 import { dearest, heal, shockTest } from '../rules-engine/activations';
 import { formationAt, setUpNear, validatePlacement } from '../engine/game';
 import type { GameState, ModelState, PlayerId, UnitState } from '../engine/types';
 
 const isTyr = (u: UnitState) => u.factionKeywords.includes('TYRANIDS');
-const hasAb = (u: UnitState, n: string) => u.abilities.some((a) => a.name === n && !abilityOff(u, a));
 export const isTyranidArmy = (s: GameState, p: PlayerId) => !!s.players[p]?.armyRules?.some((r) => r.name === 'Synapse');
 
 /** A SYNAPSE unit of the army (Neurogaunts with Neurocytes count while they are within Synapse Range of another one). */

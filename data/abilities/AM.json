@@ -64,8 +64,8 @@
   ]
  },
  "EMBARKING": {
-  "status": "info",
-  "note": "Transport capacity: each model counts as 2"
+  "code": true,
+  "status": "auto"
  },
  "Daring Recon": {
   "act": {
@@ -129,7 +129,7 @@
      "incoming": {
       "noCover": true
      },
-     "until": "nextTurnStart",
+     "until": "nextShooting",
      "mark": "scattered"
     }
    ]
@@ -157,7 +157,7 @@
        "chargeBonus": -2
       }
      ],
-     "until": "nextTurnStart",
+     "until": "nextShooting",
      "mark": "shaken"
     }
    ]
@@ -195,7 +195,7 @@
        "hit": -1
       }
      ],
-     "until": "nextTurnStart",
+     "until": "nextShooting",
      "mark": "suppressed"
     }
    ]
@@ -220,10 +220,11 @@
      "on": "target",
      "buff": [
       {
-       "oc": -1
+       "oc": -1,
+       "ocMin1": true
       }
      ],
-     "until": "nextTurnStart",
+     "until": "nextShooting",
      "mark": "staggered"
     }
    ]
@@ -267,18 +268,14 @@
  "Rolling Fortress": {
   "effects": [
    {
-    "scope": "aura",
-    "range": 3,
-    "units": [
-     "ASTRA MILITARUM"
-    ],
-    "defend": {
-     "vs": "ranged",
-     "cover": true
+    "coverBehind": {
+     "friendly": true,
+     "units": [
+      "ASTRA MILITARUM"
+     ]
     }
    }
-  ],
-  "note": "Within 3\" of the Baneblade (the card: not fully visible because of it)"
+  ]
  },
  "Tremor Quake": {
   "act": {
@@ -446,7 +443,6 @@
   ]
  },
  "Medi-pack": {
-  "gear": true,
   "act": {
    "when": "commandStart",
    "auto": true,
@@ -462,7 +458,6 @@
   }
  },
  "Regimental Standard": {
-  "gear": true,
   "effects": [
    {
     "oc": 1
@@ -522,7 +517,6 @@
   ]
  },
  "Brute Shield": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -533,7 +527,6 @@
   ]
  },
  "Slabshield": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -543,7 +536,6 @@
   "note": "Wounds 4 (one more)"
  },
  "Slabshield@Ogryn Bodyguard": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -592,7 +584,6 @@
   }
  },
  "Demolition Gear": {
-  "gear": true,
   "effects": [
    {
     "addKeywords": [
@@ -881,7 +872,7 @@
        "deepStrike": true
       }
      ],
-     "until": "endOfNextTurn"
+     "until": "nextShooting"
     }
    ]
   }
@@ -954,7 +945,6 @@
     "stratCpChance": 5
    }
   ],
-  "gear": true,
   "note": "The +1 near an OFFICER is not added"
  },
  "Jungle Fighters": {
@@ -1082,7 +1072,6 @@
   ]
  },
  "Melta Mine": {
-  "gear": true,
   "act": {
    "when": "anyPhase",
    "limit": "battle",
@@ -1295,7 +1284,6 @@
   ]
  },
  "Alchemyk Counteragents": {
-  "gear": true,
   "effects": [
    {
     "defend": {
@@ -1397,7 +1385,6 @@
   ]
  },
  "Remote Mine": {
-  "gear": true,
   "act": {
    "when": "shooting",
    "limit": "battle",
@@ -1480,7 +1467,7 @@
     "if": [
      "hasOrder",
      "stationary",
-     "heavyWeapon"
+     "weaponHas:heavy"
     ],
     "abilities": [
      "sustained hits 1"
@@ -1588,7 +1575,7 @@
    "botUse": "always",
    "target": {
     "side": "friendly",
-    "range": 24,
+    "range": 12,
     "shocked": true,
     "units": [
      "ASTRA MILITARUM",
@@ -1838,13 +1825,13 @@
   "effects": [
    {
     "if": [
-     "near:3:TRANSPORT"
+     "whollyNear:3:TRANSPORT"
     ],
     "stealth": true
    },
    {
     "if": [
-     "near:3:TRANSPORT"
+     "whollyNear:3:TRANSPORT"
     ],
     "defend": {
      "cover": true
@@ -2116,20 +2103,15 @@
    "when": "selectedToShoot",
    "auto": true,
    "limit": "phase",
-   "target": {
-    "side": "enemy",
-    "each": true,
-    "range": 99
-   },
    "do": [
     {
-     "on": "target",
+     "on": "self",
      "buff": [
       {
-       "detection": 6
+       "spotting": 6
       }
      ],
-     "until": "phase"
+     "until": "attacks"
     }
    ]
   }
@@ -2151,7 +2133,6 @@
   ]
  },
  "Death Korps Medi-pack": {
-  "gear": true,
   "act": [
    {
     "when": "commandStart",

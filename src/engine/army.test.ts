@@ -82,6 +82,8 @@ describe('default wargear: the best free loadout', () => {
     // free additions like Icons and Drones are automatically equipped
     expect(pick('TS', 'Rubric Marines', 5).text).toMatch(/Icon of flame/i);
     expect(pick('TAU', 'Commander In Coldstar Battlesuit').text).toMatch(/drone/i);
+    // the first gun is a swap, the other three are added: one entry in the summary
+    expect(pick('TAU', 'Commander In Enforcer Battlesuit').text).toMatch(/4× Missile pod/i);
   });
 });
 
@@ -163,7 +165,7 @@ describe('conditional wargear rules (Helbrute fist sync, requiresNot)', () => {
   it('Helbrute: cannot equip combi-bolter or heavy flamer with 0 fists', async () => {
     const { wargearMax } = await import('./army');
     const optFistWeapon = helbruteSheet.wargearOptions![2];
-    expect(wargearMax(helbruteSheet, optFistWeapon, 1)).toBe(0);
+    expect(wargearMax(helbruteSheet, optFistWeapon, { models: 1 })).toBe(0);
 
     const illegal = { uid: 'h0', datasheet: 'Helbrute', models: 1, pts: 130, wargear: [{ opt: 2, choice: 0, count: 1 }] };
     const errs = wargearProblems(helbruteSheet, illegal);
@@ -179,7 +181,7 @@ describe('conditional wargear rules (Helbrute fist sync, requiresNot)', () => {
     const optFistWeapon = helbruteSheet.wargearOptions![2];
     // Option 0 choice 4 = Helbrute fist
     const picks1Fist = [{ opt: 0, choice: 4, count: 1 }];
-    expect(wargearMax(helbruteSheet, optFistWeapon, 1, [], picks1Fist)).toBe(1);
+    expect(wargearMax(helbruteSheet, optFistWeapon, { models: 1 }, picks1Fist)).toBe(1);
 
     const legal1 = {
       uid: 'h1', datasheet: 'Helbrute', models: 1, pts: 130,
@@ -204,7 +206,7 @@ describe('conditional wargear rules (Helbrute fist sync, requiresNot)', () => {
     const optFistWeapon = helbruteSheet.wargearOptions![2];
     // Option 0 choice 4 = Helbrute fist, Option 1 choice 0 = Helbrute fist
     const picks2Fists = [{ opt: 0, choice: 4, count: 1 }, { opt: 1, choice: 0, count: 1 }];
-    expect(wargearMax(helbruteSheet, optFistWeapon, 1, [], picks2Fists)).toBe(2);
+    expect(wargearMax(helbruteSheet, optFistWeapon, { models: 1 }, picks2Fists)).toBe(2);
 
     // 2 combi-bolters
     const legal2Bolters = {
@@ -238,7 +240,7 @@ describe('conditional wargear rules (Helbrute fist sync, requiresNot)', () => {
     const { wargearMax } = await import('./army');
     const optOrb = overlordSheet.wargearOptions![1];
     // Default Overlord has tachyon arrow
-    expect(wargearMax(overlordSheet, optOrb, 1)).toBe(0);
+    expect(wargearMax(overlordSheet, optOrb, { models: 1 })).toBe(0);
 
     const illegal = { uid: 'o1', datasheet: 'Overlord', models: 1, pts: 85, wargear: [{ opt: 1, choice: 0, count: 1 }] };
     expect(wargearProblems(overlordSheet, illegal).length).toBeGreaterThan(0);
@@ -246,7 +248,7 @@ describe('conditional wargear rules (Helbrute fist sync, requiresNot)', () => {
 
     // Swap tachyon arrow away (Option 0 choice 0 = staff of light)
     const picksStaff = [{ opt: 0, choice: 0, count: 1 }];
-    expect(wargearMax(overlordSheet, optOrb, 1, [], picksStaff)).toBe(1);
+    expect(wargearMax(overlordSheet, optOrb, { models: 1 }, picksStaff)).toBe(1);
 
     const legal = { uid: 'o1', datasheet: 'Overlord', models: 1, pts: 85, wargear: [{ opt: 0, choice: 0, count: 1 }, { opt: 1, choice: 0, count: 1 }] };
     expect(wargearProblems(overlordSheet, legal)).toEqual([]);
@@ -315,7 +317,7 @@ describe('Red Corsairs Raiders wargear options', () => {
     expect(raiders).toBeDefined();
     expect(raiders.wargearOptions?.length).toBe(3);
 
-    const [optChamp, optMelta, optFist] = raiders.wargearOptions!;
+    const [optChamp, optMelta, optFist] = ['Hand flamer', 'Meltagun', 'Power fist'].map((w) => raiders.wargearOptions!.find((o) => o.choices[0][0] === w)!);
     expect(optChamp.who).toBe('Red Corsairs Raider Champion');
     expect(optChamp.replace).toEqual(['Bolt pistol']);
     expect(optChamp.choices).toEqual([['Hand flamer']]);
@@ -338,11 +340,11 @@ describe('Red Corsairs Raiders wargear options', () => {
 
   it('5 models: allows 1 Hand flamer on Champion, 1 Meltagun and 1 Power fist on Raiders', async () => {
     const { wargearMax } = await import('./army');
-    const [optChamp, optMelta, optFist] = raiders.wargearOptions!;
+    const [optChamp, optMelta, optFist] = ['Hand flamer', 'Meltagun', 'Power fist'].map((w) => raiders.wargearOptions!.find((o) => o.choices[0][0] === w)!);
 
-    expect(wargearMax(raiders, optChamp, 5)).toBe(1);
-    expect(wargearMax(raiders, optMelta, 5)).toBe(1);
-    expect(wargearMax(raiders, optFist, 5)).toBe(1);
+    expect(wargearMax(raiders, optChamp, { models: 5 })).toBe(1);
+    expect(wargearMax(raiders, optMelta, { models: 5 })).toBe(1);
+    expect(wargearMax(raiders, optFist, { models: 5 })).toBe(1);
 
     const legal5 = {
       uid: 'rc5',
@@ -371,11 +373,11 @@ describe('Red Corsairs Raiders wargear options', () => {
 
   it('10 models: allows 1 Hand flamer on Champion, up to 2 Meltaguns and 2 Power fists on Raiders', async () => {
     const { wargearMax } = await import('./army');
-    const [optChamp, optMelta, optFist] = raiders.wargearOptions!;
+    const [optChamp, optMelta, optFist] = ['Hand flamer', 'Meltagun', 'Power fist'].map((w) => raiders.wargearOptions!.find((o) => o.choices[0][0] === w)!);
 
-    expect(wargearMax(raiders, optChamp, 10)).toBe(1);
-    expect(wargearMax(raiders, optMelta, 10)).toBe(2);
-    expect(wargearMax(raiders, optFist, 10)).toBe(2);
+    expect(wargearMax(raiders, optChamp, { models: 10 })).toBe(1);
+    expect(wargearMax(raiders, optMelta, { models: 10 })).toBe(2);
+    expect(wargearMax(raiders, optFist, { models: 10 })).toBe(2);
 
     const legal10 = {
       uid: 'rc10',

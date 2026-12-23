@@ -388,19 +388,29 @@
   "note": "Picked again each Command phase (the card: it lasts until another is picked; Aegis at the start)"
  },
  "Data-severed": {
-  "status": "info",
-  "note": "Without KASTELAN ROBOT models the Datasmith counts as INFANTRY"
+  "effects": [
+   {
+    "if": [
+     "!contains:Kastelan Robot"
+    ],
+    "addKeywords": [
+     "INFANTRY"
+    ],
+    "removeKeywords": [
+     "VEHICLE"
+    ]
+   }
+  ],
+  "note": "Read once, before the battle (the card: also after its last KASTELAN ROBOT is destroyed)"
  },
  "Enhanced data-tether": {
   "effects": [
    {
     "stratCpChance": 5
    }
-  ],
-  "gear": true
+  ]
  },
  "Omnispex": {
-  "gear": true,
   "effects": [
    {
     "attack": "ranged",
@@ -511,8 +521,7 @@
    {
     "stratCpChance": 5
    }
-  ],
-  "gear": true
+  ]
  },
  "Dynamic Efficiency": {
   "effects": [
@@ -734,7 +743,6 @@
   ]
  },
  "Chaff Launcher": {
-  "gear": true,
   "effects": [
    {
     "addKeywords": [
@@ -748,8 +756,7 @@
    {
     "stratCpChance": 5
    }
-  ],
-  "gear": true
+  ]
  },
  "Aerial Deployment": {
   "effects": [
@@ -1143,10 +1150,11 @@
  },
  "Cantic Thrallnet": {
   "act": {
-   "when": "command",
+   "when": "roundStart",
+   "auto": true,
+   "ask": true,
    "limit": "round",
    "label": "Cantic Thrallnet: both Imperatives for a SKITARII unit within 12\"",
-   "botUse": "always",
    "target": {
     "side": "friendly",
     "range": 12,
@@ -1202,11 +1210,10 @@
        "ap": 1
       }
      ],
-     "until": "nextCommand"
+     "until": "round"
     }
    ]
-  },
-  "note": "Picked in your Command phase (the card: at the start of the battle round)"
+  }
  },
  "Clandestine Infiltrator": {
   "effects": [
@@ -1527,7 +1534,7 @@
   "effects": [
    {
     "attack": "ranged",
-    "weaponRange": 6
+    "rangeBonus": 6
    }
   ],
   "note": "Re-rolling Hazardous tests is not applied"
@@ -1602,7 +1609,7 @@
   "effects": [
    {
     "attack": "ranged",
-    "weaponRange": 6,
+    "rangeBonus": 6,
     "strength": 1
    }
   ]

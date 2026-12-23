@@ -1,0 +1,138 @@
+{
+ "_comment": "Items and weapons the Wahapedia export only names, per faction (scripts/build-data.mjs, addGear): the item's rule, and the weapon that comes with it. A weapon without profiles is already on the datasheet.",
+ "AM": {
+  "Plasma cannon": {
+   "weapon": {
+    "name": "Plasma cannon",
+    "profiles": [
+     {
+      "name": "standard",
+      "range": 36,
+      "A": "D3",
+      "skill": 4,
+      "S": 7,
+      "AP": -2,
+      "D": "1",
+      "abilities": [
+       "blast"
+      ]
+     },
+     {
+      "name": "supercharge",
+      "range": 36,
+      "A": "D3",
+      "skill": 4,
+      "S": 8,
+      "AP": -3,
+      "D": "2",
+      "abilities": [
+       "blast",
+       "hazardous"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "GC": {
+  "Plasma cannon": {
+   "weapon": {
+    "name": "Plasma cannon",
+    "profiles": [
+     {
+      "name": "standard",
+      "range": 36,
+      "A": "D3",
+      "skill": 4,
+      "S": 7,
+      "AP": -2,
+      "D": "1",
+      "abilities": [
+       "blast"
+      ]
+     },
+     {
+      "name": "supercharge",
+      "range": 36,
+      "A": "D3",
+      "skill": 4,
+      "S": 8,
+      "AP": -3,
+      "D": "2",
+      "abilities": [
+       "blast",
+       "hazardous"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "TAU": {
+  "Guardian drone": {
+   "text": "Each time a model makes a ranged attack that targets the bearer’s unit, subtract 1 from the Wound roll."
+  },
+  "Gun drone": {
+   "text": "The bearer is equipped with 1 twin pulse carbine.",
+   "weapon": {
+    "name": "Twin pulse carbine",
+    "profiles": [
+     {
+      "name": "Twin pulse carbine",
+      "range": 20,
+      "A": "2",
+      "skill": 5,
+      "S": 5,
+      "AP": 0,
+      "D": "1",
+      "abilities": [
+       "assault",
+       "twin-linked"
+      ]
+     }
+    ]
+   }
+  },
+  "Marker drone": {
+   "text": "The bearer’s unit has the MARKERLIGHT keyword and can act as an Observer unit for another unit even if it Advanced this turn."
+  },
+  "Missile drone": {
+   "text": "The bearer is equipped with 1 missile pod.",
+   "weapon": {
+    "name": "Missile pod",
+    "profiles": [
+     {
+      "name": "Missile pod",
+      "range": 30,
+      "A": "2",
+      "skill": 5,
+      "S": 7,
+      "AP": -1,
+      "D": "2",
+      "abilities": []
+     }
+    ]
+   }
+  },
+  "Shield drone": {
+   "text": "Add 1 to the bearer’s Wounds characteristic.",
+   "mods": [
+    {
+     "stat": "W",
+     "type": "increment",
+     "value": "1"
+    }
+   ]
+  },
+  "MV15 gun drone": {
+   "weapon": {
+    "name": "Twin pulse blaster"
+   }
+  },
+  "Recon drone": {
+   "weapon": {
+    "name": "Drone burst cannon"
+   }
+  }
+ }
+}

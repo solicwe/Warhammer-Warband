@@ -7,11 +7,14 @@ the first unticked step, tick it in the same commit, and update **Where we are**
 ## Where we are
 
 - Last finished: step 1, the battle screen (22 Dec 2026).
-- Now: step 2, ready now. The code is in: the Abilities row, the question at the end of a phase, every opponent's-turn
-  stratagem asked at its moment, cards on several units, "select one" as a question, and the data of the 1,202
-  stratagems and of the abilities corrected. Every card has been played by a test or a scripted situation. Left: a dozen
-  small picks the game still makes for the player, a look at the question panels in light mode and on other screens,
-  then the full suite and `main`.
+- Now: step 2, ready now. On `main`: the Abilities row, the question at the end of a phase, every opponent's-turn stratagem
+  asked at its moment, cards on several units, "select one" as a question. Then every rule, weapon, price and leader was
+  compared with the current cards and the official points site (23 Dec 2026, version 1.7), and tests now watch each kind of
+  mistake found (`cardEffects`, `effectFields`, `cardWords`, `wargearAudit`, `items`, `whoLeads`, `savedLists`).
+- Next, the last part of step 2: the ability texts and rules of about 80 Chapter units are older than the current card.
+  Build Space Marines and Custodes from the export like every other army and delete `data/packs` and `scripts/pack.mjs`
+  (what then needs a home: the names of the six Black Templars tanks and their price lines, `damaged`, the Judiciar's save).
+  Then step 3.
 - Nothing is half done outside the step above. `main` is always playable: a step reaches it only after the full suite.
 
 ## The goal, in one paragraph
@@ -36,7 +39,7 @@ of six armies in every phase.
 | Taps to deploy one unit | 4 | 2 | 2 |
 | Solid blue buttons at once | 2 in Movement ("Normal" and "End movement") | 1, always in the same place | 1 |
 | Different button looks in the app | 31 (5 of them for the main blue button alone) | 8 or fewer | step 3 |
-| Usable abilities and stratagems shown without searching | none until a unit or the full-screen list is opened | all of them | step 2 |
+| Usable abilities and stratagems shown without searching | none until a unit or the full-screen list is opened | all of them | all: one row in the panel, and a question before the phase ends |
 | First load | one script of 4.7 MB (1,280 KB compressed), rules of every army included | 350 KB compressed | step 10 |
 | Longest bot step | 5.3 s (1,000 points, desktop CPU) | 2 s | step 9 |
 | Source | `src/engine` holds 127 files in one folder, five files are over 2,000 lines | grouped by subject, nothing over 1,500 | step 10 |
@@ -74,7 +77,8 @@ Each step ships on its own: build, look at it on a phone, tests, docs, full suit
 - [ ] 6. Line of Sight: checked against an independent brute-force test; shown on the board
 - [ ] 7. First battle in two taps: ready-made armies, deployment in two taps a unit, no dead steps, tips that do not cover
 - [ ] 8. Army builder: a unit's wargear, enhancement and abilities on one page
-- [ ] 9. Bot: every army measured against the frozen baseline, the weak ones improved, no step over 2 s
+- [ ] 9. Bot: every army measured against the frozen baseline, the weak ones improved, no step over 2 s. First: it always
+      uses the first mode of a weapon, never flies over, and buys a protection card for a gain of about 2 points
 - [ ] 10. Repository: folders by subject, code split by screen, unused files and exports out, community files, linter
 - [ ] 11. Every page on phone (upright and sideways), tablet and desktop
 - [ ] 12. Final full game by hand on every screen size, docs, `main`

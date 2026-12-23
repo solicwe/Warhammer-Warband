@@ -51,8 +51,7 @@
     {
      "contagionArmy": 3
     }
-   ],
-   "until": "nextCommand"
+   ]
   },
   "PUTRID DETONATION": {
    "targetFrom": "destroyed",
@@ -197,8 +196,7 @@
      "VEHICLE"
     ]
    },
-   "enemyMark": "All Plagues",
-   "enemyUntil": "nextTurnStart"
+   "enemyMark": "All Plagues"
   },
   "CLUTCHING CORRUPTION": {
    "effects": [
@@ -259,8 +257,7 @@
      "attacks": 1,
      "strength": 1
     }
-   ],
-   "until": "turn"
+   ]
   },
   "SHOCK AND HORROR": {
    "unitIf": [
@@ -290,7 +287,6 @@
     "killer": true
    },
    "enemyMark": "Afflicted",
-   "enemyUntil": "battle",
    "botReact": "always"
   },
   "SHAMBLING WALL": {
@@ -388,11 +384,9 @@
    "enemy": {
     "visible": true
    },
-   "enemyMark": "Afflicted",
-   "enemyUntil": "phase"
+   "enemyMark": "Afflicted"
   },
   "TERRITORIAL INFECTION": {
-   "until": "turn",
    "botIf": [
     "onObjective"
    ]

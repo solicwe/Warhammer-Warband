@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { abilityStatus } from '../rules-engine/effects';
-import tauFaction from '../../public/data/factions/TAU.json';
+import { load } from './testGame';
 import type { UnitState } from './types';
+
+const tauFaction = load('TAU');
 
 describe('T’au Empire ability status check', () => {
   it('checks every datasheet ability has status auto (zero red X)', () => {

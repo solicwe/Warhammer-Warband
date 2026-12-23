@@ -23,13 +23,14 @@ or run it on the old code), then pass.
 
 Keep working while the suite runs: copy the tree to a second worktree (`git worktree add --detach <dir>`, link
 `node_modules`, copy the changed and untracked files over) and run it there. Files that change under a running suite
-give wrong results. Run the whole suite before a push, not only the files near the change: four red files on 23 Dec 2026
+give wrong results. One big run at a time (`--maxWorkers=3`): two at once restarted the machine. Run the whole suite before a push, not only the files near the change: four red files on 23 Dec 2026
 were far from it.
 
 ## By kind of change
 
 **Rules data** (`data/abilities`, `data/stratagems`, `data/detachment-rules.json`)
-- `npx vitest run src/engine/rulesData.test.ts` (unknown conditions, triggers or keys fail it).
+- `npx vitest run src/engine/rulesData.test.ts src/rules-engine --exclude src/rules-engine/detachments.test.ts`: unknown
+  conditions, triggers or keys, fields that change nothing, durations that are not the card's.
 - The faction's test file, with a test that builds the unit and checks the number the rule changes.
 - `docs/RULES_STATUS.md` still tells the truth.
 
@@ -40,6 +41,9 @@ were far from it.
   or attack and defence modifiers change (`effectsFor`, `unitFlags`, `buildShootPools`).
 - A core rule: check the number and the wording against the official text (`docs/01-rules-11e-reference.md` gives the
   section number), not against what the code or an older edition does.
+
+- Wargear, sizes, leaders: build every unit of every army before and after (`buildUnits`, scratch script), write each model's
+  weapons to a file and read the difference; `wargearAudit`, `items`, `savedLists`, `whoLeads` tests.
 
 **Bot** (`src/ai/`) — load `bot` too
 - `src/ai/*.test.ts` and `src/engine/bot*.test.ts`.

@@ -316,6 +316,58 @@
    ],
    "botReact": "always",
    "note": "Any enemy unit (the card: within 12\"); its Deadly Demise is still rolled"
+  },
+  "ARMED TO DA TEEF": {
+   "effects": [
+    {
+     "reroll": "hits1"
+    },
+    {
+     "if": [
+      "riled"
+     ],
+     "reroll": "hits"
+    }
+   ]
+  },
+  "VINDICTIVE ARTILLERISTS": {
+   "choice": [
+    {
+     "label": "[LETHAL HITS]",
+     "effects": [
+      {
+       "attack": "ranged",
+       "abilities": [
+        "lethal hits"
+       ]
+      }
+     ]
+    },
+    {
+     "label": "[SUSTAINED HITS 1]",
+     "effects": [
+      {
+       "attack": "ranged",
+       "abilities": [
+        "sustained hits 1"
+       ]
+      }
+     ]
+    },
+    {
+     "label": "[HAZARDOUS], [LETHAL HITS] and [SUSTAINED HITS 1]",
+     "effects": [
+      {
+       "attack": "ranged",
+       "abilities": [
+        "hazardous",
+        "lethal hits",
+        "sustained hits 1"
+       ]
+      }
+     ]
+    }
+   ]
   }
  }
 }

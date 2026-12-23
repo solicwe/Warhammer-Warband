@@ -140,7 +140,7 @@ export function objectiveTable(s: GameState): ObjectiveTable {
     const side = u.owner;
     const holds = (o: ObjectiveState, mine: number, theirs: number) => (o.secured === side ? theirs <= mine : mine > theirs);
     const rank = (t: Touch) => {
-      const [a, b] = lv(t.objective);
+      const [a, b] = withFloor(t.objective, lv(t.objective));
       const mine = side === 0 ? a : b, theirs = side === 0 ? b : a;
       if (holds(t.objective, mine, theirs)) return 2;
       if (holds(t.objective, mine + t.oc, theirs)) return 0;
@@ -157,6 +157,10 @@ export function objectiveTable(s: GameState): ObjectiveTable {
   }
   return { of: out, level };
 }
+
+/** The levels of control with what a rule keeps on that objective for one side (`floor`). */
+export const withFloor = (o: ObjectiveState, lv: [number, number]): [number, number] =>
+  (!o.floor ? lv : o.floor.p === 0 ? [Math.max(lv[0], o.floor.n), lv[1]] : [lv[0], Math.max(lv[1], o.floor.n)]);
 
 /** The objective a unit counts for, or null when it has no model in range of one (see `objectiveTable`). */
 export function assignedObjective(s: GameState, u: UnitState): string | null {

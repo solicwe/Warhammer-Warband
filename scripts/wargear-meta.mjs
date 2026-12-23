@@ -95,7 +95,7 @@ function itemsOf(d) {
   const out = new Map();
   const add = (x) => { if (x && !out.has(norm(x))) out.set(norm(x), x); };
   for (const w of d.weapons ?? []) add(w.name);
-  for (const o of d.wargearOptions ?? []) { o.replace.forEach(add); o.choices.forEach((c) => c.forEach(add)); (o.pickFrom ?? []).forEach(add); }
+  for (const o of d.wargearOptions ?? []) { o.replace.forEach(add); o.choices.forEach((c) => c.forEach(add)); }
   for (const l of Object.values(d.loadout ?? {})) (Array.isArray(l) ? l : []).forEach((x) => add(typeof x === 'string' ? x : x?.name));
   (d.gear ?? []).forEach(add);
   for (const c of d.wargearCosts ?? []) add(c.name);

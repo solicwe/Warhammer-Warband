@@ -2,7 +2,7 @@
 // Warden defensive line. Chaos Knights (Faction Pack v1.2, MFM v1.7): Harbingers of Dread (Delirium, Dominion, Paragons of
 // Terror), Malefic Surge (Infernal Lance), Marked Prey (Houndpack Lance), Scenting Fear (Hunting Warpack).
 // The rest of both armies' rules are data: data/detachment-rules.json, data/abilities/QI.json, QT.json.
-import { activeRules, addTimed, bestLd, bondOf, DET_RULES, type Effect } from '../rules-engine/effects';
+import { activeRules, addTimed, bestLd, bondOf, DET_RULES, type Effect, hasAb } from '../rules-engine/effects';
 import { applyMortalWounds } from '../engine/attack';
 import { askPick, onPick } from '../engine/picks';
 import { dearest } from '../rules-engine/activations';
@@ -16,7 +16,6 @@ import type { GameState, PlayerId, Pt, UnitState } from '../engine/types';
 export const CODE = 'Code Chivalric';
 export const DREAD = 'Harbingers of Dread';
 
-const hasAb = (u: UnitState, name: string) => u.abilities.some((a) => a.name === name);
 const hasEnh = (u: UnitState, name: string) => u.enhancements.some((e) => e.name === name);
 /** Super-heavy Walker: the ability, or Preyslayer's Mantle on a War Dog. */
 export const superHeavy = (u: UnitState) => hasAb(u, 'Super-heavy Walker') || hasEnh(u, 'Preyslayer’s Mantle');

@@ -2,7 +2,7 @@
   "id": "EC",
   "name": "Emperor’s Children",
   "link": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children",
-  "lastUpdate": "2026-12-04 20:51:58",
+  "lastUpdate": "2026-12-19 23:15:11",
   "armyRules": [
     {
       "name": "Thrill Seekers",
@@ -14,7 +14,7 @@
     },
     {
       "name": "Strategic Commander",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
     }
   ],
   "detachments": [
@@ -61,24 +61,6 @@
       ],
       "stratagems": [
         {
-          "id": "000009999006",
-          "name": "CAPRICIOUS REACTIONS",
-          "cp": 1,
-          "type": "Mercurial Host – Battle Tactic Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One Emperor’s Children unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll."
-        },
-        {
-          "id": "000009999004",
-          "name": "HONOUR THE PRINCE",
-          "cp": 1,
-          "type": "Mercurial Host – Battle Tactic Stratagem",
-          "turn": "Your turn",
-          "phase": "Movement phase",
-          "text": "WHEN: Your Movement phase.\nTARGET: One Emperor’s Children Infantry unit from your army that has not been selected to move this phase.\nEFFECT: Until the end of the phase, if your unit Advances, do not make an Advance roll. Instead, until the end of the phase, add 6\" to the Move characteristic of models in your unit."
-        },
-        {
           "id": "000009999003",
           "name": "COMBAT STIMMS",
           "cp": 2,
@@ -97,13 +79,22 @@
           "text": "WHEN: Fight phase.\nTARGET: One Emperor’s Children unit from your army that has not been selected to fight this phase.\nEFFECT: Until the end of the phase, melee weapons equipped by models in your unit have the [SUSTAINED HITS 1] ability."
         },
         {
-          "id": "000009999005",
-          "name": "DARK VIGOUR",
+          "id": "000009999004",
+          "name": "HONOUR THE PRINCE",
           "cp": 1,
-          "type": "Mercurial Host – Strategic Ploy Stratagem",
-          "turn": "Opponent’s turn",
+          "type": "Mercurial Host – Battle Tactic Stratagem",
+          "turn": "Your turn",
           "phase": "Movement phase",
-          "text": "WHEN: Your opponent’s Movement phase, just after an enemy unit ends a Normal, Advance or Fall Back move.\nTARGET: One Emperor’s Children unit from your army (excluding Beasts and Vehicles) that is within 8\" of the enemy unit that just ended that move.\nEFFECT: Your unit can make a Normal move of up to 6\"."
+          "text": "WHEN: Your Movement phase.\nTARGET: One Emperor’s Children Infantry unit from your army that has not been selected to move this phase.\nEFFECT: Until the end of the phase, if your unit Advances, do not make an Advance roll. Instead, until the end of the phase, add 6\" to the Move characteristic of models in your unit."
+        },
+        {
+          "id": "000009999006",
+          "name": "CAPRICIOUS REACTIONS",
+          "cp": 1,
+          "type": "Mercurial Host – Battle Tactic Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One Emperor’s Children unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll."
         },
         {
           "id": "000009999007",
@@ -113,6 +104,15 @@
           "turn": "Opponent’s turn",
           "phase": "Fight phase",
           "text": "WHEN: End of your opponent’s Fight phase.\nTARGET: One Emperor’s Children unit from your army that is wholly within 9\" of one or more battlefield edges and not within 3\" horizontally of one or more enemy units.\nEFFECT: Remove your unit from the battlefield and place it into Strategic Reserves."
+        },
+        {
+          "id": "000009999005",
+          "name": "DARK VIGOUR",
+          "cp": 1,
+          "type": "Mercurial Host – Strategic Ploy Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Movement phase",
+          "text": "WHEN: Your opponent’s Movement phase, just after an enemy unit ends a Normal, Advance or Fall Back move.\nTARGET: One Emperor’s Children unit from your army (excluding Beasts and Vehicles) that is within 8\" of the enemy unit that just ended that move.\nEFFECT: Your unit can make a Normal move of up to 6\"."
         }
       ]
     },
@@ -159,6 +159,15 @@
       ],
       "stratagems": [
         {
+          "id": "000010003002",
+          "name": "DEFT PARRY",
+          "cp": 1,
+          "type": "Peerless Bladesmen – Battle Tactic Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Fight phase",
+          "text": "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Emperor’s Children unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll."
+        },
+        {
           "id": "000010003004",
           "name": "INCESSANT VIOLENCE",
           "cp": 1,
@@ -175,15 +184,6 @@
           "turn": "Either player’s turn",
           "phase": "Fight phase",
           "text": "WHEN: Fight phase.\nTARGET: One Emperor’s Children unit from your army that made a Charge move this turn and has not been selected to fight this phase.\nEFFECT: Until the end of the phase, improve the Armour Penetration characteristic of melee weapons equipped by models in your unit by 1."
-        },
-        {
-          "id": "000010003002",
-          "name": "DEFT PARRY",
-          "cp": 1,
-          "type": "Peerless Bladesmen – Battle Tactic Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Fight phase",
-          "text": "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Emperor’s Children unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll."
         },
         {
           "id": "000010003003",
@@ -266,15 +266,6 @@
           "text": "WHEN: Your Movement phase.\nTARGET: One Emperor’s Children Vehicle unit from your army that has not been selected to move this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes a move, it can move through enemy models (excluding MONSTERS and VEHICLES). When doing so, it can move within Engagement Range of such models but cannot end that move within Engagement Range of them, and any Desperate Escape test is automatically passed."
         },
         {
-          "id": "000010007007",
-          "name": "OUTFLANKING STRIKE",
-          "cp": 1,
-          "type": "Rapid Evisceration – Strategic Ploy Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Fight phase",
-          "text": "WHEN: End of your opponent’s Fight phase.\nTARGET: One Emperor’s Children Transport from your army, or up to two Emperor’s Children Dedicated Transports from your army.\nEFFECT: For each of those TRANSPORTS wholly within 9\" of one or more battlefield edges, remove it from the battlefield and place it into Strategic Reserves."
-        },
-        {
           "id": "000010007006",
           "name": "REACTIVE DISEMBARKATION",
           "cp": 1,
@@ -282,6 +273,15 @@
           "turn": "Opponent’s turn",
           "phase": "Shooting phase",
           "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One Emperor’s Children Transport from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: One Emperor’s Children unit embarked within your TRANSPORT can disembark. When doing so, models in that unit can be set up anywhere on the battlefield wholly within 6\" of that TRANSPORT and not within Engagement Range of one or more enemy units."
+        },
+        {
+          "id": "000010007007",
+          "name": "OUTFLANKING STRIKE",
+          "cp": 1,
+          "type": "Rapid Evisceration – Strategic Ploy Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Fight phase",
+          "text": "WHEN: End of your opponent’s Fight phase.\nTARGET: One Emperor’s Children Transport from your army, or up to two Emperor’s Children Dedicated Transports from your army.\nEFFECT: For each of those TRANSPORTS wholly within 9\" of one or more battlefield edges, remove it from the battlefield and place it into Strategic Reserves."
         },
         {
           "id": "000010007002",
@@ -293,15 +293,6 @@
           "text": "WHEN: End of the Fight phase.\nTARGET: One EMPEROR’S CHILDREN unit from your army that destroyed an enemy unit this phase, and one friendly TRANSPORT it is able to embark within.\nEFFECT: If your EMPEROR’S CHILDREN unit is wholly within 6\" of that TRANSPORT, it can embark within it. Your unit can embark within that TRANSPORT in a turn it disembarked from a TRANSPORT."
         },
         {
-          "id": "000010007005",
-          "name": "CEASELESS ONSLAUGHT",
-          "cp": 1,
-          "type": "Rapid Evisceration – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Charge phase",
-          "text": "WHEN: Your Charge phase.\nTARGET: One Emperor’s Children unit from your army that disembarked from a Transport that made a Normal move this turn.\nEFFECT: Your EMPEROR’S CHILDREN unit is treated as having made an assault disembark move (Core Rules, 18.06) for that disembarkation."
-        },
-        {
           "id": "000010007003",
           "name": "ADVANCE AND CLAIM",
           "cp": 1,
@@ -309,6 +300,15 @@
           "turn": "Your turn",
           "phase": "Command phase",
           "text": "WHEN: Your Command phase.\nTARGET: One Emperor’s Children Transport from your army that has one or more Tormentors units embarked within it (excluding Battle-shocked units).\nEFFECT: Select one objective marker you control that your TRANSPORT is within range of. That objective marker remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase."
+        },
+        {
+          "id": "000010007005",
+          "name": "CEASELESS ONSLAUGHT",
+          "cp": 1,
+          "type": "Rapid Evisceration – Strategic Ploy Stratagem",
+          "turn": "Your turn",
+          "phase": "Charge phase",
+          "text": "WHEN: Your Charge phase.\nTARGET: One Emperor’s Children unit from your army that disembarked from a Transport that made a Normal move this turn.\nEFFECT: Your EMPEROR’S CHILDREN unit is treated as having made an assault disembark move (Core Rules, 18.06) for that disembarkation."
         }
       ]
     },
@@ -316,7 +316,7 @@
       "id": "000001036",
       "name": "Carnival of Excess",
       "dp": 3,
-      "forceDisposition": "Priority Assets, Disruption",
+      "forceDisposition": "Disruption, Priority Assets",
       "rules": [
         {
           "name": "Daemonic Empowerment",
@@ -355,13 +355,13 @@
       ],
       "stratagems": [
         {
-          "id": "000010011002",
-          "name": "SUSTAINED BY AGONY",
+          "id": "000010011006",
+          "name": "UNCANNY REACTIONS",
           "cp": 1,
           "type": "Carnival of Excess – Battle Tactic Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Fight phase",
-          "text": "WHEN: Fight phase, just after an Emperor’s Children unit from your army destroys an enemy unit.\nTARGET: That EMPEROR’S CHILDREN unit.\nEFFECT: Select one friendly Legions of Excess unit within 6\" of your unit. One model in that LEGIONS OF EXCESS unit recovers up to 3 lost wounds or, if it is a Daemonettes unit, return upto D3+3 destroyed models to it instead."
+          "turn": "Opponent’s turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One Slaanesh unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll."
         },
         {
           "id": "000010011005",
@@ -373,22 +373,13 @@
           "text": "WHEN: Your Charge phase.\nTARGET: One LEGIONS OF EXCESS unit from your army.\nEFFECT: Until the end of the phase, your unit is eligible to declare a charge in a turn in which it Advanced or Fell Back, provided at least one of the targets of that charge is within Engagement Range of one or more Emperor’s Children units from your army."
         },
         {
-          "id": "000010011006",
-          "name": "UNCANNY REACTIONS",
+          "id": "000010011002",
+          "name": "SUSTAINED BY AGONY",
           "cp": 1,
           "type": "Carnival of Excess – Battle Tactic Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One Slaanesh unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll."
-        },
-        {
-          "id": "000010011003",
-          "name": "ECSTATIC SLAUGHTER",
-          "cp": 1,
-          "type": "Carnival of Excess – Strategic Ploy Stratagem",
           "turn": "Either player’s turn",
           "phase": "Fight phase",
-          "text": "WHEN: Fight phase, just after a LEGIONS OF EXCESS unit from your army destroys an enemy unit.\nTARGET: That Legions OF Excess unit and one friendly Emperor’s Children unit within 6\" of it that is not within Engagement Range of one or more enemy units.\nEFFECT: Your EMPEROR’S CHILDREN unit can declare a charge. If it does so and it has already been selected to fight this phase, it cannot fight again this phase."
+          "text": "WHEN: Fight phase, just after an Emperor’s Children unit from your army destroys an enemy unit.\nTARGET: That EMPEROR’S CHILDREN unit.\nEFFECT: Select one friendly Legions of Excess unit within 6\" of your unit. One model in that LEGIONS OF EXCESS unit recovers up to 3 lost wounds or, if it is a Daemonettes unit, return upto D3+3 destroyed models to it instead."
         },
         {
           "id": "000010011004",
@@ -398,6 +389,15 @@
           "turn": "Either player’s turn",
           "phase": "Fight phase",
           "text": "WHEN: Fight phase.\nTARGET: One Slaanesh Beasts, Slaanesh Infantry or SLAANESH Mounted unit from your army that has not been selected to fight this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes a Pile-in or Consolidation move, it can move up to 6\" instead of up to 3\". When doing so, it does not need to end that move closer to the closest enemy model, provided it ends that move as close as possible to the closest enemy unit."
+        },
+        {
+          "id": "000010011003",
+          "name": "ECSTATIC SLAUGHTER",
+          "cp": 1,
+          "type": "Carnival of Excess – Strategic Ploy Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Fight phase",
+          "text": "WHEN: Fight phase, just after a LEGIONS OF EXCESS unit from your army destroys an enemy unit.\nTARGET: That Legions OF Excess unit and one friendly Emperor’s Children unit within 6\" of it that is not within Engagement Range of one or more enemy units.\nEFFECT: Your EMPEROR’S CHILDREN unit can declare a charge. If it does so and it has already been selected to fight this phase, it cannot fight again this phase."
         },
         {
           "id": "000010011007",
@@ -462,15 +462,6 @@
           "text": "WHEN: Fight phase.\nTARGET: One Emperor’s Children unit from your army that has not been selected to fight this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack, you can re-roll the Hit roll."
         },
         {
-          "id": "000010015003",
-          "name": "UNSHAKEABLE OPPONENTS",
-          "cp": 1,
-          "type": "Coterie of the Conceited – Epic Deed Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Command phase",
-          "text": "WHEN: Command phase.\nTARGET: One Emperor’s Children unit from your army.\nEFFECT: Until the end of the turn, each time a model in your unit makes an attack, you can ignore any or all modifiers to the following: that attack’s Ballistic Skill or Weapon Skill characteristic; the Hit roll; the Wound roll."
-        },
-        {
           "id": "000010015006",
           "name": "UNBOUND ARROGANCE",
           "cp": 1,
@@ -480,13 +471,13 @@
           "text": "WHEN: Your Shooting phase or the Fight phase, just after an Emperor’s Children unit from your army destroys an enemy unit.\nTARGET: That EMPEROR’S CHILDREN unit.\nEFFECT: Increase your pledge to Slaanesh by 1.\nRESTRICTIONS: You can only use this Stratagem once per battle round."
         },
         {
-          "id": "000010015002",
-          "name": "PROTECTION OF THE DARK PRINCE",
+          "id": "000010015003",
+          "name": "UNSHAKEABLE OPPONENTS",
           "cp": 1,
-          "type": "Coterie of the Conceited – Strategic Ploy Stratagem",
+          "type": "Coterie of the Conceited – Epic Deed Stratagem",
           "turn": "Either player’s turn",
-          "phase": "Any phase",
-          "text": "WHEN: Any phase, just after a mortal wound or attack is allocated to a model in an Emperor’s Children unit from your army.\nTARGET: That EMPEROR’S CHILDREN unit.\nEFFECT: Until the end of the phase, models in your unit have the Feel No Pain 6+ ability, and the Feel No Pain 4+ ability against mortal wounds."
+          "phase": "Command phase",
+          "text": "WHEN: Command phase.\nTARGET: One Emperor’s Children unit from your army.\nEFFECT: Until the end of the turn, each time a model in your unit makes an attack, you can ignore any or all modifiers to the following: that attack’s Ballistic Skill or Weapon Skill characteristic; the Hit roll; the Wound roll."
         },
         {
           "id": "000010015004",
@@ -496,6 +487,15 @@
           "turn": "Either player’s turn",
           "phase": "Fight phase",
           "text": "WHEN: Start of the Fight phase.\nTARGET: One Emperor’s Children Infantry unit from your army.\nEFFECT: Until the end of the phase, each time an enemy model within Engagement Range of your unit selects targets, it must select your unit as the target of its attacks."
+        },
+        {
+          "id": "000010015002",
+          "name": "PROTECTION OF THE DARK PRINCE",
+          "cp": 1,
+          "type": "Coterie of the Conceited – Strategic Ploy Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Any phase",
+          "text": "WHEN: Any phase, just after a mortal wound or attack is allocated to a model in an Emperor’s Children unit from your army.\nTARGET: That EMPEROR’S CHILDREN unit.\nEFFECT: Until the end of the phase, models in your unit have the Feel No Pain 6+ ability, and the Feel No Pain 4+ ability against mortal wounds."
         },
         {
           "id": "000010015007",
@@ -551,15 +551,6 @@
       ],
       "stratagems": [
         {
-          "id": "000010019006",
-          "name": "REFUSAL TO BE OUTDONE",
-          "cp": 1,
-          "type": "Slaanesh’s Chosen – Battle Tactic Stratagem",
-          "turn": "Your turn",
-          "phase": "Charge phase",
-          "text": "WHEN: Your Charge phase, when a friendly EMPEROR’S CHILDREN CHARACTER unit within 12\" of an engaged enemy unit declares a charge.\nTARGET: That EMPEROR’S CHILDREN CHARACTER unit.\nEFFECT: Your unit can re-roll charge rolls. Your unit must end that charge move engaged with one or more of those enemy units."
-        },
-        {
           "id": "000010019004",
           "name": "HEIGHTENED JEALOUSY",
           "cp": 1,
@@ -567,6 +558,15 @@
           "turn": "Either player’s turn",
           "phase": "Shooting or Fight phase",
           "text": "WHEN: Your Shooting phase or the Fight phase, just after an Emperor’s Children Character unit becomes your army’s Favoured Champions, or just after your army’s Favoured Champions unit destroys an enemy unit.\nTARGET: Your army’s Favoured Champions unit.\nEFFECT: Until the end of the phase, each time a model in an EMPEROR’S CHILDREN CHARACTER unit from your army that is not your army’s Favoured Champions makes an attack, add 1 to the Strength characteristic of that attack."
+        },
+        {
+          "id": "000010019006",
+          "name": "REFUSAL TO BE OUTDONE",
+          "cp": 1,
+          "type": "Slaanesh’s Chosen – Battle Tactic Stratagem",
+          "turn": "Your turn",
+          "phase": "Charge phase",
+          "text": "WHEN: Your Charge phase, when a friendly EMPEROR’S CHILDREN CHARACTER unit within 12\" of an engaged enemy unit declares a charge.\nTARGET: That EMPEROR’S CHILDREN CHARACTER unit.\nEFFECT: Your unit can re-roll charge rolls. Your unit must end that charge move engaged with one or more of those enemy units."
         },
         {
           "id": "000010019002",
@@ -587,15 +587,6 @@
           "text": "WHEN: Your Shooting phase or the Fight phase, just after an Emperor’s Children Character unit becomes your army’s Favoured Champions.\nTARGET: That EMPEROR’S CHILDREN unit.\nEFFECT: Each enemy unit within 6\" of your unit must take a Battle-shock test, subtracting 1 from the result.\nRESTRICTIONS: You can only use this Stratagem once per battle round."
         },
         {
-          "id": "000010019007",
-          "name": "VENGEFUL SURGE",
-          "cp": 1,
-          "type": "Slaanesh’s Chosen – Strategic Ploy Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your opponent’s Shooting phase, when an enemy unit that targeted a friendly unengaged EMPEROR’S CHILDREN CHARACTER unit this phase has shot.\nTARGET: That EMPEROR’S CHILDREN CHARACTER unit.\nEFFECT: Your unit can make a surge move of up to D6\". If your unit is not your army’s Favoured Champions, you can re-roll the dice to determine the distance of that surge move."
-        },
-        {
           "id": "000010019003",
           "name": "BEAUTIFUL DEATH",
           "cp": 1,
@@ -603,6 +594,15 @@
           "turn": "Either player’s turn",
           "phase": "Fight phase",
           "text": "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Emperor’s Children Character unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6, adding 1 to the result if your unit is your army’s Favoured Champions. On a 4+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play."
+        },
+        {
+          "id": "000010019007",
+          "name": "VENGEFUL SURGE",
+          "cp": 1,
+          "type": "Slaanesh’s Chosen – Strategic Ploy Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your opponent’s Shooting phase, when an enemy unit that targeted a friendly unengaged EMPEROR’S CHILDREN CHARACTER unit this phase has shot.\nTARGET: That EMPEROR’S CHILDREN CHARACTER unit.\nEFFECT: Your unit can make a surge move of up to D6\". If your unit is not your army’s Favoured Champions, you can re-roll the dice to determine the distance of that surge move."
         }
       ]
     },
@@ -634,7 +634,10 @@
           "name": "Exalted Patron",
           "pts": 15,
           "upgrade": false,
-          "text": "Lord Exultant model only. Add 1\" to the Move characteristic of the bearer."
+          "text": "Lord Exultant model only. Add 1\" to the Move characteristic of the bearer.\nLEADER: Flawless Blades.",
+          "leads": [
+            "Flawless Blades"
+          ]
         },
         {
           "id": "000010654004",
@@ -689,15 +692,6 @@
           "text": "WHEN: Your opponent’s Shooting phase or the Fight phase.\nTARGET: One Emperor’s Children unit from your army.\nEFFECT: Until the end of the phase, each time an attack targets your unit, if the Strength characteristic of that attack is greater than the Toughness characteristic of your unit, subtract 1 from the Wound roll."
         },
         {
-          "id": "000010655007",
-          "name": "CATALYTIC STIMULUS",
-          "cp": 1,
-          "type": "Court of the Phoenician Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has shot.\nTARGET: One EMPEROR’S CHILDREN unit from your army that lost one or more wounds as a result of those attacks.\nEFFECT: Your unit can make a surge move of up to D6\"."
-        },
-        {
           "id": "000010655006",
           "name": "EUPHORIC INSPIRATION",
           "cp": 1,
@@ -705,6 +699,15 @@
           "turn": "Your turn",
           "phase": "Charge phase",
           "text": "WHEN: Your Charge phase.\nTARGET: One Emperor’s Children Daemon unit from your army.\nEFFECT: Until the end of the phase, you can re-roll Charge rolls for friendly Emperor’s Children units within 6\" of your unit."
+        },
+        {
+          "id": "000010655007",
+          "name": "CATALYTIC STIMULUS",
+          "cp": 1,
+          "type": "Court of the Phoenician Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has shot.\nTARGET: One EMPEROR’S CHILDREN unit from your army that lost one or more wounds as a result of those attacks.\nEFFECT: Your unit can make a surge move of up to D6\"."
         }
       ]
     },
@@ -737,6 +740,15 @@
       ],
       "stratagems": [
         {
+          "id": "000010953003",
+          "name": "PSYCHEDELIC SOULFLAME",
+          "cp": 1,
+          "type": "Elegant Brutes Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Shooting or Fight phase",
+          "text": "WHEN: Your Shooting phase or the Fight phase, when a friendly EMPEROR’S CHILDREN TERMINATOR unit is selected to attack.\nTARGET: That EMPEROR’S CHILDREN TERMINATOR unit\nEFFECT: Your unit’s attacks have +2 S."
+        },
+        {
           "id": "000010953004",
           "name": "WARP PLUNGE",
           "cp": 1,
@@ -753,15 +765,6 @@
           "turn": "Either player’s turn",
           "phase": "Shooting or Fight phase",
           "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, when an enemy unit targets a friendly EMPEROR’S CHILDREN TERMINATOR unit.\nTARGET: That EMPEROR’S CHILDREN TERMINATOR unit.\nEFFECT: Attacks that target your unit with a S greater than your unit’s T have -1 to wound rolls."
-        },
-        {
-          "id": "000010953003",
-          "name": "PSYCHEDELIC SOULFLAME",
-          "cp": 1,
-          "type": "Elegant Brutes Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Shooting or Fight phase",
-          "text": "WHEN: Your Shooting phase or the Fight phase, when a friendly EMPEROR’S CHILDREN TERMINATOR unit is selected to attack.\nTARGET: That EMPEROR’S CHILDREN TERMINATOR unit\nEFFECT: Your unit’s attacks have +2 S."
         }
       ]
     },
@@ -773,7 +776,7 @@
       "rules": [
         {
           "name": "Frantic Focus",
-          "text": "When a friendly EMPEROR’S CHILDREN BATTLELINE unit is selected to make an advance/fall-back move, that unit’s BATTLELINE models’ attacks have [SUSTAINED HITS 1] until the end of the turn.\nThis detachment has the HOST tag and cannot be taken with another HOST detachment."
+          "text": "When a friendly EMPEROR’S CHILDREN BATTLELINE unit is selected to make an advance/fall-back move, that unit’s BATTLELINE models’ attacks have [SUSTAINED HITS 1] until the end of the turn."
         }
       ],
       "enhancements": [
@@ -851,6 +854,15 @@
       ],
       "stratagems": [
         {
+          "id": "000010961004",
+          "name": "INTOXICATED BY TRIUMPH",
+          "cp": 1,
+          "type": "Spectacle of Slaughter Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Movement phase",
+          "text": "WHEN: Your opponent’s Movement phase, when an enemy unit that was engaged with a friendly FLAWLESS BLADES unit ends a fall-back move, if that FLAWLESS BLADES unit is unengaged.\nTARGET: That FLAWLESS BLADES unit.\nEFFECT: Your unit can make a normal move of up to D3+3\"."
+        },
+        {
           "id": "000010961002",
           "name": "HONOUR IS FOR FOOLS",
           "cp": 1,
@@ -867,15 +879,6 @@
           "turn": "Your turn",
           "phase": "Charge phase",
           "text": "WHEN: Your Charge phase, when a friendly FLAWLESS BLADES unit starts a charge move.\nTARGET: That FLAWLESS BLADES unit.\nEFFECT: Your unit can move through models (excluding MONSTER/VEHICLE models)."
-        },
-        {
-          "id": "000010961004",
-          "name": "INTOXICATED BY TRIUMPH",
-          "cp": 1,
-          "type": "Spectacle of Slaughter Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Movement phase",
-          "text": "WHEN: Your opponent’s Movement phase, when an enemy unit that was engaged with a friendly FLAWLESS BLADES unit ends a fall-back move, if that FLAWLESS BLADES unit is unengaged.\nTARGET: That FLAWLESS BLADES unit.\nEFFECT: Your unit can make a normal move of up to D3+3\"."
         }
       ]
     }
@@ -886,20 +889,20 @@
       "name": "Fulgrim",
       "role": "Monster Epic Hero",
       "keywords": [
+        "FLY",
+        "MOBILE",
         "MONSTER",
-        "SLAANESH",
         "FULGRIM",
         "PRIMARCH",
+        "SLAANESH",
         "CHAOS",
         "DAEMON",
         "EPIC HERO",
-        "CHARACTER",
-        "FLY",
-        "MOBILE"
+        "CHARACTER"
       ],
       "factionKeywords": [
-        "",
-        "EMPEROR’S CHILDREN"
+        "EMPEROR’S CHILDREN",
+        ""
       ],
       "models": [
         {
@@ -1014,6 +1017,11 @@
           "text": "DEEP STRIKE24.09\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "Thrill Seekers",
           "type": "Faction",
           "text": "If your Army Faction is Emperor’s Children, this unit is eligible to shoot and declare a charge in a turn in which it Advanced or Fell Back, but when doing so:\n• It cannot target a unit it was within Engagement Range of at the start of the turn.\n• It cannot target a unit that was the target of another units charge or attack this phase."
@@ -1045,13 +1053,8 @@
         },
         {
           "name": "SUPREME COMMANDER",
-          "type": "Fortification (левая колонка)",
+          "type": "Fortification",
           "text": "If this model is in your army, it must be your WARLORD."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -1317,6 +1320,11 @@
           "text": "LEADER24.22\nMighty heroes fight at the forefront of battle.\nBefore the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.\nUnless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "Thrill Seekers",
           "type": "Faction",
           "text": "If your Army Faction is Emperor’s Children, this unit is eligible to shoot and declare a charge in a turn in which it Advanced or Fell Back, but when doing so:\n• It cannot target a unit it was within Engagement Range of at the start of the turn.\n• It cannot target a unit that was the target of another units charge or attack this phase."
@@ -1333,13 +1341,8 @@
         },
         {
           "name": "LORD OF THE HOST",
-          "type": "Fortification (левая колонка)",
+          "type": "Fortification",
           "text": "If this model is attached to an Emperor’s Children Battleline unit during the Declare Battle Formations step, this model has the Infiltrators and Scouts 6\" abilities."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -1375,16 +1378,16 @@
       "name": "Tormentors",
       "role": "Battleline",
       "keywords": [
-        "GRENADES",
         "INFANTRY",
         "BATTLELINE",
+        "GRENADES",
         "CHAOS",
         "SLAANESH",
         "TORMENTORS"
       ],
       "factionKeywords": [
-        "",
-        "EMPEROR’S CHILDREN"
+        "EMPEROR’S CHILDREN",
+        ""
       ],
       "models": [
         {
@@ -1716,12 +1719,12 @@
       "name": "Infractors",
       "role": "Battleline",
       "keywords": [
-        "CHAOS",
-        "SLAANESH",
-        "INFRACTORS",
         "INFANTRY",
         "BATTLELINE",
-        "GRENADES"
+        "GRENADES",
+        "CHAOS",
+        "SLAANESH",
+        "INFRACTORS"
       ],
       "factionKeywords": [
         "",
@@ -1962,11 +1965,11 @@
       "name": "Chaos Terminators",
       "role": "Infantry",
       "keywords": [
-        "TERMINATOR",
+        "INFANTRY",
         "CHAOS",
-        "TERMINATOR SQUAD",
         "SLAANESH",
-        "INFANTRY"
+        "TERMINATOR",
+        "TERMINATOR SQUAD"
       ],
       "factionKeywords": [
         "",
@@ -2268,13 +2271,13 @@
       "name": "Chaos Land Raider",
       "role": "Transport",
       "keywords": [
-        "FRAME",
         "TRANSPORT",
-        "SMOKE",
+        "VEHICLE",
         "SLAANESH",
         "LAND RAIDER",
-        "VEHICLE",
-        "CHAOS"
+        "CHAOS",
+        "SMOKE",
+        "FRAME"
       ],
       "factionKeywords": [
         "",
@@ -2502,11 +2505,11 @@
       "role": "Infantry Epic Hero",
       "keywords": [
         "LUCIUS THE ETERNAL",
-        "CHAOS",
-        "EPIC HERO",
-        "SLAANESH",
+        "INFANTRY",
         "CHARACTER",
-        "INFANTRY"
+        "EPIC HERO",
+        "CHAOS",
+        "SLAANESH"
       ],
       "factionKeywords": [
         "",
@@ -2600,6 +2603,11 @@
           "text": "LONE OPERATIVE24.24\nAssassins and other covert agents are difficult to pinpoint in the storm of battle.\nUnless part of an attached unit, this unit is not visible to enemy models unless they are within 12\" of this unit, and it cannot be targeted by [INDIRECT FIRE] weapons unless the attacking model is within 12\" of this unit.\nIf this ability takes the form Lone Operative X\", unless part of an attached unit, this unit is not visible to enemy models unless they are within X\" of this unit, and it cannot be targeted by [INDIRECT FIRE] weapons unless the attacking model is within X\" of this unit."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "Thrill Seekers",
           "type": "Faction",
           "text": "If your Army Faction is Emperor’s Children, this unit is eligible to shoot and declare a charge in a turn in which it Advanced or Fell Back, but when doing so:\n• It cannot target a unit it was within Engagement Range of at the start of the turn.\n• It cannot target a unit that was the target of another units charge or attack this phase."
@@ -2613,11 +2621,6 @@
           "name": "Duellist’s Hubris",
           "type": "Datasheet",
           "text": "At the start of the Fight phase; if this model is not leading a unit, until the end of the phase, it has the Fights First ability."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -2643,10 +2646,10 @@
       "name": "Lord Kakophonist",
       "role": "Infantry Character",
       "keywords": [
+        "CHAOS",
         "INFANTRY",
         "CHARACTER",
         "GRENADES",
-        "CHAOS",
         "SLAANESH",
         "LORD KAKOPHONIST"
       ],
@@ -2778,8 +2781,8 @@
         }
       ],
       "leads": [
-        "Noise Marines",
-        "Chaos Terminators"
+        "Chaos Terminators",
+        "Noise Marines"
       ],
       "isSupport": false,
       "points": [
@@ -2801,13 +2804,13 @@
       "name": "Sorcerer",
       "role": "Infantry Character",
       "keywords": [
-        "GRENADES",
-        "PSYKER",
         "SORCERER",
-        "SLAANESH",
-        "CHAOS",
         "INFANTRY",
-        "CHARACTER"
+        "CHARACTER",
+        "PSYKER",
+        "GRENADES",
+        "CHAOS",
+        "SLAANESH"
       ],
       "factionKeywords": [
         "",
@@ -2939,8 +2942,8 @@
       ],
       "leads": [
         "Tormentors",
-        "Infractors",
-        "Noise Marines"
+        "Noise Marines",
+        "Infractors"
       ],
       "isSupport": false,
       "points": [
@@ -2962,12 +2965,12 @@
       "name": "Daemon Prince of Slaanesh",
       "role": "Monster Character",
       "keywords": [
-        "CHAOS",
-        "MONSTER",
         "DAEMON PRINCE",
+        "MONSTER",
         "CHARACTER",
-        "SLAANESH",
-        "DAEMON"
+        "CHAOS",
+        "DAEMON",
+        "SLAANESH"
       ],
       "factionKeywords": [
         "",
@@ -3057,6 +3060,11 @@
           "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "Thrill Seekers",
           "type": "Faction",
           "text": "If your Army Faction is Emperor’s Children, this unit is eligible to shoot and declare a charge in a turn in which it Advanced or Fell Back, but when doing so:\n• It cannot target a unit it was within Engagement Range of at the start of the turn.\n• It cannot target a unit that was the target of another units charge or attack this phase."
@@ -3075,11 +3083,6 @@
           "name": "Ecstatic Death",
           "type": "Datasheet",
           "text": "If this model is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 2+, do not remove it from play. This model can fight after the attacking unit has finished making its attacks, and is then removed from play."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -3112,13 +3115,13 @@
       "name": "Daemon Prince of Slaanesh with Wings",
       "role": "Monster Character",
       "keywords": [
+        "MONSTER",
+        "FLY",
+        "CHARACTER",
+        "CHAOS",
         "DAEMON",
         "SLAANESH",
-        "FLY",
-        "MONSTER",
-        "CHAOS",
-        "DAEMON PRINCE WITH WINGS",
-        "CHARACTER"
+        "DAEMON PRINCE WITH WINGS"
       ],
       "factionKeywords": [
         "",
@@ -3213,6 +3216,11 @@
           "text": "DEEP STRIKE24.09\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "Thrill Seekers",
           "type": "Faction",
           "text": "If your Army Faction is Emperor’s Children, this unit is eligible to shoot and declare a charge in a turn in which it Advanced or Fell Back, but when doing so:\n• It cannot target a unit it was within Engagement Range of at the start of the turn.\n• It cannot target a unit that was the target of another units charge or attack this phase."
@@ -3226,11 +3234,6 @@
           "name": "Stimulated by Pain",
           "type": "Datasheet",
           "text": "Each time an attack is allocated to this model, subtract 1 from the Damage characteristic of that attack."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -3263,10 +3266,10 @@
       "name": "Noise Marines",
       "role": "Infantry",
       "keywords": [
+        "INFANTRY",
         "CHAOS",
         "SLAANESH",
-        "NOISE MARINES",
-        "INFANTRY"
+        "NOISE MARINES"
       ],
       "factionKeywords": [
         "",
@@ -3695,11 +3698,11 @@
       "name": "Maulerfiend",
       "role": "Walker",
       "keywords": [
-        "SLAANESH",
+        "WALKER",
         "CHAOS",
         "DAEMON",
+        "SLAANESH",
         "MAULERFIEND",
-        "WALKER",
         "VEHICLE"
       ],
       "factionKeywords": [
@@ -3860,12 +3863,12 @@
       "name": "Heldrake",
       "role": "Vehicle",
       "keywords": [
-        "DAEMON",
         "FLY",
-        "VEHICLE",
         "CHAOS",
+        "DAEMON",
+        "SLAANESH",
         "HELDRAKE",
-        "SLAANESH"
+        "VEHICLE"
       ],
       "factionKeywords": [
         "",
@@ -4022,14 +4025,14 @@
       "name": "Chaos Rhino",
       "role": "Dedicated Transports",
       "keywords": [
+        "CHAOS",
+        "SLAANESH",
         "RHINO",
-        "SMOKE",
+        "VEHICLE",
+        "TRANSPORT",
         "DEDICATED TRANSPORT",
         "FRAME",
-        "TRANSPORT",
-        "VEHICLE",
-        "SLAANESH",
-        "CHAOS"
+        "SMOKE"
       ],
       "factionKeywords": [
         "",
@@ -4223,15 +4226,15 @@
       "name": "Shalaxi Helbane",
       "role": "Monster Epic Hero",
       "keywords": [
-        "SHALAXI HELBANE",
-        "SLAANESH",
         "SUMMONED",
-        "DAEMON",
-        "CHAOS",
-        "PSYKER",
-        "EPIC HERO",
+        "SLAANESH",
+        "SHALAXI HELBANE",
+        "MONSTER",
         "CHARACTER",
-        "MONSTER"
+        "EPIC HERO",
+        "PSYKER",
+        "CHAOS",
+        "DAEMON"
       ],
       "factionKeywords": [
         "",
@@ -4418,12 +4421,12 @@
       "name": "Daemonettes",
       "role": "Battleline",
       "keywords": [
+        "INFANTRY",
+        "SLAANESH",
+        "DAEMONETTES",
+        "SUMMONED",
         "DAEMON",
         "CHAOS",
-        "SUMMONED",
-        "DAEMONETTES",
-        "SLAANESH",
-        "INFANTRY",
         "BATTLELINE"
       ],
       "factionKeywords": [
@@ -4575,12 +4578,12 @@
       "name": "Fiends",
       "role": "Beast",
       "keywords": [
-        "BEAST",
+        "DAEMON",
         "SLAANESH",
         "FIENDS",
         "SUMMONED",
-        "DAEMON",
-        "CHAOS"
+        "CHAOS",
+        "BEAST"
       ],
       "factionKeywords": [
         "LEGIONS OF EXCESS",
@@ -4686,18 +4689,18 @@
       "name": "Keeper of Secrets",
       "role": "Monster Character",
       "keywords": [
-        "DAEMON",
-        "CHAOS",
         "PSYKER",
-        "MONSTER",
-        "KEEPER OF SECRETS",
+        "CHAOS",
+        "DAEMON",
         "SUMMONED",
         "SLAANESH",
+        "KEEPER OF SECRETS",
+        "MONSTER",
         "CHARACTER"
       ],
       "factionKeywords": [
-        "",
-        "LEGIONS OF EXCESS"
+        "LEGIONS OF EXCESS",
+        ""
       ],
       "models": [
         {
@@ -4927,16 +4930,16 @@
       "name": "Seekers",
       "role": "Mounted",
       "keywords": [
-        "SUMMONED",
-        "MOUNTED",
         "CHAOS",
         "DAEMON",
-        "SLAANESH",
-        "SEEKERS"
+        "SUMMONED",
+        "SEEKERS",
+        "MOUNTED",
+        "SLAANESH"
       ],
       "factionKeywords": [
-        "LEGIONS OF EXCESS",
-        ""
+        "",
+        "LEGIONS OF EXCESS"
       ],
       "models": [
         {
@@ -5107,16 +5110,16 @@
       "name": "Defiler",
       "role": "Walker",
       "keywords": [
+        "VEHICLE",
+        "WALKER",
+        "DAEMON",
         "SLAANESH",
         "CHAOS",
-        "WALKER",
-        "DEFILER",
-        "DAEMON",
-        "VEHICLE"
+        "DEFILER"
       ],
       "factionKeywords": [
-        "",
-        "EMPEROR’S CHILDREN"
+        "EMPEROR’S CHILDREN",
+        ""
       ],
       "models": [
         {
@@ -5486,6 +5489,5 @@
       ],
       "link": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Defiler"
     }
-  ],
-  "_comment": "Emperor’s Children Faction Pack v1.3 (legal from 30 Sep 2026) rules updates Wahapedia does not have yet."
+  ]
 }

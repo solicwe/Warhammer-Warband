@@ -22,15 +22,15 @@ import { Joystick } from '../Joystick';
 import { TurnDial } from '../TurnDial';
 import { casters, ritualsLeft, ritualsPending, ritualTargets } from '../../factions/rituals';
 import { secondaryGoal } from '../../engine/secondaries';
-import { actId, answerWithAct, EFFECT_LABEL, stratagemsNow, stratEnemies } from '../../rules-engine/stratagems';
+import { actId, answerWithAct, stratagemsNow, stratEnemies } from '../../rules-engine/stratagems';
 import { unfiredWeaponNames } from '../../engine/attack';
 import { dist, polyCentroid } from '../../engine/geometry';
 import { smartPlacement } from '../../ai/deploy';
-import { alive, boardUnits, engagedEnemies, isEngaged, lastRound, onBoard, other, spendStratagem, strength, unitById, unitDistance } from '../../engine/state';
+import { alive, boardUnits, engagedEnemies, isEngaged, lastRound, onBoard, other, spendStratagem, strength, unitById, unitDistance, usualModel } from '../../engine/state';
 import { GameState, ModelState, MoveKind, PlayerId, Pool, Pt, StepAnswer, StratAsk, UnitState } from '../../engine/types';
 import { hasCover, hasLos, isHidden, modelVisible, unitVisibleTo } from '../../engine/visibility';
 import { baseDist } from '../../engine/geometry';
-import type { NextTime } from '../StratUse';
+import { stratName, type NextTime } from '../StratUse';
 import { UnitFace, UnitTile } from '../UnitTile';
 import { placementRings, type Paths, type Ring } from '../Board';
 import { replayFrameDuration } from '../BattleFx';
@@ -44,7 +44,7 @@ import { play, soundOn } from '../sfx';
 import { type VoiceEvent } from '../voice';
 import { getPlayerFactionTheme } from '../factionColors';
 import { designateDeathstrikeTarget, hasDeathstrikeMissile } from '../../factions/deathstrike';
-import { RITUAL_NAMES, FxLevel, loadFxLevel, type RitPick, explosiveModels, Mode, BUFFS, pileNow, startPaths, placePaths, lastPos, mergePaths, pName, actNames, shortName, abilitiesLeft, LookMsg, fxTags, PACT_BONUSES, BUFF_TAG } from './shared';
+import { RITUAL_NAMES, FxLevel, loadFxLevel, type RitPick, explosiveModels, Mode, pileNow, startPaths, placePaths, lastPos, mergePaths, pName, actNames, shortName, abilitiesLeft, LookMsg, fxTags, PACT_BONUSES } from './shared';
 
 export type GameScreenProps = { initial: GameState; onExit: () => void; onWatchReplay?: (frames: GameState[]) => void; replay?: boolean; replayIndex?: number; replayCount?: number; replayStates?: GameState[]; onReplaySeek?: (index: number) => void };
 
@@ -138,7 +138,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
         }
       }, true);
       setMode(null);
-      if (!spectate && at.kind === 'shoot' && attacker && !unfiredWeaponNames(attacker).length) setSel(null);
+      if (!spectate && at.kind === 'shoot' && attacker && !unfiredWeaponNames(s, attacker).length) setSel(null);
     }
   }, [fastShooting, s.attack, s.window?.kind]);
   const [shake, setShake] = useState(0);
@@ -1251,7 +1251,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       if (waaagh) chip(u.owner, 'WAAAGH!', 'Every unit', ['5+ inv', 'Assault', 'Adv & Charge']);
       const riledTags: [string, boolean][] = isRiled(s, u) && !waaagh ? [['5+ inv', true], ['Assault', true], ['Adv & Charge', true]] : [];
       if (s.players[u.owner].favoured === u.id) riledTags.push(['Favoured: re-roll Wounds', true]);
-      const tags = [...riledTags, ...u.buffs.map((b) => BUFF_TAG[b.kind]).filter((x): x is [string, boolean] => !!x), ...(u.timed ?? []).flatMap((t) => fxTags(t.e)), ...auras];
+      const tags = [...riledTags, ...u.buffs.map((b): [string, boolean] => [b.label ?? b.kind, true]), ...(u.timed ?? []).flatMap((t) => fxTags(t.e)), ...auras];
       const seen = new Set<string>();
       const uniq = tags.filter(([t]) => !seen.has(t) && !!seen.add(t));
       if (uniq.length) buffTags[u.id] = uniq;
@@ -1452,7 +1452,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       if (at.kind === 'fight') concludeFight(g, attacker.id);
     });
     setMode(null);
-    if (!spectate && at.kind === 'shoot' && !unfiredWeaponNames(attacker).length) setSel(null);
+    if (!spectate && at.kind === 'shoot' && !unfiredWeaponNames(s, attacker).length) setSel(null);
   };
 
   const onReroll = (stage: 'hit' | 'wound' | 'save', i: number) => {
@@ -1483,7 +1483,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const unitTile = (u: UnitState, onClick: () => void, tag?: string, on = sel === u.id) => <UnitTile key={u.id} u={u} on={on} tag={tag} onClick={onClick} />;
 
   const unitCard = (u: UnitState) => {
-    const m = alive(u)[0];
+    const m = usualModel(u);
     if (!m) return null;
     const st = strength(u);
     const flags = [
@@ -1495,7 +1495,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       s.players[other(u.owner)].machineVengeanceTarget === u.id && 'Machine Vengeance target',
       s.players[u.owner].empoweredUnits?.includes(u.id) && 'Empowered',
       ...(s.ftggPairs ?? []).filter((x) => x.turn === s.turn && x.phase === s.phase).map((x) => (x.spottedId === u.id ? 'Spotted' : x.observerId === u.id ? 'Observer' : x.guidedId === u.id && 'Guided')),
-      ...u.buffs.map((b) => (b.label && !BUFFS.some((x) => x.kind === b.kind) ? `${EFFECT_LABEL[b.kind] ?? b.kind} (${b.label})` : BUFFS.find((x) => x.kind === b.kind)?.label ?? EFFECT_LABEL[b.kind] ?? b.kind)),
+      ...new Set([...u.buffs, ...(u.timed ?? [])].map((x) => x.label && stratName({ name: x.label }))),
     ].filter(Boolean) as string[];
     const models = alive(u).length, objs = unitTouchedObjectives(s, u), counts = assignedObjective(s, u);
     return (

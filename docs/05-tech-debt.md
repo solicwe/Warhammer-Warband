@@ -148,6 +148,14 @@ Rules that differ from one card are in `docs/RULES_STATUS.md`. These are wider:
 - The Command Re-roll of a hazard roll or a Dark Pact asks `canUseStratagem` without the unit.
 - A surge move (21.02) does not check that the unit is not Battle-shocked and has not moved this phase.
 - Falling Back over an enemy model while engaged only with a Fortification takes no Desperate Escape for that model.
+- A Leader whose squad died stays part of the same unit (it should become a unit of its own; check the core text first).
+- A unit that makes a Normal move by a rule outside the Movement phase cannot embark.
+- Black Crusade's limit of 6 wounds and Point-blank Barrage's mortal wound on an unmodified 1 are not counted.
+- `u.buffs` is still used by Smokescreen and the Damage Lab's extras, beside timed effects.
+- The special rules of about 80 Chapter units (Blood Angels, Dark Angels, Space Wolves, Black Templars, Deathwatch) are
+  the wording of `data/packs`, older than the current card. Next: build Space Marines and Custodes from the same export as
+  every other army and drop the packs.
+- The bot fires and fights with the first mode of every weapon (459 ranged and 120 melee weapons have more than one).
 - Not in the game: the 1YP wound option of Unwavering Accuracy, the D3+3" move of Counterstrategist, First Concern's "must
   end on an objective", per-model TACTICUS / GRAVIS keywords in the Deathwatch, the Auxiliary Cadre's stratagems.
 

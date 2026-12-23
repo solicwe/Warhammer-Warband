@@ -59,7 +59,7 @@ it('Damned Legionnaires carry the Warhammer Community weapons and the Banner sec
   expect([prof('Blazing Blade').A, prof('Blazing Blade').S, prof('Blazing Blade').AP]).toEqual(['4', 6, -3]);
   expect([prof('Chainsword').A, prof('Chainsword').S]).toEqual(['5', 5]);
   expect(sheet.wargearOptions!.some((o) => o.choices.some((c) => c[0] === 'Legionnaire Banner'))).toBe(true);
-  expect([prof('Boltgun').S, prof('Boltgun').AP, prof('Meltagun').D, prof('Heavy flamer').A], 'ranged weapons as the article').toEqual([5, -1, 'D3+2', '3']);
+  expect([prof('Boltgun').S, prof('Boltgun').AP, prof('Meltagun').D, prof('Heavy Flamer').A], 'ranged weapons as the article').toEqual([5, -1, 'D3+2', '3']);
   expect([prof('Spectral Weapon').A, prof('Spectral Weapon').S, prof('Spectral Weapon').AP]).toEqual(['3', 5, -3]);
   expect(sheet.abilities.map((a) => a.name)).toEqual(expect.arrayContaining(['Combat Squads', 'Vengeful Spectres', 'Legionnaire Banner']));
   const s = duel('SM', 'Damned Legionnaires', 10, 'SM', 'Intercessor Squad', 5);

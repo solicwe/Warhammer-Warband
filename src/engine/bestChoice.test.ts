@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
-import { bestFightChoice, bestShootProfiles, buildFightPools } from './attack';
+import { buildUnits, defaultWargear, pointsOptions } from './army';
+import { bestFightChoice, bestShootProfiles, buildFightPools, buildShootPools, expectedDamage } from './attack';
 import { createGame, formationAt, placeUnit } from './game';
-import { alive } from './state';
-import type { ArmyList } from './types';
+import { alive, usualModel } from './state';
+import type { ArmyList, FactionData } from './types';
 import { hasAbility } from './weapons';
 
 const load = (id: string) => JSON.parse(fs.readFileSync(`public/data/factions/${id}.json`, 'utf8'));
@@ -48,4 +49,31 @@ it('starts shooting with the profile that suits the target, and never with a haz
     const w = h.A.models.flatMap((m) => m.weapons).find((x) => x.name === name)!;
     expect(hasAbility(w.profiles[i], 'hazardous')).toBe(false);
   }
+});
+
+// the Nob's 3 Wounds stood for every Boy: 1.4 slain Boyz were shown as 0.5, and the bot believed it too
+it('the estimate counts the models most of the unit is made of, not its leader', () => {
+  const { s, A, T } = face(['SM', 'Intercessor Squad', 5], ['ORK', 'Boyz', 10], 10);
+  s.phase = 'shooting';
+  expect(alive(T)[0].profile.W).toBeGreaterThan(1);
+  const est = buildShootPools(s, A.id, T.id, { mode: 'normal' }).pools.filter((p) => p.damage === '1').map((p) => expectedDamage(s, p, T));
+  expect(est.length).toBeGreaterThan(0);
+  for (const e of est) expect(e.models).toBeCloseTo(e.unsaved);
+});
+
+it('usualModel finds the profile most models have, in every unit of every army', () => {
+  const wrong: string[] = [];
+  for (const file of fs.readdirSync('public/data/factions')) {
+    const fac = load(file.replace('.json', '')) as FactionData;
+    for (const d of fac.datasheets) {
+      const o = pointsOptions(d)[0];
+      if (!o || o.models < 2) continue;
+      const e = defaultWargear(d, { uid: 'x', datasheet: d.name, models: o.models, pts: o.pts });
+      const u = buildUnits({ name: 't', factionId: fac.id, battleSize: 'strike', detachments: [], units: [e] }, fac, 0)[0];
+      const same = (w: number, sv: number) => u.models.filter((m) => m.profile.W === w && m.profile.Sv === sv).length;
+      const { W, Sv } = usualModel(u)!.profile;
+      if (u.models.some((m) => same(m.profile.W, m.profile.Sv) > same(W, Sv))) wrong.push(`${fac.id} ${d.name}`);
+    }
+  }
+  expect(wrong).toEqual([]);
 });

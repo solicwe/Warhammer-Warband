@@ -1,9 +1,10 @@
 // A small JSON patch for the game data: `diff(a, b)` gives the patch that turns `a` into `b`, `applyPatch(a, p)` applies it.
 // Objects are patched key by key (`_remove`: keys to drop); arrays of objects with unique names are patched item by item,
-// matched by `name` (`_delete: true` drops one, new ones are added at the end); anything else is replaced, and
-// `{ "_replace": value }` replaces a value outright (an array whose order changed, or names that repeat).
+// matched by `name`, in any capitals and punctuation (`_delete: true` drops one, new ones are added at the end); anything
+// else is replaced, and `{ "_replace": value }` replaces a value outright (an array whose order changed, or names that repeat).
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const namedUnique = (arr) => arr.every((x) => isObj(x) && typeof x.name === 'string') && new Set(arr.map((x) => x.name)).size === arr.length;
+export const normName = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 export function deepEqual(a, b) {
   if (a === b) return true;
@@ -20,9 +21,10 @@ export function applyPatch(target, patch) {
   if (Array.isArray(target) && Array.isArray(patch) && patch.length && patch.every((p) => isObj(p) && 'name' in p)) {
     const out = [...target];
     for (const p of patch) {
-      const i = out.findIndex((t) => isObj(t) && t.name === p.name);
+      const same = (f) => out.findIndex((t) => isObj(t) && typeof t.name === 'string' && f(t.name) === f(p.name));
+      const exact = same((n) => n), i = exact >= 0 ? exact : same(normName);
       if (p._delete) { if (i >= 0) out.splice(i, 1); continue; }
-      if (i >= 0) out[i] = applyPatch(out[i], p); else out.push(p);
+      if (i >= 0) out[i] = '_replace' in p ? p._replace : { ...applyPatch(out[i], p), name: out[i].name }; else out.push(p);
     }
     return out;
   }

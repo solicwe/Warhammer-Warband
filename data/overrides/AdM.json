@@ -1,0 +1,15 @@
+{
+ "_comment": "The card spells the name \"Hastarii Fusiller\" in its loadout.",
+ "datasheets": [
+  {
+   "name": "Hastarii Fusiliers",
+   "loadout": {
+    "Hastarii Fusilier": [
+     "neutron fusil",
+     "Hastarii phosphor blaster",
+     "close combat weapon"
+    ]
+   }
+  }
+ ]
+}

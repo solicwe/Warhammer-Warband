@@ -9,8 +9,7 @@
       "actionAfterFallBack"
      ]
     }
-   ],
-   "until": "turn"
+   ]
   },
   "FULL TILT@Valourstrike Lance": {
    "effects": [
@@ -141,10 +140,10 @@
     {
      "on": "self",
      "buffNear": {
-      "range": 24,
       "units": [
        "ARMIGER"
       ],
+      "bonded": true,
       "effects": [
        {
         "attack": "ranged",
@@ -172,10 +171,10 @@
     {
      "on": "self",
      "buffNear": {
-      "range": 24,
       "units": [
        "ARMIGER"
       ],
+      "bonded": true,
       "effects": [
        {
         "eligible": [
@@ -223,19 +222,14 @@
   "POINT‑BLANK BARRAGE": {
    "effects": [
     {
-     "attack": "ranged",
-     "if": [
-      "blastWeapon"
-     ],
-     "abilities": [
-      "close-quarters"
-     ]
+     "noBigGunsPenalty": true
     }
    ],
    "unitIf": [
     "engaged"
    ],
-   "note": "Hazard: an unmodified 1 to hit against an engaged unit is a mortal wound back (not rolled)"
+   "note": "Hazard: an unmodified 1 to hit against an engaged unit is a mortal wound back (not rolled)",
+   "bot": "attack"
   },
   "FULL TILT@Freeblade Company": {
    "effects": [
@@ -272,12 +266,12 @@
     {
      "attack": "ranged",
      "if": [
-      "blastWeapon"
+      "weaponHas:blast"
      ],
-     "attacks": 1,
-     "abilities": [
-      "close-quarters"
-     ]
+     "without": [
+      "blast"
+     ],
+     "attacks": 1
     }
    ]
   },
@@ -335,12 +329,72 @@
      }
     }
    ],
-   "enemyUntil": "battle",
    "botReact": "always"
   },
   "STEADFAST SUPERIORITY": {
    "unitIf": [
     "onLine"
+   ]
+  },
+  "THUNDERSTOMP": {
+   "effects": [
+    {
+     "attack": "melee",
+     "weapon": "armoured feet",
+     "attacksTo": 8
+    },
+    {
+     "attack": "melee",
+     "weapon": "titanic feet",
+     "attacksTo": 12
+    },
+    {
+     "attack": "melee",
+     "weapon": "feet",
+     "ap": 1
+    }
+   ]
+  },
+  "LANCEBREAKER": {
+   "effects": [
+    {
+     "defend": {
+      "woundIfStronger": -1
+     }
+    }
+   ]
+  },
+  "SURVIVOR OF STRIFE": {
+   "effects": [
+    {
+     "defend": {
+      "woundIfStronger": -1
+     }
+    }
+   ]
+  },
+  "TITANIC DUEL": {
+   "effects": [
+    {
+     "if": [
+      "targetKw:MONSTER|TITANIC|WALKER"
+     ],
+     "hit": 1,
+     "wound": 1
+    }
+   ]
+  },
+  "STRENGTH FROM EXILE": {
+   "effects": [
+    {
+     "if": [
+      "!near:9:"
+     ],
+     "reroll": [
+      "hits1",
+      "wounds1"
+     ]
+    }
    ]
   }
  }

@@ -114,15 +114,14 @@
           "deepStrikeRange": 6,
           "arriveCharge": false
         }
-      ],
-      "until": "turn"
+      ]
     },
     "TRUESILVER CHANNELLING": {
       "effects": [
         {
           "attack": "melee",
           "if": [
-            "psychicWeapon"
+            "weaponHas:psychic"
           ],
           "abilities": [
             "devastating wounds"
@@ -198,7 +197,7 @@
           "attack": "ranged",
           "weapon": "storm bolter",
           "abilities": [
-            "pistol",
+            "close-quarters",
             "twin-linked"
           ]
         }
@@ -280,8 +279,7 @@
     "REDOUBLED ASSAULT": {
       "unitIf": [
         "fellBack"
-      ],
-      "until": "turn"
+      ]
     },
     "ARGENT WRATH": {
       "enemy": {
@@ -385,8 +383,7 @@
             "shootAfterFallBack"
           ]
         }
-      ],
-      "until": "turn"
+      ]
     },
     "FOCUSED IMMOLATION": {
       "enemy": {

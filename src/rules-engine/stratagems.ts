@@ -29,32 +29,30 @@ import { addActionHandler, addModifier, emit, reactWorth, runStratSpecial, targe
 import { askPick, onPick } from '../engine/picks';
 import { askedActs, judgeAct, ldTest, runActions, runDeathQueue, useAct, useActByKey, type Action } from './activations';
 import { applyMortalWounds, buildShootPools, demiseOf, expectedDamage, onAttackFinished, onAttackStart, onModelKilled, onMortalWounds, shootingModes } from '../engine/attack';
-import { addTimed, cond, effectsFor, lastEnemyAct, unitMatches, withRuleCache, type Effect } from './effects';
-import { phaseOwners, PHASES, readLimit, readMoments, readNotWith, readSeveral, readTargetConds, readTargetKw, section, WHERE, type CardTarget, type Limit, type NamedUnit, type Several, type Side } from './stratagemCard';
+import { addTimed, cond, effectsFor, lastEnemyAct, onAttacks, unitMatches, withRuleCache, type Effect } from './effects';
+import { phaseOwners, PHASES, readLimit, readMoments, readNotWith, readSeveral, readTargetConds, readTargetKw, readUntil, section, WHERE, type CardTarget, type Limit, type NamedUnit, type Several, type Side } from './stratagemCard';
 import { afterReaction, autoCharge, shootNow, findPlacement, getOut, ingressUnit, canEmbarkIn, chargeTargetOptions, declareCharge, disembarkMode, disembarkSpots, embarkedIn } from '../engine/game';
 import { baseDist, dist } from '../engine/geometry';
 import { alive, boardUnits, canUseStratagem, phaseKey, engagedEnemies, lastStood, log, onBoard, other, setReactHook, MidStep, midKey, spendStratagem, stratCost, unitById, unitDistance, type ReactOn, heroFx, playsItself } from '../engine/state';
-import type { BuffKind, GameState, Phase, PlayerId, ReactCtx, StratagemData, StratAsk, UnitState } from '../engine/types';
+import type { GameState, Phase, PlayerId, ReactCtx, StratagemData, StratAsk, TimedEffect, UnitState } from '../engine/types';
 import { unitVisibleTo } from '../engine/visibility';
 
 /** What a stratagem does, in terms the engine and the bot understand. Hand-written ones live in
  *  data/stratagems/<FACTION>.json (key: the stratagem NAME, or NAME@Detachment); the rest are read from the card. */
 export interface StratRule {
-  /** quick buffs the dice engine knows (hit+1, enemyAp-1, fnp5 …), put on the target unit */
-  buffs?: BuffKind[];
   /** anything the ability effect engine can express (Effect in effects.ts), put on the target unit */
   effects?: Effect[];
   /** one-off actions on the target unit, in the abilities' format (Action in activations.ts):
    *  { "move": "D6" }, { "surge": "D6+1" }, { "mortals": "D3" }, { "heal": "3" }, { "reserves": true }, { "unshock": true } … */
   do?: Action[];
-  /** how long: end of the phase (default), end of the turn, or until your next Command phase */
-  until?: 'phase' | 'turn' | 'nextCommand';
+  /** how long its effects last; read from the card (readUntil). In the data only where the game needs another end: a rule about the charge of the same turn … */
+  until?: TimedEffect['until'];
   /** when the bot considers it: before one of its units attacks, when one is attacked, or never */
   bot?: 'attack' | 'defend' | 'never';
   status?: 'auto' | 'partial' | 'manual';
   /** what the player still does by hand */
   note?: string;
-  /** "Select either …": the player picks one option; its buffs / effects / actions are added to the rule's own */
+  /** "Select either …": the player picks one option; its effects / actions are added to the rule's own */
   choice?: StratOption[];
   /** "Select one enemy unit …": the player picks an enemy unit; actions with on:"target" and `enemyEffects` go to it */
   enemy?: EnemyPick;
@@ -66,8 +64,6 @@ export interface StratRule {
   targetFrom?: 'reserves' | 'destroyed' | 'embarked';
   /** played on several units ("Up to two PHOBOS units"): read from the card (readSeveral); data only for what its words leave out */
   several?: Several;
-  /** how long `enemyEffects` last (default: as `until`) */
-  enemyUntil?: TimedUntil;
   /** the moment (or moments: "has shot or fought") the game offers it at by itself; read from the card unless the data names it */
   react?: ReactOn | ReactOn[];
   /** … and the moments only a person is asked at: the bot has a routine of its own there (BOT_OWN) */
@@ -113,11 +109,10 @@ export interface StratRule {
   botReact?: 'always' | 'shoot' | 'charge' | 'never';
 }
 
-type TimedUntil = 'phase' | 'turn' | 'nextCommand' | 'nextTurnStart' | 'battle';
 export type Special = 'deathStrike' | 'maleficSurge' | 'reserveAgain' | 'spawnAtDeath' | 'blessingOne' | 'summonNear' | 'disembarkSurge' | 'shootAt' | 'charge' | 'chargeCap6' | 'chargeWithCallidusWound' | 'embark' | 'disembarkShoot' | 'moveEndObjective' | 'shootAtSnap' | 'raisePledge' | 'putrid' | 'attachNear' | 'mireslick' | 'regimental';
 
 export interface StratOption {
-  label: string; buffs?: BuffKind[]; effects?: Effect[]; do?: Action[]; enemyEffects?: Effect[];
+  label: string; effects?: Effect[]; do?: Action[]; enemyEffects?: Effect[];
   /** only offered when these conditions hold on the target unit */
   if?: string[];
   /** a mark on the timed effects (e.g. "doctrine:tactical" for rules that ask which doctrine a unit is under) */
@@ -187,15 +182,11 @@ const BOOKS: Record<string, Record<string, StratRule>> = {
   TAU: (tauStrats as unknown as { rules: Record<string, StratRule> }).rules,
 };
 
-const OFFENCE_BUFFS: BuffKind[] = ['hit+1', 'wound+1', 'rerollHits', 'rerollHits1', 'rerollWounds', 'rerollWounds1', 'ap+1', 'lethal', 'sustained1', 'devastating', 'ignoresCover'];
-const DEFENCE_BUFFS: BuffKind[] = ['enemyHit-1', 'enemyWound-1', 'enemyAp-1', 'damage-1', 'fnp4', 'fnp5', 'fnp6', 'cover', 'save+1'];
-
 /** Is a rule's effect about its own attacks, about being attacked, or neither? */
-function botUseOf(r0: StratRule): StratRule['bot'] {
-  const r = { ...r0, effects: [...(r0.effects ?? []), ...(r0.choice ?? []).flatMap((o) => o.effects ?? [])], buffs: [...(r0.buffs ?? []), ...(r0.choice ?? []).flatMap((o) => o.buffs ?? [])] };
-  const fx = r.effects;
-  if ((r.buffs ?? []).some((k) => OFFENCE_BUFFS.includes(k)) || fx.some((e) => e.hit || e.wound || e.ap || e.strength || e.attacks || e.damage || e.reroll || e.abilities?.length || e.critHitOn)) return 'attack';
-  if ((r.buffs ?? []).some((k) => DEFENCE_BUFFS.includes(k)) || fx.some((e) => e.defend)) return 'defend';
+function botUseOf(r: StratRule): StratRule['bot'] {
+  const fx = [...(r.effects ?? []), ...(r.choice ?? []).flatMap((o) => o.effects ?? [])];
+  if (fx.some((e) => onAttacks(e))) return 'attack';
+  if (fx.some((e) => e.defend)) return 'defend';
   return 'never';
 }
 
@@ -236,7 +227,7 @@ function compactSentence(c: string): Effect[] | null {
   if ((m = /^your unit's (ranged |melee )?attacks(?: that target (.+?))? have:? (?:• )?(.+)$/.exec(c))) {
     const iff = targetIf(m[2]);
     if (iff === null) return null;
-    const what = m[3].replace(/\s*• or:.*$/, '').replace(/\.$/, '').trim();
+    const what = m[3].replace(/\.$/, '').trim();
     const e: Effect = { ...kind(m[1]), ...(iff.length ? { if: iff } : {}) };
     const tags = [...what.matchAll(/\[([^\]]+)\]/g)].map((x) => x[1].toLowerCase());
     if (tags.length && /^(?:\[[^\]]+\](?:,| and| or)?\s*)+$/.test(what)) return [{ ...e, abilities: tags }];
@@ -248,7 +239,7 @@ function compactSentence(c: string): Effect[] | null {
     return null;
   }
   // "your unit's attacks (that target …) can (re-roll:) • re-roll hit rolls of 1" / "can re-roll wound rolls of 1"
-  if ((m = /^your unit's (ranged |melee )?attacks(?: that target (.+?))? can(?: re-roll)?:? (?:• )?(?:can )?re-roll (hit|wound) rolls(?: of 1)?/.exec(c))) {
+  if ((m = /^your unit's (ranged |melee )?attacks(?: that target (.+?))? can(?: re-roll)?:? (?:• )?(?:can )?re-roll (hit|wound) rolls(?: of 1)?\.?$/.exec(c))) {
     const iff = targetIf(m[2]);
     if (iff === null) return null;
     const ones = / of 1/.test(c.slice(m.index, m.index + m[0].length + 6));
@@ -256,7 +247,7 @@ function compactSentence(c: string): Effect[] | null {
   }
   if ((m = /^your unit has feel no pain (\d)\+( against mortal wounds)?$/.exec(c))) return [{ defend: { fnp: Number(m[1]), ...(m[2] ? { fnpVs: 'mortal' } : {}) } }];
   if ((m = /^your unit has (\d)\+ (?:insv|invulnerable save)$/.exec(c))) return [{ defend: { inv: Number(m[1]) } }];
-  if (/^your unit has mobile$/.test(c)) return [{ mobile: true }];
+  if (/^your unit has mobile(?: until the end of the phase)?$/.test(c)) return [{ mobile: true }];
   if (/^your unit has stealth$/.test(c)) return [{ stealth: true }];
   if (/^your unit is riled up(?: until .+)?$/.test(c)) return [{ riled: true }];
   if ((m = /^your unit has \+(\d)" m$/.exec(c))) return [{ move: Number(m[1]) }];
@@ -289,24 +280,24 @@ function compactEffects(t: string): { effects: Effect[]; acts: Action[] } | null
 
 const readMemo = new Map<string, StratRule>();
 
-/** Read a stratagem from its card: the quick-buff patterns, then the EFFECT sentences through the ability reader. */
+/** Read a stratagem from its card: the quick words, then the EFFECT sentences through the ability reader. */
 function readStratagem(st: StratagemData): StratRule {
   const key = `${st.name}\n${st.text}`;
   const hit = readMemo.get(key);
   if (hit) return hit;
   const plan = planStratagem(st);
   let t = section(st.text, 'EFFECT').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
-  const until: StratRule['until'] = /^until the end of the turn/.test(t) ? 'turn' : /^until the start of your next command phase/.test(t) ? 'nextCommand' : 'phase';
-  t = t.replace(/^until (?:the end of the (?:phase|turn)|the attacking unit has finished making its attacks|the start of your next command phase), /, '');
+  const until = readUntil(st);
+  t = t.replace(/^until (?:the end of the (?:phase|turn)|the attacking unit has (?:finished making its attacks|resolved all of its attacks)|the start of your next command phase), /, '');
   const compact = plan.target === 'own' && t ? compactEffects(t) : null;
   t = t.replace(/\byour unit\b/g, 'this unit').replace(/\bthat unit of yours\b/g, 'this unit');
   const parsed = plan.target === 'own' && t && !compact ? parseAbilityText(st.name, t) : undefined;
   const effects = compact?.effects.length ? compact.effects : parsed?.effects?.length ? parsed.effects : undefined;
   let r: StratRule;
   if (compact) r = { ...(compact.effects.length ? { effects: compact.effects } : {}), ...(compact.acts.length ? { do: compact.acts } : {}), until, status: 'auto' };
-  else if (plan.full) r = { buffs: plan.effects, until, status: 'auto' };
   else if (effects && parsed!.status !== 'partial') r = { effects, until, status: 'auto' };
-  else if (plan.effects.length) r = { buffs: plan.effects, until, status: 'partial', note: 'The app applies what it can read; do the rest as written' };
+  else if (plan.full) r = { effects: plan.effects, until, status: 'auto' };
+  else if (plan.effects.length) r = { effects: plan.effects, until, status: 'partial', note: 'The app applies what it can read; do the rest as written' };
   else if (effects) r = { effects, until, status: 'partial', note: 'The app applies what it can read; do the rest as written' };
   else r = { status: 'manual', note: 'Resolve it as written' };
   r.bot = botUseOf(r);
@@ -331,7 +322,7 @@ export function stratRule(st: StratagemData, factionId?: string, detachment?: st
   if (hit) return hit;
   const base = bookRule(st, factionId, detachment), on = base.react ? [base.react].flat() : readMoments(st);
   const own = on.filter((x) => BOT_WEIGHS.has(x) || (BOT_OWN.has(x) && !base.botReact)), both = on.filter((x) => !own.includes(x));
-  const rule: StratRule = { ...readLimit(st), notWith: readNotWith(st), several: readSeveral(st), ...base, react: both.length ? both : undefined, askAt: own.length ? own : undefined, unitIf: [...new Set([...readTargetConds(st, on), ...(base.unitIf ?? [])])] };
+  const rule: StratRule = { ...readLimit(st), until: readUntil(st), notWith: readNotWith(st), several: readSeveral(st), ...base, react: both.length ? both : undefined, askAt: own.length ? own : undefined, unitIf: [...new Set([...readTargetConds(st, on), ...(base.unitIf ?? [])])] };
   // an entry marked 'never' still gets the attack / defend use its effects call for (the bot measures whether it pays), unless it is asked at its moment
   if (!base.bot || (base.bot === 'never' && !both.length)) rule.bot = botUseOf(base);
   if (onlyMoves(rule, st)) rule.unitIf = [...new Set(['!engaged', ...rule.unitIf!])];
@@ -351,7 +342,7 @@ function bookRule(st: StratagemData, factionId?: string, detachment?: string): S
 }
 
 /** The parts of a rule that make something happen. */
-export const DOES = ['buffs', 'effects', 'do', 'choice', 'enemy', 'enemyEffects', 'enemyMark', 'special', 'mark', 'code', 'addWounds', 'noDemise', 'note', 'status'] as const satisfies (keyof StratRule)[];
+export const DOES = ['effects', 'do', 'choice', 'enemy', 'enemyEffects', 'enemyMark', 'special', 'mark', 'code', 'addWounds', 'noDemise', 'note', 'status'] as const satisfies (keyof StratRule)[];
 
 export const stratRuleFor = (s: GameState, p: PlayerId, st: StratagemData) => stratRule(st, s.players[p].factionId, stratDetachment(s, p, st));
 
@@ -361,59 +352,37 @@ export interface StratagemPlan {
   /** whose phase each named one must be ("Your opponent's Shooting phase or the Fight phase") */
   owners: Partial<Record<Phase, Side>>;
   target: 'own' | 'enemy' | 'none';
-  effects: BuffKind[];
-  until: 'phase' | 'turn';
+  /** the effects its words name (WORDS) */
+  effects: Effect[];
   /** true when every sentence of the effect was understood */
   full: boolean;
 }
 
-const OFFENSE: [RegExp, BuffKind][] = [
-  [/add 1 to the hit roll/, 'hit+1'],
-  [/add 1 to the wound roll/, 'wound+1'],
-  [/re-roll a hit roll of 1/, 'rerollHits1'],
-  [/re-roll the hit roll/, 'rerollHits'],
-  [/re-roll a wound roll of 1/, 'rerollWounds1'],
-  [/re-roll the wound roll/, 'rerollWounds'],
-  [/improve the armour penetration characteristic of (?:that|those|the) (?:attack|weapon)s? by 1/, 'ap+1'],
-  [/\[lethal hits\]/, 'lethal'],
-  [/\[sustained hits 1\]/, 'sustained1'],
-  [/\[devastating wounds\]/, 'devastating'],
-  [/\[ignores cover\]/, 'ignoresCover'],
-  // 2026 Codex wording ("Your unit's attacks have +1 to hit rolls", "can re-roll wound rolls of 1")
-  [/attacks (?:have|get) \+1 to hit rolls/, 'hit+1'],
-  [/attacks (?:have|get) \+1 to wound rolls/, 'wound+1'],
-  [/re-roll hit rolls of 1/, 'rerollHits1'],
-  [/re-roll hit rolls(?! of)/, 'rerollHits'],
-  [/re-roll wound rolls of 1/, 'rerollWounds1'],
-  [/re-roll wound rolls(?! of)/, 'rerollWounds'],
-  [/attacks have \+1 ap/, 'ap+1'],
+/** Words of a card that always mean the same effect: the quick way to read one. */
+const WORDS: [RegExp, Effect][] = [
+  [/add 1 to the hit roll|attacks (?:have|get) \+1 to hit rolls/, { hit: 1 }],
+  [/add 1 to the wound roll|attacks (?:have|get) \+1 to wound rolls/, { wound: 1 }],
+  [/re-roll the hit roll|re-roll hit rolls(?! of)/, { reroll: 'hits' }],
+  [/re-roll a hit roll of 1|re-roll hit rolls of 1/, { reroll: 'hits1' }],
+  [/re-roll the wound roll|re-roll wound rolls(?! of)/, { reroll: 'wounds' }],
+  [/re-roll a wound roll of 1|re-roll wound rolls of 1/, { reroll: 'wounds1' }],
+  [/improve the armour penetration characteristic of (?:that|those|the) (?:attack|weapon)s? by 1|attacks have \+1 ap/, { ap: 1 }],
+  [/\[lethal hits\]/, { abilities: ['lethal hits'] }],
+  [/\[sustained hits 1\]/, { abilities: ['sustained hits 1'] }],
+  [/\[devastating wounds\]/, { abilities: ['devastating wounds'] }],
+  [/\[ignores cover\]/, { abilities: ['ignores cover'] }],
+  [/subtract 1 from the hit roll|target your unit have -1 to hit rolls/, { defend: { hit: -1 } }],
+  [/subtract 1 from the wound roll|target your unit have -1 to wound rolls/, { defend: { wound: -1 } }],
+  [/worsen the armour penetration characteristic of (?:that|the) attack by 1|target your unit have -1 ap/, { defend: { ap: 1 } }],
+  [/subtract 1 from the damage characteristic|target your unit have -1 d\b/, { defend: { damage: -1 } }],
+  [/feel no pain 4\+/, { defend: { fnp: 4 } }],
+  [/feel no pain 5\+/, { defend: { fnp: 5 } }],
+  [/feel no pain 6\+/, { defend: { fnp: 6 } }],
+  [/benefit of cover/, { defend: { cover: true } }],
+  [/add 1 to the armour saving throw|improve the save characteristic .* by 1/, { defend: { save: 1 } }],
+  [/fights first/, { fightsFirst: true }],
+  [/add 1 to (?:the )?advance and charge rolls/, { advanceBonus: 1, chargeBonus: 1 }],
 ];
-const DEFENSE: [RegExp, BuffKind][] = [
-  [/subtract 1 from the hit roll/, 'enemyHit-1'],
-  [/subtract 1 from the wound roll/, 'enemyWound-1'],
-  [/worsen the armour penetration characteristic of (?:that|the) attack by 1/, 'enemyAp-1'],
-  [/subtract 1 from the damage characteristic/, 'damage-1'],
-  [/feel no pain 4\+/, 'fnp4'],
-  [/feel no pain 5\+/, 'fnp5'],
-  [/feel no pain 6\+/, 'fnp6'],
-  [/benefit of cover/, 'cover'],
-  [/add 1 to the armour saving throw|improve the save characteristic .* by 1/, 'save+1'],
-  [/target your unit have -1 ap/, 'enemyAp-1'],
-  [/target your unit have -1 d\b/, 'damage-1'],
-  [/target your unit have -1 to hit rolls/, 'enemyHit-1'],
-  [/target your unit have -1 to wound rolls/, 'enemyWound-1'],
-];
-const OTHER: [RegExp, BuffKind][] = [
-  [/fights first/, 'fightsFirst'],
-  [/add 1 to (?:advance and charge rolls|the advance and charge rolls)/, 'advanceCharge+1'],
-];
-
-export const EFFECT_LABEL: Partial<Record<BuffKind, string>> = {
-  'hit+1': '+1 Hit', 'wound+1': '+1 Wound', rerollHits1: 'Re-roll Hit 1', rerollHits: 'Re-roll Hits', rerollWounds1: 'Re-roll Wound 1', rerollWounds: 'Re-roll Wounds',
-  'ap+1': 'AP +1', lethal: 'Lethal Hits', sustained1: 'Sustained Hits 1', devastating: 'Devastating Wounds', ignoresCover: 'Ignores Cover',
-  'enemyHit-1': 'enemy −1 to Hit', 'enemyWound-1': 'enemy −1 to Wound', 'enemyAp-1': 'enemy −1 AP', 'damage-1': '−1 Damage', fnp4: 'FNP 4+', fnp5: 'FNP 5+', fnp6: 'FNP 6+',
-  cover: 'Benefit of Cover', 'save+1': '+1 Save', fightsFirst: 'Fights First', 'advanceCharge+1': '+1 Advance/Charge',
-};
 
 export function planStratagem(st: StratagemData): StratagemPlan {
   const owners = phaseOwners(st), named = PHASES.filter((p) => owners[p]);
@@ -423,15 +392,10 @@ export function planStratagem(st: StratagemData): StratagemPlan {
   const tgt = section(st.text, 'TARGET').toLowerCase();
   const target = !tgt ? 'none' : /^(that|an|one|the) enemy unit/.test(tgt) && !/from your army|friendly/.test(tgt) ? 'enemy' : 'own';
   const eff = section(st.text, 'EFFECT').toLowerCase().replace(/’/g, "'");
-  const effects: BuffKind[] = [];
-  for (const [re, k] of [...OFFENSE, ...DEFENSE, ...OTHER]) if (re.test(eff) && !effects.includes(k)) effects.push(k);
-  // "re-roll the hit roll" also matches inside "re-roll a hit roll of 1" phrasing variants; keep the stronger one only
-  if (effects.includes('rerollHits') && effects.includes('rerollHits1')) effects.splice(effects.indexOf('rerollHits1'), 1);
-  if (effects.includes('rerollWounds') && effects.includes('rerollWounds1')) effects.splice(effects.indexOf('rerollWounds1'), 1);
-  const until = /end of the turn|start of your next/.test(eff) ? 'turn' : 'phase';
+  const effects = WORDS.filter(([re]) => re.test(eff)).map(([, e]) => e);
   const sentences = eff.split(/(?<=\.)\s+/).filter((x) => x.length > 3);
-  const full = effects.length > 0 && sentences.length <= 2 && !/select|instead|mortal wound|d6|roll one|set up|move/.test(eff);
-  return { phases, turn, owners, target, effects, until, full };
+  const full = effects.length > 0 && sentences.length <= 2 && !/select|instead|mortal wound|d6|roll one|set up|move|\bif\b|while|\bor:|that targets? (?!your unit)/.test(eff);
+  return { phases, turn, owners, target, effects, full };
 }
 
 const wordMemo = new Map<string, string[]>();
@@ -522,7 +486,7 @@ export function stratFoes(s: GameState, p: PlayerId, rule: StratRule, us: UnitSt
 /** Units that can be picked on top of `picked` (the card's own target first) for a card played on several, the most expensive first. */
 export function stratJoin(s: GameState, p: PlayerId, st: StratagemData, rule: StratRule, picked: UnitState[], ctx: ReactCtx = {}, one = false): UnitState[] {
   const q = rule.several, u = picked[0];
-  if (!q || !u || picked.length >= q.max || (q.lead && !u.keywords.includes(q.lead))) return [];
+  if (!q || !u || picked.length >= q.max || (q.lead && !cond(q.lead, { s, A: u, holder: u }))) return [];
   const is = (x: UnitState, n: NamedUnit) => fitsName(n, cardKws(x)), [a, b] = q.of;
   const kind = (x: UnitState) => (q.within ? is(x, a) : b ? (is(u, a) && is(x, b)) || (is(u, b) && is(x, a)) : [...picked, x].every((y) => is(y, a)));
   const able = (x: UnitState) => (q.within ? !x.battleShocked && unitDistance(u, x) <= q.within + 1e-6 : !stratagemBlock(s, p, st, x, { ctx, joins: true }));
@@ -568,7 +532,7 @@ function timingBlock(s: GameState, p: PlayerId, st: StratagemData, plan: Stratag
 /** Everything the card can do is one of these actions. */
 const does = (r: StratRule, only: (a: Action) => unknown) => {
   const acts = [r, ...(r.choice ?? [])].flatMap((x) => x.do ?? []);
-  return acts.length > 0 && acts.every(only) && ![r, ...(r.choice ?? [])].some((x) => x.effects?.length || x.buffs?.length || x.enemyEffects?.length) && !r.enemy && !r.targetFrom;
+  return acts.length > 0 && acts.every(only) && ![r, ...(r.choice ?? [])].some((x) => x.effects?.length || x.enemyEffects?.length) && !r.enemy && !r.targetFrom;
 };
 /** Nothing but putting models or wounds back: no use to a unit that has lost none. */
 const onlyMends = (r: StratRule) => !r.special?.length && does(r, (a) => a.heal || a.revive || a.nec === 'reanimate');
@@ -621,7 +585,6 @@ export function withChoice(rule: StratRule, choice?: number): StratRule & { mark
   if (!o) return rule;
   return {
     ...rule,
-    buffs: [...(rule.buffs ?? []), ...(o.buffs ?? [])],
     effects: [...(rule.effects ?? []), ...(o.effects ?? [])],
     do: [...(rule.do ?? []), ...(o.do ?? [])],
     enemyEffects: [...(rule.enemyEffects ?? []), ...(o.enemyEffects ?? [])],
@@ -633,8 +596,8 @@ export function withChoice(rule: StratRule, choice?: number): StratRule & { mark
 export const stratChoices = (s: GameState, rule: StratRule, u?: UnitState) =>
   (rule.choice ?? []).map((o, i) => ({ o, i })).filter(({ o }) => !o.if || (u && o.if.every((c) => cond(c, { s, A: u, holder: u }))));
 
-/** Spend CP, log, and apply the stratagem to the target unit. Returns the quick buffs applied. */
-export function applyDetachmentStratagem(s: GameState, p: PlayerId, st: StratagemData, unitId?: string, use: StratUse = {}): BuffKind[] {
+/** Spend CP, log, and apply the stratagem to the target unit. */
+export function applyDetachmentStratagem(s: GameState, p: PlayerId, st: StratagemData, unitId?: string, use: StratUse = {}) {
   const plan = planStratagem(st);
   const base = stratRuleFor(s, p, st);
   const rule = withChoice(base, use.choice ?? (base.choice?.length ? stratChoices(s, base, unitId ? unitById(s, unitId) : undefined)[0]?.i : undefined));
@@ -651,24 +614,19 @@ export function applyDetachmentStratagem(s: GameState, p: PlayerId, st: Stratage
   spendStratagem(s, p, st.id, costUnit, st.cp);
   if (rule.cpExtra) { s.players[p].cp -= rule.cpExtra; log(s, `${st.name}: +${rule.cpExtra}CP for that option`, 'cp', p); }
   if (rule.limit) (s.players[p].stratLimits ??= {})[limitKey(st, rule, u, use.ctx)] = rule.limit === 'turn' ? s.turn : s.round;
-  const buffs = rule.buffs ?? [];
-  const until = rule.until === 'turn' || rule.until === 'nextCommand' ? 'turn' : 'phase';
   const enemies = rule.enemy
     ? (rule.enemy.all ? stratEnemies(s, p, rule, u, use.ctx) : [stratFoes(s, p, rule, own, use.ctx).find((e) => e.id === use.enemyId) ?? stratFoes(s, p, rule, own, use.ctx)[0]].filter((e): e is UnitState => !!e))
     : u && u.owner !== p ? [u] : [];
   for (const x of own) {
     if (costUnit) x.stratagemPhase = phaseKey(s);
     (x.activeStrats ??= []).push({ name: st.name, phaseKey: phaseKey(s) });
-    for (const k of buffs) x.buffs.push({ kind: k, until, label: st.name });
     const chars = rule.characterOnly ? alive(x).filter((m) => m.isCharacter || m.keywords.includes('CHARACTER')).map((m) => m.id) : undefined;
     for (const e of rule.effects ?? []) {
-      const applied = e.incoming && enemies.length
-        ? { ...e, incoming: { ...e.incoming, by: enemies[0].owner, units: enemies.map((enemy) => `id:${enemy.id}`) } }
-        : e;
-      addTimed(s, x, { e: applied, label: st.name, until: rule.until ?? 'phase', by: p, mark: rule.mark, models: chars });
+      const applied = e.incoming ? { ...e, incoming: { ...e.incoming, by: other(p) } } : e; // on one's own unit: a mark on the attacks against it
+      addTimed(s, x, { e: applied, label: st.name, until: rule.until ?? 'phase', of: use.ctx?.killerId ?? x.id, by: p, mark: rule.mark, models: chars });
     }
     // a mark with nothing else (MASTERS OF THE VOID, VOX-RELAY): faction / engine code reads it
-    if (rule.mark && !(rule.effects ?? []).length) addTimed(s, x, { e: {}, label: st.name, until: rule.until ?? 'phase', by: p, mark: rule.mark });
+    if (rule.mark && !(rule.effects ?? []).length) addTimed(s, x, { e: {}, label: st.name, until: rule.until ?? 'phase', of: use.ctx?.killerId ?? x.id, by: p, mark: rule.mark });
     // Berzerker's Wrath after the surge was already offered: that move is now up to 8"
     const fixed = Math.max(0, ...(rule.effects ?? []).map((e) => e.surgeFixed ?? 0));
     if (fixed && x.extraMove?.kind === 'surge') x.extraMove.max = fixed;
@@ -679,8 +637,8 @@ export function applyDetachmentStratagem(s: GameState, p: PlayerId, st: Stratage
   for (const e of enemies) for (const fx0 of rule.enemyEffects ?? []) if (fx0.chargeBonus && e.declaredCharge && e.chargeRoll != null && e.chargedTurn !== s.turn) e.chargeRoll = Math.max(0, e.chargeRoll + fx0.chargeBonus);
   for (const e of enemies) (e.activeStrats ??= []).push({ name: st.name, phaseKey: phaseKey(s) });
   const dead = use.ctx?.modelId && use.ctx.unitId ? unitById(s, use.ctx.unitId).models.find((m) => m.id === use.ctx!.modelId) : undefined;
-  for (const e of enemies) for (const fx0 of (rule.enemyEffects ?? []).filter((x) => !x.ifDied || (dead && new RegExp(x.ifDied, 'i').test(dead.name)))) addTimed(s, e, { e: fx0.incoming ? { ...fx0, incoming: { ...fx0.incoming, by: p } } : fx0, label: st.name, until: rule.enemyUntil ?? rule.until ?? 'phase', by: p, ...(rule.enemyMark ? { mark: rule.enemyMark } : {}) });
-  if (rule.enemyMark && !(rule.enemyEffects ?? []).length) for (const e of enemies) addTimed(s, e, { e: {}, label: st.name, until: rule.enemyUntil ?? rule.until ?? 'phase', by: p, mark: rule.enemyMark });
+  for (const e of enemies) for (const fx0 of (rule.enemyEffects ?? []).filter((x) => !x.ifDied || (dead && new RegExp(x.ifDied, 'i').test(dead.name)))) addTimed(s, e, { e: fx0.incoming ? { ...fx0, incoming: { ...fx0.incoming, by: p } } : fx0, label: st.name, until: rule.until ?? 'phase', of: use.ctx?.killerId ?? own[0]?.id, by: p, ...(rule.enemyMark ? { mark: rule.enemyMark } : {}) });
+  if (rule.enemyMark && !(rule.enemyEffects ?? []).length) for (const e of enemies) addTimed(s, e, { e: {}, label: st.name, until: rule.until ?? 'phase', of: use.ctx?.killerId ?? own[0]?.id, by: p, mark: rule.enemyMark });
   // one-off actions: on the own unit, or on the enemy unit for stratagems that pick one
   const holder = own[0] ?? s.units.find((x) => x.owner === p && x.status === 'board');
   if (rule.once && holder) runActions(s, st.name, holder, rule.once, holder);
@@ -694,10 +652,9 @@ export function applyDetachmentStratagem(s: GameState, p: PlayerId, st: Stratage
   for (const sp of rule.special ?? []) runSpecial(s, p, sp, st.name, own[0] ?? holder, enemies[0], use.ctx ?? {});
   // a stratagem on an EPIC HERO (or a 2CP one on a character): the hero's moment on the board
   const hero = own.find((x) => alive(x).some((m) => m.keywords.includes('EPIC HERO') || (st.cp >= 2 && m.isCharacter)));
-  if (hero) heroFx(s, hero, st.name, buffs.some((k) => /^enemy|fnp|damage-|save|cover/.test(k)) || (rule.effects ?? []).some((e) => !!e.defend), undefined, rule.limit === 'battle');
-  const what = [...buffs.map((k) => EFFECT_LABEL[k] ?? k), ...(base.choice?.length && use.choice !== undefined ? [base.choice[use.choice].label] : []), ...(rule.effects?.length && !base.choice ? ['applied'] : [])].join(', ');
+  if (hero) heroFx(s, hero, st.name, (rule.effects ?? []).some((e) => !!e.defend), undefined, rule.limit === 'battle');
+  const what = use.choice !== undefined ? base.choice?.[use.choice]?.label : '';
   log(s, `${s.players[p].name} uses ${st.name} (${cp}CP)${u ? ` → ${(own.length ? own : [u]).map((x) => x.name).join(' and ')}` : ''}${enemies.length ? `, ${rule.enemy?.ours ? 'for' : 'enemy:'} ${enemies.map((e) => e.name).join(', ')}` : ''}${what ? `: ${what}` : ''}${rule.status === 'auto' || !rule.status ? '' : ' — resolve the rest as written'}`, 'cp', p);
-  return buffs;
 }
 
 // ---------- special actions ----------
@@ -802,7 +759,7 @@ export interface ReactOffer { st: StratagemData; rule: StratRule; units: UnitSta
 /** False when every effect of the card is for the other kind of attack (Stealth, shoot on death: ranged; fight on death: melee). */
 export function fitsAttack(rule: StratRule, kind: 'shoot' | 'fight' | 'overwatch'): boolean {
   const effects = rule.effects ?? [];
-  if (!effects.length || rule.buffs?.length || rule.do?.length || rule.enemyEffects?.length || rule.special?.length || rule.choice?.length) return true;
+  if (!effects.length || rule.do?.length || rule.enemyEffects?.length || rule.special?.length || rule.choice?.length) return true;
   const ranged = kind !== 'fight';
   return effects.some((e) => {
     const forKind = e.fightOnDeath ? 'melee' : (e.stealth || e.shootOnDeath || e.detection) ? 'ranged' : null;
@@ -852,7 +809,7 @@ function autoPick(s: GameState, p: PlayerId, o: ReactOffer, ctx: ReactCtx, auto:
       : o.rule.special?.some((x) => x.startsWith('embark')) ? 'embark' : null;
     // reactions that help without a move (a defence, mortal wounds, a mark on the enemy unit): used like 'always'
     const r = o.rule;
-    const useful = !!r.buffs?.length || !!r.enemyEffects?.length || !!r.special?.length
+    const useful = !!r.enemyEffects?.length || !!r.special?.length
       || (r.effects ?? []).some((e) => e.surgeReroll || e.defend || e.fightOnDeath || e.shootOnDeath || e.stealth || e.targetableWithin || e.eligible)
       || (r.do ?? []).some((a) => a.mortals || a.mortalRoll || a.mortalsTable || a.shock !== undefined || a.heal || a.revive || a.reviveLater || a.secure || a.nec);
     if (!kind && useful) return autoPick(s, p, { ...o, rule: { ...r, botReact: 'always' } }, ctx, auto);

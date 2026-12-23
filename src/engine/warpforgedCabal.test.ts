@@ -24,7 +24,7 @@ function setup(psykerAt: number) {
   placeUnit(s, V, formationAt(V, { x: 22, y: 30 }));
   placeUnit(s, P, formationAt(P, { x: 22 + psykerAt, y: 30 }));
   placeUnit(s, T, formationAt(T, { x: 22, y: 12 }));
-  s.attack = { attackerId: V.id, targetId: T.id, kind: 'shoot' } as never;
+  s.attack = { attackerId: V.id, targetId: T.id, kind: 'shoot', pools: [], idx: 0 } as never;
   return { s, V };
 }
 

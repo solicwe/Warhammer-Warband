@@ -68,14 +68,14 @@
   "note": "While leading a unit, attacks targeting enemy within 9\" add 1 to Wound roll."
  },
  "Failure Is Not an Option": {
-  "status": "auto",
   "effects": [
    {
     "scope": "led",
-    "fnp": 5
+    "defend": {
+     "fnp": 5
+    }
    }
-  ],
-  "note": "While leading a unit, models have Feel No Pain 5+."
+  ]
  },
  "Coordinated Leadership": {
   "act": {
@@ -217,14 +217,13 @@
   "status": "auto"
  },
  "Weapon Support System": {
-  "status": "auto",
   "effects": [
    {
-    "ignoreHitMods": true,
-    "attack": "ranged"
+    "scope": "model",
+    "attack": "ranged",
+    "ignoreHitMods": true
    }
-  ],
-  "note": "Ignore any or all modifiers to the Hit roll for ranged attacks."
+  ]
  },
  "Support System": {
   "status": "auto",
@@ -249,7 +248,6 @@
   "note": "Friendly T’AU EMPIRE units within 6\" re-roll Hit rolls of 1 on ranged attacks."
  },
  "Command-link Drone (Aura)": {
-  "gear": true,
   "effects": [
    {
     "scope": "aura",
@@ -263,7 +261,6 @@
   "status": "auto"
  },
  "Advanced Guardian Drone": {
-  "gear": true,
   "effects": [
    {
     "defend": {
@@ -286,15 +283,14 @@
   "note": "Eligible to shoot in a turn in which it Fell Back."
  },
  "Battlesuit Support System": {
-  "status": "auto",
   "effects": [
    {
+    "scope": "model",
     "eligible": [
      "shootAfterFallBack"
     ]
    }
-  ],
-  "note": "Eligible to shoot in a turn in which it Fell Back."
+  ]
  },
  "Forward Observers": {
   "code": true,
@@ -389,11 +385,9 @@
      "inv": 4
     }
    }
-  ],
-  "gear": true
+  ]
  },
  "Hover Drone": {
-  "gear": true,
   "effects": [
    {
     "moveSet": 10,
@@ -417,7 +411,6 @@
   "note": "Ranged weapons equipped by bearer’s unit have [IGNORES COVER]."
  },
  "Oversight Drone": {
-  "gear": true,
   "act": {
    "when": "selectedToShoot",
    "limit": "battle",
@@ -525,7 +518,6 @@
   ]
  },
  "Pulse Accelerator Drone": {
-  "gear": true,
   "effects": [
    {
     "weapon": "pulse carbine",
@@ -535,7 +527,6 @@
   "status": "auto"
  },
  "Recon Drone": {
-  "gear": true,
   "effects": [
    {
     "infiltrators": true
@@ -831,7 +822,6 @@
   "status": "auto"
  },
  "Homing Beacon": {
-  "gear": true,
   "effects": [
    {
     "stratDiscount": {
@@ -897,12 +887,19 @@
   "status": "auto"
  },
  "DS8 Support Turret": {
-  "status": "info",
-  "note": "The support turret missile system is on the unit's weapon list; use it only after Remaining Stationary"
+  "effects": [
+   {
+    "weapon": "support turret",
+    "held": "Only after the unit Remained Stationary",
+    "if": [
+     "!stationary"
+    ]
+   }
+  ]
  },
  "BODYGUARD": {
-  "status": "info",
-  "note": "Army building: two Leaders on a 20-model unit"
+  "code": true,
+  "status": "auto"
  },
  "Heavy Walker": {
   "code": true,
@@ -910,8 +907,12 @@
   "note": "Moves over models (excluding TITANIC) and terrain like a Super-heavy Walker"
  },
  "Droneport": {
-  "status": "info",
-  "note": "The drone defender weapons are shot at eligible targets as usual"
+  "effects": [
+   {
+    "weapon": "drone defenders",
+    "everyTarget": true
+   }
+  ]
  },
  "Fortification": {
   "code": true,
@@ -925,8 +926,8 @@
   ]
  },
  "Tidewall Defence Platform": {
-  "status": "info",
-  "note": "Wounds 15 with the platform (datasheet)"
+  "code": true,
+  "status": "auto"
  },
  "One Shot": {
   "code": true,
@@ -934,8 +935,8 @@
   "note": "Can only shoot with this weapon once per battle."
  },
  "MV15 Gun Drone": {
-  "status": "info",
-  "note": "Its weapon is on the unit's weapon list"
+  "code": true,
+  "status": "auto"
  },
  "Precision of the Patient Hunter": {
   "effects": [
@@ -1283,7 +1284,7 @@
        "detection": 9
       }
      ],
-     "until": "phase"
+     "until": "attacks"
     }
    ]
   },
@@ -1380,5 +1381,69 @@
     }
    ]
   }
+ },
+ "Gun drone": {
+  "code": true,
+  "status": "auto"
+ },
+ "Missile drone": {
+  "code": true,
+  "status": "auto"
+ },
+ "Shield drone": {
+  "code": true,
+  "status": "auto"
+ },
+ "Guardian drone": {
+  "effects": [
+   {
+    "defend": {
+     "vs": "ranged",
+     "wound": -1
+    }
+   }
+  ]
+ },
+ "Marker drone": {
+  "effects": [
+   {
+    "addKeywords": [
+     "MARKERLIGHT"
+    ],
+    "eligible": [
+     "observeAfterAdvance"
+    ]
+   }
+  ]
+ },
+ "Weapon Support System@Crisis Fireknife Battlesuits": {
+  "effects": [
+   {
+    "attack": "ranged",
+    "ignoreHitMods": true
+   }
+  ]
+ },
+ "Battlesuit Support System@Crisis Starscythe Battlesuits": {
+  "effects": [
+   {
+    "eligible": [
+     "shootAfterFallBack"
+    ]
+   }
+  ]
+ },
+ "Battlesuit Support System@Ghostkeel Battlesuit": {
+  "effects": [
+   {
+    "scope": "model",
+    "eligible": [
+     "shootAfterFallBack"
+    ],
+    "removeKeywords": [
+     "SMOKE"
+    ]
+   }
+  ]
  }
 }

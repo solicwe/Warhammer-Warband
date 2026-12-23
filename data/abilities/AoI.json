@@ -23,20 +23,8 @@
    }
   ]
  },
- "Astartes Shield": {
-  "status": "auto",
-  "gear": true,
-  "effects": [
-   {
-    "defend": {
-     "inv": 4
-    }
-   }
-  ]
- },
  "Endurant Shield": {
   "status": "auto",
-  "gear": true,
   "effects": [
    {
     "defend": {
@@ -218,16 +206,16 @@
    },
    "do": [
     {
-     "buff": [
-      {
-       "abilities": [
-        "lethal hits",
-        "precision"
-       ]
-      }
-     ],
+     "on": "target",
+     "incoming": {
+      "abilities": [
+       "lethal hits",
+       "precision"
+      ]
+     },
+     "selfOnly": true,
      "until": "battle",
-     "mark": "imperial-law"
+     "mark": "Imperial Law"
     }
    ]
   }
@@ -328,14 +316,11 @@
    },
    "do": [
     {
-     "buff": [
-      {
-       "incoming": {
-        "attack": "ranged",
-        "noCover": true
-       }
-      }
-     ],
+     "on": "target",
+     "incoming": {
+      "attack": "ranged",
+      "noCover": true
+     },
      "until": "nextCommand"
     }
    ],
@@ -370,14 +355,13 @@
    },
    "do": [
     {
-     "buff": [
-      {
-       "units": [
-        "AGENTS OF THE IMPERIUM|kw:IMPERIUM INFANTRY BATTLELINE"
-       ],
-       "reroll": "hits"
-      }
-     ],
+     "on": "target",
+     "incoming": {
+      "units": [
+       "AGENTS OF THE IMPERIUM|kw:IMPERIUM INFANTRY BATTLELINE"
+      ],
+      "reroll": "hits"
+     },
      "until": "phase"
     }
    ],
@@ -641,13 +625,13 @@
     {
      "buff": [
       {
-       "detection": 15
+       "spotting": 15
       },
       {
        "ignoreLoneOperative": true
       }
      ],
-     "until": "phase"
+     "until": "attacks"
     }
    ]
   }
@@ -1175,7 +1159,7 @@
   "act": [
    {
     "when": "anyPhase",
-    "uses": 1,
+    "uses": "items",
     "limit": "battle",
     "target": {
      "side": "friendly",
@@ -1195,7 +1179,7 @@
    },
    {
     "when": "anyPhase",
-    "uses": 1,
+    "uses": "items",
     "limit": "battle",
     "target": {
      "side": "enemy",
@@ -1225,13 +1209,6 @@
     }
    ]
   }
- },
- "Simulacrum Imperials": {
-  "effects": [
-   {
-    "ld": 1
-   }
-  ]
  },
  "Gaze into the Empyrean (Psychic)": {
   "effects": [

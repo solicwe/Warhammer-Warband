@@ -95,14 +95,22 @@
       "choice": [
         {
           "label": "[LETHAL HITS]",
-          "buffs": [
-            "lethal"
+          "effects": [
+            {
+              "abilities": [
+                "lethal hits"
+              ]
+            }
           ]
         },
         {
           "label": "[SUSTAINED HITS 1]",
-          "buffs": [
-            "sustained1"
+          "effects": [
+            {
+              "abilities": [
+                "sustained hits 1"
+              ]
+            }
           ]
         }
       ]
@@ -110,16 +118,14 @@
     "SHORTEN THE ODDS": {
       "unitIf": [
         "advanced"
-      ],
-      "until": "turn"
+      ]
     },
     "SCINTILLATING TEMPO": {
       "effects": [
         {
           "noSnapTarget": true
         }
-      ],
-      "until": "turn"
+      ]
     },
     "FATEFUL ROLE": {
       "effects": [
@@ -253,8 +259,7 @@
             "chargeAfterFallBack"
           ]
         }
-      ],
-      "until": "turn"
+      ]
     },
     "PRETERNATURAL AGILITY": {
       "effects": [
@@ -272,8 +277,12 @@
       "unitIf": [
         "painToken"
       ],
-      "buffs": [
-        "enemyAp-1"
+      "effects": [
+        {
+          "defend": {
+            "ap": 1
+          }
+        }
       ],
       "do": [
         {
@@ -299,8 +308,7 @@
         {
           "poisoned": true
         }
-      ],
-      "enemyUntil": "battle"
+      ]
     },
     "POSTMORTALITY": {
       "ctxModel": "HAEMONCULUS",
@@ -367,8 +375,10 @@
       ]
     },
     "TAKEN ALIVE": {
-      "buffs": [
-        "hit+1"
+      "effects": [
+        {
+          "hit": 1
+        }
       ]
     },
     "TAILORED TOXINS": {
@@ -411,8 +421,7 @@
             "actionAfterFallBack"
           ]
         }
-      ],
-      "until": "turn"
+      ]
     },
     "SHADOWS’ REACH": {
       "do": [
@@ -445,8 +454,7 @@
             "chargeAfterFallBack"
           ]
         }
-      ],
-      "until": "turn"
+      ]
     },
     "DIVIDENDS OF AGONY": {
       "enemy": {

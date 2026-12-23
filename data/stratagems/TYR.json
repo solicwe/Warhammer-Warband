@@ -98,7 +98,6 @@
           ]
         }
       ],
-      "until": "nextCommand",
       "note": "Pick a Hyper-adaptation other than the army's"
     },
     "ENDLESS SWARM": {
@@ -152,14 +151,6 @@
     "CORROSIVE VISCERA": {
       "botReact": "always",
       "note": "Used when the monster dies: its Deadly Demise goes off without the roll"
-    },
-    "UNTRAMMELLED FEROCITY": {
-      "effects": [
-        {
-          "throughTerrain": true,
-          "moveThroughModels": true
-        }
-      ]
     },
     "SWARMING MASSES": {
       "effects": [
@@ -287,7 +278,6 @@
           }
         }
       ],
-      "enemyUntil": "battle",
       "botReact": "always"
     },
     "SECURE BIOMASS": {
@@ -439,8 +429,7 @@
         {
           "synapseRange": 9
         }
-      ],
-      "until": "turn"
+      ]
     },
     "REINFORCED HIVE NODE": {
       "botReact": "always"
@@ -518,8 +507,7 @@
             }
           ]
         }
-      ],
-      "until": "nextCommand"
+      ]
     },
     "SYNAPTIC MICRONODES": {
       "do": [
@@ -562,8 +550,7 @@
           ]
         }
       ],
-      "until": "endOfNextTurn",
-      "note": "Until the end of your next turn (the card: your next Fight phase)"
+      "until": "turn"
     },
     "TUNNEL NETWORK": {
       "unitIf": [
@@ -613,8 +600,7 @@
             "SYNAPSE"
           ]
         }
-      ],
-      "until": "nextCommand"
+      ]
     },
     "COUNTERPREDATION": {
       "effects": [
@@ -647,17 +633,7 @@
           "move": -2
         }
       ],
-      "enemyUntil": "nextCommand",
       "enemyMark": "tethered"
-    },
-    "SUBDERMAL CYSTS": {
-      "effects": [
-        {
-          "defend": {
-            "damage": 1
-          }
-        }
-      ]
     }
   }
 }

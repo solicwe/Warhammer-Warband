@@ -9,18 +9,18 @@ import { copyOrders, extraOrder, orderTo, isOfficer } from './orders';
 import { demolitionCharges } from './demolition';
 import { fieryVengeance } from './fieryVengeance';
 import { amOppMovementEnd, shootFrom, shootWith } from './amTransports';
-import { addCombatMods, addPoolFinisher } from '../engine/combatMods';
+import { addCombatMods, addMod, addPoolFinisher } from '../engine/combatMods';
 import { emit, addActionHandler, addChoiceHooks, addCondition, addDieRescue, addEffectSource, addModifier, addStratSpecial, addTargetFilter, on } from '../engine/events';
 import { askPick, onPick } from '../engine/picks';
 import { dearest, runActions, setBackUp, shockTest } from '../rules-engine/activations';
 import { applyMortalWounds, killModel, onAttackFinished, onAttackStart, onMortalWounds } from '../engine/attack';
 import { rollExpr, rollN } from '../engine/dice';
-import { addTimed, cond, effectsFor, lastEnemyAct, unitFlags } from '../rules-engine/effects';
+import { addTimed, cond, effectsFor, hasAb, lastEnemyAct, unitFlags } from '../rules-engine/effects';
 import { gainCp, alive, boardUnits, emitReact, onBoard, engagedEnemies, log, other, phaseKey, tableH, tableW, unitById, unitDistance } from '../engine/state';
 import { unitVisibleTo } from '../engine/visibility';
 import { setUpAway, setUpNear, shootNow } from '../engine/game';
 import { objName, unitInRange, zonePoly } from '../engine/missions';
-import { baseDist, clamp, pointInPoly } from '../engine/geometry';
+import { baseDist, pointInPoly } from '../engine/geometry';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
 import { conquerorStart, ftggMods, ftggTargetChosen, guidedVs, isTauArmy, nearConqueror, observerFor, spotOf } from './tau';
 import { activeIds, blessingEffects, blessingsRoll, blessingsRoundStart, butchersFightStart } from './blessings';
@@ -39,7 +39,6 @@ import { cultAmbushArrival, cultAmbushCheckEnemyMoved, cultAmbushUnitDestroyed, 
 import { activateReanimation, necCommandEnd, repairBarge, resurrect } from './necrons';
 import { inHallowedGround, whollyHallowed } from './greyKnights';
 import { circleInFlow, inFlow, isThousandSonsArmy } from './flow';
-import { RULES } from '../engine/config';
 import { floatingDeath, harpoonHit, inSynapse, nearTunnel, parasiteDone, parasiteKill, seedSpores, tunnelArrived, tunnelDeepStrike, tunnelEnemyMoved, tunnelNetwork, tyranidsShockResult, unleashShadowInTheWarp } from './tyranids';
 
 const unitOf = (s: GameState, id?: string) => (id ? s.units.find((x) => x.id === id) : undefined);
@@ -330,7 +329,7 @@ addPoolFinisher((x, pool) => {
   if (!x.psychic || !isThousandSonsArmy(x.s, x.A.owner)) return;
   if (!x.A.factionKeywords.includes('THOUSAND SONS') && !x.A.keywords.includes('THOUSAND SONS')) return;
   if (inFlow(x.s, x.A)) {
-    pool.woundMod = clamp(pool.woundMod + 1, -RULES.modifierCaps.woundRoll, RULES.modifierCaps.woundRoll);
+    addMod(pool, 'wound', 1);
     pool.woundNote = [pool.woundNote, 'Flow of Magic: +1 Wound'].filter(Boolean).join(', ');
   } else {
     pool.rerollWounds1 = true;
@@ -712,7 +711,7 @@ addActionHandler((s, a, x) => { if (a.tyr === 'tunnel') tunnelNetwork(s, x.on); 
 // outside it); removed at the end of a phase with an enemy unit within 1" of it
 on('battleStart', (s) => {
   for (const p of [0, 1] as const) {
-    const recon = s.units.find((u) => u.owner === p && u.abilities.some((a) => a.name === 'Vox-relay Beacon'));
+    const recon = s.units.find((u) => u.owner === p && hasAb(u, 'Vox-relay Beacon'));
     if (!recon) continue;
     const opp = zonePoly(s, other(p));
     const spots = s.objectives.filter((o) => !pointInPoly(o, opp)).sort((a, b) => Math.hypot(a.x - 22, a.y - 30) - Math.hypot(b.x - 22, b.y - 30));

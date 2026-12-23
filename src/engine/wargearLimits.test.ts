@@ -38,7 +38,7 @@ describe('wargear limits written on the card', () => {
     const four = ['Flamer', 'Meltagun', 'Plasma gun', 'Sniper rifle'].map((w) => pick(cata, 'have their lasgun replaced', w));
     expect(problems(cata, 5, ...four)).toEqual([]);
     expect(problems(cata, 5, ...four, gear('Master vox'))).not.toEqual([]);
-    expect(wargearMax(cata, cata.wargearOptions![gear('Master vox').opt], 5, [], four)).toBe(0);
+    expect(wargearMax(cata, cata.wargearOptions![gear('Master vox').opt], { models: 5 }, four)).toBe(0);
   });
 
   it('a list saved with the old loadout is brought back to what the card allows', () => {
@@ -48,7 +48,7 @@ describe('wargear limits written on the card', () => {
   });
 
   it('twice per unit only in a big enough squad', () => {
-    const krieg = sheetOf('AM', 'Death Korps Of Krieg');
+    const krieg = sheetOf('AM', 'Death Korps of Krieg');
     const two = pick(krieg, 'lasgun replaced', 'Flamer', 2);
     expect(problems(krieg, 10, two)).not.toEqual([]);
     expect(problems(krieg, 20, two)).toEqual([]);

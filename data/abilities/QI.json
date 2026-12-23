@@ -1127,7 +1127,7 @@
        "deepStrike": true
       }
      ],
-     "until": "endOfNextTurn"
+     "until": "nextShooting"
     },
     {
      "on": "self",

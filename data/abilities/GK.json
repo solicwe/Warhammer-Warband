@@ -211,7 +211,6 @@
     "status": "auto"
   },
   "Ancient’s Banner": {
-    "gear": true,
     "effects": [
       {
         "oc": 1
@@ -220,7 +219,6 @@
     "status": "auto"
   },
   "Apothecary’s Narthecium": {
-    "gear": true,
     "act": {
       "when": "commandStart",
       "auto": true,
@@ -265,7 +263,6 @@
     "status": "auto"
   },
   "Apothecary's Narthecium": {
-    "gear": true,
     "act": {
       "when": "commandStart",
       "auto": true,
@@ -959,7 +956,7 @@
               "toughness": 2
             }
           ],
-          "until": "endOfNextTurn"
+          "until": "round"
         }
       ],
       "ask": true,

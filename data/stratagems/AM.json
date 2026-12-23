@@ -215,8 +215,7 @@
     "BLAZING ADVANCE": {
       "unitIf": [
         "advanced"
-      ],
-      "until": "turn"
+      ]
     },
     "FINAL HOUR": {
       "unitIf": [
@@ -225,20 +224,23 @@
       "effects": [
         {
           "attack": "ranged",
+          "if": [
+            "!weaponHas:one shot"
+          ],
           "abilities": [
             "hazardous"
-          ],
+          ]
+        },
+        {
+          "attack": "ranged",
           "ignoreHitMods": true
         }
-      ],
-      "until": "turn",
-      "note": "[ONE SHOT] weapons also get [HAZARDOUS]"
+      ]
     },
     "TACTICAL WITHDRAWAL": {
       "unitIf": [
         "fellBack"
-      ],
-      "until": "turn"
+      ]
     },
     "CRASH THROUGH": {
       "effects": [
@@ -498,22 +500,27 @@
       ]
     },
     "ORDER THE ADVANCE": {
-      "effects": [
+      "do": [
         {
-          "scope": "aura",
-          "range": 6,
-          "units": [
-            "ASTRA MILITARUM"
-          ],
-          "rerollAdvance": true
+          "on": "self",
+          "buffNear": {
+            "range": 6,
+            "units": [
+              "ASTRA MILITARUM"
+            ],
+            "effects": [
+              {
+                "rerollAdvance": true
+              }
+            ]
+          }
         }
       ]
     },
     "MOBILE FIREBASE": {
       "unitIf": [
         "any:advanced||fellBack"
-      ],
-      "until": "turn"
+      ]
     },
     "BURST OF SPEED": {
       "unitIf": [
@@ -529,9 +536,6 @@
       ]
     },
     "THICK-SKULLED OBDURANCE": {
-      "buffs": [
-        "enemyAp-1"
-      ],
       "botReact": "always"
     },
     "SUMP-SMOG SCREEN": {
@@ -549,9 +553,8 @@
     "CLOSE-RANGE DETECTION": {
       "effects": [
         {
-          "if": [
-            "enemySeenWithin:6"
-          ],
+          "scope": "enemyAura",
+          "range": 6,
           "detection": 3
         }
       ]

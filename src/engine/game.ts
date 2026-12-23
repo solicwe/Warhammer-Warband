@@ -4,7 +4,7 @@ import '../factions/index';
 import { buildUnits, forChapter, safeUpper, transportFit } from './army';
 import { applyMortalWounds, buildShootPools, endUnitShooting, finishAttack, fightRemaining, hazardWounds, hazardTest, killModel, onAttackFinished, onTransportDestroyed, resolveAll, startAttack } from './attack';
 import { deploymentById, dispositionById, dispositionId, LAYOUTS, layoutById, layoutsFor, TEST_RANGE_ID, MISSIONS, primaryById, primaryFor, RULES, secondaryById, type DispositionId } from './config';
-import { assignedObjective, modelTouchesObjective, mulberryPick, objectivePolys, objectiveTable, type ObjectiveTable, onMoveEnd, onTurnEnd, onTurnStart, scorePrimary, startOfBattle, unitTouchedObjectives } from './missions';
+import { assignedObjective, modelTouchesObjective, mulberryPick, objectivePolys, objectiveTable, type ObjectiveTable, onMoveEnd, onTurnEnd, onTurnStart, scorePrimary, startOfBattle, unitTouchedObjectives, withFloor } from './missions';
 import { bankSecondary, drawUpTo, scoreSecondaries } from './secondaries';
 import { d6, nextRandom, rollExpr, rollN, rollOff } from './dice';
 import { axis, baseDist, bodyAt, bodyTouchesPoly, bodyWhollyInPoly, circleTouchesPoly, coherencyProblems, contactAt, dist, EPS, gap, girth, onTable, pointInPoly, pointSegDist, polyCentroid, ptGap, reachOf, segSegDist, type Body, bodyBox } from './geometry';
@@ -919,12 +919,12 @@ export function maxMoveDistance(s: GameState, u: UnitState, kind: MoveKind, m: M
   else if (kind === 'pileIn' || kind === 'consolidate') max = pileDistance(s, u, kind);
   else if (kind === 'scout') max = scoutsOf(s, u);
   else if (kind === 'extra' || kind === 'surge') max = u.extraMove?.max ?? 0;
-  if (opt.fly && ['normal', 'advance', 'fallback'].includes(kind) && !u.core.hover) max -= RULES.flyTakeToSkiesPenalty;
+  if (opt.fly && ['normal', 'advance', 'fallback', 'extra'].includes(kind) && !u.core.hover) max -= RULES.flyTakeToSkiesPenalty;
   return Math.max(0, max);
 }
 
-/** Can take to the skies: it has FLY and is not grounded (Traktor Kannon). */
-export const canFly = (s: GameState, u: UnitState) => hasKw(u, 'FLY') && !unitFlags(s, u).grounded;
+/** Can take to the skies: it has FLY (for this move at least) and is not grounded (Traktor Kannon). */
+export const canFly = (s: GameState, u: UnitState) => (hasKw(u, 'FLY') || !!u.extraMove?.fly) && !unitFlags(s, u).grounded;
 
 export function validateMove(s: GameState, u: UnitState, kind: MoveKind, paths: Map<string, Pt[]>, opt: MoveOptions = {}): MoveCheck {
   const errors: string[] = [];
@@ -1772,6 +1772,7 @@ export function endPhase(s: GameState) {
   } else if (s.phase === 'movement') {
     for (const u of boardUnits(s, s.active)) if (!u.move) { u.move = 'stationary'; u.lastStationaryTurn = s.turn; }
     s.phase = 'shooting';
+    expireTimed(s, 'shootingStart', s.active);
     // "at the start of your (opponent's) Shooting phase" (Marked by Fate, Treason of Tzeentch …)
     emit(s, 'shootingStart', { p: s.active });
     if (!openWindow(s, 'endOfMovement')) openWindow(s, 'startOfShooting');
@@ -1875,7 +1876,7 @@ export function rollAdvance(s: GameState, u: UnitState) {
     const rescued = rescueDie(s, u, 'advance', { need: 4 });
     if (rescued !== null) raw = rescued.v;
   }
-  const bonus = (u.buffs.some((b) => b.kind === 'advanceCharge+1') ? 1 : 0) + det.advanceBonus;
+  const bonus = det.advanceBonus;
   u.advanceRoll = raw + bonus;
   pushFx(s, { kind: 'roll', owner: u.owner, title: `Advance, ${u.name}`, dice: [raw], result: `M + ${u.advanceRoll}"${bonus ? ` (+${bonus})` : ''}${det.advanceSix ? ' (Detachment: 6)' : ''}`, good: u.advanceRoll >= 4 });
   log(s, `${u.name} Advance: rolled ${u.advanceRoll}${det.advanceSix ? ' (Detachment rule: counts as 6)' : ''}`, 'roll', u.owner);
@@ -2198,7 +2199,7 @@ addCondition('canCharge', (_c, { s, A }) => !chargeEligibility(s, A));
 /** What a charge has to cover: the distance to the nearest enemy it may charge, base to base (owner, 20 Nov 2026), and what is added to the 2D6. */
 export function chargeNeed(s: GameState, u: UnitState, fly = false): { near: number; bonus: number } {
   const near = Math.max(0, Math.min(...boardUnits(s, other(u.owner)).filter((e) => !hasKw(e, 'AIRCRAFT') || hasKw(u, 'FLY')).map((e) => unitDistance(u, e)), 99));
-  return { near, bonus: (u.buffs.some((b) => b.kind === 'advanceCharge+1') ? 1 : 0) + rollMods(s, u).chargeBonus - (fly && !u.core.hover ? RULES.flyTakeToSkiesPenalty : 0) };
+  return { near, bonus: rollMods(s, u).chargeBonus - (fly && !u.core.hover ? RULES.flyTakeToSkiesPenalty : 0) };
 }
 
 export function declareCharge(s: GameState, u: UnitState, fly = false, cap?: number) {
@@ -2220,7 +2221,6 @@ export function declareCharge(s: GameState, u: UnitState, fly = false, cap?: num
   }
   let total = r[0] + r[1];
   if (cap !== undefined) total = Math.min(total, cap);
-  if (u.buffs.some((b) => b.kind === 'advanceCharge+1')) total += 1;
   total += rollMods(s, u).chargeBonus;
   u.chargeRoll = Math.max(0, total - (fly && !u.core.hover ? RULES.flyTakeToSkiesPenalty : 0));
   pushFx(s, { kind: 'roll', owner: u.owner, title: `Charge, ${u.name}`, dice: r, result: `Charge ${u.chargeRoll}"`, good: u.chargeRoll + 1e-6 >= near, unitId: u.id, at: centreOf(u) });
@@ -2619,7 +2619,7 @@ function dropStranded(s: GameState) {
   }
 }
 
-export const isFightsFirst = (s: GameState, u: UnitState) => !unitFlags(s, u).noFightsFirst && (u.chargedTurn === s.turn || !!u.core.fightsFirst || u.foughtFirstUntilTurn === s.turn || u.buffs.some((b) => b.kind === 'fightsFirst') || unitFlags(s, u).fightsFirst);
+export const isFightsFirst = (s: GameState, u: UnitState) => !unitFlags(s, u).noFightsFirst && (u.chargedTurn === s.turn || !!u.core.fightsFirst || u.foughtFirstUntilTurn === s.turn || unitFlags(s, u).fightsFirst);
 
 export function fightEligibleNow(s: GameState, u: UnitState) {
   const f = s.fight!;
@@ -2908,7 +2908,7 @@ export function platesUnder(terrain: TerrainPiece[], at: { x: number; y: number 
 
 /** `table`: `objectiveTable(s)`, when the levels of several objectives are asked at once (one look at the table, not one per objective). */
 export function levelOfControl(s: GameState, o: ObjectiveState, table?: ObjectiveTable): [number, number] {
-  if (table) return table.level.get(o.id) ?? [0, 0];
+  if (table) return withFloor(o, table.level.get(o.id) ?? [0, 0]);
   const polys = objectivePolys(s, o);
   const lv: [number, number] = [0, 0];
   for (const u of boardUnits(s)) {
@@ -2916,7 +2916,7 @@ export function levelOfControl(s: GameState, o: ObjectiveState, table?: Objectiv
     if (!on.length || assignedObjective(s, u) !== o.id) continue;
     for (const m of on) lv[u.owner] += modelOc(s, u, m);
   }
-  return lv;
+  return withFloor(o, lv);
 }
 
 /** Level of control of every objective. */
@@ -2937,6 +2937,7 @@ export function updateControl(s: GameState, live = false) {
       const mine = o.secured === 0 ? a : b, theirs = o.secured === 0 ? b : a;
       if (theirs > mine) { if (!live) o.secured = null; } else c = o.secured;
     }
+    if (!live && o.floor && levels[i][other(o.floor.p)] > levels[i][o.floor.p]) o.floor = undefined;
     o.controller = c;
     if (!live && o.warded != null && c === other(o.warded)) o.warded = null;
   }
@@ -3092,21 +3093,8 @@ export function swapSecondary(s: GameState, p: PlayerId, id: string): string | n
 // ---------- transports ----------
 
 const modelKws = (u: UnitState, m: ModelState) => [...m.keywords, ...u.factionKeywords, m.source];
-const modelSpace = (t: TransportInfo, u: UnitState, m: ModelState) => {
-  const killTeam = u.abilities.some((a) => a.name === 'Kill Team');
-  const kws = modelKws(u, m).filter((k) => !killTeam || k.toUpperCase() !== 'GRAVIS');
-  const space = transportFit(t, kws).space || 1;
-  return killTeam && m.name === 'Gravis Veteran' ? Math.max(2, space) : space;
-};
-
-/** Transport space a unit takes (Downtrodden: every 2 Gretchin take the space of 1 model). */
-function unitSpace(t: TransportInfo, u: UnitState) {
-  if (t.unitCapacity) return 1;
-  const ms = alive(u);
-  if (!u.abilities.some((a) => a.name === 'Downtrodden')) return ms.reduce((b, m) => b + modelSpace(t, u, m), 0);
-  const grots = ms.filter((m) => /gretchin/i.test(m.name)).length;
-  return Math.ceil(grots / 2) + ms.filter((m) => !/gretchin/i.test(m.name)).reduce((b, m) => b + modelSpace(t, u, m), 0);
-}
+const unitSpace = (t: TransportInfo, u: UnitState) => (t.unitCapacity ? 1
+  : Math.ceil(alive(u).reduce((n, m) => n + (m.room ?? (transportFit(t, modelKws(u, m)).space || 1)), 0)));
 
 /** The pool (Manta: infantry, vehicles, Battlesuits) a unit rides in: that of its first model. */
 const poolOf = (t: TransportInfo, u: UnitState) => { const m = alive(u)[0]; return m ? transportFit(t, modelKws(u, m)).pool ?? 0 : 0; };
@@ -3238,13 +3226,16 @@ export function getOut(s: GameState, u: UnitState, t: UnitState, towards?: Pt): 
   return !!best && disembarkUnit(s, u, t, best.pos).ok;
 }
 
+/** What a rule adds to the hazard rolls a unit makes for getting out of a transport (Aerialist Reactions). */
+const outBonus = (s: GameState, u: UnitState) => effectsFor(s, u).reduce((n, { e }) => n + (e.disembarkHazard ?? 0), 0);
+
 export function disembarkUnit(s: GameState, u: UnitState, t: UnitState, pos: Map<string, Pt>): MoveCheck {
   const chk = validateDisembark(s, u, t, pos);
   if (!chk.ok) return chk;
   const mode = disembarkMode(s, t, u)!;
   const label = disembarkLabel(s, t, u)!;
   if (mode === 'combat') {
-    const { fails } = hazardTest(s, u, alive(u).length, 'Combat Disembark');
+    const { fails } = hazardTest(s, u, alive(u).length, 'Combat Disembark', -outBonus(s, u));
     if (fails) applyMortalWounds(s, u, fails * hazardWounds(u), 'Combat Disembark');
     u.battleShocked = true;
   }
@@ -3288,7 +3279,7 @@ export function emergencyDisembark(s: GameState, t: UnitState, tm: ModelState) {
   for (const u of embarkedIn(s, t)) {
     // a bonus from the destroyed transport's own rule data (Acrobatic Escape, Starweaver, MFM v1.7): read its
     // abilities, since a destroyed unit's effects no longer apply
-    const { fails } = hazardTest(s, u, alive(u).length, 'Emergency Disembark', -t.abilities.reduce((n, a) => n + (abilityRule(t, a)?.effects ?? []).reduce((k, e) => k + (e.escapeHazard ?? 0), 0), 0), false); // in the middle of an attack: no window
+    const { fails } = hazardTest(s, u, alive(u).length, 'Emergency Disembark', -outBonus(s, u) - t.abilities.reduce((n, a) => n + (abilityRule(t, a)?.effects ?? []).reduce((k, e) => k + (e.escapeHazard ?? 0), 0), 0), false); // in the middle of an attack: no window
     // 18.05: unengaged, wholly within 3" (owner, 12 Dec 2026, as the December 2026 clip says) and as close as possible; only if that is not possible, engaged (still within 3"); else destroyed
     let placed: Map<string, Pt> | null = null;
     for (const unengaged of [true, false]) {

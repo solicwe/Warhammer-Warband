@@ -35,8 +35,7 @@
             "shootAfterFallBack"
           ]
         }
-      ],
-      "until": "turn"
+      ]
     },
     "BLITZING FIREPOWER": {
       "effects": [
@@ -53,7 +52,7 @@
           "attack": "ranged",
           "if": [
             "within:12",
-            "sustainedWeapon"
+            "weaponHas:sustained hits"
           ],
           "critHitOn": 5
         }
@@ -62,8 +61,7 @@
     "FEIGNED RETREAT": {
       "unitIf": [
         "fellBack"
-      ],
-      "until": "turn"
+      ]
     },
     "SKYBORNE SANCTUARY": {
       "special": [
@@ -95,8 +93,7 @@
           "deepStrike": true,
           "deepStrikeRange": 6
         }
-      ],
-      "until": "turn"
+      ]
     },
     "SEER’S EYE": {
       "targetKw": [
@@ -195,8 +192,7 @@
           "until": "nextCommand",
           "mark": "soulBridge"
         }
-      ],
-      "until": "nextCommand"
+      ]
     },
     "WARDING SALVOES": {
       "effects": [
@@ -211,6 +207,13 @@
     "SHIELD NODES": {
       "unitIf": [
         "onObjective"
+      ],
+      "effects": [
+        {
+          "defend": {
+            "wound": -1
+          }
+        }
       ]
     },
     "BLADES OF ASURYAN": {
@@ -218,7 +221,7 @@
         {
           "attack": "ranged",
           "abilities": [
-            "pistol"
+            "close-quarters"
           ]
         }
       ]
@@ -290,8 +293,7 @@
     "MOCKING FLIGHT": {
       "unitIf": [
         "fellBack"
-      ],
-      "until": "turn"
+      ]
     },
     "HEROES’ FALL@Ghosts of the Webway": {
       "bot": "defend"
@@ -383,7 +385,6 @@
           "deepStrike": true
         }
       ],
-      "until": "turn",
       "note": "It must arrive this phase (by Deep Strike)"
     },
     "PRESENTIMENT OF DREAD": {
@@ -424,34 +425,92 @@
       "choice": [
         {
           "label": "[LETHAL HITS]",
-          "buffs": [
-            "lethal"
+          "effects": [
+            {
+              "abilities": [
+                "lethal hits"
+              ]
+            }
           ]
         },
         {
           "label": "[SUSTAINED HITS 1]",
-          "buffs": [
-            "sustained1"
+          "effects": [
+            {
+              "abilities": [
+                "sustained hits 1"
+              ]
+            }
           ]
         },
         {
           "label": "[IGNORES COVER]",
-          "buffs": [
-            "ignoresCover"
+          "effects": [
+            {
+              "abilities": [
+                "ignores cover"
+              ]
+            }
           ]
         },
         {
           "label": "Spend an Aspect Shrine token: [LETHAL HITS] and [SUSTAINED HITS 1]",
-          "buffs": [
-            "lethal",
-            "sustained1"
-          ],
           "if": [
-            "hasAbility:Aspect Shrine Token"
+            "freeDie:Aspect Shrine Token"
+          ],
+          "effects": [
+            {
+              "abilities": [
+                "lethal hits",
+                "sustained hits 1"
+              ]
+            }
+          ],
+          "do": [
+            {
+              "spendToken": "Aspect Shrine Token"
+            }
+          ]
+        },
+        {
+          "label": "Spend an Aspect Shrine token: [LETHAL HITS] and [IGNORES COVER]",
+          "if": [
+            "freeDie:Aspect Shrine Token"
+          ],
+          "effects": [
+            {
+              "abilities": [
+                "lethal hits",
+                "ignores cover"
+              ]
+            }
+          ],
+          "do": [
+            {
+              "spendToken": "Aspect Shrine Token"
+            }
+          ]
+        },
+        {
+          "label": "Spend an Aspect Shrine token: [SUSTAINED HITS 1] and [IGNORES COVER]",
+          "if": [
+            "freeDie:Aspect Shrine Token"
+          ],
+          "effects": [
+            {
+              "abilities": [
+                "sustained hits 1",
+                "ignores cover"
+              ]
+            }
+          ],
+          "do": [
+            {
+              "spendToken": "Aspect Shrine Token"
+            }
           ]
         }
-      ],
-      "note": "The token option uses up the unit's Aspect Shrine token"
+      ]
     },
     "DOOM INESCAPABLE": {
       "effects": [
@@ -464,9 +523,30 @@
       "note": "Wailing Doom: Range 18\" (the profile's own range is used), Damage 8"
     },
     "TO THEIR FINAL BREATH": {
-      "effects": [
+      "choice": [
         {
-          "fightOnDeath": 4
+          "label": "Fight on a 4+",
+          "effects": [
+            {
+              "fightOnDeath": 4
+            }
+          ]
+        },
+        {
+          "label": "Spend an Aspect Shrine token: fight on a 3+",
+          "if": [
+            "freeDie:Aspect Shrine Token"
+          ],
+          "effects": [
+            {
+              "fightOnDeath": 3
+            }
+          ],
+          "do": [
+            {
+              "spendToken": "Aspect Shrine Token"
+            }
+          ]
         }
       ],
       "bot": "defend"
@@ -547,8 +627,7 @@
         {
           "oc": 1
         }
-      ],
-      "until": "nextCommand"
+      ]
     },
     "WITHDRAW AND REINFORCE": {
       "do": [
@@ -636,7 +715,6 @@
           ]
         }
       ],
-      "until": "turn",
       "enemy": {
         "range": 3
       },
@@ -676,11 +754,9 @@
       },
       "enemyEffects": [
         {
-          "spotting": 6
+          "detection": 6
         }
-      ],
-      "until": "turn",
-      "note": "+6\" detection range against the enemy unit for the rest of the turn"
+      ]
     },
     "ELDRITCH SUPPRESSION": {
       "enemy": {

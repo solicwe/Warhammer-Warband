@@ -1,4 +1,4 @@
-import { arrivalRound, canDetReroll, canEmbarkIn, canFly, canIngress, detReroll, disembarkLabel, embarkUnit, hasDeepStrike, remainStationary, rollAdvance, transportSpaceUsed, unitHasAbility } from '../../../engine/game';
+import { arrivalRound, canDetReroll, canEmbarkIn, canIngress, detReroll, disembarkLabel, embarkUnit, hasDeepStrike, remainStationary, rollAdvance, transportSpaceUsed, unitHasAbility } from '../../../engine/game';
 import { baseDist } from '../../../engine/geometry';
 import { alive, boardUnits, canUseStratagem, isEngaged, onBoard, spendStratagem, unitById } from '../../../engine/state';
 import type { GameState, UnitState } from '../../../engine/types';
@@ -7,12 +7,13 @@ import type { Dock } from '../dock';
 import { PRESSED, startPaths } from '../shared';
 import type { Battle } from '../useBattle';
 import { armyAbilities, readyActs, unitAbilities } from './abilities';
+import { flyChip } from './extraMovePanel';
 import { placePanel } from './placePanel';
 
 const DISEMBARK: Record<string, string> = { Tactical: 'can still move', Rapid: 'cannot charge', Shock: 'cannot charge', Assault: 'can still charge', Combat: 'hazard roll, Battle-shocked' };
 
 export function movementPanel(g: Battle): Dock {
-  const { unitTile, canAct, s, act, setSel, selUnit, mode, setMode, setDraft, fly, setFly, freeAdvRR, setFreeAdvRR, pickToMove, startMove, endAction, flash, U, modeUnit, redoButton, confirmMove, moveDock, unitCard, drafted, turn } = g;
+  const { unitTile, canAct, s, act, setSel, selUnit, mode, setMode, setDraft, freeAdvRR, setFreeAdvRR, pickToMove, startMove, endAction, flash, U, modeUnit, redoButton, confirmMove, moveDock, unitCard, drafted, turn } = g;
   if (mode?.k === 'place') return placePanel(g);
   const rides = (u: UnitState) => s.units.filter((t) => t.owner === u.owner && t.transport && onBoard(t) && !canEmbarkIn(s, u, t));
   const inside = (t: UnitState) => s.units.filter((x) => x.embarkedIn === t.id && x.status === 'embarked' && !x.move);
@@ -25,9 +26,6 @@ export function movementPanel(g: Battle): Dock {
   };
   const stay = (u: UnitState) => { act((g) => remainStationary(g, unitById(g, u.id))); setMode(null); setSel(null); };
   const M = (u: UnitState) => (alive(u)[0]?.profile.M ?? 0) + unitFlags(s, u).move;
-  const flyChip = (u: UnitState) => canFly(s, u) && (
-    <button type="button" className={`chip-pick ${fly ? 'on' : ''}`} aria-pressed={fly} onClick={() => { setFly(!fly); if (mode?.k === 'move') setMode({ ...mode, fly: !fly }, startPaths(u)); }}>Fly{fly ? ', -2"' : ''}</button>
-  );
 
   if (mode?.k === 'move' && modeUnit) {
     const u = modeUnit, kind = mode.kind as 'normal' | 'advance' | 'fallback';
@@ -44,7 +42,7 @@ export function movementPanel(g: Battle): Dock {
               <button type="button" className={kind === 'advance' ? 'on' : ''} aria-pressed={kind === 'advance'} onClick={() => { if (kind !== 'advance') startMove(u, 'advance'); }}>{u.advanceRoll != null ? `Advance ${M(u)} + ${u.advanceRoll}"` : 'Advance +D6"'}</button>
             </div>
           )}
-          {flyChip(u)}
+          {flyChip(g, u)}
           {kind === 'advance' && (
             unitHasAbility(u, 'Waaagh!') && freeAdvRR !== u.id ? reroll('Re-roll, free', (gs, gu) => { rollAdvance(gs, gu); setFreeAdvRR(u.id); })
             : canDetReroll(s, u, 'advance') ? reroll('Re-roll, free', (gs, gu) => { detReroll(gs, gu, 'advance'); })
@@ -90,7 +88,7 @@ export function movementPanel(g: Battle): Dock {
                 <button type="button" className="chip-pick" onClick={() => startMove(asks, 'advance')}>Advance +D6"</button>
               </>}
             <button type="button" className="chip-pick" onClick={() => stay(asks)}>Stay here</button>
-            {flyChip(asks)}
+            {flyChip(g, asks)}
           </div>
         )}
         {moved && rides(moved).map((t) => {

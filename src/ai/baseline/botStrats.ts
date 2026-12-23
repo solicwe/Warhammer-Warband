@@ -116,10 +116,9 @@ function attackValue(s: GameState, u: UnitState, t: UnitState, kind: 'shoot' | '
 
 /** Put a stratagem's effects on a unit for a moment, measure something, and take them off again. */
 export function tryRule<R>(s: GameState, u: UnitState, label: string, rule: StratRule, fn: () => R): R {
-  const nb = u.buffs.length, nt = u.timed?.length ?? 0;
-  for (const k of rule.buffs ?? []) u.buffs.push({ kind: k, until: 'phase', label });
+  const nt = u.timed?.length ?? 0;
   for (const e of rule.effects ?? []) addTimed(s, u, { e, label, until: 'phase', by: u.owner });
-  try { return fn(); } finally { u.buffs.length = nb; if (u.timed) u.timed.length = nt; }
+  try { return fn(); } finally { if (u.timed) u.timed.length = nt; }
 }
 
 /** The bot's usable stratagems for a unit of the kind it wants ('attack' / 'defend'), with their rules. */
@@ -152,13 +151,6 @@ function lossFrom(s: GameState, at: AttackSession, T: UnitState, rule?: StratRul
   const ev = at.pools.reduce((a, p0) => {
     const p = structuredClone(p0);
     if (rule) {
-      const b = rule.buffs ?? [];
-      if (b.includes('enemyHit-1') && !p.autoHit) p.hitMod -= 1;
-      if (b.includes('enemyWound-1')) p.woundMod -= 1;
-      if (b.includes('enemyAp-1') && p.ap < 0) p.ap += 1;
-      if ((b.includes('cover') || (rule.effects ?? []).some((e) => e.stealth) && !targetHasCover(s, T, unitDistance(A, T))) && kind === 'ranged' && p.skill !== null) p.skill = Math.min(6, (p.skill ?? 6) + 1);
-      if (b.includes('damage-1')) p.damage = String(Math.max(1, exprAverage(p.damage) - 1));
-      for (const k of ['fnp4', 'fnp5', 'fnp6'] as const) if (b.includes(k)) fnp = Math.min(fnp, Number(k.slice(3)));
       const late = (rule.effects ?? []).map((e) => ({ e, label: 'try', until: 'phase', by: T.owner, turn: s.turn }) as TimedEffect);
       if (late.length) applyLateEffects(s, A, T, p, { attacker: [], target: late }, kind, targetToughness(T, s), woundNeed);
       for (const e of rule.effects ?? []) if (e.defend?.fnp && (!e.defend.fnpVs)) fnp = Math.min(fnp, e.defend.fnp);

@@ -30,7 +30,6 @@
       ]
     },
     "BALEFUL HALO": {
-      "until": "turn",
       "botReact": "always"
     },
     "EXTINCTION ORDER": {
@@ -269,8 +268,7 @@
           "advanceBonus": 1,
           "chargeBonus": 1
         }
-      ],
-      "until": "nextCommand"
+      ]
     },
     "AUTO-DIVINATORY TARGETING": {
       "effects": [
@@ -283,7 +281,6 @@
           "onlyTargets": "targetOnObjective"
         }
       ],
-      "until": "nextCommand",
       "note": "Any objective marker counts, not one chosen when the card is used"
     },
     "BENEVOLENCE OF THE OMNISSIAH": {
@@ -299,8 +296,7 @@
             "fnpVs": "mortal"
           }
         }
-      ],
-      "until": "nextCommand"
+      ]
     },
     "MACHINE SPIRIT RESURGENT": {
       "effects": [
@@ -313,8 +309,7 @@
           ],
           "reroll": "wounds"
         }
-      ],
-      "until": "nextCommand"
+      ]
     },
     "MACHINE SUPERIORITY": {
       "effects": [
@@ -327,8 +322,7 @@
           "ignoreLdMods": true,
           "ignoreTestMods": true
         }
-      ],
-      "until": "turn"
+      ]
     },
     "TRANSCENDENT COGITATION": {
       "effects": [
@@ -375,8 +369,7 @@
           ],
           "ap": 1
         }
-      ],
-      "until": "nextCommand"
+      ]
     },
     "ERADICATION PROTOCOLS": {
       "effects": [
@@ -418,16 +411,14 @@
             "chargeAfterFallBack"
           ]
         }
-      ],
-      "until": "turn"
+      ]
     },
     "AGGRESSIVE IMPULSE": {
       "effects": [
         {
           "assaultDisembark": true
         }
-      ],
-      "until": "turn"
+      ]
     },
     "NEURAL OVERLOAD": {
       "choice": [
@@ -497,8 +488,7 @@
             }
           ]
         }
-      ],
-      "until": "nextCommand"
+      ]
     },
     "PRECISION ONSLAUGHT": {
       "react": "chargeMoveEnd",
@@ -546,8 +536,7 @@
             "chargeAfterFallBack"
           ]
         }
-      ],
-      "until": "turn"
+      ]
     },
     "UNSHACKLED WRATH": {
       "choice": [
@@ -616,13 +605,9 @@
         {
           "detection": -3
         }
-      ],
-      "until": "turn"
+      ]
     },
     "SCRIPTURAL PROGNOSIS": {
-      "buffs": [
-        "enemyAp-1"
-      ],
       "botReact": "always"
     },
     "HOLY AVARICE": {
@@ -632,8 +617,7 @@
             "shootAfterAction"
           ]
         }
-      ],
-      "until": "turn"
+      ]
     },
     "OVERLOADED SAFEGUARDS": {
       "effects": [
@@ -643,8 +627,7 @@
             "chargeAfterFallBack"
           ]
         }
-      ],
-      "until": "turn"
+      ]
     },
     "ECHOES OF THE CONDUIT WARS": {
       "effects": [
@@ -666,8 +649,7 @@
             "chargeAfterAdvance"
           ]
         }
-      ],
-      "until": "turn"
+      ]
     },
     "THREAT‑COGITATION TARGETERS": {
       "effects": [

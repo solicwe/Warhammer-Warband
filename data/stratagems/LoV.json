@@ -44,14 +44,12 @@
           "deepStrikeRange": 6,
           "arriveCharge": false
         }
-      ],
-      "until": "turn"
+      ]
     },
     "UNYIELDING AGGRESSION": {
       "unitIf": [
         "fellBack"
-      ],
-      "until": "turn"
+      ]
     },
     "SURE OF PURPOSE": {
       "bot": "attack"
@@ -143,8 +141,7 @@
     "ORDERED RETREAT": {
       "unitIf": [
         "fellBack"
-      ],
-      "until": "turn"
+      ]
     },
     "REACTIVE REPRISAL": {
       "unitIf": [
@@ -240,8 +237,7 @@
             "actionAfterShooting"
           ]
         }
-      ],
-      "until": "turn"
+      ]
     },
     "ADAPTABLE AVARICE": {
       "unitIf": [
@@ -341,8 +337,7 @@
             }
           ]
         }
-      ],
-      "until": "turn"
+      ]
     },
     "TECTONIC FRACTURE": {
       "enemy": {
@@ -374,8 +369,7 @@
             }
           ]
         }
-      ],
-      "enemyUntil": "nextTurnStart"
+      ]
     },
     "WEAVEWËRKE BUTTRESS": {
       "unitIf": [
@@ -566,14 +560,12 @@
         {
           "snared": true
         }
-      ],
-      "enemyUntil": "nextTurnStart"
+      ]
     },
     "GRAND ARTIFICE": {
       "unitIf": [
         "fellBack"
-      ],
-      "until": "turn"
+      ]
     },
     "NEW HORIZONS": {
       "unitIf": [

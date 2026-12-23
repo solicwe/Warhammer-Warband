@@ -56,7 +56,6 @@
   "note": "The 2+ invulnerable save is lost for the rest of the battle once the bearer loses wounds to an attack"
  },
  "Soul Trap": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -274,6 +273,17 @@
    {
     "scope": "enemyAura",
     "range": 6,
+    "if": [
+     "!enh:Master Repugnomancer"
+    ],
+    "ld": -1
+   },
+   {
+    "scope": "enemyAura",
+    "range": 9,
+    "if": [
+     "enh:Master Repugnomancer"
+    ],
     "ld": -1
    },
    {
@@ -289,14 +299,6 @@
      "enh:Master Repugnomancer"
     ],
     "terrorBelow": 9
-   },
-   {
-    "scope": "enemyAura",
-    "range": 3,
-    "if": [
-     "enh:Master Repugnomancer"
-    ],
-    "ld": -1
    }
   ],
   "note": "Master Repugnomancer: 9\""
@@ -436,7 +438,6 @@
   }
  },
  "Kabalite Icon": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -448,7 +449,6 @@
   ]
  },
  "Phantasm Grenade Launcher": {
-  "gear": true,
   "effects": [
    {
     "addKeywords": [
@@ -459,7 +459,6 @@
   ]
  },
  "Phantasm Grenade Launcher@Hand of the Archon": {
-  "gear": true,
   "effects": [
    {
     "addKeywords": [
@@ -542,10 +541,13 @@
  "Incubi Shrine Token": {
   "freeDie": {
    "kind": "setSix",
-   "stage": "hit",
-   "limit": "battle"
-  },
-  "note": "One token: one Hit roll becomes a 6 once per battle"
+   "stage": "hitOrWound",
+   "limit": "battle",
+   "uses": "items",
+   "if": [
+    "notCharacterModel"
+   ]
+  }
  },
  "Deep Strike": {
   "code": true,
@@ -1430,11 +1432,9 @@
   "effects": [
    {
     "if": [
-     "painEmpowered",
-     "!weaponHas:blast pistol",
-     "!weaponHas:blaster",
-     "!weaponHas:dark lance"
+     "painEmpowered"
     ],
+    "weapon": "!blast pistol|blaster|dark lance",
     "abilities": [
      "lethal hits",
      "precision"
@@ -1468,7 +1468,6 @@
   }
  },
  "Stimm-needler": {
-  "gear": true,
   "effects": [
    {
     "defend": {
@@ -1989,7 +1988,6 @@
   ]
  },
  "Mistshield": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -2030,7 +2028,6 @@
   }
  },
  "Channeller Stones": {
-  "gear": true,
   "effects": [
    {
     "defend": {
@@ -2040,7 +2037,6 @@
   ]
  },
  "Faolchú": {
-  "gear": true,
   "effects": [
    {
     "attack": "ranged",
@@ -2114,52 +2110,24 @@
    ]
   }
  },
- "Hallucinogen Grenades": {
-  "act": {
-   "when": "oppShootingStart",
-   "auto": true,
-   "limit": "phase",
-   "target": {
-    "side": "friendly",
-    "range": 36,
-    "visible": true,
-    "units": [
-     "AELDARI",
-     "INFANTRY"
-    ]
-   },
-   "do": [
-    {
-     "on": "target",
-     "buff": [
-      {
-       "stealth": true
-      }
-     ],
-     "until": "phase"
-    }
-   ]
-  }
- },
  "Phantasmal Smoke": {
   "effects": [
    {
     "if": [
-     "near:6:DRUKHARI+TRANSPORT"
+     "whollyNear:6:DRUKHARI+TRANSPORT"
     ],
     "stealth": true
    },
    {
     "if": [
-     "near:6:DRUKHARI+TRANSPORT"
+     "whollyNear:6:DRUKHARI+TRANSPORT"
     ],
     "defend": {
      "vs": "ranged",
      "cover": true
     }
    }
-  ],
-  "note": "Within 6\" of a DRUKHARI TRANSPORT (the card: wholly within)"
+  ]
  },
  "Sadistic Fulcrum": {
   "effects": [
@@ -2709,7 +2677,6 @@
   ]
  },
  "Grav-talon@Reavers": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",

@@ -130,7 +130,6 @@
           }
         }
       ],
-      "enemyUntil": "battle",
       "botReact": "always"
     },
     "PULSE ONSLAUGHT": {
@@ -148,7 +147,6 @@
           "chargeBonus": -2
         }
       ],
-      "enemyUntil": "endOfNextTurn",
       "enemyMark": "shaken"
     },
     "COUNTERFIRE DEFENCE SYSTEMS": {
@@ -222,8 +220,7 @@
           "deepStrikeRange": 6,
           "arriveCharge": false
         }
-      ],
-      "until": "turn"
+      ]
     },
     "STIMM INJECTORS": {
       "botReact": "always"
@@ -273,8 +270,7 @@
             "chargeAfterFallBack"
           ]
         }
-      ],
-      "until": "turn"
+      ]
     },
     "HIDDEN HUNTERS": {
       "botReact": "always"
@@ -362,7 +358,6 @@
           ]
         }
       ],
-      "until": "turn",
       "note": "After its Advance move (v1.7: when it ends an advance move)"
     },
     "GUIDED BY UNITY": {

@@ -26,7 +26,7 @@ describe('Strategic Commander and Tactical Leader (MFM v1.7)', () => {
   it('the data has both abilities on a Chaos Lord, and Lord of Chaos is gone', () => {
     const names = CSM.datasheets.find((d) => d.name === 'Chaos Lord')!.abilities.map((a) => a.name);
     expect(names).toContain('Strategic Commander');
-    expect(names).toContain('Tactical Leader');
+    expect(names).toContain('Tactical Leader (Once per battle round, per army)');
     expect(CSM.armyRules?.some((r) => r.name === 'Strategic Commander')).toBe(true);
   });
 

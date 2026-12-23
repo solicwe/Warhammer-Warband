@@ -6,18 +6,19 @@ import {
   applyMortalWounds, buildFightPools, buildShootPools, expectedDamage, finishAttack, forceDie, onAttackFinished, onAttackStart, onModelKilled, onMortalWounds, rerollOne, resolveAll, startAttack,
   setFreeDamageHook, targetToughness, woundNeed,
 } from '../engine/attack';
+import { addMod } from '../engine/combatMods';
 import { RULES } from '../engine/config';
 import { d6, exprAverage, rollExpr, rollN } from '../engine/dice';
-import { battleShockMod, emit, on, rescueDie, runActionHandlers, shockDice } from '../engine/events';
+import { addCondition, battleShockMod, emit, on, rescueDie, runActionHandlers, shockDice } from '../engine/events';
 import { askPick, onPick, openQuestion, type Pick, askSeek } from '../engine/picks';
 import {
-  abilityOff, abilityRule, abilitySheet, activeRules, addTimed, bestLd, cond, DET_RULES, fellOn, fightOnDeathFor, grantsOf, isRiled, retaliateFor, rollMods, type AbilityRule, type Effect, type FreeDieSpec,
-  type Incoming, type Limit, unitFlags, unitMatches, wk,
+  abilityOff, abilityRule, activeRules, addTimed, attacksOver, bearersOf, bestLd, cond, DET_RULES, fellOn, fightOnDeathFor, grantsOf, hasAb, isRiled, retaliateFor, rollMods, type Effect, type FreeDieSpec,
+  type Incoming, type Limit, tokenUses, unitFlags, unitMatches, wk,
 } from './effects';
 import { baseDist, bodyAt, bodyTouchesPoly, dist, gap, ptGap } from '../engine/geometry';
 import { objName, unitInRange } from '../engine/missions';
 import { gainCp, alive, type ReactOn, boardUnits, centreOf, emitReact, engagedEnemies, extractToReserves, hasKw, heroFx, log, notifyAbilityCpGain, onBoard, other, pace, phaseKey, playsItself, pushFx, tableH, tableW, unitById, unitDistance, bySize } from '../engine/state';
-import type { AbilityData, AttackSession, GameState, ModelState, MoveKind, PlayerId, ReactCtx, TimedEffect, UnitState } from '../engine/types';
+import type { AttackSession, GameState, ModelState, MoveKind, PlayerId, ReactCtx, TimedEffect, UnitState } from '../engine/types';
 import { unitVisibleTo } from '../engine/visibility';
 
 export type Trigger =
@@ -40,6 +41,7 @@ export interface TargetSpec {
   rangeBonusIf?: { ability: string; add: number }; // … X" further when the unit also has this ability (Crown of Worms)
   engaged?: boolean; // enemy unit engaged with the ability's unit
   visible?: boolean;
+  seenBy?: string[]; // visible to one or more friendly units with these keywords
   units?: string[]; // keyword filters
   notSelf?: boolean;
   hit?: boolean; // enemy unit hit by this unit's attacks this phase
@@ -97,12 +99,14 @@ export interface Action {
   moveIfRiled?: string; // … this distance instead while riled up
   surge?: string; // surge move towards the closest enemy unit
   noCharge?: boolean; // … and the unit cannot declare a charge this turn
+  fly?: boolean; // … as if it had FLY
   asMove?: boolean; // … and that move is the unit's move this phase (Pulse Jet)
+  spendToken?: string; // one of the unit's free dice of this name is used up (an Aspect Shrine token)
   setQuarry?: boolean; // the target becomes the enemy unit this unit hunts (condition targetQuarry); false: it hunts none any more
   seek?: boolean; // one objective becomes this unit's own until the end of the battle (condition onSeekerObjective); false: none any more
   setSlayer?: string[]; // one of these keywords is picked: this unit's attacks against it get better (Fated Hero)
   oneOf?: { name: string; need?: string[]; if?: string[]; do: Action[] }[]; // "select one of the following" (only those whose `need` holds): a person picks, a bot takes the first whose `if` holds
-  secure?: boolean; // the objective the unit is on stays yours until the opponent controls it
+  secure?: boolean | number; // the objective the unit is on stays yours until the opponent controls it; a number: with at least this Level of Control
   wardObjective?: boolean; // secure controlled objectives and bar enemy Daemons from setting up within 6"
   attacksPerEnemyNear?: { range: number; max: number; weapon?: string };
   sacrifice?: { n: string; name: string }; // destroy this many of these models (That'll Learn Ya)
@@ -160,7 +164,7 @@ export interface Action {
   pactTest?: { pass?: Effect[] }; // Desperate Pact: Leadership test; failed → D3 mortal wounds, passed → these effects (until `until`)
   mortalsTable?: { min: number; expr: string }[]; // roll one D6: the highest row it reaches is the mortal wounds the target suffers
   healNear?: { range: number; units?: string[]; heal: string }; // every friendly unit within X" (with these keywords) heals (Delicious Eating Squigs)
-  buffNear?: { range: number; units?: string[]; effects: Effect[] }; // timed effects on friendly units within X"
+  buffNear?: { range?: number; units?: string[]; bonded?: boolean; effects: Effect[] }; // timed effects on friendly units within X" (no range: anywhere; bonded: those its Bondsman ability affects)
   addKeyword?: string; // the unit gains this keyword for the rest of the battle (Daemonic Possession)
   ldFailMortals?: string; // the target takes a Leadership test; failed → it suffers these mortal wounds (Gift of Chaos)
   ldMod?: number; // … with this modifier to the test
@@ -198,7 +202,8 @@ export interface ActSpec {
   when: Trigger;
   limit?: Limit;
   per?: 'unit' | 'army';
-  uses?: number | 'battleSize' | 'battleSize+1'; // battleSize: 1 / 2 / 3 at Incursion / Strike Force / Onslaught (Warp Portals); +1: 2 / 3 / 4 (Gate of Infinity)
+  uses?: number | 'battleSize' | 'battleSize+1' | 'items'; // battleSize: 1 / 2 / 3 at Incursion / Strike Force / Onslaught (Warp Portals); +1: 2 / 3 / 4 (Gate of Infinity); items: one for each of its item the unit has (Tome-skull)
+  usesPer?: number; // one for every N models of the unit at the start of the battle (Plasmacyte)
   usesEnh?: string; // one use more while a unit of the army has this Enhancement (Tome of Forbidden Ways)
   battleUses?: number; // "twice per battle" on top of the limit
   auto?: boolean; // resolves by itself at the trigger (no decision needed or always worth it)
@@ -245,11 +250,8 @@ function specsOf(rule: { act?: unknown } | undefined): ActSpec[] {
   return (Array.isArray(a) ? a : [a]) as ActSpec[];
 }
 
-function gearBearers(a: AbilityData, rule: AbilityRule, ms: ModelState[]) {
-  if (!rule.gear) return ms;
-  const k = wk(a.name);
-  return ms.filter((m) => (m.gear ?? []).some((g) => wk(g) === k || wk(g).includes(k) || k.includes(wk(g))) || m.weapons.some((w) => wk(w.name) === k));
-}
+/** Extremis Sanction: these once-per-battle abilities twice per battle, once a battle round. */
+const EXTREMIS = ['Overkill', 'Soulless Horror', 'Shieldbreaker'];
 
 export function actsOfUnit(s: GameState, u: UnitState, includeDead = false): ActDef[] {
   const out: ActDef[] = [];
@@ -261,11 +263,11 @@ export function actsOfUnit(s: GameState, u: UnitState, includeDead = false): Act
     const rule = abilityRule(u, a);
     const specs = specsOf(rule);
     if (!specs.length || abilityOff(u, a)) continue;
-    const sheet = abilitySheet(u, a);
-    const all = gearBearers(a, rule!, u.models.filter((m) => m.source === sheet));
+    const all = bearersOf(u, a, u.models);
     const living = all.filter((m) => !m.dead);
     if (!living.length && !includeDead) continue;
-    specs.forEach((spec, i) => out.push({ key: `${a.name}#${i}`, name: a.name, holder: u, spec, bearers: includeDead ? all : living }));
+    const twice = EXTREMIS.includes(a.name) && activeRules(s, u.owner).includes('Veiled Blade Elimination Force');
+    specs.forEach((spec, i) => out.push({ key: `${a.name}#${i}`, name: a.name, holder: u, spec: twice ? { ...spec, limit: 'round', battleUses: 2 } : spec, bearers: includeDead ? all : living }));
   }
   // Boss Boomer: the Wagon has the Intimidating Motivation / Keep Huntin' of a Warboss riding inside it
   if (u.abilities.some((a) => a.name === 'Boss Boomer')) {
@@ -308,17 +310,20 @@ function period(s: GameState, limit?: Limit): string {
   }
 }
 
+/** Uses in the period that is running: a bag keeps "<period>|<uses>". */
+function usedIn(s: GameState, bag: Record<string, string>, key: string, limit: Limit): number {
+  const [p, n] = (bag[key] ?? '').split('|');
+  return p === period(s, limit) ? Number(n) || 1 : 0;
+}
+const useUp = (s: GameState, bag: Record<string, string>, key: string, limit: Limit) => { bag[key] = `${period(s, limit)}|${usedIn(s, bag, key, limit) + 1}`; };
+
 function usedBag(s: GameState, def: ActDef) {
   return def.spec.per === 'army' ? (s.players[def.holder.owner].abilityUsed ??= {}) : (def.holder.used ??= {});
 }
 const baseKey = (def: ActDef) => def.key.split('#')[0];
 
 export function timesUsed(s: GameState, def: ActDef): number {
-  if (!def.spec.limit) return 0;
-  const v = usedBag(s, def)[baseKey(def)];
-  if (!v) return 0;
-  const [p, n] = v.split('|');
-  return p === period(s, def.spec.limit) ? Number(n) || 1 : 0;
+  return def.spec.limit ? usedIn(s, usedBag(s, def), baseKey(def), def.spec.limit) : 0;
 }
 
 /** Librarius: in a battle round a PSYKER unit uses psychic abilities whose levels add up to at most its psyker level. */
@@ -341,16 +346,12 @@ function markUsed(s: GameState, def: ActDef) {
   if (lv) (def.holder.used ??= {}).psy = `${s.round}|${psyUsed(s, def.holder) + lv}`;
   const bag = usedBag(s, def);
   if (def.spec.battleUses) bag[`${baseKey(def)}#n`] = String((Number(bag[`${baseKey(def)}#n`]) || 0) + 1);
-  if (!def.spec.limit) return;
-  bag[baseKey(def)] = `${period(s, def.spec.limit)}|${timesUsed(s, def) + 1}`;
+  if (def.spec.limit) useUp(s, bag, baseKey(def), def.spec.limit);
 }
 
 const usesOf = (s: GameState, def: ActDef) => {
-  if (def.spec.limit === 'battle' && ['Overkill', 'Soulless Horror', 'Shieldbreaker'].includes(def.name)
-    && s.players[def.holder.owner].detachments.some((d) => d.name === 'Veiled Blade Elimination Force')) {
-    return 2;
-  }
   const u0 = def.spec.uses;
+  if (u0 === 'items' || def.spec.usesPer) return tokenUses(def.holder, def.name, def.spec.usesPer);
   const n = u0 === 'battleSize' || u0 === 'battleSize+1' ? bySize(s, def.holder.owner, [1, 2, 3]) + (u0 === 'battleSize+1' ? 1 : 0) : u0 ?? 1;
   const enh = def.spec.usesEnh;
   return n + (enh && s.units.some((x) => x.owner === def.holder.owner && (onBoard(x) || x.status === 'reserves') && x.enhancements?.some((e) => e.name === enh)) ? 1 : 0);
@@ -456,13 +457,17 @@ export function actTargets(s: GameState, def: ActDef, ctx: FireCtx = {}): UnitSt
     : t.inReserves ? s.units.filter((x) => x.owner === side && x.status === 'reserves')
     : t.anywhere || def.spec.when === 'formation' ? s.units.filter((x) => x.owner === side && x.status !== 'destroyed' && alive(x).length)
     : boardUnits(s, side);
-  const ms = from(def);
+  // a unit off the battlefield measures nothing and sees nobody, unless its rule measures from the transport it is in
+  const ride = u.status === 'embarked' && def.spec.if?.includes('embarked') ? unitById(s, u.embarkedIn!) : null;
+  if (!ride && (u.status === 'embarked' || u.status === 'reserves') && (t.range !== undefined || t.visible || t.engaged)) return [];
+  const ms = ride ? alive(ride) : from(def);
   const out = pool.filter((x) => {
     if (t.notSelf && x.id === u.id) return false;
     if (!unitMatches(x, t.units)) return false;
     if (t.range !== undefined && x.id !== u.id && !near(ms, x, t.range + (t.rangeBonusIf && u.abilities.some((a) => a.name === t.rangeBonusIf!.ability) ? t.rangeBonusIf.add : 0))) return false;
     if (t.engaged && !engagedEnemies(s, u).some((e) => e.id === x.id)) return false;
     if (t.visible && !ms.some((m) => unitVisibleTo(s, m, x))) return false;
+    if (t.seenBy && !boardUnits(s, u.owner).some((f) => unitMatches(f, t.seenBy) && alive(f).some((m) => unitVisibleTo(s, m, x)))) return false;
     if (t.embarks && (alive(x).length > t.embarks || engagedEnemies(s, x).length || !embarkNearHook?.(s, x, t.range!, u))) return false;
     if (t.far !== undefined && boardUnits(s, u.owner).some((f) => unitDistance(f, x) <= t.far!)) return false;
     if (t.shocked && !x.battleShocked) return false;
@@ -643,6 +648,8 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
     const on = a.on === 'self' || !target ? u : a.on === 'attacker' && ctx.killerId ? unitById(s, ctx.killerId) : target;
     if (!on) continue;
     if (a.if && !a.if.every((c) => cond(c, { s, A: u, T: target ?? undefined, holder: u, bearers: def.bearers }))) continue;
+    const token = a.spendToken && freeDice(s, on).find((d) => d.name === a.spendToken);
+    if (token) useUp(s, (on.used ??= {}), token.bag, token.f.limit);
     if (a.mortalRoll) {
       const q = a.mortalRoll;
       const n = q.nWounds ? Math.min(q.max ?? 99, alive(u).reduce((x, m) => x + m.wounds, 0)) : q.n ?? (q.allOn ? alive(on).length : q.all ? alive(u).length : alive(u).filter((m) => alive(on).some((e) => baseDist(m, e) <= RULES.engagementRange + 1e-6)).length);
@@ -697,8 +704,9 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
       }
     }
     if (a.healNear) for (const f of boardUnits(s, on.owner).filter((f) => unitDistance(f, on) <= a.healNear!.range + 1e-6 && (!a.healNear!.units || unitMatches(f, a.healNear!.units)))) { heal(s, f, rollExpr(s, a.healNear.heal).total); log(s, `${def.name}: ${f.name} heals`, 'info', u.owner); }
-    if (a.buffNear) for (const f of boardUnits(s, on.owner).filter((f) => unitDistance(f, on) <= a.buffNear!.range + 1e-6 && (!a.buffNear!.units || unitMatches(f, a.buffNear!.units)) && (f.id === on.id || alive(on).some((m) => unitVisibleTo(s, m, f))))) {
-      for (const e of a.buffNear.effects) addTimed(s, f, { e, label: def.name, until: a.until ?? 'phase', by: u.owner });
+    const helped = a.buffNear;
+    if (helped) for (const f of boardUnits(s, on.owner).filter((f) => unitDistance(f, on) <= (helped.range ?? 99) + 1e-6 && unitMatches(f, helped.units) && (!helped.bonded || f.timed?.some((t) => t.mark === `bond:${on.id}`)))) {
+      for (const e of helped.effects) addTimed(s, f, { e, label: def.name, until: a.until ?? 'phase', by: u.owner });
     }
     if (a.pactTest) {
       if (!ldTest(s, on, `${def.name} (Desperate Pact)`)) applyMortalWounds(s, on, rollExpr(s, 'D3').total, 'Desperate Pact');
@@ -796,15 +804,16 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
       }
     }
     const models = a.bearerOnly ? def.bearers.map((m) => m.id) : undefined;
-    for (const e of a.buff ?? []) addTimed(s, on, { e: ctx.weapon ? { ...e, weapon: ctx.weapon } : e, label: ctx.weapon ? `${def.name} (${ctx.weapon})` : def.name, until: a.until ?? 'phase', by: u.owner, mark: a.mark, models });
+    const ends = { until: a.until ?? 'phase', of: ctx.killerId ?? u.id, by: u.owner };
+    for (const e of a.buff ?? []) addTimed(s, on, { e: ctx.weapon ? { ...e, weapon: ctx.weapon } : e, label: ctx.weapon ? `${def.name} (${ctx.weapon})` : def.name, ...ends, mark: a.mark, models });
     // a bare mark ("buff": []) still has to be placed so `marked:` conditions can see it
-    if (a.mark && a.buff && !a.buff.length) addTimed(s, on, { e: {}, label: def.name, until: a.until ?? 'phase', by: u.owner, mark: a.mark, models });
+    if (a.mark && a.buff && !a.buff.length) addTimed(s, on, { e: {}, label: def.name, ...ends, mark: a.mark, models });
     if (a.incoming) {
       const inc: Incoming = { ...a.incoming, by: u.owner };
       if (a.selfOnly) inc.units = [...(inc.units ?? []), `id:${u.id}`];
       if (a.fromThisTransport) inc.fromTransport = u.id;
       if (a.fromDisembarked) inc.disembarked = true;
-      addTimed(s, on, { e: { incoming: inc }, label: def.name, until: a.until ?? 'phase', by: u.owner, mark: a.mark ?? def.name });
+      addTimed(s, on, { e: { incoming: inc }, label: def.name, ...ends, mark: a.mark ?? def.name });
     }
     if (a.attacksPerEnemyNear) {
       const q = a.attacksPerEnemyNear;
@@ -884,7 +893,7 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
           pushFx(s, { kind: 'roll', owner: u.owner, title: `${def.name} (Re-roll), ${on.name}`, dice: again.dice, result: `Move up to ${max}"`, good: max >= 3, unitId: on.id, at: centreOf(on) });
         }
       }
-      on.extraMove = { max, label: def.name, kind: 'extra', phase: phaseKey(s), ...(a.asMove ? { asMove: true } : {}) };
+      on.extraMove = { max, label: def.name, kind: 'extra', phase: phaseKey(s), ...(a.asMove ? { asMove: true } : {}), ...(a.fly ? { fly: true } : {}) };
       if (a.noCharge) on.cantCharge = true;
       log(s, `${def.name}: ${on.name} can move ${max}"${a.noCharge ? ' (cannot charge this turn)' : ''}`, 'info', u.owner);
       offerExtraMove(s, on, `${def.name}: move ${max}"`);
@@ -931,7 +940,11 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
     }
     if (a.secure) {
       for (const o of s.objectives) {
-        if (o.controller === u.owner && (unitInRange(s, on, o) || alive(on).some((m) => ptGap(m, o) <= 3 + 1e-6))) { o.secured = u.owner; log(s, `${def.name}: objective ${o.id} is secured`, 'info', u.owner); }
+        if (o.controller === u.owner && (unitInRange(s, on, o) || alive(on).some((m) => ptGap(m, o) <= 3 + 1e-6))) {
+          o.secured = u.owner;
+          if (typeof a.secure === 'number') o.floor = { p: u.owner, n: a.secure };
+          log(s, `${def.name}: objective ${o.id} is secured`, 'info', u.owner);
+        }
       }
     }
     if (a.wardObjective) {
@@ -983,7 +996,7 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
     if (a.attackMod && s.attack) {
       const T = unitById(s, s.attack.targetId);
       for (const p of s.attack.pools) {
-        if (a.attackMod.hit && !p.autoHit) { p.hitMod = Math.max(-1, Math.min(1, p.hitMod + a.attackMod.hit)); p.hitNote = [p.hitNote, `${def.name}: +${a.attackMod.hit} hit`].filter(Boolean).join(', '); }
+        if (a.attackMod.hit && !p.autoHit) { addMod(p, 'hit', a.attackMod.hit); p.hitNote = [p.hitNote, `${def.name}: +${a.attackMod.hit} hit`].filter(Boolean).join(', '); }
         if (a.attackMod.noCover && /Cover/.test(p.skillNote) && p.skill !== null) { p.skill -= 1; p.skillNote = p.skillNote.replace(/Cover −1 BS/, `${def.name}: no cover`); }
         if (a.attackMod.toughness) { p.woundNeed = woundNeed(p.effS ?? p.profile.S ?? 1, Math.max(1, targetToughness(T, s) + a.attackMod.toughness)); p.woundNote = [p.woundNote, `${def.name}: T${a.attackMod.toughness}`].join(', '); }
       }
@@ -1066,6 +1079,12 @@ function optionsOf(s: GameState, def: ActDef): string[] {
 
 /** After this unit has shot / fought, once: what one attack of it earned came right after that attack. */
 on('attacksDone', (s, { u, kind }) => {
+  for (const x of boardUnits(s, other(u.owner))) for (const t of x.timed ?? []) if (t.e.moveAfter && t.of === u.id) {
+    const move = t.e.moveAfter;
+    t.e = { ...t.e, moveAfter: undefined };
+    runActions(s, t.label, x, [{ if: ['!engaged'], move, fly: true }], x);
+  }
+  attacksOver(s, u.id);
   fire(s, kind === 'shoot' ? 'afterShooting' : 'afterFighting', [u], {}, 'unit');
   const hit = kind === 'shoot' && u.lastHits?.key === phaseKey(s) ? u.lastHits.ids.map((id) => unitById(s, id)).filter(onBoard) : [];
   if (!hit.length) return;
@@ -1186,7 +1205,7 @@ export function manualActs(s: GameState, p: PlayerId): ManualAct[] {
   for (const u of s.units.filter((x) => x.owner === p && (onBoard(x) || x.status === 'reserves' || x.status === 'embarked'))) {
     for (const def of actsOfUnit(s, u)) {
       if (def.spec.auto || AUTO_ONLY.includes(def.spec.when)) continue;
-      if (!onBoard(u) && def.spec.when !== 'command') continue;
+      if (!onBoard(u) && def.spec.when !== 'command' && !def.spec.if?.includes('embarked')) continue;
       if (timingOk(s, def)) continue;
       if (!limitLeft(s, def)) continue;
       const condOk = (def.spec.if ?? []).every((c) => cond(c, { s, A: u, holder: u, bearers: def.bearers }));
@@ -1361,63 +1380,49 @@ export function closeOffers(s: GameState) {
 
 export interface FreeDie { key: string; label: string; kind: 'reroll' | 'setSix'; stage: 'hit' | 'wound'; bag: string; limit: Limit; name: string }
 
-const freeList = (f: FreeDieSpec | FreeDieSpec[]) => (Array.isArray(f) ? f : [f]);
+/** The free dice a unit still has in the period that is running: from its abilities, its army's rules and effects on it. */
+function freeDice(s: GameState, u: UnitState): { name: string; bag: string; f: FreeDieSpec }[] {
+  const out: { name: string; bag: string; f: FreeDieSpec }[] = [];
+  const add = (name: string, tag: string, fs: FreeDieSpec | FreeDieSpec[] = []) => [fs].flat().forEach((f, i) => {
+    const bag = `free:${name}#${tag}${i}`;
+    if (f.units && !unitMatches(u, f.units)) return;
+    if (usedIn(s, u.used ?? {}, bag, f.limit) < (f.uses || f.usesPer ? tokenUses(u, name, f.usesPer) : 1)) out.push({ name, bag, f });
+  });
+  for (const a of u.abilities) if (!abilityOff(u, a) && bearersOf(u, a).length) add(a.name, '', abilityRule(u, a)?.freeDie);
+  for (const name of activeRules(s, u.owner)) add(name, 'd', DET_RULES[name].freeDie);
+  for (const t of u.timed ?? []) add(t.label, 't', t.e.freeDie);
+  return out;
+}
+
+/** The unit still has a free die of that name ("freeDie:Aspect Shrine Token": a token to spend). */
+addCondition(/^freeDie:/, (c, { s, A }) => freeDice(s, A).some((d) => d.name === c.slice(8)));
 
 /** Free re-rolls / "change to a 6" the attacking unit can use on the dice of the attack being made. */
 export function freeDiceNow(s: GameState): FreeDie[] {
   const at = s.attack;
   if (!at) return [];
+  return attackerDice(s).flatMap(({ name, bag, f }) => (f.stage === 'any' || f.stage === 'hitOrWound' ? ['hit', 'wound'] as const : f.stage === 'hit' || f.stage === 'wound' ? [f.stage] : [])
+    .map((stage) => ({ key: `${bag}:${stage}`, label: `${name}: ${f.kind === 'setSix' ? 'change to a 6' : 're-roll'} (${stage === 'hit' ? 'Hit' : 'Wound'})`, kind: f.kind, stage, bag, limit: f.limit, name })));
+}
+
+/** The attacker's free dice that fit the weapon being rolled for. */
+function attackerDice(s: GameState) {
+  const at = s.attack!;
   const A = unitById(s, at.attackerId);
   const kind = at.kind === 'fight' ? 'melee' : 'ranged';
-  const out: FreeDie[] = [];
-  const add = (name: string, tag: string, f: FreeDieSpec) => {
-    if (f.units && !unitMatches(A, f.units)) return;
-    if (f.attack && f.attack !== kind) return;
-    if (f.if && !f.if.every((c) => cond(c, { s, A, T: unitById(s, at.targetId), holder: A }))) return;
-    const bag = `free:${name}#${tag}`;
-    if ((A.used ?? {})[bag] === period(s, f.limit)) return;
-    const stages: ('hit' | 'wound')[] = f.stage === 'any' || f.stage === 'hitOrWound' ? ['hit', 'wound'] : f.stage === 'hit' || f.stage === 'wound' ? [f.stage] : [];
-    for (const st of stages) out.push({ key: `${bag}:${st}`, label: `${name}: ${f.kind === 'setSix' ? 'change to a 6' : 're-roll'} (${st === 'hit' ? 'Hit' : 'Wound'})`, kind: f.kind, stage: st, bag, limit: f.limit, name });
-  };
-  for (const a of A.abilities) {
-    const rule = abilityRule(A, a);
-    if (!rule?.freeDie || abilityOff(A, a)) continue;
-    const sheet = abilitySheet(A, a);
-    if (!gearBearers(a, rule, alive(A).filter((m) => m.source === sheet)).length) continue;
-    freeList(rule.freeDie).forEach((f, i) => add(a.name, String(i), f));
-  }
-  for (const name of activeRules(s, A.owner)) (DET_RULES[name].freeDie ?? []).forEach((f, i) => add(name, `d${i}`, f));
-  for (const t of A.timed ?? []) freeList(t.e.freeDie ?? []).forEach((f, i) => add(t.label, `t${i}`, f));
-  return out;
+  const x = { s, A, T: unitById(s, at.targetId), m: A.models.find((m) => at.pools[at.idx]?.fromIds?.includes(m.id)), holder: A };
+  return freeDice(s, A).filter(({ f }) => (!f.attack || f.attack === kind) && (f.if ?? []).every((c) => cond(c, x)));
 }
 
 /** The damage side of "re-roll one hit, wound or damage roll": a free die (stage any / damage) still unused this period. */
-function takeFreeDamage(s: GameState): boolean {
-  const at = s.attack;
-  if (!at) return false;
-  const A = unitById(s, at.attackerId);
-  const kind = at.kind === 'fight' ? 'melee' : 'ranged';
-  const specs: { name: string; tag: string; f: FreeDieSpec }[] = [];
-  for (const a of A.abilities) {
-    const rule = abilityRule(A, a);
-    if (!rule?.freeDie || abilityOff(A, a)) continue;
-    freeList(rule.freeDie).forEach((f, i) => specs.push({ name: a.name, tag: String(i), f }));
-  }
-  for (const name of activeRules(s, A.owner)) (DET_RULES[name].freeDie ?? []).forEach((f, i) => specs.push({ name, tag: `d${i}`, f }));
-  for (const t of A.timed ?? []) freeList(t.e.freeDie ?? []).forEach((f, i) => specs.push({ name: t.label, tag: `t${i}`, f }));
-  for (const { name, tag, f } of specs) {
-    if (f.stage !== 'any' && f.stage !== 'damage') continue;
-    if (f.kind !== 'reroll' || (f.units && !unitMatches(A, f.units)) || (f.attack && f.attack !== kind)) continue;
-    if (f.if && !f.if.every((c) => cond(c, { s, A, T: unitById(s, at.targetId), holder: A }))) continue;
-    const bag = `free:${name}#${tag}`;
-    if ((A.used ?? {})[bag] === period(s, f.limit)) continue;
-    (A.used ??= {})[bag] = period(s, f.limit);
-    log(s, `${name}: re-roll one Damage roll`, 'info', A.owner);
-    return true;
-  }
-  return false;
-}
-setFreeDamageHook(takeFreeDamage);
+setFreeDamageHook((s) => {
+  const d = s.attack && attackerDice(s).find(({ f }) => f.kind === 'reroll' && (f.stage === 'any' || f.stage === 'damage'));
+  if (!d) return false;
+  const A = unitById(s, s.attack!.attackerId);
+  useUp(s, (A.used ??= {}), d.bag, d.f.limit);
+  log(s, `${d.name}: re-roll one Damage roll`, 'info', A.owner);
+  return true;
+});
 
 /** "change one saving throw to a 6" (Artisan, Altered Reality): used by the defending unit on its first failed save
  *  of a multi-damage attack (or of any attack on a one-model unit), once per its period. */
@@ -1428,27 +1433,18 @@ export function freeSaveDie(s: GameState) {
   const T = unitById(s, at.targetId);
   const k = p.saves.findIndex((d) => d.o !== 'pass');
   if (k < 0 || (exprAverage(p.damage) < 2 && alive(T).length > 1)) return;
-  for (const a of T.abilities) {
-    const rule = abilityRule(T, a);
-    if (!rule?.freeDie || abilityOff(T, a)) continue;
-    for (const [i, f] of freeList(rule.freeDie).entries()) {
-      if (f.kind !== 'setSix' || (f.stage !== 'any' && f.stage !== 'save')) continue;
-      if (f.if && !f.if.every((c) => cond(c, { s, A: T, holder: T }))) continue;
-      const bag = `free:${a.name}#${i}`;
-      if ((T.used ?? {})[bag] === period(s, f.limit)) continue;
-      (T.used ??= {})[bag] = period(s, f.limit);
-      forceDie(s, 'save', k, 6);
-      log(s, `${a.name}: a failed saving throw becomes a 6 (${T.name})`, 'info', T.owner);
-      return;
-    }
-  }
+  const d = freeDice(s, T).find(({ f }) => f.kind === 'setSix' && (f.stage === 'any' || f.stage === 'save') && (f.if ?? []).every((c) => cond(c, { s, A: T, holder: T })));
+  if (!d) return;
+  useUp(s, (T.used ??= {}), d.bag, d.f.limit);
+  forceDie(s, 'save', k, 6);
+  log(s, `${d.name}: a failed saving throw becomes a 6 (${T.name})`, 'info', T.owner);
 }
 
 export function useFreeDie(s: GameState, key: string, index: number): string | null {
   const f = freeDiceNow(s).find((x) => x.key === key);
   if (!f) return 'No longer available';
   const A = unitById(s, s.attack!.attackerId);
-  (A.used ??= {})[f.bag] = period(s, f.limit);
+  useUp(s, (A.used ??= {}), f.bag, f.limit);
   if (f.kind === 'setSix') forceDie(s, f.stage, index, 6); else rerollOne(s, f.stage, index);
   log(s, `${f.name}: ${f.kind === 'setSix' ? 'die changed to a 6' : 'one die re-rolled'}`, 'info', A.owner);
   return null;
@@ -1512,7 +1508,7 @@ export function runDeathQueue(s: GameState) {
     const fired = [...u.weaponsFired];
     startAttack(s, q.kind, u.id, T.id, r.pools);
     s.attack!.free = true;
-    if (q.kind === 'shoot' && !q.alive) for (const p of s.attack!.pools) { p.hazardous = 0; p.noHazard = true; }
+    if (q.kind === 'shoot' && !q.alive) for (const p of s.attack!.pools) p.hazardous = false;
     resolveAll(s);
     finishAttack(s);
     u.weaponsFired = fired; // shooting out of phase does not use up the unit's own shooting
@@ -1645,7 +1641,7 @@ onModelKilled((s, u, m, killerId) => {
   const k = unitById(s, killerId);
   if (k.owner === u.owner) return;
   const P = s.players[k.owner];
-  if (k.abilities.some((a) => a.name === 'Icon of Khorne') && alive(k).some((x) => (x.gear ?? []).some((g) => /icon of khorne/i.test(g)))) {
+  if (hasAb(k, 'Icon of Khorne')) {
     P.bloodshed = (P.bloodshed ?? 0) + 1;
     log(s, `${k.name}: Icon of Khorne → +1 Bloodshed point (${P.bloodshed})`, 'info', k.owner);
   }

@@ -31,34 +31,34 @@ stratagem with what the game plays; an ability is compared by hand when it is wr
 |---|---|---|
 | Adepta Sororitas (AS) | 71 / 20 / 3 | 36 / 0 / 0 |
 | Adeptus Custodes (AC) | 64 / 4 / 0 | 41 / 0 / 0 |
-| Adeptus Mechanicus (AdM) | 90 / 3 / 5 | 51 / 0 / 0 |
+| Adeptus Mechanicus (AdM) | 91 / 3 / 4 | 51 / 0 / 0 |
 | Adeptus Titanicus (TL) | 5 / 1 / 0 | 0 / 0 / 0 |
 | Aeldari (AE) | 155 / 18 / 6 | 78 / 0 / 0 |
-| Astra Militarum (AM) | 119 / 32 / 7 | 57 / 0 / 0 |
-| Chaos Daemons (CD) | 121 / 16 / 4 | 46 / 0 / 0 |
+| Astra Militarum (AM) | 119 / 33 / 6 | 57 / 0 / 0 |
+| Chaos Daemons (CD) | 121 / 18 / 2 | 46 / 0 / 0 |
 | Chaos Knights (QT) | 70 / 3 / 1 | 39 / 0 / 0 |
 | Chaos Space Marines (CSM) | 157 / 12 / 2 | 93 / 0 / 0 |
 | Death Guard (DG) | 86 / 11 / 1 | 45 / 0 / 0 |
-| Drukhari (DRU) | 109 / 23 / 3 | 45 / 0 / 0 |
+| Drukhari (DRU) | 108 / 23 / 3 | 45 / 0 / 0 |
 | Emperor’s Children (EC) | 75 / 4 / 0 | 51 / 0 / 0 |
-| Genestealer Cults (GC) | 149 / 64 / 8 | 45 / 0 / 0 |
+| Genestealer Cults (GC) | 149 / 67 / 5 | 45 / 0 / 0 |
 | Grey Knights (GK) | 62 / 10 / 0 | 45 / 0 / 0 |
-| Imperial Agents (AoI) | 80 / 6 / 4 | 30 / 0 / 0 |
+| Imperial Agents (AoI) | 78 / 6 / 4 | 30 / 0 / 0 |
 | Imperial Knights (QI) | 72 / 3 / 1 | 39 / 0 / 0 |
 | Leagues of Votann (LoV) | 71 / 10 / 0 | 51 / 0 / 0 |
-| Necrons (NEC) | 122 / 15 / 6 | 63 / 0 / 0 |
-| Orks (ORK) | 127 / 13 / 0 | 40 / 0 / 0 |
-| Space Marines (SM) | 348 / 25 / 0 | 141 / 0 / 0 |
-| T’au Empire (TAU) | 80 / 16 / 7 | 31 / 0 / 0 |
+| Necrons (NEC) | 122 / 18 / 3 | 63 / 0 / 0 |
+| Orks (ORK) | 128 / 13 / 0 | 40 / 0 / 0 |
+| Space Marines (SM) | 345 / 25 / 1 | 141 / 0 / 0 |
+| T’au Empire (TAU) | 87 / 22 / 2 | 31 / 0 / 0 |
 | Thousand Sons (TS) | 71 / 22 / 0 | 45 / 0 / 0 |
 | Tyranids (TYR) | 90 / 19 / 1 | 51 / 0 / 0 |
 | Unbound Adversaries (UA) | 0 / 0 / 0 | 0 / 0 / 0 |
 | World Eaters (WE) | 70 / 13 / 0 | 39 / 0 / 0 |
-| **All** | 2464 / 363 / 59 | 1202 / 0 / 0 |
+| **All** | 2467 / 378 / 45 | 1202 / 0 / 0 |
 
 ## Where the game differs from the card
 
-Every rule whose data says so (its `note`, which the player sees too): 107. To close one, make the engine play the
+Every rule whose data says so (its `note`, which the player sees too): 99. To close one, make the engine play the
 card and delete the note.
 
 | Army | Rule | What the game does |
@@ -67,11 +67,11 @@ card and delete the note.
 | AS | Righteous Rage | Always 3 dice (the card: up to 3) |
 | AS | BLAZING IRE | Its player says who gets out; the game sets them up (the card: placed by you) |
 | AS | SHIELD OF FAITH | For the unit that suffers the wound (the card: or a JUMP PACK unit within 3" of it) |
-| AS | BASTION OF FAITH | While Righteous: every CELESTIAN SACRESANTS unit within 6" (the card: one) |
+| AS | BLINDING RADIANCE | For the unit that was targeted (the card: or a JUMP PACK unit within 3" of it) |
 | AdM | Battle Protocols | Picked again each Command phase (the card: it lasts until another is picked; Aegis at the start) |
+| AdM | Data-severed | Read once, before the battle (the card: also after its last KASTELAN ROBOT is destroyed) |
 | AdM | Line-breakers | +2 when within 6" of a BATTLELINE unit after the charge (the card: when it started the charge) |
 | AdM | Tactica Obliqua | 6" when it starts near a BATTLELINE unit (the card: when it ends wholly within 6" of one) |
-| AdM | Cantic Thrallnet | Picked in your Command phase (the card: at the start of the battle round) |
 | AdM | Necromechanic | The first failed save each battle round (the card: you choose which) |
 | AdM | Stealth-Screened Cybercanids | Lone Operative (the card: 15") |
 | AdM | EXTINCTION ORDER | Every enemy unit on an objective within 24" (the card: one objective marker) |
@@ -81,7 +81,6 @@ card and delete the note.
 | AM | Death Befitting An Officer | On a 2+ it shoots the attacking unit once more before it is removed (the card: any target) |
 | AM | Deathstrike Missile | Its marker is placed in your Command, Movement or Shooting phase (the card: when selected to shoot) |
 | AM | Line-breaker | Shooting enemy units engaged with it (the card: demolisher battle cannon only) |
-| AM | Rolling Fortress | Within 3" of the Baneblade (the card: not fully visible because of it) |
 | AM | Airborne Insertion | Its player says who gets out; the game sets them up (the card: placed by you) |
 | AM | Ablative Plating | The first failed save in the battle (the card: you choose which) |
 | AM | Rapid Strike Vehicle | Adds the OC of embarked models (the card: +1 per 3 models) |
@@ -92,13 +91,11 @@ card and delete the note.
 | CD | Champion Slayer | Regaining D6 wounds after destroying one is not automated |
 | CD | Pall of Despair (Aura, Psychic) | Regaining wounds for failed tests is not automated |
 | CD | Soulstealer | One roll after it fights (the card: one per model destroyed) |
-| CD | Infernal Puppeteer | Every enemy unit visible to it (the card: visible to any friendly LEGIONES DAEMONICA TZEENTCH unit) |
 | CD | Shadow Form Abilities | Chosen in your Command phase (the card: at the start of the battle round) |
 | CD | THE REALM OF CHAOS | Asked at the end of the opponent's Fight phase (the card: end of their turn) |
 | CD | FLICKERING REALITY | Hit rolls of 1 end the attack (the card: a rolled number, which a Flux token can re-roll) |
 | DRU | Visions of Butchery | Every embarked model counts (the card: WRACKS models) |
 | DRU | Void Mine | Only the selected model's unit is rolled for (the card: every enemy unit within D6" of it) |
-| DRU | Phantasmal Smoke | Within 6" of a DRUKHARI TRANSPORT (the card: wholly within) |
 | DRU | Sadistic Fulcrum | Every DRUKHARI TRANSPORT within 6" while the bearer's unit is Empowered in the Shooting phase (the card: one of them) |
 | DRU | VICIOUS BLADES | Six dice (the card: one per embarked model) |
 | DRU | CONNOISSEURS OF PAIN | A HAEMONCULUS COVENS unit gets its token back at once (the card: at the end of the phase if it is still on the battlefield) |
@@ -109,9 +106,7 @@ card and delete the note.
 | GC | Cult Infiltration | The game moves the marker, up to 6" towards the enemy (the card: you do) |
 | GC | Psychological Saboteur (Aura) | +1 to Wound for every attack on it (the card: TYRANIDS attacks) |
 | GC | Swallow Whole | Heals once per fight (the card: per model destroyed by the maw) |
-| GC | Starfall Shells | Lasts until your next Command phase (the card: your next Shooting phase) |
 | GC | Death Befitting An Officer@Leman Russ Commander | On a 2+ it shoots the attacking unit once more before it is removed (the card: any target) |
-| GC | Rolling Fortress@Baneblade | Within 3" of the Baneblade (the card: not fully visible because of it) |
 | GC | Deathstrike Missile@Deathstrike | Its marker is placed in your Command, Movement or Shooting phase (the card: when selected to shoot) |
 | GC | Line-breaker@Leman Russ Demolisher | Shooting enemy units engaged with it (the card: demolisher battle cannon only) |
 | GC | Ablative Plating@Rogal Dorn Battle Tank | The first failed save in the battle (the card: you choose which) |
@@ -126,12 +121,10 @@ card and delete the note.
 | LoV | Preymark Crest | [PRECISION] on every attack (the card: on Critical Wounds) |
 | LoV | Bastion Shield | Within 12" (the card: 18" for 1YP, not offered) |
 | LoV | Quake Supervisor | +1 to Hit for any target (the card: targets visible to the bearer) |
-| LoV | Precursive Judgement | Within 6" of a TRANSPORT (the card: wholly within) |
 | LoV | SECURE POSITIONS | Its player says who gets out; the game sets them up (the card: placed by you) |
-| NEC | Atavistic Instigation | The target ducks for cover, -1 to Hit until your next turn (the card: its player may let it stand firm instead, Critical Hits on 5+) |
+| NEC | Atavistic Instigation | The target ducks for cover, -1 to Hit until your next Shooting phase (the card: its player may let it stand firm instead, Critical Hits on 5+) |
 | NEC | Canoptek Swarm | One model (the card: one per SPYDER model in this unit) |
 | NEC | Gravitic Pulse | Chosen at the start of the opponent's Command phase (the card: Movement phase); a FLY unit rolls each time it starts a move (the card: ends a move) |
-| NEC | Plasmacyte | Once per battle (the card: once per Plasmacyte) |
 | NEC | Matter Absorption | Regains 3 wounds (the card: as many as the mortal wounds) |
 | NEC | DEPLOYMENT | When first set up, each model becomes a separate unit (the 12" set-up limit is not checked) |
 | NEC | Prophet of Destruction | Checked after it fights (the card: also after it shoots) |
@@ -157,7 +150,6 @@ card and delete the note.
 | TYR | Naturalised Camouflage | Every ENDLESS MULTITUDE unit within 9" in battle round 1 (the card: up to three, picked at the start) |
 | TYR | UNSEEN LURKERS | 18" (the card: 6" for a Lone Operative unit) |
 | TYR | IRRESISTIBLE WILL | Every TYRANIDS unit (the card: within 6" of the SYNAPSE unit) |
-| TYR | ENFILADING EMERGENCE | Until the end of your next turn (the card: your next Fight phase) |
 | WE | Meet Any Challenge | Its player says who gets out; the game sets them up (the card: placed by you) |
 | WE | FURY UNLEASHED | Its player says who gets out; the game sets them up (the card: placed by you) |
 | Detachment | Siege Regiment | Lasts until your next Command phase (the card: until the end of the battle round) |
@@ -182,7 +174,6 @@ terrain already cover.
 | Holy Mission | Scouts 6" / Infiltrators by the unit it joins (army building) | AS |
 | ATTACHED UNIT | Army building: which Leaders can join this unit | AS |
 | SUPREME COMMANDER | Army building: must be your WARLORD | AdM, AM, CD, GC |
-| Data-severed | Without KASTELAN ROBOT models the Datasmith counts as INFANTRY | AdM |
 | SYDONIAN SENTINEL | Army building: cannot be your WARLORD | AdM |
 | ATTACHED UNIT | Army building: Leaders can join this unit | AdM |
 | TL-4Ø9 | No rule text | AdM |
@@ -192,15 +183,12 @@ terrain already cover.
 | PATH OF DAMNATION | Army building: cannot be your WARLORD | AE, DRU |
 | SERVANT OF THE WHISPERING GOD | Army building: no other Epic Heroes (excluding Ynnari) | AE |
 | AVATAR OF THE WHISPERING GOD | Army building: no other Epic Heroes (excluding Ynnari) | AE |
-| EMBARKING | Transport capacity: each model counts as 2 | AM, GC |
 | LOYAL PROTECTOR | Army building: joins a Command Squad | AM |
 | LONER | Army building: cannot be your WARLORD | AM |
 | Emplacement Platform | Terrain: models can stand on the platform | AM, GC |
 | DEPLOYMENT | Not automated: setting up the defence line sections | AM |
 | USING COMMISSAR GRAVES | Army building: one Commissar Graves | AM |
 | MANIFESTATION OF DESTRUCTION | Army building: cannot be your WARLORD or take Enhancements | CD |
-| DAEMONIC ALLEGIANCE | Army building: pick KHORNE, TZEENTCH, NURGLE or SLAANESH | CD |
-| HORRORS ARE PINK. HORRORS ARE BLUE. WHEREONCE THERE WAS ONE, NOW THERE ARE TWO. | Datasheet change when no Pink Horror is left | CD |
 | Dark Pacts | Only when the Army Faction is HERETIC ASTARTES: not in a Chaos Knights army | QT |
 | Infused with the Blessings of Nurgle | No effect in a Chaos Space Marines army (Faction Pack FAQ) | CSM |
 | ATTACHED UNIT | Leaders that can join Legionaries can join this unit (army builder) | CSM |
@@ -216,15 +204,8 @@ terrain already cover.
 | ENSLAVED STAR GOD | Army building: this model cannot be your WARLORD | NEC |
 | C’TAN SHARD | Army building: this model cannot be given Enhancements | NEC |
 | SUPREME COMMANDER | Army building: this unit must be your WARLORD | NEC |
-| Powers of the C’tan | Pick the two C'tan Powers weapons yourself (all are listed) | NEC |
-| CRYPTEK RETINUE | Army building: joins a unit led by a CRYPTEK INFANTRY model | NEC |
-| CANOPTEK RETINUE | Army building: joins a unit led by a CRYPTEK model | NEC |
+| Aid Unlooked For | Army building: this unit cannot be given an Enhancement | SM |
 | INDEPENDENT POWER | Army building: Farsight and Ethereals cannot be in the same army | TAU |
-| DS8 Support Turret | The support turret missile system is on the unit's weapon list; use it only after Remaining Stationary | TAU |
-| BODYGUARD | Army building: two Leaders on a 20-model unit | TAU |
-| Droneport | The drone defender weapons are shot at eligible targets as usual | TAU |
-| Tidewall Defence Platform | Wounds 15 with the platform (datasheet) | TAU |
-| MV15 Gun Drone | Its weapon is on the unit's weapon list | TAU |
 | Transport Bay | Carries 12 TACTICAL DRONES models; no datasheet in the game is a Tactical Drones unit, so nothing can embark | TAU |
 | HUNTER ORGANISM | Army building: it cannot be your Warlord | TYR |
 <!-- status:end -->

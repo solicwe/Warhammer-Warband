@@ -175,7 +175,6 @@
   }
  },
  "Icon of Excess": {
-  "gear": true,
   "act": [
    {
     "when": "afterShooting",
@@ -436,7 +435,7 @@
        "testBonus": -1
       }
      ],
-     "until": "nextTurnStart",
+     "until": "nextShooting",
      "mark": "Terrifying Crescendo"
     }
    ]
@@ -627,7 +626,6 @@
   }
  },
  "Daemonic Icon": {
-  "gear": true,
   "effects": [
    {
     "ldSet": 6
@@ -635,7 +633,6 @@
   ]
  },
  "Instrument of Chaos": {
-  "gear": true,
   "effects": [
    {
     "chargeBonus": 1
@@ -679,7 +676,6 @@
   ]
  },
  "Shining Aegis": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -939,7 +935,7 @@
     "scope": "model",
     "attack": "melee",
     "if": [
-     "!extraAttacksWeapon"
+     "!weaponHas:extra attacks"
     ],
     "attacks": 1
    }

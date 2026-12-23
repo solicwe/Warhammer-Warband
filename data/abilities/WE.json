@@ -691,7 +691,6 @@
   ]
  },
  "Daemonic Icon": {
-  "gear": true,
   "effects": [
    {
     "ldSet": 6
@@ -699,7 +698,6 @@
   ]
  },
  "Instrument of Chaos": {
-  "gear": true,
   "effects": [
    {
     "chargeBonus": 1
@@ -743,7 +741,6 @@
   }
  },
  "Collar of Khorne": {
-  "gear": true,
   "effects": [
    {
     "defend": {
@@ -782,7 +779,7 @@
    {
     "scope": "model",
     "defend": {
-     "damage": 1
+     "damage": -1
     }
    }
   ]

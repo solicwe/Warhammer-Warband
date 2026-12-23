@@ -61,7 +61,7 @@ describe('Weapon profile selection and Close-Quarters (Pistol) function', () => 
     expect(resFocused.error).toBeUndefined();
     const focusedPool = resFocused.pools.find((p) => p.weapon === 'Bolt Rifle')!;
     expect(focusedPool).toBeDefined();
-    expect(focusedPool.profile.name).toBe('focused fire');
+    expect(focusedPool.profile.name).toBe('Focused Fire');
     expect(focusedPool.profile.S).toBe(6);
     expect(focusedPool.profile.AP).toBe(-1);
     expect(focusedPool.profile.D).toBe('2');
@@ -77,7 +77,7 @@ describe('Weapon profile selection and Close-Quarters (Pistol) function', () => 
     expect(resSaturation.error).toBeUndefined();
     const satPool = resSaturation.pools.find((p) => p.weapon === 'Bolt Rifle')!;
     expect(satPool).toBeDefined();
-    expect(satPool.profile.name).toBe('saturation');
+    expect(satPool.profile.name).toBe('Saturation');
     expect(satPool.profile.S).toBe(5);
     expect(satPool.profile.AP).toBe(-1);
     expect(satPool.profile.D).toBe('1');

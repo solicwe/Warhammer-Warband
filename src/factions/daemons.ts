@@ -10,7 +10,7 @@ import { applyMortalWounds, killModel } from '../engine/attack';
 import type { GameState, PlayerId, Pt, UnitState } from '../engine/types';
 import type { RollContext, RollStage } from '../engine/events';
 
-export const GREATER_DAEMONS = ['Bloodthirster', 'Great Unclean One', 'Kairos Fateweaver', 'Keeper of Secrets', 'Keeper Of Secrets', 'Lord of Change', 'Rotigus', 'Shalaxi Helbane', 'Skarbrand'];
+export const GREATER_DAEMONS = ['Bloodthirster', 'Great Unclean One', 'Kairos Fateweaver', 'Keeper of Secrets', 'Lord of Change', 'Rotigus', 'Shalaxi Helbane', 'Skarbrand'];
 
 export const isDaemonUnit = (u: UnitState) => u.factionKeywords.includes('LEGIONES DAEMONICA');
 export const isDaemonsArmy = (s: GameState, p: PlayerId) => !!s.players[p]?.armyRules?.some((r) => r.name === 'The Shadow of Chaos');

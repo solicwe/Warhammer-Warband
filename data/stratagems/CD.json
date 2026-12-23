@@ -52,8 +52,7 @@
           "deepStrikeRange": 6,
           "arriveCharge": true
         }
-      ],
-      "until": "turn"
+      ]
     },
     "ARCHAGONISTS": {
       "effects": [
@@ -399,7 +398,6 @@
           "chargeBonus": -1
         }
       ],
-      "enemyUntil": "turn",
       "do": [
         {
           "on": "target",
@@ -438,7 +436,7 @@
       "targetFrom": "destroyed",
       "enemy": {
         "all": true,
-        "range": 1
+        "range": 2
       },
       "do": [
         {
@@ -464,7 +462,6 @@
           "forceDesperate": true
         }
       ],
-      "until": "turn",
       "botReact": "always"
     },
     "FROM BEYOND THE VEIL": {
@@ -478,8 +475,10 @@
       "until": "turn"
     },
     "CARNIVAL OF EXCESS": {
-      "buffs": [
-        "fightsFirst"
+      "effects": [
+        {
+          "fightsFirst": true
+        }
       ],
       "do": [
         {
@@ -512,8 +511,7 @@
         {
           "detection": 6
         }
-      ],
-      "enemyUntil": "turn"
+      ]
     },
     "INCORPOREAL ENTITIES": {
       "botReact": "always"

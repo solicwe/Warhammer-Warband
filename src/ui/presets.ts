@@ -11,16 +11,16 @@ export const PRESETS: Record<string, ArmyList> = {
       {
         uid: 'a1', datasheet: 'Intercessor Squad', models: 10, pts: 175,
         wargear: [
-          { opt: 2, choice: 0, count: 2 }, // 2x Astartes grenade launcher
-          { opt: 1, choice: 1, count: 1 }, // Sergeant: Power Fist
-          { opt: 0, choice: 2, count: 1 }, // Sergeant: Plasma Pistol
+          { opt: 2, choice: 0, count: 2 }, // 2x Grenade Launcher
+          { opt: 0, choice: 1, count: 1 }, // Sergeant: Power Fist
+          { opt: 1, choice: 2, count: 1 }, // Sergeant: Plasma Pistol
         ],
       },
       {
         uid: 'a2', datasheet: 'Captain', models: 1, pts: 90, attachTo: 'a1', warlord: true, enhancement: 'Adept of the Codex', enhancementPts: 20,
         wargear: [
           { opt: 0, choice: 1, count: 1 }, // Plasma Pistol
-          { opt: 1, choice: 0, count: 1 }, // Power Fist
+          { opt: 2, choice: 0, count: 1 }, // Power Fist
         ],
       },
       {
@@ -39,15 +39,17 @@ export const PRESETS: Record<string, ArmyList> = {
       {
         uid: 'a5', datasheet: 'Lieutenant', models: 1, pts: 50, attachTo: 'a4',
         wargear: [
-          { opt: 0, choice: 26, count: 1 }, // Neo-volkite Pistol + Master-crafted Power Weapon + Power Fist + Storm Shield
+          { opt: 0, choice: 0, count: 1 }, // Neo-volkite Pistol + Master-crafted Power Weapon
+          { opt: 1, choice: 0, count: 1 }, // Storm Shield
+          { opt: 4, choice: 1, count: 1 }, // Power Fist
         ],
       },
       {
         uid: 'a6', datasheet: 'Intercessor Squad', models: 5, pts: 95,
         wargear: [
-          { opt: 2, choice: 0, count: 1 }, // 1x Astartes grenade launcher
-          { opt: 1, choice: 1, count: 1 }, // Sergeant: Power Fist
-          { opt: 0, choice: 2, count: 1 }, // Sergeant: Plasma Pistol
+          { opt: 2, choice: 0, count: 1 }, // 1x Grenade Launcher
+          { opt: 0, choice: 1, count: 1 }, // Sergeant: Power Fist
+          { opt: 1, choice: 2, count: 1 }, // Sergeant: Plasma Pistol
         ],
       },
       {
@@ -146,7 +148,7 @@ export const PRESETS: Record<string, ArmyList> = {
       {
         uid: 'c2', datasheet: 'Shield-Captain', models: 1, pts: 180, attachTo: 'c1', warlord: true,
         wargear: [
-          { opt: 0, choice: 2, count: 1 }, // Guardian Spear
+          { opt: 1, choice: 1, count: 1 }, // Guardian Spear
         ],
       },
       { uid: 'c3', datasheet: 'Custodian Guard Sodality', models: 3, pts: 240 },

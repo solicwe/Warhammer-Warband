@@ -2,7 +2,7 @@
   "id": "DG",
   "name": "Death Guard",
   "link": "https://wahapedia.ru/wh40k11ed/factions/death-guard",
-  "lastUpdate": "2026-12-04 20:51:58",
+  "lastUpdate": "2026-12-19 23:15:11",
   "armyRules": [
     {
       "name": "Nurgle’s Gift (Aura)",
@@ -47,13 +47,13 @@
       ],
       "stratagems": [
         {
-          "id": "000009730003",
-          "name": "DRONING HORROR",
+          "id": "000009730004",
+          "name": "EYE OF THE SWARM",
           "cp": 1,
           "type": "Flyblown Host Stratagem",
           "turn": "Your turn",
           "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase, when a friendly PLAGUE MARINES unit is selected to shoot.\nTARGET: That PLAGUE MARINES unit.\nEFFECT: Your unit’s ranged attacks:\n• Can re-roll hit rolls of 1.\n• That target a unit within half range, can re-roll wound rolls of 1."
+          "text": "WHEN: Your Shooting phase, when a friendly PLAGUE MARINES unit is selected to shoot.\nTARGET: That PLAGUE MARINES unit.\nEFFECT: Your unit’s ranged attacks have [CLOSE-QUARTERS]."
         },
         {
           "id": "000009730002",
@@ -65,21 +65,22 @@
           "text": "WHEN: Start of the Fight phase\nTARGET: One friendly engaged PLAGUE MARINES unit.\nEFFECT: Select one enemy unit engaged with your unit. That enemy unit makes a battle-shock roll, with -1 to that battle-shock roll."
         },
         {
-          "id": "000009730004",
-          "name": "EYE OF THE SWARM",
+          "id": "000009730003",
+          "name": "DRONING HORROR",
           "cp": 1,
           "type": "Flyblown Host Stratagem",
           "turn": "Your turn",
           "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase, when a friendly PLAGUE MARINES unit is selected to shoot.\nTARGET: That PLAGUE MARINES unit.\nEFFECT: Your unit’s ranged attacks have [CLOSE-QUARTERS]."
+          "text": "WHEN: Your Shooting phase, when a friendly PLAGUE MARINES unit is selected to shoot.\nTARGET: That PLAGUE MARINES unit.\nEFFECT: Your unit’s ranged attacks:\n• Can re-roll hit rolls of 1.\n• That target a unit within half range, can re-roll wound rolls of 1."
         }
-      ]
+      ],
+      "unique": "FLYBLOWN"
     },
     {
       "id": "000001049",
       "name": "Virulent Vectorium",
       "dp": 3,
-      "forceDisposition": "Purge the Foe, Take and Hold",
+      "forceDisposition": "Take and Hold, Purge the Foe",
       "rules": [
         {
           "name": "Worldblight",
@@ -127,15 +128,6 @@
           "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Death Guard unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time an attack is allocated to a model in your unit, subtract 1 from the Damage characteristic of that attack."
         },
         {
-          "id": "000010124004",
-          "name": "PLAGUESURGE",
-          "cp": 2,
-          "type": "Virulent Vectorium – Epic Deed Stratagem",
-          "turn": "Your turn",
-          "phase": "Command phase",
-          "text": "WHEN: Your Command phase.\nTARGET: Your Death Guard WARLORD that is on the battlefield.\nEFFECT: Until the start of your next Command phase, add 3\" to the Contagion Range of models from your army."
-        },
-        {
           "id": "000010124005",
           "name": "LEECHSPORE ERUPTION",
           "cp": 1,
@@ -143,6 +135,15 @@
           "turn": "Your turn",
           "phase": "Command phase",
           "text": "WHEN: Your Command phase.\nTARGET: One Death Guard model your army that has lost one or more wounds.\nEFFECT: Select one enemy unit within 3\" of your model. Roll a number of D6 equal to the number of wounds your model has lost: for each 5+, that enemy unit suffers one mortal wound (to a maximum of 6 mortal wounds) and your model regains 1 lost wound (to a maximum of 6 lost wounds)."
+        },
+        {
+          "id": "000010124004",
+          "name": "PLAGUESURGE",
+          "cp": 2,
+          "type": "Virulent Vectorium – Epic Deed Stratagem",
+          "turn": "Your turn",
+          "phase": "Command phase",
+          "text": "WHEN: Your Command phase.\nTARGET: Your Death Guard WARLORD that is on the battlefield.\nEFFECT: Until the start of your next Command phase, add 3\" to the Contagion Range of models from your army."
         },
         {
           "id": "000010124002",
@@ -225,22 +226,13 @@
           "text": "WHEN: Your Shooting phase.\nTARGET: One Death Guard unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack that targets a visible enemy unit (excluding AIRCRAFT) within your opponent’s deployment zone, you can re-roll the Hit roll."
         },
         {
-          "id": "000010128002",
-          "name": "BLIGHTED LAND",
-          "cp": 2,
-          "type": "Mortarion’s Hammer – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Movement phase",
-          "text": "WHEN: End of your Movement phase.\nTARGET: One Death Guard Vehicle unit from your army.\nEFFECT: Select one terrain feature within 24\" of and visible to your unit. Until the start of your next turn, enemy units are Afflicted while they are within 3\" of that terrain feature."
-        },
-        {
-          "id": "000010128003",
-          "name": "RELENTLESS GRIND",
+          "id": "000010128006",
+          "name": "EYESTINGER STORM",
           "cp": 1,
           "type": "Mortarion’s Hammer – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Movement or Charge phase",
-          "text": "WHEN: Your Movement phase or your Charge phase.\nTARGET: One Death Guard Vehicle unit from your army that has not been selected to move or charge this phase.\nEFFECT: Until the end of the phase, each time your unit makes a Normal, Advance or Charge move, it can move horizontally through terrain features."
+          "turn": "Opponent’s turn",
+          "phase": "Command phase",
+          "text": "WHEN: Your opponent’s Command phase.\nTARGET: One Death Guard Vehicle unit from your army.\nEFFECT: Select one objective marker visible to one or more models in your unit. Each Afflicted enemy unit within range of that objective marker must take a Battle-shock test. Enemy units affected by this Stratagem do not need to take any other Battle-shock tests in the same phase."
         },
         {
           "id": "000010128007",
@@ -252,6 +244,15 @@
           "text": "WHEN: Start of your opponent’s Charge phase.\nTARGET: One friendly unengaged DEATH GUARD VEHICLE unit. \nEFFECT: Select one visible enemy unit within 12\" of your unit. When that enemy unit declares a charge, that enemy unit has -1 to charge rolls."
         },
         {
+          "id": "000010128002",
+          "name": "BLIGHTED LAND",
+          "cp": 2,
+          "type": "Mortarion’s Hammer – Strategic Ploy Stratagem",
+          "turn": "Your turn",
+          "phase": "Movement phase",
+          "text": "WHEN: End of your Movement phase.\nTARGET: One Death Guard Vehicle unit from your army.\nEFFECT: Select one terrain feature within 24\" of and visible to your unit. Until the start of your next turn, enemy units are Afflicted while they are within 3\" of that terrain feature."
+        },
+        {
           "id": "000010128005",
           "name": "FONT OF FILTH",
           "cp": 1,
@@ -261,13 +262,13 @@
           "text": "WHEN: Your Shooting phase.\nTARGET: One Death Guard Vehicle unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, ranged weapons equipped by models in your unit have the [ASSAULT] ability."
         },
         {
-          "id": "000010128006",
-          "name": "EYESTINGER STORM",
+          "id": "000010128003",
+          "name": "RELENTLESS GRIND",
           "cp": 1,
           "type": "Mortarion’s Hammer – Strategic Ploy Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Command phase",
-          "text": "WHEN: Your opponent’s Command phase.\nTARGET: One Death Guard Vehicle unit from your army.\nEFFECT: Select one objective marker visible to one or more models in your unit. Each Afflicted enemy unit within range of that objective marker must take a Battle-shock test. Enemy units affected by this Stratagem do not need to take any other Battle-shock tests in the same phase."
+          "turn": "Your turn",
+          "phase": "Movement or Charge phase",
+          "text": "WHEN: Your Movement phase or your Charge phase.\nTARGET: One Death Guard Vehicle unit from your army that has not been selected to move or charge this phase.\nEFFECT: Until the end of the phase, each time your unit makes a Normal, Advance or Charge move, it can move horizontally through terrain features."
         }
       ]
     },
@@ -421,24 +422,6 @@
           "text": "WHEN: Fight phase.\nTARGET: One Death Guard unit from your army that has not been selected to fight this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack that targets an enemy unit that is within Engagement Range of one or more Plague Legions units from your army, you can re-roll the Hit roll."
         },
         {
-          "id": "000010136007",
-          "name": "MIRESLICK",
-          "cp": 1,
-          "type": "Tallyband Summoners – Strategic Ploy Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Movement phase",
-          "text": "WHEN: Your opponent’s Movement phase, when an enemy unit (excluding MONSTERS and VEHICLES) is selected to Fall Back.\nTARGET: One Plague Legions unit from your army that is within Engagement Range of that enemy unit.\nEFFECT: Until the end of the phase, while an enemy unit is within Engagement Range of your unit, each time that unit is selected to Fall Back, it must take a Leadership test. If that test is failed, that unit must Remain Stationary this phase instead."
-        },
-        {
-          "id": "000010136005",
-          "name": "FLESHY AVALANCHE",
-          "cp": 1,
-          "type": "Tallyband Summoners – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Movement or Charge phase",
-          "text": "WHEN: Your Movement phase or your Charge phase.\nTARGET: One Plague Legions Monster unit from your army that has not been selected to move or charge this phase.\nEFFECT: Until the end of the phase, each time your unit makes a Normal, Advance or Charge move, it can move horizontally through terrain features."
-        },
-        {
           "id": "000010136004",
           "name": "ALL IS ROT",
           "cp": 1,
@@ -464,6 +447,24 @@
           "turn": "Your turn",
           "phase": "Shooting phase",
           "text": "WHEN: Your Shooting phase.\nTARGET: One Plague Legions unit from your army.\nEFFECT: Until the end of the phase, while an enemy unit is within 6\" of your unit, that enemy unit is Afflicted."
+        },
+        {
+          "id": "000010136007",
+          "name": "MIRESLICK",
+          "cp": 1,
+          "type": "Tallyband Summoners – Strategic Ploy Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Movement phase",
+          "text": "WHEN: Your opponent’s Movement phase, when an enemy unit (excluding MONSTERS and VEHICLES) is selected to Fall Back.\nTARGET: One Plague Legions unit from your army that is within Engagement Range of that enemy unit.\nEFFECT: Until the end of the phase, while an enemy unit is within Engagement Range of your unit, each time that unit is selected to Fall Back, it must take a Leadership test. If that test is failed, that unit must Remain Stationary this phase instead."
+        },
+        {
+          "id": "000010136005",
+          "name": "FLESHY AVALANCHE",
+          "cp": 1,
+          "type": "Tallyband Summoners – Strategic Ploy Stratagem",
+          "turn": "Your turn",
+          "phase": "Movement or Charge phase",
+          "text": "WHEN: Your Movement phase or your Charge phase.\nTARGET: One Plague Legions Monster unit from your army that has not been selected to move or charge this phase.\nEFFECT: Until the end of the phase, each time your unit makes a Normal, Advance or Charge move, it can move horizontally through terrain features."
         }
       ]
     },
@@ -528,24 +529,6 @@
           "text": "WHEN: Fight phase.\nTARGET: One Poxwalkers unit from your army that was just destroyed. You can target that unit with this Stratagem even though it was just destroyed.\nEFFECT: Select one enemy unit that made one or more attacks that targeted your unit this phase. Until the end of the battle, that enemy unit is Afflicted."
         },
         {
-          "id": "000010140007",
-          "name": "SHAMBLING WALL",
-          "cp": 1,
-          "type": "Shamblerot Vectorium – Strategic Ploy Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One Death Guard unit from your army that was selected as the target of one or more of the attacking unit’s attacks, and one friendly Poxwalkers unit within 3\" of your unit and visible to both your unit and the attacking unit.\nEFFECT: When an enemy unit is making attacks, at the end of the Wound Rolls step, if those attacks target that DEATH GUARD unit and if your POXWALKERS unit is visible to the attacking unit, your opponent does the following:\n• Select one wound.\n• End the attack sequence for that wound.\n• A number of models in your POXWALKERS unit equal to that attack's D are destroyed.\nYour opponent repeats these steps until there are no wounds to resolve, or until your POXWALKERS unit is destroyed (whichever happens first). When your POXWALKERS unit is destroyed, the attack sequence continues for any remaining attacks."
-        },
-        {
-          "id": "000010140006",
-          "name": "SHOCK AND HORROR",
-          "cp": 1,
-          "type": "Shamblerot Vectorium – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Charge phase",
-          "text": "WHEN: Your Charge phase, just after a Death Guard unit from your army ends a Charge move.\nTARGET: That DEATH GUARD unit.\nEFFECT: Each enemy unit within Engagement Range of your unit must take a Battle-shock test, subtracting 1 from that test."
-        },
-        {
           "id": "000010140005",
           "name": "HIDDEN AMONGST THE DEAD",
           "cp": 1,
@@ -562,6 +545,24 @@
           "turn": "Either player’s turn",
           "phase": "Fight phase",
           "text": "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Poxwalkers unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: After the attacking unit has fought, roll one D6 for each model from your unit that was destroyed as a result of those attacks: on a 6, the attacking unit suffers 1 mortal wound. If your unit is not destroyed after the attacking unit has fought, enemy models destroyed as a result of this Stratagem count as enemy models destroyed by an attack made by a model in your unit for the purposes of the Curse of the Walking Pox ability."
+        },
+        {
+          "id": "000010140006",
+          "name": "SHOCK AND HORROR",
+          "cp": 1,
+          "type": "Shamblerot Vectorium – Strategic Ploy Stratagem",
+          "turn": "Your turn",
+          "phase": "Charge phase",
+          "text": "WHEN: Your Charge phase, just after a Death Guard unit from your army ends a Charge move.\nTARGET: That DEATH GUARD unit.\nEFFECT: Each enemy unit within Engagement Range of your unit must take a Battle-shock test, subtracting 1 from that test."
+        },
+        {
+          "id": "000010140007",
+          "name": "SHAMBLING WALL",
+          "cp": 1,
+          "type": "Shamblerot Vectorium – Strategic Ploy Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One Death Guard unit from your army that was selected as the target of one or more of the attacking unit’s attacks, and one friendly Poxwalkers unit within 3\" of your unit and visible to both your unit and the attacking unit.\nEFFECT: When an enemy unit is making attacks, at the end of the Wound Rolls step, if those attacks target that DEATH GUARD unit and if your POXWALKERS unit is visible to the attacking unit, your opponent does the following:\n• Select one wound.\n• End the attack sequence for that wound.\n• A number of models in your POXWALKERS unit equal to that attack’s D are destroyed.\nYour opponent repeats these steps until there are no wounds to resolve, or until your POXWALKERS unit is destroyed (whichever happens first). When your POXWALKERS unit is destroyed, the attack sequence continues for any remaining attacks."
         }
       ]
     },
@@ -617,15 +618,6 @@
           "text": "WHEN: Fight phase.\nTARGET: One Terminator unit from your army that has not been selected to fight this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack that targets an enemy unit (excluding MONSTERS and VEHICLES) you can re-roll the Hit roll."
         },
         {
-          "id": "000010144002",
-          "name": "BLOOMING PESTILENCE",
-          "cp": 1,
-          "type": "Death Lord’s Chosen – Epic Deed Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Any phase",
-          "text": "WHEN: Start of any phase.\nTARGET: One Terminator unit from your army.\nEFFECT: Until the end of the phase, add 3\" to the Contagion Range of models in your unit."
-        },
-        {
           "id": "000010144005",
           "name": "SIGNAL POX",
           "cp": 1,
@@ -633,6 +625,15 @@
           "turn": "Your turn",
           "phase": "Command phase",
           "text": "WHEN: Your Command phase.\nTARGET: One Lord of Virulence model from your army.\nEFFECT: Select one objective marker within 30\" of and visible to your model. Until the start of your next turn, while an enemy unit is within range of that objective marker, that unit is Afflicted."
+        },
+        {
+          "id": "000010144002",
+          "name": "BLOOMING PESTILENCE",
+          "cp": 1,
+          "type": "Death Lord’s Chosen – Epic Deed Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Any phase",
+          "text": "WHEN: Start of any phase.\nTARGET: One Terminator unit from your army.\nEFFECT: Until the end of the phase, add 3\" to the Contagion Range of models in your unit."
         },
         {
           "id": "000010144004",
@@ -692,15 +693,6 @@
       ],
       "stratagems": [
         {
-          "id": "000010945004",
-          "name": "SOULROT FLUX",
-          "cp": 1,
-          "type": "Contagion Engines Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Movement phase",
-          "text": "WHEN: Your opponent’s Movement phase, when an enemy unit is selected to make a fall-back move, if that enemy unit is engaged with a friendly CONTAGION ENGINE unit.\nTARGET: That CONTAGION ENGINE unit.\nEFFECT: When an enemy unit engaged with your unit is selected to make a fall-back move, roll one D6:\n• On a 1, that enemy unit suffers 1 mortal wound.\n• On a 2-5, that enemy unit suffers D3 mortal wounds.\n• On a 6, that enemy unit suffers 3 mortal wounds."
-        },
-        {
           "id": "000010945003",
           "name": "BLOODRUST DELUGE",
           "cp": 1,
@@ -708,6 +700,15 @@
           "turn": "Your turn",
           "phase": "Shooting phase",
           "text": "WHEN: Your Shooting phase, when a friendly CONTAGION ENGINE unit is selected to shoot.\nTARGET: That CONTAGION ENGINE unit.\nEFFECT: Select one visible enemy unit. That enemy unit is Afflicted until your unit has attacked."
+        },
+        {
+          "id": "000010945004",
+          "name": "SOULROT FLUX",
+          "cp": 1,
+          "type": "Contagion Engines Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Movement phase",
+          "text": "WHEN: Your opponent’s Movement phase, when an enemy unit is selected to make a fall-back move, if that enemy unit is engaged with a friendly CONTAGION ENGINE unit.\nTARGET: That CONTAGION ENGINE unit.\nEFFECT: When an enemy unit engaged with your unit is selected to make a fall-back move, roll one D6:\n• On a 1, that enemy unit suffers 1 mortal wound.\n• On a 2-5, that enemy unit suffers D3 mortal wounds.\n• On a 6, that enemy unit suffers 3 mortal wounds."
         },
         {
           "id": "000010945002",
@@ -718,7 +719,8 @@
           "phase": "Shooting or Fight phase",
           "text": "WHEN: Your Shooting phase or the Fight phase, when a friendly CONTAGION ENGINE unit is selected to attack.\nTARGET: That CONTAGION ENGINE unit.\nEFFECT: Your unit’s attacks can re-roll wound rolls of 1."
         }
-      ]
+      ],
+      "unique": "ENGINES"
     },
     {
       "id": "000001169",
@@ -749,6 +751,15 @@
       ],
       "stratagems": [
         {
+          "id": "000010949004",
+          "name": "SIMULTANEOUS CONTAMINATION",
+          "cp": 1,
+          "type": "Paragons of Putrescence Stratagem",
+          "turn": "Your turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase, when a friendly DEATH GUARD CHARACTER unit starts an action.\nTARGET: That DEATH GUARD CHARACTER unit.\nEFFECT: That action does not prevent your unit from being eligible to shoot."
+        },
+        {
           "id": "000010949003",
           "name": "AGGRAVUS SPASMS",
           "cp": 1,
@@ -765,15 +776,6 @@
           "turn": "Either player’s turn",
           "phase": "Command phase",
           "text": "WHEN: Start of the Command phase.\nTARGET: One friendly DEATH GUARD CHARACTER unit.\nEFFECT: Your unit has +1 OC until the end of the turn."
-        },
-        {
-          "id": "000010949004",
-          "name": "SIMULTANEOUS CONTAMINATION",
-          "cp": 1,
-          "type": "Paragons of Putrescence Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase, when a friendly DEATH GUARD CHARACTER unit starts an action.\nTARGET: That DEATH GUARD CHARACTER unit.\nEFFECT: That action does not prevent your unit from being eligible to shoot."
         }
       ]
     }
@@ -784,10 +786,10 @@
       "name": "Plague Marines",
       "role": "Battleline",
       "keywords": [
-        "INFANTRY",
-        "BATTLELINE",
-        "GRENADES",
         "CHAOS",
+        "GRENADES",
+        "BATTLELINE",
+        "INFANTRY",
         "NURGLE",
         "PLAGUE MARINES"
       ],
@@ -1257,15 +1259,15 @@
       "name": "Helbrute",
       "role": "Walker",
       "keywords": [
-        "VEHICLE",
-        "HELBRUTE",
         "NURGLE",
         "CHAOS",
-        "WALKER"
+        "WALKER",
+        "HELBRUTE",
+        "VEHICLE"
       ],
       "factionKeywords": [
-        "",
-        "DEATH GUARD"
+        "DEATH GUARD",
+        ""
       ],
       "models": [
         {
@@ -1641,13 +1643,13 @@
       "role": "Dedicated Transports",
       "keywords": [
         "FRAME",
-        "SMOKE",
-        "CHAOS",
-        "TRANSPORT",
-        "NURGLE",
         "VEHICLE",
+        "SMOKE",
         "RHINO",
-        "DEDICATED TRANSPORT"
+        "NURGLE",
+        "TRANSPORT",
+        "DEDICATED TRANSPORT",
+        "CHAOS"
       ],
       "factionKeywords": [
         "",
@@ -1842,10 +1844,10 @@
       "name": "Chaos Spawn",
       "role": "Beast",
       "keywords": [
-        "BEAST",
         "CHAOS",
         "NURGLE",
-        "SPAWN"
+        "SPAWN",
+        "BEAST"
       ],
       "factionKeywords": [
         "DEATH GUARD",
@@ -1952,13 +1954,13 @@
       "name": "Chaos Land Raider",
       "role": "Transport",
       "keywords": [
-        "CHAOS",
         "LAND RAIDER",
-        "SMOKE",
-        "NURGLE",
-        "FRAME",
         "VEHICLE",
-        "TRANSPORT"
+        "TRANSPORT",
+        "FRAME",
+        "SMOKE",
+        "CHAOS",
+        "NURGLE"
       ],
       "factionKeywords": [
         "DEATH GUARD",
@@ -2187,16 +2189,16 @@
       "name": "Chaos Predator Annihilator",
       "role": "Vehicle",
       "keywords": [
-        "NURGLE",
-        "PREDATOR ANNIHILATOR",
-        "SMOKE",
         "FRAME",
+        "PREDATOR ANNIHILATOR",
+        "NURGLE",
+        "CHAOS",
         "VEHICLE",
-        "CHAOS"
+        "SMOKE"
       ],
       "factionKeywords": [
-        "DEATH GUARD",
-        ""
+        "",
+        "DEATH GUARD"
       ],
       "models": [
         {
@@ -2451,16 +2453,16 @@
       "name": "Daemon Prince of Nurgle",
       "role": "Monster Character",
       "keywords": [
-        "DAEMON PRINCE",
-        "MONSTER",
         "CHAOS",
+        "CHARACTER",
+        "MONSTER",
         "NURGLE",
-        "DAEMON",
-        "CHARACTER"
+        "DAEMON PRINCE",
+        "DAEMON"
       ],
       "factionKeywords": [
-        "DEATH GUARD",
-        ""
+        "",
+        "DEATH GUARD"
       ],
       "models": [
         {
@@ -2557,24 +2559,24 @@
           "text": "If your Army Faction is DEATH GUARD, while an enemy unit is within Contagion Range of one or more Death Guard models from your army, it is Afflicted (see below).\nCONTAGION RANGE\nContagion Range changes over the course of the battle:\nContagion Range cannot be greater than 12\" after modifiers.\nAFFLICTED\nDuring the Declare Battle Formations step, select one of the Plagues below. Until the end of the battle, while an enemy unit is Afflicted, subtract 1 from the Toughness characteristic of models in that unit, and that unit has the effect of your chosen Plague.\nSkullsquirm Blight\nThis horrifying affliction sees the minds and senses of the victim gnawed gradually away from within.\n• Each time a model in this unit makes a ranged attack, enemy units have the benefit of cover against that attack.\n• Each time a model in this unit makes a melee attack, subtract 1 from the Hit roll.\nRattlejoint Ague\nLimbs shuddering with fever palsy, bones turned brittle as glass, these warriors can barely act to defend themselves.\nWorsen the Save characteristic of models in this unit by 1.\nScabrous Soulrot\nVictims of this insidious ailment become glassy eyed and morose as their very animus and essence decay.\nWorsen the Move, Leadership, and Objective Control characteristics of models in this unit by 1 (this rule can only worsen a model’s Objective Control characteristic to a minimum of 1)."
         },
         {
-          "name": "Death Guard Defenders",
-          "type": "Datasheet",
-          "text": "While this model is within 3\" of one or more friendly Death Guard Infantry units, this model has the Lone Operative ability."
-        },
-        {
-          "name": "Miasma of Pestilence (Aura)",
-          "type": "Datasheet",
-          "text": "While a friendly Death Guard unit is within 6\" of this model, each time a ranged attack targets that unit, models in that unit have the Benefit of Cover against that attack."
-        },
-        {
           "name": "Strategic Commander",
           "type": "Faction",
           "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         },
         {
-          "name": "Tactical Leader",
+          "name": "Death Guard Defenders",
+          "type": "Datasheet",
+          "text": "While this model is within 3\" of one or more friendly Death Guard Infantry units, this model has the Lone Operative ability."
+        },
+        {
+          "name": "Tactical Leader (Once per battle round, per army)",
           "type": "Datasheet",
           "text": "When you target this unit with a core stratagem, that use is -1 CP."
+        },
+        {
+          "name": "Miasma of Pestilence (Aura)",
+          "type": "Datasheet",
+          "text": "While a friendly Death Guard unit is within 6\" of this model, each time a ranged attack targets that unit, models in that unit have the Benefit of Cover against that attack."
         }
       ],
       "leads": [],
@@ -2598,18 +2600,18 @@
       "name": "Typhus",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "INFANTRY",
-        "CHARACTER",
-        "PSYKER",
-        "EPIC HERO",
-        "CHAOS",
-        "NURGLE",
         "TERMINATOR",
-        "TYPHUS"
+        "TYPHUS",
+        "NURGLE",
+        "CHAOS",
+        "EPIC HERO",
+        "PSYKER",
+        "CHARACTER",
+        "INFANTRY"
       ],
       "factionKeywords": [
-        "DEATH GUARD",
-        ""
+        "",
+        "DEATH GUARD"
       ],
       "models": [
         {
@@ -2692,6 +2694,11 @@
           "text": "If your Army Faction is DEATH GUARD, while an enemy unit is within Contagion Range of one or more Death Guard models from your army, it is Afflicted (see below).\nCONTAGION RANGE\nContagion Range changes over the course of the battle:\nContagion Range cannot be greater than 12\" after modifiers.\nAFFLICTED\nDuring the Declare Battle Formations step, select one of the Plagues below. Until the end of the battle, while an enemy unit is Afflicted, subtract 1 from the Toughness characteristic of models in that unit, and that unit has the effect of your chosen Plague.\nSkullsquirm Blight\nThis horrifying affliction sees the minds and senses of the victim gnawed gradually away from within.\n• Each time a model in this unit makes a ranged attack, enemy units have the benefit of cover against that attack.\n• Each time a model in this unit makes a melee attack, subtract 1 from the Hit roll.\nRattlejoint Ague\nLimbs shuddering with fever palsy, bones turned brittle as glass, these warriors can barely act to defend themselves.\nWorsen the Save characteristic of models in this unit by 1.\nScabrous Soulrot\nVictims of this insidious ailment become glassy eyed and morose as their very animus and essence decay.\nWorsen the Move, Leadership, and Objective Control characteristics of models in this unit by 1 (this rule can only worsen a model’s Objective Control characteristic to a minimum of 1)."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
           "name": "The Destroyer Hive",
           "type": "Datasheet",
           "text": "While this model is leading a unit, each time a melee attack targets that unit, subtract 1 from the Hit roll."
@@ -2700,16 +2707,11 @@
           "name": "Eater Plague (Psychic)",
           "type": "Datasheet",
           "text": "In your Shooting phase, you can select one enemy unit within 18\" of and visible to this PSYKER (excluding units with the Lone Operative ability that are not part of an Attached unit and are not within 12\" of this PSYKER) and roll one D6: on a 1, this PSYKER’s unit suffers D3 mortal wounds; on a 2-5, that enemy unit suffers D6 mortal wounds; on a 6, that enemy unit suffers D3+3 mortal wounds."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
-        "Poxwalkers",
         "Deathshroud Terminators",
+        "Poxwalkers",
         "Blightlord Terminators"
       ],
       "isSupport": false,
@@ -2732,17 +2734,17 @@
       "name": "Lord of Contagion",
       "role": "Infantry Character",
       "keywords": [
-        "TERMINATOR",
-        "INFANTRY",
-        "CHARACTER",
-        "GRENADES",
         "CHAOS",
-        "NURGLE",
-        "LORD OF CONTAGION"
+        "GRENADES",
+        "CHARACTER",
+        "INFANTRY",
+        "LORD OF CONTAGION",
+        "TERMINATOR",
+        "NURGLE"
       ],
       "factionKeywords": [
-        "DEATH GUARD",
-        ""
+        "",
+        "DEATH GUARD"
       ],
       "models": [
         {
@@ -2825,19 +2827,19 @@
           "text": "If your Army Faction is DEATH GUARD, while an enemy unit is within Contagion Range of one or more Death Guard models from your army, it is Afflicted (see below).\nCONTAGION RANGE\nContagion Range changes over the course of the battle:\nContagion Range cannot be greater than 12\" after modifiers.\nAFFLICTED\nDuring the Declare Battle Formations step, select one of the Plagues below. Until the end of the battle, while an enemy unit is Afflicted, subtract 1 from the Toughness characteristic of models in that unit, and that unit has the effect of your chosen Plague.\nSkullsquirm Blight\nThis horrifying affliction sees the minds and senses of the victim gnawed gradually away from within.\n• Each time a model in this unit makes a ranged attack, enemy units have the benefit of cover against that attack.\n• Each time a model in this unit makes a melee attack, subtract 1 from the Hit roll.\nRattlejoint Ague\nLimbs shuddering with fever palsy, bones turned brittle as glass, these warriors can barely act to defend themselves.\nWorsen the Save characteristic of models in this unit by 1.\nScabrous Soulrot\nVictims of this insidious ailment become glassy eyed and morose as their very animus and essence decay.\nWorsen the Move, Leadership, and Objective Control characteristics of models in this unit by 1 (this rule can only worsen a model’s Objective Control characteristic to a minimum of 1)."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
           "name": "Vector of Disease",
           "type": "Datasheet",
           "text": "While this model is leading a unit, melee weapons equipped by models in that unit have the [SUSTAINED HITS 1] and [LANCE] abilities."
         },
         {
-          "name": "Unholy Resilience",
+          "name": "Unholy Resilience (Once per battle, per unit)",
           "type": "Datasheet",
-          "text": "(Once per battle, per unit) When a friendly model with this ability is destroyed, roll one D6 at the end of the phase. On a 2+, set that model back up on the battlefield, as close as possible to where it was destroyed, unengaged, with 3 wounds remaining."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+          "text": "When a friendly model with this ability is destroyed, roll one D6 at the end of the phase. On a 2+, set that model back up on the battlefield, as close as possible to where it was destroyed, unengaged, with 3 wounds remaining."
         }
       ],
       "leads": [
@@ -2864,16 +2866,16 @@
       "name": "Malignant Plaguecaster",
       "role": "Infantry Character",
       "keywords": [
-        "PSYKER",
-        "INFANTRY",
-        "MALIGNANT PLAGUECASTER",
         "NURGLE",
         "CHAOS",
-        "CHARACTER"
+        "PSYKER",
+        "CHARACTER",
+        "INFANTRY",
+        "MALIGNANT PLAGUECASTER"
       ],
       "factionKeywords": [
-        "",
-        "DEATH GUARD"
+        "DEATH GUARD",
+        ""
       ],
       "models": [
         {
@@ -3018,7 +3020,7 @@
           ]
         },
         {
-          "label": "YOUR 3RD + UNIT COSTS",
+          "label": "YOUR 3RD+ UNIT COSTS",
           "options": [
             {
               "models": 1,
@@ -3035,14 +3037,14 @@
       "name": "Poxwalkers",
       "role": "Infantry",
       "keywords": [
-        "INFANTRY",
+        "NURGLE",
         "CHAOS",
         "POXWALKERS",
-        "NURGLE"
+        "INFANTRY"
       ],
       "factionKeywords": [
-        "",
-        "DEATH GUARD"
+        "DEATH GUARD",
+        ""
       ],
       "models": [
         {
@@ -3144,11 +3146,11 @@
       "name": "Foetid Bloat-drone",
       "role": "Vehicle",
       "keywords": [
-        "DAEMON",
-        "NURGLE",
-        "CHAOS",
-        "FLY",
         "VEHICLE",
+        "FLY",
+        "CHAOS",
+        "NURGLE",
+        "DAEMON",
         "FOETID BLOAT-DRONE"
       ],
       "factionKeywords": [
@@ -3309,15 +3311,15 @@
       "name": "Noxious Blightbringer",
       "role": "Infantry Character",
       "keywords": [
-        "NOXIOUS BLIGHTBRINGER",
-        "CHAOS",
         "INFANTRY",
+        "CHARACTER",
+        "CHAOS",
         "NURGLE",
-        "CHARACTER"
+        "NOXIOUS BLIGHTBRINGER"
       ],
       "factionKeywords": [
-        "DEATH GUARD",
-        ""
+        "",
+        "DEATH GUARD"
       ],
       "models": [
         {
@@ -3426,8 +3428,8 @@
         }
       ],
       "leads": [
-        "Poxwalkers",
-        "Plague Marines"
+        "Plague Marines",
+        "Poxwalkers"
       ],
       "isSupport": false,
       "points": [
@@ -3449,16 +3451,16 @@
       "name": "Foul Blightspawn",
       "role": "Infantry Character",
       "keywords": [
+        "FOUL BLIGHTSPAWN",
+        "NURGLE",
+        "CHARACTER",
         "GRENADES",
         "CHAOS",
-        "NURGLE",
-        "INFANTRY",
-        "CHARACTER",
-        "FOUL BLIGHTSPAWN"
+        "INFANTRY"
       ],
       "factionKeywords": [
-        "DEATH GUARD",
-        ""
+        "",
+        "DEATH GUARD"
       ],
       "models": [
         {
@@ -3575,16 +3577,16 @@
       "name": "Biologus Putrifier",
       "role": "Infantry Character",
       "keywords": [
-        "NURGLE",
         "BIOLOGUS PUTRIFIER",
+        "NURGLE",
         "CHAOS",
-        "INFANTRY",
+        "GRENADES",
         "CHARACTER",
-        "GRENADES"
+        "INFANTRY"
       ],
       "factionKeywords": [
-        "DEATH GUARD",
-        ""
+        "",
+        "DEATH GUARD"
       ],
       "models": [
         {
@@ -3729,15 +3731,15 @@
       "name": "Plague Surgeon",
       "role": "Infantry Character",
       "keywords": [
+        "CHARACTER",
+        "INFANTRY",
         "PLAGUE SURGEON",
         "NURGLE",
-        "CHAOS",
-        "CHARACTER",
-        "INFANTRY"
+        "CHAOS"
       ],
       "factionKeywords": [
-        "DEATH GUARD",
-        ""
+        "",
+        "DEATH GUARD"
       ],
       "models": [
         {
@@ -3855,11 +3857,11 @@
       "name": "Tallyman",
       "role": "Infantry Character",
       "keywords": [
-        "TALLYMAN",
         "NURGLE",
+        "TALLYMAN",
+        "CHAOS",
         "CHARACTER",
-        "INFANTRY",
-        "CHAOS"
+        "INFANTRY"
       ],
       "factionKeywords": [
         "",
@@ -3991,15 +3993,15 @@
       "name": "Deathshroud Terminators",
       "role": "Infantry",
       "keywords": [
-        "NURGLE",
-        "CHAOS",
         "INFANTRY",
-        "DEATHSHROUD TERMINATORS",
-        "TERMINATOR"
+        "CHAOS",
+        "NURGLE",
+        "TERMINATOR",
+        "DEATHSHROUD TERMINATORS"
       ],
       "factionKeywords": [
-        "",
-        "DEATH GUARD"
+        "DEATH GUARD",
+        ""
       ],
       "models": [
         {
@@ -4183,11 +4185,11 @@
       "name": "Blightlord Terminators",
       "role": "Infantry",
       "keywords": [
+        "INFANTRY",
+        "CHAOS",
         "BLIGHTLORD TERMINATORS",
         "TERMINATOR",
-        "CHAOS",
-        "NURGLE",
-        "INFANTRY"
+        "NURGLE"
       ],
       "factionKeywords": [
         "",
@@ -4539,11 +4541,11 @@
       "role": "Vehicle",
       "keywords": [
         "MYPHITIC BLIGHT-HAULER",
-        "DAEMON",
+        "VEHICLE",
         "NURGLE",
-        "CHAOS",
         "SMOKE",
-        "VEHICLE"
+        "DAEMON",
+        "CHAOS"
       ],
       "factionKeywords": [
         "",
@@ -4701,7 +4703,7 @@
           ]
         },
         {
-          "label": "YOUR 3RD + UNIT COSTS",
+          "label": "YOUR 3RD+ UNIT COSTS",
           "options": [
             {
               "models": 1,
@@ -4722,12 +4724,12 @@
       "name": "Plagueburst Crawler",
       "role": "Vehicle",
       "keywords": [
+        "CHAOS",
         "FRAME",
+        "VEHICLE",
         "PLAGUEBURST CRAWLER",
         "DAEMON",
-        "NURGLE",
-        "CHAOS",
-        "VEHICLE"
+        "NURGLE"
       ],
       "factionKeywords": [
         "",
@@ -4961,17 +4963,17 @@
       "name": "Mortarion",
       "role": "Monster Epic Hero",
       "keywords": [
-        "PSYKER",
-        "CHARACTER",
-        "MONSTER",
-        "MORTARION",
         "FLY",
-        "GRENADES",
-        "CHAOS",
-        "NURGLE",
-        "DAEMON",
+        "MORTARION",
         "PRIMARCH",
-        "EPIC HERO"
+        "NURGLE",
+        "CHAOS",
+        "GRENADES",
+        "EPIC HERO",
+        "PSYKER",
+        "DAEMON",
+        "MONSTER",
+        "CHARACTER"
       ],
       "factionKeywords": [
         "",
@@ -5107,6 +5109,11 @@
           "text": "If your Army Faction is DEATH GUARD, while an enemy unit is within Contagion Range of one or more Death Guard models from your army, it is Afflicted (see below).\nCONTAGION RANGE\nContagion Range changes over the course of the battle:\nContagion Range cannot be greater than 12\" after modifiers.\nAFFLICTED\nDuring the Declare Battle Formations step, select one of the Plagues below. Until the end of the battle, while an enemy unit is Afflicted, subtract 1 from the Toughness characteristic of models in that unit, and that unit has the effect of your chosen Plague.\nSkullsquirm Blight\nThis horrifying affliction sees the minds and senses of the victim gnawed gradually away from within.\n• Each time a model in this unit makes a ranged attack, enemy units have the benefit of cover against that attack.\n• Each time a model in this unit makes a melee attack, subtract 1 from the Hit roll.\nRattlejoint Ague\nLimbs shuddering with fever palsy, bones turned brittle as glass, these warriors can barely act to defend themselves.\nWorsen the Save characteristic of models in this unit by 1.\nScabrous Soulrot\nVictims of this insidious ailment become glassy eyed and morose as their very animus and essence decay.\nWorsen the Move, Leadership, and Objective Control characteristics of models in this unit by 1 (this rule can only worsen a model’s Objective Control characteristic to a minimum of 1)."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
           "name": "Lord of the Death Guard",
           "type": "Datasheet",
           "text": "Once per turn, this model can use one of the Lord of the Death Guard abilities (see left)."
@@ -5133,13 +5140,8 @@
         },
         {
           "name": "SUPREME COMMANDER",
-          "type": "Fortification (левая колонка)",
+          "type": "Fortification",
           "text": "If this model is in your army, it must be your WARLORD."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -5169,10 +5171,10 @@
       "keywords": [
         "CHAOS",
         "INFANTRY",
-        "TERMINATOR",
         "CHARACTER",
         "LORD OF VIRULENCE",
-        "NURGLE"
+        "NURGLE",
+        "TERMINATOR"
       ],
       "factionKeywords": [
         "",
@@ -5268,6 +5270,11 @@
           "text": "If your Army Faction is DEATH GUARD, while an enemy unit is within Contagion Range of one or more Death Guard models from your army, it is Afflicted (see below).\nCONTAGION RANGE\nContagion Range changes over the course of the battle:\nContagion Range cannot be greater than 12\" after modifiers.\nAFFLICTED\nDuring the Declare Battle Formations step, select one of the Plagues below. Until the end of the battle, while an enemy unit is Afflicted, subtract 1 from the Toughness characteristic of models in that unit, and that unit has the effect of your chosen Plague.\nSkullsquirm Blight\nThis horrifying affliction sees the minds and senses of the victim gnawed gradually away from within.\n• Each time a model in this unit makes a ranged attack, enemy units have the benefit of cover against that attack.\n• Each time a model in this unit makes a melee attack, subtract 1 from the Hit roll.\nRattlejoint Ague\nLimbs shuddering with fever palsy, bones turned brittle as glass, these warriors can barely act to defend themselves.\nWorsen the Save characteristic of models in this unit by 1.\nScabrous Soulrot\nVictims of this insidious ailment become glassy eyed and morose as their very animus and essence decay.\nWorsen the Move, Leadership, and Objective Control characteristics of models in this unit by 1 (this rule can only worsen a model’s Objective Control characteristic to a minimum of 1)."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
           "name": "Virulent Aura",
           "type": "Datasheet",
           "text": "While this model is leading a unit, each time a model in that unit makes a ranged attack, you can re-roll the Wound roll."
@@ -5276,11 +5283,6 @@
           "name": "Blight Bombardment",
           "type": "Datasheet",
           "text": "At the start of your Shooting phase, select one enemy unit within 30\" of and visible to this model. Until the end of the phase, each time a friendly Death Guard model makes a ranged attack that targets that unit, re-roll a Hit roll of 1 (if that attack is made with a Blast weapon, you can re-roll the Hit roll instead)."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -5308,11 +5310,11 @@
       "role": "Vehicle",
       "keywords": [
         "FRAME",
-        "SMOKE",
-        "CHAOS",
+        "VEHICLE",
         "NURGLE",
         "PREDATOR DESTRUCTOR",
-        "VEHICLE"
+        "CHAOS",
+        "SMOKE"
       ],
       "factionKeywords": [
         "",
@@ -5572,11 +5574,11 @@
       "name": "Miasmic Malignifier",
       "role": "Fortifications",
       "keywords": [
-        "FRAME",
-        "FORTIFICATION",
-        "CHAOS",
         "NURGLE",
-        "MIASMIC MALIGNIFIER"
+        "MIASMIC MALIGNIFIER",
+        "CHAOS",
+        "FRAME",
+        "FORTIFICATION"
       ],
       "factionKeywords": [
         "",
@@ -5664,7 +5666,7 @@
         },
         {
           "name": "DEPLOYMENT",
-          "type": "Fortification (левая колонка)",
+          "type": "Fortification",
           "text": "Both parts of this FORTIFICATION must be set up within 1\" of each other. Both parts are then treated as a single model for all rules purposes."
         }
       ],
@@ -5689,13 +5691,13 @@
       "name": "Daemon Prince of Nurgle with Wings",
       "role": "Monster Character",
       "keywords": [
-        "FLY",
-        "NURGLE",
         "DAEMON",
+        "FLY",
         "DAEMON PRINCE WITH WINGS",
+        "NURGLE",
+        "CHAOS",
         "CHARACTER",
-        "MONSTER",
-        "CHAOS"
+        "MONSTER"
       ],
       "factionKeywords": [
         "DEATH GUARD",
@@ -5801,6 +5803,11 @@
           "text": "If your Army Faction is DEATH GUARD, while an enemy unit is within Contagion Range of one or more Death Guard models from your army, it is Afflicted (see below).\nCONTAGION RANGE\nContagion Range changes over the course of the battle:\nContagion Range cannot be greater than 12\" after modifiers.\nAFFLICTED\nDuring the Declare Battle Formations step, select one of the Plagues below. Until the end of the battle, while an enemy unit is Afflicted, subtract 1 from the Toughness characteristic of models in that unit, and that unit has the effect of your chosen Plague.\nSkullsquirm Blight\nThis horrifying affliction sees the minds and senses of the victim gnawed gradually away from within.\n• Each time a model in this unit makes a ranged attack, enemy units have the benefit of cover against that attack.\n• Each time a model in this unit makes a melee attack, subtract 1 from the Hit roll.\nRattlejoint Ague\nLimbs shuddering with fever palsy, bones turned brittle as glass, these warriors can barely act to defend themselves.\nWorsen the Save characteristic of models in this unit by 1.\nScabrous Soulrot\nVictims of this insidious ailment become glassy eyed and morose as their very animus and essence decay.\nWorsen the Move, Leadership, and Objective Control characteristics of models in this unit by 1 (this rule can only worsen a model’s Objective Control characteristic to a minimum of 1)."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
           "name": "Horrifying Visage",
           "type": "Datasheet",
           "text": "Each time this model ends a Charge move, select one enemy unit within Engagement Range of it. That unit must take a Battle-shock test, subtracting 1 from that test."
@@ -5809,11 +5816,6 @@
           "name": "Enfeebling Miasma (Aura)",
           "type": "Datasheet",
           "text": "While an enemy unit (excluding MONSTERS and VEHICLES) is within 6\" of this model, each time that unit is selected to Fall Back, models in that enemy unit must take Desperate Escape tests. When doing so, if that enemy unit is Battle-shocked, subtract 1 from each of those Desperate Escape tests."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -5837,12 +5839,12 @@
       "name": "Icon Bearer",
       "role": "Infantry Character",
       "keywords": [
-        "INFANTRY",
+        "ICON BEARER",
+        "NURGLE",
+        "CHAOS",
         "GRENADES",
         "CHARACTER",
-        "CHAOS",
-        "ICON BEARER",
-        "NURGLE"
+        "INFANTRY"
       ],
       "factionKeywords": [
         "DEATH GUARD",
@@ -5963,12 +5965,12 @@
       "name": "Lord of Poxes",
       "role": "Infantry Character",
       "keywords": [
-        "GRENADES",
-        "LORD OF POXES",
-        "NURGLE",
-        "CHAOS",
         "CHARACTER",
-        "INFANTRY"
+        "INFANTRY",
+        "GRENADES",
+        "CHAOS",
+        "NURGLE",
+        "LORD OF POXES"
       ],
       "factionKeywords": [
         "",
@@ -6070,6 +6072,11 @@
           "text": "If your Army Faction is DEATH GUARD, while an enemy unit is within Contagion Range of one or more Death Guard models from your army, it is Afflicted (see below).\nCONTAGION RANGE\nContagion Range changes over the course of the battle:\nContagion Range cannot be greater than 12\" after modifiers.\nAFFLICTED\nDuring the Declare Battle Formations step, select one of the Plagues below. Until the end of the battle, while an enemy unit is Afflicted, subtract 1 from the Toughness characteristic of models in that unit, and that unit has the effect of your chosen Plague.\nSkullsquirm Blight\nThis horrifying affliction sees the minds and senses of the victim gnawed gradually away from within.\n• Each time a model in this unit makes a ranged attack, enemy units have the benefit of cover against that attack.\n• Each time a model in this unit makes a melee attack, subtract 1 from the Hit roll.\nRattlejoint Ague\nLimbs shuddering with fever palsy, bones turned brittle as glass, these warriors can barely act to defend themselves.\nWorsen the Save characteristic of models in this unit by 1.\nScabrous Soulrot\nVictims of this insidious ailment become glassy eyed and morose as their very animus and essence decay.\nWorsen the Move, Leadership, and Objective Control characteristics of models in this unit by 1 (this rule can only worsen a model’s Objective Control characteristic to a minimum of 1)."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
           "name": "Gift of Poxes",
           "type": "Datasheet",
           "text": "Add 3\" to the range of this model’s Contagion Range."
@@ -6078,11 +6085,6 @@
           "name": "Shroud of Disease",
           "type": "Datasheet",
           "text": "While this model is leading a unit, that unit cannot be targeted by ranged attacks unless the attacking model is within 18\"."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -6108,12 +6110,12 @@
       "name": "Foetid Bloat-drone with Heavy Blight Launcher",
       "role": "Vehicle",
       "keywords": [
-        "VEHICLE",
-        "FLY",
-        "CHAOS",
         "NURGLE",
+        "DAEMON",
         "FOETID BLOAT-DRONE WITH HEAVY BLIGHT LAUNCHER",
-        "DAEMON"
+        "CHAOS",
+        "VEHICLE",
+        "FLY"
       ],
       "factionKeywords": [
         "",
@@ -6238,15 +6240,15 @@
       "name": "Rotigus",
       "role": "Monster Epic Hero",
       "keywords": [
-        "DAEMON",
-        "NURGLE",
-        "CHAOS",
-        "PSYKER",
-        "EPIC HERO",
         "CHARACTER",
-        "MONSTER",
+        "PSYKER",
+        "CHAOS",
+        "NURGLE",
+        "DAEMON",
+        "SUMMONED",
         "ROTIGUS",
-        "SUMMONED"
+        "EPIC HERO",
+        "MONSTER"
       ],
       "factionKeywords": [
         "",
@@ -6402,14 +6404,14 @@
       "name": "Great Unclean One",
       "role": "Monster Character",
       "keywords": [
-        "MONSTER",
         "GREAT UNCLEAN ONE",
-        "DAEMON",
-        "CHARACTER",
-        "PSYKER",
-        "CHAOS",
         "SUMMONED",
-        "NURGLE"
+        "NURGLE",
+        "CHAOS",
+        "DAEMON",
+        "PSYKER",
+        "CHARACTER",
+        "MONSTER"
       ],
       "factionKeywords": [
         "",
@@ -6658,17 +6660,17 @@
       "name": "Plaguebearers",
       "role": "Battleline",
       "keywords": [
-        "BATTLELINE",
-        "INFANTRY",
-        "NURGLE",
-        "PLAGUEBEARERS",
-        "CHAOS",
         "DAEMON",
-        "SUMMONED"
+        "SUMMONED",
+        "PLAGUEBEARERS",
+        "INFANTRY",
+        "BATTLELINE",
+        "CHAOS",
+        "NURGLE"
       ],
       "factionKeywords": [
-        "PLAGUE LEGIONS",
-        ""
+        "",
+        "PLAGUE LEGIONS"
       ],
       "models": [
         {
@@ -6810,13 +6812,13 @@
       "name": "Plague Drones",
       "role": "Mounted",
       "keywords": [
-        "DAEMON",
-        "MOUNTED",
-        "FLY",
         "CHAOS",
         "NURGLE",
+        "DAEMON",
+        "MOUNTED",
         "SUMMONED",
-        "PLAGUE DRONES"
+        "PLAGUE DRONES",
+        "FLY"
       ],
       "factionKeywords": [
         "",
@@ -7004,16 +7006,16 @@
       "name": "Beasts of Nurgle",
       "role": "Beast",
       "keywords": [
-        "DAEMON",
-        "NURGLE",
         "SUMMONED",
         "BEASTS OF NURGLE",
+        "DAEMON",
         "BEAST",
-        "CHAOS"
+        "CHAOS",
+        "NURGLE"
       ],
       "factionKeywords": [
-        "PLAGUE LEGIONS",
-        ""
+        "",
+        "PLAGUE LEGIONS"
       ],
       "models": [
         {
@@ -7121,12 +7123,12 @@
       "name": "Nurglings",
       "role": "Swarm",
       "keywords": [
-        "NURGLE",
         "CHAOS",
         "SWARM",
-        "NURGLINGS",
         "DAEMON",
-        "SUMMONED"
+        "NURGLINGS",
+        "SUMMONED",
+        "NURGLE"
       ],
       "factionKeywords": [
         "",
@@ -7231,12 +7233,12 @@
       "name": "Defiler",
       "role": "Walker",
       "keywords": [
-        "NURGLE",
-        "DAEMON",
         "DEFILER",
-        "VEHICLE",
+        "DAEMON",
+        "NURGLE",
+        "CHAOS",
         "WALKER",
-        "CHAOS"
+        "VEHICLE"
       ],
       "factionKeywords": [
         "DEATH GUARD",

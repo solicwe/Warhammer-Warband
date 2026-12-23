@@ -207,7 +207,7 @@
      "arriveCharge": true
     }
    ],
-   "until": "nextTurnStart"
+   "until": "nextMovementEnd"
   },
   "MARTIAL PERFECTION": {
    "effects": [
@@ -222,8 +222,7 @@
      "ignoreHitMods": true,
      "ignoreWoundMods": true
     }
-   ],
-   "until": "turn"
+   ]
   },
   "UNBOUND ARROGANCE": {
    "special": [
@@ -281,13 +280,15 @@
    "do": [
     {
      "buffNear": {
-      "range": 99,
       "units": [
        "EMPEROR’S CHILDREN",
        "CHARACTER"
       ],
       "effects": [
        {
+        "if": [
+         "!favoured"
+        ],
         "strength": 1
        }
       ]
@@ -305,8 +306,7 @@
      "rerollCharge": true,
      "chargeMustEngaged": true
     }
-   ],
-   "until": "turn"
+   ]
   },
   "DIABOLIC MAJESTY": {
    "unitIf": [
@@ -426,11 +426,6 @@
     {
      "detection": 6
     }
-   ]
-  },
-  "POSSESSIVE MANIA": {
-   "buffs": [
-    "enemyAp-1"
    ]
   },
   "SINGLE-MINDED STRIKE": {

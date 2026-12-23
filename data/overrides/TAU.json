@@ -1,0 +1,42 @@
+{
+ "_comment": "The support turret is the Shas’ui’s weapon while its unit Remains Stationary (DS8 Support Turret in data/abilities/TAU.json).",
+ "datasheets": [
+  {
+   "name": "Strike Team",
+   "loadout": {
+    "Fire Warrior Shas’ui": [
+     "pulse pistol",
+     "pulse rifle",
+     "close combat weapon",
+     "Support turret"
+    ]
+   }
+  },
+  {
+   "name": "Breacher Team",
+   "loadout": {
+    "Breacher Fire Warrior Shas’ui": [
+     "pulse blaster",
+     "pulse pistol",
+     "close combat weapon",
+     "Support turret"
+    ]
+   }
+  },
+  {
+   "name": "Tidewall Shieldline",
+   "abilities": [
+    {
+     "name": "Tidewall Defence Platform",
+     "mods": [
+      {
+       "stat": "W",
+       "type": "set",
+       "value": "15"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

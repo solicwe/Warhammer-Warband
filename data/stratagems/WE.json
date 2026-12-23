@@ -61,7 +61,6 @@
    "bot": "attack"
   },
   "BRAZEN IDOL": {
-   "until": "nextCommand",
    "choice": [
     {
      "label": "Idol of Infinite Rage",
@@ -177,8 +176,7 @@
       "twin-linked"
      ]
     }
-   ],
-   "enemyUntil": "turn"
+   ]
   },
   "BLESSING OF BURNING BLOOD": {
    "targetKw": [
@@ -323,8 +321,7 @@
      "deepStrikeRange": 6,
      "arriveCharge": false
     }
-   ],
-   "until": "turn"
+   ]
   },
   "UNRELENTING ADVANCE": {
    "do": [
@@ -381,16 +378,6 @@
     }
    ],
    "bot": "attack"
-  },
-  "WRATH BEYOND REASON": {
-   "effects": [
-    {
-     "defend": {
-      "vs": "ranged",
-      "damage": 1
-     }
-    }
-   ]
   }
  }
 }

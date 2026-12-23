@@ -19,7 +19,7 @@ const ruin = (id: string, x0: number, y0: number, x1: number, y1: number, walls:
     walls: walls.map(([a, b]) => ({ a, b })),
   }) as unknown as TerrainPiece;
 
-describe('Model-by-model Line of Sight shooting (10th Edition Core Rules)', () => {
+describe('Model-by-model Line of Sight shooting (Core Rules 04.02)', () => {
   function setupTestGame() {
     const s = createGame({
       lists: [PRESETS.SM, PRESETS.ORK],

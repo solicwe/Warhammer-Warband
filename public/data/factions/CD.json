@@ -2,7 +2,7 @@
   "id": "CD",
   "name": "Chaos Daemons",
   "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-daemons",
-  "lastUpdate": "2026-12-04 20:51:58",
+  "lastUpdate": "2026-12-19 23:15:11",
   "armyRules": [
     {
       "name": "The Shadow of Chaos",
@@ -11,6 +11,10 @@
     {
       "name": "Daemonic Pact",
       "text": "If every model from your army has the Chaos Knights or Heretic Astartes keyword, you can include LEGIONES DAEMONICA units in your army, even if they do not have the Faction keyword you selected in the Select Army Faction step. The combined points cost of such units you can include depends on your battle size, as shown below.\nIncursion ¦ Up to 250 pts\nStrike Force ¦ Up to 500 pts\nOnslaught ¦ Up to 750 pts\nNone of these models can be your WARLORD, and they cannot be given Enhancements.\nIn addition, for each of the following keywords, the number of non-BATTLELINE units with that keyword you include in this way cannot be greater than the number of BATTLELINE units with that keyword you include in this way:\n• Khorne\n• Tzeentch\n• Nurgle\n• Slaanesh"
+    },
+    {
+      "name": "Strategic Commander",
+      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
     },
     {
       "name": "Strategic Commander",
@@ -61,13 +65,13 @@
       ],
       "stratagems": [
         {
-          "id": "000008437007",
-          "name": "DAEMONIC INVULNERABILITY",
+          "id": "000008437004",
+          "name": "DRAUGHT OF TERROR",
           "cp": 1,
           "type": "Demonic Incursion – Battle Tactic Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One LEGIONES DAEMONICA unit from your army that was selected as the target of one or more of that enemy unit’s attacks.\nEFFECT: Until the end of the phase, each time an invulnerable saving throw is made for a model in your unit, re-roll a saving throw of 1."
+          "turn": "Either player’s turn",
+          "phase": "Shooting or Fight phase",
+          "text": "WHEN: Your Shooting phase or the Fight phase.\nTARGET: One LEGIONES DAEMONICA unit from your army that has not been selected to shoot or fight this phase.\nEFFECT: Until the end of the phase, improve the Armour Penetration characteristic of weapons equipped by models in that unit by 1. In addition, until the end of the phase, each time such a weapon targets a unit that is Battle-shocked, you can re-roll the Wound roll."
         },
         {
           "id": "000008437006",
@@ -79,13 +83,22 @@
           "text": "WHEN: End of your opponent’s turn.\nTARGET: Up to two LEGIONES DAEMONICA units from your army that are within your army’s Shadow of Chaos, or one other LEGIONES DAEMONICA unit from your army.\nEFFECT:\n• Place your unit in strategic reserves.\n• Your unit must make an ingress move in your next Movement phase (including in your first turn).\nRESTRICTION: You cannot target units that are within Engagement Range of one or more enemy units with this Stratagem."
         },
         {
-          "id": "000008437004",
-          "name": "DRAUGHT OF TERROR",
+          "id": "000008437007",
+          "name": "DAEMONIC INVULNERABILITY",
           "cp": 1,
           "type": "Demonic Incursion – Battle Tactic Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One LEGIONES DAEMONICA unit from your army that was selected as the target of one or more of that enemy unit’s attacks.\nEFFECT: Until the end of the phase, each time an invulnerable saving throw is made for a model in your unit, re-roll a saving throw of 1."
+        },
+        {
+          "id": "000008437002",
+          "name": "CORRUPT REALSPACE",
+          "cp": 1,
+          "type": "Demonic Incursion – Strategic Ploy Stratagem",
           "turn": "Either player’s turn",
-          "phase": "Shooting or Fight phase",
-          "text": "WHEN: Your Shooting phase or the Fight phase.\nTARGET: One LEGIONES DAEMONICA unit from your army that has not been selected to shoot or fight this phase.\nEFFECT: Until the end of the phase, improve the Armour Penetration characteristic of weapons equipped by models in that unit by 1. In addition, until the end of the phase, each time such a weapon targets a unit that is Battle-shocked, you can re-roll the Wound roll."
+          "phase": "Command phase",
+          "text": "WHEN: Start of any Command phase.\nTARGET: One LEGIONES DAEMONICA unit from your army that is within range of an objective marker you control.\nEFFECT: That objective marker is said to be Corrupted and remains under your control, even if you have no models within range of it, until your opponent controls it at the start or end of any turn. In addition, while an objective marker is Corrupted and under your control, the area of the battlefield within 6\" of that objective marker is considered to be within your army’s Shadow of Chaos."
         },
         {
           "id": "000008437005",
@@ -104,15 +117,6 @@
           "turn": "Your turn",
           "phase": "Charge phase",
           "text": "WHEN: Your Charge phase.\nTARGET: One LEGIONES DAEMONICA unit from your army that is within your army’s Shadow of Chaos.\nEFFECT: Until the end of the phase, your unit is eligible to declare a charge in a turn in which it Advanced."
-        },
-        {
-          "id": "000008437002",
-          "name": "CORRUPT REALSPACE",
-          "cp": 1,
-          "type": "Demonic Incursion – Strategic Ploy Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Command phase",
-          "text": "WHEN: Start of any Command phase.\nTARGET: One LEGIONES DAEMONICA unit from your army that is within range of an objective marker you control.\nEFFECT: That objective marker is said to be Corrupted and remains under your control, even if you have no models within range of it, until your opponent controls it at the start or end of any turn. In addition, while an objective marker is Corrupted and under your control, the area of the battlefield within 6\" of that objective marker is considered to be within your army’s Shadow of Chaos."
         }
       ]
     },
@@ -172,15 +176,6 @@
           "text": "WHEN: Fight phase.\nTARGET: One Legiones Daemonica Slaanesh Monster unit or up to two Legiones Daemonica Slaanesh units (excluding Monsters) from your army that have not been selected to fight this phase.\nEFFECT: Until the end of the phase, each time a model in one of those units makes an attack, add 1 to the Wound roll."
         },
         {
-          "id": "000009807007",
-          "name": "OVERWHELMING EXCESS",
-          "cp": 1,
-          "type": "Legion of Excess – Battle Tactic Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Shooting or Fight phase",
-          "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Legiones Daemonica Slaanesh unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll."
-        },
-        {
           "id": "000009807006",
           "name": "CAVALCADE OF BLADES",
           "cp": 1,
@@ -188,6 +183,15 @@
           "turn": "Your turn",
           "phase": "Charge phase",
           "text": "WHEN: Your Charge phase, just after a Legiones Daemonica Slaanesh unit from your army ends a Charge move.\nTARGET: That LEGIONES DAEMONICA SLAANESH unit.\nEFFECT: Select one enemy unit within Engagement Range of your unit, then roll one D6 for each model in your unit that is within Engagement Range of that enemy unit, or roll six D6 instead if your unit is a MONSTER unit: for each 4+, that enemy unit suffers 1 mortal wound."
+        },
+        {
+          "id": "000009807007",
+          "name": "OVERWHELMING EXCESS",
+          "cp": 1,
+          "type": "Legion of Excess – Battle Tactic Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Shooting or Fight phase",
+          "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Legiones Daemonica Slaanesh unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll."
         },
         {
           "id": "000009807002",
@@ -199,15 +203,6 @@
           "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, when an enemy unit targets a friendly LEGIONES DAEMONICA SLAANESH unit (excluding MONSTER/VEHICLE units).\nTARGET: That LEGIONES DAEMONICA SLAANESH unit.\nEFFECT: Attacks that target your unit with a S greater than your unit’s T have -1 to wound rolls."
         },
         {
-          "id": "000009807005",
-          "name": "PHANTASMAL LONGING",
-          "cp": 1,
-          "type": "Legion of Excess – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Movement or Charge phase",
-          "text": "WHEN: Your Movement phase or your Charge phase.\nTARGET: One Legiones Daemonica Slaanesh unit from your army.\nEFFECT: Until the end of the phase, each time a model in your unit makes a move, it can move through terrain features."
-        },
-        {
           "id": "000009807004",
           "name": "SENSORY EXCRUCIATION",
           "cp": 1,
@@ -215,6 +210,15 @@
           "turn": "Your turn",
           "phase": "Command phase",
           "text": "WHEN: Your Command phase.\nTARGET: One Legiones Daemonica Slaanesh Monster unit from your army that is on the battlefield.\nEFFECT: Each unit on the battlefield that is within your army’s Shadow of Chaos must take a Battle-shock test, subtracting 1 from that test if they are Below Half-strength.\nDesigner’s Note: This Stratagem forces all friendly and enemy units alike within your army’s Shadow of Chaos to take a Battle-shock test. This can allow a Chaos Daemons player to heal units from their army through the Daemonic Manifestation army rule, at the risk of causing some of their own units to become Battle-shocked."
+        },
+        {
+          "id": "000009807005",
+          "name": "PHANTASMAL LONGING",
+          "cp": 1,
+          "type": "Legion of Excess – Strategic Ploy Stratagem",
+          "turn": "Your turn",
+          "phase": "Movement or Charge phase",
+          "text": "WHEN: Your Movement phase or your Charge phase.\nTARGET: One Legiones Daemonica Slaanesh unit from your army.\nEFFECT: Until the end of the phase, each time a model in your unit makes a move, it can move through terrain features."
         }
       ]
     },
@@ -270,33 +274,6 @@
           "text": "WHEN: Your Shooting phase or the Fight phase.\nTARGET: One Legiones Daemonica Tzeentch unit from your army that has not been selected to shoot or fight that phase.\nEFFECT: Until the end of the phase, add 2 to the Strength characteristic of weapons equipped by models in your unit, or spend one Flux token and add 3 to the Strength characteristic of those weapons and improve the Armour Penetration characteristic of those weapons by 1 instead."
         },
         {
-          "id": "000009811005",
-          "name": "FATEBORNE NIGHTMARES",
-          "cp": 1,
-          "type": "Scintillating Legion – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Movement or Charge phase",
-          "text": "WHEN: Your Movement phase or your Charge phase.\nTARGET: One Legiones Daemonica Tzeentch unit from your army.\nEFFECT: Until the end of the phase, each time a model in your unit makes a move, it can move through terrain features."
-        },
-        {
-          "id": "000009811002",
-          "name": "IMPOSSIBLE ECLIPSE",
-          "cp": 1,
-          "type": "Scintillating Legion – Strategic Ploy Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Any phase",
-          "text": "WHEN: Any phase.\nTARGET: One Legiones Daemonica Tzeentch Monster unit from your army that is on the battlefield.\nEFFECT: Select No Man’s Land or your opponent’s deployment zone, or spend one Flux token and select both. Until the end of the phase, the selected areas of the battlefield are within your army’s Shadow of Chaos."
-        },
-        {
-          "id": "000009811004",
-          "name": "FLICKERING REALITY",
-          "cp": 1,
-          "type": "Scintillating Legion – Strategic Ploy Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Fight phase",
-          "text": "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Legiones Daemonica Tzeentch unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Roll one D6, then you can spend one Flux token to re-roll the result: until the end of the phase, each time an attack targets your unit, on an unmodified Hit roll (after any re-roll) of that result, the attack sequence ends, even if the original Hit roll would have been a Critical Hit.\nExample: If you roll a 2 and choose to spend one Flux token to re-roll the result, and the re-roll is a 6, then until the end of the phase, each time an attack targets your unit, on an unmodified Hit roll of 6 the attack sequence ends, that attack fails to hit and no Critical Hit effects (e.g. Lethal Hits) are resolved."
-        },
-        {
           "id": "000009811006",
           "name": "FICKLEFIRE",
           "cp": 1,
@@ -313,6 +290,33 @@
           "turn": "Opponent’s turn",
           "phase": "Fight phase",
           "text": "WHEN: End of your opponent’s Fight phase.\nTARGET: One Legiones Daemonica Tzeentch unit from your army that is not within Engagement Range of one or more enemy units. Alternatively, you can spend one Flux token when you use this Stratagem and target up to two LEGIONES DAEMONICA TZEENTCH units from your army instead (including those within Engagement Range of one or more enemy units).\nEFFECT: Remove your units from the battlefield and place them into Strategic Reserves."
+        },
+        {
+          "id": "000009811004",
+          "name": "FLICKERING REALITY",
+          "cp": 1,
+          "type": "Scintillating Legion – Strategic Ploy Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Fight phase",
+          "text": "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Legiones Daemonica Tzeentch unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Roll one D6, then you can spend one Flux token to re-roll the result: until the end of the phase, each time an attack targets your unit, on an unmodified Hit roll (after any re-roll) of that result, the attack sequence ends, even if the original Hit roll would have been a Critical Hit.\nExample: If you roll a 2 and choose to spend one Flux token to re-roll the result, and the re-roll is a 6, then until the end of the phase, each time an attack targets your unit, on an unmodified Hit roll of 6 the attack sequence ends, that attack fails to hit and no Critical Hit effects (e.g. Lethal Hits) are resolved."
+        },
+        {
+          "id": "000009811002",
+          "name": "IMPOSSIBLE ECLIPSE",
+          "cp": 1,
+          "type": "Scintillating Legion – Strategic Ploy Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Any phase",
+          "text": "WHEN: Any phase.\nTARGET: One Legiones Daemonica Tzeentch Monster unit from your army that is on the battlefield.\nEFFECT: Select No Man’s Land or your opponent’s deployment zone, or spend one Flux token and select both. Until the end of the phase, the selected areas of the battlefield are within your army’s Shadow of Chaos."
+        },
+        {
+          "id": "000009811005",
+          "name": "FATEBORNE NIGHTMARES",
+          "cp": 1,
+          "type": "Scintillating Legion – Strategic Ploy Stratagem",
+          "turn": "Your turn",
+          "phase": "Movement or Charge phase",
+          "text": "WHEN: Your Movement phase or your Charge phase.\nTARGET: One Legiones Daemonica Tzeentch unit from your army.\nEFFECT: Until the end of the phase, each time a model in your unit makes a move, it can move through terrain features."
         }
       ]
     },
@@ -372,6 +376,24 @@
           "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One Legiones Daemonica Khorne unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, models in your unit have a Save characteristic of 3+."
         },
         {
+          "id": "000009816003",
+          "name": "GORE‑HUNGRY ONSLAUGHT",
+          "cp": 1,
+          "type": "Blood Legion – Strategic Ploy Stratagem",
+          "turn": "Your turn",
+          "phase": "Movement or Charge phase",
+          "text": "WHEN: Your Movement phase or your Charge phase.\nTARGET: One Legiones Daemonica Khorne unit from your army.\nEFFECT: Until the end of the phase, each time a model in your unit makes a move, it can move through terrain features."
+        },
+        {
+          "id": "000009816002",
+          "name": "WRATH UNDENIABLE",
+          "cp": 1,
+          "type": "Blood Legion – Strategic Ploy Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Fight phase",
+          "text": "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Legiones Daemonica Khorne unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time a model in your unit is destroyed by a melee attack, if that model has not fought this phase, roll one D6: on a 4+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play."
+        },
+        {
           "id": "000009816006",
           "name": "FOOLS’ FLIGHT",
           "cp": 2,
@@ -397,24 +419,6 @@
           "turn": "Your turn",
           "phase": "Shooting phase",
           "text": "WHEN: Your Shooting phase.\nTARGET: One Legiones Daemonica Khorne Infantry or Legiones Daemonica Khorne Mounted unit from your army (excluding units that Fell Back this turn) that is not within Engagement Range of one or more enemy units.\nEFFECT: Select one enemy unit that is not within Engagement Range of one or more units from your army and is within 8\" of and visible to your unit. Roll six D6: for each 4+, that enemy unit suffers 1 mortal wound."
-        },
-        {
-          "id": "000009816003",
-          "name": "GORE‑HUNGRY ONSLAUGHT",
-          "cp": 1,
-          "type": "Blood Legion – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Movement or Charge phase",
-          "text": "WHEN: Your Movement phase or your Charge phase.\nTARGET: One Legiones Daemonica Khorne unit from your army.\nEFFECT: Until the end of the phase, each time a model in your unit makes a move, it can move through terrain features."
-        },
-        {
-          "id": "000009816002",
-          "name": "WRATH UNDENIABLE",
-          "cp": 1,
-          "type": "Blood Legion – Strategic Ploy Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Fight phase",
-          "text": "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Legiones Daemonica Khorne unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time a model in your unit is destroyed by a melee attack, if that model has not fought this phase, roll one D6: on a 4+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play."
         }
       ]
     },
@@ -470,6 +474,15 @@
           "text": "WHEN: Fight phase.\nTARGET: One Legiones Daemonica Nurgle unit from your army that has not been selected to fight this phase.\nEFFECT: Until the end of the phase, each time a model in that unit makes an attack, an unmodified Hit roll of 5+ scores a Critical Hit."
         },
         {
+          "id": "000009820006",
+          "name": "MURKSHADOWS",
+          "cp": 1,
+          "type": "Plague Legion – Battle Tactic Stratagem",
+          "turn": "Your turn",
+          "phase": "Movement phase",
+          "text": "WHEN: Your Movement phase.\nTARGET: One Legiones Daemonica Nurgle Infantry unit from your army.\nEFFECT: Until the end of the phase, each time your unit makes a Normal move, add 5\" to the Move characteristic of models in your unit."
+        },
+        {
           "id": "000009820003",
           "name": "FEVER VISIONS",
           "cp": 1,
@@ -479,13 +492,13 @@
           "text": "WHEN: Your Shooting phase or the Fight phase.\nTARGET: One Legiones Daemonica Nurgle unit from your army that has not been selected to shoot or fight this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack, add 1 to the Hit roll. After your unit has finished making its attacks, select one enemy unit hit by one or more of those attacks; that enemy unit must take a Battle-shock test."
         },
         {
-          "id": "000009820006",
-          "name": "MURKSHADOWS",
-          "cp": 1,
-          "type": "Plague Legion – Battle Tactic Stratagem",
+          "id": "000009820004",
+          "name": "FOETID RESURGENCE",
+          "cp": 2,
+          "type": "Plague Legion – Strategic Ploy Stratagem",
           "turn": "Your turn",
-          "phase": "Movement phase",
-          "text": "WHEN: Your Movement phase.\nTARGET: One Legiones Daemonica Nurgle Infantry unit from your army.\nEFFECT: Until the end of the phase, each time your unit makes a Normal move, add 5\" to the Move characteristic of models in your unit."
+          "phase": "Command phase",
+          "text": "WHEN: Your Command phase.\nTARGET: One LEGIONES DAEMONICA NURGLE unit from your army that is on the battlefield.\nEFFECT: Return up to 1 destroyed model to your unit (excluding CHARACTER models) or up to D3 destroyed models instead (excluding CHARACTER models) if your unit is a BATTLELINE unit, with their full wounds remaining. If your unit is a MONSTER unit, one model in your unit regains up to D3+1 lost wounds instead."
         },
         {
           "id": "000009820007",
@@ -504,15 +517,6 @@
           "turn": "Your turn",
           "phase": "Movement or Charge phase",
           "text": "WHEN: Your Movement phase or your Charge phase.\nTARGET: One Legiones Daemonica Nurgle unit from your army.\nEFFECT: Until the end of the phase, each time a model in your unit makes a move, it can move through terrain features."
-        },
-        {
-          "id": "000009820004",
-          "name": "FOETID RESURGENCE",
-          "cp": 2,
-          "type": "Plague Legion – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Command phase",
-          "text": "WHEN: Your Command phase.\nTARGET: One LEGIONES DAEMONICA NURGLE unit from your army that is on the battlefield.\nEFFECT: Return up to 1 destroyed model to your unit (excluding CHARACTER models) or up to D3 destroyed models instead (excluding CHARACTER models) if your unit is a BATTLELINE unit, with their full wounds remaining. If your unit is a MONSTER unit, one model in your unit regains up to D3+1 lost wounds instead."
         }
       ]
     },
@@ -528,7 +532,7 @@
         },
         {
           "name": "First Prince of Chaos",
-          "text": "Units from your army have the relevant abilities presented below.\nMURDERER’S COWL\nThe most murderous seek not to hide in the Dark Master’s pall. The shadows extend before them, offering a rapid route to slaughter.\nSHADOW LEGION KHORNE units only. This unit is eligible to shoot and declare a charge in a turn in which it Advanced.\nPENUMBRAL PUPPETRY\nMutative agents of change, touched by the Dark Master’s umbral aura, summon illusory magicks to confound and confuse their desperate foes.\nSHADOW LEGION TZEENTCH units only.\nIn your opponent's Shooting phase, when an enemy unit is selected to shoot, friendly SHADOW LEGION TZEENTCH units more than 12\" from that enemy unit have Stealth until that unit has shot.\nMelee attacks that target this unit have -1 to hit rolls.\nGLOAM ROT\nBorne upon the gloaming wisp of Be’lakor’s shadow, this debilitating curse atrophies muscle and withers flesh, greatly weakening its victims.\nSHADOW LEGION NURGLE units only. Each time an attack targets this unit, if the Strength characteristic of that attack is greater than this unit’s Toughness characteristic, subtract 1 from the Wound roll.\nSHADOW’S CARESS\nThe Dark Master’s shadow falls across his thralls, masking their approach.\nSHADOW LEGION SLAANESH units only. Enemy units cannot target this unit with snap shooting attacks.\nDISCIPLES OF BE’LAKOR\nBe’lakor’s immortal ego draws into his orbit those as yet unclaimed by any one Chaos God. Their hate-filled pacts are made to the entire fell pantheon, and the dangerous boons they receive see them plunged along paths of perpetual night straight into the enemy’s midst.\nSHADOW LEGION UNDIVIDED units only.\n• This unit has the Dark Pacts army rule, and can use it as described in Codex: Chaos Space Marines, even though your Army Faction is not HERETIC ASTARTES. If this unit is BE’LAKOR, it automatically passes the Leadership test required for Dark Pacts.\n• SHADOW LEGION HERETIC ASTARTES models in this unit have the Deep Strike ability."
+          "text": "Units from your army have the relevant abilities presented below.\nMURDERER’S COWL\nThe most murderous seek not to hide in the Dark Master’s pall. The shadows extend before them, offering a rapid route to slaughter.\nSHADOW LEGION KHORNE units only. This unit is eligible to shoot and declare a charge in a turn in which it Advanced.\nPENUMBRAL PUPPETRY\nMutative agents of change, touched by the Dark Master’s umbral aura, summon illusory magicks to confound and confuse their desperate foes.\nSHADOW LEGION TZEENTCH units only.\n• In your opponent’s Shooting phase, when an enemy unit is selected to shoot, friendly SHADOW LEGION TZEENTCH units more than 12\" from that enemy unit have Stealth until that unit has shot.\n• Melee attacks that target this unit have -1 to hit rolls.\nGLOAM ROT\nBorne upon the gloaming wisp of Be’lakor’s shadow, this debilitating curse atrophies muscle and withers flesh, greatly weakening its victims.\nSHADOW LEGION NURGLE units only. Each time an attack targets this unit, if the Strength characteristic of that attack is greater than this unit’s Toughness characteristic, subtract 1 from the Wound roll.\nSHADOW’S CARESS\nThe Dark Master’s shadow falls across his thralls, masking their approach.\nSHADOW LEGION SLAANESH units only. Enemy units cannot target this unit with snap shooting attacks.\nDISCIPLES OF BE’LAKOR\nBe’lakor’s immortal ego draws into his orbit those as yet unclaimed by any one Chaos God. Their hate-filled pacts are made to the entire fell pantheon, and the dangerous boons they receive see them plunged along paths of perpetual night straight into the enemy’s midst.\nSHADOW LEGION UNDIVIDED units only.\n• This unit has the Dark Pacts army rule, and can use it as described in Codex: Chaos Space Marines, even though your Army Faction is not HERETIC ASTARTES. If this unit is BE’LAKOR, it automatically passes the Leadership test required for Dark Pacts.\n• SHADOW LEGION HERETIC ASTARTES models in this unit have the Deep Strike ability."
         }
       ],
       "enhancements": [
@@ -563,6 +567,15 @@
       ],
       "stratagems": [
         {
+          "id": "000009979006",
+          "name": "SHADE PATH",
+          "cp": 2,
+          "type": "Shadow Legion – Battle Tactic Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Charge phase",
+          "text": "WHEN: Start of your opponent's Charge phase.\nTARGET: One friendly SHADOW LEGION unit.\nEFFECT: Select one visible enemy unit within 12\" of your unit. When that enemy unit declares a charge, that enemy unit has -1 to charge rolls. If your unit has Nurgle, that enemy unit must make a battle-shock roll."
+        },
+        {
           "id": "000009979005",
           "name": "ENCROACHING DARKNESS",
           "cp": 1,
@@ -581,15 +594,6 @@
           "text": "WHEN: Your Command phase.\nTARGET: One Shadow Legion unit from your army.\nEFFECT: One model in your unit regains up to 3 lost wounds. In addition, If your unit has the Tzeentch keyword, return up to one destroyed model (excluding Character models) to your unit with its full wounds remaining."
         },
         {
-          "id": "000009979006",
-          "name": "SHADE PATH",
-          "cp": 2,
-          "type": "Shadow Legion – Battle Tactic Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Charge phase",
-          "text": "WHEN: Start of your opponent's Charge phase.\nTARGET: One friendly SHADOW LEGION unit.\nEFFECT: Select one visible enemy unit within 12\" of your unit. When that enemy unit declares a charge, that enemy unit has -1 to charge rolls. If your unit has Nurgle, that enemy unit must make a battle-shock roll."
-        },
-        {
           "id": "000009979002",
           "name": "SPITEFUL DEMISE",
           "cp": 1,
@@ -599,15 +603,6 @@
           "text": "WHEN: Any phase, just after a Shadow Legion unit from your army is destroyed, before removing the last model in that unit from the battlefield and before rolling any dice for the Deadly Demise ability.\nTARGET: That SHADOW LEGION unit. You can use this Stratagem on that unit even though it was just destroyed.\nEFFECT: Roll one D6 for each enemy unit that is within Engagement Range of the last model in your unit, adding 2 to the result if your unit has the Slaanesh keyword: on a 4-5, that enemy unit suffers D3 mortal wounds; on a 6+, that enemy unit suffers 3 mortal wounds."
         },
         {
-          "id": "000009979003",
-          "name": "CHANNELLED WRATH",
-          "cp": 1,
-          "type": "Shadow Legion – Strategic Ploy Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Fight phase",
-          "text": "WHEN: Fight phase.\nTARGET: One Shadow Legion unit from your army that has not been selected to fight this phase.\nEFFECT: Until the end of the phase, melee weapons equipped by models in your unit have the [LANCE] ability. If your unit has the Khorne keyword, until the end of the phase, improve the Armour Penetration characteristic of those weapons by 1 as well."
-        },
-        {
           "id": "000009979007",
           "name": "BINDING SHADOW",
           "cp": 1,
@@ -615,6 +610,15 @@
           "turn": "Opponent’s turn",
           "phase": "Fight phase",
           "text": "WHEN: End of your opponent’s Fight phase.\nTARGET: Up to one Shadow Legion Heretic Astartes unit from your army and up to one Shadow Legion Legiones Daemonica unit from your army. You can only select units that are not within Engagement Range of one or more enemy units.\nEFFECT: Remove those selected units from the battlefield and place them into Strategic Reserves."
+        },
+        {
+          "id": "000009979003",
+          "name": "CHANNELLED WRATH",
+          "cp": 1,
+          "type": "Shadow Legion – Strategic Ploy Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Fight phase",
+          "text": "WHEN: Fight phase.\nTARGET: One Shadow Legion unit from your army that has not been selected to fight this phase.\nEFFECT: Until the end of the phase, melee weapons equipped by models in your unit have the [LANCE] ability. If your unit has the Khorne keyword, until the end of the phase, improve the Armour Penetration characteristic of those weapons by 1 as well."
         }
       ]
     },
@@ -656,15 +660,6 @@
           "text": "WHEN: Your opponent’s Movement phase, when a unit is selected to make a fall-back move, if that unit is engaged with a friendly LEGIONES DAEMONICA MOUNTED unit.\nTARGET: That LEGIONES DAEMONICA MOUNTED unit.\nEFFECT: When an enemy unit engaged with your unit is selected to make a fall-back move, that enemy unit must use the desperate escape mode. If that enemy unit is battle-shocked, -1 from those hazard rolls."
         },
         {
-          "id": "000011021003",
-          "name": "WARP-RIDERS",
-          "cp": 1,
-          "type": "Cavalcade of Chaos Stratagem",
-          "turn": "Your turn",
-          "phase": "Movement phase",
-          "text": "WHEN: Your Movement phase, when a friendly LEGIONES DAEMONICA MOUNTED unit is selected to move.\nTARGET: That LEGIONES DAEMONICA MOUNTED unit.\nEFFECT: Your unit has MOBILE."
-        },
-        {
           "id": "000011021002",
           "name": "FROM BEYOND THE VEIL",
           "cp": 2,
@@ -672,6 +667,15 @@
           "turn": "Either player’s turn",
           "phase": "Movement phase",
           "text": "WHEN: End of the Movement phase, from the start of the battle.\nTARGET: One friendly LEGIONES DAEMONICA MOUNTED unit in strategic reserves.\nEFFECT: Your unit can make an ingress move."
+        },
+        {
+          "id": "000011021003",
+          "name": "WARP-RIDERS",
+          "cp": 1,
+          "type": "Cavalcade of Chaos Stratagem",
+          "turn": "Your turn",
+          "phase": "Movement phase",
+          "text": "WHEN: Your Movement phase, when a friendly LEGIONES DAEMONICA MOUNTED unit is selected to move.\nTARGET: That LEGIONES DAEMONICA MOUNTED unit.\nEFFECT: Your unit has MOBILE."
         }
       ]
     },
@@ -715,15 +719,6 @@
           "text": "WHEN: Fight phase, when a friendly LEGIONES DAEMONICA KHORNE CHARACTER unit (excluding MONSTER units) that made a charge move this turn is selected to fight.\nTARGET: That LEGIONES DAEMONICA CHARACTER KHORNE unit.\nEFFECT: Your unit’s melee attacks have +1 A."
         },
         {
-          "id": "000011025005",
-          "name": "SKIRLING MAGICKS",
-          "cp": 1,
-          "type": "Lords of the Warp Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase, when a friendly LEGIONES DAEMONICA CHARACTER TZEENTCH unit (excluding MONSTER units) is selected to shoot.\nTARGET: That LEGIONES DAEMONICA CHARACTER TZEENTCH unit.\nEFFECT: Your unit’s ranged attacks have [LETHAL HITS]."
-        },
-        {
           "id": "000011025004",
           "name": "BILIOUS BLESSING",
           "cp": 1,
@@ -731,6 +726,15 @@
           "turn": "Your turn",
           "phase": "Shooting phase",
           "text": "WHEN: Start of your Shooting phase.\nTARGET: One friendly LEGIONES DAEMONICA CHARACTER NURGLE unit (excluding MONSTER units).\nEFFECT: Select one visible enemy unit within 8\" of your unit and roll seven D6:\n• For each 4+, that enemy unit suffers 1 mortal wound"
+        },
+        {
+          "id": "000011025005",
+          "name": "SKIRLING MAGICKS",
+          "cp": 1,
+          "type": "Lords of the Warp Stratagem",
+          "turn": "Your turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase, when a friendly LEGIONES DAEMONICA CHARACTER TZEENTCH unit (excluding MONSTER units) is selected to shoot.\nTARGET: That LEGIONES DAEMONICA CHARACTER TZEENTCH unit.\nEFFECT: Your unit’s ranged attacks have [LETHAL HITS]."
         }
       ]
     },
@@ -763,6 +767,15 @@
       ],
       "stratagems": [
         {
+          "id": "000011029003",
+          "name": "SOULSEEING",
+          "cp": 1,
+          "type": "Warptide Stratagem",
+          "turn": "Your turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Start of your Shooting phase.\nTARGET: One friendly LEGIONES DAEMONICA BATTLELINE unit.\nEFFECT: Select one visible enemy unit within 12\" of your unit. That enemy unit has +6\" detection range."
+        },
+        {
           "id": "000011029004",
           "name": "INCORPOREAL ENTITIES",
           "cp": 1,
@@ -779,15 +792,6 @@
           "turn": "Your turn",
           "phase": "Command phase",
           "text": "WHEN: Your Command phase.\nTARGET: One friendly LEGIONES DAEMONICA BATTLELINE unit (excluding PINK HORRORS units).\nEFFECT: Your unit heals 3 wounds."
-        },
-        {
-          "id": "000011029003",
-          "name": "SOULSEEING",
-          "cp": 1,
-          "type": "Warptide Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Start of your Shooting phase.\nTARGET: One friendly LEGIONES DAEMONICA BATTLELINE unit.\nEFFECT: Select one visible enemy unit within 12\" of your unit. That enemy unit has +6\" detection range."
         }
       ]
     }
@@ -798,13 +802,13 @@
       "name": "Karanak",
       "role": "Beast Epic Hero",
       "keywords": [
-        "DAEMON",
-        "KHORNE",
-        "KARANAK",
         "BEAST",
         "CHARACTER",
         "EPIC HERO",
-        "CHAOS"
+        "CHAOS",
+        "DAEMON",
+        "KHORNE",
+        "KARANAK"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -939,12 +943,12 @@
       "name": "Skarbrand",
       "role": "Monster Epic Hero",
       "keywords": [
-        "CHAOS",
-        "KHORNE",
         "EPIC HERO",
+        "CHAOS",
+        "SKARBRAND",
         "MONSTER",
         "CHARACTER",
-        "SKARBRAND",
+        "KHORNE",
         "DAEMON"
       ],
       "factionKeywords": [
@@ -1044,6 +1048,11 @@
           "text": "DEEP STRIKE24.09\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "The Shadow of Chaos",
           "type": "Faction",
           "text": "If your Army Faction is LEGIONES DAEMONICA, certain areas of the battlefield are considered to be within your army’s Shadow of Chaos, as follows:\n• Your deployment zone is always within your army’s Shadow of Chaos.\n• At the start of any phase, if you control at least half of the objective markers within No Man’s Land, until the end of that phase, No Man’s Land is within your army’s Shadow of Chaos.\n• At the start of any phase, if you control at least half of the objective markers within your opponent’s deployment zone, until the end of that phase, your opponent’s deployment zone is within your army’s Shadow of Chaos.\nDAEMONIC MANIFESTATION\nWhile a friendly LEGIONES DAEMONICA unit is within your army’s Shadow of Chaos, each time that unit makes a battle-shock roll, that unit has +1 to that battle-shock roll and, if that roll is successful, one model in that unit heals D3 wounds (if that unit is a BATTLELINE unit and that roll is successful, up to D3 destroyed models (excluding CHARACTER models) can be returned to that unit instead).\nDAEMONIC TERROR\nWhile an enemy unit is within your army’s Shadow of Chaos and/or it is within 6\" of one or more BLOODTHIRSTER, GREAT UNCLEAN ONE, KAIROS FATEWEAVER, KEEPER OF SECRETS, LORD OF CHANGE, ROTIGUS, SHALAXI HELBANE or SKARBRAND units from your army, each time that unit takes a Battle-shock test, subtract 1 from that test and, if that test is failed, that enemy unit suffers D3 mortal wounds."
@@ -1062,11 +1071,6 @@
           "name": "Murderlust",
           "type": "Datasheet",
           "text": "This unit is eligible to declare a charge in a turn in which it Advanced."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -1094,13 +1098,13 @@
       "name": "Skulltaker",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "KHORNE",
-        "DAEMON",
-        "SKULLTAKER",
-        "CHAOS",
-        "CHARACTER",
         "INFANTRY",
-        "EPIC HERO"
+        "CHARACTER",
+        "EPIC HERO",
+        "CHAOS",
+        "DAEMON",
+        "KHORNE",
+        "SKULLTAKER"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -1210,13 +1214,13 @@
       "name": "Rendmaster On Blood Throne",
       "role": "Mounted Character",
       "keywords": [
-        "DAEMON",
-        "CHARACTER",
-        "CHAOS",
         "KHORNE",
-        "RENDMASTER ON BLOOD THRONE",
+        "DAEMON",
+        "CHAOS",
+        "CHARACTER",
+        "MOUNTED",
         "SHADOW LEGION",
-        "MOUNTED"
+        "RENDMASTER ON BLOOD THRONE"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -1343,12 +1347,12 @@
       "name": "Flesh Hounds",
       "role": "Beast",
       "keywords": [
-        "CHAOS",
-        "KHORNE",
-        "BEAST",
         "SHADOW LEGION",
         "FLESH HOUNDS",
-        "DAEMON"
+        "KHORNE",
+        "DAEMON",
+        "CHAOS",
+        "BEAST"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -1388,7 +1392,7 @@
         "Gore Hound": [
           "burning roar",
           "gore-drenched fangs",
-          "collar of Khorne."
+          "collar of Khorne"
         ],
         "Flesh Hound": [
           "gore-drenched fangs",
@@ -1482,12 +1486,12 @@
       "name": "Bloodletters",
       "role": "Battleline",
       "keywords": [
-        "KHORNE",
-        "SHADOW LEGION",
-        "BLOODLETTERS",
-        "DAEMON",
-        "CHAOS",
         "BATTLELINE",
+        "CHAOS",
+        "KHORNE",
+        "BLOODLETTERS",
+        "SHADOW LEGION",
+        "DAEMON",
         "INFANTRY"
       ],
       "factionKeywords": [
@@ -1631,12 +1635,12 @@
       "name": "Bloodcrushers",
       "role": "Mounted",
       "keywords": [
-        "BLOODCRUSHERS",
-        "SHADOW LEGION",
         "MOUNTED",
-        "CHAOS",
+        "SHADOW LEGION",
+        "BLOODCRUSHERS",
+        "KHORNE",
         "DAEMON",
-        "KHORNE"
+        "CHAOS"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -1815,12 +1819,12 @@
       "name": "Skull Cannon",
       "role": "Mounted",
       "keywords": [
-        "SHADOW LEGION",
-        "CHAOS",
-        "DAEMON",
+        "MOUNTED",
         "KHORNE",
+        "CHAOS",
         "SKULL CANNON",
-        "MOUNTED"
+        "SHADOW LEGION",
+        "DAEMON"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -1951,15 +1955,15 @@
       "name": "Kairos Fateweaver",
       "role": "Monster Epic Hero",
       "keywords": [
-        "MONSTER",
-        "EPIC HERO",
-        "KAIROS FATEWEAVER",
         "TZEENTCH",
-        "DAEMON",
-        "CHAOS",
-        "PSYKER",
+        "MONSTER",
+        "KAIROS FATEWEAVER",
+        "EPIC HERO",
+        "CHARACTER",
         "FLY",
-        "CHARACTER"
+        "PSYKER",
+        "CHAOS",
+        "DAEMON"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -2066,6 +2070,11 @@
           "text": "DEEP STRIKE24.09\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "The Shadow of Chaos",
           "type": "Faction",
           "text": "If your Army Faction is LEGIONES DAEMONICA, certain areas of the battlefield are considered to be within your army’s Shadow of Chaos, as follows:\n• Your deployment zone is always within your army’s Shadow of Chaos.\n• At the start of any phase, if you control at least half of the objective markers within No Man’s Land, until the end of that phase, No Man’s Land is within your army’s Shadow of Chaos.\n• At the start of any phase, if you control at least half of the objective markers within your opponent’s deployment zone, until the end of that phase, your opponent’s deployment zone is within your army’s Shadow of Chaos.\nDAEMONIC MANIFESTATION\nWhile a friendly LEGIONES DAEMONICA unit is within your army’s Shadow of Chaos, each time that unit makes a battle-shock roll, that unit has +1 to that battle-shock roll and, if that roll is successful, one model in that unit heals D3 wounds (if that unit is a BATTLELINE unit and that roll is successful, up to D3 destroyed models (excluding CHARACTER models) can be returned to that unit instead).\nDAEMONIC TERROR\nWhile an enemy unit is within your army’s Shadow of Chaos and/or it is within 6\" of one or more BLOODTHIRSTER, GREAT UNCLEAN ONE, KAIROS FATEWEAVER, KEEPER OF SECRETS, LORD OF CHANGE, ROTIGUS, SHALAXI HELBANE or SKARBRAND units from your army, each time that unit takes a Battle-shock test, subtract 1 from that test and, if that test is failed, that enemy unit suffers D3 mortal wounds."
@@ -2076,19 +2085,14 @@
           "text": "While a friendly Tzeentch Legiones Daemonica unit is within 6\" of this model, that unit is within your army’s Shadow of Chaos."
         },
         {
+          "name": "Tactical Leader (Once per battle round, per army)",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
+        },
+        {
           "name": "One Head Looks Back",
           "type": "Datasheet",
           "text": "Once per turn, when your opponent targets a unit from their army within 12\" of this model with a stratagem, you can use this ability. If you do, increase the CP cost of the use of that stratagem by 1CP."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-        },
-        {
-          "name": "Tactical Leader",
-          "type": "Datasheet",
-          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [],
@@ -2116,13 +2120,13 @@
       "name": "The Changeling",
       "role": "Infantry Epic Hero",
       "keywords": [
+        "INFANTRY",
+        "THE CHANGELING",
         "DAEMON",
         "CHAOS",
         "PSYKER",
         "EPIC HERO",
-        "INFANTRY",
         "CHARACTER",
-        "THE CHANGELING",
         "TZEENTCH"
       ],
       "factionKeywords": [
@@ -2270,14 +2274,14 @@
       "name": "The Blue Scribes",
       "role": "Mounted Epic Hero",
       "keywords": [
-        "TZEENTCH",
-        "DAEMON",
-        "FLY",
-        "EPIC HERO",
         "CHARACTER",
         "MOUNTED",
+        "THE BLUE SCRIBES",
+        "TZEENTCH",
+        "DAEMON",
         "CHAOS",
-        "THE BLUE SCRIBES"
+        "FLY",
+        "EPIC HERO"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -2384,15 +2388,15 @@
       "name": "Lord of Change",
       "role": "Monster Character",
       "keywords": [
+        "SHADOW LEGION",
+        "PSYKER",
         "MONSTER",
+        "CHARACTER",
         "FLY",
         "CHAOS",
-        "CHARACTER",
-        "SHADOW LEGION",
-        "LORD OF CHANGE",
-        "TZEENTCH",
         "DAEMON",
-        "PSYKER"
+        "TZEENTCH",
+        "LORD OF CHANGE"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -2544,6 +2548,11 @@
           "text": "DEEP STRIKE24.09\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "The Shadow of Chaos",
           "type": "Faction",
           "text": "If your Army Faction is LEGIONES DAEMONICA, certain areas of the battlefield are considered to be within your army’s Shadow of Chaos, as follows:\n• Your deployment zone is always within your army’s Shadow of Chaos.\n• At the start of any phase, if you control at least half of the objective markers within No Man’s Land, until the end of that phase, No Man’s Land is within your army’s Shadow of Chaos.\n• At the start of any phase, if you control at least half of the objective markers within your opponent’s deployment zone, until the end of that phase, your opponent’s deployment zone is within your army’s Shadow of Chaos.\nDAEMONIC MANIFESTATION\nWhile a friendly LEGIONES DAEMONICA unit is within your army’s Shadow of Chaos, each time that unit makes a battle-shock roll, that unit has +1 to that battle-shock roll and, if that roll is successful, one model in that unit heals D3 wounds (if that unit is a BATTLELINE unit and that roll is successful, up to D3 destroyed models (excluding CHARACTER models) can be returned to that unit instead).\nDAEMONIC TERROR\nWhile an enemy unit is within your army’s Shadow of Chaos and/or it is within 6\" of one or more BLOODTHIRSTER, GREAT UNCLEAN ONE, KAIROS FATEWEAVER, KEEPER OF SECRETS, LORD OF CHANGE, ROTIGUS, SHALAXI HELBANE or SKARBRAND units from your army, each time that unit takes a Battle-shock test, subtract 1 from that test and, if that test is failed, that enemy unit suffers D3 mortal wounds."
@@ -2562,11 +2571,6 @@
           "name": "Greater Daemon of Tzeentch (Aura)",
           "type": "Datasheet",
           "text": "While a friendly Tzeentch Legiones Daemonica unit is within 6\" of this model, that unit is within your army’s Shadow of Chaos."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -2603,11 +2607,11 @@
       "name": "Flamers",
       "role": "Infantry",
       "keywords": [
-        "CHAOS",
-        "DAEMON",
-        "FLAMERS",
         "SHADOW LEGION",
+        "FLAMERS",
         "TZEENTCH",
+        "DAEMON",
+        "CHAOS",
         "FLY",
         "INFANTRY"
       ],
@@ -2734,14 +2738,14 @@
       "name": "Exalted Flamer",
       "role": "Infantry Character",
       "keywords": [
-        "DAEMON",
+        "FLY",
         "SHADOW LEGION",
-        "TZEENTCH",
-        "EXALTED FLAMER",
         "CHARACTER",
         "INFANTRY",
-        "FLY",
-        "CHAOS"
+        "EXALTED FLAMER",
+        "TZEENTCH",
+        "CHAOS",
+        "DAEMON"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -2886,11 +2890,11 @@
       "name": "Screamers",
       "role": "Beast",
       "keywords": [
-        "CHAOS",
-        "FLY",
-        "DAEMON",
-        "BEAST",
         "TZEENTCH",
+        "BEAST",
+        "FLY",
+        "CHAOS",
+        "DAEMON",
         "SCREAMERS",
         "SHADOW LEGION"
       ],
@@ -2994,13 +2998,13 @@
       "name": "Burning Chariot",
       "role": "Mounted",
       "keywords": [
-        "BURNING CHARIOT",
-        "TZEENTCH",
-        "DAEMON",
-        "SHADOW LEGION",
+        "MOUNTED",
         "FLY",
         "CHAOS",
-        "MOUNTED"
+        "DAEMON",
+        "TZEENTCH",
+        "BURNING CHARIOT",
+        "SHADOW LEGION"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -3148,13 +3152,13 @@
       "name": "Epidemius",
       "role": "Infantry Epic Hero",
       "keywords": [
+        "NURGLE",
+        "EPIC HERO",
         "INFANTRY",
         "CHARACTER",
-        "EPIC HERO",
-        "EPIDEMIUS",
-        "CHAOS",
         "DAEMON",
-        "NURGLE"
+        "EPIDEMIUS",
+        "CHAOS"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -3263,14 +3267,14 @@
       "name": "Great Unclean One",
       "role": "Monster Character",
       "keywords": [
-        "MONSTER",
+        "SHADOW LEGION",
+        "GREAT UNCLEAN ONE",
         "NURGLE",
         "DAEMON",
         "CHAOS",
         "PSYKER",
-        "SHADOW LEGION",
         "CHARACTER",
-        "GREAT UNCLEAN ONE"
+        "MONSTER"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -3459,6 +3463,11 @@
           "text": "FEEL NO PAIN24.12\nThe hardiest warriors refuse to be laid low, even by wounds that should by all rights prove lethal.\nThis ability always takes the form Feel No Pain X+. Each time a model with this ability would lose a wound, roll one D6: on an X+, that wound is not lost."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "The Shadow of Chaos",
           "type": "Faction",
           "text": "If your Army Faction is LEGIONES DAEMONICA, certain areas of the battlefield are considered to be within your army’s Shadow of Chaos, as follows:\n• Your deployment zone is always within your army’s Shadow of Chaos.\n• At the start of any phase, if you control at least half of the objective markers within No Man’s Land, until the end of that phase, No Man’s Land is within your army’s Shadow of Chaos.\n• At the start of any phase, if you control at least half of the objective markers within your opponent’s deployment zone, until the end of that phase, your opponent’s deployment zone is within your army’s Shadow of Chaos.\nDAEMONIC MANIFESTATION\nWhile a friendly LEGIONES DAEMONICA unit is within your army’s Shadow of Chaos, each time that unit makes a battle-shock roll, that unit has +1 to that battle-shock roll and, if that roll is successful, one model in that unit heals D3 wounds (if that unit is a BATTLELINE unit and that roll is successful, up to D3 destroyed models (excluding CHARACTER models) can be returned to that unit instead).\nDAEMONIC TERROR\nWhile an enemy unit is within your army’s Shadow of Chaos and/or it is within 6\" of one or more BLOODTHIRSTER, GREAT UNCLEAN ONE, KAIROS FATEWEAVER, KEEPER OF SECRETS, LORD OF CHANGE, ROTIGUS, SHALAXI HELBANE or SKARBRAND units from your army, each time that unit takes a Battle-shock test, subtract 1 from that test and, if that test is failed, that enemy unit suffers D3 mortal wounds."
@@ -3482,11 +3491,6 @@
           "name": "Reverberating Summons",
           "type": "Wargear profile",
           "text": "Each time a model is destroyed by this weapon, you can select one friendly Plaguebearer’s unit within 12\" of the bearer and return 1 destroyed Plaguebearer model to that unit."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -3674,13 +3678,13 @@
       "name": "Nurglings",
       "role": "Battleline",
       "keywords": [
-        "SHADOW LEGION",
-        "SWARM",
-        "BATTLELINE",
-        "CHAOS",
-        "DAEMON",
         "NURGLE",
-        "NURGLINGS"
+        "CHAOS",
+        "SWARM",
+        "SHADOW LEGION",
+        "NURGLINGS",
+        "BATTLELINE",
+        "DAEMON"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -3786,12 +3790,12 @@
       "name": "Beasts Of Nurgle",
       "role": "Beast",
       "keywords": [
+        "BEAST",
+        "SHADOW LEGION",
+        "BEASTS OF NURGLE",
         "NURGLE",
         "DAEMON",
-        "CHAOS",
-        "SHADOW LEGION",
-        "BEAST",
-        "BEASTS OF NURGLE"
+        "CHAOS"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -3904,13 +3908,13 @@
       "name": "Plague Drones",
       "role": "Mounted",
       "keywords": [
+        "SHADOW LEGION",
+        "PLAGUE DRONES",
         "DAEMON",
         "MOUNTED",
-        "FLY",
-        "CHAOS",
         "NURGLE",
-        "PLAGUE DRONES",
-        "SHADOW LEGION"
+        "FLY",
+        "CHAOS"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -4213,7 +4217,7 @@
     },
     {
       "id": "000001137",
-      "name": "Keeper Of Secrets",
+      "name": "Keeper of Secrets",
       "role": "Monster Character",
       "keywords": [
         "CHARACTER",
@@ -4397,6 +4401,11 @@
           "text": "DEEP STRIKE24.09\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "The Shadow of Chaos",
           "type": "Faction",
           "text": "If your Army Faction is LEGIONES DAEMONICA, certain areas of the battlefield are considered to be within your army’s Shadow of Chaos, as follows:\n• Your deployment zone is always within your army’s Shadow of Chaos.\n• At the start of any phase, if you control at least half of the objective markers within No Man’s Land, until the end of that phase, No Man’s Land is within your army’s Shadow of Chaos.\n• At the start of any phase, if you control at least half of the objective markers within your opponent’s deployment zone, until the end of that phase, your opponent’s deployment zone is within your army’s Shadow of Chaos.\nDAEMONIC MANIFESTATION\nWhile a friendly LEGIONES DAEMONICA unit is within your army’s Shadow of Chaos, each time that unit makes a battle-shock roll, that unit has +1 to that battle-shock roll and, if that roll is successful, one model in that unit heals D3 wounds (if that unit is a BATTLELINE unit and that roll is successful, up to D3 destroyed models (excluding CHARACTER models) can be returned to that unit instead).\nDAEMONIC TERROR\nWhile an enemy unit is within your army’s Shadow of Chaos and/or it is within 6\" of one or more BLOODTHIRSTER, GREAT UNCLEAN ONE, KAIROS FATEWEAVER, KEEPER OF SECRETS, LORD OF CHANGE, ROTIGUS, SHALAXI HELBANE or SKARBRAND units from your army, each time that unit takes a Battle-shock test, subtract 1 from that test and, if that test is failed, that enemy unit suffers D3 mortal wounds."
@@ -4420,11 +4429,6 @@
           "name": "Greater Daemon of Slaanesh (Aura)",
           "type": "Datasheet",
           "text": "While a friendly Slaanesh Legiones Daemonica unit is within 6\" of this model, that unit is within your army’s Shadow of Chaos."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -4454,21 +4458,21 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-daemons/Keeper-Of-Secrets"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-daemons/Keeper-of-Secrets"
     },
     {
       "id": "000001138",
       "name": "Tranceweaver",
       "role": "Infantry Character",
       "keywords": [
-        "PSYKER",
         "CHAOS",
-        "SLAANESH",
-        "DAEMON",
-        "TRANCEWEAVER",
-        "CHARACTER",
+        "SHADOW LEGION",
         "INFANTRY",
-        "SHADOW LEGION"
+        "CHARACTER",
+        "PSYKER",
+        "DAEMON",
+        "SLAANESH",
+        "TRANCEWEAVER"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -4582,13 +4586,13 @@
       "name": "Daemonettes",
       "role": "Battleline",
       "keywords": [
-        "DAEMONETTES",
-        "SHADOW LEGION",
         "INFANTRY",
-        "CHAOS",
         "BATTLELINE",
+        "CHAOS",
         "DAEMON",
-        "SLAANESH"
+        "SLAANESH",
+        "DAEMONETTES",
+        "SHADOW LEGION"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -4738,10 +4742,10 @@
       "name": "Fiends",
       "role": "Beast",
       "keywords": [
-        "FIENDS",
-        "SHADOW LEGION",
         "DAEMON",
         "SLAANESH",
+        "FIENDS",
+        "SHADOW LEGION",
         "BEAST",
         "CHAOS"
       ],
@@ -4863,12 +4867,12 @@
       "name": "Hellflayers",
       "role": "Mounted",
       "keywords": [
-        "DAEMON",
-        "CHAOS",
         "MOUNTED",
-        "SHADOW LEGION",
+        "CHAOS",
+        "DAEMON",
+        "SLAANESH",
         "HELLFLAYERS",
-        "SLAANESH"
+        "SHADOW LEGION"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -5021,12 +5025,12 @@
       "name": "Seekers",
       "role": "Mounted",
       "keywords": [
+        "SEEKERS",
         "CHAOS",
-        "SLAANESH",
         "MOUNTED",
-        "SHADOW LEGION",
         "DAEMON",
-        "SEEKERS"
+        "SLAANESH",
+        "SHADOW LEGION"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -5200,15 +5204,15 @@
       "name": "Be’lakor",
       "role": "Monster Epic Hero",
       "keywords": [
-        "FLY",
-        "CHARACTER",
-        "BE’LAKOR",
         "SHADOW LEGION",
-        "DAEMON",
-        "CHAOS",
-        "PSYKER",
+        "FLY",
         "EPIC HERO",
-        "MONSTER"
+        "PSYKER",
+        "MONSTER",
+        "CHARACTER",
+        "CHAOS",
+        "DAEMON",
+        "BE’LAKOR"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -5332,6 +5336,11 @@
           "text": "STEALTH24.33\nThe stealthiest warriors can evade the attentions, and the bullets, of their foes.\nIf every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the benefit of cover against that attack (13.08)."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "The Shadow of Chaos",
           "type": "Faction",
           "text": "If your Army Faction is LEGIONES DAEMONICA, certain areas of the battlefield are considered to be within your army’s Shadow of Chaos, as follows:\n• Your deployment zone is always within your army’s Shadow of Chaos.\n• At the start of any phase, if you control at least half of the objective markers within No Man’s Land, until the end of that phase, No Man’s Land is within your army’s Shadow of Chaos.\n• At the start of any phase, if you control at least half of the objective markers within your opponent’s deployment zone, until the end of that phase, your opponent’s deployment zone is within your army’s Shadow of Chaos.\nDAEMONIC MANIFESTATION\nWhile a friendly LEGIONES DAEMONICA unit is within your army’s Shadow of Chaos, each time that unit makes a battle-shock roll, that unit has +1 to that battle-shock roll and, if that roll is successful, one model in that unit heals D3 wounds (if that unit is a BATTLELINE unit and that roll is successful, up to D3 destroyed models (excluding CHARACTER models) can be returned to that unit instead).\nDAEMONIC TERROR\nWhile an enemy unit is within your army’s Shadow of Chaos and/or it is within 6\" of one or more BLOODTHIRSTER, GREAT UNCLEAN ONE, KAIROS FATEWEAVER, KEEPER OF SECRETS, LORD OF CHANGE, ROTIGUS, SHALAXI HELBANE or SKARBRAND units from your army, each time that unit takes a Battle-shock test, subtract 1 from that test and, if that test is failed, that enemy unit suffers D3 mortal wounds."
@@ -5365,11 +5374,6 @@
           "name": "Shadow Lord (Aura, Psychic)",
           "type": "Primarch",
           "text": "While a friendly Legiones Daemonica or Shadow Legion unit is within 6\" of this model, each time a model in that unit makes an attack, re-roll a Hit roll of 1."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -5397,12 +5401,12 @@
       "name": "Daemon Prince of Chaos",
       "role": "Monster Character",
       "keywords": [
-        "DAEMON PRINCE OF CHAOS",
+        "SHADOW LEGION",
         "MONSTER",
         "CHARACTER",
         "CHAOS",
         "DAEMON",
-        "SHADOW LEGION"
+        "DAEMON PRINCE OF CHAOS"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -5564,12 +5568,12 @@
       "name": "Soul Grinder",
       "role": "Walker",
       "keywords": [
-        "SOUL GRINDER",
         "SHADOW LEGION",
-        "DAEMON",
-        "WALKER",
         "VEHICLE",
-        "CHAOS"
+        "WALKER",
+        "CHAOS",
+        "DAEMON",
+        "SOUL GRINDER"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -5787,7 +5791,7 @@
         },
         {
           "name": "DAEMONIC ALLEGIANCE",
-          "type": "Fortification (левая колонка)",
+          "type": "Fortification",
           "text": "When you select this model to include in your army, you must select one of the keywords below. Until the end of the battle, this model has that keyword and the additional wargear stated for that keyword below:\nKHORNE – This model is additionally equipped with: torrent of burning blood\nTZEENTCH – This model is additionally equipped with: warp gaze\nNURGLE – This model is additionally equipped with: phlegm bombardment\nSLAANESH – This model is additionally equipped with: scream of despair"
         }
       ],
@@ -5825,13 +5829,13 @@
       "name": "Bloodmaster",
       "role": "Infantry Character",
       "keywords": [
+        "KHORNE",
+        "INFANTRY",
         "BLOODMASTER",
         "SHADOW LEGION",
-        "CHARACTER",
-        "CHAOS",
-        "INFANTRY",
         "DAEMON",
-        "KHORNE"
+        "CHAOS",
+        "CHARACTER"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -5938,13 +5942,13 @@
       "name": "Skullmaster",
       "role": "Mounted Character",
       "keywords": [
-        "SHADOW LEGION",
-        "KHORNE",
+        "MOUNTED",
+        "CHARACTER",
         "CHAOS",
         "DAEMON",
-        "CHARACTER",
+        "KHORNE",
         "SKULLMASTER",
-        "MOUNTED"
+        "SHADOW LEGION"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -6070,14 +6074,14 @@
       "name": "Changecaster",
       "role": "Infantry Character",
       "keywords": [
-        "CHARACTER",
+        "CHANGECASTER",
         "SHADOW LEGION",
         "PSYKER",
-        "CHANGECASTER",
-        "TZEENTCH",
-        "DAEMON",
+        "INFANTRY",
+        "CHARACTER",
         "CHAOS",
-        "INFANTRY"
+        "DAEMON",
+        "TZEENTCH"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -6196,8 +6200,8 @@
         }
       ],
       "leads": [
-        "Pink Horrors",
-        "Blue Horrors"
+        "Blue Horrors",
+        "Pink Horrors"
       ],
       "isSupport": false,
       "points": [
@@ -6219,15 +6223,15 @@
       "name": "Fateskimmer",
       "role": "Mounted Character",
       "keywords": [
-        "MOUNTED",
-        "CHARACTER",
-        "CHAOS",
-        "DAEMON",
+        "FATESKIMMER",
+        "SHADOW LEGION",
         "FLY",
         "PSYKER",
-        "TZEENTCH",
-        "FATESKIMMER",
-        "SHADOW LEGION"
+        "MOUNTED",
+        "CHAOS",
+        "CHARACTER",
+        "DAEMON",
+        "TZEENTCH"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -6388,15 +6392,15 @@
       "name": "Fluxmaster",
       "role": "Mounted Character",
       "keywords": [
-        "PSYKER",
         "CHAOS",
-        "DAEMON",
         "MOUNTED",
         "CHARACTER",
         "FLY",
+        "PSYKER",
+        "DAEMON",
+        "TZEENTCH",
         "SHADOW LEGION",
-        "FLUXMASTER",
-        "TZEENTCH"
+        "FLUXMASTER"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -6538,14 +6542,14 @@
       "name": "Rotigus",
       "role": "Monster Epic Hero",
       "keywords": [
-        "CHAOS",
         "PSYKER",
         "EPIC HERO",
-        "CHARACTER",
-        "MONSTER",
-        "ROTIGUS",
         "NURGLE",
-        "DAEMON"
+        "DAEMON",
+        "CHARACTER",
+        "ROTIGUS",
+        "MONSTER",
+        "CHAOS"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -6657,6 +6661,11 @@
           "text": "FEEL NO PAIN24.12\nThe hardiest warriors refuse to be laid low, even by wounds that should by all rights prove lethal.\nThis ability always takes the form Feel No Pain X+. Each time a model with this ability would lose a wound, roll one D6: on an X+, that wound is not lost."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "The Shadow of Chaos",
           "type": "Faction",
           "text": "If your Army Faction is LEGIONES DAEMONICA, certain areas of the battlefield are considered to be within your army’s Shadow of Chaos, as follows:\n• Your deployment zone is always within your army’s Shadow of Chaos.\n• At the start of any phase, if you control at least half of the objective markers within No Man’s Land, until the end of that phase, No Man’s Land is within your army’s Shadow of Chaos.\n• At the start of any phase, if you control at least half of the objective markers within your opponent’s deployment zone, until the end of that phase, your opponent’s deployment zone is within your army’s Shadow of Chaos.\nDAEMONIC MANIFESTATION\nWhile a friendly LEGIONES DAEMONICA unit is within your army’s Shadow of Chaos, each time that unit makes a battle-shock roll, that unit has +1 to that battle-shock roll and, if that roll is successful, one model in that unit heals D3 wounds (if that unit is a BATTLELINE unit and that roll is successful, up to D3 destroyed models (excluding CHARACTER models) can be returned to that unit instead).\nDAEMONIC TERROR\nWhile an enemy unit is within your army’s Shadow of Chaos and/or it is within 6\" of one or more BLOODTHIRSTER, GREAT UNCLEAN ONE, KAIROS FATEWEAVER, KEEPER OF SECRETS, LORD OF CHANGE, ROTIGUS, SHALAXI HELBANE or SKARBRAND units from your army, each time that unit takes a Battle-shock test, subtract 1 from that test and, if that test is failed, that enemy unit suffers D3 mortal wounds."
@@ -6675,11 +6684,6 @@
           "name": "Deluge of Nurgle (Aura)",
           "type": "Datasheet",
           "text": "While an enemy unit is within 6\" of this model, subtract 2 from the Move characteristic and subtract 1 from the Objective Control characteristic of models in that unit."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -6707,13 +6711,13 @@
       "name": "Horticulous Slimux",
       "role": "Mounted Epic Hero",
       "keywords": [
-        "CHARACTER",
+        "DAEMON",
         "MOUNTED",
         "HORTICULOUS SLIMUX",
         "NURGLE",
-        "EPIC HERO",
         "CHAOS",
-        "DAEMON"
+        "EPIC HERO",
+        "CHARACTER"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -6841,14 +6845,14 @@
       "name": "Poxbringer",
       "role": "Infantry Character",
       "keywords": [
-        "CHARACTER",
         "INFANTRY",
+        "PSYKER",
         "CHAOS",
-        "SHADOW LEGION",
-        "POXBRINGER",
-        "NURGLE",
         "DAEMON",
-        "PSYKER"
+        "NURGLE",
+        "POXBRINGER",
+        "SHADOW LEGION",
+        "CHARACTER"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -6972,12 +6976,12 @@
       "name": "Sloppity Bilepiper",
       "role": "Infantry Character",
       "keywords": [
-        "DAEMON",
+        "SLOPPITY BILEPIPER",
+        "SHADOW LEGION",
         "INFANTRY",
         "CHARACTER",
         "CHAOS",
-        "SHADOW LEGION",
-        "SLOPPITY BILEPIPER",
+        "DAEMON",
         "NURGLE"
       ],
       "factionKeywords": [
@@ -7088,12 +7092,12 @@
       "role": "Infantry Character",
       "keywords": [
         "SHADOW LEGION",
-        "SPOILPOX SCRIVENER",
+        "CHAOS",
         "NURGLE",
-        "DAEMON",
-        "CHARACTER",
         "INFANTRY",
-        "CHAOS"
+        "CHARACTER",
+        "SPOILPOX SCRIVENER",
+        "DAEMON"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -7222,12 +7226,12 @@
       "role": "Fortifications",
       "keywords": [
         "NURGLE",
-        "FECULENT GNARLMAW",
+        "FRAME",
+        "DAEMON",
+        "CHAOS",
         "SHADOW LEGION",
         "FORTIFICATION",
-        "CHAOS",
-        "DAEMON",
-        "FRAME"
+        "FECULENT GNARLMAW"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -7267,23 +7271,7 @@
         "None"
       ],
       "wargearOptions": [],
-      "weapons": [
-        {
-          "name": "",
-          "profiles": [
-            {
-              "name": "",
-              "range": null,
-              "A": "0",
-              "skill": null,
-              "S": null,
-              "AP": 0,
-              "D": "-",
-              "abilities": []
-            }
-          ]
-        }
-      ],
+      "weapons": [],
       "abilities": [
         {
           "name": "Infiltrators",
@@ -7332,13 +7320,13 @@
       "name": "Skull Altar",
       "role": "Fortifications",
       "keywords": [
-        "FRAME",
+        "CHAOS",
         "FORTIFICATION",
-        "SHADOW LEGION",
-        "SKULL ALTAR",
-        "KHORNE",
+        "FRAME",
         "DAEMON",
-        "CHAOS"
+        "KHORNE",
+        "SKULL ALTAR",
+        "SHADOW LEGION"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -7378,23 +7366,7 @@
         "None"
       ],
       "wargearOptions": [],
-      "weapons": [
-        {
-          "name": "",
-          "profiles": [
-            {
-              "name": "",
-              "range": null,
-              "A": "0",
-              "skill": null,
-              "S": null,
-              "AP": 0,
-              "D": "-",
-              "abilities": []
-            }
-          ]
-        }
-      ],
+      "weapons": [],
       "abilities": [
         {
           "name": "Infiltrators",
@@ -7443,13 +7415,13 @@
       "name": "Infernal Enrapturess",
       "role": "Infantry Character",
       "keywords": [
-        "INFANTRY",
-        "CHARACTER",
         "CHAOS",
+        "INFANTRY",
+        "DAEMON",
         "SLAANESH",
         "INFERNAL ENRAPTURESS",
         "SHADOW LEGION",
-        "DAEMON"
+        "CHARACTER"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -7593,13 +7565,13 @@
       "name": "Contorted Epitome",
       "role": "Infantry Character",
       "keywords": [
-        "SLAANESH",
         "CONTORTED EPITOME",
-        "INFANTRY",
-        "SHADOW LEGION",
+        "SLAANESH",
+        "CHAOS",
         "CHARACTER",
         "PSYKER",
-        "CHAOS"
+        "INFANTRY",
+        "SHADOW LEGION"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -7740,11 +7712,11 @@
       "name": "Shalaxi Helbane",
       "role": "Monster Epic Hero",
       "keywords": [
+        "CHAOS",
         "CHARACTER",
         "MONSTER",
         "EPIC HERO",
         "PSYKER",
-        "CHAOS",
         "DAEMON",
         "SLAANESH",
         "SHALAXI HELBANE"
@@ -7890,6 +7862,11 @@
           "text": "DEEP STRIKE24.09\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "The Shadow of Chaos",
           "type": "Faction",
           "text": "If your Army Faction is LEGIONES DAEMONICA, certain areas of the battlefield are considered to be within your army’s Shadow of Chaos, as follows:\n• Your deployment zone is always within your army’s Shadow of Chaos.\n• At the start of any phase, if you control at least half of the objective markers within No Man’s Land, until the end of that phase, No Man’s Land is within your army’s Shadow of Chaos.\n• At the start of any phase, if you control at least half of the objective markers within your opponent’s deployment zone, until the end of that phase, your opponent’s deployment zone is within your army’s Shadow of Chaos.\nDAEMONIC MANIFESTATION\nWhile a friendly LEGIONES DAEMONICA unit is within your army’s Shadow of Chaos, each time that unit makes a battle-shock roll, that unit has +1 to that battle-shock roll and, if that roll is successful, one model in that unit heals D3 wounds (if that unit is a BATTLELINE unit and that roll is successful, up to D3 destroyed models (excluding CHARACTER models) can be returned to that unit instead).\nDAEMONIC TERROR\nWhile an enemy unit is within your army’s Shadow of Chaos and/or it is within 6\" of one or more BLOODTHIRSTER, GREAT UNCLEAN ONE, KAIROS FATEWEAVER, KEEPER OF SECRETS, LORD OF CHANGE, ROTIGUS, SHALAXI HELBANE or SKARBRAND units from your army, each time that unit takes a Battle-shock test, subtract 1 from that test and, if that test is failed, that enemy unit suffers D3 mortal wounds."
@@ -7908,11 +7885,6 @@
           "name": "Monarch of the Hunt",
           "type": "Datasheet",
           "text": "At the start of the first battle round, select one enemy unit to be this model’s quarry. Each time this model makes a melee attack that targets its quarry, you can re-roll the Hit roll and you can re-roll the Wound roll. Each time this model’s quarry is destroyed, select one new enemy unit to be this model’s quarry."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -7940,14 +7912,14 @@
       "name": "Syll’esske",
       "role": "Monster Epic Hero",
       "keywords": [
-        "PSYKER",
-        "CHARACTER",
-        "MONSTER",
-        "SYLL’ESSKE",
-        "SLAANESH",
         "DAEMON",
         "CHAOS",
-        "EPIC HERO"
+        "PSYKER",
+        "EPIC HERO",
+        "CHARACTER",
+        "MONSTER",
+        "SLAANESH",
+        "SYLL’ESSKE"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -8178,12 +8150,11 @@
           ],
           "choices": [
             [
-              "Axe of Khorne"
-            ],
-            [
+              "Axe of Khorne",
               "Bloodflail"
             ],
             [
+              "Axe of Khorne",
               "Lash of Khorne"
             ]
           ]
@@ -8304,6 +8275,11 @@
           "text": "DEEP STRIKE24.09\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "The Shadow of Chaos",
           "type": "Faction",
           "text": "If your Army Faction is LEGIONES DAEMONICA, certain areas of the battlefield are considered to be within your army’s Shadow of Chaos, as follows:\n• Your deployment zone is always within your army’s Shadow of Chaos.\n• At the start of any phase, if you control at least half of the objective markers within No Man’s Land, until the end of that phase, No Man’s Land is within your army’s Shadow of Chaos.\n• At the start of any phase, if you control at least half of the objective markers within your opponent’s deployment zone, until the end of that phase, your opponent’s deployment zone is within your army’s Shadow of Chaos.\nDAEMONIC MANIFESTATION\nWhile a friendly LEGIONES DAEMONICA unit is within your army’s Shadow of Chaos, each time that unit makes a battle-shock roll, that unit has +1 to that battle-shock roll and, if that roll is successful, one model in that unit heals D3 wounds (if that unit is a BATTLELINE unit and that roll is successful, up to D3 destroyed models (excluding CHARACTER models) can be returned to that unit instead).\nDAEMONIC TERROR\nWhile an enemy unit is within your army’s Shadow of Chaos and/or it is within 6\" of one or more BLOODTHIRSTER, GREAT UNCLEAN ONE, KAIROS FATEWEAVER, KEEPER OF SECRETS, LORD OF CHANGE, ROTIGUS, SHALAXI HELBANE or SKARBRAND units from your army, each time that unit takes a Battle-shock test, subtract 1 from that test and, if that test is failed, that enemy unit suffers D3 mortal wounds."
@@ -8322,11 +8298,6 @@
           "name": "Greater Daemon of Khorne (Aura)",
           "type": "Datasheet",
           "text": "While a friendly Khorne Legiones Daemonica unit is within 6\" of this model, that unit is within your army’s Shadow of Chaos."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -8356,22 +8327,29 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-daemons/Bloodthirster"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-daemons/Bloodthirster",
+      "optionsWere": [
+        [
+          "|greataxeofkhorne|axeofkhorne",
+          "|greataxeofkhorne|bloodflail",
+          "|greataxeofkhorne|lashofkhorne"
+        ]
+      ]
     },
     {
       "id": "000002583",
       "name": "Blue Horrors",
       "role": "Battleline",
       "keywords": [
-        "BRIMSTONE",
-        "BLUE",
+        "DAEMON",
+        "CHAOS",
+        "BATTLELINE",
+        "INFANTRY",
+        "TZEENTCH",
         "HORRORS",
         "SHADOW LEGION",
-        "CHAOS",
-        "TZEENTCH",
-        "INFANTRY",
-        "BATTLELINE",
-        "DAEMON"
+        "BRIMSTONE",
+        "BLUE"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -8404,7 +8382,7 @@
       "loadout": {
         "Blue Horror": [
           "Coruscating Blue Flames",
-          "blue claws."
+          "blue claws"
         ],
         "Brimstone Horror added to this unit using the Split ability": [
           "Coruscating Yellow Flames",
@@ -8537,16 +8515,16 @@
       "name": "Pink Horrors",
       "role": "Battleline",
       "keywords": [
-        "INFANTRY",
-        "BATTLELINE",
-        "CHAOS",
-        "DAEMON",
-        "TZEENTCH",
         "PINK",
+        "HORRORS",
+        "INFANTRY",
+        "TZEENTCH",
+        "CHAOS",
+        "BATTLELINE",
+        "DAEMON",
         "BLUE",
         "BRIMSTONE",
-        "SHADOW LEGION",
-        "HORRORS"
+        "SHADOW LEGION"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -8594,11 +8572,11 @@
       "loadout": {
         "Pink Horror": [
           "Coruscating Pink Flames",
-          "pink claws."
+          "pink claws"
         ],
         "Blue Horror added to this unit using the Split ability": [
           "Coruscating Blue Flames",
-          "blue claws."
+          "blue claws"
         ],
         "Brimstone Horror added to this unit using the Split ability": [
           "Coruscating Yellow Flames",
@@ -8796,13 +8774,13 @@
       "name": "Daemon Prince Of Chaos With Wings",
       "role": "Monster Character",
       "keywords": [
-        "DAEMON",
-        "CHAOS",
-        "FLY",
-        "CHARACTER",
         "MONSTER",
-        "DAEMON PRINCE OF CHAOS WITH WINGS",
-        "SHADOW LEGION"
+        "CHARACTER",
+        "FLY",
+        "CHAOS",
+        "SHADOW LEGION",
+        "DAEMON",
+        "DAEMON PRINCE OF CHAOS WITH WINGS"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"
@@ -8959,45 +8937,45 @@
       "name": "Chaos Lord",
       "role": "Infantry Character",
       "keywords": [
-        "UNDIVIDED",
-        "CHAOS LORD",
-        "CHAOS",
         "GRENADES",
-        "CHARACTER",
-        "INFANTRY",
+        "CHAOS",
+        "CHAOS LORD",
+        "UNDIVIDED",
         "SHADOW LEGION",
-        "UNDIVIDED",
+        "INFANTRY",
+        "CHARACTER",
         "GRENADES",
         "CHAOS",
+        "CHAOS LORD",
+        "UNDIVIDED",
         "SHADOW LEGION",
-        "CHARACTER",
         "CHAOS LORD",
-        "INFANTRY",
+        "UNDIVIDED",
         "SHADOW LEGION",
-        "UNDIVIDED",
-        "CHAOS LORD",
-        "CHAOS",
-        "GRENADES",
-        "CHARACTER",
-        "INFANTRY",
-        "UNDIVIDED",
-        "CHAOS LORD",
-        "CHAOS",
-        "GRENADES",
         "INFANTRY",
         "CHARACTER",
+        "GRENADES",
+        "CHAOS",
+        "CHAOS LORD",
+        "UNDIVIDED",
         "SHADOW LEGION",
-        "UNDIVIDED",
-        "CHAOS",
+        "INFANTRY",
+        "CHARACTER",
         "GRENADES",
+        "CHAOS",
         "CHAOS LORD",
+        "UNDIVIDED",
+        "SHADOW LEGION",
+        "INFANTRY",
         "CHARACTER",
         "INFANTRY",
-        "SHADOW LEGION"
+        "CHARACTER",
+        "GRENADES",
+        "CHAOS"
       ],
       "factionKeywords": [
-        "HERETIC ASTARTES",
-        "LEGIONES DAEMONICA"
+        "LEGIONES DAEMONICA",
+        "HERETIC ASTARTES"
       ],
       "models": [
         {
@@ -9068,6 +9046,21 @@
       ],
       "weapons": [
         {
+          "name": "Astartes chainsword",
+          "profiles": [
+            {
+              "name": "Astartes chainsword",
+              "range": "Melee",
+              "A": "7",
+              "skill": 2,
+              "S": 5,
+              "AP": -1,
+              "D": "1",
+              "abilities": []
+            }
+          ]
+        },
+        {
           "name": "Daemon hammer",
           "profiles": [
             {
@@ -9081,6 +9074,21 @@
               "abilities": [
                 "devastating wounds"
               ]
+            }
+          ]
+        },
+        {
+          "name": "Power fist",
+          "profiles": [
+            {
+              "name": "Power fist",
+              "range": "Melee",
+              "A": "5",
+              "skill": 2,
+              "S": 8,
+              "AP": -2,
+              "D": "2",
+              "abilities": []
             }
           ]
         },
@@ -9115,21 +9123,6 @@
           ]
         },
         {
-          "name": "Astartes chainsword",
-          "profiles": [
-            {
-              "name": "Astartes chainsword",
-              "range": "Melee",
-              "A": "7",
-              "skill": 2,
-              "S": 5,
-              "AP": -1,
-              "D": "1",
-              "abilities": []
-            }
-          ]
-        },
-        {
           "name": "Accursed weapon",
           "profiles": [
             {
@@ -9140,21 +9133,6 @@
               "S": 5,
               "AP": -2,
               "D": "1",
-              "abilities": []
-            }
-          ]
-        },
-        {
-          "name": "Power fist",
-          "profiles": [
-            {
-              "name": "Power fist",
-              "range": "Melee",
-              "A": "5",
-              "skill": 2,
-              "S": 8,
-              "AP": -2,
-              "D": "2",
               "abilities": []
             }
           ]
@@ -9172,19 +9150,19 @@
           "text": "If your Army Faction is HERETIC ASTARTES, each time a unit with this ability is selected to shoot or fight, it can make a Dark Pact. If it does, it must first take a Leadership test before any effects of that Dark Pact are resolved; if that test is failed, that unit suffers D3 mortal wounds. Then, select one of the following abilities for that unit’s weapons to gain until the end of the phase:\n• [LETHAL HITS]\n• [SUSTAINED HITS 1]"
         },
         {
-          "name": "Chance for Glory",
-          "type": "Datasheet",
-          "text": "Once per battle, at the start of the Fight phase, this model can use this ability. If it does, until the end of the phase, improve the Strength, Attacks, Armour Penetration and Damage characteristics of melee weapons equipped by this model by 1."
-        },
-        {
           "name": "Strategic Commander",
           "type": "Faction",
           "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         },
         {
-          "name": "Tactical Leader",
+          "name": "Tactical Leader (Once per battle round, per army)",
           "type": "Datasheet",
           "text": "When you target this unit with a core stratagem, that use is -1 CP."
+        },
+        {
+          "name": "Chance for Glory",
+          "type": "Datasheet",
+          "text": "Once per battle, at the start of the Fight phase, this model can use this ability. If it does, until the end of the phase, improve the Strength, Attacks, Armour Penetration and Damage characteristics of melee weapons equipped by this model by 1."
         }
       ],
       "leads": [
@@ -9211,45 +9189,20 @@
       "name": "Chaos Lord In Terminator Armour",
       "role": "Infantry Character",
       "keywords": [
+        "CHARACTER",
+        "CHAOS LORD",
+        "CHAOS LORD IN TERMINATOR ARMOUR",
+        "CHAOS",
+        "CHAOS LORD",
+        "INFANTRY",
         "SHADOW LEGION",
-        "INFANTRY",
-        "CHARACTER",
-        "CHAOS",
-        "CHAOS LORD",
-        "TERMINATOR",
         "UNDIVIDED",
-        "TERMINATOR",
-        "CHAOS LORD IN TERMINATOR ARMOUR",
-        "SHADOW LEGION",
-        "INFANTRY",
-        "CHARACTER",
-        "CHAOS",
-        "CHAOS LORD",
-        "TERMINATOR",
         "CHAOS LORD IN TERMINATOR ARMOUR",
         "TERMINATOR",
-        "UNDIVIDED",
-        "SHADOW LEGION",
-        "INFANTRY",
-        "CHARACTER",
-        "CHAOS",
-        "CHAOS LORD",
         "TERMINATOR",
-        "CHAOS LORD IN TERMINATOR ARMOUR",
-        "UNDIVIDED",
-        "SHADOW LEGION",
-        "INFANTRY",
-        "CHARACTER",
-        "CHAOS LORD IN TERMINATOR ARMOUR",
-        "UNDIVIDED",
-        "CHAOS",
-        "CHAOS LORD",
-        "CHAOS LORD IN TERMINATOR ARMOUR",
-        "CHAOS LORD",
         "CHAOS",
         "CHARACTER",
         "INFANTRY",
-        "UNDIVIDED",
         "SHADOW LEGION",
         "UNDIVIDED",
         "CHAOS LORD IN TERMINATOR ARMOUR",
@@ -9258,11 +9211,36 @@
         "CHAOS",
         "CHARACTER",
         "INFANTRY",
-        "SHADOW LEGION"
+        "SHADOW LEGION",
+        "UNDIVIDED",
+        "CHAOS LORD IN TERMINATOR ARMOUR",
+        "TERMINATOR",
+        "CHAOS LORD",
+        "CHAOS",
+        "CHARACTER",
+        "INFANTRY",
+        "SHADOW LEGION",
+        "UNDIVIDED",
+        "CHAOS LORD IN TERMINATOR ARMOUR",
+        "TERMINATOR",
+        "CHAOS LORD",
+        "CHAOS",
+        "CHARACTER",
+        "INFANTRY",
+        "SHADOW LEGION",
+        "UNDIVIDED",
+        "CHAOS LORD IN TERMINATOR ARMOUR",
+        "TERMINATOR",
+        "CHAOS LORD",
+        "CHAOS",
+        "CHARACTER",
+        "INFANTRY",
+        "SHADOW LEGION",
+        "UNDIVIDED"
       ],
       "factionKeywords": [
-        "LEGIONES DAEMONICA",
-        "HERETIC ASTARTES"
+        "HERETIC ASTARTES",
+        "LEGIONES DAEMONICA"
       ],
       "models": [
         {
@@ -9348,57 +9326,6 @@
       ],
       "weapons": [
         {
-          "name": "Paired accursed weapons",
-          "profiles": [
-            {
-              "name": "Paired accursed weapons",
-              "range": "Melee",
-              "A": "7",
-              "skill": 2,
-              "S": 5,
-              "AP": -2,
-              "D": "1",
-              "abilities": [
-                "twin-linked"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Power fist",
-          "profiles": [
-            {
-              "name": "Power fist",
-              "range": "Melee",
-              "A": "5",
-              "skill": 2,
-              "S": 8,
-              "AP": -2,
-              "D": "2",
-              "abilities": []
-            }
-          ]
-        },
-        {
-          "name": "Combi-weapon",
-          "profiles": [
-            {
-              "name": "Combi-weapon",
-              "range": 24,
-              "A": "1",
-              "skill": 3,
-              "S": 5,
-              "AP": -1,
-              "D": "1",
-              "abilities": [
-                "anti-infantry 4+",
-                "devastating wounds",
-                "rapid fire 1"
-              ]
-            }
-          ]
-        },
-        {
           "name": "Combi-bolter",
           "profiles": [
             {
@@ -9433,6 +9360,25 @@
           ]
         },
         {
+          "name": "Combi-weapon",
+          "profiles": [
+            {
+              "name": "Combi-weapon",
+              "range": 24,
+              "A": "1",
+              "skill": 3,
+              "S": 5,
+              "AP": -1,
+              "D": "1",
+              "abilities": [
+                "anti-infantry 4+",
+                "devastating wounds",
+                "rapid fire 1"
+              ]
+            }
+          ]
+        },
+        {
           "name": "Exalted weapon",
           "profiles": [
             {
@@ -9444,6 +9390,38 @@
               "AP": -2,
               "D": "2",
               "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Power fist",
+          "profiles": [
+            {
+              "name": "Power fist",
+              "range": "Melee",
+              "A": "5",
+              "skill": 2,
+              "S": 8,
+              "AP": -2,
+              "D": "2",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Paired accursed weapons",
+          "profiles": [
+            {
+              "name": "Paired accursed weapons",
+              "range": "Melee",
+              "A": "7",
+              "skill": 2,
+              "S": 5,
+              "AP": -2,
+              "D": "1",
+              "abilities": [
+                "twin-linked"
+              ]
             }
           ]
         }
@@ -9465,19 +9443,19 @@
           "text": "If your Army Faction is HERETIC ASTARTES, each time a unit with this ability is selected to shoot or fight, it can make a Dark Pact. If it does, it must first take a Leadership test before any effects of that Dark Pact are resolved; if that test is failed, that unit suffers D3 mortal wounds. Then, select one of the following abilities for that unit’s weapons to gain until the end of the phase:\n• [LETHAL HITS]\n• [SUSTAINED HITS 1]"
         },
         {
-          "name": "Formidably Resilient",
-          "type": "Datasheet",
-          "text": "Each time an attack is allocated to this model, halve the Damage characteristic of that attack."
-        },
-        {
           "name": "Strategic Commander",
           "type": "Faction",
           "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         },
         {
-          "name": "Tactical Leader",
+          "name": "Tactical Leader (Once per battle round, per army)",
           "type": "Datasheet",
           "text": "When you target this unit with a core stratagem, that use is -1 CP."
+        },
+        {
+          "name": "Formidably Resilient",
+          "type": "Datasheet",
+          "text": "Each time an attack is allocated to this model, halve the Damage characteristic of that attack."
         }
       ],
       "leads": [
@@ -9529,10 +9507,19 @@
         "CHAOS",
         "CHAOS LORD",
         "UNDIVIDED",
+        "SHADOW LEGION",
         "INFANTRY",
         "CHARACTER",
         "JUMP PACK",
         "FLY",
+        "GRENADES",
+        "CHAOS",
+        "CHAOS LORD",
+        "UNDIVIDED",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "CHARACTER",
+        "JUMP PACK",
         "GRENADES",
         "CHAOS",
         "CHAOS LORD",
@@ -9556,16 +9543,7 @@
         "CHAOS LORD",
         "UNDIVIDED",
         "SHADOW LEGION",
-        "INFANTRY",
-        "CHARACTER",
-        "JUMP PACK",
-        "FLY",
-        "GRENADES",
-        "CHAOS",
-        "CHAOS LORD",
-        "UNDIVIDED",
-        "SHADOW LEGION",
-        "SHADOW LEGION"
+        "FLY"
       ],
       "factionKeywords": [
         "HERETIC ASTARTES",
@@ -9652,36 +9630,6 @@
       ],
       "weapons": [
         {
-          "name": "Plasma pistol",
-          "profiles": [
-            {
-              "name": "standard",
-              "range": 12,
-              "A": "1",
-              "skill": 2,
-              "S": 7,
-              "AP": -2,
-              "D": "1",
-              "abilities": [
-                "pistol"
-              ]
-            },
-            {
-              "name": "supercharge",
-              "range": 12,
-              "A": "1",
-              "skill": 2,
-              "S": 8,
-              "AP": -3,
-              "D": "2",
-              "abilities": [
-                "pistol",
-                "hazardous"
-              ]
-            }
-          ]
-        },
-        {
           "name": "Accursed weapon",
           "profiles": [
             {
@@ -9712,18 +9660,31 @@
           ]
         },
         {
-          "name": "Twin lightning claws",
+          "name": "Plasma pistol",
           "profiles": [
             {
-              "name": "Twin lightning claws",
-              "range": "Melee",
-              "A": "6",
+              "name": "standard",
+              "range": 12,
+              "A": "1",
               "skill": 2,
-              "S": 5,
+              "S": 7,
               "AP": -2,
               "D": "1",
               "abilities": [
-                "twin-linked"
+                "pistol"
+              ]
+            },
+            {
+              "name": "supercharge",
+              "range": 12,
+              "A": "1",
+              "skill": 2,
+              "S": 8,
+              "AP": -3,
+              "D": "2",
+              "abilities": [
+                "pistol",
+                "hazardous"
               ]
             }
           ]
@@ -9741,6 +9702,23 @@
               "D": "1",
               "abilities": [
                 "pistol"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Twin lightning claws",
+          "profiles": [
+            {
+              "name": "Twin lightning claws",
+              "range": "Melee",
+              "A": "6",
+              "skill": 2,
+              "S": 5,
+              "AP": -2,
+              "D": "1",
+              "abilities": [
+                "twin-linked"
               ]
             }
           ]
@@ -9763,19 +9741,19 @@
           "text": "If your Army Faction is HERETIC ASTARTES, each time a unit with this ability is selected to shoot or fight, it can make a Dark Pact. If it does, it must first take a Leadership test before any effects of that Dark Pact are resolved; if that test is failed, that unit suffers D3 mortal wounds. Then, select one of the following abilities for that unit’s weapons to gain until the end of the phase:\n• [LETHAL HITS]\n• [SUSTAINED HITS 1]"
         },
         {
-          "name": "Cruel Hunter",
-          "type": "Datasheet",
-          "text": "While this model is leading a unit, each time that unit Piles In or Consolidates, each model in that unit can move up to 6\" instead of up to 3\"."
-        },
-        {
           "name": "Strategic Commander",
           "type": "Faction",
           "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         },
         {
-          "name": "Tactical Leader",
+          "name": "Tactical Leader (Once per battle round, per army)",
           "type": "Datasheet",
           "text": "When you target this unit with a core stratagem, that use is -1 CP."
+        },
+        {
+          "name": "Cruel Hunter",
+          "type": "Datasheet",
+          "text": "While this model is leading a unit, each time that unit Piles In or Consolidates, each model in that unit can move up to 6\" instead of up to 3\"."
         }
       ],
       "leads": [
@@ -9806,24 +9784,24 @@
         "UNDIVIDED",
         "SHADOW LEGION",
         "INFANTRY",
-        "INFANTRY",
-        "TERMINATOR",
-        "CHAOS TERMINATOR SQUAD",
-        "UNDIVIDED",
-        "SHADOW LEGION",
-        "INFANTRY",
         "CHAOS",
         "TERMINATOR",
         "CHAOS TERMINATOR SQUAD",
         "UNDIVIDED",
-        "SHADOW LEGION",
+        "INFANTRY",
+        "INFANTRY",
         "CHAOS",
         "TERMINATOR",
         "CHAOS TERMINATOR SQUAD",
         "UNDIVIDED",
         "SHADOW LEGION",
-        "INFANTRY",
+        "SHADOW LEGION",
         "CHAOS",
+        "TERMINATOR",
+        "CHAOS TERMINATOR SQUAD",
+        "UNDIVIDED",
+        "SHADOW LEGION",
+        "INFANTRY",
         "CHAOS"
       ],
       "factionKeywords": [
@@ -9956,6 +9934,73 @@
       ],
       "weapons": [
         {
+          "name": "Paired accursed weapons",
+          "profiles": [
+            {
+              "name": "Paired accursed weapons",
+              "range": "Melee",
+              "A": "5",
+              "skill": 3,
+              "S": 5,
+              "AP": -2,
+              "D": "1",
+              "abilities": [
+                "twin-linked"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Chainfist",
+          "profiles": [
+            {
+              "name": "Chainfist",
+              "range": "Melee",
+              "A": "3",
+              "skill": 4,
+              "S": 8,
+              "AP": -2,
+              "D": "2",
+              "abilities": [
+                "anti-vehicle 3+"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Accursed weapon",
+          "profiles": [
+            {
+              "name": "Accursed weapon",
+              "range": "Melee",
+              "A": "4",
+              "skill": 3,
+              "S": 5,
+              "AP": -2,
+              "D": "1",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Reaper autocannon",
+          "profiles": [
+            {
+              "name": "Reaper autocannon",
+              "range": 36,
+              "A": "4",
+              "skill": 3,
+              "S": 7,
+              "AP": -1,
+              "D": "1",
+              "abilities": [
+                "devastating wounds",
+                "sustained hits 1"
+              ]
+            }
+          ]
+        },
+        {
           "name": "Combi-weapon",
           "profiles": [
             {
@@ -9987,73 +10032,6 @@
               "D": "1",
               "abilities": [
                 "rapid fire 2"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Reaper autocannon",
-          "profiles": [
-            {
-              "name": "Reaper autocannon",
-              "range": 36,
-              "A": "4",
-              "skill": 3,
-              "S": 7,
-              "AP": -1,
-              "D": "1",
-              "abilities": [
-                "devastating wounds",
-                "sustained hits 1"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Accursed weapon",
-          "profiles": [
-            {
-              "name": "Accursed weapon",
-              "range": "Melee",
-              "A": "4",
-              "skill": 3,
-              "S": 5,
-              "AP": -2,
-              "D": "1",
-              "abilities": []
-            }
-          ]
-        },
-        {
-          "name": "Chainfist",
-          "profiles": [
-            {
-              "name": "Chainfist",
-              "range": "Melee",
-              "A": "3",
-              "skill": 4,
-              "S": 8,
-              "AP": -2,
-              "D": "2",
-              "abilities": [
-                "anti-vehicle 3+"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Paired accursed weapons",
-          "profiles": [
-            {
-              "name": "Paired accursed weapons",
-              "range": "Melee",
-              "A": "5",
-              "skill": 3,
-              "S": 5,
-              "AP": -2,
-              "D": "1",
-              "abilities": [
-                "twin-linked"
               ]
             }
           ]
@@ -10299,20 +10277,18 @@
       ],
       "weapons": [
         {
-          "name": "Combi-weapon",
+          "name": "Paired accursed weapons",
           "profiles": [
             {
-              "name": "Combi-weapon",
-              "range": 24,
-              "A": "1",
-              "skill": 4,
+              "name": "Paired accursed weapons",
+              "range": "Melee",
+              "A": "5",
+              "skill": 3,
               "S": 5,
-              "AP": -1,
+              "AP": -2,
               "D": "1",
               "abilities": [
-                "anti-infantry 4+",
-                "devastating wounds",
-                "rapid fire 1"
+                "twin-linked"
               ]
             }
           ]
@@ -10345,6 +10321,21 @@
               "S": 5,
               "AP": -1,
               "D": "1",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Power fist",
+          "profiles": [
+            {
+              "name": "Power fist",
+              "range": "Melee",
+              "A": "4",
+              "skill": 3,
+              "S": 8,
+              "AP": -2,
+              "D": "2",
               "abilities": []
             }
           ]
@@ -10395,34 +10386,21 @@
           ]
         },
         {
-          "name": "Paired accursed weapons",
+          "name": "Combi-weapon",
           "profiles": [
             {
-              "name": "Paired accursed weapons",
-              "range": "Melee",
-              "A": "5",
-              "skill": 3,
+              "name": "Combi-weapon",
+              "range": 24,
+              "A": "1",
+              "skill": 4,
               "S": 5,
-              "AP": -2,
+              "AP": -1,
               "D": "1",
               "abilities": [
-                "twin-linked"
+                "anti-infantry 4+",
+                "devastating wounds",
+                "rapid fire 1"
               ]
-            }
-          ]
-        },
-        {
-          "name": "Power fist",
-          "profiles": [
-            {
-              "name": "Power fist",
-              "range": "Melee",
-              "A": "4",
-              "skill": 3,
-              "S": 8,
-              "AP": -2,
-              "D": "2",
-              "abilities": []
             }
           ]
         }
@@ -10515,21 +10493,21 @@
         "DAMNED",
         "CULTIST FIREBRAND",
         "UNDIVIDED",
+        "SHADOW LEGION",
         "CHARACTER",
-        "DAMNED",
-        "CULTIST FIREBRAND",
-        "DAMNED",
+        "GRENADES",
         "CHAOS",
-        "GRENADES",
-        "CHARACTER",
-        "INFANTRY",
-        "SHADOW LEGION",
-        "GRENADES",
-        "INFANTRY",
-        "SHADOW LEGION",
-        "UNDIVIDED",
+        "DAMNED",
         "CULTIST FIREBRAND",
-        "CHAOS"
+        "DAMNED",
+        "UNDIVIDED",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "CHARACTER",
+        "GRENADES",
+        "CHAOS",
+        "CULTIST FIREBRAND",
+        "INFANTRY"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA",
@@ -10562,28 +10540,14 @@
       ],
       "loadout": {
         "*": [
-          "balefire pike, close combat weapon"
+          "balefire pike",
+          "close combat weapon"
         ]
       },
       "loadoutText": "This model is equipped with: balefire pike, close combat weapon.",
       "options": [],
       "wargearOptions": [],
       "weapons": [
-        {
-          "name": "Close combat weapon",
-          "profiles": [
-            {
-              "name": "Close combat weapon",
-              "range": "Melee",
-              "A": "4",
-              "skill": 4,
-              "S": 4,
-              "AP": 0,
-              "D": "1",
-              "abilities": []
-            }
-          ]
-        },
         {
           "name": "Balefire pike",
           "profiles": [
@@ -10599,6 +10563,21 @@
                 "ignores cover",
                 "torrent"
               ]
+            }
+          ]
+        },
+        {
+          "name": "Close combat weapon",
+          "profiles": [
+            {
+              "name": "Close combat weapon",
+              "range": "Melee",
+              "A": "4",
+              "skill": 4,
+              "S": 4,
+              "AP": 0,
+              "D": "1",
+              "abilities": []
             }
           ]
         }
@@ -10658,52 +10637,41 @@
       "name": "Dark Commune",
       "role": "Infantry Character",
       "keywords": [
-        "SHADOW LEGION",
-        "UNDIVIDED",
-        "CULT DEMAGOGUE",
-        "PSYKER",
-        "DARK COMMUNE",
-        "DAMNED",
-        "CHAOS",
-        "GRENADES",
-        "INFANTRY",
-        "SHADOW LEGION",
-        "UNDIVIDED",
-        "CULT DEMAGOGUE",
         "CHARACTER",
-        "PSYKER",
-        "DARK COMMUNE",
-        "INFANTRY",
-        "CHAOS",
-        "GRENADES",
-        "INFANTRY",
-        "CHARACTER",
-        "PSYKER",
-        "PSYKER",
-        "DARK COMMUNE",
-        "DAMNED",
-        "CHAOS",
-        "GRENADES",
-        "INFANTRY",
-        "SHADOW LEGION",
-        "UNDIVIDED",
         "CULT DEMAGOGUE",
-        "DAMNED",
-        "CHARACTER",
-        "PSYKER",
-        "DARK COMMUNE",
-        "DAMNED",
-        "CHAOS",
-        "GRENADES",
-        "INFANTRY",
-        "SHADOW LEGION",
         "UNDIVIDED",
-        "CULT DEMAGOGUE",
-        "CHARACTER",
+        "INFANTRY",
         "GRENADES",
         "CHAOS",
         "DAMNED",
         "DARK COMMUNE",
+        "PSYKER",
+        "CHARACTER",
+        "CULT DEMAGOGUE",
+        "UNDIVIDED",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "GRENADES",
+        "CHAOS",
+        "DAMNED",
+        "DARK COMMUNE",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "GRENADES",
+        "CHAOS",
+        "DAMNED",
+        "DARK COMMUNE",
+        "PSYKER",
+        "CHARACTER",
+        "CULT DEMAGOGUE",
+        "UNDIVIDED",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "GRENADES",
+        "CHAOS",
+        "DAMNED",
+        "DARK COMMUNE",
+        "PSYKER",
         "CHARACTER",
         "CULT DEMAGOGUE",
         "UNDIVIDED",
@@ -10737,7 +10705,18 @@
         "CHARACTER",
         "CULT DEMAGOGUE",
         "UNDIVIDED",
-        "SHADOW LEGION"
+        "SHADOW LEGION",
+        "INFANTRY",
+        "GRENADES",
+        "CHAOS",
+        "DAMNED",
+        "DARK COMMUNE",
+        "PSYKER",
+        "CHARACTER",
+        "CULT DEMAGOGUE",
+        "UNDIVIDED",
+        "SHADOW LEGION",
+        "PSYKER"
       ],
       "factionKeywords": [
         "HERETIC ASTARTES",
@@ -10804,16 +10783,16 @@
       "loadout": {
         "Cult Demagogue": [
           "autopistol",
-          "Commune stave."
+          "Commune stave"
         ],
         "Mindwitch": [
           "Warp Curse",
-          "close combat weapon."
+          "close combat weapon"
         ],
         "Iconarch": [
           "autopistol",
           "close combat weapon",
-          "Chaos icon."
+          "Chaos icon"
         ],
         "Blessed Blade": [
           "Commune blade"
@@ -10824,17 +10803,19 @@
       "wargearOptions": [],
       "weapons": [
         {
-          "name": "Commune blade",
+          "name": "Commune stave",
           "profiles": [
             {
-              "name": "Commune blade",
+              "name": "Commune stave",
               "range": "Melee",
               "A": "2",
               "skill": 4,
-              "S": 4,
-              "AP": -2,
-              "D": "1",
-              "abilities": []
+              "S": 3,
+              "AP": 0,
+              "D": "D3",
+              "abilities": [
+                "devastating wounds"
+              ]
             }
           ]
         },
@@ -10854,33 +10835,17 @@
           ]
         },
         {
-          "name": "Warp Curse",
+          "name": "Commune blade",
           "profiles": [
             {
-              "name": "focused witchfire",
-              "range": 18,
-              "A": "3",
-              "skill": 3,
-              "S": 5,
-              "AP": -1,
-              "D": "2",
-              "abilities": [
-                "hazardous",
-                "psychic",
-                "sustained hits 2"
-              ]
-            },
-            {
-              "name": "witchfire",
-              "range": 18,
-              "A": "3",
-              "skill": 3,
+              "name": "Commune blade",
+              "range": "Melee",
+              "A": "2",
+              "skill": 4,
               "S": 4,
-              "AP": -1,
-              "D": "2",
-              "abilities": [
-                "psychic"
-              ]
+              "AP": -2,
+              "D": "1",
+              "abilities": []
             }
           ]
         },
@@ -10902,18 +10867,32 @@
           ]
         },
         {
-          "name": "Commune stave",
+          "name": "Warp Curse",
           "profiles": [
             {
-              "name": "Commune stave",
-              "range": "Melee",
-              "A": "2",
-              "skill": 4,
-              "S": 3,
-              "AP": 0,
-              "D": "D3",
+              "name": "witchfire",
+              "range": 18,
+              "A": "3",
+              "skill": 3,
+              "S": 4,
+              "AP": -1,
+              "D": "2",
               "abilities": [
-                "devastating wounds"
+                "psychic"
+              ]
+            },
+            {
+              "name": "focused witchfire",
+              "range": 18,
+              "A": "3",
+              "skill": 3,
+              "S": 5,
+              "AP": -1,
+              "D": "2",
+              "abilities": [
+                "hazardous",
+                "psychic",
+                "sustained hits 2"
               ]
             }
           ]
@@ -10974,14 +10953,14 @@
       "wargearCosts": [],
       "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-daemons/Dark-Commune",
       "only": {
+        "CHARACTER": [
+          "Cult Demagogue"
+        ],
         "CULT DEMAGOGUE": [
           "Cult Demagogue"
         ],
         "PSYKER": [
           "Mindwitch"
-        ],
-        "CHARACTER": [
-          "Cult Demagogue"
         ]
       }
     },
@@ -10990,6 +10969,9 @@
       "name": "Traitor Enforcer",
       "role": "Infantry Character",
       "keywords": [
+        "TRAITOR ENFORCER",
+        "UNDIVIDED",
+        "SHADOW LEGION",
         "INFANTRY",
         "CHAOS",
         "GRENADES",
@@ -10997,15 +10979,7 @@
         "CHARACTER",
         "TRAITOR ENFORCER",
         "UNDIVIDED",
-        "SHADOW LEGION",
-        "CHAOS",
-        "INFANTRY",
-        "GRENADES",
         "DAMNED",
-        "CHARACTER",
-        "TRAITOR ENFORCER",
-        "UNDIVIDED",
-        "SHADOW LEGION",
         "INFANTRY",
         "CHAOS",
         "GRENADES",
@@ -11017,7 +10991,7 @@
         "INFANTRY",
         "CHAOS",
         "GRENADES",
-        "DAMNED",
+        "SHADOW LEGION",
         "CHARACTER",
         "TRAITOR ENFORCER",
         "UNDIVIDED",
@@ -11037,7 +11011,12 @@
         "CHARACTER",
         "TRAITOR ENFORCER",
         "UNDIVIDED",
-        "SHADOW LEGION"
+        "SHADOW LEGION",
+        "INFANTRY",
+        "CHAOS",
+        "GRENADES",
+        "DAMNED",
+        "CHARACTER"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA",
@@ -11092,7 +11071,7 @@
       "loadout": {
         "Traitor Enforcer": [
           "bolt pistol",
-          "power fist."
+          "power fist"
         ],
         "Traitor Ogryn": [
           "Ogryn weapons"
@@ -11192,10 +11171,10 @@
       "wargearCosts": [],
       "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-daemons/Traitor-Enforcer",
       "only": {
-        "CHARACTER": [
+        "TRAITOR ENFORCER": [
           "Traitor Enforcer"
         ],
-        "TRAITOR ENFORCER": [
+        "CHARACTER": [
           "Traitor Enforcer"
         ]
       }
@@ -11205,58 +11184,58 @@
       "name": "Cultist Mob",
       "role": "Battleline",
       "keywords": [
-        "DAMNED",
         "CHAOS",
-        "GRENADES",
-        "BATTLELINE",
-        "INFANTRY",
-        "SHADOW LEGION",
-        "UNDIVIDED",
         "CULTIST MOB",
-        "DAMNED",
-        "CHAOS",
-        "GRENADES",
-        "BATTLELINE",
-        "INFANTRY",
-        "SHADOW LEGION",
         "UNDIVIDED",
+        "DAMNED",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "BATTLELINE",
+        "GRENADES",
+        "CHAOS",
+        "DAMNED",
         "CULTIST MOB",
-        "DAMNED",
-        "CHAOS",
-        "GRENADES",
-        "BATTLELINE",
+        "UNDIVIDED",
+        "SHADOW LEGION",
         "INFANTRY",
+        "BATTLELINE",
+        "GRENADES",
+        "CHAOS",
+        "DAMNED",
         "CULTIST MOB",
-        "SHADOW LEGION",
         "UNDIVIDED",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "BATTLELINE",
+        "GRENADES",
+        "CHAOS",
+        "DAMNED",
         "CULTIST MOB",
-        "DAMNED",
-        "CHAOS",
-        "GRENADES",
-        "BATTLELINE",
-        "INFANTRY",
-        "SHADOW LEGION",
         "UNDIVIDED",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "BATTLELINE",
+        "GRENADES",
+        "CHAOS",
+        "DAMNED",
         "CULTIST MOB",
-        "DAMNED",
-        "CHAOS",
-        "GRENADES",
-        "BATTLELINE",
-        "INFANTRY",
-        "SHADOW LEGION",
         "UNDIVIDED",
-        "DAMNED",
-        "CHAOS",
-        "GRENADES",
-        "BATTLELINE",
-        "INFANTRY",
         "SHADOW LEGION",
+        "INFANTRY",
+        "BATTLELINE",
+        "GRENADES",
+        "CHAOS",
+        "DAMNED",
+        "CULTIST MOB",
         "UNDIVIDED",
-        "CULTIST MOB"
+        "SHADOW LEGION",
+        "INFANTRY",
+        "BATTLELINE",
+        "GRENADES"
       ],
       "factionKeywords": [
-        "LEGIONES DAEMONICA",
-        "HERETIC ASTARTES"
+        "HERETIC ASTARTES",
+        "LEGIONES DAEMONICA"
       ],
       "models": [
         {
@@ -11402,34 +11381,34 @@
       "name": "Accursed Cultists",
       "role": "Infantry",
       "keywords": [
+        "CHAOS",
         "DAMNED",
-        "INFANTRY",
         "ACCURSED CULTISTS",
         "UNDIVIDED",
         "SHADOW LEGION",
         "INFANTRY",
         "CHAOS",
         "INFANTRY",
-        "SHADOW LEGION",
-        "UNDIVIDED",
         "ACCURSED CULTISTS",
-        "DAMNED",
-        "CHAOS",
-        "SHADOW LEGION",
         "UNDIVIDED",
-        "ACCURSED CULTISTS",
-        "DAMNED",
-        "CHAOS",
+        "SHADOW LEGION",
         "INFANTRY",
-        "SHADOW LEGION",
-        "UNDIVIDED",
-        "ACCURSED CULTISTS",
+        "CHAOS",
         "DAMNED",
-        "CHAOS"
+        "ACCURSED CULTISTS",
+        "UNDIVIDED",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "CHAOS",
+        "DAMNED",
+        "ACCURSED CULTISTS",
+        "UNDIVIDED",
+        "SHADOW LEGION",
+        "DAMNED"
       ],
       "factionKeywords": [
-        "LEGIONES DAEMONICA",
-        "HERETIC ASTARTES"
+        "HERETIC ASTARTES",
+        "LEGIONES DAEMONICA"
       ],
       "models": [
         {
@@ -11479,7 +11458,7 @@
       ],
       "loadout": {
         "Torment": [
-          "hideous mutations."
+          "hideous mutations"
         ],
         "Mutant": [
           "blasphemous appendages"
@@ -11489,21 +11468,6 @@
       "options": [],
       "wargearOptions": [],
       "weapons": [
-        {
-          "name": "Blasphemous appendages",
-          "profiles": [
-            {
-              "name": "Blasphemous appendages",
-              "range": "Melee",
-              "A": "2",
-              "skill": 4,
-              "S": 4,
-              "AP": 0,
-              "D": "1",
-              "abilities": []
-            }
-          ]
-        },
         {
           "name": "Hideous mutations",
           "profiles": [
@@ -11515,6 +11479,21 @@
               "S": 5,
               "AP": -1,
               "D": "2",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Blasphemous appendages",
+          "profiles": [
+            {
+              "name": "Blasphemous appendages",
+              "range": "Melee",
+              "A": "2",
+              "skill": 4,
+              "S": 4,
+              "AP": 0,
+              "D": "1",
               "abilities": []
             }
           ]
@@ -11582,6 +11561,17 @@
       "name": "Fellgor Beastmen",
       "role": "Infantry",
       "keywords": [
+        "GRENADES",
+        "CHAOS",
+        "DAMNED",
+        "FELLGOR BEASTMEN",
+        "UNDIVIDED",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "GRENADES",
+        "CHAOS",
+        "DAMNED",
+        "FELLGOR BEASTMEN",
         "UNDIVIDED",
         "SHADOW LEGION",
         "INFANTRY",
@@ -11599,24 +11589,13 @@
         "UNDIVIDED",
         "SHADOW LEGION",
         "INFANTRY",
-        "CHAOS",
-        "DAMNED",
-        "FELLGOR BEASTMEN",
-        "UNDIVIDED",
-        "SHADOW LEGION",
-        "GRENADES",
-        "INFANTRY",
         "GRENADES",
         "CHAOS",
         "DAMNED",
         "FELLGOR BEASTMEN",
         "UNDIVIDED",
         "SHADOW LEGION",
-        "INFANTRY",
-        "GRENADES",
-        "CHAOS",
-        "DAMNED",
-        "FELLGOR BEASTMEN"
+        "INFANTRY"
       ],
       "factionKeywords": [
         "HERETIC ASTARTES",
@@ -11656,7 +11635,7 @@
       "loadout": {
         "Fellgor Champion": [
           "bolt pistol",
-          "chainsword."
+          "chainsword"
         ],
         "Fellgor Beastman": [
           "autopistol",
@@ -11714,6 +11693,23 @@
       ],
       "weapons": [
         {
+          "name": "Bolt pistol",
+          "profiles": [
+            {
+              "name": "Bolt pistol",
+              "range": 12,
+              "A": "1",
+              "skill": 4,
+              "S": 4,
+              "AP": 0,
+              "D": "1",
+              "abilities": [
+                "pistol"
+              ]
+            }
+          ]
+        },
+        {
           "name": "Corrupted stave",
           "profiles": [
             {
@@ -11745,32 +11741,17 @@
           ]
         },
         {
-          "name": "Plasma pistol",
+          "name": "Close combat weapon",
           "profiles": [
             {
-              "name": "standard",
-              "range": 12,
-              "A": "1",
+              "name": "Close combat weapon",
+              "range": "Melee",
+              "A": "2",
               "skill": 4,
-              "S": 7,
-              "AP": -2,
+              "S": 4,
+              "AP": 0,
               "D": "1",
-              "abilities": [
-                "pistol"
-              ]
-            },
-            {
-              "name": "supercharge",
-              "range": 12,
-              "A": "1",
-              "skill": 4,
-              "S": 8,
-              "AP": -3,
-              "D": "2",
-              "abilities": [
-                "hazardous",
-                "pistol"
-              ]
+              "abilities": []
             }
           ]
         },
@@ -11790,12 +11771,12 @@
           ]
         },
         {
-          "name": "Close combat weapon",
+          "name": "Chainsword",
           "profiles": [
             {
-              "name": "Close combat weapon",
+              "name": "Chainsword",
               "range": "Melee",
-              "A": "2",
+              "A": "3",
               "skill": 4,
               "S": 4,
               "AP": 0,
@@ -11805,15 +11786,28 @@
           ]
         },
         {
-          "name": "Bolt pistol",
+          "name": "Plasma pistol",
           "profiles": [
             {
-              "name": "Bolt pistol",
+              "name": "supercharge",
               "range": 12,
               "A": "1",
               "skill": 4,
-              "S": 4,
-              "AP": 0,
+              "S": 8,
+              "AP": -3,
+              "D": "2",
+              "abilities": [
+                "hazardous",
+                "pistol"
+              ]
+            },
+            {
+              "name": "standard",
+              "range": 12,
+              "A": "1",
+              "skill": 4,
+              "S": 7,
+              "AP": -2,
               "D": "1",
               "abilities": [
                 "pistol"
@@ -11835,21 +11829,6 @@
               "abilities": [
                 "pistol"
               ]
-            }
-          ]
-        },
-        {
-          "name": "Chainsword",
-          "profiles": [
-            {
-              "name": "Chainsword",
-              "range": "Melee",
-              "A": "3",
-              "skill": 4,
-              "S": 4,
-              "AP": 0,
-              "D": "1",
-              "abilities": []
             }
           ]
         }
@@ -11887,8 +11866,6 @@
       "name": "Traitor Guardsmen Squad",
       "role": "Infantry",
       "keywords": [
-        "SHADOW LEGION",
-        "INFANTRY",
         "GRENADES",
         "CHAOS",
         "DAMNED",
@@ -11908,24 +11885,26 @@
         "DAMNED",
         "TRAITOR GUARDSMEN SQUAD",
         "UNDIVIDED",
-        "SHADOW LEGION",
-        "INFANTRY",
-        "GRENADES",
-        "CHAOS",
-        "DAMNED",
-        "TRAITOR GUARDSMEN SQUAD",
         "UNDIVIDED",
         "SHADOW LEGION",
         "INFANTRY",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "GRENADES",
+        "CHAOS",
+        "TRAITOR GUARDSMEN SQUAD",
+        "UNDIVIDED",
+        "DAMNED",
+        "SHADOW LEGION",
+        "INFANTRY",
         "GRENADES",
         "CHAOS",
         "DAMNED",
-        "TRAITOR GUARDSMEN SQUAD",
-        "UNDIVIDED"
+        "TRAITOR GUARDSMEN SQUAD"
       ],
       "factionKeywords": [
-        "LEGIONES DAEMONICA",
-        "HERETIC ASTARTES"
+        "HERETIC ASTARTES",
+        "LEGIONES DAEMONICA"
       ],
       "models": [
         {
@@ -11961,7 +11940,7 @@
       "loadout": {
         "Traitor Sergeant": [
           "corrupted pistol",
-          "close combat weapon."
+          "close combat weapon"
         ],
         "Traitor Guardsman": [
           "lasgun",
@@ -12034,6 +12013,54 @@
       ],
       "weapons": [
         {
+          "name": "Close combat weapon",
+          "profiles": [
+            {
+              "name": "Close combat weapon",
+              "range": "Melee",
+              "A": "1",
+              "skill": 4,
+              "S": 3,
+              "AP": 0,
+              "D": "1",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Power weapon",
+          "profiles": [
+            {
+              "name": "Power weapon",
+              "range": "Melee",
+              "A": "2",
+              "skill": 4,
+              "S": 4,
+              "AP": -2,
+              "D": "1",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Flamer",
+          "profiles": [
+            {
+              "name": "Flamer",
+              "range": 12,
+              "A": "D6",
+              "skill": null,
+              "S": 4,
+              "AP": 0,
+              "D": "1",
+              "abilities": [
+                "ignores cover",
+                "torrent"
+              ]
+            }
+          ]
+        },
+        {
           "name": "Boltgun",
           "profiles": [
             {
@@ -12046,68 +12073,6 @@
               "D": "1",
               "abilities": [
                 "rapid fire 1"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Corrupted pistol",
-          "profiles": [
-            {
-              "name": "Corrupted pistol",
-              "range": 12,
-              "A": "1",
-              "skill": 4,
-              "S": 4,
-              "AP": -1,
-              "D": "1",
-              "abilities": [
-                "pistol"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Cultist grenade launcher",
-          "profiles": [
-            {
-              "name": "frag",
-              "range": 24,
-              "A": "D3",
-              "skill": 4,
-              "S": 4,
-              "AP": 0,
-              "D": "1",
-              "abilities": [
-                "blast"
-              ]
-            },
-            {
-              "name": "krak",
-              "range": 24,
-              "A": "1",
-              "skill": 4,
-              "S": 9,
-              "AP": -2,
-              "D": "D3",
-              "abilities": []
-            }
-          ]
-        },
-        {
-          "name": "Cultist sniper rifle",
-          "profiles": [
-            {
-              "name": "Cultist sniper rifle",
-              "range": 36,
-              "A": "1",
-              "skill": 4,
-              "S": 4,
-              "AP": -2,
-              "D": "2",
-              "abilities": [
-                "heavy",
-                "precision"
               ]
             }
           ]
@@ -12192,49 +12157,63 @@
           ]
         },
         {
-          "name": "Close combat weapon",
+          "name": "Cultist grenade launcher",
           "profiles": [
             {
-              "name": "Close combat weapon",
-              "range": "Melee",
+              "name": "krak",
+              "range": 24,
               "A": "1",
               "skill": 4,
-              "S": 3,
-              "AP": 0,
-              "D": "1",
-              "abilities": []
-            }
-          ]
-        },
-        {
-          "name": "Power weapon",
-          "profiles": [
-            {
-              "name": "Power weapon",
-              "range": "Melee",
-              "A": "2",
-              "skill": 4,
-              "S": 4,
+              "S": 9,
               "AP": -2,
-              "D": "1",
+              "D": "D3",
               "abilities": []
-            }
-          ]
-        },
-        {
-          "name": "Flamer",
-          "profiles": [
+            },
             {
-              "name": "Flamer",
-              "range": 12,
-              "A": "D6",
-              "skill": null,
+              "name": "frag",
+              "range": 24,
+              "A": "D3",
+              "skill": 4,
               "S": 4,
               "AP": 0,
               "D": "1",
               "abilities": [
-                "ignores cover",
-                "torrent"
+                "blast"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Corrupted pistol",
+          "profiles": [
+            {
+              "name": "Corrupted pistol",
+              "range": 12,
+              "A": "1",
+              "skill": 4,
+              "S": 4,
+              "AP": -1,
+              "D": "1",
+              "abilities": [
+                "pistol"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Cultist sniper rifle",
+          "profiles": [
+            {
+              "name": "Cultist sniper rifle",
+              "range": 36,
+              "A": "1",
+              "skill": 4,
+              "S": 4,
+              "AP": -2,
+              "D": "2",
+              "abilities": [
+                "heavy",
+                "precision"
               ]
             }
           ]
@@ -12274,44 +12253,44 @@
       "role": "Infantry Character",
       "keywords": [
         "GRENADES",
-        "DARK APOSTLE",
         "CHARACTER",
-        "CHAOS",
-        "GRENADES",
-        "INFANTRY",
+        "DARK APOSTLE",
+        "UNDIVIDED",
         "SHADOW LEGION",
         "UNDIVIDED",
+        "INFANTRY",
+        "CHARACTER",
+        "GRENADES",
+        "CHAOS",
+        "CHARACTER",
         "DARK APOSTLE",
-        "CHARACTER",
-        "CHAOS",
-        "INFANTRY",
-        "INFANTRY",
-        "CHARACTER",
-        "CHAOS",
-        "GRENADES",
-        "SHADOW LEGION",
         "UNDIVIDED",
-        "GRENADES",
-        "DARK APOSTLE",
-        "CHARACTER",
-        "CHAOS",
-        "GRENADES",
-        "INFANTRY",
         "SHADOW LEGION",
-        "UNDIVIDED",
+        "INFANTRY",
+        "GRENADES",
+        "CHARACTER",
         "DARK APOSTLE",
         "SHADOW LEGION",
         "UNDIVIDED",
-        "CHARACTER",
+        "SHADOW LEGION",
+        "INFANTRY",
         "CHAOS",
         "INFANTRY",
-        "SHADOW LEGION",
+        "GRENADES",
+        "CHAOS",
+        "CHAOS",
+        "DARK APOSTLE",
         "UNDIVIDED",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "GRENADES",
+        "CHAOS",
+        "CHARACTER",
         "DARK APOSTLE"
       ],
       "factionKeywords": [
-        "HERETIC ASTARTES",
-        "LEGIONES DAEMONICA"
+        "LEGIONES DAEMONICA",
+        "HERETIC ASTARTES"
       ],
       "models": [
         {
@@ -12362,7 +12341,7 @@
       "loadout": {
         "Dark Apostle": [
           "bolt pistol",
-          "accursed crozius."
+          "accursed crozius"
         ],
         "Dark Disciple": [
           "close combat weapon"
@@ -12388,6 +12367,21 @@
           ]
         },
         {
+          "name": "Accursed crozius",
+          "profiles": [
+            {
+              "name": "Accursed crozius",
+              "range": "Melee",
+              "A": "5",
+              "skill": 2,
+              "S": 6,
+              "AP": -1,
+              "D": "2",
+              "abilities": []
+            }
+          ]
+        },
+        {
           "name": "Bolt pistol",
           "profiles": [
             {
@@ -12401,21 +12395,6 @@
               "abilities": [
                 "pistol"
               ]
-            }
-          ]
-        },
-        {
-          "name": "Accursed crozius",
-          "profiles": [
-            {
-              "name": "Accursed crozius",
-              "range": "Melee",
-              "A": "5",
-              "skill": 2,
-              "S": 6,
-              "AP": -1,
-              "D": "2",
-              "abilities": []
             }
           ]
         }
@@ -12448,9 +12427,9 @@
         }
       ],
       "leads": [
+        "Accursed Cultists",
         "Chosen",
         "Legionaries",
-        "Accursed Cultists",
         "Cultist Mob"
       ],
       "isSupport": false,
@@ -12468,10 +12447,10 @@
       "wargearCosts": [],
       "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-daemons/Dark-Apostle",
       "only": {
-        "DARK APOSTLE": [
+        "CHARACTER": [
           "Dark Apostle"
         ],
-        "CHARACTER": [
+        "DARK APOSTLE": [
           "Dark Apostle"
         ]
       }
@@ -12483,19 +12462,19 @@
       "keywords": [
         "INFANTRY",
         "CHAOS",
-        "SHADOW LEGION",
-        "UNDIVIDED",
         "HAVOCS",
-        "CHAOS",
+        "UNDIVIDED",
+        "SHADOW LEGION",
         "INFANTRY",
         "HAVOCS",
-        "CHAOS",
-        "INFANTRY",
         "UNDIVIDED",
-        "UNDIVIDED",
-        "HAVOCS",
         "SHADOW LEGION",
-        "SHADOW LEGION"
+        "INFANTRY",
+        "CHAOS",
+        "HAVOCS",
+        "UNDIVIDED",
+        "SHADOW LEGION",
+        "CHAOS"
       ],
       "factionKeywords": [
         "HERETIC ASTARTES",
@@ -12539,7 +12518,11 @@
         ],
         "2 Havocs": [
           "Havoc autocannon",
-          "close combat weapon."
+          "close combat weapon"
+        ],
+        "2 Havocs (2)": [
+          "Havoc lascannon",
+          "close combat weapon"
         ]
       },
       "loadoutText": "The Havoc Champion is equipped with: flamer; Astartes chainsword.\n2 Havocs are equipped with: Havoc autocannon; close combat weapon. \n2 Havocs are equipped with: Havoc lascannon; close combat weapon.",
@@ -12598,8 +12581,7 @@
           "scope": "any",
           "who": "Havocs",
           "replace": [
-            "Havoc autocannon",
-            "Havoc lascannon"
+            "Havoc autocannon"
           ],
           "choices": [
             [
@@ -12617,49 +12599,29 @@
             [
               "Havoc reaper chaincannon"
             ]
+          ],
+          "or": [
+            [
+              "Havoc lascannon"
+            ]
           ]
         }
       ],
       "weapons": [
         {
-          "name": "Power fist",
+          "name": "Havoc heavy bolter",
           "profiles": [
             {
-              "name": "Power fist",
-              "range": "Melee",
+              "name": "Havoc heavy bolter",
+              "range": 36,
               "A": "3",
               "skill": 3,
-              "S": 8,
-              "AP": -2,
+              "S": 5,
+              "AP": -1,
               "D": "2",
-              "abilities": []
-            }
-          ]
-        },
-        {
-          "name": "Havoc missile launcher",
-          "profiles": [
-            {
-              "name": "frag",
-              "range": 48,
-              "A": "D6",
-              "skill": 3,
-              "S": 4,
-              "AP": 0,
-              "D": "1",
               "abilities": [
-                "blast"
+                "sustained hits 1"
               ]
-            },
-            {
-              "name": "krak",
-              "range": 48,
-              "A": "1",
-              "skill": 3,
-              "S": 9,
-              "AP": -2,
-              "D": "D6",
-              "abilities": []
             }
           ]
         },
@@ -12679,127 +12641,59 @@
           ]
         },
         {
-          "name": "Flamer",
+          "name": "Boltgun",
           "profiles": [
             {
-              "name": "Flamer",
-              "range": 12,
+              "name": "Boltgun",
+              "range": 24,
+              "A": "2",
+              "skill": 3,
+              "S": 5,
+              "AP": -1,
+              "D": "1",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Havoc missile launcher",
+          "profiles": [
+            {
+              "name": "krak",
+              "range": 48,
+              "A": "1",
+              "skill": 3,
+              "S": 9,
+              "AP": -2,
+              "D": "D6",
+              "abilities": []
+            },
+            {
+              "name": "frag",
+              "range": 48,
               "A": "D6",
-              "skill": null,
+              "skill": 3,
               "S": 4,
               "AP": 0,
               "D": "1",
               "abilities": [
-                "ignores cover",
-                "torrent"
+                "blast"
               ]
             }
           ]
         },
         {
-          "name": "Close combat weapon",
+          "name": "Havoc reaper chaincannon",
           "profiles": [
             {
-              "name": "Close combat weapon",
-              "range": "Melee",
-              "A": "3",
+              "name": "Havoc reaper chaincannon",
+              "range": 24,
+              "A": "8",
               "skill": 3,
               "S": 5,
               "AP": 0,
               "D": "1",
               "abilities": []
-            }
-          ]
-        },
-        {
-          "name": "Accursed weapon",
-          "profiles": [
-            {
-              "name": "Accursed weapon",
-              "range": "Melee",
-              "A": "4",
-              "skill": 3,
-              "S": 5,
-              "AP": -2,
-              "D": "1",
-              "abilities": []
-            }
-          ]
-        },
-        {
-          "name": "Havoc lascannon",
-          "profiles": [
-            {
-              "name": "Havoc lascannon",
-              "range": 48,
-              "A": "1",
-              "skill": 3,
-              "S": 12,
-              "AP": -3,
-              "D": "D6+1",
-              "abilities": []
-            }
-          ]
-        },
-        {
-          "name": "Plasma pistol",
-          "profiles": [
-            {
-              "name": "supercharge",
-              "range": 12,
-              "A": "1",
-              "skill": 3,
-              "S": 8,
-              "AP": -3,
-              "D": "2",
-              "abilities": [
-                "hazardous",
-                "pistol"
-              ]
-            },
-            {
-              "name": "standard",
-              "range": 12,
-              "A": "1",
-              "skill": 3,
-              "S": 7,
-              "AP": -2,
-              "D": "1",
-              "abilities": [
-                "pistol"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Astartes chainsword",
-          "profiles": [
-            {
-              "name": "Astartes chainsword",
-              "range": "Melee",
-              "A": "5",
-              "skill": 3,
-              "S": 5,
-              "AP": -1,
-              "D": "1",
-              "abilities": []
-            }
-          ]
-        },
-        {
-          "name": "Havoc heavy bolter",
-          "profiles": [
-            {
-              "name": "Havoc heavy bolter",
-              "range": 36,
-              "A": "3",
-              "skill": 3,
-              "S": 5,
-              "AP": -1,
-              "D": "2",
-              "abilities": [
-                "sustained hits 1"
-              ]
             }
           ]
         },
@@ -12834,6 +12728,66 @@
           ]
         },
         {
+          "name": "Plasma pistol",
+          "profiles": [
+            {
+              "name": "standard",
+              "range": 12,
+              "A": "1",
+              "skill": 3,
+              "S": 7,
+              "AP": -2,
+              "D": "1",
+              "abilities": [
+                "pistol"
+              ]
+            },
+            {
+              "name": "supercharge",
+              "range": 12,
+              "A": "1",
+              "skill": 3,
+              "S": 8,
+              "AP": -3,
+              "D": "2",
+              "abilities": [
+                "hazardous",
+                "pistol"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Accursed weapon",
+          "profiles": [
+            {
+              "name": "Accursed weapon",
+              "range": "Melee",
+              "A": "4",
+              "skill": 3,
+              "S": 5,
+              "AP": -2,
+              "D": "1",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Power fist",
+          "profiles": [
+            {
+              "name": "Power fist",
+              "range": "Melee",
+              "A": "3",
+              "skill": 3,
+              "S": 8,
+              "AP": -2,
+              "D": "2",
+              "abilities": []
+            }
+          ]
+        },
+        {
           "name": "Meltagun",
           "profiles": [
             {
@@ -12851,12 +12805,12 @@
           ]
         },
         {
-          "name": "Havoc reaper chaincannon",
+          "name": "Close combat weapon",
           "profiles": [
             {
-              "name": "Havoc reaper chaincannon",
-              "range": 24,
-              "A": "8",
+              "name": "Close combat weapon",
+              "range": "Melee",
+              "A": "3",
               "skill": 3,
               "S": 5,
               "AP": 0,
@@ -12866,16 +12820,49 @@
           ]
         },
         {
-          "name": "Boltgun",
+          "name": "Astartes chainsword",
           "profiles": [
             {
-              "name": "Boltgun",
-              "range": 24,
-              "A": "2",
+              "name": "Astartes chainsword",
+              "range": "Melee",
+              "A": "5",
               "skill": 3,
               "S": 5,
               "AP": -1,
               "D": "1",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Flamer",
+          "profiles": [
+            {
+              "name": "Flamer",
+              "range": 12,
+              "A": "D6",
+              "skill": null,
+              "S": 4,
+              "AP": 0,
+              "D": "1",
+              "abilities": [
+                "ignores cover",
+                "torrent"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Havoc lascannon",
+          "profiles": [
+            {
+              "name": "Havoc lascannon",
+              "range": 48,
+              "A": "1",
+              "skill": 3,
+              "S": 12,
+              "AP": -3,
+              "D": "D6+1",
               "abilities": []
             }
           ]
@@ -12916,47 +12903,68 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-daemons/Havocs"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/chaos-daemons/Havocs",
+      "optionsWere": [
+        [
+          "havocchampion|astarteschainsword|accursedweapon",
+          "havocchampion|astarteschainsword|powerfist"
+        ],
+        [
+          "havocchampion|flamer|boltgun",
+          "havocchampion|flamer|meltagun",
+          "havocchampion|flamer|plasmagun",
+          "havocchampion|flamer|plasmapistol",
+          "havocchampion|flamer|accursedweapon",
+          "havocchampion|flamer|powerfist"
+        ],
+        [
+          "havocs|havocautocannon+havoclascannon|havocautocannon",
+          "havocs|havocautocannon+havoclascannon|havocheavybolter",
+          "havocs|havocautocannon+havoclascannon|havoclascannon",
+          "havocs|havocautocannon+havoclascannon|havocmissilelauncher",
+          "havocs|havocautocannon+havoclascannon|havocreaperchaincannon"
+        ]
+      ]
     },
     {
       "id": "000004064",
       "name": "Legionaries",
       "role": "Battleline",
       "keywords": [
-        "SHADOW LEGION",
-        "CHAOS",
-        "BATTLELINE",
-        "INFANTRY",
-        "SHADOW LEGION",
-        "UNDIVIDED",
         "LEGIONARIES",
+        "UNDIVIDED",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "BATTLELINE",
+        "CHAOS",
         "GRENADES",
-        "CHAOS",
         "BATTLELINE",
-        "INFANTRY",
-        "SHADOW LEGION",
-        "UNDIVIDED",
-        "LEGIONARIES",
-        "CHAOS",
-        "BATTLELINE",
-        "INFANTRY",
-        "SHADOW LEGION",
-        "UNDIVIDED",
-        "LEGIONARIES",
-        "GRENADES",
-        "CHAOS",
-        "BATTLELINE",
-        "INFANTRY",
-        "GRENADES",
-        "SHADOW LEGION",
-        "UNDIVIDED",
-        "LEGIONARIES",
         "GRENADES",
         "CHAOS",
         "BATTLELINE",
         "INFANTRY",
         "LEGIONARIES",
         "UNDIVIDED",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "SHADOW LEGION",
+        "UNDIVIDED",
+        "LEGIONARIES",
+        "INFANTRY",
+        "BATTLELINE",
+        "CHAOS",
+        "GRENADES",
+        "LEGIONARIES",
+        "UNDIVIDED",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "BATTLELINE",
+        "CHAOS",
+        "GRENADES",
+        "LEGIONARIES",
+        "UNDIVIDED",
+        "SHADOW LEGION",
+        "CHAOS",
         "GRENADES"
       ],
       "factionKeywords": [
@@ -13154,165 +13162,6 @@
       ],
       "weapons": [
         {
-          "name": "Heavy melee weapon",
-          "profiles": [
-            {
-              "name": "Heavy melee weapon",
-              "range": "Melee",
-              "A": "3",
-              "skill": 3,
-              "S": 8,
-              "AP": -2,
-              "D": "2",
-              "abilities": []
-            }
-          ]
-        },
-        {
-          "name": "Plasma gun",
-          "profiles": [
-            {
-              "name": "supercharge",
-              "range": 24,
-              "A": "1",
-              "skill": 3,
-              "S": 8,
-              "AP": -3,
-              "D": "2",
-              "abilities": [
-                "hazardous",
-                "rapid fire 1"
-              ]
-            },
-            {
-              "name": "standard",
-              "range": 24,
-              "A": "1",
-              "skill": 3,
-              "S": 7,
-              "AP": -2,
-              "D": "1",
-              "abilities": [
-                "rapid fire 1"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Flamer",
-          "profiles": [
-            {
-              "name": "Flamer",
-              "range": 12,
-              "A": "D6",
-              "skill": null,
-              "S": 4,
-              "AP": 0,
-              "D": "1",
-              "abilities": [
-                "ignores cover",
-                "torrent"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Balefire tome",
-          "profiles": [
-            {
-              "name": "Balefire tome",
-              "range": 18,
-              "A": "2",
-              "skill": 3,
-              "S": 5,
-              "AP": -1,
-              "D": "1",
-              "abilities": [
-                "psychic"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Bolt pistol",
-          "profiles": [
-            {
-              "name": "Bolt pistol",
-              "range": 12,
-              "A": "1",
-              "skill": 3,
-              "S": 5,
-              "AP": -1,
-              "D": "1",
-              "abilities": [
-                "pistol"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Astartes chainsword",
-          "profiles": [
-            {
-              "name": "Astartes chainsword",
-              "range": "Melee",
-              "A": "4",
-              "skill": 3,
-              "S": 5,
-              "AP": -1,
-              "D": "1",
-              "abilities": []
-            }
-          ]
-        },
-        {
-          "name": "Lascannon",
-          "profiles": [
-            {
-              "name": "Lascannon",
-              "range": 48,
-              "A": "1",
-              "skill": 4,
-              "S": 12,
-              "AP": -3,
-              "D": "D6+1",
-              "abilities": [
-                "heavy"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Boltgun",
-          "profiles": [
-            {
-              "name": "Boltgun",
-              "range": 24,
-              "A": "2",
-              "skill": 3,
-              "S": 5,
-              "AP": -1,
-              "D": "1",
-              "abilities": []
-            }
-          ]
-        },
-        {
-          "name": "Havoc autocannon",
-          "profiles": [
-            {
-              "name": "Havoc autocannon",
-              "range": 48,
-              "A": "2",
-              "skill": 4,
-              "S": 9,
-              "AP": -1,
-              "D": "3",
-              "abilities": []
-            }
-          ]
-        },
-        {
           "name": "Heavy bolter",
           "profiles": [
             {
@@ -13326,23 +13175,6 @@
               "abilities": [
                 "heavy",
                 "sustained hits 1"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Meltagun",
-          "profiles": [
-            {
-              "name": "Meltagun",
-              "range": 12,
-              "A": "1",
-              "skill": 3,
-              "S": 9,
-              "AP": -4,
-              "D": "D6",
-              "abilities": [
-                "melta 2"
               ]
             }
           ]
@@ -13378,17 +13210,32 @@
           ]
         },
         {
-          "name": "Close combat weapon",
+          "name": "Plasma gun",
           "profiles": [
             {
-              "name": "Close combat weapon",
-              "range": "Melee",
-              "A": "3",
+              "name": "supercharge",
+              "range": 24,
+              "A": "1",
               "skill": 3,
-              "S": 5,
-              "AP": 0,
+              "S": 8,
+              "AP": -3,
+              "D": "2",
+              "abilities": [
+                "hazardous",
+                "rapid fire 1"
+              ]
+            },
+            {
+              "name": "standard",
+              "range": 24,
+              "A": "1",
+              "skill": 3,
+              "S": 7,
+              "AP": -2,
               "D": "1",
-              "abilities": []
+              "abilities": [
+                "rapid fire 1"
+              ]
             }
           ]
         },
@@ -13453,6 +13300,167 @@
               "abilities": []
             }
           ]
+        },
+        {
+          "name": "Astartes chainsword",
+          "profiles": [
+            {
+              "name": "Astartes chainsword",
+              "range": "Melee",
+              "A": "4",
+              "skill": 3,
+              "S": 5,
+              "AP": -1,
+              "D": "1",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Close combat weapon",
+          "profiles": [
+            {
+              "name": "Close combat weapon",
+              "range": "Melee",
+              "A": "3",
+              "skill": 3,
+              "S": 5,
+              "AP": 0,
+              "D": "1",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Heavy melee weapon",
+          "profiles": [
+            {
+              "name": "Heavy melee weapon",
+              "range": "Melee",
+              "A": "3",
+              "skill": 3,
+              "S": 8,
+              "AP": -2,
+              "D": "2",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Flamer",
+          "profiles": [
+            {
+              "name": "Flamer",
+              "range": 12,
+              "A": "D6",
+              "skill": null,
+              "S": 4,
+              "AP": 0,
+              "D": "1",
+              "abilities": [
+                "ignores cover",
+                "torrent"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Balefire tome",
+          "profiles": [
+            {
+              "name": "Balefire tome",
+              "range": 18,
+              "A": "2",
+              "skill": 3,
+              "S": 5,
+              "AP": -1,
+              "D": "1",
+              "abilities": [
+                "psychic"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Bolt pistol",
+          "profiles": [
+            {
+              "name": "Bolt pistol",
+              "range": 12,
+              "A": "1",
+              "skill": 3,
+              "S": 5,
+              "AP": -1,
+              "D": "1",
+              "abilities": [
+                "pistol"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Havoc autocannon",
+          "profiles": [
+            {
+              "name": "Havoc autocannon",
+              "range": 48,
+              "A": "2",
+              "skill": 4,
+              "S": 9,
+              "AP": -1,
+              "D": "3",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Boltgun",
+          "profiles": [
+            {
+              "name": "Boltgun",
+              "range": 24,
+              "A": "2",
+              "skill": 3,
+              "S": 5,
+              "AP": -1,
+              "D": "1",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Lascannon",
+          "profiles": [
+            {
+              "name": "Lascannon",
+              "range": 48,
+              "A": "1",
+              "skill": 4,
+              "S": 12,
+              "AP": -3,
+              "D": "D6+1",
+              "abilities": [
+                "heavy"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Meltagun",
+          "profiles": [
+            {
+              "name": "Meltagun",
+              "range": 12,
+              "A": "1",
+              "skill": 3,
+              "S": 9,
+              "AP": -4,
+              "D": "D6",
+              "abilities": [
+                "melta 2"
+              ]
+            }
+          ]
         }
       ],
       "abilities": [
@@ -13499,16 +13507,19 @@
       "keywords": [
         "UNDIVIDED",
         "INFANTRY",
-        "CHARACTER",
-        "PSYKER",
-        "CHAOS",
+        "SHADOW LEGION",
+        "UNDIVIDED",
+        "INFANTRY",
         "MASTER OF POSSESSION",
+        "CHAOS",
+        "CHARACTER",
         "SHADOW LEGION",
         "INFANTRY",
         "CHARACTER",
         "PSYKER",
         "CHAOS",
         "MASTER OF POSSESSION",
+        "PSYKER",
         "SHADOW LEGION",
         "INFANTRY",
         "CHARACTER",
@@ -13523,19 +13534,16 @@
         "CHAOS",
         "MASTER OF POSSESSION",
         "UNDIVIDED",
-        "SHADOW LEGION",
-        "INFANTRY",
         "CHARACTER",
         "PSYKER",
         "CHAOS",
         "MASTER OF POSSESSION",
         "UNDIVIDED",
-        "SHADOW LEGION",
-        "UNDIVIDED"
+        "SHADOW LEGION"
       ],
       "factionKeywords": [
-        "HERETIC ASTARTES",
-        "LEGIONES DAEMONICA"
+        "LEGIONES DAEMONICA",
+        "HERETIC ASTARTES"
       ],
       "models": [
         {
@@ -13577,21 +13585,6 @@
           "name": "Rite of Possession",
           "profiles": [
             {
-              "name": "witchfire",
-              "range": 18,
-              "A": "2",
-              "skill": 3,
-              "S": 4,
-              "AP": -3,
-              "D": "2",
-              "abilities": [
-                "anti-psyker 2+",
-                "pistol",
-                "precision",
-                "psychic"
-              ]
-            },
-            {
               "name": "focused witchfire",
               "range": 18,
               "A": "2",
@@ -13602,6 +13595,21 @@
               "abilities": [
                 "anti-psyker 2+",
                 "hazardous",
+                "pistol",
+                "precision",
+                "psychic"
+              ]
+            },
+            {
+              "name": "witchfire",
+              "range": 18,
+              "A": "2",
+              "skill": 3,
+              "S": 4,
+              "AP": -3,
+              "D": "2",
+              "abilities": [
+                "anti-psyker 2+",
                 "pistol",
                 "precision",
                 "psychic"
@@ -13692,6 +13700,9 @@
       "name": "Possessed",
       "role": "Infantry",
       "keywords": [
+        "DAEMON",
+        "SHADOW LEGION",
+        "UNDIVIDED",
         "POSSESSED",
         "INFANTRY",
         "CHAOS",
@@ -13708,18 +13719,15 @@
         "INFANTRY",
         "CHAOS",
         "DAEMON",
+        "POSSESSED",
         "UNDIVIDED",
         "SHADOW LEGION",
         "INFANTRY",
-        "CHAOS",
-        "DAEMON",
-        "POSSESSED",
-        "UNDIVIDED",
-        "SHADOW LEGION"
+        "CHAOS"
       ],
       "factionKeywords": [
-        "LEGIONES DAEMONICA",
-        "HERETIC ASTARTES"
+        "HERETIC ASTARTES",
+        "LEGIONES DAEMONICA"
       ],
       "models": [
         {
@@ -13847,7 +13855,6 @@
       "name": "Raptors",
       "role": "Infantry",
       "keywords": [
-        "JUMP PACKS",
         "GRENADES",
         "CHAOS",
         "RAPTORS",
@@ -13867,6 +13874,7 @@
         "GRENADES",
         "CHAOS",
         "RAPTORS",
+        "INFANTRY",
         "UNDIVIDED",
         "SHADOW LEGION",
         "INFANTRY",
@@ -13883,8 +13891,8 @@
         "GRENADES",
         "CHAOS",
         "RAPTORS",
+        "UNDIVIDED",
         "SHADOW LEGION",
-        "INFANTRY",
         "FLY",
         "JUMP PACKS",
         "GRENADES",
@@ -13892,9 +13900,9 @@
         "RAPTORS",
         "UNDIVIDED",
         "SHADOW LEGION",
-        "UNDIVIDED",
         "INFANTRY",
-        "FLY"
+        "FLY",
+        "JUMP PACKS"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA",
@@ -14074,6 +14082,98 @@
       ],
       "weapons": [
         {
+          "name": "Close combat weapon",
+          "profiles": [
+            {
+              "name": "Close combat weapon",
+              "range": "Melee",
+              "A": "3",
+              "skill": 3,
+              "S": 5,
+              "AP": 0,
+              "D": "1",
+              "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Plasma gun",
+          "profiles": [
+            {
+              "name": "standard",
+              "range": 24,
+              "A": "1",
+              "skill": 3,
+              "S": 7,
+              "AP": -2,
+              "D": "1",
+              "abilities": [
+                "rapid fire 1"
+              ]
+            },
+            {
+              "name": "supercharge",
+              "range": 24,
+              "A": "1",
+              "skill": 3,
+              "S": 8,
+              "AP": -3,
+              "D": "2",
+              "abilities": [
+                "hazardous",
+                "rapid fire 1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Bolt pistol",
+          "profiles": [
+            {
+              "name": "Bolt pistol",
+              "range": 12,
+              "A": "1",
+              "skill": 3,
+              "S": 5,
+              "AP": -1,
+              "D": "1",
+              "abilities": [
+                "pistol"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Plasma pistol",
+          "profiles": [
+            {
+              "name": "supercharge",
+              "range": 12,
+              "A": "1",
+              "skill": 3,
+              "S": 8,
+              "AP": -3,
+              "D": "2",
+              "abilities": [
+                "hazardous",
+                "pistol"
+              ]
+            },
+            {
+              "name": "standard",
+              "range": 12,
+              "A": "1",
+              "skill": 3,
+              "S": 7,
+              "AP": -2,
+              "D": "1",
+              "abilities": [
+                "pistol"
+              ]
+            }
+          ]
+        },
+        {
           "name": "Heavy melee weapon",
           "profiles": [
             {
@@ -14085,6 +14185,23 @@
               "AP": -2,
               "D": "2",
               "abilities": []
+            }
+          ]
+        },
+        {
+          "name": "Meltagun",
+          "profiles": [
+            {
+              "name": "Meltagun",
+              "range": 12,
+              "A": "1",
+              "skill": 3,
+              "S": 9,
+              "AP": -4,
+              "D": "D6",
+              "abilities": [
+                "melta 2"
+              ]
             }
           ]
         },
@@ -14122,85 +14239,6 @@
           ]
         },
         {
-          "name": "Bolt pistol",
-          "profiles": [
-            {
-              "name": "Bolt pistol",
-              "range": 12,
-              "A": "1",
-              "skill": 3,
-              "S": 5,
-              "AP": -1,
-              "D": "1",
-              "abilities": [
-                "pistol"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Meltagun",
-          "profiles": [
-            {
-              "name": "Meltagun",
-              "range": 12,
-              "A": "1",
-              "skill": 3,
-              "S": 9,
-              "AP": -4,
-              "D": "D6",
-              "abilities": [
-                "melta 2"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Plasma pistol",
-          "profiles": [
-            {
-              "name": "standard",
-              "range": 12,
-              "A": "1",
-              "skill": 3,
-              "S": 7,
-              "AP": -2,
-              "D": "1",
-              "abilities": [
-                "pistol"
-              ]
-            },
-            {
-              "name": "supercharge",
-              "range": 12,
-              "A": "1",
-              "skill": 3,
-              "S": 8,
-              "AP": -3,
-              "D": "2",
-              "abilities": [
-                "hazardous",
-                "pistol"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Close combat weapon",
-          "profiles": [
-            {
-              "name": "Close combat weapon",
-              "range": "Melee",
-              "A": "3",
-              "skill": 3,
-              "S": 5,
-              "AP": 0,
-              "D": "1",
-              "abilities": []
-            }
-          ]
-        },
-        {
           "name": "Accursed weapon",
           "profiles": [
             {
@@ -14212,36 +14250,6 @@
               "AP": -2,
               "D": "1",
               "abilities": []
-            }
-          ]
-        },
-        {
-          "name": "Plasma gun",
-          "profiles": [
-            {
-              "name": "supercharge",
-              "range": 24,
-              "A": "1",
-              "skill": 3,
-              "S": 8,
-              "AP": -3,
-              "D": "2",
-              "abilities": [
-                "hazardous",
-                "rapid fire 1"
-              ]
-            },
-            {
-              "name": "standard",
-              "range": 24,
-              "A": "1",
-              "skill": 3,
-              "S": 7,
-              "AP": -2,
-              "D": "1",
-              "abilities": [
-                "rapid fire 1"
-              ]
             }
           ]
         },
@@ -14323,13 +14331,6 @@
       "keywords": [
         "SORCERER",
         "UNDIVIDED",
-        "SHADOW LEGION",
-        "INFANTRY",
-        "CHARACTER",
-        "PSYKER",
-        "GRENADES",
-        "CHAOS",
-        "SORCERER",
         "UNDIVIDED",
         "SHADOW LEGION",
         "INFANTRY",
@@ -14345,16 +14346,10 @@
         "PSYKER",
         "GRENADES",
         "CHAOS",
+        "UNDIVIDED",
         "SORCERER",
         "UNDIVIDED",
         "SHADOW LEGION",
-        "INFANTRY",
-        "CHARACTER",
-        "PSYKER",
-        "GRENADES",
-        "SHADOW LEGION",
-        "SORCERER",
-        "UNDIVIDED",
         "SHADOW LEGION",
         "INFANTRY",
         "CHARACTER",
@@ -14363,16 +14358,29 @@
         "CHAOS",
         "SORCERER",
         "UNDIVIDED",
-        "CHAOS",
+        "SHADOW LEGION",
         "INFANTRY",
-        "GRENADES",
         "CHARACTER",
         "PSYKER",
-        "CHAOS"
+        "GRENADES",
+        "CHAOS",
+        "INFANTRY",
+        "CHARACTER",
+        "PSYKER",
+        "GRENADES",
+        "CHAOS",
+        "SORCERER",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "CHARACTER",
+        "PSYKER",
+        "GRENADES",
+        "CHAOS",
+        "SORCERER"
       ],
       "factionKeywords": [
-        "LEGIONES DAEMONICA",
-        "HERETIC ASTARTES"
+        "HERETIC ASTARTES",
+        "LEGIONES DAEMONICA"
       ],
       "models": [
         {
@@ -14411,37 +14419,8 @@
       "wargearOptions": [],
       "weapons": [
         {
-          "name": "Bolt pistol",
-          "profiles": [
-            {
-              "name": "Bolt pistol",
-              "range": 12,
-              "A": "1",
-              "skill": 3,
-              "S": 5,
-              "AP": -1,
-              "D": "1",
-              "abilities": [
-                "pistol"
-              ]
-            }
-          ]
-        },
-        {
           "name": "Infernal Gaze",
           "profiles": [
-            {
-              "name": "witchfire",
-              "range": 24,
-              "A": "D6",
-              "skill": 3,
-              "S": 5,
-              "AP": -1,
-              "D": "D3",
-              "abilities": [
-                "psychic"
-              ]
-            },
             {
               "name": "focused witchfire",
               "range": 24,
@@ -14454,6 +14433,35 @@
                 "devastating wounds",
                 "hazardous",
                 "psychic"
+              ]
+            },
+            {
+              "name": "witchfire",
+              "range": 24,
+              "A": "D6",
+              "skill": 3,
+              "S": 5,
+              "AP": -1,
+              "D": "D3",
+              "abilities": [
+                "psychic"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Bolt pistol",
+          "profiles": [
+            {
+              "name": "Bolt pistol",
+              "range": 12,
+              "A": "1",
+              "skill": 3,
+              "S": 5,
+              "AP": -1,
+              "D": "1",
+              "abilities": [
+                "pistol"
               ]
             }
           ]
@@ -14522,54 +14530,54 @@
       "name": "Sorcerer In Terminator Armour",
       "role": "Infantry Character",
       "keywords": [
-        "CHARACTER",
+        "SHADOW LEGION",
         "INFANTRY",
-        "SHADOW LEGION",
+        "CHARACTER",
+        "PSYKER",
         "UNDIVIDED",
         "SORCERER IN TERMINATOR ARMOUR",
-        "TERMINATOR",
         "CHAOS",
         "PSYKER",
-        "CHARACTER",
+        "TERMINATOR",
+        "SORCERER IN TERMINATOR ARMOUR",
+        "UNDIVIDED",
+        "SHADOW LEGION",
         "INFANTRY",
-        "SHADOW LEGION",
-        "UNDIVIDED",
-        "SORCERER IN TERMINATOR ARMOUR",
-        "TERMINATOR",
-        "CHAOS",
-        "PSYKER",
-        "PSYKER",
         "CHARACTER",
+        "CHAOS",
+        "TERMINATOR",
+        "UNDIVIDED",
+        "SHADOW LEGION",
         "INFANTRY",
-        "SHADOW LEGION",
-        "UNDIVIDED",
-        "SORCERER IN TERMINATOR ARMOUR",
-        "TERMINATOR",
-        "CHAOS",
         "CHARACTER",
+        "PSYKER",
+        "CHAOS",
+        "TERMINATOR",
+        "SORCERER IN TERMINATOR ARMOUR",
+        "UNDIVIDED",
+        "SHADOW LEGION",
         "INFANTRY",
-        "SHADOW LEGION",
-        "UNDIVIDED",
-        "SORCERER IN TERMINATOR ARMOUR",
-        "TERMINATOR",
-        "CHAOS",
-        "PSYKER",
         "CHARACTER",
+        "PSYKER",
+        "CHAOS",
+        "TERMINATOR",
+        "SORCERER IN TERMINATOR ARMOUR",
+        "UNDIVIDED",
+        "SHADOW LEGION",
         "INFANTRY",
-        "SHADOW LEGION",
-        "UNDIVIDED",
-        "SORCERER IN TERMINATOR ARMOUR",
-        "TERMINATOR",
-        "CHAOS",
-        "PSYKER",
         "CHARACTER",
+        "PSYKER",
         "CHAOS",
         "TERMINATOR",
         "SORCERER IN TERMINATOR ARMOUR",
         "UNDIVIDED",
-        "PSYKER",
         "SHADOW LEGION",
-        "INFANTRY"
+        "INFANTRY",
+        "CHARACTER",
+        "PSYKER",
+        "CHAOS",
+        "TERMINATOR",
+        "SORCERER IN TERMINATOR ARMOUR"
       ],
       "factionKeywords": [
         "HERETIC ASTARTES",
@@ -14640,6 +14648,54 @@
       ],
       "weapons": [
         {
+          "name": "Infernal Gaze",
+          "profiles": [
+            {
+              "name": "witchfire",
+              "range": 24,
+              "A": "D6",
+              "skill": 3,
+              "S": 5,
+              "AP": -1,
+              "D": "D3",
+              "abilities": [
+                "psychic"
+              ]
+            },
+            {
+              "name": "focused witchfire",
+              "range": 24,
+              "A": "D6",
+              "skill": 3,
+              "S": 6,
+              "AP": -2,
+              "D": "D3",
+              "abilities": [
+                "devastating wounds",
+                "hazardous",
+                "psychic"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Force weapon",
+          "profiles": [
+            {
+              "name": "Force weapon",
+              "range": "Melee",
+              "A": "4",
+              "skill": 3,
+              "S": 6,
+              "AP": -1,
+              "D": "D3",
+              "abilities": [
+                "psychic"
+              ]
+            }
+          ]
+        },
+        {
           "name": "Combi-bolter",
           "profiles": [
             {
@@ -14671,54 +14727,6 @@
                 "anti-infantry 4+",
                 "devastating wounds",
                 "rapid fire 1"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Infernal Gaze",
-          "profiles": [
-            {
-              "name": "focused witchfire",
-              "range": 24,
-              "A": "D6",
-              "skill": 3,
-              "S": 6,
-              "AP": -2,
-              "D": "D3",
-              "abilities": [
-                "devastating wounds",
-                "hazardous",
-                "psychic"
-              ]
-            },
-            {
-              "name": "witchfire",
-              "range": 24,
-              "A": "D6",
-              "skill": 3,
-              "S": 5,
-              "AP": -1,
-              "D": "D3",
-              "abilities": [
-                "psychic"
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Force weapon",
-          "profiles": [
-            {
-              "name": "Force weapon",
-              "range": "Melee",
-              "A": "4",
-              "skill": 3,
-              "S": 6,
-              "AP": -1,
-              "D": "D3",
-              "abilities": [
-                "psychic"
               ]
             }
           ]
@@ -14779,38 +14787,6 @@
       "name": "Warp Talons",
       "role": "Infantry",
       "keywords": [
-        "SHADOW LEGION",
-        "WARP TALONS",
-        "UNDIVIDED",
-        "JUMP PACKS",
-        "FLY",
-        "INFANTRY",
-        "FLY",
-        "JUMP PACKS",
-        "GRENADES",
-        "CHAOS",
-        "DAEMON",
-        "WARP TALONS",
-        "UNDIVIDED",
-        "SHADOW LEGION",
-        "INFANTRY",
-        "DAEMON",
-        "CHAOS",
-        "GRENADES",
-        "JUMP PACKS",
-        "FLY",
-        "INFANTRY",
-        "SHADOW LEGION",
-        "UNDIVIDED",
-        "WARP TALONS",
-        "DAEMON",
-        "CHAOS",
-        "GRENADES",
-        "WARP TALONS",
-        "UNDIVIDED",
-        "SHADOW LEGION",
-        "INFANTRY",
-        "FLY",
         "JUMP PACKS",
         "GRENADES",
         "CHAOS",
@@ -14836,16 +14812,48 @@
         "WARP TALONS",
         "UNDIVIDED",
         "SHADOW LEGION",
+        "UNDIVIDED",
         "INFANTRY",
         "FLY",
         "JUMP PACKS",
         "GRENADES",
         "CHAOS",
-        "DAEMON"
+        "DAEMON",
+        "WARP TALONS",
+        "UNDIVIDED",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "FLY",
+        "JUMP PACKS",
+        "GRENADES",
+        "CHAOS",
+        "DAEMON",
+        "WARP TALONS",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "FLY",
+        "JUMP PACKS",
+        "GRENADES",
+        "CHAOS",
+        "DAEMON",
+        "WARP TALONS",
+        "UNDIVIDED",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "FLY",
+        "JUMP PACKS",
+        "GRENADES",
+        "CHAOS",
+        "DAEMON",
+        "WARP TALONS",
+        "UNDIVIDED",
+        "SHADOW LEGION",
+        "INFANTRY",
+        "FLY"
       ],
       "factionKeywords": [
-        "LEGIONES DAEMONICA",
-        "HERETIC ASTARTES"
+        "HERETIC ASTARTES",
+        "LEGIONES DAEMONICA"
       ],
       "models": [
         {
@@ -14962,14 +14970,14 @@
       "name": "Tormentbringer",
       "role": "Mounted Character",
       "keywords": [
-        "DAEMON",
-        "CHAOS",
-        "PSYKER",
         "CHARACTER",
-        "TORMENTBRINGER ON EXALTED SEEKER CHARIOT",
         "MOUNTED",
+        "DAEMON",
+        "TORMENTBRINGER ON EXALTED SEEKER CHARIOT",
         "SHADOW LEGION",
-        "SLAANESH"
+        "CHAOS",
+        "SLAANESH",
+        "PSYKER"
       ],
       "factionKeywords": [
         "LEGIONES DAEMONICA"

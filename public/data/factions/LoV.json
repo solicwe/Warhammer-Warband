@@ -2,7 +2,7 @@
   "id": "LoV",
   "name": "Leagues of Votann",
   "link": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann",
-  "lastUpdate": "2026-12-04 20:51:58",
+  "lastUpdate": "2026-12-19 23:15:11",
   "armyRules": [
     {
       "name": "Prioritised Efficiency",
@@ -10,7 +10,7 @@
     },
     {
       "name": "Strategic Commander",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
     }
   ],
   "detachments": [
@@ -18,7 +18,7 @@
       "id": "000001001",
       "name": "Hearthband",
       "dp": 3,
-      "forceDisposition": "Reconnaissance, Priority Assets",
+      "forceDisposition": "Priority Assets, Reconnaissance",
       "rules": [
         {
           "name": "Methodical Annihilation",
@@ -57,15 +57,6 @@
       ],
       "stratagems": [
         {
-          "id": "000009824002",
-          "name": "BRËKKEKNOTS",
-          "cp": 1,
-          "type": "Hearthband – Battle Tactic Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Shooting or Fight phase",
-          "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Kâhl, Ûthar the Destined or Einhyr Hearthguard unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, models in your unit have a 4+ invulnerable save."
-        },
-        {
           "id": "000009824007",
           "name": "FURY OF THE HEARTH",
           "cp": 1,
@@ -73,6 +64,15 @@
           "turn": "Your turn",
           "phase": "Shooting phase",
           "text": "WHEN: Your Shooting phase.\nTARGET: One Einhyr Hearthguard unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, improve the Strength characteristic of ranged weapons equipped by models in your unit by 1. If you spend 1YP, until the end of the phase, ranged weapons equipped by models in that unit have the [SUSTAINED HITS 1] ability as well."
+        },
+        {
+          "id": "000009824002",
+          "name": "BRËKKEKNOTS",
+          "cp": 1,
+          "type": "Hearthband – Battle Tactic Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Shooting or Fight phase",
+          "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.\nTARGET: One Kâhl, Ûthar the Destined or Einhyr Hearthguard unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, models in your unit have a 4+ invulnerable save."
         },
         {
           "id": "000009824004",
@@ -156,6 +156,15 @@
       ],
       "stratagems": [
         {
+          "id": "000010436003",
+          "name": "HONOUR OF THE HOLD",
+          "cp": 1,
+          "type": "Needgaârd Oathband – Battle Tactic Stratagem",
+          "turn": "Either player’s turn",
+          "phase": "Fight phase",
+          "text": "WHEN: Fight phase.\nTARGET: One LEAGUES OF VOTANN unit from your army that has not been selected to fight this phase.\nEFFECT: Each time you use this Stratagem, you can spend 3YP. Select one enemy unit within Engagement Range of your unit. Until the end of the phase, each time a model in your unit makes a melee attack that targets that enemy unit, improve the Armour Penetration characteristic of that attack by 1. If you spent YP during this use of this Stratagem, improve the Armour Penetration characteristic of that attack by 2 instead."
+        },
+        {
           "id": "000010436006",
           "name": "HUNTR’S MARK",
           "cp": 1,
@@ -174,13 +183,13 @@
           "text": "WHEN: Your Shooting phase.\nTARGET: One LEAGUES OF VOTANN unit from your army that has not been selected to shoot this phase.\nEFFECT: Each time you use this Stratagem, you can spend 3YP. Until the end of the phase, ranged weapons equipped by models in your unit have the [SUSTAINED HITS 1] ability. If you spent YP during this use of this Stratagem, until the end of the phase, those weapons have the [SUSTAINED HITS 2] ability instead."
         },
         {
-          "id": "000010436003",
-          "name": "HONOUR OF THE HOLD",
-          "cp": 1,
-          "type": "Needgaârd Oathband – Battle Tactic Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Fight phase",
-          "text": "WHEN: Fight phase.\nTARGET: One LEAGUES OF VOTANN unit from your army that has not been selected to fight this phase.\nEFFECT: Each time you use this Stratagem, you can spend 3YP. Select one enemy unit within Engagement Range of your unit. Until the end of the phase, each time a model in your unit makes a melee attack that targets that enemy unit, improve the Armour Penetration characteristic of that attack by 1. If you spent YP during this use of this Stratagem, improve the Armour Penetration characteristic of that attack by 2 instead."
+          "id": "000010436007",
+          "name": "REACTIVE REPRISAL",
+          "cp": 2,
+          "type": "Needgaârd Oathband – Strategic Ploy Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has shot, if units from your army have Fortify Takeover.\nTARGET: One LEAGUES OF VOTANN unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Your unit can shoot as if it were your Shooting phase, can only target that enemy unit when doing so, and can only do so if that enemy unit is an eligible target."
         },
         {
           "id": "000010436004",
@@ -190,15 +199,6 @@
           "turn": "Your turn",
           "phase": "Movement phase",
           "text": "WHEN: Your Movement phase, just after a LEAGUES OF VOTANN unit from your army Falls Back.\nTARGET: That LEAGUES OF VOTANN unit.\nEFFECT: Until the end of the turn, your unit is eligible to shoot and declare a charge in a turn in which it Fell Back."
-        },
-        {
-          "id": "000010436007",
-          "name": "REACTIVE REPRISAL",
-          "cp": 2,
-          "type": "Needgaârd Oathband – Strategic Ploy Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has shot, if units from your army have Fortify Takeover.\nTARGET: One LEAGUES OF VOTANN unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Your unit can shoot as if it were your Shooting phase, can only target that enemy unit when doing so, and can only do so if that enemy unit is an eligible target."
         },
         {
           "id": "000010436002",
@@ -281,13 +281,13 @@
           "text": "WHEN: Your Shooting phase.\nTARGET: One LEAGUES OF VOTANN unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack, if that attack targets an assailed unit and/or if your unit has the Hernkyn keyword, you can re-roll the Hit roll."
         },
         {
-          "id": "000010440007",
-          "name": "DISPERSED FORMATION",
+          "id": "000010440002",
+          "name": "ADAPTABLE AVARICE",
           "cp": 1,
           "type": "Persecution Prospect – Strategic Ploy Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase, when a friendly LEAGUES OF VOTANN unit has shot.\nTARGET: That LEAGUES OF VOTANN unit.\nEFFECT: Those attacks do not prevent your unit from being eligible to start an action."
+          "turn": "Either player’s turn",
+          "phase": "Any phase",
+          "text": "WHEN: Start of any phase, if units from your army have Fortify Takeover.\nTARGET: One Leagues of Votann Character unit from your army.\nEFFECT: Each time you use this Stratagem, you can spend any number of YP. Once you have done so, if you have 6 or fewer YP, until the start of your next turn, units from your army have Hostile Acquisition instead."
         },
         {
           "id": "000010440006",
@@ -299,13 +299,13 @@
           "text": "WHEN: Your opponent’s Movement phase, just after an enemy unit ends a Normal, Advance or Fall Back move.\nTARGET: One LEAGUES OF VOTANN unit from your army (excluding Artillery and Vehicle units) that is within 8\" of that enemy unit.\nEFFECT: Each time you use this Stratagem, you can spend 2YP. Your unit can make a Normal move of up to D6\". If you spent YP during this use of this Stratagem, your unit can make a Normal move of up to 6\" instead.\nRESTRICTIONS: A unit cannot embark within a Transport as part of this move."
         },
         {
-          "id": "000010440002",
-          "name": "ADAPTABLE AVARICE",
+          "id": "000010440007",
+          "name": "DISPERSED FORMATION",
           "cp": 1,
           "type": "Persecution Prospect – Strategic Ploy Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Any phase",
-          "text": "WHEN: Start of any phase, if units from your army have Fortify Takeover.\nTARGET: One Leagues of Votann Character unit from your army.\nEFFECT: Each time you use this Stratagem, you can spend any number of YP. Once you have done so, if you have 6 or fewer YP, until the start of your next turn, units from your army have Hostile Acquisition instead."
+          "turn": "Opponent’s turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase,when a friendly LEAGUES OF VOTANN unit has shot.\nTARGET: That LEAGUES OF VOTANN unit.\nEFFECT: Those attacks do not prevent your unit from being eligible to start an action."
         }
       ]
     },
@@ -361,6 +361,15 @@
           "text": "WHEN: Fight phase.\nTARGET: One Cthonian Beserks unit from your army that has not been selected to fight this phase.\nEFFECT: Each time you use this Stratagem, you can spend 2YP. Until the end of the phase, each time a model in your unit makes an attack, re-roll a Wound roll of 1. If you spent YP during this use of this Stratagem, you can re-roll the Wound roll instead."
         },
         {
+          "id": "000010444004",
+          "name": "AUGMENTED ASSAULT",
+          "cp": 1,
+          "type": "Dêlve Assault Shift – Strategic Ploy Stratagem",
+          "turn": "Your turn",
+          "phase": "Movement phase",
+          "text": "WHEN: Your Movement phase.\nTARGET: One Cthonian Beserks unit from your army that has not been selected to move this phase.\nEFFECT: Each time you use this Stratagem, you can spend up to 2YP. Until the end of the turn, add X\" to the Move characteristic of models in your unit, where X is the number of YP you spent during this use of this Stratagem, and your unit is eligible to declare a charge in a turn in which it Advanced."
+        },
+        {
           "id": "000010444006",
           "name": "WEAVEWËRKE BUTTRESS",
           "cp": 1,
@@ -368,15 +377,6 @@
           "turn": "Opponent’s turn",
           "phase": "Shooting phase",
           "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets, if units from your army have Hostile Acquisition.\nTARGET: One Leagues of Votann Infantry unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Wound roll."
-        },
-        {
-          "id": "000010444005",
-          "name": "TECTONIC FRACTURE",
-          "cp": 1,
-          "type": "Dêlve Assault Shift – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase, just after a CTHONIAN EARTHSHAKERS unit from your army has shot.\nTARGET: That Cthonian Earthshakers unit.\nEFFECT: Each time you use this Stratagem, you can spend 2YP. Select one enemy unit hit by one or more of your unit’s attacks this phase. Until the start of your next Shooting phase, subtract 2 from that unit’s Move characteristic and, if you spent YP during this use of this Stratagem, subtract 2 from Charge rolls made for that unit."
         },
         {
           "id": "000010444003",
@@ -397,13 +397,13 @@
           "text": "WHEN: End of your opponent’s Fight phase.\nTARGET: One Cthonian Beserks, Hearthkyn Warriors or Hernkyn Yaegirs unit from your army that is not within Engagement Range of one or more enemy units.\nEFFECT: Remove your unit from the battlefield and place it into Strategic Reserves."
         },
         {
-          "id": "000010444004",
-          "name": "AUGMENTED ASSAULT",
+          "id": "000010444005",
+          "name": "TECTONIC FRACTURE",
           "cp": 1,
           "type": "Dêlve Assault Shift – Strategic Ploy Stratagem",
           "turn": "Your turn",
-          "phase": "Movement phase",
-          "text": "WHEN: Your Movement phase.\nTARGET: One Cthonian Beserks unit from your army that has not been selected to move this phase.\nEFFECT: Each time you use this Stratagem, you can spend up to 2YP. Until the end of the turn, add X\" to the Move characteristic of models in your unit, where X is the number of YP you spent during this use of this Stratagem, and your unit is eligible to declare a charge in a turn in which it Advanced."
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase, just after a CTHONIAN EARTHSHAKERS unit from your army has shot.\nTARGET: That Cthonian Earthshakers unit.\nEFFECT: Each time you use this Stratagem, you can spend 2YP. Select one enemy unit hit by one or more of your unit’s attacks this phase. Until the start of your next Shooting phase, subtract 2 from that unit’s Move characteristic and, if you spent YP during this use of this Stratagem, subtract 2 from Charge rolls made for that unit."
         }
       ]
     },
@@ -468,13 +468,13 @@
           "text": "WHEN: Your Shooting phase.\nTARGET: One Leagues of Votann unit from your army.\nEFFECT: Until the end of the phase, your unit is eligible to shoot in a turn in which it Fell Back."
         },
         {
-          "id": "000010448007",
-          "name": "VENGEANCE FLARE",
-          "cp": 2,
+          "id": "000010448002",
+          "name": "SECURE POSITIONS",
+          "cp": 1,
           "type": "Brandfast Oathband – Strategic Ploy Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has shot.\nTARGET: One Leagues of Votann Infantry unit that was hit by one or more of those attacks.\nEFFECT: Each time you use this Stratagem, you can spend 2YP. Select one friendly Kapricus or Sagitaur unit within 6\" of your INFANTRY unit. If you spent YP during this use of this Stratagem, you can select one friendly Hekaton Land Fortress unit within 6\" of your INFANTRY unit instead. The selected unit can shoot as if it were your Shooting phase. When doing so, models in the selected unit can only target that enemy unit (and only if it is an eligible target)."
+          "turn": "Either player’s turn",
+          "phase": "Any phase",
+          "text": "WHEN: End of any of your phases.\nTARGET: One Leagues of Votann Transport unit from your army.\nEFFECT: One LEAGUES OF VOTANN unit embarked within your TRANSPORT can disembark. When doing so, models in that unit can be set up anywhere on the battlefield wholly within 6\" of your TRANSPORT. That unit cannot declare a charge in the same turn, but can otherwise act normally in the remainder of the turn."
         },
         {
           "id": "000010448006",
@@ -486,13 +486,13 @@
           "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has shot, if units from your army have Hostile Acquisition.\nTARGET: One Leagues of Votann Vehicle unit from your army (excluding Hekaton Land Fortress units) that was hit by one or more of those attacks.\nEFFECT: Your unit can make a Normal move of up to D6\"."
         },
         {
-          "id": "000010448002",
-          "name": "SECURE POSITIONS",
-          "cp": 1,
+          "id": "000010448007",
+          "name": "VENGEANCE FLARE",
+          "cp": 2,
           "type": "Brandfast Oathband – Strategic Ploy Stratagem",
-          "turn": "Either player’s turn",
-          "phase": "Any phase",
-          "text": "WHEN: End of any of your phases.\nTARGET: One Leagues of Votann Transport unit from your army.\nEFFECT: One LEAGUES OF VOTANN unit embarked within your TRANSPORT can disembark. When doing so, models in that unit can be set up anywhere on the battlefield wholly within 6\" of your TRANSPORT. That unit cannot declare a charge in the same turn, but can otherwise act normally in the remainder of the turn."
+          "turn": "Opponent’s turn",
+          "phase": "Shooting phase",
+          "text": "WHEN: Your opponent’s Shooting phase, just after an enemy unit has shot.\nTARGET: One Leagues of Votann Infantry unit that was hit by one or more of those attacks.\nEFFECT: Each time you use this Stratagem, you can spend 2YP. Select one friendly Kapricus or Sagitaur unit within 6\" of your INFANTRY unit. If you spent YP during this use of this Stratagem, you can select one friendly Hekaton Land Fortress unit within 6\" of your INFANTRY unit instead. The selected unit can shoot as if it were your Shooting phase. When doing so, models in the selected unit can only target that enemy unit (and only if it is an eligible target)."
         },
         {
           "id": "000010448004",
@@ -513,7 +513,7 @@
       "rules": [
         {
           "name": "Optimal Application",
-          "text": "At the end of your Command phase, you gain 1YP for each objective marker you control that is not within your deployment zone.\nFriendly BRÔKHYR/IRONKIN STEELJACKS/ARKANYST EVALUATOR units’ attacks can re-roll hit rolls of 1.\nIn your Shooting phase, when a friendly LEAGUES OF VOTANN unit is selected to shoot, you can spend 1YP. If you do, that unit’s attacks can re-roll hit rolls of 1."
+          "text": "• At the end of your Command phase, you gain 1YP for each objective marker you control that is not within your deployment zone.\n• Friendly BRÔKHYR/IRONKIN STEELJACKS/ARKANYST EVALUATOR units’ attacks can re-roll hit rolls of 1.\n• In your Shooting phase, when a friendly LEAGUES OF VOTANN unit is selected to shoot, you can spend 1YP. If you do, that unit’s attacks can re-roll hit rolls of 1."
         }
       ],
       "enhancements": [
@@ -548,15 +548,6 @@
       ],
       "stratagems": [
         {
-          "id": "000010452005",
-          "name": "WALL OF STEEL",
-          "cp": 1,
-          "type": "Hearthfyre Arsenal – Battle Tactic Stratagem",
-          "turn": "Your turn",
-          "phase": "Charge phase",
-          "text": "WHEN: Your Charge phase, just after an Ironkin Steeljacks unit from your army ends a Charge move.\nTARGET: That IRONKIN STEELJACKS unit.\nEFFECT: Each time you use this Stratagem, you can spend 2YP. Select one enemy unit (excluding MONSTERS and VEHICLES) within Engagement Range of your unit and roll one D6 for each model in your unit, rolling two additional D6 if you spent YP during this use of this Stratagem: for each 4+, that enemy unit suffers 1 mortal wound (to a maximum of 6 mortal wounds)."
-        },
-        {
           "id": "000010452002",
           "name": "UNWAVERING ACCURACY",
           "cp": 1,
@@ -566,13 +557,13 @@
           "text": "WHEN: Your Shooting phase, when a friendly BRÔKHYR/IRONKIN STEELJACKS unit is selected to shoot.\nTARGET: That BRÔKHYR/IRONKIN STEELJACKS unit.\nEFFECT: Your unit’s attacks can ignore modifiers to:\n• BS.\n• Hit rolls.\n• If you spend 1YP, wound rolls."
         },
         {
-          "id": "000010452007",
-          "name": "COGITATED NEED",
+          "id": "000010452005",
+          "name": "WALL OF STEEL",
           "cp": 1,
-          "type": "Hearthfyre Arsenal – Strategic Ploy Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Movement phase",
-          "text": "WHEN: End of your opponent’s Movement phase.\nTARGET: One Ironkin Steeljacks unit from your army.\nEFFECT: Your unit can make a Normal move. When doing so, your unit must end that move as close as possible to the closest objective marker."
+          "type": "Hearthfyre Arsenal – Battle Tactic Stratagem",
+          "turn": "Your turn",
+          "phase": "Charge phase",
+          "text": "WHEN: Your Charge phase, just after an Ironkin Steeljacks unit from your army ends a Charge move.\nTARGET: That IRONKIN STEELJACKS unit.\nEFFECT: Each time you use this Stratagem, you can spend 2YP. Select one enemy unit (excluding MONSTERS and VEHICLES) within Engagement Range of your unit and roll one D6 for each model in your unit, rolling two additional D6 if you spent YP during this use of this Stratagem: for each 4+, that enemy unit suffers 1 mortal wound (to a maximum of 6 mortal wounds)."
         },
         {
           "id": "000010452003",
@@ -581,7 +572,16 @@
           "type": "Hearthfyre Arsenal – Strategic Ploy Stratagem",
           "turn": "Your turn",
           "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase, when a friendly BRÔKHYR/IRONKIN STEELJACKS unit has shot.\nTARGET: That BRÔKHYR/IRONKIN STEELJACKS unit.\nEFFECT: If your unit is unengaged, your unit can make a normal move of up to 5\", and must end that move within range of an objective. Your unit is not eligible to declare a charge or embark within a TRANSPORT until the end of the turn."
+          "text": "WHEN: Your Shooting phase, when a friendly BRÔKHYR/IRONKIN STEELJACKS unit has shot.\nTARGET: That BRÔKHYR/IRONKIN STEELJACKS unit.\nEFFECT:\n• If your unit is unengaged, your unit can make a normal move of up to 5\", and must end that move within range of an objective.\n• Your unit is not eligible to declare a charge or embark within a TRANSPORT until the end of the turn."
+        },
+        {
+          "id": "000010452007",
+          "name": "COGITATED NEED",
+          "cp": 1,
+          "type": "Hearthfyre Arsenal – Strategic Ploy Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Movement phase",
+          "text": "WHEN: End of your opponent’s Movement phase.\nTARGET: One Ironkin Steeljacks unit from your army.\nEFFECT: Your unit can make a Normal move. When doing so, your unit must end that move as close as possible to the closest objective marker."
         },
         {
           "id": "000010452006",
@@ -646,15 +646,6 @@
       ],
       "stratagems": [
         {
-          "id": "000010709004",
-          "name": "GRAND ARTIFICE",
-          "cp": 1,
-          "type": "Mercenary Oathband – Strategic Ploy Stratagem",
-          "turn": "Your turn",
-          "phase": "Movement phase",
-          "text": "WHEN: Your Movement phase, just after a LEAGUES OF VOTANN unit from your army Falls Back.\nTARGET: That LEAGUES OF VOTANN unit.\nEFFECT: Until the end of the turn, your unit is eligible to shoot and declare a charge in a turn in which it Fell Back."
-        },
-        {
           "id": "000010709002",
           "name": "AUXILIARY CONTRACT",
           "cp": 1,
@@ -662,6 +653,15 @@
           "turn": "Either player’s turn",
           "phase": "Shooting or Fight phase",
           "text": "WHEN: Your Shooting phase or the Fight phase.\nTARGET: One Leagues of Votann Infantry or Leagues of Votann Mounted unit from your army that has not been selected to shoot or fight this phase.\nEFFECT: Until the end of the phase, weapons equipped by models in your unit have the [PRECISION] ability."
+        },
+        {
+          "id": "000010709007",
+          "name": "MOBILE EXPLOITATION",
+          "cp": 1,
+          "type": "Mercenary Oathband – Strategic Ploy Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Fight phase",
+          "text": "WHEN: End of your opponent’s Fight phase.\nTARGET: One Hernkyn unit from your army that is not within Engagement Range of one or more enemy units. Alternatively, you can spend 2YP and target up to two HERNKYN units from your army that are not within Engagement Range of one or more enemy units instead.\nEFFECT: Remove your units from the battlefield and place them into Strategic Reserves."
         },
         {
           "id": "000010709006",
@@ -673,13 +673,13 @@
           "text": "WHEN: End of your opponent’s Fight phase.\nTARGET: One Leagues of Votann Infantry unit from your army that is not within Engagement range of one or more enemy units and one friendly Transport it is able to embark within.\nEFFECT: If your LEAGUES OF VOTANN unit is wholly within 6\" of that TRANSPORT, it can embark within it."
         },
         {
-          "id": "000010709007",
-          "name": "MOBILE EXPLOITATION",
+          "id": "000010709004",
+          "name": "GRAND ARTIFICE",
           "cp": 1,
           "type": "Mercenary Oathband – Strategic Ploy Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Fight phase",
-          "text": "WHEN: End of your opponent’s Fight phase.\nTARGET: One Hernkyn unit from your army that is not within Engagement Range of one or more enemy units. Alternatively, you can spend 2YP and target up to two HERNKYN units from your army that are not within Engagement Range of one or more enemy units instead.\nEFFECT: Remove your units from the battlefield and place them into Strategic Reserves."
+          "turn": "Your turn",
+          "phase": "Movement phase",
+          "text": "WHEN: Your Movement phase, just after a LEAGUES OF VOTANN unit from your army Falls Back.\nTARGET: That LEAGUES OF VOTANN unit.\nEFFECT: Until the end of the turn, your unit is eligible to shoot and declare a charge in a turn in which it Fell Back."
         },
         {
           "id": "000010709003",
@@ -730,15 +730,6 @@
       ],
       "stratagems": [
         {
-          "id": "000011057004",
-          "name": "BUILT TO LAST",
-          "cp": 1,
-          "type": "Armoured Trailblazers Stratagem",
-          "turn": "Opponent’s turn",
-          "phase": "Shooting or Fight phase",
-          "text": "WHEN: Your opponent’s Shooting phase, when an enemy unit targets a friendly SAGITAUR unit.\nTARGET: That SAGITAUR unit.\nEFFECT: Ranged attacks that target your unit with a S greater than your unit’s T have -1 to wound rolls."
-        },
-        {
           "id": "000011057002",
           "name": "COORDINATED CROSSFIRE",
           "cp": 1,
@@ -746,6 +737,15 @@
           "turn": "Your turn",
           "phase": "Shooting phase",
           "text": "WHEN: Start of your Shooting phase.\nTARGET: Up to two friendly SAGITAUR units.\nEFFECT: Select one enemy unit. Your units’ ranged attacks that target that enemy unit can:\n• Re-roll hit rolls of 1.\n• Re-roll wound rolls of 1."
+        },
+        {
+          "id": "000011057004",
+          "name": "BUILT TO LAST",
+          "cp": 1,
+          "type": "Armoured Trailblazers Stratagem",
+          "turn": "Opponent’s turn",
+          "phase": "Shooting or Fight phase",
+          "text": "WHEN: Your opponent’s Shooting phase, when an enemy unit targets a friendly SAGITAUR unit.\nTARGET: That SAGITAUR unit.\nEFFECT: Ranged attacks that target your unit with a S greater than your unit’s T have -1 to wound rolls."
         },
         {
           "id": "000011057003",
@@ -787,13 +787,13 @@
       ],
       "stratagems": [
         {
-          "id": "000011061003",
-          "name": "NO SHOT WASTED",
+          "id": "000011061002",
+          "name": "SCORNFUL ANALYSIS",
           "cp": 1,
           "type": "Farseekers Stratagem",
           "turn": "Your turn",
           "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase, when a friendly HERNKYN unit is selected to shoot.\nTARGET: That HERNKYN unit.\nEFFECT: Your unit’s ranged attacks have [LETHAL HITS]."
+          "text": "WHEN: Start of your Shooting phase.\nTARGET: One friendly HERNKYN unit.\nEFFECT: Select one visible enemy unit within 12\" of your unit. Friendly LEAGUES OF VOTANN units’ attacks that target that enemy unit have [IGNORES COVER]."
         },
         {
           "id": "000011061004",
@@ -805,13 +805,13 @@
           "text": "WHEN: Your opponent’s Movement phase, when an enemy unit ends a move within 8\" of a friendly unengaged PIONEERS unit.\nTARGET: That PIONEERS unit.\nEFFECT: Your unit can make a normal move of up to D3+3\"."
         },
         {
-          "id": "000011061002",
-          "name": "SCORNFUL ANALYSIS",
+          "id": "000011061003",
+          "name": "NO SHOT WASTED",
           "cp": 1,
           "type": "Farseekers Stratagem",
           "turn": "Your turn",
           "phase": "Shooting phase",
-          "text": "WHEN: Start of your Shooting phase.\nTARGET: One friendly HERNKYN unit.\nEFFECT: Select one visible enemy unit within 12\" of your unit. Friendly LEAGUES OF VOTANN units’ attacks that target that enemy unit have [IGNORES COVER]."
+          "text": "WHEN: Your Shooting phase, when a friendly HERNKYN unit is selected to shoot.\nTARGET: That HERNKYN unit.\nEFFECT: Your unit’s ranged attacks have [LETHAL HITS]."
         }
       ]
     },
@@ -844,13 +844,13 @@
       ],
       "stratagems": [
         {
-          "id": "000011065004",
-          "name": "MATERIALISATION MATRICES",
+          "id": "000011065003",
+          "name": "FURY OF THE HEARTH",
           "cp": 1,
           "type": "Hearthguard Covenant Stratagem",
           "turn": "Your turn",
-          "phase": "Movement phase",
-          "text": "WHEN: Your Movement phase, when a friendly EINHYR HEARTHGUARD unit with Deep Strike is selected to make an ingress move.\nTARGET: That EINHYR HEARTHGUARD unit.\nEFFECT:\n• Your unit can be set up anywhere on the battlefield that is more than 6\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.\n• Your unit is not eligible to declare a charge until the end of the turn."
+          "phase": "Shooting phase",
+          "text": "WHEN: Your Shooting phase, when a friendly EINHYR HEARTHGUARD unit is selected to shoot.\nTARGET: That EINHYR HEARTHGUARD unit.\nEFFECT: Your unit’s ranged attacks have:\n• +1 S.\n• If you spend 1 YP, [SUSTAINED HITS 1]."
         },
         {
           "id": "000011065002",
@@ -862,13 +862,13 @@
           "text": "WHEN: Your opponent’s Shooting phase or the Fight phase, when an enemy unit targets a friendly EINHYR HEARTHGUARD unit.\nTARGET: That EINHYR HEARTHGUARD unit.\nEFFECT: Your unit has 4+ InSv."
         },
         {
-          "id": "000011065003",
-          "name": "FURY OF THE HEARTH",
+          "id": "000011065004",
+          "name": "MATERIALISATION MATRICES",
           "cp": 1,
           "type": "Hearthguard Covenant Stratagem",
           "turn": "Your turn",
-          "phase": "Shooting phase",
-          "text": "WHEN: Your Shooting phase, when a friendly EINHYR HEARTHGUARD unit is selected to shoot.\nTARGET: That EINHYR HEARTHGUARD unit.\nEFFECT: Your unit’s ranged attacks have:\n• +1 S.\n• If you spend 1 YP, [SUSTAINED HITS 1]."
+          "phase": "Movement phase",
+          "text": "WHEN: Your Movement phase, when a friendly EINHYR HEARTHGUARD unit with Deep Strike is selected to make an ingress move.\nTARGET: That EINHYR HEARTHGUARD unit.\nEFFECT:\n• Your unit can be set up anywhere on the battlefield that is more than 6\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.\n• Your unit is not eligible to declare a charge until the end of the turn."
         }
       ],
       "unique": "HEARTHBAND"
@@ -880,8 +880,8 @@
       "name": "Ûthar the Destined",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "INFANTRY",
         "CHARACTER",
+        "INFANTRY",
         "EPIC HERO",
         "KÂHL",
         "ÛTHAR THE DESTINED"
@@ -972,24 +972,24 @@
           "text": "If your Army Faction is LEAGUES OF VOTANN, Leagues of Votann units from your army have one of two abilities: Hostile Acquisition or Fortify Takeover (see below). During the battle, which ability those LEAGUES OF VOTANN units have will change depending on how many Yield points (YP) you currently have:\n• At the start of the battle, your units have Hostile Acquisition until the start of your next Command phase.\n• At the end of your Command phase, if you have fewer than 7YP, your units have Hostile Acquisition until the start of your next Command phase.\n• At the end of your Command phase, if you have 7YP or more, your units have Fortify Takeover until the start of your next Command phase.\nHostile Acquisition\n• Each time a model in this unit makes an attack that targets an enemy unit within range of one or more objective markers, add 1 to the Hit roll.\n• You can re-roll Advance and Charge rolls made for this unit.\nFortify Takeover\n• Each time a model in this unit makes an attack that targets an enemy unit, if this unit is within range of one or more objective markers you control, add 1 to the Hit roll.\n• Each time an attack targets this unit, if the Strength characteristic of that attack is greater than this unit’s Toughness characteristic and this unit is not a VEHICLE, subtract 1 from the Wound roll.\nYield Points\nAt the end of each player’s Command phase, you gain 1YP if you control one or more objective markers within your deployment zone, and, from the second battle round onwards, you gain 1 additional YP for each of the following conditions you satisfy:\n• You control one or more objective markers not within your deployment zone.\n• You control two or more objective markers not within your deployment zone.\n• You control more objective markers than your opponent.\nIn your turn, YP gained in this way are always gained before checking which ability LEAGUES OF VOTANN units from your army have.\nWhenever a rule allows you to spend YP, reduce the number of YP you have by that amount (your YP cannot go below 0), otherwise you cannot use that rule.\nDesigner’s Note: This means you can use rules that let you gain or spend YP to influence which ability your units have - Hostile Acquisition or Fortify Takeover - depending on which will be most beneficial to you. Remember that your army only changes ability at the end of your Command phase, so you will - sometimes need to plan ahead if you want your army to stay in or change ability.\nExample: In her third turn, Freida’s units had the Hostile Acquisition ability, as she had 6YP at the end of her Command phase. In her fourth turn, at the end of her Command phase, she controls one objective marker within her deployment zone, and one objective marker not within her deployment zone, and her opponent controls two objective markers. Freida gains 2YP, so she now has 8YP, and her units now have the Fortify Takeover ability instead.\nDuring her turn, Freida uses a Stratagem that allows her to spend YP. She spends 2YP, bringing her total down to 6YP. However, units from her army still have Fortify Takeover - it will only change if, at the end of her next Command phase, she still has fewer than 7YP."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "Ancestral Fortune",
           "type": "Datasheet",
           "text": "Once per turn, you can spend 1YP to change one Hit roll, one Wound roll or one saving throw made for this model to an unmodified 6."
         },
         {
+          "name": "Tactical Leader (Once per battle round, per army)",
+          "type": "Datasheet",
+          "text": "When you target this unit with a core stratagem, that use is -1 CP."
+        },
+        {
           "name": "Rampart Crest",
           "type": "Wargear",
           "text": "While the bearer is leading a unit, models in that unit have a 5+ invulnerable save."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-        },
-        {
-          "name": "Tactical Leader",
-          "type": "Datasheet",
-          "text": "When you target this unit with a core stratagem, that use is -1 CP."
         }
       ],
       "leads": [
@@ -1016,9 +1016,9 @@
       "name": "Kâhl",
       "role": "Infantry Character",
       "keywords": [
+        "KÂHL",
         "INFANTRY",
-        "CHARACTER",
-        "KÂHL"
+        "CHARACTER"
       ],
       "factionKeywords": [
         "LEAGUES OF VOTANN"
@@ -1067,7 +1067,7 @@
           "scope": "one",
           "who": "*",
           "replace": [
-            "Autoch-pattem combi-bolter"
+            "Autoch-pattern combi-bolter"
           ],
           "choices": [
             [
@@ -1178,6 +1178,11 @@
           "text": "If your Army Faction is LEAGUES OF VOTANN, Leagues of Votann units from your army have one of two abilities: Hostile Acquisition or Fortify Takeover (see below). During the battle, which ability those LEAGUES OF VOTANN units have will change depending on how many Yield points (YP) you currently have:\n• At the start of the battle, your units have Hostile Acquisition until the start of your next Command phase.\n• At the end of your Command phase, if you have fewer than 7YP, your units have Hostile Acquisition until the start of your next Command phase.\n• At the end of your Command phase, if you have 7YP or more, your units have Fortify Takeover until the start of your next Command phase.\nHostile Acquisition\n• Each time a model in this unit makes an attack that targets an enemy unit within range of one or more objective markers, add 1 to the Hit roll.\n• You can re-roll Advance and Charge rolls made for this unit.\nFortify Takeover\n• Each time a model in this unit makes an attack that targets an enemy unit, if this unit is within range of one or more objective markers you control, add 1 to the Hit roll.\n• Each time an attack targets this unit, if the Strength characteristic of that attack is greater than this unit’s Toughness characteristic and this unit is not a VEHICLE, subtract 1 from the Wound roll.\nYield Points\nAt the end of each player’s Command phase, you gain 1YP if you control one or more objective markers within your deployment zone, and, from the second battle round onwards, you gain 1 additional YP for each of the following conditions you satisfy:\n• You control one or more objective markers not within your deployment zone.\n• You control two or more objective markers not within your deployment zone.\n• You control more objective markers than your opponent.\nIn your turn, YP gained in this way are always gained before checking which ability LEAGUES OF VOTANN units from your army have.\nWhenever a rule allows you to spend YP, reduce the number of YP you have by that amount (your YP cannot go below 0), otherwise you cannot use that rule.\nDesigner’s Note: This means you can use rules that let you gain or spend YP to influence which ability your units have - Hostile Acquisition or Fortify Takeover - depending on which will be most beneficial to you. Remember that your army only changes ability at the end of your Command phase, so you will - sometimes need to plan ahead if you want your army to stay in or change ability.\nExample: In her third turn, Freida’s units had the Hostile Acquisition ability, as she had 6YP at the end of her Command phase. In her fourth turn, at the end of her Command phase, she controls one objective marker within her deployment zone, and one objective marker not within her deployment zone, and her opponent controls two objective markers. Freida gains 2YP, so she now has 8YP, and her units now have the Fortify Takeover ability instead.\nDuring her turn, Freida uses a Stratagem that allows her to spend YP. She spends 2YP, bringing her total down to 6YP. However, units from her army still have Fortify Takeover - it will only change if, at the end of her next Command phase, she still has fewer than 7YP."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "Kindred Hero",
           "type": "Datasheet",
           "text": "While this model is leading a unit, weapons equipped by models in that unit have the [LETHAL HITS] ability."
@@ -1196,11 +1201,6 @@
           "name": "Teleport Crest",
           "type": "Wargear",
           "text": "While the bearer is leading a unit, models in that unit have the Deep Strike ability."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [
@@ -1220,7 +1220,18 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/K-hl"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/K-hl",
+      "optionsWere": [
+        [
+          "|autochpattemcombibolter|volkanitedisintegrator"
+        ],
+        [
+          "|forgewroughtplasmaaxe|massgauntlet"
+        ],
+        [
+          "|rampartcrest|teleportcrest"
+        ]
+      ]
     },
     {
       "id": "000002595",
@@ -1403,9 +1414,9 @@
       "role": "Infantry Character",
       "keywords": [
         "CHARACTER",
-        "PSYKER",
         "INFANTRY",
-        "GRIMNYR"
+        "GRIMNYR",
+        "PSYKER"
       ],
       "factionKeywords": [
         "LEAGUES OF VOTANN"
@@ -1459,7 +1470,7 @@
       "loadout": {
         "Grimnyr": [
           "Ancestral Wrath",
-          "ancestral ward stave."
+          "ancestral ward stave"
         ],
         "CORV": [
           "Autoch-pattern bolter",
@@ -1591,10 +1602,10 @@
         "CHARACTER": [
           "Grimnyr"
         ],
-        "PSYKER": [
+        "GRIMNYR": [
           "Grimnyr"
         ],
-        "GRIMNYR": [
+        "PSYKER": [
           "Grimnyr"
         ]
       }
@@ -1604,8 +1615,8 @@
       "name": "Brôkhyr Iron-master",
       "role": "Infantry Character",
       "keywords": [
-        "IRON-MASTER",
         "CHARACTER",
+        "IRON-MASTER",
         "BRÔKHYR",
         "INFANTRY"
       ],
@@ -1682,18 +1693,21 @@
       "loadout": {
         "Brôkhyr Iron-master": [
           "graviton rifle",
-          "graviton hammer."
+          "graviton hammer"
         ],
         "Ironkin Assistant": [
           "las-beam cutter",
-          "close combat weapon."
+          "close combat weapon"
         ],
         "One E-COG": [
           "Autoch-pattern bolt pistol",
-          "close combat weapon."
+          "close combat weapon"
         ],
         "One other E-COG": [
-          "plasma torch."
+          "plasma torch"
+        ],
+        "One other E-COG (2)": [
+          "manipulator arms"
         ]
       },
       "loadoutText": "* If this unit’s Brôkhyr Iron-master model is ever destroyed, all of this unit’s remaining E-COG models are also destroyed. While embarking within a Transport and while embarked within a TRANSPORT, each E-COG model takes up the space of 0 models.\nThe Brôkhyr Iron-master is equipped with: graviton rifle; graviton hammer. \nThe Ironkin Assistant is equipped with: las-beam cutter; close combat weapon. \nOne E-COG is equipped with: Autoch-pattern bolt pistol; close combat weapon. \nOne other E-COG is equipped with: plasma torch. \nOne other E-COG is equipped with: manipulator arms.",
@@ -1840,8 +1854,8 @@
         }
       ],
       "leads": [
-        "Hearthkyn Warriors",
-        "Brôkhyr Thunderkyn"
+        "Brôkhyr Thunderkyn",
+        "Hearthkyn Warriors"
       ],
       "isSupport": false,
       "points": [
@@ -1858,10 +1872,10 @@
       "wargearCosts": [],
       "link": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Brôkhyr-Iron-master",
       "only": {
-        "IRON-MASTER": [
+        "CHARACTER": [
           "Brôkhyr Iron-master"
         ],
-        "CHARACTER": [
+        "IRON-MASTER": [
           "Brôkhyr Iron-master"
         ]
       }
@@ -1872,9 +1886,9 @@
       "role": "Battleline",
       "keywords": [
         "INFANTRY",
+        "BATTLELINE",
         "GRENADES",
-        "HEARTHKYN WARRIORS",
-        "BATTLELINE"
+        "HEARTHKYN WARRIORS"
       ],
       "factionKeywords": [
         "LEAGUES OF VOTANN"
@@ -1950,8 +1964,7 @@
           "scope": "upTo",
           "who": "Hearthkyn Warriors",
           "replace": [
-            "Autoch-pattern bolter",
-            "Ion blaster"
+            "Autoch-pattern bolter"
           ],
           "choices": [
             [
@@ -1971,22 +1984,31 @@
             ]
           ],
           "distinct": true,
-          "max": 2
+          "max": 2,
+          "or": [
+            [
+              "Ion blaster"
+            ]
+          ]
         },
         {
           "text": "Up to 2 Hearthkyn Warriors can each have their Autoch-pattern bolter or ion blaster replaced with 1 plasma knife.",
           "scope": "upTo",
           "who": "Hearthkyn Warriors",
           "replace": [
-            "Autoch-pattern bolter",
-            "Ion blaster"
+            "Autoch-pattern bolter"
           ],
           "choices": [
             [
               "Plasma knife"
             ]
           ],
-          "max": 2
+          "max": 2,
+          "or": [
+            [
+              "Ion blaster"
+            ]
+          ]
         },
         {
           "text": "The Theyn's Autoch-pattern bolter can be replaced with one of the following:• 1 ion blaster • 1 Theyn's pistol",
@@ -2267,7 +2289,29 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Hearthkyn-Warriors"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Hearthkyn-Warriors",
+      "optionsWere": [
+        [
+          "hearthkynwarriors|autochpatternbolter|ionblaster"
+        ],
+        [
+          "hearthkynwarriors|autochpatternbolter+ionblaster|hylasautorifle",
+          "hearthkynwarriors|autochpatternbolter+ionblaster|hylasrotarycannon",
+          "hearthkynwarriors|autochpatternbolter+ionblaster|l7missilelauncher",
+          "hearthkynwarriors|autochpatternbolter+ionblaster|etacarnplasmabeamer",
+          "hearthkynwarriors|autochpatternbolter+ionblaster|magnarailrifle"
+        ],
+        [
+          "hearthkynwarriors|autochpatternbolter+ionblaster|plasmaknife"
+        ],
+        [
+          "theyn|autochpatternbolter|ionblaster",
+          "theyn|autochpatternbolter|theynspistol"
+        ],
+        [
+          "theyn||theynsmeleeweapon"
+        ]
+      ]
     },
     {
       "id": "000002599",
@@ -2275,8 +2319,8 @@
       "role": "Infantry",
       "keywords": [
         "INFANTRY",
-        "EINHYR HEARTHGUARD",
-        "EXOARMOUR"
+        "EXOARMOUR",
+        "EINHYR HEARTHGUARD"
       ],
       "factionKeywords": [
         "LEAGUES OF VOTANN"
@@ -2317,6 +2361,12 @@
           "EtaCarn plasma gun",
           "exoarmour grenade launcher",
           "concussion gauntlet"
+        ],
+        "Hesyr": [
+          "EtaCarn plasma gun",
+          "exoarmour grenade launcher",
+          "concussion gauntlet",
+          "weavefield crest"
         ]
       },
       "loadoutText": "Every model is equipped with: EtaCarn plasma gun; exoarmour grenade launcher; concussion gauntlet.\nThe Hesyr is additionally equipped with: weavefield crest.",
@@ -2358,12 +2408,16 @@
           "scope": "one",
           "who": "Hesyr",
           "replace": [
-            "Concussion gauntlet",
-            "Plasma blade gauntlet"
+            "Concussion gauntlet"
           ],
           "choices": [
             [
               "Graviton hammer"
+            ]
+          ],
+          "or": [
+            [
+              "Plasma blade gauntlet"
             ]
           ]
         },
@@ -2535,16 +2589,30 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Einhyr-Hearthguard"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Einhyr-Hearthguard",
+      "optionsWere": [
+        [
+          "|etacarnplasmagun|volkanitedisintegrator"
+        ],
+        [
+          "|concussiongauntlet|plasmabladegauntlet"
+        ],
+        [
+          "hesyr|concussiongauntlet+plasmabladegauntlet|gravitonhammer"
+        ],
+        [
+          "hesyr|weavefieldcrest|teleportcrest"
+        ]
+      ]
     },
     {
       "id": "000002600",
       "name": "Cthonian Beserks",
       "role": "Infantry",
       "keywords": [
+        "BESERKS",
         "CTHONIAN",
-        "INFANTRY",
-        "BESERKS"
+        "INFANTRY"
       ],
       "factionKeywords": [
         "LEAGUES OF VOTANN"
@@ -2605,8 +2673,7 @@
           "scope": "perN",
           "who": "*",
           "replace": [
-            "Heavy plasma axe",
-            "Concussion maul"
+            "Heavy plasma axe"
           ],
           "choices": [
             [
@@ -2614,7 +2681,12 @@
             ]
           ],
           "per": 5,
-          "max": 1
+          "max": 1,
+          "or": [
+            [
+              "Concussion maul"
+            ]
+          ]
         },
         {
           "text": "For every 5 models in this unit, 1 model that is not equipped with a twin concussion gauntlet or a mole grenade launcher can be equipped with 1 mole grenade launcher.*",
@@ -2742,18 +2814,29 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Cthonian-Beserks"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Cthonian-Beserks",
+      "optionsWere": [
+        [
+          "|heavyplasmaaxe|concussionmaul"
+        ],
+        [
+          "|concussionmaul+heavyplasmaaxe|twinconcussiongauntlet"
+        ],
+        [
+          "||molegrenadelauncher"
+        ]
+      ]
     },
     {
       "id": "000002601",
       "name": "Hernkyn Pioneers",
       "role": "Mounted",
       "keywords": [
-        "PIONEERS",
         "MOUNTED",
         "GRENADES",
         "FLY",
-        "HERNKYN"
+        "HERNKYN",
+        "PIONEERS"
       ],
       "factionKeywords": [
         "LEAGUES OF VOTANN"
@@ -3027,11 +3110,11 @@
       "name": "Sagitaur",
       "role": "Dedicated Transports",
       "keywords": [
-        "DEDICATED TRANSPORT",
+        "VEHICLE",
         "FRAME",
         "TRANSPORT",
-        "SAGITAUR",
-        "VEHICLE"
+        "DEDICATED TRANSPORT",
+        "SAGITAUR"
       ],
       "factionKeywords": [
         "LEAGUES OF VOTANN"
@@ -3250,10 +3333,10 @@
       "name": "Brôkhyr Thunderkyn",
       "role": "Infantry",
       "keywords": [
-        "THUNDERKYN",
         "BRÔKHYR",
-        "EXOFRAME",
-        "INFANTRY"
+        "THUNDERKYN",
+        "INFANTRY",
+        "EXOFRAME"
       ],
       "factionKeywords": [
         "LEAGUES OF VOTANN"
@@ -3447,10 +3530,10 @@
       "name": "Hekaton Land Fortress",
       "role": "Transport",
       "keywords": [
-        "TRANSPORT",
-        "FRAME",
         "VEHICLE",
-        "HEKATON LAND FORTRESS"
+        "FRAME",
+        "HEKATON LAND FORTRESS",
+        "TRANSPORT"
       ],
       "factionKeywords": [
         "LEAGUES OF VOTANN"
@@ -3756,9 +3839,9 @@
       "name": "Hernkyn Yaegirs",
       "role": "Infantry",
       "keywords": [
+        "YAEGIRS",
         "HERNKYN",
         "GRENADES",
-        "YAEGIRS",
         "INFANTRY"
       ],
       "factionKeywords": [
@@ -3828,15 +3911,19 @@
           "who": "Hernkyn Yaegir",
           "replace": [
             "Bolt revolver",
-            "Plasma knife",
-            "Bolt shotgun"
+            "Plasma knife"
           ],
           "choices": [
             [
               "Magna-coil rifle"
             ]
           ],
-          "max": 1
+          "max": 1,
+          "or": [
+            [
+              "Bolt shotgun"
+            ]
+          ]
         },
         {
           "text": "1 Hernkyn Yaegir can have its bolt revolver and plasma knife or its bolt shotgun replaced with 1 APM launcher.",
@@ -3844,15 +3931,19 @@
           "who": "Hernkyn Yaegir",
           "replace": [
             "Bolt revolver",
-            "Plasma knife",
-            "Bolt shotgun"
+            "Plasma knife"
           ],
           "choices": [
             [
               "APM launcher"
             ]
           ],
-          "max": 1
+          "max": 1,
+          "or": [
+            [
+              "Bolt shotgun"
+            ]
+          ]
         }
       ],
       "weapons": [
@@ -3988,7 +4079,18 @@
         }
       ],
       "wargearCosts": [],
-      "link": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Hernkyn-Yaegirs"
+      "link": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Hernkyn-Yaegirs",
+      "optionsWere": [
+        [
+          "|boltshotgun|boltrevolver+plasmaknife"
+        ],
+        [
+          "hernkynyaegir|boltrevolver+boltshotgun+plasmaknife|magnacoilrifle"
+        ],
+        [
+          "hernkynyaegir|boltrevolver+boltshotgun+plasmaknife|apmlauncher"
+        ]
+      ]
     },
     {
       "id": "000004140",
@@ -4100,6 +4202,11 @@
           "text": "If your Army Faction is LEAGUES OF VOTANN, Leagues of Votann units from your army have one of two abilities: Hostile Acquisition or Fortify Takeover (see below). During the battle, which ability those LEAGUES OF VOTANN units have will change depending on how many Yield points (YP) you currently have:\n• At the start of the battle, your units have Hostile Acquisition until the start of your next Command phase.\n• At the end of your Command phase, if you have fewer than 7YP, your units have Hostile Acquisition until the start of your next Command phase.\n• At the end of your Command phase, if you have 7YP or more, your units have Fortify Takeover until the start of your next Command phase.\nHostile Acquisition\n• Each time a model in this unit makes an attack that targets an enemy unit within range of one or more objective markers, add 1 to the Hit roll.\n• You can re-roll Advance and Charge rolls made for this unit.\nFortify Takeover\n• Each time a model in this unit makes an attack that targets an enemy unit, if this unit is within range of one or more objective markers you control, add 1 to the Hit roll.\n• Each time an attack targets this unit, if the Strength characteristic of that attack is greater than this unit’s Toughness characteristic and this unit is not a VEHICLE, subtract 1 from the Wound roll.\nYield Points\nAt the end of each player’s Command phase, you gain 1YP if you control one or more objective markers within your deployment zone, and, from the second battle round onwards, you gain 1 additional YP for each of the following conditions you satisfy:\n• You control one or more objective markers not within your deployment zone.\n• You control two or more objective markers not within your deployment zone.\n• You control more objective markers than your opponent.\nIn your turn, YP gained in this way are always gained before checking which ability LEAGUES OF VOTANN units from your army have.\nWhenever a rule allows you to spend YP, reduce the number of YP you have by that amount (your YP cannot go below 0), otherwise you cannot use that rule.\nDesigner’s Note: This means you can use rules that let you gain or spend YP to influence which ability your units have - Hostile Acquisition or Fortify Takeover - depending on which will be most beneficial to you. Remember that your army only changes ability at the end of your Command phase, so you will - sometimes need to plan ahead if you want your army to stay in or change ability.\nExample: In her third turn, Freida’s units had the Hostile Acquisition ability, as she had 6YP at the end of her Command phase. In her fourth turn, at the end of her Command phase, she controls one objective marker within her deployment zone, and one objective marker not within her deployment zone, and her opponent controls two objective markers. Freida gains 2YP, so she now has 8YP, and her units now have the Fortify Takeover ability instead.\nDuring her turn, Freida uses a Stratagem that allows her to spend YP. She spends 2YP, bringing her total down to 6YP. However, units from her army still have Fortify Takeover - it will only change if, at the end of her next Command phase, she still has fewer than 7YP."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "Grudge-fuelled Fortitude",
           "type": "Datasheet",
           "text": "The first time this model is destroyed, at the end of the phase, roll one D6: on a 2+, set this model back up on the battlefield as close as possible to where it was destroyed and not within Engagement Range of one or more enemy units, with its full wounds remaining."
@@ -4108,11 +4215,6 @@
           "name": "Unhinged Vengeance",
           "type": "Datasheet",
           "text": "In your opponent’s Shooting phase, when an enemy unit has shot, if this model lost one or more wounds as a result of those attacks, this unit can make a surge move of up to D6+2\"."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [],
@@ -4234,8 +4336,8 @@
         }
       ],
       "leads": [
-        "Ironkin Steeljacks with Melee Weapons",
-        "Ironkin Steeljacks with Heavy Volkanite Disintegrators"
+        "Ironkin Steeljacks with Heavy Volkanite Disintegrators",
+        "Ironkin Steeljacks with Melee Weapons"
       ],
       "isSupport": false,
       "points": [
@@ -4257,9 +4359,9 @@
       "name": "Arkanyst Evaluator",
       "role": "Infantry Character",
       "keywords": [
-        "ARKANYST EVALUATOR",
+        "CHARACTER",
         "INFANTRY",
-        "CHARACTER"
+        "ARKANYST EVALUATOR"
       ],
       "factionKeywords": [
         "LEAGUES OF VOTANN"
@@ -4409,8 +4511,8 @@
       "role": "Infantry",
       "keywords": [
         "INFANTRY",
-        "IRONKIN STEELJACKS WITH HEAVY VOLKANITE DISINTEGRATORS",
-        "IRONKIN STEELJACKS"
+        "IRONKIN STEELJACKS",
+        "IRONKIN STEELJACKS WITH HEAVY VOLKANITE DISINTEGRATORS"
       ],
       "factionKeywords": [
         "LEAGUES OF VOTANN"
@@ -4601,9 +4703,9 @@
       "name": "Ironkin Steeljacks with Melee Weapons",
       "role": "Infantry",
       "keywords": [
+        "INFANTRY",
         "IRONKIN STEELJACKS",
-        "IRONKIN STEELJACKS WITH MELEE WEAPONS",
-        "INFANTRY"
+        "IRONKIN STEELJACKS WITH MELEE WEAPONS"
       ],
       "factionKeywords": [
         "LEAGUES OF VOTANN"
@@ -4777,10 +4879,10 @@
       "name": "Cthonian Earthshakers",
       "role": "Infantry",
       "keywords": [
-        "EARTHSHAKERS",
-        "ARTILLERY",
+        "CTHONIAN",
         "INFANTRY",
-        "CTHONIAN"
+        "ARTILLERY",
+        "EARTHSHAKERS"
       ],
       "factionKeywords": [
         "LEAGUES OF VOTANN"
@@ -4812,8 +4914,9 @@
       ],
       "loadout": {
         "*": [
-          "Autoch-pattern bolt pistols, breacher ordnance",
-          "Autoch-pattern bolt pistols, breacher ordnance",
+          "Autoch-pattern bolt pistols",
+          "Autoch-pattern bolt pistols",
+          "breacher ordnance",
           "plasma picks"
         ]
       },
@@ -4946,10 +5049,10 @@
       "name": "Kapricus Defenders",
       "role": "Vehicle",
       "keywords": [
-        "FLY",
-        "HERNKYN",
-        "KAPRICUS",
         "VEHICLE",
+        "KAPRICUS",
+        "HERNKYN",
+        "FLY",
         "DEFENDERS"
       ],
       "factionKeywords": [
@@ -5154,11 +5257,11 @@
       "name": "Kapricus Carrier",
       "role": "Dedicated Transports",
       "keywords": [
-        "VEHICLE",
-        "CARRIER",
-        "KAPRICUS",
         "HERNKYN",
+        "VEHICLE",
         "DEDICATED TRANSPORT",
+        "KAPRICUS",
+        "CARRIER",
         "TRANSPORT",
         "FLY"
       ],
@@ -5329,11 +5432,11 @@
       "name": "Berehk Stornbröw",
       "role": "Infantry Epic Hero",
       "keywords": [
-        "BEREHK STORNBRÖW",
-        "CTHONIAN",
         "EPIC HERO",
-        "CHARACTER",
-        "INFANTRY"
+        "CTHONIAN",
+        "BEREHK STORNBRÖW",
+        "INFANTRY",
+        "CHARACTER"
       ],
       "factionKeywords": [
         "LEAGUES OF VOTANN"
@@ -5439,6 +5542,11 @@
           "text": "If your Army Faction is LEAGUES OF VOTANN, Leagues of Votann units from your army have one of two abilities: Hostile Acquisition or Fortify Takeover (see below). During the battle, which ability those LEAGUES OF VOTANN units have will change depending on how many Yield points (YP) you currently have:\n• At the start of the battle, your units have Hostile Acquisition until the start of your next Command phase.\n• At the end of your Command phase, if you have fewer than 7YP, your units have Hostile Acquisition until the start of your next Command phase.\n• At the end of your Command phase, if you have 7YP or more, your units have Fortify Takeover until the start of your next Command phase.\nHostile Acquisition\n• Each time a model in this unit makes an attack that targets an enemy unit within range of one or more objective markers, add 1 to the Hit roll.\n• You can re-roll Advance and Charge rolls made for this unit.\nFortify Takeover\n• Each time a model in this unit makes an attack that targets an enemy unit, if this unit is within range of one or more objective markers you control, add 1 to the Hit roll.\n• Each time an attack targets this unit, if the Strength characteristic of that attack is greater than this unit’s Toughness characteristic and this unit is not a VEHICLE, subtract 1 from the Wound roll.\nYield Points\nAt the end of each player’s Command phase, you gain 1YP if you control one or more objective markers within your deployment zone, and, from the second battle round onwards, you gain 1 additional YP for each of the following conditions you satisfy:\n• You control one or more objective markers not within your deployment zone.\n• You control two or more objective markers not within your deployment zone.\n• You control more objective markers than your opponent.\nIn your turn, YP gained in this way are always gained before checking which ability LEAGUES OF VOTANN units from your army have.\nWhenever a rule allows you to spend YP, reduce the number of YP you have by that amount (your YP cannot go below 0), otherwise you cannot use that rule.\nDesigner’s Note: This means you can use rules that let you gain or spend YP to influence which ability your units have - Hostile Acquisition or Fortify Takeover - depending on which will be most beneficial to you. Remember that your army only changes ability at the end of your Command phase, so you will - sometimes need to plan ahead if you want your army to stay in or change ability.\nExample: In her third turn, Freida’s units had the Hostile Acquisition ability, as she had 6YP at the end of her Command phase. In her fourth turn, at the end of her Command phase, she controls one objective marker within her deployment zone, and one objective marker not within her deployment zone, and her opponent controls two objective markers. Freida gains 2YP, so she now has 8YP, and her units now have the Fortify Takeover ability instead.\nDuring her turn, Freida uses a Stratagem that allows her to spend YP. She spends 2YP, bringing her total down to 6YP. However, units from her army still have Fortify Takeover - it will only change if, at the end of her next Command phase, she still has fewer than 7YP."
         },
         {
+          "name": "Strategic Commander",
+          "type": "Faction",
+          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1 CP."
+        },
+        {
           "name": "Break the Foe",
           "type": "Datasheet",
           "text": "Melee weapons equipped by models in this model’s unit have the [SUSTAINED HITS 1] ability."
@@ -5447,11 +5555,6 @@
           "name": "Relentless Avalanche",
           "type": "Datasheet",
           "text": "You can target this unit with the Heroic Intervention stratagem, regardless of any other uses of that stratagem this phase. If you do:\n• That use is -1 CP.\n• That use does not prevent any uses of that stratagem on other units this phase."
-        },
-        {
-          "name": "Strategic Commander",
-          "type": "Faction",
-          "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         }
       ],
       "leads": [

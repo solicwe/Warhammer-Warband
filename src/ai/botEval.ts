@@ -6,7 +6,7 @@ import { actsOfUnit } from '../rules-engine/activations';
 import { unitFlags } from '../rules-engine/effects';
 import { bodyTouchesPoly, polyCentroid } from '../engine/geometry';
 import { levelOfControl, objectiveTerrain } from '../engine/game';
-import { alive, boardUnits, other } from '../engine/state';
+import { alive, boardUnits, other, usualModel } from '../engine/state';
 import { isMelee } from '../engine/weapons';
 import { botOff } from './botWeights';
 import { planKillBonus } from './botTurnPlan';
@@ -20,7 +20,7 @@ export const perModel = (u: UnitState) => u.pts / Math.max(1, u.startingStrength
 
 /** Average models killed by one profile against a target (no modifiers; for planning only). */
 export function roughKills(p: WeaponProfileData, target: UnitState): number {
-  const m = alive(target)[0];
+  const m = usualModel(target);
   if (!m) return 0;
   const a = exprAverage(p.A);
   const hit = p.skill === null ? 1 : Math.max(1, 7 - p.skill) / 6;

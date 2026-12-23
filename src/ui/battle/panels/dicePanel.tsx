@@ -189,7 +189,7 @@ export function dicePanel(g: Battle): Dock {
       if (at.kind === 'fight') concludeFight(x, attacker.id);
     });
     setMode(null);
-    if (!spectate && at.kind === 'shoot' && !unfiredWeaponNames(attacker).length) setSel(null);
+    if (!spectate && at.kind === 'shoot' && !unfiredWeaponNames(g.s, attacker).length) setSel(null);
   };
   return { body: <Rolls g={g} />, back: { label: 'Roll all', onClick: skip } };
 }

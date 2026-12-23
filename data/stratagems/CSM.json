@@ -2,7 +2,6 @@
  "_comment": "Chaos Space Marines stratagems (Faction Pack v1.3, 30 Sep 2026) in machine-readable form. Keys: stratagem NAME (as on the card) or NAME@Detachment. See docs/EDITING.md.",
  "rules": {
   "EYE OF THE GODS": {
-   "until": "battle",
    "characterOnly": true,
    "addWounds": 1,
    "effects": [
@@ -36,7 +35,6 @@
    ]
   },
   "TORPEFYING REFRAIN": {
-   "until": "turn",
    "effects": [
     {
      "eligible": [
@@ -95,7 +93,6 @@
      "setOath": true
     }
    ],
-   "until": "nextCommand",
    "botReact": "always"
   },
   "FROM ALL SIDES": {
@@ -223,18 +220,17 @@
     {
      "arriveShock": 9
     }
-   ],
-   "until": "turn"
+   ]
   },
   "POINT-BLANK DESTRUCTION": {
    "effects": [
     {
      "attack": "ranged",
      "if": [
-      "!blastWeapon"
+      "!weaponHas:blast"
      ],
      "abilities": [
-      "pistol"
+      "close-quarters"
      ]
     }
    ]
@@ -355,7 +351,6 @@
    "note": "Only after the unit invoked its contract (made a Dark Pact) this phase"
   },
   "DELAYED MUTATIONS": {
-   "until": "nextCommand",
    "do": [
     {
      "on": "self",
@@ -526,14 +521,13 @@
    ]
   },
   "HARDENED KILLERS": {
-   "until": "nextCommand",
    "choice": [
     {
      "label": "+1 BS",
      "effects": [
       {
        "attack": "ranged",
-       "hit": 1
+       "skill": 1
       }
      ]
     },
@@ -542,8 +536,7 @@
      "effects": [
       {
        "attack": "ranged",
-       "weapon": "rapid fire",
-       "attacks": 1
+       "rapidFireAttacks": 1
       }
      ]
     },
@@ -654,7 +647,6 @@
    ]
   },
   "FORGE-FIRE SURGE": {
-   "until": "turn",
    "effects": [
     {
      "eligible": [
@@ -688,11 +680,214 @@
    ]
   },
   "RAKING PASS": {
-   "until": "turn",
    "effects": [
     {
      "eligible": [
       "chargeAfterFallBack"
+     ]
+    }
+   ]
+  },
+  "LET THE GALAXY BURN": {
+   "effects": [
+    {
+     "attack": "ranged",
+     "abilities": [
+      "ignores cover"
+     ]
+    },
+    {
+     "attack": "ranged",
+     "if": [
+      "weaponHas:torrent"
+     ],
+     "attacksTo": 6
+    }
+   ]
+  },
+  "BLACK CRUSADE": {
+   "effects": [
+    {
+     "eligible": [
+      "shootAfterAdvance",
+      "shootAfterFallBack"
+     ]
+    },
+    {
+     "attack": "ranged",
+     "weapon": "bolt pistol",
+     "abilities": [
+      "devastating wounds"
+     ]
+    },
+    {
+     "attack": "ranged",
+     "weapon": "boltgun",
+     "abilities": [
+      "devastating wounds"
+     ]
+    },
+    {
+     "attack": "ranged",
+     "weapon": "combi-bolter",
+     "abilities": [
+      "devastating wounds"
+     ]
+    }
+   ],
+   "note": "The limit of 6 wounds a turn from this [DEVASTATING WOUNDS] is not counted"
+  },
+  "PICK THEM OFF": {
+   "effects": [
+    {
+     "if": [
+      "targetBelowStarting"
+     ],
+     "reroll": "hits"
+    },
+    {
+     "if": [
+      "targetBelowHalf"
+     ],
+     "reroll": "wounds"
+    }
+   ]
+  },
+  "RUINOUS RAID": {
+   "effects": [
+    {
+     "if": [
+      "targetOnObjective"
+     ],
+     "reroll": [
+      "hits",
+      "wounds"
+     ]
+    }
+   ]
+  },
+  "DEPTHLESS CRUELTY": {
+   "effects": [
+    {
+     "if": [
+      "any:targetBattleShocked||targetBelowHalf"
+     ],
+     "ap": 1
+    }
+   ]
+  },
+  "PITILESS HUNTERS": {
+   "effects": [
+    {
+     "if": [
+      "any:targetBattleShocked||targetBelowHalf"
+     ],
+     "reroll": [
+      "hits",
+      "wounds"
+     ]
+    }
+   ]
+  },
+  "PREY ON THE WEAK": {
+   "effects": [
+    {
+     "if": [
+      "any:targetBattleShocked||targetBelowHalf"
+     ],
+     "reroll": "hits"
+    }
+   ]
+  },
+  "TALONS SUNK DEEP": {
+   "effects": [
+    {
+     "if": [
+      "any:targetBattleShocked||targetBelowHalf"
+     ],
+     "ap": 1
+    }
+   ]
+  },
+  "PERSISTENT ASSAILANTS": {
+   "effects": [
+    {
+     "reroll": "hits"
+    },
+    {
+     "if": [
+      "belowHalf"
+     ],
+     "reroll": "wounds"
+    }
+   ]
+  },
+  "CHOSEN FOR GLORY": {
+   "effects": [
+    {
+     "reroll": "hits"
+    }
+   ],
+   "do": [
+    {
+     "pactTest": {
+      "pass": [
+       {
+        "reroll": "wounds"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "CRAZED FOCUS": {
+   "effects": [
+    {
+     "ap": 1
+    }
+   ],
+   "do": [
+    {
+     "pactTest": {
+      "pass": [
+       {
+        "strength": 1
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "DESPERATE PLEDGE": {
+   "effects": [
+    {
+     "if": [
+      "marked:contract"
+     ],
+     "ap": 1
+    }
+   ]
+  },
+  "VENGEFUL DESTRUCTION": {
+   "effects": [
+    {
+     "if": [
+      "targetOath"
+     ],
+     "wound": 1
+    }
+   ]
+  },
+  "RUINATION’S BOUNTY": {
+   "effects": [
+    {
+     "attack": "ranged",
+     "if": [
+      "marked:darkPact"
+     ],
+     "abilities": [
+      "lethal hits",
+      "sustained hits 1"
      ]
     }
    ]

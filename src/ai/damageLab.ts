@@ -11,7 +11,7 @@ import { groupOf, groupRoot } from '../engine/armyGroups';
 import { buildUnits, newUid } from '../engine/army';
 import { autoCharge, autoPileMove, createGame, formationAt, listDisposition, markRuleName, placeUnit } from '../engine/game';
 import { alive, lastRound, phaseKey, unitById, unitDistance } from '../engine/state';
-import { cond, DOCTRINES } from '../rules-engine/effects';
+import { cond, DOCTRINES, onAttacks } from '../rules-engine/effects';
 import { actTargets, pressableActs, unitSelected, useAct, type ActDef, type ActSpec, type Action } from '../rules-engine/activations';
 import type { Effect } from '../rules-engine/effects';
 import { detChoices, pickDetChoice } from '../rules-engine/detachments';
@@ -284,12 +284,10 @@ function pressAbilities(s: GameState, a: LabAttacker, kind: 'shoot' | 'fight', d
   }
 }
 
-const OFFENCE: (keyof Effect)[] = ['hit', 'wound', 'ap', 'strength', 'attacks', 'damage', 'critWoundAp', 'critWoundApSet', 'skill', 'skillSet', 'rapidFireAttacks', 'reroll', 'critHitOn',
-  'ignoreHitMods', 'ignoreWoundMods', 'rapidFireFullRange', 'mortalPerWound', 'killDemiseOn', 'halfRangeAlways', 'attacksPerEmbarked'];
 /** Does the effect add damage or help the attack (or, for the target, soften it)? Movement, charge and the like do not count; [ASSAULT] needs an Advance, which the lab never makes. */
 function helps(e: Effect, side: 'attack' | 'defend'): boolean {
   if (side === 'defend') return !!e.defend;
-  return !!e.incoming || OFFENCE.some((k) => e[k] !== undefined && e[k] !== 0 && e[k] !== false) || !!e.abilities?.some((a) => a !== 'assault');
+  return !!e.incoming || !!e.killDemiseOn || onAttacks(e, ['abilities']) || !!e.abilities?.some((a) => a !== 'assault');
 }
 const DAMAGE_ACTIONS: (keyof Action)[] = ['mortals', 'mortalsVehicle', 'mortalsMV', 'mortalRoll', 'mortalsTable', 'shockMortals', 'ldFailMortals', 'explodeModels', 'thundershock', 'splashMortals', 'buffRoll',
   'attacksPerEnemyNear', 'attackMod', 'setOath', 'shootWith', 'shootFrom', 'solarPulse'];

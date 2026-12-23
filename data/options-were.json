@@ -1,0 +1,155 @@
+{
+ "_comment": "How the wargear choices of a card were numbered before 24 Dec 2026, in words (\"who|gives up|gets\"), for the cards that number them another way now. An army saved before that day stores its choices by number only: keepWargear (src/engine/army.ts) finds them again with this.",
+ "AC": {
+  "Shield-Captain": [["shieldcaptain|castellanaxe|praesidiumshield+pyrithitespear", "shieldcaptain|castellanaxe|eternitypatternparagonblade+praesidiumshield", "shieldcaptain|castellanaxe|guardianspear"]],
+  "Shield-Captain in Allarus Terminator Armour": [["shieldcaptaininallarusterminatorarmour|guardianspear|castellanaxe"]],
+  "Shield-Captain on Dawneagle Jetbike": [["shieldcaptainondawneaglejetbike|salvolauncher|hurricanebolter"]],
+  "Custodian Wardens": [["custodianwarden|guardianspear|castellanaxe"], ["custodianwardenwithvexilla|guardianspear|castellanaxe"]],
+  "Allarus Custodians": [["allaruscustodian|guardianspear|castellanaxe"], ["allaruscustodianwithvexilla|guardianspear|castellanaxe"]],
+  "Aquilon Terminators with Solarite Power Talons": [["aquilonterminator|lastrumstormbolter|infernusfirepike"]],
+  "Telemon Heavy Dreadnought": [["telemonheavydreadnought|dualcaestusfists+twinneutroniumcascadeprojectors+twinneutroniumcascadeprojectors|adrathicdesolator+caestusfist+twinneutroniumcascadeprojectors", "telemonheavydreadnought|dualcaestusfists+twinneutroniumcascadeprojectors+twinneutroniumcascadeprojectors|arachnusstormcannon+caestusfist+twinneutroniumcascadeprojectors", "telemonheavydreadnought|dualcaestusfists+twinneutroniumcascadeprojectors+twinneutroniumcascadeprojectors|caestusfist+iliastusacceleratorculverin+twinneutroniumcascadeprojectors"]],
+  "Contemptor-Achillus Dreadnought": [["contemptorachillusdreadnought|lastrumstormbolter+lastrumstormbolter|adrathiccombidestructor+adrathiccombidestructor", "contemptorachillusdreadnought|lastrumstormbolter+lastrumstormbolter|twininfernusincinerator+twininfernusincinerator"]],
+  "Vertus Praetors": [["vertuspraetor|salvolauncher|hurricanebolter"]],
+  "Gyrfalcon Jetbike Sodality": [["gyrfalconjetbiker|lastrumboltcannon|adrathicdevastator", "gyrfalconjetbiker|lastrumboltcannon|arachnusvolleycannon", "gyrfalconjetbiker|lastrumboltcannon|twincorvaelaspulser"]],
+  "Caladius Grav-tank": [["caladiusgravtank|twinlastrumboltcannon|twinneutroniumcascadeprojectors"]],
+  "Caladius Annihilator Grav-tank": [["caladiusannihilatorgravtank|twinlastrumboltcannon|twinneutroniumcascadeprojectors"]],
+  "Pallas Grav-attack": [["pallasgravattack|twinarachnusblazecannon|twiniliastusacceleratorfusil"]],
+  "Coronus Grav-carrier": [["coronusgravcarrier|twinlastrumboltcannon|twinneutroniumcascadeprojectors"]],
+  "Knight-Centura": [["knightcentura|executionergreatblade|gunstock+mastercraftedboltgun", "knightcentura|executionergreatblade|gunstock+mastercraftedflamer"]],
+  "Anathema Psykana Rhino": [["anathemapsykanarhino||hunterkillermissile"]]
+ },
+ "AE": {
+  "Dire Avengers": [["direavengerexarch|avengershurikencatapult|shurikenpistol", "direavengerexarch|avengershurikencatapult|diresword", "direavengerexarch|avengershurikencatapult|powerglaive"], ["||avengershurikencatapult"], ["direavengerexarch|shurikenpistol|shimmershield"]],
+  "War Walkers": [["||missilelauncher", "||brightlance", "||scatterlaser", "||starcannon"]],
+  "Corsair Voidreavers": [["voidreaverfelarch|shurikenpistol|neurodisruptor", "voidreaverfelarch|shurikenpistol|shurikenrifle"], ["voidreaverfelarch||mistshield"], ["corsairvoidreavers|powersword+shurikenpistol|shurikenrifle"], ["corsairvoidreaver|powersword+shurikenrifle|blaster", "corsairvoidreaver|powersword+shurikenrifle|shredder"], ["corsairvoidreaver|shurikenrifle|shurikencannon", "corsairvoidreaver|shurikenrifle|wraithcannon"]]
+ },
+ "AM": {
+  "Krieg Command Squad": [["veteranguardsman|boltgun|flamer", "veteranguardsman|boltgun|grenadelauncher", "veteranguardsman|boltgun|meltagun", "veteranguardsman|boltgun|plasmagun"], ["lordcommissar|powerweapon|powerfist"], ["lordcommissar||plasmapistol"], ["veteranguardsman|chainsword|trenchclub", "veteranguardsman|chainsword|powerweapon"], ["veteranguardsmannot|laspistol|boltpistol", "veteranguardsmannot|laspistol|plasmapistol"]]
+ },
+ "AoI": {
+  "Aquila Kill Team": [["|stalkerboltrifle|plasmaincinerator"], ["gravisveteran|infernusheavybolter|fragcannon", "gravisveteran|infernusheavybolter|grenadelauncher+hellstormboltrifle"], ["deathwatchveteranwithheavythunderhammerandboltpistol|heavythunderhammer|powerweapon+stormshield"]]
+ },
+ "CD": {
+  "Bloodthirster": [["|greataxeofkhorne|axeofkhorne", "|greataxeofkhorne|bloodflail", "|greataxeofkhorne|lashofkhorne"]],
+  "Havocs": [["havocchampion|astarteschainsword|accursedweapon", "havocchampion|astarteschainsword|powerfist"], ["havocchampion|flamer|boltgun", "havocchampion|flamer|meltagun", "havocchampion|flamer|plasmagun", "havocchampion|flamer|plasmapistol", "havocchampion|flamer|accursedweapon", "havocchampion|flamer|powerfist"], ["havocs|havocautocannon+havoclascannon|havocautocannon", "havocs|havocautocannon+havoclascannon|havocheavybolter", "havocs|havocautocannon+havoclascannon|havoclascannon", "havocs|havocautocannon+havoclascannon|havocmissilelauncher", "havocs|havocautocannon+havoclascannon|havocreaperchaincannon"]]
+ },
+ "CSM": {
+  "Chaos Bikers": [["bikerchampion|boltpistol|plasmapistol", "bikerchampion|boltpistol|accursedweapon", "bikerchampion|boltpistol|astarteschainsword", "bikerchampion|boltpistol|powerfist"], ["chaosbikers|boltpistol|astarteschainsword"], ["chaosbikers|combibolter|flamer", "chaosbikers|combibolter|meltagun", "chaosbikers|combibolter|plasmagun"], ["||chaosicon"]],
+  "Havocs": [["havocchampion|astarteschainsword|accursedweapon", "havocchampion|astarteschainsword|powerfist"], ["havocchampion|flamer|boltgun", "havocchampion|flamer|meltagun", "havocchampion|flamer|plasmagun", "havocchampion|flamer|plasmapistol", "havocchampion|flamer|accursedweapon", "havocchampion|flamer|powerfist"], ["havocs|havocautocannon+havoclascannon|havocautocannon", "havocs|havocautocannon+havoclascannon|havocheavybolter", "havocs|havocautocannon+havoclascannon|havoclascannon", "havocs|havocautocannon+havoclascannon|havocmissilelauncher", "havocs|havocautocannon+havoclascannon|havocreaperchaincannon"]],
+  "Red Corsairs Raiders": [["redcorsairsraiderchampion|boltpistol|handflamer"], ["redcorsairsraider|boltgun|meltagun"], ["redcorsairsraider|reaversblade|powerfist"]]
+ },
+ "DRU": {
+  "Corsair Voidreavers": [["voidreaverfelarch|shurikenpistol|neurodisruptor", "voidreaverfelarch|shurikenpistol|shurikenrifle"], ["voidreaverfelarch||mistshield"], ["corsairvoidreavers|powersword+shurikenpistol|shurikenrifle"], ["corsairvoidreaver|powersword+shurikenrifle|blaster", "corsairvoidreaver|powersword+shurikenrifle|shredder"], ["corsairvoidreaver|shurikenrifle|shurikencannon", "corsairvoidreaver|shurikenrifle|wraithcannon"]]
+ },
+ "GC": {
+  "Krieg Command Squad": [["veteranguardsman|boltgun|flamer", "veteranguardsman|boltgun|grenadelauncher", "veteranguardsman|boltgun|meltagun", "veteranguardsman|boltgun|plasmagun"], ["lordcommissar|powerweapon|powerfist"], ["lordcommissar||plasmapistol"], ["veteranguardsman|chainsword|trenchclub", "veteranguardsman|chainsword|powerweapon"], ["veteranguardsmannot|laspistol|boltpistol", "veteranguardsmannot|laspistol|plasmapistol"]],
+  "Cadian Recon Squad": [["recontrooper|lasgun|autostubber"], ["recontrooper|lasgun|plasmagun", "recontrooper|lasgun|meltagun"], ["recontrooper|lasgun|longlas"], ["recontrooper||voxcaster+voxrelaybeacon"], ["|lasgun|longlas", "|lasgun|laspistol+laspistol+missilelauncher"]]
+ },
+ "LoV": {
+  "Kâhl": [["|autochpattemcombibolter|volkanitedisintegrator"], ["|forgewroughtplasmaaxe|massgauntlet"], ["|rampartcrest|teleportcrest"]],
+  "Hearthkyn Warriors": [["hearthkynwarriors|autochpatternbolter|ionblaster"], ["hearthkynwarriors|autochpatternbolter+ionblaster|hylasautorifle", "hearthkynwarriors|autochpatternbolter+ionblaster|hylasrotarycannon", "hearthkynwarriors|autochpatternbolter+ionblaster|l7missilelauncher", "hearthkynwarriors|autochpatternbolter+ionblaster|etacarnplasmabeamer", "hearthkynwarriors|autochpatternbolter+ionblaster|magnarailrifle"], ["hearthkynwarriors|autochpatternbolter+ionblaster|plasmaknife"], ["theyn|autochpatternbolter|ionblaster", "theyn|autochpatternbolter|theynspistol"], ["theyn||theynsmeleeweapon"]],
+  "Einhyr Hearthguard": [["|etacarnplasmagun|volkanitedisintegrator"], ["|concussiongauntlet|plasmabladegauntlet"], ["hesyr|concussiongauntlet+plasmabladegauntlet|gravitonhammer"], ["hesyr|weavefieldcrest|teleportcrest"]],
+  "Cthonian Beserks": [["|heavyplasmaaxe|concussionmaul"], ["|concussionmaul+heavyplasmaaxe|twinconcussiongauntlet"], ["||molegrenadelauncher"]],
+  "Hernkyn Yaegirs": [["|boltshotgun|boltrevolver+plasmaknife"], ["hernkynyaegir|boltrevolver+boltshotgun+plasmaknife|magnacoilrifle"], ["hernkynyaegir|boltrevolver+boltshotgun+plasmaknife|apmlauncher"]]
+ },
+ "NEC": {
+  "Canoptek Macrocytes": [["|gaussscalpel|teslacaster"], ["|gaussscalpel+teslacaster|atomiserbeam+nanoscarabprojector"], ["|gaussscalpel+teslacaster|acceleratormandible"]]
+ },
+ "SM": {
+  "Captain": [["captain|heavyboltpistol+mastercraftedbolter|neovolkitepistol", "captain|heavyboltpistol+mastercraftedbolter|plasmapistol", "captain|heavyboltpistol+mastercraftedbolter|heavyboltpistol+relicshield"], ["captain|mastercraftedpowerweapon|powerfist"]],
+  "Intercessor Squad": [["intercessorsergeant|boltrifle|chainsword", "intercessorsergeant|boltrifle|handflamer", "intercessorsergeant|boltrifle|plasmapistol", "intercessorsergeant|boltrifle|powerweapon"], ["intercessorsergeant|knivesandfists|chainsword", "intercessorsergeant|knivesandfists|powerfist", "intercessorsergeant|knivesandfists|powerweapon", "intercessorsergeant|knivesandfists|thunderhammer"], ["intercessor||grenadelauncher"]],
+  "Land Raider": [["landraider||hunterkillermissile"], ["landraider||multimelta"], ["landraider||stormbolter"]],
+  "Victrix Honour Guard": [["victrixhonourguard|mastercraftedboltcarbine+mastercraftedpowerweapon|bannerofmacragge+mastercraftedpowerweapon"], ["victrixhonourguard|mastercraftedboltcarbine+mastercraftedpowerweapon|bladesofhonour"]],
+  "Captain With Jump Pack": [["captainwithjumppack|chainsword+heavyboltpistol|heavyboltpistol+powerfist", "captainwithjumppack|chainsword+heavyboltpistol|heavyboltpistol+relicweapon", "captainwithjumppack|chainsword+heavyboltpistol|chainsword+handflamer", "captainwithjumppack|chainsword+heavyboltpistol|handflamer+powerfist", "captainwithjumppack|chainsword+heavyboltpistol|handflamer+relicweapon", "captainwithjumppack|chainsword+heavyboltpistol|chainsword+plasmapistol", "captainwithjumppack|chainsword+heavyboltpistol|plasmapistol+powerfist", "captainwithjumppack|chainsword+heavyboltpistol|plasmapistol+relicweapon", "captainwithjumppack|chainsword+heavyboltpistol|relicshield+thunderhammer", "captainwithjumppack|chainsword+heavyboltpistol|chainsword+relicshield"]],
+  "Captain In Terminator Armour": [["captaininterminatorarmour|stormbolter|combiweapon"], ["captaininterminatorarmour|relicweapon|relicfist"]],
+  "Captain In Gravis Armour": [["captainingravisarmour|mastercraftedheavyboltrifle+mastercraftedpowerweapon|boltstormgauntlet+relicblade", "captainingravisarmour|mastercraftedheavyboltrifle+mastercraftedpowerweapon|boltstormgauntlet+relicchainsword", "captainingravisarmour|mastercraftedheavyboltrifle+mastercraftedpowerweapon|boltstormgauntlet+relicpowerfist"]],
+  "Captain on Bike": [["captainonbike|heavyboltpistol|plasmapistol"], ["captainonbike|mastercraftedpowerweapon|thunderhammer"]],
+  "Lieutenant": [["lieutenant|boltpistol+ceramitefists+mastercraftedbolter|boltpistol+mastercraftedbolter+mastercraftedpowerweapon", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|boltpistol+mastercraftedbolter+powerfist", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|boltpistol+ceramitefists+mastercraftedpowerweapon", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|boltpistol+mastercraftedpowerweapon+mastercraftedpowerweapon", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|boltpistol+mastercraftedpowerweapon+powerfist", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|boltpistol+ceramitefists+plasmapistol", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|boltpistol+mastercraftedpowerweapon+plasmapistol", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|boltpistol+plasmapistol+powerfist", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|boltpistol+ceramitefists+powerfist", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|boltpistol+powerfist+powerfist", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|ceramitefists+heavyboltpistol+mastercraftedbolter", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|heavyboltpistol+mastercraftedbolter+mastercraftedpowerweapon", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|heavyboltpistol+mastercraftedbolter+powerfist", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|ceramitefists+heavyboltpistol+mastercraftedpowerweapon", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|heavyboltpistol+mastercraftedpowerweapon+mastercraftedpowerweapon", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|heavyboltpistol+mastercraftedpowerweapon+powerfist", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|ceramitefists+heavyboltpistol+plasmapistol", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|heavyboltpistol+mastercraftedpowerweapon+plasmapistol", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|heavyboltpistol+plasmapistol+powerfist", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|ceramitefists+heavyboltpistol+powerfist", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|heavyboltpistol+powerfist+powerfist", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|ceramitefists+mastercraftedpowerweapon+neovolkitepistol", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|mastercraftedpowerweapon+mastercraftedpowerweapon+neovolkitepistol", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|mastercraftedpowerweapon+neovolkitepistol+powerfist", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|ceramitefists+mastercraftedpowerweapon+neovolkitepistol+stormshield", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|mastercraftedpowerweapon+mastercraftedpowerweapon+neovolkitepistol+stormshield", "lieutenant|boltpistol+ceramitefists+mastercraftedbolter|mastercraftedpowerweapon+neovolkitepistol+powerfist+stormshield"]],
+  "Lieutenant In Phobos Armour": [["lieutenantinphobosarmour|specialissueboltpistol|mastercraftedboltcarbine"]],
+  "Chaplain In Terminator Armour": [["chaplaininterminatorarmour|stormbolter|relicshield"]],
+  "Ancient": [["ancient|boltrifle|powerweapon"]],
+  "Desolation Squad": [["desolationsergeant|superfragrocketlauncher|superkrakrocketlauncher", "desolationsergeant|superfragrocketlauncher|vengorlauncher"], ["desolationmarine|superfragrocketlauncher|superkrakrocketlauncher"]],
+  "Infiltrator Squad": [["infiltratorsergeant||helixgauntlet"]],
+  "Vanguard Veteran Squad With Jump Packs": [["vanguardveteransergeantwithjumppack|heavyboltpistol|plasmapistol", "vanguardveteransergeantwithjumppack|heavyboltpistol|combatshield"], ["vanguardveteransergeantwithjumppack|relicblade|powerfist", "vanguardveteransergeantwithjumppack|relicblade|thunderhammer"], ["vanguardveteranwithjumppack|heavyboltpistol|combatshield"], ["vanguardveteranwithjumppack|heavyboltpistol|plasmapistol"]],
+  "Reiver Squad": [["reiversergeant||gravchutes"], ["reiversergeant||grapnellaunchers"]],
+  "Outrider Squad": [["outridersergeant|chainsword|powerweapon", "outridersergeant|chainsword|thunderhammer"], ["outrider|heavyboltpistol|plasmapistol"]],
+  "Aggressor Squad": [["aggressorsergeant|flamestormgauntlets|autoboltstormgauntlets+fragstormgrenadelauncher"], ["aggressor|flamestormgauntlets|autoboltstormgauntlets+fragstormgrenadelauncher"]],
+  "Inceptor Squad": [["inceptorsergeant|assaultbolters|plasmaexterminators"], ["inceptor|assaultbolters|plasmaexterminators"]],
+  "Terminator Assault Squad": [["terminatorsergeant|twinlightningclaws|stormshield+thunderhammer"], ["terminator|twinlightningclaws|stormshield+thunderhammer"]],
+  "Invader ATVs": [["invaderatv|onslaughtgatlingcannon|multimelta"]],
+  "Rhino": [["rhino||hunterkillermissile"]],
+  "Impulsor": [["impulsor|stormbolters|fragstormgrenadelaunchers"], ["impulsor||bellicatusmissilearray", "impulsor||orbitalcommsarray", "impulsor||ironhailskytalonarray", "impulsor||shielddome"], ["impulsor||ironhailheavystubber"], ["||multimelta"]],
+  "Firestrike Servo-turrets": [["firestrikeservoturret|twinfirestrikelastalon|twinfirestrikeautocannon"]],
+  "Repulsor": [["repulsor|heavyonslaughtgatlingcannon|lastalon"], ["repulsor|twinheavybolter|twinlascannon"], ["||multimelta"]],
+  "Repulsor Executioner": [["repulsorexecutioner|macroplasmaincinerator|heavylaserdestroyer"], ["||multimelta"]],
+  "Land Raider Crusader": [["landraidercrusader||hunterkillermissile"], ["landraidercrusader||multimelta"], ["landraidercrusader||stormbolter"]],
+  "Land Raider Redeemer": [["landraiderredeemer||hunterkillermissile"], ["landraiderredeemer||multimelta"], ["landraiderredeemer||stormbolter"]],
+  "Redemptor Dreadnought": [["redemptordreadnought|heavyonslaughtgatlingcannon|macroplasmaincinerator"], ["redemptordreadnought|heavyflamer|onslaughtgatlingcannon"], ["redemptordreadnought|fragstormgrenadelaunchers|stormbolters"], ["redemptordreadnought||icarusrocketpod"]],
+  "Brutalis Dreadnought": [["brutalisdreadnought|boltrifles+brutalisfists|brutalistalons"], ["brutalisdreadnought|twinheavybolter|twinmultimelta"]],
+  "Invictor Tactical Warsuit": [["invictortacticalwarsuit|incendiumcannon|twinironhailautocannon"]],
+  "Land Speeder": [["landspeeder|onslaughtgatlingcannon|pyrecannon"]],
+  "Gladiator Lancer": [["||multimelta"]],
+  "Gladiator Reaper": [["||multimelta"]],
+  "Baal Predator": [["baalpredator||hunterkillermissile"], ["baalpredator||stormbolter"], ["baalpredator||heavyflamer+heavyflamer", "baalpredator||heavybolter+heavybolter"], ["baalpredator|baalflamestormcannon|twinassaultcannon"]],
+  "Blood Angels Captain": [["bloodangelscaptain|mastercraftedchainsword|powerfist", "bloodangelscaptain|mastercraftedchainsword|relicweapon"], ["bloodangelscaptain|heavyboltpistol|infernopistol"]],
+  "Death Company Captain": [["deathcompanycaptain|powerfist|relicweapon", "deathcompanycaptain|powerfist|mastercraftedchainsword"], ["deathcompanycaptain|infernopistol|heavyboltpistol"]],
+  "Death Company Captain with Jump Pack": [["deathcompanycaptainwithjumppack|chainsword+heavyboltpistol|heavyboltpistol+powerfist", "deathcompanycaptainwithjumppack|chainsword+heavyboltpistol|heavyboltpistol+relicweapon", "deathcompanycaptainwithjumppack|chainsword+heavyboltpistol|chainsword+handflamer", "deathcompanycaptainwithjumppack|chainsword+heavyboltpistol|handflamer+powerfist", "deathcompanycaptainwithjumppack|chainsword+heavyboltpistol|handflamer+relicweapon", "deathcompanycaptainwithjumppack|chainsword+heavyboltpistol|chainsword+plasmapistol", "deathcompanycaptainwithjumppack|chainsword+heavyboltpistol|plasmapistol+powerfist", "deathcompanycaptainwithjumppack|chainsword+heavyboltpistol|plasmapistol+relicweapon", "deathcompanycaptainwithjumppack|chainsword+heavyboltpistol|relicshield+thunderhammer", "deathcompanycaptainwithjumppack|chainsword+heavyboltpistol|chainsword+relicshield"]],
+  "Death Company Dreadnought": [["deathcompanydreadnought|bloodfistboltrifles+bloodfists|bloodtalons"], ["deathcompanydreadnought|twinheavybolter|twinmultimelta"]],
+  "Death Company Marines With Jump Packs": [["deathcompanymarine|heavyboltpistol|handflamer", "deathcompanymarine|heavyboltpistol|plasmapistol", "deathcompanymarine|heavyboltpistol|infernopistol"], ["deathcompanymarine|chainsword|powerfist", "deathcompanymarine|chainsword|powerweapon", "deathcompanymarine|chainsword|eviscerator"]],
+  "Sanguinary Guard": [["sanguinaryguard|infernopistol|angelusboltgun"]],
+  "Land Speeder Vengeance": [["landspeedervengeance|heavybolter|assaultcannon"]],
+  "Nephilim Jetfighter": [["nephilimjetfighter|avengermegabolter|nephilimlascannons"]],
+  "Ravenwing Black Knights": [["ravenwinghuntmaster||corvushammers"], ["ravenwinghuntmaster|plasmatalon|grenadelauncher"], ["ravenwingblackknight||corvushammers"], ["ravenwingblackknightwgrenadelauncher||corvushammers"]],
+  "Ravenwing Command Squad": [["ravenwingancient||corvushammers"], ["ravenwingancient|plasmatalon|grenadelauncher"], ["ravenwingapothecary||corvushammers"], ["ravenwingapothecary|plasmatalon|grenadelauncher"], ["ravenwingchampion|plasmatalon|grenadelauncher"]],
+  "Ravenwing Darkshroud": [["ravenwingdarkshroud|heavybolter|assaultcannon"]],
+  "Bjorn The Fell-handed": [["bjornthefellhanded|assaultcannon|multimelta", "bjornthefellhanded|assaultcannon|helfrostcannon"]],
+  "Blood Claws": [["bloodclawpackleader|boltpistol|plasmapistol"], ["bloodclawpackleader|chainsword|powerweapon"]],
+  "Grey Hunters": [["greyhunterpackleader|chainsword|powerfist", "greyhunterpackleader|chainsword|powerweapon"], ["greyhunterpackleader|boltcarbine|plasmapistol"]],
+  "Logan Grimnar": [["logangrimnar||axemorkai"]],
+  "Thunderwolf Cavalry": [["thunderwolfwplasmapistol||crushingteethandclaws"], ["thunderwolfwboltgun||crushingteethandclaws"], ["thunderwolfwstormshield||crushingteethandclaws"], ["thunderwolfwboltpistol||crushingteethandclaws"]],
+  "Venerable Dreadnought": [["|dreadnoughtfist+stormbolter|dreadnoughtfist+heavyflamer", "|dreadnoughtfist+stormbolter|missilelauncher", "|dreadnoughtfist+stormbolter|twinautocannon"], ["|assaultcannon|dreadnoughtinfernocannon", "|assaultcannon|heavyplasmacannon", "|assaultcannon|multimelta", "|assaultcannon|twinautocannon", "|assaultcannon|twinheavybolter", "|assaultcannon|twinheavyflamer", "|assaultcannon|twinlascannon"]],
+  "Wolf Guard Battle Leader": [["wolfguardbattleleader|mastercraftedpowerweapon|thunderhammer"], ["wolfguardbattleleader|stormshield|plasmapistol"]],
+  "Wolf Guard Headtakers": [["wolfguardheadtaker|mastercraftedpowerweapon+stormshield|pairedmastercraftedpowerweapons"]],
+  "Wolf Guard Terminators": [["wolfguardterminatorwstormbolter|mastercraftedpowerweapon|powerfist", "wolfguardterminatorwstormbolter|mastercraftedpowerweapon|relicgreataxe"], ["wolfguardterminatorwstormshield|mastercraftedpowerweapon|powerfist", "wolfguardterminatorwstormshield|mastercraftedpowerweapon|relicgreataxe"], ["wolfguardterminatorpackleader|mastercraftedpowerweapon+stormbolter|mastercraftedpowerweapon+stormshield", "wolfguardterminatorpackleader|mastercraftedpowerweapon+stormbolter|twinlightningclaws", "wolfguardterminatorpackleader|mastercraftedpowerweapon+stormbolter|relicgreataxe"]],
+  "Wolf Scouts": [["wolfscout|combatknife+plasmapistol|boltpistol", "wolfscout|combatknife+plasmapistol|runicstave", "wolfscout|combatknife+plasmapistol|thunderclap"], ["wolfscout|plasmapistol|instigatorboltcarbine"], ["||haywiremine"], ["wolfscout|plasmapistol|plasmagun"]],
+  "Wulfen Dreadnought": [["wulfendreadnought|stormbolter|heavyflamer"], ["wulfendreadnought|fenrisiangreataxe|blizzardshield"]],
+  "Castellan": [["castellan|mastercraftedpowerweapon|chainsword"], ["castellan|combiweapon|heavyboltpistol"]],
+  "Execrator": [["execrator||mastercraftedpowerweapon"], ["execrator|absolvorboltpistol|handflamer"]],
+  "Marshal": [["marshal|plasmapistol|combiweapon"]],
+  "Sword Brethren Squad": [["swordbrother|heavyboltpistol|plasmapistol", "swordbrother|heavyboltpistol|handflamer"], ["swordbrother|mastercraftedpowerweapon|chainsword"], ["swordbrother|mastercraftedpowerweapon|thunderhammer"], ["swordbrother|heavyboltpistol+mastercraftedpowerweapon|twinlightningclaws"]],
+  "Corvus Blackstar": [["corvusblackstar||hurricanebolter"], ["corvusblackstar|twinassaultcannon|twinlascannon"], ["corvusblackstar|blackstarrocketlauncher+blackstarrocketlauncher|stormstrikemissilelauncher+stormstrikemissilelauncher"], ["corvusblackstar||auspexarray", "corvusblackstar||infernumhalolauncher"]],
+  "Deathwatch Terminator Squad": [["deathwatchterminator|powerfist+stormbolter|powerweapon+stormbolter", "deathwatchterminator|powerfist+stormbolter|chainfist+stormbolter", "deathwatchterminator|powerfist+stormbolter|twinlightningclaws"], ["deathwatchterminator|powerfist+stormbolter|assaultcannon+powerfist", "deathwatchterminator|powerfist+stormbolter|assaultcannon+chainfist", "deathwatchterminator|powerfist+stormbolter|heavyflamer+powerfist", "deathwatchterminator|powerfist+stormbolter|chainfist+heavyflamer", "deathwatchterminator|powerfist+stormbolter|plasmacannon+powerfist", "deathwatchterminator|powerfist+stormbolter|chainfist+plasmacannon", "deathwatchterminator|powerfist+stormbolter|cyclonemissilelauncher+powerfist+stormbolter", "deathwatchterminator|powerfist+stormbolter|chainfist+cyclonemissilelauncher+stormbolter"], ["deathwatchterminatorsergeant|powerfist+stormbolter|powerweapon+stormbolter", "deathwatchterminatorsergeant|powerfist+stormbolter|chainfist+stormbolter", "deathwatchterminatorsergeant|powerfist+stormbolter|twinlightningclaws", "deathwatchterminatorsergeant|powerfist+stormbolter|stormshield+thunderhammer"], ["deathwatchterminator|powerfist+stormbolter|stormshield+thunderhammer"]],
+  "Decimus Kill Team": [["killteamsergeant||powerweapon"], ["deathwatchveteranwstalkerboltrifle|stalkerboltrifle|plasmaincinerator"], ["deathwatchveteranwheavythunderhammer|heavythunderhammer|powerweapon"], ["deathwatchveteranwcarbine||specialissueboltpistol"], ["deathwatchveteranwcarbine|deathwatchmarksmanboltcarbine|combatknife"], ["gravisveteranwinfernusheavybolter|infernusheavybolter|fragcannon", "gravisveteranwinfernusheavybolter|infernusheavybolter|grenadelauncher+hellstormboltrifle"], ["deathwatchveteranwxenophaseblade||specialissueboltpistol"]],
+  "Talonstrike Kill Team": [["killteamsergeantwjumppack|heavyboltpistol|handflamer", "killteamsergeantwjumppack|heavyboltpistol|plasmapistol"], ["killteamsergeantwjumppack|chainsword|powerfist", "killteamsergeantwjumppack|chainsword|powerweapon"], ["intercessorwjumppackpistolchoice1|heavyboltpistol|plasmapistol"], ["intercessorwjumppackpistolchoice2|heavyboltpistol|plasmapistol"], ["heavyintercessorwjumppack1|assaultbolters|plasmaexterminators"], ["heavyintercessorwjumppack2|assaultbolters|plasmaexterminators"], ["heavyintercessorwjumppack3|assaultbolters|plasmaexterminators"], ["heavyintercessorwjumppack4|assaultbolters|plasmaexterminators"]],
+  "Black Templars Gladiator Lancer": [["gladiatorlancer||multimelta"]],
+  "Black Templars Gladiator Reaper": [["gladiatorreaper||multimelta"]],
+  "Black Templars Gladiator Valiant": [["gladiatorvaliant||multimelta"]],
+  "Black Templars Impulsor": [["impulsor|stormbolters|fragstormgrenadelaunchers"], ["impulsor||bellicatusmissilearray", "impulsor||orbitalcommsarray", "impulsor||ironhailskytalonarray", "impulsor||shielddome"], ["impulsor||ironhailheavystubber"], ["impulsor||multimelta"]],
+  "Black Templars Repulsor": [["repulsor|heavyonslaughtgatlingcannon|lastalon"], ["repulsor|twinheavybolter|twinlascannon"], ["repulsor||multimelta"]],
+  "Black Templars Repulsor Executioner": [["repulsorexecutioner|macroplasmaincinerator|heavylaserdestroyer"], ["repulsorexecutioner||multimelta"]],
+  "Thunderhawk Gunship": [["|thunderhawkheavycannon|turbolaserdestructor"], ["|thunderhawkclusterbombs|hellstrikemissilebattery"], ["|thunderhawkheavycannon|turbolaserdestructor"]]
+ },
+ "TAU": {
+  "Commander In Coldstar Battlesuit": [["|highoutputburstcannon|airburstingfragmentationprojector", "|highoutputburstcannon|battlesuitsupportsystem", "|highoutputburstcannon|burstcannon", "|highoutputburstcannon|cyclicionblaster", "|highoutputburstcannon|fusionblaster", "|highoutputburstcannon|missilepod", "|highoutputburstcannon|plasmarifle", "|highoutputburstcannon|shieldgenerator", "|highoutputburstcannon|tauflamer", "|highoutputburstcannon|weaponsupportsystem"], ["||gundrone", "||markerdrone", "||shielddrone"], ["||airburstingfragmentationprojector", "||battlesuitsupportsystem", "||burstcannon", "||cyclicionblaster", "||fusionblaster", "||missilepod", "||plasmarifle", "||shieldgenerator", "||tauflamer", "||weaponsupportsystem"]],
+  "Ethereal": [["||hoverdrone"], ["||gundrone", "||markerdrone", "||shielddrone"]],
+  "Cadre Fireblade": [["||gundrone", "||markerdrone", "||shielddrone"]],
+  "Strike Team": [["||guardiandrone", "||gundrone", "||markerdrone", "||shielddrone"], ["firewarrior|pulserifle|pulsecarbine"]],
+  "Breacher Team": [["||guardiandrone", "||gundrone", "||markerdrone", "||shielddrone"]],
+  "Stealth Battlesuits": [["||gundrone"], ["||markerdrone"], ["||pulsepistol"], ["||homingbeacon"], ["|burstcannon|fusionblaster"]],
+  "Riptide Battlesuit": [["|heavyburstcannon|ionaccelerator"], ["|twinplasmarifle|twinfusionblaster", "|twinplasmarifle|twinsmartmissilesystem"], ["||missiledrone"]],
+  "Pathfinder Team": [["||gravinhibitordrone", "||pulseacceleratordrone", "||recondrone"], ["||gundrone", "||markerdrone", "||shielddrone"], ["pathfinders|pulsecarbine|ionrifle", "pathfinders|pulsecarbine|railrifle"], ["||semiautomaticgrenadelauncher"]],
+  "Piranhas": [["||piranhafusionblaster"], ["||seekermissile"]],
+  "Vespid Stingwings": [["|neutronblaster|tauflamer"]],
+  "Broadside Battlesuits": [["|heavyrailrifle|highyieldmissilepods"], ["||seekermissile", "||twinplasmarifle", "||twinsmartmissilesystem", "||weaponsupportsystem"], ["||gundrone", "||markerdrone", "||missiledrone", "||shielddrone"]],
+  "Commander In Enforcer Battlesuit": [["|burstcannon|airburstingfragmentationprojector", "|burstcannon|battlesuitsupportsystem", "|burstcannon|cyclicionblaster", "|burstcannon|fusionblaster", "|burstcannon|missilepod", "|burstcannon|plasmarifle", "|burstcannon|shieldgenerator", "|burstcannon|tauflamer", "|burstcannon|weaponsupportsystem"], ["||gundrone", "||markerdrone", "||shielddrone"], ["||airburstingfragmentationprojector", "||battlesuitsupportsystem", "||burstcannon", "||cyclicionblaster", "||fusionblaster", "||missilepod", "||plasmarifle", "||shieldgenerator", "||tauflamer", "||weaponsupportsystem"]],
+  "Crisis Sunforge Battlesuits": [["||gundrone", "||markerdrone", "||shielddrone"]],
+  "Crisis Fireknife Battlesuits": [["|plasmarifle|missilepod"], ["|missilepod|plasmarifle"], ["||gundrone", "||markerdrone", "||shielddrone"]],
+  "Crisis Starscythe Battlesuits": [["|burstcannon|tauflamer"], ["|tauflamer|burstcannon"], ["||gundrone", "||markerdrone", "||shielddrone"]]
+ },
+ "TS": {
+  "Tzaangors": [["|tzaangorblades|autopistol+chainsword"], ["tzaangornot||brayhorn"], ["tzaangornot||herdbanner"]]
+ },
+ "WE": {
+  "Bloodthirster": [["|greataxeofkhorne|axeofkhorne", "|greataxeofkhorne|bloodflail", "|greataxeofkhorne|lashofkhorne"]]
+ }
+}

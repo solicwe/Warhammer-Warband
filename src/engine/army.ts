@@ -5,7 +5,7 @@ import { groupOf, groupRoot, reserveOf } from './armyGroups';
 import { enhancementDeepStrike } from '../rules-engine/dsGrants';
 export { subPointsList, type SubPointsItem } from './allies';
 import { exprAverage } from './dice';
-import type { ArmyList, ArmyUnitEntry, CoreAbilities, DatasheetData, FactionData, ModelProfileData, ModelState, PlayerId, TransportInfo, UnitState, WargearOption, WargearPick, WeaponData } from './types';
+import type { ArmyList, ArmyUnitEntry, CoreAbilities, DatasheetData, EnhancementData, FactionData, ModelProfileData, ModelState, PlayerId, TransportInfo, UnitState, WargearOption, WargearPick, WeaponData } from './types';
 
 /**
  * The faction as one army sees it: where a Chapter has its own datasheet with the same name as a generic one
@@ -17,11 +17,8 @@ export function forChapter(faction: FactionData, subfaction?: string): FactionDa
   // datasheets a Chapter can't take (Black Templars: no Librarians; Space Wolves: their own Apothecaries …)
   if (subfaction && faction.datasheets.some((d) => d.hiddenFor?.includes(subfaction))) faction = { ...faction, datasheets: faction.datasheets.filter((d) => !d.hiddenFor?.includes(subfaction)) };
   // a Chapter's own version of a datasheet ("Black Templars Repulsor") replaces the generic one for that Chapter
-  const chapterName = faction.subfactions?.options.find((o) => o.keyword === subfaction)?.name;
-  if (chapterName) {
-    const own = new Set(faction.datasheets.filter((d) => d.subfaction === subfaction && d.name.startsWith(`${chapterName} `)).map((d) => d.name.slice(chapterName.length + 1)));
-    if (own.size) faction = { ...faction, datasheets: faction.datasheets.filter((d) => !(own.has(d.name) && d.subfaction !== subfaction)) };
-  }
+  const own = new Set(faction.datasheets.filter((d) => subfaction && d.subfaction === subfaction && d.replaces).map((d) => d.replaces));
+  if (own.size) faction = { ...faction, datasheets: faction.datasheets.filter((d) => !own.has(d.name) || d.subfaction === subfaction) };
   const byName = new Map<string, DatasheetData[]>();
   for (const d of faction.datasheets) byName.set(d.name, [...(byName.get(d.name) ?? []), d]);
   if ([...byName.values()].every((ds) => ds.length === 1)) return faction;
@@ -104,8 +101,10 @@ export function parseTransport(text?: string): TransportInfo | null {
   const spaces: [string, number][] = [];
   for (const m of text.matchAll(/Each ([^.]+?) model[s]? takes? (?:up )?the space of (\d+) models/gi)) for (const w of words(m[1])) spaces.push([w, +m[2]]);
   const unitCap = /transport capacity of (\d+)\s+[^.(]*?\bunits?\b/i.test(text);
+  const bigger = /if this model is equipped with an? ([^,]+), it has a transport capacity of (\d+)/i.exec(text);
   return {
     capacity: +cap[1],
+    ...(bigger ? { bigger: { item: bigger[1], capacity: +bigger[2] } } : {}),
     double: spaces.filter(([, n]) => n === 2).map(([w]) => w),
     forbid: [...(forbidM ? words(forbidM[1]) : []), ...(capEx ? words(capEx[1]) : [])],
     except: forbidM?.[2] ? words(forbidM[2].replace(/\s+models?\b.*$/i, '')) : [],
@@ -203,7 +202,7 @@ const HULLS: [RegExp, number, number][] = [
   [/gladiator|caladius/i, 5.3, 4], [/skorpius/i, 5.5, 3.8], [/impulsor/i, 5, 3.7], [/sagitaur/i, 4.8, 3.2],
   [/chimera|taurox|hydra|basilisk|manticore|deathstrike|wyvern|hellhound|immolator|exorcist|castigator|hippogriff|goliath/i, 5.5, 4],
   [/predator|vindicator|whirlwind/i, 4.9, 4], [/rhino|razorback/i, 4.7, 3.6], [/pallas/i, 4, 3], [/trukk/i, 4.5, 3],
-  [/invader atv/i, 3.3, 2], [/centaur/i, 3, 2.5],
+  [/invader atv/i, 3.3, 2], [/centaur/i, 3, 2.5], [/squigmobile/i, 3, 1.7],
   [/triarch stalker/i, 6, 6],
   [/tidewall shieldline/i, 7.5, 2.5],
   [/tidewall droneport|tidewall gunrig/i, 5.5, 5.5],
@@ -281,24 +280,20 @@ function canonItem(sheet: DatasheetData, item: string): string {
 }
 const weaponNamed = (sheet: DatasheetData, name: string) => sheet.weapons.find((w) => w.name === name) ?? sheet.weapons.find((w) => wkey(w.name) === wkey(name));
 
-/** Default items of one model: weapon names (a weapon listed twice is carried twice) plus non-weapon gear. */
-/** "One other Navis Armsman" → { n: 1, base: "navis armsman" }; "other Voidsman" / "Lasgun Squad" → { n: 0, … } */
-const QUAL = /^(?:(one|two|three|\d+)\s+)?(?:(?:the\s+)?other\s+)?(.+)$/i;
+/** "One other Navis Armsman" → { n: 1, base: "navis armsman" }; "other Voidsman" / "Lasgun Squad" → { n: 0, … };
+ *  "Serberys Raider model" → "serberys raider"; "1 Missionary (2)": the card's second line for one Missionary */
+const QUAL = /^(?:(one|two|three|\d+)\s+)?(?:(?:the\s+)?other\s+)?(.+?)(?: models?)?(?: \(\d+\))?$/i;
 const NUM: Record<string, number> = { one: 1, two: 2, three: 3 };
 function loadoutKey(k: string): { n: number; base: string } {
   const m = QUAL.exec(k.trim())!;
   return { n: m[1] ? NUM[m[1].toLowerCase()] ?? Number(m[1]) : 0, base: singular(m[2]) };
 }
 
+/** Default items of one model: weapon names (a weapon listed twice is carried twice) plus non-weapon gear. */
 function itemsOf(sheet: DatasheetData, key: string | undefined): string[] {
   const out: string[] = [];
   const from = new Map<string, string>(); // canonical item -> loadout text it came from
-  // "Autoch-pattern bolt pistols, breacher ordnance" (one loadout entry, two weapons) is split, unless a weapon has that name
-  const entries = (key ? sheet.loadout[key] : []).flatMap((it) => {
-    const parts = it.split(/,\s*/);
-    return parts.length > 1 && !sheet.weapons.some((w) => wkey(w.name) === wkey(it)) && parts.every((p) => weaponNamed(sheet, canonItem(sheet, p))) ? parts : [it];
-  });
-  for (const it of entries) {
+  for (const it of key ? sheet.loadout[key] : []) {
     const c = canonItem(sheet, it);
     if (from.has(c) && from.get(c) !== it) continue; // two different texts for the same weapon
     from.set(c, it);
@@ -364,7 +359,8 @@ interface ModelPlan {
   comp?: string;
   profile: number;
   items: string[];
-  used: number[];
+  /** the choices it has taken, "option:choice" */
+  used: string[];
   usedPerItem?: Record<string, number>;
   /** items it may no longer give up ("that model's lasgun cannot be replaced") */
   locked?: string[];
@@ -454,41 +450,80 @@ const sameItem = (a: string, b: string) => wkey(a) === wkey(b) || wkey(a) === wk
 const free = (p: ModelPlan, need: string[]) => need.every((n) => !p.locked?.some((l) => sameItem(l, n))
   || p.items.filter((x) => sameItem(x, n)).length > p.locked.filter((l) => sameItem(l, n)).length);
 
-/** The unit's requirement in the words its items use ("Bolt Rifle" where the option gives a "Bolt Rifle Fire"). */
-function needed(sheet: DatasheetData, o: WargearOption): string[] {
-  const req = optRequires(o);
-  if (!req.length) return req;
-  const known = [...Object.values(sheet.loadout ?? {}).flat(), ...(sheet.wargearOptions ?? []).flatMap((x) => x.choices.flat())];
-  return req.map((r) => (known.some((k) => wkey(k) === wkey(r)) ? r : known.find((k) => wkey(r).length >= 5 && wkey(k).includes(wkey(r))) ?? r));
-}
-
 /** How often each choice of option `o` may be taken in a unit of `size` models (a footnote's "once per unit"). */
 export function choiceLimit(sheet: DatasheetData, o: WargearOption, size: number): number {
   const marks = starsOf(o.text);
   return Math.min(Infinity, ...footnotes(sheet).perUnit.filter(([n]) => marks.includes(n)).map(([, max]) => max(size)));
 }
 
+export const GODS = ['NURGLE', 'KHORNE', 'TZEENTCH', 'SLAANESH'];
+/** Daemonic Allegiance: the gods this daemon may serve, one picked when the army is made (none picked: the first), each
+ *  with the weapon it adds (Soul Grinder). null for every other datasheet. */
+export function allegiance(sheet?: DatasheetData): Record<string, string | undefined> | null {
+  const text = sheet?.abilities.find((a) => /^daemonic allegiance$/i.test(a.name))?.text;
+  if (text === undefined) return null;
+  return Object.fromEntries(GODS.map((g) => [g, new RegExp(`^\\W*${g}\\b.*additionally equipped with: (.+?)\\.?\\s*$`, 'im').exec(text)?.[1]]));
+}
+const godOf = (sheet: DatasheetData | undefined, e: { mark?: string }) => e.mark ?? (allegiance(sheet) ? GODS[0] : undefined);
+
+/** What decides a unit's models: how many, the extra ones bought, how many of each kind, the god a daemon serves. */
+type UnitSize = Pick<ArmyUnitEntry, 'models' | 'addons' | 'comp' | 'mark'>;
+
 /** The models of a unit with their default items, before any wargear choice. */
-function planModels(sheet: DatasheetData, count: number, addons: string[] = [], comp?: Record<string, number>): ModelPlan[] {
-  const parts = distributeModels(sheet, count, comp);
-  for (const a of addons) if (addonLines(sheet).some((l) => l.name === a)) parts.push({ comp: a, profile: matchProfile(sheet, a), count: 1 });
+function planModels(sheet: DatasheetData, e: UnitSize): ModelPlan[] {
+  const parts = distributeModels(sheet, e.models, e.comp);
+  for (const a of addonLines(sheet, e.models)) if (e.addons?.includes(a.name)) parts.push({ comp: a.name, profile: matchProfile(sheet, a.name), count: a.n });
   const out: ModelPlan[] = [];
   for (const part of parts) {
     const profile = sheet.models[part.profile];
     const kits = loadoutItemsFor(sheet, part.comp, profile.name, part.count);
     const one = (sheet.composition.find((c) => c.name === part.comp)?.max ?? 2) <= 1;
-    const name = part.comp && part.comp !== profile.name ? (one ? part.comp : part.comp.replace(/\*+$/, '').replace(/men$/, 'man').replace(/s$/, '')) : profile.name;
+    const name = part.comp && part.comp !== profile.name ? (one ? part.comp : part.comp.replace(/\*+$/, '').replace(/men$/, 'man').replace(/ies$/, 'y').replace(/s$/, '')) : profile.name;
     for (let i = 0; i < part.count; i++) out.push({ name, comp: part.comp, profile: part.profile, items: [...kits[i]], used: [] });
   }
+  const gift = allegiance(sheet)?.[godOf(sheet, e)!];
+  if (gift) for (const p of out) p.items.push(canonItem(sheet, gift));
   return out;
 }
+/** The models of an entry with everything they carry. */
+function equipped(sheet: DatasheetData, e: UnitSize & Pick<ArmyUnitEntry, 'wargear'>): ModelPlan[] {
+  const full = e.wargear ? e : defaultWargear(sheet, e as ArmyUnitEntry);
+  const plans = planModels(sheet, full);
+  applyWargear(sheet, plans, full.wargear ?? []);
+  return plans;
+}
 
-/** Optional extra models bought separately ("0-1 Invader ATV" + "+1 Invader ATV: 60 pts"). */
-export function addonLines(sheet: DatasheetData): { name: string; pts: number }[] {
-  return sheet.composition
-    .filter((c) => c.min === 0 && c.name)
-    .map((c) => ({ name: c.name!, pts: sheet.wargearCosts?.find((w) => wkey(w.name) === wkey(c.name!))?.pts ?? 0 }))
-    .filter((c) => c.pts > 0);
+/** What a unit of the list can carry, with what was bought for it. */
+export function transportOf(sheet: DatasheetData | undefined, e: ArmyUnitEntry | undefined): TransportInfo | null {
+  const info = parseTransport(sheet?.transport);
+  if (!info?.bigger || !sheet || !e) return info;
+  const { item, capacity } = info.bigger;
+  return equipped(sheet, e).some((p) => p.items.some((i) => wkey(i) === wkey(item))) ? { ...info, capacity } : info;
+}
+
+/** What a card says of some of its own models: the places they take in any transport ("each CORV model takes up the space
+ *  of 0 models", "each 2 Gretchin models (rounding up) take up the space of 1 model"), how much of a Firing Deck their
+ *  weapons use, and the model whose death takes them along. */
+function modelNotes(sheet: DatasheetData, name: string, names: string[]): Pick<ModelState, 'room' | 'deckRoom' | 'diesWith'> {
+  const text = [sheet.loadoutText ?? '', ...sheet.abilities.map((a) => a.text)].join('\n');
+  const is = (who: string | undefined, n = name) => !who || wkey(n).includes(wkey(who));
+  const room = [...text.matchAll(/\b(?:each (?:(\d+) )?)?((?:[A-Z][\w-]+ )*)models? (?:\(rounding up\) |in this unit )?takes? up the space of (\d+) models?/g)].find((m) => (/^each/i.test(m[0]) || m[2]) && is(m[2]));
+  const bond = /(?:if this unit['’]s|when the last) ([^.,]+?) model (?:in this unit )?is (?:ever )?destroyed, (?:all of this unit['’]s|any) remaining ([^.,]+?) models (?:in this unit )?are also destroyed/i.exec(text);
+  return {
+    ...(room ? { room: +room[3] / +(room[1] ?? 1) } : {}),
+    ...(room && /considered to be 2 models['’] weapons for the purposes of the Firing Deck/i.test(text) ? { deckRoom: 2 } : {}),
+    ...(bond && is(bond[2]) && !is(bond[1]) ? { diesWith: names.find((n) => is(bond[1], n)) } : {}),
+  };
+}
+
+type CompLine = DatasheetData['composition'][number];
+const linePrice = (sheet: DatasheetData, c: CompLine) => (c.min === 0 && c.name && sheet.wargearCosts?.find((w) => wkey(w.name) === wkey(c.name!))?.pts) || 0;
+/** Extra models with a price of their own, on top of the unit's size: "0-6 Hunting Wolves" is one for each model. */
+export function addonLines(sheet: DatasheetData, models: number): { name: string; n: number; pts: number }[] {
+  return sheet.composition.filter((c) => linePrice(sheet, c)).map((c) => {
+    const n = Math.min(c.max!, models);
+    return { name: c.name!, n, pts: n * linePrice(sheet, c) };
+  });
 }
 
 function whoModels(plans: ModelPlan[], who: string): ModelPlan[] {
@@ -518,116 +553,117 @@ function removeItems(items: string[], rem: string[]) {
   }
 }
 
-/** Items a choice gives (choice -1 = the "pick N different" list). */
-export function choiceItems(o: WargearOption, pk: Pick<WargearPick, 'choice' | 'picks'>): string[] {
-  return pk.choice < 0 ? pk.picks ?? [] : o.choices[pk.choice] ?? [];
+/** Items a choice gives. */
+export const choiceItems = (o: WargearOption, pk: Pick<WargearPick, 'choice'>): string[] => o.choices[pk.choice] ?? [];
+
+/** A choice in words: "who|gives up|gets". */
+export const choiceKey = (o: WargearOption, choice: number): string =>
+  [wkey(o.who), ...[o.replace, o.choices[choice] ?? []].map((items) => items.map(wkey).sort().join('+'))].join('|');
+
+/** "If this unit contains 10 models, …", "If this unit contains 9 or fewer models, …" */
+const sizeFits = (o: WargearOption, size: number) => size >= (o.minModels ?? 0) && size <= (o.maxModels ?? Infinity);
+
+/** What an option asks of a model, read once for all the models of a unit. */
+const asks = (sheet: DatasheetData, o: WargearOption) => ({
+  sets: [o.replace, ...(o.or ?? [])],
+  has: optRequires(o),
+  not: optRequiresNot(o),
+  one: footnotes(sheet).one.filter((n) => starsOf(o.text).includes(n)),
+});
+
+/** "Its ranged weapon": the gun this model carries. Any other item is named as it is. */
+function ownName(sheet: DatasheetData, p: ModelPlan, item: string): string {
+  const kind = /^(ranged|melee) weapon$/i.exec(item)?.[1].toLowerCase();
+  return (kind && p.items.find((x) => { const w = weaponNamed(sheet, x); return w && (w.profiles[0].range === 'Melee') === (kind === 'melee'); })) || item;
 }
 
-/** How many models (or copies, for `stack` or `perItem`) may take option `o` in a unit of `size` models. */
-export function wargearMax(sheet: DatasheetData, o: WargearOption, size: number, addons: string[] = [], picks: WargearPick[] = []): number {
-  if (o.minModels && size < o.minModels) return 0;
-  const plans = planModels(sheet, size, addons);
-  const opts = sheet.wargearOptions ?? [];
-  const optIdx = opts.indexOf(o);
+/** What model `p` gives up for an option ([] = nothing), or null when it cannot take it: it lacks what the option swaps
+ *  or asks for, carries what it forbids, or a footnote stands in the way. */
+function givesUp(sheet: DatasheetData, p: ModelPlan, a: ReturnType<typeof asks>): string[] | null {
+  if (!hasAll(p.items, a.has) || a.not.some((r) => p.items.some((i) => wkey(i) === wkey(r))) || a.one.some((n) => p.marked?.includes(n))) return null;
+  return a.sets.map((set) => set.map((x) => ownName(sheet, p, x))).find((set) => hasAll(p.items, set) && free(p, set)) ?? null;
+}
 
-  if (picks?.length) {
-    const earlier = picks.filter((p) => p.opt !== optIdx && p.count > 0);
-    applyWargear(sheet, plans, earlier);
-  }
+/** The unit's models with every pick but those of option `o`. */
+function plansWithout(sheet: DatasheetData, o: WargearOption, e: UnitSize, picks: WargearPick[]): ModelPlan[] {
+  const plans = planModels(sheet, e);
+  const i = (sheet.wargearOptions ?? []).indexOf(o);
+  applyWargear(sheet, plans, picks.filter((p) => p.opt !== i));
+  return plans;
+}
 
+/** How many times the unit may take option `o`: models, or copies for `stack`, `each` and `perItem`. */
+export function wargearMax(sheet: DatasheetData, o: WargearOption, e: UnitSize, picks: WargearPick[] = []): number {
+  if (!sizeFits(o, e.models)) return 0;
+  const plans = plansWithout(sheet, o, e, picks);
   const targets = whoModels(plans, o.who);
   const perIt = optPerItem(o);
-  if (perIt) {
-    const key = wkey(perIt);
-    return targets.reduce((sum, p) => sum + p.items.filter((i) => wkey(i) === key).length, 0);
-  }
-
-  const req = needed(sheet, o);
-  const notReq = optRequiresNot(o);
-  let eligibleTargets = targets;
-  if (req.length) {
-    eligibleTargets = eligibleTargets.filter((p) => hasAll(p.items, req));
-  }
-  if (notReq.length) {
-    eligibleTargets = eligibleTargets.filter((p) => !notReq.some((r) => p.items.some((i) => wkey(i) === wkey(r))));
-  }
-  const one = footnotes(sheet).one.filter((n) => starsOf(o.text).includes(n));
-  eligibleTargets = eligibleTargets.filter((p) => free(p, o.replace) && !one.some((n) => p.marked?.includes(n) && !p.used.includes(optIdx)));
-
-  const n = eligibleTargets.length;
+  if (perIt) return targets.reduce((sum, p) => sum + p.items.filter((i) => wkey(i) === wkey(perIt)).length, 0);
+  const ask = asks(sheet, o);
+  const n = targets.filter((p) => givesUp(sheet, p, ask)).length;
   switch (o.scope) {
     case 'one': return Math.min(1, n);
-    case 'upTo': return o.stack ? o.max ?? 1 : Math.min(o.max ?? 1, n);
-    case 'perN': return Math.min(n, Math.floor((o.perOf ? whoModels(plans, o.perOf).length : size) / (o.per ?? 5)) * (o.max ?? 1));
-    default: return n; // any, all
+    case 'upTo': return o.stack && n ? o.max ?? 1 : Math.min(o.max ?? 1, n);
+    case 'perN': return Math.min(n, Math.floor((o.perOf ? whoModels(plans, o.perOf).length : e.models) / (o.per ?? 5)) * (o.max ?? 1));
+    default: { // any, all
+      const each = o.each ?? 1;
+      if (each === 1 || !o.replace.length) return n * each;
+      return targets.reduce((sum, p) => { // two of its three dark lances may be gone already
+        const q = { ...p, items: [...p.items] };
+        let k = 0;
+        for (let gone = givesUp(sheet, q, ask); gone && k < each; gone = givesUp(sheet, q, ask)) { removeItems(q.items, gone); k++; }
+        return sum + k;
+      }, 0);
+    }
   }
 }
 
-/**
- * The item a swap takes away, as the models carry it. The data does not always name it the same way: "multi-laser" for
- * the Valkyrie's "Militarum multi-laser", "tool" for "twin torturer's tools", a typo ("Autoch-pattem"), "ranged weapon"
- * for whatever gun the model has. null: no model has anything like it.
- */
-function carriedName(sheet: DatasheetData, everything: Set<string>, r: string): string | null {
-  const k = wkey(r);
-  if (everything.has(k)) return r;
-  const all = [...everything];
-  if (/^(ranged|melee) weapons?$/i.test(r.trim())) {
-    const melee = /^melee/i.test(r.trim());
-    return all.find((x) => { const w = sheet.weapons.find((y) => wkey(y.name) === x); return w && (w.profiles[0].range === 'Melee') === melee; }) ?? null;
-  }
-  // one or two letters apart ("pattem" / "pattern", "tri-bade" / "tri-blade")
-  const near = (a: string, b: string) => {
-    if (Math.abs(a.length - b.length) > 2 || a.length < 6) return false;
-    let i = 0;
-    while (i < a.length && a[i] === b[i]) i++;
-    let j = 0;
-    while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
-    return Math.max(a.length, b.length) - i - j <= 2;
-  };
-  return all.filter((x) => (k.length >= 5 && (x.includes(k) || k.includes(x))) || near(x, k))
-    .sort((a, b) => Math.abs(a.length - k.length) - Math.abs(b.length - k.length))[0] ?? null;
+/** Why no model can take option `o` now, in a few words. */
+export function whyNot(sheet: DatasheetData, o: WargearOption, e: UnitSize, picks: WargearPick[] = []): string {
+  if (e.models < (o.minModels ?? 0)) return `needs ${o.minModels}+ models`;
+  if (e.models > (o.maxModels ?? Infinity)) return `only up to ${o.maxModels} models`;
+  const plans = whoModels(plansWithout(sheet, o, e, picks), o.who);
+  const lacks = (x: string) => !plans.some((p) => hasAll(p.items, [ownName(sheet, p, x)]));
+  const item = [optPerItem(o), ...optRequires(o)].find((x) => x && lacks(x));
+  if (item) return `needs ${item}`;
+  if (o.replace.length && [o.replace, ...(o.or ?? [])].every((set) => set.some(lacks))) return `needs ${[o.replace, ...(o.or ?? [])].map((set) => [...new Set(set)].join(' and ')).join(' or ')}`;
+  const not = optRequiresNot(o);
+  return not.length ? `not with ${not.join(' or ')}` : 'not with the current wargear';
 }
 
 /** Apply wargear choices to the planned models (in option order, so "if equipped with X" sees earlier swaps). Returns what could not be applied. */
 function applyWargear(sheet: DatasheetData, plans: ModelPlan[], picks: WargearPick[]): string[] {
   const opts = sheet.wargearOptions ?? [];
+  const notes = footnotes(sheet);
   const problems: string[] = [];
-  const everything = new Set(plans.flatMap((p) => p.items.map(wkey)));
   for (const pk of [...picks].sort((a, b) => a.opt - b.opt)) {
     const o = opts[pk.opt];
     if (!o || pk.count <= 0) continue;
     const gain = choiceItems(o, pk);
     if (!gain.length) continue;
-    // what the models carry goes; when they carry none of it, an item another option gives must be taken first
-    // ("its shuriken rifle", after the pistol was swapped for one); else it is a data quirk and nothing goes
-    const carried = o.replace.map((r) => carriedName(sheet, everything, r)).filter((r): r is string => !!r);
-    const need = carried.length ? carried : o.replace.filter((r) => opts.some((x) => x !== o && x.choices.some((c) => c.some((y) => wkey(y) === wkey(r)))));
-    let left = pk.count;
-
-    const perIt = optPerItem(o);
-    const req = needed(sheet, o);
-    const notReq = optRequiresNot(o);
-    const notes = footnotes(sheet);
+    const ask = asks(sheet, o);
     const marks = starsOf(o.text);
-    const one = notes.one.filter((n) => marks.includes(n));
     const keeps = [...inlineLocks(o), ...notes.locks.filter(([n]) => marks.includes(n)).flatMap(([, item]) => (item ? [item] : gain))];
-    const took = (p: ModelPlan) => {
+    const id = `${pk.opt}:${pk.choice}`;
+    let left = pk.count;
+    const give = (p: ModelPlan, gone: string[]) => {
+      removeItems(p.items, gone);
+      p.items.push(...gain);
+      p.used.push(id);
       if (keeps.length) (p.locked ??= []).push(...keeps);
-      if (one.length) (p.marked ??= []).push(...one);
+      if (ask.one.length) (p.marked ??= []).push(...ask.one);
+      left--;
     };
 
+    const perIt = optPerItem(o);
     if (perIt) {
       const key = wkey(perIt);
       for (const p of whoModels(plans, o.who)) {
-        if (left <= 0) break;
         const total = p.items.filter((i) => wkey(i) === key).length;
         p.usedPerItem ??= {};
         while (left > 0 && (p.usedPerItem[key] ?? 0) < total) {
-          p.items.push(...gain);
           p.usedPerItem[key] = (p.usedPerItem[key] ?? 0) + 1;
-          took(p);
-          left--;
+          give(p, []);
         }
       }
       if (left > 0) problems.push(`${gain.join(' + ')}: requires ${left} more ${perIt}`);
@@ -635,46 +671,47 @@ function applyWargear(sheet: DatasheetData, plans: ModelPlan[], picks: WargearPi
     }
 
     if (o.stack) {
-      const target = whoModels(plans, o.who)[0];
-      if (target && (!req.length || hasAll(target.items, req)) && (!notReq.length || !notReq.some((r) => target.items.some((i) => wkey(i) === wkey(r))))) {
-        for (; left > 0; left--) { target.items.push(...gain); took(target); }
+      const p = whoModels(plans, o.who)[0];
+      if (p && givesUp(sheet, p, ask)) while (left > 0) give(p, []);
+    } else {
+      // rank-and-file first, so "1 model can …" does not take the sergeant's slot. With "up to two" a model, each gets one
+      // before any gets a second; what may not go together, and a swap that changes nothing (a lascannon for a lascannon),
+      // go to another model while there is one. A model with the first weapon the card names goes before one that has
+      // swapped it ("its gauss scalpel or tesla caster"); one a later pick of its own needs ("One Hybrid Metamorph's
+      // autopistol") goes last
+      const later = picks.filter((q) => q.opt > pk.opt && q.count > 0 && opts[q.opt]?.who !== o.who && opts[q.opt]?.replace.some((x) => ask.sets.some((set) => set.some((y) => wkey(y) === wkey(x)))))
+        .map((q) => whoModels(plans, opts[q.opt].who)).filter((l) => l.length < plans.length);
+      const rank = (p: ModelPlan) => (hasAll(p.items, ask.sets[0]) ? 0 : 2) + (later.some((l) => l.includes(p)) ? 1 : 0);
+      const line = [...whoModels(plans, o.who)].reverse().sort((a, b) => rank(a) - rank(b));
+      const times = (p: ModelPlan) => p.used.filter((x) => x.startsWith(`${pk.opt}:`)).length;
+      const clash = (p: ModelPlan) => notes.apart.some((pair) => pair.every((x) => [...p.items, ...gain].some((i) => sameItem(i, x))));
+      for (const together of [false, true]) {
+        for (let round = 0; round < (o.each ?? 1); round++) {
+          for (const p of line) {
+            if (left <= 0) break;
+            if (times(p) > round || (o.distinct && p.used.includes(id)) || (!together && clash(p))) continue;
+            const gone = givesUp(sheet, p, ask);
+            if (gone && (together || gone.length !== gain.length || !hasAll(gone, gain))) give(p, gone);
+          }
+        }
       }
-      if (left > 0) problems.push(`${gain.join(' + ')}: ${left} more model(s) needed carrying ${[...need, ...req].join(' + ') || 'the original weapon'}`);
-      continue;
-    }
-
-    // rank-and-file first, so "1 model can …" does not take the sergeant's slot
-    for (const p of [...whoModels(plans, o.who)].reverse()) {
-      if (left <= 0) break;
-      if (p.used.includes(pk.opt)) continue;
-      if (!hasAll(p.items, need)) continue;
-      if (req.length && !hasAll(p.items, req)) continue;
-      if (notReq.length && notReq.some((r) => p.items.some((i) => wkey(i) === wkey(r)))) continue;
-      if (!free(p, need) || one.some((n) => p.marked?.includes(n))) continue;
-      removeItems(p.items, need);
-      p.items.push(...gain);
-      p.used.push(pk.opt);
-      took(p);
-      left--;
     }
     if (left > 0) {
-      const needText = [...need, ...req].join(' + ') || (notReq.length ? `without ${notReq.join('/')}` : 'the original weapon');
-      problems.push(`${gain.join(' + ')}: ${left} more model(s) needed carrying ${needText}`);
+      const needs = [ask.sets.map((x) => x.join(' + ')).filter(Boolean).join(' or '), ...ask.has].filter(Boolean).join(' + ');
+      problems.push(`${gain.join(' + ')}: ${left} more model(s) needed ${needs ? `carrying ${needs}` : ask.not.length ? `without ${ask.not.join('/')}` : 'for it'}`);
     }
   }
   return problems;
 }
 
 /** Points for costed wargear ("per thunder hammer +5", counted on every model that carries one) and add-on models. */
-export function wargearPoints(sheet: DatasheetData | undefined, e: Pick<ArmyUnitEntry, 'models' | 'wargear' | 'addons' | 'comp'>): number {
+export function wargearPoints(sheet: DatasheetData | undefined, e: UnitSize & Pick<ArmyUnitEntry, 'wargear'>): number {
   const costs = sheet?.wargearCosts ?? [];
   if (!sheet || !costs.length) return 0;
-  const plans = planModels(sheet, e.models, e.addons, e.comp);
+  const plans = planModels(sheet, e);
   applyWargear(sheet, plans, e.wargear ?? []);
-  const addons = addonLines(sheet);
-  let pts = 0;
+  let pts = addonLines(sheet, e.models).reduce((n, a) => n + (e.addons?.includes(a.name) ? a.pts : 0), 0);
   for (const c of costs) {
-    if (addons.some((a) => a.name === c.name)) { pts += (e.addons ?? []).filter((a) => a === c.name).length * c.pts; continue; }
     const k = wkey(c.name);
     for (const p of plans) pts += p.items.filter((i) => wkey(i) === k).length * c.pts;
   }
@@ -689,16 +726,16 @@ export function syncWargear(sheet: DatasheetData | undefined, e: ArmyUnitEntry):
   const sortedPicks = [...(e.wargear ?? [])].sort((a, b) => a.opt - b.opt);
   for (const pk of sortedPicks) {
     const o = opts[pk.opt];
-    if (!o || pk.count <= 0) continue;
-    const max = wargearMax(sheet, o, e.models, e.addons, wargear);
+    if (!o || pk.count <= 0 || !choiceItems(o, pk).length) continue; // a choice the data no longer has
+    const max = wargearMax(sheet, o, e, wargear);
     const used = wargear.filter((x) => x.opt === pk.opt).reduce((a, x) => a + x.count, 0);
     let count = o.scope === 'all' ? (pk.count > 0 ? max : 0) : Math.min(pk.count, max - used);
     const bad = (n: number) => wargearProblems(sheet, { ...e, wargear: [...wargear, { ...pk, count: n }] }).length;
-    if (count > 0 && pk.choice >= 0) {
+    if (count > 0) {
       const was = wargearProblems(sheet, { ...e, wargear }).length;
       while (count > 0 && bad(count) > was) count--;
     }
-    if (count > 0) wargear.push({ ...pk, count });
+    if (count > 0) wargear.push({ ...pk, count, key: choiceKey(o, pk.choice) });
   }
   // the unit's own price follows the current points (a Munitorum Field Manual update changes lists already made)
   const base = pointsOptions(sheet).find((o) => o.models === e.models)?.pts ?? e.pts;
@@ -707,11 +744,47 @@ export function syncWargear(sheet: DatasheetData | undefined, e: ArmyUnitEntry):
   return { ...next, wargearPts: wp || undefined };
 }
 
+/**
+ * The same weapons after a card changed: each choice of a saved list is found again by its words. What only several
+ * options together give now (a Lieutenant's kit was one choice, his card asks weapon by weapon) is found by what the
+ * models carry; what no option gives any more is dropped.
+ */
+export function keepWargear(sheet: DatasheetData, e: ArmyUnitEntry): ArmyUnitEntry {
+  const opts = sheet.wargearOptions ?? [];
+  const now = opts.flatMap((o, opt) => o.choices.map((_, choice) => ({ opt, choice, key: choiceKey(o, choice) })));
+  const wargear: WargearPick[] = [], lost: { key: string; count: number }[] = [];
+  for (const pk of e.wargear ?? []) {
+    const key = pk.key ?? sheet.optionsWere?.[pk.opt]?.[pk.choice];
+    const [who, gives, gets] = key?.split('|') ?? [];
+    const same = now.filter((c) => c.key.split('|')[2] === gets);
+    const to = !key || (opts[pk.opt] && choiceKey(opts[pk.opt], pk.choice) === key) ? pk
+      : same.find((c) => c.key === key) ?? same.find((c) => c.key.startsWith(`${who}|`)) ?? same.find((c) => c.key.split('|')[1] === gives) ?? same[0];
+    if (!to) { lost.push({ key: key!, count: pk.count }); continue; }
+    const twin = wargear.find((p) => p.opt === to.opt && p.choice === to.choice);
+    if (twin) twin.count += pk.count; else wargear.push({ opt: to.opt, choice: to.choice, count: pk.count });
+  }
+  let out: ArmyUnitEntry = { ...e, wargear };
+  for (const { key, count } of lost) {
+    const kit = unitKit(sheet, out), want = new Map<string, number>();
+    const aim = (i: string, d: number) => want.set(i, Math.max(0, (want.get(i) ?? kit[i] ?? 0) + d));
+    for (const pk of out.wargear!) for (const i of choiceItems(opts[pk.opt], pk)) aim(wkey(i), 0);
+    const [, gives, gets] = key.split('|').map((x) => x.split('+').filter(Boolean));
+    for (const i of gives) aim(i, -count);
+    for (const i of gets) aim(i, count);
+    const found = reachKit(sheet, out, want, true), has = unitKit(sheet, found);
+    if (gets.every((i) => (has[i] ?? 0) >= count) && Object.keys(has).every((i) => gets.includes(i) || has[i] <= (kit[i] ?? 0))) out = found;
+  }
+  return out;
+}
+
 /** Bring every entry's wargear choices and wargear points up to date (same object back when nothing changed). */
 export function syncList(list: ArmyList, faction: FactionData): ArmyList {
   let changed = false;
   const units = list.units.map((u) => {
-    let next = syncWargear(faction.datasheets.find((d) => d.name === u.datasheet), u);
+    // an export may spell a name another way than the last one ("Death Korps Of Krieg" became "Death Korps of Krieg")
+    const sheet = faction.datasheets.find((d) => d.name === u.datasheet) ?? faction.datasheets.find((d) => wkey(d.name) === wkey(u.datasheet));
+    const named = sheet ? { ...u, datasheet: sheet.name } : u;
+    let next = syncWargear(sheet, sheet && u.wargear?.length ? keepWargear(sheet, named) : named);
     // the enhancement's price follows the current points too; foreign or inactive enhancements are stripped
     const enh = u.enhancement ? faction.detachments.filter((d) => list.detachments.includes(d.name)).flatMap((d) => d.enhancements).find((e) => e.name === u.enhancement) : undefined;
     if (u.enhancement && !enh) {
@@ -722,11 +795,11 @@ export function syncList(list: ArmyList, faction: FactionData): ArmyList {
     if (faction.id === 'AoI' && list.detachments.includes('Veiled Blade Elimination Force') && next.enhancement === undefined) {
       const ext = EXTREMIS_ABILITIES[next.datasheet];
       if (ext) {
-        const enhObj = faction.detachments.flatMap((d) => d.enhancements).find((e) => e.name === ext);
+        const enhObj = enhancementOf(faction, ext);
         if (enhObj) next = { ...next, enhancement: ext, enhancementPts: enhObj.pts };
       }
     }
-    if (next.pts !== u.pts || next.enhancementPts !== u.enhancementPts || (next.wargearPts ?? 0) !== (u.wargearPts ?? 0) || JSON.stringify(next.wargear ?? []) !== JSON.stringify(u.wargear ?? [])) { changed = true; return next; }
+    if (next.datasheet !== u.datasheet || next.pts !== u.pts || next.enhancementPts !== u.enhancementPts || (next.wargearPts ?? 0) !== (u.wargearPts ?? 0) || JSON.stringify(next.wargear ?? []) !== JSON.stringify(u.wargear ?? [])) { changed = true; return next; }
     return u;
   });
   return changed ? { ...list, units } : list;
@@ -754,36 +827,55 @@ function weaponPower(w: WeaponData): number {
   })), 0);
 }
 
-const META = (wargearMeta as { units: Record<string, { models: number; items: Record<string, number> }> }).units;
+const META = new Map(Object.entries((wargearMeta as { units: Record<string, { models: number; items: Record<string, number> }> }).units).map(([name, m]) => [wkey(name), m]));
 
 /**
- * The loadout tournament players take most (data/wargear-meta.json, `npm run data:meta`), reached through the unit's
- * own options: the change that brings the unit's items closest to it is made first, then the next, while one helps.
- * Counts scale with the unit's size; only items the lists name are compared.
- * Options that cost points are left for the player (owner, 21 Nov 2026).
- * null when no list took the unit.
+ * The loadout tournament players take most (data/wargear-meta.json, `npm run data:meta`). Counts scale with the unit's
+ * size; only items the lists name are compared (0 = named elsewhere, not taken). Options that cost points are left for
+ * the player (owner, 21 Nov 2026). null when no list took the unit.
  */
 export function metaWargear(sheet: DatasheetData, e: ArmyUnitEntry): ArmyUnitEntry | null {
-  const m = META[sheet.name];
-  if (!m || !sheet.wargearOptions?.length) return null;
-  const want = new Map<string, number>();
-  for (const [k, n] of Object.entries(m.items)) want.set(wkey(k), Math.round((n * e.models) / m.models));
+  const m = META.get(wkey(sheet.name));
+  if (!m) return null;
+  return reachKit(sheet, e, new Map(Object.entries(m.items).map(([k, n]) => [wkey(k), Math.round((n * e.models) / m.models)])));
+}
+
+/** What the unit's models carry, counted: what a saved list remembers of its wargear. */
+export function unitKit(sheet: DatasheetData, e: ArmyUnitEntry): Record<string, number> {
+  const kit: Record<string, number> = {}, plans = planModels(sheet, e);
+  applyWargear(sheet, plans, e.wargear ?? []);
+  for (const i of plans.flatMap((p) => p.items)) kit[wkey(i)] = (kit[wkey(i)] ?? 0) + 1;
+  return kit;
+}
+
+/**
+ * The entry with the options that bring its items closest to `want`, starting from those it has: the change that helps
+ * most is made first, then the next, while one helps. `paid`: options that cost points are taken too.
+ */
+export function reachKit(sheet: DatasheetData, e: ArmyUnitEntry, want: Map<string, number>, paid = false): ArmyUnitEntry {
+  const costs = (items: string[]) => !paid && items.some((n) => sheet.wargearCosts?.some((c) => wkey(c.name) === wkey(n) && c.pts > 0));
+  const taken = (n: string) => (want.get(wkey(n)) ?? 0) > 0;
+  // a special model ("0-1 Chapter Champion") whose own weapon the lists take
+  const lines = loadoutLines(sheet, e.models);
+  const most = lines.reduce((a, b) => (b.max > (a?.max ?? 0) ? b : a), lines[0]);
+  const special = lines.filter((l) => {
+    const own = l.items.filter((i) => !most.items.includes(i));
+    return l.min === 0 && l.max === 1 && own.length && own.every(taken) && !costs(own);
+  });
+  if (special.length && !e.comp) e = { ...e, comp: Object.fromEntries(special.map((l) => [l.name, 1])) };
+  if (!sheet.wargearOptions?.length) return e;
   // the search below meets the same pick list many times (10 Raptors: 1.3 s on a laptop before these caches)
   const memo = <T,>(fn: (picks: WargearPick[]) => T) => { const c = new Map<string, T>(); return (picks: WargearPick[]) => { const k = JSON.stringify(picks); if (!c.has(k)) c.set(k, fn(picks)); return c.get(k)!; }; };
   const miss = memo((picks: WargearPick[]) => {
-    const plans = planModels(sheet, e.models, e.addons, e.comp);
+    const plans = planModels(sheet, e);
     applyWargear(sheet, plans, picks);
     const have = new Map<string, number>();
     for (const p of plans) for (const it of p.items) have.set(wkey(it), (have.get(wkey(it)) ?? 0) + 1);
-    // only items the lists name (0 = named elsewhere, not taken): a name the GW app spells differently is not counted
-    let d = 0;
+    let d = 0; // a name the other side spells differently is not counted
     for (const [k, n] of want) d += Math.abs((have.get(k) ?? 0) - n);
     return d;
   });
-  // what costs points is the player's choice: never taken here
-  const costs = (items: string[]) => items.some((n) => sheet.wargearCosts?.some((c) => wkey(c.name) === wkey(n) && c.pts > 0));
-  const taken = (n: string) => (want.get(wkey(n)) ?? 0) > 0;
-  const opts = sheet.wargearOptions ?? [];
+  const opts = sheet.wargearOptions;
   const legal = memo((picks: WargearPick[]) => !wargearProblems(sheet, { ...e, wargear: picks }).length);
   // every legal one-step change of a pick list: one more or fewer of a choice, or one moved from another choice
   const neighbours = (picks: WargearPick[]): WargearPick[][] => {
@@ -791,10 +883,10 @@ export function metaWargear(sheet: DatasheetData, e: ArmyUnitEntry): ArmyUnitEnt
     // legality is checked by the caller, and only for a change worth taking: the check is the slow part
     const add = (next: WargearPick[]) => { out.push(next.filter((p) => p.count > 0)); };
     opts.forEach((o, i) => {
-      if (o.minModels && e.models < o.minModels) return;
+      if (!sizeFits(o, e.models)) return;
       const mine = picks.filter((p) => p.opt === i);
       const rest = picks.filter((p) => p.opt !== i);
-      const max = wargearMax(sheet, o, e.models, e.addons, picks);
+      const max = wargearMax(sheet, o, e, picks);
       o.choices.forEach((items, ci) => {
         // a swap is taken only for an item the lists take (a free gain of an item spelled otherwise proves nothing)
         if (!items.length || costs(items) || !items.some(taken)) return;
@@ -807,14 +899,10 @@ export function metaWargear(sheet: DatasheetData, e: ArmyUnitEntry): ArmyUnitEnt
         for (const ot of rest) add([...rest.map((p) => (p === ot ? { ...p, count: p.count - 1 } : p)), ...others, { opt: i, choice: ci, count: cur + 1 }]);
         if (max > cur + 1) add([...rest, { opt: i, choice: ci, count: max }]); // a whole-unit swap in one step
       });
-      if (o.pick && o.pickFrom?.length) {
-        const top = o.pickFrom.filter((n) => !costs([n]) && taken(n)).sort((a, b) => (want.get(wkey(b)) ?? 0) - (want.get(wkey(a)) ?? 0)).slice(0, o.pick);
-        if (top.length === o.pick) add([...rest, { opt: i, choice: -1, count: 1, picks: top }]);
-      }
     });
     return out;
   };
-  let picks: WargearPick[] = [];
+  let picks = e.wargear ?? [];
   let now = miss(picks);
   for (let round = 0; round < 40 && now > 0; round++) {
     let best: { picks: WargearPick[]; v: number } | null = null;
@@ -865,7 +953,7 @@ export function defaultWargear(sheet: DatasheetData | undefined, e: ArmyUnitEntr
   };
   /** The whole unit: every gun each model carries, and its best melee weapon. */
   const unitPower = (picks: WargearPick[]) => {
-    const plans = planModels(sheet, e.models, e.addons, e.comp);
+    const plans = planModels(sheet, e);
     applyWargear(sheet, plans, picks);
     return plans.reduce((sum, p) => {
       let guns = 0, fist = 0;
@@ -882,8 +970,8 @@ export function defaultWargear(sheet: DatasheetData | undefined, e: ArmyUnitEntr
 
   // 1. Auto-equip all free additions (o.replace.length === 0, cost 0 pts: icons, drones, missiles, extra wargear)
   opts.forEach((o, i) => {
-    if (o.replace.length > 0 || (o.minModels && e.models < o.minModels)) return;
-    const max = wargearMax(sheet, o, e.models, e.addons, picks);
+    if (o.replace.length > 0 || !sizeFits(o, e.models)) return;
+    const max = wargearMax(sheet, o, e, picks);
     if (max <= 0) return;
     const freeChoices = o.choices
       .map((items, choice) => ({ choice, items }))
@@ -935,8 +1023,8 @@ export function defaultWargear(sheet: DatasheetData | undefined, e: ArmyUnitEntr
     });
 
     for (const { o, i } of candidates) {
-      if (picks.some((p) => p.opt === i) || (o.minModels && e.models < o.minModels) || isGear(o.replace)) continue;
-      const max = wargearMax(sheet, o, e.models, e.addons, picks);
+      if (picks.some((p) => p.opt === i) || !sizeFits(o, e.models) || isGear(o.replace)) continue;
+      const max = wargearMax(sheet, o, e, picks);
       if (max <= 0) continue;
       o.choices.forEach((items, choice) => {
         if (!items.length || costOf(items) || isGear(items)) return;
@@ -969,26 +1057,17 @@ export function wargearProblems(sheet: DatasheetData, e: ArmyUnitEntry): string[
   for (const [i, n] of byOpt) {
     const o = opts[i];
     if (!o) continue;
-    const max = wargearMax(sheet, o, e.models, e.addons, e.wargear);
+    const max = wargearMax(sheet, o, e, e.wargear);
     if (n > max) out.push(`${e.datasheet}: "${o.text.slice(0, 60)}…" allows at most ${max}`);
     // "duplicates are not allowed": each choice once (for "any number of models can each …" the rule is per model,
     // and one pick there stands for every model that takes it)
     if (o.distinct && o.scope !== 'any' && o.scope !== 'all') {
       const per = new Map<number, number>();
-      for (const pk of e.wargear ?? []) if (pk.opt === i && pk.choice >= 0) per.set(pk.choice, (per.get(pk.choice) ?? 0) + pk.count);
+      for (const pk of e.wargear ?? []) if (pk.opt === i) per.set(pk.choice, (per.get(pk.choice) ?? 0) + pk.count);
       for (const [ci, k] of per) if (k > 1) out.push(`${e.datasheet}: ${o.choices[ci]?.join(' and ') ?? 'a choice'} can be taken only once ("${o.text.slice(0, 50)}…")`);
     }
   }
-  for (const pk of e.wargear ?? []) {
-    const o = opts[pk.opt];
-    if (!o || pk.choice >= 0) continue;
-    const picks = pk.picks ?? [];
-    if (picks.length !== (o.pick ?? 2) || new Set(picks).size !== picks.length) out.push(`${e.datasheet}: select ${o.pick ?? 2} different weapons`);
-    const ranged = picks.map((n) => weaponNamed(sheet, n)).filter((w): w is WeaponData => !!w && w.profiles[0].range !== 'Melee');
-    const pistols = ranged.filter((w) => w.profiles.some((p) => p.abilities.includes('pistol')));
-    if (ranged.length >= 2 && pistols.length !== 1) out.push(`${e.datasheet}: two ranged weapons only if exactly one is a Pistol`);
-  }
-  const plans = planModels(sheet, e.models, e.addons, e.comp);
+  const plans = planModels(sheet, e);
   out.push(...applyWargear(sheet, plans, e.wargear ?? []).map((p) => `${e.datasheet}: ${p}`));
   const notes = footnotes(sheet);
   for (const u of new Set(notes.unique)) {
@@ -1001,7 +1080,7 @@ export function wargearProblems(sheet: DatasheetData, e: ArmyUnitEntry): string[
   const taken = new Map<string, { n: number; max: number }>();
   for (const pk of e.wargear ?? []) {
     const o = opts[pk.opt];
-    if (!o || pk.choice < 0 || pk.count <= 0) continue;
+    if (!o || pk.count <= 0) continue;
     const max = choiceLimit(sheet, o, e.models);
     if (max === Infinity) continue;
     const name = o.choices[pk.choice]?.join(' and ') ?? '';
@@ -1016,20 +1095,37 @@ export function wargearProblems(sheet: DatasheetData, e: ArmyUnitEntry): string[
 export function wargearSummary(sheet: DatasheetData | undefined, e: ArmyUnitEntry): string {
   if (!sheet) return '';
   const opts = sheet.wargearOptions ?? [];
-  const parts = (e.wargear ?? []).filter((pk) => pk.count > 0 && opts[pk.opt]).map((pk) => {
+  const parts = new Map<string, number>(); // the same item from two options is one entry
+  for (const pk of e.wargear ?? []) {
+    if (pk.count <= 0 || !opts[pk.opt]) continue;
     const items = choiceItems(opts[pk.opt], pk);
-    const counted = [...new Set(items)].map((n) => { const k = items.filter((x) => x === n).length; return k > 1 ? `${k}× ${n}` : n; });
-    return `${pk.count > 1 ? `${pk.count}× ` : ''}${counted.join(' + ')}`;
-  });
-  for (const a of e.addons ?? []) parts.push(`+ ${a}`);
-  return parts.join(', ');
+    const text = [...new Set(items)].map((n) => { const k = items.filter((x) => x === n).length; return k > 1 ? `${k}× ${n}` : n; }).join(' + ');
+    parts.set(text, (parts.get(text) ?? 0) + pk.count);
+  }
+  const special = loadoutLines(sheet, e.models).filter((l) => l.min === 0 && e.comp?.[l.name]).map((l) => (l.max > 1 ? `${e.comp![l.name]}× ${l.name}` : l.name));
+  return [...special, ...[...parts].map(([t, n]) => (n > 1 ? `${n}× ${t}` : t)), ...(e.addons ?? []).map((a) => `+ ${a}`)].join(', ');
 }
 
-/** Stat changes from wargear abilities the model carries: "The bearer has a Wounds characteristic of 4", "… a 4+ invulnerable save". */
-function gearProfile(sheet: DatasheetData, gear: string[], base: ModelProfileData): ModelProfileData {
+const itemCache = new WeakMap<DatasheetData, Map<string, string>>();
+/** The item an ability comes with, when the loadout or an option gives one by that name: only a model that carries it has
+ *  the ability. undefined: every model has it (a character's helm, "for each token this unit has"). */
+function itemOf(sheet: DatasheetData, ability: string): string | undefined {
+  let items = itemCache.get(sheet);
+  if (!items) {
+    const all = [...Object.values(sheet.loadout).flat(), ...(sheet.wargearOptions ?? []).flatMap((o) => o.choices.flat())];
+    items = new Map(all.map((x) => canonItem(sheet, x)).map((x) => [wkey(x), x]));
+    itemCache.set(sheet, items);
+  }
+  const k = wkey(ability.replace(/\s*\([^)]*\)$/, '')); // "Drakolithe (Once per battle, per token)"
+  return items.get(k) ?? items.get(k.replace(/s$/, ''));
+}
+const abilityOfItem = (sheet: DatasheetData, item: string) => sheet.abilities.find((a) => { const x = itemOf(sheet, a.name); return x && wkey(x) === wkey(item); });
+
+/** Stat changes from the items a model carries: "The bearer has a Wounds characteristic of 4", "… a 4+ invulnerable save". */
+function gearProfile(sheet: DatasheetData, items: string[], base: ModelProfileData): ModelProfileData {
   let p = base;
-  for (const g of gear) {
-    const ab = sheet.abilities.find((a) => /wargear/i.test(a.type) && wkey(a.name) === wkey(g));
+  for (const g of items) {
+    const ab = abilityOfItem(sheet, g);
     if (!ab) continue;
     // stat changes listed with the item (2026 Codex data): +1 W, 4+ InSv …
     for (const md of ab.mods ?? []) {
@@ -1043,37 +1139,45 @@ function gearProfile(sheet: DatasheetData, gear: string[], base: ModelProfileDat
     if (ab.mods?.length) continue;
     const w = /bearer has a Wounds characteristic of (\d+)/i.exec(ab.text);
     if (w) p = { ...p, W: +w[1] };
-    const inv = /bearer has an? (\d)\+ invulnerable save/i.exec(ab.text);
+    const inv = /(?:bearer|this model) has an? (\d)\+ (?:invulnerable save|InSv)/i.exec(ab.text);
     if (inv && (p.InSv === null || +inv[1] < p.InSv)) p = { ...p, InSv: +inv[1] };
   }
   return p;
 }
 
 /** Feel No Pain a carried item gives the whole unit ("Models in the bearer's unit have the Feel No Pain 6+ ability"). */
-export function gearFnp(sheet: DatasheetData, gear: string[]): number | undefined {
-  let best: number | undefined;
-  for (const g of gear) {
-    const ab = sheet.abilities.find((a) => /wargear/i.test(a.type) && wkey(a.name) === wkey(g));
-    const m = ab && /bearer's unit have the Feel No Pain (\d)\+/i.exec(ab.text.replace(/’/g, "'"));
-    if (m && (best === undefined || +m[1] < best)) best = +m[1];
+function gearFnp(sheet: DatasheetData, items: string[]): number | undefined {
+  const all = items.map((g) => /bearer's unit have the Feel No Pain (\d)\+/i.exec(abilityOfItem(sheet, g)?.text.replace(/’/g, "'") ?? '')).filter((m) => !!m).map((m) => +m[1]);
+  return all.length ? Math.min(...all) : undefined;
+}
+
+/** The composition lines of a unit of N models ("9 Shock Troopers OR 18 Shock Troopers"), without the extra models. */
+function compLines(sheet: DatasheetData, total: number): CompLine[] {
+  const variants: CompLine[][] = [[]];
+  for (const entry of sheet.composition) {
+    if (/^\s*or:?\s*$/i.test(entry.text)) variants.push([]);
+    else if (entry.min !== undefined && !linePrice(sheet, entry)) variants[variants.length - 1].push(entry);
   }
-  return best;
+  return variants.find((v) => total >= sumOf(v, 'min') && total <= sumOf(v, 'max'))
+    ?? variants.filter((v) => v.length).sort((a, b) => sumOf(b, 'min') - sumOf(a, 'min'))[0] ?? [];
+}
+const sumOf = (lines: CompLine[], k: 'min' | 'max') => lines.reduce((n, c) => n + c[k]!, 0);
+
+/** The kinds of model a unit of this size can have more or fewer of ("0-1 Shade Runner"), and what each carries: the
+ *  player deals the models out. [] when the size leaves no choice. A starred line ("Gun Servitors*") follows the size. */
+export function loadoutLines(sheet: DatasheetData, models: number): { name: string; min: number; max: number; items: string[] }[] {
+  const all = compLines(sheet, models);
+  const out = all.flatMap((c) => {
+    const min = Math.max(c.min!, models - sumOf(all, 'max') + c.max!), max = Math.min(c.max!, models - sumOf(all, 'min') + c.min!);
+    if (!c.name || min >= max || c.name.includes('*')) return [];
+    return [{ name: c.name, min, max, items: loadoutItemsFor(sheet, c.name, sheet.models[matchProfile(sheet, c.name)].name, 1)[0] }];
+  });
+  return out.length > 1 ? out : [];
 }
 
 /** Distribute N models over composition lines: each line gets its minimum, the remainder goes to the largest line. */
 export function distributeModels(sheet: DatasheetData, total: number, comp?: Record<string, number>): { comp?: string; profile: number; count: number }[] {
-  const variants: typeof sheet.composition[] = [[]];
-  for (const entry of sheet.composition) {
-    if (/^\s*OR\s*$/i.test(entry.text)) variants.push([]);
-    else if (entry.min !== undefined) variants[variants.length - 1].push(entry);
-  }
-  const lines = variants.find((variant) => {
-    const min = variant.reduce((sum, entry) => sum + entry.min!, 0);
-    const max = variant.reduce((sum, entry) => sum + entry.max!, 0);
-    return total >= min && total <= max;
-  }) ?? variants.filter((variant) => variant.length).sort((a, b) =>
-    b.reduce((sum, entry) => sum + entry.min!, 0) - a.reduce((sum, entry) => sum + entry.min!, 0),
-  )[0] ?? [];
+  const lines = compLines(sheet, total);
   if (!lines.length) return [{ profile: 0, count: total }];
   // the player's own split (within each line's min-max) comes first; trimmed from the last lines if it is over the size
   const out = lines.map((c) => ({ comp: c.name, profile: matchProfile(sheet, c.name), count: Math.max(c.min!, Math.min(c.max!, (c.name ? comp?.[c.name] : undefined) ?? c.min!)) }));
@@ -1135,17 +1239,17 @@ export function coreAbilities(sheets: DatasheetData[]): CoreAbilities {
 let uidCounter = 0;
 export const newUid = (p = 'u') => `${p}${Date.now().toString(36)}${(uidCounter++).toString(36)}`;
 
-function makeModels(sheet: DatasheetData, e: Pick<ArmyUnitEntry, 'models' | 'wargear' | 'addons' | 'comp'>, unitId: string, bodyguard: boolean): ModelState[] {
+function makeModels(sheet: DatasheetData, e: UnitSize & Pick<ArmyUnitEntry, 'wargear'>, unitId: string, bodyguard: boolean): ModelState[] {
   const isCharUnit = sheet.keywords.includes('CHARACTER');
   const maxW = sheet.models?.length ? Math.max(...sheet.models.map((m) => m.W)) : 1;
   const attendantRe = /veteran|disciple|acolyte|servitor|corv|cog|assistant|menhir|geminae|other|scion|guardsm|ghost|ravener/i;
-  const plans = planModels(sheet, e.models, e.addons, e.comp);
-  const picks = e.wargear ?? defaultWargear(sheet, e as ArmyUnitEntry).wargear ?? [];
-  applyWargear(sheet, plans, picks);
+  const plans = equipped(sheet, e);
+  const names = [...new Set(plans.map((p) => p.name))];
+  const notes = new Map(names.map((n) => [n, modelNotes(sheet, n, names)]));
   return plans.map((p, i) => {
     const weapons = p.items.map((n) => weaponNamed(sheet, n)).filter((w): w is WeaponData => !!w);
     const gear = p.items.filter((n) => !weaponNamed(sheet, n));
-    const profile = gearProfile(sheet, gear, sheet.models[p.profile]);
+    const profile = gearProfile(sheet, p.items, sheet.models[p.profile]);
     const isAttendant = sheet.models.length > 1 && profile.W < maxW && attendantRe.test(p.name || profile.name);
     // "Psyker: Aspiring Sorcerer only"
     const has = (k: string) => !sheet.only?.[k] || sheet.only[k].some((n) => wkey(p.name).includes(wkey(n)) || wkey(n).includes(wkey(p.name)));
@@ -1161,6 +1265,7 @@ function makeModels(sheet: DatasheetData, e: Pick<ArmyUnitEntry, 'models' | 'war
       keywords,
       weapons,
       ...(gear.length ? { gear } : {}),
+      ...notes.get(p.name),
       x: -100, y: -100,
       ...baseShape(sheet, p.profile),
       rot: Math.PI / 2, // set again at the start of a game: pointing from its deployment zone to the enemy
@@ -1205,7 +1310,7 @@ function splitUnit(unit: UnitState, sheet: DatasheetData, rule: NonNullable<Retu
     keywords: kws.length ? kws : sheet.keywords,
     models: moving,
     startingStrength: moving.length,
-    abilities: unit.abilities.filter((a) => a.sheet === sheet.name && !drop[1].includes(a.name)).concat(drop[0].length ? sheet.abilities.filter((a) => drop[0].includes(a.name)).map((a) => ({ ...a, sheet: sheet.name, faction: unit.abilities[0]?.faction })) : []),
+    abilities: unit.abilities.filter((a) => a.sheet === sheet.name && !drop[1].includes(a.name)).concat(drop[0].length ? sheet.abilities.filter((a) => drop[0].includes(a.name)).map((a) => ({ ...a, item: itemOf(sheet, a.name), sheet: sheet.name, faction: unit.abilities[0]?.faction })) : []),
     core: coreAbilities([sheet]),
     pts: ptsB,
     transport: null,
@@ -1244,7 +1349,7 @@ export function buildUnits(list: ArmyList, faction: FactionData, owner: PlayerId
     const sheets = [sheet, ...joiners.map(sheetOf)];
     const models = [
       ...makeModels(sheet, e, id, joiners.length > 0),
-      ...joiners.flatMap((j, k) => makeModels(sheetOf(j), j, `${id}-l${k}`, false)),
+      ...joiners.flatMap((j, k) => makeModels(sheetOf(j), j, `${id}-l${k}`, isRetinue(sheetOf(j)))),
     ];
     const core = coreAbilities(sheets);
     // Attached units: each model keeps its own M characteristic (Core Rules, Different Move Characteristics); stealth is shared
@@ -1260,9 +1365,8 @@ export function buildUnits(list: ArmyList, faction: FactionData, owner: PlayerId
     }
     const fnp = sheets.map((sh) => gearFnp(sh, models.filter((m) => m.source === sh.name).flatMap((m) => m.gear ?? []))).filter((x): x is number => x !== undefined);
     if (fnp.length) core.fnp = Math.min(core.fnp ?? 7, ...fnp);
-    // Marks of Chaos: the keyword picked in the army builder
-    // (Daemonic Allegiance with none picked: Nurgle, its first option)
-    const marks = [...new Set([e, ...joiners].map((x) => x.mark ?? (sheetOf(x).abilities.some((a) => a.name === 'Daemonic Allegiance') ? 'NURGLE' : undefined)).filter((k): k is string => !!k))];
+    // Marks of Chaos and Daemonic Allegiance: the keyword picked in the army builder
+    const marks = [...new Set([e, ...joiners].map((x) => godOf(sheetOf(x), x)).filter((k): k is string => !!k))];
     if (marks.length) for (const m of models) m.keywords = [...new Set([...m.keywords, ...marks])];
 
     // Propagate effective keywords (BATTLELINE, DEATHWING, RAVENWING, etc.) to models
@@ -1290,7 +1394,7 @@ export function buildUnits(list: ArmyList, faction: FactionData, owner: PlayerId
       models,
       startingStrength: models.length,
       abilities: [
-        ...sheets.flatMap((s) => s.abilities.map((a) => ({ ...a, sheet: s.name, faction: s.ally ?? faction.id, model: a.model || (sheets.length > 1 ? s.name : undefined) }))),
+        ...sheets.flatMap((s) => s.abilities.map((a) => ({ ...a, item: itemOf(s, a.name), sheet: s.name, faction: s.ally ?? faction.id, model: a.model || (sheets.length > 1 ? s.name : undefined) }))),
         ...(sheet.abilities.some((a) => a.name.startsWith('HORRORS ARE PINK')) ? (faction.datasheets.find((d) => d.name === 'Blue Horrors')?.abilities ?? [])
           .filter((a) => BLUE_ONLY.includes(a.name)).map((a) => ({ ...a, sheet: sheet.name, faction: sheet.ally ?? faction.id })) : []),
         // an Enhancement works like an ability of the character carrying it (rules in data/abilities)
@@ -1303,7 +1407,7 @@ export function buildUnits(list: ArmyList, faction: FactionData, owner: PlayerId
       status: 'pending',
       embarkedIn: null,
       reserve: e.reserve || joiners.find((j) => j.reserve)?.reserve,
-      transport: parseTransport(sheet.transport),
+      transport: transportOf(sheet, e),
       weaponsFired: [],
       cantCharge: false,
       scoutDone: false,
@@ -1411,7 +1515,7 @@ export function extremisEnhancement(u: ArmyUnitEntry, list: ArmyList, faction: F
   const sheet = faction.datasheets.find((d) => d.name === u.datasheet);
   const ability = EXTREMIS_ABILITIES[u.datasheet];
   if (!sheet?.keywords.includes('OFFICIO ASSASSINORUM') || !ability) return undefined;
-  return faction.detachments.flatMap((d) => d.enhancements).find((enhancement) => enhancement.name === ability);
+  return enhancementOf(faction, ability);
 }
 
 export const extremisPoints = (u: ArmyUnitEntry, list: ArmyList, faction: FactionData) => extremisEnhancement(u, list, faction)?.pts ?? 0;
@@ -1421,91 +1525,46 @@ export const supportIn = (list: ArmyList, d?: DatasheetData) => !!d && (d.isSupp
 
 /** Enhancements a unit may take from the selected detachments (25.04). */
 
-export function canLeaderAttach(leader: DatasheetData, body: DatasheetData, enhancement?: string): boolean {
-  const leads = leader.leads || [];
-  if (leads.includes(body.name)) return true;
-  if (enhancement === 'Sorrowscent Vulture' && body.name === 'Warp Talons') return true;
+export const enhancementOf = (faction: FactionData, name?: string) => (name ? faction.detachments.flatMap((d) => d.enhancements).find((e) => e.name === name) : undefined);
 
-  // 10th Edition ATTACHED UNIT rules across all factions:
-  // Space Marines - Chapter specific bodyguard variants
-  // Terminators: Deathwing Knights, Deathwing Terminator Squad, Wolf Guard Terminators, Deathwatch Terminator Squad
-  if (
-    ['Deathwing Knights', 'Deathwing Terminator Squad', 'Wolf Guard Terminators', 'Deathwatch Terminator Squad'].includes(body.name) &&
-    (leads.includes('Terminator Squad') || leads.includes('Terminator Assault Squad'))
-  ) return true;
-
-  // Intercessors / Assault Intercessors: Blood Claws, Grey Hunters, Death Company Marines, Fortis Kill Team, Crusader Squad, Sword Brethren Squad
-  if (
-    ['Blood Claws', 'Grey Hunters', 'Death Company Marines', 'Fortis Kill Team', 'Crusader Squad', 'Sword Brethren Squad'].includes(body.name) &&
-    (leads.includes('Intercessor Squad') || leads.includes('Assault Intercessor Squad'))
-  ) return true;
-
-  // Jump Pack Intercessors: Death Company Marines With Jump Packs, Sanguinary Guard, Skyclaws
-  if (
-    ['Death Company Marines With Jump Packs', 'Sanguinary Guard', 'Skyclaws'].includes(body.name) &&
-    (leads.includes('Jump Pack Intercessor Squad') || leads.includes('Assault Intercessors with Jump Packs'))
-  ) return true;
-
-  // Heavy Intercessors: Indomitor Kill Team
-  if (body.name === 'Indomitor Kill Team' && leads.includes('Heavy Intercessor Squad')) return true;
-
-  // Infiltrators / Incursors: Spectrus Kill Team, Wolf Scouts
-  if (
-    ['Spectrus Kill Team', 'Wolf Scouts'].includes(body.name) &&
-    (leads.includes('Infiltrator Squad') || leads.includes('Incursor Squad'))
-  ) return true;
-
-  // Bladeguard Veterans: Inner Circle Companions, Sword Brethren Squad
-  if (
-    ['Inner Circle Companions', 'Sword Brethren Squad'].includes(body.name) &&
-    leads.includes('Bladeguard Veteran Squad')
-  ) return true;
-
-  // Company Heroes / Victrix Honour Guard
-  if (body.name === 'Victrix Honour Guard' && (leads.includes('Company Heroes') || leader.name === 'Marneus Calgar')) return true;
-
-  // Deathwatch Kill Teams
-  if (body.name === 'Aquila Kill Team' && (leads.includes('Deathwatch Kill Team') || leads.includes('Deathwatch Veterans'))) return true;
-
-  // Adepta Sororitas / Agents of the Imperium
-  if (
-    ['Sanctifiers', 'Dominion Squad', 'Celestian Sacresants', 'Novitiate Squad', 'Subductor Squad', 'Exaction Squad', 'Vigilant Squad'].includes(body.name) &&
-    (leads.includes('Battle Sisters Squad') || leads.includes('Sisters of Battle Squad') || leader.keywords.includes('INQUISITOR') || leader.keywords.includes('MINISTORUM PRIEST') || leader.name === 'Ministorum Priest')
-  ) return true;
-
-  // Loyal Protector (Ogryn Bodyguard, Nork Deddog): joins any COMMAND SQUAD unit
+/** May this unit join that squad: its datasheet or its Enhancement lists the squad. */
+export function canLeaderAttach(leader: DatasheetData, body: DatasheetData, enhancement?: EnhancementData): boolean {
+  // Loyal Protector (Ogryn Bodyguard, Nork Deddog): joins any COMMAND SQUAD
   if (leader.keywords.includes('LOYAL PROTECTOR')) return body.keywords.includes('COMMAND SQUAD');
+  return leader.leads.includes(body.name) || !!enhancement?.leads?.includes(body.name);
+}
 
-  // Astra Militarum
-  if (
-    ['Catachan Jungle Fighters', 'Death Korps of Krieg', 'Death Korps Of Krieg', 'Kasrkin', 'Infantry Squad'].includes(body.name) &&
-    (leads.includes('Cadian Shock Troops') || leads.includes('Infantry Squad'))
-  ) return true;
+/** Cryptothralls and Tomb Crawlers: not leaders, they join a squad that a Cryptek leads (one such unit a squad) and
+ *  count as part of it. */
+export const isRetinue = (d?: DatasheetData) => !!d?.abilities.some((a) => /can join one other unit from your army that is being led by a Cryptek model/i.test(a.text));
 
-  // Chaos Space Marines
-  if (
-    ['Chosen', 'Khorne Berzerkers', 'Rubric Marines', 'Plague Marines', 'Noise Marines'].includes(body.name) &&
-    leads.includes('Legionaries')
-  ) return true;
-  if (
-    ['Scarab Occult Terminators', 'Deathshroud Bodyguard', 'Blightlord Terminators'].includes(body.name) &&
-    leads.includes('Chaos Terminator Squad')
-  ) return true;
-
-  return false;
+/** Why these Leader units cannot all join this squad (null: they can). One, unless the squad's own card allows two. */
+export function leadersProblem(body: DatasheetData, models: number, leaders: DatasheetData[]): string | null {
+  if (leaders.length < 2) return null;
+  const two = [body.loadoutText ?? '', ...body.abilities.map((a) => a.text)].find((t) => /up to two leader units/i.test(t));
+  const names = leaders.map((d) => d.name).join(', ');
+  if (!two || models < +(/Starting Strength of (\d+)/i.exec(two)?.[1] ?? 0)) return `only one Leader (${names})`;
+  if (leaders.length > 2) return `at most two Leaders (${names})`;
+  if (/not duplicates/i.test(two) && leaders[0].name === leaders[1].name) return `two different Leaders, not ${leaders[0].name} twice`;
+  if (/Command Squad/i.test(two) && leaders.every((d) => d.keywords.includes('COMMAND SQUAD'))) return `only one Command Squad (${names})`;
+  return null;
 }
 
 export function attachOptions(list: ArmyList, faction: FactionData, entry: ArmyUnitEntry): ArmyUnitEntry[] {
   const sheetOf = (n: string) => faction.datasheets.find((d) => d.name === n);
   const me = sheetOf(entry.datasheet);
   const isLoyal = !!me?.keywords.includes('LOYAL PROTECTOR');
-  if (!me || (!me.leads.length && !isLoyal)) return [];
+  const enh = enhancementOf(faction, entry.enhancement);
+  if (!me || (!me.leads.length && !enh?.leads && !isLoyal && !isRetinue(me))) return [];
   return list.units.filter((b) => {
     if (b.uid === entry.uid || (!isLoyal && b.attachTo)) return false;
     const bodySheet = sheetOf(b.datasheet);
-    if (!bodySheet || !canLeaderAttach(me, bodySheet, entry.enhancement)) return false;
-    if (isLoyal) return !list.units.some((o) => o.uid !== entry.uid && o.attachTo === b.uid && sheetOf(o.datasheet)?.keywords.includes('LOYAL PROTECTOR'));
-    return !list.units.some((o) => o.uid !== entry.uid && o.attachTo === b.uid && !sheetOf(o.datasheet)?.keywords.includes('LOYAL PROTECTOR') && supportIn(list, sheetOf(o.datasheet)) === supportIn(list, me));
+    const joined = list.units.filter((o) => o.uid !== entry.uid && o.attachTo === b.uid).map((o) => sheetOf(o.datasheet)).filter((d): d is DatasheetData => !!d);
+    if (isRetinue(me)) return joined.some((d) => d.keywords.includes('CRYPTEK')) && !joined.some(isRetinue);
+    if (!bodySheet || !canLeaderAttach(me, bodySheet, enh)) return false;
+    if (isLoyal) return !joined.some((d) => d.keywords.includes('LOYAL PROTECTOR'));
+    const mine = joined.filter((d) => !d.keywords.includes('LOYAL PROTECTOR') && !isRetinue(d) && supportIn(list, d) === supportIn(list, me));
+    return !mine.length || (!supportIn(list, me) && !leadersProblem(bodySheet, b.models, [...mine, me]));
   });
 }
 
@@ -1517,13 +1576,15 @@ export function attachOptions(list: ArmyList, faction: FactionData, entry: ArmyU
 export function autoAttach(list: ArmyList, faction: FactionData): ArmyList {
   const sheetOf = (n: string) => faction.datasheets.find((d) => d.name === n);
   let units = [...list.units];
-  const loose = units.filter((u) => !u.attachTo && (sheetOf(u.datasheet)?.leads.length || sheetOf(u.datasheet)?.keywords.includes('LOYAL PROTECTOR')) && !units.some((o) => o.attachTo === u.uid))
-    .sort((a, b) => Number(!!sheetOf(a.datasheet)?.isSupport) - Number(!!sheetOf(b.datasheet)?.isSupport));
+  const turn = (u: ArmyUnitEntry) => (isRetinue(sheetOf(u.datasheet)) ? 2 : Number(!!sheetOf(u.datasheet)?.isSupport));
+  const loose = units.filter((u) => !u.attachTo && (sheetOf(u.datasheet)?.leads.length || sheetOf(u.datasheet)?.keywords.includes('LOYAL PROTECTOR') || isRetinue(sheetOf(u.datasheet))) && !units.some((o) => o.attachTo === u.uid))
+    .sort((a, b) => turn(a) - turn(b));
   for (const c of loose) {
     const cur = { ...list, units };
     const isLoyal = !!sheetOf(c.datasheet)?.keywords.includes('LOYAL PROTECTOR');
+    const led = (b: ArmyUnitEntry) => units.some((o) => o.attachTo === b.uid && !supportIn(cur, sheetOf(o.datasheet))); // a second Leader (its card allows one) goes in last
     const body = attachOptions(cur, faction, c).filter((b) => isLoyal || !sheetOf(b.datasheet)?.keywords.includes('CHARACTER'))
-      .sort((a, b) => b.pts * b.models - a.pts * a.models)[0];
+      .sort((a, b) => Number(led(a)) - Number(led(b)) || b.pts * b.models - a.pts * a.models)[0];
     if (body) units = units.map((u) => (u.uid === c.uid ? { ...u, attachTo: body.uid, embarkIn: undefined } : u));
   }
   return { ...list, units };
@@ -1531,7 +1592,8 @@ export function autoAttach(list: ArmyList, faction: FactionData): ArmyList {
 
 /** What an enhancement's "X model only" line is checked against: keywords, faction keywords, the name, the mark, and
  *  the unit's abilities ("model with the Deep Strike ability only"). */
-export function fitKeywords(sheet: DatasheetData, list: ArmyList, faction: FactionData, mark?: string, gainsCharacter = false): string[] {
+export function fitKeywords(sheet: DatasheetData, list: ArmyList, faction: FactionData, picked?: string, gainsCharacter = false): string[] {
+  const mark = godOf(sheet, { mark: picked });
   return [...effectiveKeywords(sheet, list, faction), ...(gainsCharacter ? ['CHARACTER'] : []), ...sheet.factionKeywords, sheet.name, ...(mark ? [mark] : []),
     ...sheet.abilities.map((a) => `ABILITY:${a.name.toUpperCase()}`), ...(sheet.keywords.includes('DEEP STRIKE') ? ['ABILITY:DEEP STRIKE'] : [])];
 }
@@ -1616,12 +1678,8 @@ export function enhancementFits(text: string, keywords: string[]): { ok: boolean
   return { ok: alts.some(has), need: alts.join(' / '), names };
 }
 
-/**
- * Can this unit (with its attached Leader / Support) start the battle inside that transport?
- * `why` is set when it can't ride it at all or the transport has no room left for it.
- */
-/** The slots a unit and the leaders attached to it need in a transport (info); `why` when one of them cannot ride it. */
-export function riderSpace(list: ArmyList, faction: FactionData, info: NonNullable<ReturnType<typeof parseTransport>>, uid: string): { why: string | null; n: number; pool: number } {
+/** The slots a unit and the leaders attached to it need in a transport (info); `why` when one of them (`who`) cannot ride it. */
+export function riderSpace(list: ArmyList, faction: FactionData, info: TransportInfo, uid: string): { why: string | null; who?: string; n: number; pool: number } {
   const sheetOf = (n: string) => faction.datasheets.find((d) => d.name === n);
   let n = 0;
   let pool = 0;
@@ -1629,20 +1687,26 @@ export function riderSpace(list: ArmyList, faction: FactionData, info: NonNullab
     const sh = sheetOf(g.datasheet);
     if (!sh) continue;
     const fit = transportFit(info, [...sh.keywords, ...sh.factionKeywords, sh.name]);
-    if (fit.why) return { why: fit.why, n: 0, pool: 0 };
+    if (fit.why) return { why: fit.why, who: sh.name, n: 0, pool: 0 };
     if (g.uid === uid) pool = fit.pool ?? 0; // the squad's own pool (an attached leader rides with it)
     if (info.unitCapacity) { n += 1; break; }
+    const parted = splitRuleOf(sh); // the Hunting Wolves leave the Headtakers before anybody gets in
+    const riding = planModels(sh, g).filter((p) => !(parted?.must && wkey(p.name).includes(wkey(parted.byName ?? ''))));
+    const room = Math.ceil(riding.reduce((a, p) => a + (modelNotes(sh, p.name, []).room ?? fit.space), 0));
     const isSplit = g.split || (info.text && /split into two units/i.test(info.text) && g.models > info.capacity);
-    const effModels = isSplit ? Math.ceil(g.models / 2) : g.models;
-    n += effModels * fit.space;
+    n += isSplit ? Math.ceil(room / 2) : room;
   }
   return { why: null, n, pool };
 }
 
+/**
+ * Can this unit (with its attached Leader / Support) start the battle inside that transport?
+ * `why` is set when it can't ride it at all or the transport has no room left for it.
+ */
 export function embarkCheck(list: ArmyList, faction: FactionData, riderUid: string, transportUid: string): { why: string | null; full: boolean; need: number; used: number; capacity: number } {
   const sheetOf = (n: string) => faction.datasheets.find((d) => d.name === n);
   const t = list.units.find((x) => x.uid === transportUid);
-  const info = parseTransport(t && sheetOf(t.datasheet)?.transport);
+  const info = transportOf(t && sheetOf(t.datasheet), t);
   if (!t || !info || t.uid === riderUid) return { why: 'Not a transport', full: false, need: 0, used: 0, capacity: 0 };
   const spaceOf = (uid: string) => riderSpace(list, faction, info, uid);
   const me = spaceOf(riderUid);
@@ -1662,7 +1726,7 @@ export function transportLoads(list: ArmyList, faction: FactionData) {
   const sheetOf = (n: string) => faction.datasheets.find((d) => d.name === n);
   return list.units.flatMap((t) => {
     const ts = sheetOf(t.datasheet);
-    const info = parseTransport(ts?.transport);
+    const info = transportOf(ts, t);
     if (!ts || !info) return [];
     const riders = list.units.filter((u) => {
       if (u.attachTo) return false;
@@ -1673,22 +1737,10 @@ export function transportLoads(list: ArmyList, faction: FactionData) {
     let used = 0;
     const usedIn: number[] = (info.pools ?? [info]).map(() => 0);
     for (const r of riders) {
-      for (const g of [r, ...list.units.filter((x) => x.attachTo === r.uid)]) {
-        const sh = sheetOf(g.datasheet);
-        if (!sh) continue;
-        const fit = transportFit(info, [...sh.keywords, ...sh.factionKeywords, sh.name]);
-        if (fit.why) problems.push(`${g.datasheet} cannot embark in ${t.datasheet}: ${fit.why}`);
-        else if (info.unitCapacity) {
-          used += 1;
-          usedIn[0] += 1;
-          break;
-        } else {
-          const isSplit = g.split || (info.text && /split into two units/i.test(info.text) && g.models > info.capacity);
-          const effModels = isSplit ? Math.ceil(g.models / 2) : g.models;
-          used += effModels * fit.space;
-          usedIn[fit.pool ?? 0] += effModels * fit.space;
-        }
-      }
+      const need = riderSpace(list, faction, info, r.uid);
+      if (need.why) problems.push(`${need.who} cannot embark in ${t.datasheet}: ${need.why}`);
+      used += need.n;
+      usedIn[need.pool] += need.n;
     }
     (info.pools ?? [info]).forEach((p, i) => { if (usedIn[i] > p.capacity) problems.push(`${t.datasheet}: not enough room (${usedIn[i]}/${p.capacity})`); });
     if (ts.keywords.includes('DEDICATED TRANSPORT') && !riders.length) problems.push(`${t.datasheet} (Dedicated Transport) is empty: it must start the battle with a unit embarked or it is destroyed — tap the transport's ⋮ → Embark`);
@@ -2130,6 +2182,8 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
   }
   for (const u of list.units) {
     const sheet = faction.datasheets.find((d) => d.name === u.datasheet);
+    const sizes = sheet ? pointsOptions(sheet).map((o) => o.models) : [];
+    if (sizes.length && !sizes.includes(u.models)) errs.push(`${u.datasheet}: a unit has ${sizes.join(' or ')} models, not ${u.models}`);
     if (sheet && (u.wargear?.length || u.addons?.length)) errs.push(...wargearProblems(sheet, u));
     if (sheet && (u.wargearPts ?? 0) !== wargearPoints(sheet, u)) errs.push(`${u.datasheet}: wargear points out of date (${u.wargearPts ?? 0} ≠ ${wargearPoints(sheet, u)}) — open the unit's ⋮ menu to update`);
   }
@@ -2138,13 +2192,16 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
     const leader = faction.datasheets.find((d) => d.name === u.datasheet);
     const body = list.units.find((b) => b.uid === u.attachTo);
     const bodySheet = body ? faction.datasheets.find((d) => d.name === body.datasheet) : undefined;
-    if (!leader || !body || !bodySheet || !canLeaderAttach(leader, bodySheet, u.enhancement)) errs.push(`${u.datasheet} cannot be attached to ${body?.datasheet ?? '?'}`);
+    if (isRetinue(leader)) { if (!attachOptions(list, faction, u).includes(body!)) errs.push(`${u.datasheet}: joins a unit that a Cryptek leads, one a unit`); continue; }
+    if (!leader || !body || !bodySheet || !canLeaderAttach(leader, bodySheet, enhancementOf(faction, u.enhancement))) errs.push(`${u.datasheet} cannot be attached to ${body?.datasheet ?? '?'}`);
   }
   // 24.34 Support: a bodyguard unit takes at most one leader unit and one support unit
   for (const body of list.units) {
-    const joined = list.units.filter((u) => u.attachTo === body.uid).map((u) => faction.datasheets.find((d) => d.name === u.datasheet)).filter(Boolean) as DatasheetData[];
+    const joined = list.units.filter((u) => u.attachTo === body.uid).map((u) => faction.datasheets.find((d) => d.name === u.datasheet)).filter((d) => d && !isRetinue(d)) as DatasheetData[];
     const sup = joined.filter((d) => supportIn(list, d)), lead = joined.filter((d) => !supportIn(list, d));
-    if (lead.length > 1) errs.push(`${body.datasheet}: only one Leader (${lead.map((d) => d.name).join(', ')})`);
+    const bodySheet = faction.datasheets.find((d) => d.name === body.datasheet);
+    const why = bodySheet && leadersProblem(bodySheet, body.models, lead);
+    if (why) errs.push(`${body.datasheet}: ${why}`);
     if (sup.length > 1) errs.push(`${body.datasheet}: only one Support (${sup.map((d) => d.name).join(', ')})`);
   }
   for (const u of list.units) if (u.embarkIn && !list.units.some((t) => t.uid === u.embarkIn)) errs.push(`${u.datasheet}: the chosen transport is no longer in the army`);
@@ -2152,13 +2209,6 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
   return errs;
 }
 
-/** Units whose loadouts are separate optional model lines (0-4 with thunder hammer, 0-1 sergeant with …) rather than
- *  swaps: the player picks how many models take each line. */
-export function loadoutLines(sheet: DatasheetData): { name: string; min: number; max: number }[] {
-  const lines = sheet.composition.filter((c) => c.name && c.min !== undefined && c.max !== undefined);
-  if (lines.length < 3 || sheet.wargearOptions?.length || !lines.every((c) => c.min === 0)) return [];
-  return lines.map((c) => ({ name: c.name!, min: c.min!, max: c.max! }));
-}
 
 /** The Mark of Chaos / god that suits a datasheet best (the builder's "Best" button): casters Tzeentch, close-combat units Khorne, tough ones Nurgle, the rest Slaanesh. */
 export function bestMark(sheet: DatasheetData): 'KHORNE' | 'TZEENTCH' | 'NURGLE' | 'SLAANESH' {

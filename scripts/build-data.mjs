@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { factionFromPack, packFile } from './pack.mjs';
-import { applyPatch } from './json-patch.mjs';
+import { applyPatch, normName } from './json-patch.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW = path.join(ROOT, 'data/raw');
@@ -21,7 +21,11 @@ const OUT = process.env.BUILD_OUT ? path.resolve(process.env.BUILD_OUT) : path.j
 const FINAL = path.join(ROOT, 'data/overrides/final');
 const finalPatch = (name) => { const f = path.join(FINAL, name); return !process.env.SKIP_FINAL && fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; };
 const ERRATA = path.join(ROOT, 'data/errata');
+const GEAR = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/gear.json'), 'utf8'));
 const UNIQUE = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/detachment-unique.json'), 'utf8'));
+const OPTIONS_WERE = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/options-were.json'), 'utf8'));
+/** A value stored under a card's name, however the newest export spells that name. */
+const named = (o, name) => Object.entries(o ?? {}).find(([k]) => normName(k) === normName(name))?.[1];
 const erratas = fs.existsSync(ERRATA) ? fs.readdirSync(ERRATA).filter((n) => n.endsWith('.json')).sort().map((n) => JSON.parse(fs.readFileSync(path.join(ERRATA, n), 'utf8'))) : [];
 const BASE_URL = 'https://wahapedia.ru/wh40k11ed/';
 const FILES = [
@@ -43,7 +47,8 @@ async function fetchAll() {
 }
 
 function readCsv(name) {
-  const text = fs.readFileSync(path.join(RAW, `${name}.csv`), 'utf8').replace(/^﻿/, '');
+  // slips of the export: a Russian note behind an ability's type, a Cyrillic letter inside an English word
+  const text = fs.readFileSync(path.join(RAW, `${name}.csv`), 'utf8').replace(/^﻿/, '').replace(/ \(левая колонка\)/g, '').replace(/с/g, 'c');
   const lines = text.split(/\r?\n/).filter((l) => l.length);
   const header = lines[0].split('|');
   // a field can hold line breaks (a stratagem's flavour text): join lines until the record has every column
@@ -140,18 +145,26 @@ function keywordsOfSome(rows, sheet) {
   return Object.keys(only).length ? only : undefined;
 }
 
-// "<b>Every Nob is equipped with:</b> 1 Kustom Choppa; 1 Kombi-skorcha." -> { Nob: [...] }
-function parseLoadout(html) {
+// "<b>Every Nob is equipped with:</b> 1 Kustom Choppa; 1 Kombi-skorcha." -> { Nob: [...] }. A line the card repeats with
+// other weapons is another model: "1 Missionary", "1 Missionary (2)".
+function parseLoadout(html, weapons) {
   const out = {};
-  const text = htmlToText(html);
-  const re = /([^\n.:]+?) (?:is|are) equipped with:\s*([^\n]+)/gi;
+  const text = htmlToText(html).replace(/;\s*\n\s*/g, '; '); // a line break inside one model's list
+  const known = (x) => exactWeapon(x, weapons);
+  const bare = (s) => s.replace(/^\d+\s+/, '').replace(/\.$/, '').trim();
+  // "2 heavy bolters, 2 Ministorum heavy flamers": two entries, unless a weapon has that whole name
+  const entries = (s) => { const parts = s.split(/,\s*/); return parts.length > 1 && !known(bare(s)) && known(bare(parts[0])) ? parts : [s]; };
+  const re = /([^\n.:]+?) (?:is|are) (additionally )?equipped with:\s*([^\n]+)/gi;
   let m;
   while ((m = re.exec(text))) {
-    let who = m[1].trim().replace(/^(every|each|the|all)\s+/i, '');
+    let who = m[1].trim().replace(/^(every|each|the|all|an?)\s+/i, '');
     if (/^(model|models|this model)$/i.test(who)) who = '*';
     // "2 godhammer lascannons" -> listed twice, so the model really carries (and fires) both
-    const items = m[2].replace(/\.$/, '').split(/;\s*/).flatMap((s) => Array(Math.min(+(/^(\d+)\s/.exec(s)?.[1] ?? 1), 6)).fill(s.replace(/^\d+\s+/, '').trim())).filter(Boolean);
-    if (!out[who]) out[who] = items;
+    const items = m[3].trim().split(/;\s*/).flatMap(entries).filter((s) => bare(s))
+      .flatMap((s) => Array(Math.min(+(/^(\d+)\s/.exec(s.trim())?.[1] ?? 1), 6)).fill(known(bare(s)) ? bare(s) : nearWeapon(bare(s), weapons) ?? bare(s)));
+    if (m[2]) out[who] = [...(out[who] ?? out['*'] ?? []), ...items]; // "The Hesyr is additionally equipped with"
+    else if (!out[who]) out[who] = items;
+    else if (/^(\d+|one|two|three) /i.test(who)) { let n = 2; while (out[`${who} (${n})`]) n++; out[`${who} (${n})`] = items; }
   }
   return out;
 }
@@ -163,7 +176,7 @@ const stripCount = (s) => s.replace(/^up to (\d+|\w+)\s+/i, '').replace(COUNT_RE
 const ownerless = (x) => x.replace(/\*/g, '').replace(/\([^)]*\)?|\[[^\]]*\]?/g, '').replace(/^.*?(?:'s|\btheir|\bits)\s+/i, '').trim();
 const JUNK = /following|\bor\b|^unit$|^models?$|pistol\)|one of them|^different\b|\blist\b|duplicates|cannot be|more than|\bcan be\b|[()\]]/i;
 /** Weapon names with "and", a comma or an apostrophe in them ("Knives and Fists", "Bone cleaver, lash whip and rending
- *  claws", "Dragon's breath flamer", "Exarch's death spinner"), set per datasheet: one item, its owner word kept. */
+ *  claws", "Dragon's breath flamer", "torturer's tool"), set per datasheet: one item, its owner word kept. */
 let andNames = [];
 const escRe = (n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const keepAnd = (s) => andNames.reduce((t, n) => t.replace(new RegExp(escRe(n.replace(/’/g, "'")), 'gi'), (x) => x.replace(/ and /gi, ' \u0001 ').replace(/,/g, '\u0002').replace(/'/g, '\u0003')), s);
@@ -179,34 +192,59 @@ const items = (s) => keepAnd(s).split(/\s+and\s+|,\s*/).flatMap((raw) => {
 
 /** Loose key for matching wargear text to weapon names: "Astartes chain sword" ~ "Astartes chainsword", "neo volkite" ~ "neo-volkite". */
 const wkey = (s) => s.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '');
-export function canonWeapon(name, weapons) {
+function exactWeapon(name, weapons) {
   const k = wkey(name);
   for (const c of [k, k.replace(/es$/, ''), k.replace(/s$/, '')]) {
     const w = weapons.find((x) => wkey(x.name) === c);
     if (w) return w.name;
   }
-  const w = weapons.find((x) => k.startsWith(wkey(x.name)) && k.length - wkey(x.name).length <= 2);
-  if (w) return w.name;
-  return name.charAt(0).toUpperCase() + name.slice(1); // equipment (shield, banner ...), not a weapon
+  return weapons.find((x) => k.startsWith(wkey(x.name)) && k.length - wkey(x.name).length <= 2)?.name;
+}
+const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+/** A weapon's name as the datasheet spells it; equipment (shield, banner …) keeps its own text. */
+export const canonWeapon = (name, weapons) => exactWeapon(name, weapons) ?? nearWeapon(name, weapons) ?? capital(name);
+/** The weapon a card means by a name that is not quite its own: "defence batteries", "demilklaives", "Militarum multi-laser"
+ *  for the Multi-laser. Only when exactly one weapon of the datasheet fits. */
+function nearWeapon(name, weapons) {
+  const k = wkey(name).replace(/ies$/, 'y');
+  if (k.length < 6) return undefined;
+  const one = (fits) => { const f = [...new Set(weapons.filter((x) => fits(wkey(x.name))).map((x) => x.name))]; return f.length === 1 ? f[0] : undefined; };
+  return one((x) => x === k) ?? one((x) => letters(x, k) <= 2) ?? one((x) => x.length >= 6 && (x.includes(k) || k.includes(x)));
+}
+/** How many letters differ between two names that begin and end alike. */
+function letters(a, b) {
+  let i = 0, j = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  while (j < Math.min(a.length, b.length) - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  return Math.max(a.length, b.length) - i - j;
 }
 
-/** "X or Y can be replaced": whichever alternative the model carries is removed. */
-const orItems = (s) => keepAnd(s).split(/\s+or\s+/).flatMap(items);
+/** What a model gives up: "X or Y", "X and Y or its Z" are sets of items, of which it gives up the one it carries. */
+function givesUp(opt, s) {
+  const [first = [], ...more] = keepAnd(s).split(/\s+or\s+/).map(items).filter((x) => x.length);
+  opt.replace = first;
+  if (more.length) opt.or = more;
+}
 /** "The Intercessor Sergeant’s bolt rifle can be replaced with one of the following: • 1 power fist …" -> structured option.
  *  scope: one (this model / the named model), upTo N models, perN (for every N models, `max` of them), any number, all.
  *  stack: "This model can be equipped with up to 4 X" (count = copies on one model). pick: "two different weapons from the following list". */
-export function parseWargearOption(text, weapons = []) {
+export function parseWargearOption(text, weapons = [], gear = [], loadout = {}) {
   let t = text.replace(/\s+/g, ' ').replace(/’/g, "'").trim();
   if (!t || /^none$/i.test(t) || /^\*/.test(t)) return null;
-  andNames = weapons.map((w) => w.name).filter((n) => / and |,|['’]/i.test(n));
+  andNames = [...weapons.map((w) => w.name), ...gear].filter((n) => / and |,|['’]/i.test(n)).flatMap((n) => (/s$/.test(n) ? [n, n.slice(0, -1)] : [n]));
   // "can be equipped 1 medi-pack" (a word missing in the export)
   t = t.replace(/can be equipped (\d|one|a|an) /i, 'can be equipped with $1 ');
   const opt = { text: t, scope: 'one', who: '*', replace: [], choices: [] };
   let m;
+  // "1 medi-pack [that model's hot-shot lasgun cannot be replaced]"
+  t = t.replace(/\[([^\]]*cannot[^\]]*)\]/g, '($1)');
+  // each of the weapon's copies on a model by itself, said in three ways
+  t = t.replace(/^Each of this model's /i, "Any number of this model's ").replace(/^Each model can have each (.+?) it is equipped with replaced/i, "Any number of this model's $1 can each be replaced");
+  const copies = /^Any number of this model's /i.test(t);
   // conditions first: "If this unit contains 12 models, …" / "If the Reiver Sergeant is equipped with 1 bolt carbine, it can be equipped with …"
-  if ((m = t.match(/^If this unit contains (\d+) models,\s*/i))) { opt.minModels = +m[1]; t = t.slice(m[0].length); t = t.charAt(0).toUpperCase() + t.slice(1); }
+  if ((m = t.match(/^If this unit contains (\d+)( or (?:fewer|more))? models,\s*/i))) { opt[/fewer/i.test(m[2]) ? 'maxModels' : 'minModels'] = +m[1]; t = t.slice(m[0].length); t = t.charAt(0).toUpperCase() + t.slice(1); }
   if ((m = t.match(/^For each (.+?) (?:this model is|it is|they are|this model) equipped with,/i))) { opt.perItem = m[1].trim(); }
-  if ((m = t.match(/^If (?:this model|the ([A-Z][\w -]+?)) is (not )?equipped with (.+?), (?:it|its|they) /i))) {
+  if ((m = t.match(/^If (?:this model|(?:the|this unit's) ([A-Z][\w -]+?)) is (not )?equipped with (.+?), (?:it|its|they) /i))) {
     if (m[1]) opt.who = m[1].trim();
     if (m[2]) opt.requiresNot = items(m[3]);
     else opt.requires = items(m[3]);
@@ -219,6 +257,9 @@ export function parseWargearOption(text, weapons = []) {
   // "(duplicates are not allowed)", "(you cannot select the same option more than once)", "but cannot take
   // duplicates": each choice of this option at most once (not "it cannot take duplicates of this piece of wargear")
   if (/duplicates are not allowed|cannot select the same option more than once|but cannot take duplicates/i.test(t)) opt.distinct = true;
+  // "• 1 guardian drone (it cannot take duplicates of this piece of wargear)"
+  const single = [...t.matchAll(/(?:\d+|an?) ([\w' -]+?) \(it cannot take duplicates of this piece of wargear\)/gi)].map((x) => x[1].trim());
+  if (single.length) opt.unique = single;
   t = t.replace(/\s*\([^)]*cannot be equipped with[^)]*\)/gi, '').trim();
   // "This model can be equipped with 1 havoc launcher or can replace 1 combi-bolter with 1 havoc launcher": the gain is what counts
   t = t.replace(/^(This model can be equipped with [^.]+?) or can replace .*$/i, '$1.');
@@ -226,49 +267,51 @@ export function parseWargearOption(text, weapons = []) {
     opt.scope = 'perN'; opt.per = Number(m[1]) || WORDS[m[1].toLowerCase()] || 5; opt.max = Number(m[3]) || WORDS[(m[3] ?? '').toLowerCase()] || 1;
     // "For every 5 Inquisitorial Agents": only those models count, not the Gun Servitors
     if (!/^models?$/i.test(m[2])) opt.perOf = m[2].trim();
-  } else if (/^Any number of/i.test(t)) opt.scope = 'any';
+  } else if (/^(?:Any number of|Each|Every)\b/i.test(t)) opt.scope = 'any'; // "Each Retributor's heavy bolter can be replaced"
   else if (/^All (?:of )?(?:the )?(?:[\w-]+ ){0,3}(?:models|in this unit)/i.test(t)) opt.scope = 'all';
   else if ((m = t.match(/^Up to (\d+|\w+)/i))) { opt.scope = 'upTo'; opt.max = Number(m[1]) || WORDS[m[1].toLowerCase()] || 1; }
-  else if (/^(One|1) /i.test(t)) { opt.scope = 'upTo'; opt.max = 1; }
-  else if ((m = t.match(/^This model can be equipped with up to (\d+|\w+)/i))) { opt.scope = 'upTo'; opt.max = Number(m[1]) || WORDS[m[1].toLowerCase()] || 1; opt.stack = true; }
-  // who: "The Intercessor Sergeant's …", "Any number of Initiates can …", "One Incursor can …", "1 Nob model can …"
-  const whoClean = (w) => (/^models?$/i.test(w) ? '*' : w.replace(/ in this unit$/i, '').replace(/ (?:equipped with|that|who) .*$/i, '').replace(/ models?$/i, '').trim());
+  else if ((m = t.match(/^(\d+|one|two|three) /i))) { opt.scope = 'upTo'; opt.max = Number(m[1]) || WORDS[m[1].toLowerCase()]; } // "2 models can each have …"
+  else if ((m = t.match(/^(?:This model|The [^.]+?) can be equipped with up to (\d+|\w+)/i))) { opt.scope = 'upTo'; opt.max = Number(m[1]) || WORDS[m[1].toLowerCase()] || 1; opt.stack = true; }
+  // "Any number of models can each be equipped with up to two of the following"
+  if (opt.scope === 'any' && (m = t.match(/ can (?:each )?be equipped with up to (\d+|\w+) /i))) opt.each = Number(m[1]) || WORDS[m[1].toLowerCase()] || 1;
+  // who: "The Intercessor Sergeant's …", "Any number of Initiates can …", "One Incursor can …", "1 Nob model can …", "The Shas'ui can …"
+  const whoClean = (w) => (/^models?$/i.test(w) ? '*' : w.replace(/ in this unit$/i, '').replace(/ (?:not )?(?:equipped with|that|who) .*$/i, '').replace(/ models?$/i, '').trim());
   if (opt.who === '*') {
-    if ((m = t.match(/^(?:The|An?|Each|Every) ([A-Z][\w -]+?)(?:'s|(?<=s)'(?= )| can)/))) opt.who = whoClean(m[1]);
-    else if ((m = t.match(/^(?:Any number of|Up to \w+|One|1|All(?: of the)?) ([A-Z][\w -]+?)(?: models?)?(?:'s| can)/))) opt.who = whoClean(m[1]);
-    else if ((m = t.match(/^For every \w+ (?:models?|[A-Z][\w' -]+?) in this unit,? (?:up to \w+ )?(?:1 |one )?([A-Z][\w -]+?)(?: models?)?(?:'s|(?<=s)'(?= )| equipped| can)/))) opt.who = whoClean(m[1]);
+    if ((m = t.match(/^(?:The|An?|Each|Every) ([A-Z](?:[\w -]|'(?=[a-rt-z]))+?)(?:'s|(?<=s)'(?= )| can)/))) opt.who = whoClean(m[1]);
+    else if ((m = t.match(/^(?:Any number of|Up to \w+|One|1|All(?: of the)?) ([A-Z](?:[\w -]|'(?=[a-rt-z]))+?)(?: models?)?(?:'s| can)/))) opt.who = whoClean(m[1]);
+    else if ((m = t.match(/^For every \w+ (?:models?|[A-Z][\w' -]+?) in this unit,? (?:up to \w+ )?(?:1 |one )?([A-Z](?:[\w -]|'(?=[a-rt-z]))+?)(?: models?)?(?:'s|(?<=s)'(?= )| equipped| can)/))) opt.who = whoClean(m[1]);
   }
   // "For every 5 Inquisitorial Agents in this unit, it can be equipped with …": one of the counted models carries it
   if (opt.who === '*' && (m = t.match(/^For every \w+ ([A-Z][\w' -]+?) in (?:this|the) unit/))) opt.who = whoClean(m[1]);
   // what is replaced: "have their X replaced", "X's Y can be replaced", "can replace its X with …"
   let choiceBody = null;
   // "can each replace one of their macro-scalpels with …" (Talos) as well as "can replace its X with …"
-  if ((m = t.match(/can (?:each )?replace (?:its|their|one of (?:its|their)) (.+?) with (.+)$/i))) { opt.replace = orItems(m[1]); choiceBody = m[2]; }
-  else if ((m = t.match(/have (?:their|its) (.+?) replaced/i)) || (m = t.match(/(?:'s|s'|their|its) (.+?) (?:can )?(?:each )?(?:be )?replaced/i))) opt.replace = orItems(m[1]);
-  // "… replaced with 1 twin lightning claws, or two different weapons from the following list: • …"
-  if ((m = t.match(/(two|three|2|3) different (?:weapons|items) from the following list:?\*?\s*(.+)$/i))) {
-    opt.pick = Number(m[1]) || WORDS[m[1].toLowerCase()];
-    opt.pickFrom = m[2].split('•').map((x) => x.trim()).filter(Boolean).flatMap(items);
-    const before = t.slice(0, m.index).match(/replaced with (.+?),? or $/i);
-    if (before) opt.choices = [items(before[1])];
-  } else {
-    if (choiceBody === null) {
-      // the choices follow the LAST "replaced (with)" / "equipped with"
-      const low = t.toLowerCase();
-      const idx = Math.max(low.lastIndexOf('replaced'), low.lastIndexOf('equipped with'));
-      const after = idx >= 0 ? t.slice(idx).match(/(?:replaced(?: with)?|equipped with)(?: (?:one|1) of the following)?:?\s*(.+)$/i) : null;
-      choiceBody = after ? after[1] : null;
-    }
-    if (choiceBody !== null) {
-      const listed = /\b(?:one|1) of the following\b/i.test(t);
-      // "one of the following options (you cannot select the same option more than once):• …": the words before the
-      // first item are not a choice (they gave Raptors an "Options" choice)
-      choiceBody = choiceBody.replace(/^(?:(?:one|1) of the following\s*)?(?:options?\b\s*)?(?:\([^)]*\)\s*)?:?\s*/i, '');
-      if (choiceBody.includes('•')) opt.choices = choiceBody.split('•').map((x) => x.trim()).filter(Boolean).map(items);
-      // "one of the following: 1 Boltgun and 1 Storm Shield, 1 Power Weapon and 1 Storm Shield" (no bullets)
-      else if (listed) opt.choices = keepAnd(choiceBody.split(/\.\s/)[0]).split(/,\s*(?:or\s+)?|\s+or\s+/).map(items);
-      else opt.choices = [items(choiceBody.split(/\.\s/)[0])];
-    }
+  if ((m = t.match(/can (?:each )?replace (?:its|their|one of (?:its|their)) (.+?) with (.+)$/i))) { givesUp(opt, m[1]); choiceBody = m[2]; }
+  else if ((m = t.match(/have (?:their|its) (.+?) (?:can be )?replaced/i)) || (m = t.match(/(?:'s|s'|their|its) (.+?) (?:can )?(?:each )?(?:be )?replaced/i))) givesUp(opt, m[1]);
+  if (choiceBody === null) {
+    // the choices follow the LAST "replaced (with)" / "equipped with"
+    const low = t.toLowerCase();
+    const idx = Math.max(low.lastIndexOf('replaced'), low.lastIndexOf('equipped with'));
+    const after = idx >= 0 ? t.slice(idx).match(/(?:replaced(?: with)?|equipped with)(?: (?:one|1) of the following)?:?\s*(.+)$/i) : null;
+    choiceBody = after ? after[1] : null;
+  }
+  if (choiceBody !== null) {
+    const listed = /\b(?:one|1) of the following\b/i.test(t);
+    // "replaced with 1 shuriken pistol and one of the following: • 1 diresword • 1 power glaive": the pistol goes with either
+    const withAll = /^(.+?) and (?:one|1) of the following:?\s*(?=•)/i.exec(choiceBody);
+    if (withAll) choiceBody = choiceBody.slice(withAll[0].length);
+    // "one of the following options (you cannot select the same option more than once):• …": the words before the
+    // first item are not a choice (they gave Raptors an "Options" choice)
+    choiceBody = choiceBody.replace(/^(?:(?:one|1) of the following\s*)?(?:options?\b\s*)?(?:\([^)]*\)\s*)?:?\s*/i, '');
+    if (choiceBody.includes('•')) opt.choices = choiceBody.split('•').map((x) => x.trim()).filter(Boolean).map(items);
+    // "one of the following: 1 Boltgun and 1 Storm Shield, 1 Power Weapon and 1 Storm Shield" (no bullets)
+    else if (listed) opt.choices = keepAnd(choiceBody.split(/\.\s/)[0]).split(/,\s*(?:or\s+)?|\s+or\s+/).map(items);
+    else opt.choices = [items(choiceBody.split(/\.\s/)[0])];
+    if (withAll) opt.choices = opt.choices.map((c) => [...items(withAll[1]), ...c]);
+    // "have their combi-bolter replaced with 1 combi-weapon, or can be equipped with one of the following: • 1 flamer":
+    // what is added leaves the combi-bolter
+    const swap = /replaced with ([^•]+?), or can be equipped with /i.exec(t);
+    if (swap) opt.choices = [...opt.choices.map((c) => [...opt.replace, ...c]), items(swap[1])];
   }
   opt.choices = opt.choices.filter((c) => c.length);
   // "1 model equipped with a Y can be equipped with Z" mentions Y as a requirement, not a replacement
@@ -276,28 +319,58 @@ export function parseWargearOption(text, weapons = []) {
     if (m[1]) opt.requiresNot = items(m[2]);
     else opt.requires = items(m[2]);
   }
-  if (!opt.choices.length && !opt.pick) return null;
+  if (!opt.choices.length) return null;
   const canon = (arr) => arr.map((x) => canonWeapon(x, weapons));
   // "its excruciator cannons can be replaced with 2 …": a plural carried twice goes as a pair
   const rawReplace = opt.replace;
   opt.replace = canon(opt.replace);
   if (opt.replace.length === 1 && /s$/i.test(rawReplace[0]) && !/s$/i.test(opt.replace[0]) && opt.choices.length && opt.choices.every((c) => c.length === 2 && c[0] === c[1])) opt.replace = [opt.replace[0], opt.replace[0]];
+  if (copies) { const n = Math.max(...Object.values(loadout).map((l) => canon(l).filter((x) => x === opt.replace[0]).length)); if (n > 1) opt.each = n; }
+  if (opt.or) opt.or = opt.or.map(canon);
   if (opt.unique) opt.unique = canon(opt.unique);
   opt.choices = opt.choices.map(canon);
-  if (opt.pickFrom) opt.pickFrom = [...new Set(canon(opt.pickFrom))];
   if (opt.requires) opt.requires = canon(opt.requires);
   if (opt.requiresNot) opt.requiresNot = canon(opt.requiresNot);
   if (opt.perItem) opt.perItem = canonWeapon(opt.perItem, weapons);
   return opt;
 }
 
+/** The options of one line of the card. "If this unit contains 9 or fewer models: • Up to 2 models can each have … • Up to 2
+ *  models can …" holds a sentence per bullet, each an option of its own; `extra` are the ones that go to the end of the list,
+ *  because saved armies name an option by its number: the sentence the line has always stood for keeps it. */
+export function parseWargearLine(text, weapons = [], gear = [], loadout = {}) {
+  const whole = parseWargearOption(text, weapons, gear, loadout);
+  const m = /^((?:If this unit contains|For every) [^:•]+):\s*•\s*(.+)$/i.exec(text.replace(/\s+/g, ' ').trim());
+  const lines = m ? m[2].split('•').map((x) => x.trim()).filter(Boolean) : [];
+  if (lines.length < 2 || !lines.every((x) => /\bcan\b/i.test(x))) return { own: whole, extra: [] };
+  const all = lines.map((x) => parseWargearOption(`${m[1]}, ${x.charAt(0).toLowerCase()}${x.slice(1)}`, weapons, gear, loadout)).filter(Boolean);
+  const own = all.find((o) => o.choices[0]?.[0] === whole?.choices[0]?.[0]) ?? all[0];
+  return { own, extra: all.filter((o) => o !== own) };
+}
+
+/** Items the export only names (T'au drones, data/gear.json): every datasheet that can take one gets its rule, and the
+ *  weapon it carries goes with the item wherever the item is given. An item can be the weapon itself. */
+function addGear(faction, gear) {
+  const same = (a, b) => wkey(a).replace(/s$/, '') === wkey(b);
+  for (const d of faction.datasheets) {
+    const lists = [...Object.values(d.loadout), ...(d.wargearOptions ?? []).flatMap((o) => o.choices)];
+    for (const [item, g] of Object.entries(gear)) {
+      const givers = lists.filter((l) => l.some((x) => same(x, item)));
+      if (!givers.length) continue;
+      if (g.text && !d.abilities.some((a) => same(a.name, item))) d.abilities.push({ name: item, type: 'Wargear', text: g.text, ...(g.mods ? { mods: g.mods } : {}) });
+      if (g.weapon?.profiles && !d.weapons.some((w) => w.name === g.weapon.name)) d.weapons.push(g.weapon);
+      for (const l of givers) l.splice(0, l.length, ...l.flatMap((x) => (same(x, item) ? [...new Set([item, ...(g.weapon ? [g.weapon.name] : [])])] : [x])));
+    }
+  }
+}
+
 function parsePoints(rows) {
   // Keep the first price tier ("YOUR UNIT COSTS" / "YOUR 1ST TO 3RD UNITS COST"), drop duplicates.
-  const tiers = [];
-  let cur = null;
-  const wargear = [];
+  let tiers = [], cur = null;
+  const wargear = [], own = tiers, ally = [];
   for (const r of rows) {
     const desc = htmlToText(r.description ?? '').replace(/^\+\s*/, '+ ');
+    if (/^assigned agent$/i.test(desc)) { tiers = ally; continue; } // Imperial Agents: their price as allies of another army
     if (r.cost && /^(per |\+ )/i.test(desc)) { wargear.push({ name: desc.replace(/^(per |\+ )\s*(\d+\s+)?/i, '').trim(), pts: +r.cost }); continue; }
     if (!r.cost) { cur = { label: r.description, options: [] }; tiers.push(cur); continue; }
     if (!cur) { cur = { label: 'YOUR UNIT COSTS', options: [] }; tiers.push(cur); }
@@ -306,9 +379,8 @@ function parsePoints(rows) {
     const models = parts.length ? parts.reduce((a, b) => a + b, 0) : num(r.description) ?? 1;
     if (!cur.options.some((o) => o.models === models)) cur.options.push({ models, pts: +r.cost });
   }
-  const filled = tiers.filter((t) => t.options.length);
   const uniq = [];
-  for (const t of filled) if (!uniq.some((u) => u.label === t.label && JSON.stringify(u.options) === JSON.stringify(t.options))) uniq.push(t);
+  for (const t of own.filter((x) => x.options.length)) if (!uniq.some((u) => u.label === t.label && JSON.stringify(u.options) === JSON.stringify(t.options))) uniq.push(t);
   // headers that name the models ("1 Voidscarred Felarch, 4 Corsair Voidscarred" / "0 Broadside Shas’ui") are
   // unit sizes, not price tiers: merge consecutive dsHeaderComp entries into one tier, keeping later tiers (e.g. YOUR 3RD+ UNIT COSTS)
   const merged = [];
@@ -322,27 +394,7 @@ function parsePoints(rows) {
   for (const t of merged) if (/dsHeaderComp/.test(t.label ?? '')) t.label = '';
   const wg = [];
   for (const w of wargear) if (!wg.some((x) => x.name.toLowerCase() === w.name.toLowerCase())) wg.push(w);
-  return { tiers: merged, wargear: wg };
-}
-
-function deepMerge(target, patch) {
-  if (Array.isArray(target) && Array.isArray(patch)) {
-    const named = patch.every((p) => p && typeof p === 'object' && 'name' in p);
-    if (!named) return patch;
-    const out = [...target];
-    for (const p of patch) {
-      const i = out.findIndex((t) => t && t.name === p.name);
-      if (p._delete) { if (i >= 0) out.splice(i, 1); continue; }
-      if (i >= 0) out[i] = deepMerge(out[i], p); else out.push(p);
-    }
-    return out;
-  }
-  if (target && patch && typeof target === 'object' && typeof patch === 'object' && !Array.isArray(patch)) {
-    const out = { ...target };
-    for (const [k, v] of Object.entries(patch)) out[k] = k in out ? deepMerge(out[k], v) : v;
-    return out;
-  }
-  return patch;
+  return { tiers: merged, ally: ally.filter((t) => t.options.length), wargear: wg };
 }
 
 // ---------- points updates (Munitorum Field Manual), data/points/*.txt ----------
@@ -351,7 +403,6 @@ function deepMerge(target, patch) {
 // A fourth column: "from:4" the later price starts at the 4th copy ("from:0" one price for every copy); "comp:…".
 // "FACTION | det:Detachment | 2DP | Purge the Foe, Take and Hold": a detachment's cost and Force Dispositions.
 // "FACTION | Datasheet | wg:Multi-melta=10": the points of a costed piece of wargear (added if new).
-const normName = (s) => s.toLowerCase().replace(/[’'`]/g, '').replace(/[^a-z0-9]+/g, '');
 const POINTS_DIR = path.join(path.dirname(OVERRIDES), 'points');
 const pointsLines = fs.existsSync(POINTS_DIR)
   ? fs.readdirSync(POINTS_DIR).filter((f) => f.endsWith('.txt')).sort().flatMap((f) => fs.readFileSync(path.join(POINTS_DIR, f), 'utf8').split('\n'))
@@ -514,15 +565,16 @@ function build() {
     const datasheets = sheets.map((d) => {
       const kw = by.keywords.get(d.id) ?? [];
       const weapons = [];
-      for (const w of by.wargear.get(d.id) ?? []) {
+      for (const w of (by.wargear.get(d.id) ?? []).filter((x) => x.name)) { // a row without a name is only the table's heading
         const { base, profile } = splitWeaponName(w.name);
-        let weapon = weapons.find((x) => x.name.toLowerCase() === base.toLowerCase());
+        let weapon = weapons.find((x) => x.name.toLowerCase().replace(/’/g, "'") === base.toLowerCase().replace(/’/g, "'"));
         if (!weapon) { weapon = { name: base, profiles: [] }; weapons.push(weapon); }
         weapon.profiles.push({
           name: profile ?? base,
           range: w.range === 'Melee' ? 'Melee' : num(w.range),
           A: w.A, skill: plus(w.BS_WS), S: num(w.S), AP: num(w.AP) ?? 0, D: w.D,
-          abilities: w.description ? w.description.split(/\s*,\s*/).map((s) => s.trim().toLowerCase()).filter(Boolean) : [],
+          // "Hunter profiles can only target units with the specified keywords": MONSTER/VEHICLE on every card that has one, which the export leaves out
+          abilities: [...(w.description ? w.description.split(/\s*,\s*/).map((s) => s.trim().toLowerCase()).filter(Boolean) : []), ...(/^hunter$/i.test(profile ?? '') ? ['hunter: monster/vehicle'] : [])],
         });
       }
       const abilities = (by.abilities.get(d.id) ?? []).map((a) => {
@@ -535,6 +587,8 @@ function build() {
           text: htmlToText(a.description || ref?.description || ''),
         };
       }).filter((a) => a.name);
+      const gearNames = abilities.filter((a) => /wargear/i.test(a.type)).map((a) => a.name);
+      const loadout = parseLoadout(d.loadout, weapons);
       return {
         id: d.id,
         name: d.name,
@@ -546,17 +600,17 @@ function build() {
           W: num(m.W), Ld: plus(m.Ld), OC: m.OC === '-' ? null : num(m.OC), base: parseBase(m.base_size),
         })),
         composition: parseComposition(by.comp.get(d.id) ?? []),
-        loadout: parseLoadout(d.loadout),
+        loadout,
         loadoutText: htmlToText(d.loadout),
         options: (by.options.get(d.id) ?? []).map((o) => htmlToText(o.description)).filter(Boolean),
-        wargearOptions: (by.options.get(d.id) ?? []).map((o) => parseWargearOption(htmlToText(o.description).replace(/\n/g, ' '), weapons)).filter(Boolean),
+        wargearOptions: (() => { const l = (by.options.get(d.id) ?? []).map((o) => parseWargearLine(htmlToText(o.description).replace(/\n/g, ' '), weapons, gearNames, loadout)); return [...l.map((x) => x.own).filter(Boolean), ...l.flatMap((x) => x.extra)]; })(),
         weapons,
         abilities,
         leads: (by.leader.get(d.id) ?? []).map((l) => datasheetById.get(l.attached_id)?.name).filter(Boolean),
         isSupport: d.is_support === 'true',
         transport: htmlToText(d.transport) || undefined,
         damaged: d.damaged_w ? { w: d.damaged_w, text: htmlToText(d.damaged_description) } : undefined,
-        ...(() => { const pp = parsePoints(by.cost.get(d.id) ?? []); return { points: pp.tiers, wargearCosts: pp.wargear.map((w) => ({ ...w, name: canonWeapon(w.name, weapons) })) }; })(),
+        ...(() => { const pp = parsePoints(by.cost.get(d.id) ?? []); return { points: pp.tiers, ...(pp.ally.length ? { allyPoints: pp.ally } : {}), wargearCosts: pp.wargear.map((w) => ({ ...w, name: exactWeapon(w.name, weapons) ?? capital(w.name) })) }; })(),
         link: d.link,
       };
     }).filter((d) => d.models.length && d.points.length);
@@ -595,7 +649,7 @@ function build() {
     let faction = { id: f.id, name: f.name, link: f.link, lastUpdate, armyRules, detachments, datasheets, ...(sub ? { subfactions: { label: sub.label, options: sub.options } } : {}) };
     const ovPath = path.join(OVERRIDES, `${f.id}.json`);
     if (fs.existsSync(ovPath)) {
-      faction = deepMerge(faction, JSON.parse(fs.readFileSync(ovPath, 'utf8')));
+      faction = applyPatch(faction, JSON.parse(fs.readFileSync(ovPath, 'utf8')));
       console.log(`applied overrides for ${f.id}`);
     }
     // a newer book as a ListForge pack replaces the Wahapedia datasheets / rules / detachments (data/packs)
@@ -610,42 +664,59 @@ function build() {
         const rules = new Set(faction.datasheets.flatMap((x) => x.abilities.filter((a) => a.type === 'Faction').map((a) => a.name)));
         const own = d.abilities.map((a) => ({ ...a, name: a.name.replace(/’/g, "'") })).filter((a) => a.type !== 'Faction' || rules.has(a.name));
         const common = [...rules].find((r) => faction.datasheets.filter((x) => x.abilities.some((a) => a.name === r)).length > faction.datasheets.length / 2);
-        if (common && !own.some((a) => a.name === common)) own.push(faction.datasheets.flatMap((x) => x.abilities).find((a) => a.name === common));
+        if (common && d.abilities.some((a) => a.type === 'Faction') && !own.some((a) => a.name === common)) own.push(faction.datasheets.flatMap((x) => x.abilities).find((a) => a.name === common));
         faction.datasheets.push({ ...d, abilities: own });
       }
-      // the pack lists fixed loadouts for some units (Deathwatch Veterans as 'Veteran w/ boltgun and power weapon' models): where
-      // Wahapedia gives more wargear options, its models, loadout, weapons and options are used so the weapons can be chosen
-      // (owner, 21 Nov 2026); the pack's abilities, keywords and points stay
+      // what a unit carries and what its weapons do comes from the card as it is printed now (Wahapedia's export, newer
+      // than the pack); the pack gives its abilities, keywords and points
       for (const d of faction.datasheets) {
-        const w = waha.datasheets.find((x) => normName(x.name) === normName(d.name));
-        // more choices in all (a pack's one option with 27 whole loadouts, the Lieutenant's, is richer than Wahapedia's 8 choices)
-        const choices = (x) => (x.wargearOptions ?? []).reduce((n, o) => n + (o.choices?.length ?? 0) + (o.pickFrom?.length ?? 0), 0);
-        if (!w || choices(w) <= choices(d)) continue;
-        for (const k of ['models', 'composition', 'loadout', 'loadoutText', 'options', 'wargearOptions', 'weapons', 'wargearCosts']) if (w[k] !== undefined) d[k] = w[k];
-        d.wargearFrom = 'wahapedia';
+        // two books can hold a unit of one name (the Space Wolves' Venerable Dreadnought, the Black Templars' Impulsor)
+        const own = (x) => x.subfaction === d.subfaction && [x.name, `${x.subfaction} ${x.name}`].some((n) => normName(n) === normName(d.name));
+        const w = waha.datasheets.find(own) ?? waha.datasheets.find((x) => normName(x.name) === normName(d.name));
+        if (!w) { console.log(`no card for ${f.id} ${d.name}: the pack's wargear stays`); continue; }
+        const items = new Set([...Object.values(w.loadout).flat(), ...w.wargearOptions.flatMap((o) => o.choices.flat())].map(normName));
+        const lost = d.weapons.filter((x) => items.has(normName(x.name)) && !w.weapons.some((y) => normName(y.name) === normName(x.name))); // named on the card, missing in the export's weapon table
+        for (const k of ['models', 'composition', 'loadout', 'loadoutText', 'options', 'wargearOptions', 'weapons', 'wargearCosts']) d[k] = w[k];
+        d.weapons = [...d.weapons, ...lost];
+        if (normName(w.name) !== normName(d.name)) d.replaces = w.name;
+        const bare = (a) => normName(a.name.replace(/\s*\([^)]*\)$/, '')); // "Haywire Mine (Once per battle, per unit)"
+        const twin = (a, list) => list.find((x) => bare(x) === bare(a));
+        const gear = w.abilities.filter((a) => a.type === 'Wargear');
+        d.abilities = d.abilities.filter((a) => a.type !== 'Wargear' || twin(a, gear) || items.has(bare(a))).map((a) => ({ ...a, ...twin(a, gear) }));
+        for (const a of gear) if (!twin(a, d.abilities)) d.abilities.push(a);
       }
       console.log(`built ${f.id} from ${faction.source.pack} (revision ${faction.source.revision})`);
     }
+    addGear(faction, GEAR[f.id] ?? {});
     applyPointsUpdates(faction, f.id);
-    // Leader lists: only units that are in the game (Legends and removed datasheets drop out), and a leader on foot
-    // can't lead a unit that moves differently (JUMP PACK / MOUNTED) — Wahapedia's own lists leave those out too
-    const present = new Map(faction.datasheets.map((d) => [d.name, d]));
-    const moves = ['JUMP PACK', 'MOUNTED'];
-    for (const d of faction.datasheets) {
-      d.leads = [...new Set(d.leads ?? [])].filter((n) => {
-        const t = present.get(n);
-        return t && moves.every((k) => !t.keywords.includes(k) || d.keywords.includes(k));
-      });
-    }
+    // Leader lists: only units that are in the game (Legends and removed datasheets drop out)
+    const present = new Set(faction.datasheets.map((d) => d.name));
+    for (const d of faction.datasheets) d.leads = [...new Set(d.leads ?? [])].filter((n) => present.has(n));
     // hand corrections made after the import, kept as a patch so a rebuild gives the same file
     const fin = finalPatch(`${f.id}.json`);
     if (fin) faction = applyPatch(faction, fin);
     // published errata (data/errata/*.json, { "<ID>": patch }, read in name order): applied last, so they reach the
     // pack-built datasheets too and win over every earlier step
     for (const e of erratas) if (e[f.id]) faction = applyPatch(faction, e[f.id]);
-    for (const d of faction.datasheets) d.only = keywordsOfSome(by.keywords.get(d.id) ?? [], d);
-    // unique tags (data/detachment-unique.json): two detachments with the same tag cannot be taken together
-    for (const d of faction.detachments) { const tag = UNIQUE[f.id]?.[d.name]; if (tag) d.unique = tag; }
+    // an Enhancement that opens other squads to its bearer prints them ("LEADER: REPENTIA SQUAD")
+    for (const D of faction.detachments) for (const e of D.enhancements) {
+      const row = t.Enhancements.find((x) => x.faction_id === f.id && x.support_leader && normName(x.name) === normName(e.name));
+      const names = row ? htmlToText(row.support_leader).replace(/^\w+:/, '').split(',').map((n) => faction.datasheets.find((x) => normName(x.name) === normName(n))?.name).filter(Boolean) : [];
+      if (!names.length) continue;
+      e.leads = names;
+      if (!/can be attached to/.test(e.text)) e.text += `\n${/^\w+/.exec(htmlToText(row.support_leader))[0]}: ${names.join(', ')}.`;
+    }
+    for (const d of faction.datasheets) {
+      d.only = keywordsOfSome(by.keywords.get(d.id) ?? [], d);
+      const were = named(OPTIONS_WERE[f.id], d.name);
+      if (were) d.optionsWere = were;
+    }
+    // unique tags (data/detachment-unique.json, else the line in the detachment's own rule): two with the same tag cannot be taken together
+    for (const d of faction.detachments) {
+      const tag = named(UNIQUE[f.id], d.name) ?? d.rules.map((r) => /This detachment has the ([A-Z' -]+) tag/.exec(r.text)?.[1]).find(Boolean);
+      if (tag) d.unique = tag;
+    }
+    delete faction._comment; // the note of a patch file
     // written the way the file in public/data already is (indented or on one line), so a rebuild changes no layout
     const prev = path.join(ROOT, 'public/data/factions', `${f.id}.json`);
     const indented = fs.existsSync(prev) ? /^\{\r?\n/.test(fs.readFileSync(prev, 'utf8')) : true;

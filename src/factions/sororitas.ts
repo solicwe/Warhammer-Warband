@@ -5,13 +5,12 @@
 import { d6, rollExpr } from '../engine/dice';
 import { dist } from '../engine/geometry';
 import { alive, centreOf, log, onBoard, pushFx, unitDistance } from '../engine/state';
-import { abilityOff, addTimed } from '../rules-engine/effects';
+import { addTimed, hasAb } from '../rules-engine/effects';
 import { ldTest } from '../rules-engine/activations';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
 
 export const isSororitasArmy = (s: GameState, p: PlayerId) => !!s.players[p]?.armyRules?.some((r) => r.name === 'Acts of Faith');
 const isAS = (u: UnitState) => u.factionKeywords.includes('ADEPTA SORORITAS');
-const hasAb = (u: UnitState, n: string) => u.abilities.some((a) => a.name === n && !abilityOff(u, a));
 const hasEnh = (u: UnitState, n: string) => !!u.enhancements?.some((e) => e.name === n);
 const det = (s: GameState, p: PlayerId, n: string) => (s.players[p].detachments ?? []).some((d) => d.name === n);
 

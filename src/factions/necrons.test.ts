@@ -59,6 +59,7 @@ function makeMockUnit(
   const models = Array.from({ length: modelCount }, (_, i) => ({
     id: `${id}_m${i}`,
     name,
+    source: name,
     x: 10 + i * 2,
     y: 10,
     r: 0.63,

@@ -42,7 +42,7 @@
       "buff": [
        {
         "if": [
-         "psychicWeapon"
+         "weaponHas:psychic"
         ],
         "strength": 3,
         "attacks": 3
@@ -65,7 +65,7 @@
       "buff": [
        {
         "if": [
-         "psychicWeapon"
+         "weaponHas:psychic"
         ],
         "strength": 3,
         "attacks": 3
@@ -213,7 +213,7 @@
         "strength"
        ],
        "if": [
-        "psychicWeapon"
+        "weaponHas:psychic"
        ]
       }
      }
@@ -251,7 +251,7 @@
         "strength"
        ],
        "if": [
-        "psychicWeapon"
+        "weaponHas:psychic"
        ]
       }
      }
@@ -483,7 +483,6 @@
   ]
  },
  "Icon of Flame": {
-  "gear": true,
   "effects": [
    {
     "scope": "unit",
@@ -731,7 +730,6 @@
   }
  },
  "Brayhorn": {
-  "gear": true,
   "effects": [
    {
     "rerollAdvance": true,
@@ -740,7 +738,6 @@
   ]
  },
  "Herd Banner": {
-  "gear": true,
   "effects": [
    {
     "if": [
@@ -993,7 +990,6 @@
   "note": "Destroyed Pink Horrors may become two Blue Horrors, Blue Horrors a Brimstone Horror (4+)"
  },
  "Daemonic Icon": {
-  "gear": true,
   "effects": [
    {
     "ldSet": 6
@@ -1001,7 +997,6 @@
   ]
  },
  "Instrument of Chaos": {
-  "gear": true,
   "effects": [
    {
     "chargeBonus": 1
@@ -1050,13 +1045,13 @@
   "effects": [
    {
     "if": [
-     "psychicWeapon"
+     "weaponHas:psychic"
     ],
     "strength": 1
    },
    {
     "if": [
-     "psychicWeapon",
+     "weaponHas:psychic",
      "inFlow"
     ],
     "strength": 1
@@ -1081,7 +1076,7 @@
     "scope": "model",
     "attack": "ranged",
     "if": [
-     "psychicWeapon",
+     "weaponHas:psychic",
      "inFlow"
     ],
     "attacks": 3
@@ -1126,7 +1121,7 @@
        "deepStrike": true
       }
      ],
-     "until": "endOfNextTurn"
+     "until": "nextShooting"
     }
    ]
   }
@@ -1136,7 +1131,7 @@
    {
     "scope": "model",
     "if": [
-     "psychicWeapon"
+     "weaponHas:psychic"
     ],
     "strength": 1,
     "damage": 1

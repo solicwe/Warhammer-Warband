@@ -49,6 +49,18 @@ export function imageSlug(name: string): string {
   return name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’'`]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
+const slugs = new Map<string, string>();
+/** A photo key as names.json is searched: "datasheet::model::item+item", each part a slug and the items in one order, however a card spells them. */
+function keySlug(key: string): string {
+  let s = slugs.get(key);
+  if (s === undefined) {
+    const [sheet, model, kit] = key.split('::');
+    s = [sheet, model].filter((x) => x !== undefined).map(imageSlug).concat(kit === undefined ? [] : kit.split('+').map(imageSlug).sort().join('+')).join('::');
+    slugs.set(key, s);
+  }
+  return s;
+}
+
 /** Datasheet name → image URL, from the server manifest. */
 let served: Record<string, string> = {};
 let servedSlug = new Map<string, string>();
@@ -58,7 +70,7 @@ export interface ImageManifest { version: number; units: Record<string, Record<s
 const seedSlug = new Map<string, string>();
 for (const [name, file] of Object.entries(namesSeed as Record<string, string>)) {
   const url = /^(https?:|data:|\/)/.test(file) ? file : IMAGE_BASE + file;
-  seedSlug.set(imageSlug(name), url);
+  seedSlug.set(keySlug(name), url);
 }
 
 /** Fill the server images from a manifest (`units: { FACTION: { "Datasheet": "units/FACTION/file.webp" } }`). */
@@ -69,7 +81,7 @@ export function applyManifest(m: ImageManifest, base = IMAGE_BASE) {
     for (const [name, file] of Object.entries(faction)) {
       const url = /^(https?:|data:|\/)/.test(file) ? file : base + file;
       next[name] = url;
-      nextSlug.set(imageSlug(name), url);
+      nextSlug.set(keySlug(name), url);
     }
   }
   served = next;
@@ -129,7 +141,7 @@ const lookupPortrait = (datasheet: string): string | undefined => {
     if (c) return c;
   }
   // Slug-based matching from currently served images
-  const targetSlug = imageSlug(datasheet);
+  const targetSlug = keySlug(datasheet);
   if (targetSlug && servedSlug.has(targetSlug)) {
     return servedSlug.get(targetSlug);
   }
@@ -153,7 +165,7 @@ const SOURCE_ALIASES: Record<string, string[]> = {
   'Battle Sisters Squad': ['Sisters of Battle Squad'],
   'Sisters of Battle Squad': ['Battle Sisters Squad'],
   'Sororitas Rhino': ['Imperial Rhino', 'Rhino'],
-  'Ministorum Priest': ['Preacher', 'Missionarie', 'Missionaries'],
+  'Ministorum Priest': ['Preacher', 'Missionary'],
   'Preacher': ['Ministorum Priest'],
   'Cadian Shock Troops': ['Cadian Shock Troops Squad'],
   'Deathwatch Kill Team': ['Deathwatch Veterans', 'Deathwatch Veteran'],

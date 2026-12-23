@@ -28,8 +28,7 @@
       "chargeAfterAdvance"
      ]
     }
-   ],
-   "until": "turn"
+   ]
   },
   "SHIELD OF HONOUR": {
    "effects": [
@@ -69,9 +68,6 @@
   "IN AURAMITE CLAD": {
    "unitIf": [
     "!kw:CUSTODIAN WARDENS"
-   ],
-   "buffs": [
-    "enemyAp-1"
    ]
   },
   "MANOEUVRE AND FIRE": {
@@ -85,8 +81,7 @@
       "chargeAfterFallBack"
      ]
     }
-   ],
-   "until": "turn"
+   ]
   },
   "TIP OF THE TALON": {
    "effects": [
@@ -170,8 +165,7 @@
     {
      "noSnapTarget": true
     }
-   ],
-   "until": "nextTurnStart"
+   ]
   },
   "PRETERNATURAL RAPIDITY": {
    "unitIf": [
@@ -183,8 +177,7 @@
       "chargeAfterAdvance"
      ]
     }
-   ],
-   "until": "turn"
+   ]
   },
   "NO ESCAPE": {
    "enemy": {
@@ -213,8 +206,7 @@
     {
      "ignoreMoveMods": true
     }
-   ],
-   "until": "turn"
+   ]
   },
   "AT SPEAR'S LENGTH": {
    "unitIf": [
@@ -226,8 +218,7 @@
       "shootAfterFallBack"
      ]
     }
-   ],
-   "until": "turn"
+   ]
   },
   "GRAVIMETRIC GRENADE": {
    "enemy": {
@@ -279,11 +270,6 @@
     }
    ]
   },
-  "VIGIL UNENDING": {
-   "buffs": [
-    "damage-1"
-   ]
-  },
   "UNLEASH THE LIONS": {
    "unitIf": [
     "minModels:2"
@@ -327,11 +313,7 @@
       "chargeAfterAdvance"
      ]
     }
-   ],
-   "until": "turn"
-  },
-  "UNSTOPPABLE MOMENTUM": {
-   "until": "turn"
+   ]
   },
   "VICTORY BEFORE DEATH": {
    "targetFrom": "destroyed",
@@ -398,7 +380,7 @@
     {
      "attack": "ranged",
      "if": [
-      "torrentAttack",
+      "weaponHas:torrent",
       "!any:targetKw:PSYKER||targetBattleShocked"
      ],
      "attacks": 1
@@ -406,7 +388,7 @@
     {
      "attack": "ranged",
      "if": [
-      "torrentAttack",
+      "weaponHas:torrent",
       "any:targetKw:PSYKER||targetBattleShocked"
      ],
      "attacks": 2

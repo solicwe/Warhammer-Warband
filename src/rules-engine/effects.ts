@@ -30,18 +30,20 @@ import necAbilities from '../../data/abilities/NEC.json';
 import gkAbilities from '../../data/abilities/GK.json';
 import detData from '../../data/detachment-rules.json';
 import { parseAbilityText } from './abilityText';
+import { addMod } from '../engine/combatMods';
 import { deploymentById, RULES, toPoly } from '../engine/config';
 import { d6, exprAverage } from '../engine/dice';
-import { baseDist, bodyTouchesPoly, clamp, pointInPoly, pointSegDist, polyEdges } from '../engine/geometry';
+import { baseDist, bodyTouchesPoly, pointInPoly, pointSegDist, polyEdges, ptGap, reachOf } from '../engine/geometry';
 import { setActionEligibilityHook, setOcHook, unitInRange } from '../engine/missions';
 import { gainCp, alive, boardUnits, engagedEnemies, hasKw, lastStood, log, notifyAbilityCpGain, onBoard, other, phaseKey, setStratBlockHook, setStratHooks, setStratShockedHook, strength, tableH, tableW, unitDistance, withinTerrain } from '../engine/state';
 import type { AbilityData, GameState, ModelState, PlayerId, Pool, Pt, TimedEffect, UnitState, WeaponData, WeaponProfileData } from '../engine/types';
-import { abilityLabel, condApplies, parseAbility } from '../engine/weapons';
+import { abilitiesOf, abilityLabel, condApplies, hasAbility, parseAbility } from '../engine/weapons';
 import { hasCover, hasLos, isHidden, setScreenHook, setVisibilityHooks } from '../engine/visibility';
 import { setThroughHook } from '../engine/pathing';
 import { auraRangeBonus, condExact, condPatterns, effectSources, eligibleByRule, meleeStrength, moveThroughModels, moveThroughTerrain } from '../engine/events';
 
-export type Eligibility = 'shootAfterAdvance' | 'shootAfterFallBack' | 'chargeAfterAdvance' | 'chargeAfterFallBack' | 'actionWhileEngaged' | 'actionWhileShocked' | 'actionAfterAdvance' | 'actionAfterFallBack' | 'shootAfterAction' | 'actionAfterShooting';
+export type Eligibility = 'shootAfterAdvance' | 'shootAfterFallBack' | 'chargeAfterAdvance' | 'chargeAfterFallBack' | 'actionWhileEngaged' | 'actionWhileShocked' | 'actionAfterAdvance' | 'actionAfterFallBack' | 'shootAfterAction' | 'actionAfterShooting'
+  | 'observeAfterAdvance'; // For the Greater Good: it can be an Observer (Marker drone)
 export type Reroll = 'hits1' | 'hits' | 'wounds1' | 'wounds12' | 'wounds' | 'damage' | 'damageOne' | 'damage1';
 
 export interface Defend {
@@ -112,9 +114,12 @@ export interface Effect {
   rapidFireAttacks?: number; // improves Attacks of Rapid Fire weapons by X (First Rank, Fire! Second Rank, Fire!)
   reroll?: Reroll | Reroll[];
   abilities?: string[];
+  without?: string[]; // its weapons do not have these abilities (FORGED IN FIRE: blast)
   critHitOn?: number;
   ignoreHitMods?: boolean;
   ignoreWoundMods?: boolean; // ignore (bad) modifiers to the wound roll
+  held?: string; // `weapon` cannot be used while the conditions hold; this is the reason the player reads (DS8 Support Turret)
+  everyTarget?: boolean; // `weapon` attacks every eligible enemy unit, once each (Droneport)
   givesCover?: boolean;
   rapidFireFullRange?: boolean; // [RAPID FIRE] counts up to the weapon's full range (Codex Fire-patterns)
   moveNearMortals?: { range: number; on: number; dmg: string; plus?: number; plusIf?: string[] }; // an enemy unit set up or ending a move within range: D6 (+plus if plusIf holds on this unit), on X+ it suffers dmg mortal wounds (FIRES OF COVENANT)
@@ -165,13 +170,14 @@ export interface Effect {
   deepStrikeRange?: number; // may Deep Strike this close to enemy units: closer than normal it cannot charge that turn
   arriveCharge?: boolean; // the card says otherwise: true = it may still charge, false = it cannot charge wherever it arrives
   arriveFromRound?: number;
-  mobile?: boolean; // moves over dense terrain like INFANTRY
+  mobile?: boolean; // the MOBILE keyword, for the battle or for a while: moves through dense terrain like INFANTRY
   addKeywords?: string[]; removeKeywords?: string[]; // fixed at Declare Battle Formations
   most?: number; // addKeywords of a detachment: at most this many units, the Warlord and Enhancement bearers first
   // reactions
   fightOnDeath?: number; // destroyed by a melee attack before fighting: on X+ it fights first, then is removed
   shootOnDeath?: number;
   retaliate?: { on: number; max: number }; // each melee attack allocated to this model: on X+ 1 mortal wound to the attackers
+  moveAfter?: string; // once the enemy unit it answers has finished its attacks: a Normal move of up to X" as if it had FLY, if unengaged (DISPLACER FIELD)
   fallBackLdTest?: boolean; // enemy aura: units selected to Fall Back must pass a Leadership test or Remain Stationary
   slowed?: boolean; // selected to move: roll D6, mortal wounds and less Move (Stasis Bomb)
   graviticFly?: boolean; // each move: D6, 4+ = D3 mortal wounds (Gravitic Pulse on a FLY unit)
@@ -215,7 +221,7 @@ export interface Effect {
   svSet?: number; // the bearers' Save characteristic is this (Blood-forged Armour: 2+), fixed at Declare Battle Formations
   statM?: number; // fixed change to the bearers' Move characteristic
   statW?: number; // fixed change to the bearers' Wounds characteristic (Blasphemous Engine)
-  rangeBonus?: number; // ranged weapons +X" Range
+  rangeBonus?: number; // the ranged weapons this effect covers (its `weapon` / `if` filters) have +X" Range
   synapseRange?: number; // Tyranids: its Synapse Range is this many inches (Synaptic Linchpin: 9)
   strengthPer5Models?: boolean; // +1 S for every 5 models in the unit (or embarked within it)
   fightOnDeathRiled?: number; // … +X to that roll while riled up
@@ -224,12 +230,12 @@ export interface Effect {
   noEngagedStrats?: boolean; // enemy units engaged with it (not MONSTER/VEHICLE) can't be targeted by stratagems (Coronal Susurrant)
   rerollAttackRolls?: boolean; // re-roll the number of attacks of its ranged weapons (Nightforged Battery)
   rerollHazard?: boolean; // re-roll Hazard rolls
+  disembarkHazard?: number; // +N to the hazard rolls this unit makes for getting out of a transport (Aerialist Reactions)
   escapeHazard?: number; // on a TRANSPORT: +N to the hazard rolls of an Emergency Disembark from it (Acrobatic Escape; read by emergencyDisembark in game.ts)
   objConsolidate?: boolean; // its consolidation can be an objective consolidation even while engaged (Establish Supremacy)
   looseDisembark?: boolean; // disembarking models only need to be within the set-up distance, not wholly (Aggressive Disembarkation)
   stratRepeat?: { ids: string[]; limit: Limit; perArmy?: boolean; apart?: boolean }; // this stratagem can target this unit even if it was used this phase (Countercharge); apart: "that use does not prevent any uses on other units"
   freeDie?: FreeDieSpec[]; // timed: free re-rolls of one die (Prime Target: one hit, one wound and one damage roll)
-  weaponRange?: number; // +X" Range for the weapons this effect covers (its weapon / if filters: e.g. Psychic weapons only)
   shootIntoEngagement?: number; // may shoot non-Blast ranged weapons at enemy units engaged with friendlies within X" (its weapon / if filters: e.g. Psychic weapons only)
   protectPrecision?: number; // roll X+ to allocate precision attacks to a bodyguard model instead (Selfless Bodyguard)
   gheistskull?: boolean; // Explosives Stratagem can target an enemy up to 18" away once per battle (Gheistskull)
@@ -290,7 +296,7 @@ export interface DetChoiceOption { id: string; name: string; text: string; effec
 export interface DetChoice { name: string; when: 'command' | 'round' | 'battle' | 'tithe'; uses: 'eachOnce' | 'limit' | 'free'; limit?: number; pick?: number; options: DetChoiceOption[]; groups?: string[]; rounds?: number[]; keep?: boolean }
 /** An ability a detachment / army rule gives to units ("Friendly CHAPLAIN units have the following ability: …"). */
 export interface DetGrant { units: string[]; models?: string; name: string; rule: AbilityRule }
-export interface FreeDieSpec { kind: 'reroll' | 'setSix'; stage: 'hit' | 'wound' | 'damage' | 'save' | 'hitOrWound' | 'any'; limit: Limit; count?: number; units?: string[]; if?: string[]; attack?: 'melee' | 'ranged' }
+export interface FreeDieSpec { kind: 'reroll' | 'setSix'; stage: 'hit' | 'wound' | 'damage' | 'save' | 'hitOrWound' | 'any'; limit: Limit; uses?: 'items'; usesPer?: number; units?: string[]; if?: string[]; attack?: 'melee' | 'ranged' } // uses, usesPer: as in ActSpec (activations.ts)
 export interface DetRule {
   auto: 'full' | 'partial' | 'manual'; effects?: Effect[]; choice?: DetChoice; manual?: string; acts?: unknown[];
   code?: boolean; // the rule is worked out by a faction module (src/factions), not by this data
@@ -343,7 +349,6 @@ export function grantsOf(s: GameState, u: UnitState): DetGrant[] {
 export interface AbilityRule {
   status?: 'auto' | 'partial' | 'info' | 'manual';
   note?: string;
-  gear?: boolean; // wargear ability: only models carrying the item count as bearers
   effects?: Effect[];
   act?: unknown; // activation spec, see activations.ts
   choice?: { name: string; pick: number; when: 'command'; options: string[]; if?: string[] }; // "select two of these abilities"
@@ -517,13 +522,20 @@ function playerDetEffects(s: GameState, p: PlayerId): { e: Effect; label: string
   return out;
 }
 
-/** Models carrying an ability: the datasheet's models, or (wargear) the models with that item. */
-function bearersOf(u: UnitState, a: AbilityData, rule: AbilityRule): ModelState[] {
+const itemsOn = (m: ModelState) => [...(m.gear ?? []), ...m.weapons.map((w) => w.name)];
+/** The models (of these, the living ones by default) that have an ability: those of its datasheet, or those that carry its item. */
+export function bearersOf(u: UnitState, a: AbilityData, ms = alive(u)): ModelState[] {
   const sheet = abilitySheet(u, a);
-  const ms = alive(u).filter((m) => m.source === sheet);
-  if (!rule.gear) return ms;
-  const k = wk(a.name);
-  return ms.filter((m) => (m.gear ?? []).some((g) => wk(g) === k || wk(g).includes(k) || k.includes(wk(g))) || m.weapons.some((w) => wk(w.name) === k));
+  return ms.filter((m) => m.source === sheet && (!a.item || !!m.gear?.includes(a.item) || m.weapons.some((w) => w.name === a.item)));
+}
+/** Does a living model of the unit have this ability now? */
+export const hasAb = (u: UnitState, name: string) => u.abilities.some((a) => a.name === name && !abilityOff(u, a) && bearersOf(u, a).length > 0);
+/** How often a unit may use an ability with tokens: once for each of its item, or once for every N models it started with. */
+export function tokenUses(u: UnitState, name: string, per?: number): number {
+  const a = u.abilities.find((x) => x.name === name);
+  if (!a) return 1;
+  const ms = u.models.filter((m) => m.source === abilitySheet(u, a));
+  return Math.max(1, per ? Math.floor(ms.length / per) : ms.flatMap(itemsOn).filter((x) => x === a.item).length);
 }
 
 /** Abilities chosen for "select two of these abilities" rules (Author of the Codex …) that are switched off this turn. */
@@ -622,7 +634,7 @@ function collectEffects(s: GameState, u: UnitState): Active[] {
       const rule = abilityRule(h, a);
       if (!rule?.effects?.length || abilityOff(h, a)) continue;
       let bearers: ModelState[] | undefined;
-      ruleEffects(s, u, h, rule.effects, a.name, abilitySheet(h, a), () => (bearers ??= bearersOf(h, a, rule)), out);
+      ruleEffects(s, u, h, rule.effects, a.name, abilitySheet(h, a), () => (bearers ??= bearersOf(h, a)), out);
     }
     for (const g of grantsOf(s, h)) {
       if (!g.rule.effects?.length) continue;
@@ -632,7 +644,10 @@ function collectEffects(s: GameState, u: UnitState): Active[] {
       ruleEffects(s, u, h, effs, g.name, h.sources[0], () => alive(h).filter((m) => !g.models || m.keywords.includes(g.models)), out);
     }
   }
-  for (const t of u.timed ?? []) out.push({ e: t.e, label: t.label, holder: u, bearers: t.models ? u.models.filter((m) => !m.dead && t.models!.includes(m.id)) : undefined });
+  // an aura a unit has for a while (Swarming Assault) reaches the units near it, like the aura of an ability
+  const models = (h: UnitState, t: TimedEffect) => alive(h).filter((m) => !t.models || t.models.includes(m.id));
+  for (const h of s.units) for (const t of h.timed ?? []) if (/aura$/i.test(t.e.scope ?? '')) ruleEffects(s, u, h, [t.e], t.label, h.sources[0], () => models(h, t), out);
+  for (const t of u.timed ?? []) if (!/aura$/i.test(t.e.scope ?? '')) out.push({ e: t.e, label: t.label, holder: u, bearers: t.models ? models(u, t) : undefined });
   // army-rule effects kept by faction modules (Blessings of Khorne, Plagues, Malefic Surge ...)
   for (const src of effectSources) out.push(...src(s, u));
   return out;
@@ -696,18 +711,20 @@ const isMVU = (u: UnitState) => hasKw(u, 'MONSTER') || hasKw(u, 'VEHICLE');
 const onObjective = (s: GameState, u: UnitState) => s.objectives.some((o) => unitInRange(s, u, o));
 const onOwnObjective = (s: GameState, u: UnitState) => s.objectives.some((o) => o.controller === u.owner && unitInRange(s, u, o));
 
-/** "near:6:CHARACTER+SPACE WOLVES!WULFEN" — a friendly unit with those keywords within 6" of the ability's models. */
+/** "near:6:CHARACTER+SPACE WOLVES!WULFEN" — a friendly unit with those keywords within 6" of the ability's models.
+ *  "whollyNear:…" — every model of the unit is wholly within that distance of one or more of them. */
 function nearCond(x: Ctx, spec: string): boolean {
-  const [, rs, kws = ''] = spec.split(':');
+  const [how, rs, kws = ''] = spec.split(':');
   const r = Number(rs);
   const [need, not] = kws.split('!');
   const req = need ? need.split('+') : [];
   const from = x.bearers?.length ? x.bearers : alive(x.holder ?? x.A);
   const self = x.holder ?? x.A;
-  return boardUnits(x.s, self.owner).some((f) => f.id !== self.id
+  const others = boardUnits(x.s, self.owner).filter((f) => f.id !== self.id
     && req.every((k0) => k0.split('|').some((k) => f.keywords.includes(k) || f.factionKeywords.includes(k) || f.sources.includes(k)))
-    && !(not && (f.keywords.includes(not) || f.sources.includes(not)))
-    && alive(f).some((n) => from.some((b) => baseDist(b, n) <= r + 1e-6)));
+    && !(not && (f.keywords.includes(not) || f.sources.includes(not)))).flatMap(alive);
+  if (how === 'whollyNear') return alive(self).every((m) => others.some((n) => ptGap(n, m) + reachOf(m) <= r + 1e-6));
+  return others.some((n) => from.some((b) => baseDist(b, n) <= r + 1e-6));
 }
 
 /** "nearModels:6:BLOOD ANGELS+CHARACTER!WULFEN" — a friendly model (this unit's own models count) with those keywords within 6". */
@@ -768,7 +785,7 @@ export const unknownConds = new Set<string>();
 export function cond(c: string, x: Ctx): boolean {
   const { s, A, T } = x;
   if (c.startsWith('!')) return !cond(c.slice(1), x);
-  if (c.startsWith('near:')) return nearCond(x, c);
+  if (c.startsWith('near:') || c.startsWith('whollyNear:')) return nearCond(x, c);
   const own = condExact.get(c);
   if (own) return own(c, x);
   for (const q of condPatterns) if (q.re.test(c)) return q.fn(c, x);
@@ -787,10 +804,11 @@ export function cond(c: string, x: Ctx): boolean {
   if (c.startsWith('minModels:')) return alive(A).length >= Number(c.slice(10));
   // a unit embarked within this TRANSPORT has this keyword (Targetin' Gizmos: a Big Mek inside)
   if (c.startsWith('embarkedKw:')) { const k = c.slice(11); return s.units.some((x) => x.status === 'embarked' && x.embarkedIn === A.id && alive(x).some((m) => m.keywords.includes(k))); }
-  if (c.startsWith('hasAbility:')) return A.abilities.some((a) => a.name === c.slice(11));
+  if (c.startsWith('hasAbility:')) return hasAb(A, c.slice(11));
   if (c.startsWith('targetNearOwnDz:')) return !!x.T && alive(x.T).some((m) => bodyTouchesPoly(m, Number(c.slice(16)), toPoly(deploymentById(s.deploymentId).zones[s.players[x.T!.owner].role])));
   if (c.startsWith('gearCount:')) { const [, n, g] = c.split(':'); return alive(A).filter((m) => (m.gear ?? []).some((x) => wk(x).includes(wk(g)))).length >= Number(n); }
   if (c.startsWith('enemySeenWithin:')) { const r = Number(c.slice(16)); return onBoard(A) && boardUnits(s, other(A.owner)).some((e) => unitDistance(A, e) <= r + 1e-6 && alive(A).some((m) => alive(e).some((n) => hasLos(s, m, n)))); }
+  if (c.startsWith('holderKw:')) return hasKw(x.holder ?? A, c.slice(9));
   if (c.startsWith('holderMarked:')) return ((x.holder ?? A).timed ?? []).some((t) => t.mark === c.slice(13));
   if (c.startsWith('woundsLeft:')) return alive(x.holder ?? A).reduce((n, m) => n + m.wounds, 0) >= Number(c.slice(11));
   if (c.startsWith('nearEnh:')) { const [, r, name] = c.split(':'); const self = x.holder ?? A; return boardUnits(s, self.owner).some((f) => f.enhancements.some((e) => e.name === name) && unitDistance(self, f) <= Number(r) + 1e-6); }
@@ -809,7 +827,7 @@ export function cond(c: string, x: Ctx): boolean {
   }
   // the unit has a weapon with this ability ("equipped with [TORRENT] weapons")
   if (c.startsWith('armed:')) return alive(x.A).some((m) => m.weapons.some((w) => w.profiles.some((p) => p.abilities.some((a) => a.startsWith(c.slice(6))))));
-  if (c.startsWith('weaponHas:')) return !!x.p?.abilities.some((a) => wk(a) === wk(c.slice(10)));
+  if (c.startsWith('weaponHas:')) { const { key } = parseAbility(c.slice(10)); return !!x.p && abilitiesOf(x.p).some((a) => a.key === key); }
   // Cultist's Brand: every other model in the unit (Dark Disciples aside) is DAMNED
   if (c === 'othersDamned') return alive(A).every((m) => (x.bearers ?? []).some((b) => b.id === m.id) || m.keywords.includes('DAMNED') || /dark disciple/i.test(m.name));
   // "visible to a friendly HURON BLACKHEART model": a friendly model with this name can see the unit
@@ -897,6 +915,7 @@ export function cond(c: string, x: Ctx): boolean {
     // the attack on this unit right now is a heavy one (AP -2 or better and 2+ damage a hit): worth a once-per-battle save
     case 'dangerousAttack': return s.attack?.targetId === A.id && s.attack.pools.some((p) => (p.ap ?? 0) <= -2 && exprAverage(String(p.damage ?? p.profile.D)) >= 2);
     case 'onControlledObjective': return s.objectives.some((o) => o.controller === A.owner && unitInRange(s, A, o));
+    case 'embarked': return A.status === 'embarked';
     case 'hasEmbarked': return s.units.some((e) => e.embarkedIn === A.id && e.status === 'embarked');
     case 'hasEmbarkedBattleline': return s.units.some((e) => e.embarkedIn === A.id && e.status === 'embarked' && alive(e).some((m) => m.keywords.includes('BATTLELINE')));
     case 'fellBackFromLast': { const L = s.lastAct; return !!L && L.owner !== A.owner && L.turn === s.turn && !!L.fellBackFrom?.includes(A.id); }
@@ -962,9 +981,6 @@ export function cond(c: string, x: Ctx): boolean {
     case 'setUpThisTurn': return A.setUpTurn === s.turn;
     case 'disembarkedThisTurn': return A.disembarkedTurn === s.turn;
     case 'hasOrder': return (A.timed ?? []).some((t) => t.label.startsWith('Order: '));
-    case 'heavyWeapon': return !!x.p && x.p.abilities.some((a) => a === 'heavy' || a.startsWith('heavy'));
-    case 'blastWeapon': return !!x.p && x.p.abilities.includes('blast');
-    case 'torrentAttack': return !!x.p && x.p.abilities.includes('torrent');
     case 'ownShooting': return s.phase === 'shooting' && A.owner === s.active;
     case 'ownTurn': return A.owner === s.active;
     case 'fightPhase': return s.phase === 'fight';
@@ -1007,15 +1023,12 @@ export function cond(c: string, x: Ctx): boolean {
       const kinds = new Set(alive(A).flatMap((m) => m.weapons.filter((w) => w.profiles[0].range !== 'Melee').map((w) => w.name)));
       return kinds.size === 1;
     }
-    case 'psychicWeapon': return !!x.p && x.p.abilities.some((a) => a === 'psychic');
     case 'attackSLessT': return !!x.p && !!T && (x.p.S ?? 0) < Math.max(...alive(T).map((n) => n.profile.T));
     case 'destroyedUnitThisPhase': return (A.used ?? {}).killedUnit === phaseKey(s);
     case 'favoured': return s.players[A.owner].favoured === A.id;
     // made a Charge move in the previous turn and destroyed an enemy unit in that turn's Fight phase (Terrifying Spectacle)
     case 'lastTurnChargedKill': return A.chargedTurn === s.turn - 1 && s.destroyedByTurn.some((d) => d.killerId === A.id && d.turn === s.turn - 1 && d.phase === 'fight');
-    case 'extraAttacksWeapon': return !!x.p && (x.p.abilities ?? []).includes('extra attacks');
     case 'vehicleNotWalker': return hasKw(A, 'VEHICLE') && !hasKw(A, 'WALKER');
-    case 'sustainedWeapon': return !!x.p && (x.p.abilities ?? []).some((k) => /^sustained hits/.test(k));
     case 'killedModelThisPhase': return (A.used ?? {}).killedModel === phaseKey(s);
     case 'shotThisTurn': return A.shotTurn === s.turn;
     // set up as Reinforcements "until the end of your next Fight phase": this turn, or last (the opponent's) turn
@@ -1050,54 +1063,82 @@ const modelOk = (a: Active, m?: ModelState) => !a.bearers || !m || a.bearers.som
 const weaponOk = (a: Active, w?: WeaponData, p?: WeaponProfileData) => {
   if (!a.e.weapon) return true;
   const not = a.e.weapon.startsWith('!');
-  const name = wk(not ? a.e.weapon.slice(1) : a.e.weapon);
-  const has = !!w && (wk(w.name).includes(name) || wk(p?.name ?? '').includes(name));
-  return not ? !!w && !has : has; // "!Thunder Hammer": every weapon but those
+  const names = (not ? a.e.weapon.slice(1) : a.e.weapon).split('|').map(wk);
+  const has = !!w && names.some((n) => wk(w.name).includes(n) || wk(p?.name ?? '').includes(n));
+  return not ? !!w && !has : has; // "!blaster|dark lance": every weapon but those
 };
 const rerolls = (e: { reroll?: Reroll | Reroll[] }): Reroll[] => (e.reroll ? (Array.isArray(e.reroll) ? e.reroll : [e.reroll]) : []);
 
 // ---------- attacks: the attacker's side ----------
 
+/** The fields of an effect that change its unit's own attacks. */
+export const OFFENCE: (keyof Effect)[] = ['hit', 'wound', 'ap', 'strength', 'strengthPer5Models', 'attacks', 'attacksTo', 'attacksPerEmbarked', 'rapidFireAttacks', 'rapidFireFullRange', 'halfRangeAlways', 'damage', 'damageTo',
+  'mortalPerWound', 'skill', 'skillSet', 'reroll', 'abilities', 'without', 'critHitOn', 'critWoundOn', 'critWoundAp', 'critWoundApSet', 'ignoreHitMods', 'ignoreWoundMods'];
+export const onAttacks = (e: Effect, but: (keyof Effect)[] = []) => OFFENCE.some((k) => !but.includes(k) && (Array.isArray(e[k]) ? (e[k] as unknown[]).length > 0 : !!e[k]));
+
 /** Effects of the attacking unit that apply to one model's attack with one weapon. */
 export function offenceFor(s: GameState, A: UnitState, m: ModelState, T: UnitState, w: WeaponData, p: WeaponProfileData, kind: 'melee' | 'ranged', d: number): Active[] {
   const x: Ctx = { s, A, T, m, w, p, d, kind };
-  return effectsFor(s, A).filter((a) => (!a.e.attack || a.e.attack === kind) && modelOk(a, m) && weaponOk(a, w, p) && holds(a, x)
-    && (a.e.hit || a.e.wound || a.e.ap || a.e.strength || a.e.attacks || a.e.damage || a.e.reroll || a.e.abilities?.length || a.e.critHitOn || a.e.critWoundOn || a.e.critWoundAp || a.e.critWoundApSet || a.e.ignoreHitMods || a.e.ignoreWoundMods || a.e.givesCover || a.e.rapidFireFullRange || a.e.halfRangeAlways || a.e.mortalPerWound || a.e.skill || a.e.skillSet));
+  return effectsFor(s, A).filter((a) => (!a.e.attack || a.e.attack === kind) && onAttacks(a.e) && modelOk(a, m) && weaponOk(a, w, p) && holds(a, x));
 }
 
 /** Marks on the target ("hit by Multi-spectrum Array: +1 to hit for your ADEPTUS ASTARTES") that help this attacker. */
-export function incomingFor(s: GameState, A: UnitState, m: ModelState, T: UnitState, kind: 'melee' | 'ranged'): Incoming[] {
+export function incomingFor(s: GameState, A: UnitState, T: UnitState, kind: 'melee' | 'ranged', p: WeaponProfileData, psychic = hasAbility(p, 'psychic'), timed = T.timed ?? []): Incoming[] {
   const out: Incoming[] = [];
-  for (const t of T.timed ?? []) {
+  for (const t of timed) {
     if (!t.e.incoming) continue;
     const i: Incoming = { ...t.e.incoming, label: t.mark ?? t.label };
     if (i.by === A.owner && (!i.attack || i.attack === kind) && unitMatches(A, i.units)
-  
       && (!i.fromTransport || (A.disembarkedTurn === s.turn && A.disembarkedFrom === i.fromTransport))
-      && (!i.disembarked || A.disembarkedTurn === s.turn)) {
+      && (!i.disembarked || A.disembarkedTurn === s.turn)
+      && (!i.psychic || psychic) && (!i.weaponAbilities || i.weaponAbilities.some((x) => hasAbility(p, x)))) {
       out.push(i);
     }
   }
   return out;
-
-
-
 }
 
-/** Extra Range for one weapon from effects that cover only some weapons (Imbued Manifestation: Psychic weapons +6"). */
-export function weaponRangeFor(s: GameState, A: UnitState, m: ModelState, T: UnitState, w: WeaponData, p: WeaponProfileData): number {
+/** The Range of one weapon with the rules that change it; one made shorter keeps at least 6" (hallucinating). */
+export function rangeNow(s: GameState, A: UnitState, m: ModelState, T: UnitState, w: WeaponData, p: WeaponProfileData): number {
   const x: Ctx = { s, A, T, m, w, p, kind: 'ranged' };
-  return effectsFor(s, A).filter((a) => a.e.weaponRange && (!a.e.attack || a.e.attack === 'ranged') && modelOk(a, m) && weaponOk(a, w, p) && holds(a, x))
-    .reduce((n, a) => n + (a.e.weaponRange ?? 0), 0);
+  const own = typeof p.range === 'number' ? p.range : 0;
+  if (!own) return 0;
+  const more = effectsFor(s, A).filter((a) => a.e.rangeBonus && (!a.e.attack || a.e.attack === 'ranged') && modelOk(a, m) && weaponOk(a, w, p) && holds(a, x)).reduce((n, a) => n + a.e.rangeBonus!, 0);
+  return more < 0 ? Math.max(own + more, Math.min(own, 6)) : own + more;
 }
 
-/** Does the unit get a weapon ability from some effect, whatever the target (e.g. [ASSAULT] for Advance + shoot)? */
-export function unitGrants(s: GameState, u: UnitState, ability: string, kind: 'melee' | 'ranged'): boolean {
-  return effectsFor(s, u).some((a) => (!a.e.attack || a.e.attack === kind) && (Array.isArray(a.e.abilities) ? a.e.abilities.includes(ability) : a.e.abilities === ability)
-    && (a.e.if ?? []).every((c) => /^target|^within|Weapon$|^!target/.test(c) || cond(c, { s, A: u, holder: a.holder, bearers: a.from ?? a.bearers })));
+const namedWeapons = (s: GameState, u: UnitState, a: Active) => (holds(a, { s, A: u }) ? (a.bearers ?? alive(u)).flatMap((m) => m.weapons).filter((w) => weaponOk(a, w)).map((w) => w.name) : []);
+/** Weapons it carries but cannot use now, and why. */
+export const heldWeapons = (s: GameState, u: UnitState) => new Map(effectsFor(s, u).filter((a) => a.e.held).flatMap((a) => namedWeapons(s, u, a).map((w): [string, string] => [w, a.e.held!])));
+/** Weapons that attack every eligible enemy unit, once each. */
+export const everyTargetWeapons = (s: GameState, u: UnitState) => effectsFor(s, u).filter((a) => a.e.everyTarget).flatMap((a) => namedWeapons(s, u, a));
+
+/** Which of the unit's weapons some rule gives this ability, whatever the target ([ASSAULT] for Advance + shoot, [CLOSE-QUARTERS] while engaged)? */
+export function givenTo(s: GameState, u: UnitState, ability: string, kind: 'melee' | 'ranged'): (m: ModelState, w: WeaponData) => boolean {
+  const from = effectsFor(s, u).filter((a) => (!a.e.attack || a.e.attack === kind) && a.e.abilities?.includes(ability));
+  return (m, w) => from.some((a) => modelOk(a, m) && w.profiles.some((p) => weaponOk(a, w, p)
+    && (a.e.if ?? []).every((c) => /^!?(target|within)/.test(c) || cond(c, { s, A: u, m, w, p, kind, holder: a.holder, bearers: a.from ?? a.bearers }))));
+}
+export const unitGrants = (s: GameState, u: UnitState, ability: string, kind: 'melee' | 'ranged') => {
+  const given = givenTo(s, u, ability, kind);
+  return alive(u).some((m) => m.weapons.some((w) => (w.profiles[0].range === 'Melee') === (kind === 'melee') && given(m, w)));
+};
+
+/** Abilities the builder reads from the profile; the others (Lethal Hits ...) are put on the pool by applyAbility. */
+const ON_PROFILE = ['assault', 'heavy', 'ignores-cover', 'blast', 'cleave', 'rapid-fire', 'close-quarters', 'torrent', 'melta', 'indirect-fire'];
+/** The weapon as the rules change it: abilities given, raised ("rapid fire +1": only one it has) or taken away, its Attacks and Damage set to a number. */
+export function profileNow(p: WeaponProfileData, fx: Active[], inc: Incoming[]): WeaponProfileData {
+  const given = [...fx, ...inc.map((e) => ({ e }))].flatMap((a) => a.e.abilities ?? []), gone = fx.flatMap((a) => a.e.without ?? []);
+  const A = fx.find((a) => a.e.attacksTo)?.e.attacksTo, D = fx.find((a) => a.e.damageTo)?.e.damageTo;
+  if (!given.length && !gone.length && !A && !D) return p;
+  const num = (a?: string) => +((a && parseAbility(a).value) || 1), of = (list: string[], a: string) => list.find((x) => parseAbility(x).key === parseAbility(a).key);
+  let list = p.abilities;
+  for (const g of given) { const [, name, n] = /^(.+) \+(\d)$/.exec(g) ?? [], had = name && of(list, name); if (had) list = list.map((x) => (x === had ? `${name} ${num(had) + +n}` : x)); }
+  for (const g of given) { const had = of(list, g); if (ON_PROFILE.includes(parseAbility(g).key) && (!had || num(g) > num(had))) list = [g, ...list]; }
+  return { ...p, abilities: list.filter((a) => !gone.includes(parseAbility(a).key)), A: A ? `${A}` : p.A, D: D ? `${D}` : p.D };
 }
 
-export const grants = (list: Active[], inc: Incoming[], ability: string) => list.some((a) => (Array.isArray(a.e.abilities) ? a.e.abilities.includes(ability) : a.e.abilities === ability)) || inc.some((i) => (Array.isArray(i.abilities) ? i.abilities.includes(ability) : i.abilities === ability));
+export const grants = (list: Active[], ability: string) => list.some((a) => a.e.abilities?.includes(ability));
 
 /** Stable key so models with the same effects share an attack pool. */
 export const fxKey = (list: Active[], inc: Incoming[]) => [...list.map((a) => `${a.label}:${JSON.stringify(a.e)}`), ...inc.map((i) => JSON.stringify(i))].sort().join(';');
@@ -1114,21 +1155,9 @@ export function addToExpr(expr: string, n: number): string {
 /** Apply attacker effects + target marks + target defences to a new pool. Returns UI notes. */
 export function applyAttackEffects(s: GameState, A: UnitState, T: UnitState, pool: Pool, list: Active[], inc: Incoming[], kind: 'melee' | 'ranged', d: number, toughness: number, woundNeedFn: (S: number, T: number) => number): string[] {
   const notes: string[] = [];
-  const hitCap = RULES.modifierCaps.hitRoll, woundCap = RULES.modifierCaps.woundRoll;
   let strength = (pool.profile.S ?? 1) + offenceInto(s, A, T, pool, list, kind, notes);
   if (kind === 'melee') for (const b of meleeStrength(s, A)) { strength += b.n; notes.push(b.note); }
-  for (const i of inc) {
-    if (i.strength) { strength += i.strength; notes.push(`marked target: +${i.strength} S`); }
-    if (i.hit && !pool.autoHit) { pool.hitMod = clamp(pool.hitMod + i.hit, -hitCap, hitCap); notes.push(`marked target: +${i.hit} to hit`); }
-    if (i.wound) { pool.woundMod = clamp(pool.woundMod + i.wound, -woundCap, woundCap); notes.push(`marked target: +${i.wound} to wound`); }
-    if (i.ap) { pool.ap -= i.ap; notes.push(`marked target: +${i.ap} AP`); }
-    if (i.critWoundAp) { pool.critWoundAp = (pool.critWoundAp ?? 0) + i.critWoundAp; notes.push(`marked target: +${i.critWoundAp} AP on critical wound`); }
-    if (i.critHitOn) { pool.critHitOn = Math.min(pool.critHitOn ?? 6, i.critHitOn); notes.push(`marked target: crit hit ${i.critHitOn}+`); }
-    for (const r of rerolls(i)) applyReroll(pool, r, i.label ?? 'marked target', notes);
-    if (i.blastReroll && pool.profile.abilities.includes('blast')) applyReroll(pool, 'hits', `${i.label ?? 'marked target'} (Blast)`, notes);
-    if (i.damage) { pool.damage = addToExpr(pool.damage, i.damage); notes.push(`marked target: +${i.damage} D`); }
-    for (const ab of i.abilities ?? []) applyAbility(pool, ab, 'marked target', notes, kind, A, s, T);
-  }
+  strength += marksInto(s, A, T, pool, inc, kind, notes);
   // the target's side
   const def = defencesFor(s, T, kind, undefined, A);
   if (strength !== (pool.profile.S ?? 1)) pool.woundNeed = woundNeedFn(Math.max(1, strength), toughness);
@@ -1143,27 +1172,53 @@ export function applyAttackEffects(s: GameState, A: UnitState, T: UnitState, poo
  *  selected", such as Armour of Contempt): added to the pool just before its dice are rolled. */
 export function applyLateEffects(s: GameState, A: UnitState, T: UnitState, pool: Pool, late: { attacker: TimedEffect[]; target: TimedEffect[] }, kind: 'melee' | 'ranged', toughness: number, woundNeedFn: (S: number, T: number) => number): string[] {
   const notes: string[] = [];
-  const offence = late.attacker.filter((t) => !t.e.defend).map((t) => ({ e: t.e, label: t.label, holder: A }) as Active)
-    .filter((a) => (!a.e.attack || a.e.attack === kind) && (a.e.if ?? []).every((c) => cond(c, { s, A, T, kind, holder: A })));
-  const add = offenceInto(s, A, T, pool, offence, kind, notes);
+  const now = (list: TimedEffect[], u: UnitState, foe: UnitState) => list.map((t) => ({ e: t.e, label: t.label, holder: u }) as Active)
+    .filter((a) => !/aura$/i.test(a.e.scope ?? '') && holds(a, { s, A: u, T: foe, kind, p: pool.profile }));
+  const offence = now(late.attacker, A, T).filter((a) => !a.e.defend && (!a.e.attack || a.e.attack === kind));
+  const add = offenceInto(s, A, T, pool, offence, kind, notes) + marksInto(s, A, T, pool, incomingFor(s, A, T, kind, pool.profile, pool.psychic, late.target), kind, notes);
   const strength = (pool.effS ?? pool.profile.S ?? 1) + add;
   if (add) pool.effS = strength;
   if (add || late.target.some((t) => t.e.toughness)) pool.woundNeed = woundNeedFn(Math.max(1, strength), toughness);
-  const def = late.target.filter((t) => t.e.defend && (!t.e.defend.vs || t.e.defend.vs === kind)).map((t) => ({ e: t.e, label: t.label, holder: T }) as Active);
-  defenceInto(pool, def, strength, toughness, notes);
+  defenceInto(pool, now(late.target, T, A).filter((a) => a.e.defend && (!a.e.defend.vs || a.e.defend.vs === kind)), strength, toughness, notes);
+  // Stealth or the Benefit of Cover the target got meanwhile
+  if (kind === 'ranged' && !pool.cover && now(late.target, T, A).some((a) => a.e.stealth || (a.e.defend?.cover && !pool.ignoresCover))) {
+    pool.cover = true;
+    if (pool.skill !== null && !pool.psychic && !pool.ignoreHitMods) {
+      pool.skill = Math.min(RULES.modifierCaps.worstSkill, pool.skill + 1);
+      pool.skillNote = [pool.skillNote, 'Cover −1 BS'].filter(Boolean).join(' · ');
+    }
+  }
+  addMod(pool, 'hit'); addMod(pool, 'wound'); // a stratagem that ignores modifiers
   if (notes.length) pool.woundNote = [pool.woundNote, notes.join(', ')].filter(Boolean).join(', ');
   return notes;
 }
 
+/** The marks on the target into a pool; returns the change to Strength. */
+function marksInto(s: GameState, A: UnitState, T: UnitState, pool: Pool, inc: Incoming[], kind: 'melee' | 'ranged', notes: string[]): number {
+  let strength = 0;
+  for (const i of inc) {
+    if (i.strength) { strength += i.strength; notes.push(`marked target: +${i.strength} S`); }
+    if (i.hit && !pool.autoHit) { addMod(pool, 'hit', i.hit); notes.push(`marked target: +${i.hit} to hit`); }
+    if (i.wound) { addMod(pool, 'wound', i.wound); notes.push(`marked target: +${i.wound} to wound`); }
+    if (i.ap) { pool.ap -= i.ap; notes.push(`marked target: +${i.ap} AP`); }
+    if (i.critWoundAp) { pool.critWoundAp = (pool.critWoundAp ?? 0) + i.critWoundAp; notes.push(`marked target: +${i.critWoundAp} AP on critical wound`); }
+    if (i.critHitOn) { pool.critHitOn = Math.min(pool.critHitOn ?? 6, i.critHitOn); notes.push(`marked target: crit hit ${i.critHitOn}+`); }
+    for (const r of rerolls(i)) applyReroll(pool, r, i.label ?? 'marked target', notes);
+    if (i.blastReroll && hasAbility(pool.profile, 'blast')) applyReroll(pool, 'hits', `${i.label ?? 'marked target'} (Blast)`, notes);
+    if (i.damage) { pool.damage = addToExpr(pool.damage, i.damage); notes.push(`marked target: +${i.damage} D`); }
+    for (const ab of i.abilities ?? []) applyAbility(pool, ab, 'marked target', notes, kind, A, s, T);
+  }
+  return strength;
+}
+
 /** The attacker's own modifiers into a pool; returns the change to Strength. */
 function offenceInto(s: GameState, A: UnitState, T: UnitState, pool: Pool, list: Active[], kind: 'melee' | 'ranged', notes: string[]): number {
-  const hitCap = RULES.modifierCaps.hitRoll, woundCap = RULES.modifierCaps.woundRoll;
   let strength = 0;
   const bump = (label: string, txt: string) => notes.push(`${label}: ${txt}`);
   for (const a of list) {
     const e = a.e;
-    if (e.hit && !pool.autoHit) { pool.hitMod = clamp(pool.hitMod + e.hit, -hitCap, hitCap); bump(a.label, `${e.hit > 0 ? '+' : ''}${e.hit} hit`); }
-    if (e.wound) { pool.woundMod = clamp(pool.woundMod + e.wound, -woundCap, woundCap); bump(a.label, `${e.wound > 0 ? '+' : ''}${e.wound} wound`); }
+    if (e.hit && !pool.autoHit) { addMod(pool, 'hit', e.hit); bump(a.label, `${e.hit > 0 ? '+' : ''}${e.hit} hit`); }
+    if (e.wound) { addMod(pool, 'wound', e.wound); bump(a.label, `${e.wound > 0 ? '+' : ''}${e.wound} wound`); }
     if (e.ap) { pool.ap -= e.ap; bump(a.label, `+${e.ap} AP`); }
     if (e.critWoundAp) { pool.critWoundAp = (pool.critWoundAp ?? 0) + e.critWoundAp; bump(a.label, `+${e.critWoundAp} AP on critical wound`); }
     if (e.critWoundApSet) { pool.critWoundApSet = e.critWoundApSet; bump(a.label, `AP -${e.critWoundApSet} on critical wound`); }
@@ -1185,25 +1240,23 @@ function offenceInto(s: GameState, A: UnitState, T: UnitState, pool: Pool, list:
       const add = Math.min(e.attacksPerEmbarked.max, n * e.attacksPerEmbarked.per);
       if (add) { pool.attackBonus = (pool.attackBonus ?? 0) + add; bump(a.label, `+${add} A`); }
     }
-    if (e.attacksTo) { pool.instances = pool.instances.map((i) => ({ ...i, A: String(e.attacksTo) })); pool.profile = { ...pool.profile, A: String(e.attacksTo) }; bump(a.label, `A${e.attacksTo}`); }
-    if (e.damageTo) { pool.damage = String(e.damageTo); bump(a.label, `D${e.damageTo}`); }
+    if (e.attacksTo) bump(a.label, `A${e.attacksTo}`);
+    if (e.damageTo) bump(a.label, `D${e.damageTo}`);
     for (const r of rerolls(e)) applyReroll(pool, r, a.label, notes);
     for (const ab of e.abilities ?? []) applyAbility(pool, ab, a.label, notes, kind, A, s, T);
   }
-  void woundCap;
   return strength;
 }
 
 /** The target's defences (−1 to hit / wound, worse AP, hit rolls of 1-3 fail …) into a pool. */
 function defenceInto(pool: Pool, def: Active[], strength: number, toughness: number, notes: string[]) {
-  const hitCap = RULES.modifierCaps.hitRoll, woundCap = RULES.modifierCaps.woundRoll;
   for (const { e, label } of def) {
     const df = e.defend!;
-    if (df.hit && !pool.autoHit && !pool.ignoreHitMods) { pool.hitMod = clamp(pool.hitMod + df.hit, -hitCap, hitCap); notes.push(`${label}: ${df.hit} hit`); }
+    if (df.hit && !pool.autoHit && !pool.ignoreHitMods) { addMod(pool, 'hit', df.hit); notes.push(`${label}: ${df.hit} hit`); }
     let wm = df.wound ?? 0;
     if (df.woundIfStronger && strength > toughness) wm += df.woundIfStronger;
     if (pool.ignoreWoundMods && wm < 0) wm = 0;
-    if (wm) { pool.woundMod = clamp(pool.woundMod + wm, -woundCap, woundCap); notes.push(`${label}: ${wm} wound`); }
+    if (wm) { addMod(pool, 'wound', wm); notes.push(`${label}: ${wm} wound`); }
     if (df.ap && pool.ap < 0) { pool.ap = Math.min(0, pool.ap + df.ap); notes.push(`${label}: AP worsened by ${df.ap}`); }
     if (df.minHit && !pool.autoHit) { pool.minHitUnmodified = Math.max(pool.minHitUnmodified ?? 0, df.minHit); notes.push(`${label}: unmodified Hit rolls of ${df.minHit - 1} or less fail`); }
   }
@@ -1236,9 +1289,9 @@ function applyAbility(pool: Pool, ab: string, label: string, notes: string[], ki
     case 'precision': if (!pool.precision) { pool.precision = true; notes.push(`${label}: Precision`); } return;
     case 'precision-on-crit': if (!pool.precision && !pool.precisionOnCrit) { pool.precisionOnCrit = true; notes.push(`${label}: Precision (critical hit)`); } return;
     case 'twin-linked': if (!pool.twinLinked) { pool.twinLinked = true; notes.push(`${label}: Twin-linked`); } return;
-    case 'hazardous': pool.hazardousAll = true; notes.push(`${label}: Hazardous`); return;
+    case 'hazardous': pool.hazardous = true; notes.push(`${label}: Hazardous`); return;
     case 'psychic': pool.psychic = true; return;
-    case 'lance': if (kind === 'melee' && A.chargedTurn === s.turn) { pool.woundMod = clamp(pool.woundMod + 1, -RULES.modifierCaps.woundRoll, RULES.modifierCaps.woundRoll); notes.push(`${label}: Lance +1 wound`); } return;
+    case 'lance': if (kind === 'melee' && A.chargedTurn === s.turn) { addMod(pool, 'wound', 1); notes.push(`${label}: Lance +1 wound`); } return;
     case 'anti': if (condApplies(pa.cond, T.keywords) && pa.on) { pool.critWoundOn = Math.min(pool.critWoundOn, pa.on); notes.push(`${label}: ${tag}`); } return;
     default: // assault / heavy / ignores cover / blast / cleave / rapid fire / close-quarters are handled while the pool is built
   }
@@ -1305,7 +1358,7 @@ function modelRules(s: GameState, u: UnitState, m: ModelState): { e: Effect; lab
   const out: { e: Effect; label: string }[] = [];
   for (const a of u.abilities) {
     const rule = abilityRule(u, a);
-    if (!rule?.effects || abilityOff(u, a) || abilitySheet(u, a) !== m.source) continue;
+    if (!rule?.effects || abilityOff(u, a) || !bearersOf(u, a, [m]).length) continue;
     for (const e of rule.effects) if ((e.scope ?? 'unit') === 'model' || (e.scope ?? 'unit') === 'unit') out.push({ e, label: a.name });
   }
   return out;
@@ -1343,14 +1396,15 @@ export const useNegate = (s: GameState, T: UnitState, m: ModelState, k?: 'turn' 
 
 // ---------- eligibility, rolls, stats ----------
 
-export function canDo(s: GameState, u: UnitState, what: Eligibility): boolean {
+/** Is the unit (or this model of it) allowed to do something it otherwise could not after its move? */
+export function canDo(s: GameState, u: UnitState, what: Eligibility, m?: ModelState): boolean {
   if (what === 'chargeAfterAdvance' || what === 'chargeAfterFallBack') {
     if (eligibleByRule(s, u, what)) return true;
   }
   return effectsFor(s, u).some((a) => {
     const el = a.e?.eligible;
     const match = Array.isArray(el) ? el.includes(what) : (typeof el === 'string' ? el === what : false);
-    return match && holds(a, { s, A: u });
+    return match && modelOk(a, m) && holds(a, { s, A: u });
   });
 }
 
@@ -1417,7 +1471,6 @@ export function unitFlags(s: GameState, u: UnitState) {
     snared: es.some((e) => e.snared),
     ldSet: Math.min(99, ...es.map((e) => e.ldSet ?? 99)),
     advanceHazard: es.some((e) => e.advanceHazard),
-    rangeBonus: es.reduce((a, e) => a + (e.rangeBonus ?? 0), 0),
     shootIntoEngagement: Math.max(0, ...es.map((e) => e.shootIntoEngagement ?? 0)),
     secureAtMovementEnd: es.some((e) => e.secureAtMovementEnd),
     surgeObjective: es.some((e) => e.surgeObjective),
@@ -1569,38 +1622,49 @@ export function bestLd(u: UnitState, s: GameState) {
 
 // ---------- timed effects ----------
 
-/** Put a timed effect on a unit (own buff, or a mark on an enemy unit). */
+/** Put a timed effect on a unit (own buff, or a mark on an enemy unit); one meant for other units (`units`) stays off it. */
 export function addTimed(s: GameState, u: UnitState, t: Omit<TimedEffect, 'turn'>) {
-  // a keyword for a while (Adaptive Optimisation: SYNAPSE; Synergistic Empowerment: CRYPTEK on one model)
-  const kw = t.e.addKeywords?.filter((k) => !u.keywords.includes(k));
-  if (kw?.length) {
+  if (!/aura$/i.test(t.e.scope ?? '') && !unitMatches(u, t.e.units)) return;
+  // a keyword for a while (Adaptive Optimisation: SYNAPSE; Synergistic Empowerment: CRYPTEK on one model; MOBILE)
+  const kw = [...(t.e.addKeywords ?? []), ...(t.e.mobile ? ['MOBILE'] : [])].filter((k) => !u.keywords.includes(k));
+  if (kw.length) {
     u.keywords = [...u.keywords, ...kw];
     for (const m of u.models) if (!t.models || t.models.includes(m.id)) m.keywords = [...new Set([...m.keywords, ...kw])];
   }
-  (u.timed ??= []).push({ ...t, turn: s.turn, ...(kw?.length ? { kwAdded: kw } : {}) });
+  (u.timed ??= []).push({ ...t, turn: s.turn, ...(kw.length ? { kwAdded: kw } : {}) });
 }
 
 /** Drop timed effects whose time is up. Called at phase and turn boundaries. */
-export function expireTimed(s: GameState, at: 'phaseEnd' | 'turnEnd' | 'turnStart' | 'commandStart' | 'movementStart', player: PlayerId) {
+export function expireTimed(s: GameState, at: 'phaseEnd' | 'turnEnd' | 'turnStart' | 'commandStart' | 'movementStart' | 'shootingStart', player: PlayerId) {
+  dropTimed(s, (t) => {
+    const mine = player === t.by, later = s.turn > t.turn;
+    switch (t.until) {
+      case 'phase': case 'attacks': return at !== 'phaseEnd';
+      case 'turn': return at !== 'turnEnd';
+      case 'round': return at !== 'turnEnd' || player === s.firstPlayer;
+      case 'nextCommand': return at !== 'commandStart' || !mine;
+      case 'nextMovement': return at !== 'movementStart' || !mine;
+      case 'nextMovementEnd': return at !== 'phaseEnd' || s.phase !== 'movement' || !mine || !later;
+      case 'nextShooting': return at !== 'shootingStart' || !mine;
+      case 'nextTurnStart': return at !== 'turnStart' || !mine;
+      case 'nextTurnEnd': return at !== 'turnEnd' || !mine || !later;
+      case 'endOfNextTurn': return at !== 'turnEnd' || !later;
+      case 'opponentNextMovementEnd': return at !== 'phaseEnd' || s.phase !== 'movement' || mine || !later;
+      default: return true;
+    }
+  });
+}
+
+/** … and "until that unit has attacked": it has made all its attacks of this phase. */
+export const attacksOver = (s: GameState, unitId: string) => dropTimed(s, (t) => t.until !== 'attacks' || t.of !== unitId);
+
+function dropTimed(s: GameState, keep: (t: TimedEffect) => boolean) {
   for (const u of s.units) {
-    if (!u.timed?.length) continue;
-    const keep = (t: TimedEffect) => {
-      switch (t.until) {
-        case 'phase': return at !== 'phaseEnd';
-        case 'turn': return at !== 'turnEnd';
-        case 'nextTurnStart': return !(at === 'turnStart' && player === t.by);
-        case 'nextCommand': return !(at === 'commandStart' && player === t.by);
-        case 'nextMovement': return !(at === 'movementStart' && player === t.by);
-        case 'endOfNextTurn': return !(at === 'turnEnd' && s.turn > t.turn);
-        case 'opponentNextMovementEnd': return !(at === 'phaseEnd' && s.phase === 'movement' && s.active !== t.by && s.turn > t.turn);
-        default: return true;
-      }
-    };
-    const gone = u.timed.filter((t) => !keep(t));
+    const gone = (u.timed ?? []).filter((t) => !keep(t));
     if (!gone.length) continue;
-    u.timed = u.timed.filter(keep);
+    u.timed = u.timed!.filter(keep);
     for (const t of gone) for (const k of t.kwAdded ?? []) {
-      if (u.timed.some((o) => o.kwAdded?.includes(k))) continue;
+      if (u.timed!.some((o) => o.kwAdded?.includes(k))) continue;
       u.keywords = u.keywords.filter((x) => x !== k);
       for (const m of u.models) m.keywords = m.keywords.filter((x) => x !== k);
     }
@@ -1684,7 +1748,7 @@ export function applyStaticEffects(s: GameState) {
       for (const e of rule?.effects ?? []) {
         if (!e.mobile && !e.addKeywords && !e.removeKeywords && !e.statM && !e.svSet && !e.statW) continue;
         if (!(e.if ?? []).every((c) => cond(c, { s, A: u, holder: u }))) continue;
-        const ms = (e.scope === 'model' || e.scope === undefined) && rule ? bearersOf(u, a, rule) : alive(u);
+        const ms = e.scope === 'model' || e.scope === undefined ? bearersOf(u, a) : alive(u);
         for (const m of ms) {
           const add = [...(e.addKeywords ?? []), ...(e.mobile ? ['MOBILE'] : [])];
           m.keywords = [...new Set([...m.keywords.filter((k) => !(e.removeKeywords ?? []).includes(k)), ...add])];

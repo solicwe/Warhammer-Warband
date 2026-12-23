@@ -587,7 +587,6 @@
   }
  },
  "Flare Launcher": {
-  "gear": true,
   "effects": [
    {
     "addKeywords": [
@@ -605,7 +604,6 @@
   ]
  },
  "Spotter": {
-  "gear": true,
   "effects": [
    {
     "scope": "model",
@@ -629,13 +627,12 @@
        "detection": 6
       }
      ],
-     "until": "phase"
+     "until": "attacks"
     }
    ]
   }
  },
  "Survey Augur": {
-  "gear": true,
   "act": {
    "when": "afterShooting",
    "auto": true,
@@ -1364,8 +1361,9 @@
   "effects": [
    {
     "scope": "enemyAura",
-    "range": 1,
-    "oc": -1
+    "range": 2,
+    "oc": -1,
+    "ocMin1": true
    }
   ]
  },
@@ -1401,12 +1399,11 @@
        "hit": -1
       }
      ],
-     "until": "nextCommand",
+     "until": "nextShooting",
      "mark": "starfall"
     }
    ]
-  },
-  "note": "Lasts until your next Command phase (the card: your next Shooting phase)"
+  }
  },
  "Assault Commando": {
   "effects": [
@@ -1586,7 +1583,6 @@
   "note": "Used by Mind Control the first time an enemy unit is more than 18\" and up to 24\" away"
  },
  "Cult Icon@Acolyte Hybrids With Autopistols": {
-  "gear": true,
   "act": {
    "when": "commandStart",
    "auto": true,
@@ -1613,7 +1609,6 @@
   }
  },
  "Cult Icon@Neophyte Hybrids": {
-  "gear": true,
   "act": {
    "when": "commandStart",
    "auto": true,
@@ -1697,7 +1692,6 @@
   "note": "Orders up to 24\" away"
  },
  "Medi-pack@Cadian Command Squad": {
-  "gear": true,
   "act": {
    "when": "commandStart",
    "auto": true,
@@ -1713,7 +1707,6 @@
   }
  },
  "Regimental Standard@Cadian Command Squad": {
-  "gear": true,
   "effects": [
    {
     "oc": 1
@@ -1745,7 +1738,6 @@
   "note": "Orders up to 24\" away"
  },
  "Medi-pack@Catachan Command Squad": {
-  "gear": true,
   "act": {
    "when": "commandStart",
    "auto": true,
@@ -1761,7 +1753,6 @@
   }
  },
  "Regimental Standard@Catachan Command Squad": {
-  "gear": true,
   "effects": [
    {
     "oc": 1
@@ -1789,7 +1780,6 @@
   "note": "Orders up to 24\" away"
  },
  "Alchemyk Counteragents@Krieg Command Squad": {
-  "gear": true,
   "effects": [
    {
     "defend": {
@@ -1800,7 +1790,6 @@
   ]
  },
  "Regimental Standard@Krieg Command Squad": {
-  "gear": true,
   "effects": [
    {
     "oc": 1
@@ -1917,7 +1906,6 @@
     "stratCpChance": 5
    }
   ],
-  "gear": true,
   "note": "The +1 near an OFFICER is not added"
  },
  "Jungle Fighters@Catachan Jungle Fighters": {
@@ -1938,7 +1926,6 @@
     "stratCpChance": 5
    }
   ],
-  "gear": true,
   "note": "The +1 near an OFFICER is not added"
  },
  "Vox-caster@Death Korps Of Krieg": {
@@ -1947,7 +1934,6 @@
     "stratCpChance": 5
    }
   ],
-  "gear": true,
   "note": "The +1 near an OFFICER is not added"
  },
  "Mobile Command Vehicle@Chimera": {
@@ -2071,18 +2057,14 @@
  "Rolling Fortress@Baneblade": {
   "effects": [
    {
-    "scope": "aura",
-    "range": 3,
-    "units": [
-     "ASTRA MILITARUM"
-    ],
-    "defend": {
-     "vs": "ranged",
-     "cover": true
+    "coverBehind": {
+     "friendly": true,
+     "units": [
+      "ASTRA MILITARUM"
+     ]
     }
    }
-  ],
-  "note": "Within 3\" of the Baneblade (the card: not fully visible because of it)"
+  ]
  },
  "Tremor Quake@Banehammer": {
   "act": {
@@ -2134,7 +2116,7 @@
        "chargeBonus": -2
       }
      ],
-     "until": "nextTurnStart",
+     "until": "nextShooting",
      "mark": "shaken"
     }
    ]
@@ -2162,8 +2144,8 @@
   ]
  },
  "EMBARKING@Cadian Heavy Weapons Squad": {
-  "status": "info",
-  "note": "Transport capacity: each model counts as 2"
+  "code": true,
+  "status": "auto"
  },
  "Bring it Down!@Catachan Heavy Weapons Squad": {
   "effects": [
@@ -2180,8 +2162,8 @@
   ]
  },
  "EMBARKING@Catachan Heavy Weapons Squad": {
-  "status": "info",
-  "note": "Transport capacity: each model counts as 2"
+  "code": true,
+  "status": "auto"
  },
  "Screening Line@Death Riders": {
   "act": {
@@ -2232,7 +2214,7 @@
     "if": [
      "hasOrder",
      "stationary",
-     "heavyWeapon"
+     "weaponHas:heavy"
     ],
     "abilities": [
      "sustained hits 1"
@@ -2262,7 +2244,7 @@
      "incoming": {
       "noCover": true
      },
-     "until": "nextTurnStart",
+     "until": "nextShooting",
      "mark": "scattered"
     }
    ]
@@ -2406,11 +2388,9 @@
     "stratCpChance": 5
    }
   ],
-  "gear": true,
   "note": "The +1 near an OFFICER is not added"
  },
  "Melta Mine@Kasrkin": {
-  "gear": true,
   "act": {
    "when": "anyPhase",
    "limit": "battle",
@@ -2459,7 +2439,6 @@
   ]
  },
  "Remote Mine@Krieg Combat Engineers": {
-  "gear": true,
   "act": {
    "when": "shooting",
    "limit": "battle",
@@ -2505,8 +2484,8 @@
   ]
  },
  "EMBARKING@Krieg Heavy Weapons Squad": {
-  "status": "info",
-  "note": "Transport capacity: each model counts as 2"
+  "code": true,
+  "status": "auto"
  },
  "Armoured Spearhead@Leman Russ Battle Tank": {
   "effects": [
@@ -2660,10 +2639,11 @@
      "on": "target",
      "buff": [
       {
-       "oc": -1
+       "oc": -1,
+       "ocMin1": true
       }
      ],
-     "until": "nextTurnStart",
+     "until": "nextShooting",
      "mark": "staggered"
     }
    ]
@@ -2778,7 +2758,7 @@
        "hit": -1
       }
      ],
-     "until": "nextTurnStart",
+     "until": "nextShooting",
      "mark": "suppressed"
     }
    ]

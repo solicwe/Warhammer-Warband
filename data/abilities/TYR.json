@@ -480,7 +480,7 @@
   "effects": [
    {
     "scope": "enemyAura",
-    "range": 1,
+    "range": 2,
     "ocHalve": true
    }
   ],
@@ -756,7 +756,7 @@
   "effects": [
    {
     "scope": "enemyAura",
-    "range": 1,
+    "range": 2,
     "units": [
      "!TITANIC"
     ],
@@ -1730,7 +1730,7 @@
    {
     "scope": "model",
     "if": [
-     "psychicWeapon"
+     "weaponHas:psychic"
     ],
     "strength": 1,
     "ap": 1

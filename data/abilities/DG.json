@@ -43,7 +43,6 @@
   }
  },
  "Icon of Despair (Aura)": {
-  "gear": true,
   "effects": [
    {
     "scope": "enemyAura",
@@ -927,7 +926,6 @@
   }
  },
  "Daemonic Icon": {
-  "gear": true,
   "effects": [
    {
     "ldSet": 6
@@ -935,7 +933,6 @@
   ]
  },
  "Instrument of Chaos": {
-  "gear": true,
   "effects": [
    {
     "chargeBonus": 1
@@ -972,11 +969,11 @@
   "effects": [
    {
     "scope": "enemyAura",
-    "range": 1,
-    "attack": "melee",
+    "range": 2,
     "if": [
-     "fightPhase"
+     "!kw:TITANIC"
     ],
+    "attack": "melee",
     "hit": -1
    }
   ]
@@ -1088,7 +1085,7 @@
     "if": [
      "shootingPhase"
     ],
-    "weaponRange": 12
+    "rangeBonus": 12
    }
   ]
  },

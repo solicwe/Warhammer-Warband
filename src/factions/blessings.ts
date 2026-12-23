@@ -5,9 +5,8 @@
 // The bot and a player on automatic rules pick the best pair; a player who decides gets the dice and the choices.
 import { openQuestion } from '../engine/picks';
 import { rollN } from '../engine/dice';
-import { activeRules, type Active } from '../rules-engine/effects';
+import { activeRules, type Active, type Effect, hasAb } from '../rules-engine/effects';
 import { alive, boardUnits, isEngaged, log, onBoard, other, phaseKey, playsItself, pushFx, unitDistance } from '../engine/state';
-import type { Effect } from '../rules-engine/effects';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
 
 export interface Blessing { id: string; name: string; double: number; triple?: number; value: number; short: string; text: string; effects: Effect[] }
@@ -53,8 +52,7 @@ export function blessingPicks(dice: number[], n: 1 | 2, skip: string[] = []): Bl
   return out.sort((x, y) => y.score - x.score);
 }
 
-// an ability picked from a "select one" list (Wrathful Presence) only counts while it is the one picked
-const hasAb = (u: UnitState, name: string) => u.abilities.some((a) => a.name === name) && !(u.abilityPicks?.pool.includes(name) && !u.abilityPicks.on.includes(name));
+const withAbility = (s: GameState, p: PlayerId, name: string) => s.units.find((u) => u.owner === p && u.abilities.some((a) => a.name === name)); // a destroyed unit too (Reborn in Blood)
 const mine = (s: GameState, p: PlayerId) => s.units.filter((u) => u.owner === p && onBoard(u));
 
 /** How many dice of the roll may be re-rolled, and why (The Blood God's Favour 6, Favoured of Khorne 2). */
@@ -103,7 +101,7 @@ export function blessingsRoll(s: GameState, p: PlayerId, extra?: { label: string
 
 /** What this roll can pay for (Reborn in Blood first when Angron is down and three 6s came up). */
 function picksFor(s: GameState, p: PlayerId, dice: number[], extra?: { label: string }): BlessingPick[] {
-  const angron = s.units.find((u) => u.owner === p && hasAb(u, 'Reborn in Blood'));
+  const angron = withAbility(s, p, 'Reborn in Blood');
   const reborn = !extra && !!angron && !alive(angron).length && dice.filter((d) => d === 6).length >= 3;
   return [...(reborn ? [{ ids: [], reborn: true, score: 99 }] : []), ...blessingPicks(dice, extra ? 1 : 2, extra ? activeIds(s, p) : [])];
 }
@@ -135,7 +133,7 @@ export function applyPick(s: GameState, p: PlayerId, pick: BlessingPick | null, 
   if (s.window?.kind === 'blessings') s.window = null;
   if (!pick) return;
   if (pick.reborn) {
-    const a = s.units.find((u) => u.owner === p && hasAb(u, 'Reborn in Blood'));
+    const a = withAbility(s, p, 'Reborn in Blood');
     if (a) {
       const m = a.models[0];
       m.dead = false; m.wounds = Math.min(8, m.profile.W);
@@ -159,7 +157,7 @@ export function applyPick(s: GameState, p: PlayerId, pick: BlessingPick | null, 
 export function blessingsRoundStart(s: GameState) {
   for (const p of [0, 1] as PlayerId[]) {
     if (!s.players[p].armyRules?.some((r) => r.name === 'Blessings of Khorne')) continue;
-    if (!s.units.some((u) => u.owner === p && hasAb(u, 'Blessings of Khorne'))) continue;
+    if (!withAbility(s, p, 'Blessings of Khorne')) continue;
     blessingsRoll(s, p);
   }
 }

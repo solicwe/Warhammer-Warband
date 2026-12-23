@@ -31,9 +31,14 @@ description: Add, fix or audit a Warhammer Warband rule (unit ability, enhanceme
 
 ## Verify
 
-- `npx vitest run src/engine/rulesData.test.ts src/rules-engine/cards.test.ts`, seconds: fields, conditions, triggers and
-  filters the engine does not know, names shared by cards with different rules, and every one of the 1,202 stratagems
-  played in full.
+- `npx vitest run src/engine/rulesData.test.ts src/rules-engine --exclude src/rules-engine/detachments.test.ts`, seconds:
+  fields, conditions, triggers and filters the engine does not know, a field or weapon ability that changes nothing
+  (`effectFields`), durations and sides that are not the card's (`cardWords`), names shared by cards with different rules,
+  and every one of the 1,202 stratagems played in full.
+- Changed a reader or a shared function? Write the rule of every stratagem (`stratRule`) to a file before and after and read
+  the difference: it shows the cards you did not mean to change (scratch script in `src/zz`).
+- Comparing one kind of word in all cards with one field in all data takes minutes and finds what reading cards one by one
+  does not: every number, every "until", every "within", every "that attack ... against". 23 Dec 2026: about 130 rules.
 - A behaviour test that fails without the change. `src/engine/testGame.ts` sets up two armies in a few lines
   (`load`, `game`, `put`, `card`, `asked`); see `stratMoments.test.ts` (is the card asked, and does it do what it says),
   `abilityMoments.test.ts`, `stratSeveral.test.ts`, `picks.test.ts`. Go through `startTurn` / `endPhase` / `startAttack`:
@@ -60,11 +65,24 @@ description: Add, fix or audit a Warhammer Warband rule (unit ability, enhanceme
 
 ### An entry that silently does nothing, or too much
 
+- A shared filter that names the fields it lets through forgets the next field (a dozen rules, the Guard's best Order among
+  them): one list, `OFFENCE`, and `effectFields.test.ts`, which tries each field alone.
+- A key in the wrong object gives no error: `fnp` beside `defend` (the Ethereal), `incoming` inside a `buff`.
+- An ability of a weapon compared letter by letter misses `blast 1`, `melta 2` and `close-quarters` (printed [PISTOL]): ask
+  `weaponHas:` or `hasAbility`. An ability a rule gives must be on the profile before the attack is built (`profileNow`): eight
+  cards that let a unit fire while engaged gave an ability nobody read.
+- The wrong side: a `buff` on an enemy helps the enemy; `defend.hit / wound / damage` protect with a minus, `ap` with a plus;
+  `detection` makes its own unit easier to see. Each had been wrong on several cards.
+- A phrase read out of a sentence loses its condition ("re-roll the Hit roll" of "... against a unit on an objective"). A card
+  is understood when the whole sentence is; `readStratagem` tries phrases only on texts without a condition.
+- Two lists that say the same thing drift apart (`buffs` beside `effects`, `enemyUntil` beside `until`): both are gone.
+- An audit that compares whole objects is fooled when the object contains the rule's own text (a pool's `key`).
+- A note that says "worked out elsewhere" was false in seven armies: open the place it names.
 - A filter that can match nobody: a `units` list is AND, and a misspelled name never matches. A `target` key nobody reads
   (`"!engaged"`) lets every unit through. The data tests catch both now; a filter that is merely wrong they cannot.
 - An effect put on a unit after its attack was declared (a reaction to "selected its targets") only counts when
   `applyLateEffects` (`effects.ts`) folds it in: a +1 Toughness did not until Dec 2026. Test the number in the open attack.
-- A field on a timed effect is not always read as on an ability (MOBILE comes from abilities only: use `throughTerrain`).
+- A field on a timed effect is not always read as on an ability: prove it in a test on the path you use.
 - `startCommand` sets `s.shockTests` after the Command phase abilities: a test a rule forces outside the Battle-shock step
   goes through `shockTest(s, u, mod, why)` at once.
 - Before deleting a field, look for assignments (`x.field = ...`) and quoted keys too, not only `field:`.
@@ -95,16 +113,29 @@ description: Add, fix or audit a Warhammer Warband rule (unit ability, enhanceme
 
 ### The import (`npm run data`)
 
-- Space Marines and Custodes sheets come from packs, which replace the Wahapedia sheet after `data/overrides` is merged:
-  their fixes go in `data/errata/` (or the pack, for a rename).
-- Patches match by `name`, exactly ("Ion Aegis (Aura)"), or a second entry appears next to the old one. `data:capture`
-  drops a patch the export already contains.
+- Space Marines and Custodes sheets come from packs, but models, sizes, weapons and options are taken from the current
+  Wahapedia card: the packs are older. What a pack still gives (ability texts, keywords) may be out of date: read the card.
+- **A newer export?** `Last_update.csv` of https://wahapedia.ru/wh40k11ed/ has its date (ours is in `public/data/index.json`).
+  After `npm run data -- --fetch`: compare the built files with the old ones, card by card, then drop from `data/overrides`,
+  `data/errata` and `data/points` every line the export now contains (build without the line: no difference, delete it).
+  An old correction can become wrong when the export renames a weapon, and hand-copied errata had three wrong phases.
+- **Comparing with the official site**: one page per army under https://40k-rules.warhammer-community.com/en, plain HTML with
+  prices, sizes, leaders and detachments. Only spelling and layout differences were left on 23 Dec 2026 (version 1.7).
+- Patches match by `name`: the exact one first, then in any spelling of capitals and punctuation. `data:capture` drops a patch
+  the export already contains.
+- The export has traps: letters of another alphabet that look the same, a Russian note behind an ability's type, "one of the
+  following" for a list of three items, "1" for a model there may be 0 or 1 of, a Hunter profile without its keyword.
+- A loadout line or an option that names a weapon in words no weapon has silently leaves the model without it; a footnote in
+  the loadout text, "or:" between two compositions and an option that starts with "Each" have rules of their own
+  (`parseLoadout`, `parseWargearOption`). `wargearAudit.test.ts` takes every option; comparing with real tournament lists
+  (`data/wargear-meta.json`) finds the options a reader lost.
+- Renaming a model or a weapon orphans its photo (keys in `src/ui/portraits.ts`) and changing the order of options makes saved
+  lists point at another weapon: `keepWargear` finds a choice by its words, `data/options-were.json` holds the old numbers.
 - An errata generator must read `public/data/factions` built without its own file, or it patches patched data.
 - Points: allied copies (CSM units in CD, AM units in GC) are separate datasheets and need their own lines; `from:N` says
   from which copy a price starts; `!10=165/180 | from:2; comp:Model=9-9` prices and sizes a Legends unit.
 - Wargear wording: a weapon whose name contains "and" or a comma is one item; "(duplicates are not allowed)" sets
   `distinct`; a footnote line starting with `*` is a rule. `wargearAudit.test.ts` picks every option once.
-- The pack takes Wahapedia's wargear when that has more choices: compare the list of hybrid units before and after.
 - A datasheet with several named characters: build it (`buildUnits`) and print each model's weapons and W.
 - A Detachment with fewer than 2 Enhancements or 3 Stratagems lost rows: look at the raw CSV.
 - The export repeats some army rules for other factions: check the rule's faction keywords.
