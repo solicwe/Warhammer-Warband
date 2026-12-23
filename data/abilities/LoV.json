@@ -858,30 +858,87 @@
   "act": {
    "when": "selectedToShoot",
    "if": [
-    "yp:3"
+    "yp:1"
    ],
    "limit": "battle",
-   "label": "Iron Ambassador: spend 3YP, +3 Damage for the bearer's ranged weapons",
+   "label": "Iron Ambassador: spend up to 3YP, that much more Damage for the bearer’s ranged weapons",
    "botUse": "valuable",
    "do": [
     {
-     "on": "self",
-     "lov": 3
-    },
-    {
-     "on": "self",
-     "bearerOnly": true,
-     "buff": [
+     "oneOf": [
       {
-       "attack": "ranged",
-       "damage": 3
+       "name": "3YP: +3 Damage",
+       "need": [
+        "yp:3"
+       ],
+       "do": [
+        {
+         "on": "self",
+         "lov": 3
+        },
+        {
+         "on": "self",
+         "bearerOnly": true,
+         "buff": [
+          {
+           "attack": "ranged",
+           "damage": 3
+          }
+         ],
+         "until": "phase"
+        }
+       ]
+      },
+      {
+       "name": "2YP: +2 Damage",
+       "need": [
+        "yp:2"
+       ],
+       "do": [
+        {
+         "on": "self",
+         "lov": 2
+        },
+        {
+         "on": "self",
+         "bearerOnly": true,
+         "buff": [
+          {
+           "attack": "ranged",
+           "damage": 2
+          }
+         ],
+         "until": "phase"
+        }
+       ]
+      },
+      {
+       "name": "1YP: +1 Damage",
+       "need": [
+        "yp:1"
+       ],
+       "do": [
+        {
+         "on": "self",
+         "lov": 1
+        },
+        {
+         "on": "self",
+         "bearerOnly": true,
+         "buff": [
+          {
+           "attack": "ranged",
+           "damage": 1
+          }
+         ],
+         "until": "phase"
+        }
+       ]
       }
-     ],
-     "until": "phase"
+     ]
     }
    ]
-  },
-  "note": "Always 3YP (the card: up to 3)"
+  }
  },
  "Ancestral Crest": {
   "effects": [
@@ -994,30 +1051,64 @@
   "act": {
    "when": "selectedToFight",
    "if": [
-    "yp:2"
+    "yp:1"
    ],
    "limit": "phase",
-   "label": "Piledriver: spend 2YP, +2 Damage for the bearer's melee weapons",
+   "label": "Piledriver: spend up to 2YP, that much more Damage for the bearer’s melee weapons",
    "botUse": "valuable",
    "do": [
     {
-     "on": "self",
-     "lov": 2
-    },
-    {
-     "on": "self",
-     "bearerOnly": true,
-     "buff": [
+     "oneOf": [
       {
-       "attack": "melee",
-       "damage": 2
+       "name": "2YP: +2 Damage",
+       "need": [
+        "yp:2"
+       ],
+       "do": [
+        {
+         "on": "self",
+         "lov": 2
+        },
+        {
+         "on": "self",
+         "bearerOnly": true,
+         "buff": [
+          {
+           "attack": "melee",
+           "damage": 2
+          }
+         ],
+         "until": "phase"
+        }
+       ]
+      },
+      {
+       "name": "1YP: +1 Damage",
+       "need": [
+        "yp:1"
+       ],
+       "do": [
+        {
+         "on": "self",
+         "lov": 1
+        },
+        {
+         "on": "self",
+         "bearerOnly": true,
+         "buff": [
+          {
+           "attack": "melee",
+           "damage": 1
+          }
+         ],
+         "until": "phase"
+        }
+       ]
       }
-     ],
-     "until": "phase"
+     ]
     }
    ]
-  },
-  "note": "Always 2YP (the card: up to 2)"
+  }
  },
  "Tactical Alchemy": {
   "act": {

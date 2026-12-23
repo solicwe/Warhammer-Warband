@@ -649,7 +649,7 @@
    {
     "scope": "enemyAura",
     "range": 6,
-    "ld": -1
+    "testBonus": -1
    }
   ]
  },
@@ -1450,7 +1450,7 @@
     {
      "buff": [
       {
-       "ld": -1
+       "testBonus": -1
       }
      ],
      "until": "nextTurnStart",

@@ -433,7 +433,7 @@
     {
      "buff": [
       {
-       "ld": -1
+       "testBonus": -1
       }
      ],
      "until": "nextTurnStart",

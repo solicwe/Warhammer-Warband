@@ -926,6 +926,29 @@
     "side": "enemy",
     "engaged": true
    },
+   "roll": "D6",
+   "rollAdd": "if:targetKw:VEHICLE",
+   "table": [
+    {
+     "min": 2,
+     "max": 5,
+     "do": [
+      {
+       "on": "target",
+       "mortals": "D3"
+      }
+     ]
+    },
+    {
+     "min": 6,
+     "do": [
+      {
+       "on": "target",
+       "mortals": "3"
+      }
+     ]
+    }
+   ],
    "do": [
     {
      "on": "self",
@@ -933,25 +956,11 @@
       "n": "1",
       "name": "Canoptek Scarab Swarms"
      }
-    },
-    {
-     "on": "target",
-     "mortalsTable": [
-      {
-       "min": 2,
-       "expr": "D3"
-      },
-      {
-       "min": 6,
-       "expr": "3"
-      }
-     ]
     }
    ],
    "ask": true,
-   "label": "One Scarab Swarm is destroyed: D3 mortal wounds on a 2-5, 3 on a 6"
-  },
-  "note": "A VEHICLE target does not get +1 to the roll"
+   "label": "One Scarab Swarm is destroyed: D3 mortal wounds on a 2-5, 3 on a 6 (+1 against a VEHICLE)"
+  }
  },
  "Chittering swarm": {
   "effects": [

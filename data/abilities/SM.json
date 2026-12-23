@@ -1633,7 +1633,6 @@
  },
  "Seeker of the Unfound": {
   "status": "auto",
-  "note": "Select the closest central objective when first arriving on the battlefield",
   "effects": [
    {
     "scope": "model",
@@ -1643,7 +1642,8 @@
     "ocSet": 10,
     "defend": {
      "fnp": 4
-    }
+    },
+    "ldSet": 5
    }
   ]
  },

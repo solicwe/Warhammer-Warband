@@ -1,5 +1,5 @@
 // Battle flow: setup, deployment, the five phases, objectives and mission scoring.
-import { addCondition, arrivalDenied, battleShockMod, deepStrikeDistance, deepStrikeKeep, deepStrikeZoneOk, emit, moveBlock, rescueDie, shockDice, targetBlock } from './events';
+import { addCondition, arrivalDenied, deepStrikeDistance, deepStrikeKeep, deepStrikeZoneOk, emit, moveBlock, rescueDie, targetBlock } from './events';
 import '../factions/index';
 import { buildUnits, forChapter, safeUpper, transportFit } from './army';
 import { applyMortalWounds, buildShootPools, endUnitShooting, finishAttack, fightRemaining, hazardWounds, hazardTest, killModel, onAttackFinished, onTransportDestroyed, resolveAll, startAttack } from './attack';
@@ -17,9 +17,9 @@ import { unitVisibleTo } from './visibility';
 import { isMelee } from './weapons';
 import { endSpotBlocked, isMV, pathBlocked, pathLength, settleMove } from './pathing';
 import { detOnCommandStart } from '../rules-engine/detachments';
-import { askPickAgain, openQuestion, takePick } from './picks';
+import { askPickAgain, openQuestion, takePick, askSeek } from './picks';
 import { abilityRule, activeRules, addTimed, applyStaticEffects, canDo, cond, effectsFor, expireTimed, isRiled, modelOc, rollMods, unitFlags } from '../rules-engine/effects';
-import { arrivalShock, fire, fireAll, fireFor, initAbilityChoices, ldTest, offerDone, offerOpponentMovementEnd, offerReactions, resolveRevivals, setEmbarkNear, setGoOn, shockTest, type Trigger } from '../rules-engine/activations';
+import { arrivalShock, fire, fireAll, fireFor, initAbilityChoices, ldTest, offerDone, offerOpponentMovementEnd, offerReactions, resolveRevivals, setEmbarkNear, rollShock, setGoOn, shockTest, type Trigger } from '../rules-engine/activations';
 
 
 
@@ -894,7 +894,7 @@ export function chargeReach(s: GameState, u: UnitState, targets: (string | UnitS
   // Eager for Vengeance: +X when the focus of hatred is one of the targets
   const roll = (u.chargeRoll ?? 0) + (f.chargeBonusVsOath && ts.some((t) => s.players[u.owner].oathTarget === t.id) ? f.chargeBonusVsOath : 0);
   const pen = Math.max(0, ...ts.map((t) => unitFlags(s, t).chargedMinus));
-  const out = pen && rollMods(s, u).chargeBonus >= 0 && !f.ignoreMoveMods && !f.ignoreMods ? Math.max(0, roll - pen) : roll;
+  const out = pen && rollMods(s, u).chargeBonus >= 0 && !f.ignoreMoveMods ? Math.max(0, roll - pen) : roll;
   return f.moveHalve ? Math.floor(out / 2) : out; // Gravitic Pulse
 }
 
@@ -1255,8 +1255,8 @@ export function fitFormation(s: GameState, u: UnitState, tm: ModelState, angle: 
 export function disembarkSpots(s: GameState, u: UnitState, t: UnitState): Map<string, Pt>[] {
   const tm = alive(t)[0];
   if (!tm) return [];
-  const combat = disembarkMode(s, t, u) === 'combat';
-  const within = combat ? 6 : Math.max(3, unitFlags(s, t).disembarkRange);
+  const flags = unitFlags(s, t), combat = disembarkMode(s, t, u) === 'combat';
+  const within = combat ? 6 : Math.max(3, flags.disembarkRange);
   const foes = boardUnits(s, other(u.owner)).flatMap(alive);
   const near = foes.length ? foes.reduce((x, m) => (dist(m, tm) < dist(x, tm) ? m : x)) : null;
   const a0 = near ? Math.atan2(near.y - tm.y, near.x - tm.x) : 0;
@@ -1269,7 +1269,7 @@ export function disembarkSpots(s: GameState, u: UnitState, t: UnitState): Map<st
   const open = dirs.map((a) => add(ringFormation(u, tm, a, Math.PI * 0.8, within)) || add(ringFormation(u, tm, a, 2 * Math.PI, within)));
   for (const [k, a] of dirs.entries()) {
     if (open[k] || out.length >= 6) continue;
-    add(fitFormation(s, u, tm, a, within, combat));
+    add(fitFormation(s, u, tm, a, within, combat || flags.disembarkEngaged));
   }
   // in order round the hull, so Around > turns one way and < Around the other
   const turn = (pos: Map<string, Pt>) => { const c = polyCentroid([...pos.values()]); return (Math.atan2(c.y - tm.y, c.x - tm.x) - a0 + 4 * Math.PI) % (2 * Math.PI); };
@@ -1284,33 +1284,44 @@ export function* hullSpots(s: GameState, u: UnitState, tm: ModelState, angle: nu
 
 function packFormation(u: UnitState, tm: ModelState, angle: number, within: number, free?: (m: ModelState, p: Pt) => boolean): Map<string, Pt> | null {
   const ms = [...alive(u)].sort((a, b) => Number(b.isCharacter) - Number(a.isCharacter) || b.r - a.r);
-  const placed: { x: number; y: number; r: number }[] = [];
+  const placed: Body[] = [];
   const out = new Map<string, Pt>();
   const ax = { x: Math.cos(angle), y: Math.sin(angle) };
-  for (const m of ms) {
-    // a hull is longer one way: search from its narrowest to its widest reach, keeping each spot clear of the hull and
-    // the whole base within `within`
+  // every spot round the hull for a model of this kind, the middle of the chosen side first, then outwards; whether the hull,
+  // walls and other units leave it free is looked up once, when it is reached
+  const kinds = new Map<string, { p: Pt; score: number; ok?: boolean }[]>();
+  const spotsFor = (m: ModelState) => {
+    const kind = `${m.name}|${m.r}|${m.hl ?? ''}|${m.rot ?? ''}`, known = kinds.get(kind);
+    if (known) return known;
+    const spots: { p: Pt; score: number; ok?: boolean }[] = [];
+    // a hull is longer one way: search from its narrowest to its widest reach
     const rIn = girth(tm) + girth(m) + 0.08, rOut = reachOf(tm) + within - girth(m) - 0.03;
-    if (rOut < rIn) return null;
-    let best: { p: Pt; score: number } | null = null;
     for (let R = rIn; R <= rOut + 1e-9; R += 0.12) {
       const step = 0.05 / Math.max(1, R / 3);
-      for (let k = 0; k * step <= Math.PI; k++) {
-        for (const sgn of k ? [1, -1] : [1]) {
-          const a = angle + sgn * k * step;
-          const p = { x: tm.x + Math.cos(a) * R, y: tm.y + Math.sin(a) * R };
-          if (tm.hl && (gap(bodyAt(m, p), tm) < 0.08 || ptGap(tm, p) + reachOf(m) > within - 0.03)) continue;
-          if (placed.some((q) => gap(q, bodyAt(m, p)) < 0.06)) continue;
-          if (free && !free(m, p)) continue;
-          // stay in coherency with the models already out (within 2" of one of them)
-          if (placed.length && !placed.some((q) => gap(q, bodyAt(m, p)) <= 1.9)) continue;
-          // the middle of the chosen side first, then outwards; a model further from the hull only when it packs tighter
-          const side = Math.abs(((a - angle + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * R;
-          const toward = (p.x - tm.x) * ax.x + (p.y - tm.y) * ax.y;
-          const score = side * 1.0 - toward * 0.15 + (placed.length ? Math.min(...placed.map((q) => Math.hypot(q.x - p.x, q.y - p.y))) * 0.3 : 0);
-          if (!best || score < best.score) best = { p, score };
-        }
+      for (let k = 0; k * step <= Math.PI; k++) for (const sgn of k ? [1, -1] : [1]) {
+        const a = angle + sgn * k * step, x = Math.cos(a) * R, y = Math.sin(a) * R;
+        const side = Math.abs(((a - angle + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * R;
+        spots.push({ p: { x: tm.x + x, y: tm.y + y }, score: side - (x * ax.x + y * ax.y) * 0.15 });
       }
+    }
+    kinds.set(kind, spots.sort((p, q) => p.score - q.score));
+    return spots;
+  };
+  // clear of the hull, the whole base within `within`
+  const open = (m: ModelState, p: Pt) => !(tm.hl && (gap(bodyAt(m, p), tm) < 0.08 || ptGap(tm, p) + reachOf(m) > within - 0.03)) && (!free || free(m, p));
+  for (const m of ms) {
+    let best: { p: Pt; score: number } | null = null;
+    for (const c of spotsFor(m)) {
+      if (best && c.score >= best.score) break;
+      let near = 0;
+      if (placed.length) {
+        // clear of the models already out, in coherency (within 2" of one of them); further from the hull only when it packs tighter
+        const b = bodyAt(m, c.p), gaps = placed.map((q) => gap(q, b));
+        if (gaps.some((g) => g < 0.06) || !gaps.some((g) => g <= 1.9)) continue;
+        near = Math.min(...placed.map((q) => dist(q, c.p))) * 0.3;
+      }
+      if (best && c.score + near >= best.score) continue;
+      if (c.ok ??= open(m, c.p)) best = { p: c.p, score: c.score + near };
     }
     if (!best) return null;
     placed.push(bodyAt(m, best.p));
@@ -1380,15 +1391,9 @@ export function placeUnit(s: GameState, u: UnitState, pos: Map<string, Pt>) {
   u.status = 'board';
   if (first) splitIntoSeparateUnits(s, u);
   u.setUpTurn = s.turn;
-  if (s.phase !== 'deploy' && s.phase !== 'scouts') { arrivalShock(s, u); unleashWrathHook?.(s, u); }
-  // Seeker of the Unfound: the first time it is set up, it picks an objective (the nearest one out in the field)
-  if (!u.seekerObjective && unitHasAbility(u, 'Seeker of the Unfound') && s.objectives.length) {
-    const c = polyCentroid(alive(u));
-    const field = s.objectives.filter((o) => o.type !== 'home');
-    const o = (field.length ? field : s.objectives).reduce((a, b) => (dist(b, c) < dist(a, c) ? b : a));
-    u.seekerObjective = o.id;
-    log(s, `Seeker of the Unfound: ${u.name} picks objective ${s.objectives.indexOf(o) + 1}`, 'info', u.owner);
-  }
+  if (s.phase !== 'deploy' && s.phase !== 'scouts') arrivalShock(s, u);
+  // Seeker of the Unfound: one objective, the first time it is set up
+  if (!u.seekerObjective && unitHasAbility(u, 'Seeker of the Unfound')) askSeek(s, u, 'Seeker of the Unfound');
 }
 
 export function reservesPoints(s: GameState, p: PlayerId) {
@@ -1453,10 +1458,6 @@ export function nextDeployer(s: GameState) {
 const isAstartes = (u: UnitState) => ['ADEPTUS ASTARTES', 'ADEPTUS CUSTODES', 'THOUSAND SONS', 'WORLD EATERS', 'HERETIC ASTARTES', 'EMPEROR’S CHILDREN'].some((k) => u.factionKeywords.includes(k) || hasKw(u, k));
 
 /** Abilities that let a player redeploy units once both armies are deployed: how many, and of which kind. */
-/** Unleash Wrath (stratagems.ts registers it: it shoots or charges, which lives there). */
-let unleashWrathHook: ((s: GameState, u: UnitState) => void) | null = null;
-export const setUnleashWrath = (fn: (s: GameState, u: UnitState) => void) => { unleashWrathHook = fn; };
-
 const REDEPLOY: { name: string; n: number; infantryOnly: boolean; units?: string[]; imperiumBattleline?: boolean; rollD3?: boolean; textHas?: string }[] = [
   { name: 'Strategic Slaughter', n: 3, infantryOnly: false, units: ['JAKHALS', 'GOREMONGERS'] }, // World Eaters: Cult of Blood
   { name: 'Tactical Perfection', n: 2, infantryOnly: false, units: ['EMPEROR’S CHILDREN'] }, // Emperor's Children: Mercurial Host
@@ -1560,12 +1561,12 @@ function finishDeployment(s: GameState) {
   log(s, `Roll-off for first turn: ${s.players[0].name} ${ro.a} – ${s.players[1].name} ${ro.b} → ${s.players[ro.winner].name} goes first`, 'roll', null);
   s.round = 1;
   s.turn = -1;
-  emit(s, 'preBattle', {});
   // Scout moves, the first player first; a player with none to make is not asked
   s.phase = 'scouts';
   s.deployTurn = ro.winner;
+  emit(s, 'preBattle', {});
   if (canScout(s, 0) || canScout(s, 1)) log(s, 'Pre-battle: Scout moves (first player first)', 'info', null);
-  if (!canScout(s, ro.winner)) endScouts(s);
+  if (!waits(s) && !canScout(s, ro.winner)) endScouts(s);
 }
 
 const ownScouts = (s: GameState, u: UnitState) => Math.max(u.core.scouts ?? 0, unitFlags(s, u).scouts);
@@ -1665,14 +1666,6 @@ function startCommand(s: GameState) {
     .map((u) => ({ unitId: u.id, result: null, passed: null, ...(dreaded(u) ? { mod: -1 } : terrorMod(u) ? { mod: terrorMod(u) } : {}) }));
 }
 
-export function bestLd(u: UnitState, s?: GameState) {
-  const base = Math.min(...alive(u).map((m) => m.profile.Ld));
-  if (!s) return base;
-  const f = unitFlags(s, u);
-  if (f.ignoreLdMods) return Math.min(base, f.ldSet); // Vexilla: modifiers to its Ld are ignored
-  return Math.min(base, f.ldSet) - f.ld;
-}
-
 export function rollBattleShock(s: GameState, unitId: string, insaneBravery = false) {
   const t = s.shockTests.find((x) => x.unitId === unitId)!;
   const u = unitById(s, unitId);
@@ -1681,32 +1674,8 @@ export function rollBattleShock(s: GameState, unitId: string, insaneBravery = fa
     spendStratagem(s, u.owner, 'insane-bravery', u);
     t.result = 0; t.passed = true; t.auto = true;
   } else {
-    const ld = bestLd(u, s);
-    const dMod = battleShockMod(s, u);
-    const noLd = unitFlags(s, u).ignoreLdMods;
-    const mod = (unitFlags(s, u).ignoreMods || noLd ? 0 : t.mod ?? 0) + (noLd ? 0 : dMod);
-    if (unitFlags(s, u).autoPassShock) { t.result = 12; t.passed = true; t.auto = true; log(s, `${u.name}: Battle-shock test passed automatically`, 'info', u.owner); return; }
-    const nDice = shockDice(s, u);
-    let r = rollN(s, nDice);
-    t.result = r.reduce((a, b) => a + b, 0) + mod;
-    t.passed = t.result >= ld;
-    if (!t.passed && rollMods(s, u).rerollShock) {
-      log(s, `${u.name}: re-roll Battle-shock (ability)`, 'info', u.owner);
-      r = rollN(s, nDice);
-      t.result = r.reduce((a, b) => a + b, 0) + mod;
-      t.passed = t.result >= ld;
-    }
-    if (!t.passed) {
-      const needOnDie = ld - mod - r[1];
-      const rescued = rescueDie(s, u, 'shock', { need: needOnDie });
-      if (rescued !== null) {
-        r[0] = rescued.v;
-        t.result = r.reduce((a, b) => a + b, 0) + mod;
-        t.passed = t.result >= ld;
-      }
-    }
-    pushFx(s, { kind: 'roll', owner: u.owner, title: `Battle-shock, ${u.name}`, dice: r, result: `${t.result} vs Ld ${ld}+ → ${t.passed ? 'passed' : 'failed!'}`, good: t.passed });
-    log(s, `Battle-shock ${u.name}: ${r.length}D6 [${r.join('+')}] = ${t.result} vs Ld ${ld}+ → ${t.passed ? 'passed' : 'failed'}`, 'roll', u.owner);
+    const { result, passed } = rollShock(s, u, t.mod ?? 0, 'Battle-shock step');
+    t.result = result ?? 0; t.passed = passed; t.auto = result === null;
   }
   const was = u.battleShocked;
   u.battleShocked = !t.passed;
@@ -2880,7 +2849,9 @@ function waits(s: GameState): boolean {
 
 /** A question was answered or an attack is over: the next one that waits opens, else a phase that was ending ends. */
 export function afterReaction(s: GameState) {
-  if (!waits(s) && s.ending) endPhase(s);
+  if (waits(s)) return;
+  if (s.ending) endPhase(s);
+  else if (s.phase === 'scouts' && !canScout(s, s.deployTurn)) endScouts(s);
 }
 setGoOn(afterReaction);
 
@@ -3239,7 +3210,7 @@ export function disembarkLabel(s: GameState, t: UnitState, u?: UnitState): 'Rapi
 export function disembarkMode(s: GameState, t: UnitState, u?: UnitState): 'rapid' | 'tactical' | 'combat' | null {
   if (t.move === 'advance' && unitFlags(s, t).disembarkAfterAdvance) return 'rapid';
   if (t.move === 'advance' || t.move === 'fallback') return null;
-  if (isEngaged(s, t)) return u && canSetUpUnengaged(s, u, t) ? 'tactical' : 'combat';
+  if (isEngaged(s, t)) return u && (unitFlags(s, t).disembarkEngaged || canSetUpUnengaged(s, u, t)) ? 'tactical' : 'combat';
   if (t.move === 'normal' || t.move === 'ingress') return 'rapid';
   return 'tactical';
 }
@@ -3249,7 +3220,8 @@ export function validateDisembark(s: GameState, u: UnitState, t: UnitState, pos:
   const errors: string[] = [];
   const bad = new Set<string>();
   if (!mode) return { ok: false, errors: ['The transport Advanced / Fell Back: no disembarking this phase'], bad: [] };
-  const range = Math.max(mode === 'combat' ? 6 : 3, unitFlags(s, t).disembarkRange); // SECURE POSITIONS: within 6"
+  const flags = unitFlags(s, t);
+  const range = Math.max(mode === 'combat' ? 6 : 3, flags.disembarkRange); // SECURE POSITIONS: within 6"
   endChecks(s, u, pos, errors, bad);
   // Aggressive Disembarkation: within the set-up distance is enough, not wholly within
   const loose = unitFlags(s, u).looseDisembark;
@@ -3258,8 +3230,15 @@ export function validateDisembark(s: GameState, u: UnitState, t: UnitState, pos:
     const tm = alive(t).reduce((a, b) => (dist(p, a) <= dist(p, b) ? a : b));
     if ((loose ? gap(tm, bodyAt(m, p)) : ptGap(tm, p) + reachOf(m)) > range + 0.02) { errors.push(loose ? `Must be set up within ${range}" of the transport` : `Must be set up wholly within ${range}" of the transport`); bad.add(m.id); }
   }
-  if (mode !== 'combat' && engagedAt(s, u, pos).length) errors.push('Disembarking units must be set up unengaged');
+  if (mode !== 'combat' && !flags.disembarkEngaged && engagedAt(s, u, pos).length) errors.push('Disembarking units must be set up unengaged');
   return { ok: !errors.length, errors: [...new Set(errors)], bad: [...bad] };
+}
+
+/** A rule lets `u` out of `t`: on the side of `towards`, else of the closest objective. */
+export function getOut(s: GameState, u: UnitState, t: UnitState, towards?: Pt): boolean {
+  const at = alive(t)[0], goal = towards ?? [...s.objectives].sort((a, b) => dist(a, at) - dist(b, at))[0] ?? at;
+  const [best] = disembarkSpots(s, u, t).map((pos) => ({ pos, d: dist(polyCentroid([...pos.values()]), goal) })).sort((a, b) => a.d - b.d);
+  return !!best && disembarkUnit(s, u, t, best.pos).ok;
 }
 
 export function disembarkUnit(s: GameState, u: UnitState, t: UnitState, pos: Map<string, Pt>): MoveCheck {
@@ -3281,9 +3260,9 @@ export function disembarkUnit(s: GameState, u: UnitState, t: UnitState, pos: Map
   if (mode === 'tactical') u.move = null; // may still make a normal or advance move
   else { u.move = 'stationary'; u.cantCharge = !assault; }
   u.disembarkedFrom = t.id;
+  t.timed = t.timed?.filter((x) => !x.e.disembarkRange); // (that card lets one unit out)
   log(s, `${u.name} disembarks (${assault ? 'Assault: can still charge' : label} Disembark)`, 'info', u.owner);
   arrivalShock(s, u);
-  unleashWrathHook?.(s, u);
   fire(s, 'passengerDisembarks', [t], { targetId: u.id });
   emit(s, 'disembarked', { u, t });
   return chk;
@@ -3579,26 +3558,6 @@ export function sanitizeGameState(s: GameState): GameState {
   return s;
 }
 
-/** Somewhere near the transport to put a unit (`range` from its hull), as close to `towards` as possible. */
-export function placeNear(s: GameState, u: UnitState, t: UnitState, range: number, towards: Pt | null, ok: (pos: Map<string, Pt>) => boolean): Map<string, Pt> | null {
-  const c = alive(t)[0];
-  if (!c) return null;
-  let best: { pos: Map<string, Pt>; d: number } | null = null;
-  for (let ring = 0; ring <= 4; ring++) {
-    const r = c.r + 1 + ring * (range / 4);
-    for (let a = 0; a < 16; a++) {
-      const ang = (a / 24) * Math.PI * 2;
-      const pos = formationAt(u, { x: c.x + Math.cos(ang) * r, y: c.y + Math.sin(ang) * r });
-      if (!ok(pos)) continue;
-      const mid = [...pos.values()].reduce((q, p2) => ({ x: q.x + p2.x / pos.size, y: q.y + p2.y / pos.size }), { x: 0, y: 0 });
-      const d = towards ? dist(mid, towards) : ring;
-      if (!best || d < best.d) best = { pos, d };
-    }
-  }
-  return best?.pos ?? null;
-}
-
-
 export function shootNow(s: GameState, u: UnitState, target: UnitState, label: string, mode: 'normal' | 'snap' = 'normal', skipWeapons?: string[]) {
   if (!onBoard(u) || !onBoard(target)) return;
   const r = buildShootPools(s, u.id, target.id, { mode, skipWeapons });
@@ -3616,22 +3575,16 @@ export function shootNow(s: GameState, u: UnitState, target: UnitState, label: s
 export function setUpNear(s: GameState, u: UnitState, anchor: UnitState, range: number, towards: Pt | null): boolean {
   const c = alive(anchor)[0];
   if (!c) return false;
-  let best: { pos: Map<string, Pt>; d: number } | null = null;
-  for (let ring = 0; ring <= 4; ring++) for (let a = 0; a < 16; a++) {
-    const r = c.r + 1 + (ring * Math.max(0, range - 2)) / 4, ang = (a / 24) * Math.PI * 2;
-    const pos = formationAt(u, { x: c.x + Math.cos(ang) * r, y: c.y + Math.sin(ang) * r });
+  for (const pos of hullSpots(s, u, c, towards ? Math.atan2(towards.y - c.y, towards.x - c.x) : 0, range)) {
     const errors: string[] = [];
     endChecks(s, u, pos, errors, new Set());
     if (errors.length || engagedAt(s, u, pos).length) continue;
-    if (![...pos.entries()].every(([id, p]) => { const m = u.models.find((x) => x.id === id)!; return alive(anchor).some((n) => ptGap(n, p) + reachOf(m) <= range + 0.02); })) continue;
-    const mid = [...pos.values()][0];
-    const d = towards ? dist(mid, towards) : ring;
-    if (!best || d < best.d) best = { pos, d };
+    if (!alive(u).every((m) => alive(anchor).some((n) => ptGap(n, pos.get(m.id)!) + reachOf(m) <= range + 0.02))) continue;
+    for (const m of alive(u)) { const p = pos.get(m.id)!; m.x = p.x; m.y = p.y; }
+    u.status = 'board'; u.setUpTurn = s.turn; u.move = 'ingress';
+    return true;
   }
-  if (!best) return false;
-  for (const m of alive(u)) { const p = best.pos.get(m.id); if (p) { m.x = p.x; m.y = p.y; } }
-  u.status = 'board'; u.setUpTurn = s.turn; u.move = 'ingress';
-  return true;
+  return false;
 }
 
 /** Set a unit up anywhere on the battlefield more than `keep`" from every enemy unit, closest to `prefer`

@@ -2,11 +2,11 @@
 // unit wholly within 6" gets in) and Airborne Insertion (Valkyrie: the units inside can get out), as the bot plays them (a
 // person is asked): a unit near the enemy and off the objectives gets in, passengers get out when enemies are close enough
 // to fight or the battle is past its midpoint.
-import { baseDist, dist, polyCentroid } from '../engine/geometry';
+import { baseDist } from '../engine/geometry';
 import { on } from '../engine/events';
 import { askPick, onPick } from '../engine/picks';
 import { alive, boardUnits, hasKw, isEngaged, log, other, playsItself, unitById, unitDistance } from '../engine/state';
-import { canEmbarkIn, disembarkSpots, disembarkUnit, embarkUnit, embarkedIn, shootNow } from '../engine/game';
+import { canEmbarkIn, getOut, embarkUnit, embarkedIn, shootNow } from '../engine/game';
 import { buildShootPools, expectedDamage } from '../engine/attack';
 import { runActions } from '../rules-engine/activations';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
@@ -29,7 +29,7 @@ export function amOppMovementEnd(s: GameState, p: PlayerId) {
       if (u && !embarkUnit(s, u, t, false, true)) log(s, `Mount Up!: ${u.name} embarks within ${t.name}`, 'info', p);
     }
     if (has(t, 'Airborne Insertion') && (foeWithin(s, t, 15) || s.round >= 3)) {
-      for (const u of embarkedIn(s, t)) letOut(s, u, t, 'Airborne Insertion');
+      for (const u of embarkedIn(s, t)) if (getOut(s, u, t)) log(s, `Airborne Insertion: ${u.name} disembarks from ${t.name}`, 'info', p);
     }
   }
 }
@@ -71,21 +71,6 @@ export function shootWith(s: GameState, u: UnitState, weapon: string, label: str
 }
 const others = (u: UnitState, weapon: string) => [...new Set(alive(u).flatMap((m) => m.weapons.map((x) => x.name)))].filter((n) => !n.toLowerCase().includes(weapon.toLowerCase()));
 onPick('shootWith', (s, [id], { rule, by, data }) => { shootNow(s, unitById(s, by!), unitById(s, id), rule, 'normal', others(unitById(s, by!), data!)); });
-
-/** `u` gets out of `t` on the side of the closest objective. */
-function letOut(s: GameState, u: UnitState, t: UnitState, label: string): boolean {
-  const at = alive(t)[0], goal = [...s.objectives].sort((a, b) => dist(a, at) - dist(b, at))[0] ?? at;
-  const [pos] = disembarkSpots(s, u, t).map((q) => ({ q, d: dist(polyCentroid([...q.values()]), goal) })).sort((a, b) => a.d - b.d);
-  if (!pos || !disembarkUnit(s, u, t, pos.q).ok) return false;
-  log(s, `${label}: ${u.name} disembarks from ${t.name}`, 'info', t.owner);
-  return true;
-}
-
-/** SECURE POSITIONS, Airborne Insertion: the next unit inside gets out. */
-export function disembarkOne(s: GameState, t: UnitState, label: string) {
-  const u = embarkedIn(s, t)[0];
-  if (u && alive(t).length && letOut(s, u, t, label)) u.cantCharge = true;
-}
 
 /** VENGEANCE FLARE: a friendly unit of these keywords within 6" of `u` shoots `enemy` now. */
 export function shootFrom(s: GameState, u: UnitState, enemy: UnitState, kws: string, label: string) {

@@ -4,14 +4,14 @@
 // attacked. It keeps a CP back for a re-roll until the last round unless the play is worth more.
 import { botOff } from './botWeights';
 import { on } from '../engine/events';
-import { freeDiceNow, freeSaveDie, guards, healable, setActJudge, useFreeDie } from '../rules-engine/activations';
+import { freeDiceNow, freeSaveDie, guards, healable, setActJudge, shockNeeds, useFreeDie } from '../rules-engine/activations';
 import { applyMortalWounds, buildFightPools, buildShootPools, expectedDamage, onAttackStart, onMortalWounds, rerollOne, setDiceHook, shootingModes, targetToughness, woundNeed } from '../engine/attack';
 import { chargeValue, isBrawler, maxRange, meleeKills, onObjective, oc, p2d6, perModel, rangedKills, unitValue } from './botEval';
 import { bestArrival } from './botMove';
 import { RULES } from '../engine/config';
 import { rollN, exprAverage } from '../engine/dice';
 import {
-  arrivalRound, autoApproach, chargeReach, bestLd, chargeTargetOptions, commitCharge, counteroffensiveCandidates, declareCharge, heroicCandidates, hasDeepStrike,
+  arrivalRound, autoApproach, chargeReach, chargeTargetOptions, commitCharge, counteroffensiveCandidates, declareCharge, heroicCandidates, hasDeepStrike,
   ingressUnit, rapidIngressCandidates, smokescreenCandidates, useCounteroffensive, validateMove, validatePlacement, crushingImpact,
 } from '../engine/game';
 import { addTimed, applyLateEffects, cond, targetHasCover, unitFlags, withRuleCache } from '../rules-engine/effects';
@@ -242,7 +242,8 @@ onMortalWounds((s, u, n) => {
 /** Use Insane Bravery on this test? Once per battle, for a unit that holds ground or is worth a lot. */
 export function wantsBravery(s: GameState, u: UnitState): boolean {
   if (!isBot(s, u.owner) || canUseStratagem(s, u.owner, 'insane-bravery', u)) return false;
-  const pFail = 1 - p2d6(bestLd(u, s));
+  const { ld, n, add } = shockNeeds(s, u, s.shockTests.find((t) => t.unitId === u.id)?.mod);
+  const pFail = 1 - p2d6(ld - add - (n - 2) * 3.5); // a third die (Synapse) as its average
   const holds = oc(u) > 0 && s.objectives.some((o) => onObjective(s, u, o));
   const big = unitValue(u) >= 150 || u.isWarlordUnit;
   return pFail >= 0.25 && (holds || big) && s.players[u.owner].cp >= 1;

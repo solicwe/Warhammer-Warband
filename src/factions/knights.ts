@@ -2,7 +2,7 @@
 // Warden defensive line. Chaos Knights (Faction Pack v1.2, MFM v1.7): Harbingers of Dread (Delirium, Dominion, Paragons of
 // Terror), Malefic Surge (Infernal Lance), Marked Prey (Houndpack Lance), Scenting Fear (Hunting Warpack).
 // The rest of both armies' rules are data: data/detachment-rules.json, data/abilities/QI.json, QT.json.
-import { activeRules, addTimed, bondOf, DET_RULES, type Effect } from '../rules-engine/effects';
+import { activeRules, addTimed, bestLd, bondOf, DET_RULES, type Effect } from '../rules-engine/effects';
 import { applyMortalWounds } from '../engine/attack';
 import { askPick, onPick } from '../engine/picks';
 import { dearest } from '../rules-engine/activations';
@@ -260,7 +260,7 @@ onPick('bond', (s, ids, { rule, by, player }) => {
 
 /** Malefic Surge: a Leadership test (failed: D3 mortal wounds; Blasphemous Engine re-rolls it), then Empowered. */
 export function maleficSurge(s: GameState, u: UnitState) {
-  const ld = Math.min(...alive(u).map((m) => m.profile.Ld));
+  const ld = bestLd(u, s);
   let r = rollN(s, 2);
   if (r[0] + r[1] < ld && hasEnh(u, 'Blasphemous Engine')) r = rollN(s, 2);
   const label = `${u.name}: Malefic Surge Leadership test (needs ${ld}+)`;
@@ -271,7 +271,7 @@ export function maleficSurge(s: GameState, u: UnitState) {
 
 /** The rest of Malefic Surge once the Leadership test dice are final. */
 function finishSurge(s: GameState, u: UnitState, r: number[]) {
-  const ld = Math.min(...alive(u).map((m) => m.profile.Ld));
+  const ld = bestLd(u, s);
   if (r[0] + r[1] < ld) {
     const n = rollExpr(s, 'D3').total;
     log(s, `Malefic Surge: ${u.name} Leadership [${r.join('+')}] vs ${ld}+ failed → ${n} mortal wound(s)`, 'roll', u.owner);
@@ -362,7 +362,11 @@ export function knightsMoved(s: GameState, u: UnitState, paths: Map<string, Pt[]
 
 /** A Long Leash: up to two War Dog units count as within range of this ABHORRENT unit's auras until your next Command phase. */
 export function longLeash(s: GameState, u: UnitState) {
-  const dogs = boardUnits(s, u.owner).filter((x) => hasKw(x, 'WAR DOG')).sort((a, b) => unitDistance(u, a) - unitDistance(u, b)).slice(0, 2);
-  for (const d of dogs) addTimed(s, d, { e: {}, label: 'A Long Leash', until: 'nextCommand', by: u.owner, mark: `leash:${u.id}` });
-  if (dogs.length) log(s, `A Long Leash: ${dogs.map((d) => d.name).join(', ')} are within range of ${u.name}’s auras`, 'info', u.owner);
+  const dogs = boardUnits(s, u.owner).filter((x) => hasKw(x, 'WAR DOG')).sort((a, b) => unitDistance(u, a) - unitDistance(u, b));
+  askPick(s, { rule: 'A Long Leash', player: u.owner, by: u.id, text: `Up to two War Dogs count as within range of ${u.name}’s auras`, of: 'unit', ids: dogs.map((d) => d.id), n: 2, optional: true });
 }
+onPick('A Long Leash', (s, ids, { by, player }) => {
+  const dogs = ids.map((id) => unitById(s, id));
+  for (const d of dogs) addTimed(s, d, { e: {}, label: 'A Long Leash', until: 'nextCommand', by: player, mark: `leash:${by}` });
+  log(s, `A Long Leash: ${dogs.map((d) => d.name).join(', ')} within range of ${unitById(s, by!).name}’s auras`, 'info', player);
+});

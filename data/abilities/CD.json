@@ -330,7 +330,7 @@
        "on": "target",
        "buff": [
         {
-         "hit": -6
+         "cannotShoot": true
         }
        ],
        "until": "phase"
@@ -338,8 +338,7 @@
      ]
     }
    ]
-  },
-  "note": "On a 6 the unit hits only on an unmodified 6 (the card: it cannot shoot)"
+  }
  },
  "P’tarix’s Sorcerous Syphon (Aura)": {
   "effects": [
@@ -1403,7 +1402,7 @@
        "on": "target",
        "buff": [
         {
-         "hit": -6
+         "cannotShoot": true
         }
        ],
        "until": "phase"
@@ -1411,8 +1410,7 @@
      ]
     }
    ]
-  },
-  "note": "On a 6 the unit hits only on an unmodified 6 (the card: it cannot shoot)"
+  }
  },
  "No Prey Can Evade": {
   "effects": [

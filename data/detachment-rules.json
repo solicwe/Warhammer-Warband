@@ -5877,20 +5877,42 @@
             "NORN EMISSARY|NORN ASSIMILATOR"
           ],
           "limit": "battle",
-          "label": "Protean Purpose: a new Singular Purpose target",
+          "label": "Protean Purpose: select again for Singular Purpose",
           "botUse": "always",
           "botIf": [
-            "markGone:Singular Purpose"
+            "!quarryAlive"
           ],
           "target": {
-            "side": "enemy"
+            "side": "enemy",
+            "anywhere": true
           },
           "do": [
             {
-              "on": "target",
-              "buff": [],
-              "mark": "Singular Purpose",
-              "until": "battle"
+              "oneOf": [
+                {
+                  "name": "One enemy unit: re-roll Hit and Wound rolls against it",
+                  "do": [
+                    {
+                      "on": "target",
+                      "setQuarry": true
+                    },
+                    {
+                      "on": "self",
+                      "seek": false
+                    }
+                  ]
+                },
+                {
+                  "name": "One objective: OC 15 and Feel No Pain 5+ in range of it",
+                  "do": [
+                    {
+                      "on": "self",
+                      "seek": true,
+                      "setQuarry": false
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -7287,15 +7309,19 @@
             "visible": true,
             "units": [
               "TYRANIDS"
-            ],
-            "damaged": true
+            ]
           },
           "do": [
             {
               "on": "target",
               "gc": "parasitism"
             }
-          ]
+          ],
+          "ask": true,
+          "if": [
+            "near:9:GENESTEALER CULTS"
+          ],
+          "label": "A GENESTEALER CULTS unit within 9\" suffers D3+1 mortal wounds; this TYRANIDS unit regains as many wounds and has +1 to Hit"
         }
       ]
     },

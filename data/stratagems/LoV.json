@@ -403,7 +403,7 @@
       "do": [
         {
           "on": "self",
-          "disembarkOne": true
+          "disembark": "one"
         }
       ],
       "botReact": "always"

@@ -897,6 +897,8 @@
   "act": {
    "when": "endOfCharge",
    "auto": true,
+   "ask": true,
+   "label": "Expend it: each enemy unit engaged with the bearer takes a Battle-shock test at -1",
    "limit": "phase",
    "if": [
     "fresh:Herald of Triumph"
@@ -922,6 +924,8 @@
   "act": {
    "when": "selectedToShoot",
    "auto": true,
+   "ask": true,
+   "label": "Expend it: re-roll the bearer’s Hit rolls against units that can FLY this phase",
    "limit": "phase",
    "if": [
     "fresh:Wyrmslayer Divination",
@@ -952,6 +956,8 @@
   "act": {
    "when": "selectedToFight",
    "auto": true,
+   "ask": true,
+   "label": "Expend it: the bearer’s melee weapons have [SUSTAINED HITS 2] this phase",
    "limit": "phase",
    "if": [
     "fresh:Pennant of Silvered Fury",
@@ -981,6 +987,8 @@
   "act": {
    "when": "afterFighting",
    "auto": true,
+   "ask": true,
+   "label": "Expend it: six D6, each 4+ is a mortal wound",
    "limit": "phase",
    "needDestroyed": true,
    "if": [

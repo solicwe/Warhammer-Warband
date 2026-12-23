@@ -1022,26 +1022,54 @@
  "Prototype Weapon System": {
   "act": {
    "when": "selectedToShoot",
+   "auto": true,
    "limit": "phase",
-   "label": "Prototype Weapon System: the bearer's ranged weapons have [LETHAL HITS]",
-   "botUse": "always",
    "do": [
     {
-     "on": "self",
-     "bearerOnly": true,
-     "buff": [
+     "oneOf": [
       {
-       "attack": "ranged",
-       "abilities": [
-        "lethal hits"
+       "name": "[LETHAL HITS]",
+       "if": [
+        "lethalBetter"
+       ],
+       "do": [
+        {
+         "on": "self",
+         "bearerOnly": true,
+         "buff": [
+          {
+           "attack": "ranged",
+           "abilities": [
+            "lethal hits"
+           ]
+          }
+         ],
+         "until": "phase"
+        }
+       ]
+      },
+      {
+       "name": "[SUSTAINED HITS 1]",
+       "do": [
+        {
+         "on": "self",
+         "bearerOnly": true,
+         "buff": [
+          {
+           "attack": "ranged",
+           "abilities": [
+            "sustained hits 1"
+           ]
+          }
+         ],
+         "until": "phase"
+        }
        ]
       }
-     ],
-     "until": "phase"
+     ]
     }
    ]
   },
-  "note": "[LETHAL HITS] (the card: or [SUSTAINED HITS 1])",
   "status": "auto"
  },
  "Puretide Engram Neurochip": {

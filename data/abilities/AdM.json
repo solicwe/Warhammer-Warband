@@ -83,7 +83,7 @@
      "ADEPTUS MECHANICUS"
     ],
     "oc": 1,
-    "shockBonus": 1
+    "testBonus": 1
    }
   ]
  },
@@ -460,7 +460,7 @@
    {
     "scope": "enemyAura",
     "range": 6,
-    "shockBonus": -1
+    "testBonus": -1
    },
    {
     "if": [
@@ -468,7 +468,7 @@
     ],
     "scope": "enemyAura",
     "range": 6,
-    "shockBonus": -1
+    "testBonus": -1
    }
   ],
   "note": "-2 near an ADEPTUS MECHANICUS BATTLELINE unit"

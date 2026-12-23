@@ -114,8 +114,16 @@
    "unitIf": [
     "hasEmbarked"
    ],
-   "special": [
-    "disembarkNear6"
+   "effects": [
+    {
+     "disembarkRange": 6
+    }
+   ],
+   "do": [
+    {
+     "on": "self",
+     "disembark": "one"
+    }
    ],
    "botReact": "always",
    "botIf": [

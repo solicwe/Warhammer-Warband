@@ -373,10 +373,11 @@
      ]
     },
     {
-     "ignoreMods": true
+     "ignoreMoveMods": true
     }
    ],
-   "until": "turn"
+   "until": "turn",
+   "note": "Modifiers to Charge rolls are ignored too (the card: Move and Advance rolls)"
   },
   "INFERNAL FUSILLADE": {
    "effects": [
@@ -419,7 +420,10 @@
    ],
    "effects": [
     {
-     "ignoreMods": true
+     "ignoreMods": true,
+     "ignoreMoveMods": true,
+     "ignoreLdMods": true,
+     "ignoreTestMods": true
     }
    ],
    "until": "nextCommand"
@@ -483,8 +487,7 @@
       "fnpVs": "mortal"
      }
     }
-   ],
-   "note": "The bot uses it by itself when the unit suffers mortal wounds"
+   ]
   },
   "MUTAGENIC MAGICKS": {
    "enemy": {

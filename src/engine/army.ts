@@ -1286,7 +1286,7 @@ export function buildUnits(list: ArmyList, faction: FactionData, owner: PlayerId
       sources: sheets.map((s) => s.name),
       ...(joiners.length || !sheet.leads?.length ? {} : { leads: sheet.leads }),
       keywords,
-      factionKeywords: [...new Set(sheets.flatMap((s) => s.factionKeywords))],
+      factionKeywords: [...new Set(sheets.flatMap((s) => s.factionKeywords.filter((k) => k !== detachmentAllyOf(faction.id, s)?.host)))],
       models,
       startingStrength: models.length,
       abilities: [

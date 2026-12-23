@@ -9,9 +9,9 @@ import {
 import { RULES } from '../engine/config';
 import { d6, exprAverage, rollExpr, rollN } from '../engine/dice';
 import { battleShockMod, emit, on, rescueDie, runActionHandlers, shockDice } from '../engine/events';
-import { askPick, onPick, openQuestion, type Pick } from '../engine/picks';
+import { askPick, onPick, openQuestion, type Pick, askSeek } from '../engine/picks';
 import {
-  abilityOff, abilityRule, abilitySheet, activeRules, addTimed, cond, DET_RULES, fellOn, fightOnDeathFor, grantsOf, isRiled, retaliateFor, type AbilityRule, type Effect, type FreeDieSpec,
+  abilityOff, abilityRule, abilitySheet, activeRules, addTimed, bestLd, cond, DET_RULES, fellOn, fightOnDeathFor, grantsOf, isRiled, retaliateFor, rollMods, type AbilityRule, type Effect, type FreeDieSpec,
   type Incoming, type Limit, unitFlags, unitMatches, wk,
 } from './effects';
 import { baseDist, bodyAt, bodyTouchesPoly, dist, gap, ptGap } from '../engine/geometry';
@@ -98,9 +98,10 @@ export interface Action {
   surge?: string; // surge move towards the closest enemy unit
   noCharge?: boolean; // … and the unit cannot declare a charge this turn
   asMove?: boolean; // … and that move is the unit's move this phase (Pulse Jet)
-  setQuarry?: boolean;
+  setQuarry?: boolean; // the target becomes the enemy unit this unit hunts (condition targetQuarry); false: it hunts none any more
+  seek?: boolean; // one objective becomes this unit's own until the end of the battle (condition onSeekerObjective); false: none any more
   setSlayer?: string[]; // one of these keywords is picked: this unit's attacks against it get better (Fated Hero)
-  oneOf?: { name: string; if?: string[]; do: Action[] }[]; // "select one of the following": a person picks, a bot takes the first whose `if` holds
+  oneOf?: { name: string; need?: string[]; if?: string[]; do: Action[] }[]; // "select one of the following" (only those whose `need` holds): a person picks, a bot takes the first whose `if` holds
   secure?: boolean; // the objective the unit is on stays yours until the opponent controls it
   wardObjective?: boolean; // secure controlled objectives and bar enemy Daemons from setting up within 6"
   attacksPerEnemyNear?: { range: number; max: number; weapon?: string };
@@ -110,7 +111,7 @@ export interface Action {
   tryDatButton?: 1 | 2; // Dread Mob: roll 1 or 2 different D6 on the table (2 = one hazard roll)
   attackMod?: { hit?: number; toughness?: number; noCover?: boolean }; // changes the attack being made right now
   splashMortals?: { expr: string; range: number }; // another enemy unit within X" of the target suffers mortal wounds
-  disembarkOne?: boolean; // one unit embarked within this TRANSPORT gets out now, towards the closest objective, and cannot charge this turn (SECURE POSITIONS)
+  disembark?: 'one' | 'any'; // that many units embarked within this TRANSPORT get out now, towards the closest objective, and cannot charge this turn (SECURE POSITIONS, Pilin’ Out)
   shootFrom?: string; // a friendly unit of these keywords (|) within 6" of this unit shoots the target unit now (VENGEANCE FLARE)
   lovHostile?: boolean; // spend YP down to 6: the army has Hostile Acquisition until its next turn (ADAPTABLE AVARICE)
   edgeArrival?: { edge: number; keep: number }; // from Reserves: wholly within X" of one battlefield edge, more than Y" from enemy units (Imposing Arrival)
@@ -145,7 +146,6 @@ export interface Action {
   secureDead?: true | 'clear'; // In Sacrifice, Victory: the objective we controlled where the (destroyed) unit fell is secured ('clear': if no enemy unit is in range of it)
   ready?: boolean; // Martial Ka'tah: the unit is readied
   unready?: boolean; // … it used its ka'tah ability and is no longer readied
-  setMark?: boolean; // Sword of the Throne: the target becomes this model's mark
   fightNext?: boolean; // the unit must be the next one its player selects to fight (Indomitable Guardians)
   fightAgain?: boolean; // the unit is eligible to fight again this phase and must fight next (Helbrute Frenzy)
   idol?: string; // Brazen Idol: this Idols of Khorne ability is the army's active one until your next Command phase
@@ -565,45 +565,51 @@ function revive(s: GameState, u: UnitState, n: number, w1 = false) {
   return k;
 }
 
-const ldOf = (s: GameState, u: UnitState) => Math.min(...alive(u).map((m) => m.profile.Ld)) - unitFlags(s, u).ld;
+/** The modifiers to a test of this unit; one that can ignore them keeps the good ones. */
+const testMods = (s: GameState, u: UnitState, mods: number[]) => mods.reduce((a, x) => a + (unitFlags(s, u).ignoreTestMods ? Math.max(0, x) : x), 0);
 
-/** Battle-shock test forced by an ability (2D6 + modifier vs the best Ld). */
+/** What a Battle-shock test of this unit takes: `n` dice (3 in Synapse Range) plus `add` must reach `ld`. */
+export function shockNeeds(s: GameState, u: UnitState, mod = 0) {
+  const f = unitFlags(s, u), add = testMods(s, u, [mod, battleShockMod(s, u), f.shockBonus, f.testBonus]);
+  return { ld: bestLd(u, s), n: shockDice(s, u), add, by: add ? ` ${add > 0 ? '+' : '−'} ${Math.abs(add)}` : '' };
+}
+
+/** One Battle-shock test of this unit: `why` asked for it, `result` is the total (null: passed without a roll). */
+export function rollShock(s: GameState, u: UnitState, mod: number, why: string): { result: number | null; passed: boolean } {
+  if (unitFlags(s, u).autoPassShock) { log(s, `${u.name}: Battle-shock test passed automatically`, 'info', u.owner); return { result: null, passed: true }; }
+  const { ld, n, add, by } = shockNeeds(s, u, mod);
+  let dice = rollN(s, n);
+  const total = () => dice.reduce((a, x) => a + x, add);
+  if (total() < ld && rollMods(s, u).rerollShock) { log(s, `${u.name}: re-roll Battle-shock (ability)`, 'info', u.owner); dice = rollN(s, n); }
+  const saved = total() < ld ? rescueDie(s, u, 'shock', { need: ld - total() + dice[0] }) : null;
+  if (saved) dice[0] = saved.v;
+  const result = total(), passed = result >= ld;
+  pushFx(s, { kind: 'roll', owner: u.owner, title: `Battle-shock, ${u.name}`, dice, result: `${result} vs Ld ${ld}+ → ${passed ? 'passed' : 'failed!'}`, good: passed });
+  log(s, `${why}: ${u.name} Battle-shock test [${dice.join('+')}]${by} = ${result} vs Ld ${ld}+ → ${passed ? 'passed' : 'failed'}`, 'roll', u.owner);
+  return { result, passed };
+}
+
+/** Battle-shock test forced by a rule, outside the Battle-shock step. */
 export function shockTest(s: GameState, u: UnitState, mod: number, why: string): boolean {
   if (!onBoard(u)) return true;
-  const r = rollN(s, 2);
-  const ld = ldOf(s, u);
-  const dMod = battleShockMod(s, u);
-  const effMod = mod + dMod;
-  let total = r[0] + r[1] + effMod + unitFlags(s, u).shockBonus;
-  let passed = total >= ld;
-  if (!passed) {
-    const needOnDie = ld - effMod - unitFlags(s, u).shockBonus - r[1];
-    const rescued = rescueDie(s, u, 'shock', { need: needOnDie });
-    if (rescued !== null) {
-      r[0] = rescued.v;
-      total = r[0] + r[1] + effMod + unitFlags(s, u).shockBonus;
-      passed = total >= ld;
-    }
-  }
-  pushFx(s, { kind: 'roll', owner: u.owner, title: `Battle-shock, ${u.name}`, dice: r, result: `${total} vs Ld ${ld}+ → ${passed ? 'passed' : 'failed!'}${effMod ? ` (${effMod})` : ''}`, good: passed });
-  log(s, `${why}: ${u.name} Battle-shock test [${r.join('+')}]${effMod ? ` ${effMod}` : ''} = ${total} vs Ld ${ld}+ → ${passed ? 'passed' : 'Battle-shocked!'}`, 'roll', u.owner);
+  const { passed } = rollShock(s, u, mod, why);
   if (!passed && !u.battleShocked) { u.battleShocked = true; pushFx(s, { kind: 'shock', unitId: u.id, owner: u.owner, at: centreOf(u) }); fire(s, 'becameShocked', [u]); }
   emit(s, 'shockResult', { u, passed });
-  // Tome of Bounteous Blessings: a passed test heals D3 wounds (a Battleline unit gets D3 models back instead)
-  if (passed && unitFlags(s, u).shockPassHeal) {
-    const n = rollExpr(s, 'D3').total;
-    if (hasKw(u, 'BATTLELINE')) { const dead = u.models.filter((x) => x.dead).slice(0, n); for (const x of dead) { x.dead = false; x.wounds = x.profile.W; } if (dead.length) log(s, `${u.name}: ${dead.length} model(s) return (Tome of Bounteous Blessings)`, 'info', u.owner); }
-    else { const m = alive(u).find((x) => x.wounds < x.profile.W); if (m) { m.wounds = Math.min(m.profile.W, m.wounds + n); log(s, `${u.name}: ${m.name} regains ${n} wound(s) (Tome of Bounteous Blessings)`, 'info', u.owner); } }
-  }
   return passed;
 }
+// Tome of Bounteous Blessings: a passed test heals D3 wounds (a Battleline unit gets D3 models back instead)
+on('shockResult', (s, { u, passed }) => {
+  if (!passed || !onBoard(u) || !unitFlags(s, u).shockPassHeal) return;
+  const n = rollExpr(s, 'D3').total, line = hasKw(u, 'BATTLELINE') && u.models.some((m) => m.dead), k = line ? revive(s, u, n) : heal(s, u, n);
+  if (k) log(s, `${u.name}: ${k} ${line ? 'model(s) return' : 'wound(s) regained'} (Tome of Bounteous Blessings)`, 'info', u.owner);
+});
 
 /** Leadership test for an ability: 2D6 >= the best Ld of the unit. */
 export function ldTest(s: GameState, u: UnitState, why: string, mod = 0): boolean {
-  const r = rollN(s, shockDice(s, u));
-  const ld = ldOf(s, u);
-  const sum = r.reduce((a, b) => a + b, 0);
-  const ok = sum + mod + unitFlags(s, u).shockBonus >= ld;
+  const r = rollN(s, 2);
+  const ld = bestLd(u, s);
+  const sum = r.reduce((a, b) => a + b, 0) + testMods(s, u, [mod, unitFlags(s, u).testBonus]);
+  const ok = sum >= ld;
   pushFx(s, { kind: 'roll', owner: u.owner, title: `Leadership, ${u.name}`, dice: r, result: `${sum} vs ${ld}+ → ${ok ? 'passed' : 'failed'}`, good: ok });
   log(s, `${why}: Leadership test ${u.name} [${r.join('+')}] = ${sum} vs ${ld}+ → ${ok ? 'passed' : 'failed'}`, 'roll', u.owner);
   return ok;
@@ -614,6 +620,14 @@ function slayerKeywords(s: GameState, p: PlayerId, from: string[]): string[] {
   const score = (kw: string) => s.units.filter((x) => x.owner !== p && x.status !== 'destroyed' && hasKw(x, kw)).reduce((a, x) => a + x.pts, 0);
   return [...from].sort((a, b) => score(b) - score(a));
 }
+/** "Select one enemy unit: it must take a Battle-shock test." */
+export const askShock = (s: GameState, rule: string, player: PlayerId, units: UnitState[]) => askPick(s, { rule, key: 'shockOne', player, text: 'It must take a Battle-shock test', of: 'unit', ids: dearest(units) });
+onPick('shockOne', (s, [id], { rule }) => { shockTest(s, unitById(s, id), 0, rule); });
+onPick('splash', (s, [id], { rule, player, data }) => {
+  const v = unitById(s, id), n = rollExpr(s, data!).total;
+  log(s, `${rule}: ${v.name} suffers ${n} mortal wounds`, 'roll', player);
+  applyMortalWounds(s, v, n, rule);
+});
 onPick('vow', (s, [id], { rule, player }) => { s.players[player].vowed = [id]; log(s, `${rule}: objective ${objName(s, s.objectives.find((o) => o.id === id)!)}`, 'info', player); });
 onPick('slayer', (s, [kw], { by, player, rule }) => { (s.players[player].slayer ??= {})[by!] = kw; log(s, `${rule}: ${kw}`, 'info', player); });
 
@@ -765,7 +779,6 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
       if (ms.length) log(s, `${def.name}: [${dice.join(' ')}] → ${n} model(s) explode, ${target.name} suffers ${n} mortal wounds`, 'roll', u.owner);
       if (n) applyMortalWounds(s, target, n, def.name);
     }
-    if (a.setMark) { u.mark = on.id; log(s, `${def.name}: ${on.name} is ${u.name}'s mark`, 'info', u.owner); }
     if (a.unshot) { on.shotTurn = -99; on.hasFiredThisTurn = false; log(s, `${def.name}: ${on.name} can still be Hidden although it shot`, 'info', u.owner); }
     if (a.characterModel) {
       const m = alive(on).find((x) => !x.isCharacter && /sergeant|leader|champion|headtaker/i.test(x.name)) ?? alive(on).find((x) => !x.isCharacter);
@@ -905,6 +918,7 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
       log(s, `${def.name}: ${o.name}`, 'info', u.owner);
       doActions(s, def, o.do, target, ctx);
     }
+    if (a.setQuarry === false) u.quarry = undefined;
     if (a.setQuarry && target) { u.quarry = target.id; log(s, `${def.name}: target ${target.name}`, 'info', u.owner); }
     if (a.setSlayer) {
       askPick(s, { rule: def.name, key: 'slayer', player: u.owner, of: 'option', ids: slayerKeywords(s, u.owner, a.setSlayer), names: Object.fromEntries(a.setSlayer.map((k) => [k, k.charAt(0) + k.slice(1).toLowerCase()])), by: u.id });
@@ -941,6 +955,8 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
     if (a.secureDead) {
       for (const o of fellOn(s, on, a.secureDead === 'clear')) { o.controller = o.secured = u.owner; log(s, `${def.name}: objective ${o.id} is secured`, 'info', u.owner); }
     }
+    if (a.seek === false) u.seekerObjective = undefined;
+    if (a.seek) askSeek(s, u, def.name);
     if (a.vow) {
       const worth = (o: GameState['objectives'][number]) => boardUnits(s, other(u.owner)).filter((e) => unitInRange(s, e, o)).reduce((n, e) => n + e.pts, 0);
       askPick(s, { rule: def.name, key: 'vow', player: u.owner, text: 'Your vowed objective until your next Command phase', of: 'objective', ids: [...s.objectives].sort((x, y) => worth(y) - worth(x)).map((o) => o.id) });
@@ -991,8 +1007,7 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
     runActionHandlers(s, a, { label: def.name, u, on, target });
     if (a.splashMortals) {
       const others = boardUnits(s, on.owner).filter((x) => x.id !== on.id && alive(x).some((m) => alive(on).some((n) => baseDist(m, n) <= a.splashMortals!.range + 1e-6)));
-      const v = others.sort((x, y) => y.pts - x.pts)[0];
-      if (v) { const n = rollExpr(s, a.splashMortals.expr).total; log(s, `${def.name}: ${v.name} suffers ${n} mortal wounds`, 'roll', u.owner); applyMortalWounds(s, v, n, def.name); }
+      askPick(s, { rule: def.name, key: 'splash', player: u.owner, text: `It suffers ${a.splashMortals.expr} mortal wounds`, of: 'unit', ids: dearest(others), data: a.splashMortals.expr });
     }
     if (a.thenEnemy) {
       const q = a.thenEnemy, ms = from(def);
@@ -1038,8 +1053,9 @@ onPick('act', (s, ids, w) => { const def = actAsked(s, w); if (def) useAct(s, de
 /** What an ability lets its player select ("select one of the following"), and the numbers of these options: those a bot would take first. */
 const choiceOf = (def: ActDef) => def.spec.do?.find((a) => a.oneOf)?.oneOf ?? [];
 function optionsOf(s: GameState, def: ActDef): string[] {
-  const fits = (i: number) => (choiceOf(def)[i].if ?? []).every((c) => cond(c, { s, A: def.holder, holder: def.holder, bearers: def.bearers }));
-  return choiceOf(def).map((_, i) => i).sort((a, b) => Number(fits(b)) - Number(fits(a)) || a - b).map(String);
+  const fits = (list: string[] = []) => list.every((c) => cond(c, { s, A: def.holder, holder: def.holder, bearers: def.bearers }));
+  const all = choiceOf(def).map((o, i) => ({ i, ok: fits(o.need), v: Number(fits(o.if)) }));
+  return all.filter((o) => o.ok).sort((a, b) => b.v - a.v || a.i - b.i).map((o) => String(o.i));
 }
 
 /** After this unit has shot / fought, once: what one attack of it earned came right after that attack. */
@@ -1072,11 +1088,12 @@ export function useAct(s: GameState, def: ActDef, picked?: string | string[], ct
   }
   const n = Math.min(takes(s, def), units.length), every = def.spec.target?.each && def.spec.target.count === undefined;
   const wanted = every ? [] : units.filter((x) => [picked].flat().includes(x.id));
-  if (!picked && person && ctx.option === undefined && (def.spec.ask || units.length > n)) {
+  const toTarget = ctx.option === undefined || choiceOf(def)[ctx.option].do.some((a) => a.on !== 'self');
+  if (!picked && person && toTarget && (units.length > n || (def.spec.ask && ctx.option === undefined))) {
     openQuestion(s, { kind: 'pick', rule: def.name, player: u.owner, of: 'unit', ids: units.map((x) => x.id), n, optional, by: u.id, act: def.key, ctx });
     return null;
   }
-  const targets = (wanted.length ? wanted : units).slice(0, n);
+  const targets = toTarget ? (wanted.length ? wanted : units).slice(0, n) : [u];
   markUsed(s, def);
   log(s, `${def.holder.name}: ${def.name}${targets.length && targets[0].id !== def.holder.id ? ` → ${targets.map((x) => x.name).join(', ')}` : ''}`, 'info', def.holder.owner);
   showHeroSkill(s, def);
@@ -1090,7 +1107,7 @@ export function useAct(s: GameState, def: ActDef, picked?: string | string[], ct
       if (/psychic/i.test(def.name) && dice[0] === 1 && def.holder.enhancements?.some((e) => e.name === 'Warphead')) { dice[0] = rollN(s, 1)[0]; log(s, `Warphead: psychic roll of 1 re-rolled → ${dice[0]}`, 'roll', def.holder.owner); }
       let add = 0;
       if (def.spec.rollAdd === 'dzAdvance') add = (cond('whollyInOwnDz', { s, A: def.holder, holder: def.holder }) ? 0 : 1) + (cond('inEnemyDz', { s, A: def.holder, holder: def.holder }) ? 1 : 0);
-      if (def.spec.rollAdd?.startsWith('if:')) add = cond(def.spec.rollAdd.slice(3), { s, A: def.holder, holder: def.holder }) ? 1 : 0;
+      if (def.spec.rollAdd?.startsWith('if:')) add = cond(def.spec.rollAdd.slice(3), { s, A: def.holder, T: tg, holder: def.holder }) ? 1 : 0;
       if (def.spec.rollAdd === 'per5models') add = Math.floor(alive(def.holder).length / 5);
       if (def.spec.rollAdd === 'warlordInTarget2' && tg.isWarlordUnit) add = 2;
       if (def.spec.rollAdd === 'shockedEnemies') add = boardUnits(s, other(def.holder.owner)).filter((e) => e.battleShocked).length;
@@ -1528,7 +1545,8 @@ onAttackFinished((s, at, info) => {
   if (cks && info.killedCharacter && at.kind === 'fight') {
     const near = boardUnits(s, T.owner).filter((e) => unitDistance(A, e) <= cks + 1e-6);
     const all = T.isWarlordUnit && T.models.some((x) => x.dead && x.isCharacter);
-    for (const e of all ? near : near.slice().sort((a, b) => unitDistance(A, a) - unitDistance(A, b)).slice(0, 1)) shockTest(s, e, 0, 'Specimens for the Spider');
+    if (all) for (const e of near) shockTest(s, e, 0, 'Specimens for the Spider');
+    else askShock(s, 'Specimens for the Spider', A.owner, near);
   }
   if (!at.free) {
     if (at.kind === 'shoot' && s.phase === 'shooting' && A.owner === s.active) fire(s, 'afterShooting', [A], ctx, 'attack');
@@ -1565,11 +1583,7 @@ export function arrivalShock(s: GameState, u: UnitState) {
   const f = unitFlags(s, u);
   const seen = (e: UnitState) => alive(u).some((m) => unitVisibleTo(s, m, e));
   if (f.arriveShockAll) for (const e of boardUnits(s, other(u.owner)).filter((e) => unitDistance(u, e) <= f.arriveShockAll + 1e-6)) shockTest(s, e, 0, `${u.name} arrives`);
-  else if (f.arriveShock) {
-    const e = boardUnits(s, other(u.owner)).filter((e) => (hasKw(e, 'INFANTRY') || hasKw(e, 'MOUNTED')) && unitDistance(u, e) <= f.arriveShock + 1e-6 && seen(e))
-      .sort((a, b) => unitDistance(u, a) - unitDistance(u, b))[0];
-    if (e) shockTest(s, e, 0, `${u.name} arrives`);
-  }
+  else if (f.arriveShock) askShock(s, 'Screaming Descent', u.owner, boardUnits(s, other(u.owner)).filter((e) => (hasKw(e, 'INFANTRY') || hasKw(e, 'MOUNTED')) && unitDistance(u, e) <= f.arriveShock + 1e-6 && seen(e)));
 }
 
 // Accomplished Tactician: in the opponent's Shooting phase, a unit near the bearer that was hit can embark within a
@@ -1591,7 +1605,7 @@ onPick('Weaponised Hatred', (s, [id], { by, player }) => { unitById(s, by!).used
 
 /** "Each time this unit's quarry (mark, prey, victim …) is destroyed, select a new one": the card's words say if there is one. */
 function newQuarry(s: GameState, f: UnitState) {
-  const def = f.abilities.some((a) => /(quarry|mark|prey|foe|victim|hunted unit) is destroyed, (you can )?select (a|one) /i.test(a.text)) && actsOfUnit(s, f).find((d) => d.spec.do?.some((a) => a.setQuarry || a.setMark));
+  const def = f.abilities.some((a) => /(quarry|mark|prey|foe|victim|hunted unit) is destroyed, (you can )?select (a|one) /i.test(a.text)) && actsOfUnit(s, f).find((d) => d.spec.do?.some((a) => a.setQuarry));
   if (def) askPick(s, { rule: def.name, player: f.owner, text: 'The one it hunted is destroyed: pick a new one', of: 'unit', ids: rankTargets(s, def).map((x) => x.id), by: f.id, acts: def.spec.do });
 }
 
@@ -1606,7 +1620,7 @@ onModelKilled((s, u) => {
     if (isMark && fl.cpOnOathKill <= 6) { const r = d6(s); log(s, `${f.name}: focus of hatred destroyed, rolled ${r} (${fl.cpOnOathKill}+)${r >= fl.cpOnOathKill ? ' → +1CP' : ''}`, 'roll', p); if (r >= fl.cpOnOathKill && gainCp(s, p, 1)) notifyAbilityCpGain(s, p, 1, f.name); }
     if (fl.cpOnKillNear && unitDistance(f, u) <= fl.cpOnKillNear.range + 1e-6) { const r = d6(s); log(s, `${f.name}: enemy unit destroyed nearby, rolled ${r} (${fl.cpOnKillNear.on}+)${r >= fl.cpOnKillNear.on ? ' → +1CP' : ''}`, 'roll', p); if (r >= fl.cpOnKillNear.on && gainCp(s, p, 1)) notifyAbilityCpGain(s, p, 1, f.name); }
   }
-  for (const f of s.units) if (f.owner === p && alive(f).length && (f.quarry === u.id || f.mark === u.id)) newQuarry(s, f);
+  for (const f of s.units) if (f.owner === p && alive(f).length && f.quarry === u.id) newQuarry(s, f);
   if (isMark) {
     const hunter = mine.find((f) => unitFlags(s, f).retargetOath && (f.used ??= {}).retarget !== String(s.round));
     const seen = hunter ? boardUnits(s, u.owner).filter((e) => alive(hunter).some((m) => unitVisibleTo(s, m, e))).sort((a, b) => unitDistance(hunter, a) - unitDistance(hunter, b)) : [];

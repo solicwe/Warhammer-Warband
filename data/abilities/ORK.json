@@ -39,7 +39,7 @@
   "Taktikal Know-wotz": { "split": "half", "note": "Split into 2 units of 5 in the army builder (first unit gets Bomb Squig, the other gets Found ’Em!)" },
   "Nowhere to Hide": { "effects": [{ "if": ["targetHidden"], "hit": 1 }] },
   "Bomb Squig (Once per battle, per unit)": { "act": { "when": "endOfNormalMove", "limit": "battle", "target": { "side": "enemy", "range": 12, "visible": true }, "label": "Bomb Squig: an enemy within 12\" rolls 3+ → D3 mortal wounds", "roll": "D6", "table": [{ "min": 3, "do": [{ "mortals": "D3" }] }] } },
-  "Pilin’ Out": { "code": true, "status": "auto", "note": "The bot / automatic rules jump the passengers out when an enemy unit ends a move within 8\"" },
+  "Pilin’ Out": { "act": { "when": "enemyMovedNear", "auto": true, "ask": true, "label": "Pilin’ Out: units inside get out", "range": 8, "if": ["hasEmbarked"], "do": [{ "disembark": "any" }] }, "note": "Its player says who gets out; the game sets them up on the side of the closest objective (not automated: placing them yourself)" },
   "Rokkit Charge": { "act": { "when": "selectedToFight", "limit": "phase", "if": ["charged"], "label": "+1 A and S, [HAZARDOUS]", "do": [{ "on": "self", "buff": [{ "attack": "melee", "attacks": 1, "strength": 1, "abilities": ["hazardous"] }], "until": "phase" }] } },
   "Deff from Above": { "effects": [{ "attack": "ranged", "if": ["ownShooting", "ingressThisTurn"], "hit": 1 }] },
   "Aerial Manoover": { "act": { "when": "opponentTurnEnd", "if": ["!engaged"], "botUse": "never", "label": "Go into Strategic Reserves", "do": [{ "on": "self", "reserves": true }] } },

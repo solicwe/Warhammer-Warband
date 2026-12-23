@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import { bestLd, callWaaagh, hasArmyRule, markRuleName, rerollBattleShock, rollBattleShock, setOathTarget } from '../../../engine/game';
+import { callWaaagh, hasArmyRule, markRuleName, rerollBattleShock, rollBattleShock, setOathTarget } from '../../../engine/game';
 import { beaconCandidates, guardOptions, objLocationDesc, setBeacon, setGuard, setTemptingTarget, temptingTargetCandidates } from '../../../engine/secondaries';
-import { boardUnits, canUseStratagem, onBoard, other } from '../../../engine/state';
+import { boardUnits, canUseStratagem, onBoard, other, strength } from '../../../engine/state';
 import type { PlayerId, UnitState } from '../../../engine/types';
 import { canDesignateDeathstrike, hasDeathstrikeMissile } from '../../../factions/deathstrike';
 import { canOfficerTarget, currentOrders, issueOrder, officerAllowedOrders, officersOf, ORDER_TEXT, ordersRemaining } from '../../../factions/orders';
-import { abilityChoices, pickAbilities } from '../../../rules-engine/activations';
+import { abilityChoices, pickAbilities, shockNeeds } from '../../../rules-engine/activations';
 import { detChoices, detSummary, pickDetChoice } from '../../../rules-engine/detachments';
 import { Icon } from '../../Icon';
 import type { Dock } from '../dock';
@@ -146,12 +146,13 @@ function shockRows(g: Battle) {
   return (
     <div className="form-list">
       {s.shockTests.map((t) => {
-        const u = U(t.unitId), needs = `needs ${bestLd(u, s)}+ on 2D6`;
+        const u = U(t.unitId), need = shockNeeds(s, u, t.mod), needs = `needs ${need.ld}+ on ${need.n}D6${need.by}`, half = strength(u);
+        const why = u.battleShocked ? 'Battle-shocked' : half === 'belowHalf' ? 'Below Half-strength' : half === 'half' ? 'Half-strength' : 'An enemy rule asks for it';
         return (
           <div key={t.unitId} data-spot={u.id} className="form-row">
             <span className="grow form-text">
               <b>{u.name}</b>
-              <small className={t.passed === false ? 'err' : ''}>{t.passed === null ? `${u.battleShocked ? 'Battle-shocked' : 'Below Half-strength'}, ${needs}` : t.auto ? 'Passed, Insane Bravery' : `Rolled ${t.result}, ${needs}: ${t.passed ? 'passed' : 'Battle-shocked'}`}</small>
+              <small className={t.passed === false ? 'err' : ''}>{t.passed === null ? `${why}, ${needs}` : t.auto ? 'Passed without a roll' : `Rolled ${t.result}, ${needs}: ${t.passed ? 'passed' : 'Battle-shocked'}`}</small>
             </span>
             {t.passed === null && !canUseStratagem(s, u.owner, 'insane-bravery', u) && <button type="button" className="chip-pick" onClick={() => act((st) => rollBattleShock(st, u.id, true))}>Insane Bravery, 1 CP</button>}
             {t.passed === false && !t.auto && !t.rerolled && !canUseStratagem(s, u.owner, 'command-reroll') && <button type="button" className="chip-pick" onClick={() => { const e = act((st) => rerollBattleShock(st, u.id)); if (e) flash(e); }}>Re-roll, 1 CP</button>}

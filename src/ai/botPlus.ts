@@ -10,7 +10,7 @@ import { centre, isBrawler, maxRange, moveOf, objPoint, onObjective, unitValue }
 import { effectsFor, rollMods, targetHasCover, unitDoctrines, unitFlags, type Effect } from '../rules-engine/effects';
 import { chargeEligibility, commitMove, consolidateMode, levelOfControl, setPhaseEndHook, validateMove } from '../engine/game';
 import { setReactWorth } from '../engine/events';
-import { alive, boardUnits, engagedEnemies, isEngaged, onBoard as onBoardUnit, other, playsItself, unitDistance } from '../engine/state';
+import { alive, boardUnits, engagedEnemies, isEngaged, onBoard as onBoardUnit, other, playsItself, unitById, unitDistance } from '../engine/state';
 import { applyDetachmentStratagem, stratagemBlock, stratRule, stratChoices } from '../rules-engine/stratagems';
 import type { GameState, PlayerId, StratagemData, UnitState } from '../engine/types';
 import { pace, stratCost } from '../engine/state';
@@ -340,12 +340,13 @@ export function botArrivalStratagem(s: GameState, u: UnitState, how: 'ingress' |
   return false;
 }
 
-/** Getting out where only "wholly within" fails (Aggressive Disembarkation): returns true if the stratagem was used. */
+/** Getting out where the usual 3" gives no room (Aggressive Disembarkation, on the unit or on its transport): returns true if the stratagem was used. */
 export function botLooseDisembark(s: GameState, u: UnitState, fits: () => boolean): boolean {
   for (const { st, rule } of strats(s, u.owner)) {
-    if (!fxOf(rule).some((e) => e.looseDisembark) || stratagemBlock(s, u.owner, st, u) || s.players[u.owner].cp < st.cp + 1) continue;
-    if (!tryRule(s, u, st.name, rule, fits)) continue;
-    applyDetachmentStratagem(s, u.owner, st, u.id);
+    if (!fxOf(rule).some((e) => e.looseDisembark || e.disembarkEngaged)) continue;
+    const on = rule.targetFrom === 'embarked' ? u : unitById(s, u.embarkedIn!);
+    if (stratagemBlock(s, u.owner, st, on) || s.players[u.owner].cp < st.cp + 1 || !tryRule(s, on, st.name, rule, fits)) continue;
+    applyDetachmentStratagem(s, u.owner, st, on.id);
     return true;
   }
   return false;
@@ -553,7 +554,7 @@ export function botIgnoreModsStratagem(s: GameState, u: UnitState) {
   const slowed = unitFlags(s, u).move < 0 || rollMods(s, u).chargeBonus < 0 || rollMods(s, u).advanceBonus < 0;
   if (!slowed) return;
   for (const { st, rule } of strats(s, u.owner)) {
-    if (rule.react || rule.until !== 'turn' || !fxOf(rule).some((e) => e.ignoreMods) || !ready(s, u.owner, st, u)) continue;
+    if (rule.react || rule.until !== 'turn' || !fxOf(rule).some((e) => e.ignoreMoveMods) || !ready(s, u.owner, st, u)) continue;
     applyDetachmentStratagem(s, u.owner, st, u.id);
     return;
   }

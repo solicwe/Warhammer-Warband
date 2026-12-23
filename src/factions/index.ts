@@ -8,17 +8,18 @@ import { deathstrikeShooting, officerDeath, sigilOfExigence, vanish } from './de
 import { copyOrders, extraOrder, orderTo, isOfficer } from './orders';
 import { demolitionCharges } from './demolition';
 import { fieryVengeance } from './fieryVengeance';
-import { amOppMovementEnd, disembarkOne, shootFrom, shootWith } from './amTransports';
+import { amOppMovementEnd, shootFrom, shootWith } from './amTransports';
 import { addCombatMods, addPoolFinisher } from '../engine/combatMods';
 import { emit, addActionHandler, addChoiceHooks, addCondition, addDieRescue, addEffectSource, addModifier, addStratSpecial, addTargetFilter, on } from '../engine/events';
-import { heal, runActions, setBackUp, shockTest } from '../rules-engine/activations';
+import { askPick, onPick } from '../engine/picks';
+import { dearest, runActions, setBackUp, shockTest } from '../rules-engine/activations';
 import { applyMortalWounds, killModel, onAttackFinished, onAttackStart, onMortalWounds } from '../engine/attack';
 import { rollExpr, rollN } from '../engine/dice';
 import { addTimed, cond, effectsFor, lastEnemyAct, unitFlags } from '../rules-engine/effects';
 import { gainCp, alive, boardUnits, emitReact, onBoard, engagedEnemies, log, other, phaseKey, tableH, tableW, unitById, unitDistance } from '../engine/state';
 import { unitVisibleTo } from '../engine/visibility';
 import { setUpAway, setUpNear, shootNow } from '../engine/game';
-import { unitInRange, zonePoly } from '../engine/missions';
+import { objName, unitInRange, zonePoly } from '../engine/missions';
 import { baseDist, clamp, pointInPoly } from '../engine/geometry';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
 import { conquerorStart, ftggMods, ftggTargetChosen, guidedVs, isTauArmy, nearConqueror, observerFor, spotOf } from './tau';
@@ -192,7 +193,6 @@ addCondition('yp', (_c, x) => (x.s.players[x.A.owner].yieldPoints ?? 0) >= 1);
 addCondition(/^yp:\d+$/, (c, x) => (x.s.players[x.A.owner].yieldPoints ?? 0) >= Number(c.slice(3)));
 addActionHandler((s, a, x) => { if (a.lov && a.lov > 0) spendYieldPoints(s, x.u.owner, a.lov, x.label); if (a.lov && a.lov < 0) gainYieldPoints(s, x.u.owner, -a.lov, x.label); });
 addActionHandler((s, a, x) => {
-  if (a.disembarkOne) disembarkOne(s, x.on, x.label);
   if (!a.shootFrom || !x.target) return;
   // VENGEANCE FLARE: 2YP lets a HEKATON LAND FORTRESS answer instead (when one stands within 6")
   const hek = a.shootFrom.includes('KAPRICUS') && (s.players[x.on.owner].yieldPoints ?? 0) >= 2
@@ -259,7 +259,7 @@ on('movementEnd', (s) => cultAmbushArrival(s));
 on('unitMoved', (s, e) => cultAmbushCheckEnemyMoved(s, e.u));
 on('unitMoved', (s, e) => demolitionCharges(s, e.u));
 addStratSpecial('regimental', (s, x) => regimentalReinforcements(s, x.u));
-addActionHandler((s, a, x) => { if (a.gc === 'parasitism' && x.target) psionicParasitism(s, x.u, x.target, (u, n) => applyMortalWounds(s, u, n, 'Psionic Parasitism'), (u, n) => heal(s, u, n)); });
+addActionHandler((s, a, x) => { if (a.gc === 'parasitism' && x.target) psionicParasitism(s, x.u, x.target); });
 
 // Necrons
 on('commandEnd', (s, e) => necCommandEnd(s, e.p));
@@ -604,11 +604,13 @@ addActionHandler((s, a, x) => {
 // Strike Swiftly: up to two T'AU EMPIRE units within 6" of the bearer (without Scouts) get Scouts 6" for the battle
 on('preBattle', (s) => {
   for (const b of s.units.filter((u) => u.status === 'board' && u.enhancements.some((e) => e.name === 'Strike Swiftly'))) {
-    const picks = boardUnits(s, b.owner).filter((u) => u.id !== b.id && u.factionKeywords.includes('T’AU EMPIRE') && !unitFlags(s, u).scouts && !u.core.scouts && unitDistance(u, b) <= 6 + 1e-6)
-      .sort((p, q) => q.pts - p.pts).slice(0, 2);
-    for (const u of picks) addTimed(s, u, { e: { scouts: 6 }, label: 'Strike Swiftly', until: 'battle', by: b.owner });
-    if (picks.length) log(s, `Strike Swiftly: ${picks.map((u) => u.name).join(', ')} gain Scouts 6"`, 'info', b.owner);
+    const fits = boardUnits(s, b.owner).filter((u) => u.id !== b.id && u.factionKeywords.includes('T’AU EMPIRE') && !unitFlags(s, u).scouts && !u.core.scouts && unitDistance(u, b) <= 6 + 1e-6);
+    askPick(s, { rule: 'Strike Swiftly', player: b.owner, text: 'Up to two units have Scouts 6" for the battle', of: 'unit', ids: dearest(fits), n: 2, optional: true });
   }
+});
+onPick('Strike Swiftly', (s, ids, { player }) => {
+  for (const id of ids) addTimed(s, unitById(s, id), { e: { scouts: 6 }, label: 'Strike Swiftly', until: 'battle', by: player });
+  log(s, `Strike Swiftly: ${ids.map((id) => unitById(s, id).name).join(', ')} gain Scouts 6"`, 'info', player);
 });
 
 // Psychostatic Disruption: once per battle in the first two rounds, an enemy unit arriving from Strategic Reserves is held back on a 4+
@@ -625,27 +627,33 @@ addModifier('arrivalDenied', (s, u) => {
   return 'Held back by Psychostatic Disruption this turn';
 });
 
-// Solar Pulse: the objective marker within 18" with the most enemy value in range; those units lose cover against NECRONS
+/** Objectives, the one with the most enemy points in range first. */
+const richest = (s: GameState, p: PlayerId, os: GameState['objectives']) => {
+  const val = new Map(os.map((o) => [o.id, boardUnits(s, other(p)).filter((e) => unitInRange(s, e, o)).reduce((n, e) => n + e.pts, 0)]));
+  return [...os].sort((a, b) => val.get(b.id)! - val.get(a.id)!).map((o) => o.id);
+};
+
+// Solar Pulse: enemy units in range of one objective marker within 18" lose cover against NECRONS
 addActionHandler((s, a, x) => {
   if (!a.solarPulse) return;
-  const near = (o: (typeof s.objectives)[number], u: UnitState) => unitInRange(s, u, o);
-  const foes = boardUnits(s, other(x.u.owner));
   const objs = s.objectives.filter((o) => alive(x.u).some((m) => Math.hypot(m.x - o.x, m.y - o.y) - m.r <= a.solarPulse! + 1e-6));
-  const o = objs.sort((p, q) => foes.filter((e) => near(q, e)).reduce((n, e) => n + e.pts, 0) - foes.filter((e) => near(p, e)).reduce((n, e) => n + e.pts, 0))[0];
-  if (!o) return;
-  const hit = foes.filter((e) => near(o, e));
-  for (const e of hit) addTimed(s, e, { e: { incoming: { by: x.u.owner, units: ['NECRONS'], noCover: true } }, label: x.label, until: 'phase', by: x.u.owner });
-  log(s, `${x.label}: ${hit.length ? hit.map((e) => e.name).join(', ') : 'no enemy unit'} near objective ${o.id} lose cover`, 'info', x.u.owner);
+  askPick(s, { rule: x.label, key: 'solarPulse', player: x.u.owner, text: 'Your NECRONS ignore the cover of enemy units in range of it this phase', of: 'objective', ids: richest(s, x.u.owner, objs) });
+});
+onPick('solarPulse', (s, [id], { rule, player }) => {
+  const o = s.objectives.find((q) => q.id === id)!, hit = boardUnits(s, other(player)).filter((e) => unitInRange(s, e, o));
+  for (const e of hit) addTimed(s, e, { e: { incoming: { by: player, units: ['NECRONS'], noCover: true } }, label: rule, until: 'phase', by: player });
+  log(s, `${rule}: ${hit.length ? hit.map((e) => e.name).join(', ') : 'no enemy unit'} near objective ${objName(s, o)} lose cover`, 'info', player);
 });
 
-// A Tempting Trap: the Trap objective marker, picked the first time (not in the opponent's deployment zone), where the enemy stands
+// A Tempting Trap: the Trap objective marker, picked the first time (not in the opponent's deployment zone)
 addActionHandler((s, a, x) => {
-  const P = s.players[x.u.owner];
-  if (!a.trap || P.trapObj) return;
-  const opp = zonePoly(s, other(x.u.owner));
-  const val = (o: (typeof s.objectives)[number]) => boardUnits(s, other(x.u.owner)).filter((e) => unitInRange(s, e, o)).reduce((n, e) => n + e.pts, 0);
-  const o = s.objectives.filter((q) => !pointInPoly(q, opp)).sort((p, q) => val(q) - val(p))[0];
-  if (o) { P.trapObj = o.id; log(s, `${x.label}: objective ${o.id} becomes the Trap objective marker`, 'info', x.u.owner); }
+  const p = x.u.owner, opp = zonePoly(s, other(p));
+  if (!a.trap || s.players[p].trapObj) return;
+  askPick(s, { rule: x.label, key: 'trap', player: p, text: 'It is your Trap objective marker until the end of the battle', of: 'objective', ids: richest(s, p, s.objectives.filter((o) => !pointInPoly(o, opp))) });
+});
+onPick('trap', (s, [id], { rule, player }) => {
+  s.players[player].trapObj = id;
+  log(s, `${rule}: objective ${objName(s, s.objectives.find((o) => o.id === id)!)} becomes the Trap objective marker`, 'info', player);
 });
 addCondition('targetNearTrap', (_c, x) => {
   const id = x.s.players[x.A.owner].trapObj;
@@ -677,8 +685,6 @@ on('unitMoved', (s, { u }) => {
   }
 });
 
-// Protean Purpose: re-pick Singular Purpose once its enemy unit is gone
-addCondition(/^markGone:/, (c, x) => !boardUnits(x.s, other(x.A.owner)).some((e) => (e.timed ?? []).some((t) => t.mark === c.slice(9) && t.by === x.A.owner)));
 
 addActionHandler((s, a, x) => { if (a.infoslave) infoslaveSkull(s, x.u); });
 
@@ -702,16 +708,21 @@ addCondition('tunnels:2', (_c, { s, A }) => (s.players[A.owner].tunnels ?? []).l
 addCondition(/^nearTunnel:/, (c, { s, A }) => nearTunnel(s, A, Number(c.split(':')[1])) >= 0);
 addActionHandler((s, a, x) => { if (a.tyr === 'tunnel') tunnelNetwork(s, x.on); });
 
-// Vox-relay Beacon: set up at the start of the battle on the objective closest to the enemy outside their deployment zone;
-// removed at the end of a phase with an enemy unit within 1" of it
+// Vox-relay Beacon: set up at the start of the battle on an objective outside the enemy's deployment zone (the card: anywhere
+// outside it); removed at the end of a phase with an enemy unit within 1" of it
 on('battleStart', (s) => {
   for (const p of [0, 1] as const) {
     const recon = s.units.find((u) => u.owner === p && u.abilities.some((a) => a.name === 'Vox-relay Beacon'));
     if (!recon) continue;
     const opp = zonePoly(s, other(p));
-    const spot = s.objectives.filter((o) => !pointInPoly(o, opp)).sort((a, b) => Math.hypot(b.x - 22, b.y - 30) - Math.hypot(a.x - 22, a.y - 30)).reverse()[0];
-    if (spot) { s.players[p].voxBeacon = { x: spot.x, y: spot.y }; log(s, 'Vox-relay Beacon set up', 'info', p); }
+    const spots = s.objectives.filter((o) => !pointInPoly(o, opp)).sort((a, b) => Math.hypot(a.x - 22, a.y - 30) - Math.hypot(b.x - 22, b.y - 30));
+    askPick(s, { rule: 'Vox-relay Beacon', player: p, text: 'Set it up there: Officers can give Orders to REGIMENT units within 6" of it from anywhere', of: 'objective', ids: spots.map((o) => o.id), optional: true });
   }
+});
+onPick('Vox-relay Beacon', (s, [id], { player }) => {
+  const o = s.objectives.find((q) => q.id === id)!;
+  s.players[player].voxBeacon = { x: o.x, y: o.y };
+  log(s, `Vox-relay Beacon set up on objective ${objName(s, o)}`, 'info', player);
 });
 on('phaseEnd', (s) => {
   for (const p of [0, 1] as const) {

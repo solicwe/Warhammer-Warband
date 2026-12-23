@@ -1440,21 +1440,13 @@
   "effects": [
    {
     "if": [
-     "marked:archonsWill",
-     "notBattleShocked",
-     "onObjective"
+     "onSeekerObjective",
+     "notBattleShocked"
     ],
+    "ocSet": 3,
     "defend": {
      "inv": 5
     }
-   },
-   {
-    "if": [
-     "marked:archonsWill",
-     "notBattleShocked",
-     "onObjective"
-    ],
-    "ocSet": 3
    }
   ],
   "act": {
@@ -1464,13 +1456,10 @@
    "do": [
     {
      "on": "self",
-     "buff": [],
-     "until": "battle",
-     "mark": "archonsWill"
+     "seek": true
     }
    ]
-  },
-  "note": "Any objective counts (the card: the one selected at the start of the first battle round)"
+  }
  },
  "Stimm-needler": {
   "gear": true,

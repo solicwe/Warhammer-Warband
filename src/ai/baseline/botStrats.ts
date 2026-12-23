@@ -10,10 +10,10 @@ import { bestArrival } from './botMove';
 import { RULES } from '../../engine/config';
 import { rollN, exprAverage } from '../../engine/dice';
 import {
-  arrivalRound, autoApproach, bestLd, chargeTargetOptions, commitCharge, counteroffensiveCandidates, declareCharge, heroicCandidates, hasDeepStrike,
+  arrivalRound, autoApproach, chargeTargetOptions, commitCharge, counteroffensiveCandidates, declareCharge, heroicCandidates, hasDeepStrike,
   ingressUnit, rapidIngressCandidates, smokescreenCandidates, useCounteroffensive, validateMove, validatePlacement, crushingImpact,
 } from '../../engine/game';
-import { addTimed, applyLateEffects, targetHasCover, unitFlags, withRuleCache } from '../../rules-engine/effects';
+import { addTimed, applyLateEffects, bestLd, targetHasCover, unitFlags, withRuleCache } from '../../rules-engine/effects';
 import { botFightOnDeath } from '../botPlus';
 import { alive, boardUnits, canUseStratagem, hasKw, isEngaged, log, other, spendStratagem, stratCost, unitById, unitDistance } from '../../engine/state';
 import { applyDetachmentStratagem, stratagemBlock, stratChoices, stratRule, withChoice, type StratRule } from '../../rules-engine/stratagems';

@@ -366,25 +366,54 @@
    },
    "do": [
     {
-     "on": "target",
-     "buff": [],
-     "mark": "Singular Purpose",
-     "until": "battle"
+     "oneOf": [
+      {
+       "name": "One enemy unit: re-roll Hit and Wound rolls against it",
+       "do": [
+        {
+         "on": "target",
+         "setQuarry": true
+        },
+        {
+         "on": "self",
+         "seek": false
+        }
+       ]
+      },
+      {
+       "name": "One objective: OC 15 and Feel No Pain 5+ in range of it",
+       "do": [
+        {
+         "on": "self",
+         "seek": true,
+         "setQuarry": false
+        }
+       ]
+      }
+     ]
     }
    ]
   },
   "effects": [
    {
     "if": [
-     "targetMarked:Singular Purpose"
+     "targetQuarry"
     ],
     "reroll": [
      "hits",
      "wounds"
     ]
+   },
+   {
+    "if": [
+     "onSeekerObjective"
+    ],
+    "ocSet": 15,
+    "defend": {
+     "fnp": 5
+    }
    }
   ],
-  "note": "The enemy unit option (the objective marker option is not offered)",
   "status": "auto"
  },
  "Harpooned": {

@@ -1,14 +1,16 @@
 // A rule that says "select one …" asks the player; a bot takes the best. No question hides another, and a phase waits for the answers.
 import { describe, expect, it } from 'vitest';
-import { buildFightPools, buildShootPools, finishAttack, killModel, resolveAll, startAttack } from './attack';
-import { on } from './events';
-import { afterReaction, answerPick, answerRoleChoice, createGame, endPhase } from './game';
+import { applyMortalWounds, buildFightPools, buildShootPools, finishAttack, killModel, resolveAll, startAttack } from './attack';
+import { emit, on } from './events';
+import { afterReaction, answerPick, answerRoleChoice, createGame, endPhase, formationAt, ingressUnit } from './game';
 import { askPick, onPick } from './picks';
-import { alive, unitById } from './state';
-import { game, load, put, type Side } from './testGame';
+import { alive, emitReact, runStep, unitById } from './state';
+import { card, game, load, put, type Side } from './testGame';
 import type { GameState, PlayerId } from './types';
-import { fire, unitSelected, useActByKey } from '../rules-engine/activations';
-import { unitFlags } from '../rules-engine/effects';
+import { demolitionCharges } from '../factions/demolition';
+import { fire, manualActs, unitSelected, useActByKey } from '../rules-engine/activations';
+import { modelDefence, modelOc, unitFlags } from '../rules-engine/effects';
+import { applyDetachmentStratagem } from '../rules-engine/stratagems';
 
 const SM2: Side = { id: 'SM', units: [['Intercessor Squad', 5], ['Hellblaster Squad', 5]] };
 const pick = (s: GameState) => { if (s.window?.kind !== 'pick') throw new Error(`no pick: ${JSON.stringify(s.window)}`); return s.window; };
@@ -271,5 +273,175 @@ describe('rules that used to pick for the player', () => {
     const n = s.log.length;
     expect(useActByKey(s, dog.id, 'Soulless Horror#0', 'p1-x0')).toBeNull();
     expect(s.log.slice(n).filter((l) => l.text.includes('Battle-shock test'))).toHaveLength(2);
+  });
+
+  it('Singular Purpose: an enemy unit or an objective; Protean Purpose replaces the selection', () => {
+    const s = game({ id: 'TYR', det: 'Talons of the Norn Queen', units: [['Norn Emissary', 1]] }, SM2);
+    const norn = put(s, 'p0-x0', { x: 22, y: 20 });
+    put(s, 'p1-x0', { x: 14, y: 44 }); put(s, 'p1-x1', { x: 30, y: 44 });
+    fire(s, 'battleStart', [norn]);
+    expect(Object.keys(pick(s).names!)).toEqual(['0', '1']);
+    answerPick(s, ['0']);
+    answerPick(s, ['p1-x1']);
+    expect([norn.quarry, norn.seekerObjective]).toEqual(['p1-x1', undefined]);
+    const again = manualActs(s, 0).find((m) => /Protean Purpose/.test(m.label))!;
+    expect(useActByKey(s, norn.id, again.def.key)).toBeNull();
+    answerPick(s, ['1']);
+    const o = s.objectives.find((x) => x.type !== 'home')!;
+    expect([pick(s).of, pick(s).ids.length]).toEqual(['objective', s.objectives.length]);
+    answerPick(s, [o.id]);
+    expect([norn.quarry, norn.seekerObjective]).toEqual([undefined, o.id]);
+    const stats = () => [modelOc(s, norn, norn.models[0]), modelDefence(s, norn, norn.models[0], 'ranged').fnp];
+    expect(stats()).not.toEqual([15, 5]);
+    put(s, norn.id, o);
+    expect(stats()).toEqual([15, 5]);
+  });
+
+  it("Archon's Will counts at the objective selected at the start of the battle, not at every one", () => {
+    const s = game({ id: 'DRU', units: [['Hand of the Archon', 10]] });
+    const hand = put(s, 'p0-x0', { x: 22, y: 20 });
+    fire(s, 'battleStart', [hand]);
+    const [a, b] = s.objectives;
+    answerPick(s, [b.id]);
+    const now = () => [modelDefence(s, hand, hand.models[0], 'ranged').inv, modelOc(s, hand, hand.models[0])] as const;
+    put(s, hand.id, a); const elsewhere = now();
+    put(s, hand.id, b);
+    expect([elsewhere[0], now()[0], now()[1]! - elsewhere[1]!]).toEqual([null, 5, 3 - hand.models[0].profile.OC!]);
+  });
+
+  it('Iron Ambassador: up to 3 Yield Points, never more than the army has', () => {
+    const s = game({ id: 'LoV', det: 'Needgaârd Oathband', units: [['Kâhl', 1]], enh: { 0: 'Iron Ambassador' } });
+    const kahl = put(s, 'p0-x0', { x: 22, y: 20 }); put(s, 'p1-x0', { x: 22, y: 32 });
+    s.phase = 'shooting'; s.players[0].yieldPoints = 2;
+    unitSelected(s, kahl, 'shoot');
+    expect(useActByKey(s, kahl.id, 'Iron Ambassador#0')).toBeNull();
+    expect(Object.keys(pick(s).names!)).toHaveLength(3);
+    expect(pick(s).ids).toEqual(['1', '2']); // 2YP or 1YP
+    const damage = () => buildShootPools(s, kahl.id, 'p1-x0', { mode: 'normal' }).pools.map((p) => p.damage);
+    const before = damage();
+    answerPick(s, ['2']);
+    expect(s.players[0].yieldPoints).toBe(1);
+    expect(damage()).not.toEqual(before);
+  });
+
+  it('Psionic Parasitism: the player says which GENESTEALER CULTS unit pays, or that none does', () => {
+    const s = game({ id: 'GC', det: 'Final Day', units: [['Neophyte Hybrids', 10], ['Acolyte Hybrids With Hand Flamers', 5], ['Winged Hive Tyrant', 1], ['Gargoyles', 10]] });
+    put(s, 'p0-x0', { x: 14, y: 20 }); put(s, 'p0-x1', { x: 30, y: 20 }); put(s, 'p0-x2', { x: 22, y: 20 }); const gants = put(s, 'p0-x3', { x: 22, y: 27 });
+    fire(s, 'movementEnd', [unitById(s, 'p0-x2')]);
+    expect([pick(s).optional, pick(s).ids]).toEqual([true, expect.arrayContaining(['p0-x3'])]);
+    answerPick(s, ['p0-x3']);
+    expect(new Set(pick(s).ids)).toEqual(new Set(['p0-x0', 'p0-x1']));
+    answerPick(s, ['p0-x0']);
+    expect(alive(unitById(s, 'p0-x0')).length).toBeLessThan(10);
+    expect(alive(unitById(s, 'p0-x1'))).toHaveLength(5);
+    expect((gants.timed ?? []).some((t) => t.label === 'Psionic Parasitism')).toBe(true);
+  });
+
+  it('Demolition Charges: with two enemy units in reach the player picks one, and the Cyclops is spent once', () => {
+    const s = game({ id: 'AM', units: [['Cyclops Demolition Vehicle', 1]] }, SM2);
+    const c = put(s, 'p0-x0', { x: 22, y: 30 });
+    put(s, 'p1-x0', { x: 17, y: 30 }); put(s, 'p1-x1', { x: 27, y: 30 });
+    demolitionCharges(s, c); demolitionCharges(s, c);
+    expect(alive(c)).toHaveLength(1);
+    expect(new Set(pick(s).ids)).toEqual(new Set(['p1-x0', 'p1-x1']));
+    answerPick(s, ['p1-x1']);
+    while (s.window) answerPick(s, [pick(s).ids[0]]);
+    expect(alive(c)).toHaveLength(0);
+    expect(s.log.filter((l) => /Demolition Charges: .* is destroyed/.test(l.text)).map((l) => /, (.*) suffers/.exec(l.text)![1])).toEqual(['Hellblaster Squad']);
+  });
+
+  it('Strike Swiftly: up to two units, asked before the Scout moves, which wait for the answer', () => {
+    const s = game({ id: 'TAU', units: [['Commander In Enforcer Battlesuit', 1], ['Strike Team', 10], ['Breacher Team', 10], ['Kroot Carnivores', 10]], enh: { 0: 'Strike Swiftly' } });
+    ['p0-x0', 'p0-x1', 'p0-x2'].forEach((id, i) => put(s, id, { x: 22 + [0, -6, 6][i], y: 8 }));
+    s.phase = 'scouts'; s.deployTurn = 0; s.firstPlayer = 0; s.turn = -1; s.round = 1;
+    emit(s, 'preBattle', {});
+    expect(pick(s)).toMatchObject({ rule: 'Strike Swiftly', n: 2, optional: true });
+    expect(new Set(pick(s).ids)).toEqual(new Set(['p0-x1', 'p0-x2']));
+    const none = structuredClone(s);
+    answerPick(s, ['p0-x2']);
+    expect([s.phase, ['p0-x1', 'p0-x2'].map((id) => unitFlags(s, unitById(s, id)).scouts)]).toEqual(['scouts', [0, 6]]);
+    answerPick(none, null); // nobody can make a Scout move: the battle starts
+    expect(none.phase).toBe('command');
+  });
+
+  const play = (s: GameState, name: string, id = 'p0-x0') => applyDetachmentStratagem(s, 0, card(s, 0, name), id);
+
+  it('A Long Leash: up to two War Dogs of the player’s choice are in range of the auras', () => {
+    const s = game({ id: 'QT', det: 'Traitoris Lance', units: [['Knight Despoiler', 1], ['War Dog Brigand', 1], ['War Dog Stalker', 1], ['War Dog Karnivore', 1]] });
+    put(s, 'p0-x0', { x: 22, y: 8 }); [10, 22, 34].forEach((x, i) => put(s, `p0-x${i + 1}`, { x, y: 40 }));
+    const oc = () => [1, 2, 3].map((i) => modelOc(s, unitById(s, `p0-x${i}`), unitById(s, `p0-x${i}`).models[0]));
+    const far = oc();
+    play(s, 'A LONG LEASH');
+    expect(pick(s)).toMatchObject({ n: 2, optional: true });
+    answerPick(s, ['p0-x1', 'p0-x3']);
+    expect(oc().map((x, i) => x - far[i])).toEqual([1, 0, 1]);
+  });
+
+  it('Solar Pulse and A Tempting Trap: the player selects the objective marker', () => {
+    const s = game({ id: 'NEC', det: 'Canoptek Court', units: [['Technomancer', 1]] }, SM2);
+    const [a, b] = s.objectives;
+    s.phase = 'shooting';
+    put(s, 'p0-x0', { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }); put(s, 'p1-x0', a); put(s, 'p1-x1', b);
+    play(s, 'SOLAR PULSE');
+    expect(pick(s).ids).toEqual(expect.arrayContaining([a.id, b.id]));
+    answerPick(s, [b.id]);
+    expect(['p1-x0', 'p1-x1'].map((id) => (unitById(s, id).timed ?? []).some((t) => t.e.incoming?.noCover))).toEqual([false, true]);
+
+    const t = game({ id: 'TAU', det: 'Kauyon', units: [['Strike Team', 10]] }, SM2);
+    t.phase = 'shooting'; t.round = 3;
+    const o = t.objectives.find((x) => x.type !== 'home')!;
+    put(t, 'p0-x0', { x: o.x, y: o.y - 10 }); put(t, 'p1-x0', o); put(t, 'p1-x1', { x: o.x + 12, y: o.y });
+    play(t, 'A TEMPTING TRAP');
+    expect(pick(t).ids.length).toBe(t.objectives.length - 1); // all but the one in the enemy's deployment zone
+    answerPick(t, [o.id]);
+    const wound = (id: string) => buildShootPools(t, 'p0-x0', id, { mode: 'normal' }).pools[0].woundMod ?? 0;
+    expect(wound('p1-x0') - wound('p1-x1')).toBe(1);
+    t.turn += 2; t.round = 4;
+    play(t, 'A TEMPTING TRAP');
+    expect(t.window).toBeNull(); // chosen once for the battle
+  });
+
+  it('Unleash Wrath: at the end of the opponent’s Movement phase the player lets the Defiler shoot or charge a unit that arrived', () => {
+    const s = game({ id: 'WE', units: [['Defiler', 1]] }, SM2);
+    s.active = 1; s.phase = 'movement'; s.turn = 3;
+    put(s, 'p0-x0', { x: 22, y: 20 }); put(s, 'p1-x0', { x: 22, y: 32 }).setUpTurn = 3; put(s, 'p1-x1', { x: 10, y: 30 });
+    emitReact(s, 0, 'enemyMovementEnd', {});
+    expect(Object.values(pick(s).names!)).toEqual(['Shoot Intercessor Squad', 'Declare a charge against Intercessor Squad']);
+    const charge = structuredClone(s);
+    answerPick(s, ['shoot:p1-x0']);
+    expect(s.log.some((l) => /Unleash Wrath: .* shoots Intercessor Squad/.test(l.text))).toBe(true);
+    answerPick(charge, ['charge:p1-x0']);
+    expect(charge.log.some((l) => /charge/i.test(l.text) && /Defiler/.test(l.text))).toBe(true);
+  });
+
+  it('Relentless Rebirth: the Command points of a person are spent by the person', () => {
+    const s = game({ id: 'TS', det: 'Ritual of Regeneration', units: [['Exalted Sorcerer', 1]] });
+    const u = put(s, 'p0-x0', { x: 22, y: 20 });
+    s.autoRules = [0, 1]; s.decides = [0, 1];
+    const { ask } = runStep(s, (g) => applyMortalWounds(g, unitById(g, u.id), 3, 'test')) as { ask?: { offers: { stratId: string }[] } };
+    expect(ask?.offers.map((o) => o.stratId)).toEqual([card(s, 0, 'RELENTLESS REBIRTH').id]);
+    expect(s.players[0].cp).toBe(10);
+  });
+
+  it('Screaming Descent and Specimens for the Spider: the player selects who takes the Battle-shock test', () => {
+    const s = game({ id: 'CSM', det: 'Dread Talons', units: [['Raptors', 5]] }, SM2);
+    s.phase = 'movement';
+    put(s, 'p1-x0', { x: 22, y: 20 }); put(s, 'p1-x1', { x: 22, y: 40 });
+    const raptors = unitById(s, 'p0-x0'); raptors.status = 'reserves';
+    play(s, 'SCREAMING DESCENT');
+    expect(ingressUnit(s, raptors, formationAt(raptors, { x: 22, y: 30 })).errors).toEqual([]);
+    expect(new Set(pick(s).ids)).toEqual(new Set(['p1-x0', 'p1-x1']));
+    answerPick(s, ['p1-x1']);
+    expect(s.log.filter((l) => /Battle-shock test/.test(l.text)).map((l) => /: (.*) Battle-shock test/.exec(l.text)![1])).toEqual(['Hellblaster Squad']);
+
+    const c = game({ id: 'CSM', det: 'Creations of Bile', units: [['Possessed', 10]] }, { id: 'SM', units: [['Captain', 1], ['Intercessor Squad', 5], ['Hellblaster Squad', 5]] });
+    c.phase = 'fight';
+    put(c, 'p0-x0', { x: 22, y: 30 }); put(c, 'p1-x0', { x: 22, y: 33.2 }); put(c, 'p1-x1', { x: 16, y: 35 }); put(c, 'p1-x2', { x: 28, y: 35 });
+    unitById(c, 'p1-x0').models[0].wounds = 1;
+    play(c, 'SPECIMENS FOR THE SPIDER');
+    startAttack(c, 'fight', 'p0-x0', 'p1-x0', buildFightPools(c, 'p0-x0', 'p1-x0').pools);
+    resolveAll(c); finishAttack(c);
+    expect(alive(unitById(c, 'p1-x0'))).toHaveLength(0);
+    expect(new Set(pick(c).ids)).toEqual(new Set(['p1-x1', 'p1-x2']));
   });
 });

@@ -193,8 +193,7 @@
           "on": "self",
           "solarPulse": 18
         }
-      ],
-      "note": "The objective marker within 18\" with the most enemy points in range: those enemy units lose cover against NECRONS attacks this phase"
+      ]
     },
     "COUNTERTEMPORAL SHIFT": {
       "botReact": "always"

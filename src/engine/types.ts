@@ -275,9 +275,8 @@ export interface UnitState {
   disembarkedFrom?: string; // transport id the unit disembarked from this turn
   lastStationaryTurn?: number; // turn the unit last Remained Stationary
   riledUntil?: number; // Orks: riled up by an ability until this turn index (inclusive)
-  quarry?: string; // Headhunters: enemy unit id
+  quarry?: string; // the enemy unit this unit hunts (Headhunters, Sword of the Throne, Singular Purpose …)
   readied?: boolean; // Adeptus Custodes Martial Ka'tah: the unit can use one ka'tah ability
-  mark?: string; // Blade Champion's Sword of the Throne: enemy unit id
   cherubUses?: number; // Adepta Sororitas: Cherub (once per battle) / Cherubs (twice) used
   timed?: TimedEffect[]; // temporary effects and marks from abilities
   split?: string; // split off another unit at Declare Battle Formations (Combat Squads …): the other unit's id

@@ -4,8 +4,7 @@
 // `darkPact` mark it leaves for the phase (`if: ["marked:darkPact"]`).
 import { applyMortalWounds, expectedDamage, buildShootPools, buildFightPools, shootingModes } from '../engine/attack';
 import { rollExpr, rollN } from '../engine/dice';
-import { activeRules, addTimed, rollMods } from '../rules-engine/effects';
-import { bestLd } from '../engine/game';
+import { activeRules, addTimed, bestLd, rollMods } from '../rules-engine/effects';
 import { onCrTestDone, openCrTest } from './crTests';
 import { gainCp, alive, boardUnits, engagedEnemies, crTest, hasKw, log, notifyAbilityCpGain, other, phaseKey, pushFx, unitById, unitDistance } from '../engine/state';
 import type { GameState, PlayerId, UnitState } from '../engine/types';

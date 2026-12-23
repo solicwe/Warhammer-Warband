@@ -405,10 +405,12 @@
   "MIGHT OF THE MACHINE SPIRIT": {
    "effects": [
     {
-     "ignoreMods": true
+     "ignoreMods": true,
+     "ignoreMoveMods": true
     }
    ],
-   "until": "nextCommand"
+   "until": "nextCommand",
+   "note": "Modifiers to Advance and Charge rolls are ignored too (the card: M, BS, Hit and Wound rolls)"
   },
   "ULTRAMARIAN ADAPTIVITY": {
    "until": "nextCommand",

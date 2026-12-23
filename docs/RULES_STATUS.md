@@ -37,14 +37,14 @@ That a rule runs does not prove its numbers match the card: see "Accuracy" below
 | Imperial Knights (QI) | 72 / 3 / 1 | 39 / 0 / 0 |
 | Leagues of Votann (LoV) | 71 / 10 / 0 | 51 / 0 / 0 |
 | Necrons (NEC) | 121 / 14 / 8 | 63 / 0 / 0 |
-| Orks (ORK) | 127 / 13 / 0 | 40 / 0 / 0 |
+| Orks (ORK) | 128 / 12 / 0 | 40 / 0 / 0 |
 | Space Marines (SM) | 348 / 25 / 0 | 141 / 0 / 0 |
 | T’au Empire (TAU) | 79 / 15 / 9 | 31 / 0 / 0 |
 | Thousand Sons (TS) | 71 / 22 / 0 | 45 / 0 / 0 |
 | Tyranids (TYR) | 90 / 19 / 1 | 51 / 0 / 0 |
 | Unbound Adversaries (UA) | 0 / 0 / 0 | 0 / 0 / 0 |
-| World Eaters (WE) | 69 / 14 / 0 | 39 / 0 / 0 |
-| **All** | 2455 / 357 / 74 | 1202 / 0 / 0 |
+| World Eaters (WE) | 70 / 13 / 0 | 39 / 0 / 0 |
+| **All** | 2457 / 355 / 74 | 1202 / 0 / 0 |
 <!-- status:end -->
 
 ## Known bugs (engine work needed)

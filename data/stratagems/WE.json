@@ -343,9 +343,13 @@
    ]
   },
   "AGGRESSIVE DISEMBARKATION": {
-   "special": [
-    "disembarkNear6"
-   ]
+   "effects": [
+    {
+     "disembarkRange": 6,
+     "disembarkEngaged": true
+    }
+   ],
+   "note": "Use it, then let one unit out: it can be set up within 6\" and engaged"
   },
   "FURY UNLEASHED": {
    "special": [

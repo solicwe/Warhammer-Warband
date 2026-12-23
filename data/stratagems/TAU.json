@@ -50,7 +50,7 @@
           "wound": 1
         }
       ],
-      "note": "The first use picks the Trap objective marker (not in the enemy deployment zone, where the most enemy points stand); +1 to wound against units in range of it",
+      "note": "The first use asks which objective marker is the Trap (not one in the enemy deployment zone)",
       "do": [
         {
           "on": "self",

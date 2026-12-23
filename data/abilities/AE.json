@@ -1095,8 +1095,7 @@
    {
     "scope": "enemyAura",
     "range": 9,
-    "ld": -1,
-    "shockBonus": -1
+    "testBonus": -1
    }
   ]
  },

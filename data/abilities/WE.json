@@ -472,9 +472,22 @@
   ]
  },
  "Meet Any Challenge": {
-  "code": true,
-  "status": "auto",
-  "note": "An enemy unit ending a move within 8\" in your opponent's Movement phase: the passengers jump out (bot / Automatic)"
+  "act": {
+   "when": "enemyMovedNear",
+   "auto": true,
+   "ask": true,
+   "label": "Meet Any Challenge: units inside get out",
+   "range": 8,
+   "if": [
+    "hasEmbarked"
+   ],
+   "do": [
+    {
+     "disembark": "any"
+    }
+   ]
+  },
+  "note": "Its player says who gets out; the game sets them up on the side of the closest objective (not automated: placing them yourself)"
  },
  "Airborne Predator": {
   "effects": [
@@ -751,7 +764,7 @@
  "Unleash Wrath": {
   "code": true,
   "status": "auto",
-  "note": "An enemy unit set up within 12\": the Defiler shoots it (or charges it when it can't)"
+  "note": "Asked at the end of the opponent's Movement phase: shoot or charge"
  },
  "Berzerker Glaive": {
   "effects": [

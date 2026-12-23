@@ -122,10 +122,12 @@ export interface Effect {
   mortalPerWound?: number; // each attack that wounds also inflicts this many mortal wounds on the target (Rapturous Blows, Radiant Champion)
   onKill?: { miracle?: number; shock?: boolean }; // once per phase, after its attacks destroyed enemy models: gain Miracle dice / that unit takes a Battle-shock test (FAITH AND FURY, RIGHTEOUS BLOWS)
   ignoreEngaged?: { on: number; cost: 'mortal' | 'model' }; // shoots as if no enemy were in Engagement Range of it; each enemy model destroyed while engaged with it: D6, on X+ it suffers a mortal wound / loses a model (FICKLEFIRE, CALLOUS SACRIFICE)
-  disembarkRange?: number; // on a TRANSPORT: its passengers may be set up wholly within X" of it (SECURE POSITIONS)
+  disembarkRange?: number; // on a TRANSPORT: the next unit that gets out may be set up wholly within X" of it (SECURE POSITIONS)
+  disembarkEngaged?: boolean; // … and engaged (World Eaters: AGGRESSIVE DISEMBARKATION)
   fallBackRoll?: number; // enemy aura: an enemy unit selected to Fall Back rolls a D6, on X+ it must Remain Stationary instead (Grasping Tendrils)
   coverBehind?: { friendly?: boolean; units?: string[] }; // units it hides (partly) have the Benefit of Cover (Ramshackle Cover, STALWART PROTECTOR)
-  ignoreLdMods?: boolean; // modifiers to its Leadership (and Battle-shock tests) are ignored (Vexilla)
+  ignoreLdMods?: boolean; // modifiers to its Leadership are ignored (Vexilla)
+  ignoreTestMods?: boolean; // modifiers to its Battle-shock and Leadership tests are ignored (Machine Superiority)
   stratsWhileShocked?: boolean; // can be targeted by Stratagems while Battle-shocked (Grim Determination)
   blastProof?: boolean; // the unit counts as fewer than five models for [BLAST] (Preservation Imperative)
   halfRangeAlways?: boolean; // the target always counts as within half range of the weapon (Close-range Titan Killer)
@@ -197,7 +199,7 @@ export interface Effect {
   fightOnDeathCharBonus?: number; // +X to the fight-on-death roll for a CHARACTER model (Duty Unto Death)
   targetableWithin?: number; // can only be targeted by ranged attacks from models within this range
   ignoreLoneOperative?: boolean; // the attacker's ranged attacks ignore Lone Operative's 12" restriction
-  ignoreMods?: boolean; // ignore modifiers to its characteristics and rolls (not saving throws)
+  ignoreMods?: boolean; // its attacks ignore modifiers to their characteristics and to Hit and Wound rolls
   creepingDread?: number; // Creeping Dread: in the opponent's Command phase, enemy PSYKER / below-strength units this close test at -1
   poisoned?: boolean; // Daemonic Poisons: at the start of each Command phase, 4+: D3 mortal wounds (emperorsChildren.ts)
   desperateBig?: { n: number; kw: string }; // forceDesperate also holds for a MONSTER or VEHICLE, with n more rolls for each unit with this keyword it is engaged with
@@ -265,7 +267,8 @@ export interface Effect {
   allIsRot?: boolean; // All Is Rot: enemy units engaged with it can still be shot; their lost wounds hurt it (5+)
   poxWall?: number; // Shambling Wall: attacks on this unit are taken by Poxwalkers within X"
   ocMin1?: boolean; // the OC penalty cannot take a model below 1 (Scabrous Soulrot)
-  shockBonus?: number; // +X to its Battle-shock (and Leadership) tests (Witherbone Pipes, Tome of Bounteous Blessings)
+  shockBonus?: number; // +X to its Battle-shock tests (Tome of Bounteous Blessings)
+  testBonus?: number; // +X to its Battle-shock and Leadership tests (Witherbone Pipes)
   shockPassHeal?: boolean; // a passed Battle-shock test: one model regains D3 wounds (Battleline: D3 models return)
   fightStartShock?: number; // start of the Fight phase: enemy units engaged with it take a Battle-shock test with this modifier (Acheron's Duty)
   shockAfterAttack?: number; // after it shot or fought: one enemy unit it hit takes a Battle-shock test with this modifier (Styrix's Duty)
@@ -878,7 +881,7 @@ export function cond(c: string, x: Ctx): boolean {
     // defending: no other unit of ours is closer to the attacker (Courageous Diversion: "the closest eligible target")
     case 'closestToAttacker': return !!T && onBoard(T) && boardUnits(s, A.owner).every((f) => f.id === A.id || unitDistance(T, f) >= unitDistance(T, A) - 1e-6);
     case 'targetTougher': return !!T && Math.max(...alive(T).map((m) => m.profile.T)) > Math.max(...alive(x.holder ?? A).map((m) => m.profile.T));
-    case 'markAlive': { const id = (x.holder ?? A).mark; return !!id && s.units.some((e) => e.id === id && e.status !== 'destroyed' && alive(e).length > 0); }
+    case 'quarryAlive': { const id = (x.holder ?? A).quarry; return !!id && s.units.some((e) => e.id === id && e.status !== 'destroyed' && alive(e).length > 0); }
     // below starting / half strength, a single-model unit counting its wounds
     case 'engagedMV': return engagedEnemies(s, A).some((e) => isMVU(e));
     case 'engagedNotMV': return engagedEnemies(s, A).some((e) => !isMVU(e));
@@ -887,7 +890,6 @@ export function cond(c: string, x: Ctx): boolean {
       const S = Math.max(0, ...alive(A).flatMap((m) => m.weapons.flatMap((w) => w.profiles.filter((p) => p.range === 'Melee').map((p) => p.S ?? 0))));
       return engagedEnemies(s, A).some((e) => Math.max(...alive(e).map((m) => m.profile.T)) >= S);
     }
-    case 'targetMark': return !!T && (x.holder ?? A).mark === T.id;
     case 'advanced': return A.move === 'advance';
     case 'fellBack': return A.move === 'fallback';
     case 'targetOfAttack': return s.attack?.targetId === A.id;
@@ -1360,8 +1362,8 @@ export function rollMods(s: GameState, u: UnitState) {
     rerollAdvance: es.some((e) => e.rerollAdvance) || votannHostile,
     rerollCharge: es.some((e) => e.rerollCharge) || votannHostile,
     advanceSix: es.some((e) => e.advanceSix),
-    advanceBonus: es.reduce((a, e) => a + (es.some((x) => x.ignoreMods || x.ignoreMoveMods) ? Math.max(0, e.advanceBonus ?? 0) : e.advanceBonus ?? 0), 0),
-    chargeBonus: es.reduce((a, e) => a + (es.some((x) => x.ignoreMods || x.ignoreMoveMods) ? Math.max(0, e.chargeBonus ?? 0) : e.chargeBonus ?? 0), 0),
+    advanceBonus: es.reduce((a, e) => a + (es.some((x) => x.ignoreMoveMods) ? Math.max(0, e.advanceBonus ?? 0) : e.advanceBonus ?? 0), 0),
+    chargeBonus: es.reduce((a, e) => a + (es.some((x) => x.ignoreMoveMods) ? Math.max(0, e.chargeBonus ?? 0) : e.chargeBonus ?? 0), 0),
     advanceFixed: Math.max(0, ...es.map((e) => e.advanceFixed ?? 0)),
     rerollShock: es.some((e) => e.rerollShock),
     rerollPactLd: es.some((e) => e.rerollPactLd || e.rerollShock),
@@ -1375,7 +1377,9 @@ export function unitFlags(s: GameState, u: UnitState) {
   return {
     blastProof: es.some((e) => e.blastProof),
     ignoreLdMods: es.some((e) => e.ignoreLdMods),
+    ignoreTestMods: es.some((e) => e.ignoreTestMods),
     disembarkRange: Math.max(0, ...es.map((e) => e.disembarkRange ?? 0)),
+    disembarkEngaged: es.some((e) => e.disembarkEngaged),
     ignoreEngaged: es.find((e) => e.ignoreEngaged)?.ignoreEngaged,
     stealth: es.some((e) => e.stealth),
     loneOperative: es.some((e) => e.loneOperative),
@@ -1384,7 +1388,7 @@ export function unitFlags(s: GameState, u: UnitState) {
     fightsFirst: es.some((e) => e.fightsFirst),
     noFightsFirst: es.some((e) => e.noFightsFirst),
     scouts: Math.max(0, ...es.map((e) => e.scouts ?? 0)),
-    move: es.some((e) => e.ignoreMods || e.ignoreMoveMods) ? es.reduce((a, e) => a + Math.max(0, e.move ?? 0), 0) : es.reduce((a, e) => a + (e.move ?? 0), 0),
+    move: es.some((e) => e.ignoreMoveMods) ? es.reduce((a, e) => a + Math.max(0, e.move ?? 0), 0) : es.reduce((a, e) => a + (e.move ?? 0), 0),
     ld: es.reduce((a, e) => a + (e.ld ?? 0), 0),
     toughness: es.reduce((a, e) => a + (e.toughness ?? 0), 0),
     noOverwatch: es.some((e) => e.noOverwatch),
@@ -1472,6 +1476,7 @@ export function unitFlags(s: GameState, u: UnitState) {
     poisoned: es.some((e) => e.poisoned),
     deadlyDemiseOn: Math.min(6, ...es.map((e) => e.deadlyDemiseOn ?? 6)),
     shockBonus: es.reduce((a, e) => a + (e.shockBonus ?? 0), 0),
+    testBonus: es.reduce((a, e) => a + (e.testBonus ?? 0), 0),
     reviveOnKill: es.some((e) => e.reviveOnKill),
     allIsRot: es.some((e) => e.allIsRot),
     poxWall: Math.max(0, ...es.map((e) => e.poxWall ?? 0)),
@@ -1555,6 +1560,12 @@ export function ocOf(s: GameState, u: UnitState): (m: ModelState) => number {
   };
 }
 export const modelOc = (s: GameState, u: UnitState, m: ModelState) => ocOf(s, u)(m);
+
+/** The unit's Leadership: its best model's, or what a rule sets, with the modifiers (a Vexilla ignores those). */
+export function bestLd(u: UnitState, s: GameState) {
+  const f = unitFlags(s, u);
+  return Math.min(f.ldSet, ...alive(u).map((m) => m.profile.Ld)) - (f.ignoreLdMods ? 0 : f.ld);
+}
 
 // ---------- timed effects ----------
 

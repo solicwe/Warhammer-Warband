@@ -25,13 +25,14 @@ import necStrats from '../../data/stratagems/NEC.json';
 import tauStrats from '../../data/stratagems/TAU.json';
 import { parseAbilityText } from './abilityText';
 import { rollExpr, rollN } from '../engine/dice';
-import { addModifier, emit, reactWorth, runStratSpecial, targetFilter } from '../engine/events';
+import { addActionHandler, addModifier, emit, reactWorth, runStratSpecial, targetFilter } from '../engine/events';
+import { askPick, onPick } from '../engine/picks';
 import { askedActs, judgeAct, ldTest, runActions, runDeathQueue, useAct, useActByKey, type Action } from './activations';
 import { applyMortalWounds, buildShootPools, demiseOf, expectedDamage, onAttackFinished, onAttackStart, onModelKilled, onMortalWounds, shootingModes } from '../engine/attack';
 import { addTimed, cond, effectsFor, lastEnemyAct, unitMatches, withRuleCache, type Effect } from './effects';
 import { phaseOwners, PHASES, readLimit, readMoments, readNotWith, readSeveral, readTargetConds, readTargetKw, section, WHERE, type CardTarget, type Limit, type NamedUnit, type Several, type Side } from './stratagemCard';
-import { afterReaction, autoCharge, setUnleashWrath, placeNear, shootNow, findPlacement, ingressUnit, canEmbarkIn, chargeTargetOptions, declareCharge, disembarkUnit, embarkedIn, validateDisembark } from '../engine/game';
-import { baseDist, bodyAt, dist, gap, ptGap } from '../engine/geometry';
+import { afterReaction, autoCharge, shootNow, findPlacement, getOut, ingressUnit, canEmbarkIn, chargeTargetOptions, declareCharge, disembarkMode, disembarkSpots, embarkedIn } from '../engine/game';
+import { baseDist, dist } from '../engine/geometry';
 import { alive, boardUnits, canUseStratagem, phaseKey, engagedEnemies, lastStood, log, onBoard, other, setReactHook, MidStep, midKey, spendStratagem, stratCost, unitById, unitDistance, type ReactOn, heroFx, playsItself } from '../engine/state';
 import type { BuffKind, GameState, Phase, PlayerId, ReactCtx, StratagemData, StratAsk, UnitState } from '../engine/types';
 import { unitVisibleTo } from '../engine/visibility';
@@ -113,7 +114,7 @@ export interface StratRule {
 }
 
 type TimedUntil = 'phase' | 'turn' | 'nextCommand' | 'nextTurnStart' | 'battle';
-export type Special = 'deathStrike' | 'maleficSurge' | 'reserveAgain' | 'spawnAtDeath' | 'blessingOne' | 'summonNear' | 'disembarkSurge' | 'shootAt' | 'charge' | 'chargeCap6' | 'chargeWithCallidusWound' | 'embark' | 'disembarkShoot' | 'disembarkNear6' | 'moveEndObjective' | 'shootAtSnap' | 'raisePledge' | 'putrid' | 'attachNear' | 'mireslick' | 'regimental';
+export type Special = 'deathStrike' | 'maleficSurge' | 'reserveAgain' | 'spawnAtDeath' | 'blessingOne' | 'summonNear' | 'disembarkSurge' | 'shootAt' | 'charge' | 'chargeCap6' | 'chargeWithCallidusWound' | 'embark' | 'disembarkShoot' | 'moveEndObjective' | 'shootAtSnap' | 'raisePledge' | 'putrid' | 'attachNear' | 'mireslick' | 'regimental';
 
 export interface StratOption {
   label: string; buffs?: BuffKind[]; effects?: Effect[]; do?: Action[]; enemyEffects?: Effect[];
@@ -743,16 +744,11 @@ function runSpecial(s: GameState, p: PlayerId, sp: Special, label: string, u: Un
       return;
     }
     // Fury Unleashed: the Berzerkers inside jump out and surge D6+2" at the enemy
-    case 'disembarkSurge': {
-      const x = embarkedIn(s, u).find((y) => y.keywords.includes('KHORNE BERZERKERS') || y.sources.includes('Khorne Berzerkers'));
-      if (!x) { log(s, `${label}: no Khorne Berzerkers embarked`, 'info', p); return; }
-      const foe = boardUnits(s, other(p)).sort((a, b) => unitDistance(u, a) - unitDistance(u, b))[0];
-      const pos = placeNear(s, x, u, 3, foe ? alive(foe)[0] : null, (q) => validateDisembark(s, x, u, q).ok);
-      if (!pos) { log(s, `${label}: no room to disembark`, 'info', p); return; }
-      disembarkUnit(s, x, u, pos);
-      runActions(s, label, x, [{ on: 'self', surge: 'D6+2' }], null);
-      return;
-    }
+    case 'disembarkSurge':
+      return askOut(s, u, label, {
+        ids: embarkedIn(s, u).filter((x) => x.sources.includes('Khorne Berzerkers')).map((x) => x.id), then: 'surge',
+        enemy: boardUnits(s, other(p)).sort((a, b) => unitDistance(u, a) - unitDistance(u, b))[0],
+      });
     // Gift of Change: a Chaos Spawn appears where the character died, at the end of the phase
     case 'spawnAtDeath': {
       const m = ctx.unitId && ctx.modelId ? unitById(s, ctx.unitId).models.find((x) => x.id === ctx.modelId) : undefined;
@@ -775,37 +771,14 @@ function runSpecial(s: GameState, p: PlayerId, sp: Special, label: string, u: Un
       log(s, `${label}: ${u.name} embarks in ${t.name}`, 'info', p);
       return;
     }
+    // Burning Vengeance: one unit gets out of the transport (best shooter first) and shoots the attacker
     case 'disembarkShoot': {
-      // Burning Vengeance: one unit gets out of the transport (best shooter) and shoots the attacker
-      const inside = embarkedIn(s, u);
-      if (!inside.length || !enemy) { log(s, `${label}: no unit embarked`, 'info', p); return; }
-      const score = (x: UnitState) => {
-        const r = buildShootPools(s, x.id, enemy.id, { mode: 'normal' });
-        return r.pools.reduce((a, q) => a + expectedDamage(s, q, enemy).models, 0);
+      if (!enemy) return;
+      const kills = (id: string) => { // once it has got out, on a copy
+        const g = structuredClone(s), foe = unitById(g, enemy.id);
+        return getOut(g, unitById(g, id), unitById(g, u.id), alive(foe)[0]) ? buildShootPools(g, id, foe.id, { mode: 'normal' }).pools.reduce((n, q) => n + expectedDamage(g, q, foe).models, 0) : -1;
       };
-      const x = [...inside].sort((a, b) => score(b) - score(a))[0];
-      const pos = placeNear(s, x, u, 3, alive(enemy)[0] ?? null, (q) => validateDisembark(s, x, u, q).ok);
-      if (!pos) { log(s, `${label}: no room for ${x.name} to disembark`, 'info', p); return; }
-      disembarkUnit(s, x, u, pos);
-      shootNow(s, x, enemy, label);
-      return;
-    }
-    case 'disembarkNear6': {
-      // Uncompromising Egress: set up wholly within 6" of the Land Raider, even in Engagement Range
-      const inside = embarkedIn(s, u);
-      const x = inside[0];
-      if (!x) { log(s, `${label}: no unit embarked`, 'info', p); return; }
-      const foe = boardUnits(s, other(p)).sort((a, b) => unitDistance(u, a) - unitDistance(u, b))[0];
-      const pos = placeNear(s, x, u, 6, foe ? alive(foe)[0] : null, (q) => [...q.entries()].every(([id, pt]) => {
-        const m = x.models.find((mm) => mm.id === id)!;
-        return pt.x >= m.r && pt.y >= m.r && alive(u).some((n) => ptGap(n, pt) + m.r <= 6 + 1e-6)
-          && !s.units.some((o) => o.id !== x.id && onBoard(o) && alive(o).some((n) => gap(bodyAt(m, pt), n) < -0.01));
-      }));
-      if (!pos) { log(s, `${label}: no room to disembark`, 'info', p); return; }
-      for (const m of alive(x)) { const q = pos.get(m.id)!; m.x = q.x; m.y = q.y; }
-      x.status = 'board'; x.embarkedIn = null; x.setUpTurn = s.turn; x.disembarkedTurn = s.turn; x.disembarkedFrom = u.id;
-      log(s, `${label}: ${x.name} disembarks from ${u.name} within 6"`, 'info', p);
-      return;
+      return askOut(s, u, label, { ids: embarkedIn(s, u).map(({ id }) => ({ id, v: kills(id) })).sort((x, y) => y.v - x.v).map((x) => x.id), then: 'shoot', enemy });
     }
     case 'moveEndObjective':
       if (u.extraMove) u.extraMove.endIn = 'objective';
@@ -919,7 +892,7 @@ function autoPick(s: GameState, p: PlayerId, o: ReactOffer, ctx: ReactCtx, auto:
 
 function handleReact(s: GameState, p: PlayerId, on: ReactOn, ctx: ReactCtx): boolean {
   if (s.phase === 'deploy' || s.phase === 'scouts' || s.phase === 'gameover') return false;
-  if (on === 'enemyMoved') pilinOut(s, p, ctx);
+  if (on === 'enemyMovementEnd') askUnleashWrath(s, p);
   const bot = playsItself(s, p);
   const acts = askedActs(s, p, on, ctx).filter((m) => bot || !s.players[p].mutedStrats?.includes(actId(m.def.name)));
   if (bot) for (const m of acts) if (judgeAct(s, m)) useAct(s, m.def);
@@ -963,35 +936,44 @@ function handleReact(s: GameState, p: PlayerId, on: ReactOn, ctx: ReactCtx): boo
   return true;
 }
 
-/** Pilin' Out (Trukk): an enemy unit ends a move within 8" → the passengers get out (rapid disembark: no charge this
- *  turn). Done for the bot and for players on automatic rules, when the passengers are melee units that want to fight. */
-function pilinOut(s: GameState, p: PlayerId, ctx: ReactCtx) {
-  const e = ctx.unitId ? unitById(s, ctx.unitId) : undefined;
-  if (!e || !onBoard(e) || !((s.bots ?? []).includes(p) || (s.autoRules ?? []).includes(p))) return;
-  // Pilin' Out (Orks), Meet Any Challenge (World Eaters Rhino): passengers jump out when an enemy unit ends a move within 8"
-  for (const t of boardUnits(s, p).filter((x) => x.abilities.some((a) => a.name === 'Pilin’ Out' || a.name === "Pilin' Out" || a.name === 'Meet Any Challenge') && unitDistance(x, e) <= 8 + 1e-6)) {
-    const meet = t.abilities.some((a) => a.name === 'Meet Any Challenge');
-    for (const x of embarkedIn(s, t)) {
-      const pos = placeNear(s, x, t, 3, alive(e)[0] ?? null, (q) => validateDisembark(s, x, t, q).ok);
-      if (!pos) continue;
-      disembarkUnit(s, x, t, pos);
-      if (!meet) x.cantCharge = true;
-      log(s, `${meet ? 'Meet Any Challenge' : "Pilin' Out"}: ${x.name} jumps out of ${t.name}`, 'info', p);
-    }
-  }
-}
+/** The units inside `t` a rule can let out now. */
+const canGetOut = (s: GameState, t: UnitState) => (onBoard(t) ? embarkedIn(s, t).filter((u) => disembarkMode(s, t, u) !== 'combat' && disembarkSpots(s, u, t).length).map((u) => u.id) : []);
 
-/** Unleash Wrath (Defiler): an enemy unit set up within 12" of it — it shoots that unit, or charges it when it can't. */
-export function unleashWrath(s: GameState, arrived: UnitState) {
-  if (s.round < 1 || !onBoard(arrived)) return;
-  for (const d of boardUnits(s, other(arrived.owner)).filter((x) => x.abilities.some((a) => a.name === 'Unleash Wrath') && unitDistance(x, arrived) <= 12 + 1e-6)) {
-    if ((d.used ??= {}).unleashWrath === String(s.turn)) continue;
-    d.used.unleashWrath = String(s.turn);
-    const r = buildShootPools(s, d.id, arrived.id, { mode: 'normal' });
-    if (!r.error && r.pools.length) shootNow(s, d, arrived, 'Unleash Wrath');
-    else if (!engagedEnemies(s, d).length) runSpecial(s, d.owner, 'charge', 'Unleash Wrath', d, arrived, {});
+/** "One unit embarked within this TRANSPORT can disembark" (`any`: "units …"), and what it does then to `enemy`. */
+function askOut(s: GameState, t: UnitState, label: string, o: { ids?: string[]; any?: boolean; then?: 'shoot' | 'surge'; enemy?: UnitState | null } = {}) {
+  const can = canGetOut(s, t), ids = (o.ids ?? can).filter((id) => can.includes(id));
+  if (!ids.length) { log(s, `${label}: no unit can get out of ${t.name}`, 'info', t.owner); return; }
+  // a bot that may stay inside gets out where it then stands at an objective
+  if (o.any && playsItself(s, t.owner) && !s.objectives.some((x) => alive(t).some((m) => dist(m, x) <= m.r + 6))) return;
+  askPick(s, { rule: label, key: 'getOut', player: t.owner, by: t.id, data: o.then && `${o.then}:${o.enemy?.id ?? ''}`, text: `Who gets out of ${t.name}?`, of: 'unit', ids, n: o.any ? ids.length : 1, optional: o.any && ids.length > 1 });
+}
+onPick('getOut', (s, ids, { rule, by, data, player }) => {
+  const t = unitById(s, by!), [then, foe] = data?.split(':') ?? [], e = foe ? unitById(s, foe) : undefined;
+  for (const u of ids.map((id) => unitById(s, id))) {
+    if (!getOut(s, u, t, e && alive(e)[0])) continue;
+    u.cantCharge = true;
+    log(s, `${rule}: ${u.name} gets out of ${t.name}`, 'info', player);
+    if (e && then === 'shoot') shootNow(s, u, e, rule);
+    if (then === 'surge') runActions(s, rule, u, [{ on: 'self', surge: 'D6+2' }], null);
+  }
+}, (s, { by }) => canGetOut(s, unitById(s, by!)));
+addActionHandler((s, a, x) => { if (a.disembark && alive(x.on).length) askOut(s, x.on, x.label, { any: a.disembark === 'any' }); });
+
+/** Unleash Wrath (Defiler), end of the opponent's Movement phase: it shoots, or charges, one enemy unit that was set up within 12" of it this phase. */
+function askUnleashWrath(s: GameState, p: PlayerId) {
+  for (const d of boardUnits(s, p).filter((x) => x.abilities.some((a) => a.name === 'Unleash Wrath'))) {
+    const near = boardUnits(s, other(p)).filter((e) => e.setUpTurn === s.turn && unitDistance(d, e) <= 12 + 1e-6).sort((a, b) => b.pts - a.pts);
+    const names = Object.fromEntries([
+      ...near.filter((e) => buildShootPools(s, d.id, e.id, { mode: 'normal' }).pools.length).map((e) => [`shoot:${e.id}`, `Shoot ${e.name}`]),
+      ...(engagedEnemies(s, d).length ? [] : near.map((e) => [`charge:${e.id}`, `Declare a charge against ${e.name}`])),
+    ]);
+    askPick(s, { rule: 'Unleash Wrath', player: p, by: d.id, of: 'option', ids: Object.keys(names), names, optional: true, text: `${d.name}: one enemy unit that was set up within 12" this phase` });
   }
 }
+onPick('Unleash Wrath', (s, [pick], { by, player, rule }) => {
+  const [how, id] = pick.split(':'), d = unitById(s, by!), e = unitById(s, id);
+  if (how === 'shoot') shootNow(s, d, e, rule); else runSpecial(s, player, 'charge', rule, d, e, {});
+});
 
 /** The moment a stratagem is asked at, as the prompt and the list say it. */
 export const REACT_LABEL: Record<ReactOn, string> = {
@@ -1015,7 +997,6 @@ const momentText = (s: GameState, p: PlayerId, on: ReactOn, ctx: ReactCtx) => {
 
 setReactHook(handleReact);
 onMortalWounds((s, u, n) => { if (!playsItself(s, u.owner)) handleReact(s, u.owner, 'ownMortal', { unitId: u.id, n }); }); // (a bot: botStrats)
-setUnleashWrath(unleashWrath);
 
 // "just after an enemy unit has selected its targets": the target's side may answer before any dice
 onAttackStart((s, at) => { if (!at.free && (at.kind === 'fight' || s.phase === 'shooting')) handleReact(s, unitById(s, at.targetId).owner, 'targeted', { unitId: at.targetId, killerId: at.attackerId }); });

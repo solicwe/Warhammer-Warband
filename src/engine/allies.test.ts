@@ -14,6 +14,16 @@ const list = (factionId: string, units: [string, number, boolean?][]): ArmyList 
 const allyErrs = (f: FactionData, l: ArmyList) => validateList(l, f, SF).filter((e) => /Freeblades|Dreadblades|Titanic|Agents|Daemonic|Allied/.test(e));
 
 describe('allied units', () => {
+  it('units of another book do not carry the Faction keyword of the army they join', () => {
+    const keywords = (id: string, det: string, sheet: string) => buildUnits({ ...list(id, [[sheet, 10]]), detachments: [det] }, load(id), 0)[0].factionKeywords;
+    expect(keywords('GC', 'Brood Brother Auxilia', 'Cadian Shock Troops')).toEqual(['ASTRA MILITARUM']);
+    expect(keywords('GC', 'Final Day', 'Gargoyles')).toEqual(['TYRANIDS']);
+    expect(keywords('GC', 'Final Day', 'Neophyte Hybrids')).toEqual(['GENESTEALER CULTS']);
+    expect(keywords('QI', 'Questor Forgepact', 'Skitarii Rangers')).toEqual(['ADEPTUS MECHANICUS']);
+    expect(keywords('QT', 'Iconoclast Fiefdom', 'Cultist Mob')).toEqual(['HERETIC ASTARTES']);
+    expect(keywords('CD', 'Shadow Legion', 'Legionaries')).toEqual(['HERETIC ASTARTES']);
+  });
+
   it('each army gets the allies its rules allow', () => {
     const csm = merged('CSM', 'Chaos');
     // as Wahapedia 11e (owner, 24 Nov 2026): Daemonic Pact for Chaos Space Marines and Chaos Knights

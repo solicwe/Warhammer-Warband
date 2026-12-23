@@ -1,8 +1,9 @@
 // Questions to a person. Every one goes through openQuestion, so none hides another: it opens now, or after the question
 // or the attack that is open (afterReaction in game.ts). "Select one enemy unit …" is askPick: a person picks, a bot (or
 // a person with nothing to choose from) gets the first ids.
-import { phaseKey, playsItself, unitById } from './state';
-import type { GameState, Window } from './types';
+import { dist } from './geometry';
+import { alive, log, phaseKey, playsItself, unitById } from './state';
+import type { GameState, UnitState, Window } from './types';
 
 export type Pick = Omit<Extract<Window, { kind: 'pick' }>, 'kind'>;
 interface PickRule {
@@ -50,3 +51,15 @@ export function takePick(s: GameState, ids: string[] | null) {
   s.picked = [...(s.picked ?? []).filter((x) => x.at === at), { at, q: w, ids: picked }];
   ruleOf(w).picked(s, picked, w);
 }
+
+/** "Select one objective": this unit's own until the end of the battle (Vulkan He'stan, the Norn Emissary; condition onSeekerObjective). */
+export function askSeek(s: GameState, u: UnitState, rule: string) {
+  const at = alive(u)[0] ?? { x: 0, y: 0 };
+  const near = [...s.objectives].sort((a, b) => Number(a.type === 'home') - Number(b.type === 'home') || dist(a, at) - dist(b, at));
+  askPick(s, { rule, key: 'seek', player: u.owner, by: u.id, text: `The objective ${u.name} fights for until the end of the battle`, of: 'objective', ids: near.map((o) => o.id) });
+}
+onPick('seek', (s, [id], { rule, by }) => {
+  const u = unitById(s, by!);
+  u.seekerObjective = id;
+  log(s, `${rule}: ${u.name} picks objective ${s.objectives.findIndex((o) => o.id === id) + 1}`, 'info', u.owner);
+});

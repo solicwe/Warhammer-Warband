@@ -211,7 +211,7 @@
   "INEXORABLE": {
    "effects": [
     {
-     "ignoreMods": true
+     "ignoreMoveMods": true
     }
    ],
    "until": "turn"

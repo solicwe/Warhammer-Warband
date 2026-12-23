@@ -322,7 +322,10 @@
           "eligible": [
             "shootAfterFallBack"
           ],
-          "ignoreMods": true
+          "ignoreMods": true,
+          "ignoreMoveMods": true,
+          "ignoreLdMods": true,
+          "ignoreTestMods": true
         }
       ],
       "until": "turn"

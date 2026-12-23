@@ -202,7 +202,7 @@
       {
         "scope": "model",
         "if": [
-          "targetMark"
+          "targetQuarry"
         ],
         "wound": 1
       }
@@ -211,7 +211,7 @@
       "when": "roundStart",
       "auto": true,
       "if": [
-        "!markAlive"
+        "!quarryAlive"
       ],
       "target": {
         "side": "enemy",
@@ -219,7 +219,8 @@
       },
       "do": [
         {
-          "setMark": true
+          "on": "target",
+          "setQuarry": true
         }
       ]
     }

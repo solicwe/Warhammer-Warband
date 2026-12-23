@@ -226,24 +226,18 @@
    "unitIf": [
     "minModels:13"
    ],
-   "do": [
+   "enemy": {
+    "ours": [
+     "kw:ORKS"
+    ],
+    "range": 12,
+    "visible": true
+   },
+   "enemyEffects": [
     {
-     "on": "self",
-     "buffNear": {
-      "range": 12,
-      "units": [
-       "ORKS"
-      ],
-      "effects": [
-       {
-        "autoPassShock": true
-       }
-      ],
-      "one": false
-     }
+     "autoPassShock": true
     }
-   ],
-   "note": "Applies to every ORKS unit within 12\" (the card: one of them)"
+   ]
   },
   "IMPENDING KRUNCH": {
    "enemy": {

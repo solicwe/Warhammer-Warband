@@ -6,7 +6,7 @@
 // Lord of Forbidden Lore, Warp-cursed Runemaster, Empowered Manifestation, Incandaeum, Noctilith Mantle),
 // Arcane Focus (Grand Coven) and Sorcerous Invigoration (Ritual of Regeneration).
 import { runActions, setBackUp } from '../rules-engine/activations';
-import { applyMortalWounds, onAttackFinished, onModelKilled, onMortalWounds } from '../engine/attack';
+import { applyMortalWounds, onAttackFinished, onModelKilled } from '../engine/attack';
 import { d6, rollExpr, rollN } from '../engine/dice';
 import { abilitySheet, addTimed, unitFlags } from '../rules-engine/effects';
 import { inFlow } from './flow';
@@ -328,20 +328,6 @@ onAttackFinished((s, at, info) => {
   if (!info.hits || !hasKw(A, 'PSYKER') || !A.factionKeywords.includes('THOUSAND SONS') || !at.pools.some((p) => p.psychic)) return;
   const T = unitById(s, at.targetId);
   T.psyHit = { key: `${s.turn}|${s.phase}`, by: A.owner };
-});
-
-// Relentless Rebirth (Ritual of Regeneration): the bot / a player on automatic rules spends 1CP when an INFANTRY or
-// MOUNTED THOUSAND SONS PSYKER unit is about to suffer 2+ mortal wounds — Feel No Pain 5+ against them this phase
-onMortalWounds((s, u, n) => {
-  const p = u.owner;
-  if (n < 2 || !((s.bots ?? []).includes(p) || (s.autoRules ?? []).includes(p))) return;
-  if (!u.factionKeywords.includes('THOUSAND SONS') || !hasKw(u, 'PSYKER') || !(hasKw(u, 'INFANTRY') || hasKw(u, 'MOUNTED'))) return;
-  if ((u.timed ?? []).some((x) => x.label === 'RELENTLESS REBIRTH')) return;
-  const st = findStrat(s, p, 'RELENTLESS REBIRTH');
-  if (!st || s.players[p].cp < st.cp + 1 || canUseStratagem(s, p, st.id, u, st.cp)) return;
-  spendStratagem(s, p, st.id, u, st.cp);
-  addTimed(s, u, { e: { defend: { fnp: 5, fnpVs: 'mortal' } }, label: 'RELENTLESS REBIRTH', until: 'phase', by: p });
-  log(s, `RELENTLESS REBIRTH (${st.cp}CP): ${u.name} has Feel No Pain 5+ against mortal wounds this phase`, 'info', p);
 });
 
 // Split: a destroyed PINK HORROR may become two BLUE HORRORS, a BLUE HORROR a BRIMSTONE HORROR (after the attacks)

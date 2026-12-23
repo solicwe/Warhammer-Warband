@@ -3,11 +3,12 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { botAct } from '../ai/bot';
-import { commitMove, createGame, declareCharge, deployUnit, endPhase, endRedeploy, findPlacement, formationAt, ingressUnit, placeUnit, redeployCandidates, redeployUnit, validatePlacement } from './game';
+import { answerPick, commitMove, createGame, declareCharge, deployUnit, endPhase, endRedeploy, findPlacement, formationAt, ingressUnit, placeUnit, redeployCandidates, redeployUnit, validatePlacement } from './game';
 import { baseDist, pointInPoly, polyCentroid } from './geometry';
 import { alive, isEngaged } from './state';
 import { zonePoly } from './missions';
 import { RULES } from './config';
+import { bestLd, modelDefence, modelOc } from '../rules-engine/effects';
 import type { ArmyList, FactionData, GameState, Pt } from './types';
 
 const load = (id: string) => JSON.parse(fs.readFileSync(`public/data/factions/${id}.json`, 'utf8')) as FactionData;
@@ -62,7 +63,13 @@ describe('Space Marine abilities with their own moment', () => {
     const v = s.units.find((u) => u.id === 'p0-x0')!;
     const field = s.objectives.filter((o) => o.type !== 'home');
     put(s, v.id, { x: field[0].x, y: field[0].y });
-    expect(v.seekerObjective).toBe(field[0].id);
+    expect(s.window).toMatchObject({ kind: 'pick', of: 'objective', ids: expect.arrayContaining(s.objectives.map((o) => o.id)) });
+    expect((s.window as { ids: string[] }).ids[0]).toBe(field[0].id); // the nearest one in the field first
+    answerPick(s, [field[0].id]);
+    expect([modelOc(s, v, v.models[0]), bestLd(v, s), modelDefence(s, v, v.models[0], 'ranged').fnp]).toEqual([10, 5, 4]);
+    put(s, v.id, { x: field[1].x, y: field[1].y });
+    expect([s.window, v.seekerObjective]).toEqual([null, field[0].id]); // the first time it is set up only
+    expect(modelOc(s, v, v.models[0])).toBeLessThan(10);
   });
 
   it('Teleport Homer: a token at the start of the battle; arriving in the opponent\'s turn is within 3" of it', () => {

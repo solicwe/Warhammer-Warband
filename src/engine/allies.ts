@@ -31,14 +31,15 @@ export const ALLIES: AllySource[] = [
   { id: 'CD', rule: 'Daemonic Pact', army: (id) => id === 'CSM' || id === 'QT', unit: (d) => d.factionKeywords.includes('LEGIONES DAEMONICA') && !d.factionKeywords.includes('HERETIC ASTARTES') },
 ];
 
-/** Units from another book that only one detachment of the army allows, with their points cap at each battle size. */
+/** Units from another book that only one detachment of the army allows, with their points cap at each battle size.
+ *  Wahapedia prints the army's own Faction keyword on them too (`host`); the rules say they do not have it, so a game leaves it out. */
 export const DETACHMENT_ALLIES = [
-  { id: 'QI', kw: 'ADEPTUS MECHANICUS', det: 'Questor Forgepact', rule: 'Mechanicus Allies', caps: [500, 500, 500] },
-  { id: 'QT', kw: 'DAMNED', det: 'Iconoclast Fiefdom', rule: 'Wretched Thralls', caps: [500, 500, 500] },
-  { id: 'CD', kw: 'HERETIC ASTARTES', det: 'Shadow Legion', rule: 'Thralls of the First Prince', caps: [500, 1000, 1500] },
-  // the Genestealer Cults book carries the Astra Militarum and Tyranids datasheets (they carry the GENESTEALER CULTS keyword too: Wahapedia files them under the other book); each shows only after its detachment is chosen
-  { id: 'GC', kw: 'ASTRA MILITARUM', det: 'Brood Brother Auxilia', rule: 'Brood Brothers', caps: [500, 1000, 1500] },
-  { id: 'GC', kw: 'TYRANIDS', det: 'Final Day', rule: 'Tyranid Allies', caps: [500, 1000, 1500] },
+  { id: 'QI', host: 'IMPERIAL KNIGHTS', kw: 'ADEPTUS MECHANICUS', det: 'Questor Forgepact', rule: 'Mechanicus Allies', caps: [500, 500, 500] },
+  { id: 'QT', host: 'CHAOS KNIGHTS', kw: 'DAMNED', det: 'Iconoclast Fiefdom', rule: 'Wretched Thralls', caps: [500, 500, 500] },
+  { id: 'CD', host: 'LEGIONES DAEMONICA', kw: 'HERETIC ASTARTES', det: 'Shadow Legion', rule: 'Thralls of the First Prince', caps: [500, 1000, 1500] },
+  // the Genestealer Cults book carries the Astra Militarum and Tyranids datasheets; each shows only after its detachment is chosen
+  { id: 'GC', host: 'GENESTEALER CULTS', kw: 'ASTRA MILITARUM', det: 'Brood Brother Auxilia', rule: 'Brood Brothers', caps: [500, 1000, 1500] },
+  { id: 'GC', host: 'GENESTEALER CULTS', kw: 'TYRANIDS', det: 'Final Day', rule: 'Tyranid Allies', caps: [500, 1000, 1500] },
 ];
 export const detachmentAllyOf = (factionId: string | undefined, d: { keywords: string[]; factionKeywords: string[] }) =>
   DETACHMENT_ALLIES.find((a) => a.id === factionId && (d.factionKeywords.includes(a.kw) || d.keywords.includes(a.kw)));
