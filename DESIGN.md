@@ -3,8 +3,9 @@
 How Warband looks and behaves. One look for every screen and device: an iPhone app, dark or light, with one blue for
 "press this". A new shape, colour or size for something that is already in this file is a bug.
 
-Where it lives: `src/ui/styles/` (`index.css` imports the files in order). Every colour is named once, in `tokens.css`;
-`kit.css` holds the shared parts (buttons, rows, sheets), then one file per group of screens.
+Where it lives: `src/ui/kit.tsx` holds the parts every screen is built from, `src/ui/styles/` their looks: every colour is
+named once in `tokens.css`, the parts are in `kit.css`, then comes one file per group of screens (`index.css` lists them
+in order). A screen file only places the parts; it does not restyle them.
 
 ## Colours
 
@@ -20,22 +21,46 @@ Where it lives: `src/ui/styles/` (`index.css` imports the files in order). Every
 
 Text is 4.5:1 against its ground in both themes.
 
+**Grounds.** A control never picks its own grey: it takes `--fill` (a card or a control on this ground) and, inside a card,
+`--fill-2`. A page sets them to white on grey, a sheet and the battle panel the other way round, a list hands `--fill-2`
+to what stands in its rows. So the same button is right on every ground, in both themes.
+
+## Type
+
+System font, one scale: 28 bold for the title of a page, 20 bold for the title of a list (17 in a sheet or panel), 17 for a
+row, 15 for the second line, chips and running text, 13 for small print. The words in the bar are 12, nothing is smaller.
+Names and numbers are semibold; nothing is in capitals that is not written so on the card.
+
 ## Buttons
 
 | Look | Class | Size | When |
 |---|---|---|---|
-| Main | `.dock-main` | 50 high, pill, solid blue | the next thing to do; one on a screen, bottom right |
-| Main, quiet | `.dock-main.quiet` | the same, soft blue | ending a phase while units can still act |
-| Back | `.dock-back` | 48 high, grey pill, blue word | Cancel, Close, Decline; left of the bar |
-| Tool | `.dock-tool` | 50 x 48, icon over a word | the bar's own tools: CP, Mission, Undo, More |
-| Chip | `.chip-pick` (`.on`) | 36 high (44 on a phone), grey pill | a small action, or pick one or several |
-| Segments | `.seg` | 40 high | one of two to four |
-| Round | `.round-btn` | 44 circle, icon only, with a label for readers | turn left, turn right, close |
-| Row | `.form-row`, `.act-row`, `details.ask` | 52 high, full width | a list: a tick, a switch, a button or an arrow on the right |
+| Main | `.main-btn` | 50 high, pill, solid blue | the next thing to do; one on a screen, bottom right |
+| Main, quiet | `.main-btn.quiet` | the same, soft blue | ending a phase while units can still act |
+| Second | `.second-btn` (`.bad`) | 48 high, grey pill, blue word (red: it takes something away) | Cancel, Back, Decline; left of the main one |
+| Tool | `.tool-btn` | 50 x 48, icon over a word | the bar's own tools: CP, Mission, Undo, More |
+| Chip | `Chip`, in `.chips` | 36 high (44 on a phone), grey pill | a blue word acts at once; a black word picks one or several |
+| Segments | `Seg` | 40 high | one of two to four |
+| Round | `.round-btn` (`.plain`: no ground) | 44 circle, icon only, with a label for readers | back, close, turn, less, more |
+| Row | `Row`, `Toggle`, `PickRow`, `Ask` | 52 high, full width | a list, see below |
 | Unit | `UnitTile` | 52 high: face, name, one fact | every place a unit is picked |
 
 Rules for all of them: 44 px to touch, 8 px apart, sentence case, a verb ("Fire", "Charge", "Roll"), what it costs or
-does in the small second line. A disabled button says why, in that line. No borders, no shadows, no gradients.
+does in the small second line. A disabled button says why, in that line. No borders, no shadows, no gradients. What is
+picked is told by `aria-pressed` or `aria-checked`, and the styles read that: no `on` class beside it.
+
+A phone held upright is laid out 460 px wide (`public/viewport.js`), so 52 px here is 44 points under the thumb.
+
+## Lists and sheets
+
+- **List**: `.list`, one card (corner 14) with hairlines between its rows. Its title stands above it (`SecHead`), a note
+  about it below in grey.
+- **Row**, left to right: a tick when it picks (always on the left), a picture when it is a unit or an army, the words (one
+  line in 17, or a name with a grey second line in 15), a value or a price, an arrow when it opens something. A row that
+  does something at once is blue, one that takes something away is red and asks for a second tap.
+- Facts under a name are words in the second line, not badges. What is wrong is amber or red text, in the same place.
+- **Sheet**: `Sheet`, one title, one round close button. It closes by a tap outside, a drag down, Escape. Never a sheet
+  over a sheet, except a datasheet opened from a list.
 
 ## The battle screen
 
@@ -49,6 +74,14 @@ does in the small second line. A disabled button says why, in that line. No bord
 - Phone sideways, tablet sideways, desktop: the same pieces, the panel in a column on the right.
 - Dice, stratagems, missions and every question the game asks open in the same panel. No window over a window.
 
+## The pages
+
+- **A place on the tab bar** (Armies, Battles, Tabletop, Damage Lab, Settings): its title, then the row that starts something
+  new, then the lists. Nothing floats over the page.
+- **A page opened from it**: `NavHead` (round back button, its name, at most one thing on the right) and, when it leads
+  somewhere, a bar at the foot with the second button on the left and the main one on the right, as in a battle.
+- A computer shows the same pages wider, with the tab bar in the middle at the bottom; no side bar.
+
 ## Motion
 
 One curve (`--ease-ios`), 0.2 to 0.45 s, things come from where they are pressed or from the edge they live on. Everything
@@ -61,5 +94,6 @@ coloured left edge, emoji, `!important`. `src/ui/cssAudit.test.ts` counts these 
 
 ## State of the move to this file
 
-The battle screen follows it (December 2026). The pages outside the battle still use older buttons (`.btn`); step 3 of
-`docs/ROADMAP.md` moves them.
+The battle screen follows it (December 2026) but still uses the old class names (`.dock-main`, `.form-row`, `.chip-pick`).
+The pages outside the battle still use older buttons (`.btn`) and four kinds of rows. Step 3 of `docs/ROADMAP.md` moves
+them, page by page; delete this section with the last one.

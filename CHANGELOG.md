@@ -82,6 +82,7 @@
 
 ### Everything else
 
+- Opening the app contacts no other site: it uses the device's own font instead of fetching two from Google.
 - Catachan Command Squad and Militarum Tempestus Command Squad now have a picture for each model (commander, standard bearer, vox, medic, gunner), as the Cadian Command Squad does, and the group photo as the unit's own picture.
 - Wargear follows the card's footnotes and conditions in every army: "once per unit" (twice in a big enough squad), "a model can only take one of these options", "equipped with a lasgun can be equipped with ...", "that model's lasgun cannot be replaced", and weapons that may not be carried together. A forbidden choice cannot be pressed, a new unit starts legal (a Catachan Command Squad no longer starts with four heavy flamers), and a saved list that had too many is brought back when it is opened.
 - Unit pictures where the model was tiny in a wide white margin (78 of them) are cropped to the model; a picture added from now on is framed the same way when its backdrop is plain and light.
