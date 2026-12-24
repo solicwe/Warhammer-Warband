@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 /** A dial that turns the moving unit as a formation (iPhone look). Drag round the ring;
  *  the value is in radians, kept within a half turn either way. */
-const SIZE = 116; // matches .turn-dial in skins.css
+const SIZE = 116; // matches .turn-dial in battle.css
 export function TurnDial({ value, onChange, onEnd }: { value: number; onChange: (rad: number) => void; onEnd: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const grab = useRef<{ id: number; from: number; base: number } | null>(null);

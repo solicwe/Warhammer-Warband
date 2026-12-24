@@ -133,15 +133,13 @@ describe('User Feedback Fixes Verification', () => {
   });
 
   it('Theme manager properly stores and applies light and dark themes', async () => {
-    const { applyTheme, getEffectiveTheme, getStoredTheme } = await import('../ui/theme');
+    const { applyTheme, getStoredTheme } = await import('../ui/theme');
 
     applyTheme('light');
     expect(getStoredTheme()).toBe('light');
-    expect(getEffectiveTheme('light')).toBe('light');
 
     applyTheme('dark');
     expect(getStoredTheme()).toBe('dark');
-    expect(getEffectiveTheme('dark')).toBe('dark');
 
     applyTheme('auto');
     expect(getStoredTheme()).toBe('auto');

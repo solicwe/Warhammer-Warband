@@ -3,7 +3,8 @@
 How Warband looks and behaves. One look for every screen and device: an iPhone app, dark or light, with one blue for
 "press this". A new shape, colour or size for something that is already in this file is a bug.
 
-Where it lives: `src/ui/styles/` (`index.css` imports the files in order). The colours are at the top of `skins.css`.
+Where it lives: `src/ui/styles/` (`index.css` imports the files in order). Every colour is named once, in `tokens.css`;
+`kit.css` holds the shared parts (buttons, rows, sheets), then one file per group of screens.
 
 ## Colours
 

@@ -20,7 +20,7 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 | Rule text | `src/ui/RuleText.tsx`, `RuleTable.tsx` |
 | State and undo | `src/ui/store.ts` (`useGame`: each action clones the state and applies one engine call) |
 | Saves | `src/services/storage.ts` (`localStorage`: armies, the battle in progress, finished battles, settings) |
-| Look and tokens | `src/ui/styles/` (`index.css` imports the files in cascade order; colour tokens in `tokens.css`), `Icon.tsx` (SVG icons, no emoji) |
+| Look and tokens | `src/ui/styles/`, one file per subject, in cascade order in `index.css`: `tokens` (every colour, once, as `light-dark()`), `base`, `kit` (shared parts), `pages`, `builder`, `sheet` (datasheet, rule texts), `battle`, `rolls`, `tabletop`, `lab`. `Icon.tsx` (SVG icons, no emoji). Notes below that name `skins.css`, `panels.css`, `misc.css`, `mobile.css`, `lists.css` or `dock.css` are from before 24 Dec 2026: look the class up |
 
 ## Standards (from the README; keep them)
 
@@ -30,7 +30,7 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 - Icons from `Icon.tsx`, never emoji.
 - The screen never blocks while the bot thinks: the bot runs in the worker (`lookWorker.ts`).
 - One look, iPhone (owner, 9 Dec 2026: "design it like Apple; take Android out, delete it; take the colour system
-  out"): `<html data-skin="ios">` is fixed in `index.html`, there is no skin picker and no accent colour choice (one
+  out"): there is no skin attribute, no skin picker and no accent colour choice (one
   blue). The army colour appears only on its emblem (`Emblem`; white circle by default). The old plan and the iPhone
   mockups are in `docs/06-frontend-plan.md` and `docs/images/redesign/p1-*`. Do not add a per-army tint back.
 

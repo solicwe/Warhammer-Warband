@@ -38,24 +38,11 @@ export function applyTheme(theme: ThemeMode) {
   }
 }
 
-export function getEffectiveTheme(theme: ThemeMode): 'light' | 'dark' {
-  if (theme === 'light') return 'light';
-  if (theme === 'dark') return 'dark';
-  if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    return 'dark';
-  }
-  return 'light';
-}
-
 export function initTheme(): ThemeMode {
   const current = getStoredTheme();
   applyTheme(current);
   return current;
 }
-
-// One look, iPhone: <html data-skin="ios"> is set in index.html. Classic (6 Dec 2026), Android and the accent colour
-// choice (9 Dec 2026) were removed by the owner; the old keys are cleared so nothing reads them again.
-try { localStorage.removeItem('warhammer_skin'); localStorage.removeItem('warhammer_accent'); } catch { /* no storage */ }
 
 // The battlefield mat (Settings > Map): Ash wastes is the default (owner, 5 Dec 2026); Plain is the flat board.
 export type MapMat = 'ash' | 'mars' | 'city' | 'plain';

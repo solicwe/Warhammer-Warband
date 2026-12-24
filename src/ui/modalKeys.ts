@@ -32,9 +32,8 @@ export function installModalKeys(): () => void {
     }
     open = now;
   };
-  // a sheet is added and removed by React: look when the page changes, at most once a frame
-  // React removes a sheet at once, so there is no closing animation of its own: the removed node is put back, marked
-  // `data-closing` (skins.css fades it and drops it), and taken out again when that is over
+  // React removes a sheet at once, so it has no closing animation of its own: the removed node is put back, marked
+  // `data-closing` (kit.css fades it and drops it), and taken out again when that is over
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const watch = new MutationObserver((list) => {
     if (!calm.matches) for (const m of list) for (const n of m.removedNodes) {

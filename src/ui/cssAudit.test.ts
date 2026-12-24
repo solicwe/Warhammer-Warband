@@ -1,30 +1,30 @@
-// A ratchet on the stylesheet (docs/06-frontend-plan.md, Phase 0): each count may only go down. When a change lowers
-// one, lower its baseline here in the same commit.
+// A ratchet on the stylesheet (DESIGN.md, "Do not"): each count may only go down. When a change lowers one, lower its
+// baseline here in the same commit.
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { readStyles } from './styles/readStyles';
 
 const strip = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '');
-// colour values are allowed in the token files; everywhere else a raw colour is counted
-const nonTokenCss = strip(fs.readdirSync('src/ui/styles').filter((f) => f.endsWith('.css') && !['tokens.css', 'skins.css'].includes(f)).map((f) => fs.readFileSync(`src/ui/styles/${f}`, 'utf8')).join('\n'));
+// colour values are allowed in tokens.css; everywhere else a raw colour is counted
+const nonTokenCss = strip(fs.readdirSync('src/ui/styles').filter((f) => f.endsWith('.css') && f !== 'tokens.css').map((f) => fs.readFileSync(`src/ui/styles/${f}`, 'utf8')).join('\n'));
 
-const css = readStyles().replace(/\/\*[\s\S]*?\*\//g, '');
+const css = strip(readStyles());
 // every .tsx under src/ui, the battle/ folder included (the GameScreen split moved most of its styles there)
 const tsx = (fs.readdirSync('src/ui', { recursive: true }) as string[]).filter((f) => f.endsWith('.tsx')).map((f) => fs.readFileSync(`src/ui/${f}`, 'utf8')).join('\n');
 const count = (s: string, re: RegExp) => (s.match(re) ?? []).length;
 
 const BASELINE = {
-  important: 46, // outside skins.css
-  hex: 84, // outside tokens.css and skins.css
-  rgba: 23,
-  fontSizes: 19,
-  uppercase: 43,
+  important: 51,
+  hex: 58, // outside tokens.css
+  rgba: 21,
+  fontSizes: 18,
+  uppercase: 5,
   inlineStyles: 53,
 };
 
 describe('stylesheet audit (ratchet)', () => {
   const now = {
-    important: count(nonTokenCss, /!important/g), // skins.css may use it to beat the old rules; it goes with Classic
+    important: count(css, /!important/g),
     hex: count(nonTokenCss, /#[0-9a-fA-F]{3,8}\b/g),
     rgba: count(nonTokenCss, /rgba\(/g),
     fontSizes: new Set(css.match(/font-size:\s*[0-9.]+px/g) ?? []).size,
