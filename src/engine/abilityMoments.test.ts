@@ -1,12 +1,12 @@
 // The moments of the game an ability belongs to: pressed in its phase, asked about in the enemy's turn, or done by itself.
 import { describe, expect, it } from 'vitest';
-import { answerWithAct } from '../rules-engine/stratagems';
+import { answerReaction, answerWithAct, applyDetachmentStratagem } from '../rules-engine/stratagems';
 import { askedActs, freeDiceNow, manualActs, useActByKey } from '../rules-engine/activations';
 import { abilityRule, addTimed, unitFlags } from '../rules-engine/effects';
-import { buildFightPools, buildShootPools, effectiveInSv, killModel, rollHits, rollWounds, startAttack, stepAttack } from './attack';
+import { buildFightPools, buildShootPools, effectiveInSv, finishAttack, killModel, resolveAll, rollHits, rollWounds, startAttack, stepAttack } from './attack';
 import { afterReaction, answerPick, beginMove, canFly, commitCharge, commitMove, embarkUnit, endPhase, validateMove } from './game';
 import { alive, engagedEnemies, unitById, unitDistance } from './state';
-import { asked, game, put, type Side } from './testGame';
+import { asked, card, game, put, type Side } from './testGame';
 import type { GameState, Pt, UnitState } from './types';
 import { hasCover } from './visibility';
 
@@ -312,4 +312,64 @@ it('an Enhancement that two Detachments share by name does what the one of its o
   };
   expect(what('Armoured Infantry')).toMatch(/redeployed/);
   expect(what('Combined Arms')).not.toMatch(/redeployed/);
+});
+
+describe('after the enemy has shot a unit', () => {
+  /** The unit is shot and `wounds` attacks of 1 damage go through its save. */
+  const shotBy = (side: Side, wounds: number) => {
+    const s = game(side, { id: 'SM', units: [['Hellblaster Squad', 5]] }), u = put(s, 'p0-x0', { x: 20, y: 20 });
+    put(s, 'p1-x0', { x: 20, y: 34 });
+    s.phase = 'shooting'; s.active = 1;
+    startAttack(s, 'shoot', 'p1-x0', 'p0-x0', buildShootPools(s, 'p1-x0', 'p0-x0', { mode: 'normal' }).pools);
+    const [pool] = s.attack!.pools;
+    Object.assign(pool, { damage: '1', wounds: Array.from({ length: wounds }, () => ({ v: 5, o: 'wound' })) });
+    s.attack!.stage = 'save';
+    stepAttack(s);
+    for (const d of pool.saves) d.v = 1;
+    stepAttack(s); finishAttack(s);
+    return { s, u };
+  };
+
+  it('a surge "if one or more models were destroyed" is not given for a lost wound', () => {
+    const BERZERKERS: Side = { id: 'WE', units: [['Khorne Berzerkers', 10]] }; // (2 Wounds a model)
+    const one = shotBy(BERZERKERS, 1), dead = shotBy(BERZERKERS, 2);
+    expect([alive(one.u).length, one.s.window?.kind]).toEqual([10, undefined]);
+    expect([alive(dead.u).length, dead.s.window?.kind]).toEqual([9, 'abilityMove']);
+  });
+
+  it('Nanosaturation: snap shooting only, also for a unit under half its strength', () => {
+    const { s, u } = shotBy({ id: 'NEC', det: 'Hand of the Dynasty', units: [['Necron Warriors', 10]] }, 6);
+    expect(alive(u).length).toBeLessThan(6);
+    const offer = asked(s).find((o) => o.name === 'NANOSATURATION');
+    expect(offer?.units).toEqual([u.id]);
+    answerReaction(s, card(s, 0, 'NANOSATURATION').id, u.id);
+    expect(said(s, /NANOSATURATION: Necron Warriors shoots Hellblaster Squad \(snap shooting/)).toBe(true);
+  });
+});
+
+describe('healing by a rule', () => {
+  it('Dark Sacrifice: the Damned lose D3+3 wounds and one Knight heals as many', () => {
+    const s = game({ id: 'QT', det: 'Iconoclast Fiefdom', units: [['Cultist Mob', 10], ['War Dog Karnivore', 1], ['War Dog Karnivore', 1]] });
+    put(s, 'p0-x0', { x: 20, y: 20 });
+    const dogs = ['p0-x1', 'p0-x2'].map((id, i) => put(s, id, { x: 13 + i * 14, y: 24 }));
+    for (const d of dogs) d.models[0].wounds = 2;
+    applyDetachmentStratagem(s, 0, card(s, 0, 'DARK SACRIFICE'), 'p0-x0', {});
+    if (s.window?.kind === 'pick') answerPick(s, [dogs[0].id]);
+    const healed = dogs.map((d) => d.models[0].wounds - 2), lost = 10 - alive(unitById(s, 'p0-x0')).length;
+    expect(healed.filter((n) => n > 0)).toEqual([lost]);
+    expect(lost).toBeGreaterThan(3);
+  });
+
+  it('Reverberating Summons brings back one Plaguebearer for each model the bell destroys, in a Death Guard army too', () => {
+    for (const [id, det] of [['CD', undefined], ['DG', 'Tallyband Summoners']] as const) {
+      const s = game({ id, det, units: [['Great Unclean One', 1, { wargear: [{ opt: 1, choice: 0, count: 1 }] }], ['Plaguebearers', 10]] });
+      put(s, 'p0-x0', { x: 20, y: 20 }); const bearers = put(s, 'p0-x1', { x: 28, y: 22 }), boyz = put(s, 'p1-x0', { x: 20, y: 24 });
+      for (const m of bearers.models.slice(5)) { m.dead = true; m.wounds = 0; }
+      s.phase = 'fight';
+      startAttack(s, 'fight', 'p0-x0', boyz.id, buildFightPools(s, 'p0-x0', boyz.id, { weapon: 'Doomsday bell' }).pools);
+      resolveAll(s); finishAttack(s);
+      const killed = 10 - alive(boyz).length;
+      expect([id, killed > 0, alive(bearers).length]).toEqual([id, true, Math.min(10, 5 + killed)]);
+    }
+  });
 });

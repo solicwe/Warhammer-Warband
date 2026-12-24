@@ -15,9 +15,10 @@ import {
   abilityOff, abilityRule, activeRules, addTimed, attacksOver, bearersOf, bestLd, cond, DET_RULES, fellOn, fightOnDeathFor, grantsOf, hasAb, isRiled, retaliateFor, rollMods, type Effect, type FreeDieSpec,
   type Incoming, type Limit, tokenUses, unitFlags, unitMatches, wk,
 } from './effects';
-import { baseDist, bodyAt, bodyTouchesPoly, dist, gap, ptGap } from '../engine/geometry';
+import { baseDist, bodyTouchesPoly, ptGap } from '../engine/geometry';
+import { heal, healUnit, revive, setBackUp } from '../engine/healing';
 import { objName, unitInRange } from '../engine/missions';
-import { gainCp, alive, type ReactOn, boardUnits, centreOf, emitReact, engagedEnemies, extractToReserves, hasKw, heroFx, log, notifyAbilityCpGain, onBoard, other, pace, phaseKey, playsItself, pushFx, tableH, tableW, unitById, unitDistance, bySize } from '../engine/state';
+import { gainCp, alive, type ReactOn, boardUnits, centreOf, emitReact, engagedEnemies, extractToReserves, hasKw, heroFx, log, notifyAbilityCpGain, onBoard, other, pace, phaseKey, playsItself, pushFx, unitById, unitDistance, bySize } from '../engine/state';
 import type { AttackSession, GameState, ModelState, MoveKind, PlayerId, ReactCtx, TimedEffect, UnitState } from '../engine/types';
 import { unitVisibleTo } from '../engine/visibility';
 
@@ -31,7 +32,8 @@ export type Trigger =
   | 'attacked' | 'friendlyTargeted' | 'fightEndButton' | 'chargeStart' | 'chargeEnd'
   | 'shootingStart' | 'oppShootingStart' | 'eachCommandStart' | 'shootingEnd' | 'charge'
   | 'arrived' // the unit was just set up from Reserves (Deep Strike or ingress)
-  | 'oppChargeStart'; // start of the opponent's Charge phase
+  | 'oppChargeStart' // start of the opponent's Charge phase
+  | 'oppMovementStart'; // start of the opponent's Movement phase
 
 export type Until = TimedEffect['until'];
 
@@ -74,7 +76,8 @@ export interface Action {
   fromDisembarked?: boolean; // … for units that disembarked from any transport this turn
   until?: Until;
   mark?: string;
-  heal?: string; // wounds regained (on the most damaged model)
+  heal?: string; // "one model heals": wounds regained by the model that lost the most (bearerOnly: by the bearer)
+  healUnit?: string; // "this unit heals": wounded models first, then destroyed ones come back with 1 wound (02.02.04)
   revive?: number | string; // destroyed models returned: a number, or dice ("D3")
   reviveW1?: boolean; // with revive: W1 models only (Replenishing Swarms)
   reviveLater?: { on: number; wounds: number; ld?: boolean; woundsRoll?: string; half?: boolean; miracle?: number; own?: boolean; once?: boolean }; // this model rolls at the end of the phase to come back (ld: a Leadership test instead; woundsRoll: with that many wounds; half: with half its Wounds)
@@ -108,7 +111,7 @@ export interface Action {
   oneOf?: { name: string; need?: string[]; if?: string[]; do: Action[] }[]; // "select one of the following" (only those whose `need` holds): a person picks, a bot takes the first whose `if` holds
   secure?: boolean | number; // the objective the unit is on stays yours until the opponent controls it; a number: with at least this Level of Control
   wardObjective?: boolean; // secure controlled objectives and bar enemy Daemons from setting up within 6"
-  attacksPerEnemyNear?: { range: number; max: number; weapon?: string };
+  attacksPerEnemyNear?: { range: number; max: number };
   sacrifice?: { n: string; name: string }; // destroy this many of these models (That'll Learn Ya)
   shockPerModels?: number; // the battle-shock test gets −1 for every this many models in this unit (Roar of Mork)
   vow?: boolean; // Vowed Target: one objective becomes the army's vowed objective
@@ -139,7 +142,7 @@ export interface Action {
   ldFail?: Effect[]; // the target takes a Leadership test; failed → these effects (until `until`)
   ldBranch?: { pass?: Effect[]; fail?: Effect[] }; // Leadership test branching: pass effects vs fail effects
   decoyTargets?: boolean; // Callidus Assassin replaces a friendly Infantry model, destroying it
-  setOath?: boolean; // the target becomes your Oath of Moment target
+  setOath?: boolean; // the target becomes your marked enemy (Focus of Hatred, Vendetta)
   pileInRoll?: string; // Pile-in moves up to this many inches (rolled now) this phase
   consolidateRoll?: string; // Consolidation moves up to this many inches (rolled now) this phase
   unshot?: boolean; // the unit's ranged attacks this turn do not stop it being hidden
@@ -164,6 +167,7 @@ export interface Action {
   pactTest?: { pass?: Effect[] }; // Desperate Pact: Leadership test; failed → D3 mortal wounds, passed → these effects (until `until`)
   mortalsTable?: { min: number; expr: string }[]; // roll one D6: the highest row it reaches is the mortal wounds the target suffers
   healNear?: { range: number; units?: string[]; heal: string }; // every friendly unit within X" (with these keywords) heals (Delicious Eating Squigs)
+  healOne?: { range: number; units?: string[] }; // with `mortals`: one model of a friendly unit within X" (the player picks) heals as many wounds (Dark Sacrifice)
   buffNear?: { range?: number; units?: string[]; bonded?: boolean; effects: Effect[] }; // timed effects on friendly units within X" (no range: anywhere; bonded: those its Bondsman ability affects)
   addKeyword?: string; // the unit gains this keyword for the rest of the battle (Daemonic Possession)
   ldFailMortals?: string; // the target takes a Leadership test; failed → it suffers these mortal wounds (Gift of Chaos)
@@ -216,12 +220,13 @@ export interface ActSpec {
   needDestroyed?: boolean; // afterFighting/afterShooting: the target unit was destroyed
   needCharacterKill?: boolean; // … an enemy CHARACTER model was destroyed
   needModelsLost?: boolean; // shotByEnemy: models were destroyed, not just wounds lost
+  needHit?: boolean; // shotByEnemy: being hit is enough, no wound has to be lost
   needMelee?: boolean; // onDeath: destroyed by a melee attack
   needUnitDestroyed?: boolean; // friendlyDeath: the whole unit was destroyed
   oppShooting?: boolean; // only in the opponent's Shooting phase
   roll?: string; // e.g. "D6"
   rollCount?: number; // number of dice for a single roll/check
-  rollAdd?: 'per5models' | 'warlordInTarget2' | 'shockedEnemies' | 'onControlledObjective' | 'nearEnemyDz12' | 'dzAdvance' | `if:${string}`; // if:<cond>: +1 when the condition holds // dzAdvance: +1 out of your deployment zone, +1 more in the enemy's
+  rollAdd?: 'warlordInTarget2' | 'shockedEnemies' | 'onControlledObjective' | 'nearEnemyDz12' | 'dzAdvance' | `if:${string}`; // if:<cond>: +1 when the condition holds // dzAdvance: +1 out of your deployment zone, +1 more in the enemy's
   perModel?: boolean; // one die per model of this unit engaged with the target
   each?: { on: number; do: Action[] }; // per die: on X+
   table?: { min: number; max?: number; do: Action[] }[]; // by result
@@ -326,11 +331,11 @@ export function timesUsed(s: GameState, def: ActDef): number {
   return def.spec.limit ? usedIn(s, usedBag(s, def), baseKey(def), def.spec.limit) : 0;
 }
 
-/** Librarius: in a battle round a PSYKER unit uses psychic abilities whose levels add up to at most its psyker level. */
+/** In a battle round a PSYKER unit uses psychic abilities whose levels add up to at most its psyker level. */
 const psyLevel = (def: ActDef) => Number(/\(psychic level (\d)\)/i.exec(def.name)?.[1] ?? 0);
 function psykerLevel(u: UnitState): number {
-  if (!u.abilities.some((a) => a.name === 'Librarius')) return 99;
-  return Math.max(0, ...u.abilities.map((a) => Number(/\(psyker level (\d)\)/i.exec(a.name)?.[1] ?? 0)));
+  const levels = u.abilities.flatMap((a) => /\(psyker level (\d)\)/i.exec(a.name)?.[1] ?? []);
+  return levels.length ? Math.max(...levels.map(Number)) : 99;
 }
 const psyUsed = (s: GameState, u: UnitState) => {
   const [r, n] = (u.used?.psy ?? '').split('|');
@@ -371,7 +376,7 @@ function showHeroSkill(s: GameState, def: ActDef) {
   const epic = chars.some((m) => m.keywords.includes('EPIC HERO'));
   const dos = def.spec.do ?? [];
   const big = def.spec.limit === 'battle' || def.spec.limit === 'round' || !!def.spec.roll || !!def.spec.table
-    || dos.some((a) => a.mortals || a.mortalsVehicle || a.mortalsMV || a.mortalRoll || a.surge || a.heal || a.revive);
+    || dos.some((a) => a.mortals || a.mortalsVehicle || a.mortalsMV || a.mortalRoll || a.surge || a.heal || a.healUnit || a.revive);
   if (!epic && !big) return;
   const defensive = dos.some((a) => (a.buff ?? []).some((e) => e.defend?.inv || e.defend?.fnp || e.defend?.hit));
   heroFx(s, def.holder, def.name, defensive, chars, def.spec.limit === 'battle');
@@ -406,10 +411,10 @@ export function splitSingles(s: GameState, u: UnitState, label: string) {
   log(s, `${label}: ${u.name} splits into ${made.length + 1} units of one model each`, 'info', u.owner);
 }
 
-/** "When a friendly DEATH GUARD unit within 6" of this model is selected as the target of an attack": in the opponent's Shooting phase, or (needMelee) in the Fight phase. */
+/** "When a friendly DEATH GUARD unit within 6" of this model is selected as the target of an attack" (`oppShooting`: in the opponent's Shooting phase; `needMelee`: in the Fight phase). */
 function friendTargeted(s: GameState, def: ActDef): boolean {
   const at = s.attack, T = at && unitById(s, at.targetId);
-  return !!T && !at.free && T.owner === def.holder.owner && T.id !== def.holder.id && (def.spec.needMelee ? at.kind === 'fight' : s.phase === 'shooting' && T.owner !== s.active)
+  return !!T && !at.free && T.owner === def.holder.owner && T.id !== def.holder.id && (!def.spec.needMelee || at.kind === 'fight') && (!def.spec.oppShooting || (s.phase === 'shooting' && T.owner !== s.active))
     && unitMatches(T, def.spec.deathUnits) && near(def.bearers, T, def.spec.range ?? 6);
 }
 
@@ -422,6 +427,7 @@ function timingOk(s: GameState, def: ActDef): string | null {
     case 'command': return s.phase === 'command' && own ? null : 'Your Command phase only';
     case 'anyCommand': return s.phase === 'command' ? null : 'Command phase only';
     case 'movement': return s.phase === 'movement' && own ? null : 'Your Movement phase only';
+    case 'oppMovementStart': return s.phase === 'movement' && !own ? null : "At the start of your opponent's Movement phase";
     case 'opponentMovementEnd': return s.phase === 'movement' && !own ? null : "At the end of your opponent's Movement phase";
     case 'endOfNormalMove': return s.phase === 'movement' && own && moveCounts(def, u.move) ? null : 'After its move';
     case 'shooting': return s.phase === 'shooting' && own ? null : 'Your Shooting phase only';
@@ -519,55 +525,9 @@ export function rankTargets(s: GameState, def: ActDef, ctx: FireCtx = {}): UnitS
 
 export interface FireCtx {
   targetId?: string; killerId?: string; destroyed?: string[];
-  killedCharacter?: boolean; modelsKilled?: number; melee?: boolean; deadModelId?: string;
+  killedCharacter?: boolean; modelsKilled?: number; woundsLost?: number; melee?: boolean; deadModelId?: string;
   weapon?: string; // the weapon the player picked for a `pickWeapon` ability: its buffs apply to that weapon only
   option?: number; // the one picked of `oneOf`
-}
-
-export function heal(s: GameState, u: UnitState, n: number) {
-  let left = n;
-  const ms = alive(u).filter((m) => m.wounds < m.profile.W).sort((a, b) => b.profile.W - a.profile.W);
-  for (const m of ms) {
-    const k = Math.min(left, m.profile.W - m.wounds);
-    m.wounds += k;
-    left -= k;
-    if (!left) break;
-  }
-  if (n - left > 0) pushFx(s, { kind: 'heal', unitId: u.id, owner: u.owner, at: centreOf(u), n: n - left });
-  return n - left;
-}
-
-/** Put a destroyed model back next to where it should be, not within Engagement Range of enemies. */
-export function setBackUp(s: GameState, u: UnitState, m: ModelState, at: { x: number; y: number }): boolean {
-  const enemies = boardUnits(s, other(u.owner)).flatMap(alive);
-  const others = s.units.filter((x) => onBoard(x) || x.id === u.id).flatMap(alive).filter((o) => o.id !== m.id);
-  const ok = (p: { x: number; y: number }) => p.x - m.r >= 0 && p.y - m.r >= 0 && p.x + m.r <= tableW(s) && p.y + m.r <= tableH(s)
-    && others.every((o) => dist(o, p) >= o.r + m.r - 0.01) && enemies.every((e) => gap(e, bodyAt(m, p)) > RULES.engagementRange + 0.02);
-  if (ok(at)) { m.x = at.x; m.y = at.y; return true; }
-  for (let ring = 1; ring <= 16; ring++) {
-    for (let k = 0; k < 16; k++) {
-      const ang = (k / 16) * Math.PI * 2;
-      const p = { x: at.x + Math.cos(ang) * ring * 0.5, y: at.y + Math.sin(ang) * ring * 0.5 };
-      if (ok(p)) { m.x = p.x; m.y = p.y; return true; }
-    }
-  }
-  return false;
-}
-
-function revive(s: GameState, u: UnitState, n: number, w1 = false) {
-  let k = 0;
-  for (const m of u.models) {
-    if (k >= n) break;
-    if (!m.dead || m.isCharacter || (w1 && m.profile.W !== 1)) continue;
-    const anchor = alive(u)[0];
-    if (!anchor) break;
-    m.dead = false;
-    m.wounds = m.profile.W;
-    if (!setBackUp(s, u, m, { x: anchor.x + anchor.r + m.r + 0.1, y: anchor.y })) { m.dead = true; m.wounds = 0; break; }
-    k += 1;
-  }
-  if (k) pushFx(s, { kind: 'heal', unitId: u.id, owner: u.owner, at: centreOf(u), n: k, revive: true });
-  return k;
 }
 
 /** The modifiers to a test of this unit; one that can ignore them keeps the good ones. */
@@ -617,10 +577,10 @@ on('shockResult', (s, { u, passed }) => {
 
 /** Leadership test for an ability: 2D6 >= the best Ld of the unit. */
 export function ldTest(s: GameState, u: UnitState, why: string, mod = 0): boolean {
-  const r = rollN(s, 2);
-  const ld = bestLd(u, s);
-  const sum = r.reduce((a, b) => a + b, 0) + testMods(s, u, [mod, unitFlags(s, u).testBonus]);
-  const ok = sum >= ld;
+  const ld = bestLd(u, s), add = testMods(s, u, [mod, unitFlags(s, u).testBonus]);
+  let r = rollN(s, 2);
+  if (r[0] + r[1] + add < ld && rollMods(s, u).rerollLd) { log(s, `${why}: ${u.name} re-rolls its Leadership test [${r.join('+')}]`, 'roll', u.owner); r = rollN(s, 2); }
+  const sum = r[0] + r[1] + add, ok = sum >= ld;
   pushFx(s, { kind: 'roll', owner: u.owner, title: `Leadership, ${u.name}`, dice: r, result: `${sum} vs ${ld}+ → ${ok ? 'passed' : 'failed'}`, good: ok });
   log(s, `${why}: Leadership test ${u.name} [${r.join('+')}] = ${sum} vs ${ld}+ → ${ok ? 'passed' : 'failed'}`, 'roll', u.owner);
   return ok;
@@ -703,7 +663,7 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
         log(s, `${def.name}: the traitor is revealed — ${u.sources[0]} takes ${victim.name}'s place and leads ${target.name}`, 'info', u.owner);
       }
     }
-    if (a.healNear) for (const f of boardUnits(s, on.owner).filter((f) => unitDistance(f, on) <= a.healNear!.range + 1e-6 && (!a.healNear!.units || unitMatches(f, a.healNear!.units)))) { heal(s, f, rollExpr(s, a.healNear.heal).total); log(s, `${def.name}: ${f.name} heals`, 'info', u.owner); }
+    if (a.healNear) for (const f of boardUnits(s, on.owner).filter((f) => unitDistance(f, on) <= a.healNear!.range + 1e-6 && (!a.healNear!.units || unitMatches(f, a.healNear!.units)))) healUnit(s, f, rollExpr(s, a.healNear.heal).total, def.name);
     const helped = a.buffNear;
     if (helped) for (const f of boardUnits(s, on.owner).filter((f) => unitDistance(f, on) <= (helped.range ?? 99) + 1e-6 && unitMatches(f, helped.units) && (!helped.bonded || f.timed?.some((t) => t.mark === `bond:${on.id}`)))) {
       for (const e of helped.effects) addTimed(s, f, { e, label: def.name, until: a.until ?? 'phase', by: u.owner });
@@ -724,7 +684,7 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
       for (const m of on.models) if (!m.keywords.includes(a.addKeyword)) m.keywords = [...m.keywords, a.addKeyword];
       log(s, `${def.name}: ${on.name} gains ${a.addKeyword}`, 'info', u.owner);
     }
-    if (a.setOath) { s.players[u.owner].oathTarget = on.id; log(s, `${def.name}: ${on.name} is the Oath of Moment target`, 'info', u.owner); }
+    if (a.setOath) { s.players[u.owner].oathTarget = on.id; log(s, `${def.name}: ${on.name} is the new target`, 'info', u.owner); }
     if (a.pileInRoll) {
       const n = rollExpr(s, a.pileInRoll).total;
       addTimed(s, on, { e: { pileIn: n }, label: def.name, until: 'phase', by: u.owner });
@@ -819,16 +779,17 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
       const q = a.attacksPerEnemyNear;
       const ms = def.bearers.filter((m) => !m.dead);
       const n = Math.min(q.max, boardUnits(s, other(u.owner)).filter((e) => near(ms, e, q.range)).length);
-      if (n) addTimed(s, on, { e: { attack: 'melee', weapon: q.weapon, attacks: n }, label: def.name, until: a.until ?? 'phase', by: u.owner, models });
+      if (n) addTimed(s, on, { e: { attack: 'melee', attacks: n }, label: def.name, until: a.until ?? 'phase', by: u.owner, models });
       log(s, `${def.name}: +${n} A`, 'info', u.owner);
     }
-    if (a.heal) { const n = heal(s, on, rollExpr(s, a.heal).total); log(s, `${def.name}: ${on.name} regains ${n} wounds`, 'info', u.owner); }
+    if (a.heal) { const n = heal(s, on, rollExpr(s, a.heal).total, a.bearerOnly && on === u ? def.bearers : undefined); log(s, `${def.name}: ${on.name} regains ${n} wounds`, 'info', u.owner); }
+    if (a.healUnit) healUnit(s, on, rollExpr(s, a.healUnit).total, def.name);
     if (a.mutate) {
       for (const o of s.objectives) {
         if (o.controller === u.owner && (unitInRange(s, on, o) || alive(on).some((m) => ptGap(m, o) <= 3 + 1e-6))) { o.mutated = u.owner; o.secured = u.owner; log(s, `${def.name}: objective ${o.id} is mutated`, 'info', u.owner); }
       }
     }
-    if (a.revive) { const n = revive(s, on, rollExpr(s, String(a.revive)).total, a.reviveW1); if (n) log(s, `${def.name}: ${n} model(s) returned to ${on.name}`, 'info', u.owner); }
+    if (a.revive) { const n = revive(s, on, rollExpr(s, String(a.revive)).total, a.reviveW1 ? (m) => m.profile.W === 1 : undefined); if (n) log(s, `${def.name}: ${n} model(s) returned to ${on.name}`, 'info', u.owner); }
     if (a.reviveLater && ctx.deadModelId) {
       const m = on.models.find((x) => x.id === ctx.deadModelId);
       const onceKey = `revived:${def.name}:${m?.id}`;
@@ -847,7 +808,9 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
       const expr = a.mortalsMV && (hasKw(on, 'VEHICLE') || hasKw(on, 'MONSTER')) ? a.mortalsMV : a.mortalsVehicle && hasKw(on, 'VEHICLE') ? a.mortalsVehicle : a.mortals!;
       const n = rollExpr(s, expr).total;
       log(s, `${def.name}: ${on.name} suffers ${n} mortal wounds`, 'roll', u.owner);
+      const fed = a.healOne ? boardUnits(s, u.owner).filter((f) => unitDistance(f, on) <= a.healOne!.range + 1e-6 && unitMatches(f, a.healOne!.units) && alive(f).some((m) => m.wounds < m.profile.W)) : [];
       applyMortalWounds(s, on, n, def.name, undefined, a.precisionMortals);
+      if (fed.length) offerPickUnit(s, u, def.name, `One model of it heals ${n} wounds`, fed, [{ on: 'target', heal: String(n) }]);
     }
     if (a.phaseEndMortals) (s.phaseMortals ??= []).push({ unitId: on.id, expr: a.phaseEndMortals, label: def.name });
     if (a.shockMortals && !shockTest(s, on, a.shockMortals.mod, def.name)) {
@@ -1133,7 +1096,6 @@ export function useAct(s: GameState, def: ActDef, picked?: string | string[], ct
       let add = 0;
       if (def.spec.rollAdd === 'dzAdvance') add = (cond('whollyInOwnDz', { s, A: def.holder, holder: def.holder }) ? 0 : 1) + (cond('inEnemyDz', { s, A: def.holder, holder: def.holder }) ? 1 : 0);
       if (def.spec.rollAdd?.startsWith('if:')) add = cond(def.spec.rollAdd.slice(3), { s, A: def.holder, T: tg, holder: def.holder }) ? 1 : 0;
-      if (def.spec.rollAdd === 'per5models') add = Math.floor(alive(def.holder).length / 5);
       if (def.spec.rollAdd === 'warlordInTarget2' && tg.isWarlordUnit) add = 2;
       if (def.spec.rollAdd === 'shockedEnemies') add = boardUnits(s, other(def.holder.owner)).filter((e) => e.battleShocked).length;
       if (def.spec.rollAdd === 'onControlledObjective' || def.spec.rollAdd === 'nearEnemyDz12') add = cond(def.spec.rollAdd === 'nearEnemyDz12' ? 'nearEnemyDz:12' : 'onControlledObjective', { s, A: def.holder, holder: def.holder }) ? 1 : 0;
@@ -1161,6 +1123,7 @@ function eventOk(def: ActDef, ctx: FireCtx): boolean {
   if (sp.needDestroyed && !(ctx.destroyed ?? []).length) return false;
   if (sp.needCharacterKill && !ctx.killedCharacter) return false;
   if (sp.needModelsLost && !(ctx.modelsKilled ?? 0)) return false;
+  if (sp.when === 'shotByEnemy' && !sp.needHit && !ctx.woundsLost) return false;
   if (sp.needMelee && !ctx.melee) return false;
   return true;
 }
@@ -1224,9 +1187,9 @@ export const guards = (def: ActDef) => {
 };
 /** Wounds the ability can give back ("At the end of any phase … resurrects", "heals D3+3 wounds"); null: it does not heal. */
 export function healable(def: ActDef, targets: UnitState[]): number | null {
-  const a = def.spec.do?.find((x) => x.heal || x.nec === 'resurrect');
+  const a = def.spec.do?.find((x) => x.heal || x.healUnit || x.nec === 'resurrect');
   if (!a) return null;
-  return Math.max(0, ...targets.map((t) => (a.bearerOnly ? def.bearers : t.models).reduce((n, m) => n + (m.dead ? (a.nec ? m.profile.W : 0) : m.profile.W - m.wounds), 0)));
+  return Math.max(0, ...targets.map((t) => (a.bearerOnly ? def.bearers : t.models).reduce((n, m) => n + (m.dead ? (a.nec || (a.healUnit && !m.isCharacter) ? m.profile.W : 0) : m.profile.W - m.wounds), 0)));
 }
 
 /** Can the unit be in the fighting of this phase: engaged, or an enemy unit can still pile in to it? */
@@ -1237,6 +1200,7 @@ const inFight = (s: GameState, u: UnitState) => boardUnits(s, other(u.owner)).so
 const ACTS_AT: Partial<Record<ReactOn, (s: GameState, m: ManualAct, ctx: ReactCtx) => boolean>> = {
   targeted: (_s, { def }, ctx) => def.spec.when === 'friendlyTargeted' || (def.spec.when === 'attacked' && def.holder.id === ctx.unitId),
   enemyCommandStart: (_s, { def, targets }) => def.spec.when === 'anyCommand' && (healable(def, targets) ?? 3) >= 3,
+  enemyMovementStart: (s, { def }) => def.spec.when === 'oppMovementStart' && boardUnits(s, s.active).some((e) => engagedEnemies(s, e).length > 0 && near(from(def), e, def.spec.range ?? 6)), // (so far only rules about falling back)
   enemyMovementEnd: (_s, { def }) => def.spec.when === 'opponentMovementEnd' && !def.spec.do?.some((a) => a.move), // (a move has its own prompt: offerOpponentMovementEnd)
   enemyShootingStart: (s, { def }) => def.spec.when === 'anyPhase' && guards(def) && boardUnits(s, other(def.holder.owner)).some((e) => !engagedEnemies(s, e).length && alive(e).some((m) => unitVisibleTo(s, m, def.holder))),
   enemyFightStart: (s, { def }) => (def.spec.when === 'fightStartButton' || (def.spec.when === 'anyPhase' && guards(def))) && inFight(s, def.holder),
@@ -1267,7 +1231,8 @@ export function botUseActs(s: GameState, p: PlayerId, when?: Trigger[], unitId?:
     if (m.why || (when && !when.includes(m.def.spec.when)) || (unitId && m.def.holder.id !== unitId)) continue;
     const use = m.def.spec.botUse ?? 'always';
     if (use === 'never' || judge(s, m) === false) continue;
-    if (use === 'damaged' && !m.targets.some((t) => alive(t).some((x) => x.wounds < x.profile.W) || t.models.some((x) => x.dead))) continue;
+    const back = m.def.spec.do?.some((a) => a.healUnit || a.revive || a.nec); // it can bring destroyed models back, not only heal
+    if (use === 'damaged' && !m.targets.some((t) => alive(t).some((x) => x.wounds < x.profile.W) || (back && t.models.some((x) => x.dead && !x.isCharacter)))) continue;
     if (use === 'valuable' && !(engagedEnemies(s, m.def.holder).some((e) => e.pts >= 100) || pace(s) >= 4)) continue;
     if (use === 'round2' && s.round < 2) continue;
     if (use === 'round3' && pace(s) < 3) continue;
@@ -1301,13 +1266,13 @@ export function unitSelected(s: GameState, u: UnitState, kind: 'shoot' | 'fight'
 // ---------- reactions: "if an enemy unit ends a move within 8" of this unit, this unit can make a Normal move" ----------
 
 /** After a unit of the active player moved: abilities of the other player's units happen (`auto`), or their player gets a prompt. */
-export function offerReactions(s: GameState, trigger: 'enemyMovedNear' | 'enemyFellBack' | 'shotByEnemy', mover: UnitState, o: { by?: UnitState[]; move?: MoveKind } = {}) {
+export function offerReactions(s: GameState, trigger: 'enemyMovedNear' | 'enemyFellBack' | 'shotByEnemy', mover: UnitState, o: { by?: UnitState[]; move?: MoveKind; ctx?: FireCtx } = {}) {
   const p = other(mover.owner);
   const offers: { unitId: string; key: string; label: string }[] = [];
   for (const u of o.by ?? boardUnits(s, p)) {
     if (!onBoard(u)) continue;
     for (const def of actsOfUnit(s, u)) {
-      if (def.spec.when !== trigger || !limitLeft(s, def)) continue;
+      if (def.spec.when !== trigger || !limitLeft(s, def) || (trigger === 'shotByEnemy' && (def.spec.auto || !eventOk(def, o.ctx ?? {})))) continue;
       if (trigger === 'enemyMovedNear' && !((def.spec.moves ?? ['normal', 'advance', 'fallback', 'ingress']).includes(o.move!)
         && alive(mover).length && near(from(def), mover, def.spec.range ?? 8))) continue;
       if (!(def.spec.if ?? []).every((c) => cond(c, { s, A: u, holder: u, bearers: def.bearers }))) continue;
@@ -1462,10 +1427,7 @@ export function abilityChoices(s: GameState, p: PlayerId): AbilityChoiceNow[] {
       if (!ch) continue;
       if (ch.if && !ch.if.every((c) => cond(c, { s, A: u, holder: u }))) continue;
       // picked in the army builder (Daemonic Allegiance: the god keyword the unit was given) — not a choice in the battle
-      const fixed = ch.options.filter((o) => {
-        const oUpper = String(o || '').toUpperCase();
-        return u.keywords.some((k) => (typeof k === 'string' ? k.toUpperCase() : String((k as any)?.name || (k as any)?.id || '').toUpperCase()) === oUpper);
-      });
+      const fixed = ch.options.filter((o) => u.keywords.includes(o.toUpperCase()));
       if (fixed.length >= ch.pick) { u.abilityPicks ??= { pool: ch.options, on: fixed.slice(0, ch.pick) }; continue; }
       out.push({ unit: u, name: ch.name, pick: ch.pick, options: ch.options, on: u.abilityPicks?.on ?? ch.options.slice(0, ch.pick) });
     }
@@ -1554,9 +1516,10 @@ onAttackFinished((s, at, info) => {
     if (at.kind === 'shoot' && s.phase === 'shooting' && A.owner === s.active) fire(s, 'afterShooting', [A], ctx, 'attack');
     if (at.kind === 'fight') fire(s, 'afterFighting', [A], ctx, 'attack');
   }
-  if (at.kind !== 'fight' && info.woundsLost > 0 && T.owner !== s.active && onBoard(T)) {
-    fire(s, 'shotByEnemy', [T], { targetId: A.id, modelsKilled: info.modelsKilled });
-    offerReactions(s, 'shotByEnemy', A, { by: [T] }); // Fade Back: a move the player chooses to make
+  if (at.kind !== 'fight' && (info.hits > 0 || info.woundsLost > 0) && T.owner !== s.active && onBoard(T)) {
+    const shot: FireCtx = { targetId: A.id, modelsKilled: info.modelsKilled, woundsLost: info.woundsLost };
+    fire(s, 'shotByEnemy', [T], shot);
+    offerReactions(s, 'shotByEnemy', A, { by: [T], ctx: shot }); // Fade Back: a move the player chooses to make
   }
   // Styrix's Duty: once per phase, one enemy unit it hit takes a Battle-shock test (−1)
   const sa = unitFlags(s, A).shockAfterAttack;
@@ -1662,24 +1625,12 @@ onModelKilled((s, u, m, killerId) => {
     (killer0.used ??= {}).killedModel = phaseKey(s);
     const on = unitFlags(s, u).deathRetaliate;
     if (on <= 6 && d6(s) >= on) deathMW.set(killer0.id, (deathMW.get(killer0.id) ?? 0) + 1);
-    // Curse of the Walking Pox / Reverberating Summons: the dead come back
     const kf = unitFlags(s, killer0);
-    if (kf.reviveOnKill && !m.keywords.includes('MONSTER') && !m.keywords.includes('VEHICLE')) {
-      const back = killer0.models.find((x) => x.dead && x.source === 'Poxwalkers' && !x.isCharacter);
-      if (back) { back.dead = false; back.wounds = back.profile.W; log(s, `Curse of the Walking Pox: a Poxwalker returns to ${killer0.name}`, 'info', killer0.owner); }
-    }
-    if (kf.summonsOnKill && /doomsday bell/i.test(s.attack.pools[s.attack.idx]?.weapon ?? '')) {
-      const pb = boardUnits(s, killer0.owner).find((f) => f.sources.includes('Plaguebearers') && f.models.some((x) => x.dead) && unitDistance(f, killer0) <= 12 + 1e-6);
-      const back = pb?.models.find((x) => x.dead);
-      if (pb && back) { back.dead = false; back.wounds = back.profile.W; log(s, `Reverberating Summons: a Plaguebearer returns to ${pb.name}`, 'info', killer0.owner); }
-    }
+    if (kf.reviveOnKill && !m.keywords.includes('MONSTER') && !m.keywords.includes('VEHICLE') && revive(s, killer0, 1, (x) => x.source === 'Poxwalkers')) log(s, `Curse of the Walking Pox: a Poxwalker returns to ${killer0.name}`, 'info', killer0.owner);
     const h = kf.healOnKill;
     const key = `glut:${phaseKey(s)}`;
     const used = Number((killer0.used ??= {})[key] ?? 0);
-    if (h && used < h.max && d6(s) >= h.on) {
-      const w = alive(killer0).filter((x) => x.wounds < x.profile.W).sort((a, b) => a.wounds - b.wounds)[0];
-      if (w) { w.wounds += 1; killer0.used[key] = String(used + 1); log(s, `${killer0.name} regains 1 wound (a soul devoured)`, 'info', killer0.owner); }
-    }
+    if (h && used < h.max && d6(s) >= h.on && heal(s, killer0, 1)) { killer0.used[key] = String(used + 1); log(s, `${killer0.name} regains 1 wound (a soul devoured)`, 'info', killer0.owner); }
   }
 });
 

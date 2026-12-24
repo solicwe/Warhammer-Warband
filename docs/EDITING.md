@@ -11,12 +11,11 @@ the common jobs are in `CONTRIBUTING.md`; the fields themselves are documented w
 | To change | Edit |
 |---|---|
 | A number on a datasheet (M, T, Sv, W, weapons, keywords) | `data/overrides/<ID>.json` (format: `data/overrides/README.md`), then `npm run data`. Never `public/data/factions/*.json`: it is generated |
-| Space Marines, Adeptus Custodes datasheets | `data/packs/<ID>.listforge-pack.json` (and `SM.cards.txt` for the stratagem cards): their codex packs replace the Wahapedia export |
 | Points, enhancement prices, Detachment Points, Force Dispositions | `data/points/mfm-YYYY-MM.txt` (files are read in name order, a later one wins; format in `scripts/build-data.mjs`, "points updates"). Only what the newest export lacks |
 | Errata and FAQ wording (card text, weapons, keywords) | `data/errata/*.json`, `{ID: patch}`, applied last. Only what the newest export lacks. The rule that runs is changed in the files below as well |
 | A piece of wargear the export only names (its rule, its weapon) | `data/gear.json` |
 | The old numbers of wargear options, for armies saved before 24 Dec 2026 | `data/options-were.json` (generated; `keepWargear` in `src/engine/army.ts` reads it) |
-| A hand edit already made in `public/data` | `npm run data:capture` turns it into `data/overrides/final/<ID>.json` and checks that a rebuild gives the same files. It drops a patch the export already contains, and matches list entries by `name`: a rename belongs in the pack |
+| A hand edit already made in `public/data` | `npm run data:capture` turns it into `data/overrides/final/<ID>.json` and checks that a rebuild gives the same files. It drops a patch the export already contains, and matches list entries by `name`: a rename is a `_delete` and a new entry |
 | A unit's ability, an Enhancement | `data/abilities/<ID>.json` |
 | An ability any army can have (Strategic Commander, Tactical Leader) | `data/ability-rules.json` |
 | A stratagem | `data/stratagems/<ID>.json` |

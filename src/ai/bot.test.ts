@@ -156,7 +156,7 @@ describe('re-rolls', () => {
     expect(b.attack!.pools[0].reroll).toBeUndefined();
   });
 
-  it('by default an ability re-roll is made at once on every failed die (Oath of Moment and the like)', () => {
+  it('by default an ability re-roll is made at once on every failed die', () => {
     const s = game([['Intercessor Squad', 10, 150]], [['Boyz', 20, 180]]);
     s.phase = 'shooting';
     const ints = put(s, 'p0-x0', { x: 20, y: 14 });

@@ -118,8 +118,8 @@ describe('Chaos Daemons Engine', () => {
     const bloodletters = makeMockUnit('u1', 0, 'Bloodletters', ['BATTLELINE', 'INFANTRY', 'KHORNE']);
     // Add 2 dead models
     bloodletters.models.push(
-      { id: 'u1-m2', name: 'Bloodletter', dead: true, wounds: 0, profile: { M: 6, T: 4, Sv: 4, W: 1, Ld: 7, OC: 1 }, x: 10, y: 10, r: 1 } as never,
-      { id: 'u1-m3', name: 'Bloodletter', dead: true, wounds: 0, profile: { M: 6, T: 4, Sv: 4, W: 1, Ld: 7, OC: 1 }, x: 10, y: 10, r: 1 } as never,
+      { id: 'u1-m2', name: 'Bloodletter', dead: true, wounds: 0, profile: { M: 6, T: 4, Sv: 4, W: 1, Ld: 7, OC: 1 }, x: 10, y: 10, r: 1, weapons: [], keywords: [] } as never,
+      { id: 'u1-m3', name: 'Bloodletter', dead: true, wounds: 0, profile: { M: 6, T: 4, Sv: 4, W: 1, Ld: 7, OC: 1 }, x: 10, y: 10, r: 1, weapons: [], keywords: [] } as never,
     );
     s.objectives[0].corrupted = 0;
     bloodletters.models[0].x = s.objectives[0].x;

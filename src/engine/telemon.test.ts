@@ -10,7 +10,7 @@ describe('Telemon Heavy Dreadnought Points Verification', () => {
 
   it('has base cost of 290 pts and duplicate tax of +30 from unit 3', () => {
     expect(telemonSheet.points[0].options[0].pts).toBe(290);
-    expect(telemonSheet.dupTax).toEqual({ pts: 30, from: 3 });
+    expect(telemonSheet.points[1]).toMatchObject({ label: 'YOUR 3RD+ UNIT COSTS', options: [{ models: 1, pts: 320 }] });
   });
 
   it('calculates 290 pts for the 1st and 2nd Telemon and 320 pts for the 3rd', () => {

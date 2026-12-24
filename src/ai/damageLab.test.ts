@@ -110,13 +110,6 @@ describe('damage lab numbers', () => {
     expect(r.avgKilled).toBeLessThan(exp * 1.3);
     expect(r.pWipe).toBe(0);
   });
-  it('an army rule that picks its own target (Oath of Moment) shows in the lab: Marines beat the plain formula', () => {
-    const r = runLab(input({ trials: 200 }));
-    const base = labBase(input()).groups[0];
-    const T = base.s.units.find((u) => u.owner === 1)!;
-    const exp = base.attackers.reduce((a, at) => a + buildShootPools(base.s, at.id, T.id, { mode: 'normal' }).pools.reduce((b, p) => b + expectedDamage(base.s, p, T).models, 0), 0);
-    expect(r.avgKilled).toBeGreaterThan(exp * 0.9);
-  });
   it('the same input gives the same result', () => {
     expect(runLab(input({ trials: 40 })).avgPct).toBe(runLab(input({ trials: 40 })).avgPct);
   });

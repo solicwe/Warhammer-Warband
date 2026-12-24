@@ -5,7 +5,7 @@
 import { botOff } from './botWeights';
 import { on } from '../engine/events';
 import { freeDiceNow, freeSaveDie, guards, healable, setActJudge, shockNeeds, useFreeDie } from '../rules-engine/activations';
-import { applyMortalWounds, buildFightPools, buildShootPools, expectedDamage, onAttackStart, onMortalWounds, rerollOne, setDiceHook, shootingModes, targetToughness, woundNeed } from '../engine/attack';
+import { applyMortalWounds, buildFightPools, buildShootPools, effectiveInSv, expectedDamage, onAttackStart, onMortalWounds, rerollOne, setDiceHook, shootingModes, targetToughness, woundNeed } from '../engine/attack';
 import { chargeValue, isBrawler, maxRange, meleeKills, onObjective, oc, p2d6, perModel, rangedKills, unitValue } from './botEval';
 import { bestArrival } from './botMove';
 import { RULES } from '../engine/config';
@@ -95,7 +95,7 @@ setDiceHook((s, stage) => {
   if (!isBot(s, T.owner) || canUseStratagem(s, T.owner, 'command-reroll', T) || !spare(s, T.owner, 1)) return;
   const m = usualModel(T);
   if (!m) return;
-  const sv = Math.min(m.profile.Sv - p.ap, m.profile.InSv ?? 7);
+  const sv = Math.min(m.profile.Sv - p.ap, effectiveInSv(s, T, m, at.kind !== 'fight') ?? 7);
   const i = p.saves.map((d, k) => ({ d, k })).filter(({ d }) => !d.rerolled && (d.v === 1 || d.v < sv)).sort((a, b) => a.d.v - b.d.v)[0]?.k;
   if (i === undefined || sv > 6) return;
   const gain = dieWorth(s, at, 'save') * ((7 - Math.max(2, sv)) / 6);
@@ -307,10 +307,11 @@ setActJudge((s, { def, targets }) => {
   // Seductive Gambit: re-rolls for Fights First, not next to a unit that would strike hard before it
   if (acts.some((a) => a.buff?.some((e) => e.noFightsFirst))) return hits() < n * 0.3;
   const share = acts.some((a) => a.bearerOnly) ? def.bearers.filter((m) => !m.dead).length / n : 1;
-  if (def.spec.when === 'attacked' && s.attack) {
-    const rule: StratRule = { effects: acts.flatMap((a) => a.buff ?? []) }, at = s.attack;
-    return (lossFrom(s, at, u) - tryRule(s, u, def.name, rule, () => lossFrom(s, at, u, rule))) * share >= 0.1 * unitValue(u);
+  if ((def.spec.when === 'attacked' || def.spec.when === 'friendlyTargeted') && s.attack) {
+    const rule: StratRule = { effects: acts.flatMap((a) => a.buff ?? []) }, at = s.attack, T = unitById(s, at.targetId);
+    return (lossFrom(s, at, T) - tryRule(s, T, def.name, rule, () => lossFrom(s, at, T, rule))) * share >= 0.1 * unitValue(T);
   }
+  if (def.spec.when === 'oppMovementStart') return true;
   if (def.spec.when !== 'anyPhase' && def.spec.when !== 'anyCommand') return undefined;
   const lost = healable(def, targets);
   if (lost !== null) return lost >= 3;

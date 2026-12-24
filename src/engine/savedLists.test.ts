@@ -51,6 +51,13 @@ describe('the wargear of a saved army', () => {
     expect(kit(AM, l)).toMatchObject({ meltagun: 1, plasmagun: 1, powerweapon: 1, lasgun: 7 });
   });
 
+  it('Detachments and Enhancements too: saved with a straight apostrophe, printed with a curly one', () => {
+    const old = { ...list(SM, { datasheet: 'Captain', models: 1, enhancement: "Forged in Battle" }), detachments: ["Forgefather's Seekers", "Marshal's Household"] };
+    const now = syncList(old, SM);
+    expect(now.detachments).toEqual(['Forgefather’s Seekers', 'Marshal’s Household']);
+    expect(syncList({ ...old, factionId: 'AC', detachments: ["Emperor's Chosen"], units: [] }, load('AC')).detachments).toEqual(['Emperor’s Chosen']);
+  });
+
   it('a choice the card no longer gives is dropped, the rest stays, and the unit is legal', () => {
     // the ordinary Impulsor has no multi-melta (Black Templars only); its shield dome stays
     const l = syncList(list(SM, { datasheet: 'Impulsor', models: 1, wargear: [pick(3, 0)] }), SM);

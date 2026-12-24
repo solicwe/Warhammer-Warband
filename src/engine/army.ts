@@ -1,51 +1,23 @@
 // Turns an army list (datasheet names + sizes + attachments) into UnitState objects.
 import wargearMeta from '../../data/wargear-meta.json';
-import { allyErrors, DETACHMENT_ALLIES, detachmentAllyOf, subPointsList } from './allies';
+import { allyErrors, chapterAllows, chapterGuest, DETACHMENT_ALLIES, detachmentAllyOf, subPointsList } from './allies';
 import { groupOf, groupRoot, reserveOf } from './armyGroups';
 import { enhancementDeepStrike } from '../rules-engine/dsGrants';
 export { subPointsList, type SubPointsItem } from './allies';
 import { exprAverage } from './dice';
 import type { ArmyList, ArmyUnitEntry, CoreAbilities, DatasheetData, EnhancementData, FactionData, ModelProfileData, ModelState, PlayerId, TransportInfo, UnitState, WargearOption, WargearPick, WeaponData } from './types';
 
-/**
- * The faction as one army sees it: where a Chapter has its own datasheet with the same name as a generic one
- * (Black Templars Impulsor, Repulsor, Terminator Squad …), only the Chapter's when that Chapter is chosen, else only
- * the generic one. Lookups by name then always find the right card.
- */
-
+/** The units and detachments an army of this Chapter can take: without those it may not (Black Templars: no Librarians), and its own card
+ *  ("Black Templars Repulsor") instead of the one every Chapter has. */
 export function forChapter(faction: FactionData, subfaction?: string): FactionData {
-  // datasheets a Chapter can't take (Black Templars: no Librarians; Space Wolves: their own Apothecaries …)
-  if (subfaction && faction.datasheets.some((d) => d.hiddenFor?.includes(subfaction))) faction = { ...faction, datasheets: faction.datasheets.filter((d) => !d.hiddenFor?.includes(subfaction)) };
-  // a Chapter's own version of a datasheet ("Black Templars Repulsor") replaces the generic one for that Chapter
-  const own = new Set(faction.datasheets.filter((d) => subfaction && d.subfaction === subfaction && d.replaces).map((d) => d.replaces));
-  if (own.size) faction = { ...faction, datasheets: faction.datasheets.filter((d) => !own.has(d.name) || d.subfaction === subfaction) };
-  const byName = new Map<string, DatasheetData[]>();
-  for (const d of faction.datasheets) byName.set(d.name, [...(byName.get(d.name) ?? []), d]);
-  if ([...byName.values()].every((ds) => ds.length === 1)) return faction;
-  const pick = (ds: DatasheetData[]) => (ds.length === 1 ? ds[0] : ds.find((d) => subfaction && d.subfaction === subfaction) ?? ds.find((d) => !d.subfaction) ?? ds[0]);
-  const keep = new Set([...byName.values()].map(pick));
-  return { ...faction, datasheets: faction.datasheets.filter((d) => keep.has(d)) };
+  if (!subfaction) return faction;
+  const own = new Set(faction.datasheets.filter((d) => d.subfaction === subfaction && d.replaces).map((d) => d.replaces));
+  const mine = (x: { hiddenFor?: string[] }) => !x.hiddenFor?.includes(subfaction);
+  return { ...faction, datasheets: faction.datasheets.filter((d) => mine(d) && !own.has(d.name)), detachments: faction.detachments.filter(mine) };
 }
 
-// Army rules that belong to one Chapter only (the Space Marine pack carries every Chapter's); null = every army.
-const RULE_CHAPTER: Record<string, string | null> = {
-  'Mission Tactics': 'DEATHWATCH', 'Kill Teams': 'DEATHWATCH', Deathwatch: 'DEATHWATCH',
-  'Templar Vows': 'BLACK TEMPLARS', 'Heirs of Sigismund': 'BLACK TEMPLARS',
-  'The Unforgiven': 'DARK ANGELS', 'The Ravenwing': 'DARK ANGELS', 'The Deathwing': 'DARK ANGELS',
-  'The Sons of Sanguinius': 'BLOOD ANGELS',
-  'Curse of the Wulfen': 'SPACE WOLVES', Sagas: 'SPACE WOLVES', 'Sons of Russ': 'SPACE WOLVES',
-};
-
-/** The army rules a player of this Chapter actually has (Black Templars swap Oath of Moment for Templar Vows). */
-export function chapterRules<T extends { name: string }>(rules: T[], subfaction?: string): T[] {
-  return rules.filter((r) => {
-    const c = RULE_CHAPTER[r.name];
-    if (r.name === 'Oath of Moment' && subfaction === 'BLACK TEMPLARS') return false;
-    // the Chapters with a codex of their own restate it as The Unforgiven, Heirs of Sigismund …
-    if (r.name === 'Space Marine Chapters' && Object.values(RULE_CHAPTER).includes(subfaction ?? '-')) return false;
-    return c === undefined || c === null || c === subfaction;
-  });
-}
+/** The army rules an army of this Chapter has. */
+export const chapterRules = (rules: FactionData['armyRules'], subfaction?: string) => rules.filter((r) => !r.subfaction || r.subfaction === subfaction);
 
 /** Battlesuit datasheets with more than 9 Wounds: they cannot ride the Manta's Battlesuit pool. */
 export const BIG_BATTLESUITS = ['RIPTIDE BATTLESUIT', 'GHOSTKEEL BATTLESUIT'];
@@ -507,7 +479,7 @@ export function transportOf(sheet: DatasheetData | undefined, e: ArmyUnitEntry |
 function modelNotes(sheet: DatasheetData, name: string, names: string[]): Pick<ModelState, 'room' | 'deckRoom' | 'diesWith'> {
   const text = [sheet.loadoutText ?? '', ...sheet.abilities.map((a) => a.text)].join('\n');
   const is = (who: string | undefined, n = name) => !who || wkey(n).includes(wkey(who));
-  const room = [...text.matchAll(/\b(?:each (?:(\d+) )?)?((?:[A-Z][\w-]+ )*)models? (?:\(rounding up\) |in this unit )?takes? up the space of (\d+) models?/g)].find((m) => (/^each/i.test(m[0]) || m[2]) && is(m[2]));
+  const room = [...text.matchAll(/\b(?:[Ee]ach (?:(\d+) )?)?((?:[A-Z][\w-]+ )*)models? (?:\(rounding up\) |in this unit )?takes? up (?:the space of )?(\d+) (?:models?|transport capacity)/g)].find((m) => (/^each/i.test(m[0]) || m[2]) && is(m[2]));
   const bond = /(?:if this unit['’]s|when the last) ([^.,]+?) model (?:in this unit )?is (?:ever )?destroyed, (?:all of this unit['’]s|any) remaining ([^.,]+?) models (?:in this unit )?are also destroyed/i.exec(text);
   return {
     ...(room ? { room: +room[3] / +(room[1] ?? 1) } : {}),
@@ -780,17 +752,22 @@ export function keepWargear(sheet: DatasheetData, e: ArmyUnitEntry): ArmyUnitEnt
 /** Bring every entry's wargear choices and wargear points up to date (same object back when nothing changed). */
 export function syncList(list: ArmyList, faction: FactionData): ArmyList {
   let changed = false;
+  // an export may spell a name another way than the last one ("Death Korps Of Krieg", "Osseus Key (Aura)")
+  const bare = (n: string) => wkey(n.replace(/\s*\([^)]*\)$/, ''));
+  const byName = <T extends { name: string }>(xs: T[], n: string) => xs.find((x) => x.name === n) ?? xs.find((x) => bare(x.name) === bare(n));
+  const detachments = list.detachments.map((n) => byName(faction.detachments, n)?.name ?? n);
+  if (detachments.some((n, i) => n !== list.detachments[i])) list = { ...list, detachments };
   const units = list.units.map((u) => {
-    // an export may spell a name another way than the last one ("Death Korps Of Krieg" became "Death Korps of Krieg")
-    const sheet = faction.datasheets.find((d) => d.name === u.datasheet) ?? faction.datasheets.find((d) => wkey(d.name) === wkey(u.datasheet));
+    const sheet = byName(faction.datasheets, u.datasheet);
     const named = sheet ? { ...u, datasheet: sheet.name } : u;
     let next = syncWargear(sheet, sheet && u.wargear?.length ? keepWargear(sheet, named) : named);
     // the enhancement's price follows the current points too; foreign or inactive enhancements are stripped
-    const enh = u.enhancement ? faction.detachments.filter((d) => list.detachments.includes(d.name)).flatMap((d) => d.enhancements).find((e) => e.name === u.enhancement) : undefined;
+    const offered = u.enhancement ? faction.detachments.filter((d) => list.detachments.includes(d.name)).flatMap((d) => d.enhancements) : [];
+    const enh = u.enhancement ? byName(offered, u.enhancement) : undefined;
     if (u.enhancement && !enh) {
       next = { ...next, enhancement: undefined, enhancementPts: undefined };
-    } else if (enh && enh.pts !== u.enhancementPts) {
-      next = { ...next, enhancementPts: enh.pts };
+    } else if (enh && (enh.pts !== u.enhancementPts || enh.name !== u.enhancement)) {
+      next = { ...next, enhancement: enh.name, enhancementPts: enh.pts };
     }
     if (faction.id === 'AoI' && list.detachments.includes('Veiled Blade Elimination Force') && next.enhancement === undefined) {
       const ext = EXTREMIS_ABILITIES[next.datasheet];
@@ -799,7 +776,7 @@ export function syncList(list: ArmyList, faction: FactionData): ArmyList {
         if (enhObj) next = { ...next, enhancement: ext, enhancementPts: enhObj.pts };
       }
     }
-    if (next.datasheet !== u.datasheet || next.pts !== u.pts || next.enhancementPts !== u.enhancementPts || (next.wargearPts ?? 0) !== (u.wargearPts ?? 0) || JSON.stringify(next.wargear ?? []) !== JSON.stringify(u.wargear ?? [])) { changed = true; return next; }
+    if (next.datasheet !== u.datasheet || next.pts !== u.pts || next.enhancementPts !== u.enhancementPts || next.enhancement !== u.enhancement || (next.wargearPts ?? 0) !== (u.wargearPts ?? 0) || JSON.stringify(next.wargear ?? []) !== JSON.stringify(u.wargear ?? [])) { changed = true; return next; }
     return u;
   });
   return changed ? { ...list, units } : list;
@@ -1121,26 +1098,14 @@ function itemOf(sheet: DatasheetData, ability: string): string | undefined {
 }
 const abilityOfItem = (sheet: DatasheetData, item: string) => sheet.abilities.find((a) => { const x = itemOf(sheet, a.name); return x && wkey(x) === wkey(item); });
 
-/** Stat changes from the items a model carries: "The bearer has a Wounds characteristic of 4", "… a 4+ invulnerable save". */
+/** Stat changes from the items a model carries: "The bearer has a Wounds characteristic of 4", "This model has +1 W", "… a 4+ invulnerable save". */
 function gearProfile(sheet: DatasheetData, items: string[], base: ModelProfileData): ModelProfileData {
   let p = base;
   for (const g of items) {
-    const ab = abilityOfItem(sheet, g);
-    if (!ab) continue;
-    // stat changes listed with the item (2026 Codex data): +1 W, 4+ InSv …
-    for (const md of ab.mods ?? []) {
-      const n = parseInt(md.value, 10);
-      if (Number.isNaN(n)) continue;
-      if (md.stat === 'W') p = { ...p, W: md.type === 'set' ? n : p.W + n };
-      if (md.stat === 'T') p = { ...p, T: md.type === 'set' ? n : p.T + n };
-      if (md.stat === 'InSv' && (p.InSv === null || n < p.InSv)) p = { ...p, InSv: n };
-      if (md.stat === 'Sv') p = { ...p, Sv: md.type === 'set' ? n : p.Sv - n };
-    }
-    if (ab.mods?.length) continue;
-    const w = /bearer has a Wounds characteristic of (\d+)/i.exec(ab.text);
-    if (w) p = { ...p, W: +w[1] };
-    const inv = /(?:bearer|this model) has an? (\d)\+ (?:invulnerable save|InSv)/i.exec(ab.text);
-    if (inv && (p.InSv === null || +inv[1] < p.InSv)) p = { ...p, InSv: +inv[1] };
+    const text = abilityOfItem(sheet, g)?.text ?? '', n = (re: RegExp) => +(re.exec(text)?.[1] ?? 0);
+    const W = n(/has a Wounds characteristic of (\d+)/), more = n(/has \+(\d+) W\b/) || n(/^Add (\d+) to the bearer.s Wounds/), inv = n(/(?:bearer|This model|This unit) has (?:an? )?(\d)\+ (?:invulnerable save|InSv)(?! against)/);
+    if (W || more) p = { ...p, W: (W || p.W) + more };
+    if (inv && (p.InSv === null || inv < p.InSv)) p = { ...p, InSv: inv };
   }
   return p;
 }
@@ -1222,6 +1187,8 @@ export function coreAbilities(sheets: DatasheetData[]): CoreAbilities {
   if (has('Hover')) core.hover = true;
   const fd = has('Firing Deck');
   if (fd) core.firingDeck = parseInt(fd.param ?? '', 10) || 2;
+  const hurt = has('Damaged'); // 24.39: -1 to hit at that many wounds or fewer
+  if (hurt?.param) core.damaged = parseInt(hurt.param, 10);
   const dmg = sheets.find((s) => s.damaged)?.damaged;
   if (dmg) {
     core.damaged = parseInt(dmg.w.split(/[-‑]/).pop()!, 10);
@@ -1466,7 +1433,7 @@ export function listPoints(list: ArmyList, faction?: FactionData): number {
   return list.units.reduce((a, u) => a + unitPoints(u) + (tax?.get(u.uid) ?? 0) + (faction ? extremisPoints(u, list, faction) : 0), 0);
 }
 
-/** 11th edition duplicate tax: the Nth and later copies of some datasheets cost more (uid → extra points). */
+/** The Nth and later copies of some datasheets cost more (uid → extra points). */
 export function dupTaxes(list: ArmyList, faction: FactionData): Map<string, number> {
   const out = new Map<string, number>();
   const seen = new Map<string, number>();
@@ -1474,8 +1441,6 @@ export function dupTaxes(list: ArmyList, faction: FactionData): Map<string, numb
     const n = (seen.get(u.datasheet) ?? 0) + 1;
     seen.set(u.datasheet, n);
     const sheet = faction.datasheets.find((d) => d.name === u.datasheet);
-    const t = sheet?.dupTax;
-    if (t) { if (n >= t.from) out.set(u.uid, t.pts); continue; }
     // a price list with a later tier ("YOUR 3RD + UNIT COSTS"): that copy pays the later price for its size
     const later = sheet?.points[1];
     const from = Number(/(\d+)(?:ST|ND|RD|TH)\s*\+/i.exec(later?.label ?? '')?.[1] ?? 0);
@@ -1600,7 +1565,8 @@ export function fitKeywords(sheet: DatasheetData, list: ArmyList, faction: Facti
 
 // What a datasheet itself prints about mustering an army
 const prints = (d: DatasheetData, re: RegExp) => d.abilities.map((a) => re.exec((a.text ?? '').replace(/\s+/g, ' '))).find((m) => !!m);
-const onlyOne = (d: DatasheetData) => d.keywords.includes('EPIC HERO') || d.maxPerArmy === 1 || !!prints(d, /cannot include more than one (?:of this model|\S+ model) in your army/i);
+/** One per army; not a unit the points list prices a third time (Victrix Honour Guard: only its Champion is an EPIC HERO). */
+const onlyOne = (d: DatasheetData) => (d.keywords.includes('EPIC HERO') && d.points.length < 2) || !!prints(d, /cannot include more than one (?:of this model|[^.]{1,40}? (?:model|unit)) in your army/i);
 const noEnhancement = (d: DatasheetData) => !!prints(d, /cannot be given (?:an )?enhancements?/i);
 
 export function enhancementOptions(list: ArmyList, faction: FactionData, entry: ArmyUnitEntry) {
@@ -1620,7 +1586,7 @@ export function enhancementOptions(list: ArmyList, faction: FactionData, entry: 
     || (list.detachments.some((d) => d === 'Eldritch Raiders' || d === 'Corsair Coterie') && (sheet.keywords.includes('ANHRATHE') || sheet.factionKeywords.includes('ANHRATHE')));
 
   const allDetEnhancements = faction.detachments
-    .filter((d) => list.detachments.includes(d.name))
+    .filter((d) => list.detachments.includes(d.name) && (d.name === 'Deathwatch Support' || !chapterGuest(list, sheet)))
     .flatMap((d) => d.enhancements.map((e) => ({ ...e, detachment: d.name })));
 
   // An EPIC HERO takes no enhancement, except Officio Assassinorum in Veiled Blade Elimination Force and an enhancement
@@ -1859,7 +1825,7 @@ export function isBattlelineUnit(
   return false;
 }
 
-/** Returns the unit's effective keywords, adding BATTLELINE, DEATHWING, RAVENWING if granted by detachment, subfaction, or ability. */
+/** The unit's keywords in this army: with BATTLELINE where a detachment, a Warlord or an ability gives it. */
 export function effectiveKeywords(
   sheet: DatasheetData | undefined,
   listOrDets?: ArmyList | string[] | null,
@@ -1872,52 +1838,13 @@ export function effectiveKeywords(
   }
 
   // Contagion Engines (Death Guard): these four datasheets count as CONTAGION ENGINE units (the Detachment rule grants it)
-  const dgDets = Array.isArray(listOrDets) ? listOrDets : (listOrDets?.detachments ?? []);
-  if (dgDets.includes('Contagion Engines') && /^(foetid bloat-drone|helbrute|myphitic blight-hauler)/i.test(sheet.name) && !base.includes('CONTAGION ENGINE')) base.push('CONTAGION ENGINE');
+  const dets = Array.isArray(listOrDets) ? listOrDets : (listOrDets?.detachments ?? []);
+  if (dets.includes('Contagion Engines') && /^(foetid bloat-drone|helbrute|myphitic blight-hauler)/i.test(sheet.name) && !base.includes('CONTAGION ENGINE')) base.push('CONTAGION ENGINE');
 
-  // Dark Angels: The Deathwing & The Ravenwing
-  const isDarkAngels = (() => {
-    if (listOrDets && typeof listOrDets === 'object' && !Array.isArray(listOrDets)) {
-      if (listOrDets.subfaction === 'DARK ANGELS') return true;
-      if (listOrDets.detachments?.some((n) => ['Inner Circle Task Force', 'Wrath of the Rock', 'Darkflight Pursuit'].includes(n))) return true;
-    }
-    const dets = Array.isArray(listOrDets) ? listOrDets : (listOrDets?.detachments ?? []);
-    if (dets.some((n) => ['Inner Circle Task Force', 'Wrath of the Rock', 'Darkflight Pursuit'].includes(n))) return true;
-    if (faction && dets.some((n) => faction.detachments?.find((d) => d.name === n)?.subfaction === 'DARK ANGELS')) return true;
-    return false;
-  })();
-
-  if (isDarkAngels && (!sheet.subfaction || sheet.subfaction === 'DARK ANGELS')) {
-    const deathwingNames = [
-      'Bladeguard Ancient',
-      'Bladeguard Veteran Squad',
-      'Sternguard Veteran Squad',
-      'Vanguard Veteran Squad With Jump Packs',
-      'Vanguard Veteran Squad with Jump Packs',
-      'Land Raider',
-      'Land Raider Crusader',
-      'Land Raider Redeemer',
-      'Repulsor',
-      'Repulsor Executioner',
-    ];
-    // MFM v1.7: TERMINATOR units excluding the Deathwatch Terminator Squad
-    const isDeathwing = (base.includes('TERMINATOR') && sheet.name !== 'Deathwatch Terminator Squad')
-      || base.includes('DREADNOUGHT')
-      || deathwingNames.includes(sheet.name);
-
-    if (isDeathwing && !base.includes('DEATHWING')) {
-      base.push('DEATHWING');
-    }
-
-    const isRavenwing = base.includes('MOUNTED')
-      || (base.includes('VEHICLE') && base.includes('FLY'));
-
-    if (isRavenwing && !base.includes('RAVENWING')) {
-      base.push('RAVENWING');
-    }
-  }
-
-  return base;
+  // The Deathwing and The Ravenwing (Dark Angels): the cards print the keyword those rules give, which is no other Chapter's
+  if (Array.isArray(listOrDets) || !listOrDets) return base;
+  const chapter = listOrDets.subfaction ?? faction?.detachments.find((d) => d.subfaction && dets.includes(d.name))?.subfaction ?? sheet.subfaction;
+  return chapter === 'DARK ANGELS' ? base : base.filter((k) => k !== 'DEATHWING' && k !== 'RAVENWING');
 }
 
 /** Computes effective model OC taking into account detachment rules like Fire Zone Purge (+1 OC) and Travelling Players (OC 2). */
@@ -1968,21 +1895,22 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
   if (pts > size.points) errs.push(`Over the points limit: ${pts}/${size.points}`);
   const dp = list.detachments.reduce((a, n) => a + (faction.detachments.find((d) => d.name === n)?.dp ?? 0), 0);
   if (dp > size.dp && !(list.detachments.length === 1 && size.dp === 2 && dp === 3)) errs.push(`Too many Detachment Points: ${dp}/${size.dp}`);
-  for (const u of list.units) if (!faction.datasheets.some((d) => d.name === u.datasheet)) errs.push(`${u.datasheet}: not in 11th edition (Legends or removed) — remove it from the army`);
-  for (const n of list.detachments) if (!faction.detachments.some((d) => d.name === n)) errs.push(`Detachment "${n}" is not in 11th edition — remove it`);
+  const subName = (k: string) => faction.subfactions?.options.find((o) => o.keyword === k)?.name ?? k;
+  const gone = list.subfaction ? `not for ${subName(list.subfaction)}, or not in 11th edition` : 'not in 11th edition (Legends or removed)';
+  for (const u of list.units) if (!faction.datasheets.some((d) => d.name === u.datasheet)) errs.push(`${u.datasheet}: ${gone} — remove it from the army`);
+  for (const n of list.detachments) if (!faction.detachments.some((d) => d.name === n)) errs.push(`Detachment "${n}": ${gone} — remove it`);
   list.detachments.forEach((n, i) => {
     const clash = uniqueClash(faction, list.detachments.slice(0, i), n)[0];
     if (clash) errs.push(`${clash} and ${n} are both ${faction.detachments.find((d) => d.name === n)!.unique}: an army can take only one`);
   });
   // sub-faction (Chapter): units and detachments must be generic or from the chosen one
-  const subName = (k: string) => faction.subfactions?.options.find((o) => o.keyword === k)?.name ?? k;
   for (const n of list.detachments) {
     const d = faction.detachments.find((x) => x.name === n);
     if (d?.subfaction && d.subfaction !== list.subfaction) errs.push(list.subfaction ? `Detachment "${n}" belongs to ${subName(d.subfaction)} and cannot be used by ${subName(list.subfaction)}` : `Detachment "${n}" requires ${faction.subfactions?.label ?? 'sub-faction'}: ${subName(d.subfaction)}`);
   }
   for (const u of list.units) {
     const d = faction.datasheets.find((x) => x.name === u.datasheet);
-    if (d?.subfaction && d.subfaction !== list.subfaction) errs.push(list.subfaction ? `${u.datasheet} is a ${subName(d.subfaction)} unit and cannot join a ${subName(list.subfaction)} army` : `${u.datasheet} is a ${subName(d.subfaction)} unit: select that ${faction.subfactions?.label ?? 'sub-faction'} first`);
+    if (d?.subfaction && !chapterAllows(list, d)) errs.push(list.subfaction ? `${u.datasheet} is a ${subName(d.subfaction)} unit and cannot join a ${subName(list.subfaction)} army` : `${u.datasheet} is a ${subName(d.subfaction)} unit: select that ${faction.subfactions?.label ?? 'sub-faction'} first`);
   }
   // Pactbound Zealots: Marks of Chaos (KHORNE not on a PSYKER; a leader and its bodyguard, a transport and its passengers share it)
   if (list.detachments.includes('Pactbound Zealots')) {
@@ -2002,8 +1930,7 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
     if (!sheet) continue;
     const isBattlelineOrTransport = isBattlelineUnit(sheet, list, faction)
       || sheet.role === 'Dedicated Transports'
-      || sheet.keywords.includes('DEDICATED TRANSPORT')
-      || sheet.maxPerArmy === 6;
+      || sheet.keywords.includes('DEDICATED TRANSPORT');
     const limit = onlyOne(sheet) ? 1 : isBattlelineOrTransport ? size.unitLimit * 2 : size.unitLimit;
     if (n > limit) errs.push(`${name}: maximum ${limit} per army`);
     // "If your army includes YVRAINE, it cannot include any Epic Hero units (excluding Ynnari units)"; "only include one Commissar Graves or Commissar Graves on Foot unit"
@@ -2090,7 +2017,7 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
       errs.push(`${u.datasheet}: must join a COMMAND SQUAD unit`);
     }
     if (u.warlord && sheet?.factionKeywords.includes('ANATHEMA PSYKANA') && !list.detachments.includes('Null Maiden Vigil')) errs.push(`${u.datasheet} (ANATHEMA PSYKANA) cannot be your Warlord`);
-    if (u.warlord && (sheet?.ally || (sheet?.factionKeywords.includes('LEGIONES DAEMONICA') && faction.id !== 'CD'))) {
+    if (u.warlord && (sheet?.ally || (sheet && chapterGuest(list, sheet)) || (sheet?.factionKeywords.includes('LEGIONES DAEMONICA') && faction.id !== 'CD'))) {
       errs.push(`${u.datasheet} is an allied unit and cannot be your Warlord`);
     }
   }
@@ -2114,7 +2041,7 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
     if (sp.over && sp.spent > 0) {
       const alreadyHas = errs.some((e) => e.includes(sp.label) || (sp.shortLabel && e.includes(sp.shortLabel)));
       if (!alreadyHas) {
-        errs.push(`${sp.label}: ${sp.spent} pts of allied units — at most ${sp.cap} pts at this battle size`);
+        errs.push(sp.unit === 'unit' ? `${sp.label}: ${sp.spent} units, at most ${sp.cap} per army` : `${sp.label}: ${sp.spent} pts of allied units — at most ${sp.cap} pts at this battle size`);
       }
     }
   }
@@ -2153,6 +2080,7 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
     if (!isChar && !enhObj?.upgrade) {
       errs.push(`${u.datasheet} is not a CHARACTER and cannot take Enhancements`);
     }
+    if (sheet && chapterGuest(list, sheet) && !faction.detachments.some((d) => d.name === 'Deathwatch Support' && d.enhancements.some((e) => e.name === n))) errs.push(`${u.datasheet}: only Enhancements of Deathwatch Support`);
     if (!faction.detachments.some((d) => list.detachments.includes(d.name) && d.enhancements.some((e) => e.name === n))) errs.push(`Enhancement "${n}" is not in the selected Detachments`);
     if (sheet && enhObj?.text) {
       const fit = enhancementFits(enhObj.text, fitKeywords(sheet, list, faction, u.mark, !!isChar && !sheet.keywords.includes('CHARACTER')));

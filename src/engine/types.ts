@@ -26,6 +26,7 @@ export interface ModelProfileData {
   Sv: number;
   InSv: number | null;
   InSvRanged?: boolean; // the invulnerable save counts against ranged attacks only (Knights' ion shields)
+  InSvMelee?: number; // the save against melee attacks where it is another one (Wyches 6+, 4+ in melee)
   W: number;
   Ld: number;
   OC: number | null;
@@ -41,7 +42,6 @@ export interface AbilityData {
   sheet?: string;
   det?: string;
   faction?: string;
-  mods?: { stat: string; type: 'increment' | 'set'; value: string }[];
   item?: string; // set by buildUnits: the item a model must carry to have the ability
 }
 
@@ -77,8 +77,6 @@ export interface DatasheetData {
   wargearCosts?: { name: string; pts: number }[]; // "per thunder hammer +5": charged per item carried
   hiddenFor?: string[]; // not available to armies of these Chapters (Black Templars have no Librarians …)
   replaces?: string; // the Chapter's own card of this unit (Black Templars Impulsor: Impulsor), which that Chapter takes instead
-  maxPerArmy?: number;
-  dupTax?: { pts: number; from: number }; // 11e: each copy of this datasheet from the Nth on costs this much more
   link: string;
 }
 
@@ -117,9 +115,9 @@ export interface DetachmentData {
   id: string;
   name: string;
   dp: number;
-  forceDisposition: string | null;
+  forceDisposition: string | null; // several are split by a comma
   subfaction?: string; // Chapter-specific detachment
-  forceDispositions?: string[]; // detachments that count as more than one Force Disposition
+  hiddenFor?: string[]; // not available to armies of these Chapters (Deathwatch Support: a Deathwatch army)
   unique?: string; // unique tag (MFM): an army cannot take two detachments with the same one
   rules: { name: string; text: string }[];
   enhancements: EnhancementData[];
@@ -131,7 +129,7 @@ export interface FactionData {
   name: string;
   link: string;
   lastUpdate: string;
-  armyRules: { name: string; text: string }[];
+  armyRules: { name: string; text: string; subfaction?: string }[]; // subfaction: only that Chapter has the rule
   detachments: DetachmentData[];
   datasheets: DatasheetData[];
   subfactions?: { label: string; options: SubfactionData[] };
@@ -430,8 +428,7 @@ export interface PlayerState {
   role: 'attacker' | 'defender';
   stratagemsUsed: string[]; // `${turn}:${phase}:${id}` keys
   insaneBraveryUsed: boolean;
-  oathTarget: string | null; // Oath of Moment (Adeptus Astartes)
-  oathWoundBonus: boolean;
+  oathTarget: string | null; // the enemy unit picked in the Command phase (Focus of Hatred, Vendetta)
   waaaghUsed: boolean; // Waaagh! War Cry (Orks)
   shadowInTheWarpUsed?: boolean; // Shadow in the Warp (Tyranids)
   /** Adepta Sororitas: Miracle Dice pool (Acts of Faith) */
@@ -858,7 +855,7 @@ export interface GameState {
   reservesDeclared?: PlayerId[];
   /** vs bot: the player rolls their own saves when the bot attacks (and can use Command Re-roll then). Default on. */
   defenderRolls?: boolean;
-  /** ability re-rolls ("re-roll the Hit roll", Oath of Moment …) wait for the dice to be picked; off: every failed die is re-rolled at once */
+  /** ability re-rolls ("re-roll the Hit roll", Focus of Hatred …) wait for the dice to be picked; off: every failed die is re-rolled at once */
   pickRerolls?: boolean;
   /** the player moves their own units in pile-in / consolidate (off: the game does it, as many models into the fight as possible) */
   manualPile?: boolean;

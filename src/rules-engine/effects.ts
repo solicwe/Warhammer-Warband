@@ -147,7 +147,7 @@ export interface Effect {
   toughness?: number; move?: number; ld?: number;
   eligible?: Eligibility[];
   noOverwatch?: boolean; noSnapTarget?: boolean; cannotBeHidden?: boolean; detection?: number;
-  rerollAdvance?: boolean; rerollCharge?: boolean; advanceSix?: boolean; advanceBonus?: number; chargeBonus?: number; rerollShock?: boolean;
+  rerollAdvance?: boolean; rerollCharge?: boolean; advanceSix?: boolean; advanceBonus?: number; chargeBonus?: number; rerollShock?: boolean; rerollLd?: boolean; // re-roll Battle-shock tests / every Leadership roll, Battle-shock included (01.07)
   stratDiscount?: { ids: string[]; cp: number; limit?: Limit; perArmy?: boolean; sacrifice?: boolean; fateValue?: number; yp?: number }; // yp: costs this many Yield Points (Ancestral Crest); sacrifice: one Bodyguard model is destroyed each time (Brutal Example); fateValue: a Seer Council Fate die of this value is discarded
   stratTax?: { cp: number; limit?: Limit }; // enemy aura: your opponent's stratagems on their units near it cost more
   stratCpChance?: number; // targeting this unit with a stratagem: on X+ gain 1CP
@@ -164,7 +164,7 @@ export interface Effect {
   // transports and reserves
   assaultDisembark?: boolean; // units disembarking after this transport moved can still charge
   disembarkAfterAdvance?: boolean;
-  noEmbark?: boolean;
+  noEmbark?: boolean; // a unit: it cannot embark; a transport: nobody can embark in it during the battle
   omniScrambler?: number; // enemy units arriving from Reserves cannot be set up within X"
   deepStrikeInFlow?: boolean; // Deep Strike: must be set up wholly within the army's Flow of Magic
   deepStrikeRange?: number; // may Deep Strike this close to enemy units: closer than normal it cannot charge that turn
@@ -191,6 +191,7 @@ export interface Effect {
   ldSet?: number;
   // stratagem effects
   mustStay?: boolean; // must Remain Stationary this turn
+  noFallBack?: boolean; // it cannot make a Fall Back move (Black Rage)
   advanceFixed?: number; // Advance: no roll, add this many inches instead
   pileIn?: number; consolidate?: number; // Pile-in / Consolidation moves up to this far instead of 3"
   enemyPileMinus?: number; // enemy units engaged with it pile in / consolidate this much less (Dacatarai in Dread Host)
@@ -203,6 +204,7 @@ export interface Effect {
   glamour?: boolean; // Deceptive Glamour: enemy models only attack this unit when no Scintillating Legions unit is in reach
   taunt?: boolean; // enemy models in Engagement Range must target this unit with all their attacks
   shieldOfHonour?: boolean; // enemy models engaged with it that attack another unit have -1 to hit and wound (Shield of Honour)
+  fightOnDeathTougher?: number; // +X to it when the model was engaged with an enemy unit whose Toughness is at least its own (Redeemer of the Lost)
   fightOnDeathCharBonus?: number; // +X to the fight-on-death roll for a CHARACTER model (Duty Unto Death)
   targetableWithin?: number; // can only be targeted by ranged attacks from models within this range
   ignoreLoneOperative?: boolean; // the attacker's ranged attacks ignore Lone Operative's 12" restriction
@@ -269,7 +271,6 @@ export interface Effect {
   contagion?: number; // +X" to the Contagion Range of this unit's models (Blooming Pestilence; deathGuard.ts)
   contagionArmy?: number; // +X" to the Contagion Range of every model of the army (Plaguesurge)
   reviveOnKill?: boolean; // each enemy model (not MONSTER / VEHICLE) it destroys: one of its destroyed models returns (Curse of the Walking Pox)
-  summonsOnKill?: boolean; // each model its Doomsday bell destroys: a Plaguebearer returns to a Plaguebearers unit within 12"
   terrorPsykerMod?: number; // terrorBelow: this modifier for PSYKER units (Tocsin of Misery)
   allIsRot?: boolean; // All Is Rot: enemy units engaged with it can still be shot; their lost wounds hurt it (5+)
   poxWall?: number; // Shambling Wall: attacks on this unit are taken by Poxwalkers within X"
@@ -442,7 +443,7 @@ export function abilityStatus(u: UnitState, a: AbilityData): { status: AbilitySt
   // army rules (Aegis of the Emperor, Martial Ka'tah …) live with the detachment rules
   if (!r && DET_RULES[a.name]) return { status: DET_RULES[a.name].auto === 'full' ? 'auto' : DET_RULES[a.name].auto === 'partial' ? 'partial' : 'manual' };
   if (!r) return { status: 'none' };
-  const does = !!(r.effects?.length || r.act || r.choice || r.freeDie || r.split || r.doctrines || r.bond || r.code || a.mods?.length);
+  const does = !!(r.effects?.length || r.act || r.choice || r.freeDie || r.split || r.doctrines || r.bond || r.code);
   if (!r.status) return { status: does ? 'auto' : 'info', note: r.note };
   // an entry marked automated with nothing the engine runs: say so instead of showing it as automated
   if (!does && (r.status === 'auto' || r.status === 'partial')) return { status: 'manual', note: 'Not automated yet: resolve it as written' };
@@ -737,7 +738,7 @@ function nearModelsCond(x: Ctx, spec: string): boolean {
   const from = x.bearers?.length ? x.bearers : alive(self);
   const has = (f: UnitState, n: ModelState, k: string) => n.keywords.includes(k) || f.factionKeywords.includes(k) || (k === 'CHARACTER' && n.isCharacter) || wk(n.source) === wk(k);
   return boardUnits(x.s, self.owner).some((f) => alive(f).some((n) => req.every((k) => has(f, n, k)) && !(not && has(f, n, not))
-    && from.some((b) => b.id !== n.id && baseDist(b, n) <= r + 1e-6)));
+    && from.some((b) => baseDist(b, n) <= r + 1e-6)));
 }
 
 /** "nearCount:6:2:AELDARI+PSYKER" — at least 2 other friendly models with those keywords within 6" of this model (Psychic Communion). */
@@ -936,7 +937,7 @@ export function cond(c: string, x: Ctx): boolean {
     case 'wasFighting': return !!s.fight && (s.fight.eligible.includes(A.id) || s.fight.fought.includes(A.id));
     case 'engaged': return engagedEnemies(s, A).length > 0;
     case 'onVowed': return (s.players[A.owner].vowed ?? []).some((id) => { const o = s.objectives.find((q) => q.id === id); return !!o && unitInRange(s, A, o); });
-    case 'entrenched': return alive(A).some((m) => withinTerrain(s, m).length > 0) && A.setUpTurn !== s.turn && (A.maxMoved ?? 0) <= 3 + 1e-6;
+    case 'entrenched': return hasWord(A, 'DARNATH LYSANDER') || hasWord(A, 'TOR GARADON') || alive(A).some((m) => withinTerrain(s, m).length > 0) && A.setUpTurn !== s.turn && (A.maxMoved ?? 0) <= 3 + 1e-6;
     case 'charged': return A.chargedTurn === s.turn;
     case 'normalMoved': return A.move === 'normal';
     case 'hidden': return alive(A).length > 0 && alive(A).every((n) => isHidden(s, A, n));
@@ -956,6 +957,7 @@ export function cond(c: string, x: Ctx): boolean {
     case 'targetBelowStarting': return !!T && strength(T) !== 'full';
     case 'targetLostModels': return !!T && T.models.some((m) => m.dead && !m.isCharacter);
     case 'targetBelowHalf': return !!T && strength(T) === 'belowHalf';
+    case 'targetHalfOrBelow': return !!T && ['half', 'belowHalf'].includes(strength(T));
     case 'targetHidden': return !!T && alive(T).some((n) => isHidden(s, T, n));
     case 'targetNoT7': return !!T && alive(T).every((n) => n.profile.T < 7);
     case 'targetIsolated': return !!T && !boardUnits(s, T.owner).some((o) => o.id !== T.id && Math.min(...alive(o).flatMap((a1) => alive(T).map((b1) => baseDist(a1, b1)))) <= 6);
@@ -969,6 +971,7 @@ export function cond(c: string, x: Ctx): boolean {
     case 'lostModels': return A.models.some((m) => m.dead && !m.isCharacter);
     case 'hurt': return A.models.some((m) => m.wounds < m.profile.W && !(m.dead && m.isCharacter)); // something to heal or bring back
     case 'belowHalf': return strength(A) === 'belowHalf';
+    case 'halfOrBelow': return ['half', 'belowHalf'].includes(strength(A));
     case 'battleShocked': return A.battleShocked;
     case 'notBattleShocked': return !A.battleShocked;
     case 'inTerrain': return alive(A).some((m) => withinTerrain(s, m).length > 0);
@@ -1372,8 +1375,9 @@ export function fightOnDeathFor(s: GameState, u: UnitState, m: ModelState): { fi
     ...grantsOf(s, u).filter((g) => !g.models || m.keywords.includes(g.models)).flatMap((g) => (g.rule.effects ?? []).filter((e) => e.fightOnDeath || e.shootOnDeath).map((e) => ({ e, label: g.name, holder: u }))),
   ].filter((a) => (a.e.if ?? []).every((c) => cond(c, { s, A: u, m, holder: a.holder })));
   const out: ReturnType<typeof fightOnDeathFor> = {};
+  const toughFoe = () => boardUnits(s, other(u.owner)).some((e) => alive(e).some((n) => baseDist(n, m) <= RULES.engagementRange + 1e-6) && Math.max(...alive(e).map((n) => n.profile.T)) >= m.profile.T);
   for (const a of list) {
-    const on = (a.e.fightOnDeath ?? 7) - (a.e.fightOnDeathRiled && isRiled(s, u) ? a.e.fightOnDeathRiled : 0)
+    const on = (a.e.fightOnDeath ?? 7) - (a.e.fightOnDeathRiled && isRiled(s, u) ? a.e.fightOnDeathRiled : 0) - (a.e.fightOnDeathTougher && toughFoe() ? a.e.fightOnDeathTougher : 0)
       - (a.e.fightOnDeathCharBonus && (m.isCharacter || m.keywords.includes('CHARACTER')) ? a.e.fightOnDeathCharBonus : 0);
     if (a.e.fightOnDeath && (!out.fight || on < out.fight.on)) out.fight = { on, label: a.label };
     if (a.e.shootOnDeath && (!out.shoot || a.e.shootOnDeath < out.shoot.on)) out.shoot = { on: a.e.shootOnDeath, label: a.label };
@@ -1420,8 +1424,9 @@ export function rollMods(s: GameState, u: UnitState) {
     advanceBonus: es.reduce((a, e) => a + (es.some((x) => x.ignoreMoveMods) ? Math.max(0, e.advanceBonus ?? 0) : e.advanceBonus ?? 0), 0),
     chargeBonus: es.reduce((a, e) => a + (es.some((x) => x.ignoreMoveMods) ? Math.max(0, e.chargeBonus ?? 0) : e.chargeBonus ?? 0), 0),
     advanceFixed: Math.max(0, ...es.map((e) => e.advanceFixed ?? 0)),
-    rerollShock: es.some((e) => e.rerollShock),
-    rerollPactLd: es.some((e) => e.rerollPactLd || e.rerollShock),
+    rerollShock: es.some((e) => e.rerollShock || e.rerollLd),
+    rerollLd: es.some((e) => e.rerollLd),
+    rerollPactLd: es.some((e) => e.rerollPactLd || e.rerollLd),
     pactBoth: es.some((e) => e.pactBoth),
   };
 }
@@ -1482,6 +1487,7 @@ export function unitFlags(s: GameState, u: UnitState) {
     grounded: es.some((e) => e.grounded),
     oppMoveIngress: es.some((e) => e.oppMoveIngress),
     mustStay: es.some((e) => e.mustStay),
+    noFallBack: list.find((a) => a.e.noFallBack)?.label,
     pileIn: Math.max(0, ...es.map((e) => e.pileIn ?? 0)),
     enemyPileMinus: Math.max(0, ...es.map((e) => e.enemyPileMinus ?? 0)),
     consolidate: Math.max(0, ...es.map((e) => e.consolidate ?? 0)),
@@ -1533,7 +1539,6 @@ export function unitFlags(s: GameState, u: UnitState) {
     reviveOnKill: es.some((e) => e.reviveOnKill),
     allIsRot: es.some((e) => e.allIsRot),
     poxWall: Math.max(0, ...es.map((e) => e.poxWall ?? 0)),
-    summonsOnKill: es.some((e) => e.summonsOnKill),
     terrorPsykerMod: Math.min(0, ...es.map((e) => e.terrorPsykerMod ?? 0)),
     shockPassHeal: es.some((e) => e.shockPassHeal),
     fightStartShock: es.reduce<number | null>((a, e) => (e.fightStartShock === undefined ? a : Math.min(a ?? 0, e.fightStartShock)), null),
@@ -1601,7 +1606,7 @@ export function ocOf(s: GameState, u: UnitState): (m: ModelState) => number {
     // shockedOc: the OC while Battle-shocked (negative: that much less than the characteristic, Death Mask of Ollanius)
     if (u.battleShocked) return fx.reduce((a, x) => Math.max(a, x.e.shockedOc === undefined ? 0 : x.e.shockedOc < 0 ? (m.profile.OC ?? 0) + x.e.shockedOc : x.e.shockedOc), 0);
     let oc = m.profile.OC ?? 0;
-    for (const x of fx) if (x.e.ocSet !== undefined) oc = Math.max(oc, x.e.ocSet);
+    for (const x of fx) if (x.e.ocSet !== undefined) oc = x.e.ocSet && Math.max(oc, x.e.ocSet); // ("its OC is modified to 0": Black Rage)
     const base = oc;
     for (const x of fx) oc += x.e.oc ?? 0;
     // the card's Damaged rule: subtract X from the OC characteristic (Knights, Titans, some tanks)

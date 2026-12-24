@@ -190,7 +190,7 @@ export function botCommand(s: GameState) {
   endPhase(s);
 }
 
-/** What the bot decides in its Command phase for the army rules and abilities (Oath of Moment, Waaagh!, doctrines, Orders, stratagems ...), without ending the phase. The Damage Lab uses it too. */
+/** What the bot decides in its Command phase for the army rules and abilities (the marked enemy, Waaagh!, doctrines, Orders, stratagems ...), without ending the phase. The Damage Lab uses it too. */
 export function botCommandChoices(s: GameState, p: PlayerId) {
   const P = s.players[p];
   const mine = boardUnits(s, p);
@@ -206,7 +206,7 @@ export function botCommandChoices(s: GameState, p: PlayerId) {
         else if (gap <= maxRange(u) + M) dmg += Math.min(alive(e).length, rangedKills(u, e)) * perModel(e);
       }
       const onObj = s.objectives.some((o) => onObjective(s, e, o)) ? 1.3 : 1;
-      // finishing it this turn is best; a unit we can barely scratch is a waste of the Oath
+      // finishing it this turn is best; a unit we can barely scratch is a waste of the mark
       return Math.min(dmg, unitValue(e) * 1.2) * onObj + unitValue(e) * 0.05;
     };
     const t = [...enemies].sort((a, b) => hurt(b) - hurt(a))[0];
@@ -470,7 +470,7 @@ export function botMoveOne(s: GameState): boolean {
     const MM = M + unitFlags(s, u).move;
     if (isEngaged(s, u)) {
       const foes = engagedEnemies(s, u);
-      const back = withRuleCache(() => {
+      const back = unitFlags(s, u).noFallBack ? null : withRuleCache(() => {
         const ctx = ctxFor(s, u);
         // staying in: what we do in the fight against what they do to us, plus whatever objective we sit on
         const net = foes.reduce((a, e) => a + meleeKills(u, e) * perModel(e) - meleeKills(e, u) * perModel(u) * 0.6, 0);

@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import detachments from '../../data/detachment-rules.json';
-import { unitMatches } from './effects';
+import { abilityRule, unitMatches } from './effects';
 import { cardSummary, phaseOwners, PHASES, readLimit, readMoments, section, WHERE } from './stratagemCard';
 import { DOES, planStratagem, stratRule, stratTargetOk, type StratRule } from './stratagems';
 import type { ReactOn } from '../engine/state';
@@ -38,7 +38,7 @@ describe('stratagem cards', () => {
     const of = (at: string) => short.find(([x]) => x.startsWith(at))?.[1];
     expect(of('SM Gladius Task Force: ARMOUR OF CONTEMPT')).toBe('Attacks against it have −1 AP.');
     expect(of('TAU Mont’ka: FOCUSED FIRE')).toBe('Its attacks: it can only target that enemy unit, and when resolving that attack, +1 AP.');
-    expect(of('AC Shield Host: UNLIMITED ENDURANCE') ?? short.find(([x]) => x.endsWith('UNLIMITED ENDURANCE'))?.[1]).toBe('Its ranged attacks have [ASSAULT]. It can still declare a charge.');
+    expect(of('AC Shield Host: UNLIMITED ENDURANCE') ?? short.find(([x]) => x.endsWith('UNLIMITED ENDURANCE'))?.[1]).toBe('Its ranged attacks have [Assault]. It can still declare a charge.');
   });
 
   it('the TARGET line decides who a card is for', () => {
@@ -50,12 +50,12 @@ describe('stratagem cards', () => {
     expect(['Boyz', 'Gretchin'].map((u) => ok('ORK', 'GROT SHIELDS', u))).toEqual([false, true]);
   });
 
-  it('only the card that says "That enemy unit" is aimed at an enemy; a unit near one, or not engaged with one, is ours', () => {
-    expect(cards.filter((c) => planStratagem(c.st).target !== 'own').map((c) => c.at)).toEqual(['QT Iconoclast Fiefdom: AVENGE THE MASTERS!']);
+  it('only the cards that say "That enemy unit" are aimed at an enemy; a unit near one, or not engaged with one, is ours', () => {
+    expect(cards.filter((c) => planStratagem(c.st).target !== 'own').map((c) => c.at)).toEqual(['QT Iconoclast Fiefdom: AVENGE THE MASTERS!', 'SM Wrath of the Doomed: DEATH BEGETS VENGEANCE']);
   });
 
-  // (LEAGUES OF VOTANN: the two Hearth Detachments word these three differently for the same effect)
-  const SAME = ['BRËKKEKNOTS', 'FURY OF THE HEARTH', 'MATERIALISATION MATRICES'];
+  // (worded differently for the same effect by the two Detachments that have them)
+  const SAME = ['BRËKKEKNOTS', 'FURY OF THE HEARTH', 'MATERIALISATION MATRICES', 'KRAKEN ROUNDS'];
   it('a name two Detachments share has an entry for each, unless both cards say the same', () => {
     const effect = (st: StratagemData) => section(st.text, 'EFFECT').toLowerCase().replace(/[^a-z0-9+-]+/g, '');
     const bad = factions.flatMap((f) => {
@@ -109,6 +109,21 @@ describe('stratagem cards', () => {
     });
     expect(bad).toEqual([]);
   });
+});
+
+it('"select N of these abilities" names abilities of its own card, each with a rule of its own (or the keywords it gives)', () => {
+  const gods = ['KHORNE', 'TZEENTCH', 'NURGLE', 'SLAANESH'], bad: string[] = [];
+  let seen = 0;
+  for (const f of factions) for (const d of f.datasheets) {
+    const u = { sources: [d.name], abilities: d.abilities.map((a) => ({ ...a, sheet: d.name, faction: f.id })) } as unknown as UnitState;
+    for (const a of u.abilities) for (const o of abilityRule(u, a)?.choice?.options ?? []) {
+      seen++;
+      const it = u.abilities.find((x) => x.name === o);
+      if (it ? !abilityRule(u, it) : !gods.includes(o.toUpperCase())) bad.push(`${f.id} ${d.name}, ${a.name}: ${o}`);
+    }
+  }
+  expect(bad).toEqual([]);
+  expect(seen).toBeGreaterThan(20);
 });
 
 describe('unit filters of the rules data', () => {

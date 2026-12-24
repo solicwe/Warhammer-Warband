@@ -606,38 +606,67 @@
   "status": "auto"
  },
  "Embodied Prophecy": {
-  "status": "auto",
-  "choice": {
-   "name": "Embodied Prophecy",
-   "when": "fight",
-   "pick": 1,
-   "options": [
-    {
-     "id": "sustained",
-     "name": "Sustained Hits 1",
-     "effects": [
-      {
-       "attack": "melee",
-       "abilities": [
-        "sustained hits 1"
-       ]
-      }
-     ]
-    },
-    {
-     "id": "lethal",
-     "name": "Lethal Hits",
-     "effects": [
-      {
-       "attack": "melee",
-       "abilities": [
-        "lethal hits"
-       ]
-      }
-     ]
-    }
-   ]
-  }
+  "effects": [
+   {
+    "if": [
+     "charged"
+    ],
+    "attack": "melee",
+    "abilities": [
+     "sustained hits 1",
+     "lethal hits"
+    ]
+   }
+  ],
+  "act": [
+   {
+    "when": "selectedToFight",
+    "limit": "phase",
+    "if": [
+     "!charged"
+    ],
+    "botUse": "always",
+    "label": "Embodied Prophecy: melee weapons have [LETHAL HITS]",
+    "do": [
+     {
+      "on": "self",
+      "buff": [
+       {
+        "attack": "melee",
+        "abilities": [
+         "lethal hits"
+        ]
+       }
+      ],
+      "until": "phase"
+     }
+    ]
+   },
+   {
+    "when": "selectedToFight",
+    "limit": "phase",
+    "if": [
+     "!charged"
+    ],
+    "botUse": "never",
+    "label": "Embodied Prophecy: melee weapons have [SUSTAINED HITS 1]",
+    "do": [
+     {
+      "on": "self",
+      "buff": [
+       {
+        "attack": "melee",
+        "abilities": [
+         "sustained hits 1"
+        ]
+       }
+      ],
+      "until": "phase"
+     }
+    ]
+   }
+  ],
+  "status": "auto"
  },
  "Sacred Banner": {
   "status": "auto",

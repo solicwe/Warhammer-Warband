@@ -87,7 +87,7 @@ export function withAutoRules(s: GameState): GameState {
   if (['pickUnit', 'conqueror'].includes(s.window?.kind as string)) s.window = null; // questions the game no longer asks this way
   for (const P of s.players) {
     const cleanName = (r: unknown) => (typeof r === 'string' ? r : (r as any)?.name)?.trim();
-    if (P.factionId === 'TS') P.armyRules = P.armyRules.filter((r) => { const n = cleanName(r); return n !== 'Oath of Moment' && n !== 'Dark Pacts'; });
+    if (P.factionId === 'TS') P.armyRules = P.armyRules.filter((r) => cleanName(r) !== 'Dark Pacts');
     if (P.factionId === 'CD') P.armyRules = P.armyRules.filter((r) => cleanName(r) !== 'Dark Pacts');
     if (P.factionId === 'DRU') P.armyRules = P.armyRules.filter((r) => { const n = cleanName(r); return n !== 'Battle Focus' && n !== 'Disparate Paths'; });
     if (P.factionId === 'GC') P.armyRules = P.armyRules.filter((r) => { const n = cleanName(r); return n !== 'Synapse' && n !== 'Shadow in the Warp'; });

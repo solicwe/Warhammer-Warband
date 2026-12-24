@@ -61,7 +61,7 @@ function decisions(g: Battle, p: PlayerId): Decision[] {
   const mark = markRuleName(s, p);
   if (mark && foes.length) out.push({
     key: 'mark', title: mark, todo: !P.oathTarget, must: !P.oathTarget,
-    now: P.oathTarget ? nameOf(P.oathTarget) : `Pick an enemy: attacks against it re-roll the Hit roll${P.oathWoundBonus ? ', +1 to wound' : ''}`,
+    now: P.oathTarget ? nameOf(P.oathTarget) : 'Pick an enemy: attacks against it re-roll the Hit roll',
     body: tiles(foes, P.oathTarget, (e) => { act((st) => setOathTarget(st, p, e.id)); setSel(null); }),
   });
   if (hasArmyRule(s, p, 'Waaagh!') && (!P.waaaghUsed || P.riledUntilTurn >= s.turn)) out.push({

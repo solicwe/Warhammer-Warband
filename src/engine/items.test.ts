@@ -6,8 +6,9 @@ import { ocOf } from '../rules-engine/effects';
 import { canBeObserver } from '../factions/tau';
 import { attachOptions, buildUnits, embarkCheck, listPoints, validateList } from './army';
 import { bestFightChoice, bestShootProfiles, buildFightPools, buildShootPools, finishAttack, killModel, shootingModes, startAttack, stepAttack } from './attack';
-import { embarkUnit, transportSpaceUsed } from './game';
+import { embarkUnit } from './game';
 import { alive, unitById } from './state';
+import { transportSpaceUsed } from './transport';
 import { game, load, put, take } from './testGame';
 import type { ArmyList, ArmyUnitEntry, GameState } from './types';
 

@@ -92,7 +92,7 @@ describe('rules data matches the engine', () => {
     expect([...nameOf.values()].filter((k) => !users.has(k))).toEqual([]);
     const other = [...users].flatMap(([k, us]) => us.filter((u) => !k.startsWith(`${u.army}: `) && !us.some((o) => k.startsWith(`${o.army}: `) && o.text === u.text)).map((u) => u.who));
     // the same rule in other words
-    expect(other).toEqual(['AoI Watch Master: Watch Master', 'AoI Watch Master: Purgatus Quarry', 'GK Grey Knights Thunderhawk Gunship: Thunderhawk Cluster Bombs', 'GK Grey Knights Thunderhawk Gunship: Aerial Assault']);
+    expect(other).toEqual(['GK Grey Knights Thunderhawk Gunship: Thunderhawk Cluster Bombs', 'GK Grey Knights Thunderhawk Gunship: Aerial Assault']);
   });
 
   it('every field of an effect is read by the engine (unitFlags only passes it on)', () => {

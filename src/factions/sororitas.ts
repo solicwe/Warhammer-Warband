@@ -4,6 +4,7 @@
 // enhancements that gain, spend or change Miracle dice are worked out here; the rest is data.
 import { d6, rollExpr } from '../engine/dice';
 import { dist } from '../engine/geometry';
+import { revive } from '../engine/healing';
 import { alive, centreOf, log, onBoard, pushFx, unitDistance } from '../engine/state';
 import { addTimed, hasAb } from '../rules-engine/effects';
 import { ldTest } from '../rules-engine/activations';
@@ -71,13 +72,6 @@ export function sororitasUnitDestroyed(s: GameState, victim: UnitState, killerId
   if (hasEnh(victim, 'Saintly Example')) gainMiracleDice(s, victim.owner, rollExpr(s, 'D3').total, undefined, 'Saintly Example');
 }
 
-const back = (u: UnitState, n: number, label: string) => {
-  const dead = u.models.filter((m) => m.dead && !m.isCharacter).slice(0, n);
-  const anchor = alive(u)[0];
-  for (const m of dead) { m.dead = false; m.wounds = m.profile.W; if (anchor) { m.x = anchor.x + 0.5; m.y = anchor.y + 0.5; } }
-  return dead.length;
-};
-
 /** End of the Command phase: Simulacrum Imperialis, Chaplet of Sacrifice. */
 export function sororitasCommandEnd(s: GameState, p: PlayerId) {
   if (!isSororitasArmy(s, p)) return;
@@ -109,18 +103,17 @@ export function sororitasCommandStart(s: GameState, p: PlayerId) {
   P.miracleDice ??= [];
   for (const u of s.units.filter((x) => x.owner === p && onBoard(x))) {
     if (hasAb(u, 'Healing Tears') && alive(u).some((m) => /celestine/i.test(m.name))) {
-      const gem = u.models.find((m) => m.dead && /geminae/i.test(m.name));
-      if (gem) { gem.dead = false; gem.wounds = gem.profile.W; const a = alive(u)[0]; gem.x = a.x + 0.5; gem.y = a.y + 0.5; log(s, 'Healing Tears: a Geminae Superia returns', 'info', p); }
+      if (revive(s, u, 1, (m) => /geminae/i.test(m.name))) log(s, 'Healing Tears: a Geminae Superia returns', 'info', p);
     }
     if (hasAb(u, 'Sacred Healing') && u.models.some((m) => m.dead && !m.isCharacter)) {
       // a low Miracle dice is worth D3+1 models when several are missing
       const lots = u.models.filter((m) => m.dead && !m.isCharacter).length >= 3 && P.miracleDice.length && P.miracleDice[P.miracleDice.length - 1] <= 3;
       if (lots) P.miracleDice.pop();
-      const n = back(u, lots ? rollExpr(s, 'D3').total + 1 : 1, 'Sacred Healing');
+      const n = revive(s, u, lots ? rollExpr(s, 'D3').total + 1 : 1);
       log(s, `Sacred Healing: ${n} model${n === 1 ? '' : 's'} return${n === 1 ? 's' : ''} to ${u.name}${lots ? ' (a Miracle dice discarded)' : ''}`, 'info', p);
     }
     if (hasAb(u, 'Salvationist Medikit') && u.models.some((m) => m.dead && !m.isCharacter)) {
-      const n = back(u, rollExpr(s, 'D3').total, 'Salvationist Medikit');
+      const n = revive(s, u, rollExpr(s, 'D3').total);
       log(s, `Salvationist Medikit: ${n} model${n === 1 ? '' : 's'} return to ${u.name}`, 'info', p);
     }
     if (hasEnh(u, 'Litanies of Faith') && ldTest(s, u, 'Litanies of Faith')) gainMiracleDice(s, p, 1, undefined, 'Litanies of Faith');

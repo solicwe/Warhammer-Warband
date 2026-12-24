@@ -40,7 +40,7 @@ it('an effect lasts as long as its card says, or for the phase when it says noth
     return once(a) || (said.length ? said.includes(until) : until === 'phase' || (until === 'turn' && /prevent \w+ units? from/i.test(text)));
   };
   expect(names([...abilities, ...armyAndDetachment].filter((x) => [...lasting(x.rule)].some((a) => !fits(a, x.text))))).toEqual([
-    'AC Martial Ka\'tah', // a duration for one of its six abilities only
+    'AC Martial Ka’tah', // a duration for one of its six abilities only
     'AM Aquilan Eye', 'AM Siege Regiment', 'AM Spec Ops Veteran', // an Order; the barrage is played in the player's own Command phase
     'AdM Battle Protocols', 'AoI Imperial Law', // until the next choice; "at the start of the battle, select one unit"
     'ORK Pulse Jet', // the pulse jet move of the Core Rules says it

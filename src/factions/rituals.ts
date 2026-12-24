@@ -5,7 +5,8 @@
 // Magnus, Ahriman, Spirit Snare, Immaterial Flare, the enhancements (Diabolic Savant, Warp Syphon, Warpmeld Dagger,
 // Lord of Forbidden Lore, Warp-cursed Runemaster, Empowered Manifestation, Incandaeum, Noctilith Mantle),
 // Arcane Focus (Grand Coven) and Sorcerous Invigoration (Ritual of Regeneration).
-import { runActions, setBackUp } from '../rules-engine/activations';
+import { runActions } from '../rules-engine/activations';
+import { setBackUp } from '../engine/healing';
 import { applyMortalWounds, onAttackFinished, onModelKilled } from '../engine/attack';
 import { d6, rollExpr, rollN } from '../engine/dice';
 import { abilitySheet, addTimed, unitFlags } from '../rules-engine/effects';

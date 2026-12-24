@@ -18,8 +18,8 @@ const books = [detachments, ...['abilities', 'stratagems'].flatMap((d) => fs.rea
 const WHEN = ['scope', 'range', 'units', 'if', 'attack', 'weapon', 'weaponAbilities', 'psychic', 'notSelf', 'vs', 'label', 'by'];
 /** Read at a moment of its own: a roll, a charge, a death, a stratagem, the start of the battle, getting out of a transport. */
 const LATER = {
-  effect: ['advanceBonus', 'advanceFixed', 'advanceSix', 'rerollAdvance', 'chargeBonus', 'rerollCharge', 'chargeThroughAll', 'chargeThroughModels', 'throughTerrain', 'rerollShock', 'fallBackLdTest', 'fallBackRoll', 'desperateBig', 'desperateMinus',
-    'fightOnDeath', 'fightOnDeathRiled', 'fightOnDeathCharBonus', 'shootOnDeath', 'killDemiseOn', 'demiseSure', 'retaliate', 'onKill', 'ifDied', 'mines', 'moveAfter', 'moveNearMortals', 'freeDie', 'everyTarget',
+  effect: ['advanceBonus', 'advanceFixed', 'advanceSix', 'rerollAdvance', 'chargeBonus', 'rerollCharge', 'chargeThroughAll', 'chargeThroughModels', 'throughTerrain', 'rerollShock', 'rerollLd', 'fallBackLdTest', 'fallBackRoll', 'desperateBig', 'desperateMinus',
+    'fightOnDeath', 'fightOnDeathRiled', 'fightOnDeathCharBonus', 'fightOnDeathTougher', 'shootOnDeath', 'killDemiseOn', 'demiseSure', 'retaliate', 'onKill', 'ifDied', 'mines', 'moveAfter', 'moveNearMortals', 'freeDie', 'everyTarget',
     'stratDiscount', 'stratRepeat', 'stratTax', 'stratCpChance', 'stratsWhileShocked', 'most', 'statM', 'statW', 'svSet', 'removeKeywords', 'disembarkHazard', 'disembarkRange', 'passengers', 'escapeHazard',
     'coverBehind', 'contagion', 'contagionArmy', 'pactBoth', 'rerollPactLd',
     'ocMin1', 'ocHalve', 'shockedOc'], // need another effect or a Battle-shocked unit

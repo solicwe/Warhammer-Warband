@@ -7,7 +7,7 @@ import { d6, exprAverage, rollExpr, rollN } from './dice';
 import { baseDist, clamp, coherencyProblems, gap, reachOf } from './geometry';
 import { alive, boardUnits, canUseStratagem, emitReact, unitDistance, engagedEnemies, hasKw, isEngaged, log, onlyFortifications, pushFx, modelEngagedWith, onBoard, other, playsItself, spendStratagem, unitById, usualModel, wantsCR } from './state';
 import type {
-  AttackReport, AttackSession, Die, GameState, ModelState, Pool, Pt, UnitState, WeaponData, WeaponProfileData,
+  AttackReport, AttackSession, Die, GameState, ModelProfileData, ModelState, Pool, Pt, UnitState, WeaponData, WeaponProfileData,
 } from './types';
 import { abilitiesOf, condApplies, getAbility, hasAbility, isMelee } from './weapons';
 import { modelTouchesObjective, objectivePolys, onUnitDestroyed } from './missions';
@@ -63,22 +63,12 @@ export function woundNeed(S: number, T: number): number {
 }
 
 const riled = isRiled;
+/** The invulnerable save on the card against this kind of attack. */
+export const cardInSv = (p: ModelProfileData, ranged: boolean) => (ranged ? p.InSv : p.InSvMelee ?? (p.InSvRanged ? null : p.InSv));
 export const effectiveInSv = (s: GameState, u: UnitState, m: ModelState, ranged = true, psychic = false, attacker?: UnitState) => {
-  const best = Math.min(m.shadowFieldDown || (m.profile.InSvRanged && !ranged) ? 7 : m.profile.InSv ?? 7, riled(s, u) ? 5 : 7, modelDefence(s, u, m, ranged ? 'ranged' : 'melee', psychic, attacker).inv ?? 7);
+  const best = Math.min(m.shadowFieldDown ? 7 : cardInSv(m.profile, ranged) ?? 7, riled(s, u) ? 5 : 7, modelDefence(s, u, m, ranged ? 'ranged' : 'melee', psychic, attacker).inv ?? 7);
   return best >= 7 ? null : best;
 };
-
-/** Oath of Moment: re-roll hits (+1 to wound for codex armies) against the Oath target. */
-function applyOath(s: GameState, A: UnitState, T: UnitState, pool: Pool) {
-  const P = s.players[A.owner];
-  if (P.oathTarget !== T.id || !A.abilities.some((a) => a.name === 'Oath of Moment')) return;
-  pool.rerollAllHits = true;
-  pool.hitNote = [pool.hitNote, 'Oath: re-roll hit'].filter(Boolean).join(' · ');
-  if (P.oathWoundBonus) {
-    addMod(pool, 'wound', 1);
-    pool.woundNote += ' · Oath +1';
-  }
-}
 
 const buffCount = (u: UnitState, kind: string) => u.buffs.filter((b) => b.kind === kind).length;
 /** The pluses and minuses to its Wound rolls from the quick buffs and from army rules. */
@@ -331,7 +321,6 @@ export function buildShootPools(s: GameState, attackerId: string, targetId: stri
         pool.woundNote = [`S${strength} vs T${T_T}`, ...(wm ? [`Buff ${wm > 0 ? '+' : ''}${wm}`] : []), ...cm.otherNotes].join(' · ');
         if (psy) pool.psychic = true;
         applyUnitBuffs(pool, A);
-        applyOath(s, A, T, pool);
         runPoolFinishers({ s, A, T, m, psychic: psy, mode: 'ranged', d, p, weapon: w.name }, pool);
         applyAttackEffects(s, A, T, pool, fx, inc, 'ranged', d, T_T, woundNeed);
         finishIgnore(pool, unitFlags(s, A).ignoreMods || cm.ignoreMods);
@@ -461,7 +450,6 @@ export function buildFightPools(s: GameState, attackerId: string, targetId: stri
         applyCombatMods(pool, cm);
         if (psy) pool.psychic = true;
         applyUnitBuffs(pool, A);
-        applyOath(s, A, T, pool);
         runPoolFinishers({ s, A, T, m, psychic: psy, mode: 'melee', d: 0, p, weapon: w.name }, pool);
         applyAttackEffects(s, A, T, pool, fx, inc, 'melee', d, T_T, woundNeed);
         finishIgnore(pool, unitFlags(s, A).ignoreMods);
@@ -575,7 +563,7 @@ export function expectedDamage(s: GameState, pool: Pool, target: UnitState): { a
   const m = usualModel(target) ?? target.models[0];
   if (!m || !m.profile) return { attacks: 0, hits: 0, wounds: 0, unsaved: 0, models: 0 };
   const sv = m.profile.Sv - pool.ap;
-  const best = Math.min(sv, effectiveInSv(s, target, m) ?? 7);
+  const best = Math.min(sv, effectiveInSv(s, target, m, !isMelee(pool.profile)) ?? 7);
   const pFail = Math.min(1, Math.max(1 / 6, (best - 1) / 6));
   const unsaved = wounds * pFail;
   const dmg = Math.min(exprAverage(pool.damage), m.profile.W || 1);
@@ -936,7 +924,7 @@ export function allocationGroups(T: UnitState): Group[] {
   const byKey = new Map<string, Group>();
   for (const m of a) {
     if (m.isCharacter) { groups.push({ char: true, models: [m] }); continue; }
-    const k = `${m.profile.W}|${m.profile.Sv}|${m.profile.InSv}`;
+    const k = `${m.profile.W}|${m.profile.Sv}|${m.profile.InSv}|${m.profile.InSvMelee}`;
     if (!byKey.has(k)) { const g = { char: false, models: [] as ModelState[] }; byKey.set(k, g); groups.push(g); }
     byKey.get(k)!.models.push(m);
   }

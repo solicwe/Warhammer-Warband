@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { activateReanimation, necCommandEnd, reanimateWounds, resurrect } from './necrons';
+import { activateReanimation, necCommandEnd, resurrect } from './necrons';
 import type { GameState, ObjectiveState, PlayerId, UnitState } from '../engine/types';
 
 function makeMockState(): GameState {
@@ -67,6 +67,7 @@ function makeMockUnit(
     dead: false,
     profile: { M: 5, T: 4, Sv: 4, W: woundsPerModel, Ld: 7, OC: 1 },
     keywords: [...keywords],
+    weapons: [],
   }));
 
   return {
@@ -88,17 +89,6 @@ function makeMockUnit(
 }
 
 describe('Necrons Reanimation Protocols', () => {
-  it('heals wounded models first, then returns destroyed models with 1 wound each', () => {
-    const u = makeMockUnit('u1', 0, 'Lokhust Destroyers', ['MOUNTED'], ['NECRONS'], 3, 3);
-    u.models[0].wounds = 2;
-    u.models[2].dead = true;
-    u.models[2].wounds = 0;
-    expect(reanimateWounds(u, 3)).toBe(3);
-    expect(u.models[0].wounds).toBe(3);
-    expect(u.models[2].dead).toBe(false);
-    expect(u.models[2].wounds).toBe(2);
-  });
-
   it('activates at the end of the Command phase for units with the ability only', () => {
     const s = makeMockState();
     const warriors = makeMockUnit('u1', 0, 'Necron Warriors', ['INFANTRY', 'BATTLELINE'], ['NECRONS'], 10, 1);

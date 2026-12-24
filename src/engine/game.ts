@@ -12,12 +12,13 @@ import {
   alive, boardUnits, canUseStratagem, centreOf, engagedEnemies, extractToReserves, gainCp, hasKw, isEngaged, lastRound, log, modelEngagedWith, onlyFortifications, playsItself, pushFx, onBoard, other, spendStratagem, strength, unitById, unitDistance, emitReact, type ReactOn, heroFx, phaseKey, tableH, tableW,
 } from './state';
 import RIPPERS from '../../data/extra/ripper-swarms.json';
-import type { ArmyList, FactionData, GameState, MissionState, ModelState, MoveKind, ObjectiveState, Phase, PlayerId, Pt, Seg, TerrainPiece, TransportInfo, UnitState, Window as Question } from './types';
+import type { ArmyList, FactionData, GameState, MissionState, ModelState, MoveKind, ObjectiveState, Phase, PlayerId, Pt, Seg, TerrainPiece, UnitState, Window as Question } from './types';
 import { unitVisibleTo } from './visibility';
 import { isMelee } from './weapons';
-import { endSpotBlocked, isMV, pathBlocked, pathLength, settleMove } from './pathing';
+import { endSpotBlocked, isMV, pathBlocked, pathLength, settleMove, terrainBars } from './pathing';
+import { modelKws, roomFor, unitSpace } from './transport';
 import { detOnCommandStart } from '../rules-engine/detachments';
-import { askPickAgain, openQuestion, takePick, askSeek } from './picks';
+import { askPick, askPickAgain, askSeek, onPick, openQuestion, takePick } from './picks';
 import { abilityRule, activeRules, addTimed, applyStaticEffects, canDo, cond, effectsFor, expireTimed, isRiled, modelOc, rollMods, unitFlags, unitMatches } from '../rules-engine/effects';
 import { arrivalShock, becameShocked, fire, fireAll, fireFor, initAbilityChoices, ldTest, offerDone, offerOpponentMovementEnd, offerReactions, resolveRevivals, setEmbarkNear, rollShock, setGoOn, shockTest, type Trigger } from '../rules-engine/activations';
 
@@ -633,14 +634,12 @@ export interface NewGameOptions {
 
 export const emptyMission = (): MissionState => ({ trapped: [], decoyed: [], consecrated: [], triangulated: [], condemned: [], consecrationUnits: [], surveilled: [], done: [] });
 
-/** Disposition a list brings: the first detachment's, else Take and Hold. */
 /** Every Force Disposition the list's detachments give it (a detachment can count as more than one). */
 export function listDispositionOptions(list: ArmyList, faction: FactionData): DispositionId[] {
   const out: DispositionId[] = [];
   for (const n of list.detachments) {
     const d = faction.detachments.find((x) => x.name === n);
-    const raw = d?.forceDispositions ?? (d?.forceDisposition ? d.forceDisposition.split(',').map((s) => s.trim()) : []);
-    for (const name of raw) {
+    for (const name of d?.forceDisposition?.split(',') ?? []) {
       const id = dispositionId(name);
       if (id && !out.includes(id)) out.push(id);
     }
@@ -648,22 +647,13 @@ export function listDispositionOptions(list: ArmyList, faction: FactionData): Di
   return out;
 }
 
+/** The Force Disposition a list brings: the one picked, else its first detachment's, else Take and Hold. */
 export function listDisposition(list: ArmyList, faction: FactionData): DispositionId {
-  const picked = dispositionId(list.disposition);
-  if (picked && listDispositionOptions(list, faction).includes(picked)) return picked;
-  for (const n of list.detachments) {
-    const d = faction.detachments.find((x) => x.name === n);
-    const raw = d?.forceDispositions ?? (d?.forceDisposition ? d.forceDisposition.split(',').map((s) => s.trim()) : []);
-    for (const name of raw) {
-      const id = dispositionId(name);
-      if (id) return id;
-    }
-  }
-  return 'take-and-hold';
+  const picked = dispositionId(list.disposition), options = listDispositionOptions(list, faction);
+  return picked && options.includes(picked) ? picked : options[0] ?? 'take-and-hold';
 }
 
 export function createGame(o: NewGameOptions): GameState {
-  // a Chapter's own version of a datasheet replaces the generic one of the same name
   o = { ...o, factions: [forChapter(o.factions[0], o.lists[0].subfaction), forChapter(o.factions[1], o.lists[1].subfaction)] };
   const disp: [DispositionId, DispositionId] = o.dispositions ?? [listDisposition(o.lists[0], o.factions[0]), listDisposition(o.lists[1], o.factions[1])];
   let layoutId = o.deploymentId;
@@ -690,7 +680,7 @@ export function createGame(o: NewGameOptions): GameState {
     players: [0, 1].map((i) => ({
       name: o.names[i], listName: o.lists[i]?.name, factionId: o.factions[i].id, factionName: o.factions[i].name,
       cp: RULES.startingCP, vp: 0, vpByRound: [0, 0, 0, 0, 0, 0], role: 'attacker', stratagemsUsed: [], insaneBraveryUsed: false,
-      oathTarget: null, oathWoundBonus: false, waaaghUsed: false, riledUntilTurn: -10,
+      oathTarget: null, waaaghUsed: false, riledUntilTurn: -10,
       secMode: o.secondaryMode ?? 'none', secDeck: [], secActive: [], secVp: 0, secByRound: [0, 0, 0, 0, 0, 0], secFixedVp: {}, secSwapUsed: false,
       armyRules: o.factions[i].armyRules,
       detachments: o.factions[i].detachments.filter((d) => o.lists[i].detachments.includes(d.name)),
@@ -747,32 +737,19 @@ export function createGame(o: NewGameOptions): GameState {
     if (ob.ownerRole) ob.owner = ob.ownerRole === 'attacker' ? s.attackerPlayer : other(s.attackerPlayer);
   }
   for (const u of s.units) if (hasKw(u, 'AIRCRAFT')) { u.status = 'reserves'; }
-  const CHAPTERS = ['BLACK TEMPLARS', 'BLOOD ANGELS', 'DARK ANGELS', 'DEATHWATCH', 'SPACE WOLVES'];
-  for (const p of [0, 1] as PlayerId[]) {
-    const sub = safeUpper(o.lists[p].subfaction);
-    s.players[p].oathWoundBonus = !CHAPTERS.includes(sub) && !s.units.some((u) => u.owner === p && u.factionKeywords.some((k) => CHAPTERS.includes(safeUpper(k))));
-  }
   s.deployTurn = other(s.attackerPlayer); // Defender deploys first
   for (const p of [0, 1] as PlayerId[]) if (s.players[p].secMode === 'tactical') s.players[p].secDeck = shuffle(s, MISSIONS.secondaries.map((x) => x.id));
   const L = deploymentById(layoutId);
   log(s, `Force Disposition: ${s.players[0].name} ${dispositionById(disp[0]).name} vs ${s.players[1].name} ${dispositionById(disp[1]).name}`, 'info', null);
   for (const p of [0, 1] as PlayerId[]) log(s, `${s.players[p].name}'s Primary Mission: ${primaryById(s.players[p].primaryId).name}`, 'info', p);
   log(s, `Layout: ${L.name}, ${L.matchup.map((m) => dispositionById(m).name).join(' vs ')} #${L.number} (${s.objectives.length} objectives)`, 'info', null);
-  // Heirs of Sigismund: Black Templars swap Oath of Moment for Templar Vows
-  for (const p of [0, 1] as PlayerId[]) {
-    const P = s.players[p];
-    if (safeUpper(P.subfaction) !== 'BLACK TEMPLARS' && !s.units.some((u) => u.owner === p && u.factionKeywords.some((k) => safeUpper(k) === 'BLACK TEMPLARS'))) continue;
-    if (!P.armyRules.some((r) => safeUpper((r as any)?.name || r) === 'TEMPLAR VOWS')) continue;
-    P.armyRules = P.armyRules.filter((r) => safeUpper((r as any)?.name || r) !== 'OATH OF MOMENT');
-    for (const u of s.units) if (u.owner === p) u.abilities = u.abilities.filter((a) => safeUpper((a as any)?.name || a) !== 'OATH OF MOMENT');
-  }
   // Isolate and sanitize army rules so no third-party or allied bleed-through occurs
   for (const p of [0, 1] as PlayerId[]) {
     const P = s.players[p];
     if (P.factionId === 'CD') P.armyRules = P.armyRules.filter((r) => safeUpper((r as any)?.name || r) !== 'DARK PACTS');
     if (P.factionId === 'DRU') P.armyRules = P.armyRules.filter((r) => !['BATTLE FOCUS', 'DISPARATE PATHS'].includes(safeUpper((r as any)?.name || r)));
     if (P.factionId === 'GC') P.armyRules = P.armyRules.filter((r) => !['SYNAPSE', 'SHADOW IN THE WARP'].includes(safeUpper((r as any)?.name || r)));
-    if (P.factionId === 'TS') P.armyRules = P.armyRules.filter((r) => !['OATH OF MOMENT', 'DARK PACTS'].includes(safeUpper((r as any)?.name || r)));
+    if (P.factionId === 'TS') P.armyRules = P.armyRules.filter((r) => safeUpper((r as any)?.name || r) !== 'DARK PACTS');
   }
   // oval bases and hulls start pointing from their deployment zone towards the enemy's
   for (const p of [0, 1] as PlayerId[]) {
@@ -834,32 +811,8 @@ function endChecks(s: GameState, u: UnitState, pos: Map<string, Pt>, errors: str
       const op = o.unit === u.id ? pos.get(o.m.id) ?? o.m : o.m;
       if (gap(bodyAt(m, p), bodyAt(o.m, op)) < -0.02) { errors.push(`${m.name} overlaps another model`); bad.add(m.id); break; }
     }
-    // a TITANIC model stands astride ruins: its walls, floors and openings don't stop it ending a move or being set up
-    const titanic = m.keywords.includes('TITANIC');
-    const spot = endSpotBlocked(s, m, p);
-    if (spot === 'wall' && !titanic) { errors.push(`${m.name} ends on a wall`); bad.add(m.id); }
-    if (spot === 'objective') { errors.push(`${m.name} cannot end on top of an objective marker`); bad.add(m.id); }
-    for (const t of s.terrain) {
-      if (t.kind === 'container' && pointInPoly(p, t.poly) && !['INFANTRY', 'BEAST', 'BEASTS', 'SWARM', 'FLY', 'MONSTER'].some((k) => m.keywords.includes(k))) {
-        errors.push(`${m.name} cannot end on top of a container (13.06)`); bad.add(m.id);
-      }
-      // a sealed container: nothing stands inside it or half over its side; some models can end on its roof
-      if (t.box && bodyTouchesPoly(bodyAt(m, p), -0.05, t.box)) {
-        const roof = bodyWhollyInPoly(bodyAt(m, p), t.box) && ['INFANTRY', 'BEAST', 'BEASTS', 'SWARM', 'FLY', 'MONSTER'].some((k) => m.keywords.includes(k));
-        if (!roof) { errors.push(`${m.name} cannot overlap a container (place it beside the container or wholly on its roof)`); bad.add(m.id); }
-      }
-      // 13.06.01 Solid Terrain: cannot end protruding through doors/windows/openings <= 3"
-      if (t.category === 'dense' && t.walls.length && !titanic) {
-        const b = bodyAt(m, p);
-        for (const w of t.walls) {
-          if (segSegDist(axis(b), w) < girth(b) * 0.45) {
-            errors.push(`${m.name} cannot end protruding through terrain openings or walls ≤ 3" (13.06.01)`);
-            bad.add(m.id);
-            break;
-          }
-        }
-      }
-    }
+    const why = terrainBars(s, m, p);
+    if (why) { errors.push(`${m.name} ${why}`); bad.add(m.id); }
   }
   if (models.length > 1) {
     const pts = models.map((m) => pos.get(m.id) ?? m);
@@ -2002,6 +1955,7 @@ export function commitMove(s: GameState, u: UnitState, kind: MoveKind, given: Ma
     fire(s, 'endOfNormalMove', [u]);
   }
   onMoveEnd(s, u, kind);
+  homerLost(s, u);
   if (label[kind]) log(s, `${u.name}: ${label[kind]}${maxMoved ? ` (${maxMoved.toFixed(1)}")` : ''}`, 'info', u.owner);
   // Shokk-boosta: a hazard roll for each model after the Advance
   if (kind === 'advance' && unitFlags(s, u).advanceHazard) {
@@ -2024,6 +1978,14 @@ export function commitMove(s: GameState, u: UnitState, kind: MoveKind, given: Ma
   if (reactAfterMove && onBoard(u)) emitReact(s, other(u.owner), 'enemyMoved', { unitId: u.id });
   delete u.assignedObjective;
   if (kind === 'extra' || kind === 'surge') offerDone(s, u.id); // last: the phase that waited for this move goes on
+}
+
+/** Teleport Homer: the token goes when an enemy unit ends a move within 1" of it. */
+function homerLost(s: GameState, u: UnitState) {
+  for (const h of s.units) if (h.homer && h.owner !== u.owner && alive(u).some((m) => ptGap(m, h.homer!) <= 1 + 1e-6)) {
+    h.homer = undefined;
+    log(s, `Teleport Homer: ${u.name} reached the token of ${h.name}, it is removed`, 'info', h.owner);
+  }
 }
 
 /** A trapped objective (Mortis Snares, Mutate Landscape): an enemy unit that ends a move on it may suffer mortal wounds. */
@@ -2053,6 +2015,8 @@ function trapCheck(s: GameState, u: UnitState) {
  *  (Transfixing Gaze's Leadership test, Stasis Bomb's slowed roll). Returns false if it must Remain Stationary instead,
  *  or while the other player is asked about a stratagem (`s.window`): begin the move again after the answer. */
 export function beginMove(s: GameState, u: UnitState, kind: 'normal' | 'advance' | 'fallback'): boolean {
+  const held = kind === 'fallback' && unitFlags(s, u).noFallBack;
+  if (held) { log(s, `${held}: ${u.name} cannot Fall Back`, 'info', u.owner); remainStationary(s, u); return false; }
   if (kind === 'fallback' && u.owner === s.active && (u.used ??= {}).fallBack !== String(s.turn)) {
     u.used.fallBack = String(s.turn);
     s.lastAct = { unitId: u.id, owner: u.owner, kind: 'move', turn: s.turn, phase: s.phase, targets: [], lost: [] };
@@ -2119,6 +2083,7 @@ export function ingressUnit(s: GameState, u: UnitState, pos: Map<string, Pt>): M
     emit(s, 'unitMoved', { u });
     emitReact(s, other(u.owner), 'enemyArrived', { unitId: u.id });
   }
+  homerLost(s, u);
   fire(s, 'arrived', [u]);
   emit(s, 'arrived', { u });
   if (unitHasAbility(u, 'Drop Pod Assault') || unitHasAbility(u, 'Aerial Seeding')) dropPodAssault(s, u);
@@ -2150,13 +2115,12 @@ export const canIngress = (s: GameState, u: UnitState) => u.status === 'reserves
 
 // ---------- charge phase ----------
 
-// ---------- army rules: Oath of Moment / Waaagh! ----------
+// ---------- army rules: the marked enemy / Waaagh! ----------
 
 export const hasArmyRule = (s: GameState, p: PlayerId, name: string) => s.players[p].armyRules.some((r) => r.name === name);
-/** The rule that has the player pick one enemy unit in their Command phase (kept in `oathTarget`): Oath of Moment, or the
- *  Chaos Space Marines' focus of hatred (Veterans of the Long War) / Vendetta target (Renegade Warband). */
+/** The rule that has the player pick one enemy unit in their Command phase (kept in `oathTarget`): the Chaos Space
+ *  Marines' focus of hatred (Veterans of the Long War) / Vendetta target (Renegade Warband). */
 export function markRuleName(s: GameState, p: PlayerId): string | null {
-  if (hasArmyRule(s, p, 'Oath of Moment')) return 'Oath of Moment';
   const r = activeRules(s, p);
   return r.includes('Veterans of the Long War') ? 'Focus of Hatred' : r.includes('Renegade Warband') ? 'Vendetta' : null;
 }
@@ -2166,7 +2130,7 @@ export const isRiledUp = (s: GameState, u: UnitState) => isRiled(s, u);
 
 export function setOathTarget(s: GameState, p: PlayerId, targetId: string) {
   s.players[p].oathTarget = targetId;
-  log(s, `${markRuleName(s, p) ?? 'Oath of Moment'}: ${unitById(s, targetId).name}`, 'info', p);
+  log(s, `${markRuleName(s, p) ?? 'Marked'}: ${unitById(s, targetId).name}`, 'info', p);
 }
 
 export function callWaaagh(s: GameState, p: PlayerId) {
@@ -2258,38 +2222,34 @@ function emergencyEmbark(s: GameState, charger: UnitState) {
   }
 }
 
-/** Miraculous Saviour (the Sanguinor, once per battle): at the end of the opponent's Charge phase it drops in, engaged
- *  with the unit that charged and is worth the most. */
-function miraculousSaviour(s: GameState) {
-  const p = other(s.active);
-  if (s.round <= 1) return;
-  for (const u of s.units.filter((x) => x.owner === p && (unitHasAbility(x, 'Miraculous Savior') || unitHasAbility(x, 'Miraculous Saviour')) && (x.status === 'reserves' || (onBoard(x) && !isEngaged(s, x))))) {
-    if ((u.onceUsed ??= []).includes('Miraculous Saviour')) continue;
-    const chargers = boardUnits(s, s.active).filter((e) => e.chargedTurn === s.turn)
-      .sort((a, b) => b.pts * alive(b).length / Math.max(1, b.startingStrength) - a.pts * alive(a).length / Math.max(1, a.startingStrength));
-    const m = alive(u)[0];
-    if (!m || !chargers.length) continue;
-    for (const e of chargers) {
-      let pos: Map<string, Pt> | null = null;
-      for (const n of alive(e)) {
-        for (let k = 0; k < 12 && !pos; k++) {
-          const q = new Map([[m.id, contactAt(m, n, (k / 12) * Math.PI * 2, 0.4)]]);
-          const errors: string[] = [], bad = new Set<string>();
-          endChecks(s, u, q, errors, bad);
-          if (!errors.length) pos = q;
-        }
-        if (pos) break;
-      }
-      if (!pos) continue;
-      u.onceUsed.push('Miraculous Saviour');
-      placeUnit(s, u, pos);
-      u.move = 'ingress';
-      pushFx(s, { kind: 'place', unitId: u.id, owner: u.owner });
-      log(s, `Miraculous Saviour: ${u.name} is set up engaged with ${e.name}`, 'info', p);
-      break;
-    }
+/** Miraculous Saviour (the Sanguinor, once per battle): at the end of the opponent's Charge phase it comes in from Reserves,
+ *  engaged with a unit that charged; its player picks which, a bot the one that is worth the most. */
+const SAVIOUR = 'Miraculous Saviour';
+function besideEnemy(s: GameState, u: UnitState, e: UnitState): Map<string, Pt> | null {
+  const m = alive(u)[0];
+  for (const n of alive(e)) for (let k = 0; k < 12; k++) {
+    const pos = new Map([[m.id, contactAt(m, n, (k / 12) * Math.PI * 2, 0.4)]]), errors: string[] = [];
+    endChecks(s, u, pos, errors, new Set());
+    if (!errors.length) return pos;
   }
+  return null;
 }
+function miraculousSaviour(s: GameState) {
+  const p = other(s.active), u = s.units.find((x) => x.owner === p && x.status === 'reserves' && alive(x).length && x.abilities.some((a) => a.name.startsWith(SAVIOUR)) && !x.onceUsed?.includes(SAVIOUR));
+  if (!u || s.round <= 1) return;
+  const worth = (e: UnitState) => e.pts * alive(e).length / Math.max(1, e.startingStrength);
+  const chargers = boardUnits(s, s.active).filter((e) => e.chargedTurn === s.turn && besideEnemy(s, u, e)).sort((a, b) => worth(b) - worth(a));
+  askPick(s, { rule: SAVIOUR, player: p, by: u.id, text: `${u.name} comes in from Reserves, engaged with it`, of: 'unit', ids: chargers.map((e) => e.id), optional: true });
+}
+onPick(SAVIOUR, (s, [id], { by, player }) => {
+  const u = unitById(s, by!), e = unitById(s, id), pos = besideEnemy(s, u, e);
+  if (!pos) return;
+  (u.onceUsed ??= []).push(SAVIOUR);
+  placeUnit(s, u, pos);
+  u.move = 'ingress';
+  pushFx(s, { kind: 'place', unitId: u.id, owner: u.owner });
+  log(s, `${SAVIOUR}: ${u.name} is set up engaged with ${e.name}`, 'info', player);
+});
 
 /** Stabilised Disembarkation (Repulsor): shot in the opponent's Shooting phase and down to half its wounds or less,
  *  it lets the units inside get out (within 6") before it is lost with them aboard. */
@@ -3092,17 +3052,6 @@ export function swapSecondary(s: GameState, p: PlayerId, id: string): string | n
 
 // ---------- transports ----------
 
-const modelKws = (u: UnitState, m: ModelState) => [...m.keywords, ...u.factionKeywords, m.source];
-const unitSpace = (t: TransportInfo, u: UnitState) => (t.unitCapacity ? 1
-  : Math.ceil(alive(u).reduce((n, m) => n + (m.room ?? (transportFit(t, modelKws(u, m)).space || 1)), 0)));
-
-/** The pool (Manta: infantry, vehicles, Battlesuits) a unit rides in: that of its first model. */
-const poolOf = (t: TransportInfo, u: UnitState) => { const m = alive(u)[0]; return m ? transportFit(t, modelKws(u, m)).pool ?? 0 : 0; };
-
-export function transportSpaceUsed(s: GameState, t: UnitState, pool?: number) {
-  return s.units.filter((u) => u.embarkedIn === t.id && u.status === 'embarked' && (pool === undefined || poolOf(t.transport!, u) === pool)).reduce((a, u) => a + unitSpace(t.transport!, u), 0);
-}
-
 export function canEmbarkIn(s: GameState, u: UnitState, t: UnitState): string | null {
   const T = t.transport;
   if (!T || t.owner !== u.owner || t.id === u.id) return 'Not a transport';
@@ -3120,9 +3069,7 @@ export function canEmbarkIn(s: GameState, u: UnitState, t: UnitState): string | 
   const sharesFaction = u.factionKeywords.some((k) => t.factionKeywords.includes(k));
   if (!sharesFaction && !sharedAlliance && !inquisitorsUsingBodyguardTransport.size && !u.abilities.some((a) => a.name === 'Authority of the Inquisition')) return 'Different faction';
   const need = unitSpace(T, u);
-  const pool = poolOf(T, u);
-  const capacity = (T.pools?.[pool] ?? T).capacity;
-  const used = transportSpaceUsed(s, t, T.pools ? pool : undefined);
+  const { used, capacity } = roomFor(s, t, u);
   if (used + need > capacity) return `Not enough room (${used}+${need}/${capacity})`;
   return null;
 }
@@ -3133,6 +3080,7 @@ export function embarkUnit(s: GameState, u: UnitState, t: UnitState, duringDeplo
   if (why) return why;
   if (!duringDeploy && !byRule) {
     if (unitFlags(s, t).noEmbark) return 'Cannot embark in this transport once the battle has begun';
+    if (unitFlags(s, u).noEmbark) return 'This unit cannot embark this turn';
     if (!['normal', 'advance', 'fallback'].includes(u.move ?? '')) return 'Must make a Normal / Advance / Fall Back move to embark';
     if (u.setUpTurn === s.turn) return 'A unit set up this turn cannot embark';
     if (!alive(u).every((m) => alive(t).some((n) => baseDist(m, n) <= 3 + 1e-6))) return 'Every model must be within 3" of the transport';
@@ -3551,7 +3499,7 @@ export function shootNow(s: GameState, u: UnitState, target: UnitState, label: s
   const r = buildShootPools(s, u.id, target.id, { mode, skipWeapons });
   if (r.error || !r.pools.length) { log(s, `${label}: ${u.name} cannot shoot ${target.name} (${r.error ?? 'no weapon in range'})`, 'info', u.owner); return; }
   const fired = [...u.weaponsFired];
-  log(s, `${label}: ${u.name} shoots ${target.name}`, 'info', u.owner);
+  log(s, `${label}: ${u.name} shoots ${target.name}${mode === 'snap' ? ' (snap shooting, only 6s hit)' : ''}`, 'info', u.owner);
   startAttack(s, 'shoot', u.id, target.id, r.pools, { free: true });
   resolveAll(s);
   finishAttack(s);

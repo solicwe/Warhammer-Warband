@@ -1,6 +1,7 @@
-import { arrivalRound, canDetReroll, canEmbarkIn, canIngress, detReroll, disembarkLabel, embarkUnit, hasDeepStrike, remainStationary, rollAdvance, transportSpaceUsed, unitHasAbility } from '../../../engine/game';
+import { arrivalRound, canDetReroll, canEmbarkIn, canIngress, detReroll, disembarkLabel, embarkUnit, hasDeepStrike, remainStationary, rollAdvance, unitHasAbility } from '../../../engine/game';
 import { baseDist } from '../../../engine/geometry';
 import { alive, boardUnits, canUseStratagem, isEngaged, onBoard, spendStratagem, unitById } from '../../../engine/state';
+import { transportSpaceUsed } from '../../../engine/transport';
 import type { GameState, UnitState } from '../../../engine/types';
 import { unitFlags } from '../../../rules-engine/effects';
 import type { Dock } from '../dock';
@@ -67,6 +68,7 @@ export function movementPanel(g: Battle): Dock {
   const picked = selUnit && selUnit.owner === s.active ? selUnit : null;
   // engaged, Snared, Slowed...: how it moves is the player's choice before anything is rolled
   const asks = picked && onBoard(picked) && !picked.move ? picked : null;
+  const held = asks && isEngaged(s, asks) ? unitFlags(s, asks).noFallBack : undefined;
   const moved = picked && ['normal', 'advance', 'fallback'].includes(picked.move ?? '') ? picked : null;
   const later = mine.filter((x) => x.status === 'reserves' && !x.move && !canIngress(s, x));
   const board = boardUnits(s, s.active), left = board.filter((x) => !x.move).length;
@@ -82,7 +84,7 @@ export function movementPanel(g: Battle): Dock {
         {asks && (
           <div className="chip-picks">
             {isEngaged(s, asks)
-              ? <button type="button" className="chip-pick" onClick={() => startMove(asks, 'fallback')}>Fall back {M(asks)}"</button>
+              ? <button type="button" className="chip-pick" disabled={!!held} onClick={() => startMove(asks, 'fallback')}>Fall back {M(asks)}"</button>
               : <>
                 <button type="button" className="chip-pick" onClick={() => startMove(asks, 'normal')}>Normal {M(asks)}"</button>
                 <button type="button" className="chip-pick" onClick={() => startMove(asks, 'advance')}>Advance +D6"</button>
@@ -91,6 +93,7 @@ export function movementPanel(g: Battle): Dock {
             {flyChip(g, asks)}
           </div>
         )}
+        {held && <div className="hint">{held}: this unit cannot Fall Back</div>}
         {moved && rides(moved).map((t) => {
           // embark: every model within 3" of the transport after the move
           const far = alive(moved).filter((m) => !alive(t).some((n) => baseDist(m, n) <= 3 + 1e-6)).length;

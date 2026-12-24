@@ -43,7 +43,7 @@ describe('ability data covers every Space Marine and Ork ability', () => {
   for (const f of [SM, ORK]) {
     it(`${f.id}: every datasheet ability has a rule`, () => {
       const missing = new Set<string>();
-      const handled = ['Oath of Moment', 'Templar Vows']; // army rules (core code / Templar Vows choice)
+      const handled = ['Templar Vows']; // an army rule (the Templar Vows choice)
       for (const d of f.datasheets) for (const a of d.abilities) {
         if (a.type === 'Core' || handled.includes(a.name)) continue;
         const u = { sources: [d.name], abilities: [] } as unknown as Parameters<typeof abilityRule>[0];
@@ -295,9 +295,8 @@ describe('detachment rules added in this round', () => {
     expect(pickDetChoice(s, 0, 'Combat Doctrines', ['assault'])).not.toBeNull();
     expect(pickDetChoice(s, 0, 'Combat Doctrines', ['tactical'])).toBeNull();
   });
-  it('Vow-sworn Crusaders: no Oath of Moment; Accept Any Challenge gives +1 wound when the target T is greater than S', () => {
+  it('Vow-sworn Crusaders: Accept Any Challenge gives +1 wound when the target T is greater than S', () => {
     const s = detGame('Vow-sworn Crusaders', 'War Horde', [['Intercessor Squad', 10, 170]], [['Meganobz', 3, 110]], 'BLACK TEMPLARS');
-    expect(s.players[0].armyRules.some((r) => r.name === 'Oath of Moment')).toBe(false);
     s.phase = 'command'; s.active = 0; s.round = 1;
     const ch = detChoices(s, 0).find((c) => c.rule === 'Vow-sworn Crusaders')!;
     expect(ch.open).toBe(true);

@@ -1,6 +1,6 @@
 // What the bot knows about a matchup: rough damage numbers, who wants to be in melee, objectives and threats.
 // Planning estimates only — the real attacks always go through attack.ts.
-import { woundNeed } from '../engine/attack';
+import { cardInSv, woundNeed } from '../engine/attack';
 import { exprAverage } from '../engine/dice';
 import { actsOfUnit } from '../rules-engine/activations';
 import { unitFlags } from '../rules-engine/effects';
@@ -25,7 +25,7 @@ export function roughKills(p: WeaponProfileData, target: UnitState): number {
   const a = exprAverage(p.A);
   const hit = p.skill === null ? 1 : Math.max(1, 7 - p.skill) / 6;
   const wound = (7 - woundNeed(p.S ?? 3, m.profile.T)) / 6;
-  const sv = Math.min(m.profile.Sv - p.AP, m.profile.InSv ?? 7);
+  const sv = Math.min(m.profile.Sv - p.AP, cardInSv(m.profile, !isMelee(p)) ?? 7);
   const fail = Math.min(1, Math.max(1 / 6, (sv - 1) / 6));
   const dmg = Math.min(exprAverage(p.D), m.profile.W);
   return (a * hit * wound * fail * dmg) / m.profile.W;

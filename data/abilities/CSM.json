@@ -59,7 +59,7 @@
      "HERETIC ASTARTES",
      "!DAMNED"
     ],
-    "rerollShock": true
+    "rerollLd": true
    }
   ]
  },
@@ -1380,7 +1380,7 @@
   "effects": [
    {
     "scope": "led",
-    "rerollShock": true
+    "rerollLd": true
    }
   ]
  },
@@ -2481,7 +2481,7 @@
    "do": [
     {
      "on": "self",
-     "heal": "3"
+     "healUnit": "3"
     }
    ]
   }

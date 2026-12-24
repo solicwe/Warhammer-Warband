@@ -87,7 +87,7 @@ describe('Fall Back, charges and what lies in the way', () => {
 
 describe('a unit that dies', () => {
   it('Victory Before Death: the objective it held when it died is secured', () => {
-    const s = game({ id: 'AC', det: 'Grav-Assault Force', units: [['Custodian Guard', 4], ['Caladius Grav-tank', 1]] });
+    const s = game({ id: 'AC', det: 'Grav-Assault Force', units: [['Custodian Guard', 4], ['Caladius Grav-Tank', 1]] });
     s.bots = [0];
     const o = s.objectives[0], u = unitById(s, 'p0-x1');
     put(s, 'p0-x1', { x: o.x, y: o.y }); put(s, 'p1-x0', { x: 40, y: 58 });
@@ -216,7 +216,7 @@ describe('cards that name an enemy unit but are played on one of ours', () => {
   });
 
   it('Blazing Earth: a unit with [MELTA] weapons as well as one with [TORRENT] ones', () => {
-    const s = game({ id: 'SM', det: "Forgefather's Seekers", units: [['Infernus Squad', 5], ['Eradicator Squad with Melta Rifles', 3], ['Intercessor Squad', 5]] });
+    const s = game({ id: 'SM', det: "Forgefather’s Seekers", units: [['Infernus Squad', 5], ['Eradicator Squad with Melta Rifles', 3], ['Intercessor Squad', 5]] });
     put(s, 'p0-x0', { x: 14, y: 20 }); put(s, 'p0-x1', { x: 22, y: 20 }); put(s, 'p0-x2', { x: 30, y: 20 }); put(s, 'p1-x0', { x: 22, y: 28 });
     s.phase = 'shooting'; s.active = 1;
     endPhase(s);

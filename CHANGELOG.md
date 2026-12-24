@@ -68,6 +68,18 @@
 - Reach: rules "within Engagement Range" reach 2" like the rest of the game (Nurglings, Scarab Swarms, Ripper Swarms, the Toxicrene and others had 1"), an Objective Control cut that "stops at 1" stops there, seven stratagems that name the units around their own unit help them, Thin Their Ranks and Mantle of the Mentor help the bonded Armigers only, and more Range goes to the weapons the card names (Devastating Sorcery, Pulse Accelerator Drone).
 - Fly can be chosen for a move an ability gives. A unit behind a Baneblade has cover from it. Damocles-class Uplink works from inside a transport. Assassins of the Veiled Blade use their Extremis Sanction ability twice per battle, once a round, and have no Stealth their card does not give. Fateful Performance and Twilight Flickers exclude each other.
 
+### Space Marines and Adeptus Custodes, card by card
+
+- Both armies are built from the same current cards as every other army. Until now they came from older packs, with the ability texts of about 80 Chapter units out of date. Every changed ability, Enhancement and Detachment card was read beside what the game does; about 120 corrections came out of it, in these two armies and in the others where the same mistake was found.
+- Chapters: each one is offered the units and Detachments the official site lists for it. Deathwatch Support can be taken by every Chapter except the Deathwatch (it was the other way round), with one Kill Team and one Character; a Deathwatch army with several Kill Teams is no longer called illegal.
+- 22 abilities of Characters worked only while they led a squad although the card says "this unit"; they work alone too.
+- Healing follows the Core Rules: "this unit heals" also brings a destroyed model back once nobody is hurt, "this model heals" stops at that model. Models that return stand free of others, in coherency and not in a new fight (Necrons, Sisters, Daemons and Poxwalkers could stand on top of something).
+- Surge moves come when their card says so: some were given for a lost wound although a model has to be destroyed, a Genestealer Brood could surge twice, and Driven by Fury missed attacks that hit without wounding.
+- Black Rage: no Objective Control and no Fall Back unless a Chaplain or a Blood Angels Character is near. Transfixing Gaze is asked at the start of the enemy's Movement phase. The Sanguinor's arrival is your choice.
+- An invulnerable save against ranged attacks only, or a better one in melee, counts as printed (Rangers, Shroud Runners, Howling Banshees, Wyches, the Judiciar, the Astraeus, Titans), and 13 units with the Core ability Damaged have -1 to Hit when nearly dead (12 Ork vehicles never did).
+- A Zephyrim Squad on the table crashed the battle screen. They now choose [LETHAL HITS] or [SUSTAINED HITS 1] when they are selected to fight, and have both after a charge. Dark Sacrifice heals one Knight, not every Knight in reach. Nanosaturation is snap shooting.
+- Chaplain Grimaldus chooses one of his three relics, and with his servitors takes one place in a transport, not four. The name of a datasheet counts as a keyword for every unit (224 lacked it).
+
 ### Everything else
 
 - Catachan Command Squad and Militarum Tempestus Command Squad now have a picture for each model (commander, standard bearer, vox, medic, gunner), as the Cadian Command Squad does, and the group photo as the unit's own picture.

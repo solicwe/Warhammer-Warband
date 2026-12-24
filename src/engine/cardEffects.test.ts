@@ -184,8 +184,10 @@ describe('weapon abilities given or taken', () => {
     return [before, fire()];
   };
 
-  it('[CLOSE-QUARTERS] from a card: the rifles fire at the unit in contact too', () => {
-    expect(pointBlank({ ...SM, det: "Forgefather's Seekers" }, 'FORGED IN FIRE', 24)).toEqual([{ 'Bolt Pistol': 0 }, { 'Bolt Pistol': 0, 'Bolt Rifle': 0, 'Grenade Launcher': 0 }]);
+  it('[CLOSE-QUARTERS] from a card: the weapons it names fire at the unit in contact too', () => {
+    const seekers = (unit: string) => pointBlank({ id: 'SM', det: 'Forgefather’s Seekers', units: [[unit, 5]] }, 'FORGED IN FIRE', 24);
+    expect(seekers('Infernus Squad')).toEqual([{ 'Bolt Pistol': 0 }, { 'Bolt Pistol': 0, Pyreblaster: 0 }]);
+    expect(seekers('Intercessor Squad')).toEqual([{ 'Bolt Pistol': 0 }, { 'Bolt Pistol': 0 }]); // (Torrent weapons only)
     expect(pointBlank({ id: 'AE', det: 'Guardian Battlehost', units: [['Dire Avengers', 5]] }, 'BLADES OF ASURYAN', 24)).toEqual([{}, { 'Avenger shuriken catapult': 0 }]);
   });
 
@@ -360,4 +362,10 @@ describe('who sees whom, who holds what', () => {
     const foe = put(s, 'p1-x0', { x: o.x, y: o.y }), holds = (n: number) => { foe.models.forEach((m, i) => { m.dead = i >= n; }); updateControl(s); return o.controller; };
     expect([holds(2), holds(3)]).toEqual([0, 1]); // 2 Boyz have 4, 3 have 6
   });
+});
+
+it('Damaged as a Core ability of the card (24.39): an Ork Battlewagon has -1 to Hit at 6 Wounds or fewer', () => {
+  const s = duel({ id: 'ORK', units: [['Battlewagon', 1]] }, { id: 'SM', units: [['Intercessor Squad', 5]] }), wagon = unitById(s, 'p0-x0').models[0];
+  const at = (wounds: number) => { wagon.wounds = wounds; return gun(s, 'p0-x0', 'p1-x0').hitMod; };
+  expect([at(7), at(6)]).toEqual([0, -1]);
 });

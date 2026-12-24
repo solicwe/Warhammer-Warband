@@ -4,7 +4,7 @@ import {
   addonLines, distributeModels, loadoutLines, supportIn, attachOptions, buildUnits, deepStrikeGap, canLeaderAttach, enhancementOf, CHAOS_MARKS, bestMark, markable, chapterRules, defaultWargear, dupTaxes, embarkCheck, riderSpace, allegiance, GODS, isRetinue, leadersProblem, transportOf, extremisPoints, forChapter, enhancementFits, enhancementOptions, fitKeywords, listPoints, newUid, optPerItem, parseTransport, pointsOptions, splitRuleOf, syncList, uniqueClash, syncWargear, transportFit, wargearProblems, transportLoads, unitPoints, validateList, wargearMax, wargearSummary, whyNot, wkey, isBattlelineUnit, effectiveKeywords,
 } from '../engine/army';
 import { RuleText } from './RuleText';
-import { ALLIES, detachmentAllyOf, subPointsList } from '../engine/allies';
+import { ALLIES, chapterAllows, detachmentAllyOf, subPointsList } from '../engine/allies';
 import { Em } from './Em';
 import { dispositionById, RULES } from '../engine/config';
 import type { ArmyList, ArmyUnitEntry, DatasheetData, FactionData, SubfactionData, WargearOption, WargearPick } from '../engine/types';
@@ -508,7 +508,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
   const factionName = index?.factions.find((f) => f.id === list.factionId)?.name ?? faction?.name ?? list.factionId;
   const subs = faction?.subfactions;
   const sub: SubfactionData | undefined = subs?.options.find((o) => o.keyword === list.subfaction);
-  const allowed = (x: { subfaction?: string }) => !x.subfaction || x.subfaction === list.subfaction;
+  const allowed = (x: { subfaction?: string; keywords?: string[] }) => chapterAllows(list, x);
   // Mechanicus Allies / Wretched Thralls: listed only once their detachment is chosen
   const detAlly = (d: DatasheetData) => detachmentAllyOf(list.factionId, d);
   const offered = (d: DatasheetData) => { const a = detAlly(d); return allowed(d) && (!a || list.detachments.includes(a.det)); };
@@ -525,7 +525,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
       return;
     }
     if (!faction) return;
-    const ok = (x: { subfaction?: string }) => !x.subfaction || x.subfaction === subfaction;
+    const ok = (x: { subfaction?: string; hiddenFor?: string[]; keywords?: string[] }) => chapterAllows({ subfaction, detachments: list.detachments }, x);
     const units = list.units.filter((u) => ok(faction.datasheets.find((d) => d.name === u.datasheet) ?? {}));
     const kept = new Set(units.map((u) => u.uid));
     const detachments = list.detachments.filter((n) => ok(faction.detachments.find((d) => d.name === n) ?? {}));

@@ -903,12 +903,9 @@
   }
  },
  "Reverberating Summons": {
-  "effects": [
-   {
-    "summonsOnKill": true
-   }
-  ],
-  "note": "Each model the Doomsday bell destroys: one Plaguebearer returns to a Plaguebearers unit within 12\""
+  "code": true,
+  "status": "auto",
+  "note": "Each model the Doomsday bell destroys returns a Plaguebearer to a unit within 12\""
  },
  "Infected Outbreak": {
   "act": {

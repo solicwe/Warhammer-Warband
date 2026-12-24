@@ -1,5 +1,4 @@
-// Deathwatch Veterans take Wahapedia's wargear options (the pack listed fixed loadouts as model lines): the player
-// picks weapons per model, and the battle models carry them. "Knives and Fists" is one weapon, not two, and "one of the
+// Deathwatch Veterans: the player picks weapons per model, and the battle models carry them. "Knives and Fists" is one weapon, not two, and "one of the
 // following: 1 Boltgun and 1 Storm Shield, 1 Power Weapon and 1 Storm Shield" is two choices (build-data parser).
 import fs from 'node:fs';
 import { expect, it } from 'vitest';

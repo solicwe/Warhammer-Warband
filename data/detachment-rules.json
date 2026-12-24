@@ -1064,7 +1064,7 @@
         }
       ]
     },
-    "Forgefather's Seekers": {
+    "Forgefather’s Seekers": {
       "auto": "full",
       "doctrineExtra": [
         {
@@ -1118,6 +1118,9 @@
           "limit": "phase",
           "units": [
             "ADEPTUS ASTARTES"
+          ],
+          "if": [
+            "!any:nearModels:6:Caanok Var||nearModels:6:Iron Father Feirros"
           ]
         },
         {
@@ -1128,7 +1131,7 @@
             "ADEPTUS ASTARTES"
           ],
           "if": [
-            "near:6:Caanok Var"
+            "any:nearModels:6:Caanok Var||nearModels:6:Iron Father Feirros"
           ]
         },
         {
@@ -1139,7 +1142,7 @@
             "ADEPTUS ASTARTES"
           ],
           "if": [
-            "near:6:Caanok Var"
+            "any:nearModels:6:Caanok Var||nearModels:6:Iron Father Feirros"
           ]
         },
         {
@@ -1150,44 +1153,11 @@
             "ADEPTUS ASTARTES"
           ],
           "if": [
-            "near:6:Caanok Var"
-          ]
-        },
-        {
-          "kind": "reroll",
-          "stage": "hit",
-          "limit": "phase",
-          "units": [
-            "ADEPTUS ASTARTES"
-          ],
-          "if": [
-            "near:6:Iron Father Feirros"
-          ]
-        },
-        {
-          "kind": "reroll",
-          "stage": "wound",
-          "limit": "phase",
-          "units": [
-            "ADEPTUS ASTARTES"
-          ],
-          "if": [
-            "near:6:Iron Father Feirros"
-          ]
-        },
-        {
-          "kind": "reroll",
-          "stage": "damage",
-          "limit": "phase",
-          "units": [
-            "ADEPTUS ASTARTES"
-          ],
-          "if": [
-            "near:6:Iron Father Feirros"
+            "any:nearModels:6:Caanok Var||nearModels:6:Iron Father Feirros"
           ]
         }
       ],
-      "note": "Re-roll 1 die (Hit / Wound / Damage) per attack · within 6\" of Caanok Var / Iron Father Feirros: 1 extra of each"
+      "note": "Re-roll one hit, wound or damage roll each time the unit shoots or fights; one of each within 6\" of Caanok Var or Iron Father Feirros"
     },
     "Shadowmark Talon": {
       "auto": "full",
@@ -1252,9 +1222,12 @@
           "name": "Wrath of the First Khan",
           "rule": {
             "act": {
-              "when": "fightEnd",
-              "auto": true,
+              "when": "fightEndButton",
               "limit": "phase",
+              "if": [
+                "wasFighting"
+              ],
+              "label": "Normal move (Fall Back move while engaged)",
               "do": [
                 {
                   "on": "self",
@@ -1384,8 +1357,7 @@
             "precision"
           ]
         }
-      ],
-      "note": "Deathwatch Allies (500 points, cannot be Warlord) not yet validated in the army builder"
+      ]
     },
     "Wrath of the Rock": {
       "auto": "full",
@@ -1424,7 +1396,7 @@
         }
       ]
     },
-    "Marshal's Household": {
+    "Marshal’s Household": {
       "auto": "full",
       "effects": [
         {
@@ -1734,7 +1706,7 @@
         }
       ]
     },
-    "Martial Ka'tah": {
+    "Martial Ka’tah": {
       "auto": "full",
       "armyRule": true,
       "acts": [
@@ -2032,7 +2004,7 @@
           ],
           "if": [
             "readied",
-            "detachment:Emperor's Chosen",
+            "detachment:Emperor’s Chosen",
             "engagedMV"
           ],
           "target": {
@@ -2180,7 +2152,7 @@
       ],
       "note": "Favoured Ka'tah: Salvus +6\" range"
     },
-    "Emperor's Chosen": {
+    "Emperor’s Chosen": {
       "auto": "full",
       "freeDie": [
         {
@@ -2413,12 +2385,6 @@
       "auto": "full",
       "armyRule": true,
       "note": "Psyker level budget per battle round (activations.ts psykerBudgetOk)",
-      "code": true
-    },
-    "Hunter": {
-      "auto": "full",
-      "armyRule": true,
-      "note": "Hunter profiles only target matching units (attack.ts)",
       "code": true
     },
     "Hexwarp Thrallband": {
@@ -3556,7 +3522,7 @@
             "FLY"
           ],
           "if": [
-            "targetBelowHalf",
+            "targetHalfOrBelow",
             "!targetBattleShocked"
           ],
           "reroll": "hits1"
@@ -3581,7 +3547,7 @@
             "FLY"
           ],
           "if": [
-            "targetBelowHalf",
+            "targetHalfOrBelow",
             "!targetBattleShocked"
           ],
           "defend": {
@@ -4893,7 +4859,7 @@
           "units": [
             "DAMNED"
           ],
-          "rerollShock": true
+          "rerollLd": true
         }
       ],
       "manual": "DAMNED units up to 500 points (checked by the army builder)"
@@ -6618,7 +6584,8 @@
               ],
               "move": "D6+2"
             }
-          ]
+          ],
+          "needHit": true
         },
         {
           "when": "shotByEnemy",
@@ -6639,7 +6606,8 @@
               "on": "self",
               "surge": "D6+1"
             }
-          ]
+          ],
+          "needHit": true
         }
       ],
       "needKw": "ASURYANI"
@@ -7407,7 +7375,7 @@
           "do": [
             {
               "on": "self",
-              "heal": "3"
+              "healUnit": "3"
             }
           ]
         }
@@ -9199,7 +9167,7 @@
           "do": [
             {
               "on": "self",
-              "heal": "D3"
+              "healUnit": "D3"
             }
           ]
         }
@@ -9614,6 +9582,54 @@
           "disembarkHazard": 1
         }
       ]
+    },
+    "Space Marine Chapters": {
+      "auto": "full",
+      "armyRule": true,
+      "info": true,
+      "manual": "Army building: units of one Chapter only"
+    },
+    "Heirs of Sigismund": {
+      "auto": "full",
+      "armyRule": true,
+      "info": true,
+      "manual": "Army building: no PSYKER models and none of six Codex tanks"
+    },
+    "Sons of Russ": {
+      "auto": "full",
+      "armyRule": true,
+      "info": true,
+      "manual": "Army building: no APOTHECARY units"
+    },
+    "Veteran Recruits": {
+      "auto": "full",
+      "armyRule": true,
+      "info": true,
+      "manual": "Army building: no Scout, Terminator or Terminator Assault Squads"
+    },
+    "The Deathwing": {
+      "auto": "full",
+      "armyRule": true,
+      "info": true,
+      "manual": "Army building: which units have DEATHWING"
+    },
+    "The Ravenwing": {
+      "auto": "full",
+      "armyRule": true,
+      "info": true,
+      "manual": "Army building: which units have RAVENWING"
+    },
+    "Anathema Psykana": {
+      "auto": "full",
+      "armyRule": true,
+      "info": true,
+      "manual": "Army building: these units can be included, but none of them is the Warlord"
+    },
+    "Curse of the Wulfen": {
+      "auto": "full",
+      "armyRule": true,
+      "code": true,
+      "note": "An ability of the WULFEN datasheets (data/abilities/SM.json)"
     }
   }
 }

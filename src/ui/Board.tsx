@@ -327,7 +327,6 @@ function getModelErrorLabel(m: ModelState, errors?: string[]): string {
   if (err.includes('overlaps another model')) return 'Overlaps model';
   if (err.includes('must stay engaged')) return 'Must stay engaged';
   if (err.includes('is in base contact')) return 'In base contact';
-  if (err.includes('protruding through')) return 'Hits terrain wall';
   if (err.includes('off the battlefield')) return 'Off board';
   if (err.includes('Must end engaged')) return 'Must engage';
   if (err.includes('Engagement Range')) return 'Engagement Range';

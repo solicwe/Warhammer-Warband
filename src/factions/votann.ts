@@ -19,7 +19,7 @@
 // fortify), like the detachment rules, abilities and stratagems.
 
 import { alive, boardUnits, engagedEnemies, extractToReserves, log, other, pushFx, unitById, unitDistance } from '../engine/state';
-import { setBackUp } from '../rules-engine/activations';
+import { revive } from '../engine/healing';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
 import { zonePoly } from '../engine/missions';
 import { pointInPoly } from '../engine/geometry';
@@ -202,10 +202,6 @@ export function delvwerkeNavigator(s: GameState) {
   const dead = t.models.filter((m) => m.dead && !m.isCharacter);
   const extra = Math.min(dead.length - 1, Math.floor(Math.min(2, getYieldPoints(s, p)) / 2));
   if (extra > 0) spendYieldPoints(s, p, extra * 2, 'Dêlvwerke Navigator');
-  let back = 0;
-  for (const m of dead.slice(0, 1 + Math.max(0, extra))) {
-    m.dead = false; m.wounds = m.profile.W;
-    if (setBackUp(s, t, m, alive(t).find((x) => x.id !== m.id) ?? m)) back++; else { m.dead = true; m.wounds = 0; }
-  }
+  const back = revive(s, t, 1 + Math.max(0, extra));
   if (back) log(s, `Dêlvwerke Navigator: ${back} model(s) return to ${t.name}`, 'info', p);
 }

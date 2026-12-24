@@ -21,6 +21,16 @@
   ],
   "status": "auto"
  },
+ "Alpha Warrior@Tyranid Prime with Lash Whip": {
+  "effects": [
+   {
+    "abilities": [
+     "sustained hits 1"
+    ]
+   }
+  ],
+  "status": "auto"
+ },
  "Alpha Invader": {
   "effects": [
    {
@@ -943,6 +953,7 @@
     "do": [
      {
       "on": "self",
+      "bearerOnly": true,
       "heal": "D3"
      }
     ]
@@ -956,6 +967,7 @@
     "do": [
      {
       "on": "self",
+      "bearerOnly": true,
       "heal": "D3"
      }
     ]

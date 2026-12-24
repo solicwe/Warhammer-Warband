@@ -2,14 +2,21 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { answerRoleChoice, counteroffensiveCandidates, createGame, endBattle, zoneOf } from './game';
 import { coreAbilities } from './army';
+import { cardInSv } from './attack';
 import { modelOc } from '../rules-engine/effects';
 import { alive } from './state';
-import type { ArmyList } from './types';
+import type { ArmyList, FactionData } from './types';
 
 // Owner, 21 Nov 2026: "as Wahapedia, 11th edition only"
 const load = (id: string) => JSON.parse(fs.readFileSync(`public/data/factions/${id}.json`, 'utf8'));
+const sheetOf = (id: string, name: string) => (load(id) as FactionData).datasheets.find((d) => d.name === name)!;
 const list = (f: string, units: [string, number, number][]): ArmyList => ({ name: 't', factionId: f, battleSize: 'strike', detachments: [], units: units.map(([d, n, pts], i) => ({ uid: 'x' + i, datasheet: d, models: n, pts })) } as never);
 const game = () => createGame({ lists: [list('QI', [['Knight Paladin', 1, 375]]), list('ORK', [['Boyz', 10, 85]])], factions: [load('QI'), load('ORK')], names: ['A', 'B'], seed: 4 } as never);
+
+it('an invulnerable save against one kind of attack only, or a better one in melee', () => {
+  const saves = (id: string, name: string) => { const p = sheetOf(id, name).models[0]; return [cardInSv(p, true), cardInSv(p, false)]; };
+  expect([saves('AE', 'Rangers'), saves('DRU', 'Wyches'), saves('AE', 'Howling Banshees'), saves('QI', 'Knight Paladin')]).toEqual([[5, null], [6, 4], [5, 4], [5, null]]);
+});
 
 it('a Damaged Knight loses the OC its card says (Knight Paladin: 5)', () => {
   const s = game();

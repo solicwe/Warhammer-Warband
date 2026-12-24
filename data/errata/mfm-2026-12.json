@@ -1,546 +1,255 @@
 {
- "_comment": "What the newest Wahapedia export (data/raw, see Last_update.csv) still lacks of the Munitorum Field Manual v1.7 of 9 Dec 2026: the cards other books lend keep the abilities of their own book. SM and AC are built from a pack that is older than the update, so all their changes are here. Delete an entry once the export has it.",
- "AE": {
-  "datasheets": [
-   {
-    "name": "Farseer Skyrunner",
-    "leads": [
-     "Warlock Skyrunners",
-     "Windriders"
-    ]
-   }
-  ]
- },
- "DG": {
-  "datasheets": [
-   {
-    "name": "Great Unclean One",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Rotigus",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   }
-  ]
- },
- "EC": {
-  "datasheets": [
-   {
-    "name": "Keeper of Secrets",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Shalaxi Helbane",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   }
-  ]
- },
- "GC": {
-  "datasheets": [
-   {
-    "name": "Cadian Castellan",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Leman Russ Commander",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Rogal Dorn Commander",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   }
-  ]
- },
- "TS": {
-  "datasheets": [
-   {
-    "name": "Kairos Fateweaver",
-    "abilities": [
-     {
-      "name": "One Head Looks Forward",
-      "_delete": true
-     },
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     },
-     {
-      "name": "Tactical Leader (Once per battle round, per army)",
-      "type": "Datasheet",
-      "text": "When you target this unit with a core stratagem, that use is -1 CP."
-     }
-    ]
-   },
-   {
-    "name": "Lord of Change",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   }
-  ]
- },
- "WE": {
-  "datasheets": [
-   {
-    "name": "Bloodthirster",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Skarbrand",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   }
-  ]
- },
- "SM": {
-  "datasheets": [
-   {
-    "name": "Vulkan He’stan",
-    "leads": [
-     "Assault Intercessor Squad",
-     "Bladeguard Veteran Squad",
-     "Company Heroes",
-     "Eradicator Squad with Melta Rifles",
-     "Infernus Squad",
-     "Sternguard Veteran Squad"
-    ]
-   },
-   {
-    "name": "Aggressor Squad",
-    "weapons": [
-     {
-      "name": "Auto Boltstorm Gauntlets",
-      "profiles": [
-       {
-        "name": "Auto Boltstorm Gauntlets",
-        "abilities": [
-         "twin-linked"
+  "_comment": "What the newest Wahapedia export (data/raw, see Last_update.csv) still lacks of the Munitorum Field Manual v1.7 of 9 Dec 2026: the cards other books lend keep the abilities of their own book, and the Space Wolves abilities still say SPACE WOLVES where the manual says ADEPTUS ASTARTES. Delete an entry once the export has it.",
+  "AE": {
+    "datasheets": [
+      {
+        "name": "Farseer Skyrunner",
+        "leads": [
+          "Warlock Skyrunners",
+          "Windriders"
         ]
-       }
-      ]
-     }
+      }
     ]
-   },
-   {
-    "name": "Indomitor Kill Team",
-    "weapons": [
-     {
-      "name": "Auto Boltstorm Gauntlets",
-      "profiles": [
-       {
-        "name": "Auto Boltstorm Gauntlets",
+  },
+  "DG": {
+    "datasheets": [
+      {
+        "name": "Great Unclean One",
         "abilities": [
-         "twin-linked"
+          {
+            "name": "Strategic Commander",
+            "type": "Faction",
+            "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+          }
         ]
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "Chaplain On Bike",
-    "weapons": [
-     {
-      "name": "Twin Bolt Rifle",
-      "profiles": [
-       {
-        "name": "Twin Bolt Rifle",
+      },
+      {
+        "name": "Rotigus",
         "abilities": [
-         "rapid fire 2",
-         "twin-linked",
-         "assault"
+          {
+            "name": "Strategic Commander",
+            "type": "Faction",
+            "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+          }
         ]
-       }
-      ]
-     }
+      }
     ]
-   },
-   {
-    "name": "Chief Librarian Tigurius",
-    "keywords": [
-     "INFANTRY",
-     "CHARACTER",
-     "EPIC HERO",
-     "PSYKER",
-     "EXPLOSIVES",
-     "TACTICUS",
-     "CHIEF LIBRARIAN TIGURIUS",
-     "IMPERIUM"
+  },
+  "EC": {
+    "datasheets": [
+      {
+        "name": "Keeper of Secrets",
+        "abilities": [
+          {
+            "name": "Strategic Commander",
+            "type": "Faction",
+            "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+          }
+        ]
+      },
+      {
+        "name": "Shalaxi Helbane",
+        "abilities": [
+          {
+            "name": "Strategic Commander",
+            "type": "Faction",
+            "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+          }
+        ]
+      }
     ]
-   },
-   {
-    "name": "Kaius Konorius",
-    "keywords": [
-     "INFANTRY",
-     "CHARACTER",
-     "EPIC HERO",
-     "EXPLOSIVES",
-     "TACTICUS",
-     "SUPPORT",
-     "KAIUS KONORIUS",
-     "IMPERIUM"
+  },
+  "GC": {
+    "datasheets": [
+      {
+        "name": "Cadian Castellan",
+        "abilities": [
+          {
+            "name": "Strategic Commander",
+            "type": "Faction",
+            "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+          }
+        ]
+      },
+      {
+        "name": "Leman Russ Commander",
+        "abilities": [
+          {
+            "name": "Strategic Commander",
+            "type": "Faction",
+            "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+          }
+        ]
+      },
+      {
+        "name": "Rogal Dorn Commander",
+        "abilities": [
+          {
+            "name": "Strategic Commander",
+            "type": "Faction",
+            "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+          }
+        ]
+      }
     ]
-   },
-   {
-    "name": "Land Raider Crusader",
-    "weapons": [
-     {
-      "name": "Multi-melta",
-      "profiles": [
-       {
-        "name": "Multi-melta",
-        "D": "D3+2"
-       }
-      ]
-     }
+  },
+  "TS": {
+    "datasheets": [
+      {
+        "name": "Kairos Fateweaver",
+        "abilities": [
+          {
+            "name": "One Head Looks Forward",
+            "_delete": true
+          },
+          {
+            "name": "Strategic Commander",
+            "type": "Faction",
+            "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+          },
+          {
+            "name": "Tactical Leader (Once per battle round, per army)",
+            "type": "Datasheet",
+            "text": "When you target this unit with a core stratagem, that use is -1 CP."
+          }
+        ]
+      },
+      {
+        "name": "Lord of Change",
+        "abilities": [
+          {
+            "name": "Strategic Commander",
+            "type": "Faction",
+            "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+          }
+        ]
+      }
     ]
-   },
-   {
-    "name": "Outrider Squad",
-    "weapons": [
-     {
-      "name": "Twin Bolt Rifle",
-      "profiles": [
-       {
-        "name": "Twin Bolt Rifle",
-        "skill": 3
-       }
-      ]
-     }
+  },
+  "WE": {
+    "datasheets": [
+      {
+        "name": "Bloodthirster",
+        "abilities": [
+          {
+            "name": "Strategic Commander",
+            "type": "Faction",
+            "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+          }
+        ]
+      },
+      {
+        "name": "Skarbrand",
+        "abilities": [
+          {
+            "name": "Strategic Commander",
+            "type": "Faction",
+            "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+          }
+        ]
+      }
     ]
-   },
-   {
-    "name": "Chaplain Grimaldus",
-    "abilities": [
-     {
-      "name": "Servitors",
-      "text": "While embarking within a TRANSPORT and while embarked within a TRANSPORT, each Cenobyte Servitor model in this unit takes up the space of 0 models."
-     }
-    ]
-   },
-   {
-    "name": "Lion El’jonson",
-    "abilities": [
-     {
-      "name": "The Emperor's Shield",
-      "text": "Attacks that target this unit with a S greater than this unit's T have -1 to wound rolls.\n(Once per battle, per army) When attacks are allocated to this model, you can use this ability. If you do, this model has 3+ InSv."
-     },
-     {
-      "name": "The Watchers",
-      "_delete": true
-     },
-     {
-      "name": "Martial Exemplar (Aura)",
-      "type": "Datasheet",
-      "text": "While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, that unit's attacks can re-roll hit rolls of 1 and wound rolls of 1."
-     },
-     {
-      "name": "No Hiding From the Watchers (Aura)",
-      "type": "Datasheet",
-      "text": "While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, that unit has Feel No Pain 5+ against psychic attacks and mortal wounds."
-     },
-     {
-      "name": "Fealty to the Lion",
-      "type": "Datasheet",
-      "text": "In your Movement phase, you can remove this model from the battlefield and set it up again anywhere on the battlefield that is more than 9\" horizontally away from all enemy models."
-     },
-     {
-      "name": "Primarch of the First Legion",
-      "text": "At the start of your Command phase, select two of the following abilities. Until the start of your next Command phase, this model has those abilities:\n- Martial Exemplar (Aura): While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, that unit's attacks can re-roll hit rolls of 1 and wound rolls of 1.\n- No Hiding From the Watchers (Aura): While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, that unit has Feel No Pain 5+ against psychic attacks and mortal wounds.\n- Fealty to the Lion: In your Movement phase, you can remove this model from the battlefield and set it up again anywhere on the battlefield that is more than 9\" horizontally away from all enemy models."
-     }
+  },
+  "SM": {
+    "datasheets": [
+      {
+        "name": "Indomitor Kill Team",
+        "weapons": [
+          {
+            "name": "Auto Boltstorm Gauntlets",
+            "profiles": [
+              {
+                "name": "Auto Boltstorm Gauntlets",
+                "abilities": [
+                  "twin-linked"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Fenrisian Wolves",
+        "abilities": [
+          {
+            "name": "Hunting Hounds",
+            "text": "While this unit is within 6\" of a friendly ADEPTUS ASTARTES Character model (excluding Wulfen), if this unit is not battle-shocked, this unit has +1 OC."
+          }
+        ]
+      },
+      {
+        "name": "Wolf Scouts",
+        "abilities": [
+          {
+            "name": "Hunting Hounds",
+            "text": "While this unit is within 6\" of a friendly ADEPTUS ASTARTES Character model (excluding Wulfen), if this unit is not battle-shocked, Hunting Wolf models have +1 OC."
+          }
+        ]
+      },
+      {
+        "name": "Wolf Guard Headtakers",
+        "abilities": [
+          {
+            "name": "Hunting Hounds",
+            "text": "While this unit is within 6\" of a friendly ADEPTUS ASTARTES Character model (excluding Wulfen), if this unit is not battle-shocked, Hunting Wolf models have +1 OC."
+          }
+        ]
+      },
+      {
+        "name": "Iron Priest",
+        "abilities": [
+          {
+            "name": "Iron Priest",
+            "text": "While this model is within 3\" of a friendly ADEPTUS ASTARTES Vehicle unit, this model has Lone Operative."
+          },
+          {
+            "name": "Judgement of the Omnissiah",
+            "text": "This model’s attacks that target an enemy unit engaged with a friendly ADEPTUS ASTARTES Vehicle can re-roll wound rolls."
+          }
+        ]
+      },
+      {
+        "name": "Wulfen",
+        "abilities": [
+          {
+            "name": "Curse of the Wulfen",
+            "text": "While this unit is within 6\" of a friendly ADEPTUS ASTARTES CHARACTER model (excluding WULFEN models) or within 12\" of a friendly WOLF PRIEST model, if this unit is not battle-shocked:\n• If this unit has INFANTRY, this unit has +1 OC.\n• If this unit has VEHICLE, this unit has +3 OC.\nBestial Forms: For the purposes of transport capacity, each WULFEN model takes up the space of 2 models."
+          }
+        ]
+      },
+      {
+        "name": "Wulfen with Storm Shields",
+        "abilities": [
+          {
+            "name": "Curse of the Wulfen",
+            "text": "While this unit is within 6\" of a friendly ADEPTUS ASTARTES CHARACTER model (excluding WULFEN models) or within 12\" of a friendly WOLF PRIEST model, if this unit is not battle-shocked:\n• If this unit has INFANTRY, this unit has +1 OC.\n• If this unit has VEHICLE, this unit has +3 OC.\nBestial Forms: For the purposes of transport capacity, each WULFEN model takes up the space of 2 models."
+          }
+        ]
+      },
+      {
+        "name": "Murderfang",
+        "abilities": [
+          {
+            "name": "Curse of the Wulfen",
+            "text": "While this unit is within 6\" of a friendly ADEPTUS ASTARTES CHARACTER model (excluding WULFEN models) or within 12\" of a friendly WOLF PRIEST model, if this unit is not battle-shocked:\n• If this unit has INFANTRY, this unit has +1 OC.\n• If this unit has VEHICLE, this unit has +3 OC.\nBestial Forms: For the purposes of transport capacity, each WULFEN model takes up the space of 2 models."
+          }
+        ]
+      },
+      {
+        "name": "Wulfen Dreadnought",
+        "abilities": [
+          {
+            "name": "Curse of the Wulfen",
+            "text": "While this unit is within 6\" of a friendly ADEPTUS ASTARTES CHARACTER model (excluding WULFEN models) or within 12\" of a friendly WOLF PRIEST model, if this unit is not battle-shocked:\n• If this unit has INFANTRY, this unit has +1 OC.\n• If this unit has VEHICLE, this unit has +3 OC.\nBestial Forms: For the purposes of transport capacity, each WULFEN model takes up the space of 2 models."
+          }
+        ]
+      }
     ],
-    "models": [
-     {
-      "name": "Lion El'Jonson",
-      "InSv": 4
-     }
+    "armyRules": [
+      {
+        "name": "Curse of the Wulfen",
+        "text": "While this unit is within 6\" of a friendly ADEPTUS ASTARTES CHARACTER model (excluding WULFEN models) or within 12\" of a friendly WOLF PRIEST model, if this unit is not battle-shocked:\n• If this unit has INFANTRY, this unit has +1 OC.\n• If this unit has VEHICLE, this unit has +3 OC.\nBestial Forms: For the purposes of transport capacity, each WULFEN model takes up the space of 2 models."
+      }
     ]
-   },
-   {
-    "name": "Deathwatch Veterans",
-    "weapons": [
-     {
-      "name": "Combi-weapon",
-      "profiles": [
-       {
-        "name": "Damnatus",
-        "abilities": [
-         "melta 2"
-        ]
-       },
-       {
-        "name": "Purgatus",
-        "abilities": []
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "Deathwatch Terminator Squad",
-    "weapons": [
-     {
-      "name": "Plasma Cannon",
-      "profiles": [
-       {
-        "name": "standard",
-        "S": 7
-       },
-       {
-        "name": "supercharge",
-        "S": 8
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "Wolf Scouts",
-    "weapons": [
-     {
-      "name": "Combat Knife",
-      "profiles": [
-       {
-        "name": "Combat Knife",
-        "S": 5
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "Ravenwing Darkshroud",
-    "abilities": [
-     {
-      "name": "Icon of Old Caliban (Aura)",
-      "text": "While a friendly ADEPTUS ASTARTES unit is within 6\" of this unit, that unit has Stealth."
-     }
-    ]
-   },
-   {
-    "name": "Fenrisian Wolves",
-    "abilities": [
-     {
-      "name": "Hunting Hounds",
-      "text": "While this unit is within 6\" of one or more ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models), if this unit is not Battle-shocked, models in it have an Objective Control characteristic of 1"
-     }
-    ]
-   },
-   {
-    "name": "Iron Priest",
-    "abilities": [
-     {
-      "name": "Iron Priest",
-      "text": "While this model is within 3\" of one or more friendly ADEPTUS ASTARTES VEHICLE units, this model has the Lone Operative ability"
-     },
-     {
-      "name": "Gift of the Iron Wolf",
-      "text": "In your Movement phase, at the start or end of this unit's move, you can select one friendly ADEPTUS ASTARTES VEHICLE model within 3\" of this model:\n- That VEHICLE model heals D3 wounds.\n- That VEHICLE model's attacks can ignore modifiers to hit rolls and wound rolls until the start of your next Movement phase."
-     },
-     {
-      "name": "Judgement of the Omnissiah",
-      "text": "This model's melee attacks that target an enemy unit engaged with one or more friendly ADEPTUS ASTARTES VEHICLE units can re-roll wound rolls."
-     }
-    ]
-   },
-   {
-    "name": "Murderfang",
-    "abilities": [
-     {
-      "name": "Curse of the Wulfen",
-      "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
-     }
-    ]
-   },
-   {
-    "name": "Venerable Dreadnought",
-    "abilities": [
-     {
-      "name": "Fervour of the Ancients (Aura)",
-      "text": "While a friendly ADEPTUS ASTARTES unit is within 6\" of this model, add 1 to Advance and Charge rolls made for that unit."
-     }
-    ]
-   },
-   {
-    "name": "Wolf Guard Headtakers",
-    "abilities": [
-     {
-      "name": "Hunting Hounds",
-      "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models), if this unit is not Battle-shocked, HUNTING WOLVES models in it have an Objective Control characteristic of 1"
-     }
-    ]
-   },
-   {
-    "name": "Wulfen",
-    "abilities": [
-     {
-      "name": "Curse of the Wulfen",
-      "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
-     }
-    ]
-   },
-   {
-    "name": "Wulfen Dreadnought",
-    "abilities": [
-     {
-      "name": "Curse of the Wulfen",
-      "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
-     }
-    ]
-   },
-   {
-    "name": "Wulfen with Storm Shields",
-    "abilities": [
-     {
-      "name": "Curse of the Wulfen",
-      "text": "While this unit is within 6\" of one or more friendly ADEPTUS ASTARTES CHARACTER models (excluding WULFEN models) or within 12\" of one or more friendly WOLF PRIEST models, if it is not battle-shocked, INFANTRY models in it have +1 OC and VEHICLE models in it have +3 OC."
-     }
-    ]
-   },
-   {
-    "name": "Belial",
-    "leads": [
-     "Deathwing Knights",
-     "Deathwing Terminator Squad",
-     "Terminator Squad",
-     "Terminator Assault Squad"
-    ]
-   },
-   {
-    "name": "Watch Captain Artemis",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   },
-   {
-    "name": "Watch Master",
-    "abilities": [
-     {
-      "name": "Strategic Commander",
-      "type": "Faction",
-      "text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
-     }
-    ]
-   }
-  ],
-  "detachments": [
-   {
-    "name": "Angelic Inheritors",
-    "rules": [
-     {
-      "name": "Legacy of the Angel",
-      "text": "Friendly ADEPTUS ASTARTES CHARACTER units' attacks can re-roll hit rolls of 1 and wound rolls of 1."
-     }
-    ]
-   },
-   {
-    "name": "Deathwatch Support",
-    "rules": [
-     {
-      "name": "Mission Tactics and Deathwatch Allies",
-      "text": "MISSION TACTICS\n- Furor Tactics: While the devastator doctrine is active for a friendly KILL TEAM unit, that unit's attacks have [SUSTAINED HITS 1].\n- Malleus Tactics: While the tactical doctrine is active for a friendly KILL TEAM unit, that unit's attacks have [LETHAL HITS].\n- Purgatus Tactics: While the assault doctrine is active for a friendly KILL TEAM unit, that unit's attacks that target a unit within 9\" have [PRECISION].\n\nDEATHWATCH ALLIES\nYou can include up to one DEATHWATCH KILL TEAM unit and up to one DEATHWATCH CHARACTER unit in your army, even though they do not have the same Chapter faction keyword as other units in your army.\nWhen mustering your army, unless otherwise stated, you cannot select a DEATHWATCH model to be your WARLORD. In addition DEATHWATCH units can only contain enhancements taken from this detachment.\nThis is an exception to the Space Marine Chapters army rule, as well as to the specific Chapter restrictions listed in detachments."
-     }
-    ]
-   },
-   {
-    "name": "Saga of the Beastslayer",
-    "enhancements": [
-     {
-      "name": "Wolf-Touched",
-      "text": "ADEPTUS ASTARTES INFANTRY model only. This model has:\n• The WULFEN keyword.\n• +2\" M."
-     }
-    ]
-   },
-   {
-    "name": "Shadowmark Talon",
-    "rules": [
-     {
-      "name": "Masters of Shadow",
-      "text": "In your opponent's Shooting phase, when an enemy unit is selected to shoot, friendly ADEPTUS ASTARTES units more than 12\" from that enemy unit have Stealth until that unit has shot.\nFriendly PHOBOS/SCOUT SQUAD units have -3\" detection range.\nFriendly AETHON SHAAN units have the following ability:\nUnparalleled Tactician: (Once per battle round, per army) When you use the Into Darkness stratagem, that use is -1CP.\nRestrictions: Your army can include RAVEN GUARD units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter."
-     }
-    ]
-   }
-  ],
-  "armyRules": [
-   {
-    "name": "The Deathwing",
-    "text": "If your Chapter is Dark Angels, the following ADEPTUS ASTARTES units gain the DEATHWING keyword:\n• TERMINATOR units (excluding DEATHWATCH TERMINATOR SQUAD)\n• BLADEGUARD ANCIENT, BLADEGUARD VETERAN SQUAD, STERNGUARD VETERAN SQUAD, and VANGUARD VETERAN SQUAD WITH JUMP PACKS units\n• LAND RAIDER, LAND RAIDER CRUSADER, LAND RAIDER REDEEMER, REPULSOR, and REPULSOR EXECUTIONER units\n• DREADNOUGHT units"
-   }
-  ]
- },
- "AC": {
-  "detachments": [
-   {
-    "name": "Lions of the Emperor",
-    "stratagems": [
-     {
-      "name": "UNLEASH THE LIONS",
-      "text": "WHEN: Your Command phase.\nTARGET: One friendly ADEPTUS CUSTODES TERMINATOR unit that has 2+ models.\nEFFECT: One model remains in your unit (that model must be a CHARACTER model if your unit is an attached unit), and the remaining models in your unit are split into separate new units, each containing one model. These units (including your original unit) each have a starting strength of 1. Any 'once per battle' abilities your original unit has already used cannot be used again by the new units.\nThe new units do not have any of the persisting effects of your original unit (e.g. if your unit was selected as an enemy Blade Champion's mark, only your original unit is that unit's mark). Models from your original unit that had lost any wounds do not regain any lost wounds, models with enhancements still have those enhancements, and if one of those models was your WARLORD, that model is still your WARLORD."
-     }
-    ]
-   }
-  ]
- }
+  }
 }

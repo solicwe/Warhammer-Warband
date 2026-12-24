@@ -1071,7 +1071,7 @@
  "Proud and Vainglorious": {
   "effects": [
    {
-    "rerollShock": true
+    "rerollLd": true
    },
    {
     "if": [

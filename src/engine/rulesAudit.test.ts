@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { createGame, formationAt, placeUnit, setOathTarget, callWaaagh } from './game';
+import { createGame, formationAt, placeUnit, callWaaagh } from './game';
 import { activeRules, DET_RULES, effectsFor, addTimed, expireTimed } from '../rules-engine/effects';
 import { buildShootPools } from './attack';
 import { PRESETS } from '../ui/presets';
@@ -74,26 +74,6 @@ describe('Warhammer 40k Army & Detachment Rules Audit Suite', () => {
   });
 
   describe('Protocol 2: Bot Execution & Automation Check', () => {
-    it('Oath of Moment target selection and tracking', () => {
-      const s = createGame({
-        lists: [PRESETS.SM, PRESETS.ORK],
-        factions: [SM, ORK],
-        names: ['SM Bot', 'ORK Bot'],
-        seed: 42,
-      });
-      s.bots = [0, 1];
-      const smUnit = s.units.find((u) => u.owner === 0)!;
-      const orkUnit = s.units.find((u) => u.owner === 1)!;
-      putOnBoard(s, smUnit, { x: 20, y: 20 });
-      putOnBoard(s, orkUnit, { x: 20, y: 28 });
-      s.round = 1;
-      s.turn = 1;
-      s.active = 0;
-
-      setOathTarget(s, 0, orkUnit.id);
-      expect(s.players[0].oathTarget).toBe(orkUnit.id);
-    });
-
     it('Waaagh! triggers army-wide battle state', () => {
       const s = createGame({
         lists: [PRESETS.ORK, PRESETS.SM],

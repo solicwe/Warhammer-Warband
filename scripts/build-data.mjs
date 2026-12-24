@@ -9,7 +9,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { factionFromPack, packFile } from './pack.mjs';
 import { applyPatch, normName } from './json-patch.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -78,7 +77,8 @@ function groupBy(rows, key) {
 
 export function htmlToText(s = '') {
   return s
-    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<span class="h_number">([\d.]+)<\/span>/gi, ' ($1)') // "LEADER24.22": the heading and its place in the Core Rules
+    .replace(/<br\s*\/?>|<\/h\d>/gi, '\n')
     .replace(/<\/t[dh]>/gi, ' ¦ ') // table cells stay apart: the app draws "a ¦ b ¦ c" lines as a table
     .replace(/<\/(p|li|div|tr)>/gi, '\n')
     .replace(/<li>/gi, '• ')
@@ -105,6 +105,15 @@ function parseBase(s) {
   const c = /(\d+(?:\.\d+)?)\s*mm/i.exec(s);
   if (c) return { w: +c[1], h: +c[1], text: s };
   return { w: 0, h: 0, text: s || 'Use model' }; // hull / no base: sized in the app
+}
+
+/** "* Against ranged attacks only", "6+ ... * 4+ against melee attacks": a save that is another against the other kind of attack. */
+function parseInv(m) {
+  const inv = plus(m.inv_sv), note = htmlToText(m.inv_sv_descr);
+  const melee = /(\d)\+ against melee attacks/i.exec(note);
+  if (melee) return { InSv: inv, InSvMelee: +melee[1] };
+  if (/against melee attacks/i.test(note)) return { InSv: null, InSvMelee: inv };
+  return { InSv: inv, ...(/against ranged attacks/i.test(note) ? { InSvRanged: true } : {}) };
 }
 
 // "Kombi-skorcha - Shoota" / "Plasma pistol – standard" -> base weapon + profile name
@@ -357,7 +366,7 @@ function addGear(faction, gear) {
     for (const [item, g] of Object.entries(gear)) {
       const givers = lists.filter((l) => l.some((x) => same(x, item)));
       if (!givers.length) continue;
-      if (g.text && !d.abilities.some((a) => same(a.name, item))) d.abilities.push({ name: item, type: 'Wargear', text: g.text, ...(g.mods ? { mods: g.mods } : {}) });
+      if (g.text && !d.abilities.some((a) => same(a.name, item))) d.abilities.push({ name: item, type: 'Wargear', text: g.text });
       if (g.weapon?.profiles && !d.weapons.some((w) => w.name === g.weapon.name)) d.weapons.push(g.weapon);
       for (const l of givers) l.splice(0, l.length, ...l.flatMap((x) => (same(x, item) ? [...new Set([item, ...(g.weapon ? [g.weapon.name] : [])])] : [x])));
     }
@@ -445,8 +454,7 @@ function applyPointsUpdates(faction, fid) {
     const ord = (n) => `${n}${n % 10 === 1 && n !== 11 ? 'ST' : n % 10 === 2 && n !== 12 ? 'ND' : n % 10 === 3 && n !== 13 ? 'RD' : 'TH'}`;
     if (fm) {
       const n = Number(fm[1]);
-      if (n === 0) { d.points = d.points.slice(0, 1); d.points[0].label = 'YOUR UNIT COSTS'; delete d.dupTax; }
-      else if (d.dupTax) d.dupTax = { ...d.dupTax, from: n };
+      if (n === 0) { d.points = d.points.slice(0, 1); d.points[0].label = 'YOUR UNIT COSTS'; }
       else {
         if (!d.points[1]) d.points[1] = { label: '', options: d.points[0].options.map((o) => ({ ...o })) };
         d.points[0].label = n === 2 ? 'YOUR 1ST UNIT COSTS' : `YOUR 1ST TO ${ord(n - 1)} UNITS COST`;
@@ -454,12 +462,11 @@ function applyPointsUpdates(faction, fid) {
       }
     }
     const pairs = spec.startsWith('=') ? [[null, vals(spec.slice(1))]] : spec.split(',').map((x) => { const [m, v] = x.split('='); return [Number(m), vals(v)]; });
-    // "!4=180/190,5=225/235": the unit now comes in these sizes (the later tier stays a flat extra on a pack's unit)
+    // "!4=180/190,5=225/235": the unit now comes in these sizes
     if (replaceSizes) {
       d.points = d.points.slice(0, 1);
       d.points[0].options = pairs.filter(([m, v]) => m !== null && v[0] !== undefined).map(([m, v]) => ({ models: m, pts: v[0] }));
-      if (d.dupTax && pairs[0]?.[1][1] !== undefined) d.dupTax = { ...d.dupTax, pts: pairs[0][1][1] - pairs[0][1][0] };
-      if (!d.dupTax && pairs.some(([, v]) => v[1] !== undefined)) d.points.push({ label: 'YOUR 3RD + UNIT COSTS', options: pairs.filter(([m, v]) => m !== null && v[1] !== undefined).map(([m, v]) => ({ models: m, pts: v[1] })) });
+      if (pairs.some(([, v]) => v[1] !== undefined)) d.points.push({ label: 'YOUR 3RD + UNIT COSTS', options: pairs.filter(([m, v]) => m !== null && v[1] !== undefined).map(([m, v]) => ({ models: m, pts: v[1] })) });
       if (fm && d.points[1]) { const n = Number(fm[1]); d.points[0].label = n === 2 ? 'YOUR 1ST UNIT COSTS' : `YOUR 1ST TO ${ord(n - 1)} UNITS COST`; d.points[1].label = `YOUR ${ord(n)} + UNIT COSTS`; }
     }
     // "comp:Custodian Guard=4-5": how many of that model the unit has
@@ -482,11 +489,7 @@ function applyPointsUpdates(faction, fid) {
       if (t1 !== undefined && !setTier(0, models, t1)) pointsMisses.push(`${fid} ${name}: no ${models ?? 'single'}-model option`);
       if (t2 === undefined) continue;
       if (d.points.length > 1) { if (!setTier(1, models, t2)) pointsMisses.push(`${fid} ${name}: no later-tier ${models ?? 'single'}-model option`); }
-      else if (d.dupTax) {
-        // a pack's unit: one price list plus a flat extra for later copies
-        const base = (models === null ? d.points[0].options[0] : d.points[0].options.find((o) => o.models === models))?.pts;
-        if (base !== undefined) d.dupTax = { ...d.dupTax, pts: t2 - base };
-      } else pointsMisses.push(`${fid} ${name}: no later price tier`);
+      else pointsMisses.push(`${fid} ${name}: no later price tier`);
     }
   }
 }
@@ -506,11 +509,6 @@ function detachmentSubfaction(sub, d) {
   }
   return best;
 }
-
-/** Units another army's book now holds, listed again for one of this army's sub-factions. */
-const BORROW = {
-  // (the Deathwatch keep their own faction pack in 11th edition: nothing borrowed from Imperial Agents any more)
-};
 
 function build() {
   const t = Object.fromEntries(FILES.map((f) => [f, readCsv(f)]));
@@ -543,26 +541,15 @@ function build() {
   };
 
   fs.mkdirSync(path.join(OUT, 'factions'), { recursive: true });
+  // (the export prints some rules twice, "Helix Gauntlet" once more as the wargear it is: the last stays)
+  const once = (rules) => rules.filter((x, i) => !rules.some((y, j) => j > i && y.name === x.name && y.text === x.text));
   const index = { source: 'Wahapedia 40k 11th edition data export', sourceUrl: BASE_URL, lastUpdate, factions: [] };
 
   for (const f of t.Factions) {
-    // 11th edition moved some sub-faction units to another army's book (the Deathwatch went to Imperial Agents):
-    // they come back here, for that sub-faction
-    const borrow = BORROW[f.id] ?? [];
-    const borrowed = new Map();
-    for (const br of borrow) {
-      for (const d of t.Datasheets) {
-        if (d.faction_id !== br.from || d.virtual === 'true' || excludedSource(d.source_id)) continue;
-        // only what this army's own books don't have (its own Watch Master, Corvus Blackstar … come first)
-        if (t.Datasheets.some((x) => x.faction_id === f.id && x.name === d.name && x.virtual !== 'true' && !excludedSource(x.source_id))) continue;
-        if ((by.keywords.get(d.id) ?? []).some((k) => k.keyword.toUpperCase() === br.keyword)) borrowed.set(d.id, br);
-      }
-    }
     // a unit the Munitorum Field Manual prices is in the game, whichever page its datasheet is on (Forge World …)
     const priced = new Set(pointsLines.filter(([fac]) => fac === f.id).map(([, n]) => normName(n)));
     const inGame = (d) => !excludedSource(d.source_id) || priced.has(normName(d.name));
-    const sheets = [...t.Datasheets.filter((d) => d.faction_id === f.id && d.virtual !== 'true' && inGame(d)), ...t.Datasheets.filter((d) => borrowed.has(d.id))];
-    const datasheets = sheets.map((d) => {
+    const datasheets = t.Datasheets.filter((d) => d.faction_id === f.id && d.virtual !== 'true' && inGame(d)).map((d) => {
       const kw = by.keywords.get(d.id) ?? [];
       const weapons = [];
       for (const w of (by.wargear.get(d.id) ?? []).filter((x) => x.name)) { // a row without a name is only the table's heading
@@ -577,7 +564,7 @@ function build() {
           abilities: [...(w.description ? w.description.split(/\s*,\s*/).map((s) => s.trim().toLowerCase()).filter(Boolean) : []), ...(/^hunter$/i.test(profile ?? '') ? ['hunter: monster/vehicle'] : [])],
         });
       }
-      const abilities = (by.abilities.get(d.id) ?? []).map((a) => {
+      const abilities = once((by.abilities.get(d.id) ?? []).map((a) => {
         const ref = abilityById.get(a.ability_id);
         return {
           name: a.name || ref?.name || '',
@@ -586,17 +573,17 @@ function build() {
           model: a.model || undefined,
           text: htmlToText(a.description || ref?.description || ''),
         };
-      }).filter((a) => a.name);
+      }).filter((a) => a.name));
       const gearNames = abilities.filter((a) => /wargear/i.test(a.type)).map((a) => a.name);
       const loadout = parseLoadout(d.loadout, weapons);
       return {
         id: d.id,
         name: d.name,
         role: d.role,
-        keywords: kw.filter((k) => k.is_faction_keyword !== 'true').map((k) => k.keyword.toUpperCase()),
+        keywords: [...new Set(kw.filter((k) => k.is_faction_keyword !== 'true').map((k) => k.keyword.toUpperCase()))],
         factionKeywords: kw.filter((k) => k.is_faction_keyword === 'true').map((k) => k.keyword.toUpperCase()),
         models: (by.models.get(d.id) ?? []).map((m) => ({
-          name: m.name, M: m.M === '-' ? null : num(m.M), T: num(m.T), Sv: plus(m.Sv), InSv: plus(m.inv_sv),
+          name: m.name, M: m.M === '-' ? null : num(m.M), T: num(m.T), Sv: plus(m.Sv), ...parseInv(m),
           W: num(m.W), Ld: plus(m.Ld), OC: m.OC === '-' ? null : num(m.OC), base: parseBase(m.base_size),
         })),
         composition: parseComposition(by.comp.get(d.id) ?? []),
@@ -631,61 +618,25 @@ function build() {
     }));
 
     // The export duplicates this ADEPTUS ASTARTES-only rule for factions without Space Marine units.
-    const armyRules = t.Abilities.filter((a) => a.faction_id === f.id && (a.name !== 'Combat Doctrines' || f.id === 'SM'))
-      .map((a) => ({ name: a.name, text: htmlToText(a.description) }));
+    const armyRules = once(t.Abilities.filter((a) => a.faction_id === f.id && (a.name !== 'Combat Doctrines' || f.id === 'SM'))
+      .map((a) => ({ name: a.name, text: htmlToText(a.description) })));
 
-    for (const d of datasheets) {
-      const br = borrowed.get(d.id);
-      if (!br) continue;
-      d.factionKeywords = [...new Set([...br.factionKeywords, br.keyword])];
-      d.borrowedFrom = br.from;
-    }
     const sub = META.subfactions[f.id];
     if (sub) {
       const keys = sub.options.map((o) => o.keyword);
       for (const d of datasheets) { const k = d.factionKeywords.find((x) => keys.includes(x)); if (k) d.subfaction = k; }
       for (const d of detachments) { const k = detachmentSubfaction(sub, d); if (k) d.subfaction = k; }
+      // a Chapter's own card of a unit every Chapter has (the Black Templars' Impulsor) carries the Chapter's name
+      for (const d of datasheets) if (d.subfaction && datasheets.some((x) => x !== d && x.name === d.name)) {
+        d.replaces = d.name;
+        d.name = `${sub.options.find((o) => o.keyword === d.subfaction).name} ${d.name}`;
+      }
     }
     let faction = { id: f.id, name: f.name, link: f.link, lastUpdate, armyRules, detachments, datasheets, ...(sub ? { subfactions: { label: sub.label, options: sub.options } } : {}) };
     const ovPath = path.join(OVERRIDES, `${f.id}.json`);
     if (fs.existsSync(ovPath)) {
       faction = applyPatch(faction, JSON.parse(fs.readFileSync(ovPath, 'utf8')));
       console.log(`applied overrides for ${f.id}`);
-    }
-    // a newer book as a ListForge pack replaces the Wahapedia datasheets / rules / detachments (data/packs)
-    const pf = process.env.SKIP_PACKS ? '' : packFile(path.join(ROOT, 'data/packs'), f.id); // SKIP_PACKS=1: Wahapedia only
-    if (fs.existsSync(pf)) {
-      const waha = faction;
-      faction = factionFromPack(pf, faction, sub);
-      // units the book leaves out but the points list prices (Valerian): kept from the Wahapedia data
-      for (const d of waha.datasheets) {
-        if (!pointsLines.some(([fac, n]) => fac === f.id && normName(n) === normName(d.name)) || faction.datasheets.some((x) => normName(x.name) === normName(d.name))) continue;
-        // its army rule is the book's (Combat Doctrines, not the old Oath of Moment), spelled as the book spells it
-        const rules = new Set(faction.datasheets.flatMap((x) => x.abilities.filter((a) => a.type === 'Faction').map((a) => a.name)));
-        const own = d.abilities.map((a) => ({ ...a, name: a.name.replace(/’/g, "'") })).filter((a) => a.type !== 'Faction' || rules.has(a.name));
-        const common = [...rules].find((r) => faction.datasheets.filter((x) => x.abilities.some((a) => a.name === r)).length > faction.datasheets.length / 2);
-        if (common && d.abilities.some((a) => a.type === 'Faction') && !own.some((a) => a.name === common)) own.push(faction.datasheets.flatMap((x) => x.abilities).find((a) => a.name === common));
-        faction.datasheets.push({ ...d, abilities: own });
-      }
-      // what a unit carries and what its weapons do comes from the card as it is printed now (Wahapedia's export, newer
-      // than the pack); the pack gives its abilities, keywords and points
-      for (const d of faction.datasheets) {
-        // two books can hold a unit of one name (the Space Wolves' Venerable Dreadnought, the Black Templars' Impulsor)
-        const own = (x) => x.subfaction === d.subfaction && [x.name, `${x.subfaction} ${x.name}`].some((n) => normName(n) === normName(d.name));
-        const w = waha.datasheets.find(own) ?? waha.datasheets.find((x) => normName(x.name) === normName(d.name));
-        if (!w) { console.log(`no card for ${f.id} ${d.name}: the pack's wargear stays`); continue; }
-        const items = new Set([...Object.values(w.loadout).flat(), ...w.wargearOptions.flatMap((o) => o.choices.flat())].map(normName));
-        const lost = d.weapons.filter((x) => items.has(normName(x.name)) && !w.weapons.some((y) => normName(y.name) === normName(x.name))); // named on the card, missing in the export's weapon table
-        for (const k of ['models', 'composition', 'loadout', 'loadoutText', 'options', 'wargearOptions', 'weapons', 'wargearCosts']) d[k] = w[k];
-        d.weapons = [...d.weapons, ...lost];
-        if (normName(w.name) !== normName(d.name)) d.replaces = w.name;
-        const bare = (a) => normName(a.name.replace(/\s*\([^)]*\)$/, '')); // "Haywire Mine (Once per battle, per unit)"
-        const twin = (a, list) => list.find((x) => bare(x) === bare(a));
-        const gear = w.abilities.filter((a) => a.type === 'Wargear');
-        d.abilities = d.abilities.filter((a) => a.type !== 'Wargear' || twin(a, gear) || items.has(bare(a))).map((a) => ({ ...a, ...twin(a, gear) }));
-        for (const a of gear) if (!twin(a, d.abilities)) d.abilities.push(a);
-      }
-      console.log(`built ${f.id} from ${faction.source.pack} (revision ${faction.source.revision})`);
     }
     addGear(faction, GEAR[f.id] ?? {});
     applyPointsUpdates(faction, f.id);
@@ -695,8 +646,8 @@ function build() {
     // hand corrections made after the import, kept as a patch so a rebuild gives the same file
     const fin = finalPatch(`${f.id}.json`);
     if (fin) faction = applyPatch(faction, fin);
-    // published errata (data/errata/*.json, { "<ID>": patch }, read in name order): applied last, so they reach the
-    // pack-built datasheets too and win over every earlier step
+    // published errata (data/errata/*.json, { "<ID>": patch }, read in name order): applied last, so they win over every
+    // earlier step
     for (const e of erratas) if (e[f.id]) faction = applyPatch(faction, e[f.id]);
     // an Enhancement that opens other squads to its bearer prints them ("LEADER: REPENTIA SQUAD")
     for (const D of faction.detachments) for (const e of D.enhancements) {
@@ -708,6 +659,9 @@ function build() {
     }
     for (const d of faction.datasheets) {
       d.only = keywordsOfSome(by.keywords.get(d.id) ?? [], d);
+      // a datasheet's name is a keyword too (Core Rules 02.01.01)
+      const own = d.replaces ?? d.name;
+      if (![...d.keywords, ...d.factionKeywords].some((k) => normName(k) === normName(own))) d.keywords.push(own.toUpperCase());
       const were = named(OPTIONS_WERE[f.id], d.name);
       if (were) d.optionsWere = were;
     }

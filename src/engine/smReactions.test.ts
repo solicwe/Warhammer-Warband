@@ -1,13 +1,14 @@
 // Space Marine abilities that act at a moment of the game: Blackstar Cluster Launcher, Drop Pod Assault, Seeker of the
-// Unfound, Teleport Homer, redeploys (Strategium Command …), Combat Embarkation and Miraculous Savior.
+// Unfound, Teleport Homer, redeploys (Strategium Command …), Combat Embarkation, Miraculous Saviour, the Lion's Mist-wreathed Shadow Realms.
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { botAct } from '../ai/bot';
-import { answerPick, commitMove, createGame, declareCharge, deployUnit, endPhase, endRedeploy, findPlacement, formationAt, ingressUnit, placeUnit, redeployCandidates, redeployUnit, validatePlacement } from './game';
+import { answerPick, canIngress, commitMove, createGame, declareCharge, deployUnit, endPhase, endRedeploy, findPlacement, formationAt, ingressUnit, placeUnit, redeployCandidates, redeployUnit, validatePlacement } from './game';
 import { baseDist, pointInPoly, polyCentroid } from './geometry';
 import { alive, isEngaged } from './state';
 import { zonePoly } from './missions';
 import { RULES } from './config';
+import { manualActs, useAct } from '../rules-engine/activations';
 import { bestLd, modelDefence, modelOc } from '../rules-engine/effects';
 import type { ArmyList, FactionData, GameState, Pt } from './types';
 
@@ -72,6 +73,17 @@ describe('Space Marine abilities with their own moment', () => {
     expect(modelOc(s, v, v.models[0])).toBeLessThan(10);
   });
 
+  it('Teleport Homer: the token is lost when an enemy unit ends a move within 1" of it', () => {
+    const s = game([['Terminator Squad', 5, 170]], [['Boyz', 10, 90]]), t = s.units.find((u) => u.id === 'p0-x0')!, at = t.homer!;
+    const boyz = put(s, 'p1-x0', { x: at.x, y: at.y + (at.y < 30 ? 12 : -12) });
+    s.active = 1;
+    const go = (dy: number) => commitMove(s, boyz, 'normal', new Map(alive(boyz).map((m) => [m.id, [{ x: m.x, y: m.y }, { x: m.x, y: m.y + (at.y < 30 ? -dy : dy) }]])));
+    go(4);
+    expect(t.homer).toBeDefined();
+    go(8);
+    expect(t.homer).toBeUndefined();
+  });
+
   it('Teleport Homer: a token at the start of the battle; arriving in the opponent\'s turn is within 3" of it', () => {
     const s = game([['Terminator Squad', 5, 170]], [['Boyz', 10, 90]]);
     const t = s.units.find((u) => u.id === 'p0-x0')!;
@@ -122,16 +134,37 @@ describe('Space Marine abilities with their own moment', () => {
     throw new Error('no charge roll reached');
   });
 
-  it('Miraculous Saviour: at the end of the opponent\'s Charge phase the Sanguinor drops in, engaged with the charger', () => {
-    const s = game([['The Sanguinor', 1, 130]], [['Boyz', 10, 90]], 'BLOOD ANGELS');
-    const sang = s.units.find((u) => u.id === 'p0-x0')!;
-    sang.status = 'reserves';
-    const boyz = put(s, 'p1-x0', { x: 22, y: 30 });
-    s.active = 1; s.phase = 'charge'; boyz.chargedTurn = s.turn;
-    endPhase(s);
-    while (s.window && s.phase === 'charge') { s.window = null; endPhase(s); }
-    expect(sang.status).toBe('board');
-    expect(isEngaged(s, sang)).toBe(true);
+  it('Miraculous Saviour: at the end of the opponent\'s Charge phase its player may bring the Sanguinor in, engaged with a charger', () => {
+    const start = (round = 2) => {
+      const s = game([['The Sanguinor', 1, 130]], [['Boyz', 10, 90]], 'BLOOD ANGELS'), sang = s.units.find((u) => u.id === 'p0-x0')!;
+      sang.status = 'reserves';
+      const boyz = put(s, 'p1-x0', { x: 22, y: 30 });
+      s.round = round; s.active = 1; s.phase = 'charge'; boyz.chargedTurn = s.turn;
+      endPhase(s);
+      while (s.window && s.window.kind !== 'pick' && s.phase === 'charge') { s.window = null; endPhase(s); }
+      return { s, sang };
+    };
+    const { s, sang } = start();
+    expect(s.window).toMatchObject({ kind: 'pick', player: 0, rule: 'Miraculous Saviour', ids: ['p1-x0'], optional: true });
+    answerPick(s, ['p1-x0']);
+    expect([sang.status, isEngaged(s, sang)]).toEqual(['board', true]);
+    const no = start();
+    answerPick(no.s, null);
+    expect([no.sang.status, no.s.phase]).toEqual(['reserves', 'fight']);
+    expect(start(1).s.window).toBeNull(); // (not in the first battle round)
+  });
+
+  it('Mist-wreathed Shadow Realms: the Lion leaves in the Command phase and may be back in the next Movement phase, in the first turn too', () => {
+    const s = game([['Lion El’jonson', 1, 385]], [['Boyz', 10, 90]], 'DARK ANGELS');
+    const lion = put(s, 'p0-x0', { x: 30, y: 8 });
+    Object.assign(s, { round: 1, active: 0, phase: 'command' });
+    const act = () => manualActs(s, 0).find((m) => m.def.name === 'Mist-wreathed Shadow Realms');
+    lion.abilityPicks = { pool: ['Martial Exemplar', 'No Hiding from the Watchers', 'Mist-wreathed Shadow Realms'], on: ['Martial Exemplar'] };
+    expect(act()).toBeUndefined(); // (two of the three are picked at the start of each Command phase)
+    lion.abilityPicks.on = ['Mist-wreathed Shadow Realms'];
+    expect(useAct(s, act()!.def)).toBeNull();
+    s.phase = 'movement';
+    expect([lion.status, canIngress(s, lion)]).toEqual(['reserves', true]);
   });
 
 });

@@ -1352,7 +1352,7 @@
    "label": "Soul Bound: Sekhetar Robots within 3\" heal D3+1",
    "do": [
     {
-     "heal": "D3+1"
+     "healUnit": "D3+1"
     }
    ]
   }

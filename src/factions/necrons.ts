@@ -2,6 +2,7 @@
 // detachment rules and stratagems are data (data/abilities/NEC.json, data/detachment-rules.json, data/stratagems/NEC.json).
 import { alive, boardUnits, hasKw, log } from '../engine/state';
 import { dist } from '../engine/geometry';
+import { healUnit } from '../engine/healing';
 import { rollExpr } from '../engine/dice';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
 import { hasAb } from '../rules-engine/effects';
@@ -11,22 +12,6 @@ export function isNecronArmy(s: GameState, p: PlayerId): boolean {
 }
 
 const within = (a: UnitState, b: UnitState, r: number) => alive(a).some((m) => alive(b).some((n) => dist(m, n) - m.r - n.r <= r + 1e-6));
-
-/** Heals `n` wounds the Reanimation Protocols way: wounded models first, then a destroyed model returns with 1 wound
- *  and the next wounds go to it. Returns the wounds healed. */
-export function reanimateWounds(u: UnitState, n: number): number {
-  let left = n;
-  while (left > 0) {
-    const hurt = alive(u).find((m) => m.wounds < m.profile.W);
-    if (hurt) { hurt.wounds++; left--; continue; }
-    const dead = u.models.find((m) => m.dead && !m.isCharacter) ?? u.models.find((m) => m.dead);
-    if (!dead) break;
-    dead.dead = false;
-    dead.wounds = 1;
-    left--;
-  }
-  return n - left;
-}
 
 /** The unit's Reanimation Protocols activate: D3 wounds (D6 when it resurrects), with Their Number is Legion,
  *  Nanoscarab Reanimation Beam and Nanoscarab Projector. */
@@ -41,10 +26,7 @@ export function activateReanimation(s: GameState, u: UnitState, die: 'D3' | 'D6'
   if (friends.some((f) => hasAb(f, 'Nanoscarab Reanimation Beam (Aura)') && within(f, u, 3))) n += rollExpr(s, 'D3').total;
   const projector = friends.find((f) => hasAb(f, 'Nanoscarab Projector') && within(f, u, 3) && f.used?.nanoscarab !== `${s.round}`);
   if (projector) { (projector.used ??= {}).nanoscarab = `${s.round}`; n += 1; }
-  const before = alive(u).length;
-  const healed = reanimateWounds(u, n);
-  if (healed) log(s, `${label}: ${u.name} reanimates ${healed} wound${healed > 1 ? 's' : ''}${alive(u).length > before ? ` (${alive(u).length - before} model${alive(u).length - before > 1 ? 's return' : ' returns'})` : ''}`, 'info', u.owner);
-  return healed;
+  return healUnit(s, u, n, label);
 }
 
 /** End of your Command phase: every unit with Reanimation Protocols on the battlefield activates them. */

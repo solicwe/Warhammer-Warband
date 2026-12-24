@@ -51,9 +51,9 @@ export interface LabRuleInfo {
   choices: { rule: string; /** what the rule's choice is called (Kindred Sorcery for the rule Grand Coven) */ label: string; pick: number; options: { id: string; name: string; text: string; why: string | null }[] }[];
   /** Rituals that can be aimed at an enemy unit, when the roster has a Psyker that casts them */
   rituals: { id: string; name: string; text: string }[];
-  /** what the bot decided in the Command phase (Oath of Moment target, WAAAGH!, doctrines, Orders ...) */
+  /** what the bot decided in the Command phase (WAAAGH!, doctrines, Orders ...) */
   log: string[];
-  /** the army rule that marks one enemy unit (Oath of Moment, Focus of Hatred, Vendetta): the lab marks the target, and it can be switched off with the army rules */
+  /** the army rule that marks one enemy unit (Focus of Hatred, Vendetta): the lab marks the target, and it can be switched off with the army rules */
   mark: { name: string; text: string } | null;
 }
 export interface LabGroup {
@@ -227,7 +227,7 @@ function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: La
   if (input.cover) T.buffs.push({ kind: 'cover', until: 'phase' } as never);
   for (const k of input.extras?.defend ?? []) T.buffs.push({ kind: k, until: 'battle' });
   for (const u of mine) for (const k of input.extras?.attack ?? []) u.buffs.push({ kind: k, until: 'battle' });
-  // the army rules of both rosters, once the units stand where they will fight (an Oath of Moment target is chosen by what is near)
+  // the army rules of both rosters, once the units stand where they will fight (some pick their target by what is near)
   const rules = armyRules(s, 0, g.rules, 'attack');
   const targetRules = armyRules(s, 1, input.target.rules, 'defend');
   for (const a of attackers) { a.acts = abilitiesOf(s, unitById(s, a.id)); a.stratagems = stratagemsOf(s, unitById(s, a.id)); }
@@ -299,7 +299,7 @@ function actHelps(spec: ActSpec): boolean {
 }
 
 /** What the army rules of player p offer to pick, then what is picked: the picks first, the bot decides the rest as it does in its Command phase
- *  (Oath of Moment, WAAAGH!, doctrines, Orders, abilities). Played once on the table the trials start from. */
+ *  (WAAAGH!, doctrines, Orders, abilities). Played once on the table the trials start from. */
 function armyRules(s: GameState, p: PlayerId, use: LabRules | undefined, side: 'attack' | 'defend'): LabRuleInfo {
   const keep = { phase: s.phase, active: s.active };
   s.phase = 'command'; s.active = p;

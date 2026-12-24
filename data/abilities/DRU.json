@@ -2584,6 +2584,14 @@
    }
   ]
  },
+ "Towering Arrogance@Kabalite Agonysts": {
+  "effects": [
+   {
+    "ld": 1,
+    "oc": 1
+   }
+  ]
+ },
  "Hyperstimm Trafficker": {
   "effects": [
    {

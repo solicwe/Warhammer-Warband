@@ -119,7 +119,7 @@ describe('All Factions Ability Verification Audit', () => {
         // 1. Check ability resolution
         for (const a of u.abilities) {
           if (a.type === 'Core' || a.type === 'Faction') continue;
-          if (a.name === 'Oath of Moment' || a.name === 'Templar Vows') continue;
+          if (a.name === 'Templar Vows') continue;
 
           const rule = abilityRule(u, a);
           expect(rule, `Ability rule missing for [${factionId}] ${ds.name} -> ${a.name}`).toBeDefined();

@@ -1,5 +1,77 @@
 {
- "_comment": "Chaplain Grimaldus, Wolf Scouts: the card's text names a weapon differently from its own weapon table. Decimus Kill Team, Wolf Guard Headtakers: the export writes \"1\" and \"3-6\" for models a unit need not take.",
+ "_comment": "Chaplain Grimaldus, Wolf Scouts: the card's text names a weapon differently from its own weapon table. Decimus Kill Team, Wolf Guard Headtakers: the export writes \"1\" and \"3-6\" for models a unit need not take. hiddenFor: the codex units a Chapter cannot take (Heirs of Sigismund, Sons of Russ, Veteran Recruits; the same units are missing on the Chapters' official points pages of 9 Dec 2026). armyRules: subfaction = only that Chapter has the rule; the three doctrines are printed inside Combat Doctrines. Enhancements: the export leaves out the weapon tables (Wahapedia's pages, 24 Dec 2026). Victrix Honour Guard: EPIC HERO only on its Champion and Ancient; the points pages price a third unit.",
+ "armyRules": [
+  {
+   "name": "Assigned Agents",
+   "_delete": true
+  },
+  {
+   "name": "Assault Doctrine",
+   "_delete": true
+  },
+  {
+   "name": "Devastator Doctrine",
+   "_delete": true
+  },
+  {
+   "name": "Tactical Doctrine",
+   "_delete": true
+  },
+  {
+   "name": "Kill Team",
+   "subfaction": "DEATHWATCH"
+  },
+  {
+   "name": "Veteran Recruits",
+   "subfaction": "DEATHWATCH"
+  },
+  {
+   "name": "The Ravenwing",
+   "subfaction": "DARK ANGELS"
+  },
+  {
+   "name": "The Deathwing",
+   "subfaction": "DARK ANGELS"
+  },
+  {
+   "name": "Curse of the Wulfen",
+   "subfaction": "SPACE WOLVES"
+  },
+  {
+   "name": "Sons of Russ",
+   "subfaction": "SPACE WOLVES"
+  },
+  {
+   "name": "Heirs of Sigismund",
+   "subfaction": "BLACK TEMPLARS"
+  }
+ ],
+ "detachments": [
+  {
+   "name": "Assault Brethren",
+   "enhancements": [
+    {
+     "name": "Imperium's Sword",
+     "text": "ADEPTUS ASTARTES model only. This model has the following weapon:\nImperium's Sword: Melee | A 6 | WS 2+ | S 7 | AP -3 | D 3."
+    }
+   ]
+  },
+  {
+   "name": "Black Spear Task Force",
+   "enhancements": [
+    {
+     "name": "The Thief of Secrets",
+     "text": "WATCH MASTER/CAPTAIN model only. This model has the following weapon:\nThe Thief of Secrets: Melee | A 6 | WS 2+ | S 6 | AP -3 | D 2."
+    }
+   ]
+  },
+  {
+   "name": "Deathwatch Support",
+   "hiddenFor": [
+    "DEATHWATCH"
+   ]
+  }
+ ],
  "datasheets": [
   {
    "name": "Chaplain Grimaldus",
@@ -91,6 +163,58 @@
      "max": 1
     }
    ]
+  },
+  {
+   "name": "Librarian",
+   "hiddenFor": [
+    "BLACK TEMPLARS"
+   ]
+  },
+  {
+   "name": "Librarian In Phobos Armour",
+   "hiddenFor": [
+    "BLACK TEMPLARS"
+   ]
+  },
+  {
+   "name": "Librarian In Terminator Armour",
+   "hiddenFor": [
+    "BLACK TEMPLARS"
+   ]
+  },
+  {
+   "name": "Apothecary",
+   "hiddenFor": [
+    "SPACE WOLVES"
+   ]
+  },
+  {
+   "name": "Apothecary Biologis",
+   "hiddenFor": [
+    "SPACE WOLVES"
+   ]
+  },
+  {
+   "name": "Scout Squad",
+   "hiddenFor": [
+    "DEATHWATCH"
+   ]
+  },
+  {
+   "name": "Terminator Squad",
+   "hiddenFor": [
+    "DEATHWATCH"
+   ]
+  },
+  {
+   "name": "Terminator Assault Squad",
+   "hiddenFor": [
+    "DEATHWATCH"
+   ]
+  },
+  {
+   "name": "Victrix Honour Guard",
+   "role": "Infantry"
   }
  ]
 }

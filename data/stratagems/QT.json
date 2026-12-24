@@ -54,17 +54,13 @@
    "do": [
     {
      "on": "self",
-     "mortals": "D3+3"
-    },
-    {
-     "on": "self",
-     "healNear": {
+     "mortals": "D3+3",
+     "healOne": {
       "range": 9,
       "units": [
        "CHAOS KNIGHTS",
        "WALKER"
-      ],
-      "heal": "D3+3"
+      ]
      }
     }
    ]

@@ -18,10 +18,9 @@
  "Psychic Hood": {
   "effects": [
    {
-    "scope": "led",
     "defend": {
      "fnp": 4,
-     "fnpVs": "psychic"
+     "fnpVs": "mortalPsychic"
     }
    }
   ]
@@ -102,7 +101,7 @@
    {
     "attack": "melee",
     "if": [
-     "belowHalf"
+     "halfOrBelow"
     ],
     "reroll": "wounds"
    }
@@ -322,7 +321,7 @@
    "do": [
     {
      "on": "self",
-     "heal": "D3"
+     "healUnit": "D3"
     }
    ]
   }
@@ -458,23 +457,23 @@
    ]
   }
  },
- "Aura of Fervour (Aura)": {
+ "Aura of Fervour": {
   "effects": [
    {
     "scope": "aura",
-    "range": 6,
+    "range": 12,
     "units": [
      "ADEPTUS ASTARTES"
     ],
-    "rerollShock": true
+    "rerollLd": true
    }
   ]
  },
  "Redeemer of the Lost": {
   "effects": [
    {
-    "scope": "led",
-    "fightOnDeath": 4
+    "fightOnDeath": 4,
+    "fightOnDeathTougher": 1
    }
   ]
  },
@@ -494,7 +493,6 @@
  "Blood Chalice": {
   "effects": [
    {
-    "scope": "led",
     "toughness": 1
    }
   ]
@@ -502,7 +500,6 @@
  "Guardian of the Lost": {
   "effects": [
    {
-    "scope": "led",
     "defend": {
      "damage": -1
     }
@@ -512,7 +509,6 @@
  "Fury Unbound": {
   "effects": [
    {
-    "scope": "led",
     "attack": "melee",
     "abilities": [
      "lethal hits"
@@ -534,7 +530,6 @@
   "effects": [
    {
     "defend": {
-     "vs": "melee",
      "woundIfStronger": -1
     }
    }
@@ -545,6 +540,13 @@
    {
     "attack": "melee",
     "reroll": "hits1"
+   },
+   {
+    "if": [
+     "!any:nearModels:6:BLOOD ANGELS+CHARACTER||nearModels:12:CHAPLAIN"
+    ],
+    "noFallBack": true,
+    "ocSet": 0
    }
   ]
  },
@@ -558,7 +560,8 @@
      "on": "self",
      "surge": "D6+1"
     }
-   ]
+   ],
+   "needHit": true
   }
  },
  "Overcharged Engines": {
@@ -619,54 +622,11 @@
      "inv": 4
     }
    }
-  ],
-  "act": [
-   {
-    "when": "mortalTaken",
-    "auto": true,
-    "botOnly": true,
-    "limit": "battle",
-    "do": [
-     {
-      "on": "self",
-      "buff": [
-       {
-        "defend": {
-         "fnp": 4,
-         "fnpVs": "mortal"
-        }
-       }
-      ],
-      "until": "phase"
-     }
-    ]
-   },
-   {
-    "when": "anyPhase",
-    "limit": "battle",
-    "botUse": "never",
-    "label": "Feel No Pain 4+ against mortal wounds this phase",
-    "do": [
-     {
-      "on": "self",
-      "buff": [
-       {
-        "defend": {
-         "fnp": 4,
-         "fnpVs": "mortal"
-        }
-       }
-      ],
-      "until": "phase"
-     }
-    ]
-   }
   ]
  },
  "Supreme Grand Master": {
   "effects": [
    {
-    "scope": "led",
     "abilities": [
      "sustained hits 1"
     ]
@@ -694,7 +654,8 @@
      "range": 9,
      "units": [
       "ADEPTUS ASTARTES"
-     ]
+     ],
+     "visible": true
     }
    },
    {
@@ -716,7 +677,8 @@
      "range": 9,
      "units": [
       "ADEPTUS ASTARTES"
-     ]
+     ],
+     "visible": true
     }
    },
    {
@@ -738,7 +700,8 @@
      "range": 9,
      "units": [
       "ADEPTUS ASTARTES"
-     ]
+     ],
+     "visible": true
     }
    }
   ]
@@ -764,7 +727,6 @@
  "Exemplar of Hate": {
   "effects": [
    {
-    "scope": "led",
     "attack": "melee",
     "reroll": "hits"
    }
@@ -792,7 +754,6 @@
  "Book of Salvation": {
   "effects": [
    {
-    "scope": "led",
     "attack": "melee",
     "attacks": 1
    }
@@ -814,7 +775,7 @@
    }
   ]
  },
- "Icon of Old Caliban (Aura)": {
+ "Icon of Old Caliban": {
   "effects": [
    {
     "scope": "aura",
@@ -885,7 +846,7 @@
    "needUnitDestroyed": true,
    "oppShooting": true,
    "deathUnits": [
-    "ADEPTUS ASTARTES"
+    "DARK ANGELS"
    ],
    "do": [
     {
@@ -943,7 +904,7 @@
   "effects": [
    {
     "scope": "model",
-    "weapon": "Frostfang",
+    "attack": "melee",
     "if": [
      "charged"
     ],
@@ -954,12 +915,10 @@
  "Oathbound": {
   "effects": [
    {
-    "scope": "led",
     "attack": "melee",
     "hit": 1
    },
    {
-    "scope": "led",
     "attack": "melee",
     "if": [
      "targetQuarry"
@@ -1041,7 +1000,6 @@
   "effects": [
    {
     "scope": "model",
-    "attack": "melee",
     "if": [
      "targetEngagedFriendlyVehicle"
     ],
@@ -1059,7 +1017,6 @@
  "Death Totem": {
   "effects": [
    {
-    "scope": "model",
     "attack": "melee",
     "reroll": "hits1"
    }
@@ -1068,7 +1025,6 @@
  "Anvil of Endurance": {
   "effects": [
    {
-    "scope": "led",
     "fightOnDeath": 4
    }
   ]
@@ -1077,7 +1033,6 @@
   "effects": [
    {
     "scope": "model",
-    "attack": "melee",
     "if": [
      "targetCharacter"
     ],
@@ -1100,7 +1055,6 @@
  "Thunderous Charge": {
   "effects": [
    {
-    "weapon": "Wolf Guard weapon",
     "attack": "melee",
     "if": [
      "charged"
@@ -1117,7 +1071,7 @@
      "nearModels:6:ADEPTUS ASTARTES+CHARACTER!WULFEN",
      "notBattleShocked"
     ],
-    "ocSet": 1
+    "oc": 1
    }
   ]
  },
@@ -1129,7 +1083,7 @@
      "notBattleShocked",
      "modelName:Hunting Wol"
     ],
-    "ocSet": 1
+    "oc": 1
    }
   ]
  },
@@ -1141,7 +1095,7 @@
      "notBattleShocked",
      "modelName:Hunting Wol"
     ],
-    "ocSet": 1
+    "oc": 1
    }
   ]
  },
@@ -1363,7 +1317,6 @@
  "Intractable Will": {
   "effects": [
    {
-    "scope": "led",
     "fightOnDeath": 4
    }
   ]
@@ -1422,9 +1375,9 @@
    "pick": 2,
    "when": "command",
    "options": [
-    "Martial Exemplar (Aura)",
-    "No Hiding From the Watchers (Aura)",
-    "Fealty to the Lion"
+    "Martial Exemplar",
+    "No Hiding from the Watchers",
+    "Mist-wreathed Shadow Realms"
    ]
   }
  },
@@ -1438,7 +1391,7 @@
    }
   ]
  },
- "Martial Exemplar (Aura)": {
+ "Martial Exemplar": {
   "effects": [
    {
     "scope": "aura",
@@ -1446,6 +1399,7 @@
     "units": [
      "ADEPTUS ASTARTES"
     ],
+    "attack": "melee",
     "reroll": [
      "hits1",
      "wounds1"
@@ -1453,7 +1407,7 @@
    }
   ]
  },
- "No Hiding From the Watchers (Aura)": {
+ "No Hiding from the Watchers": {
   "effects": [
    {
     "scope": "aura",
@@ -1670,24 +1624,23 @@
    "do": [
     {
      "on": "self",
-     "heal": "D3+1"
+     "healUnit": "D3+1"
     }
    ]
   }
  },
  "Narthecium@Ravenwing Command Squad": {
   "act": {
-   "when": "command",
-   "limit": "phase",
+   "when": "commandStart",
+   "auto": true,
    "if": [
     "contains:Apothecary"
    ],
    "botUse": "damaged",
-   "label": "Return 1 destroyed model",
    "do": [
     {
      "on": "self",
-     "revive": 1
+     "healUnit": "D3+1"
     }
    ]
   }
@@ -1752,10 +1705,6 @@
  "Litanies of the Devout": {
   "effects": [
    {
-    "scope": "led",
-    "if": [
-     "contains:Grimaldus"
-    ],
     "attack": "melee",
     "reroll": "hits"
    }
@@ -1779,7 +1728,6 @@
  "Vehement Aggression": {
   "effects": [
    {
-    "scope": "led",
     "attack": "melee",
     "reroll": "hits1"
    }
@@ -1787,9 +1735,6 @@
   "act": {
    "when": "selectedToFight",
    "auto": true,
-   "if": [
-    "leaderAttached"
-   ],
    "ldTest": true,
    "pass": [
     {
@@ -1804,24 +1749,6 @@
     }
    ],
    "fail": []
-  }
- },
- "Prioritised Eradication": {
-  "act": {
-   "when": "afterFighting",
-   "auto": true,
-   "needDestroyed": true,
-   "roll": "D6",
-   "table": [
-    {
-     "min": 4,
-     "do": [
-      {
-       "cp": 1
-      }
-     ]
-    }
-   ]
   }
  },
  "Crusade of Wrath": {
@@ -1842,7 +1769,6 @@
     "engaged": true
    },
    "roll": "D6",
-   "rollAdd": "per5models",
    "table": [
     {
      "min": 2,
@@ -1886,7 +1812,6 @@
  "Inspirational Exemplar": {
   "effects": [
    {
-    "scope": "led",
     "attack": "melee",
     "hit": 1
    }
@@ -1902,15 +1827,14 @@
      "bearerOnly": true,
      "attacksPerEnemyNear": {
       "range": 6,
-      "max": 3,
-      "weapon": "master-crafted power weapon"
+      "max": 3
      },
      "until": "phase"
     }
    ]
   }
  },
- "Exploit Their Cowardice": {
+ "Exploit their Cowardice": {
   "act": {
    "when": "enemyFellBack",
    "limit": "phase",
@@ -1920,7 +1844,7 @@
    "do": [
     {
      "on": "self",
-     "move": "M"
+     "move": "6"
     }
    ]
   }
@@ -1975,7 +1899,7 @@
    }
   ]
  },
- "Death Vision of Sanguinius": {
+ "Death Visions of Sanguinius": {
   "act": {
    "when": "onDeath",
    "auto": true,
@@ -2020,7 +1944,6 @@
  "Lost to Fury": {
   "effects": [
    {
-    "scope": "led",
     "attack": "melee",
     "abilities": [
      "sustained hits 1"
@@ -2036,7 +1959,7 @@
    "do": [
     {
      "on": "self",
-     "heal": "D3+1"
+     "healUnit": "D3+1"
     }
    ]
   }
@@ -2044,13 +1967,11 @@
  "Tempered Ferocity": {
   "effects": [
    {
-    "scope": "led",
     "abilities": [
      "sustained hits 1"
     ]
    },
    {
-    "scope": "led",
     "if": [
      "within6"
     ],
@@ -2115,7 +2036,7 @@
        "hit": -1
       }
      ],
-     "until": "endOfNextTurn",
+     "until": "nextTurnStart",
      "mark": "suppressed"
     }
    ]
@@ -2150,7 +2071,6 @@
  "Remorseless Persecution": {
   "effects": [
    {
-    "scope": "led",
     "eligible": [
      "chargeAfterAdvance"
     ]
@@ -2161,15 +2081,17 @@
   "act": {
    "when": "afterFighting",
    "auto": true,
-   "needDestroyed": true,
+   "if": [
+    "killedModelThisPhase"
+   ],
    "target": {
     "side": "enemy",
-    "range": 6,
+    "engaged": true,
     "each": true
    },
    "do": [
     {
-     "shock": 0
+     "shock": -1
     }
    ]
   }
@@ -2177,7 +2099,6 @@
  "Vengeful Exhortation": {
   "effects": [
    {
-    "scope": "led",
     "fightOnDeath": 4
    }
   ]
@@ -2499,7 +2420,6 @@
  "Tactical Instinct": {
   "effects": [
    {
-    "scope": "led",
     "abilities": [
      "sustained hits 1"
     ]
@@ -2548,7 +2468,7 @@
     {
      "on": "target",
      "mortalRoll": {
-      "on": 5,
+      "on": 4,
       "n": 6
      }
     }
@@ -2557,9 +2477,9 @@
  },
  "Spectrus Doctrines": {
   "act": {
-   "when": "opponentTurnEnd",
+   "when": "opponentFightEnd",
    "if": [
-    "farFromEnemies:6"
+    "!engaged"
    ],
    "botUse": "never",
    "label": "Go into Strategic Reserves",
@@ -2576,13 +2496,13 @@
    {
     "if": [
      "targetBelowStarting",
-     "!targetBelowHalf"
+     "!targetHalfOrBelow"
     ],
     "hit": 1
    },
    {
     "if": [
-     "targetBelowHalf"
+     "targetHalfOrBelow"
     ],
     "hit": 1,
     "wound": 1
@@ -2649,11 +2569,6 @@
   "code": true,
   "status": "auto",
   "note": "Psyker level: psychic abilities used in a battle round add up to at most the unit's psyker level"
- },
- "Special Move Types": {
-  "status": "auto",
-  "note": "Shock / Assault disembark: done by the transport's ability",
-  "code": true
  },
  "Codex Adept": {
   "doctrines": [
@@ -2835,7 +2750,7 @@
   "status": "auto",
   "note": "Psyker level: the psychic abilities share the per-round budget (activations.ts)"
  },
- "Rune Priest (psyker level 3)": {
+ "High Rune Priest (psyker level 3)": {
   "code": true,
   "status": "auto",
   "note": "Psyker level: the psychic abilities share the per-round budget (activations.ts)"
@@ -2947,6 +2862,9 @@
      "on": "self",
      "move": "6"
     }
+   ],
+   "if": [
+    "!engaged"
    ]
   }
  },
@@ -2954,7 +2872,7 @@
   "act": [
    {
     "when": "fightStartButton",
-    "limit": "phase",
+    "limit": "battle",
     "botUse": "valuable",
     "label": "+1 S for the whole unit, then heal this model after fighting (D3, or 2D3 if it destroyed a model)",
     "do": [
@@ -2969,7 +2887,8 @@
       "until": "phase",
       "mark": "righteousFury"
      }
-    ]
+    ],
+    "per": "army"
    },
    {
     "when": "afterFighting",
@@ -3043,7 +2962,7 @@
    }
   ]
  },
- "Calgar's Champion": {
+ "Calgar’s Champion": {
   "effects": [
    {
     "scope": "model",
@@ -3089,7 +3008,7 @@
    }
   ]
  },
- "Angel's Wrath": {
+ "Angel’s Wrath": {
   "effects": [
    {
     "advanceBonus": 1,
@@ -3258,17 +3177,6 @@
    }
   ]
  },
- "*Invulnerable Save": {
-  "effects": [
-   {
-    "scope": "model",
-    "defend": {
-     "vs": "melee",
-     "inv": 4
-    }
-   }
-  ]
- },
  "Veil of Time (psychic level 1)": {
   "act": {
    "when": "movement",
@@ -3348,7 +3256,7 @@
    "if": [
     "notBattleShocked"
    ],
-   "label": "Psychic: enemy attacks against it −1 to Hit (roll of 1 = Battle-shocked)",
+   "label": "Psychic: attacks against this unit −1 to hit this phase (roll of 1 = Battle-shocked)",
    "roll": "D6",
    "table": [
     {
@@ -3364,12 +3272,17 @@
    ],
    "do": [
     {
-     "attackMod": {
-      "hit": -1
-     }
+     "on": "self",
+     "buff": [
+      {
+       "defend": {
+        "hit": -1
+       }
+      }
+     ],
+     "until": "phase"
     }
-   ],
-   "auto": true
+   ]
   }
  },
  "Soul Sight (psychic level 1)": {
@@ -4025,46 +3938,81 @@
    ]
   }
  },
- "The Quickening (psychic level 1)": {
-  "act": [
-   {
-    "when": "command",
-    "limit": "phase",
-    "botUse": "never",
-    "label": "Assault Doctrine (this unit)",
-    "do": [
-     {
-      "on": "self",
-      "buff": [
-       {}
-      ],
-      "until": "nextCommand",
-      "mark": "doctrine:assault"
-     }
-    ],
-    "if": [
-     "notBattleShocked"
-    ]
-   }
-  ]
+ "Quickening (psychic level 1)": {
+  "act": {
+   "when": "command",
+   "limit": "phase",
+   "if": [
+    "notBattleShocked"
+   ],
+   "label": "Psychic: Assault Doctrine for this unit until your next Command phase (roll of 1 = Battle-shocked)",
+   "roll": "D6",
+   "table": [
+    {
+     "min": 1,
+     "max": 1,
+     "do": [
+      {
+       "on": "self",
+       "battleShock": true
+      }
+     ]
+    }
+   ],
+   "do": [
+    {
+     "on": "self",
+     "buff": [
+      {}
+     ],
+     "until": "nextCommand",
+     "mark": "doctrine:assault"
+    }
+   ],
+   "botUse": "never"
+  }
  },
  "Transfixing Gaze (psychic level 2)": {
-  "effects": [
-   {
-    "scope": "enemyAura",
-    "range": 6,
-    "fallBackLdTest": true,
-    "if": [
-     "holderNotShocked"
-    ]
-   }
-  ],
-  "status": "auto"
+  "act": {
+   "when": "oppMovementStart",
+   "limit": "phase",
+   "if": [
+    "notBattleShocked"
+   ],
+   "label": "Psychic: enemy units within 6\" test Leadership to Fall Back (roll of 1 = Battle-shocked)",
+   "roll": "D6",
+   "table": [
+    {
+     "min": 1,
+     "max": 1,
+     "do": [
+      {
+       "on": "self",
+       "battleShock": true
+      }
+     ]
+    }
+   ],
+   "do": [
+    {
+     "on": "self",
+     "buff": [
+      {
+       "scope": "enemyAura",
+       "range": 6,
+       "fallBackLdTest": true
+      }
+     ],
+     "until": "phase"
+    }
+   ],
+   "range": 6
+  }
  },
- "Miraculous Savior": {
+ "Miraculous Saviour (Once per battle, per army)": {
   "code": true,
   "status": "auto",
-  "note": "(Once per battle) End of opponent's Charge phase: arrive from Reserves engaged with a unit that just charged (automatic)"
+  "note": "End of the opponent's Charge phase: comes in from Reserves engaged with a unit that charged (miraculousSaviour in game.ts)"
  },
  "Engulfing Fear (psychic level 1)": {
   "act": {
@@ -4073,31 +4021,63 @@
    "if": [
     "notBattleShocked"
    ],
-   "target": {
-    "side": "enemy",
-    "range": 12
-   },
-   "label": "Enemies within 12\" −1 to Battle-shock tests",
+   "label": "Psychic: one enemy unit within 12\" makes a Battle-shock roll at −1 (roll of 1 = Battle-shocked)",
+   "roll": "D6",
+   "table": [
+    {
+     "min": 1,
+     "max": 1,
+     "do": [
+      {
+       "on": "self",
+       "battleShock": true
+      }
+     ]
+    }
+   ],
    "do": [
     {
      "shock": -1
     }
-   ]
+   ],
+   "target": {
+    "side": "enemy",
+    "range": 12
+   }
   }
  },
  "Whispers of the Shadow Forest (psychic level 1)": {
   "act": {
    "when": "attacked",
-   "auto": true,
    "limit": "phase",
    "if": [
     "notBattleShocked"
    ],
+   "label": "Psychic: attacks against this unit −1 to hit this phase (roll of 1 = Battle-shocked)",
+   "roll": "D6",
+   "table": [
+    {
+     "min": 1,
+     "max": 1,
+     "do": [
+      {
+       "on": "self",
+       "battleShock": true
+      }
+     ]
+    }
+   ],
    "do": [
     {
-     "attackMod": {
-      "hit": -1
-     }
+     "on": "self",
+     "buff": [
+      {
+       "defend": {
+        "hit": -1
+       }
+      }
+     ],
+     "until": "phase"
     }
    ]
   }
@@ -4192,7 +4172,7 @@
    }
   ]
  },
- "Ancient Tactician (Once per turn)": {
+ "Ancient Tactician (Once per turn, per army)": {
   "effects": [
    {
     "stratDiscount": {
@@ -4209,12 +4189,7 @@
   "split": "half",
   "note": "Split into 2 units of 5 in the army builder (⋮ menu)"
  },
- "Embarking within Transports": {
-  "code": true,
-  "status": "auto",
-  "note": "Rides transports that carry Terminators, 4 models of space (army.ts)"
- },
- "Murder-maker [Aura]": {
+ "Murder-maker": {
   "effects": [
    {
     "scope": "aura",
@@ -4231,7 +4206,7 @@
   "status": "auto",
   "note": "Army builder: cannot be the Warlord"
  },
- "Beastial Fury": {
+ "Bestial Fury": {
   "effects": [
    {
     "rerollAdvance": true,
@@ -4242,14 +4217,12 @@
  "Wind Walker": {
   "effects": [
    {
-    "scope": "led",
     "attack": "ranged",
     "abilities": [
      "assault"
     ]
    },
    {
-    "scope": "led",
     "advanceFixed": 6
    }
   ]
@@ -4261,12 +4234,20 @@
    "if": [
     "notBattleShocked"
    ],
-   "target": {
-    "side": "enemy",
-    "range": 18,
-    "visible": true
-   },
-   "label": "Enemy: −1 to Hit until end of next turn",
+   "label": "Psychic: one enemy unit −1 to hit until your next turn (roll of 1 = Battle-shocked)",
+   "roll": "D6",
+   "table": [
+    {
+     "min": 1,
+     "max": 1,
+     "do": [
+      {
+       "on": "self",
+       "battleShock": true
+      }
+     ]
+    }
+   ],
    "do": [
     {
      "buff": [
@@ -4274,9 +4255,15 @@
        "hit": -1
       }
      ],
-     "until": "nextTurnEnd"
+     "until": "nextTurnStart",
+     "mark": "suppressed"
     }
-   ]
+   ],
+   "target": {
+    "side": "enemy",
+    "range": 18,
+    "visible": true
+   }
   }
  },
  "Murderous Hurricane (psychic level 1)": {
@@ -4286,11 +4273,20 @@
    "if": [
     "notBattleShocked"
    ],
-   "target": {
-    "side": "enemy",
-    "range": 12
-   },
-   "label": "Enemy: cannot Snap Shoot",
+   "label": "Psychic: one enemy unit cannot make Snap Shooting attacks this phase (roll of 1 = Battle-shocked)",
+   "roll": "D6",
+   "table": [
+    {
+     "min": 1,
+     "max": 1,
+     "do": [
+      {
+       "on": "self",
+       "battleShock": true
+      }
+     ]
+    }
+   ],
    "do": [
     {
      "buff": [
@@ -4298,18 +4294,36 @@
        "noOverwatch": true
       }
      ],
-     "until": "nextTurnStart"
+     "until": "phase"
     }
-   ]
+   ],
+   "target": {
+    "side": "enemy",
+    "range": 12,
+    "visible": true
+   }
   }
  },
  "Storm Caller (psychic level 1)": {
   "act": {
    "when": "attacked",
-   "auto": true,
    "limit": "phase",
    "if": [
     "notBattleShocked"
+   ],
+   "label": "Psychic: this unit has −3\" detection range this phase (roll of 1 = Battle-shocked)",
+   "roll": "D6",
+   "table": [
+    {
+     "min": 1,
+     "max": 1,
+     "do": [
+      {
+       "on": "self",
+       "battleShock": true
+      }
+     ]
+    }
    ],
    "do": [
     {
@@ -4351,10 +4365,10 @@
    }
   ]
  },
- "Servitors": {
+ "Faithful Cenobytes": {
   "code": true,
   "status": "auto",
-  "note": "Cenobyte Servitors take no transport space (MFM v1.7 removed: they no longer die with Grimaldus)"
+  "note": "Cenobyte Servitors take no transport space (modelNotes in army.ts)"
  },
  "Sigismund's Heir": {
   "effects": [
@@ -4400,33 +4414,6 @@
     }
    ]
   }
- },
- "Fealty to the Lion": {
-  "act": {
-   "when": "movement",
-   "limit": "round",
-   "if": [
-    "notMovedYet",
-    "!engaged"
-   ],
-   "botUse": "never",
-   "label": "Fealty to the Lion: remove this model and set it up again more than 9\" from enemies",
-   "do": [
-    {
-     "on": "self",
-     "reserves": true,
-     "earlyArrival": true,
-     "buff": [
-      {
-       "deepStrike": true
-      }
-     ],
-     "until": "phase"
-    }
-   ]
-  },
-  "status": "auto",
-  "note": "Movement phase: the model goes into Reserves and is set up at once anywhere more than 9\" from enemies"
  },
  "Rampart (Once per battle, per army)": {
   "act": {
@@ -4514,8 +4501,8 @@
   "effects": [
    {
     "scope": "model",
+    "svSet": 2,
     "defend": {
-     "save": 1,
      "fnp": 5
     }
    }
@@ -4643,7 +4630,7 @@
     "units": [
      "ADEPTUS ASTARTES"
     ],
-    "rerollShock": true
+    "rerollLd": true
    }
   ]
  },
@@ -4720,7 +4707,7 @@
    "do": [
     {
      "on": "self",
-     "heal": "D3+1"
+     "healUnit": "D3+1"
     }
    ]
   }
@@ -4908,8 +4895,8 @@
   "effects": [
    {
     "scope": "model",
+    "svSet": 2,
     "defend": {
-     "save": 1,
      "fnp": 5
     }
    }
@@ -4920,8 +4907,8 @@
    {
     "scope": "model",
     "attack": "melee",
-    "attacks": 1,
     "strength": 1,
+    "ap": 1,
     "if": [
      "!doctrine:assault"
     ]
@@ -4929,8 +4916,8 @@
    {
     "scope": "model",
     "attack": "melee",
-    "attacks": 2,
     "strength": 2,
+    "ap": 2,
     "if": [
      "doctrine:assault"
     ]
@@ -4973,9 +4960,11 @@
    "auto": true,
    "modelDeath": true,
    "limit": "battle",
+   "per": "army",
    "do": [
     {
      "on": "self",
+     "bearerOnly": true,
      "reviveLater": {
       "on": 2,
       "wounds": 3
@@ -5022,7 +5011,7 @@
    }
   ]
  },
- "War-tempered Artifice": {
+ "War Tempered Artifice": {
   "effects": [
    {
     "scope": "model",
@@ -5035,7 +5024,8 @@
  "Adept of the Omnissiah": {
   "act": {
    "when": "friendlyTargeted",
-   "auto": true,
+   "limit": "round",
+   "per": "army",
    "range": 6,
    "deathUnits": [
     "VEHICLE"
@@ -5044,6 +5034,7 @@
     "side": "friendly",
     "ctxUnit": true
    },
+   "label": "Feel No Pain 5+ for the attacked Vehicle",
    "do": [
     {
      "on": "target",
@@ -5081,7 +5072,8 @@
      "units": [
       "ADEPTUS ASTARTES",
       "VEHICLE"
-     ]
+     ],
+     "visible": true
     }
    },
    {
@@ -5104,14 +5096,15 @@
      "units": [
       "ADEPTUS ASTARTES",
       "VEHICLE"
-     ]
+     ],
+     "visible": true
     }
    }
   ]
  },
  "Target Augury Web": {
   "act": {
-   "when": "command",
+   "when": "movement",
    "limit": "phase",
    "target": {
     "side": "friendly",
@@ -5136,7 +5129,7 @@
    ]
   }
  },
- "The Flesh Is Weak": {
+ "The Flesh is Weak": {
   "effects": [
    {
     "scope": "model",
@@ -5244,9 +5237,11 @@
    "auto": true,
    "modelDeath": true,
    "limit": "battle",
+   "per": "army",
    "do": [
     {
      "on": "self",
+     "bearerOnly": true,
      "reviveLater": {
       "on": 2,
       "wounds": 3
@@ -5266,6 +5261,7 @@
   "act": {
    "when": "command",
    "limit": "battle",
+   "per": "army",
    "botUse": "round2",
    "label": "Re-roll Advance and Charge rolls until end of turn",
    "do": [
@@ -5329,6 +5325,7 @@
   "act": {
    "when": "selectedToFight",
    "limit": "battle",
+   "per": "army",
    "botUse": "valuable",
    "label": "+1 D (this model)",
    "do": [
@@ -5401,43 +5398,16 @@
   ]
  },
  "The Thief of Secrets": {
-  "effects": [
-   {
-    "scope": "model",
-    "attack": "melee",
-    "strength": 1,
-    "ap": 1,
-    "damage": 1
-   }
-  ],
-  "act": {
-   "when": "afterFighting",
-   "auto": true,
-   "limit": "battle",
-   "needModelsLost": true,
-   "do": [
-    {
-     "on": "self",
-     "bearerOnly": true,
-     "buff": [
-      {
-       "attack": "melee",
-       "strength": 1,
-       "ap": 1,
-       "damage": 1
-      }
-     ],
-     "until": "battle"
-    }
-   ]
-  },
-  "note": "Destroy an enemy model with the first attack: increase to +2 S/AP/D until end of battle"
+  "code": true,
+  "status": "auto",
+  "note": "The weapon is added to the bearer from the enhancement text (army.ts)"
  },
  "The Tome of Ectoclades": {
   "act": [
    {
     "when": "command",
     "limit": "battle",
+    "per": "army",
     "botUse": "round2",
     "label": "3 Doctrines at once (this unit)",
     "do": [
@@ -5634,6 +5604,7 @@
  "Wolf-Touched": {
   "effects": [
    {
+    "scope": "model",
     "move": 2
    },
    {
@@ -5793,12 +5764,15 @@
   "act": {
    "when": "enemyMovedNear",
    "range": 8,
-   "limit": "turn",
+   "limit": "round",
    "do": [
     {
      "on": "self",
      "move": "D6"
     }
+   ],
+   "if": [
+    "!engaged"
    ]
   }
  },
@@ -5856,5 +5830,68 @@
  "Aid Unlooked For": {
   "status": "info",
   "note": "Army building: this unit cannot be given an Enhancement"
+ },
+ "Banner of the Emperor Victorious": {
+  "effects": [
+   {
+    "advanceBonus": 1,
+    "chargeBonus": 1
+   }
+  ]
+ },
+ "Column from the Major Altar": {
+  "effects": [
+   {
+    "toughness": 1
+   }
+  ]
+ },
+ "Water from the Stoup of Elucidation": {
+  "effects": [
+   {
+    "attack": "melee",
+    "ap": 1
+   }
+  ]
+ },
+ "Chosen of the Emperor": {
+  "code": true,
+  "status": "auto",
+  "note": "Army builder: one EMPEROR'S CHAMPION unit in an army"
+ },
+ "Strategic Knowledge": {
+  "effects": [
+   {
+    "attack": "ranged",
+    "abilities": [
+     "assault"
+    ]
+   },
+   {
+    "eligible": [
+     "chargeAfterAdvance",
+     "shootAfterFallBack",
+     "chargeAfterFallBack"
+    ]
+   }
+  ]
+ },
+ "Mist-wreathed Shadow Realms": {
+  "act": {
+   "when": "command",
+   "limit": "phase",
+   "if": [
+    "!engaged"
+   ],
+   "botUse": "never",
+   "label": "Into Strategic Reserves; back in your next Movement phase",
+   "do": [
+    {
+     "on": "self",
+     "reserves": true,
+     "earlyArrival": true
+    }
+   ]
+  }
  }
 }

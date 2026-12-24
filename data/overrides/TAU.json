@@ -22,21 +22,6 @@
      "Support turret"
     ]
    }
-  },
-  {
-   "name": "Tidewall Shieldline",
-   "abilities": [
-    {
-     "name": "Tidewall Defence Platform",
-     "mods": [
-      {
-       "stat": "W",
-       "type": "set",
-       "value": "15"
-      }
-     ]
-    }
-   ]
   }
  ]
 }

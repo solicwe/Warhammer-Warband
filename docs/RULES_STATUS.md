@@ -38,8 +38,8 @@ stratagem with what the game plays; an ability is compared by hand when it is wr
 | Chaos Daemons (CD) | 121 / 18 / 2 | 46 / 0 / 0 |
 | Chaos Knights (QT) | 70 / 3 / 1 | 39 / 0 / 0 |
 | Chaos Space Marines (CSM) | 157 / 12 / 2 | 93 / 0 / 0 |
-| Death Guard (DG) | 86 / 11 / 1 | 45 / 0 / 0 |
-| Drukhari (DRU) | 108 / 23 / 3 | 45 / 0 / 0 |
+| Death Guard (DG) | 85 / 12 / 1 | 45 / 0 / 0 |
+| Drukhari (DRU) | 109 / 23 / 3 | 45 / 0 / 0 |
 | Emperor’s Children (EC) | 75 / 4 / 0 | 51 / 0 / 0 |
 | Genestealer Cults (GC) | 149 / 67 / 5 | 45 / 0 / 0 |
 | Grey Knights (GK) | 62 / 10 / 0 | 45 / 0 / 0 |
@@ -48,13 +48,13 @@ stratagem with what the game plays; an ability is compared by hand when it is wr
 | Leagues of Votann (LoV) | 71 / 10 / 0 | 51 / 0 / 0 |
 | Necrons (NEC) | 122 / 18 / 3 | 63 / 0 / 0 |
 | Orks (ORK) | 128 / 13 / 0 | 40 / 0 / 0 |
-| Space Marines (SM) | 345 / 25 / 1 | 141 / 0 / 0 |
+| Space Marines (SM) | 346 / 25 / 1 | 142 / 0 / 0 |
 | T’au Empire (TAU) | 87 / 22 / 2 | 31 / 0 / 0 |
 | Thousand Sons (TS) | 71 / 22 / 0 | 45 / 0 / 0 |
-| Tyranids (TYR) | 90 / 19 / 1 | 51 / 0 / 0 |
+| Tyranids (TYR) | 91 / 19 / 1 | 51 / 0 / 0 |
 | Unbound Adversaries (UA) | 0 / 0 / 0 | 0 / 0 / 0 |
 | World Eaters (WE) | 70 / 13 / 0 | 39 / 0 / 0 |
-| **All** | 2467 / 378 / 45 | 1202 / 0 / 0 |
+| **All** | 2469 / 379 / 45 | 1203 / 0 / 0 |
 
 ## Where the game differs from the card
 

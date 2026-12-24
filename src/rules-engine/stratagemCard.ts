@@ -19,7 +19,7 @@ export type Side = 'your' | 'opponent' | 'either';
 export function phaseOwners(st: StratagemData): Partial<Record<Phase, Side>> {
   const out: Partial<Record<Phase, Side>> = {};
   let side: Side = 'either';
-  for (const [, who, phase] of plain(section(st.text, 'WHEN')).matchAll(/((?:your )?opponent'?s?'?|your|the|any)?\s*\b(command|movement|shooting|charge|fight)(?= phase|\/|\s+or\s+\w+ phase)/g)) {
+  for (const [, who, phase] of plain(section(st.text, 'WHEN')).matchAll(/((?:your )?opponent'?s?'?|your|the|any)?\s*\b(command|movement|shooting|charge|fight)(?= phase|\/|\s+or\s+(?:your )?\w+ phase)/g)) {
     if (who) side = who.includes('opponent') ? 'opponent' : who === 'your' ? 'your' : 'either';
     out[phase as Phase] ??= side;
   }
@@ -61,7 +61,7 @@ const MOMENTS: [RegExp, ReactOn[]][] = [
   [/start of any phase/, ['enemyShootingStart', 'enemyFightStart']],
   [/enemy unit has fought/, ['enemyFought']],
   [new RegExp(`start of ${THEIRS} charge phase`), ['enemyChargePhaseStart']],
-  [new RegExp(`${THEIRS} charge phase.*(?:declare[sd] a charge|has selected (?:targets for its charge|its charge target))`), ['enemyChargeDeclared']],
+  [new RegExp(`${THEIRS} charge phase.*(?:declare[sd] a charge|has selected (?:targets for its charge|its charge target)|selects charge targets)`), ['enemyChargeDeclared']],
   [/enemy unit ends a charge move/, ['enemyChargeMoveEnd']],
   [new RegExp(`end of ${THEIRS} charge phase`), ['enemyChargePhaseEnd']],
   [new RegExp(`end of (?:${THEIRS}|the|your|any) fight phase|end of ${THEIRS} turn`), ['fightPhaseEnd']],
@@ -77,7 +77,7 @@ const MOMENTS: [RegExp, ReactOn[]][] = [
   [/friendly.* starts an action/, ['actionStart']],
   [/(?:friendly [\w' /]*|(?<!enemy )(?<!in a ))unit(?: from your army)?(?:(?: that| with| within)[\w' ]*)? is destroyed|enemy unit destroys an? [\w' ]*unit from your army/, ['ownDestroyed']],
   [/(?<!enemy )model from your army(?: with[\w' ]*)? is destroyed|enemy unit destroys an? [\w' ]*model from your army/, ['modelDestroyed']],
-  [/(?:focus of hatred|oath of moment target) is destroyed/, ['oathDestroyed']],
+  [/focus of hatred is destroyed/, ['oathDestroyed']],
   [/opponent's warlord is destroyed/, ['enemyWarlordDestroyed']],
 ];
 /** … and the TARGET line's, for a card whose WHEN names only the phase. */
@@ -101,7 +101,7 @@ export function readMoments(st: StratagemData): ReactOn[] {
   // an effect that lasts into the next turn is used in your own
   if (/start of any phase/.test(when) && /until the start of your next/.test(plain(section(st.text, 'EFFECT')))) on.clear();
   // "your model's Deadly Demise goes off without a roll": asked before that roll, not after the death
-  if (/(?<!resolv\w* )your (?:model|unit)'s deadly demise ability|has the deadly demise ability, do not roll/.test(plain(section(st.text, 'EFFECT')))) for (const x of ['modelDestroyed', 'ownDestroyed'] as const) if (on.delete(x)) on.add('deadlyDemise');
+  if (/(?<!resolv\w* )your (?:model|unit)'s deadly demise ability|has the deadly demise ability, do not roll|change any deadly demise rolls/.test(plain(section(st.text, 'EFFECT')))) for (const x of ['modelDestroyed', 'ownDestroyed'] as const) if (on.delete(x)) on.add('deadlyDemise');
   return [...on];
 }
 
@@ -120,7 +120,7 @@ export function readTargetConds(st: StratagemData, on = readMoments(st)): string
   const when = plain(section(st.text, 'WHEN')), target = plain(section(st.text, 'TARGET')), both = `${when} | ${target}`;
   const after = on.some((x) => AFTER_ENEMY.has(x)), later = on.some((x) => LATER.has(x)), out: string[] = [];
   const add = (c: string, re: RegExp, text = both) => { const m = re.exec(text); if (m) out.push(m[1] ? `${c}:${m[1]}` : c); };
-  if (!/including those within Engagement Range/i.test(st.text)) add('!engaged', /\bunengaged (?!enemy)|not (?:be )?within engagement range|nor within engagement range/);
+  if (!/including those within Engagement Range/i.test(st.text)) add('!engaged', /(?<!\/)\bunengaged (?!enemy)|not (?:be )?within engagement range|nor within engagement range/);
   add('engaged', /\bfriendly engaged [\w' /]+ unit is selected|(?:one|that|friendly) engaged [\w' /]*unit(?! within)|(?:is|are) (?:engaged|within engagement range of one or more enemy units)/, target);
   add('engagedAtStart', /was engaged at the start of the phase/, target);
   if (!on.includes('ownAttacked')) for (const [c, re] of YET) add(c, re, target);
@@ -144,7 +144,7 @@ export function readTargetConds(st: StratagemData, on = readMoments(st)): string
     add('hitByLast', /^(?!.*enemy unit (?:that was )?hit by).*hit by (?:one or more of )?(?:those|the attacking unit's) attacks/, target);
     add('woundedByLast', /lost (?:a|one or more) wounds?\b.* attacks/, target);
     add('lostToLast', /^(?!.* of the destroyed unit).*(?:destroyed as (?:a|the) result of|those attacks destroyed (?:a|one or more) models?|lost one or more models)/);
-    add('targetOfLast', /(?:was|were) (?:selected as )?(?:the |a |one (?:or more )?of the )?targets? (?:of|as)|was targeted by|that targeted a friendly|those attacks targeted a friendly|is a target of that charge/);
+    add('targetOfLast', /(?:was|were) (?:selected as )?(?:the |a |one (?:or more )?of the )?(?:charge )?targets? (?:of|as|by)|was targeted by|that targeted a friendly|those attacks targeted a friendly|is a target of that charge/);
   }
   if (on.includes('enemyMoved')) add('fellBackFromLast', /engaged with a friendly|was (?:engaged with|within engagement range of) that enemy unit|started the phase within engagement range|within engagement range of one or more [\w' ]*units from your army falls back/);
   if (on.includes('enemyFallBack')) out.push('engagedWithLast');
@@ -154,7 +154,7 @@ export function readTargetConds(st: StratagemData, on = readMoments(st)): string
 
 /** Words of a TARGET line that say what kind of unit it is, not whose: "ADEPTUS ASTARTES INFANTRY/MOUNTED" is ADEPTUS ASTARTES for both. */
 const KIND = /^(?:infantry|mounted|vehicle|monster|walker|speeder|daemon|fly|transport|beasts?|character|psyker|aircraft|titanic|battleline|grenades|smoke)\b/i;
-const alternatives = (phrase: string) => phrase.split('/').map((x) => x.trim()).reduce<string[]>((out, x) => {
+const alternatives = (phrase: string) => phrase.split('/').map((x) => x.trim().replace(/^unengaged /, '')).reduce<string[]>((out, x) => {
   const prev = out.at(-1);
   if (!prev || !KIND.test(x)) return [...out, x];
   // "ORKS MOUNTED/VEHICLE", and "INFANTRY/MOUNTED MUTANT": what stands before or after belongs to both
@@ -181,7 +181,7 @@ function namedUnit(text: string): NamedUnit {
   };
 }
 
-const lineOf = (st: StratagemData, key: string) => section(st.text, key).replace(/[’‘]/g, "'").replace(/\s+/g, ' ');
+const lineOf = (st: StratagemData, key: string) => section(st.text, key).replace(/[’‘]/g, "'").replace(/\s+/g, ' ').replace(/\bUnit\b/g, 'unit');
 
 /** "One REGIMENT unit and one SQUADRON unit from your army": the two kinds (not "one X unit and one enemy unit"). */
 function pairOf(target: string): NamedUnit[] | null {

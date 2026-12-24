@@ -59,8 +59,7 @@ describe('Thousand Sons: every rule has data', () => {
     }
     expect([...missing]).toEqual([]);
   });
-  it('army rules and detachments (Oath of Moment and Dark Pacts are not Thousand Sons rules)', () => {
-    expect(TS.armyRules.map((r) => r.name)).not.toContain('Oath of Moment');
+  it('army rules and detachments (Dark Pacts are not a Thousand Sons rule)', () => {
     expect(TS.armyRules.map((r) => r.name)).not.toContain('Dark Pacts');
     expect(TS.detachments.map((d) => d.name).filter((n) => !DET_RULES[n])).toEqual([]);
   });

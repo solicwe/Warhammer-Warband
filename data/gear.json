@@ -115,14 +115,7 @@
    }
   },
   "Shield drone": {
-   "text": "Add 1 to the bearer’s Wounds characteristic.",
-   "mods": [
-    {
-     "stat": "W",
-     "type": "increment",
-     "value": "1"
-    }
-   ]
+   "text": "Add 1 to the bearer’s Wounds characteristic."
   },
   "MV15 gun drone": {
    "weapon": {

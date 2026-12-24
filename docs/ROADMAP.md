@@ -6,16 +6,14 @@ the first unticked step, tick it in the same commit, and update **Where we are**
 
 ## Where we are
 
-- Last finished: step 1, the battle screen (22 Dec 2026).
-- Now: step 2, ready now. On `main`: the Abilities row, the question at the end of a phase, every opponent's-turn stratagem
-  asked at its moment, cards on several units, "select one" as a question. Then every rule, weapon, price and leader was
-  compared with the current cards and the official points site (23 Dec 2026, version 1.7), and tests now watch each kind of
-  mistake found (`cardEffects`, `effectFields`, `cardWords`, `wargearAudit`, `items`, `whoLeads`, `savedLists`).
-- Next, the last part of step 2: the ability texts and rules of about 80 Chapter units are older than the current card.
-  Build Space Marines and Custodes from the export like every other army and delete `data/packs` and `scripts/pack.mjs`
-  (what then needs a home: the names of the six Black Templars tanks and their price lines, `damaged`, the Judiciar's save).
-  Then step 3.
-- Nothing is half done outside the step above. `main` is always playable: a step reaches it only after the full suite.
+- Last finished: step 2, ready now (24 Dec 2026): the Abilities row, the question at the end of a phase, every opponent's-turn
+  stratagem asked at its moment, cards on several units, "select one" as a question. Every rule, weapon, price and leader was
+  compared with the current cards and the official points site (version 1.7), Space Marines and Custodes are built from the
+  export like every other army, and tests watch each kind of mistake found (`cards`, `cardEffects`, `effectFields`, `cardWords`,
+  `abilityMoments`, `chapters`, `healing`, `wargearAudit`, `items`, `whoLeads`, `savedLists`).
+- Next: step 3, one set of buttons. `DESIGN.md` (Buttons) names the eight looks; the old `.btn` is still in `App`, `Home`,
+  `ArmyBuilder`, `BattleSetup`, `DamageLab`, `GameScreen`, `MenuSheet` and `InlineErrorBoundary`.
+- Nothing is half done. `main` is always playable: a step reaches it only after the full suite.
 
 ## The goal, in one paragraph
 
@@ -70,7 +68,7 @@ Each step ships on its own: build, look at it on a phone, tests, docs, full suit
 
 - [x] 0. Audit, playtest, research, this plan
 - [x] 1. Battle screen: dock, main button, phase steps in the header, slim move bar with a floating stick, tap to move
-- [ ] 2. Ready now row, reminder at the end of a phase, Command phase as a short checklist
+- [x] 2. Ready now row, reminder at the end of a phase, Command phase as a short checklist
 - [ ] 3. One set of buttons in the whole app (31 looks to 8)
 - [ ] 4. Icons drawn by people for phases, abilities, stratagems and weapons
 - [ ] 5. Recorded sounds, background music, a volume for each

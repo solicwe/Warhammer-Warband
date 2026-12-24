@@ -7,7 +7,8 @@ import { d6, rollExpr } from '../engine/dice';
 import { applyMortalWounds, killModel } from '../engine/attack';
 import { baseDist } from '../engine/geometry';
 import { activeRules, hasAb, unitFlags } from '../rules-engine/effects';
-import { dearest, heal, shockTest } from '../rules-engine/activations';
+import { dearest, shockTest } from '../rules-engine/activations';
+import { heal } from '../engine/healing';
 import { formationAt, setUpNear, validatePlacement } from '../engine/game';
 import type { GameState, ModelState, PlayerId, UnitState } from '../engine/types';
 

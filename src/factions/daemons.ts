@@ -4,6 +4,7 @@
 import { askShock } from '../rules-engine/activations';
 import { alive, boardUnits, hasKw, log, other, phaseKey } from '../engine/state';
 import { dist, pointInPoly } from '../engine/geometry';
+import { heal, revive } from '../engine/healing';
 import { zonePoly } from '../engine/missions';
 import { d6, rollExpr } from '../engine/dice';
 import { applyMortalWounds, killModel } from '../engine/attack';
@@ -67,12 +68,11 @@ export function daemonsOnBattleShockResult(s: GameState, u: UnitState, passed: b
     if (!passed || !isUnderShadowOfChaos(s, u.owner, u)) return;
     const n = rollExpr(s, 'D3').total;
     if (hasKw(u, 'BATTLELINE')) {
-      const back = u.models.filter((m) => m.dead && !m.isCharacter).slice(0, n);
-      for (const m of back) { m.dead = false; m.wounds = m.profile.W; }
-      if (back.length) log(s, `Daemonic Manifestation: ${back.length} model${back.length > 1 ? 's return' : ' returns'} to ${u.name}`, 'info', u.owner);
+      const back = revive(s, u, n);
+      if (back) log(s, `Daemonic Manifestation: ${back} model${back > 1 ? 's return' : ' returns'} to ${u.name}`, 'info', u.owner);
     } else {
-      const m = alive(u).find((x) => x.wounds < x.profile.W);
-      if (m) { const h = Math.min(m.profile.W - m.wounds, n); m.wounds += h; log(s, `Daemonic Manifestation: ${u.name} heals ${h} wound${h > 1 ? 's' : ''}`, 'info', u.owner); }
+      const h = heal(s, u, n);
+      if (h) log(s, `Daemonic Manifestation: ${u.name} heals ${h} wound${h > 1 ? 's' : ''}`, 'info', u.owner);
     }
     return;
   }

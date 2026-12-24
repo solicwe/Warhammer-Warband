@@ -54,7 +54,7 @@ describe('Chaos Space Marines: every rule has data', () => {
     }
     expect([...missing]).toEqual([]);
   });
-  it('army rules: Dark Pacts and Cult of the Dark Gods and Strategic Commander (MFM v1.7; no Oath of Moment)', () => {
+  it('army rules: Dark Pacts and Cult of the Dark Gods and Strategic Commander (MFM v1.7)', () => {
     expect(CSM.armyRules.map((r) => r.name).sort()).toEqual(['Cult of the Dark Gods', 'Dark Pacts', 'Strategic Commander']);
   });
   it('detachment rules, enhancements and stratagems', () => {
@@ -105,7 +105,7 @@ describe('Dark Pacts', () => {
 });
 
 describe('Veterans of the Long War: focus of hatred', () => {
-  it('is picked like the Oath of Moment and re-rolls hits against it', () => {
+  it('one enemy unit is marked, and hits against it are re-rolled', () => {
     const s = game([['Legionaries', 5, 95]], [['Boyz', 10, 80]]);
     const u = put(s, 'p0-x0', { x: 20, y: 20 });
     const e = put(s, 'p1-x0', { x: 30, y: 20 });

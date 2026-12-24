@@ -1009,12 +1009,12 @@
           "name": "Deadly Demise",
           "type": "Core",
           "param": "D6",
-          "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
+          "text": "DEADLY DEMISE (24.08)\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
         },
         {
           "name": "Deep Strike",
           "type": "Core",
-          "text": "DEEP STRIKE24.09\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+          "text": "DEEP STRIKE (24.09)\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
         },
         {
           "name": "Strategic Commander",
@@ -1317,7 +1317,7 @@
         {
           "name": "Leader",
           "type": "Core",
-          "text": "LEADER24.22\nMighty heroes fight at the forefront of battle.\nBefore the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.\nUnless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it."
+          "text": "LEADER (24.22)\nMighty heroes fight at the forefront of battle.\nBefore the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.\nUnless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it."
         },
         {
           "name": "Strategic Commander",
@@ -1676,7 +1676,7 @@
         {
           "name": "Infiltrators",
           "type": "Core",
-          "text": "INFILTRATORS24.20\nMany armies employ reconnaissance units who can sit concealed, waiting for the right moment to strike.\nDuring deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent’s deployment zone and all enemy units."
+          "text": "INFILTRATORS (24.20)\nMany armies employ reconnaissance units who can sit concealed, waiting for the right moment to strike.\nDuring deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent’s deployment zone and all enemy units."
         },
         {
           "name": "Thrill Seekers",
@@ -1922,7 +1922,7 @@
           "name": "Scouts",
           "type": "Core",
           "param": "6\"",
-          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.\nSCOUT MOVE24.32\nMAXIMUM DISTANCE: The X\" in Scouts X\".\nELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.\nEFFECT: Your unit moves as described in Moving (03).\nAFTER MOVING: Your unit must be more than 8\" horizontally from all enemy units."
+          "text": "SCOUTS (24.31)\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.\nSCOUT MOVE (24.32)\nMAXIMUM DISTANCE: The X\" in Scouts X\".\nELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.\nEFFECT: Your unit moves as described in Moving (03).\nAFTER MOVING: Your unit must be more than 8\" horizontally from all enemy units."
         },
         {
           "name": "Thrill Seekers",
@@ -1969,7 +1969,8 @@
         "CHAOS",
         "SLAANESH",
         "TERMINATOR",
-        "TERMINATOR SQUAD"
+        "TERMINATOR SQUAD",
+        "CHAOS TERMINATORS"
       ],
       "factionKeywords": [
         "",
@@ -2237,7 +2238,7 @@
         {
           "name": "Deep Strike",
           "type": "Core",
-          "text": "DEEP STRIKE24.09\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+          "text": "DEEP STRIKE (24.09)\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
         },
         {
           "name": "Thrill Seekers",
@@ -2277,7 +2278,8 @@
         "LAND RAIDER",
         "CHAOS",
         "SMOKE",
-        "FRAME"
+        "FRAME",
+        "CHAOS LAND RAIDER"
       ],
       "factionKeywords": [
         "",
@@ -2456,7 +2458,7 @@
           "name": "Deadly Demise",
           "type": "Core",
           "param": "D6",
-          "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
+          "text": "DEADLY DEMISE (24.08)\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
         },
         {
           "name": "Thrill Seekers",
@@ -2590,17 +2592,17 @@
           "name": "Feel No Pain",
           "type": "Core",
           "param": "5+",
-          "text": "FEEL NO PAIN24.12\nThe hardiest warriors refuse to be laid low, even by wounds that should by all rights prove lethal.\nThis ability always takes the form Feel No Pain X+. Each time a model with this ability would lose a wound, roll one D6: on an X+, that wound is not lost."
+          "text": "FEEL NO PAIN (24.12)\nThe hardiest warriors refuse to be laid low, even by wounds that should by all rights prove lethal.\nThis ability always takes the form Feel No Pain X+. Each time a model with this ability would lose a wound, roll one D6: on an X+, that wound is not lost."
         },
         {
           "name": "Leader",
           "type": "Core",
-          "text": "LEADER24.22\nMighty heroes fight at the forefront of battle.\nBefore the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.\nUnless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it."
+          "text": "LEADER (24.22)\nMighty heroes fight at the forefront of battle.\nBefore the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.\nUnless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it."
         },
         {
           "name": "Lone Operative",
           "type": "Core",
-          "text": "LONE OPERATIVE24.24\nAssassins and other covert agents are difficult to pinpoint in the storm of battle.\nUnless part of an attached unit, this unit is not visible to enemy models unless they are within 12\" of this unit, and it cannot be targeted by [INDIRECT FIRE] weapons unless the attacking model is within 12\" of this unit.\nIf this ability takes the form Lone Operative X\", unless part of an attached unit, this unit is not visible to enemy models unless they are within X\" of this unit, and it cannot be targeted by [INDIRECT FIRE] weapons unless the attacking model is within X\" of this unit."
+          "text": "LONE OPERATIVE (24.24)\nAssassins and other covert agents are difficult to pinpoint in the storm of battle.\nUnless part of an attached unit, this unit is not visible to enemy models unless they are within 12\" of this unit, and it cannot be targeted by [INDIRECT FIRE] weapons unless the attacking model is within 12\" of this unit.\nIf this ability takes the form Lone Operative X\", unless part of an attached unit, this unit is not visible to enemy models unless they are within X\" of this unit, and it cannot be targeted by [INDIRECT FIRE] weapons unless the attacking model is within X\" of this unit."
         },
         {
           "name": "Strategic Commander",
@@ -2762,7 +2764,7 @@
         {
           "name": "Leader",
           "type": "Core",
-          "text": "LEADER24.22\nMighty heroes fight at the forefront of battle.\nBefore the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.\nUnless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it."
+          "text": "LEADER (24.22)\nMighty heroes fight at the forefront of battle.\nBefore the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.\nUnless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it."
         },
         {
           "name": "Thrill Seekers",
@@ -2922,7 +2924,7 @@
         {
           "name": "Leader",
           "type": "Core",
-          "text": "LEADER24.22\nMighty heroes fight at the forefront of battle.\nBefore the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.\nUnless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it."
+          "text": "LEADER (24.22)\nMighty heroes fight at the forefront of battle.\nBefore the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.\nUnless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it."
         },
         {
           "name": "Thrill Seekers",
@@ -2970,7 +2972,8 @@
         "CHARACTER",
         "CHAOS",
         "DAEMON",
-        "SLAANESH"
+        "SLAANESH",
+        "DAEMON PRINCE OF SLAANESH"
       ],
       "factionKeywords": [
         "",
@@ -3057,7 +3060,7 @@
           "name": "Deadly Demise",
           "type": "Core",
           "param": "D3",
-          "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
+          "text": "DEADLY DEMISE (24.08)\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
         },
         {
           "name": "Strategic Commander",
@@ -3121,7 +3124,8 @@
         "CHAOS",
         "DAEMON",
         "SLAANESH",
-        "DAEMON PRINCE WITH WINGS"
+        "DAEMON PRINCE WITH WINGS",
+        "DAEMON PRINCE OF SLAANESH WITH WINGS"
       ],
       "factionKeywords": [
         "",
@@ -3208,12 +3212,12 @@
           "name": "Deadly Demise",
           "type": "Core",
           "param": "D3",
-          "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
+          "text": "DEADLY DEMISE (24.08)\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
         },
         {
           "name": "Deep Strike",
           "type": "Core",
-          "text": "DEEP STRIKE24.09\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+          "text": "DEEP STRIKE (24.09)\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
         },
         {
           "name": "Strategic Commander",
@@ -3664,7 +3668,7 @@
           "name": "Feel No Pain",
           "type": "Core",
           "param": "5+",
-          "text": "FEEL NO PAIN24.12\nThe hardiest warriors refuse to be laid low, even by wounds that should by all rights prove lethal.\nThis ability always takes the form Feel No Pain X+. Each time a model with this ability would lose a wound, roll one D6: on an X+, that wound is not lost."
+          "text": "FEEL NO PAIN (24.12)\nThe hardiest warriors refuse to be laid low, even by wounds that should by all rights prove lethal.\nThis ability always takes the form Feel No Pain X+. Each time a model with this ability would lose a wound, roll one D6: on an X+, that wound is not lost."
         },
         {
           "name": "Thrill Seekers",
@@ -3816,7 +3820,7 @@
           "name": "Deadly Demise",
           "type": "Core",
           "param": "D3",
-          "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
+          "text": "DEADLY DEMISE (24.08)\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
         },
         {
           "name": "Thrill Seekers",
@@ -3982,12 +3986,12 @@
           "name": "Deadly Demise",
           "type": "Core",
           "param": "D3",
-          "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
+          "text": "DEADLY DEMISE (24.08)\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
         },
         {
           "name": "Hover",
           "type": "Core",
-          "text": "HOVER24.17\nSome airborne vehicles can use vectored thrusters or anti-gravity technology to hover and skim over the battlefield, the better to hunt their prey or deploy embarked troops.\nEach time this unit takes to the skies (21.03), do not subtract 2\" from the maximum distance."
+          "text": "HOVER (24.17)\nSome airborne vehicles can use vectored thrusters or anti-gravity technology to hover and skim over the battlefield, the better to hunt their prey or deploy embarked troops.\nEach time this unit takes to the skies (21.03), do not subtract 2\" from the maximum distance."
         },
         {
           "name": "Thrill Seekers",
@@ -4032,7 +4036,8 @@
         "TRANSPORT",
         "DEDICATED TRANSPORT",
         "FRAME",
-        "SMOKE"
+        "SMOKE",
+        "CHAOS RHINO"
       ],
       "factionKeywords": [
         "",
@@ -4176,13 +4181,13 @@
           "name": "Deadly Demise",
           "type": "Core",
           "param": "D3",
-          "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
+          "text": "DEADLY DEMISE (24.08)\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
         },
         {
           "name": "Firing Deck",
           "type": "Core",
           "param": "2",
-          "text": "FIRING DECK24.14\nSome transports have dedicated platforms or firing ports from which embarked passengers can lay down a withering hail of munitions.\nThis ability always takes the form Firing Deck X. In your Shooting phase, each time this TRANSPORT is selected to shoot, if one or more units are embarked within it, resolve the following sequence:\n• Select up to X models embarked within this TRANSPORT (excluding models whose units have already been selected to shoot this phase).\n• For each selected model, select one of its ranged weapons (excluding [ONE SHOT] weapons).\n• Until this TRANSPORT has resolved all of its attacks, it has all of those selected weapons in addition to its other weapons.\n• Until the end of the turn, units embarked within this TRANSPORT are not eligible to shoot."
+          "text": "FIRING DECK (24.14)\nSome transports have dedicated platforms or firing ports from which embarked passengers can lay down a withering hail of munitions.\nThis ability always takes the form Firing Deck X. In your Shooting phase, each time this TRANSPORT is selected to shoot, if one or more units are embarked within it, resolve the following sequence:\n• Select up to X models embarked within this TRANSPORT (excluding models whose units have already been selected to shoot this phase).\n• For each selected model, select one of its ranged weapons (excluding [ONE SHOT] weapons).\n• Until this TRANSPORT has resolved all of its attacks, it has all of those selected weapons in addition to its other weapons.\n• Until the end of the turn, units embarked within this TRANSPORT are not eligible to shoot."
         },
         {
           "name": "Thrill Seekers",
@@ -4368,12 +4373,12 @@
           "name": "Deadly Demise",
           "type": "Core",
           "param": "D6",
-          "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
+          "text": "DEADLY DEMISE (24.08)\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
         },
         {
           "name": "Deep Strike",
           "type": "Core",
-          "text": "DEEP STRIKE24.09\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+          "text": "DEEP STRIKE (24.09)\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
         },
         {
           "name": "Pact of Excess",
@@ -4529,12 +4534,12 @@
         {
           "name": "Deep Strike",
           "type": "Core",
-          "text": "DEEP STRIKE24.09\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+          "text": "DEEP STRIKE (24.09)\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
         },
         {
           "name": "Fights First",
           "type": "Core",
-          "text": "FIGHTS FIRST24.13\nThose possessed of lightning-fast reactions may strike before the opponent can react.\nWhile every model in a unit has this ability, that unit is a Fights First unit.\nSee the Resolve Fights First Combats step in the Fight phase (12.04)."
+          "text": "FIGHTS FIRST (24.13)\nThose possessed of lightning-fast reactions may strike before the opponent can react.\nWhile every model in a unit has this ability, that unit is a Fights First unit.\nSee the Resolve Fights First Combats step in the Fight phase (12.04)."
         },
         {
           "name": "Pact of Excess",
@@ -4651,7 +4656,7 @@
         {
           "name": "Deep Strike",
           "type": "Core",
-          "text": "DEEP STRIKE24.09\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+          "text": "DEEP STRIKE (24.09)\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
         },
         {
           "name": "Pact of Excess",
@@ -4863,12 +4868,12 @@
           "name": "Deadly Demise",
           "type": "Core",
           "param": "D6",
-          "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
+          "text": "DEADLY DEMISE (24.08)\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
         },
         {
           "name": "Deep Strike",
           "type": "Core",
-          "text": "DEEP STRIKE24.09\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+          "text": "DEEP STRIKE (24.09)\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
         },
         {
           "name": "Pact of Excess",
@@ -5056,13 +5061,13 @@
         {
           "name": "Deep Strike",
           "type": "Core",
-          "text": "DEEP STRIKE24.09\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
+          "text": "DEEP STRIKE (24.09)\nThere are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.\nEach time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone."
         },
         {
           "name": "Scouts",
           "type": "Core",
           "param": "9\"",
-          "text": "SCOUTS24.31\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.\nSCOUT MOVE24.32\nMAXIMUM DISTANCE: The X\" in Scouts X\".\nELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.\nEFFECT: Your unit moves as described in Moving (03).\nAFTER MOVING: Your unit must be more than 8\" horizontally from all enemy units."
+          "text": "SCOUTS (24.31)\nScouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.\nThis ability always takes the form Scouts X\". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:\n• If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.\n• If that unit is wholly within your deployment zone, it can make a scout move (see below).\n• If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.\nSCOUT MOVE (24.32)\nMAXIMUM DISTANCE: The X\" in Scouts X\".\nELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.\nEFFECT: Your unit moves as described in Moving (03).\nAFTER MOVING: Your unit must be more than 8\" horizontally from all enemy units."
         },
         {
           "name": "Pact of Excess",
@@ -5433,7 +5438,7 @@
           "name": "Deadly Demise",
           "type": "Core",
           "param": "D6",
-          "text": "DEADLY DEMISE24.08\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
+          "text": "DEADLY DEMISE (24.08)\nFrom detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.\nThis ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6\" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6\")."
         },
         {
           "name": "Thrill Seekers",

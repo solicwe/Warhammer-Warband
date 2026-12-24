@@ -168,9 +168,8 @@
  "Tactical Instinct": {
   "effects": [
    {
-    "scope": "led",
     "abilities": [
-     "lethal hits"
+     "sustained hits 1"
     ]
    }
   ]

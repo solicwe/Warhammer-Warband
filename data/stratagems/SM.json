@@ -313,7 +313,7 @@
    ],
    "botReact": "always"
   },
-  "MERCY IS WEAKNESS@Ironclad Champions": {
+  "MERCY IS WEAKNESS": {
    "choice": [
     {
      "label": "[LETHAL HITS]",
@@ -332,35 +332,6 @@
        "abilities": [
         "sustained hits 1"
        ]
-      }
-     ]
-    }
-   ]
-  },
-  "MERCY IS WEAKNESS@Medusa's Wrath": {
-   "choice": [
-    {
-     "label": "[SUSTAINED HITS 1]",
-     "effects": [
-      {
-       "abilities": [
-        "sustained hits 1"
-       ]
-      }
-     ]
-    },
-    {
-     "label": "[SUSTAINED HITS 1] and +1 to wound (+1CP)",
-     "if": [
-      "kw:VEHICLE"
-     ],
-     "cpExtra": 1,
-     "effects": [
-      {
-       "abilities": [
-        "sustained hits 1"
-       ],
-       "wound": 1
       }
      ]
     }
@@ -433,7 +404,6 @@
      ],
      "effects": [
       {
-       "attack": "ranged",
        "abilities": [
         "sustained hits 1"
        ]
@@ -447,7 +417,6 @@
      ],
      "effects": [
       {
-       "attack": "ranged",
        "abilities": [
         "lethal hits"
        ]
@@ -461,7 +430,6 @@
      ],
      "effects": [
       {
-       "attack": "ranged",
        "abilities": [
         "sustained hits 1",
         "lethal hits"
@@ -517,6 +485,11 @@
       "entrenched"
      ]
     }
+   ],
+   "effects": [
+    {
+     "noEmbark": true
+    }
    ]
   },
   "BLAZING EARTH": {
@@ -524,7 +497,8 @@
     "any:armed:torrent||armed:melta"
    ],
    "enemy": {
-    "range": 12
+    "range": 12,
+    "visible": true
    },
    "enemyEffects": [
     {
@@ -543,7 +517,10 @@
      "abilities": [
       "close-quarters"
      ],
-     "attacks": 1
+     "attacks": 1,
+     "if": [
+      "weaponHas:torrent"
+     ]
     }
    ],
    "unitIf": [
@@ -553,7 +530,8 @@
   "BURNING VENGEANCE": {
    "unitIf": [
     "kw:TRANSPORT",
-    "hasEmbarked"
+    "hasEmbarked",
+    "targetOfLast"
    ],
    "enemy": {
     "lastActor": true
@@ -638,19 +616,30 @@
    "enemy": {
     "lastActor": true
    },
-   "special": [
-    "shootAtSnap"
-   ],
    "botReact": "shoot",
    "unitIf": [
     "kw:VEHICLE"
+   ],
+   "choice": [
+    {
+     "label": "Normal shooting",
+     "if": [
+      "halfOrBelow"
+     ],
+     "special": [
+      "shootAt"
+     ]
+    },
+    {
+     "label": "Snap shooting",
+     "special": [
+      "shootAtSnap"
+     ]
+    }
    ]
   },
   "VENGEFUL ANIMUS": {
    "targetFrom": "destroyed",
-   "unitIf": [
-    "kw:VEHICLE"
-   ],
    "botReact": "always",
    "status": "auto"
   },
@@ -828,7 +817,7 @@
     }
    ]
   },
-  "BINDING BLURS OF VENGEANCE": {
+  "BLINDING BLURS OF VENGEANCE": {
    "effects": [
     {
      "stealth": true
@@ -839,7 +828,7 @@
    ],
    "bot": "defend"
   },
-  "INEXORABLE VALOR": {
+  "INEXORABLE VALOUR": {
    "unitIf": [
     "kw:SANGUINARY GUARD"
    ]
@@ -926,7 +915,10 @@
    ],
    "effects": [
     {
-     "deepStrike": true
+     "deepStrike": true,
+     "if": [
+      "kw:KILL TEAM"
+     ]
     }
    ]
   },
@@ -977,10 +969,13 @@
    "targetFrom": "destroyed",
    "do": [
     {
-     "secureDead": true
+     "secureDead": "clear"
     }
    ],
-   "botReact": "always"
+   "botReact": "always",
+   "unitIf": [
+    "diedOnClear"
+   ]
   },
   "TACTICAL MASTERY": {
    "choice": [
@@ -1229,6 +1224,66 @@
       "fnpVs": "mortal"
      }
     }
+   ]
+  },
+  "TACTICAL DREADNOUGHT FORTITUDE": {
+   "unitIf": [
+    "!kw:DEATHWING KNIGHTS"
+   ]
+  },
+  "ADAPTIVE TACTICS": {
+   "choice": [
+    {
+     "label": "Assault Doctrine",
+     "mark": "doctrine:assault",
+     "effects": [
+      {}
+     ]
+    },
+    {
+     "label": "Devastator Doctrine",
+     "mark": "doctrine:devastator",
+     "effects": [
+      {}
+     ]
+    },
+    {
+     "label": "Tactical Doctrine",
+     "mark": "doctrine:tactical",
+     "effects": [
+      {}
+     ]
+    }
+   ]
+  },
+  "TACTICAL FORESIGHT": {
+   "effects": [
+    {
+     "defend": {
+      "woundIfStronger": -1
+     }
+    }
+   ]
+  },
+  "PRIORITY STRIKE": {
+   "effects": [
+    {
+     "wound": 1,
+     "if": [
+      "targetMV"
+     ]
+    }
+   ]
+  },
+  "UNTO THE BURNING SKIES": {
+   "unitIf": [
+    "any:kw:THE SANGUINOR||!engaged"
+   ]
+  },
+  "GUNSHIP EXTRACTION": {
+   "targetKw": [
+    "ADEPTUS ASTARTES",
+    "TERMINATOR"
    ]
   }
  }

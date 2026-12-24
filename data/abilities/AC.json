@@ -75,7 +75,7 @@
       }
     ]
   },
-  "Supreme Commander": {
+  "SUPREME COMMANDER": {
     "code": true,
     "status": "auto",
     "note": "Army builder: this model must be your Warlord"
@@ -99,7 +99,7 @@
       }
     ]
   },
-  "Master of Ka'tahs (Once per battle round, per unit)": {
+  "Master of Ka’tahs (Once per battle round, per unit)": {
     "act": [
       {
         "when": "anyPhase",
@@ -495,7 +495,7 @@
     ],
     "note": "Shock disembark: can disembark after the transport Advanced (within 3\"), but cannot charge that turn"
   },
-  "Seeker's Instincts": {
+  "Seeker’s Instincts": {
     "effects": [
       {
         "move": 2,
@@ -624,6 +624,7 @@
       "do": [
         {
           "on": "self",
+          "bearerOnly": true,
           "heal": "D3+3"
         }
       ]
@@ -918,7 +919,7 @@
       ]
     }
   },
-  "Anti-Gravitic Mobility": {
+  "Anti-gravitic Mobility": {
     "effects": [
       {
         "eligible": [

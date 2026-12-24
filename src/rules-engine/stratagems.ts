@@ -214,7 +214,7 @@ function compactAction(c: string): Action[] | null {
   if ((m = /^your unit can (?:immediately )?make a normal move of up to (d6|d3\+\d|\d+)"?$/.exec(c))) return [{ move: dist(m[1]) }];
   if ((m = /^your unit can (?:immediately )?make a surge move of up to (d6\+\d|d6|d3\+\d|\d+)"?$/.exec(c))) return [{ surge: dist(m[1]) }];
   if ((m = /^your unit suffers (d3|d6|\d+) mortal wounds?$/.exec(c))) return [{ mortals: m[1].toUpperCase() }];
-  if ((m = /^your unit heals (d3\+\d|d3|\d+) wounds?$/.exec(c))) return [{ heal: m[1].toUpperCase() }];
+  if ((m = /^your unit heals (d3\+\d|d3|\d+) wounds?$/.exec(c))) return [{ healUnit: m[1].toUpperCase() }];
   if (/^(?:remove your unit from the battlefield and )?place (?:your unit|it) (?:in|into) strategic reserves$/.test(c)) return [{ reserves: true }];
   if (/^your unit is no longer battle-shocked$/.test(c)) return [{ unshock: true }];
   return null;
@@ -535,7 +535,7 @@ const does = (r: StratRule, only: (a: Action) => unknown) => {
   return acts.length > 0 && acts.every(only) && ![r, ...(r.choice ?? [])].some((x) => x.effects?.length || x.enemyEffects?.length) && !r.enemy && !r.targetFrom;
 };
 /** Nothing but putting models or wounds back: no use to a unit that has lost none. */
-const onlyMends = (r: StratRule) => !r.special?.length && does(r, (a) => a.heal || a.revive || a.nec === 'reanimate');
+const onlyMends = (r: StratRule) => !r.special?.length && does(r, (a) => a.heal || a.healUnit || a.revive || a.nec === 'reanimate');
 /** Nothing but a Normal or surge move, which only an unengaged unit can make (Core Rules 09, 21.01); a card that also lets an engaged unit Fall Back says so. */
 const onlyMoves = (r: StratRule, st: StratagemData) => !r.special?.some((x) => !x.startsWith('moveEnd')) && does(r, (a) => (a.move || a.surge || a.lov) && !a.if) && !/fall[- ]back move/i.test(section(st.text, 'EFFECT'));
 
@@ -671,7 +671,7 @@ function runSpecial(s: GameState, p: PlayerId, sp: Special, label: string, u: Un
     case 'deathStrike': if (ctx.killerId) { (s.deathQueue ??= []).push({ unitId: u.id, modelIds: u.models.map((m) => m.id), targetId: ctx.killerId, kind: s.phase === 'fight' ? 'fight' : 'shoot', label }); runDeathQueue(s); } return;
     // Profane Symbiosis: the unit makes a Malefic Surge now
     // Power of the Machine Spirit: snap shooting, or normal shooting once the unit is at or below half-strength
-    case 'shootAtSnap': if (enemy) shootNow(s, u, enemy, label, alive(u).length * 2 <= u.startingStrength || alive(u).reduce((a, m) => a + m.wounds, 0) * 2 <= u.models.reduce((a, m) => a + m.profile.W, 0) ? 'normal' : 'snap'); return;
+    case 'shootAtSnap': if (enemy) shootNow(s, u, enemy, label, 'snap'); return;
     case 'charge': case 'chargeCap6': case 'chargeWithCallidusWound': {
       // a charge out of turn (Leonine Aggression …): only at the enemy units it was allowed to pick, no charge bonus
       // (Selfless Service: a charge roll above 6 counts as 6)
@@ -811,7 +811,7 @@ function autoPick(s: GameState, p: PlayerId, o: ReactOffer, ctx: ReactCtx, auto:
     const r = o.rule;
     const useful = !!r.enemyEffects?.length || !!r.special?.length
       || (r.effects ?? []).some((e) => e.surgeReroll || e.defend || e.fightOnDeath || e.shootOnDeath || e.stealth || e.targetableWithin || e.eligible)
-      || (r.do ?? []).some((a) => a.mortals || a.mortalRoll || a.mortalsTable || a.shock !== undefined || a.heal || a.revive || a.reviveLater || a.secure || a.nec);
+      || (r.do ?? []).some((a) => a.mortals || a.mortalRoll || a.mortalsTable || a.shock !== undefined || a.heal || a.healUnit || a.revive || a.reviveLater || a.secure || a.nec);
     if (!kind && useful) return autoPick(s, p, { ...o, rule: { ...r, botReact: 'always' } }, ctx, auto);
     if (!kind || o.rule.enemy) return null;
     const u = o.units.find((x) => (o.rule.botIf ?? []).every((c) => cond(c, { s, A: x, holder: x })) && reactWorth(s, x, o.st, kind));
@@ -939,7 +939,7 @@ export const REACT_LABEL: Record<ReactOn, string> = {
   enemyMovementStart: "Start of your opponent's Movement phase", enemyMovementEnd: "End of your opponent's Movement phase", enemyShootingStart: "Start of your opponent's Shooting phase", enemyFightStart: 'Start of the Fight phase', enemyFought: 'An enemy unit has just fought',
   enemyFallBack: 'An enemy unit is about to Fall Back', enemyChargePhaseStart: "Start of your opponent's Charge phase", enemyChargeDeclared: 'An enemy unit just declared a charge', enemyChargeMoveEnd: 'An enemy unit just made a Charge move',
   enemyChargePhaseEnd: "End of your opponent's Charge phase", enemyCommandStart: "Your opponent's Command phase", enemyShockFailed: 'An enemy unit just failed a Battle-shock test', enemyWarlordDestroyed: "Your opponent's Warlord was just destroyed",
-  enemyDeadlyDemise: 'An enemy model explodes', oathDestroyed: 'The Oath of Moment target was destroyed',
+  enemyDeadlyDemise: 'An enemy model explodes', oathDestroyed: 'Your marked enemy was destroyed',
   ownMortal: 'Your unit is about to suffer mortal wounds', actionStart: 'Your unit just started an action', shootingPhaseEnd: 'End of the Shooting phase', chargeMoveEnd: 'Your unit just made a Charge move', surgeStart: 'Your unit is about to make a surge move', ownShocked: 'Your unit just became Battle-shocked',
   fightPhaseEnd: 'End of the Fight phase', anyPhaseEnd: 'End of the phase', ownAttacked: 'Your unit has just attacked', ownKilled: 'Your unit just destroyed an enemy unit',
   ownDestroyed: 'Your unit was destroyed', modelDestroyed: 'Your model was destroyed', deadlyDemise: 'Your model rolls for Deadly Demise', deadlyDemiseSix: 'Your model explodes',

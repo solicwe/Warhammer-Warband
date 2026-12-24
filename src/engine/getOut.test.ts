@@ -40,7 +40,7 @@ describe('getting out of a transport by a rule', () => {
   });
 
   it('Burning Vengeance: the unit the player picks gets out and shoots the enemy unit that shot', () => {
-    const s = ride({ id: 'SM', det: "Forgefather's Seekers", units: [['Rhino', 1], ['Intercessor Squad', 5], ['Hellblaster Squad', 5]] });
+    const s = ride({ id: 'SM', det: "Forgefather’s Seekers", units: [['Rhino', 1], ['Intercessor Squad', 5], ['Hellblaster Squad', 5]] });
     play(s, 'BURNING VENGEANCE');
     expect(who(s)).toEqual(['p0-x2', 'p0-x1']); // the best shooters first
     answerPick(s, ['p0-x1']);

@@ -1,4 +1,5 @@
 // The battle screen drawn whole, from a real game state: what the player reads and can press at a moment of the game.
+import fs from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { botShouldAct, botStep } from '../ai/bot';
@@ -12,6 +13,7 @@ import { GameScreen } from './GameScreen';
 import { withAutoRules } from './library';
 import { PRESETS } from './presets';
 
+const ARMIES = fs.readdirSync('public/data/factions').map((f) => f.slice(0, -5)).filter((id) => load(id).detachments.length && load(id).datasheets.length);
 /** The panel above the buttons and the buttons themselves, as text. */
 const read = (s: GameState) => {
   const html = renderToStaticMarkup(<GameScreen initial={s} onExit={() => {}} />);
@@ -19,6 +21,17 @@ const read = (s: GameState) => {
 };
 
 describe('the battle screen', () => {
+  it.each(ARMIES)('%s: is drawn with every datasheet on the table, in every phase that lists abilities', (id) => {
+    const sheets = load(id).datasheets;
+    for (let i = 0; i < sheets.length; i += 12) {
+      const s = game({ id, units: sheets.slice(i, i + 12).map((d) => [d.name, d.points[0]?.options[0]?.models ?? 1]) }, { id: 'ORK', units: [['Boyz', 10]] });
+      s.units.forEach((u, j) => put(s, u.id, u.owner ? { x: 22, y: 54 } : { x: 6 + (j % 4) * 10, y: 8 + Math.floor(j / 4) * 12 }));
+      s.bots = [1];
+      withAutoRules(s);
+      for (const phase of ['command', 'shooting', 'fight'] as const) { s.phase = phase; expect(() => read(s), sheets.slice(i, i + 12).map((d) => d.name).join(', ')).not.toThrow(); }
+    }
+  });
+
   it('a question with only an ability in it: what it does, Use, and a way on', () => {
     const s = game({ id: 'SM', units: [['Intercessor Squad', 5]] }, { id: 'TYR', units: [['Hive Tyrant', 1]] });
     put(s, 'p0-x0', { x: 20, y: 20 }); put(s, 'p1-x0', { x: 20, y: 40 });

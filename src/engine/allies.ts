@@ -46,6 +46,15 @@ export const detachmentAllyOf = (factionId: string | undefined, d: { keywords: s
 
 export const allySources = (factionId: string, group?: string) => ALLIES.filter((a) => a.army(factionId, group));
 
+type Mustered = Pick<ArmyList, 'subfaction' | 'detachments'>;
+type OfChapter = { subfaction?: string; hiddenFor?: string[]; keywords?: string[] };
+/** Deathwatch Support: an army of another Chapter (or of none) may bring a Deathwatch Kill Team and a Deathwatch Character. */
+export const chapterGuest = (list: Mustered, d: OfChapter) => d.subfaction === 'DEATHWATCH' && list.subfaction !== 'DEATHWATCH'
+  && list.detachments.includes('Deathwatch Support') && !!d.keywords?.some((k) => k === 'KILL TEAM' || k === 'CHARACTER');
+/** The army's Chapter may take this unit or detachment. */
+export const chapterAllows = (list: Mustered, x: OfChapter) =>
+  !(list.subfaction && x.hiddenFor?.includes(list.subfaction)) && (!x.subfaction || x.subfaction === list.subfaction || chapterGuest(list, x));
+
 /** The army's faction data with the datasheets its allies may bring (a unit it already has stays its own). */
 export function withAllies(f: FactionData, allies: { src: AllySource; data: FactionData }[]): FactionData {
   const names = new Set(f.datasheets.map((d) => d.name));
@@ -382,16 +391,10 @@ export function subPointsList(
       'Wretched Thralls: DAMNED units in Iconoclast Fiefdom (up to 500 pts)', 'Iconoclast Fiefdom');
   }
 
-  // 13. Deathwatch Allies: SM detachment Deathwatch Support
-  const hasDeathwatch = list.units.some((u) => {
-    const d = sheetOf(u);
-    return d && (d.factionKeywords.includes('DEATHWATCH') || d.keywords.includes('DEATHWATCH'));
-  });
-  if ((faction.id === 'SM' && list.detachments.includes('Deathwatch Support')) || (faction.id === 'SM' && hasDeathwatch)) {
-    // MFM v1.7: up to one DEATHWATCH KILL TEAM unit and up to one DEATHWATCH CHARACTER unit (no points cap)
-    const dw = (d?: DatasheetData) => !!d && (d.factionKeywords.includes('DEATHWATCH') || d.keywords.includes('DEATHWATCH'));
-    for (const [id, label, kw] of [['deathwatch-kill-team', 'Deathwatch Kill Team', 'KILL TEAM'], ['deathwatch-character', 'Deathwatch Character', 'CHARACTER']] as const) {
-      const spent = list.units.filter((u) => { const d = sheetOf(u); return dw(d) && d!.keywords.includes(kw); }).length;
+  // 13. Deathwatch Support: one DEATHWATCH KILL TEAM unit and one DEATHWATCH CHARACTER unit (its characters are both: a second one takes the Kill Team's place)
+  if (faction.id === 'SM' && list.subfaction !== 'DEATHWATCH' && list.detachments.includes('Deathwatch Support')) {
+    const guests = list.units.map(sheetOf).filter((d) => !!d && chapterGuest(list, d)), chars = guests.filter((d) => d!.keywords.includes('CHARACTER')).length;
+    for (const [id, label, spent] of [['deathwatch-kill-team', 'Deathwatch Kill Team', guests.length - Math.min(1, chars)], ['deathwatch-character', 'Deathwatch Character', Math.min(1, chars)]] as const) {
       items.push({ id, label, shortLabel: label, tinyLabel: 'DW', spent, cap: 1, over: spent > 1, unit: 'unit', title: `Deathwatch Allies: ${label} ${spent}/1`, fromDetachment: 'Deathwatch Support' });
     }
   }

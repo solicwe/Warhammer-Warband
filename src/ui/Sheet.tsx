@@ -13,12 +13,14 @@ import { isBattlelineUnit, effectiveKeywords, effectiveModelOc, parseTransport }
 
 /** The characteristics band, laid out like the printed datasheet: framed boxes, the invulnerable save as a shield under Sv. */
 function Stats({ p, noInv }: { p: ModelProfileData; noInv?: boolean }) {
+  const inv = noInv ? null : p.InSv ?? p.InSvMelee;
+  const note = p.InSvRanged ? 'against ranged attacks only' : !p.InSvMelee ? '' : p.InSv ? `${p.InSvMelee}+ against melee attacks` : 'against melee attacks only';
   const cells: [string, string][] = [['M', p.M != null ? `${p.M}"` : '-'], ['T', String(p.T)], ['Sv', `${p.Sv}+`], ['W', String(p.W)], ['Ld', `${p.Ld}+`], ['OC', p.OC != null ? String(p.OC) : '-']];
   return (
     <div className="ds-stats">
       <div className="ds-statrow">
         {cells.map(([k, v]) => <div key={k} className="ds-stat"><span>{k}</span><b>{v}</b></div>)}
-        {p.InSv && !noInv ? <div className="ds-inv" title="Invulnerable save"><span className="ds-shield">{p.InSv}+</span><span className="ds-inv-label">INV SAVE{p.InSvRanged ? "*" : ""}</span>{p.InSvRanged && <span className="ds-inv-label ds-inv-note">* against ranged attacks only</span>}</div> : null}
+        {inv ? <div className="ds-inv" title="Invulnerable save"><span className="ds-shield">{inv}+</span><span className="ds-inv-label">INV SAVE{note && '*'}</span>{note && <span className="ds-inv-label ds-inv-note">* {note}</span>}</div> : null}
       </div>
     </div>
   );
@@ -87,7 +89,7 @@ function AbilityBadge({ u, a }: { u: UnitState; a: AbilityData }) {
 
 /** Model lines with the same characteristics show once ("Intercessor Sergeant / Intercessor"). */
 export function statGroups(models: ModelProfileData[]) {
-  const key = (m: ModelProfileData) => [m.M, m.T, m.Sv, m.W, m.Ld, m.OC, m.InSv ?? ''].join('|');
+  const key = (m: ModelProfileData) => [m.M, m.T, m.Sv, m.W, m.Ld, m.OC, m.InSv ?? '', m.InSvMelee ?? ''].join('|');
   const out: { names: string[]; base: string; p: ModelProfileData }[] = [];
   for (const m of models) {
     const baseText = m.base?.text ?? '';

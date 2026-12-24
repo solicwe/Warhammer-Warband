@@ -1,7 +1,7 @@
 // Movement helpers: what a model may pass through, routing around walls / enemy models (A*),
 // and settling a dragged draft into legal end positions (models stop at base contact instead of overlapping).
 import { RULES } from './config';
-import { axis, bodyAt, dist, gap, girth, onTable, pointSegDist, ptGap, segSegDist, type Body } from './geometry';
+import { axis, bodyAt, bodyTouchesPoly, bodyWhollyInPoly, dist, gap, girth, onTable, pointInPoly, pointSegDist, ptGap, segSegDist, type Body } from './geometry';
 import { alive, boardUnits, hasKw, onBoard, other, tableH, tableW } from './state';
 import type { GameState, ModelState, MoveKind, Pt, Seg, UnitState } from './types';
 
@@ -27,10 +27,23 @@ export function blockingWalls(s: GameState, m: ModelState, fly = false, _ends: P
 /** How close a model's centre may come to a wall: a round token stands in for a hull, so allow a little overlap. */
 export const wallClearance = (m: ModelState, blocking: boolean) => (blocking ? m.r * 0.6 : m.r * 0.5);
 
-/** Where a model may END a move or be set up: not on a wall (its base can lean over a little). Objective markers do not block models. */
-export function endSpotBlocked(s: GameState, m: Body, p: Pt): 'wall' | 'objective' | null {
+/** Is this spot on a wall (the base can lean over a little)? Objective markers do not block models. */
+export function endSpotBlocked(s: GameState, m: Body, p: Pt): boolean {
   const ax = axis(bodyAt(m, p));
-  for (const t of s.terrain) for (const w of t.walls) if (segSegDist(ax, w) < girth(m) * 0.85) return 'wall';
+  return s.terrain.some((t) => t.walls.some((w) => segSegDist(ax, w) < girth(m) * 0.85));
+}
+
+const CLIMBS = ['INFANTRY', 'BEAST', 'BEASTS', 'SWARM', 'FLY', 'MONSTER'];
+/** Why the terrain does not let a model end a move, be set up or come back at `p`; null: it may. A TITANIC model stands
+ *  astride ruins: their walls do not stop it. */
+export function terrainBars(s: GameState, m: ModelState, p: Pt): string | null {
+  if (!m.keywords.includes('TITANIC') && endSpotBlocked(s, m, p)) return 'ends on a wall';
+  const climbs = CLIMBS.some((k) => m.keywords.includes(k));
+  for (const t of s.terrain) {
+    if (t.kind === 'container' && !climbs && pointInPoly(p, t.poly)) return 'cannot end on top of a container (13.06)';
+    // a sealed container: nothing stands inside it or half over its side; some models can end on its roof
+    if (t.box && bodyTouchesPoly(bodyAt(m, p), -0.05, t.box) && !(climbs && bodyWhollyInPoly(bodyAt(m, p), t.box))) return 'cannot overlap a container (place it beside the container or wholly on its roof)';
+  }
   return null;
 }
 

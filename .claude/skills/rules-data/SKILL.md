@@ -61,7 +61,11 @@ description: Add, fix or audit a Warhammer Warband rule (unit ability, enhanceme
   while the rule runs from `detachment-rules.json` or a module. Set `"code": true`; writing effects again applies it twice.
 - "Select two of these abilities" (`choice`) does nothing unless every option exists as an ability of the datasheet:
   check `u.abilities` in a test (Lion El'Jonson).
-- "Heals" restores a damaged model only; with every model at full wounds nothing visible happens. Not a bug.
+- "This model heals N" is one model, the rest is lost (`heal`). "Your unit heals N" goes wound by wound and, once nobody
+  is hurt, brings a destroyed model that is no CHARACTER back with 1 wound (Core Rules 02.02.04, `healUnit`). "Return N
+  models" is `revive`. All three are in `healing.ts`, which finds a spot that is free, in coherency and in no new fight.
+- `scope: "led"` works only while a Character leads another datasheet. A card that says "this unit" must work for a lone
+  Character too (22 of them did nothing): leave the scope out.
 
 ### An entry that silently does nothing, or too much
 
@@ -91,6 +95,12 @@ description: Add, fix or audit a Warhammer Warband rule (unit ability, enhanceme
 ### Moments and questions
 
 - Check the TARGET line as well as the WHEN line: a window can open at the right moment and offer the wrong units.
+- `choice` is a pick in the Command phase, and its options are names of abilities, strings. "Each time this unit is selected
+  to fight, select one" is one `act` per answer with `when: "selectedToFight"` and one shared limit. The Zephyrim had objects
+  in a `choice`: the battle screen crashed. `gameScreen.test.tsx` draws every datasheet now.
+- A reaction to being shot is offered by `onAttackFinished` once, after its conditions (`needModelsLost`, `needHit`). Do not
+  fire it from a second place: surges came after a lost wound although the card asks for a destroyed model.
+- A test that shoots at a unit in contact needs `mode: 'closeQuarters'`; `enemyShot` comes when the unit has fired all it can.
 - A roll a player may want to Command Re-roll (Dark Pact, hazard, Malefic Surge) is split: the roll, a `crTest` window
   (`src/factions/crTests.ts`), and a finisher registered with `onCrTestDone`. Bots re-roll by themselves.
 - An engine action that starts to refuse needs every bot caller to treat the refusal as "not done", and the candidate list
@@ -113,8 +123,13 @@ description: Add, fix or audit a Warhammer Warband rule (unit ability, enhanceme
 
 ### The import (`npm run data`)
 
-- Space Marines and Custodes sheets come from packs, but models, sizes, weapons and options are taken from the current
-  Wahapedia card: the packs are older. What a pack still gives (ability texts, keywords) may be out of date: read the card.
+- Every army is built the same way from the export (Space Marines and Custodes had old packs until 24 Dec 2026). The Chapter
+  of a sheet is its `subfaction`; a Chapter's card that replaces a general one of the same name says so (`replaces`).
+- What an item does to its model (Wounds, invulnerable save) is read from its words (`gearProfile`): "+1 W", "4+ InSv", "a
+  Wounds characteristic of 4". A wording it does not know is skipped without an error: after a data change print every
+  model's numbers with each item and compare them with the old data.
+- One word can have a curly or a straight apostrophe in the export: `detachment-rules.json` needs the exact name of the card.
+- A save against one kind of attack only, or a better one in melee, is a note in the export (`parseInv`), not a number.
 - **A newer export?** `Last_update.csv` of https://wahapedia.ru/wh40k11ed/ has its date (ours is in `public/data/index.json`).
   After `npm run data -- --fetch`: compare the built files with the old ones, card by card, then drop from `data/overrides`,
   `data/errata` and `data/points` every line the export now contains (build without the line: no difference, delete it).

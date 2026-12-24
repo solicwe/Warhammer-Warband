@@ -12,7 +12,8 @@ import { amOppMovementEnd, shootFrom, shootWith } from './amTransports';
 import { addCombatMods, addMod, addPoolFinisher } from '../engine/combatMods';
 import { emit, addActionHandler, addChoiceHooks, addCondition, addDieRescue, addEffectSource, addModifier, addStratSpecial, addTargetFilter, on } from '../engine/events';
 import { askPick, onPick } from '../engine/picks';
-import { dearest, runActions, setBackUp, shockTest } from '../rules-engine/activations';
+import { dearest, runActions, shockTest } from '../rules-engine/activations';
+import { heal, revive } from '../engine/healing';
 import { applyMortalWounds, killModel, onAttackFinished, onAttackStart, onMortalWounds } from '../engine/attack';
 import { rollExpr, rollN } from '../engine/dice';
 import { addTimed, cond, effectsFor, hasAb, lastEnemyAct, unitFlags } from '../rules-engine/effects';
@@ -395,11 +396,7 @@ on('modelKilled', (s, { u, killerId }) => {
   const pl = s.attack?.pools[s.attack.idx];
   if (!k || k.owner === u.owner || !pl || !/doomsday bell/i.test(pl.weapon) || !k.abilities.some((a) => a.name === 'Reverberating Summons')) return;
   const t = boardUnits(s, k.owner).find((x) => /plaguebearer/i.test(x.name) && unitDistance(x, k) <= 12 && x.models.some((m) => m.dead && !m.isCharacter));
-  const m = t?.models.find((x) => x.dead && !x.isCharacter);
-  if (!t || !m) return;
-  m.dead = false; m.wounds = m.profile.W;
-  if (setBackUp(s, t, m, alive(t).find((x) => x.id !== m.id) ?? m)) log(s, `Reverberating Summons: a Plaguebearer returns to ${t.name}`, 'info', k.owner);
-  else { m.dead = true; m.wounds = 0; }
+  if (t && revive(s, t, 1)) log(s, `Reverberating Summons: a Plaguebearer returns to ${t.name}`, 'info', k.owner);
 });
 
 // FICKLEFIRE / CALLOUS SACRIFICE: an enemy model destroyed while engaged with the unit costs it a mortal wound / a model on X+
@@ -503,10 +500,8 @@ on('modelKilled', (s, { u, m, killerId }) => {
   const k = killerId ? s.units.find((x) => x.id === killerId) : undefined;
   const pl = s.attack?.pools[s.attack.idx];
   if (!k || !pl || !/gaping maw/i.test(pl.weapon) || !k.abilities.some((a) => a.name === 'Swallow Whole') || !['INFANTRY', 'MOUNTED', 'BEASTS'].some((kw) => m.keywords.includes(kw))) return;
-  const me = alive(k).find((x) => x.wounds < x.profile.W);
-  if (!me) return;
-  const n = Math.min(me.profile.W - me.wounds, rollExpr(s, 'D3+2').total);
-  me.wounds += n;
+  if (!alive(k).some((x) => x.wounds < x.profile.W)) return;
+  const n = heal(s, k, rollExpr(s, 'D3+2').total);
   log(s, `Swallow Whole: ${k.name} regains ${n} wound${n === 1 ? '' : 's'}`, 'info', k.owner);
 });
 

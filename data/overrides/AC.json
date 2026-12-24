@@ -1,0 +1,55 @@
+{
+ "_comment": "The export leaves out the weapon tables of these Enhancements (Wahapedia's page, 24 Dec 2026). ANATHEMA PSYKANA units do not have the Adeptus Custodes faction keyword (army rule Anathema Psykana), although the export prints it.",
+ "detachments": [
+  {
+   "name": "Guardians of the Throne",
+   "enhancements": [
+    {
+     "name": "Emperor's Light",
+     "text": "ADEPTUS CUSTODES model only. This model has the following weapon:\nEmperor's Light [EXTRA ATTACKS]: Melee | A 3 | WS 2+ | S 5 | AP -2 | D 2."
+    }
+   ]
+  },
+  {
+   "name": "Emissaries Imperatus",
+   "enhancements": [
+    {
+     "name": "Auriferous Orb",
+     "text": "ADEPTUS CUSTODES model only. This model has the following weapon:\nAuriferous Orb [ANTI-non-MONSTER/VEHICLE 2+, BLINDING LIGHT, DEVASTATING WOUNDS]: Range 12\" | A 3 | BS 2+ | S 1 | AP 0 | D 1.\n[BLINDING LIGHT]: In your Shooting phase, when this unit has shot, select one enemy unit hit by this unit's Auriferous Orb weapon. That enemy unit's attacks have -1 to hit rolls until the start of your next turn."
+    }
+   ]
+  }
+ ],
+ "datasheets": [
+  {
+   "name": "Knight-Centura",
+   "factionKeywords": [
+    "ANATHEMA PSYKANA"
+   ]
+  },
+  {
+   "name": "Prosecutor Squad",
+   "factionKeywords": [
+    "ANATHEMA PSYKANA"
+   ]
+  },
+  {
+   "name": "Vigilator Squad",
+   "factionKeywords": [
+    "ANATHEMA PSYKANA"
+   ]
+  },
+  {
+   "name": "Witchseeker Squad",
+   "factionKeywords": [
+    "ANATHEMA PSYKANA"
+   ]
+  },
+  {
+   "name": "Anathema Psykana Rhino",
+   "factionKeywords": [
+    "ANATHEMA PSYKANA"
+   ]
+  }
+ ]
+}

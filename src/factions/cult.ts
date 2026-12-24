@@ -3,7 +3,7 @@
 // are data (data/abilities/GC.json, data/detachment-rules.json).
 import { applyMortalWounds } from '../engine/attack';
 import { askPick, onPick, openQuestion } from '../engine/picks';
-import { heal, setBackUp } from '../rules-engine/activations';
+import { heal, setBackUp } from '../engine/healing';
 import { addTimed } from '../rules-engine/effects';
 import { dist } from '../engine/geometry';
 import { rollN } from '../engine/dice';

@@ -1,5 +1,6 @@
-import { canEmbarkIn, embarkUnit, transportSpaceUsed } from '../../../engine/game';
+import { canEmbarkIn, embarkUnit } from '../../../engine/game';
 import { alive, stratCost, unitById } from '../../../engine/state';
+import { transportSpaceUsed } from '../../../engine/transport';
 import { unitFlags } from '../../../rules-engine/effects';
 import type { Dock } from '../dock';
 import type { Battle } from '../useBattle';

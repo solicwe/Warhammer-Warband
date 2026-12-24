@@ -73,8 +73,8 @@ describe('Adeptus Custodes: every rule has data', () => {
     };
     expect(fits('Auric Eagle', 'Shield-Captain')).toBe(true);
     expect(fits('Auric Eagle', 'Shield-Captain in Allarus Terminator Armour')).toBe(false);
-    expect(fits('Memento Moritoi', 'Telemon Heavy Dreadnought')).toBe(true);
-    expect(fits('Memento Moritoi', 'Shield-Captain')).toBe(false);
+    expect(fits('Memento Moritoi (one per army)', 'Telemon Heavy Dreadnought')).toBe(true);
+    expect(fits('Memento Moritoi (one per army)', 'Shield-Captain')).toBe(false);
     expect(fits('Bane of Abominations', 'Knight-Centura')).toBe(false);
     const m = buildUnits({ name: 't', factionId: 'AC', battleSize: 'strike', detachments: ['Emissaries Imperatus'], units: [{ uid: 'a', datasheet: 'Shield-Captain', models: 1, pts: 180, enhancement: 'Auriferous Orb' }] }, AC, 0)[0].models[0];
     const orb = m.weapons.find((w) => w.name === 'Auriferous Orb')!;
@@ -103,7 +103,7 @@ describe('mustering (11th edition)', () => {
   });
 });
 
-describe('Martial Ka\'tah', () => {
+describe('Martial Ka’tah', () => {
   it('units are readied at the start of the Command phase; a ka\'tah ability uses it up', () => {
     const s = game([['Custodian Guard Sodality', 3, 240]], [['Boyz', 10, 90]]);
     const cg = put(s, 'p0-x0', { x: 20, y: 30 });
@@ -111,11 +111,11 @@ describe('Martial Ka\'tah', () => {
     s.phase = 'fight';
     s.fight = { step: 'pileIn', stepPlayer: 0, chooser: 0, eligible: [], fought: [], forcedNext: null, movedThisStep: [] };
     cg.readied = true;
-    const dac = manualActs(s, 0).find((m) => m.def.name === 'Martial Ka\'tah' && /Dacatarai/.test(m.label))!;
+    const dac = manualActs(s, 0).find((m) => m.def.name === 'Martial Ka’tah' && /Dacatarai/.test(m.label))!;
     expect(dac.why).toBeNull();
     expect(useActByKey(s, cg.id, dac.def.key)).toBeNull();
     expect(cg.readied).toBe(false);
-    expect(manualActs(s, 0).find((m) => m.def.name === 'Martial Ka\'tah' && /Kaptaris/.test(m.label))!.why).not.toBeNull();
+    expect(manualActs(s, 0).find((m) => m.def.name === 'Martial Ka’tah' && /Kaptaris/.test(m.label))!.why).not.toBeNull();
     expect((cg.timed ?? []).some((t) => t.e.reroll === 'hits1' && t.e.attack === 'melee')).toBe(true);
     expect(buildFightPools(s, cg.id, 'p1-x0').pools.every((p) => p.rerollHits1)).toBe(true);
   });
@@ -200,9 +200,9 @@ describe('Adeptus Custodes in a game', () => {
     const s = createGame({ lists: [ac, sm], factions: [AC, SM], names: ['A', 'B'], seed: 7, secondaryMode: 'tactical' });
     s.bots = [0, 1];
     let steps = 0;
-    while (s.phase !== 'gameover' && steps < 500 && (!s.log.some((l) => /Martial Ka'tah/.test(l.text)) || s.round <= 1)) { botAct(s); steps++; }
+    while (s.phase !== 'gameover' && steps < 500 && (!s.log.some((l) => /Martial Ka’tah/.test(l.text)) || s.round <= 1)) { botAct(s); steps++; }
     expect(steps).toBeGreaterThan(10);
     expect(s.log.some((l) => /readied/.test(l.text))).toBe(true);
-    expect(s.log.some((l) => /Martial Ka'tah/.test(l.text) && l.player === 0)).toBe(true);
+    expect(s.log.some((l) => /Martial Ka’tah/.test(l.text) && l.player === 0)).toBe(true);
   });
 });
