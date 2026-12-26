@@ -16,12 +16,12 @@ export const rollN = (s: { rng: number }, n: number) => Array.from({ length: n }
 
 export interface DiceExpr { n: number; sides: number; add: number }
 
-// "D6+2", "2D6", "D3", "3", " 2D6", "D6\"" -> expression
+// "D6+2", "2D6", "D3", "3", " 2D6", "D6\"", "D3+2+2" -> expression
 export function parseDice(expr: string | number | null | undefined): DiceExpr {
   if (expr === null || expr === undefined) return { n: 0, sides: 0, add: 0 };
   const s = String(expr).replace(/["”″'']/g, '').replace(/\s+/g, '').toUpperCase();
-  const m = /^(\d*)D(\d+)(?:\+(\d+))?$/.exec(s);
-  if (m) return { n: m[1] ? +m[1] : 1, sides: +m[2], add: m[3] ? +m[3] : 0 };
+  const m = /^(\d*)D(\d+)((?:[+-]\d+)*)$/.exec(s);
+  if (m) return { n: m[1] ? +m[1] : 1, sides: +m[2], add: (m[3].match(/[+-]\d+/g) ?? []).reduce((a, x) => a + +x, 0) };
   const n = parseInt(s, 10);
   return { n: 0, sides: 0, add: Number.isFinite(n) ? n : 0 };
 }

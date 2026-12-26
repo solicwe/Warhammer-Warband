@@ -49,6 +49,11 @@ description: Add, fix or audit a Warhammer Warband rule (unit ability, enhanceme
 
 ## Pitfalls seen before
 
+- **A dice text the parser cannot read is 0, without a word.** [MELTA 2] on "D3+2" made "D3+2+2", and 41 guns did nothing within
+  half range for three months: the estimate and the bot read the same text, so nothing looked odd. Add to a dice text with
+  `addToExpr`, never by gluing strings, and give a new core ability a row in `src/engine/weaponKeywords.test.ts` (it plays the
+  weapon and compares with the average worked out by hand).
+
 ### The card and the data disagree
 
 - Compare with the card as it is printed NOW, not with the data's note: Ulrik's Slayer's Oath and the Vowed objective

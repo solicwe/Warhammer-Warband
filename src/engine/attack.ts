@@ -90,7 +90,7 @@ function finishPoolMods(p: WeaponProfileData, mods: Mods, psychic: boolean) {
 function newPool(key: string, w: WeaponData, p: WeaponProfileData, target: UnitState, card = p): Pool {
   const tk = target.keywords;
   const sus = getAbility(p, 'sustained-hits', tk);
-  const anti = p.abilities.length ? (getAbility(p, 'anti', tk)?.on ?? 7) : 7;
+  const anti = Math.min(7, ...abilitiesOf(p).filter((a) => a.key === 'anti' && condApplies(a.cond, tk)).map((a) => a.on!));
   return {
     key, weapon: w.name, profile: { ...p, abilities: card.abilities }, models: 0, instances: [], attacks: 0, attackNote: '',
     skill: p.skill, skillNote: '', hitMod: 0, hitNote: '', autoHit: hasAbility(p, 'torrent', tk), noHitReroll: false,
@@ -312,7 +312,7 @@ export function buildShootPools(s: GameState, attackerId: string, targetId: stri
           pool.hitNote += spotted ? ' · Indirect (stationary and spotted): 1-3 fail' : ' · Indirect: hits only on a 6';
         }
         const melta = getAbility(p, 'melta', T.keywords);
-        if (melta && half) pool.damage = `${p.D}+${melta.value ?? 0}`.replace(/^(\d+)\+(\d+)$/, (_, a, b) => String(+a + +b));
+        if (melta && half) pool.damage = addToExpr(p.D, Number(melta.value ?? 0));
         let strength = (p.S ?? 1) + cm.strengthBonus;
         pool.woundNeed = woundNeed(strength, T_T);
         applyCombatMods(pool, cm);
