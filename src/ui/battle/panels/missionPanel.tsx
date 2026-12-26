@@ -16,6 +16,8 @@ import type { Dock } from '../dock';
 import { pName } from '../shared';
 import type { Battle } from '../useBattle';
 import { head } from './parts';
+import { cardIcon } from '../../icons/choose';
+import type { IconName } from '../../icons/Icon';
 import { Ask, Chip, Row, Seg, Toggle } from '../../kit';
 
 const WHEN: Record<string, string> = { endOfYourTurn: 'End of your turn', endOfYourCommandPhase: 'End of your Command phase', endOfBattle: 'End of the battle', endOfAnyTurn: 'End of every turn' };
@@ -25,7 +27,7 @@ export function missionPanel(g: Battle): Dock {
   const p = cardSide ?? me, P = s.players[p], mine = !bots.includes(p), last = lastRound(s);
   const prim = primaryById(P.primaryId), action = prim.action ? MISSIONS.actions[prim.action] : undefined;
   const say = (e: string | null | void) => { if (e) flash(e); };
-  const chip = (key: string | number, label: string, on: boolean | undefined, onClick: () => void) => <Chip key={key} on={on} onClick={onClick}>{label}</Chip>;
+  const chip = (key: string | number, label: string, on: boolean | undefined, onClick: () => void, icon?: IconName) => <Chip key={key} icon={icon} on={on} onClick={onClick}>{label}</Chip>;
 
   const started = s.phase !== 'deploy' && s.phase !== 'scouts';
   const worth = started ? prim.scoring.filter((r) => Object.keys(WHEN).some((t) => ruleActive(r, s.round, t, last))).reduce((a, r) => a + ruleValue(s, p, r), 0) : 0;
@@ -66,7 +68,7 @@ export function missionPanel(g: Battle): Dock {
         {head('Mission', `${deploymentById(s.deploymentId).name}, ${s.objectives.length} objectives`)}
         <Seg label="Whose mission" value={p} options={([me, other(me)] as PlayerId[]).map((q) => [q, `${s.players[q].vp + s.players[q].secVp} VP, ${q === me && !bots.includes(me) ? 'you' : pName(s, q)}`] as const)} onPick={setCardSide} />
         <p className="stat-line num">Primary {P.vp} of 45, Secondary {P.secVp} of 45, at most 15 a round from each</p>
-        <Ask wrap title={prim.name} now={`Primary, ${dispositionById(P.disposition as DispositionId).name}${worth ? `. Worth ${worth} VP if it scored now` : ''}`}>
+        <Ask wrap icon={cardIcon(P.disposition ?? '')} title={prim.name} now={`Primary, ${dispositionById(P.disposition as DispositionId).name}${worth ? `. Worth ${worth} VP if it scored now` : ''}`}>
           <div className="list">
             {prim.scoring.map((r) => {
               const l = scoreLine(r, last);
@@ -79,13 +81,13 @@ export function missionPanel(g: Battle): Dock {
         {P.secMode === 'fixed' && P.secActive.length < 2 && mine && (
           <>
             <p className="stat-line">Pick two Fixed missions for the whole battle</p>
-            <div className="chips">{MISSIONS.secondaries.filter((x) => x.fixed).map((x) => chip(x.id, x.name, P.secActive.includes(x.id), () => act((y) => chooseFixedSecondaries(y, p, [...y.players[p].secActive, x.id]))))}</div>
+            <div className="chips">{MISSIONS.secondaries.filter((x) => x.fixed).map((x) => chip(x.id, x.name, P.secActive.includes(x.id), () => act((y) => chooseFixedSecondaries(y, p, [...y.players[p].secActive, x.id])), cardIcon(x.id)))}</div>
           </>
         )}
         {P.secActive.map((id) => {
           const d = secondaryById(id), vp = started ? secondaryPreview(s, p, id) : 0, dead = P.secMode === 'tactical' && secondaryDead(s, p, id);
           return (
-            <Ask key={id} wrap title={d.name} now={dead ? <span className="err">Cannot score any more</span> : vp ? `Worth ${vp} VP if the turn ended now` : secondaryGoal(s, p, id).todo}>
+            <Ask key={id} wrap icon={cardIcon(id)} title={d.name} now={dead ? <span className="err">Cannot score any more</span> : vp ? `Worth ${vp} VP if the turn ended now` : secondaryGoal(s, p, id).todo}>
               <p className="stat-line"><b>{d.when}.</b> <Em text={d.text} />{P.secMode === 'fixed' ? ` ${P.secFixedVp[id] ?? 0} of 20 VP so far.` : ''}</p>
               {picks(id)}
               {mine && (

@@ -2,7 +2,7 @@
 // the others takes their place; its cost is struck through until then.
 import { Fragment, useState } from 'react';
 import type { DetachmentData } from '../../engine/types';
-import { Icon } from '../Icon';
+import { Icon } from '../icons/Icon';
 import { Group, Row, Sheet } from '../kit';
 import { titleCase } from '../library';
 import { RuleCards } from '../RuleTable';

@@ -50,7 +50,7 @@ export function movementPanel(g: Battle): Dock {
             : null
           )}
         </div>
-        {still && inside(u).length > 0 && <div className="chips">{inside(u).map((x) => <Chip key={x.id} onClick={() => getOut(x)}>Disembark {x.name}</Chip>)}</div>}
+        {still && inside(u).length > 0 && <div className="chips">{inside(u).map((x) => <Chip key={x.id} icon="transport" onClick={() => getOut(x)}>Disembark {x.name}</Chip>)}</div>}
         {still && rides(u).map((t) => <div key={t.id} className="hint">End within 3" of {t.name} to embark ({transportSpaceUsed(s, t)} of {t.transport!.capacity} aboard)</div>)}
         {still && unitAbilities(g, u, PRESSED.movement)}
       </>
@@ -97,7 +97,7 @@ export function movementPanel(g: Battle): Dock {
           // embark: every model within 3" of the transport after the move
           const far = alive(moved).filter((m) => !alive(t).some((n) => baseDist(m, n) <= 3 + 1e-6)).length;
           return far ? null : (
-            <Chip key={t.id} data-spot={t.id} onClick={() => { const e = act((g) => embarkUnit(g, unitById(g, moved.id), unitById(g, t.id))); if (e) flash(e); else setSel(null); }}>
+            <Chip key={t.id} icon="transport" data-spot={t.id} onClick={() => { const e = act((g) => embarkUnit(g, unitById(g, moved.id), unitById(g, t.id))); if (e) flash(e); else setSel(null); }}>
               Embark in {t.name} ({transportSpaceUsed(s, t)} of {t.transport!.capacity} aboard)
             </Chip>
           );

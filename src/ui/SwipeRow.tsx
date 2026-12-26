@@ -1,7 +1,7 @@
 // Rows that can be deleted (Armies, Battles, the games of the Tabletop), as in iOS Mail: Edit brings out the buttons of
 // every row, a swipe from right to left those of one; the first tap on Delete arms it, the second deletes.
 import { useRef, useState, type ReactNode, type TouchEvent } from 'react';
-import { Icon } from './Icon';
+import { Icon } from './icons/Icon';
 import { Chip } from './kit';
 
 export function useSwipeRows() {

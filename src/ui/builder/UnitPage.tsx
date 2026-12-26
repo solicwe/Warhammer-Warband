@@ -6,7 +6,7 @@ import { groupOf, groupRoot } from '../../engine/armyGroups';
 import { plural } from '../../engine/text';
 import type { ArmyUnitEntry, DatasheetData } from '../../engine/types';
 import { Em } from '../Em';
-import { Icon } from '../Icon';
+import { Icon, type IconName } from '../icons/Icon';
 import { Ask, Chip, Group, NavHead, Row, Seg, Toggle, useSure } from '../kit';
 import { titleCase } from '../library';
 import { datasheetVariants } from '../loadout';
@@ -85,11 +85,11 @@ function Options({ a, u, sheet, names, onOpen }: { a: Army; u: ArmyUnitEntry; sh
       <Enhancements a={a} u={u} names={names} />
       <Joins a={a} u={u} onOpen={onOpen} />
       <div className="list">
-        {(u.warlord || canBeWarlord(a, sheet)) && <Toggle label="Warlord" on={!!u.warlord} onFlip={(on) => a.setWarlord(u.uid, on)} />}
-        {!riding && <Toggle label={START[kind]} on={!!start.now} onFlip={(on) => a.setStart(u, { reserve: on ? kind : undefined })}
+        {(u.warlord || canBeWarlord(a, sheet)) && <Toggle icon="character" label="Warlord" on={!!u.warlord} onFlip={(on) => a.setWarlord(u.uid, on)} />}
+        {!riding && <Toggle icon="reserves" label={START[kind]} on={!!start.now} onFlip={(on) => a.setStart(u, { reserve: on ? kind : undefined })}
           sub={start.without.length > 0 ? `No Deep Strike: ${start.without.join(', ')} ${start.without.length > 1 ? 'do' : 'does'} not have it` : undefined} />}
-        {split && !split.must && <Toggle label={split.name} sub={split.label} on={!!u.split} onFlip={(on) => a.setUnit(u.uid, { split: on })} />}
-        {split?.must && <Row title={split.name} sub={split.label} />}
+        {split && !split.must && <Toggle icon="battleline" label={split.name} sub={split.label} on={!!u.split} onFlip={(on) => a.setUnit(u.uid, { split: on })} />}
+        {split?.must && <Row icon="battleline" title={split.name} sub={split.label} />}
       </div>
       {gods && <Marks title="Daemonic Allegiance" note="The god it serves: a keyword and a bonus." marks={GODS} plus={gods} now={u.mark ?? GODS[0]} onPick={(mark) => a.setUnit(u.uid, { mark })} best={bestMark(sheet)} />}
       {!gods && list.detachments.includes('Pactbound Zealots') && markable(sheet) && (
@@ -106,7 +106,7 @@ function Enhancements({ a, u, names }: { a: Army; u: ArmyUnitEntry; names: strin
   if (!options.length && !mine) return null;
   const stray = mine && !options.some((e) => e.name === mine);
   return (
-    <Ask title="Enhancement" now={mine ? <Enh>{mine}, +{u.enhancementPts} pts</Enh> : 'None'}>
+    <Ask icon="relic" title="Enhancement" now={mine ? <Enh>{mine}, +{u.enhancementPts} pts</Enh> : 'None'}>
       <div className="list">
         {stray && <Row on title={<Enh>{mine}</Enh>} sub="Not in the chosen Detachments: tap to take it off" onClick={() => a.setEnhancement(u.uid)} />}
         {options.map((e) => {
@@ -121,11 +121,13 @@ function Enhancements({ a, u, names }: { a: Army; u: ArmyUnitEntry; names: strin
   );
 }
 
+const JOIN: Record<Extract<Opened, { kind: 'join' }>['what'], IconName> = { squad: 'battleline', leader: 'character', support: 'allies', retinue: 'battleline', ride: 'transport', cargo: 'transport' };
+
 /** The squad it leads, its own Leader and Support, the transport it starts in and what it carries. */
 function Joins({ a, u, onOpen }: { a: Army; u: ArmyUnitEntry; onOpen: (o: Opened) => void }) {
   const squad = a.unit(u.attachTo), squads = squadsFor(a, u), rides = ridesFor(a, u), cargo = cargoOf(a, u);
   const list = (units: ArmyUnitEntry[]) => units.map((x) => x.datasheet).join(', ');
-  const row = (what: Extract<Opened, { kind: 'join' }>['what'], uid: string, title: string, now: string) => <Row key={what + uid} title={title} sub={now} next onClick={() => onOpen({ kind: 'join', uid, what })} />;
+  const row = (what: Extract<Opened, { kind: 'join' }>['what'], uid: string, title: string, now: string) => <Row key={what + uid} icon={JOIN[what]} title={title} sub={now} next onClick={() => onOpen({ kind: 'join', uid, what })} />;
   const places = (host: ArmyUnitEntry) => (['leader', 'support', 'retinue'] as Place[]).flatMap((place) => {
     const p = placeOf(a, host, place), others = p.now.filter((x) => x !== u);
     // on the page of one of its characters: only the places that can still take somebody beside it

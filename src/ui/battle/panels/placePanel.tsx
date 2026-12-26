@@ -33,7 +33,7 @@ export function placePanel(g: Battle): Dock {
           <Chip onClick={autoPlace}>{out ? 'Next side' : 'Auto place'}</Chip>
           {draft && !out && <Chip onClick={packTight}>Pack tight</Chip>}
           {infiltrates && <Chip on={mode.how === 'infiltrate'} onClick={() => setMode({ ...mode, how: mode.how === 'infiltrate' ? 'deploy' : 'infiltrate' })}>Infiltrate</Chip>}
-          {rides.map((t) => <Chip key={t.id} data-spot={t.id} onClick={() => { const e = act((g) => embarkUnit(g, unitById(g, u.id), unitById(g, t.id), true)); if (e) flash(e); else { setMode(null); setSel(null); } }}>Embark in {t.name}, {transportSpaceUsed(s, t)} of {t.transport!.capacity}</Chip>)}
+          {rides.map((t) => <Chip key={t.id} icon="transport" data-spot={t.id} onClick={() => { const e = act((g) => embarkUnit(g, unitById(g, u.id), unitById(g, t.id), true)); if (e) flash(e); else { setMode(null); setSel(null); } }}>Embark in {t.name}, {transportSpaceUsed(s, t)} of {t.transport!.capacity}</Chip>)}
         </div>
       </>
     ),

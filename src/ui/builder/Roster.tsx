@@ -8,7 +8,7 @@ import { supportIn, transportLoads, wargearSummary } from '../../engine/army';
 import { plural } from '../../engine/text';
 import type { ArmyUnitEntry } from '../../engine/types';
 import { Emblem } from '../Emblem';
-import { Icon } from '../Icon';
+import { Icon } from '../icons/Icon';
 import { Ask, Group, PickRow, Row } from '../kit';
 import type { Army } from './army';
 import { joinedTo, loadText, START } from './joins';
@@ -87,7 +87,7 @@ export function Roster({ a, open, onUnit, onAdd, onRules, onDetachments }: Roste
       </div>
       {!list.units.length ? <p className="hint">Add units with the + of each section.</p> : <Problems a={a} onUnit={onUnit} />}
       {SECTIONS.filter((s) => s.id !== 'allies' || allies).map((s) => (
-        <Group key={s.id} plain title={s.title} side={<button type="button" className="round-btn" aria-label={`Add ${s.title}`} onClick={() => onAdd(s.id)}><Icon name="plus" size={20} /></button>}>
+        <Group key={s.id} plain title={<><Icon name={s.icon} size={22} /> {s.title}</>} side={<button type="button" className="round-btn" aria-label={`Add ${s.title}`} onClick={() => onAdd(s.id)}><Icon name="plus" size={20} /></button>}>
           {cards(tops.filter((u) => home(u) === s.id))}
         </Group>
       ))}

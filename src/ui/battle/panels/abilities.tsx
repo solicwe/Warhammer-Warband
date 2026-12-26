@@ -9,6 +9,7 @@ import { actId, setAsking } from '../../../rules-engine/stratagems';
 import { abilityRuleText, RuleText } from '../../RuleText';
 import { actGroups, actNames } from '../shared';
 import type { Battle } from '../useBattle';
+import { ruleIcon } from '../../icons/choose';
 import { Ask, Chip, Row } from '../../kit';
 
 const LIMIT: Record<string, string> = { battle: 'Once per battle', round: 'Once per battle round', turn: 'Once per turn', phase: 'Once per phase' };
@@ -35,11 +36,11 @@ function rows(g: Battle, list: ManualAct[], { one, asked }: { one?: boolean; ask
         const several = opts.length > 1, open = explain === key;
         const picking = opts.find((m) => actPick === `${holder.id}|${m.def.key}`);
         const what = several ? opts.map((m) => optionName(m.label)).join(', ') : opts[0].why ?? effect(opts[0].label, title);
-        const text = open && abilityRuleText(s, holder, name);
+        const rule = abilityRuleText(s, holder, name), text = open && rule;
         return (
           <div key={key} className="list-item">
             <div className="row-split">
-              <Row title={title} sub={one ? what : `${holder.name}. ${what}`} label={`What is ${title}?`} open={open} onClick={() => setExplain(open ? null : key)} />
+              <Row title={title} icon={ruleIcon(rule || what, s.phase)} sub={one ? what : `${holder.name}. ${what}`} label={`What is ${title}?`} open={open} onClick={() => setExplain(open ? null : key)} />
               {several
                 ? <Chip aria-expanded={actPick === key} disabled={opts.every((m) => m.why)} onClick={() => setActPick(actPick === key || picking ? null : key)}>Choose</Chip>
                 : <Chip disabled={!!opts[0].why} onClick={() => press(opts[0])}>Use</Chip>}
@@ -76,7 +77,7 @@ export const readyActs = (g: Battle, whens: Trigger[], fits = (m: ManualAct) => 
 
 /** The same as one row for when no unit is picked. It opens by itself when the player ends the phase with one of them unused. */
 export const armyAbilities = (g: Battle, ready: ManualAct[]) => ready.length > 0
-  && <Ask title="Abilities" now={actNames(ready).join(', ')} open={g.reminded === `${g.s.turn}:${g.s.phase}`}>{rows(g, ready)}</Ask>;
+  && <Ask title="Abilities" icon="character" now={actNames(ready).join(', ')} open={g.reminded === `${g.s.turn}:${g.s.phase}`}>{rows(g, ready)}</Ask>;
 
 /** Chaos Space Marines: a Dark Pact when a unit is picked to shoot or fight. */
 export function pactRow(g: Battle, u: UnitState) {
@@ -87,7 +88,7 @@ export function pactRow(g: Battle, u: UnitState) {
   return (
     <div className="list" role="group" aria-label="Dark Pact">
       <div className="list-item">
-        <Row title="Dark Pact" sub="Leadership test. Failed: D3 mortal wounds" />
+        <Row title="Dark Pact" icon="chaos" sub="Leadership test. Failed: D3 mortal wounds" />
         <div className="chips">
           <Chip onClick={() => pact('lethal hits')}>Lethal Hits</Chip>
           <Chip onClick={() => pact('sustained hits 1')}>Sustained Hits 1</Chip>

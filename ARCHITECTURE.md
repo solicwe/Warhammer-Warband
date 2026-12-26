@@ -161,7 +161,8 @@ library, and the army builder `src/ui/builder/`: `army.ts` and `joins.ts` its ru
 `Games.tsx` the list, `Game.tsx` its setup, `Rounds.tsx` its turns and result, `model.ts` its rules and saving), Damage lab
 (`src/ui/lab/`: `useLab.ts` what is picked, `DamageLab.tsx` the page; the trials are in `src/ai/damageLab.ts`) and Settings
 (`Settings.tsx`). The battle itself is `GameScreen.tsx` (only the layout).
-Styles are in `src/ui/styles/` (imported in order by `index.css`; the look is described in `DESIGN.md`); icons in `Icon.tsx`.
+Styles are in `src/ui/styles/` (imported in order by `index.css`; the look is described in `DESIGN.md`); icons in `src/ui/icons/`
+(`choose.ts` finds the picture of a weapon or a rule).
 
 The battle screen has four parts:
 

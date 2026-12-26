@@ -12,6 +12,7 @@ import type { Dock } from '../dock';
 import type { Battle } from '../useBattle';
 import { effect } from './abilities';
 import { head } from './parts';
+import { ruleIcon } from '../../icons/choose';
 import { Chip, Row } from '../../kit';
 
 type Pick = Omit<Extract<Window, { kind: 'pick' }>, 'kind'>;
@@ -42,7 +43,7 @@ export function pickPanel(g: Battle, w: Extract<Window, { kind: 'pick' }>): Dock
   return {
     body: (
       <>
-        {head(ruleName(s, w), <>{by && !(all && w.ids[0] === by.id) && !label?.includes(by.name) ? `${by.name}. ` : ''}{label ? effect(label, w.rule) : !all && (n > 1 ? `Pick up to ${n}` : 'Pick one')}</>)}
+        {head(ruleName(s, w), <>{by && !(all && w.ids[0] === by.id) && !label?.includes(by.name) ? `${by.name}. ` : ''}{label ? effect(label, w.rule) : !all && (n > 1 ? `Pick up to ${n}` : 'Pick one')}</>, { icon: ruleIcon(text || label || '') })}
         {text && <div className="act-text"><RuleText text={text} /></div>}
         {w.of === 'unit' ? <div className="unit-strip">{w.ids.map((id) => unitTile(U(id), () => { if (!all) choose(id); }, undefined, chosen.includes(id)))}</div>
           : w.of === 'objective' ? <div className="chips">{w.ids.map((id) => <Chip key={id} ref={chosen.includes(id) ? showPicked : undefined} on={chosen.includes(id)} onClick={() => choose(id)}>{name(id)}</Chip>)}</div>

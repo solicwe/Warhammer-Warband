@@ -2,7 +2,7 @@
 // What is picked is told once, by aria-pressed or aria-checked: the styles read it, so a screen reader always hears it too.
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './icons/Icon';
 
 /** The head of one of the places on the tab bar. */
 export function PageHead({ title, children }: { title: ReactNode; children?: ReactNode }) {
@@ -34,7 +34,8 @@ export function Group({ title, side, note, plain, children, ...rest }: { title?:
 interface RowProps {
   title: ReactNode;
   sub?: ReactNode;
-  /** before the words: a face, an emblem, an icon */
+  /** before the words: a picture of what it is, or a face or an emblem */
+  icon?: IconName;
   lead?: ReactNode;
   /** behind them: a price, a value */
   side?: ReactNode;
@@ -60,11 +61,11 @@ interface RowProps {
 }
 
 /** One row of a `.list`; with `onClick` it is a button. */
-export function Row({ title, sub, lead, side, on, radio, next, open, current, tone, disabled, onClick, label, spot, after }: RowProps) {
+export function Row({ title, sub, icon, lead, side, on, radio, next, open, current, tone, disabled, onClick, label, spot, after }: RowProps) {
   const inner = (
     <>
       {on !== undefined && <span className="tick" aria-hidden="true">{on && <Icon name="check" size={16} />}</span>}
-      {lead}
+      {icon ? <Icon name={icon} size={24} /> : lead}
       <span className="row-text"><b>{title}</b>{sub ? <small>{sub}</small> : null}</span>
       {side !== undefined && side !== null && <span className="row-side">{side}</span>}
       {next && <Icon name="next" size={16} className="chev" />}
@@ -81,10 +82,10 @@ export function Row({ title, sub, lead, side, on, radio, next, open, current, to
  * One decision as one row: its name and what is chosen now; a tap opens the options, and opening one closes the others.
  * `open` marks the first decision still to be made: once it is made the next one opens by itself.
  */
-export function Ask({ title, now, open, wrap, children }: { title: ReactNode; now: ReactNode; open?: boolean; wrap?: boolean; children: ReactNode }) {
+export function Ask({ title, now, icon, open, wrap, children }: { title: ReactNode; now: ReactNode; icon?: IconName; open?: boolean; wrap?: boolean; children: ReactNode }) {
   return (
     <details className={wrap ? 'ask wrap' : 'ask'} name="ask" open={open}>
-      <summary className="list-row"><span className="row-text"><b>{title}</b><small>{now}</small></span><Icon name="down" size={18} className="chev" /></summary>
+      <summary className="list-row">{icon && <Icon name={icon} size={24} />}<span className="row-text"><b>{title}</b><small>{now}</small></span><Icon name="down" size={18} className="chev" /></summary>
       <div className="ask-body">{children}</div>
     </details>
   );
@@ -102,9 +103,10 @@ export function Fold({ title, count, children }: { title: string; count?: number
 }
 
 /** On or off: the whole row is the switch. */
-export function Toggle({ label, sub, on, onFlip }: { label: ReactNode; sub?: ReactNode; on: boolean; onFlip: (on: boolean) => void }) {
+export function Toggle({ label, sub, icon, on, onFlip }: { label: ReactNode; sub?: ReactNode; icon?: IconName; on: boolean; onFlip: (on: boolean) => void }) {
   return (
     <button type="button" role="switch" aria-checked={on} className="list-row" onClick={() => onFlip(!on)}>
+      {icon && <Icon name={icon} size={24} />}
       <span className="row-text"><b>{label}</b>{sub && <small>{sub}</small>}</span>
       <i className="switch" aria-hidden="true" />
     </button>
@@ -140,8 +142,8 @@ export function Seg<T extends string | number | boolean>({ label, value, options
 }
 
 /** With `on` it picks one or several, without it is a small action. */
-export function Chip({ on, ...rest }: { on?: boolean } & ComponentProps<'button'>) {
-  return <button type="button" className="chip" aria-pressed={on} {...rest} />;
+export function Chip({ on, icon, children, ...rest }: { on?: boolean; icon?: IconName } & ComponentProps<'button'>) {
+  return <button type="button" className="chip" aria-pressed={on} {...rest}>{icon && <Icon name={icon} size={18} />}{children}</button>;
 }
 
 /** One of many told apart by its picture (a faction, a map); in a `.tiles` with role="radiogroup". */

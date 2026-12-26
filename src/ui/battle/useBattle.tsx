@@ -16,7 +16,7 @@ import { botAct, botShouldAct, botStep } from '../../ai/bot';
 import { perModel } from '../../ai/botEval';
 import { advantage, applyStyle, lookBudget, setLookahead, styleChosen, type Intent } from '../../ai/botLook';
 import LookWorker from '../lookWorker?worker&inline';
-import { Icon } from '../Icon';
+import { Icon } from '../icons/Icon';
 import { DiceFace } from '../DiceFace';
 import { Joystick } from '../Joystick';
 import { TurnDial } from '../TurnDial';
@@ -1097,8 +1097,8 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   /** Turn buttons, 15 degrees a tap: a move turns the whole formation, a set-up the drafted one, a hull where it stands. */
   const turnButtons = (turnBy: (rad: number) => void) => (
     <>
-      <button type="button" className="round-btn" aria-label="Turn 15 degrees counter-clockwise" onClick={() => turnBy(-Math.PI / 12)}><Icon name="rotateCcw" size={18} /></button>
-      <button type="button" className="round-btn" aria-label="Turn 15 degrees clockwise" onClick={() => turnBy(Math.PI / 12)}><Icon name="rotateCw" size={18} /></button>
+      <button type="button" className="round-btn" aria-label="Turn 15 degrees counter-clockwise" onClick={() => turnBy(-Math.PI / 12)}><Icon name="turnLeft" size={18} /></button>
+      <button type="button" className="round-btn" aria-label="Turn 15 degrees clockwise" onClick={() => turnBy(Math.PI / 12)}><Icon name="turnRight" size={18} /></button>
     </>
   );
   /** The furthest every model of the moving unit may go. */

@@ -3,14 +3,15 @@
 import { isBattlelineUnit } from '../../engine/army';
 import { detachmentAllyOf } from '../../engine/allies';
 import type { ArmyList, DatasheetData, FactionData } from '../../engine/types';
+import type { IconName } from '../icons/Icon';
 
 export type Section = 'characters' | 'battleline' | 'others' | 'transports' | 'allies';
-export const SECTIONS: { id: Section; title: string }[] = [
-  { id: 'characters', title: 'Characters' },
-  { id: 'battleline', title: 'Battleline' },
-  { id: 'others', title: 'Others' },
-  { id: 'transports', title: 'Transports' },
-  { id: 'allies', title: 'Allies' },
+export const SECTIONS: { id: Section; title: string; icon: IconName }[] = [
+  { id: 'characters', title: 'Characters', icon: 'character' },
+  { id: 'battleline', title: 'Battleline', icon: 'battleline' },
+  { id: 'others', title: 'Others', icon: 'vehicle' },
+  { id: 'transports', title: 'Transports', icon: 'transport' },
+  { id: 'allies', title: 'Allies', icon: 'allies' },
 ];
 
 /** Bodyguard units that carry the CHARACTER keyword or a hero's tags. */

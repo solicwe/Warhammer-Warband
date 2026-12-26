@@ -5,6 +5,7 @@ import { beginRitual, endRituals, finishRitual, rerollRitualDie, RITUALS } from 
 import type { Dock } from '../dock';
 import type { Battle } from '../useBattle';
 import { DieTile, head } from './parts';
+import { ruleIcon } from '../../icons/choose';
 import { Chip, Row } from '../../kit';
 
 export function ritualPanel(g: Battle): Dock {
@@ -14,7 +15,7 @@ export function ritualPanel(g: Battle): Dock {
   if (pending) {
     const ritual = RITUALS.find((x) => x.id === pending.ritualId)!;
     // the numbers and what they mean wait until the dice land
-    if (rolling) return { body: head(`${ritual.name}: Psychic test`, 'Rolling the dice...') };
+    if (rolling) return { body: head(`${ritual.name}: Psychic test`, 'Rolling the dice...', { icon: 'psychic' }) };
     const unit = unitById(s, pending.unitId);
     const caster = unit.models.find((m) => m.id === pending.modelId);
     const score = pending.dice.reduce((a, b) => a + b, 0) + pending.bonus;
@@ -28,7 +29,7 @@ export function ritualPanel(g: Battle): Dock {
     return {
       body: (
         <>
-          {head(`${score} against ${ritual.wc}${score >= ritual.wc ? ': it passes' : `: ${ritual.wc - score} short`}`, `${ritual.name}, ${caster?.name ?? unit.name} on ${unitById(s, pending.targetId).name}${pending.bonus ? `, +${pending.bonus}` : ''}`)}
+          {head(`${score} against ${ritual.wc}${score >= ritual.wc ? ': it passes' : `: ${ritual.wc - score} short`}`, `${ritual.name}, ${caster?.name ?? unit.name} on ${unitById(s, pending.targetId).name}${pending.bonus ? `, +${pending.bonus}` : ''}`, { icon: 'psychic' })}
           <div className="dice">
             {pending.dice.map((v, i) => <DieTile key={i} v={v} was={pending.rerolled === i ? v : undefined} onTap={canRoll ? () => { const e = act((g) => rerollRitualDie(g, p, i)); if (e) flash(e); } : undefined} />)}
           </div>
@@ -46,7 +47,7 @@ export function ritualPanel(g: Battle): Dock {
     tall: true,
     body: (
       <>
-        {head('Rituals', 'Pick a caster')}
+        {head('Rituals', 'Pick a caster', { icon: 'psychic' })}
         <div className="list" role="group" aria-label="Caster">
           {ritCasters.map((x) => (
             <Row key={x.model.id} next spot={x.unit.id} title={x.model.name} sub={`${x.unit.name}${x.bonus ? `, +${x.bonus} to the test` : ''}${x.tries > 1 ? `, ${x.tries} Rituals` : ''}`}
@@ -61,9 +62,9 @@ export function ritualPanel(g: Battle): Dock {
     tall: true,
     body: (
       <>
-        {head(c!.model.name, 'Pick a Ritual')}
+        {head(c!.model.name, 'Pick a Ritual', { icon: 'psychic' })}
         <div className="list" role="group" aria-label="Ritual">
-          {ritActiveLeft.map((x) => <Row key={x.id} next title={x.name} sub={x.text} side={<small>WC {x.wc}<br />{x.strong}+</small>} onClick={() => setRit({ ...rit, ritual: x.id, target: undefined })} />)}
+          {ritActiveLeft.map((x) => <Row key={x.id} next icon={ruleIcon(x.text)} title={x.name} sub={x.text} side={<small>WC {x.wc}<br />{x.strong}+</small>} onClick={() => setRit({ ...rit, ritual: x.id, target: undefined })} />)}
         </div>
       </>
     ),
@@ -73,7 +74,7 @@ export function ritualPanel(g: Battle): Dock {
   return {
     body: (
       <>
-        {head(r!.name, `${r!.side === 'enemy' ? 'Tap an enemy' : 'Tap a friendly unit'} within ${c!.range}"`)}
+        {head(r!.name, `${r!.side === 'enemy' ? 'Tap an enemy' : 'Tap a friendly unit'} within ${c!.range}"`, { icon: 'psychic' })}
         {targets.length ? (
           <div className="chips">{targets.map((t) => <Chip key={t.id} data-spot={t.id} on={rit.target === t.id} onClick={() => setRit({ ...rit, target: t.id })}>{t.name}</Chip>)}</div>
         ) : <div className="hint">No unit in range and in sight (a ruin or wall in between blocks sight; a ruin your unit stands in does not)</div>}

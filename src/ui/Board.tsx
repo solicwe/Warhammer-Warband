@@ -12,7 +12,7 @@ import { getUnitLoneOpRange, isHidden, isInfantryBeastLoneOpActive, modelVisible
 import { modelToken } from './Tokens';
 import { getModelPortrait, IMAGE_BASE, usePortraitsVersion } from './portraits';
 
-import { Icon, SvgIcon } from './Icon';
+import { Icon, SvgIcon, type IconName } from './icons/Icon';
 import { FX_MS, FxLayer, type ActiveFx } from './BattleFx';
 import { getPlayerFactionTheme, getUnitFactionTheme } from './factionColors';
 import type { SecondaryGoal } from '../engine/secondaries';
@@ -1250,7 +1250,6 @@ function BoardImpl(props: BoardProps) {
             <g key={t.id} pointerEvents="none">
               <rect x={x0} y={y0} width={w} height={h} fill="url(#ribs)" stroke="#2b1a10" strokeWidth={0.25} />
               <rect x={x0 + 0.25} y={y0 + 0.25} width={w - 0.5} height={h - 0.5} fill="none" stroke="#a36b43" strokeWidth={0.08} />
-              <g opacity={0.8}><SvgIcon name="shock" x={x0 + w / 2} y={y0 + h / 2} size={0.8} color="#f3d9a4" /></g>
             </g>
           );
         }
@@ -1863,7 +1862,7 @@ function BoardImpl(props: BoardProps) {
                 <SvgIcon name="check" x={o.x + 1.15} y={o.y - 0.75} size={0.7} color="#10b981" />
               </g>
             )}
-            {o.secured != null && !isCompleted && <g><circle cx={o.x + 1.15} cy={o.y - 0.75} r={0.62} fill="rgba(12,13,16,0.9)" stroke={COLORS[o.secured]} strokeWidth={0.08} /><SvgIcon name="hold" x={o.x + 1.15} y={o.y - 0.75} size={0.8} color={COLORS[o.secured]} /></g>}
+            {o.secured != null && !isCompleted && <g><circle cx={o.x + 1.15} cy={o.y - 0.75} r={0.62} fill="rgba(12,13,16,0.9)" stroke={COLORS[o.secured]} strokeWidth={0.08} /><SvgIcon name="defence" x={o.x + 1.15} y={o.y - 0.75} size={0.8} color={COLORS[o.secured]} /></g>}
             {o.warded != null && <g><circle cx={o.x + 1.15} cy={o.y + 0.75} r={0.55} fill="rgba(12,13,16,0.9)" stroke={COLORS[o.warded]} strokeWidth={0.08} /><text x={o.x + 1.15} y={o.y + 0.95} fontSize={0.62} textAnchor="middle" fill={COLORS[o.warded]} fontWeight={900}>W</text></g>}
             {isTemptingTarget && <g pointerEvents="none"><circle cx={o.x - 1.15} cy={o.y - 0.75} r={0.62} fill="#ea580c" stroke="#fff" strokeWidth={0.08} /><text x={o.x - 1.15} y={o.y - 0.61} fontSize={0.34} textAnchor="middle" fill="#fff" fontWeight={900}>5VP</text></g>}
             
@@ -2219,11 +2218,11 @@ function BoardImpl(props: BoardProps) {
 
               // 4. Tactical Tags (Stealth, Cover, Lone Op)
               if ((isSel || isPicked || isTarget) && (hasStealth || hasLoneOp || hasCover || isInfBeastOp)) {
-                const tacticalTags: { text: string; color: string; border: string; bg: string; icon: 'stealth' | 'shield' | 'radar' }[] = [];
-                if (hasStealth) tacticalTags.push({ text: 'Stealth −1 BS', color: '#38bdf8', border: '#38bdf8', bg: '#090d16', icon: 'stealth' });
-                else if (hasCover) tacticalTags.push({ text: 'Cover −1 BS', color: '#4ade80', border: '#4ade80', bg: '#090d16', icon: 'shield' });
-                if (isInfBeastOp) tacticalTags.push({ text: 'Lone Op 15" (Beast)', color: '#34d399', border: '#34d399', bg: '#090d16', icon: 'stealth' });
-                else if (hasLoneOp) tacticalTags.push({ text: 'Lone Op 12"', color: '#fbbf24', border: '#fbbf24', bg: '#090d16', icon: 'radar' });
+                const tacticalTags: { text: string; color: string; border: string; bg: string; icon: IconName }[] = [];
+                if (hasStealth) tacticalTags.push({ text: 'Stealth −1 BS', color: '#38bdf8', border: '#38bdf8', bg: '#090d16', icon: 'hidden' });
+                else if (hasCover) tacticalTags.push({ text: 'Cover −1 BS', color: '#4ade80', border: '#4ade80', bg: '#090d16', icon: 'cover' });
+                if (isInfBeastOp) tacticalTags.push({ text: 'Lone Op 15" (Beast)', color: '#34d399', border: '#34d399', bg: '#090d16', icon: 'measure' });
+                else if (hasLoneOp) tacticalTags.push({ text: 'Lone Op 12"', color: '#fbbf24', border: '#fbbf24', bg: '#090d16', icon: 'measure' });
                 if (tacticalTags.length > 0) {
                   curY -= 0.50;
                   const tCount = tacticalTags.length;
@@ -2273,7 +2272,7 @@ function BoardImpl(props: BoardProps) {
                 elements.push(
                   <g key="battleShocked" transform={`translate(${cx} ${curY})`} pointerEvents="none">
                     <rect x={-1.7} y={-0.22} width={3.4} height={0.44} rx={0.22} fill="#4c1d95" stroke="#e9d5ff" strokeWidth={0.05} />
-                    <SvgIcon name="charge" x={-1.25} y={0} size={0.32} color="#f5f3ff" />
+                    <SvgIcon name="shocked" x={-1.25} y={0} size={0.32} color="#f5f3ff" />
                     <text x={0.12} y={0.08} fontSize={0.25} textAnchor="middle" fill="#f5f3ff" fontWeight={900}>BATTLE-SHOCKED</text>
                   </g>
                 );
@@ -2468,7 +2467,7 @@ function BoardImpl(props: BoardProps) {
     <div className="board-zoom" role="group" aria-label="Map zoom">
       <button type="button" className="round-btn" aria-label="Zoom in" onClick={() => zoomBy(1 / 1.3)}><Icon name="plus" size={20} /></button>
       <button type="button" className="round-btn" aria-label="Zoom out" onClick={() => zoomBy(1.3)}><Icon name="minus" size={20} /></button>
-      <button type="button" className="round-btn" aria-label="Fit the whole table" onClick={fitTable}><Icon name="collapse" size={20} /></button>
+      <button type="button" className="round-btn" aria-label="Fit the whole table" onClick={fitTable}><Icon name="fit" size={20} /></button>
     </div>
     </>
   );

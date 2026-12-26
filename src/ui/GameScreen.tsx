@@ -18,9 +18,10 @@ import { AdvantageBar, RoundSummary, ScorePill, tally } from './Hud';
 import { InlineErrorBoundary } from './InlineErrorBoundary';
 import { RollOverlay } from './RollOverlay';
 import { UnitView } from './Sheet';
+import { Icon } from './icons/Icon';
 import { Chip, Sheet } from './kit';
 
-const PHASES: Phase[] = ['command', 'movement', 'shooting', 'charge', 'fight'];
+const PHASES = ['command', 'movement', 'shooting', 'charge', 'fight'] as const;
 
 export function GameScreen(props: GameScreenProps) {
   const g = useBattle(props);
@@ -47,9 +48,9 @@ export function GameScreen(props: GameScreenProps) {
           {/* both scores in one pill; it opens the mission cards */}
           <ScorePill s={s} labels={[sideLabel(0), sideLabel(1)]} onOpen={() => { setCardSide(null); setShowCards(true); }} />
         </div>
-        {PHASES.includes(s.phase) && (
+        {(PHASES as readonly Phase[]).includes(s.phase) && (
           <ol className="phasebar" aria-label="Phases">
-            {PHASES.map((ph, i) => <li key={ph} className={s.phase === ph ? 'on' : i < PHASES.indexOf(s.phase) ? 'done' : ''} aria-current={s.phase === ph ? 'step' : undefined}>{phaseName(ph)}</li>)}
+            {PHASES.map((ph, i) => <li key={ph} className={s.phase === ph ? 'on' : i < (PHASES as readonly Phase[]).indexOf(s.phase) ? 'done' : ''} aria-current={s.phase === ph ? 'step' : undefined}><Icon name={ph} size={15} /><span>{phaseName(ph)}</span></li>)}
           </ol>
         )}
         {/* who is ahead, as a thin line under the header (points, objectives held, army left) */}

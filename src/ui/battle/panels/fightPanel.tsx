@@ -13,6 +13,7 @@ import { armyAbilities, pactRow, readyActs, unitAbilities } from './abilities';
 import { outcome, saveAgainst, slainText, targetLine, targetStrip } from './attack';
 import { head } from './parts';
 import { pilePanel } from './pilePanel';
+import { CORE, weaponIcon } from '../../icons/choose';
 import { Chip, Row } from '../../kit';
 
 /** Before the fights (pile in) and after a fight (consolidate): the main button moves the units for you, a tile lets you do it by hand. */
@@ -71,10 +72,11 @@ function strikePanel(g: Battle, u: UnitState): Dock {
             if (!ps.length) return null;
             const on = !picks.has(name) || used.length > 0;
             const models = used.reduce((a, x) => a + x.models, 0);
+            const icon = weaponIcon(name, ps[0].profile);
             const title = weaponTitle(name, models), sub = used.length ? attacksText(used).replace(/^A (.*)$/, '$1 attacks') : 'Not used';
             return (
               <div key={name} className="list-item">
-                {picks.has(name) ? <Row radio title={title} sub={sub} on={on} onClick={() => setModeRaw({ ...mode, weapon: name })} /> : <Row title={title} sub={sub} />}
+                {picks.has(name) ? <Row radio title={title} icon={icon} sub={sub} on={on} onClick={() => setModeRaw({ ...mode, weapon: name })} /> : <Row title={title} icon={icon} sub={sub} />}
                 {on && <WeaponProfiles w={w} T={T} picked={chosen.profile[name]} pick={(i) => setModeRaw({ ...mode, profile: { ...mode.profile, [name]: i } })} />}
                 <WeaponFacts p={ps[0]} save={saveAgainst(g, u, T, ps[0], false)} slain={slainText(ps.reduce((a, x) => a + expectedDamage(s, x, T).models, 0))} />
               </div>
@@ -96,7 +98,7 @@ function strikePanel(g: Battle, u: UnitState): Dock {
           <div className="chips">
             {/* half of each such model's attacks go here, the rest to the next unit */}
             {split && <Chip on={!!mode.split} onClick={() => setModeRaw({ ...mode, split: !mode.split })}>Split attacks</Chip>}
-            {epicFree && chars.map((m) => <Chip key={m.id} on={mode.epic === m.id} onClick={() => setModeRaw({ ...mode, epic: mode.epic === m.id ? undefined : m.id })}>Epic Challenge{chars.length > 1 && `, ${m.name}`}, 1 CP</Chip>)}
+            {epicFree && chars.map((m) => <Chip key={m.id} icon={CORE['epic-challenge']} on={mode.epic === m.id} onClick={() => setModeRaw({ ...mode, epic: mode.epic === m.id ? undefined : m.id })}>Epic Challenge{chars.length > 1 && `, ${m.name}`}, 1 CP</Chip>)}
           </div>
         )}
         {pactRow(g, u)}

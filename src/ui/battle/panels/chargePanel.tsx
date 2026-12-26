@@ -10,6 +10,7 @@ import type { Battle } from '../useBattle';
 import { armyAbilities, readyActs, unitAbilities } from './abilities';
 import { targetStrip } from './attack';
 import { head } from './parts';
+import { CORE } from '../../icons/choose';
 import { Chip } from '../../kit';
 
 /** The 2D6 are rolled: the enemies the roll reaches, and the move into contact. */
@@ -43,8 +44,8 @@ function chargeMove(g: Battle, u: UnitState): Dock {
       {names && <div className="err" role="status">No model can touch {mode.targets.map((t) => U(t).name).join(' or ')}: every spot next to it is within 2" of {names}, which is not a target. {stuck.every((e) => chargeOpts.includes(e.id)) ? `Pick ${names} as a target too.` : 'The charge fails.'}</div>}
       <div className="chips">
         {ready && <Chip onClick={auto}>Auto</Chip>}
-        {canDetReroll(s, u, 'charge') && <Chip onClick={() => again((g) => { detReroll(g, unitById(g, u.id), 'charge', false, six); })}>Re-roll, free</Chip>}
-        {!canUseStratagem(s, u.owner, 'command-reroll', u) && <Chip onClick={() => again((g) => { rerollCharge(g, unitById(g, u.id), false, six); })}>Re-roll, 1 CP</Chip>}
+        {canDetReroll(s, u, 'charge') && <Chip icon="dice" onClick={() => again((g) => { detReroll(g, unitById(g, u.id), 'charge', false, six); })}>Re-roll, free</Chip>}
+        {!canUseStratagem(s, u.owner, 'command-reroll', u) && <Chip icon="dice" onClick={() => again((g) => { rerollCharge(g, unitById(g, u.id), false, six); })}>Re-roll, 1 CP</Chip>}
       </div>
     </>
   );
@@ -71,7 +72,7 @@ export function chargePanel(g: Battle): Dock {
     return {
       body: (
         <>
-          {head('Crushing Impact', `${u.name}: roll ${T}D6, each 5+ is 1 mortal wound on the target (at most 6), each 1 is 1 on itself`)}
+          {head('Crushing Impact', `${u.name}: roll ${T}D6, each 5+ is 1 mortal wound on the target (at most 6), each 1 is 1 on itself`, { icon: CORE['crushing-impact'] })}
           {foes.length > 1 && <div className="unit-strip">{foes.map((e) => unitTile(e, () => setActPick(e.id), undefined, e === target))}</div>}
         </>
       ),

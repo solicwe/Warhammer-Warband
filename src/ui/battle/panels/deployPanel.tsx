@@ -22,7 +22,7 @@ function reservesList(g: Battle, p: PlayerId): Dock {
     tall: true,
     body: (
       <>
-        {head('Which units start in Reserves?', 'They arrive from Round 2. This cannot be changed later')}
+        {head('Which units start in Reserves?', 'They arrive from Round 2. This cannot be changed later', { icon: 'reserves' })}
         <div className="list" role="group" aria-label="Units in Reserves">
           {pending.map((x) => {
             const on = resPick.includes(x.id);
@@ -54,7 +54,7 @@ function redeployList(g: Battle): Dock {
     body: (
       <>
         {head(rd.source, `${rd.left} more ${rd.left === 1 ? 'unit' : 'units'} can be set up again${rd.infantryOnly ? ', INFANTRY only' : ''}`)}
-        {u && <div className="chips"><Chip onClick={() => { const e = act((st) => redeployUnit(st, u.id, true)); if (e) flash(e); setSel(null); }}>To Reserves</Chip></div>}
+        {u && <div className="chips"><Chip icon="reserves" onClick={() => { const e = act((st) => redeployUnit(st, u.id, true)); if (e) flash(e); setSel(null); }}>To Reserves</Chip></div>}
         {list.length > 0 && <div className="unit-strip">{list.map((x) => unitTile(x, () => { setSel(x.id); setFocusUnit(x.id); }, x.status === 'reserves' ? 'Reserves' : undefined))}</div>}
       </>
     ),

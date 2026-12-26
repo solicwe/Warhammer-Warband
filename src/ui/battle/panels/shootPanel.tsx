@@ -22,6 +22,7 @@ import { armyAbilities, pactRow, readyActs, unitAbilities } from './abilities';
 import { outcome, saveAgainst, slainText, targetLine, targetStrip } from './attack';
 import { head } from './parts';
 import { ritualPanel } from './ritualPanel';
+import { CORE, weaponIcon } from '../../icons/choose';
 import { Ask, Chip, Row, Seg, Toggle } from '../../kit';
 
 type ActionOption = ReturnType<typeof actionOptions>[number];
@@ -34,7 +35,7 @@ function explosivesPanel(g: Battle): Dock {
   return {
     body: (
       <>
-        {head(`Explosives, ${modeUnit.name}`, `6D6, each ${on}+ is 1 mortal wound. An enemy within ${range}" that a model with explosives sees`)}
+        {head(`Explosives, ${modeUnit.name}`, `6D6, each ${on}+ is 1 mortal wound. An enemy within ${range}" that a model with explosives sees`, { icon: CORE.explosives })}
         {explosiveTargets.length ? targetStrip(g, explosiveTargets, mode.target ? [mode.target] : [], (t) => `${unitDistance(modeUnit, t).toFixed(1)}"`) : <div className="hint">No enemy close enough and in sight</div>}
       </>
     ),
@@ -56,7 +57,7 @@ function deathstrikeCard(g: Battle, u: UnitState) {
   return (
     <div className="list" role="group" aria-label="Deathstrike Missile">
      <div className="list-item">
-      <Row title="Deathstrike Missile" sub={u.dsMarker ? `Target at ${u.dsMarker.x.toFixed(1)}", ${u.dsMarker.y.toFixed(1)}"` : 'No target marker'} />
+      <Row icon="missile" title="Deathstrike Missile" sub={u.dsMarker ? `Target at ${u.dsMarker.x.toFixed(1)}", ${u.dsMarker.y.toFixed(1)}"` : 'No target marker'} />
       <div className="act-text">
         {ready ? 'The Plasma Warhead hits every unit within 6" of the marker (2D6, Blast).'
           : !u.dsMarker ? 'Place a target marker anywhere on the battlefield first: the warhead hits every unit within 6" of it.'
@@ -80,8 +81,8 @@ function otherWays(g: Battle, u: UnitState, fired: boolean) {
   if (!boom && !acts.length) return null;
   return (
     <div className="chips">
-      {acts.map((o) => <Chip key={actKey(o)} onClick={() => { setMode(null); setPickedAct(actKey(o)); }}>{o.label.replace(`${u.name} → `, '')}</Chip>)}
-      {boom && <Chip onClick={() => setMode({ k: 'explosives', unitId: u.id, target: null })}>Explosives, 1 CP</Chip>}
+      {acts.map((o) => <Chip key={actKey(o)} icon="mission" onClick={() => { setMode(null); setPickedAct(actKey(o)); }}>{o.label.replace(`${u.name} → `, '')}</Chip>)}
+      {boom && <Chip icon={CORE.explosives} onClick={() => setMode({ k: 'explosives', unitId: u.id, target: null })}>Explosives, 1 CP</Chip>}
     </div>
   );
 }
@@ -115,11 +116,12 @@ function weaponDetails(g: Battle, u: UnitState, T: UnitState, res: ReturnType<ty
           const why = res.held?.get(n) ?? (fires(n) ? '' : waits), can = !why, off = (mode.skip ?? []).includes(n);
           const models = ps.reduce((a, x) => a + x.models, 0);
           const title = weaponTitle(n, models), sub = [owners(n), why || (off ? 'Not firing' : p ? attacksText(ps).replace(/^A (.*)$/, '$1 attacks') : 'Out of range or sight')].filter(Boolean).join('. ');
+          const gun = p?.profile ?? w?.profiles[0], icon = gun && weaponIcon(n, gun);
           return (
             <div key={n} className={can && p ? 'list-item' : 'list-item off'}>
               {!mode.overwatch && can && names.filter((x) => fires(x) && !res.held?.has(x)).length > 1
-                ? <Toggle label={title} sub={sub} on={!off} onFlip={() => setModeRaw({ ...mode, skip: off ? (mode.skip ?? []).filter((x) => x !== n) : [...(mode.skip ?? []), n] })} />
-                : <Row title={title} sub={sub} />}
+                ? <Toggle label={title} icon={icon} sub={sub} on={!off} onFlip={() => setModeRaw({ ...mode, skip: off ? (mode.skip ?? []).filter((x) => x !== n) : [...(mode.skip ?? []), n] })} />
+                : <Row title={title} icon={icon} sub={sub} />}
               {w && can && !off && <WeaponProfiles w={w} T={T} picked={profile[n]} pick={(i) => setModeRaw({ ...mode, profile: { ...mode.profile, [n]: i } })} />}
               {p && !off && (
                 <WeaponFacts p={p} save={saveAgainst(g, u, T, p, true)} slain={slainText(ps.reduce((a, x) => a + expectedDamage(s, x, T).models, 0))} />
@@ -200,14 +202,14 @@ export function shootPanel(g: Battle): Dock {
   if (mode?.k === 'explosives') return explosivesPanel(g);
   if (mode?.k === 'shoot' && modeUnit) return firePanel(g, modeUnit);
   if (mode?.k === 'deathstrike-target') return {
-    body: head('Deathstrike marker', 'Tap the battlefield: the warhead hits every unit within 6" of the marker'),
+    body: head('Deathstrike marker', 'Tap the battlefield: the warhead hits every unit within 6" of the marker', { icon: 'missile' }),
     back: { label: 'Cancel', onClick: () => setMode(null) },
   };
   const options = actionOptions(s);
   const chosen = options.find((o) => actKey(o) === pickedAct);
   // a picked action waits for the main button, so two units with the same name cannot be mixed up
   if (chosen) return {
-    body: <>{head(chosen.label, 'It cannot shoot or charge this turn')}{unitCard(U(chosen.unitId))}</>,
+    body: <>{head(chosen.label, 'It cannot shoot or charge this turn', { icon: 'mission' })}{unitCard(U(chosen.unitId))}</>,
     back: { label: 'Cancel', onClick: () => setPickedAct(null) },
     main: { label: 'Start the action', onClick: () => { act((g) => startAction(g, chosen)); flash(`${chosen.name}: started`); setPickedAct(null); setSel(null); } },
   };
@@ -229,7 +231,7 @@ export function shootPanel(g: Battle): Dock {
         {!u && armyAbilities(g, readyActs(g, PRESSED.shooting))}
         {silent.length > 0 && <div className="hint">Nothing in reach: {silent.map((x) => x.name).join(', ')}</div>}
         {options.length > 0 && (
-          <Ask title="Mission actions" now={`${[...new Set(options.map((o) => o.name))].join(', ')}: ${new Set(options.map((o) => o.unitId)).size} can start one instead of shooting`}>
+          <Ask icon="mission" title="Mission actions" now={`${[...new Set(options.map((o) => o.name))].join(', ')}: ${new Set(options.map((o) => o.unitId)).size} can start one instead of shooting`}>
             <div className="chips">
               {/* the same choice the bot makes for itself: an action where it is worth more than that unit's shooting */}
               <Chip onClick={() => { const n = act((g) => autoActions(g, g.active)); flash(n ? `${plural(n, 'mission action')} started` : 'Shooting is worth more for every unit this turn'); }}>Pick the best for me</Chip>
@@ -238,7 +240,7 @@ export function shootPanel(g: Battle): Dock {
           </Ask>
         )}
         {pending.length > 0 && <div className="hint">At the end of the turn: {pending.map((a) => `${MISSIONS.actions[a.action].name} (${U(a.unitId).name})`).join(', ')}</div>}
-        {!bots.includes(s.active) && ritualsReopenable(s, s.active) && <div className="chips"><Chip onClick={() => act((g) => reopenRituals(g, g.active))}>Rituals</Chip></div>}
+        {!bots.includes(s.active) && ritualsReopenable(s, s.active) && <div className="chips"><Chip icon="psychic" onClick={() => act((g) => reopenRituals(g, g.active))}>Rituals</Chip></div>}
       </>
     ),
     main: endAction('End Shooting', {

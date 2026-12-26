@@ -6,7 +6,7 @@ import { saveBattleLog } from '../../services/storage';
 import { factionName, type FactionIndex } from '../data';
 import { Emblem } from '../Emblem';
 import { FactionTiles } from '../FactionTiles';
-import { Icon } from '../Icon';
+import { Icon } from '../icons/Icon';
 import { Chip, Group, InputRow, NavHead, PickRow, Row, Seg, Sheet, Tile, Toggle } from '../kit';
 import { LayoutPreview } from '../LayoutPreview';
 import { Die } from '../RollOverlay';
@@ -58,7 +58,7 @@ export function TabletopGame({ index, onBack }: { index: FactionIndex | null; on
   return (
     <div className="app">
       <NavHead title={m.stage === 'round' ? `Round ${m.round} of 5` : TITLE[m.stage]} onBack={onBack}>
-        {step < 0 && <button type="button" className="round-btn" aria-label="Score" onClick={() => setSheet('score')}><Icon name="trophy" size={20} /></button>}
+        {step < 0 && <button type="button" className="round-btn" aria-label="Score" onClick={() => setSheet('score')}><Icon name="victory" size={20} /></button>}
       </NavHead>
       <main className="screen" key={`${m.stage}|${m.round}|${m.turn}`}>
         {m.stage === 'players' && <PlayersPage {...page} index={index} />}

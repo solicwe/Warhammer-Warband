@@ -2,7 +2,7 @@
 // A phase panel returns a `Dock` and never draws its own main button, so the next thing to press is always in one place.
 import { useState, type ReactNode } from 'react';
 import { Coach } from '../Coach';
-import { Icon } from '../Icon';
+import { Icon } from '../icons/Icon';
 import { DockSlot, MainButton, type MainAction } from './MainButton';
 import { pName } from './shared';
 import type { Battle } from './useBattle';
@@ -27,7 +27,7 @@ export function DockBar({ g, main, back, slot }: { g: Battle; slot?: (el: HTMLEl
       {back && <button type="button" className="second-btn" onClick={back.onClick}>{back.label}</button>}
       <div className="dock-tools">
         <button type="button" className="tool-btn" onClick={() => openStrats()} aria-label={`Stratagems, ${s.players[me].cp} Command points${now ? `, ${now} you can use now` : ''}`}>
-          <Icon name="zap" size={22} />{now > 0 && <i aria-hidden="true" />}<span>{s.players[me].cp} CP</span>
+          <Icon name="points" size={22} />{now > 0 && <i aria-hidden="true" />}<span>{s.players[me].cp} CP</span>
         </button>
         {!back && <>
           <button type="button" className="tool-btn" onClick={() => { setCardSide(null); setShowCards(true); }} aria-label={`Mission cards${cards ? `, ${cards} Secondary` : ''}`}>
@@ -37,7 +37,7 @@ export function DockBar({ g, main, back, slot }: { g: Battle; slot?: (el: HTMLEl
             <Icon name="undo" size={22} /><span>Undo</span>
           </button>
           <button type="button" className="tool-btn" onClick={() => setShowMenu(true)} aria-label="More: menu, Idle, settings">
-            <Icon name="moreH" size={22} /><span>More</span>
+            <Icon name="more" size={22} /><span>More</span>
           </button>
         </>}
       </div>

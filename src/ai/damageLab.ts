@@ -12,6 +12,7 @@ import { buildUnits } from '../engine/army';
 import { autoCharge, autoPileMove, createGame, formationAt, listDisposition, markRuleName, placeUnit } from '../engine/game';
 import { gap } from '../engine/geometry';
 import { alive, lastRound, phaseKey, unitById } from '../engine/state';
+import { weaponFx, type WeaponFx } from '../engine/weaponFx';
 import { hasAbility } from '../engine/weapons';
 import { cond, DOCTRINES, onAttacks } from '../rules-engine/effects';
 import { actTargets, pressableActs, unitSelected, useAct, type ActDef, type ActSpec, type Action } from '../rules-engine/activations';
@@ -140,7 +141,7 @@ export function attackerList(list: ArmyList, picks: string[]): { list: ArmyList;
 /** Out of its transport and out of Reserves. */
 const onTable = (u: ArmyUnitEntry): ArmyUnitEntry => ({ ...structuredClone(u), embarkIn: undefined, reserve: undefined });
 
-export interface LabWeapon { name: string; melee: boolean; /** a [CLOSE-QUARTERS] (pistol) ranged weapon */ pistol: boolean; /** carried by a Monster or Vehicle, which fires pistols and guns together */ mv: boolean; /** the datasheet of the models that carry it */ owner: string; /** how many models of the unit carry it */ models: number; profiles: { name: string; stats: string }[] }
+export interface LabWeapon { name: string; /** how it looks */ fx: WeaponFx; melee: boolean; /** a [CLOSE-QUARTERS] (pistol) ranged weapon */ pistol: boolean; /** carried by a Monster or Vehicle, which fires pistols and guns together */ mv: boolean; /** the datasheet of the models that carry it */ owner: string; /** how many models of the unit carry it */ models: number; profiles: { name: string; stats: string }[] }
 const stats = (p: WeaponProfileData) => `${p.range === 'Melee' || p.range === null ? '' : `${p.range}" `}A${p.A} ${p.skill ? `${p.skill}+ ` : ''}S${p.S ?? '-'} AP${p.AP} D${p.D}${p.abilities.length ? ` ${p.abilities.join(', ')}` : ''}`;
 /** The weapons a unit of the roster (with whoever is joined to it) brings, as the game would give them to its models: what the test may turn off. */
 export function unitWeapons(list: ArmyList, faction: FactionData, uid: string): LabWeapon[] {
@@ -150,7 +151,7 @@ export function unitWeapons(list: ArmyList, faction: FactionData, uid: string): 
   for (const m of u?.models ?? []) {
     const melee = new Set(meleeWeapons(m).map((w) => w.name));
     for (const w of m.weapons) {
-      const row = out.get(w.name) ?? { name: w.name, melee: melee.has(w.name), pistol: w.profiles.some((p) => hasAbility(p, 'close-quarters')), mv: (m.keywords ?? []).some((k) => k === 'MONSTER' || k === 'VEHICLE'), owner: m.source, models: 0, profiles: w.profiles.map((p) => ({ name: p.name, stats: stats(p) })) };
+      const row = out.get(w.name) ?? { name: w.name, fx: weaponFx(w.name, w.profiles[0], melee.has(w.name)), melee: melee.has(w.name), pistol: w.profiles.some((p) => hasAbility(p, 'close-quarters')), mv: (m.keywords ?? []).some((k) => k === 'MONSTER' || k === 'VEHICLE'), owner: m.source, models: 0, profiles: w.profiles.map((p) => ({ name: p.name, stats: stats(p) })) };
       row.models++;
       if (!row.owner.split(' + ').includes(m.source)) row.owner += ` + ${m.source}`; // the same weapon on a Captain and a Lieutenant: both are named
       out.set(w.name, row);

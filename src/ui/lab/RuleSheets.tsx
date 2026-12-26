@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import type { LabRuleInfo } from '../../ai/damageLab';
 import type { BuffKind } from '../../engine/types';
+import { stratIcon } from '../icons/choose';
 import { Chip, Group, Row, Seg, Sheet, Toggle } from '../kit';
 import { unitName } from './parts';
 import type { Lab } from './useLab';
@@ -73,7 +74,7 @@ export function StratagemsSheet({ lab, onClose }: Props) {
         return (
           <Group key={x.key} title={unitName(x.list, x.root)}>
             {x.strats.map((a) => (
-              <Row key={a.key} on={use.includes(a.key)} title={a.name} sub={<>{a.label && <>{a.label}<br /></>}{(a.text.split(/EFFECT:\s*/i)[1] ?? a.text).trim()}</>} side={`${a.cp} CP`}
+              <Row key={a.key} on={use.includes(a.key)} icon={stratIcon({ id: a.key.split('|')[1], text: a.text })} title={a.name} sub={<>{a.label && <>{a.label}<br /></>}{(a.text.split(/EFFECT:\s*/i)[1] ?? a.text).trim()}</>} side={`${a.cp} CP`}
                 onClick={() => lab.setFire(x.key, { use: flip(use, a.key) })} />
             ))}
           </Group>

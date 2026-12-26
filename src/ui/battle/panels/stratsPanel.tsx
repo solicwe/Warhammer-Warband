@@ -10,6 +10,7 @@ import type { Dock } from '../dock';
 import { phaseName } from '../shared';
 import type { Battle } from '../useBattle';
 import { head } from './parts';
+import { stratIcon } from '../../icons/choose';
 import { Ask, Chip, Row, Seg } from '../../kit';
 
 export function stratsPanel(g: Battle): Dock {
@@ -23,7 +24,7 @@ export function stratsPanel(g: Battle): Dock {
       tall: true,
       body: (
         <>
-          {head(name, cardSummary(st), cp(st.cp))}
+          {head(name, cardSummary(st), { icon: stratIcon(st), side: cp(st.cp) })}
           {asks || why
             ? <>
                 <p className="stat-line">{why ?? `${moment ?? 'Its moment'}: the game stops and asks you.`}</p>
@@ -44,7 +45,7 @@ export function stratsPanel(g: Battle): Dock {
     };
   }
 
-  const row = (r: StratNow, sub: string) => <Row key={r.st.id} next title={stratName(r.st)} sub={sub} side={`${r.st.cp} CP`} onClick={() => setStratOpen(r.st.id)} />;
+  const row = (r: StratNow, sub: string) => <Row key={r.st.id} next title={stratName(r.st)} icon={stratIcon(r.st)} sub={sub} side={`${r.st.cp} CP`} onClick={() => setStratOpen(r.st.id)} />;
   const bot = bots.includes(p), does = (r: StratNow) => cardSummary(r.st);
   const quiet = (P.mutedStrats ?? []).filter((id) => id.startsWith(actId('')));
   const now = stratRows.filter((r) => !r.why && !r.asks), asked = stratRows.filter((r) => r.asks), later = stratRows.filter((r) => r.why && !r.asks);
@@ -52,7 +53,7 @@ export function stratsPanel(g: Battle): Dock {
     tall: true,
     body: (
       <>
-        {head('Stratagems', bot ? 'The bot decides when to use them' : `${phaseName(s.phase)}, ${s.active === p ? 'your turn' : "the enemy's turn"}`, cp(P.cp))}
+        {head('Stratagems', bot ? 'The bot decides when to use them' : `${phaseName(s.phase)}, ${s.active === p ? 'your turn' : "the enemy's turn"}`, { side: cp(P.cp) })}
         {!bots.length && <Seg label="Whose Stratagems" value={p} options={([0, 1] as PlayerId[]).map((i) => [i, s.players[i].name] as const)} onPick={setStratPlayer} />}
         {bot ? <div className="list strat-list">{stratRows.map((r) => row(r, does(r)))}</div> : <>
           {now.length > 0 ? <div className="list strat-list">{now.map((r) => row(r, does(r)))}</div> : <p className="stat-line">Nothing to use this moment.</p>}
@@ -61,7 +62,7 @@ export function stratsPanel(g: Battle): Dock {
           {quiet.length > 0 && <Ask title="Abilities the game no longer asks about" now={quiet.map((id) => id.slice(actId('').length)).join(', ')}><div className="chips">{quiet.map((id) => <Chip key={id} onClick={() => act((x) => setAsking(x, p, id, 'ask'))}>Ask about {id.slice(actId('').length)}</Chip>)}</div></Ask>}
         </>}
         <Ask title="Core Stratagems" now="A button or a question when their moment comes">
-          <div className="list">{RULES.coreStratagems.map((st) => <Row key={st.id} title={st.name} sub={st.when} side={`${st.cp} CP`} />)}</div>
+          <div className="list">{RULES.coreStratagems.map((st) => <Row key={st.id} title={st.name} icon={stratIcon(st)} sub={st.when} side={`${st.cp} CP`} />)}</div>
         </Ask>
       </>
     ),

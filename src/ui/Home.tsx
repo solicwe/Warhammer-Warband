@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ArmyRow, armyTitle } from './ArmyRow';
 import { useFactions, type FactionIndex } from './data';
-import { Icon } from './Icon';
 import { Group, InputRow, PageHead, Row, Toggle } from './kit';
 import type { Army } from './library';
 import { EditRows, SwipeRow, useSwipeRows } from './SwipeRow';
@@ -47,7 +46,7 @@ export function Home({ armies, index, onOpen, onNew, onDelete, onDuplicate }: Pr
       <main className="screen">
         <PageHead title={<><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={40} height={40} />Warhammer Warband</>} />
         {IS_ADMIN && <PhotoTools />}
-        <div className="list"><Row tone="act" lead={<Icon name="plus" size={22} />} title="New army" onClick={onNew} /></div>
+        <div className="list"><Row tone="act" icon="plus" title="New army" onClick={onNew} /></div>
         {armies.length === 0 ? (
           // first visit: what the app is for (also the text a search engine reads once the app runs)
           <p className="hint">

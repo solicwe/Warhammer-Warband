@@ -99,8 +99,14 @@
 .sp-dot { width: 10px; height: 10px; border-radius: 50%; }
 .sp-dot.s0 { background: var(--p0); }
 .sp-dot.s1 { background: var(--p1); }
-.phasebar { display: flex; gap: 4px; margin: 0; padding: 0 14px 6px; list-style: none; }
-.phasebar li { flex: 1; min-width: 0; padding-top: 4px; border-top: 3px solid var(--line); text-align: center; font: 400 13px/1.2 var(--font-ui); color: var(--text-3); }
+.phasebar { container-type: inline-size; display: flex; gap: 4px; margin: 0; padding: 0 14px 6px; list-style: none; }
+.phasebar li { flex: 1 1 auto; min-width: 0; padding-top: 4px; white-space: nowrap; border-top: 3px solid var(--line); text-align: center; font: 400 13px/1.2 var(--font-ui); color: var(--text-3); }
+.phasebar .icon { margin-right: 4px; }
+/* beside the map of a small screen: the word of this phase only, the others by their picture */
+@container (max-width: 370px) {
+  .phasebar li:not(.on) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .phasebar li:not(.on) .icon { margin: 0; }
+}
 .phasebar li.done { border-top-color: var(--text-3); }
 .phasebar li.on { border-top-color: var(--accent); color: var(--accent); font-weight: 600; }
 .adv { display: flex; height: 3px; background: var(--line); }
@@ -189,7 +195,7 @@
 /* what the panels are made of */
 .panel-head { display: flex; align-items: center; gap: 8px; }
 .panel-head > button.row-text { padding: 0; border: 0; background: none; cursor: pointer; }
-.panel-head > .row-text .icon { color: var(--accent); }
+.panel-head > .icon, .panel-head > .row-text .icon { color: var(--accent); }
 .row-text .unit-flags { color: var(--warn); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .seg-row { display: flex; align-items: center; gap: 10px; }
 .seg-row > .seg { flex: 1; min-width: 0; }
@@ -319,7 +325,7 @@
   .game > .board-wrap { grid-area: board; }
   .game-top { grid-area: top; border-left: 1px solid var(--line); }
   .topbar { padding-top: 10px; }
-  .phasebar li { flex: 1 1 auto; font-size: 12px; }
+  .phasebar li { font-size: 12px; }
   .game-side { grid-area: side; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); }
   .dock-sheet { position: static; flex: 1; min-height: 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
   .dock-sheet.tucked { transform: none; opacity: 0.4; }

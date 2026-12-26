@@ -59,7 +59,7 @@ export function Settings() {
             tips={!coach.off} onTips={(v) => teach({ ...coach, off: !v })} sound={sound} onSound={(v) => { setSound(v); setSoundOn(v); }} />
           {coach.seen.length > 0 && <Row tone="act" title="Show every tip again" onClick={() => teach({ off: false, seen: [] })} />}
         </Group>
-        <Group title="About">
+        <Group title="About" note={<>Pictures made by Lorc, Delapouite, Skoll, sbed and DarkZaitzev, from <a href="https://game-icons.net">game-icons.net</a> under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Signs from Framework7 Icons.</>}>
           <Row title="Version" side={`${__APP_VERSION__}${NEXT ? ' (preview)' : ''}`} />
           {/* /next/ serves the next update beside the released one (deploy.yml); both share this device's saves */}
           {NEXT && <Row tone="act" title="Open the released version" onClick={() => location.assign('../')} />}

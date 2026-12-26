@@ -17,7 +17,7 @@ export function scoutsPanel(g: Battle): Dock {
   return {
     body: (
       <>
-        {head('Scout moves', left ? `Before the battle, ${pName(s, p)}` : 'No Scouts units left to move')}
+        {head('Scout moves', left ? `Before the battle, ${pName(s, p)}` : 'No Scouts units left to move', { icon: 'measure' })}
         {left > 0 && (
           <div className="unit-strip">
             {list.map((u) => unitTile(u, () => { setSel(u.id); setMode({ k: 'move', unitId: u.id, kind: 'scout', fly: false }, startPaths(u)); }))}

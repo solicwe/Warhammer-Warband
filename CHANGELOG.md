@@ -41,6 +41,8 @@
 - The army builder is new, and everything of a unit is on one page: its size, who joins it, how it starts, its Enhancement,
   every weapon option and its datasheet. On a phone Options and Datasheet are two taps on top; sideways, on a tablet and on a
   desktop the army and the unit stand side by side. Every row and button is one of the shared ones, the boxes and popups are gone.
+- New icons, drawn by people (game-icons.net): every phase, weapon, Stratagem, ability and mission card has its picture, the same one
+  in the army builder and in a battle, so a rule is known again at a glance. A question the game stops at shows it large.
 - Adding units: each size is its own button with its price, so 10 Intercessors are one tap (it was a tap for the size and one
   for +). The search looks through the whole army list at once, also for a weapon or an ability.
 - A transport only offers units that fit in the seats it has left, at the sizes that fit, and says how full it is. A passenger

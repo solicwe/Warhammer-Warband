@@ -5,7 +5,7 @@ import { effectiveKeywords, parseTransport } from '../../engine/army';
 import { ALLIES } from '../../engine/allies';
 import { plural } from '../../engine/text';
 import type { DatasheetData } from '../../engine/types';
-import { Icon } from '../Icon';
+import { Icon } from '../icons/Icon';
 import { Chip, Group, Seg, Sheet } from '../kit';
 import { titleCase } from '../library';
 import type { Army } from './army';

@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { dispositionById } from '../../engine/config';
 import { factionName, type FactionIndex } from '../data';
 import { History, LiveCard } from '../GameRows';
-import { Icon } from '../Icon';
 import { PageHead, Row, useSure } from '../kit';
 import { SIDES, isStarted, loadMatch, nameOf, newMatch, saveMatch, tally } from './model';
 
@@ -24,7 +23,7 @@ export function TabletopGames({ index, onOpen }: { index: FactionIndex | null; o
             drop="Delete" onDrop={() => { saveMatch(null); setM(null); }} onGo={onOpen} />
         )}
         <div className="list">
-          <Row tone={sure ? 'bad' : 'act'} lead={<Icon name="plus" size={22} />} title={sure ? 'Tap again: the game in progress is deleted' : 'New game'} onClick={live ? askStart : start} />
+          <Row tone={sure ? 'bad' : 'act'} icon="plus" title={sure ? 'Tap again: the game in progress is deleted' : 'New game'} onClick={live ? askStart : start} />
         </div>
         <History mode="tabletop" index={index} none="No games yet. Keep the score of a game on a real table here: mission, map, Command points and Victory points, turn by turn."
           onOpen={(log) => (log.id === m?.id ? onOpen : undefined)}

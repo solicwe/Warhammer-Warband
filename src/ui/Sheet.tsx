@@ -7,7 +7,7 @@ import { abilitiesOf, abilityLabel } from '../engine/weapons';
 import { Portrait, tokenKind, type TokenKind } from './Tokens';
 import { PHOTO_EDIT, modelPortraitKey, modelVariantKey, kitOf, usePastePortrait } from './portraits';
 import { datasheetVariants, pictureVariants, type PictureVariant } from './loadout';
-import { Icon } from './Icon';
+import { Icon } from './icons/Icon';
 import { useState, type ReactNode } from 'react';
 import { Em } from './Em';
 import { Row } from './kit';
@@ -35,7 +35,7 @@ function WeaponTable({ rows, melee, counted }: { rows: { w: WeaponData; p: Weapo
     <table className="wtable ds-wt">
       <thead>
         <tr>
-          <th><Icon name={melee ? 'fight' : 'shoot'} size={15} /> {melee ? 'Melee weapons' : 'Ranged weapons'}</th>
+          <th><Icon name={melee ? 'fight' : 'shooting'} size={15} /> {melee ? 'Melee weapons' : 'Ranged weapons'}</th>
           <th>Range</th><th>A</th><th>{melee ? 'WS' : 'BS'}</th><th>S</th><th>AP</th><th>D</th>
         </tr>
       </thead>

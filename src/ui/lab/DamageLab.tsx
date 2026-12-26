@@ -6,7 +6,7 @@ import { groupOf } from '../../engine/armyGroups';
 import { plural } from '../../engine/text';
 import { ArmyRow } from '../ArmyRow';
 import type { FactionIndex } from '../data';
-import { Icon } from '../Icon';
+import { Icon } from '../icons/Icon';
 import { Chip, Group, PageHead, Row, Seg, Sheet } from '../kit';
 import type { Army } from '../library';
 import { UnitPic, UnitPics, modelsOf, pointsOf, unitName } from './parts';
@@ -107,7 +107,7 @@ function UnitsSheet({ lab, index, target, onClose }: SideProps & { onClose: () =
             <Row key={u.uid} radio={target} on={target ? u.uid === lab.target.root?.uid : lab.attacks(armyId, u.uid)} lead={<UnitPics faction={faction} list={list} root={u} side={target ? 1 : 0} />}
               title={unitName(list, u)} sub={lines(facts.filter(Boolean).join(', '), !target && lab.firing(u.uid), !target && buffs(lab.run.info.units[unitKey(armyId, u.uid)]?.buffs))}
               onClick={() => { if (target) { lab.set({ targetUid: u.uid }); onClose(); } else lab.toggle(armyId, u.uid); }}
-              after={<button type="button" className="round-btn plain" aria-label={`Set up ${u.datasheet}`} onClick={() => setUnit(u.uid)}><Icon name="wargear" size={20} /></button>} />
+              after={<button type="button" className="round-btn plain" aria-label={`Set up ${u.datasheet}`} onClick={() => setUnit(u.uid)}><Icon name="options" size={20} /></button>} />
           );
         })}
       </div>

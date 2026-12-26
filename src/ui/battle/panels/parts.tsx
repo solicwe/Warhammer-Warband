@@ -1,8 +1,10 @@
 // Small pieces every phase sheet is built from.
 import type { ReactNode } from 'react';
+import { Icon, type IconName } from '../../icons/Icon';
 
-export const head = (title: ReactNode, sub?: ReactNode, side?: ReactNode) => (
-  <div className="panel-head"><span className="row-text"><b>{title}</b>{sub && <small>{sub}</small>}</span>{side}</div>
+/** What the sheet is about. `icon`: for a question the game stops at, so it is known before it is read. */
+export const head = (title: ReactNode, sub?: ReactNode, { icon, side }: { icon?: IconName; side?: ReactNode } = {}) => (
+  <div className="panel-head">{icon && <Icon name={icon} size={32} />}<span className="row-text"><b>{title}</b>{sub && <small>{sub}</small>}</span>{side}</div>
 );
 
 /** An attack told in four numbers: how many are left after each roll, and what the next one needs. */

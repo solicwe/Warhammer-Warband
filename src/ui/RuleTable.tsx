@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Em } from './Em';
+import { stratIcon } from './icons/choose';
+import { Icon } from './icons/Icon';
 import { Chip } from './kit';
 import { RuleText } from './RuleText';
 
@@ -126,7 +128,7 @@ export function StratTable({ strats, names, source }: { strats: StratLike[]; nam
     <div className="rl-table">
       {present.length > 1 && (
         <div className="chips" role="group" aria-label="Phase">
-          {present.map((p) => <Chip key={p} on={only === p} onClick={() => setOnly(only === p ? null : p)}>{PHASE_LABEL[p]} {rows.filter((r) => r.ph.includes(p)).length}</Chip>)}
+          {present.map((p) => <Chip key={p} icon={p === 'any' ? undefined : p} on={only === p} onClick={() => setOnly(only === p ? null : p)}>{PHASE_LABEL[p]} {rows.filter((r) => r.ph.includes(p)).length}</Chip>)}
         </div>
       )}
       {shown.map(({ st, ph }) => {
@@ -134,7 +136,7 @@ export function StratTable({ strats, names, source }: { strats: StratLike[]; nam
         return (
           <div key={(st.id ?? '') + st.name} className={`rl-card ph-edge-${ph[0] ?? 'passive'}`}>
             <div className="rl-head">
-              <b className="rl-name">{stratName(st)}</b>
+              <b className="rl-name"><Icon name={stratIcon({ id: st.id ?? '', text: st.text, phase: st.phase })} size={22} /> {stratName(st)}</b>
               <span className="rl-cp">{st.cp}CP</span>
             </div>
             <div className="rl-meta">
