@@ -11,10 +11,10 @@ describe('Tabletop companion screen', () => {
     expect(html).toContain('0-0 Player 1 vs Player 2');
   });
 
-  it('opens the tab on the Games history with a + to start a match', () => {
+  it('opens the tab on the finished games, with a new game on top', () => {
     const html = renderToStaticMarkup(<TabletopScreen armies={[]} index={null} onBack={() => {}} />);
-    expect(html).toContain('Games');
-    expect(html).toContain('aria-label="New game"');
+    expect(html).toContain('New game');
+    expect(html).toContain('No games yet');
     expect(html).not.toContain('Army is Battle Ready');
   });
 });

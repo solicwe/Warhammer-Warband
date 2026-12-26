@@ -1,18 +1,19 @@
 // Tabletop companion: the score sheet for a game on a real table. Setup in five short pages (players, mission, map,
 // secondaries, roll-offs), then one page per turn with both players' Command points, Primary rows and Secondary cards.
 // The match is saved after every change (tabletop/model.ts), so leaving and coming back finds it where it was.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { LAYOUTS, MISSIONS, RULES, deploymentName, dispositionById, mapsPerDeployment, primaryFor, secondaryById, type LayoutDef } from '../engine/config';
-import { deleteBattleLog, loadBattleLogs, saveBattleLog, type BattleRecord } from '../services/storage';
-import { type FactionIndex } from './data';
-import { Emblem } from './ArmyBuilder';
+import { saveBattleLog } from '../services/storage';
+import { factionName, type FactionIndex } from './data';
+import { Emblem } from './Emblem';
+import { History, LiveCard } from './GameRows';
 import { Icon } from './Icon';
+import { PageHead, Row, useSure } from './kit';
 import { ChoiceRow, Group, Segmented, Sheet, Stepper } from './rows';
 import { LayoutPreview } from './LayoutPreview';
 import { ZoomBox } from './ZoomBox';
 import { Die } from './RollOverlay';
 import { play } from './sfx';
-import { useSwipeRows } from './useSwipeRows';
 import type { Army } from './library';
 import {
   END_OF_BATTLE, addEntry, adjustCp, cardTotal, cpOf, discardCard, drawCard, dropCard, loadMatch, newMatch, isStarted, nextStep, patchPlayer, pickCard,
@@ -120,11 +121,10 @@ export function TabletopScreen({ index, onBack, startIn = 'history' }: Props) {
   };
 
   if (view === 'history') {
-    const inProgress = isStarted(m) && !(m.stage === 'result' && m.saved);
+    const live = isStarted(m) && !(m.stage === 'result' && m.saved);
     return (
-      <TabletopHistory index={index} inProgress={inProgress ? `${names[0]} vs ${names[1]}, ${t0.total}-${t1.total}` : null}
-        onOpen={() => setView('match')}
-        onNew={() => { if (inProgress && !window.confirm('Start a new match? The current one is deleted.')) return; if (inProgress || m.saved) setM(newMatch()); setView('match'); }} />
+      <TabletopGames index={index} onNew={() => { if (live || m.saved) setM(newMatch()); setView('match'); }}
+        live={live && <LiveCard title="Game in progress" sub={`${names[0]} vs ${names[1]}`} side={<b>{t0.total} : {t1.total}</b>} ids={m.players.map((p) => p.faction)} drop="Delete" onDrop={() => setM(newMatch())} onGo={() => setView('match')} />} />
     );
   }
 
@@ -567,49 +567,27 @@ function ResultPage({ m, set, names, onSave, saved, onNew }: { m: Match; set: Se
   );
 }
 
-// The Tabletop tab's first page: the finished tabletop games as cards (date, both players, score, result), newest first.
-function TabletopHistory({ index, inProgress, onOpen, onNew }: { index: FactionIndex | null; inProgress: string | null; onOpen: () => void; onNew: () => void }) {
-  const [logs, setLogs] = useState<BattleRecord[]>(() => loadBattleLogs().filter((l) => l.mode === 'tabletop'));
-  const rows = useSwipeRows();
-  const reload = () => setLogs(loadBattleLogs().filter((l) => l.mode === 'tabletop'));
-  const facName = (f?: string) => index?.factions.find((x) => x.id === f)?.name ?? f ?? '';
-  const dispName = (d?: string) => (d ? dispositionById(d)?.name ?? '' : '');
+/** The Tabletop's first page: the game in progress, a new one, and the finished ones. */
+function TabletopGames({ index, live, onNew }: { index: FactionIndex | null; live: ReactNode; onNew: () => void }) {
+  const [sure, askNew] = useSure(onNew);
+  const both = (a?: string, b?: string) => [a, b].filter(Boolean).join(' vs ');
   return (
-    <main className="screen tt-hist">
-      <header className="big-head">
-        <h1>Games</h1>
-        {logs.length > 0 && <button type="button" className="link-btn" onClick={rows.toggleEdit}>{rows.editing ? 'Done' : 'Edit'}</button>}
-      </header>
-      {inProgress && (
-        <button type="button" className="tt-hcard tt-hcard-live" onClick={onOpen}>
-          <span className="tt-hdate">Match in progress</span>
-          <b className="tt-hlive">{inProgress}</b>
-          <span className="tt-hdate">Tap to continue</span>
-        </button>
-      )}
-      {logs.length === 0 && !inProgress && <div className="list-note">No games yet. Press + to score a game on the table; it is kept here when you save it.</div>}
-      {logs.map((log) => {
-        const [a, b] = log.players;
-        const res = !a || !b || a.score === b.score ? 'draw' : a.score > b.score ? 'victory' : 'defeat';
-        const winnerName = res === 'draw' ? 'Draw' : `${facName((res === 'victory' ? a : b)?.faction) || (res === 'victory' ? a : b)?.name} wins`;
-        return (
-          <div key={log.id} className={`tt-hcard swipe-row ${rows.rowClass(log.id)}`} {...rows.touchProps(log.id)} onClick={(e) => { if (!(e.target as HTMLElement).closest('.army-del')) rows.tapIgnored(); }}>
-            <span className="tt-hdate">{new Date(log.timestamp).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
-            <div className="tt-hbody">
-              <div className="tt-hside"><b>{a?.name}</b><span>{facName(a?.faction)}</span><span className="dim">{dispName(a?.disposition)}</span></div>
-              <div className="tt-hmid"><b className="num">{a?.score ?? 0}-{b?.score ?? 0}</b><span className={`tt-hres ${res === 'draw' ? 'draw' : 'victory'}`}>{winnerName}</span></div>
-              <div className="tt-hside r"><b>{b?.name}</b><span>{facName(b?.faction)}</span><span className="dim">{dispName(b?.disposition)}</span></div>
-            </div>
-            {rows.open(log.id) && (
-              <button type="button" className={`army-del tt-hdel ${rows.armed === log.id ? 'armed' : ''}`} aria-label={rows.armed === log.id ? 'Delete this game now' : 'Delete game'}
-                onClick={() => rows.del(log.id, () => { deleteBattleLog(log.id); reload(); })}>
-                {rows.armed === log.id ? 'Delete' : <Icon name="delete" size={20} />}
-              </button>
-            )}
-          </div>
-        );
-      })}
-      <button type="button" className="tt-hfab" onClick={onNew} aria-label="New game"><Icon name="plus" size={26} /></button>
-    </main>
+    <div className="app">
+      <main className="screen">
+        <PageHead title="Tabletop" />
+        {live}
+        <div className="list">
+          <Row tone={sure ? 'bad' : 'act'} lead={<Icon name="plus" size={22} />} title={sure ? 'Tap again: the game in progress is deleted' : 'New game'} onClick={live ? askNew : onNew} />
+        </div>
+        <History mode="tabletop" index={index} none="No games yet. Keep the score of a game on a real table here: mission, map, Command points and Victory points, turn by turn."
+          sub={(log, a, b) => (
+            <>
+              {both(a?.faction && factionName(index, a.faction), b?.faction && factionName(index, b.faction))}<br />
+              {a?.disposition && b?.disposition && <>{both(dispositionById(a.disposition)?.name, dispositionById(b.disposition)?.name)}<br /></>}
+              {new Date(log.timestamp).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}
+            </>
+          )} />
+      </main>
+    </div>
   );
 }

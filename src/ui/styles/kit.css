@@ -29,6 +29,7 @@
 .main-btn:disabled { background: var(--fill); color: var(--text-3); cursor: default; }
 .second-btn { min-height: 48px; padding: 0 18px; border: 0; border-radius: 24px; background: var(--fill); color: var(--accent); font: 600 16px var(--font-ui); cursor: pointer; }
 .second-btn.bad { color: var(--bad); }
+.second-btn.armed { background: var(--bad); color: var(--surface); }
 .tool-btn {
   position: relative;
   display: flex;
@@ -49,6 +50,7 @@
 .tool-btn > i { position: absolute; top: 5px; left: calc(50% + 9px); width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 .round-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--fill); color: var(--text); cursor: pointer; }
 .round-btn.plain { background: none; }
+.round-btn.bad { background: var(--bad-soft); color: var(--bad); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { min-height: 36px; padding: 0 14px; border: 0; border-radius: 22px; background: var(--fill); color: var(--accent); font: 500 15px var(--font-ui); cursor: pointer; }
 .chip[aria-pressed] { color: var(--text); }
@@ -61,6 +63,8 @@
 .seg > button[aria-checked="true"] { background: var(--seg-on); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
 :is(.second-btn, .tool-btn, .round-btn, .chip, .seg > button):disabled { opacity: 0.4; cursor: default; }
 .foot-bar { display: flex; align-items: center; gap: 10px; padding: 7px 12px calc(7px + env(safe-area-inset-bottom, 0px)); }
+.app > .foot-bar { border-top: 1px solid var(--line); padding-inline: 16px; }
+.acts { display: flex; gap: 10px; }
 
 /* lists: one card, hairlines between its rows */
 .group { display: flex; flex-direction: column; gap: 8px; }
@@ -89,7 +93,10 @@
 .row-text > b { font: 600 17px/1.25 var(--font-ui); }
 .list-row > .row-text > b:only-child { font-weight: 400; }
 .row-text > small { font: 400 15px/1.3 var(--font-ui); color: var(--text-2); }
-.row-side { flex: none; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.row-side { flex: none; color: var(--text-2); font-variant-numeric: tabular-nums; text-align: right; }
+.row-side > b { font-weight: 600; color: var(--text); }
+.row-side > b.over { color: var(--bad); }
+.row-side > small { display: block; font-size: 13px; color: var(--text-3); }
 .chev { flex: none; color: var(--text-3); }
 .tick { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--line-2); border-radius: 50%; }
 :is([aria-pressed="true"], [aria-checked="true"]) > .tick { border-color: var(--accent); background: var(--accent); color: var(--on-fill); }
@@ -107,6 +114,7 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .row-split { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 4px; padding-right: 10px; }
 .row-split > .list-row { flex: 1 1 170px; min-width: 0; padding-right: 4px; }
 .row-split > .chip { margin-block: 4px; }
+.row-acts { flex: none; display: flex; gap: 8px; animation: acts-in 0.22s var(--ease-ios) backwards; }
 .list-item > :not(:first-child) { margin: 0 14px 12px; }
 /* one decision as one card; a tap opens it and closes the others */
 .ask { border-radius: 14px; background: var(--fill); }
@@ -119,20 +127,22 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .ask-body > .list { margin-inline: -14px; border-radius: 0; background: none; }
 .ask-body > .list:last-child { margin-bottom: -12px; }
 
-/* an army's emblem in its ring, two of them for a battle */
-.emb-ring { fill: var(--thumb); stroke: var(--text-2); }
-.emb-tint { display: inline-flex; }
-.emb-pair { display: inline-flex; flex: none; }
-.emb-pair > .emb-tint + .emb-tint { margin-left: -6px; }
+/* an army's emblem, two of them for a battle */
+.emblem { flex: none; display: block; border: 2px solid var(--line-2); border-radius: 50%; background: var(--thumb); overflow: hidden; }
+.emblem > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.emb-pair { flex: none; display: inline-flex; }
+.emb-pair > .emblem + .emblem { margin-left: -6px; }
 
 /* words */
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 4px 0; }
 .page-head h1 { display: flex; align-items: center; gap: 10px; margin: 0; font: 700 28px/1.15 var(--font-ui); }
 .nav-head { display: grid; grid-template-columns: minmax(44px, 1fr) minmax(0, auto) minmax(44px, 1fr); align-items: center; gap: 8px; }
 .nav-head h1 { margin: 0; font: 600 17px/1.2 var(--font-ui); text-align: center; }
-.nav-head > :last-child { justify-self: end; }
+.nav-head > :last-child:not(:first-child) { justify-self: end; }
+.app > .nav-head { padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 0; }
 .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px; }
 .sec-head h2 { margin: 0; font: 700 20px/1.2 var(--font-ui); }
+.sec-head h2 > small { margin-left: 4px; font: 400 17px var(--font-ui); color: var(--text-3); }
 :is(.tray, .panel) .sec-head h2 { font-size: 17px; font-weight: 600; }
 .hint { margin: 0; font: 400 15px/1.35 var(--font-ui); color: var(--text-2); }
 .note { margin: 0 4px; font: 400 13px/1.35 var(--font-ui); color: var(--text-3); }
@@ -247,6 +257,8 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 }
 @media (min-width: 700px) {
   .tabbar { left: max(16px, calc(50% - 280px)); right: max(16px, calc(50% - 280px)); }
+  .app > .foot-bar { justify-content: center; }
+  :is(.acts, .app > .foot-bar) > .main-btn { flex: 0 1 360px; }
 }
 @media (min-width: 1000px) {
   .tray-backdrop { align-items: center; }
@@ -256,6 +268,7 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 @media (prefers-reduced-motion: reduce) {
   .tab-pill, .tabbar button .icon, .ask > summary > .chev { transition: none; }
 }
+@keyframes acts-in { from { transform: translateX(48px); opacity: 0; } }
 @keyframes ios-fade { from { opacity: 0; } }
 @keyframes ios-sheet { from { transform: translateY(100%); } }
 @keyframes ios-fade-out { to { opacity: 0; } }

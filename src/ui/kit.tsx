@@ -1,6 +1,6 @@
 // The shared parts every screen is built from. DESIGN.md says which one to use when; the looks are in styles/kit.css.
 // What is picked is told once, by aria-pressed or aria-checked: the styles read it, so a screen reader always hears it too.
-import type { ComponentProps, ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
 
@@ -25,7 +25,7 @@ export function Group({ title, side, note, children, ...rest }: { title?: ReactN
   return (
     <section className="group">
       {title && <div className="sec-head"><h2>{title}</h2>{side}</div>}
-      <div className="list" {...rest}>{children}</div>
+      {children && <div className="list" {...rest}>{children}</div>}
       {note && <p className="note">{note}</p>}
     </section>
   );
@@ -113,6 +113,12 @@ export function Seg<T extends string | number | boolean>({ label, value, options
 /** With `on` it picks one or several, without it is a small action. */
 export function Chip({ on, ...rest }: { on?: boolean } & ComponentProps<'button'>) {
   return <button type="button" className="chip" aria-pressed={on} {...rest} />;
+}
+
+/** What cannot be taken back takes two taps: the first arms the button, the second does it. */
+export function useSure(act: () => void): [boolean, () => void] {
+  const [sure, setSure] = useState(false);
+  return [sure, () => { setSure(!sure); if (sure) act(); }];
 }
 
 /** Less, how many, more. */

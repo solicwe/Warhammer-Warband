@@ -190,7 +190,7 @@
   text-align: center;
 }
 .end-sk .emb-pair { align-self: center; }
-.end-sk .emb-pair .emb-tint + .emb-tint { margin-left: -10px; }
+.end-sk .emblem + .emblem { margin-left: -10px; }
 .end-sk h2 { font-size: 28px; }
 .end-sk p { margin: 0; color: var(--text-2); }
 .end-score { display: flex; justify-content: center; align-items: baseline; gap: 10px; font: 600 56px/1.1 var(--font-ui); }

@@ -162,7 +162,7 @@ export function GameScreen(props: GameScreenProps) {
               <button type="button" className="second-btn" onClick={() => onWatchReplay(replayFrames.current)}>Watch the replay</button>
             )}
             <button type="button" className="second-btn" onClick={() => setFinalSeen(true)}>See the board</button>
-            <button type="button" className="main-btn" onClick={onExit}>Back to home</button>
+            <button type="button" className="main-btn" onClick={onExit}>Back to Battles</button>
           </>} />
       )}
 

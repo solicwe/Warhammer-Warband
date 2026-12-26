@@ -8,16 +8,18 @@ import { ALLIES, chapterAllows, detachmentAllyOf, subPointsList } from '../engin
 import { Em } from './Em';
 import { dispositionById, RULES } from '../engine/config';
 import type { ArmyList, ArmyUnitEntry, DatasheetData, FactionData, SubfactionData, WargearOption, WargearPick } from '../engine/types';
+import { Emblem, emblemKey } from './Emblem';
 import { Icon } from './Icon';
 import { loadFaction, loadIndex, type FactionIndex } from './data';
 import { listDisposition, listDispositionOptions } from '../engine/game';
-import { armyColor, DatasheetView, weaponCounts } from './Sheet';
+import { DatasheetView, weaponCounts } from './Sheet';
 import { datasheetVariants } from './loadout';
 import { tokenKind } from './Tokens';
 import { EnhTable, RuleCards, StratTable } from './RuleTable';
 import { groupOf, groupRoot, reserveOf } from '../engine/armyGroups';
 import { PHOTO_EDIT, getPortrait, setPortrait, usePortraitsVersion } from './portraits';
 import { Chip } from './kit';
+import { titleCase } from './library';
 
 interface Props {
   list: ArmyList;
@@ -155,94 +157,6 @@ export function getTacticalKeywordsForFaction(faction: FactionData | null | unde
   }
 
   return Array.from(set);
-}
-
-/** Original faction emblems (not official marks). */
-export const titleCase = (k: string) => k.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
-
-export const emblemKey = (factionId: string, sub?: string) => `emblem:${factionId}:${sub ?? ''}`;
-
-export function Emblem({ factionId, color, sub }: { factionId: string; color?: string; sub?: string }) {
-  usePortraitsVersion();
-  // a picture uploaded for this army (its chapter first, then the whole faction), kept on the site for everyone
-  const img = getPortrait(emblemKey(factionId, sub)) ?? getPortrait(emblemKey(factionId));
-  // the wrapper is the circle the E1 style colours (an isolated backdrop for the blend); Classic draws the picture as before
-  // the E1 circle reads --accent: each emblem carries its own army colour, so a list of factions is not all one colour
-  const tint = { ['--accent' as string]: armyColor(factionId, sub) } as React.CSSProperties;
-  if (img) return <span className="ab-emblem ab-emblem-wrap" style={tint}><img className="ab-emblem-img" src={img} alt="" /></span>;
-  return (
-    <svg className="ab-emblem" viewBox="0 0 64 64" aria-hidden="true" style={tint}>
-      <circle className="emb-ring" cx="32" cy="32" r="30" strokeWidth="3" />
-      {factionId === 'ORK' ? (
-        <g fill="#8fc04a" stroke="#0d1a05" strokeWidth="2" strokeLinejoin="round">
-          <path d="M14 26 L22 18 L28 24 L32 14 L36 24 L42 18 L50 26 L46 44 L32 52 L18 44 Z" />
-          <path d="M22 32 L29 35 L22 38 Z M42 32 L35 35 L42 38 Z" fill="#c62828" />
-          <path d="M24 44 L26 40 L28 44 L30 40 L32 44 L34 40 L36 44 L38 40 L40 44" fill="none" stroke="#f3f3f3" />
-        </g>
-      ) : factionId === 'SM' ? (
-        <g>
-          <path d="M32 12 L48 18 L46 38 Q44 48 32 54 Q20 48 18 38 L16 18 Z" fill={color ?? '#1f4a8f'} stroke="#d9b44a" strokeWidth="2.5" />
-          <path d="M32 20 L40 34 L35 34 L35 46 L29 46 L29 34 L24 34 Z" fill="#d9b44a" />
-        </g>
-      ) : factionId === 'TS' ? (
-        <g>
-          <circle cx="32" cy="32" r="20" fill="#1d6f86" stroke="#d9b44a" strokeWidth="2.5" />
-          <path d="M14 34 Q32 18 50 34 Q32 46 14 34 Z" fill="#0e3b48" stroke="#d9b44a" strokeWidth="2" />
-          <circle cx="32" cy="33" r="6" fill="#d9b44a" /><circle cx="32" cy="33" r="2.5" fill="#0e3b48" />
-          <path d="M32 12 V18 M22 15 L25 20 M42 15 L39 20" stroke="#d9b44a" strokeWidth="2.5" strokeLinecap="round" />
-        </g>
-      ) : factionId === 'LoV' ? (
-        <g fill="#c07a2a" stroke="#2a1805" strokeWidth="2" strokeLinejoin="round">
-          <path d="M16 20 L32 14 L48 20 L44 34 L32 40 L20 34 Z" fill="#c07a2a" />
-          <path d="M24 24 L32 20 L40 24 L38 32 L32 35 L26 32 Z" fill="#ffd700" />
-          <path d="M32 40 L32 50 M26 48 L38 48" stroke="#ffd700" strokeWidth="2.5" />
-        </g>
-      ) : factionId === 'AdM' ? (
-        <g fill="#c0392b" stroke="#1a0a05" strokeWidth="2" strokeLinejoin="round">
-          <circle cx="32" cy="32" r="16" fill="#1a1a1a" stroke="#d9b44a" strokeWidth="2" />
-          <path d="M32 10 L35 14 L42 12 L43 17 L49 18 L48 23 L54 26 L51 31 L55 36 L50 40 L52 45 L46 48 L46 53 L40 54 L38 59 L32 58 L26 59 L24 54 L18 53 L18 48 L12 45 L14 40 L9 36 L13 31 L10 26 L16 23 L15 18 L21 17 L22 12 L29 14 Z" fill="#b82010" stroke="#f39c12" strokeWidth="1.5" />
-          <circle cx="32" cy="32" r="7" fill="#ffffff" />
-          <path d="M32 25 V39 M25 32 H39" stroke="#1a1a1a" strokeWidth="2" />
-        </g>
-      ) : factionId === 'DRU' ? (
-        <g fill="#113a35" stroke="#041210" strokeWidth="2" strokeLinejoin="round">
-          <path d="M32 10 L44 26 L38 28 L48 44 L32 54 L16 44 L26 28 L20 26 Z" fill="#1b524b" />
-          <path d="M32 18 L36 32 L32 46 L28 32 Z" fill="#2dd4bf" />
-          <circle cx="32" cy="32" r="3" fill="#ffffff" />
-        </g>
-      ) : factionId === 'CD' ? (
-        <g fill="#991b1b" stroke="#f59e0b" strokeWidth="2" strokeLinejoin="round">
-          <circle cx="32" cy="32" r="8" fill="#450a0a" stroke="#f59e0b" strokeWidth="2" />
-          <path d="M32 8 L35 18 L32 16 L29 18 Z M32 56 L35 46 L32 48 L29 46 Z M8 32 L18 35 L16 32 L18 29 Z M56 32 L46 35 L48 32 L46 29 Z M15 15 L25 21 L23 19 L21 25 Z M49 15 L43 25 L41 23 L47 21 Z M15 49 L21 39 L23 41 L17 43 Z M49 49 L39 43 L41 41 L43 47 Z" fill="#ef4444" />
-          <path d="M32 16 V48 M16 32 H48 M21 21 L43 43 M21 43 L43 21" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" />
-          <circle cx="32" cy="32" r="3" fill="#fef08a" />
-        </g>
-      ) : factionId === 'GC' ? (
-        <g fill="#581c87" stroke="#c084fc" strokeWidth="2" strokeLinejoin="round">
-          <circle cx="32" cy="32" r="14" fill="#3b0764" stroke="#c084fc" strokeWidth="2" />
-          <path d="M32 14 C42 14 48 24 46 36 C44 46 34 50 32 50 C30 50 20 46 18 36 C16 24 22 14 32 14 Z" fill="none" stroke="#e9d5ff" strokeWidth="2.5" />
-          <path d="M32 18 C38 22 40 30 38 38 C36 44 32 46 32 46 C32 46 28 44 26 38 C24 30 26 22 32 18 Z" fill="#a855f7" />
-          <circle cx="32" cy="28" r="3" fill="#fbcfe8" />
-          <path d="M22 24 L14 18 M42 24 L50 18 M20 36 L12 38 M44 36 L52 38" stroke="#c084fc" strokeWidth="2.5" strokeLinecap="round" />
-        </g>
-      ) : factionId === 'NEC' ? (
-        <g fill="#052e16" stroke="#22c55e" strokeWidth="2" strokeLinejoin="round">
-          <circle cx="32" cy="22" r="8" fill="#14532d" stroke="#4ade80" strokeWidth="2" />
-          <path d="M32 30 V52 M24 38 H40 M26 52 H38" stroke="#4ade80" strokeWidth="3" strokeLinecap="round" />
-          <path d="M22 22 L14 30 M42 22 L50 30" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" />
-          <circle cx="32" cy="22" r="3" fill="#86efac" />
-        </g>
-      ) : factionId === 'GK' ? (
-        <g fill="#1e293b" stroke="#38bdf8" strokeWidth="2" strokeLinejoin="round">
-          <path d="M32 10 L46 16 L44 38 Q42 48 32 54 Q22 48 20 38 L18 16 Z" fill="#0f172a" stroke="#94a3b8" strokeWidth="2" />
-          <path d="M32 16 V46 M24 22 H40 M30 46 H34" stroke="#38bdf8" strokeWidth="2.5" strokeLinecap="round" />
-          <circle cx="32" cy="16" r="2.5" fill="#e0f2fe" />
-        </g>
-      ) : (
-        <g fill="none" stroke="#b0b0b0" strokeWidth="3"><circle cx="32" cy="32" r="12" /><path d="M32 12 V20 M32 44 V52 M12 32 H20 M44 32 H52" /></g>
-      )}
-    </svg>
-  );
 }
 
 /** Wide picture block for a unit row: the user's photo, or the token art. */
@@ -665,7 +579,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
             <span className="ab-sub-line">{[nModels > 1 && `${nModels} models`, line, wg?.toLowerCase()].filter(Boolean).join(', ')}</span>
             {u.enhancement && <span className="ab-enh ab-enh-row"><Icon name="enhancement" size={12} />{u.enhancement}</span>}
           </span>
-          <span className="army-side ab-row-side">{part === 'B' ? <span>in {halves + 1}</span> : <><b className="num">{ptsOf(u)}</b><span>pts</span></>}</span>
+          <span className="row-side ab-row-side">{part === 'B' ? <small>in {halves + 1}</small> : <><b>{ptsOf(u)}</b><small>pts</small></>}</span>
         </button>
         <button type="button" className="ab-kebab" aria-label={`Options for ${u.datasheet}`} onClick={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
@@ -749,7 +663,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
           and the way to change the Detachment said in words (it was a bare gear) */}
       <div className="dt-top">
         <label className="dt-emblem" aria-label={PHOTO_EDIT ? 'Change emblem' : 'Emblem'}>
-          <Emblem factionId={list.factionId} color={sub?.color} sub={list.subfaction} />
+          <Emblem factionId={list.factionId} sub={list.subfaction} size={52} />
           {PHOTO_EDIT && <span className="dt-emblem-cam"><Icon name="camera" size={14} /></span>}
           {PHOTO_EDIT && <input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) pickEmblem(f); }} />}
         </label>
@@ -1802,7 +1716,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
                   {fs.map((f) => (
                     <button key={f.id} type="button" className={`ab-fcard ${f.id === list.factionId && !fresh ? 'on' : ''} ${hasFactionRules(f.id) ? '' : 'wip'}`}
                       onClick={() => (f.subfactions?.length ? (f.id === list.factionId ? setPicker({ factionId: f.id }) : (choose(f.id), setPicker({ factionId: f.id }))) : choose(f.id))}>
-                      <Emblem factionId={f.id} color={f.id === list.factionId ? sub?.color : undefined} sub={f.id === list.factionId ? list.subfaction : undefined} />
+                      <Emblem factionId={f.id} sub={f.id === list.factionId ? list.subfaction : undefined} size={44} />
                       <span className="ab-fname">{f.name}</span>
                       {f.subfactions?.length ? <span className="ab-sub">{f.subfactions.length} sub-factions <Icon name="next" size={13} /></span> : null}
                       {!hasFactionRules(f.id) && <span className="ab-sub">Rules not finished</span>}
@@ -1818,7 +1732,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
               {list.units.length > 0 && <div className="small muted">Changing {subs!.label} removes units and Detachments of other {subs!.label}s; generic units stay</div>}
               <div className="ab-fgrid">
                 <button type="button" className={`ab-fcard ${!list.subfaction ? 'on' : ''}`} onClick={() => choose(step.id, undefined)}>
-                  <Emblem factionId={step.id} />
+                  <Emblem factionId={step.id} size={44} />
                   <span className="ab-fname">No {subs!.label}</span>
                   <span className="ab-sub">Generic units only</span>
                 </button>
@@ -1827,7 +1741,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
                   const nD = faction!.detachments.filter((d) => d.subfaction === o.keyword).length;
                   return (
                     <button key={o.keyword} type="button" className={`ab-fcard ${list.subfaction === o.keyword ? 'on' : ''}`} onClick={() => choose(step.id, o.keyword)}>
-                      <Emblem factionId={step.id} color={o.color} sub={o.keyword} />
+                      <Emblem factionId={step.id} sub={o.keyword} size={44} />
                       <span className="ab-fname">{o.name}</span>
                       <span className="ab-sub">{nU} specific units, {nD} Detachments</span>
                     </button>
@@ -1867,7 +1781,7 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
           <>
             <div className="ab-hero">
               {/* one compact row, as an iOS contact card: the list starts higher (owner, 7 Dec 2026: "the top takes too much") */}
-              <Emblem factionId={list.factionId} color={sub?.color} sub={list.subfaction} />
+              <Emblem factionId={list.factionId} sub={list.subfaction} size={48} />
               <input className="ab-hero-name" aria-label="Army name" value={list.name} placeholder="Army name" onChange={(e) => set({ name: e.target.value })} />
               <span className="ab-pieces"><i>{factionName}</i>{sub && <i>{sub.name}</i>}<i>{size.name}</i></span>
               <span className={`ab-hero-pts ${pts > size.points ? 'over' : ''}`}><b className="num">{pts}</b> / {size.points} pts</span>

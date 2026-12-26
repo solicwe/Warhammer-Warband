@@ -52,7 +52,7 @@ export function panel(g: Battle): Dock {
         </div>
       </>
     ),
-    main: { label: 'Home', onClick: onExit },
+    main: { label: 'Back to Battles', onClick: onExit },
   };
   if (spectate) return {
     body: (

@@ -6,7 +6,7 @@ import { RULES } from '../engine/config';
 import { lastRound } from '../engine/state';
 import { flowAreas, isThousandSonsArmy } from '../factions/flow';
 import { play } from './sfx';
-import { ArmyEmblem } from './ResumeCard';
+import { EmblemPair } from './Emblem';
 import { pName } from './battle/shared';
 
 /** A number that counts up to its new value instead of jumping. */
@@ -118,7 +118,7 @@ export const RoundSummary = memo(function RoundSummary({ s, t, final, onClose, a
       {final ? (
         <div className="round-card final" role="dialog" aria-label="Battle result">
           <div className="end-sk">
-            <span className="emb-pair">{([0, 1] as const).map((p) => <ArmyEmblem key={p} factionId={P[p].factionId} />)}</span>
+            <EmblemPair ids={P.map((p) => p.factionId)} size={60} />
             <h2>{s.winner === 'draw' ? 'Draw' : `${names[s.winner as number]} wins`}</h2>
             <p>Battle over after {Math.min(s.round, lastRound(s))} rounds.</p>
             <div className="end-score num"><b className="s0">{P[0].vp + P[0].secVp}</b><span>:</span><b className="s1">{P[1].vp + P[1].secVp}</b></div>

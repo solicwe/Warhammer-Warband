@@ -14,7 +14,7 @@ import { labBase, playTrial, summarize, unitWeapons, type LabAttackerResult, typ
 import type { ArmyList, ArmyUnitEntry, BuffKind, FactionData, GameState } from '../engine/types';
 import { KEYS, readJSON, writeJSON } from '../services/storage';
 import { useFactions } from './data';
-import { Emblem } from './ArmyBuilder';
+import { Emblem } from './Emblem';
 import { Em } from './Em';
 import { Icon } from './Icon';
 import type { Army } from './library';

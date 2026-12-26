@@ -43,6 +43,8 @@ h3 { text-wrap: balance; margin: 0; font: 600 13px/1.2 var(--font-ui); color: va
   flex-direction: column;
   gap: 16px;
 }
+/* a page scrolls as a whole: its blocks keep their full height */
+.screen > * { flex-shrink: 0; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .row.wrap { flex-wrap: wrap; }
 .grow { flex: 1; min-width: 0; }
@@ -84,7 +86,7 @@ b.em { font-weight: 700; color: var(--text); }
 select option { background: var(--surface); color: var(--text); }
 .tabbed .screen { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 .tabbed .tt2 { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
-.tabbed .screen > *:not(.cta-bar) { animation: sk-rise 0.38s var(--ease-ios, ease-out) backwards; }
+.tabbed .screen > * { animation: sk-rise 0.38s var(--ease-ios, ease-out) backwards; }
 .tabbed .screen > :nth-child(2) { animation-delay: 0.05s; }
 .tabbed .screen > :nth-child(3) { animation-delay: 0.1s; }
 .tabbed .screen > :nth-child(4) { animation-delay: 0.15s; }

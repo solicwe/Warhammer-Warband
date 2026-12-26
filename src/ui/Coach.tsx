@@ -6,7 +6,7 @@ import type { GameState, PlayerId } from '../engine/types';
 import { KEYS, readJSON, writeJSON } from '../services/storage';
 import { Chip } from './kit';
 
-interface CoachPrefs { off: boolean; seen: string[] }
+export interface CoachPrefs { off: boolean; seen: string[] }
 
 export function loadCoach(): CoachPrefs {
   try {

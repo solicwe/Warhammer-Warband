@@ -24,7 +24,7 @@ export function MenuSheet({ g }: { g: Battle }) {
           sound={sound} onSound={(v) => { setSoundOn(v); setSound(v); if (v) play('gem'); }} />
         {bots.length > 0 && <PickRow label="Bot" value={s.botLevel ?? 'normal'} options={LEVELS} onPick={(v) => act((x) => { x.botLevel = v; x.botLevels = [v, v]; })} />}
       </div>
-      <div className="list"><Row tone="bad" title="Exit to home" sub="The battle is saved" onClick={onExit} /></div>
+      <div className="list"><Row tone="bad" title="Leave the battle" sub="It is saved: Continue is on the Battles page" onClick={onExit} /></div>
     </Sheet>
   );
 }

@@ -1,5 +1,4 @@
 /* The army builder. */
-.pick-row .ab-emblem { width: 44px; height: 44px; }
 .ab-section-head {
   position: relative;
   display: flex;
@@ -22,8 +21,6 @@
   gap: 16px;
   padding-bottom: 32px;
 }
-.ab-emblem { flex: none; }
-.ab-emblem-img { border-radius: 50%; object-fit: cover; border: 2px solid var(--line-2); background: var(--thumb); }
 .ab-errors { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 6px; background: var(--bad-soft); color: var(--bad); font-size: 14px; }
 .ab-section { display: flex; flex-direction: column; border-radius: 0; }
 .ab-section > .ab-group { margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
@@ -215,7 +212,6 @@
   font: inherit;
 }
 .ab-fcard:hover { border-color: var(--text-3); }
-.ab-fcard .ab-emblem { width: 44px; height: 44px; }
 /* a chosen faction, Chapter or Detachment has a tinted fill, not only an outline (owner, 12 Dec 2026) */
 .ab-fcard.on { background: var(--accent-soft); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .ab-fname { font: 600 15px/1.15 var(--font-ui); }
@@ -495,11 +491,6 @@
 }
 .dt-sec-body > .rl-table, .dtp-body > .rl-table { padding: 0; }
 .ab-pieces { flex-wrap: wrap; gap: 4px 6px; }
-.ab-emblem-wrap { display: block; border-radius: 50%; isolation: isolate; }
-.ab-emblem-wrap > img { width: 100%; height: 100%; display: block; }
-.emb-pair .ab-emblem { width: 30px; height: 30px; }
-.home .army-main .ab-emblem { width: 40px; height: 40px; flex: none; }
-.list-group .ab-emblem { width: 36px; height: 36px; flex: none; }
 .ab-nav { padding: 8px 16px 4px; flex: none; }
 .ab-nav .nav-title { flex: 1; text-align: center; }
 .ab-hero {
@@ -513,7 +504,7 @@
   background: var(--surface);
 }
 .ab-hero > * { grid-column: 2; min-width: 0; }
-.ab-hero > .ab-emblem-wrap { grid-column: 1; grid-row: 1 / span 3; align-self: center; width: 48px; height: 48px; margin: 0; }
+.ab-hero > .emblem { grid-column: 1; grid-row: 1 / span 3; align-self: center; }
 .ab-hero-name { width: 100%; border: 0; background: none; padding: 0; color: var(--text); font: 700 17px/1.25 var(--font-ui); text-overflow: ellipsis; }
 .ab-hero-name:focus { outline: none; box-shadow: inset 0 -2px 0 var(--accent); }
 .ab-hero .ab-pieces { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--text-2); }
@@ -567,7 +558,6 @@
 .ab-hero-disp { font-size: 14px; color: var(--text-2); }
 .ab-hero-disp b { color: var(--text); font-weight: 600; }
 .ab-hero-sub { font-size: 13px; color: var(--text-3); }
-.dt-top .ab-emblem { width: 52px; height: 52px; }
 .ab-disp-seg { padding: 2px; border-radius: 9px; }
 /* "Reconnaissance" is one long word: each choice takes the width its text needs */
 .ab-disp-seg button { flex: 1 1 0; padding: 2px 6px; line-height: 1.2; min-width: min-content !important; }
@@ -582,8 +572,7 @@
 .ab-art-wrap + .ab-row-text > .ab-pts { display: none; }
 .ab-sub-line { font-size: 15px; color: var(--text-3); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ab-sub-line:empty { display: none; }
-.ab-row-side { align-self: center; padding-right: 4px; }
-.ab-row-side::after { display: none; }
+.ab-row-side { align-self: center; margin-left: auto; padding-right: 4px; font-size: 18px; line-height: 1.1; }
 .ab-sheet-pts.over { color: var(--bad) !important; }
 .ab-nav-pts {
   flex: none;
@@ -753,7 +742,6 @@
 .ab-search-box .ab-search::-webkit-search-cancel-button { display: none; }
 .ab-search-box .ab-search:focus { outline: 2px solid var(--accent); outline-offset: 0; }
 .dtp-item.on .dtp-item-row { background: var(--accent-soft); }
-.end-sk .emb-pair .ab-emblem { width: 60px; height: 60px; }
 @media (prefers-reduced-motion: reduce) {
   .ab-loading::before { animation: none; }
 }

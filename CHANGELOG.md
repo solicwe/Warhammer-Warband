@@ -25,6 +25,14 @@
 - A weapon against its target is one line of plain words ("Hit 3+, Wound 4+, Save 4+, Damage 2"), and a number a rule has changed is green or red again, with the printed one struck through (the colours had been missing since 6 December).
 - Deployment starts with your whole zone in view, as large as it fits above the panel. Half of the table was hidden above the edge of the screen before.
 - Phone held sideways: rows and choices wrap instead of breaking words apart or running off the column.
+- Armies, Battles, Tabletop and Settings are built alike: the title, the row that starts something new, then the lists. The
+  square + that floated over the Tabletop page is gone; "New game" is a row like "New army" and "New battle".
+- New battle fits one phone screen, and "Start battle" stays at the bottom. It says so when starting would end the battle in
+  progress, which was lost without a word before.
+- A finished game says who beat whom, the winner's score first, in Battles and Tabletop alike.
+- Leaving a battle leads to Battles, where Continue is, not to the armies.
+- What cannot be taken back (deleting, abandoning a battle, a new Tabletop game over an unfinished one) takes two taps on the
+  same button; the browser's own question window is gone.
 
 ### Nothing usable is forgotten
 

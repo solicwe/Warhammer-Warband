@@ -13,9 +13,9 @@ the first unticked step, tick it in the same commit, and update **Where we are**
   `abilityMoments`, `chapters`, `healing`, `wargearAudit`, `items`, `whoLeads`, `savedLists`).
 - In progress: step 3, one set of buttons. Done: one style file per subject, every colour named once; `DESIGN.md` describes the
   target (grounds, type, buttons, lists, pages), `src/ui/kit.tsx` holds the parts, and the battle screen (panels, dice, menu,
-  datasheet) is built from them. Next, one commit each: Home, Battles, Settings and New battle; then Tabletop and the Damage
-  Lab; then the army builder; then `src/ui/styles/old.css` (what the pages not moved yet still need), `rows.tsx` and
-  `SetRows.tsx` go.
+  datasheet), Armies, Battles, New battle, Settings and the Tabletop's list of games are built from them. Next, one commit
+  each: a Tabletop game and the Damage Lab; then the army builder; then `src/ui/styles/old.css` (what the pages not moved yet
+  still need) and `rows.tsx` go.
 - Nothing is half done. `main` is always playable: a step reaches it only after the full suite.
 
 ## The goal, in one paragraph

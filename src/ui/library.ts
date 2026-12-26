@@ -4,8 +4,10 @@ import { newUid } from '../engine/army';
 import { KEYS, readJSON, writeJSON } from '../services/storage';
 import type { ArmyList, BotLevel, GameState, PlayerId } from '../engine/types';
 
-
 export type Army = ArmyList & { id: string; updatedAt?: number };
+
+/** A keyword as a name: "BLOOD ANGELS" is "Blood Angels". */
+export const titleCase = (k: string) => k.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
 
 const withId = (l: ArmyList): Army => ({ ...l, id: l.id ?? newUid('a'), updatedAt: l.updatedAt ?? Date.now() });
 const valid = (l: unknown): l is ArmyList => !!l && typeof l === 'object' && Array.isArray((l as ArmyList).units) && typeof (l as ArmyList).factionId === 'string';

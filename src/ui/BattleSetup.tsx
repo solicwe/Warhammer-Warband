@@ -1,22 +1,23 @@
 // A new battle: who plays (you against the bot, two players on one phone, or two bots), each side's army, the
 // mission and the map. The last choices are remembered.
-import { useEffect, useMemo, useState } from 'react';
-import { deploymentName, dispositionById, LAYOUTS, layoutById, mapsPerDeployment, TEST_RANGE, primaryFor, RULES, type DispositionId } from '../engine/config';
+import { useEffect, useState, type ReactNode } from 'react';
+import { deploymentName, dispositionById, LAYOUTS, layoutById, mapsPerDeployment, TEST_RANGE, primaryFor, RULES, type DispositionId, type LayoutDef } from '../engine/config';
 import { autoAttach, forChapter, listPoints, syncList } from '../engine/army';
 import { createGame, listDisposition, listDispositionOptions } from '../engine/game';
 import type { ArmyList, FactionData, GameState } from '../engine/types';
-import { Emblem } from './ArmyBuilder';
+import { ArmyRow, armyTitle } from './ArmyRow';
 import { loadFaction, useFactions, type FactionIndex } from './data';
+import { Emblem } from './Emblem';
 import { Icon } from './Icon';
-import { Chip } from './kit';
+import { Chip, Group, InputRow, NavHead, PickRow, Row, Seg, Sheet } from './kit';
 import { LayoutPreview } from './LayoutPreview';
-import { PickRow } from './SetRows';
-import { ArmyEmblem } from './ResumeCard';
 import { loadBattlePrefs, saveBattlePrefs, withAutoRules, type Army, type ArmyRef, type BattleMode, type BattlePrefs } from './library';
 
 interface Props {
   armies: Army[];
   index: FactionIndex | null;
+  /** another battle is in progress: starting this one ends it */
+  ends: boolean;
   onBack: () => void;
   onStart: (s: GameState) => void;
   onUpdateArmy: (a: Army) => void;
@@ -36,13 +37,10 @@ const LEVELS: { id: BattlePrefs['level']; label: string; note: string }[] = [
   { id: 'expert', label: 'Expert', note: 'Four ways, three rolls each. The strongest.' },
 ];
 
-const MODES: { id: BattleMode; label: string }[] = [
-  { id: 'bot', label: 'vs Bot' },
-  { id: 'hotseat', label: '2 Players' },
-  { id: 'botbot', label: 'Bot vs Bot' },
-];
+const MODES: [BattleMode, string][] = [['bot', 'vs Bot'], ['hotseat', '2 Players'], ['botbot', 'Bot vs Bot']];
+const SIDES = [0, 1] as const;
 
-export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Props) {
+export function BattleSetup({ armies, index, ends, onBack, onStart, onUpdateArmy }: Props) {
   const [prefs, setPrefs] = useState<BattlePrefs>(() => loadBattlePrefs(armies));
   useEffect(() => saveBattlePrefs(prefs), [prefs]);
   const set = (patch: Partial<BattlePrefs>) => setPrefs((p) => ({ ...p, ...patch }));
@@ -50,7 +48,7 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
   const [allMaps, setAllMaps] = useState(false);
   const [allDeploy, setAllDeploy] = useState(''); // in All: the deployment whose maps are shown
   const [busy, setBusy] = useState(false);
-  const [mapSheet, setMapSheet] = useState(false); // iPhone: the layouts open from the Layout row
+  const [mapSheet, setMapSheet] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
   // no army picked yet (none built): an empty stand-in, shown as "Choose an army"
@@ -79,9 +77,7 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
   };
   const d0 = dispOf(0), d1 = dispOf(1);
   const bot = (i: 0 | 1) => prefs.mode === 'botbot' || (prefs.mode === 'bot' && i === 1);
-  const factionName = (id: string) => index?.factions.find((f) => f.id === id)?.name ?? id;
-  const armyNameOf = (i: 0 | 1) => lists[i]?.name?.trim() || factionName(lists[i]?.factionId) || (i ? 'Side 2' : 'Side 1');
-  const role = (i: 0 | 1) => armyNameOf(i);
+  const armyNameOf = (i: 0 | 1) => armyTitle(lists[i], index);
   // "Your" and "Bot" only against the bot; two bots or two people are told apart by their army (owner, 7 Dec 2026)
   const side = (i: 0 | 1) => (prefs.mode === 'bot' ? (i === 0 ? 'Your' : 'Bot') : armyNameOf(i));
   const playerName = (i: 0 | 1) => {
@@ -97,14 +93,14 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
       const factions = await Promise.all([loadFaction(lists[0].factionId), loadFaction(lists[1].factionId)]);
       // the bot attaches its loose characters to squads, as a player would at Declare Battle Formations
       const ready = (i: 0 | 1) => { const f = forChapter(factions[i], lists[i].subfaction); const l = syncList(lists[i], f); return bot(i) ? autoAttach(l, f) : l; };
-      const gone = lists.flatMap((l, i) => l.units.filter((u) => !factions[i].datasheets.some((d) => d.name === u.datasheet)).map((u) => `${l.name || role(i as 0 | 1)}: ${u.datasheet}`));
+      const gone = lists.flatMap((l, i) => l.units.filter((u) => !factions[i].datasheets.some((d) => d.name === u.datasheet)).map((u) => `${armyNameOf(i as 0 | 1)}: ${u.datasheet}`));
       if (gone.length) { setErr(`Some units are not in 11th edition any more (Legends). Remove them from the army first: ${gone.join(', ')}`); return; }
-      if (lists.some((l) => !l.units.length)) { setErr('An army has no units yet. Open it from the home screen and add some, or pick another army.'); return; }
+      if (lists.some((l) => !l.units.length)) { setErr('An army has no units yet. Open it on the Armies page and add some, or pick another army.'); return; }
       const dz: [DispositionId, DispositionId] = [dispOf(0) ?? listDisposition(lists[0], factions[0]), dispOf(1) ?? listDisposition(lists[1], factions[1])];
-      const layout = layoutById(prefs.layoutPick) ?? LAYOUTS[Math.floor(Math.random() * LAYOUTS.length)];
+      const table = layout ?? LAYOUTS[Math.floor(Math.random() * LAYOUTS.length)];
       const s = createGame({
         lists: [ready(0), ready(1)], factions: [factions[0], factions[1]],
-        names: [playerName(0), playerName(1)], deploymentId: layout?.id, dispositions: dz, secondaryMode: prefs.secMode, maxRounds: prefs.rounds,
+        names: [playerName(0), playerName(1)], deploymentId: table.id, dispositions: dz, secondaryMode: prefs.secMode, maxRounds: prefs.rounds,
         bots: prefs.mode === 'botbot' ? [0, 1] : prefs.mode === 'bot' ? [1] : [],
       });
       s.botLevel = prefs.level;
@@ -116,151 +112,88 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
     }
   };
 
-  const choices = useMemo(() => [
-    ...armies.map((a) => ({ ref: { kind: 'list', id: a.id } as ArmyRef, list: a as ArmyList })),
-  ], [armies]);
-
   const pairingMaps = mapsPerDeployment(d0 ?? undefined, d1 ?? undefined);
+  const layout = layoutById(prefs.layoutPick);
+  const who = (i: 0 | 1) => (prefs.mode === 'hotseat' ? `Player ${i + 1}` : prefs.mode === 'botbot' ? `Bot ${i + 1}` : i ? 'Bot' : 'You');
+  const level = LEVELS.find((l) => l.id === prefs.level), sec = SEC_MODES.find((m) => m.id === prefs.secMode);
+
+  const mapTile = (id: string, picture: ReactNode, name: string, small?: string) => (
+    <button key={id} type="button" role="radio" aria-checked={prefs.layoutPick === id} className="layout-opt" onClick={() => { set({ layoutPick: id }); setMapSheet(false); }}>{picture}<span>{name}{small && <small>{small}</small>}</span></button>
+  );
+  const map = (l: LayoutDef) => {
+    const pair = `${l.matchup.map((m) => dispositionById(m).name).join(' / ')} #${l.number}`;
+    return allMaps ? mapTile(l.id, <LayoutPreview layout={l} width={80} />, pair) : mapTile(l.id, <LayoutPreview layout={l} width={80} />, deploymentName(l.deployment), pair);
+  };
 
   return (
-    <div className="app setup">
-      <header className="nav-head">
-        <button type="button" className="round-btn" aria-label="Back" onClick={onBack}><Icon name="back" size={20} /></button>
-        <span className="nav-title">New battle</span>
-        <span className="round-gap" />
-      </header>
+    <div className="app">
+      <NavHead title="New battle" onBack={onBack} />
       <main className="screen">
-        <div className="seg" role="radiogroup" aria-label="Who plays">
-          {MODES.map((m) => <button key={m.id} role="radio" aria-checked={prefs.mode === m.id} className={prefs.mode === m.id ? 'on' : ''} onClick={() => set({ mode: m.id })}>{m.label}</button>)}
-        </div>
-
-        {/* iPhone (p1-setup mockup): the same choices as rows */}
-        <div className="list-group setup-armies">
-          {([0, 1] as const).map((i) => (
-            <button key={i} type="button" className="list-row-main" onClick={() => setChoosing(i)}>
-              {missing(i) ? <span className="plus-dot"><Icon name="plus" size={20} /></span> : <ArmyEmblem factionId={lists[i].factionId} sub={lists[i].subfaction} />}
-              <span className="row-text">
-                <b>{missing(i) ? 'Choose an army' : lists[i].name || 'Untitled army'}</b>
-                <span>{bot(i) ? 'Bot' : prefs.mode === 'hotseat' ? `Player ${i + 1}` : 'You'}{dispOf(i) ? `, ${dispositionById(dispOf(i)!).name}` : ''}</span>
-              </span>
-              {!missing(i) && <span className="army-side"><b className="num">{ptsOf(lists[i])}</b><span>pts</span></span>}
-            </button>
+        <Seg label="Who plays" value={prefs.mode} options={MODES} onPick={(mode) => set({ mode })} />
+        <div className="list">
+          {SIDES.map((i) => (missing(i)
+            ? <Row key={i} tone="act" lead={<Icon name="plus" size={22} />} title="Choose an army" sub={who(i)} next onClick={() => setChoosing(i)} />
+            : <Row key={i} lead={<Emblem factionId={lists[i].factionId} sub={lists[i].subfaction} />} title={armyTitle(lists[i], index)} sub={who(i)} side={`${ptsOf(lists[i])} pts`} next onClick={() => setChoosing(i)} />
           ))}
         </div>
         {prefs.mode === 'hotseat' && (
-          <div className="list-group setup-rows">
-            {([0, 1] as const).map((i) => (
-              <label key={i} className="set-line"><span className="grow">Player {i + 1}</span>
-                <input className="set-input" aria-label={`Player ${i + 1} name`} placeholder="Name" value={prefs.names[i]} onChange={(e) => set({ names: (i ? [prefs.names[0], e.target.value] : [e.target.value, prefs.names[1]]) as [string, string] })} />
-              </label>
-            ))}
+          <div className="list">
+            {SIDES.map((i) => <InputRow key={i} label={`Player ${i + 1}`} placeholder="Name" value={prefs.names[i]} onChange={(e) => set({ names: (i ? [prefs.names[0], e.target.value] : [e.target.value, prefs.names[1]]) as [string, string] })} />)}
           </div>
         )}
-        <div className="list-group setup-rows">
-          {prefs.mode !== 'hotseat' && <PickRow icon="bot" label="Bot level" value={prefs.level} options={LEVELS.map((l) => [l.id, l.label])} onPick={(v) => set({ level: v })} />}
+        <Group note={[prefs.mode !== 'hotseat' && level?.note, sec && `${prefs.secMode === 'none' ? 'No Secondary Missions' : sec.label}: ${sec.note[0].toLowerCase()}${sec.note.slice(1)}.`].filter(Boolean).join(' ')}>
+          {prefs.mode !== 'hotseat' && <PickRow label="Bot level" value={prefs.level} options={LEVELS.map((l) => [l.id, l.label] as const)} onPick={(v) => set({ level: v })} />}
           {/* a side whose detachment allows two Force Dispositions picks one here (also set in the army screen) */}
-          {([0, 1] as const).map((i) => !missing(i) && dispOptions(i).length > 1 && dispOf(i) && (
-            <PickRow key={`disp${i}`} icon="strat" label={`${side(i)} disposition`} value={dispOf(i)!} options={dispOptions(i).map((d) => [d, dispositionById(d).name])} onPick={(v) => pickDisp(i, v)} />
+          {SIDES.map((i) => !missing(i) && dispOptions(i).length > 1 && dispOf(i) && (
+            <PickRow key={`disp${i}`} label={`${side(i)} disposition`} value={dispOf(i)!} options={dispOptions(i).map((d) => [d, dispositionById(d).name] as const)} onPick={(v) => pickDisp(i, v)} />
           ))}
-          {d0 && d1 && <div className="set-line"><Icon name="objective" size={20} className="set-ico" /><span className="grow">{side(0)} primary</span><span className="set-value">{primaryFor(d0, d1).name}</span></div>}
-          {d0 && d1 && <div className="set-line"><Icon name="objective" size={20} className="set-ico" /><span className="grow">{side(1)} primary</span><span className="set-value">{primaryFor(d1, d0).name}</span></div>}
-          <button type="button" className="set-line" onClick={() => setMapSheet(true)}><Icon name="map" size={20} className="set-ico" /><span className="grow">Layout</span><span className="set-value">{prefs.layoutPick ? (layoutById(prefs.layoutPick)?.id === TEST_RANGE.id ? 'Test range' : `${deploymentName(layoutById(prefs.layoutPick)!.deployment)} #${layoutById(prefs.layoutPick)!.number}`) : 'Random'}</span><span className="chev" aria-hidden="true" /></button>
-          <PickRow icon="cards" label="Secondary Missions" value={prefs.secMode} options={SEC_MODES.map((m) => [m.id, m.label])} onPick={(v) => set({ secMode: v })} />
-          <PickRow icon="wait" label="Battle length" value={String(prefs.rounds) as '5' | '3'} options={[['5', '5 rounds'], ['3', '3 rounds']]} onPick={(v) => set({ rounds: Number(v) as BattlePrefs['rounds'] })} />
-        </div>
-        <div className="list-note">{prefs.mode !== 'hotseat' ? `${LEVELS.find((l) => l.id === prefs.level)?.note} ` : ''}{prefs.secMode !== 'none' ? `${SEC_MODES.find((m) => m.id === prefs.secMode)?.label}: ` : ''}{SEC_MODES.find((m) => m.id === prefs.secMode)?.note.replace(/^D/, 'd')}.</div>
-
-        {mapSheet && <div className="tray-backdrop" onClick={() => setMapSheet(false)}><section className="tray map-sheet" role="dialog" aria-label="Layout" onClick={(e) => e.stopPropagation()}>
-          <div className="tray-head"><span className="sheet-title grow">Layout</span><button type="button" className="map-done" onClick={() => setMapSheet(false)}>Done</button></div>
-          <div className="group-head"><h3>Mission</h3><span className="group-note">Chapter Approved 2026–27</span></div>
-          {d0 && d1 ? (
-            <div className="prim-pair">
-              <div><span className="tiny muted">{playerName(0)}</span><b>{primaryFor(d0, d1).name}</b></div>
-              <div><span className="tiny muted">{playerName(1)}</span><b>{primaryFor(d1, d0).name}</b></div>
-            </div>
-          ) : <div className="small muted">Loading armies…</div>}
-          <div className="map-head">
-            <span className="foot-note">{allMaps ? `All ${LAYOUTS.length} official layouts` : 'Official layouts: one for each of the six deployments'}</span>
-          </div>
-          <div className="chips">
-            <Chip on={!allMaps} onClick={() => setAllMaps(false)}>This pairing</Chip>
-            <Chip on={allMaps} onClick={() => setAllMaps(true)}>All</Chip>
-          </div>
-          {(() => {
-            const opt = (l: (typeof LAYOUTS)[number], label: string) => (
-              <button key={l.id} type="button" className={`layout-opt ${prefs.layoutPick === l.id ? 'on' : ''}`} onClick={() => set({ layoutPick: l.id })}>
-                <LayoutPreview layout={l} width={64} />
-                <span>{label}</span>
-              </button>
-            );
-            const from = (l: (typeof LAYOUTS)[number]) => `${l.matchup.map((m) => dispositionById(m).name).join(' / ')} #${l.number}`;
-            const own = (l: (typeof LAYOUTS)[number]) => (l.matchup[0] === d0 && l.matchup[1] === d1) || (l.matchup[0] === d1 && l.matchup[1] === d0);
-            return (
-              <>
-                <div className="layout-pick wrap">
-                  <button type="button" className={`layout-opt ${prefs.layoutPick === '' ? 'on' : ''}`} onClick={() => set({ layoutPick: '' })}>
-                    <div className="layout-random">?</div><span>Random</span>
-                  </button>
-                  {/* a small empty table for trying out shooting */}
-                  <button type="button" className={`layout-opt ${prefs.layoutPick === TEST_RANGE.id ? 'on' : ''}`} onClick={() => set({ layoutPick: TEST_RANGE.id })}>
-                    <LayoutPreview layout={TEST_RANGE} width={64} />
-                    <span>Test range, 24" × 30", no terrain</span>
-                  </button>
-                  {!allMaps && pairingMaps.map((l) => opt(l, own(l) ? `#${l.number} ${deploymentName(l.deployment)}` : `${deploymentName(l.deployment)}, ${from(l)}`))}
-                </div>
-                {/* all maps: choose a deployment first, then its maps are listed */}
-                {allMaps && (
-                  <>
-                    <div className="chips">
-                      {[...new Set(LAYOUTS.map((l) => l.deployment))].map((dep) => (
-                        <Chip key={dep} on={allDeploy === dep} onClick={() => setAllDeploy(allDeploy === dep ? '' : dep)}>{deploymentName(dep)}, {LAYOUTS.filter((l) => l.deployment === dep).length}</Chip>
-                      ))}
-                    </div>
-                    {allDeploy
-                      ? <div className="layout-pick wrap">{LAYOUTS.filter((l) => l.deployment === allDeploy).map((l) => opt(l, from(l)))}</div>
-                      : <div className="small muted">Pick a deployment to see its maps.</div>}
-                  </>
-                )}
-              </>
-            );
-          })()}
-        </section></div>}
-
-        {err && <div className="err" role="alert">{err}</div>}
-        <div className="cta-bar">
-          <button className="btn primary big wide" disabled={busy || !index || missing(0) || missing(1)} onClick={start}>{busy ? 'Setting up…' : 'Start battle'}</button>
-        </div>
+          {d0 && d1 && <Row title={`${side(0)} primary`} side={primaryFor(d0, d1).name} />}
+          {d0 && d1 && <Row title={`${side(1)} primary`} side={primaryFor(d1, d0).name} />}
+          <Row title="Layout" side={!layout ? 'Random' : layout.id === TEST_RANGE.id ? 'Test range' : `${deploymentName(layout.deployment)} #${layout.number}`} next onClick={() => setMapSheet(true)} />
+          <PickRow label="Secondary Missions" value={prefs.secMode} options={SEC_MODES.map((m) => [m.id, m.label] as const)} onPick={(v) => set({ secMode: v })} />
+          <PickRow label="Battle length" value={String(prefs.rounds) as '5' | '3'} options={[['5', '5 rounds'], ['3', '3 rounds']]} onPick={(v) => set({ rounds: Number(v) as BattlePrefs['rounds'] })} />
+        </Group>
+        {ends && <p className="note">Starting this battle ends the one in progress.</p>}
+        {err && <p className="err" role="alert">{err}</p>}
       </main>
+      <div className="foot-bar">
+        <button type="button" className="main-btn" disabled={busy || !index || missing(0) || missing(1)} onClick={start}>{busy ? 'Setting up…' : 'Start battle'}</button>
+      </div>
+
+      {mapSheet && (
+        <Sheet title="Layout" onClose={() => setMapSheet(false)}>
+          <Seg label="Which layouts" value={allMaps} options={[[false, 'This pairing'], [true, 'All']]} onPick={setAllMaps} />
+          <p className="hint">Chapter Approved 2026–27: {allMaps ? `all ${LAYOUTS.length} official layouts. Pick a deployment to see its maps.` : 'one official layout for each of the six deployments.'}</p>
+          {/* all maps: choose a deployment first, then its maps are listed */}
+          {allMaps && (
+            <div className="chips">
+              {[...new Set(LAYOUTS.map((l) => l.deployment))].map((dep) => (
+                <Chip key={dep} on={allDeploy === dep} onClick={() => setAllDeploy(allDeploy === dep ? '' : dep)}>{deploymentName(dep)}, {LAYOUTS.filter((l) => l.deployment === dep).length}</Chip>
+              ))}
+            </div>
+          )}
+          <div className="layout-pick" role="radiogroup" aria-label="Layout">
+            {mapTile('', <span className="layout-random">?</span>, 'Random')}
+            {mapTile(TEST_RANGE.id, <LayoutPreview layout={TEST_RANGE} width={80} />, 'Test range', '24" × 30", no terrain')}
+            {(allMaps ? LAYOUTS.filter((l) => l.deployment === allDeploy) : pairingMaps).map(map)}
+          </div>
+        </Sheet>
+      )}
 
       {choosing !== null && (
-        <div className="tray-backdrop" onClick={() => setChoosing(null)}>
-          <div className="tray" role="dialog" aria-label={`Army for ${role(choosing)}`} onClick={(e) => e.stopPropagation()}>
-            <div className="tray-head">
-              <span className="sheet-title grow">Army for {role(choosing)}</span>
-              <button className="btn small ghost" onClick={() => setChoosing(null)}>Close</button>
+        <Sheet title={who(choosing) === 'You' ? 'Your army' : `Army of ${who(choosing) === 'Bot' ? 'the bot' : who(choosing)}`} onClose={() => setChoosing(null)}>
+          {armies.length ? (
+            <div className="list" role="radiogroup" aria-label="Army">
+              {armies.map((a) => (
+                <ArmyRow key={a.id} a={a} index={index} faction={ptsFacs[a.factionId]} on={a.id === prefs.sides[choosing].id} onClick={() => {
+                  const ref: ArmyRef = { kind: 'list', id: a.id };
+                  set({ sides: choosing ? [prefs.sides[0], ref] : [ref, prefs.sides[1]] });
+                  setChoosing(null);
+                }} />
+              ))}
             </div>
-            <div className="group">
-              {!choices.length && <div className="empty">No armies yet: build one from the home screen.</div>}
-              {choices.map((c) => {
-                const size = RULES.battleSizes.find((b) => b.id === c.list.battleSize) ?? RULES.battleSizes[0];
-                const on = c.ref.id === prefs.sides[choosing].id;
-                return (
-                  <button key={c.ref.id} className={`pick-row ${on ? 'on' : ''}`} onClick={() => {
-                    set({ sides: (choosing ? [prefs.sides[0], c.ref] : [c.ref, prefs.sides[1]]) as [ArmyRef, ArmyRef] });
-                    setChoosing(null);
-                  }}>
-                    <Emblem factionId={c.list.factionId} sub={c.list.subfaction} />
-                    <span className="pick-army-text">
-                      <span className="pick-army-name">{c.list.name || 'Untitled army'}</span>
-                      <span className="pick-army-meta">{factionName(c.list.factionId)}, {c.list.detachments.join(' + ') || 'No Detachment'}, <span className="num">{ptsOf(c.list)}/{size.points}</span></span>
-                    </span>
-                    {on && <Icon name="check" size={20} />}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+          ) : <p className="hint">No armies yet: build one on the Armies page.</p>}
+        </Sheet>
       )}
     </div>
   );

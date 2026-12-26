@@ -355,7 +355,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       if (timeline.at(-1)?.phase !== 'gameover') timeline.push(structuredClone(s));
       void compressReplayTimeline(timeline).then((encoded) => {
         saveBattleLog({ ...record, replayState: { seed: s.rng, timeline: encoded } });
-        window.dispatchEvent(new CustomEvent('battle-logs-updated'));
       }).catch((error: unknown) => {
         console.error('Could not save replay timeline', error);
         window.dispatchEvent(new CustomEvent('game-error', { detail: error instanceof Error ? error.message : String(error) }));

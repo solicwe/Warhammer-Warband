@@ -1,105 +1,74 @@
 import { useState } from 'react';
 import { KEYS, readText, writeText } from '../services/storage';
-import { loadCoach, saveCoach } from './Coach';
-import { Icon } from './Icon';
-import { PickRow, Toggle } from './SetRows';
-import { setSoundOn, soundOn } from './sfx';
+import { BattleOptions } from './BattleOptions';
 import { loadFxLevel, type FxLevel } from './battle/shared';
 import { groundTexture } from './Board';
+import { loadCoach, saveCoach, type CoachPrefs } from './Coach';
+import { Group, NavHead, PageHead, Row, Seg, Toggle } from './kit';
+import { setSoundOn, soundOn } from './sfx';
 import { getShowObjAreas, getShowZones, setShowObjAreas, setShowZones, setStoredMat, getStoredMat, type MapMat, applyTheme, getStoredTheme, type ThemeMode } from './theme';
 
-function Seg<T extends string>({ label, value, options, onPick }: { label: string; value: T; options: [T, string][]; onPick: (v: T) => void }) {
+const MATS: [MapMat, string][] = [['ash', 'Ash wastes'], ['mars', 'Mars'], ['city', 'City'], ['plain', 'Plain']];
+const NEXT = import.meta.env.VITE_CHANNEL === 'next';
+
+/** The ground of the battlefield, and what the board draws over it. */
+function MapPage({ onBack }: { onBack: () => void }) {
+  const [mat, setMat] = useState<MapMat>(getStoredMat);
+  const [zones, setZones] = useState(getShowZones);
+  const [objAreas, setObjAreas] = useState(getShowObjAreas);
   return (
-    <div className="set-row">
-      <div className="seg" role="radiogroup" aria-label={label}>
-        {options.map(([k, name]) => (
-          <button key={k} type="button" role="radio" aria-checked={value === k} className={value === k ? 'on' : ''} onClick={() => onPick(k)}>{name}</button>
-        ))}
-      </div>
+    <div className="app">
+      <NavHead title="Map" onBack={onBack} />
+      <main className="screen">
+        <div className="map-grid" role="radiogroup" aria-label="Map">
+          {MATS.map(([k, name]) => {
+            const picture = groundTexture(k);
+            return (
+              <button key={k} type="button" role="radio" aria-checked={mat === k} className="map-tile" onClick={() => { setMat(k); setStoredMat(k); }}>
+                {picture ? <img className="map-swatch" src={picture} alt="" /> : <span className="map-swatch" />}
+                <span>{name}</span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="note">Ash wastes, Mars and City: the official 11e ruin plates on a mat. Plain: a flat ground in the app's colours, the lightest for slow phones.</p>
+        <div className="list">
+          <Toggle label="Deployment zones" on={zones} onFlip={(v) => { setZones(v); setShowZones(v); }} />
+          <Toggle label="Objective areas" on={objAreas} onFlip={(v) => { setObjAreas(v); setShowObjAreas(v); }} />
+        </div>
+      </main>
     </div>
   );
 }
 
-const MATS: [MapMat, string][] = [['ash', 'Ash wastes'], ['mars', 'Mars'], ['city', 'City'], ['plain', 'Plain']];
-
-
-const NEXT = import.meta.env.VITE_CHANNEL === 'next';
-
-/** Settings: how the app looks and how a battle shows its attacks. The battle menu keeps the battle's own switches too. */
-export function Settings({ onBack }: { onBack: () => void }) {
+/** How the app looks and how a battle is told. The menu of a battle has the battle's own switches too. */
+export function Settings() {
   const [theme, setTheme] = useState<ThemeMode>(getStoredTheme);
-  const [mat, setMat] = useState<MapMat>(getStoredMat);
   const [fx, setFx] = useState<FxLevel>(loadFxLevel);
   const [fast, setFast] = useState(() => readText(KEYS.fastShooting) === 'true');
   const [coach, setCoach] = useState(loadCoach);
   const [sound, setSound] = useState(soundOn);
-  const [page, setPage] = useState<'main' | 'map'>('main');
-  const [zones, setZones] = useState(getShowZones);
-  const [objAreas, setObjAreas] = useState(getShowObjAreas);
-  const subHead = (title: string) => (
-    <header className="nav-head">
-      <button type="button" className="round-btn" aria-label="Back" onClick={() => setPage('main')}><Icon name="back" size={20} /></button>
-      <span className="nav-title">{title}</span>
-      <span className="round-gap" />
-    </header>
-  );
-  if (page === 'map') {
-    // the Map page of the new skins (p1-map mockup): the four mats as pictures, then what the board draws over them
-    return (
-      <div className="app settings">
-        <main className="screen">
-          {subHead('Map')}
-          <div className="map-grid" role="radiogroup" aria-label="Map">
-            {MATS.map(([k, name]) => {
-              const tex = groundTexture(k);
-              return (
-                <button key={k} type="button" role="radio" aria-checked={mat === k} className={`map-tile ${mat === k ? 'on' : ''}`} onClick={() => { setMat(k); setStoredMat(k); }}>
-                  {tex ? <img className="map-swatch" src={tex} alt="" /> : <span className="map-swatch plain" />}
-                  <span>{name}</span>
-                </button>
-              );
-            })}
-          </div>
-          <p className="set-note">Ash wastes, Mars and City: the official 11e ruin plates on a mat. Plain: a flat ground in the app's colours, the lightest for slow phones.</p>
-          <section className="set-group" aria-label="On the board">
-            <Toggle label="Deployment zones" on={zones} onFlip={(v) => { setZones(v); setShowZones(v); }} />
-            <Toggle label="Objective areas" on={objAreas} onFlip={(v) => { setObjAreas(v); setShowObjAreas(v); }} />
-          </section>
-        </main>
-      </div>
-    );
-  }
+  const [map, setMap] = useState(false);
+  const teach = (c: CoachPrefs) => { setCoach(c); saveCoach(c); };
+  if (map) return <MapPage onBack={() => setMap(false)} />;
   return (
-    <div className="app settings">
+    <div className="app">
       <main className="screen">
-        <header className="big-head"><h1>Settings</h1></header>
-        <h2 className="set-head">Look</h2>
-        <section className="set-group" aria-label="Look">
+        <PageHead title="Settings" />
+        <section className="group">
           <Seg label="Appearance" value={theme} options={[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']]} onPick={(v) => { setTheme(v); applyTheme(v); }} />
-          <button type="button" className="set-line set-nav" onClick={() => setPage('map')}>
-            <span className="grow">Map</span>
-            <span className="set-value">{MATS.find(([k]) => k === mat)?.[1]}</span>
-            <span className="chev" aria-hidden="true" />
-          </button>
+          <div className="list"><Row title="Map" side={MATS.find(([k]) => k === getStoredMat())?.[1]} next onClick={() => setMap(true)} /></div>
         </section>
-        <h2 className="set-head">Battle</h2>
-        <section className="set-group" aria-label="Battle">
-          <PickRow label="Attack reports" value={fx} options={[['full', 'Full'], ['short', 'Result only'], ['off', 'Off']]} onPick={(v) => { setFx(v); writeText(KEYS.fx, v); }} />
-          <PickRow label="Dice" value={fast ? 'fast' : 'tray'} options={[['tray', 'Step by step'], ['fast', 'All at once']]} onPick={(v) => { setFast(v === 'fast'); writeText(KEYS.fastShooting, String(v === 'fast')); }} />
-          <Toggle label="Tips for a first battle" on={!coach.off} onFlip={(v) => { const c = { ...coach, off: !v }; setCoach(c); saveCoach(c); }} />
-          {coach.seen.length > 0 && (
-            <button type="button" className="set-line set-nav set-act" onClick={() => { const c = { off: false, seen: [] }; setCoach(c); saveCoach(c); }}>
-              <span className="grow">Show every tip again</span>
-            </button>
-          )}
-          <Toggle label="Sound" on={sound} onFlip={(v) => { setSound(v); setSoundOn(v); }} />
-        </section>
-        <h2 className="set-head">About</h2>
-        <section className="set-group" aria-label="About">
-          <div className="set-line"><span className="grow">Version</span><span className="set-value">{__APP_VERSION__}{NEXT ? ' (preview)' : ''}</span></div>
+        <Group title="Battle">
+          <BattleOptions fx={fx} onFx={(v) => { setFx(v); writeText(KEYS.fx, v); }} fast={fast} onFast={(v) => { setFast(v); writeText(KEYS.fastShooting, String(v)); }}
+            tips={!coach.off} onTips={(v) => teach({ ...coach, off: !v })} sound={sound} onSound={(v) => { setSound(v); setSoundOn(v); }} />
+          {coach.seen.length > 0 && <Row tone="act" title="Show every tip again" onClick={() => teach({ off: false, seen: [] })} />}
+        </Group>
+        <Group title="About">
+          <Row title="Version" side={`${__APP_VERSION__}${NEXT ? ' (preview)' : ''}`} />
           {/* /next/ serves the next update beside the released one (deploy.yml); both share this device's saves */}
-          {NEXT && <a className="set-line set-nav set-act" href="../"><span className="grow">Open the released version</span></a>}
-        </section>
+          {NEXT && <Row tone="act" title="Open the released version" onClick={() => location.assign('../')} />}
+        </Group>
       </main>
     </div>
   );

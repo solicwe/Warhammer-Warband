@@ -8,6 +8,7 @@ import { loadFaction, loadIndex, type FactionIndex } from './data';
 import { GameScreen } from './GameScreen';
 import { DamageLab } from './DamageLab';
 import { Home } from './Home';
+import { PageHead } from './kit';
 import { loadArmies, saveArmies, withAutoRules, type Army } from './library';
 import { clearSaved, loadSaved } from './store';
 import { decompressReplayTimeline } from '../services/replay';
@@ -36,12 +37,12 @@ class Guard extends Component<{ children: ReactNode; onReset: () => void }, { er
   render() {
     if (!this.state.error) return this.props.children;
     return (
-      <div className="screen">
-        <div className="sheet-title">This screen could not be shown</div>
-        <div className="small">Your battle and armies are saved. Go back home and tap Continue.</div>
-        <div className="tiny muted">{this.state.error}</div>
-        <button className="btn primary" onClick={() => { this.setState({ error: null }); this.props.onReset(); }}>Back to home</button>
-      </div>
+      <main className="screen">
+        <PageHead title="This screen could not be shown" />
+        <p className="hint">Your armies and your battle are saved. The battle goes on from the Battles page.</p>
+        <p className="note">{this.state.error}</p>
+        <div className="acts"><button type="button" className="main-btn" onClick={() => { this.setState({ error: null }); this.props.onReset(); }}>Back to home</button></div>
+      </main>
     );
   }
 }
@@ -83,21 +84,17 @@ export default function App() {
   const go = (t: Tab) => (t === 'armies' ? goHome() : t === 'battles' ? openLogs() : setScreen({ kind: t }));
   const tabbed = (on: Tab, node: ReactNode) => wrap(<div className="tabbed">{node}<TabBar on={on} go={go} /></div>);
   const replay = async (log: BattleRecord) => {
-    if (log.replayState?.timeline) {
-      try {
-        const states = await decompressReplayTimeline(log.replayState.timeline);
-        if (!states.length) throw new Error('แมตช์นี้ไม่มีข้อมูลสถานะเกมสำหรับ Replay');
-        setReplayError(null);
-        setScreen({ kind: 'game', state: withAutoRules(states[0]), replay: { states: states.map(withAutoRules), index: 0 } });
-      } catch (error) {
-        setReplayError(error instanceof Error ? error.message : String(error));
-      }
-    } else {
-      setReplayError('แมตช์นี้ไม่มีบันทึก Timeline ย้อนหลัง (บันทึกจากเวอร์ชันเก่า)');
+    try {
+      const states = await decompressReplayTimeline(log.replayState!.timeline!);
+      if (!states.length) throw new Error('nothing was recorded');
+      setReplayError(null);
+      setScreen({ kind: 'game', state: withAutoRules(states[0]), replay: { states: states.map(withAutoRules), index: 0 } });
+    } catch (e) {
+      setReplayError(`This replay could not be opened: ${e instanceof Error ? e.message : String(e)}`);
     }
   };
 
-  const exitGame = () => { const sv = loadSaved(); setSaved(sv); setScreen({ kind: 'home' }); };
+  const live = saved && saved.phase !== 'gameover' ? saved : null;
   if (screen.kind === 'game') return wrap(<div className="app game-app"><GameScreen
     key={screen.replay ? 'replay' : 'live'}
     initial={screen.state}
@@ -109,14 +106,7 @@ export default function App() {
       ? { ...current, state: current.replay.states[index], replay: { ...current.replay, index } }
       : current) : undefined}
     onWatchReplay={(frames) => setScreen({ kind: 'game', state: withAutoRules(frames[0]), replay: { states: frames.map(withAutoRules), index: 0 } })}
-    onExit={() => {
-      if (screen.replay) {
-        setSaved(loadSaved());
-        openLogs();
-      } else {
-        exitGame();
-      }
-    }}
+    onExit={openLogs}
   /></div>);
   if (screen.kind === 'tabletop') {
     return tabbed('tabletop', <TabletopScreen armies={armies} index={index} onBack={goHome} />);
@@ -124,7 +114,7 @@ export default function App() {
   if (screen.kind === 'lab') return tabbed('lab', <DamageLab armies={armies} onBack={goHome} />);
   if (screen.kind === 'build') {
     const a = armies.find((x) => x.id === screen.id);
-    if (!a) return wrap(<div className="screen"><button className="btn" onClick={goHome}>Back to home</button></div>);
+    if (!a) return null; // its page closes with it
     return wrap(
       <div className="app">
         {/* the list keeps its id whatever the builder does to it (a faction change starts it from a ready-made list) */}
@@ -138,13 +128,12 @@ export default function App() {
       </div>,
     );
   }
-  if (screen.kind === 'settings') return tabbed('settings', <Settings onBack={goHome} />);
+  if (screen.kind === 'settings') return tabbed('settings', <Settings />);
   if (screen.kind === 'battles') {
-    const live = saved && saved.phase !== 'gameover' ? saved : null;
-    return tabbed('battles', <div className="app"><BattlesScreen live={live} index={index} replayError={replayError} onReplay={replay} onNew={() => setScreen({ kind: 'battle' })} onAbandon={() => { clearSaved(); setSaved(null); }} onContinue={() => { if (saved) setScreen({ kind: 'game', state: withAutoRules(saved) }); }} /></div>);
+    return tabbed('battles', <BattlesScreen live={live} index={index} replayError={replayError} onReplay={replay} onNew={() => setScreen({ kind: 'battle' })} onAbandon={() => { clearSaved(); setSaved(null); }} onContinue={() => { if (saved) setScreen({ kind: 'game', state: withAutoRules(saved) }); }} />);
   }
   if (screen.kind === 'battle') {
-    return wrap(<BattleSetup armies={armies} index={index} onBack={goHome} onUpdateArmy={update} onStart={(s) => setScreen({ kind: 'game', state: s })} />);
+    return wrap(<BattleSetup armies={armies} index={index} ends={!!live} onBack={openLogs} onUpdateArmy={update} onStart={(s) => setScreen({ kind: 'game', state: s })} />);
   }
   return tabbed('armies',
     <>

@@ -58,6 +58,9 @@ A phone held upright is laid out 460 px wide (`public/viewport.js`), so 52 px he
 - **Row**, left to right: a tick when it picks (always on the left), a picture when it is a unit or an army, the words (one
   line in 17, or a name with a grey second line in 15), a value or a price, an arrow when it opens something. A row that
   does something at once is blue, one that takes something away is red and asks for a second tap.
+- **Taking away** takes two taps on the same button: the first turns it solid red ("Tap again", `useSure`), the second does it.
+  Rows that can be deleted are `SwipeRow`s: Edit brings out the buttons of every row, a swipe to the left those of one.
+- An army is an `ArmyRow` (emblem, name, faction, Chapter and Detachments apart, points), its emblem alone `Emblem`.
 - Facts under a name are words in the second line, not badges. What is wrong is amber or red text, in the same place.
 - **Sheet**: `Sheet`, one title, one round close button. It closes by a tap outside, a drag down, Escape. Never a sheet
   over a sheet, except a datasheet opened from a list.
@@ -95,6 +98,7 @@ coloured left edge, emoji, `!important`. `src/ui/cssAudit.test.ts` counts these 
 
 ## State of the move to this file
 
-The battle screen is built from these parts (December 2026). The pages outside the battle still use older buttons (`.btn`)
-and four kinds of rows, whose styles wait in `old.css`. Step 3 of `docs/ROADMAP.md` moves them, page by page; delete
+The battle screen, Armies, Battles, New battle, Settings and the Tabletop's list of games are built from these parts (December
+2026). A Tabletop game, the Damage Lab and the army builder still use older buttons (`.btn`) and rows, whose styles wait in
+`old.css`. Step 3 of `docs/ROADMAP.md` moves them, page by page; delete
 that file and this section with the last one.

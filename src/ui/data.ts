@@ -9,6 +9,8 @@ export interface FactionIndex {
   factions: { id: string; name: string; group?: string; datasheets: number; detachments: number; subfactions?: string[] }[];
 }
 
+export const factionName = (index: FactionIndex | null, id: string) => index?.factions.find((f) => f.id === id)?.name ?? id;
+
 const cache = new Map<string, Promise<FactionData>>();
 let indexPromise: Promise<FactionIndex> | null = null;
 

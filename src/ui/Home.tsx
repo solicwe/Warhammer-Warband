@@ -1,12 +1,10 @@
 import { useState } from 'react';
-import { RULES } from '../engine/config';
-import { listPoints } from '../engine/army';
-import { Emblem, titleCase } from './ArmyBuilder';
+import { ArmyRow, armyTitle } from './ArmyRow';
 import { useFactions, type FactionIndex } from './data';
 import { Icon } from './Icon';
+import { Group, InputRow, PageHead, Row, Toggle } from './kit';
 import type { Army } from './library';
-import { Toggle } from './SetRows';
-import { useSwipeRows } from './useSwipeRows';
+import { EditRows, SwipeRow, useSwipeRows } from './SwipeRow';
 import { leaveAdmin, IS_ADMIN, PHOTO_EDIT, setPhotoEdit, getPublishToken, setPublishToken, publishPortraits, freshPortraitCount, usePortraitsVersion } from './portraits';
 
 interface Props {
@@ -24,96 +22,47 @@ function PhotoTools() {
   const [token, setToken] = useState(getPublishToken());
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const publish = async () => {
+    setBusy(true);
+    try { setMsg(await publishPortraits()); } catch (e) { setMsg(e instanceof Error ? e.message : 'Could not publish'); }
+    setBusy(false);
+  };
   return (
-    <section className="admin-photos" aria-label="Photos">
-      <div className="sec-head"><b>Photos</b><span>{PHOTO_EDIT ? `${freshPortraitCount()} changed` : 'admin'}</span></div>
-      <div className="list-group setup-rows">
-        <Toggle label="Photo editing (the page reloads)" on={PHOTO_EDIT} onFlip={setPhotoEdit} />
-        {PHOTO_EDIT && (
-          <label className="set-line"><span className="grow">GitHub token</span>
-            <input className="set-input" type="password" aria-label="GitHub token" placeholder="github_pat_..." autoComplete="off" value={token} onChange={(e) => { setToken(e.target.value); setPublishToken(e.target.value); }} />
-          </label>
-        )}
-      </div>
-      {PHOTO_EDIT && <div className="hint">Publishing uploads the changed photos to the site's GitHub repository with your own token (repo contents write). The token stays on this device.</div>}
-      {msg && <div className="hint">{msg}</div>}
-      <div className="prompt-acts">
-        <button type="button" className="btn prompt-no" onClick={leaveAdmin}>Leave admin</button>
-        {PHOTO_EDIT && <button type="button" className="btn primary prompt-yes" disabled={busy || !freshPortraitCount()} onClick={async () => { setBusy(true); try { setMsg(await publishPortraits()); } catch (e) { setMsg(e instanceof Error ? e.message : 'Could not publish'); } setBusy(false); }}>{busy ? 'Publishing...' : 'Publish photos'}</button>}
-      </div>
-    </section>
+    <Group title="Photos" side={<span className="row-side">{PHOTO_EDIT ? `${freshPortraitCount()} changed` : 'admin'}</span>}
+      note={PHOTO_EDIT && "Publishing uploads the changed photos to the site's GitHub repository with your own token (repo contents write). The token stays on this device."}>
+      <Toggle label="Photo editing (the page reloads)" on={PHOTO_EDIT} onFlip={setPhotoEdit} />
+      {PHOTO_EDIT && <InputRow label="GitHub token" type="password" placeholder="github_pat_..." autoComplete="off" value={token} onChange={(e) => { setToken(e.target.value); setPublishToken(e.target.value); }} />}
+      {PHOTO_EDIT && <Row tone="act" title={busy ? 'Publishing...' : 'Publish photos'} sub={msg} disabled={busy || !freshPortraitCount()} onClick={publish} />}
+      <Row tone="act" title="Leave admin" onClick={leaveAdmin} />
+    </Group>
   );
 }
 
+/** The first page: the player's armies. */
 export function Home({ armies, index, onOpen, onNew, onDelete, onDuplicate }: Props) {
-  // Edit shows a delete button on each army; the first tap arms it, the second deletes (owner, 7 Dec 2026); a swipe from
-  // right to left on one army opens its Duplicate / Delete, as in iOS Mail (owner, 9 Dec 2026)
   const rows = useSwipeRows();
-  const { editing, armed } = rows;
-  const facs = useFactions(armies.map((a) => a.factionId)); // points with the duplicate tax, as in the army builder
-  const factionName = (id: string) => index?.factions.find((f) => f.id === id)?.name ?? id;
-
+  const facs = useFactions(armies.map((a) => a.factionId));
   return (
-    <div className="app home">
+    <div className="app">
       <main className="screen">
-        <header className="big-head">
-          <h1 className="home-brand"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={40} height={40} />Warhammer Warband</h1>
-          {/* one way to make an army: the "New army" row below (owner, 7 Dec 2026: "two + buttons, keep one") */}
-        </header>
+        <PageHead title={<><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={40} height={40} />Warhammer Warband</>} />
         {IS_ADMIN && <PhotoTools />}
-        <section className="group" aria-label="Your armies">
-          <div className="group-head">
-            <h3>Your armies</h3>
-            <span className="group-count num">{armies.length}</span>
-            {armies.length > 0 && <button type="button" className="group-edit" onClick={rows.toggleEdit}>{editing ? 'Done' : 'Edit'}</button>}
-          </div>
-          <button className="list-new" onClick={onNew}><Icon name="plus" size={20} /><span>New army</span></button>
-          {armies.length === 0 && (
-            // first visit: what the app is for, in two lines (also the text a search engine reads once the app runs)
-            <p className="list-note">
-              Build an army list for any of the 23 factions, then play it against the bot in Battles, see what its weapons
-              really do in the Damage lab, or keep score of a game on a real table in Tabletop.
-            </p>
-          )}
-          {armies.map((a) => {
-            const size = RULES.battleSizes.find((b) => b.id === a.battleSize) ?? RULES.battleSizes[0];
-            const pts = listPoints(a, facs[a.factionId]);
-            const over = pts > size.points;
-            const rawName = a.name?.trim();
-            const isGenericName = !rawName || rawName.toLowerCase() === 'new army' || rawName.toLowerCase() === 'untitled army';
-            const armyTitle = isGenericName
-              ? (a.subfaction ? `${titleCase(a.subfaction)} Force` : `${factionName(a.factionId)} Army`)
-              : a.name;
-            return (
-              <div key={a.id} className={`army swipe-row ${rows.rowClass(a.id)}`} {...rows.touchProps(a.id)}>
-                <button className="army-main" onClick={() => {
-                  if (rows.tapIgnored()) return;
-                  onOpen(a.id);
-                }}>
-                  <Emblem factionId={a.factionId} sub={a.subfaction} />
-                  <span className="army-text">
-                    <span className="army-title">{armyTitle}</span>
-                    <span className="army-pieces">
-                      <i>{factionName(a.factionId)}</i>
-                      {a.subfaction && <i>{titleCase(a.subfaction)}</i>}
-                      {a.detachments.length ? a.detachments.map((d) => <i key={d} className="det">{d}</i>) : <i className="det none">No Detachment yet</i>}
-                    </span>
-                  </span>
-                  <span className={`army-side ${over ? 'over' : ''}`}><b className="num">{pts}</b><span className="num">/ {size.points} pts</span></span>
-                </button>
-                {rows.open(a.id) && armed !== a.id && (
-                  <button type="button" className="army-del army-dup" aria-label={`Duplicate ${armyTitle}`} onClick={() => onDuplicate(a.id)}><Icon name="duplicate" size={20} /></button>
-                )}
-                {rows.open(a.id) && (
-                  <button type="button" className={`army-del ${armed === a.id ? 'armed' : ''}`} aria-label={armed === a.id ? `Delete ${armyTitle} now` : `Delete ${armyTitle}`}
-                    onClick={() => rows.del(a.id, () => onDelete(a.id))}>
-                    {armed === a.id ? 'Delete' : <Icon name="delete" size={20} />}
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </section>
+        <div className="list"><Row tone="act" lead={<Icon name="plus" size={22} />} title="New army" onClick={onNew} /></div>
+        {armies.length === 0 ? (
+          // first visit: what the app is for (also the text a search engine reads once the app runs)
+          <p className="hint">
+            Build an army list for any of the 23 factions, then play it against the bot in Battles, see what its weapons
+            really do in the Damage lab, or keep score of a game on a real table in Tabletop.
+          </p>
+        ) : (
+          <Group title={<>Your armies <small>{armies.length}</small></>} side={<EditRows rows={rows} />}>
+            {armies.map((a) => (
+              <SwipeRow key={a.id} rows={rows} id={a.id} name={armyTitle(a, index)} onCopy={() => onDuplicate(a.id)} onDelete={() => onDelete(a.id)}>
+                <ArmyRow a={a} index={index} faction={facs[a.factionId]} bare={rows.open(a.id)} onClick={() => { if (!rows.tapIgnored()) onOpen(a.id); }} />
+              </SwipeRow>
+            ))}
+          </Group>
+        )}
       </main>
     </div>
   );
