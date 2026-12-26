@@ -40,7 +40,7 @@ Names and numbers are semibold; nothing is in capitals that is not written so on
 | Second | `.second-btn` (`.bad`) | 48 high, grey pill, blue word (red: it takes something away) | Cancel, Back, Decline; left of the main one |
 | Tool | `.tool-btn` | 50 x 48, icon over a word | the bar's own tools: CP, Mission, Undo, More |
 | Chip | `Chip`, in `.chips` | 36 high (44 on a phone), grey pill | a blue word acts at once; a black word picks one or several |
-| Segments | `Seg` | 40 high | one of two to four |
+| Segments | `Seg` | 44 high | one of two to four |
 | Round | `.round-btn` (`.plain`: no ground) | 44 circle, icon only, with a label for readers | back, close, turn, less, more |
 | Row | `Row`, `Toggle`, `PickRow`, `Ask` | 52 high, full width | a list, see below |
 | Unit | `UnitTile` | 52 high: face, name, one fact | every place a unit is picked |
@@ -53,8 +53,8 @@ A phone held upright is laid out 460 px wide (`public/viewport.js`), so 52 px he
 
 ## Lists and sheets
 
-- **List**: `.list`, one card (corner 14) with hairlines between its rows. Its title stands above it (`SecHead`), a note
-  about it below in grey.
+- **List**: `.list`, one card (corner 14) with hairlines between its rows. `Group` puts its title above it and a note
+  about it below, in grey.
 - **Row**, left to right: a tick when it picks (always on the left), a picture when it is a unit or an army, the words (one
   line in 17, or a name with a grey second line in 15), a value or a price, an arrow when it opens something. A row that
   does something at once is blue, one that takes something away is red and asks for a second tap.
@@ -67,7 +67,8 @@ A phone held upright is laid out 460 px wide (`public/viewport.js`), so 52 px he
 - **Header**: round and whose turn, the score (press: the mission), the five phases, the balance of points.
 - **Map**: everything between the header and the bar. Tap a unit, tap where it goes. The camera brings the picked unit
   (and its target) into what the panel leaves free, and glides.
-- **Panel**: what is picked, its options, nothing else. At most 40% of the height of a phone (62% for a sheet the player
+- **Panel**: what is picked, its options, nothing else. The name of a unit in it opens the unit's datasheet, the same
+  printed card as in the army builder. At most 40% of the height of a phone (62% for a sheet the player
   opened: mission, stratagems, command phase). No scrolling at rest.
 - **Bar**: always there, always the same: back or the tools on the left, the main button on the right.
 - The stick and the turn dial float over the map, never in the panel (a tablet or desktop puts them in the side column).
@@ -94,6 +95,6 @@ coloured left edge, emoji, `!important`. `src/ui/cssAudit.test.ts` counts these 
 
 ## State of the move to this file
 
-The battle screen follows it (December 2026) but still uses the old class names (`.dock-main`, `.form-row`, `.chip-pick`).
-The pages outside the battle still use older buttons (`.btn`) and four kinds of rows. Step 3 of `docs/ROADMAP.md` moves
-them, page by page; delete this section with the last one.
+The battle screen is built from these parts (December 2026). The pages outside the battle still use older buttons (`.btn`)
+and four kinds of rows, whose styles wait in `old.css`. Step 3 of `docs/ROADMAP.md` moves them, page by page; delete
+that file and this section with the last one.

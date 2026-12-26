@@ -3,13 +3,13 @@ import { armyPoints, declareReserves, embarkedIn, endRedeploy, hasDeepStrike, re
 import { hasKw } from '../../../engine/state';
 import type { PlayerId } from '../../../engine/types';
 import { hasRisenRubricae, risenRubricaeCandidates, toggleRisenRubricae } from '../../../factions/thousandSons';
-import { Icon } from '../../Icon';
 import { unitDisplayName, unitSubDetails } from '../../loadout';
 import { BodyguardFace, UnitFace } from '../../UnitTile';
 import type { Dock } from '../dock';
 import type { Battle } from '../useBattle';
 import { Ask, head } from './parts';
 import { placePanel } from './placePanel';
+import { Chip, Row } from '../../kit';
 
 /** Battle formation: which units start in Reserves is declared once, before anything is set up. */
 function reservesList(g: Battle, p: PlayerId): Dock {
@@ -23,20 +23,15 @@ function reservesList(g: Battle, p: PlayerId): Dock {
     body: (
       <>
         {head('Which units start in Reserves?', 'They arrive from Round 2. This cannot be changed later')}
-        <div className="form-list" role="group" aria-label="Units in Reserves">
+        <div className="list" role="group" aria-label="Units in Reserves">
           {pending.map((x) => {
             const on = resPick.includes(x.id);
             const sub = unitSubDetails(x);
             const small = [hasDeepStrike(s, x) && 'Deep Strike', sub.attached?.replace(/^\+ /, ''), sub.enh, on && sub.weapons].filter(Boolean).join(', ');
             return (
-              <button key={x.id} type="button" className={`form-row ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => { setFocusUnit(x.id); setResPick((cur) => (cur.includes(x.id) ? cur.filter((i) => i !== x.id) : [...cur, x.id])); }}>
-                <span className="form-tick" aria-hidden="true">{on && <Icon name="check" size={16} />}</span>
-                <span className="form-faces" aria-hidden="true">
-                  <UnitFace u={x} size={40} /><BodyguardFace u={x} size={40} />
-                </span>
-                <span className="grow form-text"><b>{unitDisplayName(x)}</b>{small && <small>{small}</small>}</span>
-                <span className="form-pts">{x.pts} pts</span>
-              </button>
+              <Row key={x.id} on={on} title={unitDisplayName(x)} sub={small} side={`${x.pts} pts`}
+                lead={<span className="row-faces" aria-hidden="true"><UnitFace u={x} size={40} /><BodyguardFace u={x} size={40} /></span>}
+                onClick={() => { setFocusUnit(x.id); setResPick((cur) => (cur.includes(x.id) ? cur.filter((i) => i !== x.id) : [...cur, x.id])); }} />
             );
           })}
         </div>
@@ -59,7 +54,7 @@ function redeployList(g: Battle): Dock {
     body: (
       <>
         {head(rd.source, `${rd.left} more ${rd.left === 1 ? 'unit' : 'units'} can be set up again${rd.infantryOnly ? ', INFANTRY only' : ''}`)}
-        {u && <div className="chip-picks"><button type="button" className="chip-pick" onClick={() => { const e = act((st) => redeployUnit(st, u.id, true)); if (e) flash(e); setSel(null); }}>To Reserves</button></div>}
+        {u && <div className="chips"><Chip onClick={() => { const e = act((st) => redeployUnit(st, u.id, true)); if (e) flash(e); setSel(null); }}>To Reserves</Chip></div>}
         {list.length > 0 && <div className="unit-strip">{list.map((x) => unitTile(x, () => { setSel(x.id); setFocusUnit(x.id); }, x.status === 'reserves' ? 'Reserves' : undefined))}</div>}
       </>
     ),

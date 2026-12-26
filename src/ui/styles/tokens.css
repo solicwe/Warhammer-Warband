@@ -29,8 +29,9 @@
   --bad: light-dark(#DC2626, #E66A60);
   --bad-text: light-dark(#C81E1E, #F2908A);
   --bad-soft: light-dark(#FEF2F2, #381E1C);
-  /* segmented control: the track and the raised pill */
+  /* segmented control: the track (on a page or a sheet, on a card) and the raised pill */
   --seg-bg: light-dark(#E3E3E8, #2C2C2E);
+  --seg-bg-2: light-dark(#E3E3E8, #1C1C1E);
   --seg-on: light-dark(#FFFFFF, #636366);
   /* phases, on Stratagem and rule cards */
   --ph-command: light-dark(#A16207, #FBBF24);

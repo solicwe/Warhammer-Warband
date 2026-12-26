@@ -18,7 +18,7 @@ import { AdvantageBar, RoundSummary, ScorePill, tally } from './Hud';
 import { InlineErrorBoundary } from './InlineErrorBoundary';
 import { RollOverlay } from './RollOverlay';
 import { UnitView } from './Sheet';
-import { SheetHeader } from './SheetHeader';
+import { Chip, Sheet } from './kit';
 
 const PHASES: Phase[] = ['command', 'movement', 'shooting', 'charge', 'fight'];
 
@@ -26,7 +26,7 @@ export function GameScreen(props: GameScreenProps) {
   const g = useBattle(props);
   const {
     s, act, bots, spectate, actingBot, speed, rush, showMenu, setShowCards, setCardSide, fxLevel, shake, reporting, setReporting, summary, setSummary, rolling, setRolling,
-    setFinalSeen, sel, setSel, mode, setMode, draft, setDraft, check, setCheck, toast, sheet, setSheet, sheetModel, focusUnit, setFocusUnit, spot, spotLook, flash, triggerShake, U,
+    setFinalSeen, sel, setSel, mode, setMode, draft, setDraft, check, setCheck, toast, sheet, setSheet, focusUnit, setFocusUnit, spot, spotLook, flash, triggerShake, U,
     canAct, actor, modeUnit, targets, destinyRuinTargets, picked, onTapUnit, onTapBoard, maxFor, walkDraft, onDragEnd, me, goals, buffTags, riled, badges, losLines, aims, noLos,
     tape, setTape, tapeInfo, rings, asks, chosen, zoneGuide, draftUnit, sideLabel, turnText, final, sideCards, p0Theme, p1Theme, replayFrames, onExit, onWatchReplay, replay,
   } = g;
@@ -123,13 +123,13 @@ export function GameScreen(props: GameScreenProps) {
         {tape.on && (
           <div className="tape-bar">
             <span>{tapeInfo ? tapeInfo.line : tape.a ? 'Tap the second point (tap a model = base to base + line of sight)' : 'Tape measure: tap a model or a first point'}</span>
-            <button type="button" className="chip-pick" onClick={() => setTape({ on: false })}>Close</button>
+            <Chip onClick={() => setTape({ on: false })}>Close</Chip>
           </div>
         )}
         {mode?.k === 'deathstrike-target' && (
           <div className="tape-bar">
             <span>Deathstrike: tap the battlefield to place the target marker (6" blast)</span>
-            <button type="button" className="chip-pick" onClick={() => setMode(null)}>Cancel</button>
+            <Chip onClick={() => setMode(null)}>Cancel</Chip>
           </div>
         )}
       </div>
@@ -142,18 +142,15 @@ export function GameScreen(props: GameScreenProps) {
 
       <RollOverlay s={s} onBusy={setRolling} quick={spectate || (rush && actingBot !== null)} />
       {sheet && (
-        <div className="tray-backdrop" onClick={() => setSheet(null)}>
-          <div className="tray" onClick={(e) => e.stopPropagation()}>
-            <SheetHeader onClose={() => setSheet(null)} />
-            {(() => {
-              const targetU = U(sheet);
-              const sameNameUnits = targetU ? s.units.filter((x) => x.owner === targetU.owner && x.name === targetU.name) : [];
-              const squadNum = sameNameUnits.length > 1 && targetU ? sameNameUnits.findIndex((x) => x.id === targetU.id) + 1 : undefined;
-              return <UnitView u={targetU} model={sheetModel} squadNum={squadNum} sub={s.players[targetU.owner]?.subfaction} />;
-            })()}
-            {unitAbilities(g, U(sheet))}
-          </div>
-        </div>
+        <Sheet title="Datasheet" onClose={() => setSheet(null)}>
+          {unitAbilities(g, U(sheet))}
+          {(() => {
+            const targetU = U(sheet);
+            const sameNameUnits = targetU ? s.units.filter((x) => x.owner === targetU.owner && x.name === targetU.name) : [];
+            const squadNum = sameNameUnits.length > 1 && targetU ? sameNameUnits.findIndex((x) => x.id === targetU.id) + 1 : undefined;
+            return <UnitView u={targetU} squadNum={squadNum} factionId={s.players[targetU.owner].factionId} sub={s.players[targetU.owner].subfaction} />;
+          })()}
+        </Sheet>
       )}
 
       {showMenu && <MenuSheet g={g} />}
@@ -162,10 +159,10 @@ export function GameScreen(props: GameScreenProps) {
         <RoundSummary s={s} t={tally(s, null)} final onClose={() => setFinalSeen(true)}
           actions={<>
             {onWatchReplay && replayFrames.current.length > 0 && (
-              <button className="btn" onClick={(e) => { e.stopPropagation(); onWatchReplay(replayFrames.current); }}>Watch Replay</button>
+              <button type="button" className="second-btn" onClick={() => onWatchReplay(replayFrames.current)}>Watch the replay</button>
             )}
-            <button className="btn" onClick={(e) => { e.stopPropagation(); setFinalSeen(true); }}>See the board</button>
-            <button className="btn primary" onClick={(e) => { e.stopPropagation(); onExit(); }}>Back to home</button>
+            <button type="button" className="second-btn" onClick={() => setFinalSeen(true)}>See the board</button>
+            <button type="button" className="main-btn" onClick={onExit}>Back to home</button>
           </>} />
       )}
 

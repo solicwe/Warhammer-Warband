@@ -18,6 +18,14 @@
 - Two units of the same name are told apart by their Enhancement on every tile.
 - Mission rows no longer say things twice ("Round 5: Round 5: ..."), and the round card shows the score, not a sum that was wrong after reloading.
 
+### One look for everything you press
+
+- The battle has one set of controls: one main button, grey pills whose blue words act at once, grey pills whose black words choose, one kind of row (a switch, a tick or an arrow) and one kind of sheet with one round close button.
+- Tap the name of a unit in any panel, also in the middle of a move or an attack, and its datasheet opens. It is the printed card of the army builder now, with the models and weapons that are still on the table.
+- A weapon against its target is one line of plain words ("Hit 3+, Wound 4+, Save 4+, Damage 2"), and a number a rule has changed is green or red again, with the printed one struck through (the colours had been missing since 6 December).
+- Deployment starts with your whole zone in view, as large as it fits above the panel. Half of the table was hidden above the edge of the screen before.
+- Phone held sideways: rows and choices wrap instead of breaking words apart or running off the column.
+
 ### Nothing usable is forgotten
 
 - One row, "Abilities", lists every ability, detachment rule and army rule that can be used at this moment, each with what it does and its own button. About 24 abilities had no button at all (14 at the end of the Fight phase, 7 in it, 3 in the Charge phase), and once-per-battle saves could not be used in the enemy's turn.

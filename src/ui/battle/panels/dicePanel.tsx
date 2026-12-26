@@ -18,6 +18,7 @@ import type { Dock } from '../dock';
 import { DockMain } from '../MainButton';
 import type { Battle } from '../useBattle';
 import { DieTile, RollSteps } from './parts';
+import { Chip } from '../../kit';
 
 /** What a tap on a die does: a Command Re-roll, a free re-roll or "change to a 6" of an ability, a Miracle or Fate die in its place. */
 type Tool = { k: 'cr' } | { k: 'free'; key: string } | { k: 'fate'; v: number; faith: boolean };
@@ -112,24 +113,25 @@ function Rolls({ g }: { g: Battle }) {
     else { const e = act((x) => useFreeDie(x, tool.key, i)); if (e) flash(e); }
     setTool(null);
   };
-  const chip = (key: string, label: string, on: boolean, onClick: () => void) => <button key={key} type="button" className={`chip-pick ${on ? 'on' : ''}`} aria-pressed={on} onClick={onClick}>{label}</button>;
+  /** `on` left out: it acts at once. */
+  const chip = (key: string, label: string, on: boolean | undefined, onClick: () => void) => <Chip key={key} on={on} onClick={onClick}>{label}</Chip>;
   const pickTool = (t: Tool, on: boolean) => () => setTool(on ? null : t);
   const cls = (d: Die) => (shown === 'save' ? (saved(d) ? 'saved' : 'dmg') : d.o);
 
   const chips = [
-    pending && !attackerBot && pending.picks.length > 0 && chip('keep', 'Keep them all', false, () => act((x) => declineReroll(x))),
+    pending && !attackerBot && pending.picks.length > 0 && chip('keep', 'Keep them all', undefined, () => act((x) => declineReroll(x))),
     canCr && chip('cr', 'Re-roll a die, 1 CP', tool?.k === 'cr', pickTool({ k: 'cr' }, tool?.k === 'cr')),
     ...free.map((f) => chip(f.key, `${f.name}: ${f.kind === 'setSix' ? 'change to a 6' : 're-roll'}`, freeOn === f, pickTool({ k: 'free', key: f.key }, freeOn === f))),
     ...([[faith, true], [fate, false]] as const).flatMap(([pool, isFaith]) => pool.map((v, i) => {
       const on = tool?.k === 'fate' && tool.faith === isFaith && tool.v === v;
       return chip(`${isFaith}${i}`, `${isFaith ? 'Miracle' : 'Fate'} die ${v}${isFaith && dialogus ? ', as a 6' : ''}`, on, pickTool({ k: 'fate', v, faith: isFaith }, on));
     })),
-    attackCR.length > 0 && chip('attacks', `Re-roll the attacks (${attackCR.map((r) => `${r.expr} = ${r.total}`).join(', ')}), 1 CP`, false, () => { const e = act((x) => rerollAttackCount(x, x.attack!.idx)); if (e) flash(e); }),
+    attackCR.length > 0 && chip('attacks', `Re-roll the attacks (${attackCR.map((r) => `${r.expr} = ${r.total}`).join(', ')}), 1 CP`, undefined, () => { const e = act((x) => rerollAttackCount(x, x.attack!.idx)); if (e) flash(e); }),
     damageCR && chip('damage', 'Re-roll a low Damage roll, 1 CP', !!p.crDamage, () => act((x) => { const q = x.attack!.pools[x.attack!.idx]; q.crDamage = !q.crDamage; })),
     ...(precise.length ? [...precise.map((x) => chip(x.models[0].id, `Precision: ${x.models[0].name}`, x === preciseOn, () => act((y) => setPrecisionTarget(y, x.models[0].id)))),
       chip('noprecision', 'No Precision', !preciseOn, () => act((y) => setPrecisionTarget(y, NO_PRECISION)))] : []),
     // two people on one phone: the other side may answer with a stratagem before the first dice
-    ...(st === 'hit' && at.idx === 0 && !bots.length ? ([A.owner, T.owner] as PlayerId[]).map((q) => chip(`strat${q}`, `${s.players[q].name}: Stratagems`, false, () => openStrats(q))) : []),
+    ...(st === 'hit' && at.idx === 0 && !bots.length ? ([A.owner, T.owner] as PlayerId[]).map((q) => chip(`strat${q}`, `${s.players[q].name}: Stratagems`, undefined, () => openStrats(q))) : []),
   ].filter(Boolean);
 
   const why = st === 'hit' ? notes(p.attackNote, p.skillNote, p.hitNote) : st === 'wound' ? notes(p.woundNote, p.twinLinked ? 'Twin-linked: failed dice are re-rolled' : '')
@@ -147,11 +149,11 @@ function Rolls({ g }: { g: Battle }) {
 
   return (
     <>
-      <div className="mv-head">
+      <div className="panel-head">
         <UnitFace u={A} size={40} />
-        <span className="mv-text">
+        <span className="row-text">
           <b>{p.weapon}{p.profile.name && p.profile.name !== p.weapon ? `, ${p.profile.name}` : ''}</b>
-          <span>{unitDisplayName(A)} at {unitDisplayName(T)}{at.pools.length > 1 ? `, weapon ${at.idx + 1} of ${at.pools.length}` : ''}</span>
+          <small>{unitDisplayName(A)} at {unitDisplayName(T)}{at.pools.length > 1 ? `, weapon ${at.idx + 1} of ${at.pools.length}` : ''}</small>
         </span>
         <UnitFace u={T} size={40} />
       </div>
@@ -172,7 +174,7 @@ function Rolls({ g }: { g: Battle }) {
       <p className="stat-line">
         {hint || (shown === 'hit' && crits > 0 && (p.sustained || p.lethal) ? `${plural(crits, 'critical hit')}: ${[p.sustained && `Sustained Hits ${p.sustained}`, p.lethal && 'Lethal Hits'].filter(Boolean).join(', ')}. ` : '') + why}
       </p>
-      {chips.length > 0 && <div className="chip-picks">{chips}</div>}
+      {chips.length > 0 && <div className="chips">{chips}</div>}
       <DockMain {...main} quiet={botDice} disabled={cool} coach="roll" onClick={step} />
     </>
   );

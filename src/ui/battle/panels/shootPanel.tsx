@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { autoShoot } from '../../../ai/autoPlay';
 import { autoActions } from '../../../ai/bot';
 import { applyMortalWounds, buildShootPools, closeQuarters, endUnitShooting, expectedDamage, shootingModes, startAttack, unfiredWeaponNames } from '../../../engine/attack';
@@ -13,7 +14,7 @@ import { canDesignateDeathstrike, canFireDeathstrike, fireDeathstrikeWarhead, ha
 import { reopenRituals, ritualsReopenable } from '../../../factions/rituals';
 import { loneOperativeNow, unitFlags } from '../../../rules-engine/effects';
 import { play } from '../../sfx';
-import { WeaponChips, WeaponProfiles } from '../../WeaponChips';
+import { WeaponFacts, WeaponProfiles, weaponTitle } from '../../WeaponFacts';
 import type { Dock } from '../dock';
 import { explosiveModels, PRESSED } from '../shared';
 import type { Battle } from '../useBattle';
@@ -21,6 +22,7 @@ import { armyAbilities, pactRow, readyActs, unitAbilities } from './abilities';
 import { outcome, saveAgainst, slainText, targetLine, targetStrip } from './attack';
 import { Ask, head } from './parts';
 import { ritualPanel } from './ritualPanel';
+import { Chip, Row, Seg, Toggle } from '../../kit';
 
 type ActionOption = ReturnType<typeof actionOptions>[number];
 const actKey = (o: ActionOption) => o.unitId + o.action + (o.objId ?? '') + (o.terrainId ?? '') + (o.targetId ?? '');
@@ -65,18 +67,20 @@ function deathstrikeCard(g: Battle, u: UnitState) {
   const { s, act, setMode, flash } = g;
   const ready = canFireDeathstrike(s, u);
   return (
-    <div className="act-list" role="group" aria-label="Deathstrike Missile">
-      <div className="act-row"><span className="mv-text"><b>Deathstrike Missile</b><span>{u.dsMarker ? `Target at ${u.dsMarker.x.toFixed(1)}", ${u.dsMarker.y.toFixed(1)}"` : 'No target marker'}</span></span></div>
+    <div className="list" role="group" aria-label="Deathstrike Missile">
+     <div className="list-item">
+      <Row title="Deathstrike Missile" sub={u.dsMarker ? `Target at ${u.dsMarker.x.toFixed(1)}", ${u.dsMarker.y.toFixed(1)}"` : 'No target marker'} />
       <div className="act-text">
         {ready ? 'The Plasma Warhead hits every unit within 6" of the marker (2D6, Blast).'
           : !u.dsMarker ? 'Place a target marker anywhere on the battlefield first: the warhead hits every unit within 6" of it.'
           : (u.used ?? {})['dsDesignated'] === `${s.turn}:${s.phase}` ? 'The marker was placed or moved this phase: it can launch in a later one.'
           : u.move && u.move !== 'stationary' ? 'This unit moved this turn: it must Remain Stationary to launch.' : ''}
       </div>
-      <div className="chip-picks">
-        <button type="button" className="chip-pick" disabled={!canDesignateDeathstrike(s, u)} onClick={() => setMode({ k: 'deathstrike-target', unitId: u.id })}>{u.dsMarker ? 'Move the marker' : 'Place the marker'}</button>
-        <button type="button" className="chip-pick" disabled={!ready} onClick={() => { act((g) => fireDeathstrikeWarhead(g, unitById(g, u.id))); play('plasma'); flash('The Plasma Warhead is launched'); }}>Launch</button>
+      <div className="chips">
+        <Chip disabled={!canDesignateDeathstrike(s, u)} onClick={() => setMode({ k: 'deathstrike-target', unitId: u.id })}>{u.dsMarker ? 'Move the marker' : 'Place the marker'}</Chip>
+        <Chip disabled={!ready} onClick={() => { act((g) => fireDeathstrikeWarhead(g, unitById(g, u.id))); play('plasma'); flash('The Plasma Warhead is launched'); }}>Launch</Chip>
       </div>
+     </div>
     </div>
   );
 }
@@ -88,9 +92,9 @@ function otherWays(g: Battle, u: UnitState, fired: boolean) {
   const acts = fired ? [] : actionOptions(s).filter((o) => o.unitId === u.id);
   if (!boom && !acts.length) return null;
   return (
-    <div className="chip-picks">
-      {acts.map((o) => <button key={actKey(o)} type="button" className="chip-pick" onClick={() => { setMode(null); setPickedAct(actKey(o)); }}>{o.label.replace(`${u.name} → `, '')}</button>)}
-      {boom && <button type="button" className="chip-pick" onClick={() => setMode({ k: 'explosives', unitId: u.id, target: null })}>Explosives, 1 CP</button>}
+    <div className="chips">
+      {acts.map((o) => <Chip key={actKey(o)} onClick={() => { setMode(null); setPickedAct(actKey(o)); }}>{o.label.replace(`${u.name} → `, '')}</Chip>)}
+      {boom && <Chip onClick={() => setMode({ k: 'explosives', unitId: u.id, target: null })}>Explosives, 1 CP</Chip>}
     </div>
   );
 }
@@ -118,38 +122,32 @@ function weaponDetails(g: Battle, u: UnitState, T: UnitState, res: ReturnType<ty
   return (
     <>
       {targetLine(g, u, T, true)}
-      <div className="wpn-list">
+      <div className="list">
         {names.map((n) => {
           const ps = res.pools.filter((p) => p.weapon === n), p = ps[0], w = byName.get(n);
           const why = res.held?.get(n) ?? (fires(n) ? '' : waits), can = !why, off = (mode.skip ?? []).includes(n);
           const models = ps.reduce((a, x) => a + x.models, 0);
+          const title = weaponTitle(n, models), sub = [owners(n), why || (off ? 'Not firing' : p ? attacksText(ps).replace(/^A (.*)$/, '$1 attacks') : 'Out of range or sight')].filter(Boolean).join('. ');
           return (
-            <div key={n} className={`wpn-row ${can && !off ? '' : 'off'}`}>
-              <div className="wpn-line">
-                {!mode.overwatch && can && names.filter((x) => fires(x) && !res.held?.has(x)).length > 1
-                  ? <button type="button" className={`switch ${off ? '' : 'on'}`} role="switch" aria-checked={!off} aria-label={n} onClick={() => setModeRaw({ ...mode, skip: off ? (mode.skip ?? []).filter((x) => x !== n) : [...(mode.skip ?? []), n] })}><i /></button>
-                  : <span className={`wpn-dot ${can && p ? 'on' : ''}`} aria-hidden="true" />}
-                <span className="grow wpn-name"><b>{n}{models ? <small> x{models}</small> : null}</b>
-                  {owners(n) && <small className="wpn-own">{owners(n)}</small>}
-                  <span>{why ? why : off ? 'Not firing' : p ? attacksText(ps).replace(/^A (.*)$/, '$1 attacks') : 'Out of range or sight'}</span></span>
-              </div>
+            <div key={n} className={can && p ? 'list-item' : 'list-item off'}>
+              {!mode.overwatch && can && names.filter((x) => fires(x) && !res.held?.has(x)).length > 1
+                ? <Toggle label={title} sub={sub} on={!off} onFlip={() => setModeRaw({ ...mode, skip: off ? (mode.skip ?? []).filter((x) => x !== n) : [...(mode.skip ?? []), n] })} />
+                : <Row title={title} sub={sub} />}
               {w && can && !off && <WeaponProfiles w={w} T={T} picked={profile[n]} pick={(i) => setModeRaw({ ...mode, profile: { ...mode.profile, [n]: i } })} />}
               {p && !off && (
-                <WeaponChips p={p} save={saveAgainst(g, u, T, p, true)}>
-                  <span className="wpn-exp"><b>{slainText(ps.reduce((a, x) => a + expectedDamage(s, x, T).models, 0))}</b> slain</span>
-                </WeaponChips>
+                <WeaponFacts p={p} save={saveAgainst(g, u, T, p, true)} slain={slainText(ps.reduce((a, x) => a + expectedDamage(s, x, T).models, 0))} />
               )}
             </div>
           );
         })}
       </div>
-      {notes.length > 0 && <div className="roll-notes">{notes.map((n) => <div key={n} className="roll-note">{n}</div>)}</div>}
+      {notes.length > 0 && <p className="stat-line">{notes.join('. ')}</p>}
     </>
   );
 }
 
 function firePanel(g: Battle, u: UnitState): Dock {
-  const { best, s, act, bots, fastShooting, setSel, mode, setModeRaw, setMode, U, shootTargets } = g;
+  const { best, s, act, bots, fastShooting, setSel, mode, setModeRaw, setMode, U, shootTargets, unitHead } = g;
   if (mode?.k !== 'shoot') return {};
   const opt = { mode: mode.smode, useCloseQuarters: mode.useCQ, profile: { ...best.profile, ...mode.profile }, skipWeapons: mode.skip };
   const T = mode.target && onBoard(U(mode.target)) ? U(mode.target) : null;
@@ -168,11 +166,10 @@ function firePanel(g: Battle, u: UnitState): Dock {
   return {
     body: (
       <>
-        {head(u.name, how)}
+        {unitHead(u, how)}
         {ways.length > 1 && (
-          <div className="seg" role="group" aria-label="How to shoot">
-            {ways.map((w) => { const on = w.smode === mode.smode && w.useCQ === !!mode.useCQ; return <button key={w.name} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={() => setModeRaw({ ...mode, smode: w.smode, useCQ: w.useCQ, target: null, chosen: false })}>{w.name}</button>; })}
-          </div>
+          <Seg label="How to shoot" value={ways.findIndex((w) => w.smode === mode.smode && w.useCQ === !!mode.useCQ)} options={ways.map((w, i) => [i, w.name] as const)}
+            onPick={(i) => setModeRaw({ ...mode, smode: ways[i].smode, useCQ: ways[i].useCQ, target: null, chosen: false })} />
         )}
         {targetStrip(g, shootTargets, T ? [T.id] : [])}
         {T && res && !res.error && outcome(g, T, res.pools, weaponDetails(g, u, T, res, opt.profile))}
@@ -246,15 +243,15 @@ export function shootPanel(g: Battle): Dock {
         {silent.length > 0 && <div className="hint">Nothing in reach: {silent.map((x) => x.name).join(', ')}</div>}
         {options.length > 0 && (
           <Ask title="Mission actions" now={`${[...new Set(options.map((o) => o.name))].join(', ')}: ${new Set(options.map((o) => o.unitId)).size} can start one instead of shooting`}>
-            <div className="chip-picks">
+            <div className="chips">
               {/* the same choice the bot makes for itself: an action where it is worth more than that unit's shooting */}
-              <button type="button" className="chip-pick" onClick={() => { const n = act((g) => autoActions(g, g.active)); flash(n ? `${n} mission action${n > 1 ? 's' : ''} started` : 'Shooting is worth more for every unit this turn'); }}>Pick the best for me</button>
+              <Chip onClick={() => { const n = act((g) => autoActions(g, g.active)); flash(n ? `${n} mission action${n > 1 ? 's' : ''} started` : 'Shooting is worth more for every unit this turn'); }}>Pick the best for me</Chip>
             </div>
-            <div className="unit-strip">{options.map((o) => <span key={actKey(o)} className="act-tile">{unitTile(U(o.unitId), () => { setPickedAct(actKey(o)); setSel(o.unitId); setFocusUnit(o.unitId); }, o.label.split(' → ')[1] ?? o.name)}</span>)}</div>
+            <div className="unit-strip">{options.map((o) => <Fragment key={actKey(o)}>{unitTile(U(o.unitId), () => { setPickedAct(actKey(o)); setSel(o.unitId); setFocusUnit(o.unitId); }, o.label.split(' → ')[1] ?? o.name)}</Fragment>)}</div>
           </Ask>
         )}
         {pending.length > 0 && <div className="hint">At the end of the turn: {pending.map((a) => `${MISSIONS.actions[a.action].name} (${U(a.unitId).name})`).join(', ')}</div>}
-        {!bots.includes(s.active) && ritualsReopenable(s, s.active) && <div className="chip-picks"><button type="button" className="chip-pick" onClick={() => act((g) => reopenRituals(g, g.active))}>Rituals</button></div>}
+        {!bots.includes(s.active) && ritualsReopenable(s, s.active) && <div className="chips"><Chip onClick={() => act((g) => reopenRituals(g, g.active))}>Rituals</Chip></div>}
       </>
     ),
     main: endAction('End Shooting', {

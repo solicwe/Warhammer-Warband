@@ -8,6 +8,8 @@ import { mergePaths, PRESSED, startPaths } from '../shared';
 import type { Battle } from '../useBattle';
 import { armyAbilities, readyActs, unitAbilities } from './abilities';
 import { targetStrip } from './attack';
+import { head } from './parts';
+import { Chip } from '../../kit';
 
 /** The 2D6 are rolled: the enemies the roll reaches, and the move into contact. */
 function chargeMove(g: Battle, u: UnitState): Dock {
@@ -38,14 +40,14 @@ function chargeMove(g: Battle, u: UnitState): Dock {
         ? targetStrip(g, chargeOpts, mode.targets, (t) => (blockers(t.id).length ? 'Blocked' : `${unitDistance(u, t).toFixed(1)}"`))
         : <div className="hint">No enemy within the roll{near < 99 ? `: the nearest is ${near.toFixed(1)}" away` : ''}</div>}
       {names && <div className="err" role="status">No model can touch {mode.targets.map((t) => U(t).name).join(' or ')}: every spot next to it is within 2" of {names}, which is not a target. {stuck.every((e) => chargeOpts.includes(e.id)) ? `Pick ${names} as a target too.` : 'The charge fails.'}</div>}
-      <div className="chip-picks">
-        {ready && <button type="button" className="chip-pick" onClick={auto}>Auto</button>}
-        {canDetReroll(s, u, 'charge') && <button type="button" className="chip-pick" onClick={() => again((g) => { detReroll(g, unitById(g, u.id), 'charge', false, six); })}>Re-roll, free</button>}
-        {!canUseStratagem(s, u.owner, 'command-reroll', u) && <button type="button" className="chip-pick" onClick={() => again((g) => { rerollCharge(g, unitById(g, u.id), false, six); })}>Re-roll, 1 CP</button>}
+      <div className="chips">
+        {ready && <Chip onClick={auto}>Auto</Chip>}
+        {canDetReroll(s, u, 'charge') && <Chip onClick={() => again((g) => { detReroll(g, unitById(g, u.id), 'charge', false, six); })}>Re-roll, free</Chip>}
+        {!canUseStratagem(s, u.owner, 'command-reroll', u) && <Chip onClick={() => again((g) => { rerollCharge(g, unitById(g, u.id), false, six); })}>Re-roll, 1 CP</Chip>}
       </div>
     </>
   );
-  return moveDock(`${u.name}, ${mode.heroic ? 'Heroic Intervention' : 'charge'} ${roll}"`, () => confirmMove('charge', finish), {
+  return moveDock(u, `${u.name}, ${mode.heroic ? 'Heroic Intervention' : 'charge'} ${roll}"`, () => confirmMove('charge', finish), {
     hint: !chargeOpts.length ? 'The roll falls short' : ready ? 'Drag a model to adjust, then Done' : 'Tap who to charge',
     options,
     back: ready || (chargeOpts.length > 0 && !names) ? { label: 'Give up', onClick: fail } : undefined,
@@ -68,7 +70,7 @@ export function chargePanel(g: Battle): Dock {
     return {
       body: (
         <>
-          <div className="mv-head"><span className="mv-text"><b>Crushing Impact</b><span>{u.name}: roll {T}D6, each 5+ is 1 mortal wound on the target (at most 6), each 1 is 1 on itself</span></span></div>
+          {head('Crushing Impact', `${u.name}: roll ${T}D6, each 5+ is 1 mortal wound on the target (at most 6), each 1 is 1 on itself`)}
           {foes.length > 1 && <div className="unit-strip">{foes.map((e) => unitTile(e, () => setActPick(e.id), undefined, e === target))}</div>}
         </>
       ),
@@ -104,9 +106,9 @@ export function chargePanel(g: Battle): Dock {
         {selUnit && unitCard(selUnit)}
         {why && <div className="hint">Cannot charge: {why}</div>}
         {((ready && canFly(s, u)) || (onAuto(s, s.active) && can > 0)) && (
-          <div className="chip-picks">
-            {ready && canFly(s, u) && <button type="button" className={`chip-pick ${fly ? 'on' : ''}`} aria-pressed={fly} onClick={() => setFly(!fly)}>Fly{fly ? ', -2"' : ''}</button>}
-            {onAuto(s, s.active) && can > 0 && <button type="button" className="chip-pick" onClick={autoAll}>Charge for me</button>}
+          <div className="chips">
+            {ready && canFly(s, u) && <Chip on={fly} onClick={() => setFly(!fly)}>Fly{fly ? ', -2"' : ''}</Chip>}
+            {onAuto(s, s.active) && can > 0 && <Chip onClick={autoAll}>Charge for me</Chip>}
           </div>
         )}
         {u && unitAbilities(g, u, PRESSED.charge)}

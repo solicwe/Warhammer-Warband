@@ -32,7 +32,7 @@ export class InlineErrorBoundary extends Component<Props, { error: Error | null 
         <div className="panel-error" role="alert">
           <b>{this.props.name} could not be drawn</b>
           <span>{this.state.error.message || 'Unknown error'}</span>
-          <button className="btn" onClick={this.recover}>Try again</button>
+          <button type="button" className="second-btn" onClick={this.recover}>Try again</button>
         </div>
         {this.props.foot}
       </>

@@ -5,6 +5,7 @@ import { beginRitual, endRituals, finishRitual, rerollRitualDie, RITUALS } from 
 import type { Dock } from '../dock';
 import type { Battle } from '../useBattle';
 import { DieTile, head } from './parts';
+import { Chip, Row } from '../../kit';
 
 export function ritualPanel(g: Battle): Dock {
   const { s, act, rolling, setSel, flash, rit, setRit, ritCasters, ritActiveCaster: c, ritActiveLeft, ritActiveRitual: r, ritActiveTargets: targets } = g;
@@ -46,12 +47,10 @@ export function ritualPanel(g: Battle): Dock {
     body: (
       <>
         {head('Rituals', 'Pick a caster')}
-        <div className="form-list" role="radiogroup" aria-label="Caster">
+        <div className="list" role="group" aria-label="Caster">
           {ritCasters.map((x) => (
-            <button key={x.model.id} type="button" role="radio" data-spot={x.unit.id} aria-checked={rit.model === x.model.id} className="form-row" onClick={() => { setRit({ model: x.model.id }); setSel(x.unit.id); }}>
-              <span className="form-tick" aria-hidden="true" />
-              <span className="grow form-text"><b>{x.model.name}</b><small>{x.unit.name}{x.bonus ? `, +${x.bonus} to the test` : ''}{x.tries > 1 ? `, ${x.tries} Rituals` : ''}</small></span>
-            </button>
+            <Row key={x.model.id} next spot={x.unit.id} title={x.model.name} sub={`${x.unit.name}${x.bonus ? `, +${x.bonus} to the test` : ''}${x.tries > 1 ? `, ${x.tries} Rituals` : ''}`}
+              onClick={() => { setRit({ model: x.model.id }); setSel(x.unit.id); }} />
           ))}
         </div>
       </>
@@ -63,14 +62,8 @@ export function ritualPanel(g: Battle): Dock {
     body: (
       <>
         {head(c!.model.name, 'Pick a Ritual')}
-        <div className="form-list" role="radiogroup" aria-label="Ritual">
-          {ritActiveLeft.map((x) => (
-            <button key={x.id} type="button" role="radio" aria-checked={rit.ritual === x.id} className="form-row" onClick={() => setRit({ ...rit, ritual: x.id, target: undefined })}>
-              <span className="form-tick" aria-hidden="true" />
-              <span className="grow form-text"><b>{x.name}</b><small>{x.text}</small></span>
-              <span className="form-pts rit-wc">WC {x.wc}<br />{x.strong}+</span>
-            </button>
-          ))}
+        <div className="list" role="group" aria-label="Ritual">
+          {ritActiveLeft.map((x) => <Row key={x.id} next title={x.name} sub={x.text} side={<small>WC {x.wc}<br />{x.strong}+</small>} onClick={() => setRit({ ...rit, ritual: x.id, target: undefined })} />)}
         </div>
       </>
     ),
@@ -82,7 +75,7 @@ export function ritualPanel(g: Battle): Dock {
       <>
         {head(r!.name, `${r!.side === 'enemy' ? 'Tap an enemy' : 'Tap a friendly unit'} within ${c!.range}"`)}
         {targets.length ? (
-          <div className="chip-picks">{targets.map((t) => <button key={t.id} type="button" data-spot={t.id} className={`chip-pick ${rit.target === t.id ? 'on' : ''}`} aria-pressed={rit.target === t.id} onClick={() => setRit({ ...rit, target: t.id })}>{t.name}</button>)}</div>
+          <div className="chips">{targets.map((t) => <Chip key={t.id} data-spot={t.id} on={rit.target === t.id} onClick={() => setRit({ ...rit, target: t.id })}>{t.name}</Chip>)}</div>
         ) : <div className="hint">No unit in range and in sight (a ruin or wall in between blocks sight; a ruin your unit stands in does not)</div>}
       </>
     ),

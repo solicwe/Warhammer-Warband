@@ -4,7 +4,7 @@ import { alive, canUseStratagem, isEngaged, onBoard, spendStratagem, unitById } 
 import type { GameState, ModelState, UnitState } from '../../../engine/types';
 import { hasAbility } from '../../../engine/weapons';
 import { guards, unitSelected } from '../../../rules-engine/activations';
-import { WeaponChips, WeaponProfiles } from '../../WeaponChips';
+import { WeaponFacts, WeaponProfiles, weaponTitle } from '../../WeaponFacts';
 import { unitDisplayName } from '../../loadout';
 import type { Dock } from '../dock';
 import { abilitiesLeft, actNames, PRESSED, startPaths } from '../shared';
@@ -13,6 +13,7 @@ import { armyAbilities, pactRow, readyActs, unitAbilities } from './abilities';
 import { outcome, saveAgainst, slainText, targetLine, targetStrip } from './attack';
 import { head } from './parts';
 import { pilePanel } from './pilePanel';
+import { Chip, Row } from '../../kit';
 
 /** Before the fights (pile in) and after a fight (consolidate): the main button moves the units for you, a tile lets you do it by hand. */
 function pileStep(g: Battle): Dock {
@@ -38,7 +39,7 @@ function pileStep(g: Battle): Dock {
 const asks = (st: GameState) => !!st.window;
 
 function strikePanel(g: Battle, u: UnitState): Dock {
-  const { best, s, act, fastShooting, setSel, mode, setModeRaw, setMode, fightTargets, attacksText, U } = g;
+  const { best, s, act, fastShooting, setSel, mode, setModeRaw, setMode, fightTargets, attacksText, unitHead, U } = g;
   if (mode?.k !== 'fight') return {};
   const chars = alive(u).filter((m) => m.isCharacter);
   const epicFree = chars.length > 0 && !canUseStratagem(s, u.owner, 'epic-challenge', u);
@@ -64,27 +65,23 @@ function strikePanel(g: Battle, u: UnitState): Dock {
     return (
       <>
         {targetLine(g, u, T, false)}
-        <div className="wpn-list">
+        <div className="list" role={picks.size ? 'radiogroup' : undefined} aria-label={picks.size ? 'Melee weapon' : undefined}>
           {[...byName].map(([name, w]) => {
             const ps = poolsOf(name), used = res.pools.filter((x) => x.weapon === name);
             if (!ps.length) return null;
             const on = !picks.has(name) || used.length > 0;
             const models = used.reduce((a, x) => a + x.models, 0);
+            const title = weaponTitle(name, models), sub = used.length ? attacksText(used).replace(/^A (.*)$/, '$1 attacks') : 'Not used';
             return (
-              <div key={name} className={`wpn-row ${on ? '' : 'off'}`}>
-                <div className="wpn-line">
-                  {picks.has(name) ? <button type="button" className={`wpn-radio ${on ? 'on' : ''}`} role="radio" aria-checked={on} aria-label={name} onClick={() => setModeRaw({ ...mode, weapon: name })} /> : <span className="wpn-dot on" aria-hidden="true" />}
-                  <span className="grow wpn-name"><b>{name}{models ? <small> x{models}</small> : null}</b><span>{used.length ? attacksText(used).replace(/^A (.*)$/, '$1 attacks') : 'Not used'}</span></span>
-                </div>
+              <div key={name} className="list-item">
+                {picks.has(name) ? <Row radio title={title} sub={sub} on={on} onClick={() => setModeRaw({ ...mode, weapon: name })} /> : <Row title={title} sub={sub} />}
                 {on && <WeaponProfiles w={w} T={T} picked={chosen.profile[name]} pick={(i) => setModeRaw({ ...mode, profile: { ...mode.profile, [name]: i } })} />}
-                <WeaponChips p={ps[0]} save={saveAgainst(g, u, T, ps[0], false)}>
-                  <span className="wpn-exp"><b>{slainText(ps.reduce((a, x) => a + expectedDamage(s, x, T).models, 0))}</b> slain</span>
-                </WeaponChips>
+                <WeaponFacts p={ps[0]} save={saveAgainst(g, u, T, ps[0], false)} slain={slainText(ps.reduce((a, x) => a + expectedDamage(s, x, T).models, 0))} />
               </div>
             );
           })}
         </div>
-        {notes.length > 0 && <div className="roll-notes">{notes.map((n) => <div key={n} className="roll-note">{n}</div>)}</div>}
+        {notes.length > 0 && <p className="stat-line">{notes.join('. ')}</p>}
       </>
     );
   };
@@ -92,14 +89,14 @@ function strikePanel(g: Battle, u: UnitState): Dock {
   return {
     body: (
       <>
-        {head(u.name, `${u.chargedTurn === s.turn ? 'Charged, fights first. ' : ''}${!fightTargets.length ? 'No enemy in reach' : fightTargets.length > 1 ? 'Tap an enemy to change the target' : 'Ready to fight'}`)}
+        {unitHead(u, `${u.chargedTurn === s.turn ? 'Charged, fights first. ' : ''}${!fightTargets.length ? 'No enemy in reach' : fightTargets.length > 1 ? 'Tap an enemy to change the target' : 'Ready to fight'}`)}
         {targetStrip(g, fightTargets, T ? [T.id] : [])}
         {T && res && outcome(g, T, res.pools, details())}
         {(split || epicFree) && (
-          <div className="chip-picks">
+          <div className="chips">
             {/* half of each such model's attacks go here, the rest to the next unit */}
-            {split && <button type="button" className={`chip-pick ${mode.split ? 'on' : ''}`} aria-pressed={!!mode.split} onClick={() => setModeRaw({ ...mode, split: !mode.split })}>Split attacks</button>}
-            {epicFree && <button type="button" className={`chip-pick ${mode.epic ? 'on' : ''}`} aria-pressed={mode.epic} onClick={() => setModeRaw({ ...mode, epic: !mode.epic })}>Epic Challenge, 1 CP</button>}
+            {split && <Chip on={!!mode.split} onClick={() => setModeRaw({ ...mode, split: !mode.split })}>Split attacks</Chip>}
+            {epicFree && <Chip on={mode.epic} onClick={() => setModeRaw({ ...mode, epic: !mode.epic })}>Epic Challenge, 1 CP</Chip>}
           </div>
         )}
         {pactRow(g, u)}
@@ -133,7 +130,7 @@ function strikePanel(g: Battle, u: UnitState): Dock {
 }
 
 export function fightPanel(g: Battle): Dock {
-  const { s, act, setSel, selUnit, mode, setMode, fc, modeUnit, unitCard, unitTile, pickToFight } = g;
+  const { s, act, setSel, selUnit, mode, setMode, fc, modeUnit, unitCard, unitHead, unitTile, pickToFight } = g;
   if (mode?.k === 'pile') return pilePanel(g);
   if (g.pile) return pileStep(g);
   if (mode?.k === 'fight' && modeUnit) return strikePanel(g, modeUnit);
@@ -141,7 +138,7 @@ export function fightPanel(g: Battle): Dock {
   const u = selUnit && units.includes(selUnit) ? selUnit : null;
   // it charged or was engaged, and its enemies are gone: it may pile in to a new one
   if (u && !isEngaged(s, u) && u.chargedTurn !== s.turn) return {
-    body: head(u.name, 'No longer engaged: it can pile into another enemy and fight it'),
+    body: unitHead(u, 'No longer engaged: it can pile into another enemy and fight it'),
     back: { label: 'Skip', onClick: () => { act((st) => markFought(st, unitById(st, u.id), false)); setSel(null); } },
     main: { label: 'Overrun', note: `Pile in ${pileDistance(s, u, 'pileIn')}"`, onClick: () => setMode({ k: 'pile', unitId: u.id, kind: 'pileIn', overrun: true }, startPaths(u)) },
   };

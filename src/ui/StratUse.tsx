@@ -8,6 +8,7 @@ import { DockMain } from './battle/MainButton';
 import { Icon } from './Icon';
 import { StratRows } from './RuleTable';
 import { UnitTile } from './UnitTile';
+import { Chip, Seg } from './kit';
 
 /** The data writes names in capitals; the screen reads them as words ("Armour of Contempt"). */
 export const stratName = (st: { name: string }) => (st.name !== st.name.toUpperCase() ? st.name
@@ -17,11 +18,9 @@ export type NextTime = 'ask' | 'always' | 'never';
 /** What the game does the next time this stratagem's moment comes. */
 export function NextTimePick({ value, onPick }: { value: NextTime; onPick: (how: NextTime) => void }) {
   return (
-    <div className="strat-auto">
-      <span>Next time</span>
-      <div className="seg grow" role="group" aria-label="The next time its moment comes">
-        {([['ask', 'Ask me'], ['always', 'Just use it'], ['never', 'Do not ask']] as const).map(([k, t]) => <button key={k} type="button" className={value === k ? 'on' : ''} aria-pressed={value === k} onClick={() => onPick(k)}>{t}</button>)}
-      </div>
+    <div className="seg-row">
+      <span className="hint">Next time</span>
+      <Seg label="The next time its moment comes" value={value} options={[['ask', 'Ask me'], ['always', 'Just use it'], ['never', 'Do not ask']]} onPick={onPick} />
     </div>
   );
 }
@@ -85,8 +84,8 @@ export function StratUse({ s, p, st, rule, units, ctx, onUse, onMark, mapPick }:
       )}
       {joins.length > 0 && picked.length >= chosen.several!.min && <p className="stat-line">You can add {Math.min(joins.length, chosen.several!.max - picked.length)} more</p>}
       {choices.length > 1 && (
-        <div className="chip-picks" role="group" aria-label="Options">
-          {choices.map(({ o, i }) => <button key={i} type="button" className={`chip-pick ${pickedChoice === i ? 'on' : ''}`} aria-pressed={pickedChoice === i} onClick={() => { setChoice(pickedChoice === i ? undefined : i); setExtra([]); }}>{o.label}</button>)}
+        <div className="chips" role="group" aria-label="Options">
+          {choices.map(({ o, i }) => <Chip key={i} on={pickedChoice === i} onClick={() => { setChoice(pickedChoice === i ? undefined : i); setExtra([]); }}>{o.label}</Chip>)}
         </div>
       )}
       {enemies.length > 1 && (

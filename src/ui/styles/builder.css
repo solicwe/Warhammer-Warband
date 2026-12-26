@@ -452,8 +452,6 @@
 .ab-pop-sheet .ab-pop-card.one button.ab-pop-size { padding: 0 0 0 8px; border: 0; min-height: 36px !important; }
 .ab-pop-sheet .ab-pop-card.one button.ab-pop-size + button.ab-pop-size { border-top: 0; }
 .ab-pop-kinds { padding: 0 12px 8px; }
-.ab-pop-kinds .chip-pick { flex: none; color: var(--text); }
-.ab-pop-kinds .chip-pick.on { background: var(--accent); color: var(--on-fill); }
 .ab-pop-have { font-weight: 500; }
 .ab-pop-card.has.joined { opacity: 0.6; }
 .ab-pop-card.has.joined .ab-pop-sub { color: var(--bad); font-weight: 500; }

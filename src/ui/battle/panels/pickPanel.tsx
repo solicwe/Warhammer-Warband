@@ -6,13 +6,13 @@ import { phaseKey } from '../../../engine/state';
 import type { GameState, Window } from '../../../engine/types';
 import { actAsked } from '../../../rules-engine/activations';
 import { abilityRuleText, RuleText } from '../../RuleText';
-import { Icon } from '../../Icon';
 import { stratName } from '../../StratUse';
 import { showPicked } from '../../UnitTile';
 import type { Dock } from '../dock';
 import type { Battle } from '../useBattle';
 import { effect } from './abilities';
 import { head } from './parts';
+import { Chip, Row } from '../../kit';
 
 type Pick = Omit<Extract<Window, { kind: 'pick' }>, 'kind'>;
 /** A question of a Detachment has the name of its rule ("Worthy Foes"), not of the Detachment. */
@@ -24,12 +24,8 @@ const pickName = (s: GameState, w: Pick, id: string) => (w.of === 'unit' ? s.uni
 export function pickedRows(s: GameState) {
   const rows = (s.picked ?? []).filter((x) => x.at === phaseKey(s));
   return rows.length > 0 && (
-    <div className="form-list">
-      {rows.map(({ q, ids }, i) => (
-        <div key={i} className="form-row" data-spot={q.of === 'unit' ? ids.join(',') : undefined}>
-          <span className="grow form-text"><b>{ruleName(s, q)}</b><small>{ids.map((id) => pickName(s, q, id)).join(', ')}</small></span>
-        </div>
-      ))}
+    <div className="list">
+      {rows.map(({ q, ids }, i) => <Row key={i} spot={q.of === 'unit' ? ids.join(',') : undefined} title={ruleName(s, q)} sub={ids.map((id) => pickName(s, q, id)).join(', ')} />)}
     </div>
   );
 }
@@ -49,17 +45,8 @@ export function pickPanel(g: Battle, w: Extract<Window, { kind: 'pick' }>): Dock
         {head(ruleName(s, w), <>{by && !(all && w.ids[0] === by.id) && !label?.includes(by.name) ? `${by.name}. ` : ''}{label ? effect(label, w.rule) : !all && (n > 1 ? `Pick up to ${n}` : 'Pick one')}</>)}
         {text && <div className="act-text"><RuleText text={text} /></div>}
         {w.of === 'unit' ? <div className="unit-strip">{w.ids.map((id) => unitTile(U(id), () => { if (!all) choose(id); }, undefined, chosen.includes(id)))}</div>
-          : w.of === 'objective' ? <div className="chip-picks">{w.ids.map((id) => <button key={id} ref={chosen.includes(id) ? showPicked : undefined} type="button" className={`chip-pick ${chosen.includes(id) ? 'on' : ''}`} aria-pressed={chosen.includes(id)} onClick={() => choose(id)}>{name(id)}</button>)}</div>
-          : (
-            <div className="form-list">
-              {w.ids.map((id) => (
-                <button key={id} type="button" className={`form-row ${chosen.includes(id) ? 'on' : ''}`} aria-pressed={chosen.includes(id)} onClick={() => choose(id)}>
-                  <span className="form-tick" aria-hidden="true">{chosen.includes(id) && <Icon name="check" size={16} />}</span>
-                  <span className="grow form-text"><b>{name(id)}</b></span>
-                </button>
-              ))}
-            </div>
-          )}
+          : w.of === 'objective' ? <div className="chips">{w.ids.map((id) => <Chip key={id} ref={chosen.includes(id) ? showPicked : undefined} on={chosen.includes(id)} onClick={() => choose(id)}>{name(id)}</Chip>)}</div>
+          : <div className="list">{w.ids.map((id) => <Row key={id} title={name(id)} on={chosen.includes(id)} onClick={() => choose(id)} />)}</div>}
       </>
     ),
     back: w.optional ? { label: 'Not now', onClick: () => answer(null) } : undefined,

@@ -17,6 +17,7 @@ import { tokenKind } from './Tokens';
 import { EnhTable, RuleCards, StratTable } from './RuleTable';
 import { groupOf, groupRoot, reserveOf } from '../engine/armyGroups';
 import { PHOTO_EDIT, getPortrait, setPortrait, usePortraitsVersion } from './portraits';
+import { Chip } from './kit';
 
 interface Props {
   list: ArmyList;
@@ -1491,8 +1492,8 @@ export function ArmyBuilder({ list, onChange, onDone, startPicker, onDelete }: P
       content = (
         <>
           <div className="ab-pop-head">Embark, {u.datasheet} <span className="ab-pop-val">{myLoad.used}/{myLoad.capacity}</span></div>
-          <div className="chip-picks ab-pop-kinds" role="group" aria-label="Kind of unit">
-            {([['all', 'All'], ['char', 'Characters'], ['other', 'Other units']] as const).map(([k, n]) => <button key={k} type="button" className={`chip-pick${embarkKind === k ? ' on' : ''}`} aria-pressed={embarkKind === k} onClick={() => setEmbarkKind(k)}>{n}</button>)}
+          <div className="chips ab-pop-kinds" role="group" aria-label="Kind of unit">
+            {([['all', 'All'], ['char', 'Characters'], ['other', 'Other units']] as const).map(([k, n]) => <Chip key={k} on={embarkKind === k} onClick={() => setEmbarkKind(k)}>{n}</Chip>)}
           </div>
           {cargoShown.length > 0 && (
             <>

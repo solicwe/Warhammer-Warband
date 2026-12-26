@@ -18,7 +18,7 @@ export interface MainAction {
 
 export function MainButton({ label, note, onClick, disabled, quiet, armed, coach }: MainAction) {
   return (
-    <button type="button" className={`dock-main ${quiet ? 'quiet' : ''} ${armed ? 'armed' : ''}`} disabled={disabled} data-coach={coach} onClick={onClick}>
+    <button type="button" className={['main-btn', quiet && 'quiet', armed && 'armed'].filter(Boolean).join(' ')} disabled={disabled} data-coach={coach} onClick={onClick}>
       <span>{label}</span>
       {note && <small>{note}</small>}
     </button>

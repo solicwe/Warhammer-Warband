@@ -1,6 +1,7 @@
 import { abilityRule, abilityStatus, type AbilityStatus } from '../rules-engine/effects';
 import { readableOnDark } from './factionColors';
-import { strength } from '../engine/state';
+import { SIR_HEKHTUR } from '../engine/game';
+import { alive, strength } from '../engine/state';
 import type { AbilityData, ArmyList, DatasheetData, ModelProfileData, UnitState, WeaponData } from '../engine/types';
 import { abilitiesOf, abilityLabel } from '../engine/weapons';
 import { Portrait, tokenKind, type TokenKind } from './Tokens';
@@ -9,6 +10,8 @@ import { datasheetVariants, pictureVariants, type PictureVariant } from './loado
 import { Icon } from './Icon';
 import { useState, type ReactNode } from 'react';
 import { Em } from './Em';
+import { Row } from './kit';
+import { stratName } from './StratUse';
 import { isBattlelineUnit, effectiveKeywords, effectiveModelOc, parseTransport } from '../engine/army';
 
 /** The characteristics band, laid out like the printed datasheet: framed boxes, the invulnerable save as a shield under Sv. */
@@ -63,11 +66,18 @@ export function weaponCounts(models: { weapons: WeaponData[] }[]): Record<string
   return out;
 }
 
+/** "Hellblaster x4, Hellblaster Sergeant": each name once, with how many there are. */
+function counted(names: string[]): string {
+  const n = new Map<string, number>();
+  for (const x of names) n.set(x, (n.get(x) ?? 0) + 1);
+  return [...n].map(([x, k]) => (k > 1 ? `${x} x${k}` : x)).join(', ');
+}
+
 function Weapons({ weapons, counts }: { weapons: WeaponData[]; counts?: Record<string, number> }) {
   // a weapon carried twice (2 godhammer lascannons) shows once as "2×"; with the unit's counts, "x8" and options not taken dimmed
-  const counted = [...new Map(weapons.map((w) => [w.name, w])).values()].map((w) => ({ w, n: counts ? counts[w.name] ?? 0 : weapons.filter((x) => x.name === w.name).length }));
+  const kinds = [...new Map(weapons.map((w) => [w.name, w])).values()].map((w) => ({ w, n: counts ? counts[w.name] ?? 0 : weapons.filter((x) => x.name === w.name).length }));
   // a profile with no name and no strength is an empty placeholder from the source table (Catachan Command Squad had four "null" rows)
-  const rows = counted.flatMap(({ w, n }) => w.profiles.map((p) => ({ w, p, n }))).filter(({ w, p }) => w.name || p.name || p.S != null);
+  const rows = kinds.flatMap(({ w, n }) => w.profiles.map((p) => ({ w, p, n }))).filter(({ w, p }) => w.name || p.name || p.S != null);
   return (
     <>
       <WeaponTable rows={rows.filter((r) => r.p.range !== 'Melee')} melee={false} counted={!!counts} />
@@ -99,7 +109,20 @@ export function statGroups(models: ModelProfileData[]) {
   return out;
 }
 
-/** `variants`: the picture slots of a list entry (one per loadout once its wargear differs); else one per model name. */
+/** One line of characteristics for each kind of model. */
+function StatBand({ groups, label }: { groups: ReturnType<typeof statGroups>; label: (names: string[]) => string }) {
+  return (
+    <div className="ds-statband">
+      {groups.map((g, i) => (
+        <div key={i} className="ds-statline">
+          {(label(g.names) || g.base) && <div className="ds-mname">{label(g.names).toUpperCase()}{g.base && <small>base {g.base}</small>}</div>}
+          <Stats p={g.p} noInv={i < groups.length - 1 && groups.every((x) => x.p.InSv === g.p.InSv)} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** Each army's datasheet colour (the band behind the characteristics and the table headings). */
 const DS_COLOR: Record<string, string> = {
   TS: '#0f3f5e', SM: '#1b3768', AC: '#6e5112', ORK: '#2f5a1d', CSM: '#5e1717', DG: '#4b5a22', WE: '#6b1111', EC: '#5b1f55',
@@ -250,7 +273,7 @@ export function renderAbilitiesContent(
     if (xs.length > 0) {
       out.push(
         <div key={`rule-${t}`} className="ds-line ds-rule">
-          {t.toUpperCase()}: <b>{xs.map((a) => `${a.name}${a.param ? ` ${a.param}` : ''}`).join(', ')}</b>
+          {t.toUpperCase()}: <b>{[...new Set(xs.map((a) => `${a.name}${a.param ? ` ${a.param}` : ''}`))].join(', ')}</b>
         </div>
       );
     }
@@ -304,7 +327,7 @@ export function DatasheetView({
   const groups = statGroups(modelsWithOc);
   const names = [...sheet.abilities.map((a) => a.name), ...sheet.leads, sheet.name];
   return (
-    <div className="ds-sheet" style={{ display: 'flex', flexDirection: 'column', gap: 8, ['--ds-band' as string]: dsColor(factionId, list?.subfaction) }}>
+    <div className="ds-sheet" style={{ ['--ds-band' as string]: dsColor(factionId, list?.subfaction) }}>
       <div className="ds-head">
         <Portrait kind={tokenKind(activeKws, sheet.factionKeywords)} owner={0} character={sheet.keywords.includes('CHARACTER')} size={60} datasheet={sheet.name} editable={PHOTO_EDIT} />
         <div className="grow">
@@ -312,14 +335,7 @@ export function DatasheetView({
           <div className="tiny">{displayRole}{sheet.keywords.includes('EPIC HERO') ? ', Epic Hero' : ''}{parseTransport(sheet.transport) ? `, Carries ${parseTransport(sheet.transport)!.capacity}` : ''}{PHOTO_EDIT ? ', tap the picture or paste to set one' : ''}</div>
         </div>
       </div>
-      <div className="ds-statband">
-        {groups.map((g, gi) => (
-          <div key={g.names.join('|')} className="ds-statline">
-            {(groups.length > 1 || sheet.models.length > 1 || g.base) && <div className="ds-mname">{groups.length > 1 ? g.names.join(' / ').toUpperCase() : sheet.models.length > 1 ? 'ALL MODELS' : null}{g.base ? <small>base {g.base}</small> : null}</div>}
-            <Stats p={g.p} noInv={gi < groups.length - 1 && groups.every((x) => x.p.InSv === g.p.InSv)} />
-          </div>
-        ))}
-      </div>
+      <StatBand groups={groups} label={(names) => (groups.length > 1 ? names.join(' / ') : sheet.models.length > 1 ? 'All models' : '')} />
       <Weapons weapons={sheet.weapons} counts={counts} />
       <div className="ds-cols">{renderAbilitiesContent(sheet.abilities, probe, sheet.name, rulesFaction, names, sheet.damaged)}</div>
       {sheet.name === 'Canis Rex' && <SirHekhturCard owner={0} />}
@@ -386,136 +402,58 @@ export function DatasheetView({
   );
 }
 
-/** `model`: the model tapped on the board, listed first with its own weapons. */
-export function UnitView({ u, model, squadNum, sub }: { u: UnitState; model?: string; squadNum?: number; sub?: string }) {
-  usePastePortrait(u.models.find((m) => m.isCharacter)?.source ?? u.sources?.[0] ?? u.name);
-  const groups = new Map<string, { p: ModelProfileData; n: number; weapons: WeaponData[]; name: string; gear: string[]; tapped?: boolean }>();
-  const activeModels = u.models.some((m) => !m.dead) ? u.models.filter((m) => !m.dead) : u.models;
-  const tapped = activeModels.find((m) => m.id === model);
-  for (const m of tapped ? [tapped, ...activeModels.filter((x) => x !== tapped)] : activeModels) {
-    // models with different wargear are listed separately
-    const k = [m.source, m.name, m.profile.W, m.profile.InSv, ...m.weapons.map((w) => w.name), ...(m.gear ?? [])].join('|');
-    const g = groups.get(k) ?? { p: m.profile, n: 0, weapons: m.weapons, name: m.name, gear: m.gear ?? [], tapped: m === tapped };
-    g.n += 1;
-    groups.set(k, g);
-  }
-  const st = strength(u);
+/** The datasheet of a unit in a battle: what holds for it now, then its printed card with the models and weapons still on the table. */
+export function UnitView({ u, factionId, sub, squadNum }: { u: UnitState; factionId: string; sub?: string; squadNum?: number }) {
   const sources = u.sources?.length ? u.sources : [u.name];
+  usePastePortrait(u.models.find((m) => m.isCharacter)?.source ?? sources[0]);
+  const models = alive(u).length ? alive(u) : u.models;
+  const wounds = models.reduce((n, m) => n + m.wounds, 0), full = models.reduce((n, m) => n + m.profile.W, 0);
+  const st = strength(u);
+  const state = [
+    u.startingStrength > 1 && `${alive(u).length} of ${u.startingStrength} models`,
+    (u.startingStrength === 1 || wounds < full) && `${wounds} of ${full} wounds`,
+    st === 'half' ? 'Half-strength' : st === 'belowHalf' && 'Below half',
+    u.battleShocked && 'Battle-shocked: OC 0, no Stratagems',
+    u.core.fnp && `Feel No Pain ${u.core.fnp}+`,
+    u.core.stealth && 'Stealth',
+    u.core.deepStrike && 'Deep Strike',
+  ].filter(Boolean).join(', ');
+  const inForce = [...new Set([...u.buffs, ...(u.timed ?? [])].map((x) => x.label && stratName({ name: x.label })).filter(Boolean))].join(', ');
+  const items = counted(models.flatMap((m) => m.gear ?? []));
+  const printed = u.abilities.filter((a) => a.type !== 'Enhancement');
+  const rulesFaction = u.abilities.find((a) => a.faction)?.faction ?? factionId;
+  const kindOf = (src: string) => tokenKind(u.models.find((m) => m.source === src)?.keywords ?? u.keywords, u.factionKeywords);
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <div className="ds-head">
-        {sources.map((src) => {
-          const lead = tapped && tapped.source === src ? tapped : u.models.find((m) => m.source === src && m.isCharacter && !m.dead) ?? u.models.find((m) => m.source === src && !m.dead) ?? u.models.find((m) => m.source === src);
-          const vKey = lead ? modelVariantKey(lead.source, lead.name, kitOf(lead)) : src;
-          const mKey = lead && lead.name && lead.name !== lead.source ? modelPortraitKey(lead.source, lead.name) : src;
-          return (
-            <Portrait key={src} kind={tokenKind(u.models.find((m) => m.source === src)?.keywords ?? u.keywords, u.factionKeywords)} owner={u.owner} character={u.models.some((m) => m.source === src && m.isCharacter)} size={56} datasheet={vKey} fallback={[mKey, src]} editable={PHOTO_EDIT} />
-          );
-        })}
-        <div className="grow">
-          <h2 style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
-            <span>{u.name}{squadNum ? ` [Squad #${squadNum}]` : ''}</span>
-          </h2>
-          {PHOTO_EDIT && <div className="tiny">Tap the picture or paste to set one, saved on this device</div>}
-        </div>
-      </div>
-      {sources.map((src) => {
-        return <ModelPictures key={src} variants={pictureVariants(src, u.models)} kind={tokenKind(u.models.find((m) => m.source === src)?.keywords ?? u.keywords, u.factionKeywords)} owner={u.owner} />;
-      })}
-      <div className="row small">
-        <span className="chip">{u.models.filter((m) => !m.dead).length}/{u.startingStrength} models</span>
-        {(st === 'half' || st === 'belowHalf') && <span className="chip warn">{st === 'half' ? 'Half-strength' : 'Below half'}</span>}
-        {u.battleShocked && <span className="chip warn">Battle-shocked (OC 0, no Stratagems)</span>}
-        {u.core.fnp && <span className="chip">FNP {u.core.fnp}+</span>}
-        {u.core.stealth && <span className="chip">Stealth</span>}
-        {u.core.deepStrike && <span className="chip">Deep Strike</span>}
-        {(u.timed ?? []).filter((t) => t.label.startsWith('Order: ')).map((t, i) => (
-          <span key={`ord-${i}`} className="chip on" style={{ background: '#1c3d24', color: '#86efac', borderColor: '#22c55e', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="bullhorn" size={13} /> {t.label}</span>
-        ))}
-        {u.buffs.map((b, i) => <span key={i} className="chip">{b.label ?? b.kind}</span>)}
-      </div>
-      {((u.enhancements && u.enhancements.length > 0) || squadNum) && (
-        <div style={{ background: 'var(--surface-2, #1e293b)', border: '1px solid #d97706', borderRadius: 8, padding: '10px 12px', fontSize: '0.82em', display: 'flex', flexDirection: 'column', gap: 6, color: 'var(--text, #f8fafc)' }}>
-          <div style={{ color: '#f59e0b', fontWeight: 800, fontSize: '0.95em', display: 'flex', alignItems: 'center', gap: 6, borderBottom: '1px solid rgba(217, 119, 6, 0.3)', paddingBottom: 4 }}>
-            <Icon name="sparkles" size={14} />
-            <span>Unit Upgrades:</span>
-            {squadNum && (
-              <span className="chip" style={{ marginLeft: 'auto', background: '#334155', color: '#f8fafc' }}>
-                Squad #{squadNum}
-              </span>
-            )}
-          </div>
-          {u.enhancements && u.enhancements.length > 0 && (
-            <div>
-              <span style={{ color: '#34d399', fontWeight: 700 }}>Active Enhancements:</span>
-              <div style={{ color: '#cbd5e1', fontSize: '0.92em', marginTop: 1 }}>
-                {u.enhancements.map((e) => (typeof e === 'string' ? e : e.name)).join(', ')}
-              </div>
-            </div>
-          )}
+    <div className="unit-view">
+      {(inForce || items || u.enhancements.length > 0) && (
+        <div className="list">
+          {inForce && <Row title="In effect" sub={inForce} />}
+          {u.enhancements.map((e) => <Row key={e.name} title={<span className="enh-name">{e.name}</span>} sub={<>{e.model}. <Em text={e.text} /></>} />)}
+          {items && <Row title="Wargear" sub={items} />}
         </div>
       )}
-      {(() => {
-        const allWeps = new Map<string, { w: WeaponData; count: number }>();
-        const targetModels = u.models.some((m) => !m.dead) ? u.models.filter((m) => !m.dead) : u.models;
-        for (const m of targetModels) {
-          for (const w of m.weapons) {
-            const entry = allWeps.get(w.name) ?? { w, count: 0 };
-            entry.count += 1;
-            allWeps.set(w.name, entry);
-          }
-        }
-        if (!allWeps.size) return null;
-        return (
-          <div className="sheet ds-equip" style={{ background: 'rgba(255,255,255,0.03)', borderRadius: 6, padding: '8px 10px' }}>
-            <div className="small muted" style={{ fontWeight: 700, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: 6 }}>
-              <Icon name="shoot" size={14} /> Equipped Weapons & Wargear
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {[...allWeps.values()].map(({ w, count }) => (
-                <span key={w.name} className="chip" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <Icon name={w.profiles.some((p) => p.range !== 'Melee') ? 'shoot' : 'fight'} size={12} />
-                  <b>{count > 1 ? `${count}× ` : ''}{w.name}</b>
-                </span>
-              ))}
-            </div>
+      <div className="ds-sheet" style={{ ['--ds-band' as string]: dsColor(rulesFaction, sub) }}>
+        <div className="ds-head">
+          <span className="ds-faces">
+            {sources.map((src) => {
+              const own = u.models.filter((m) => m.source === src);
+              const lead = own.find((m) => m.isCharacter && !m.dead) ?? own.find((m) => !m.dead) ?? own[0];
+              return <Portrait key={src} kind={kindOf(src)} owner={u.owner} character={own.some((m) => m.isCharacter)} size={60} datasheet={lead ? modelVariantKey(lead.source, lead.name, kitOf(lead)) : src} fallback={[lead && lead.name && lead.name !== lead.source ? modelPortraitKey(lead.source, lead.name) : src, src]} editable={PHOTO_EDIT} />;
+            })}
+          </span>
+          <div className="grow">
+            <h2>{u.name}{squadNum ? ` ${squadNum}` : ''}</h2>
+            <div className="tiny">{state}</div>
           </div>
-        );
-      })()}
-      {[...groups.values()].map((g, i) => (
-        <div key={i} className={g.tapped ? 'uv-tapped' : undefined}>
-          <div className="small muted">{g.tapped ? <b>Tapped model, </b> : null}{g.n}× {g.name}{g.gear.length ? `, ${g.gear.join(', ')}` : ''}</div>
-          <Stats p={g.p} />
-          <Weapons weapons={g.weapons} />
         </div>
-      ))}
-      {u.enhancements.map((e) => (
-        <div key={e.name} className="sheet"><b>Enhancement: {e.name}</b> <span className="tiny muted">({e.model})</span>{'\n'}<Em text={e.text} /></div>
-      ))}
-      {(() => {
-        const rulesFaction = u.abilities.find((a) => a.faction)?.faction
-          ?? (u.factionKeywords.includes('THOUSAND SONS') ? 'TS'
-          : u.factionKeywords.includes('WORLD EATERS') ? 'WE'
-          : u.factionKeywords.includes('DEATH GUARD') ? 'DG'
-          : u.factionKeywords.includes('EMPEROR’S CHILDREN') || u.factionKeywords.includes("EMPEROR'S CHILDREN") ? 'EC'
-          : u.factionKeywords.includes('CHAOS SPACE MARINES') || u.factionKeywords.includes('HERETIC ASTARTES') ? 'CSM'
-          : u.factionKeywords.includes('TYRANIDS') ? 'TYR'
-          : u.factionKeywords.includes('ADEPTUS CUSTODES') ? 'AC'
-          : u.factionKeywords.includes('ASTRA MILITARUM') ? 'AM'
-          : u.factionKeywords.includes('ORKS') ? 'ORK'
-          : u.factionKeywords.includes('IMPERIAL KNIGHTS') ? 'QI'
-          : u.factionKeywords.includes('CHAOS KNIGHTS') ? 'QT'
-          : u.factionKeywords.includes('AGENTS OF THE IMPERIUM') ? 'AoI'
-          : u.factionKeywords.includes('ADEPTUS ASTARTES') ? 'SM'
-          : undefined);
-        return (
-          <div className="ds-sheet" style={{ ['--ds-band' as string]: dsColor(rulesFaction, sub), borderRadius: 8, overflow: 'hidden' }}>
-            {renderAbilitiesContent(u.abilities, u, u.sources?.[0] ?? u.name, rulesFaction, u.abilities.map((x) => x.name))}
-          </div>
-        );
-      })()}
-      <div className="kw"><b>KEYWORDS:</b> {[...u.factionKeywords, ...u.keywords].join(', ')}</div>
-      {(u.sources?.includes('Canis Rex') || u.name === 'Canis Rex') && <SirHekhturCard owner={u.owner} />}
+        <StatBand groups={statGroups(models.map((m) => ({ ...m.profile, name: m.name })))} label={(names) => (new Set(models.map((m) => m.name)).size > 1 ? counted(names) : '')} />
+        <Weapons weapons={models.flatMap((m) => m.weapons)} counts={models.length > 1 ? weaponCounts(models) : undefined} />
+        <div className="ds-cols">{renderAbilitiesContent(printed, u, sources[0], rulesFaction, printed.map((x) => x.name))}</div>
+        {sources.includes('Canis Rex') && <SirHekhturCard owner={u.owner} />}
+        <div className="ds-kw"><b>FACTION KEYWORDS:</b> {u.factionKeywords.join(', ')}</div>
+        <div className="kw ds-kw2"><b>KEYWORDS:</b> {u.keywords.join(', ')}</div>
+        {sources.map((src) => <ModelPictures key={src} variants={pictureVariants(src, u.models)} kind={kindOf(src)} owner={u.owner} />)}
+      </div>
     </div>
   );
 }
@@ -545,35 +483,20 @@ export function ModelPictures({ variants, kind, owner }: { variants: PictureVari
   );
 }
 
-const SIR_HEKHTUR_PROFILE: ModelProfileData = { name: 'Sir Hekhtur', M: 6, T: 3, Sv: 4, InSv: null, W: 3, Ld: 5, OC: 1, base: { w: 25, h: 25, text: '25mm' } };
-const SIR_HEKHTUR_WEAPONS: WeaponData[] = [
-  { name: "Hekhtur's pistol", profiles: [{ name: "Hekhtur's pistol", range: 12, A: '1', skill: 2, S: 5, AP: -1, D: '2', abilities: ['pistol'] }] },
-  { name: 'Close combat weapon', profiles: [{ name: 'Close combat weapon', range: 'Melee', A: '2', skill: 2, S: 3, AP: 0, D: '1', abilities: [] }] },
-];
-
+/** The other half of Canis Rex's card: its pilot, once the knight is destroyed. */
 function SirHekhturCard({ owner }: { owner: 0 | 1 }) {
   return (
-    <div style={{ border: '1px solid var(--line, #2a3140)', borderRadius: 8, padding: 8, marginTop: 4, display: 'flex', flexDirection: 'column', gap: 6 }}>
+    <>
       <div className="ds-head">
         <Portrait kind={tokenKind(['INFANTRY', 'CHARACTER', 'EPIC HERO', 'IMPERIUM'], ['IMPERIAL KNIGHTS'])} owner={owner} character size={48} datasheet="Sir Hekhtur" editable={PHOTO_EDIT} />
         <div className="grow">
-          <div style={{ fontWeight: 700, fontSize: 13 }}>SIR HEKHTUR <small style={{ fontWeight: 400, opacity: 0.75 }}>(ø25mm, Epic Hero)</small></div>
-          <div className="tiny">Use this datasheet only after your Canis Rex model is destroyed, CORE: Lone Operative</div>
+          <h2>Sir Hekhtur</h2>
+          <div className="tiny">Epic Hero, only after your Canis Rex model is destroyed</div>
         </div>
       </div>
-      <div className="ds-statband">
-        <div className="ds-statline">
-          <div className="ds-mname">SIR HEKHTUR<small>base 25mm</small></div>
-          <Stats p={SIR_HEKHTUR_PROFILE} />
-        </div>
-      </div>
-      <Weapons weapons={SIR_HEKHTUR_WEAPONS} />
-      <div className="ds-ab" style={{ fontSize: 12 }}>
-        <b>LONE OPERATIVE:</b> Unless part of an attached unit, this unit cannot be selected as the target of a ranged attack unless the attacker is within 12".
-      </div>
-      <div className="ds-ab" style={{ fontSize: 12 }}>
-        <b>USING SIR HEKHTUR:</b> If your Canis Rex model is destroyed, this model is treated as a model disembarking from a destroyed TRANSPORT and must perform an Emergency Disembarkation. Sir Hekhtur cannot be selected as the target of any of your Stratagems other than Core Stratagems. Your Canis Rex unit is not considered to be destroyed until Sir Hekhtur is also destroyed.
-      </div>
-    </div>
+      <StatBand groups={statGroups([SIR_HEKHTUR.profile])} label={() => ''} />
+      <Weapons weapons={SIR_HEKHTUR.weapons} />
+      <div className="ds-ab">CORE: <b>Lone Operative</b></div>
+    </>
   );
 }

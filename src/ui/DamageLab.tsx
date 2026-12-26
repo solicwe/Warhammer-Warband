@@ -20,6 +20,7 @@ import { Icon } from './Icon';
 import type { Army } from './library';
 import { ChoiceRow, Group, Segmented, Sheet } from './rows';
 import { Portrait, tokenKind } from './Tokens';
+import { Chip } from './kit';
 
 interface Props { armies: Army[]; onBack: () => void }
 
@@ -312,11 +313,11 @@ export function DamageLab({ armies: all, onBack }: Props) {
         <Group label="How">
           <Segmented<LabMode> value={p.mode} onChange={(v) => set({ mode: v })} options={[{ v: 'shoot', label: 'Shoot' }, { v: 'charge', label: 'Charge' }, { v: 'both', label: 'Shoot + charge' }]} />
           {p.mode !== 'charge' && <Segmented<number> value={p.distance} onChange={(v) => set({ distance: v })} options={DISTANCES.map((d) => ({ v: d, label: `${d}"` }))} />}
-          <div className="chip-picks lab-opts" role="group" aria-label="Options">
-            {([['In cover', p.cover, () => set({ cover: !p.cover }), 'The target stands in cover'], ...(p.mode !== 'charge' ? [['Stand still', p.stationary, () => set({ stationary: !p.stationary }), 'Heavy weapons shoot at their best']] : []), ['Command Re-roll', p.rerolls ?? p.stratagems, () => set({ rerolls: !(p.rerolls ?? p.stratagems) }), 'Re-roll a failed roll for 1CP, as the bot would']] as [string, boolean, () => void, string][]).map(([n, on, fn, t]) => <button key={n} type="button" className={`chip-pick${on ? ' on' : ''}`} aria-pressed={on} title={t || n} onClick={fn}>{on && <Icon name="check" size={16} />}{n}</button>)}
-            <button type="button" className={`chip-pick${stratTicks ? ' on' : ''}`} onClick={() => setSheet('strats')}>Detachment stratagems{stratTicks ? ` (${stratTicks})` : ''}</button>
-            <button type="button" className={`chip-pick${ruleOn ? ' on' : ''}`} onClick={() => setSheet('rules')}>Rules</button>
-            <button type="button" className={`chip-pick${p.extras.attack.length + p.extras.defend.length ? ' on' : ''}`} onClick={() => setSheet('extras')}>Extras</button>
+          <div className="chips lab-opts" role="group" aria-label="Options">
+            {([['In cover', p.cover, () => set({ cover: !p.cover }), 'The target stands in cover'], ...(p.mode !== 'charge' ? [['Stand still', p.stationary, () => set({ stationary: !p.stationary }), 'Heavy weapons shoot at their best']] : []), ['Command Re-roll', p.rerolls ?? p.stratagems, () => set({ rerolls: !(p.rerolls ?? p.stratagems) }), 'Re-roll a failed roll for 1CP, as the bot would']] as [string, boolean, () => void, string][]).map(([n, on, fn, t]) => <Chip key={n} on={on} title={t || n} onClick={fn}>{on && <Icon name="check" size={16} />}{n}</Chip>)}
+            <Chip on={stratTicks > 0} onClick={() => setSheet('strats')}>Detachment stratagems{stratTicks ? ` (${stratTicks})` : ''}</Chip>
+            <Chip on={ruleOn} onClick={() => setSheet('rules')}>Rules</Chip>
+            <Chip on={p.extras.attack.length + p.extras.defend.length > 0} onClick={() => setSheet('extras')}>Extras</Chip>
           </div>
         </Group>
         {sheet === 'strats' && <Sheet title="Detachment stratagems" onClose={() => setSheet(null)}>
@@ -340,8 +341,8 @@ export function DamageLab({ armies: all, onBack }: Props) {
           <p className="tt2-note">Add an effect by hand, on top of the rules and stratagems above: it counts for every attacker (or the target) in every trial.</p>
           {([['attack', 'Attackers get', ATTACK_EXTRAS], ['defend', 'Target gets', DEFEND_EXTRAS]] as const).map(([side, label, list]) => (
             <Group key={side} label={label}>
-              <div className="chip-picks lab-wchips" role="group" aria-label={label}>
-                {list.map(([k, n]) => { const on = p.extras[side].includes(k); return <button key={k} type="button" className={`chip-pick${on ? ' on' : ''}`} aria-pressed={on} onClick={() => set({ extras: { ...p.extras, [side]: on ? p.extras[side].filter((x) => x !== k) : [...p.extras[side], k] } })}>{on && <Icon name="check" size={16} />}{n}</button>; })}
+              <div className="chips lab-wchips" role="group" aria-label={label}>
+                {list.map(([k, n]) => { const on = p.extras[side].includes(k); return <Chip key={k} on={on} onClick={() => set({ extras: { ...p.extras, [side]: on ? p.extras[side].filter((x) => x !== k) : [...p.extras[side], k] } })}>{on && <Icon name="check" size={16} />}{n}</Chip>; })}
               </div>
             </Group>
           ))}
@@ -421,10 +422,10 @@ function ArmyRules({ attackers, target, targetId, targetName, rules, onRules }: 
               return (
                 <div key={c.rule}>
                   <div className="tt2-note">{c.label}{c.pick > 1 ? ` (pick ${c.pick})` : ''}</div>
-                  <div className="chip-picks lab-wchips" role="group" aria-label={c.label}>
+                  <div className="chips lab-wchips" role="group" aria-label={c.label}>
                     {c.options.map((o) => {
                       const on = mine.includes(o.id);
-                      return <button key={o.id} type="button" className={`chip-pick${on ? ' on' : ''}`} aria-pressed={on} disabled={!!o.why && !on} title={o.why ?? o.text} onClick={() => { setReading(`${r.id}${r.side}|${c.rule}|${o.id}`); set(on ? mine.filter((x) => x !== o.id) : c.pick > 1 ? [...mine, o.id].slice(-c.pick) : [o.id]); }}>{on && <Icon name="check" size={16} />}{o.name}</button>;
+                      return <Chip key={o.id} on={on} disabled={!!o.why && !on} title={o.why ?? o.text} onClick={() => { setReading(`${r.id}${r.side}|${c.rule}|${o.id}`); set(on ? mine.filter((x) => x !== o.id) : c.pick > 1 ? [...mine, o.id].slice(-c.pick) : [o.id]); }}>{on && <Icon name="check" size={16} />}{o.name}</Chip>;
                     })}
                   </div>
                   {c.options.filter((o) => reading === `${r.id}${r.side}|${c.rule}|${o.id}`).map((o) => <p key={o.id} className="tt2-note lab-opt-text"><b>{o.name}:</b> {o.text}{o.why ? ` (${o.why})` : ''}</p>)}
@@ -434,10 +435,10 @@ function ArmyRules({ attackers, target, targetId, targetName, rules, onRules }: 
             {!use.off && rituals.length > 0 && (
               <div>
                 <div className="tt2-note">Rituals, at the start of the Shooting phase (each Psyker casts one)</div>
-                <div className="chip-picks lab-wchips" role="group" aria-label="Rituals">
+                <div className="chips lab-wchips" role="group" aria-label="Rituals">
                   {rituals.map((x) => {
                     const on = !!use.rituals?.includes(x.id);
-                    return <button key={x.id} type="button" className={`chip-pick${on ? ' on' : ''}`} aria-pressed={on} onClick={() => { setReading(`${r.id}${r.side}|ritual|${x.id}`); const next = on ? (use.rituals ?? []).filter((y) => y !== x.id) : [...(use.rituals ?? []), x.id]; onRules(r.id, next.length ? { rituals: next } : { rituals: undefined, full: undefined }); }}>{on && <Icon name="check" size={16} />}{x.name}</button>;
+                    return <Chip key={x.id} on={on} onClick={() => { setReading(`${r.id}${r.side}|ritual|${x.id}`); const next = on ? (use.rituals ?? []).filter((y) => y !== x.id) : [...(use.rituals ?? []), x.id]; onRules(r.id, next.length ? { rituals: next } : { rituals: undefined, full: undefined }); }}>{on && <Icon name="check" size={16} />}{x.name}</Chip>;
                   })}
                 </div>
                 {rituals.filter((x) => reading === `${r.id}${r.side}|ritual|${x.id}` && !use.rituals?.includes(x.id)).map((x) => <p key={x.id} className="tt2-note lab-opt-text"><b>{x.name}:</b> {x.text}</p>)}
@@ -477,8 +478,8 @@ function WeaponPicker({ list, faction, root, w }: { list: ArmyList; faction: Fac
   const share = (name: string) => (w.row ? w.row.weapons.filter((x) => x.name === name || x.name.startsWith(`${name} (`)).reduce((a, x) => a + x.avgPct, 0) : undefined);
   const chosen = (x: { name: string; profiles: { name: string; stats: string }[] }) => x.profiles[Math.min(f.profile?.[x.name] ?? 0, x.profiles.length - 1)];
   const chips = (x: { name: string; profiles: { name: string; stats: string }[] }) => x.profiles.length > 1 && (
-    <div className="chip-picks lab-wchips" role="group" aria-label={`${x.name} profile`}>
-      {x.profiles.map((pr, i) => { const on = (f.profile?.[x.name] ?? 0) === i; return <button key={pr.name + i} type="button" className={`chip-pick${on ? ' on' : ''}`} aria-pressed={on} onClick={() => put({ profile: { ...f.profile, [x.name]: i } })}>{on && <Icon name="check" size={16} />}{pr.name}</button>; })}
+    <div className="chips lab-wchips" role="group" aria-label={`${x.name} profile`}>
+      {x.profiles.map((pr, i) => { const on = (f.profile?.[x.name] ?? 0) === i; return <Chip key={pr.name + i} on={on} onClick={() => put({ profile: { ...f.profile, [x.name]: i } })}>{on && <Icon name="check" size={16} />}{pr.name}</Chip>; })}
     </div>
   );
   /** the share of the target's wounds, in a slot that is always there so the row does not move when a weapon is switched on */
@@ -503,8 +504,8 @@ function WeaponPicker({ list, faction, root, w }: { list: ArmyList; faction: Fac
         <>
           <h3 className="tt2-h3 lab-wh"><span>Shooting: weapons that fire</span><small>% of target's wounds</small></h3>
           {split && (
-            <div className="chip-picks" role="group" aria-label="Which guns fire">
-              {([['Other guns', false], ['Pistols', true]] as const).map(([n, v]) => { const on = !!f.pistols === v; return <button key={n} type="button" className={`chip-pick${on ? ' on' : ''}`} aria-pressed={on} onClick={() => put({ pistols: v })}>{on && <Icon name="check" size={16} />}{n}</button>; })}
+            <div className="chips" role="group" aria-label="Which guns fire">
+              {([['Other guns', false], ['Pistols', true]] as const).map(([n, v]) => { const on = !!f.pistols === v; return <Chip key={n} on={on} onClick={() => put({ pistols: v })}>{on && <Icon name="check" size={16} />}{n}</Chip>; })}
             </div>
           )}
           {ranged.map((x) => {

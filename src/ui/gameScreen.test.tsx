@@ -12,6 +12,7 @@ import type { GameState } from '../engine/types';
 import { GameScreen } from './GameScreen';
 import { withAutoRules } from './library';
 import { PRESETS } from './presets';
+import { UnitView } from './Sheet';
 
 const ARMIES = fs.readdirSync('public/data/factions').map((f) => f.slice(0, -5)).filter((id) => load(id).detachments.length && load(id).datasheets.length);
 /** The panel above the buttons and the buttons themselves, as text. */
@@ -21,7 +22,7 @@ const read = (s: GameState) => {
 };
 
 describe('the battle screen', () => {
-  it.each(ARMIES)('%s: is drawn with every datasheet on the table, in every phase that lists abilities', (id) => {
+  it.each(ARMIES)('%s: is drawn with every datasheet on the table, in every phase that lists abilities, and each opens as a printed card', (id) => {
     const sheets = load(id).datasheets;
     for (let i = 0; i < sheets.length; i += 12) {
       const s = game({ id, units: sheets.slice(i, i + 12).map((d) => [d.name, d.points[0]?.options[0]?.models ?? 1]) }, { id: 'ORK', units: [['Boyz', 10]] });
@@ -29,6 +30,11 @@ describe('the battle screen', () => {
       s.bots = [1];
       withAutoRules(s);
       for (const phase of ['command', 'shooting', 'fight'] as const) { s.phase = phase; expect(() => read(s), sheets.slice(i, i + 12).map((d) => d.name).join(', ')).not.toThrow(); }
+      for (const u of s.units.filter((x) => !x.owner)) {
+        const [before, card = ''] = renderToStaticMarkup(<UnitView u={u} factionId={id} />).split('class="ds-sheet"');
+        expect(before, u.name).not.toMatch(/ds-statrow|wtable/);
+        expect(card, u.name).toMatch(/ds-statrow/);
+      }
     }
   });
 

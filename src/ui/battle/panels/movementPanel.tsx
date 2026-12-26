@@ -10,6 +10,7 @@ import type { Battle } from '../useBattle';
 import { armyAbilities, readyActs, unitAbilities } from './abilities';
 import { flyChip } from './extraMovePanel';
 import { placePanel } from './placePanel';
+import { Chip, Seg } from '../../kit';
 
 const DISEMBARK: Record<string, string> = { Tactical: 'can still move', Rapid: 'cannot charge', Shock: 'cannot charge', Assault: 'can still charge', Combat: 'hazard roll, Battle-shocked' };
 
@@ -32,16 +33,14 @@ export function movementPanel(g: Battle): Dock {
     const u = modeUnit, kind = mode.kind as 'normal' | 'advance' | 'fallback';
     const still = drafted < 0.05 && !turn;
     const reroll = (label: string, fn: (gs: GameState, gu: UnitState) => void) => (
-      <button type="button" className="chip-pick" onClick={() => { act((g) => fn(g, unitById(g, u.id))); setDraft(startPaths(u)); }}>{label}</button>
+      <Chip onClick={() => { act((g) => fn(g, unitById(g, u.id))); setDraft(startPaths(u)); }}>{label}</Chip>
     );
     const options = (
       <>
-        <div className="mv-kind">
-          {kind === 'fallback' ? null : (
-            <div className="seg" role="group" aria-label="How to move" data-coach="normal">
-              <button type="button" className={kind === 'normal' ? 'on' : ''} aria-pressed={kind === 'normal'} disabled={u.advanceRoll != null}>Normal {M(u)}"</button>
-              <button type="button" className={kind === 'advance' ? 'on' : ''} aria-pressed={kind === 'advance'} onClick={() => { if (kind !== 'advance') startMove(u, 'advance'); }}>{u.advanceRoll != null ? `Advance ${M(u)} + ${u.advanceRoll}"` : 'Advance +D6"'}</button>
-            </div>
+        <div className="seg-row">
+          {kind !== 'fallback' && (
+            <Seg label="How to move" value={kind} onPick={(k) => { if (k === 'advance' && kind !== 'advance') startMove(u, 'advance'); }}
+              options={[['normal', `Normal ${M(u)}"`, u.advanceRoll != null], ['advance', u.advanceRoll != null ? `Advance ${M(u)} + ${u.advanceRoll}"` : 'Advance +D6"']]} />
           )}
           {flyChip(g, u)}
           {kind === 'advance' && (
@@ -51,12 +50,12 @@ export function movementPanel(g: Battle): Dock {
             : null
           )}
         </div>
-        {still && inside(u).length > 0 && <div className="chip-picks">{inside(u).map((x) => <button key={x.id} type="button" className="chip-pick" onClick={() => getOut(x)}>Disembark {x.name}</button>)}</div>}
+        {still && inside(u).length > 0 && <div className="chips">{inside(u).map((x) => <Chip key={x.id} onClick={() => getOut(x)}>Disembark {x.name}</Chip>)}</div>}
         {still && rides(u).map((t) => <div key={t.id} className="hint">End within 3" of {t.name} to embark ({transportSpaceUsed(s, t)} of {t.transport!.capacity} aboard)</div>)}
         {still && unitAbilities(g, u, PRESSED.movement)}
       </>
     );
-    return moveDock(u.name, () => confirmMove(kind), {
+    return moveDock(u, u.name, () => confirmMove(kind), {
       hint: kind === 'fallback' ? `Fall back up to ${M(u)}"` : 'Tap the map, or use the stick',
       options,
       // a unit that has not moved yet is not used up by mistake: the button says what it would do
@@ -82,14 +81,14 @@ export function movementPanel(g: Battle): Dock {
       <>
         {selUnit && unitCard(selUnit)}
         {asks && (
-          <div className="chip-picks">
+          <div className="chips">
             {isEngaged(s, asks)
-              ? <button type="button" className="chip-pick" disabled={!!held} onClick={() => startMove(asks, 'fallback')}>Fall back {M(asks)}"</button>
+              ? <Chip disabled={!!held} onClick={() => startMove(asks, 'fallback')}>Fall back {M(asks)}"</Chip>
               : <>
-                <button type="button" className="chip-pick" onClick={() => startMove(asks, 'normal')}>Normal {M(asks)}"</button>
-                <button type="button" className="chip-pick" onClick={() => startMove(asks, 'advance')}>Advance +D6"</button>
+                <Chip onClick={() => startMove(asks, 'normal')}>Normal {M(asks)}"</Chip>
+                <Chip onClick={() => startMove(asks, 'advance')}>Advance +D6"</Chip>
               </>}
-            <button type="button" className="chip-pick" onClick={() => stay(asks)}>Stay here</button>
+            <Chip onClick={() => stay(asks)}>Stay here</Chip>
             {flyChip(g, asks)}
           </div>
         )}
@@ -98,9 +97,9 @@ export function movementPanel(g: Battle): Dock {
           // embark: every model within 3" of the transport after the move
           const far = alive(moved).filter((m) => !alive(t).some((n) => baseDist(m, n) <= 3 + 1e-6)).length;
           return far ? null : (
-            <button key={t.id} type="button" data-spot={t.id} className="chip-pick" onClick={() => { const e = act((g) => embarkUnit(g, unitById(g, moved.id), unitById(g, t.id))); if (e) flash(e); else setSel(null); }}>
+            <Chip key={t.id} data-spot={t.id} onClick={() => { const e = act((g) => embarkUnit(g, unitById(g, moved.id), unitById(g, t.id))); if (e) flash(e); else setSel(null); }}>
               Embark in {t.name} ({transportSpaceUsed(s, t)} of {t.transport!.capacity} aboard)
-            </button>
+            </Chip>
           );
         })}
         {picked && unitAbilities(g, picked, PRESSED.movement)}

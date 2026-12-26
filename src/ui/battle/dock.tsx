@@ -23,20 +23,20 @@ export function DockBar({ g, main, back, slot }: { g: Battle; slot?: (el: HTMLEl
   const { s, me, undo, canUndo, setMode, flash, openStrats, setCardSide, setShowCards, setShowMenu, stratRows } = g;
   const cards = s.players[me].secActive.length, now = stratRows.filter((r) => !r.why && !r.asks).length;
   return (
-    <div className="dock-bar">
-      {back && <button type="button" className="dock-back" onClick={back.onClick}>{back.label}</button>}
+    <div className="foot-bar dock-bar">
+      {back && <button type="button" className="second-btn" onClick={back.onClick}>{back.label}</button>}
       <div className="dock-tools">
-        <button type="button" className="dock-tool" onClick={() => openStrats()} aria-label={`Stratagems, ${s.players[me].cp} Command points${now ? `, ${now} you can use now` : ''}`}>
-          <Icon name="zap" size={22} />{now > 0 && <i className="dock-dot" aria-hidden="true" />}<span>{s.players[me].cp} CP</span>
+        <button type="button" className="tool-btn" onClick={() => openStrats()} aria-label={`Stratagems, ${s.players[me].cp} Command points${now ? `, ${now} you can use now` : ''}`}>
+          <Icon name="zap" size={22} />{now > 0 && <i aria-hidden="true" />}<span>{s.players[me].cp} CP</span>
         </button>
         {!back && <>
-          <button type="button" className="dock-tool" onClick={() => { setCardSide(null); setShowCards(true); }} aria-label={`Mission cards${cards ? `, ${cards} Secondary` : ''}`}>
+          <button type="button" className="tool-btn" onClick={() => { setCardSide(null); setShowCards(true); }} aria-label={`Mission cards${cards ? `, ${cards} Secondary` : ''}`}>
             <Icon name="cards" size={22} /><span>Mission</span>
           </button>
-          <button type="button" className="dock-tool" disabled={!canUndo} onClick={() => { undo(); setMode(null); flash('Undone one step'); }} aria-label="Undo action">
+          <button type="button" className="tool-btn" disabled={!canUndo} onClick={() => { undo(); setMode(null); flash('Undone one step'); }} aria-label="Undo action">
             <Icon name="undo" size={22} /><span>Undo</span>
           </button>
-          <button type="button" className="dock-tool" onClick={() => setShowMenu(true)} aria-label="More: menu, Idle, settings">
+          <button type="button" className="tool-btn" onClick={() => setShowMenu(true)} aria-label="More: menu, Idle, settings">
             <Icon name="moreH" size={22} /><span>More</span>
           </button>
         </>}

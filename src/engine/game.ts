@@ -3266,6 +3266,15 @@ export function emergencyDisembark(s: GameState, t: UnitState, tm: ModelState) {
   }
 }
 
+/** The pilot of Canis Rex, printed on the knight's own card. */
+export const SIR_HEKHTUR: Pick<ModelState, 'profile' | 'weapons'> = {
+  profile: { name: 'Sir Hekhtur', M: 6, T: 3, Sv: 4, InSv: null, W: 3, Ld: 5, OC: 1, base: { w: 25, h: 25, text: '25mm' } },
+  weapons: [
+    { name: "Hekhtur's pistol", profiles: [{ name: "Hekhtur's pistol", range: 12, A: '1', skill: 2, S: 5, AP: -1, D: '2', abilities: ['pistol'] }] },
+    { name: 'Close combat weapon', profiles: [{ name: 'Close combat weapon', range: 'Melee', A: '2', skill: 2, S: 3, AP: 0, D: '1', abilities: [] }] },
+  ],
+};
+
 function spawnSirHekhtur(s: GameState, canis: UnitState, m: ModelState) {
   (canis.used ??= {}).hekhturSpawned = '1';
   const id = `${canis.id}-hekhtur`;
@@ -3291,17 +3300,7 @@ function spawnSirHekhtur(s: GameState, canis: UnitState, m: ModelState) {
         r,
         wounds: 3,
         dead: false,
-        profile: { name: 'Sir Hekhtur', M: 6, T: 3, Sv: 4, InSv: null, W: 3, Ld: 5, OC: 1, base: { w: 25, h: 25, text: '25mm' } },
-        weapons: [
-          {
-            name: "Hekhtur's pistol",
-            profiles: [{ name: "Hekhtur's pistol", range: 12, A: '1', skill: 2, S: 5, AP: -1, D: '2', abilities: ['pistol'] }],
-          },
-          {
-            name: 'Close combat weapon',
-            profiles: [{ name: 'Close combat weapon', range: 'Melee', A: '2', skill: 2, S: 3, AP: 0, D: '1', abilities: [] }],
-          },
-        ],
+        ...structuredClone(SIR_HEKHTUR),
         keywords: kws,
         gear: [],
       },

@@ -45,6 +45,7 @@ import { type VoiceEvent } from '../voice';
 import { getPlayerFactionTheme } from '../factionColors';
 import { designateDeathstrikeTarget, hasDeathstrikeMissile } from '../../factions/deathstrike';
 import { RITUAL_NAMES, FxLevel, loadFxLevel, type RitPick, explosiveModels, Mode, pileNow, startPaths, placePaths, lastPos, mergePaths, pName, actNames, shortName, abilitiesLeft, LookMsg, fxTags, PACT_BONUSES } from './shared';
+import { Chip } from '../kit';
 
 export type GameScreenProps = { initial: GameState; onExit: () => void; onWatchReplay?: (frames: GameState[]) => void; replay?: boolean; replayIndex?: number; replayCount?: number; replayStates?: GameState[]; onReplaySeek?: (index: number) => void };
 
@@ -390,7 +391,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const [check, setCheck] = useState<MoveCheck | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [sheet, setSheet] = useState<string | null>(null);
-  const [sheetModel] = useState<string | undefined>();
   const taps = useRef<{ unitId?: string; modelId?: string; t: number[] }>({ t: [] });
   const [fly, setFly] = useState(false);
   const [stratOpen, setStratOpen] = useState(''); // the stratagem opened from the list
@@ -1151,7 +1151,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const [lastMove, setLastMove] = useState<{ mode: Mode; paths: Paths; after: GameState; label: string } | null>(null);
   const reopenMove = lastMove && lastMove.after === s && !s.window && U(lastMove.mode.unitId).owner === s.active ? lastMove : null;
   const redoButton = () => reopenMove && (
-    <button type="button" className="chip-pick" onClick={() => { const lm = reopenMove; undo(); setLastMove(null); setSel(lm.mode.unitId); setMode(lm.mode, lm.paths); }}>Adjust {reopenMove.label}</button>
+    <Chip onClick={() => { const lm = reopenMove; undo(); setLastMove(null); setSel(lm.mode.unitId); setMode(lm.mode, lm.paths); }}>Adjust {reopenMove.label}</Chip>
   );
 
   // Cover / Hidden badges and line-of-sight lines while choosing a shooting target
@@ -1482,6 +1482,18 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
 
   const unitTile = (u: UnitState, onClick: () => void, tag?: string, on = sel === u.id) => <UnitTile key={u.id} u={u} on={on} tag={tag} onClick={onClick} />;
 
+  /** The head of a panel about one unit: its name opens the datasheet, also in the middle of a move or an attack. */
+  const unitHead = (u: UnitState, sub: React.ReactNode, side?: React.ReactNode, title: React.ReactNode = u.name) => (
+    <div className="panel-head">
+      <UnitFace u={u} size={40} />
+      <button type="button" className="row-text" onClick={() => setSheet(u.id)} aria-label={`${u.name}: datasheet`}>
+        <b>{title} <Icon name="info" size={16} /></b>
+        {sub && <small>{sub}</small>}
+      </button>
+      {side}
+    </div>
+  );
+
   const unitCard = (u: UnitState) => {
     const m = usualModel(u);
     if (!m) return null;
@@ -1500,23 +1512,17 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     const models = alive(u).length, objs = unitTouchedObjectives(s, u), counts = assignedObjective(s, u);
     return (
       <>
-        <div className="mv-head">
-          <UnitFace u={u} size={40} />
-          <button type="button" className="mv-text" onClick={() => setSheet(u.id)} aria-label={`${u.name}: datasheet`}>
-            <b>{u.name}</b>
-            <span>{models} {models === 1 ? 'model' : 'models'}, {alive(u).reduce((n, x) => n + x.wounds, 0)} wounds, Move {m.profile.M == null ? '-' : m.profile.M + unitFlags(s, u).move}"{u.enhancements.map((e) => `, ${e.name}`)}</span>
-            {flags.length > 0 && <span className="mv-flags">{flags.join(', ')}</span>}
-          </button>
-          <button type="button" className="round-btn" aria-label="Close" onClick={() => { setSel(null); setMode(null); }}><Icon name="close" size={18} /></button>
-        </div>
+        {unitHead(u, <>
+          {models} {models === 1 ? 'model' : 'models'}, {alive(u).reduce((n, x) => n + x.wounds, 0)} wounds, Move {m.profile.M == null ? '-' : m.profile.M + unitFlags(s, u).move}"{u.enhancements.map((e) => `, ${e.name}`)}
+          {flags.length > 0 && <span className="unit-flags">{flags.join(', ')}</span>}
+        </>, <button type="button" className="round-btn" aria-label="Close" onClick={() => { setSel(null); setMode(null); }}><Icon name="close" size={18} /></button>)}
         {objs.length > 1 && (
           // on two objectives at once: the player says which one the unit counts for
-          <div className="chip-picks" role="group" aria-label="Counts for">
+          <div className="chips" role="group" aria-label="Counts for">
             {objs.map((o) => (
-              <button key={o.objective.id} type="button" className={`chip-pick ${counts === o.objective.id ? 'on' : ''}`} aria-pressed={counts === o.objective.id}
-                onClick={() => act((g) => { unitById(g, u.id).assignedObjective = o.objective.id; updateControl(g); })}>
+              <Chip key={o.objective.id} on={counts === o.objective.id} onClick={() => act((g) => { unitById(g, u.id).assignedObjective = o.objective.id; updateControl(g); })}>
                 Objective {s.objectives.findIndex((x) => x.id === o.objective.id) + 1}, {o.count} {o.count === 1 ? 'model' : 'models'}
-              </button>
+              </Chip>
             ))}
           </div>
         )}
@@ -1558,7 +1564,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
 
   const cancelMove = () => { unTurn(); setMode(null); };
   /** A move being made: how far it went in the sheet, the stick over the map, Cancel and Done in the bar. */
-  const moveDock = (title: React.ReactNode, onConfirm: () => void, o: { hint?: React.ReactNode; options?: React.ReactNode; main?: MainAction; back?: Dock['back'] } = {}): Dock => {
+  const moveDock = (u: UnitState, title: React.ReactNode, onConfirm: () => void, o: { hint?: React.ReactNode; options?: React.ReactNode; main?: MainAction; back?: Dock['back'] } = {}): Dock => {
     const max = mode?.k === 'move' ? slideMax() : 0;
     const stick = Number.isFinite(max) && max > 0;
     return {
@@ -1566,13 +1572,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       body: (
         <>
           {draftErrors()}
-          <div className="mv-head">
-            <span className="mv-text">
-              <b>{title}</b>
-              {o.hint && !(stick && drafted > 0.05) ? <span>{o.hint}</span> : stick && <span className="num">{drafted.toFixed(1)}" of {max.toFixed(1).replace(/\.0$/, '')}"</span>}
-            </span>
-            {stick && turnButtons(stepTurn)}
-          </div>
+          {unitHead(u, o.hint && !(stick && drafted > 0.05) ? o.hint : stick && <span className="num">{drafted.toFixed(1)}" of {max.toFixed(1).replace(/\.0$/, '')}"</span>, stick && turnButtons(stepTurn), title)}
           {stick && <progress className="move-bar" value={Math.min(drafted, max)} max={max} aria-label="Distance moved" />}
           {o.options}
         </>
@@ -1781,7 +1781,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     toast,
     sheet,
     setSheet,
-    sheetModel,
     fly,
     setFly,
     showStrats,
@@ -1886,6 +1885,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     drafted,
     draftErrors,
     moveDock,
+    unitHead,
     detPick,
     setDetPick,
     resPick,

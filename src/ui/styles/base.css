@@ -24,7 +24,7 @@ body {
   overscroll-behavior: none;
   touch-action: manipulation;
 }
-button { font: inherit; color: inherit; touch-action: manipulation; }
+button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 a { color: inherit; }
 h1, h2 { text-wrap: balance; }
 h3 { text-wrap: balance; margin: 0; font: 600 13px/1.2 var(--font-ui); color: var(--text-2); }
@@ -50,7 +50,6 @@ h3 { text-wrap: balance; margin: 0; font: 600 13px/1.2 var(--font-ui); color: va
 .small { font-size: 14px; }
 .tiny { font-size: 12.5px; line-height: 1.35; }
 .num { font-variant-numeric: tabular-nums; }
-.err { color: var(--bad); font-size: 14px; }
 .p1 { color: color-mix(in srgb, var(--p1) 65%, var(--text)); }
 .icon { flex: none; display: inline-block; vertical-align: -0.2em; }
 .hint .icon, .tiny .icon, .small .icon { vertical-align: -0.18em; }
@@ -77,17 +76,14 @@ input {
   width: 100%;
 }
 input::placeholder { color: var(--text-3); }
-.hint { font: 400 15px/1.35 var(--font-ui); color: var(--text-2); }
 /* every disclosure row is a full-size target */
 details summary { cursor: pointer; min-height: 44px; box-sizing: border-box; padding-block: 12px; }
 .empty { padding: 14px 16px; color: var(--text-2); font-size: 14px; }
 .hint.center { justify-content: center; text-align: center; }
 b.em { font-weight: 700; color: var(--text); }
-select option { padding: 8px 12px; background: #1a1e24; color: #f8fafc; }
+select option { background: var(--surface); color: var(--text); }
 .tabbed .screen { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 .tabbed .tt2 { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
-.app:not(.game-app) .tray-backdrop { animation: ios-fade 0.25s ease-out backwards; }
-.app:not(.game-app) .tray { animation: ios-sheet 0.44s var(--ease-ios) backwards; }
 .tabbed .screen > *:not(.cta-bar) { animation: sk-rise 0.38s var(--ease-ios, ease-out) backwards; }
 .tabbed .screen > :nth-child(2) { animation-delay: 0.05s; }
 .tabbed .screen > :nth-child(3) { animation-delay: 0.1s; }
@@ -101,16 +97,9 @@ button.die.picked { outline-width: 4px; }
   *::after { animation-duration: 0.01ms; animation-iteration-count: 1; transition-duration: 0.01ms !important; }
 }
 @media (max-width: 999px) {
-  button { touch-action: manipulation; min-width: 44px !important; min-height: 44px !important; }
-}
-@media (max-width: 768px) {
-  *, *::before, *::after { backdrop-filter: none; -webkit-backdrop-filter: none; }
-  button { padding: 8px 12px; min-height: 44px !important; }
-  .row { gap: 8px; }
+  button { min-width: 44px; min-height: 44px; }
 }
 @media (min-width: 900px) {
   .app:not(.game-app) { max-width: 1000px; }
 }
-@keyframes ios-fade { from { opacity: 0; } }
-@keyframes ios-sheet { from { transform: translateY(100%); } }
 @keyframes sk-rise { from { opacity: 0; transform: translateY(14px); } }

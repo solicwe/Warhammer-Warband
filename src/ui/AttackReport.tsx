@@ -88,9 +88,9 @@ export const AttackReport = memo(function AttackReport({ s, quick, onShake, onBu
   const result = r.destroyed ? `Destroyed, ${r.pts} pts` : r.killed ? `${r.killed} slain, ${r.pts ? `${r.pts} pts` : `${r.dmg} damage`}` : r.dmg ? `${r.dmg} damage` : 'No damage';
   return (
     <div className={`report ${now > total - 200 ? 'out' : ''}`} role="status" aria-live="polite" onClick={() => setCur(null)}>
-      <div className="mv-head">
+      <div className="panel-head">
         {A && <UnitFace u={A} size={40} />}
-        <span className="mv-text"><b className={landed && r.killed ? 'hurt' : ''}>{landed ? result : fight ? 'Fighting' : 'Shooting'}</b><span>{r.attacker} at {r.target}</span></span>
+        <span className="row-text"><b className={landed && r.killed ? 'hurt' : ''}>{landed ? result : fight ? 'Fighting' : 'Shooting'}</b><small>{r.attacker} at {r.target}</small></span>
         {T && <span className={landed && r.destroyed ? 'gone' : ''}><UnitFace u={T} size={40} /></span>}
       </div>
       {stages > 0 && <RollSteps at={landed ? STAGES : Math.floor(now / step)} cells={[[fight ? 'Attacks' : 'Shots', r.shots], ['Hits', r.hits], ['Wounds', r.wounds], ['Unsaved', r.unsaved]].map(([label, n], i) => ({ label: label as string, n: count(n as number, i) }))} />}

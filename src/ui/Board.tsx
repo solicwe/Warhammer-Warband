@@ -12,7 +12,7 @@ import { getUnitLoneOpRange, isHidden, isInfantryBeastLoneOpActive, modelVisible
 import { modelToken } from './Tokens';
 import { getModelPortrait, IMAGE_BASE, usePortraitsVersion } from './portraits';
 
-import { SvgIcon } from './Icon';
+import { Icon, SvgIcon } from './Icon';
 import { FX_MS, FxLayer, type ActiveFx } from './BattleFx';
 import { getPlayerFactionTheme, getUnitFactionTheme } from './factionColors';
 import type { SecondaryGoal } from '../engine/secondaries';
@@ -913,8 +913,8 @@ function BoardImpl(props: BoardProps) {
   // an attack, a charge or a cast: both ends of the line are in sight
   const aimKey = (props.aims ?? []).flat().join(',');
   useEffect(() => { if (aimKey && !handsOn()) frame(ptsOf(aimKey.split(',')), false); }, [aimKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  // a person sets up a unit: their zone is lit, and in sight above the sheet
-  const setUp = s.phase === 'deploy' && !s.bots?.includes(s.deployTurn) ? s.deployTurn : null;
+  // a person sets up a unit: their zone is lit, and in sight above the sheet (measured once the sheet is about that unit)
+  const setUp = s.phase === 'deploy' && !s.bots?.includes(s.deployTurn) && draftUnit ? s.deployTurn : null;
   useEffect(() => { if (setUp !== null && !handsOn()) frame(zonePoly(s, setUp), false); }, [setUp]); // eslint-disable-line react-hooks/exhaustive-deps
   // the battle and each turn of a bot start with the whole table
   const deployed = s.phase !== 'deploy';
@@ -2466,9 +2466,9 @@ function BoardImpl(props: BoardProps) {
     </svg>
     {/* mouse and keyboard users: zoom in, out and back to the whole table (touch has pinch; wheel zoom and +, -, 0 also work) */}
     <div className="board-zoom" role="group" aria-label="Map zoom">
-      <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1 / 1.3)}>+</button>
-      <button type="button" aria-label="Zoom out" onClick={() => zoomBy(1.3)}>&minus;</button>
-      <button type="button" aria-label="Fit the whole table" onClick={fitTable}>Fit</button>
+      <button type="button" className="round-btn" aria-label="Zoom in" onClick={() => zoomBy(1 / 1.3)}><Icon name="plus" size={20} /></button>
+      <button type="button" className="round-btn" aria-label="Zoom out" onClick={() => zoomBy(1.3)}><Icon name="minus" size={20} /></button>
+      <button type="button" className="round-btn" aria-label="Fit the whole table" onClick={fitTable}><Icon name="collapse" size={20} /></button>
     </div>
     </>
   );

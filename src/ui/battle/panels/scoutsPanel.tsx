@@ -3,20 +3,21 @@ import { scoutUnits, scoutReserves, scoutsOf, endScouts } from '../../../engine/
 import type { Dock } from '../dock';
 import { startPaths, pName } from '../shared';
 import type { Battle } from '../useBattle';
+import { head } from './parts';
 import { placePanel } from './placePanel';
 
 export function scoutsPanel(g: Battle): Dock {
   const { s, act, setSel, mode, setMode, modeUnit, confirmMove, unitTile, moveDock } = g;
   if (mode?.k === 'place') return placePanel(g);
   if (mode?.k === 'move' && modeUnit) {
-    return moveDock(modeUnit.name, () => confirmMove('scout'), { hint: `Scout move up to ${scoutsOf(s, modeUnit)}", ending more than ${RULES.reserves.enemyDistance}" from enemies` });
+    return moveDock(modeUnit, modeUnit.name, () => confirmMove('scout'), { hint: `Scout move up to ${scoutsOf(s, modeUnit)}", ending more than ${RULES.reserves.enemyDistance}" from enemies` });
   }
   const p = s.deployTurn;
   const list = scoutUnits(s, p), reserved = scoutReserves(s, p), left = list.length + reserved.length;
   return {
     body: (
       <>
-        <div className="mv-head"><span className="mv-text"><b>Scout moves</b><span>{left ? `Before the battle, ${pName(s, p)}` : 'No Scouts units left to move'}</span></span></div>
+        {head('Scout moves', left ? `Before the battle, ${pName(s, p)}` : 'No Scouts units left to move')}
         {left > 0 && (
           <div className="unit-strip">
             {list.map((u) => unitTile(u, () => { setSel(u.id); setMode({ k: 'move', unitId: u.id, kind: 'scout', fly: false }, startPaths(u)); }))}

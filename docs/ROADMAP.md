@@ -11,10 +11,11 @@ the first unticked step, tick it in the same commit, and update **Where we are**
   compared with the current cards and the official points site (version 1.7), Space Marines and Custodes are built from the
   export like every other army, and tests watch each kind of mistake found (`cards`, `cardEffects`, `effectFields`, `cardWords`,
   `abilityMoments`, `chapters`, `healing`, `wargearAudit`, `items`, `whoLeads`, `savedLists`).
-- In progress: step 3, one set of buttons. Done: the thirteen style files are ten, one per subject, every colour is named
-  once (146 KB, the look did not change). `DESIGN.md` describes the target (grounds, type, buttons, lists, pages) and
-  `src/ui/kit.tsx` holds the parts. Next, one commit each: the battle panels, then Home, Battles, Settings and New battle,
-  then Tabletop and the Damage Lab, then the army builder, then removing what is left of the old classes.
+- In progress: step 3, one set of buttons. Done: one style file per subject, every colour named once; `DESIGN.md` describes the
+  target (grounds, type, buttons, lists, pages), `src/ui/kit.tsx` holds the parts, and the battle screen (panels, dice, menu,
+  datasheet) is built from them. Next, one commit each: Home, Battles, Settings and New battle; then Tabletop and the Damage
+  Lab; then the army builder; then `src/ui/styles/old.css` (what the pages not moved yet still need), `rows.tsx` and
+  `SetRows.tsx` go.
 - Nothing is half done. `main` is always playable: a step reaches it only after the full suite.
 
 ## The goal, in one paragraph

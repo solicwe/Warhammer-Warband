@@ -4,6 +4,7 @@
 import { useEffect, useRef } from 'react';
 import type { GameState, PlayerId } from '../engine/types';
 import { KEYS, readJSON, writeJSON } from '../services/storage';
+import { Chip } from './kit';
 
 interface CoachPrefs { off: boolean; seen: string[] }
 
@@ -94,9 +95,9 @@ export function Coach({ tip, onSeen, onOff }: { tip: Tip; onSeen: (id: string) =
   return (
     <div className="coach" role="note" aria-label="Tip">
       <p><b>{tip.title}.</b> {tip.text}</p>
-      <div className="chip-picks">
-        <button type="button" className="chip-pick" onClick={() => onSeen(tip.id)}>Got it</button>
-        <button type="button" className="chip-pick plain" onClick={onOff}>No more tips</button>
+      <div className="chips">
+        <Chip onClick={() => onSeen(tip.id)}>Got it</Chip>
+        <Chip onClick={onOff}>No more tips</Chip>
       </div>
     </div>
   );

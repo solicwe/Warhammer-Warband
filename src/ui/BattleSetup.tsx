@@ -8,6 +8,7 @@ import type { ArmyList, FactionData, GameState } from '../engine/types';
 import { Emblem } from './ArmyBuilder';
 import { loadFaction, useFactions, type FactionIndex } from './data';
 import { Icon } from './Icon';
+import { Chip } from './kit';
 import { LayoutPreview } from './LayoutPreview';
 import { PickRow } from './SetRows';
 import { ArmyEmblem } from './ResumeCard';
@@ -181,9 +182,9 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
           <div className="map-head">
             <span className="foot-note">{allMaps ? `All ${LAYOUTS.length} official layouts` : 'Official layouts: one for each of the six deployments'}</span>
           </div>
-          <div className="map-filter">
-            <button type="button" className={`chip ${!allMaps ? 'on' : ''}`} onClick={() => setAllMaps(false)}>This pairing</button>
-            <button type="button" className={`chip ${allMaps ? 'on' : ''}`} onClick={() => setAllMaps(true)}>All</button>
+          <div className="chips">
+            <Chip on={!allMaps} onClick={() => setAllMaps(false)}>This pairing</Chip>
+            <Chip on={allMaps} onClick={() => setAllMaps(true)}>All</Chip>
           </div>
           {(() => {
             const opt = (l: (typeof LAYOUTS)[number], label: string) => (
@@ -210,9 +211,9 @@ export function BattleSetup({ armies, index, onBack, onStart, onUpdateArmy }: Pr
                 {/* all maps: choose a deployment first, then its maps are listed */}
                 {allMaps && (
                   <>
-                    <div className="map-filter">
+                    <div className="chips">
                       {[...new Set(LAYOUTS.map((l) => l.deployment))].map((dep) => (
-                        <button key={dep} type="button" className={`chip ${allDeploy === dep ? 'on' : ''}`} onClick={() => setAllDeploy(allDeploy === dep ? '' : dep)}>{deploymentName(dep)} <span className="tiny muted">{LAYOUTS.filter((l) => l.deployment === dep).length}</span></button>
+                        <Chip key={dep} on={allDeploy === dep} onClick={() => setAllDeploy(allDeploy === dep ? '' : dep)}>{deploymentName(dep)}, {LAYOUTS.filter((l) => l.deployment === dep).length}</Chip>
                       ))}
                     </div>
                     {allDeploy

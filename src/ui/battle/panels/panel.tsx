@@ -16,6 +16,7 @@ import { missionPanel } from './missionPanel';
 import { head } from './parts';
 import { stratsPanel } from './stratsPanel';
 import { extraMovePanel } from './extraMovePanel';
+import { Chip, Seg } from '../../kit';
 
 /** A media player: what is shown, the scrubber, step by step and the speed; Play and the way back sit in the bar. */
 function replayPanel(g: Battle): Dock {
@@ -23,18 +24,15 @@ function replayPanel(g: Battle): Dock {
   const seek = (i: number) => onReplaySeek?.(Math.max(0, Math.min(replayCount - 1, i)));
   return {
     body: (
-      <div className="replay-controls">
-        <div className="replay-head">
-          <div className="grow"><b>Replay</b><small>Step {replayIndex + 1} of {replayCount}</small></div>
+      <>
+        {head('Replay', `Step ${replayIndex + 1} of ${replayCount}`, <>
           <button type="button" className="round-btn" disabled={replayIndex <= 0} onClick={() => seek(replayIndex - 1)} aria-label="Previous step"><Icon name="stepBack" size={22} /></button>
           <button type="button" className="round-btn" disabled={replayIndex + 1 >= replayCount} onClick={() => seek(replayIndex + 1)} aria-label="Next step"><Icon name="stepNext" size={22} /></button>
-        </div>
-        <input type="range" min={0} max={Math.max(0, replayCount - 1)} value={Math.min(replayIndex, replayCount - 1)} aria-label="Seek replay" className="replay-seek"
+        </>)}
+        <input type="range" min={0} max={Math.max(0, replayCount - 1)} value={Math.min(replayIndex, replayCount - 1)} aria-label="Seek replay"
           onChange={(e) => onReplaySeek?.(Number(e.currentTarget.value))} />
-        <div className="seg replay-speed" role="radiogroup" aria-label="Replay speed">
-          {[0.5, 1, 2, 4].map((v) => <button key={v} role="radio" aria-checked={replaySpeed === v} className={replaySpeed === v ? 'on' : ''} onClick={() => setReplaySpeed(v)}>{v}x</button>)}
-        </div>
-      </div>
+        <Seg label="Replay speed" value={replaySpeed} options={[0.5, 1, 2, 4].map((v) => [v, `${v}x`] as const)} onPick={setReplaySpeed} />
+      </>
     ),
     back: { label: 'History', onClick: onExit },
     main: { label: replayPlaying ? 'Pause' : 'Play', onClick: () => { if (replayIndex + 1 >= replayCount) seek(0); setReplayPlaying((playing) => !playing); } },
@@ -48,9 +46,9 @@ export function panel(g: Battle): Dock {
     body: (
       <>
         {head(s.winner === 'draw' ? 'The battle ends in a draw' : `${pName(s, s.winner as PlayerId)} wins`)}
-        <div className="chip-picks">
-          <button type="button" className="chip-pick" onClick={() => setFinalSeen(false)}>Result</button>
-          {onWatchReplay && replayFrames.current.length > 0 && <button type="button" className="chip-pick" onClick={() => onWatchReplay(replayFrames.current)}>Watch the replay</button>}
+        <div className="chips">
+          <Chip onClick={() => setFinalSeen(false)}>Result</Chip>
+          {onWatchReplay && replayFrames.current.length > 0 && <Chip onClick={() => onWatchReplay(replayFrames.current)}>Watch the replay</Chip>}
         </div>
       </>
     ),
@@ -62,9 +60,7 @@ export function panel(g: Battle): Dock {
         {selUnit && unitCard(selUnit)}
         {/* idle and bot against bot: what was just done, not only who is playing */}
         {head(<><i className={`side-dot s${actingBot ?? 0}`} aria-hidden="true" /> {actingBot !== null ? pName(s, actingBot) : 'Between turns'}</>, <span className="last-done">{s.log[s.log.length - 1]?.text}</span>)}
-        <div className="seg" role="radiogroup" aria-label="Speed">
-          {['Pause', 'Normal', 'Fast'].map((name, v) => <button key={name} type="button" role="radio" aria-checked={speed === v} className={speed === v ? 'on' : ''} onClick={() => setSpeed(v as 0 | 1 | 2)}>{name}</button>)}
-        </div>
+        <Seg label="Speed" value={speed} options={[[0, 'Pause'], [1, 'Normal'], [2, 'Fast']]} onPick={setSpeed} />
       </>
     ),
     main: autoPlay ? { label: 'Take over', onClick: toggleIdle } : { label: 'Leave', note: 'The battle is saved', quiet: true, onClick: onExit },

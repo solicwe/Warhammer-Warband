@@ -7,24 +7,16 @@ import { canDesignateDeathstrike, hasDeathstrikeMissile } from '../../../faction
 import { canOfficerTarget, currentOrders, issueOrder, officerAllowedOrders, officersOf, ORDER_TEXT, ordersRemaining } from '../../../factions/orders';
 import { abilityChoices, pickAbilities, shockNeeds } from '../../../rules-engine/activations';
 import { detChoices, detSummary, pickDetChoice } from '../../../rules-engine/detachments';
-import { Icon } from '../../Icon';
 import type { Dock } from '../dock';
 import { PRESSED } from '../shared';
 import type { Battle } from '../useBattle';
 import { armyAbilities, readyActs } from './abilities';
 import { Ask, head } from './parts';
 import { pickedRows } from './pickPanel';
+import { Chip, Row } from '../../kit';
 
 /** `todo`: still open. `must`: free to make and lost when the phase ends, so ending the phase asks once more. */
 interface Decision { key: string; title: string; now: ReactNode; todo?: boolean; must?: boolean; body: ReactNode }
-
-/** One option of a decision: a tick, its name and what it does. */
-const option = (key: string, title: ReactNode, sub: ReactNode, on: boolean, onClick: () => void, off = false) => (
-  <button key={key} type="button" className={`form-row ${on ? 'on' : ''}`} aria-pressed={on} disabled={off} onClick={onClick}>
-    <span className="form-tick" aria-hidden="true">{on && <Icon name="check" size={16} />}</span>
-    <span className="grow form-text"><b>{title}</b>{sub && <small>{sub}</small>}</span>
-  </button>
-);
 
 /** Everything the player may decide in this Command phase, most important first. */
 function decisions(g: Battle, p: PlayerId): Decision[] {
@@ -48,10 +40,13 @@ function decisions(g: Battle, p: PlayerId): Decision[] {
       now: c.options.filter(({ o }) => c.state.active.includes(o.id)).map(({ o }) => o.name).join(', ') || `Not picked${uses ? `, ${uses}` : ''}`,
       body: (
         <>
-          <div className="form-list">
-            {c.options.map(({ o, why }) => option(o.id, o.name, why ?? o.text, on(o.id), () => (need === 1 ? pick([o.id]) : setDetPick((cur) => (cur.includes(o.id) ? cur.filter((x) => x !== o.id) : [...cur, o.id].slice(-need)))), !!why || !c.open))}
+          <div className="list">
+            {c.options.map(({ o, why }) => (
+              <Row key={o.id} title={o.name} sub={why ?? o.text} on={on(o.id)} disabled={!!why || !c.open}
+                onClick={() => (need === 1 ? pick([o.id]) : setDetPick((cur) => (cur.includes(o.id) ? cur.filter((x) => x !== o.id) : [...cur, o.id].slice(-need))))} />
+            ))}
           </div>
-          {need > 1 && c.open && <div className="chip-picks"><button type="button" className="chip-pick" disabled={detPick.length !== need} onClick={() => pick(detPick)}>Confirm {detPick.length} of {need}</button></div>}
+          {need > 1 && c.open && <div className="chips"><Chip disabled={detPick.length !== need} onClick={() => pick(detPick)}>Confirm {detPick.length} of {need}</Chip></div>}
           {byHand && <div className="hint">By hand: {byHand}</div>}
         </>
       ),
@@ -69,7 +64,7 @@ function decisions(g: Battle, p: PlayerId): Decision[] {
     body: (
       <>
         <div className="hint">Until the end of the next turn your Orks have a 5+ invulnerable save and [ASSAULT] on ranged weapons, and can charge after advancing.</div>
-        {!P.waaaghUsed && <div className="chip-picks"><button type="button" className="chip-pick" onClick={() => act((st) => callWaaagh(st, p))}>Call the WAAAGH!</button></div>}
+        {!P.waaaghUsed && <div className="chips"><Chip onClick={() => act((st) => callWaaagh(st, p))}>Call the WAAAGH!</Chip></div>}
       </>
     ),
   });
@@ -90,8 +85,10 @@ function decisions(g: Battle, p: PlayerId): Decision[] {
           {targets.length > 0 && <div className="hint">Who takes the order of {officer.name}?</div>}
           {targets.length > 0 && <div className="unit-strip">{targets.map((t) => unitTile(t, () => setOrderTargetId(t.id), currentOrders(t).join(', ') || undefined, t === target))}</div>}
           {target && (
-            <div className="form-list">
-              {officerAllowedOrders(officer, s).map((ord) => option(ord, ord, ORDER_TEXT[ord], currentOrders(target).includes(ord), () => { say(act((st) => issueOrder(st, officer.id, target.id, ord))); setOrderTargetId(null); }))}
+            <div className="list">
+              {officerAllowedOrders(officer, s).map((ord) => (
+                <Row key={ord} title={ord} sub={ORDER_TEXT[ord]} on={currentOrders(target).includes(ord)} onClick={() => { say(act((st) => issueOrder(st, officer.id, target.id, ord))); setOrderTargetId(null); }} />
+              ))}
             </div>
           )}
         </>
@@ -104,7 +101,7 @@ function decisions(g: Battle, p: PlayerId): Decision[] {
     out.push({
       key: 'tempting', title: 'A Tempting Target', todo: !at, must: !at && spots.length > 0,
       now: at ? `Objective ${at.index + 1} (${objLocationDesc(s, at.obj)})` : 'Pick the objective: 5 VP if you control it',
-      body: <div className="chip-picks">{spots.map(({ obj, index }) => <button key={obj.id} type="button" className={`chip-pick ${obj === at?.obj ? 'on' : ''}`} aria-pressed={obj === at?.obj} onClick={() => say(act((st) => setTemptingTarget(st, p, obj.id)))}>Objective {index + 1} ({objLocationDesc(s, obj)})</button>)}</div>,
+      body: <div className="chips">{spots.map(({ obj, index }) => <Chip key={obj.id} on={obj === at?.obj} onClick={() => say(act((st) => setTemptingTarget(st, p, obj.id)))}>Objective {index + 1} ({objLocationDesc(s, obj)})</Chip>)}</div>,
     });
   }
   const beacons = beaconCandidates(s, p);
@@ -130,12 +127,19 @@ function decisions(g: Battle, p: PlayerId): Decision[] {
 
   for (const c of abilityChoices(s, p).filter((x) => onBoard(x.unit))) out.push({
     key: c.unit.id + c.name, title: c.name, todo: !c.unit.abilityPicks, now: `${c.unit.name}: ${c.on.join(', ') || `pick ${c.pick}`}`,
-    body: <div className="form-list">{c.options.map((o) => option(o, o, c.unit.abilities.find((a) => a.name === o)?.text, c.on.includes(o), () => act((st) => pickAbilities(st, c.unit.id, c.on.includes(o) ? c.on.filter((x) => x !== o) : [...c.on, o].slice(-c.pick)))))}</div>,
+    body: (
+      <div className="list">
+        {c.options.map((o) => (
+          <Row key={o} title={o} sub={c.unit.abilities.find((a) => a.name === o)?.text} on={c.on.includes(o)}
+            onClick={() => act((st) => pickAbilities(st, c.unit.id, c.on.includes(o) ? c.on.filter((x) => x !== o) : [...c.on, o].slice(-c.pick)))} />
+        ))}
+      </div>
+    ),
   });
   for (const u of mine.filter(hasDeathstrikeMissile)) out.push({
     key: `ds${u.id}`, title: 'Deathstrike target marker', todo: !u.dsMarker && canDesignateDeathstrike(s, u),
     now: u.dsMarker ? `At ${u.dsMarker.x.toFixed(1)}", ${u.dsMarker.y.toFixed(1)}"` : 'Not placed',
-    body: <div className="chip-picks"><button type="button" className="chip-pick" disabled={!canDesignateDeathstrike(s, u)} onClick={() => setMode({ k: 'deathstrike-target', unitId: u.id })}>{u.dsMarker ? 'Move it' : 'Place it on the map'}</button></div>,
+    body: <div className="chips"><Chip disabled={!canDesignateDeathstrike(s, u)} onClick={() => setMode({ k: 'deathstrike-target', unitId: u.id })}>{u.dsMarker ? 'Move it' : 'Place it on the map'}</Chip></div>,
   });
   return out;
 }
@@ -144,18 +148,16 @@ function decisions(g: Battle, p: PlayerId): Decision[] {
 function shockRows(g: Battle) {
   const { s, act, flash, U } = g;
   return (
-    <div className="form-list">
+    <div className="list">
       {s.shockTests.map((t) => {
         const u = U(t.unitId), need = shockNeeds(s, u, t.mod), needs = `needs ${need.ld}+ on ${need.n}D6${need.by}`, half = strength(u);
         const why = u.battleShocked ? 'Battle-shocked' : half === 'belowHalf' ? 'Below Half-strength' : half === 'half' ? 'Half-strength' : 'An enemy rule asks for it';
         return (
-          <div key={t.unitId} data-spot={u.id} className="form-row">
-            <span className="grow form-text">
-              <b>{u.name}</b>
-              <small className={t.passed === false ? 'err' : ''}>{t.passed === null ? `${why}, ${needs}` : t.auto ? 'Passed without a roll' : `Rolled ${t.result}, ${needs}: ${t.passed ? 'passed' : 'Battle-shocked'}`}</small>
-            </span>
-            {t.passed === null && !canUseStratagem(s, u.owner, 'insane-bravery', u) && <button type="button" className="chip-pick" onClick={() => act((st) => rollBattleShock(st, u.id, true))}>Insane Bravery, 1 CP</button>}
-            {t.passed === false && !t.auto && !t.rerolled && !canUseStratagem(s, u.owner, 'command-reroll') && <button type="button" className="chip-pick" onClick={() => { const e = act((st) => rerollBattleShock(st, u.id)); if (e) flash(e); }}>Re-roll, 1 CP</button>}
+          <div key={t.unitId} className="row-split">
+            <Row spot={u.id} title={u.name}
+              sub={t.passed === null ? `${why}, ${needs}` : t.auto ? 'Passed without a roll' : t.passed ? `Rolled ${t.result}, ${needs}: passed` : <span className="err">Rolled {t.result}, {needs}: Battle-shocked</span>} />
+            {t.passed === null && !canUseStratagem(s, u.owner, 'insane-bravery', u) && <Chip onClick={() => act((st) => rollBattleShock(st, u.id, true))}>Insane Bravery, 1 CP</Chip>}
+            {t.passed === false && !t.auto && !t.rerolled && !canUseStratagem(s, u.owner, 'command-reroll') && <Chip onClick={() => { const e = act((st) => rerollBattleShock(st, u.id)); if (e) flash(e); }}>Re-roll, 1 CP</Chip>}
           </div>
         );
       })}

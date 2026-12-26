@@ -4,10 +4,11 @@ import { transportSpaceUsed } from '../../../engine/transport';
 import { unitFlags } from '../../../rules-engine/effects';
 import type { Dock } from '../dock';
 import type { Battle } from '../useBattle';
+import { Chip } from '../../kit';
 
 /** Setting a unit up: tap the map, then the stick, the turn buttons or a finger on a model fine-tune it. */
 export function placePanel(g: Battle): Dock {
-  const { s, act, mode, draft, setDraft, setCheck, setMode, setSel, flash, U, unTurn, turnButtons, turnDraft, turnPlace, packTight, confirmPlace, stepDisembark, autoPlace, stickFloat, draftErrors } = g;
+  const { s, act, mode, draft, setDraft, setCheck, setMode, setSel, flash, U, unTurn, turnButtons, turnDraft, turnPlace, packTight, confirmPlace, stepDisembark, autoPlace, stickFloat, draftErrors, unitHead } = g;
   if (mode?.k !== 'place') return {};
   const u = U(mode.unitId);
   const out = mode.how === 'disembark';
@@ -26,16 +27,13 @@ export function placePanel(g: Battle): Dock {
     body: (
       <>
         {draftErrors()}
-        <div className="mv-head">
-          <span className="mv-text"><b>{u.name}</b><span>{hint}</span></span>
-          {draft && turns && turnButtons(out ? turnDraft : turnPlace)}
-        </div>
-        <div className="chip-picks">
-          {out && <button type="button" className="chip-pick" onClick={() => stepDisembark(-1)}>Side before</button>}
-          <button type="button" className="chip-pick" onClick={autoPlace}>{out ? 'Next side' : 'Auto place'}</button>
-          {draft && !out && <button type="button" className="chip-pick" onClick={packTight}>Pack tight</button>}
-          {infiltrates && <button type="button" className={`chip-pick ${mode.how === 'infiltrate' ? 'on' : ''}`} aria-pressed={mode.how === 'infiltrate'} onClick={() => setMode({ ...mode, how: mode.how === 'infiltrate' ? 'deploy' : 'infiltrate' })}>Infiltrate</button>}
-          {rides.map((t) => <button key={t.id} type="button" data-spot={t.id} className="chip-pick" onClick={() => { const e = act((g) => embarkUnit(g, unitById(g, u.id), unitById(g, t.id), true)); if (e) flash(e); else { setMode(null); setSel(null); } }}>Embark in {t.name}, {transportSpaceUsed(s, t)} of {t.transport!.capacity}</button>)}
+        {unitHead(u, hint, draft && turns && turnButtons(out ? turnDraft : turnPlace))}
+        <div className="chips">
+          {out && <Chip onClick={() => stepDisembark(-1)}>Side before</Chip>}
+          <Chip onClick={autoPlace}>{out ? 'Next side' : 'Auto place'}</Chip>
+          {draft && !out && <Chip onClick={packTight}>Pack tight</Chip>}
+          {infiltrates && <Chip on={mode.how === 'infiltrate'} onClick={() => setMode({ ...mode, how: mode.how === 'infiltrate' ? 'deploy' : 'infiltrate' })}>Infiltrate</Chip>}
+          {rides.map((t) => <Chip key={t.id} data-spot={t.id} onClick={() => { const e = act((g) => embarkUnit(g, unitById(g, u.id), unitById(g, t.id), true)); if (e) flash(e); else { setMode(null); setSel(null); } }}>Embark in {t.name}, {transportSpaceUsed(s, t)} of {t.transport!.capacity}</Chip>)}
         </div>
       </>
     ),

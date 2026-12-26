@@ -6,6 +6,7 @@ import { type Paths } from '../../Board';
 import type { Dock } from '../dock';
 import { startPaths, mergePaths } from '../shared';
 import type { Battle } from '../useBattle';
+import { Chip } from '../../kit';
 
 export function pilePanel(g: Battle): Dock {
   const { s, act, mode, setModeRaw, setDraft, setCheck, modeUnit, confirmMove, moveDock } = g;
@@ -23,7 +24,7 @@ export function pilePanel(g: Battle): Dock {
   const what = mode.kind === 'pileIn'
     ? `Pile in ${pileDistance(s, u, 'pileIn')}"${mode.overrun ? ', Overrun' : ''}: drag the models closer to the enemy`
     : `Consolidate ${pileDistance(s, u, 'consolidate')}"${cm ? `, ${cm.mode}` : ''}: drag the models`;
-  return moveDock(u.name, () => confirmMove(mode.kind, () => {
+  return moveDock(u, u.name, () => confirmMove(mode.kind, () => {
     if (mode.kind === 'consolidate') act((g) => { if (g.fight?.pendingConsolidate) endConsolidateStep(g); });
     if (!mode.overrun) return;
     const eng = act((g) => {
@@ -33,5 +34,5 @@ export function pilePanel(g: Battle): Dock {
       return e;
     });
     if (eng.length) setModeRaw({ k: 'fight', unitId: u.id, target: eng.length === 1 ? eng[0] : null, epic: false });
-  }), { hint: what, options: <div className="chip-picks"><button type="button" className="chip-pick" onClick={auto}>Auto</button></div> });
+  }), { hint: what, options: <div className="chips"><Chip onClick={auto}>Auto</Chip></div> });
 }

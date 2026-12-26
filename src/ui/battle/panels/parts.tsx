@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Icon } from '../../Icon';
 
 export const head = (title: ReactNode, sub?: ReactNode, side?: ReactNode) => (
-  <div className="mv-head"><span className="mv-text"><b>{title}</b>{sub && <span>{sub}</span>}</span>{side}</div>
+  <div className="panel-head"><span className="row-text"><b>{title}</b>{sub && <small>{sub}</small>}</span>{side}</div>
 );
 
 /**
@@ -12,8 +12,8 @@ export const head = (title: ReactNode, sub?: ReactNode, side?: ReactNode) => (
  */
 export function Ask({ title, now, open, wrap, children }: { title: ReactNode; now: ReactNode; open?: boolean; wrap?: boolean; children: ReactNode }) {
   return (
-    <details className={`ask ${wrap ? 'wrap' : ''}`} name="ask" open={open}>
-      <summary><span className="mv-text"><b>{title}</b><span>{now}</span></span><Icon name="down" size={18} /></summary>
+    <details className={wrap ? 'ask wrap' : 'ask'} name="ask" open={open}>
+      <summary className="list-row"><span className="row-text"><b>{title}</b><small>{now}</small></span><Icon name="down" size={18} className="chev" /></summary>
       <div className="ask-body">{children}</div>
     </details>
   );

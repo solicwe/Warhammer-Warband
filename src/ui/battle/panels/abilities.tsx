@@ -10,6 +10,7 @@ import { abilityRuleText, RuleText } from '../../RuleText';
 import { actGroups, actNames } from '../shared';
 import type { Battle } from '../useBattle';
 import { Ask } from './parts';
+import { Chip, Row } from '../../kit';
 
 const LIMIT: Record<string, string> = { battle: 'Once per battle', round: 'Once per battle round', turn: 'Once per turn', phase: 'Once per phase' };
 const optionName = (label: string) => (label.split(':')[0] || label).replace(/\s*\(.*\)\s*$/, '').trim();
@@ -29,7 +30,7 @@ function rows(g: Battle, list: ManualAct[], { one, asked }: { one?: boolean; ask
   };
 
   return (
-    <div className="act-list" role="group" aria-label="Abilities you can use now">
+    <div className="list" role="group" aria-label="Abilities you can use now">
       {actGroups(list).map(({ key, opts, title }) => {
         const { holder, name, spec } = opts[0].def;
         const several = opts.length > 1, open = explain === key;
@@ -37,26 +38,23 @@ function rows(g: Battle, list: ManualAct[], { one, asked }: { one?: boolean; ask
         const what = several ? opts.map((m) => optionName(m.label)).join(', ') : opts[0].why ?? effect(opts[0].label, title);
         const text = open && abilityRuleText(s, holder, name);
         return (
-          <div key={key}>
-            <div className="act-row">
-              <button type="button" className="mv-text" aria-expanded={open} aria-label={`What is ${title}?`} onClick={() => setExplain(open ? null : key)}>
-                <b>{title}</b>
-                <span>{one ? what : `${holder.name}. ${what}`}</span>
-              </button>
+          <div key={key} className="list-item">
+            <div className="row-split">
+              <Row title={title} sub={one ? what : `${holder.name}. ${what}`} label={`What is ${title}?`} open={open} onClick={() => setExplain(open ? null : key)} />
               {several
-                ? <button type="button" className="pill-btn" aria-expanded={actPick === key} disabled={opts.every((m) => m.why)} onClick={() => setActPick(actPick === key || picking ? null : key)}>Choose</button>
-                : <button type="button" className="pill-btn" disabled={!!opts[0].why} onClick={() => press(opts[0])}>Use</button>}
+                ? <Chip aria-expanded={actPick === key} disabled={opts.every((m) => m.why)} onClick={() => setActPick(actPick === key || picking ? null : key)}>Choose</Chip>
+                : <Chip disabled={!!opts[0].why} onClick={() => press(opts[0])}>Use</Chip>}
             </div>
-            {several && (actPick === key || picking) && <div className="chip-picks">{opts.map((m) => <button key={m.def.key} type="button" className={`chip-pick ${m === picking ? 'on' : ''}`} disabled={!!m.why} title={m.why ?? m.label} onClick={() => press(m)}>{optionName(m.label)}</button>)}</div>}
+            {several && (actPick === key || picking) && <div className="chips">{opts.map((m) => <Chip key={m.def.key} on={m === picking} disabled={!!m.why} title={m.why ?? m.label} onClick={() => press(m)}>{optionName(m.label)}</Chip>)}</div>}
             {picking && (guns(picking).length > 1
-              ? <div className="chip-picks">{guns(picking).map((w) => <button key={w} type="button" className="chip-pick" onClick={() => pressAbility(picking, undefined, w)}>{w}</button>)}</div>
+              ? <div className="chips">{guns(picking).map((w) => <Chip key={w} onClick={() => pressAbility(picking, undefined, w)}>{w}</Chip>)}</div>
               : <div className="unit-strip">{picking.targets.map((x) => unitTile(x, () => pressAbility(picking, x.id)))}</div>)}
             {open && (
               <div className="act-text">
                 {text && <RuleText text={text} />}
                 {several && opts.map((m) => <div key={m.def.key}>{m.label}{m.why ? `: ${m.why}` : ''}</div>)}
                 {spec.limit && LIMIT[spec.limit] && <div>{LIMIT[spec.limit]}</div>}
-                {asked && <button type="button" className="chip-pick" onClick={() => { act((st) => setAsking(st, holder.owner, actId(name), 'never')); setExplain(null); flash('Not asked again. The Stratagem list turns it back on'); }}>Do not ask about it again</button>}
+                {asked && <Chip onClick={() => { act((st) => setAsking(st, holder.owner, actId(name), 'never')); setExplain(null); flash('Not asked again. The Stratagem list turns it back on'); }}>Do not ask about it again</Chip>}
               </div>
             )}
           </div>
@@ -88,11 +86,13 @@ export function pactRow(g: Battle, u: UnitState) {
   if (!decides(s, u.owner) || bots.includes(u.owner) || !canMakePact(s, u)) return null;
   const pact = (pick: PactPick) => act((st) => makeDarkPact(st, unitById(st, u.id), pick));
   return (
-    <div className="act-list" role="group" aria-label="Dark Pact">
-      <div className="act-row"><span className="mv-text"><b>Dark Pact</b><span>Leadership test. Failed: D3 mortal wounds</span></span></div>
-      <div className="chip-picks">
-        <button type="button" className="chip-pick" onClick={() => pact('lethal hits')}>Lethal Hits</button>
-        <button type="button" className="chip-pick" onClick={() => pact('sustained hits 1')}>Sustained Hits 1</button>
+    <div className="list" role="group" aria-label="Dark Pact">
+      <div className="list-item">
+        <Row title="Dark Pact" sub="Leadership test. Failed: D3 mortal wounds" />
+        <div className="chips">
+          <Chip onClick={() => pact('lethal hits')}>Lethal Hits</Chip>
+          <Chip onClick={() => pact('sustained hits 1')}>Sustained Hits 1</Chip>
+        </div>
       </div>
     </div>
   );

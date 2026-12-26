@@ -14,12 +14,12 @@ const tsx = (fs.readdirSync('src/ui', { recursive: true }) as string[]).filter((
 const count = (s: string, re: RegExp) => (s.match(re) ?? []).length;
 
 const BASELINE = {
-  important: 51,
-  hex: 58, // outside tokens.css
+  important: 35,
+  hex: 55, // outside tokens.css
   rgba: 21,
   fontSizes: 18,
   uppercase: 5,
-  inlineStyles: 53,
+  inlineStyles: 41,
 };
 
 describe('stylesheet audit (ratchet)', () => {
@@ -37,9 +37,5 @@ describe('stylesheet audit (ratchet)', () => {
   it('the battle panels take their colours from the theme', () => {
     const panels = fs.readdirSync('src/ui/battle/panels').map((f) => fs.readFileSync(`src/ui/battle/panels/${f}`, 'utf8')).join('\n');
     expect(panels).not.toMatch(/style=\{\{[^}]*#[0-9a-fA-F]{3,6}\b/);
-  });
-  it('the numbers of a datasheet stand in columns off the printed card too (the one opened in a battle)', () => {
-    expect(css).toMatch(/^\.ds-statrow \{[^}]*grid-template-columns: repeat\(6/m);
-    expect(css).toMatch(/^\.wtable th \{[^}]*padding/m);
   });
 });

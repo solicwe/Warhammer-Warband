@@ -39,14 +39,18 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 - **A panel is data.** `xPanel(g: Battle)` returns `Dock { body, float, main, back, tall }`; `dock.tsx` draws it. A panel never
   draws its own main button, close button or bar. `panel.tsx` decides which panel is up (question window, dice, stratagems,
   mission, menu, phase). A new question: a new `xPanel`, one line in `panel.tsx`.
-- **Pieces to reuse**: `head(title, sub, side)`, `Ask` (a `<details>` row that opens), `DieTile`, `RollSteps` in `parts.tsx`;
-  `targetStrip`, `outcome` in `attack.tsx`; `abilityRows` in `abilities.tsx`; `UnitTile`, `UnitFace` in `UnitTile.tsx`; looks in
-  `DESIGN.md`. Styles: `dock.css` (panel, bar, stick, tiles), `rolls.css` (dice, round card, toast).
+- **Pieces to reuse**: rows, chips, segments, switches and sheets from `src/ui/kit.tsx`; `head(title, sub, side)`, `Ask` (a
+  `<details>` row that opens), `DieTile`, `RollSteps` in `parts.tsx`; `targetStrip`, `outcome` in `attack.tsx`; `armyAbilities`,
+  `unitAbilities` in `abilities.tsx`; `g.unitHead(u, sub)` (its name opens the datasheet) and `g.moveDock(u, ...)` for a step on the
+  map; `UnitTile`, `UnitFace` in `UnitTile.tsx`; looks in `DESIGN.md`. Styles: `kit.css` (every control), `battle.css` (panel, bar,
+  stick, tiles), `rolls.css` (dice, round card).
 - **Main button** (`MainAction { label, note, onClick, disabled, quiet, armed }`): the next thing to do. Disabled says why in
   `note`. `quiet` ends a phase while units can still act; `armed` is the second tap when a choice is still open.
 - **Camera** (`Board.tsx`): `frame(points, row)` brings points into what the panel and the stick leave free, `glideTo` moves
   there, `goal` is where it is going (read that, not the current view, or two effects fight). Points already in sight only pull
-  the view back onto the table.
+  the view back onto the table. It measures the panel at the moment its effect runs: key the effect on something that is true
+  only once the panel shows its final content (deployment was fitted above the tall Reserves list and stayed small and half
+  hidden; it waits for the unit in hand now).
 - **What can be used now** comes from the engine: `stratagemsNow(s, p)` (with the reason when not) and `manualActs(s, p)`.
 - **Look at it**: save a battle at any phase with the engine, `localStorage['w40k11-save']`, reload, Battles, Continue. Check
   four things on every size: the main button is on screen, the panel does not scroll at rest, nothing is wider than the page,
@@ -170,13 +174,12 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   When it went, features that only Classic drew were moved, not dropped: the objective chooser of a unit on two
   objectives (`uc-contest`), the multi-pick Confirm of a detachment choice, player names and the disposition choice
   in New battle, Abandon (Battles tab), each army's resources (mission sheet, `armyResources`), the score sounds
-  (`ScorePill`), a weapon's buffed values (`WeaponChips`). Before deleting markup, read what it shows. Old rules in the
+  (`ScorePill`), a weapon's buffed values (`WeaponFacts`). Before deleting markup, read what it shows. Old rules in the
   other style files still apply under skins.css (the Battle-shock rows once drew above their header: an old
   `order: -3` on `.shock-row`); search for the class before styling it. `.tt2` pages are `position: fixed`, so they
   need bottom padding for the tab bar. A class no code uses can be listed by scanning the CSS class names against
   every string literal in `src` (a template prefix like `p${n}` counts only with a digit suffix).
-  For a prompt or a choice, use the shared pieces before writing a new block: `sheet-head`, `form-row` (tick rows),
-  `prompt-acts` with `prompt-no` / `prompt-yes`, `opt-card` (a grouped section with chip picks), `strat-card`. Inline
+  For a prompt, a choice or a list use the parts of `src/ui/kit.tsx` (DESIGN.md says which when); no new block with a look of its own. Inline
   `style={{}}` with hex colours was the Classic way; with it gone, the `!important` in skins.css that fought those
   inline styles can go too (the Mission actions block lost four). A screenshot of a bot's turn needs `s.bots = [1]`
   and the state stopped on the bot's turn (`BOTS='[1]'` in the harness); `[0,1]` gives the spectator panel instead.
@@ -368,7 +371,7 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 - Speed of the objective check (owner, 19 Dec 2026: "make it perform well"): `updateControl(s, true)` runs after every battle action and `Board` asked every objective's level again to draw. It cost 7.7 to 15.7 ms on a played 2000-point board (30 to 32 units): every objective asked for every unit's touched objectives again, and `circleTouchesPoly` builds the edge list of the area for each model. `objectiveTable` (`missions.ts`) now looks at each model once and gives the assignments and the levels together (0.5 and 0.7 ms); a model clear of an area's bounding box is skipped. Measure by playing a bot game to round 2 inside a vitest in `src/zz/` and `fs.appendFileSync` the timings (the reporter hid `console.log`); do not edit `src/` while the 3 to 4 minute run goes.
 - An objective looked unheld while units stood on it: `o.controller` was set only at the end of each phase. The store now calls `updateControl(s, true)` after every action in a battle phase (live: a secured flag is kept until the phase ends). Bots do not go through the store.
 - A model-picture grid with no CSS filled the datasheet (`.model-pics` had no rule): look for a class used in TSX with no rule in `src/ui/styles/` when something looks huge.
-- Weapon cards (29 Nov 2026, owner: an Enhancement's +1 Damage was not shown, and the Fight panel had no weapon list): `WeaponFireModePanel` draws one card per weapon in both Shooting and Fight (`plain` = single-profile weapons, `multi` = a profile to pick). A stat the rules changed (S, AP, D, from the pool the engine built for the picked target, else the first target in reach: `effectiveStats`) shows in green (better) or red (worse) with the printed value struck through. Shown only for the profile in use; A and BS/WS are not compared because they depend on range and cover. Checked on a 390 px sample page, not in a live battle (the effect-to-pool path is the engine's `pool.damage`, unchanged).
+- Weapon cards (29 Nov 2026, owner: an Enhancement's +1 Damage was not shown, and the Fight panel had no weapon list): `weaponDetails` (`shootPanel.tsx`, with `WeaponFacts`) draws one row per weapon in both Shooting and Fight (`plain` = single-profile weapons, `multi` = a profile to pick). A stat the rules changed (S, AP, D, from the pool the engine built for the picked target, else the first target in reach: `effectiveStats`) shows in green (better) or red (worse) with the printed value struck through. Shown only for the profile in use; A and BS/WS are not compared because they depend on range and cover. Checked on a 390 px sample page, not in a live battle (the effect-to-pool path is the engine's `pool.damage`, unchanged).
 - Ability re-rolls (owner, 29 Nov 2026: "outside Fast mode I choose whether to re-roll, with a skip for each, not skip-all"): the engine had `s.pickRerolls` (pick which dice) but nothing in the screen set it, so a person's "you can re-roll the Hit roll" was always made at once. `GameScreen` now sets `pickRerolls = !fastShooting` (effect and `setFastShooting`); `offerReroll` waits only for a person (`playsItself` re-rolls at once), the tray shows "Re-roll N selected" and "Keep dice (skip re-roll)" (`declineReroll`). Command Re-roll buttons were already optional. Not checked in a live battle on a phone (unit test only).
 - Model pictures list (owner, 29 Nov 2026: "cannot see the weapons, it makes no sense"): each tile was 64 px wide with the label cut at two lines in 10 px type, so only "Death Korps Trooper ·" showed and the weapons that tell the loadouts apart were hidden. Now a 132 px grid tile: the name, then each weapon of the loadout on its own line (`ModelPictures` in `Sheet.tsx` splits the label made by `pictureVariants`). Checked on a 390 px sample page (2 columns). It exists only in admin mode (`?admin`).
 - "Publish photos to the site" said "Failed to fetch" (owner, 29 Nov 2026): not the token (a wrong token answers 401). The built page carries a Content Security Policy (`csp()` in `vite.config.ts`) whose `connect-src` allowed only the site itself, so the browser blocked the call to `api.github.com` before it left. Added that one host. Any new feature that calls another host needs it in `csp()`; the dev server has no CSP, so it works there and fails only on the published site. Check the built `dist/index.html`.
