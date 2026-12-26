@@ -5,7 +5,7 @@ import { alive, onBoard, stratCost } from '../engine/state';
 import type { GameState, PlayerId, ReactCtx, StratagemData, UnitState } from '../engine/types';
 import { stratagemBlock, stratChoices, stratFoes, stratJoin, withChoice, type StratRule, type StratUse as Use } from '../rules-engine/stratagems';
 import { DockMain } from './battle/MainButton';
-import { Icon } from './Icon';
+import { Icon } from './icons/Icon';
 import { StratRows } from './RuleTable';
 import { UnitTile } from './UnitTile';
 import { Chip, Seg } from './kit';

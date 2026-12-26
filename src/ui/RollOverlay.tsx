@@ -3,6 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { FxEvent, GameState } from '../engine/types';
 import { dispositionById, MISSIONS, primaryById, secondaryById, type DispositionId, type ScoringRule } from '../engine/config';
 import { lastRound } from '../engine/state';
+import { cardIcon } from './icons/choose';
+import { Icon } from './icons/Icon';
 import { play } from './sfx';
 
 type RollFx = Extract<FxEvent, { kind: 'roll' | 'rolloff' | 'cards' | 'primary' }>;
@@ -110,14 +112,14 @@ export function RollOverlay({ s, onBusy, quick }: { s: GameState; onBusy?: (busy
   );
   if (cur.kind === 'cards') return sheet(`${s.players[cur.owner].name} draws ${cur.ids.length > 1 ? 'two Secondary missions' : 'a Secondary mission'}`, cur.ids.map((id) => {
     const d = secondaryById(id);
-    return <div key={id} className="ro-mission"><b>{d.name}</b><small>{d.when}</small><p>{d.text}</p></div>;
+    return <div key={id} className="ro-mission"><b><Icon name={cardIcon(id)} size={28} /> {d.name}</b><small>{d.when}</small><p>{d.text}</p></div>;
   }));
   if (cur.kind === 'primary') return sheet('Primary missions', ([0, 1] as const).map((p) => {
     const P = s.players[p], prim = primaryById(P.primaryId), act = prim.action ? MISSIONS.actions[prim.action] : undefined;
     return (
       <div key={p} className="ro-mission">
         <small><i className={`side-dot s${p}`} aria-hidden="true" /> {P.name}, {dispositionById(P.disposition as DispositionId).name}</small>
-        <b>{prim.name}</b>
+        <b><Icon name={cardIcon(P.disposition ?? '')} size={28} /> {prim.name}</b>
         {prim.scoring.map((r) => { const l = scoreLine(r, lastRound(s)); return <p key={r.text + r.rounds}>{l.rounds}: {l.what}{l.vp && `, ${l.vp}`}{l.bonus && ` (${l.bonus})`}</p>; })}
         {act && <p>Action, {act.name}: {act.text}</p>}
       </div>

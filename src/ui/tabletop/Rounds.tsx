@@ -3,7 +3,8 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { MISSIONS, secondaryById } from '../../engine/config';
 import { Outcome, VsRows } from '../GameRows';
-import { Icon } from '../Icon';
+import { cardIcon } from '../icons/choose';
+import { Icon } from '../icons/Icon';
 import { Chip, Group, Row, Seg, Sheet, Stepper } from '../kit';
 import { play } from '../sfx';
 import {
@@ -85,7 +86,7 @@ function Card({ m, set, p, id }: SideProps & { id: string }) {
     <div className="list">
       <div className="list-item">
         <div className="row-split">
-          <Row title={card.name} sub={mode === 'fixed' ? `${card.when}, ${cardTotal(m, p, id)} / ${CAPS.fixedPerCard}` : card.when} next open={open} onClick={() => setOpen(!open)} />
+          <Row icon={cardIcon(id)} title={card.name} sub={mode === 'fixed' ? `${card.when}, ${cardTotal(m, p, id)} / ${CAPS.fixedPerCard}` : card.when} next open={open} onClick={() => setOpen(!open)} />
           {mode === 'tactical' && <Chip onClick={() => set((x) => discardCard(x, p, id))}>Discard</Chip>}
         </div>
         {open && <p className="hint">{card.text}{turnCap && !card.text.includes('max') ? ` (up to ${turnCap} VP a turn)` : ''}</p>}
@@ -108,7 +109,7 @@ function CardsSheet({ m, set, p, onClose }: SideProps & { onClose: () => void })
       <div className="list">
         {cards.map((c) => {
           const on = pl.active.includes(c.id);
-          return <Row key={c.id} on={on} disabled={!on && pl.active.length >= 2} title={c.name} sub={c.when} side={gone(c.id) ? 'Discarded' : undefined} onClick={() => set((x) => (on ? dropCard : pickCard)(x, p, c.id))} />;
+          return <Row key={c.id} on={on} disabled={!on && pl.active.length >= 2} icon={cardIcon(c.id)} title={c.name} sub={c.when} side={gone(c.id) ? 'Discarded' : undefined} onClick={() => set((x) => (on ? dropCard : pickCard)(x, p, c.id))} />;
         })}
       </div>
     </Sheet>

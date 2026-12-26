@@ -25,6 +25,8 @@ import { DieTile, head } from './parts';
 import { pickPanel } from './pickPanel';
 import { placePanel } from './placePanel';
 import { shootPanel } from './shootPanel';
+import { CORE, cardIcon, stratIcon } from '../../icons/choose';
+import type { IconName } from '../../icons/Icon';
 import { Chip, Row } from '../../kit';
 
 /** A question the game asks: what can be picked (rows, or units also ringed on the map), No on the left, the answer as the main button. */
@@ -38,8 +40,8 @@ export function windowPanel(g: Battle): Dock {
   const say = (e: string | null | void) => { if (e) flash(e); };
   const units = (tap: (u: UnitState) => void = (u) => setPick(u.id)) => <div className="unit-strip">{askUnits.map((u) => unitTile(u, () => tap(u), undefined, u === asked))}</div>;
   /** pick a unit, then the button; `go` acts on the unit picked */
-  const one = (title: string, sub: string, label: string, cost: string, go: (u: UnitState) => void, back = decline): Dock => ({
-    body: <>{head(title, sub)}{units()}</>,
+  const one = (icon: IconName, title: string, sub: string, label: string, cost: string, go: (u: UnitState) => void, back = decline): Dock => ({
+    body: <>{head(title, sub, { icon })}{units()}</>,
     back,
     main: { label, note: asked ? `${asked.name}${cost}` : 'Pick a unit', disabled: !asked, onClick: () => { setPick(null); go(asked!); } },
   });
@@ -50,7 +52,7 @@ export function windowPanel(g: Battle): Dock {
       const on = asked ? unitFlags(s, asked).overwatchHitOn : 6;
       const aim = (u: UnitState) => { setSel(u.id); setMode({ k: 'shoot', unitId: u.id, smode: 'snap', target: null, useCQ: false, profile: {}, overwatch: true }); };
       return {
-        body: <>{head('Fire Overwatch?', `${price('fire-overwatch')}: one unit shoots, ${on < 6 ? `a ${on}+ hits` : 'only a 6 hits'}`)}{units(aim)}</>, back: decline,
+        body: <>{head('Fire Overwatch?', `${price('fire-overwatch')}: one unit shoots, ${on < 6 ? `a ${on}+ hits` : 'only a 6 hits'}`, { icon: CORE['fire-overwatch'] })}{units(aim)}</>, back: decline,
         main: { label: 'Aim', note: asked?.name ?? 'Pick a unit', disabled: !asked, onClick: () => aim(asked!) },
       };
     }
@@ -59,7 +61,7 @@ export function windowPanel(g: Battle): Dock {
       const free = askUnits.every((u) => unitFlags(s, u).oppMoveIngress);
       const land = (u: UnitState) => { setSel(u.id); setMode({ k: 'place', unitId: u.id, how: hasDeepStrike(s, u) ? 'deepStrike' : 'ingress', rapid: unitFlags(s, u).oppMoveIngress ? 'free' : true }); };
       return {
-        body: <>{head('Rapid Ingress?', free ? 'These units may arrive from Reserves now' : `${price('rapid-ingress')}: one unit arrives from Reserves now`)}{units(land)}</>, back: decline,
+        body: <>{head('Rapid Ingress?', free ? 'These units may arrive from Reserves now' : `${price('rapid-ingress')}: one unit arrives from Reserves now`, { icon: CORE['rapid-ingress'] })}{units(land)}</>, back: decline,
         main: { label: 'Set up', note: asked ? `${asked.name}${unitFlags(s, asked).oppMoveIngress ? '' : `, ${price('rapid-ingress')}`}` : 'Pick a unit', disabled: !asked, onClick: () => land(asked!) },
       };
     }
@@ -75,7 +77,7 @@ export function windowPanel(g: Battle): Dock {
       return {
         body: (
           <>
-            {head('Heroic Intervention?', 'One of your units may charge the unit that just charged')}
+            {head('Heroic Intervention?', 'One of your units may charge the unit that just charged', { icon: CORE['heroic-intervention'] })}
             {units()}
             {ways.length > 1 && <div className="chips">{ways.slice(1).map((how) => <Chip key={how} onClick={() => go(how)}>{names[how]}, {cost[how]}</Chip>)}</div>}
           </>
@@ -84,18 +86,18 @@ export function windowPanel(g: Battle): Dock {
         main: { label: ways[0] ? names[ways[0]] : 'Charge', note: !asked ? 'Pick a unit' : ways[0] ? `${asked.name}, ${cost[ways[0]]}` : 'No target in reach', disabled: !ways[0], onClick: () => go(ways[0]) },
       };
     }
-    case 'smokescreen': return one('Smokescreen?', 'One SMOKE unit, and what stands behind it, has cover this phase', 'Use', `, ${price('smokescreen')}`, (u) => act((st) => {
+    case 'smokescreen': return one(CORE.smokescreen, 'Smokescreen?', 'One SMOKE unit, and what stands behind it, has cover this phase', 'Use', `, ${price('smokescreen')}`, (u) => act((st) => {
       useSmokescreen(st, unitById(st, u.id));
       questionUsed(st);
     }));
-    case 'counteroffensive': return one('Counteroffensive?', 'One of your units fights next', 'Use', `, ${price('counteroffensive')}`, (u) => act((st) => useCounteroffensive(st, unitById(st, u.id))), { label: 'Decline', onClick: () => act((st) => closeWindow(st)) });
+    case 'counteroffensive': return one(CORE.counteroffensive, 'Counteroffensive?', 'One of your units fights next', 'Use', `, ${price('counteroffensive')}`, (u) => act((st) => useCounteroffensive(st, unitById(st, u.id))), { label: 'Decline', onClick: () => act((st) => closeWindow(st)) });
     case 'pick': return pickPanel(g, w);
     case 'abilityMove': {
       if (mode?.k === 'move') return extraMovePanel(g);
       return {
         body: (
           <>
-            {head(w.label, 'Tap a unit to move it')}
+            {head(w.label, 'Tap a unit to move it', { icon: 'movement' })}
             <div className="unit-strip">
               {w.offers.map((o) => unitTile(U(o.unitId), () => {
                 const res = act((st) => { const err = acceptOffer(st, o.unitId, o.key); return { err, kind: unitById(st, o.unitId).extraMove?.kind ?? 'extra' }; });
@@ -122,7 +124,7 @@ export function windowPanel(g: Battle): Dock {
       return {
         body: (
           <>
-            {head('Pledges to the Dark Prince', `Up to ${w.max}`)}
+            {head('Pledges to the Dark Prince', `Up to ${w.max}`, { icon: 'chaos' })}
             <div className="chips">{Array.from({ length: w.max + 1 }, (_, i) => <Chip key={i} on={i === n} onClick={() => setPick(String(i))}>{i}</Chip>)}</div>
           </>
         ),
@@ -132,7 +134,7 @@ export function windowPanel(g: Battle): Dock {
     case 'roleChoice': return {
       body: (
         <>
-          {head('You won the roll-off', 'Choose your role')}
+          {head('You won the roll-off', 'Choose your role', { icon: 'dice' })}
           <div className="list" role="radiogroup" aria-label="Your role">
             <Row radio title="Attacker" sub="Sets up second, redeploys first" on={pick !== 'def'} onClick={() => setPick('att')} />
             <Row radio title="Defender" sub="Sets up first" on={pick === 'def'} onClick={() => setPick('def')} />
@@ -145,12 +147,12 @@ export function windowPanel(g: Battle): Dock {
       tall: true,
       body: (
         <>
-          {head('Discard Secondary cards?', 'New ones are drawn next turn')}
+          {head('Discard Secondary cards?', 'New ones are drawn next turn', { icon: 'mission' })}
           <div className="list">
             {s.players[p].secActive.map((id) => {
               const d = secondaryById(id), on = discardPick.includes(id);
               return (
-                <Row key={id} title={d.name} sub={<>{secondaryDead(s, p, id) && <span className="err">Cannot score any more. </span>}{d.when}. <Em text={d.text} /></>}
+                <Row key={id} icon={cardIcon(id)} title={d.name} sub={<>{secondaryDead(s, p, id) && <span className="err">Cannot score any more. </span>}{d.when}. <Em text={d.text} /></>}
                   on={on} onClick={() => setDiscardPick((x) => (on ? x.filter((y) => y !== id) : [...x, id]))} />
               );
             })}
@@ -162,7 +164,7 @@ export function windowPanel(g: Battle): Dock {
     case 'cpAsk': {
       const why = canUseStratagem(s, p, w.stratId, w.unitId ? U(w.unitId) : undefined, w.cp);
       return {
-        body: head(`${w.name}?`, w.label), back: { label: 'Decline', onClick: () => act((st) => answerCpAsk(st, false)) },
+        body: head(`${w.name}?`, w.label, { icon: stratIcon({ id: w.stratId, text: '' }) }), back: { label: 'Decline', onClick: () => act((st) => answerCpAsk(st, false)) },
         main: { label: 'Use', note: why ?? `${w.cp} CP`, disabled: !!why, onClick: () => say(act((st) => answerCpAsk(st, true))) },
       };
     }
@@ -172,7 +174,7 @@ export function windowPanel(g: Battle): Dock {
       return {
         body: (
           <>
-            {head(w.label, can ? 'This roll went badly. Tap a die to re-roll it, 1 CP' : w.rerolled ? 'Command Re-roll used' : `No Command Re-roll: ${why}`)}
+            {head(w.label, can ? 'This roll went badly. Tap a die to re-roll it, 1 CP' : w.rerolled ? 'Command Re-roll used' : `No Command Re-roll: ${why}`, { icon: 'dice' })}
             <div className="dice">{w.dice.map((v, i) => <DieTile key={i} v={v} was={w.rerolled ? v : undefined} onTap={can ? () => say(act((st) => crTestReroll(st, i))) : undefined} />)}</div>
           </>
         ),
@@ -194,8 +196,8 @@ export function windowPanel(g: Battle): Dock {
         body: (
           <>
             {acts}
-            {offers.length === 1 ? head(`${stratName(open.st)}?`, `${w.label}. ${cardSummary(open.st)}`) : head('Use a Stratagem?', `${w.label}, ${P.cp} CP left`)}
-            {offers.length > 1 && <div className="list strat-list">{offers.map((o) => <Row key={o.stratId} title={stratName(o.st)} sub={cardSummary(o.st)} side={`${o.st.cp} CP`} on={o === open} onClick={() => setPick(o.stratId)} />)}</div>}
+            {offers.length === 1 ? head(`${stratName(open.st)}?`, `${w.label}. ${cardSummary(open.st)}`, { icon: stratIcon(open.st) }) : head('Use a Stratagem?', `${w.label}, ${P.cp} CP left`)}
+            {offers.length > 1 && <div className="list strat-list">{offers.map((o) => <Row key={o.stratId} icon={stratIcon(o.st)} title={stratName(o.st)} sub={cardSummary(o.st)} side={`${o.st.cp} CP`} on={o === open} onClick={() => setPick(o.stratId)} />)}</div>}
             <StratUse key={open.stratId} s={s} p={p} st={open.st} rule={open.rule} ctx={w.ctx} units={open.units.map(U)} onMark={markStrat} mapPick={mapPick}
               onUse={(unitId, use) => { reply(open.stratId, unitId, use); setPick(null); flash(`Used ${stratName(open.st)}`); }} />
             <NextTimePick value={nextTime} onPick={setNextTime} />

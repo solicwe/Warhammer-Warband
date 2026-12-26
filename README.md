@@ -113,5 +113,9 @@ an Elo rating in `data/bot-elo.json`.
 ## Legal
 
 An unofficial, non-commercial fan project. Not affiliated with or endorsed by Games Workshop Limited. Warhammer
-40,000 and all associated names are trademarks of Games Workshop Limited. Icons in the app include Framework7 Icons
-(MIT). Code under the MIT License, see [LICENSE](LICENSE).
+40,000 and all associated names are trademarks of Games Workshop Limited. Code under the MIT License, see
+[LICENSE](LICENSE).
+
+Pictures of weapons, phases and rules made by Lorc, Delapouite, Skoll, sbed and DarkZaitzev, available on
+[game-icons.net](https://game-icons.net) under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), points rounded.
+Signs of the interface from [Framework7 Icons](https://framework7.io/icons/) (MIT).

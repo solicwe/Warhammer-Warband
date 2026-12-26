@@ -8,7 +8,7 @@ import { Wargear } from './Wargear';
 const SM = JSON.parse(fs.readFileSync('public/data/factions/SM.json', 'utf8')) as FactionData;
 const lt = SM.datasheets.find((d) => d.name === 'Lieutenant')!;
 const chips = (wargear: ArmyUnitEntry['wargear']) => {
-  const html = renderToStaticMarkup(<Wargear sheet={lt} u={{ uid: 'u', datasheet: 'Lieutenant', models: 1, pts: 0, wargear }} onChange={() => {}} />);
+  const html = renderToStaticMarkup(<Wargear sheet={lt} u={{ uid: 'u', datasheet: 'Lieutenant', models: 1, pts: 0, wargear }} onChange={() => {}} />).replace(/<svg.*?<\/svg>/g, '');
   return [...html.matchAll(/<div class="chips">(.*?)<\/div>/g)].map((m) => [...m[1].matchAll(/<button([^>]*)>([^<]*)<\/button>/g)].filter((b) => !b[1].includes('disabled')).map((b) => b[2]));
 };
 

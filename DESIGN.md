@@ -52,11 +52,26 @@ picked is told by `aria-pressed` or `aria-checked`, and the styles read that: no
 
 A phone held upright is laid out 460 px wide (`public/viewport.js`), so 52 px here is 44 points under the thumb.
 
+## Icons
+
+`src/ui/icons/`, drawn by people, one path each in the colour of the words beside it. Two sets, never mixed for one thing:
+
+- **Pictures** (`drawings.ts`, game-icons.net) stand for things of the game: a phase, a weapon, a Stratagem, an ability, a mission
+  card, a section of the army. They come before the words (`icon` of `Row`, `Ask`, `Toggle`, `Chip`, `head`), never instead of
+  them, except in the phase bar of a narrow panel. A thing has one picture everywhere: `choose.ts` picks it from the look of the
+  weapon or the words of the rule, so new data gets one by itself. Most say what a rule does: a shield for a better save, boots
+  for a move, a parachute for Reserves.
+- **Signs** (`signs.ts`, Framework7 Icons) stand for what a button does in any app: back, close, less, more, search, undo.
+
+Sizes: 32 in the head of a question, 24 in a row, 22 in the bars and in a list's title, 18 to 20 in a round button or a chip, 15
+in the phase bar. No box, no ring, no second colour. A row gets a picture when it helps to tell it from its neighbours or to know
+it again in a battle; options of one choice, settings and plain facts stay words.
+
 ## Lists and sheets
 
 - **List**: `.list`, one card (corner 14) with hairlines between its rows. `Group` puts its title above it (at most one
   chip or fact on the right) and a note about it below, in grey; `plain` when what follows is not rows.
-- **Row**, left to right: a tick when it picks (always on the left), a picture when it is a unit or an army, the words (one
+- **Row**, left to right: a tick when it picks (always on the left), a face, an emblem or an icon, the words (one
   line in 17, or a name with a grey second line in 15), a value or a price, an arrow when it opens something. A row that
   does something at once is blue, one that takes something away is red and asks for a second tap. A button of its own
   stands beside the row (`after`), never in it.
@@ -70,7 +85,7 @@ A phone held upright is laid out 460 px wide (`public/viewport.js`), so 52 px he
 
 ## The battle screen
 
-- **Header**: round and whose turn, the score (press: the mission), the five phases, the balance of points.
+- **Header**: round and whose turn, the score (press: the mission), the five phases with their pictures, the balance of points.
 - **Map**: everything between the header and the bar. Tap a unit, tap where it goes. The camera brings the picked unit
   (and its target) into what the panel leaves free, and glides.
 - **Panel**: what is picked, its options, nothing else. The name of a unit in it opens the unit's datasheet, the same

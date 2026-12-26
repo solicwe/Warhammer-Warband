@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './icons/Icon';
 
 export type Tab = 'armies' | 'battles' | 'tabletop' | 'lab' | 'settings';
 
@@ -8,8 +8,8 @@ let lastIdx = -1;
 
 /** The bottom tab bar of the iPhone look: the five top-level places of the app. */
 export function TabBar({ on, go }: { on: Tab; go: (t: Tab) => void }) {
-  const tabs: [Tab, Parameters<typeof Icon>[0]['name'], string][] = [
-    ['armies', 'shield', 'Armies'], ['battles', 'flag', 'Battles'], ['tabletop', 'tabletop', 'Tabletop'], ['lab', 'bars', 'Damage lab'], ['settings', 'gear', 'Settings'],
+  const tabs: [Tab, IconName, string][] = [
+    ['armies', 'battleline', 'Armies'], ['battles', 'fight', 'Battles'], ['tabletop', 'dice', 'Tabletop'], ['lab', 'aim', 'Damage lab'], ['settings', 'gear', 'Settings'],
   ];
   const idx = tabs.findIndex(([t]) => t === on);
   const pill = useRef<HTMLSpanElement>(null);
@@ -26,7 +26,7 @@ export function TabBar({ on, go }: { on: Tab; go: (t: Tab) => void }) {
       <span ref={pill} className="tab-pill" aria-hidden="true" />
       {tabs.map(([t, icon, label]) => (
         <button key={t} type="button" className={on === t ? 'on' : ''} aria-current={on === t ? 'page' : undefined} onClick={() => on !== t && go(t)}>
-          <Icon name={icon} size={20} /><span>{label}</span>
+          <Icon name={icon} size={22} /><span>{label}</span>
         </button>
       ))}
     </nav>

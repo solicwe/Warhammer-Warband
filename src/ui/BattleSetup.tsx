@@ -8,7 +8,6 @@ import type { ArmyList, FactionData, GameState } from '../engine/types';
 import { ArmyRow, armyTitle } from './ArmyRow';
 import { loadFaction, useFactions, type FactionIndex } from './data';
 import { Emblem } from './Emblem';
-import { Icon } from './Icon';
 import { Chip, Group, InputRow, NavHead, PickRow, Row, Seg, Sheet, Tile } from './kit';
 import { LayoutPreview } from './LayoutPreview';
 import { loadBattlePrefs, saveBattlePrefs, withAutoRules, type Army, type ArmyRef, type BattleMode, type BattlePrefs } from './library';
@@ -130,7 +129,7 @@ export function BattleSetup({ armies, index, ends, onBack, onStart, onUpdateArmy
         <Seg label="Who plays" value={prefs.mode} options={MODES} onPick={(mode) => set({ mode })} />
         <div className="list">
           {SIDES.map((i) => (missing(i)
-            ? <Row key={i} tone="act" lead={<Icon name="plus" size={22} />} title="Choose an army" sub={who(i)} next onClick={() => setChoosing(i)} />
+            ? <Row key={i} tone="act" icon="plus" title="Choose an army" sub={who(i)} next onClick={() => setChoosing(i)} />
             : <Row key={i} lead={<Emblem factionId={lists[i].factionId} sub={lists[i].subfaction} />} title={armyTitle(lists[i], index)} sub={who(i)} side={`${ptsOf(lists[i])} pts`} next onClick={() => setChoosing(i)} />
           ))}
         </div>

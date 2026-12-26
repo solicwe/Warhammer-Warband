@@ -2,7 +2,6 @@ import type { GameState } from '../engine/types';
 import type { BattleRecord } from '../services/storage';
 import type { FactionIndex } from './data';
 import { History, LiveCard } from './GameRows';
-import { Icon } from './Icon';
 import { PageHead, Row } from './kit';
 
 const day = (ts: number) => {
@@ -36,7 +35,7 @@ export function BattlesScreen({ live, index, onContinue, onAbandon, onNew, onRep
       <main className="screen">
         <PageHead title="Battles" />
         {live && <LiveCard title="Battle in progress" sub={stands(live)} ids={live.players.map((p) => p.factionId)} drop="Abandon" onDrop={onAbandon} onGo={onContinue} />}
-        <div className="list"><Row tone="act" lead={<Icon name="plus" size={22} />} title="New battle" onClick={onNew} /></div>
+        <div className="list"><Row tone="act" icon="plus" title="New battle" onClick={onNew} /></div>
         {replayError && <p className="err" role="alert">{replayError}</p>}
         <History mode="simulator" index={index} none="No battles yet. A finished battle is kept here, with its replay." note="Tap a battle to watch its replay."
           sub={(log) => `${length(log)}${day(log.timestamp)}`} onOpen={(log) => (log.replayState?.timeline ? () => onReplay(log) : undefined)} />

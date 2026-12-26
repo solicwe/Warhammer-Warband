@@ -18,6 +18,7 @@ the owner decided per screen, how to look at a page, and the traps.
 | Army builder | `src/ui/builder/`: `ArmyBuilder.tsx` (which page and sheet is open), `army.ts` and `joins.ts` (no React: the army's numbers, everything that can be done to it, who joins whom), one file per page or sheet |
 | New battle | `BattleSetup.tsx`, `BattleOptions.tsx`, `LayoutPreview.tsx` |
 | Battle | `GameScreen.tsx` (layout), `battle/useBattle.tsx` (all state and actions, one object `Battle`), `battle/dock.tsx` (the panel and its bar), `battle/panels/*.tsx` (one file per phase or question), `Board.tsx`, `Hud.tsx`, `RollOverlay.tsx`, `AttackReport.tsx` |
+| Icons | `src/ui/icons/`: `drawings.ts` (pictures), `signs.ts` (interface), `choose.ts` (which one stands for a weapon, a rule, a card); `icons.test.ts` fails on an unused drawing or an unnamed author |
 | Battle effects | `BattleFx.tsx` (load `vfx`) |
 | Damage Lab | `src/ui/lab/` (`useLab.ts` what is picked and the running), trials in `src/ai/damageLab.ts` |
 | Tabletop companion | `src/ui/tabletop/` (`Games.tsx` list, `Game.tsx` setup, `Rounds.tsx` turns and result, `model.ts` the ledger) |
@@ -37,6 +38,8 @@ Text one step under iOS sizes ("too big, it takes the space", 7 Dec); a phone up
 names a unit shows its picture (29 Nov). Add nothing that was not asked, and do not restyle a control nobody asked about (13 Dec).
 Pressing a picked thing again takes it off; Cancel leaves no ring behind (19 Dec). Lists: Edit or a swipe to the left shows Delete, the second tap
 deletes (14 Dec). Wide screens: no sidebar, the tab bar centred at the bottom (18 Dec).
+
+Icons, pictures and sounds are made by people, none generated (22 Dec).
 
 **Home, Battles.** A game in progress is on the Battles tab only, not on Armies (7 Dec). Faction, Chapter and Detachment are separate
 pieces of the army's row (5 Dec). In New battle "Your" and "Bot" only against the bot; two people or two bots are told apart by their army (7 Dec).

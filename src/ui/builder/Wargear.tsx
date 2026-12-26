@@ -3,6 +3,7 @@
 import { addonLines, defaultWargear, distributeModels, loadoutLines, optPerItem, wargearMax, wargearProblems, whyNot, wkey } from '../../engine/army';
 import { plural } from '../../engine/text';
 import type { ArmyUnitEntry, DatasheetData, WargearOption, WargearPick } from '../../engine/types';
+import { itemIcon } from '../icons/choose';
 import { Ask, Chip, Group, Row, Stepper } from '../kit';
 import { words } from './parts';
 
@@ -53,7 +54,7 @@ export function Wargear({ sheet, u, onChange }: Props) {
               <Chip on={!mine.length} onClick={() => put(i, [])}>{o.replace.length ? 'Keep' : 'None'}</Chip>
               {o.choices.map((c, k) => {
                 const on = mine.some((p) => p.choice === k), take = [{ opt: i, choice: k, count: o.scope === 'all' ? max : 1 }];
-                return <Chip key={k} on={on} disabled={!on && !fits(i, take)} onClick={() => put(i, on ? [] : take)}>{words(itemsLabel(c), cost(c, o.replace))}</Chip>;
+                return <Chip key={k} icon={itemIcon(sheet, c)} on={on} disabled={!on && !fits(i, take)} onClick={() => put(i, on ? [] : take)}>{words(itemsLabel(c), cost(c, o.replace))}</Chip>;
               })}
             </div>
           </div>
@@ -73,7 +74,7 @@ export function Wargear({ sheet, u, onChange }: Props) {
               };
               const plus = next(), can = !!plus && fits(i, plus);
               const less = mine.map((p) => (p.choice === k ? { ...p, count: p.count - 1 } : p)).filter((p) => p.count > 0);
-              return <Row key={k} title={itemsLabel(c)} sub={cost(c, o.replace)} side={<Stepper label={itemsLabel(c)} value={now} max={can ? Infinity : now} onStep={(by) => (by < 0 ? put(i, less) : plus && put(i, plus))} />} />;
+              return <Row key={k} icon={itemIcon(sheet, c)} title={itemsLabel(c)} sub={cost(c, o.replace)} side={<Stepper label={itemsLabel(c)} value={now} max={can ? Infinity : now} onStep={(by) => (by < 0 ? put(i, less) : plus && put(i, plus))} />} />;
             })}
           </div>
         );
@@ -107,9 +108,9 @@ function Loadouts({ sheet, u, onChange, cost }: Props & { cost: (items: string[]
   const move = (from: string, to: string) => onChange({ comp: { ...now, [from]: now[from] - 1, [to]: now[to] + 1 } });
   const usual = lines.reduce((a, b) => (b.max > a.max ? b : a));
   return lines.map((l) => {
-    const from = giver(l.name), to = taker(l.name), n = now[l.name];
+    const from = giver(l.name), to = taker(l.name), n = now[l.name], own = l.items.filter((x) => !usual.items.includes(x));
     return (
-      <Row key={l.name} title={l.name} sub={words(itemsLabel(l.items.filter((x) => !usual.items.includes(x))), cost(l.items, usual.items), `up to ${l.max}`)}
+      <Row key={l.name} icon={itemIcon(sheet, own.length ? own : l.items)} title={l.name} sub={words(itemsLabel(own), cost(l.items, usual.items), `up to ${l.max}`)}
         side={<Stepper label={l.name} value={n} min={to ? l.min : n} max={from ? l.max : n} onStep={(by) => (by > 0 ? from && move(from, l.name) : to && move(l.name, to))} />} />
     );
   });

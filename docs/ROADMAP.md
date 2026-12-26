@@ -6,11 +6,12 @@ the first unticked step, tick it in the same commit, and update **Where we are**
 
 ## Where we are
 
-- Last finished: steps 3 and 8 (26 Dec 2026): one set of buttons, rows and sheets in the whole app (`src/ui/kit.tsx`, described in
-  `DESIGN.md`), and the army builder written anew on it (`src/ui/builder/`) with everything of a unit on one page. The old
-  stylesheet is gone. The ten core Stratagems were compared with the official text again on the way (`explosives.ts`, Smokescreen).
-- Next: step 4, icons drawn by people. The drawings are chosen (68 from game-icons.net); they go into the phase bar, the ability,
-  Stratagem and weapon rows and the builder, and replace the line icons of `src/ui/Icon.tsx`.
+- Last finished: step 4 (26 Dec 2026): icons drawn by people (`src/ui/icons/`, described in `DESIGN.md`): 77 pictures for phases,
+  weapons, Stratagems, abilities, mission cards and the sections of an army, 24 signs for the interface. Before it steps 3 and 8: one
+  set of buttons, rows and sheets (`src/ui/kit.tsx`), and the army builder written anew (`src/ui/builder/`).
+- Next: step 5, recorded sounds and music. Sources that may be used (CC0): the npm package `game-sound-effects` (Kenney's packs: real
+  dice, cards, interface, impacts), "The Free Firearm Sound Effects Library" on archive.org (real guns). Music is still to be
+  found. The sounds of today are made by code (`src/ui/sfx.ts`).
 - Nothing is half done. `main` is always playable: a step reaches it only after the full suite.
 
 ## The goal, in one paragraph
@@ -68,7 +69,7 @@ Each step ships on its own: build, look at it on a phone, tests, docs, full suit
 - [x] 1. Battle screen: dock, main button, phase steps in the header, slim move bar with a floating stick, tap to move
 - [x] 2. Ready now row, reminder at the end of a phase, Command phase as a short checklist
 - [x] 3. One set of buttons in the whole app (31 looks to 9 kinds)
-- [ ] 4. Icons drawn by people for phases, abilities, stratagems and weapons
+- [x] 4. Icons drawn by people for phases, abilities, stratagems and weapons
 - [ ] 5. Recorded sounds, background music, a volume for each
 - [ ] 6. Line of Sight: checked against an independent brute-force test; shown on the board
 - [ ] 7. First battle in two taps: ready-made armies, deployment in two taps a unit, no dead steps, tips that do not cover

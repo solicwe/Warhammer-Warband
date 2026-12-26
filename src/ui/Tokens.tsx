@@ -1,5 +1,5 @@
 // Original token art (simple vector portraits) for models and unit cards.
-import { Icon } from './Icon';
+import { Icon } from './icons/Icon';
 import { memo, useEffect, useRef, useState } from 'react';
 import type { ModelState, UnitState } from '../engine/types';
 import { fileToPortrait, getPortrait, hasOwnPortrait, setPortrait, usePortraitsVersion } from './portraits';

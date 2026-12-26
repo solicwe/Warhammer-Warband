@@ -1,4 +1,4 @@
-import { Icon } from '../../Icon';
+import { Icon } from '../../icons/Icon';
 import type { PlayerId } from '../../../engine/types';
 import type { Dock } from '../dock';
 import { pName } from '../shared';
@@ -25,10 +25,10 @@ function replayPanel(g: Battle): Dock {
   return {
     body: (
       <>
-        {head('Replay', `Step ${replayIndex + 1} of ${replayCount}`, <>
+        {head('Replay', `Step ${replayIndex + 1} of ${replayCount}`, { side: <>
           <button type="button" className="round-btn" disabled={replayIndex <= 0} onClick={() => seek(replayIndex - 1)} aria-label="Previous step"><Icon name="stepBack" size={22} /></button>
           <button type="button" className="round-btn" disabled={replayIndex + 1 >= replayCount} onClick={() => seek(replayIndex + 1)} aria-label="Next step"><Icon name="stepNext" size={22} /></button>
-        </>)}
+        </> })}
         <input type="range" min={0} max={Math.max(0, replayCount - 1)} value={Math.min(replayIndex, replayCount - 1)} aria-label="Seek replay"
           onChange={(e) => onReplaySeek?.(Number(e.currentTarget.value))} />
         <Seg label="Replay speed" value={replaySpeed} options={[0.5, 1, 2, 4].map((v) => [v, `${v}x`] as const)} onPick={setReplaySpeed} />

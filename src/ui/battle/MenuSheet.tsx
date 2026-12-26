@@ -1,7 +1,6 @@
 // "More" of the battle: hand the game to the bot, the tape measure, how the battle is told, and the way out.
 import type { GameState } from '../../engine/types';
 import { BattleOptions } from '../BattleOptions';
-import { Icon } from '../Icon';
 import { PickRow, Row, Sheet } from '../kit';
 import { play, setSoundOn } from '../sfx';
 import { phaseName } from './shared';
@@ -15,8 +14,8 @@ export function MenuSheet({ g }: { g: Battle }) {
   return (
     <Sheet title={s.phase === 'deploy' ? 'Deployment' : `Round ${s.round}, ${phaseName(s.phase)}`} onClose={close}>
       <div className="list">
-        <Row next lead={<Icon name="bot" size={22} />} title={autoPlay ? 'Take the game back' : 'Idle'} sub={autoPlay ? 'You play from here' : 'The bot plays on for you'} onClick={() => { close(); toggleIdle(); }} />
-        <Row next lead={<Icon name="ruler" size={22} />} title="Tape measure" sub="Distance and line of sight between two points" onClick={() => { close(); setTape({ on: true }); }} />
+        <Row next icon="bot" title={autoPlay ? 'Take the game back' : 'Idle'} sub={autoPlay ? 'You play from here' : 'The bot plays on for you'} onClick={() => { close(); toggleIdle(); }} />
+        <Row next icon="ruler" title="Tape measure" sub="Distance and line of sight between two points" onClick={() => { close(); setTape({ on: true }); }} />
       </div>
       <div className="list">
         <BattleOptions fx={fxLevel} onFx={setFxLevel} fast={fastShooting} onFast={setFastShooting}

@@ -6,7 +6,8 @@ import { enhancementFits, enhancementOptions, fitKeywords } from '../../engine/a
 import { groupOf } from '../../engine/armyGroups';
 import type { ArmyList, ArmyUnitEntry, FactionData } from '../../engine/types';
 import { Em } from '../Em';
-import { Icon } from '../Icon';
+import { Icon } from '../icons/Icon';
+import { fxIcon, ruleIcon } from '../icons/choose';
 import { Ask, Chip, Group, Row, Seg, Sheet, Toggle } from '../kit';
 import { unitName } from './parts';
 import { unitKey, type Lab } from './useLab';
@@ -47,7 +48,7 @@ function Attack({ lab, armyId, list, faction, root }: UnitProps) {
   };
   const weapon = (w: Weapon, on: boolean, onClick?: () => void, radio?: boolean) => (
     <div key={w.name} className="list-item">
-      <Row on={onClick && on} radio={radio} title={`${w.name}${w.models > 1 ? ` x${w.models}` : ''}`} sub={w.profiles[profile(w)]?.stats} side={share(w, on)} onClick={onClick} />
+      <Row on={onClick && on} radio={radio} icon={fxIcon(w.fx)} title={`${w.name}${w.models > 1 ? ` x${w.models}` : ''}`} sub={w.profiles[profile(w)]?.stats} side={share(w, on)} onClick={onClick} />
       {on && w.profiles.length > 1 && <Seg label={`Profile of ${w.name}`} value={profile(w)} options={w.profiles.map((x, i) => [i, <span>{x.name}</span>] as const)} onPick={(i) => set({ profile: { ...f.profile, [w.name]: i } })} />}
     </div>
   );
@@ -83,7 +84,7 @@ function Attack({ lab, armyId, list, faction, root }: UnitProps) {
             return (
               <div key={a.key} className="list-item">
                 {/* the arrow reads the whole ability, the row itself ticks it (owner, 7 Dec 2026) */}
-                <Row on={on} title={a.name} sub={[a.label, a.limit && `once per ${a.limit}`, a.why].filter(Boolean).join(', ')} onClick={() => set({ use: on ? use.filter((k) => k !== a.key) : [...use, a.key] })}
+                <Row on={on} icon={ruleIcon(a.text ?? a.label)} title={a.name} sub={[a.label, a.limit && `once per ${a.limit}`, a.why].filter(Boolean).join(', ')} onClick={() => set({ use: on ? use.filter((k) => k !== a.key) : [...use, a.key] })}
                   after={a.text && <button type="button" className="round-btn plain" aria-expanded={open} aria-label={`Read ${a.name}`} onClick={() => setReading(open ? null : a.key)}><Icon name="next" size={18} className="chev" /></button>} />
                 {open && a.text && <p className="hint"><Em text={a.text} /></p>}
               </div>
