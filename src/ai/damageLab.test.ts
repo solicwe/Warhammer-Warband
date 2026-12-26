@@ -18,7 +18,7 @@ const marines: ArmyList = { name: 'SM', factionId: 'SM', battleSize: 'strike-for
 ] };
 const sons: ArmyList = { name: 'TS', factionId: 'TS', battleSize: 'strike-force', detachments: ['Warpforged Cabal'], units: [{ uid: 'r', datasheet: 'Rubric Marines', models: 10, pts: 190 }] };
 
-const input = (over: Partial<LabInput> = {}, picks = [{ uid: 'i', copies: 1 }]): LabInput => ({
+const input = (over: Partial<LabInput> = {}, picks = ['i']): LabInput => ({
   groups: [{ name: 'Marines', list: marines, faction: SM, picks }], target: { list: sons, faction: TS, uid: 'r' },
   mode: 'shoot', distance: 24, cover: false, stationary: true, stratagems: false, trials: 150, ...over,
 });
@@ -31,7 +31,7 @@ describe('a Leader gives its unit Lethal Hits', () => {
       const run = (leader: boolean) => {
         const units = [{ uid: 'b', datasheet: 'Skitarii Rangers', models: 10, pts: 80 }, ...(leader ? [{ uid: 'l', datasheet: 'Tech-priest Manipulus', models: 1, pts: 60, attachTo: 'b' }] : [])];
         const list: ArmyList = { name: 'A', factionId: fid, battleSize: 'strike-force', detachments: [], units } as ArmyList;
-        const base = labBase({ ...input({ distance: 6 }), groups: [{ name: 'A', list, faction: F, picks: [{ uid: 'b', copies: 1 }] }] });
+        const base = labBase({ ...input({ distance: 6 }), groups: [{ name: 'A', list, faction: F, picks: ['b'] }] });
         const g = base.groups[0];
         return buildShootPools(g.s, g.attackers[0].id, base.targetId, { mode: 'normal' } as never).pools.filter((p) => !/arc pistol|arc rifle/i.test('') && body.weapons.some((w) => w.name === p.weapon));
       };
@@ -55,11 +55,11 @@ describe('extras added by hand', () => {
 describe('stratagems picked one by one', () => {
   it('lists the attack stratagems of the roster, and a ticked one is played and raises the damage', () => {
     const tac: ArmyList = { ...marines, detachments: ['Tacticus Attack Force'] };
-    const base = labBase({ ...input({ distance: 12 }), groups: [{ name: 'Marines', list: tac, faction: SM, picks: [{ uid: 'i', copies: 1 }] }] });
+    const base = labBase({ ...input({ distance: 12 }), groups: [{ name: 'Marines', list: tac, faction: SM, picks: ['i'] }] });
     const list = base.groups[0].attackers[0].stratagems;
     expect(list.length).toBeGreaterThan(0);
     expect(base.groups[0].s.players[0].cp).toBe(0); // the points are only lent for the listing
-    const run = (use?: string[]) => runLab({ ...input({ trials: 250, distance: 12 }), groups: [{ name: 'Marines', list: tac, faction: SM, picks: [{ uid: 'i', copies: 1 }], ...(use ? { fire: { i: { use } } } : {}) }] }).avgPct;
+    const run = (use?: string[]) => runLab({ ...input({ trials: 250, distance: 12 }), groups: [{ name: 'Marines', list: tac, faction: SM, picks: ['i'], ...(use ? { fire: { i: { use } } } : {}) }] }).avgPct;
     const none = run();
     const gains = list.map((x) => run([x.key]) - none);
     expect(Math.max(...gains)).toBeGreaterThan(5); // Relentless Assault, first option: +10 points of the target's wounds measured
@@ -70,28 +70,27 @@ describe('attackers of the lab', () => {
   it('what is not ticked does not count: a weapon switched off adds nothing, and no ability is used unless ticked', () => {
     const ws = unitWeapons(marines, SM, 'i').filter((w) => !w.melee).map((w) => w.name);
     const keep = ws[0];
-    const r = runLab({ ...input({ trials: 40, distance: 12 }), groups: [{ name: 'Marines', list: marines, faction: SM, picks: [{ uid: 'i', copies: 1 }], fire: { i: { off: ws.filter((n) => n !== keep) } } }] });
+    const r = runLab({ ...input({ trials: 40, distance: 12 }), groups: [{ name: 'Marines', list: marines, faction: SM, picks: ['i'], fire: { i: { off: ws.filter((n) => n !== keep) } } }] });
     const fired = r.perAttacker.flatMap((a) => a.weapons).filter((w) => w.avgPct > 0).map((w) => w.name);
     expect(fired.every((n) => n === keep || n.startsWith(`${keep} (`))).toBe(true);
     // the Sorcerer's once-per-battle Twisted Sorceries: left unticked, the bot does not press it for the player
     const cabal: ArmyList = { name: 'TS', factionId: 'TS', battleSize: 'strike-force', detachments: ['Warpforged Cabal'], units: [{ uid: 'o', datasheet: 'Sorcerer', models: 1, pts: 100 }] };
-    const run = () => runLab({ ...input({ distance: 12, trials: 60 }), groups: [{ name: 'TS', list: cabal, faction: TS, picks: [{ uid: 'o', copies: 1 }], rules: { off: true } }], target: { list: marines, faction: SM, uid: 'i' } });
-    const base = labBase({ ...input({ distance: 12 }), groups: [{ name: 'TS', list: cabal, faction: TS, picks: [{ uid: 'o', copies: 1 }] }] });
+    const run = () => runLab({ ...input({ distance: 12, trials: 60 }), groups: [{ name: 'TS', list: cabal, faction: TS, picks: ['o'], rules: { off: true } }], target: { list: marines, faction: SM, uid: 'i' } });
+    const base = labBase({ ...input({ distance: 12 }), groups: [{ name: 'TS', list: cabal, faction: TS, picks: ['o'] }] });
     const key = base.groups[0].attackers[0].acts.find((a) => a.name.startsWith('Twisted Sorceries') && !a.fight)!.key;
-    const ticked = runLab({ ...input({ distance: 12, trials: 60 }), groups: [{ name: 'TS', list: cabal, faction: TS, picks: [{ uid: 'o', copies: 1 }], fire: { o: { use: [key] } }, rules: { off: true } }], target: { list: marines, faction: SM, uid: 'i' } });
+    const ticked = runLab({ ...input({ distance: 12, trials: 60 }), groups: [{ name: 'TS', list: cabal, faction: TS, picks: ['o'], fire: { o: { use: [key] } }, rules: { off: true } }], target: { list: marines, faction: SM, uid: 'i' } });
     expect(ticked.avgPct).toBeGreaterThan(run().avgPct * 1.5);
   });
-  it('a unit comes with its joined Leader, copies get their own ids and only one Warlord is kept', () => {
-    const { list, roots } = attackerList(marines, [{ uid: 'i', copies: 3 }]);
-    expect(list.units.length).toBe(6); // 3 x (squad + Captain)
-    expect(new Set(list.units.map((u) => u.uid)).size).toBe(6);
-    expect(list.units.filter((u) => u.warlord).length).toBe(1);
-    expect(roots.map((r) => r.copy)).toEqual([1, 2, 3]);
-    for (const u of list.units.filter((x) => x.datasheet === 'Captain')) expect(list.units.some((x) => x.uid === u.attachTo)).toBe(true);
+  it('a unit comes with its joined Leader, whichever of the two is picked', () => {
+    for (const uid of ['i', 'c']) {
+      const { list, roots } = attackerList(marines, [uid, 'h']);
+      expect(list.units.map((u) => u.uid).sort()).toEqual(['c', 'h', 'i']);
+      expect(roots.map((r) => r.uid)).toEqual(['i', 'h']);
+    }
   });
   it('units set to Reserves or a transport are on the table, ready to shoot', () => {
     const l: ArmyList = { ...marines, units: [{ ...marines.units[1], reserve: 'deepstrike' }] };
-    const { groups } = labBase(input({ groups: [{ name: 'Marines', list: l, faction: SM, picks: [{ uid: 'i', copies: 1 }] }] }));
+    const { groups } = labBase(input({ groups: [{ name: 'Marines', list: l, faction: SM, picks: ['i'] }] }));
     expect(groups[0].s.units.find((u) => u.id === groups[0].attackers[0].id)!.status).toBe('board');
   });
 });
@@ -99,7 +98,7 @@ describe('attackers of the lab', () => {
 describe('damage lab numbers', () => {
   it('agree with the expected damage of the attack pools (Orks: no army rule that is on by itself)', () => {
     const orks: ArmyList = { name: 'ORK', factionId: 'ORK', battleSize: 'strike-force', detachments: [], units: [{ uid: 'b', datasheet: 'Boyz', models: 20, pts: 160 }] };
-    const inp: LabInput = { ...input({ trials: 300, distance: 12 }), groups: [{ name: 'Orks', list: orks, faction: ORK, picks: [{ uid: 'b', copies: 1 }] }] };
+    const inp: LabInput = { ...input({ trials: 300, distance: 12 }), groups: [{ name: 'Orks', list: orks, faction: ORK, picks: ['b'] }] };
     const r = runLab(inp);
     const base = labBase(inp).groups[0];
     const T = base.s.units.find((u) => u.owner === 1)!;
@@ -115,20 +114,25 @@ describe('damage lab numbers', () => {
   });
   it('more attackers do more, and cover takes some away', () => {
     const one = runLab(input({ trials: 150 }));
-    const three = runLab(input({ trials: 150 }, [{ uid: 'i', copies: 3 }]));
+    const list: ArmyList = { ...marines, units: ['i', 'i2', 'i3'].flatMap((uid) => [{ ...marines.units[1], uid }, { ...marines.units[2], uid: `c-${uid}`, attachTo: uid, warlord: uid === 'i' }]) };
+    const three = runLab(input({ trials: 150, groups: [{ name: 'Marines', list, faction: SM, picks: ['i', 'i2', 'i3'] }] }));
     expect(three.avgPct).toBeGreaterThan(one.avgPct * 1.8);
+    // the distance holds for every model, also for what is left of the target: 24" guns do the same at 20" and at 24"
+    expect(runLab(input({ trials: 150, distance: 20, groups: [{ name: 'Marines', list, faction: SM, picks: ['i', 'i2', 'i3'] }] })).avgPct).toBeCloseTo(three.avgPct, 5);
     const covered = runLab(input({ trials: 150, cover: true }));
     expect(covered.avgPct).toBeLessThan(one.avgPct);
-    expect(three.perAttacker.map((a) => a.copies)).toEqual([3]);
+    // each of them has its own line, though they share a name
+    expect(three.perAttacker.map((a) => a.uid)).toEqual(['i', 'i2', 'i3']);
+    expect(three.perAttacker.reduce((n, a) => n + a.avgPct, 0)).toBeCloseTo(three.avgPct, 5);
   });
   it('a charge fights with the melee weapons: Assault Intercessors hurt in melee, Hellblasters hardly', () => {
-    const fists = runLab(input({ mode: 'charge', trials: 80 }, [{ uid: 'a', copies: 1 }]));
-    const guns = runLab(input({ mode: 'charge', trials: 80 }, [{ uid: 'h', copies: 1 }]));
+    const fists = runLab(input({ mode: 'charge', trials: 80 }, ['a']));
+    const guns = runLab(input({ mode: 'charge', trials: 80 }, ['h']));
     expect(fists.avgPct).toBeGreaterThan(guns.avgPct);
     expect(fists.avgPct).toBeGreaterThan(5);
   });
   it('stratagems on: the bot spends the attackers\' Command points on the stratagems that add damage', () => {
-    const picks = [{ uid: 'i', copies: 1 }, { uid: 'h', copies: 1 }];
+    const picks = ['i', 'h'];
     const off = runLab(input({ trials: 120, distance: 18, stratagems: false }, picks));
     const on = runLab(input({ trials: 120, distance: 18, stratagems: true }, picks));
     expect(on.avgPct).toBeGreaterThan(off.avgPct);
@@ -136,10 +140,10 @@ describe('damage lab numbers', () => {
   it('attackers from two rosters (even two factions) hit the same target, each by its own rules', () => {
     const orks: ArmyList = { name: 'ORK', factionId: 'ORK', battleSize: 'strike-force', detachments: [], units: [{ uid: 'b', datasheet: 'Boyz', models: 10, pts: 80 }] };
     const ints = runLab(input({ trials: 100, distance: 12 }));
-    const boyz = runLab({ ...input({ trials: 100, distance: 12 }), groups: [{ name: 'Orks', list: orks, faction: ORK, picks: [{ uid: 'b', copies: 1 }] }] });
+    const boyz = runLab({ ...input({ trials: 100, distance: 12 }), groups: [{ name: 'Orks', list: orks, faction: ORK, picks: ['b'] }] });
     const both = runLab({ ...input({ trials: 100, distance: 12 }), groups: [
-      { name: 'Marines', list: marines, faction: SM, picks: [{ uid: 'i', copies: 1 }] },
-      { name: 'Orks', list: orks, faction: ORK, picks: [{ uid: 'b', copies: 1 }] },
+      { name: 'Marines', list: marines, faction: SM, picks: ['i'] },
+      { name: 'Orks', list: orks, faction: ORK, picks: ['b'] },
     ] });
     expect(both.avgPct).toBeGreaterThan(Math.max(ints.avgPct, boyz.avgPct));
     expect(both.avgPct).toBeLessThanOrEqual(ints.avgPct + boyz.avgPct + 0.01); // never more than the two alone: what one takes the other finds gone
@@ -147,11 +151,11 @@ describe('damage lab numbers', () => {
   });
   it('an Enhancement put on a Leader counts in the fight (against a target with no invulnerable save: AP -2 becomes -3)', () => {
     const withEnh: ArmyList = { ...marines, units: marines.units.map((u) => (u.uid === 'c' ? { ...u, enhancement: 'Laurels of Triumph', enhancementPts: 20 } : u)) };
-    const run = (list: ArmyList) => runLab({ ...input({ mode: 'charge', trials: 150 }), groups: [{ name: 'Marines', list, faction: SM, picks: [{ uid: 'i', copies: 1 }] }], target: { list: marines, faction: SM, uid: 'a' } });
+    const run = (list: ArmyList) => runLab({ ...input({ mode: 'charge', trials: 150 }), groups: [{ name: 'Marines', list, faction: SM, picks: ['i'] }], target: { list: marines, faction: SM, uid: 'a' } });
     expect(run(withEnh).avgPct).toBeGreaterThan(run(marines).avgPct);
   });
   it('shows what each weapon took off the target, and a weapon turned off does not fire', () => {
-    const picks = [{ uid: 'h', copies: 1 }];
+    const picks = ['h'];
     const all = runLab(input({ trials: 100, distance: 18 }, picks));
     const weapons = all.perAttacker[0].weapons;
     expect(weapons.length).toBeGreaterThanOrEqual(1);
@@ -160,11 +164,16 @@ describe('damage lab numbers', () => {
     const off = runLab({ ...input({ trials: 100, distance: 18 }, picks), groups: [{ name: 'Marines', list: marines, faction: SM, picks, fire: { h: { off: weapons.map((w) => w.name.replace(/ \(.*\)$/, '')) } } }] });
     expect(off.avgPct).toBe(0);
   });
+  it('tells pistols from the other guns, which a unit cannot fire together', () => {
+    const guns = unitWeapons(sons, TS, 'r').filter((w) => !w.melee);
+    expect(guns.filter((w) => w.pistol).map((w) => w.name)).toEqual(['Warpflame pistol']);
+    expect(guns.some((w) => !w.pistol)).toBe(true);
+  });
   it('a weapon set to another profile fires that profile, and a chosen melee weapon is the one that fights', () => {
-    const picks = [{ uid: 'h', copies: 1 }];
+    const picks = ['h'];
     const sc = runLab({ ...input({ trials: 60, distance: 18 }, picks), groups: [{ name: 'Marines', list: marines, faction: SM, picks, fire: { h: { profile: { 'Plasma Incinerator': 1 } } } }] });
     expect(sc.perAttacker[0].weapons.some((w) => /supercharge/i.test(w.name))).toBe(true);
-    const cap = [{ uid: 'i', copies: 1 }];
+    const cap = ['i'];
     const fist = runLab({ ...input({ mode: 'charge', trials: 60 }, cap), groups: [{ name: 'Marines', list: marines, faction: SM, picks: cap, fire: { i: { melee: 'Power Fist' } } }] });
     expect(fist.perAttacker[0].weapons.some((w) => w.name === 'Power Fist')).toBe(true);
     expect(unitWeapons(marines, SM, 'i').filter((w) => w.melee).map((w) => w.name)).toEqual(expect.arrayContaining(['Power Fist', 'Master-crafted Power Weapon']));
@@ -174,21 +183,21 @@ describe('damage lab numbers', () => {
       { uid: 'k', datasheet: 'Sekhetar Robots', models: 4, pts: 175 },
       { uid: 's', datasheet: 'Sorcerer', models: 1, pts: 100 },
     ] };
-    const run = (picks: { uid: string; copies: number }[]) => runLab({ ...input({ mode: 'charge', trials: 150 }), groups: [{ name: 'TS', list: cohort, faction: TS, picks, fire: { s: { support: true } } }], target: { list: marines, faction: SM, uid: 'a' } });
-    const alone = run([{ uid: 'k', copies: 1 }]);
-    const withPsyker = run([{ uid: 'k', copies: 1 }, { uid: 's', copies: 1 }]);
+    const run = (picks: string[]) => runLab({ ...input({ mode: 'charge', trials: 150 }), groups: [{ name: 'TS', list: cohort, faction: TS, picks, fire: { s: { support: true } } }], target: { list: marines, faction: SM, uid: 'a' } });
+    const alone = run(['k']);
+    const withPsyker = run(['k', 's']);
     expect(withPsyker.avgPct).toBeGreaterThan(alone.avgPct + 3);
     expect(withPsyker.perAttacker.find((a) => a.name === 'Sorcerer')!.avgPct).toBe(0); // it supports: it does not attack
     // two detachments at once (2 + 1 DP): the Aura of the second still runs
     const two = { ...cohort, detachments: ['Warpforged Cabal', 'Sekhetar Cohort'] };
-    const runTwo = (picks: { uid: string; copies: number }[]) => runLab({ ...input({ mode: 'charge', trials: 150 }), groups: [{ name: 'TS', list: two, faction: TS, picks, fire: { s: { support: true } } }], target: { list: marines, faction: SM, uid: 'a' } });
-    expect(runTwo([{ uid: 'k', copies: 1 }, { uid: 's', copies: 1 }]).avgPct).toBeGreaterThan(runTwo([{ uid: 'k', copies: 1 }]).avgPct + 3);
+    const runTwo = (picks: string[]) => runLab({ ...input({ mode: 'charge', trials: 150 }), groups: [{ name: 'TS', list: two, faction: TS, picks, fire: { s: { support: true } } }], target: { list: marines, faction: SM, uid: 'a' } });
+    expect(runTwo(['k', 's']).avgPct).toBeGreaterThan(runTwo(['k']).avgPct + 3);
   });
   it('Thousand Sons Rituals can be picked: Doombolt adds damage and its share shows as its own line, none picked equals the army rules off', () => {
     const cabal: ArmyList = { name: 'TS', factionId: 'TS', battleSize: 'strike-force', detachments: ['Warpforged Cabal'], units: [
       { uid: 'r', datasheet: 'Rubric Marines', models: 10, pts: 190 }, { uid: 'a', datasheet: 'Ahriman', models: 1, pts: 100 },
     ] };
-    const run = (rules?: LabRules) => runLab({ ...input({ trials: 150, distance: 18 }), groups: [{ name: 'TS', list: cabal, faction: TS, picks: [{ uid: 'r', copies: 1 }, { uid: 'a', copies: 1 }], rules }], target: { list: marines, faction: SM, uid: 'i' } });
+    const run = (rules?: LabRules) => runLab({ ...input({ trials: 150, distance: 18 }), groups: [{ name: 'TS', list: cabal, faction: TS, picks: ['r', 'a'], rules }], target: { list: marines, faction: SM, uid: 'i' } });
     const none = run({ rituals: [] });
     expect(none.avgPct).toBeCloseTo(run({ off: true }).avgPct, 5);
     const bolt = run({ rituals: ['doombolt'] });
@@ -203,27 +212,27 @@ describe('damage lab numbers', () => {
     expect(full.avgPct).toBeGreaterThan(bolt.avgPct + 3);
     // nothing ticked, nothing cast (owner, 6 Dec 2026: what is not ticked does not count)
     expect(run().avgPct).toBeCloseTo(none.avgPct, 5);
-    expect(labBase(input({ groups: [{ name: 'TS', list: cabal, faction: TS, picks: [{ uid: 'a', copies: 1 }] }] })).groups[0].rules.rituals.map((r) => r.id)).toEqual(expect.arrayContaining(['doombolt', 'twist-of-fate', 'destinys-ruin']));
+    expect(labBase(input({ groups: [{ name: 'TS', list: cabal, faction: TS, picks: ['a'] }] })).groups[0].rules.rituals.map((r) => r.id)).toEqual(expect.arrayContaining(['doombolt', 'twist-of-fate', 'destinys-ruin']));
   });
   it('an ability can be pressed for the test: a Sorcerer\'s once-per-battle Twisted Sorceries adds +3 S and +3 A to its psychic weapon', () => {
     const cabal: ArmyList = { name: 'TS', factionId: 'TS', battleSize: 'strike-force', detachments: ['Warpforged Cabal'], units: [{ uid: 'o', datasheet: 'Sorcerer', models: 1, pts: 100 }] };
-    const base = labBase({ ...input({ distance: 12 }), groups: [{ name: 'TS', list: cabal, faction: TS, picks: [{ uid: 'o', copies: 1 }] }] });
+    const base = labBase({ ...input({ distance: 12 }), groups: [{ name: 'TS', list: cabal, faction: TS, picks: ['o'] }] });
     const acts = base.groups[0].attackers[0].acts;
     const key = acts.find((a) => a.name.startsWith('Twisted Sorceries') && !a.fight)!.key;
     expect(acts.find((a) => a.key === key)!.limit).toBe('battle');
-    const run = (use?: string[]) => runLab({ ...input({ distance: 12, trials: 200 }), groups: [{ name: 'TS', list: cabal, faction: TS, picks: [{ uid: 'o', copies: 1 }], fire: use ? { o: { use } } : undefined, rules: { off: true } }], target: { list: marines, faction: SM, uid: 'i' } });
+    const run = (use?: string[]) => runLab({ ...input({ distance: 12, trials: 200 }), groups: [{ name: 'TS', list: cabal, faction: TS, picks: ['o'], fire: use ? { o: { use } } : undefined, rules: { off: true } }], target: { list: marines, faction: SM, uid: 'i' } });
     expect(run([key]).avgPct).toBeGreaterThan(run().avgPct * 1.5);
   });
   it('several armies attack with every ability pressed: no crash, and no listed ability fails on its conditions on this table', () => {
     const cabal: ArmyList = { name: 'TS', factionId: 'TS', battleSize: 'strike-force', detachments: ['Warpforged Cabal'], units: [{ uid: 'o', datasheet: 'Sorcerer', models: 1, pts: 100 }, { uid: 'r', datasheet: 'Rubric Marines', models: 10, pts: 190 }] };
     const orks: ArmyList = { name: 'ORK', factionId: 'ORK', battleSize: 'strike-force', detachments: [], units: [{ uid: 'b', datasheet: 'Boyz', models: 20, pts: 160 }] };
     const groups = [
-      { name: 'Marines', list: marines, faction: SM, picks: [{ uid: 'i', copies: 1 }, { uid: 'h', copies: 1 }] },
-      { name: 'Sons', list: cabal, faction: TS, picks: [{ uid: 'o', copies: 1 }, { uid: 'r', copies: 1 }] },
+      { name: 'Marines', list: marines, faction: SM, picks: ['i', 'h'] },
+      { name: 'Sons', list: cabal, faction: TS, picks: ['o', 'r'] },
     ];
     const target = { list: orks, faction: ORK, uid: 'b' };
     const base = labBase({ ...input({ distance: 12 }), groups, target });
-    const pressed = groups.map((g, gi) => ({ ...g, fire: Object.fromEntries(base.groups[gi].attackers.map((a, i) => [g.picks[i].uid, { use: a.acts.map((x) => x.key) }])) }));
+    const pressed = groups.map((g, gi) => ({ ...g, fire: Object.fromEntries(base.groups[gi].attackers.map((a, i) => [g.picks[i], { use: a.acts.map((x) => x.key) }])) }));
     const r = runLab({ ...input({ distance: 12, trials: 60 }), groups: pressed, target });
     expect(Number.isFinite(r.avgPct)).toBe(true);
     expect(r.perAttacker.length).toBe(4);
@@ -234,16 +243,16 @@ describe('damage lab numbers', () => {
   });
   it('army rules of any faction run: WAAAGH! is called for the Orks (and helps an Ork target), a doctrine can be picked, Orders are issued', () => {
     const orks: ArmyList = { name: 'ORK', factionId: 'ORK', battleSize: 'strike-force', detachments: [], units: [{ uid: 'b', datasheet: 'Boyz', models: 20, pts: 160 }] };
-    const base = labBase({ ...input({ distance: 12 }), groups: [{ name: 'Orks', list: orks, faction: ORK, picks: [{ uid: 'b', copies: 1 }] }] });
+    const base = labBase({ ...input({ distance: 12 }), groups: [{ name: 'Orks', list: orks, faction: ORK, picks: ['b'] }] });
     expect(base.groups[0].rules.log.join(' ')).toMatch(/WAAAGH/);
     const shoot = (rules?: LabRules) => runLab({ ...input({ trials: 250, distance: 12 }), target: { list: orks, faction: ORK, uid: 'b', rules } });
     expect(shoot().avgPct).toBeLessThan(shoot({ off: true }).avgPct - 2); // the riled Orks have a 5+ invulnerable save
-    const picked = labBase(input({ groups: [{ name: 'Marines', list: marines, faction: SM, picks: [{ uid: 'i', copies: 1 }], rules: { picks: { 'Combat Doctrines': ['devastator'] } } }] }));
+    const picked = labBase(input({ groups: [{ name: 'Marines', list: marines, faction: SM, picks: ['i'], rules: { picks: { 'Combat Doctrines': ['devastator'] } } }] }));
     expect(picked.groups[0].rules.log.join(' ')).toMatch(/Devastator/);
     // Combat Doctrines are offered although most of their options only move: some abilities depend on the doctrine (owner, 8 Dec 2026)
     expect(picked.groups[0].rules.choices.map((c) => c.rule)).toContain('Combat Doctrines');
     const mech: ArmyList = { name: 'AdM', factionId: 'AdM', battleSize: 'strike-force', detachments: [], units: [{ uid: 's', datasheet: 'Skitarii Rangers', models: 10, pts: 80 }] };
-    const adm = labBase({ ...input(), groups: [{ name: 'AdM', list: mech, faction: load('AdM'), picks: [{ uid: 's', copies: 1 }] }] });
+    const adm = labBase({ ...input(), groups: [{ name: 'AdM', list: mech, faction: load('AdM'), picks: ['s'] }] });
     expect(adm.groups[0].rules.choices.map((c) => c.rule)).toContain('Doctrina Imperatives');
   });
   it('every faction plays its army rules in the lab without a crash', () => {
@@ -252,23 +261,23 @@ describe('damage lab numbers', () => {
       const d = f.datasheets.find((x) => pointsOptions(x)[0] && x.models.length > 0 && !/aircraft|titan/i.test(x.keywords.join(' ')))!;
       const o = pointsOptions(d)[0];
       const list: ArmyList = { name: id, factionId: id, battleSize: 'strike-force', detachments: [f.detachments[0]?.name].filter(Boolean) as string[], units: [defaultWargear(d, { uid: 'u', datasheet: d.name, models: o.models, pts: o.pts })] };
-      const r = runLab({ ...input({ trials: 6, mode: 'both', distance: 12 }), groups: [{ name: id, list, faction: f, picks: [{ uid: 'u', copies: 1 }] }] });
+      const r = runLab({ ...input({ trials: 6, mode: 'both', distance: 12 }), groups: [{ name: id, list, faction: f, picks: ['u'] }] });
       expect(r.trials, id).toBe(6);
     }
   });
   it('the spread is ordered', () => {
     const r = runLab(input({ trials: 100 }));
     expect(r.trials).toBe(100);
-    expect(r.p10Pct).toBeLessThanOrEqual(r.medianPct);
-    expect(r.medianPct).toBeLessThanOrEqual(r.p90Pct);
+    expect(r.p10Pct).toBeLessThanOrEqual(r.p90Pct);
   });
 });
 
 // owner, 9 Dec 2026: "choose between re-rolling to pass and the Detachment's stratagems"
 describe('Command Re-roll and the Detachment stratagems are separate switches', () => {
-  it('Command Re-roll alone adds damage (hazard and damage rolls re-rolled), and the result says how big the dice luck is', () => {
-    const list: ArmyList = { name: 'SM', factionId: 'SM', battleSize: 'strike-force', detachments: ['Gladius Task Force'], units: [{ uid: 'e', datasheet: 'Eradicator Squad with Melta Rifles', models: 3, pts: 110 }, { uid: 'h', datasheet: 'Hellblaster Squad', models: 10, pts: 220 }] };
-    const run = (rerolls: boolean) => runLab({ ...input({ mode: 'both', distance: 9, trials: 120 }), groups: [{ name: 'A', list, faction: SM, picks: [{ uid: 'e', copies: 1 }, { uid: 'h', copies: 1 }] }], rerolls });
+  it('Command Re-roll alone adds damage, and the result says how big the dice luck is', () => {
+    const list: ArmyList = { name: 'SM', factionId: 'SM', battleSize: 'strike-force', detachments: ['Gladius Task Force'], units: [{ uid: 'e', datasheet: 'Eradicator Squad with Melta Rifles', models: 3, pts: 110 }] };
+    const target = { list: { ...marines, units: [{ uid: 'l', datasheet: 'Land Raider', models: 1, pts: 220 }] }, faction: SM, uid: 'l' };
+    const run = (rerolls: boolean) => runLab({ ...input({ distance: 9 }), groups: [{ name: 'A', list, faction: SM, picks: ['e'] }], target, rerolls });
     const off = run(false), on = run(true);
     expect(on.avgPct).toBeGreaterThan(off.avgPct);
     expect(off.margin).toBeGreaterThan(0);
@@ -291,7 +300,7 @@ describe('Stand still gives Heavy', () => {
 describe('a rule that marks an enemy unit', () => {
   const CSM = load('CSM');
   const csm = (det: string[]): ArmyList => ({ name: 'CSM', factionId: 'CSM', battleSize: 'strike-force', detachments: det, units: [{ uid: 'l', datasheet: 'Legionaries', models: 10, pts: 190 }] } as ArmyList);
-  const run = (det: string[], rules?: LabRules) => ({ ...input({ mode: 'charge', trials: 300, distance: 12 }), groups: [{ name: 'C', list: csm(det), faction: CSM, picks: [{ uid: 'l', copies: 1 }], ...(rules ? { rules } : {}) }] }) as LabInput;
+  const run = (det: string[], rules?: LabRules) => ({ ...input({ mode: 'charge', trials: 300, distance: 12 }), groups: [{ name: 'C', list: csm(det), faction: CSM, picks: ['l'], ...(rules ? { rules } : {}) }] }) as LabInput;
   it('Veterans of the Long War (Focus of Hatred) is listed, re-rolls hits against the target, and switches off with the army rules', () => {
     expect(labBase(run(['Veterans of the Long War'])).groups[0].rules?.mark?.name).toBe('Focus of Hatred');
     expect(labBase(run([])).groups[0].rules?.mark ?? null).toBeNull();

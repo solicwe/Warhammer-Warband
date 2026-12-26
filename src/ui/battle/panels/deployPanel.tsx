@@ -7,9 +7,9 @@ import { unitDisplayName, unitSubDetails } from '../../loadout';
 import { BodyguardFace, UnitFace } from '../../UnitTile';
 import type { Dock } from '../dock';
 import type { Battle } from '../useBattle';
-import { Ask, head } from './parts';
+import { head } from './parts';
 import { placePanel } from './placePanel';
-import { Chip, Row } from '../../kit';
+import { Ask, Chip, Row } from '../../kit';
 
 /** Battle formation: which units start in Reserves is declared once, before anything is set up. */
 function reservesList(g: Battle, p: PlayerId): Dock {

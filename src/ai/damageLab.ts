@@ -8,9 +8,11 @@ import { attackStratagems, botOffensiveStratagem } from './botStrats';
 import { applyDetachmentStratagem } from '../rules-engine/stratagems';
 import { botAfterShootStratagems } from './botPlus';
 import { groupOf, groupRoot } from '../engine/armyGroups';
-import { buildUnits, newUid } from '../engine/army';
+import { buildUnits } from '../engine/army';
 import { autoCharge, autoPileMove, createGame, formationAt, listDisposition, markRuleName, placeUnit } from '../engine/game';
-import { alive, lastRound, phaseKey, unitById, unitDistance } from '../engine/state';
+import { gap } from '../engine/geometry';
+import { alive, lastRound, phaseKey, unitById } from '../engine/state';
+import { hasAbility } from '../engine/weapons';
 import { cond, DOCTRINES, onAttacks } from '../rules-engine/effects';
 import { actTargets, pressableActs, unitSelected, useAct, type ActDef, type ActSpec, type Action } from '../rules-engine/activations';
 import type { Effect } from '../rules-engine/effects';
@@ -20,7 +22,7 @@ import type { ArmyList, ArmyUnitEntry, BuffKind, FactionData, GameState, ModelSt
 
 export type LabMode = 'shoot' | 'charge' | 'both';
 
-/** One roster's attackers: the roster, its faction and which of its units (a unit and everything joined to it), each `copies` times. */
+/** How one unit attacks in the test. */
 export interface LabFire {
   /** ranged weapons that do not fire in the test (by weapon name) */
   off?: string[];
@@ -57,10 +59,12 @@ export interface LabRuleInfo {
   mark: { name: string; text: string } | null;
 }
 export interface LabGroup {
-  name: string; list: ArmyList; faction: FactionData; picks: { uid: string; copies: number }[];
+  name: string; list: ArmyList; faction: FactionData;
+  /** the uids of the units that attack, each with whatever is joined to it */
+  picks: string[];
   /** army rules of this roster: picks, or off */
   rules?: LabRules;
-  /** which weapons fire and how, by the roster uid of the unit (every copy of it fires the same) */
+  /** which weapons fire and how, by the uid of the unit */
   fire?: Record<string, LabFire>;
 }
 
@@ -70,7 +74,7 @@ export interface LabInput {
   /** the roster of the target and the unit in it */
   target: { list: ArmyList; faction: FactionData; uid: string; /** army rules of the target's roster (WAAAGH! gives its units an invulnerable save) */ rules?: LabRules };
   mode: LabMode;
-  /** inches from the target to the shooters (edge to edge, the nearest model) */
+  /** inches from each shooting model to the target, edge to edge */
   distance: number;
   /** the target stands in cover */
   cover: boolean;
@@ -86,24 +90,21 @@ export interface LabInput {
   trials: number;
 }
 
-export interface LabWeaponResult { name: string; avgPct: number; avgKilled: number; /** the datasheet that carries it (a Leader or the squad), when known */ owner?: string }
-export interface LabAttackerResult { name: string; army: string; copies: number; avgPct: number; avgKilled: number; weapons: LabWeaponResult[] }
+export interface LabWeaponResult { name: string; avgPct: number; /** the datasheet that carries it (a Leader or the squad), when known */ owner?: string }
+export interface LabAttackerResult { uid: string; name: string; army: string; avgPct: number; weapons: LabWeaponResult[] }
 export interface LabResult {
   trials: number;
-  targetName: string;
   targetModels: number;
   targetWounds: number;
-  /** damage as a share of the unit's wounds (0-100): the average, the middle and the spread of the trials; `margin`: the
-   *  average is this close to the true one 95 times in 100 (dice luck: two results closer than that are not different) */
+  /** damage as a share of the unit's wounds (0-100): the average and the spread of the trials; `margin`: the average is
+   *  this close to the true one 95 times in 100 (dice luck: two results closer than that are not different) */
   margin: number;
   avgPct: number;
-  medianPct: number;
   p10Pct: number;
   p90Pct: number;
   avgKilled: number;
   /** the share of trials where nothing of the unit is left */
   pWipe: number;
-  /** trials that left the target with 0-10%, 10-20% ... 90-100% of its wounds lost; the last also holds 100% */
   perAttacker: LabAttackerResult[];
 }
 
@@ -124,42 +125,32 @@ const CP_FOR_STRATAGEMS = 6;
 const woundsLeft = (u: UnitState) => alive(u).reduce((a, m) => a + m.wounds, 0);
 const woundsMax = (u: UnitState) => u.models.reduce((a, m) => a + (m.profile.W || 1), 0);
 
-/** The attackers' list: the picked units with whatever is joined to them, repeated `copies` times, ready to play in one spot. */
-export function attackerList(list: ArmyList, picks: { uid: string; copies: number }[]): { list: ArmyList; roots: { uid: string; name: string; copy: number; src: string }[] } {
-  const units: ArmyUnitEntry[] = [];
-  const roots: { uid: string; name: string; copy: number; src: string }[] = [];
-  let warlord = true;
-  for (const p of picks) {
-    const root = list.units.find((u) => u.uid === p.uid);
-    if (!root) continue;
-    const group = groupOf(list, groupRoot(list, root));
-    for (let c = 0; c < Math.max(1, p.copies); c++) {
-      const map = new Map(group.map((g) => [g.uid, c === 0 ? g.uid : newUid('lab')]));
-      for (const g of group) {
-        const e: ArmyUnitEntry = { ...structuredClone(g), uid: map.get(g.uid)!, attachTo: g.attachTo ? map.get(g.attachTo) : undefined };
-        delete (e as { embarkIn?: string }).embarkIn;
-        delete (e as { reserve?: string }).reserve;
-        e.warlord = warlord && g.warlord ? true : undefined;
-        if (e.warlord) warlord = false;
-        units.push(e);
-      }
-      roots.push({ uid: map.get(groupRoot(list, root).uid)!, name: root.datasheet, copy: c + 1, src: root.uid });
-    }
+/** The attackers' list: the picked units with whatever is joined to them, ready to play in one spot, and the units they stand in. */
+export function attackerList(list: ArmyList, picks: string[]): { list: ArmyList; roots: ArmyUnitEntry[] } {
+  const units: ArmyUnitEntry[] = [], roots: ArmyUnitEntry[] = [];
+  for (const uid of picks) {
+    const picked = list.units.find((u) => u.uid === uid);
+    if (!picked) continue;
+    const root = groupRoot(list, picked);
+    roots.push(root);
+    units.push(...groupOf(list, root).map(onTable));
   }
   return { list: { ...list, units, name: list.name || 'Attackers' }, roots };
 }
+/** Out of its transport and out of Reserves. */
+const onTable = (u: ArmyUnitEntry): ArmyUnitEntry => ({ ...structuredClone(u), embarkIn: undefined, reserve: undefined });
 
 export interface LabWeapon { name: string; melee: boolean; /** a [CLOSE-QUARTERS] (pistol) ranged weapon */ pistol: boolean; /** carried by a Monster or Vehicle, which fires pistols and guns together */ mv: boolean; /** the datasheet of the models that carry it */ owner: string; /** how many models of the unit carry it */ models: number; profiles: { name: string; stats: string }[] }
 const stats = (p: WeaponProfileData) => `${p.range === 'Melee' || p.range === null ? '' : `${p.range}" `}A${p.A} ${p.skill ? `${p.skill}+ ` : ''}S${p.S ?? '-'} AP${p.AP} D${p.D}${p.abilities.length ? ` ${p.abilities.join(', ')}` : ''}`;
 /** The weapons a unit of the roster (with whoever is joined to it) brings, as the game would give them to its models: what the test may turn off. */
 export function unitWeapons(list: ArmyList, faction: FactionData, uid: string): LabWeapon[] {
-  const { list: one } = attackerList(list, [{ uid, copies: 1 }]);
+  const { list: one } = attackerList(list, [uid]);
   const u = buildUnits(one, faction, 0)[0];
   const out = new Map<string, LabWeapon>();
   for (const m of u?.models ?? []) {
     const melee = new Set(meleeWeapons(m).map((w) => w.name));
     for (const w of m.weapons) {
-      const row = out.get(w.name) ?? { name: w.name, melee: melee.has(w.name), pistol: w.profiles.some((p) => /close-quarters/i.test(p.abilities.join(' '))), mv: (m.keywords ?? []).some((k) => k === 'MONSTER' || k === 'VEHICLE'), owner: m.source, models: 0, profiles: w.profiles.map((p) => ({ name: p.name, stats: stats(p) })) };
+      const row = out.get(w.name) ?? { name: w.name, melee: melee.has(w.name), pistol: w.profiles.some((p) => hasAbility(p, 'close-quarters')), mv: (m.keywords ?? []).some((k) => k === 'MONSTER' || k === 'VEHICLE'), owner: m.source, models: 0, profiles: w.profiles.map((p) => ({ name: p.name, stats: stats(p) })) };
       row.models++;
       if (!row.owner.split(' + ').includes(m.source)) row.owner += ` + ${m.source}`; // the same weapon on a Captain and a Lieutenant: both are named
       out.set(w.name, row);
@@ -172,7 +163,7 @@ export function unitWeapons(list: ArmyList, faction: FactionData, uid: string): 
 export interface LabAbility { key: string; name: string; label: string; /** the ability's full rule text, when the unit's datasheet has it */ text?: string; /** once per battle / round / turn */ limit?: string; /** used in the Fight phase (else before it shoots) */ fight: boolean; /** why it does nothing at this distance, when known */ why: string | null }
 /** An attack stratagem the unit could use: ticked by its key in `LabFire.use`. */
 export interface LabStratagem { key: string; name: string; cp: number; label: string; text: string }
-export interface LabAttacker { id: string; name: string; army: string; copy: number; /** the unit's uid in its roster */ src: string; fire?: LabFire; acts: LabAbility[]; stratagems: LabStratagem[] }
+export interface LabAttacker { id: string; /** in its roster */ uid: string; name: string; army: string; fire?: LabFire; acts: LabAbility[]; stratagems: LabStratagem[] }
 /** One game state per roster of attackers, each with the target and that roster's attackers laid out on a flat, empty table. Every trial starts from copies of them. */
 export interface LabBase { groups: { s: GameState; attackers: LabAttacker[]; rules: LabRuleInfo; use: LabRules }[]; targetId: string; targetRules: LabRuleInfo; /** the bot's own detachment stratagems */ dets: boolean; /** Command Re-rolls */ rerolls: boolean }
 
@@ -181,7 +172,7 @@ function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: La
   const targetEntry = input.target.list.units.find((u) => u.uid === input.target.uid);
   if (!targetEntry) throw new Error('The target unit is not in its army');
   const tGroup = groupOf(input.target.list, groupRoot(input.target.list, targetEntry));
-  const tList: ArmyList = { ...input.target.list, units: tGroup.map((x) => { const e = structuredClone(x); delete (e as { embarkIn?: string }).embarkIn; delete (e as { reserve?: string }).reserve; return e; }) };
+  const tList: ArmyList = { ...input.target.list, units: tGroup.map(onTable) };
   const s = createGame({
     lists: [aList, tList], factions: [g.faction, input.target.faction], names: ['Attackers', 'Target'], seed: 1,
     dispositions: [listDisposition(aList, g.faction), listDisposition(tList, input.target.faction)], bots: [0, 1],
@@ -197,33 +188,22 @@ function groupState(input: LabInput, g: LabGroup): { s: GameState; attackers: La
   if (input.stratagems || rerolls) { s.round = lastRound(s); s.firstPlayer = 1; }
   s.players[1].cp = 0;
   const T = s.units.find((u) => u.owner === 1)!;
-  placeUnit(s, T, formationAt(T, RANGE_TABLE, false));
+  // The distance is the only geometry of the shooting: the target stands on one spot and every attacking model that far from it. In
+  // ranks, the second one was out of reach of the very weapons the distance was picked for, and so was what is left of the target
+  // once its front models were gone.
+  placeUnit(s, T, new Map(alive(T).map((m) => [m.id, RANGE_TABLE])));
   T.setUpTurn = -10;
   const mine = s.units.filter((u) => u.owner === 0);
   const attackers: LabAttacker[] = [];
-  // the attackers stand round the target on an arc, every one `distance` inches (edge to edge) from it; a shorter arc than the
-  // table is wide is not needed, so the arc may run past the table edge: only the shooting is played here
-  const radius = (u: UnitState) => Math.max(...alive(u).map((m) => Math.hypot(m.x - unitCenter(u).x, m.y - unitCenter(u).y) + (m.r ?? 0.6)));
-  const R0 = input.distance + radius(T) + 2;
-  const step = mine.length > 1 ? Math.min(8 / R0, (Math.PI * 2) / mine.length) : 0;
-  mine.forEach((u, i) => {
-    const root = roots.find((r) => `p0-${r.uid}` === u.id);
-    attackers.push({ id: u.id, name: root?.name ?? u.name, army: g.name, copy: root?.copy ?? 1, src: root?.src ?? '', fire: g.fire?.[root?.src ?? ''], acts: [], stratagems: [] });
-    const ang = Math.PI / 2 + (i - (mine.length - 1) / 2) * step;
-    const at = (d: number) => ({ x: RANGE_TABLE.x + Math.cos(ang) * d, y: RANGE_TABLE.y + Math.sin(ang) * d });
-    // the unit's front rank faces the target (a grid left as it is would give an off-centre unit one corner model in range)
-    const form = (d: number) => faceTarget(formationAt(u, at(d), true), at(d), ang - Math.PI / 2);
-    let d = R0 + radius(u);
-    for (let k = 0; k < 4; k++) {
-      placeUnit(s, u, form(d));
-      d -= unitDistance(u, T) - input.distance;
-    }
-    placeUnit(s, u, form(d));
+  for (const u of mine) {
+    const root = roots.find((r) => `p0-${r.uid}` === u.id)!;
+    attackers.push({ id: u.id, uid: root.uid, name: root.datasheet, army: g.name, fire: g.fire?.[root.uid], acts: [], stratagems: [] });
+    placeUnit(s, u, new Map(alive(u).map((m) => [m.id, standOff(m, T, input.distance)])));
     u.setUpTurn = -10;
     u.move = input.stationary ? 'stationary' : 'normal';
     // Heavy reads how far the unit moved, not its move kind: without this a unit that did not stand still kept Heavy +1
     u.maxMoved = input.stationary ? 0 : RULES.heavyMaxMove + 1;
-  });
+  }
   if (input.cover) T.buffs.push({ kind: 'cover', until: 'phase' } as never);
   for (const k of input.extras?.defend ?? []) T.buffs.push({ kind: k, until: 'battle' });
   for (const u of mine) for (const k of input.extras?.attack ?? []) u.buffs.push({ kind: k, until: 'battle' });
@@ -318,7 +298,7 @@ function armyRules(s: GameState, p: PlayerId, use: LabRules | undefined, side: '
 }
 
 /** Rituals at the start of the Shooting phase: the ones picked manifest (each by the first caster that can reach the target, normal or full); none picked, none cast. */
-function castRituals(s: GameState, use: LabRules, targetId: string, target: () => UnitState, credit: (unitId: string, what: string, lost: number, killed: number) => void) {
+function castRituals(s: GameState, use: LabRules, targetId: string, target: () => UnitState, credit: (unitId: string, what: string, lost: number) => void) {
   const keep = { phase: s.phase, active: s.active };
   s.phase = 'shooting'; s.active = 0;
   // only the Rituals ticked are cast (owner, 6 Dec 2026: a Ritual left unticked must not count)
@@ -328,9 +308,9 @@ function castRituals(s: GameState, use: LabRules, targetId: string, target: () =
       if (!r) continue;
       for (const c of casters(s, 0)) {
         if (!ritualsLeft(s, 0, c).some((x) => x.id === id) || !ritualTargets(s, c, r).some((u) => u.id === targetId)) continue;
-        const w0 = woundsLeft(target()), m0 = alive(target()).length;
+        const w0 = woundsLeft(target());
         if (manifestRitual(s, 0, c.model.id, id, targetId, !!use.full)) continue;
-        credit(c.unit.id, `${r.name} (Ritual)`, w0 - woundsLeft(target()), m0 - alive(target()).length);
+        credit(c.unit.id, `${r.name} (Ritual)`, w0 - woundsLeft(target()));
         break;
       }
     }
@@ -346,24 +326,28 @@ export function labBase(input: LabInput): LabBase {
   return { groups: built.map((b, i) => ({ s: b.s, attackers: b.attackers, rules: b.rules, use: used[i].rules ?? {} })), targetId: built[0].targetId, targetRules: built[0].targetRules, dets: input.stratagems, rerolls: input.rerolls ?? input.stratagems };
 }
 
-/** A formation turned about its centre by `a` radians. */
-function faceTarget(m: Map<string, { x: number; y: number }>, c: { x: number; y: number }, a: number) {
-  const co = Math.cos(a), si = Math.sin(a);
-  return new Map([...m].map(([k, p]) => [k, { x: c.x + (p.x - c.x) * co - (p.y - c.y) * si, y: c.y + (p.x - c.x) * si + (p.y - c.y) * co }]));
+/** The spot from which every model of the target is within `distance` inches, edge to edge (a hair less: a weapon of that very range reaches). */
+function standOff(m: ModelState, T: UnitState, distance: number) {
+  let y = RANGE_TABLE.y + distance;
+  for (let k = 0; k < 8; k++) y += distance - 0.01 - Math.max(...alive(T).map((t) => gap({ ...m, x: RANGE_TABLE.x, y }, t)));
+  return { x: RANGE_TABLE.x, y };
 }
 
 const unitCenter = (u: UnitState) => { const ms = alive(u); return { x: ms.reduce((a, m) => a + m.x, 0) / ms.length, y: ms.reduce((a, m) => a + m.y, 0) / ms.length }; };
+/** From its middle to the far edge of its outermost model. */
+const reachOf = (u: UnitState) => { const c = unitCenter(u); return Math.max(...alive(u).map((m) => Math.hypot(m.x - c.x, m.y - c.y) + m.r)); };
 
-/** Put each attacker round the target, close enough to fight: the models that can reach it fight (a pile-in first, as in the game). */
+/** The target in its formation and each attacker round it, close enough to fight: the models that can reach it fight (a pile-in first, as in the game). */
 function engage(s: GameState, attackers: { id: string }[], targetId: string, charged: boolean) {
   const T = unitById(s, targetId);
+  placeUnit(s, T, formationAt(T, RANGE_TABLE, false));
+  T.setUpTurn = -10;
   const c = unitCenter(T);
-  const reach = Math.max(...T.models.map((m) => Math.hypot(m.x - c.x, m.y - c.y) + (m.r ?? 0.6)));
+  const reach = reachOf(T);
   attackers.forEach((a, i) => {
     const u = unitById(s, a.id);
     const ang = Math.PI / 2 + (i / Math.max(1, attackers.length)) * Math.PI * 2;
-    const ur = Math.max(...u.models.map((m) => Math.hypot(m.x - unitCenter(u).x, m.y - unitCenter(u).y) + (m.r ?? 0.6)));
-    const d = reach + ur + 1;
+    const d = reach + reachOf(u) + 1;
     // a few inches off, as a charge starts, then the unit charges with a roll that reaches (every model goes into contact by itself)
     placeUnit(s, u, formationAt(u, { x: c.x + Math.cos(ang) * (d + 4), y: c.y + Math.sin(ang) * (d + 4) }, true));
     u.setUpTurn = -10;
@@ -374,21 +358,19 @@ function engage(s: GameState, attackers: { id: string }[], targetId: string, cha
   for (const a of attackers) autoPileMove(s, unitById(s, a.id), 'pileIn');
 }
 
-type WeaponTally = Record<string, { lost: number; killed: number }>;
-export interface TrialResult { lost: number[]; killedBy: number[]; weapons: WeaponTally[] }
+/** What one trial did to the target: the wounds each attacker took off, in all and by weapon, and the models destroyed. */
+export interface TrialResult { lost: number[]; weapons: Record<string, number>[]; killed: number }
 
 /** Plays the attack to its end, and writes down what each weapon took off the target (the damage of a step belongs to the pool being rolled). */
-function resolveTracked(s: GameState, target: () => UnitState, into: WeaponTally) {
+function resolveTracked(s: GameState, target: () => UnitState, into: Record<string, number>) {
   while (s.attack && s.attack.stage !== 'done') {
     const at = s.attack;
     const pool = at.pools[at.idx];
-    const w0 = woundsLeft(target()), m0 = alive(target()).length;
+    const w0 = woundsLeft(target());
     stepAttack(s);
     if (!pool) continue;
     const name = pool.profile.name && pool.profile.name !== pool.weapon ? `${pool.weapon} (${pool.profile.name})` : pool.weapon;
-    const row = (into[name] ??= { lost: 0, killed: 0 });
-    row.lost += w0 - woundsLeft(target());
-    row.killed += m0 - alive(target()).length;
+    into[name] = (into[name] ?? 0) + w0 - woundsLeft(target());
   }
 }
 
@@ -397,8 +379,7 @@ export function playTrial(base: LabBase, mode: LabMode, seed: number): TrialResu
   const states = base.groups.map((g, gi) => { const s = structuredClone(g.s); s.rng = ((seed * 2654435761 + gi * 40503) >>> 0) || 1; return s; });
   const all = base.groups.flatMap((g) => g.attackers);
   const lost: number[] = all.map(() => 0);
-  const killed: number[] = all.map(() => 0);
-  const weapons: WeaponTally[] = all.map(() => ({}));
+  const weapons: Record<string, number>[] = all.map(() => ({}));
   const T = (gi: number) => unitById(states[gi], base.targetId);
   let carry: { wounds: number; dead: boolean }[] | null = null;
   const takeOver = (gi: number) => { if (!carry) return; T(gi).models.forEach((m, i) => { m.wounds = carry![i].wounds; m.dead = carry![i].dead; }); };
@@ -414,11 +395,10 @@ export function playTrial(base: LabBase, mode: LabMode, seed: number): TrialResu
       // Rituals come first, once: at the start of the Shooting phase (Destiny's Ruin and Twist of Fate also help the charge that follows)
       if (!cast.has(gi) && !base.groups[gi].use.off) {
         cast.add(gi);
-        castRituals(s, base.groups[gi].use, base.targetId, () => T(gi), (unitId, what, w, m) => {
+        castRituals(s, base.groups[gi].use, base.targetId, () => T(gi), (unitId, what, w) => {
           const i = first[gi] + Math.max(0, base.groups[gi].attackers.findIndex((a) => a.id === unitId));
-          lost[i] += w; killed[i] += m;
-          const row = (weapons[i][what] ??= { lost: 0, killed: 0 });
-          row.lost += w; row.killed += m;
+          lost[i] += w;
+          weapons[i][what] = (weapons[i][what] ?? 0) + w;
         });
         keep(gi);
       }
@@ -432,7 +412,7 @@ export function playTrial(base: LabBase, mode: LabMode, seed: number): TrialResu
         const idx = at++;
         if (!alive(T(gi)).length || a.fire?.support) return;
         const u = unitById(s, a.id);
-        const before = { w: woundsLeft(T(gi)), m: alive(T(gi)).length };
+        const before = woundsLeft(T(gi));
         if (kind === 'shoot') {
           // selected without the bot's own ability presses: only the abilities ticked in the lab are used (pressAbilities above)
           unitSelected(s, u, 'shoot');
@@ -453,15 +433,14 @@ export function playTrial(base: LabBase, mode: LabMode, seed: number): TrialResu
           resolveTracked(s, () => T(gi), weapons[idx]);
           finishAttack(s);
         }
-        lost[idx] += before.w - woundsLeft(T(gi));
-        killed[idx] += before.m - alive(T(gi)).length;
+        lost[idx] += before - woundsLeft(T(gi));
       });
       keep(gi);
     });
   };
   if (mode !== 'charge') pass('shoot');
   if (mode !== 'shoot') pass('fight');
-  return { lost, killedBy: killed, weapons };
+  return { lost, weapons, killed: T(states.length - 1).models.filter((m) => m.dead).length };
 }
 
 /** How far the average of these trials may be from the true one by the luck of the dice (95%: twice the standard error). */
@@ -477,28 +456,23 @@ export function summarize(input: LabInput, base: LabBase, runs: TrialResult[]): 
   const T = unitById(base.groups[0].s, base.targetId);
   const W = woundsMax(T);
   const totals = runs.map((r) => Math.min(W, r.lost.reduce((a, b) => a + b, 0)));
-  const killed = runs.map((r) => Math.min(T.models.length, r.killedBy.reduce((a, b) => a + b, 0)));
   const pcts = totals.map((x) => (100 * x) / W);
   const n = runs.length || 1;
-  const perAttacker: LabAttackerResult[] = [];
-  base.groups.flatMap((g) => g.attackers).forEach((a, i) => {
-    const avgPct = (100 * runs.reduce((acc, r) => acc + r.lost[i], 0)) / n / W;
-    const avgKilled = runs.reduce((acc, r) => acc + r.killedBy[i], 0) / n;
+  const mean = (of: (r: TrialResult) => number) => runs.reduce((acc, r) => acc + of(r), 0) / n, share = (of: (r: TrialResult) => number) => (100 * mean(of)) / W;
+  const perAttacker = base.groups.flatMap((g) => g.attackers.map((a) => ({ a, s: g.s }))).map(({ a, s }, i): LabAttackerResult => {
     const names = [...new Set(runs.flatMap((r) => Object.keys(r.weapons[i])))];
     const carried = new Map<string, string>();
-    for (const m of unitById(base.groups.find((g) => g.attackers.includes(a))!.s, a.id).models) for (const w of m.weapons) { const c = carried.get(w.name); if (!c) carried.set(w.name, m.source); else if (!c.split(' + ').includes(m.source)) carried.set(w.name, `${c} + ${m.source}`); }
-    const weapons = names.map((name) => ({ name, owner: carried.get(name) ?? carried.get(name.replace(/ \(.*\)$/, '')), avgPct: (100 * runs.reduce((acc, r) => acc + (r.weapons[i][name]?.lost ?? 0), 0)) / n / W, avgKilled: runs.reduce((acc, r) => acc + (r.weapons[i][name]?.killed ?? 0), 0) / n }));
-    const existing = perAttacker.find((x) => x.name === a.name && x.army === a.army);
-    if (existing) {
-      existing.copies++; existing.avgPct += avgPct; existing.avgKilled += avgKilled;
-      for (const w of weapons) { const e = existing.weapons.find((x) => x.name === w.name); if (e) { e.avgPct += w.avgPct; e.avgKilled += w.avgKilled; } else existing.weapons.push(w); }
-    } else perAttacker.push({ name: a.name, army: a.army, copies: 1, avgPct, avgKilled, weapons });
+    for (const m of unitById(s, a.id).models) for (const w of m.weapons) { const c = carried.get(w.name); if (!c) carried.set(w.name, m.source); else if (!c.split(' + ').includes(m.source)) carried.set(w.name, `${c} + ${m.source}`); }
+    return {
+      uid: a.uid, name: a.name, army: a.army, avgPct: share((r) => r.lost[i]),
+      weapons: names.map((name) => ({ name, owner: carried.get(name) ?? carried.get(name.replace(/ \(.*\)$/, '')), avgPct: share((r) => r.weapons[i][name] ?? 0) })),
+    };
   });
   return {
-    trials: runs.length, targetName: T.name, targetModels: T.models.length, targetWounds: W,
-    avgPct: pcts.reduce((a, b) => a + b, 0) / n, medianPct: pct(pcts, 0.5), p10Pct: pct(pcts, 0.1), p90Pct: pct(pcts, 0.9),
+    trials: runs.length, targetModels: T.models.length, targetWounds: W,
+    avgPct: pcts.reduce((a, b) => a + b, 0) / n, p10Pct: pct(pcts, 0.1), p90Pct: pct(pcts, 0.9),
     margin: margin95(pcts),
-    avgKilled: killed.reduce((a, b) => a + b, 0) / n,
+    avgKilled: mean((r) => r.killed),
     pWipe: pcts.filter((p) => p >= 99.99).length / n,
     perAttacker,
   };

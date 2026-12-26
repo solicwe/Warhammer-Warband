@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import { effectiveInSv, expectedDamage, targetToughness } from '../../../engine/attack';
 import { alive, unitById, usualModel } from '../../../engine/state';
 import type { Pool, UnitState } from '../../../engine/types';
+import { Ask } from '../../kit';
 import type { Battle } from '../useBattle';
-import { Ask } from './parts';
 
 export const slainText = (n: number) => (n < 0.95 ? n.toFixed(1) : String(Math.round(n)));
 

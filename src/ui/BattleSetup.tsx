@@ -1,7 +1,7 @@
 // A new battle: who plays (you against the bot, two players on one phone, or two bots), each side's army, the
 // mission and the map. The last choices are remembered.
 import { useEffect, useState, type ReactNode } from 'react';
-import { deploymentName, dispositionById, LAYOUTS, layoutById, mapsPerDeployment, TEST_RANGE, primaryFor, RULES, type DispositionId, type LayoutDef } from '../engine/config';
+import { deploymentName, layoutName, dispositionById, LAYOUTS, layoutById, mapsPerDeployment, TEST_RANGE, primaryFor, RULES, type DispositionId, type LayoutDef } from '../engine/config';
 import { autoAttach, forChapter, listPoints, syncList } from '../engine/army';
 import { createGame, listDisposition, listDispositionOptions } from '../engine/game';
 import type { ArmyList, FactionData, GameState } from '../engine/types';
@@ -9,7 +9,7 @@ import { ArmyRow, armyTitle } from './ArmyRow';
 import { loadFaction, useFactions, type FactionIndex } from './data';
 import { Emblem } from './Emblem';
 import { Icon } from './Icon';
-import { Chip, Group, InputRow, NavHead, PickRow, Row, Seg, Sheet } from './kit';
+import { Chip, Group, InputRow, NavHead, PickRow, Row, Seg, Sheet, Tile } from './kit';
 import { LayoutPreview } from './LayoutPreview';
 import { loadBattlePrefs, saveBattlePrefs, withAutoRules, type Army, type ArmyRef, type BattleMode, type BattlePrefs } from './library';
 
@@ -117,9 +117,7 @@ export function BattleSetup({ armies, index, ends, onBack, onStart, onUpdateArmy
   const who = (i: 0 | 1) => (prefs.mode === 'hotseat' ? `Player ${i + 1}` : prefs.mode === 'botbot' ? `Bot ${i + 1}` : i ? 'Bot' : 'You');
   const level = LEVELS.find((l) => l.id === prefs.level), sec = SEC_MODES.find((m) => m.id === prefs.secMode);
 
-  const mapTile = (id: string, picture: ReactNode, name: string, small?: string) => (
-    <button key={id} type="button" role="radio" aria-checked={prefs.layoutPick === id} className="layout-opt" onClick={() => { set({ layoutPick: id }); setMapSheet(false); }}>{picture}<span>{name}{small && <small>{small}</small>}</span></button>
-  );
+  const mapTile = (id: string, picture: ReactNode, name: string, sub?: string) => <Tile key={id} on={prefs.layoutPick === id} name={name} sub={sub} onClick={() => { set({ layoutPick: id }); setMapSheet(false); }}>{picture}</Tile>;
   const map = (l: LayoutDef) => {
     const pair = `${l.matchup.map((m) => dispositionById(m).name).join(' / ')} #${l.number}`;
     return allMaps ? mapTile(l.id, <LayoutPreview layout={l} width={80} />, pair) : mapTile(l.id, <LayoutPreview layout={l} width={80} />, deploymentName(l.deployment), pair);
@@ -149,7 +147,7 @@ export function BattleSetup({ armies, index, ends, onBack, onStart, onUpdateArmy
           ))}
           {d0 && d1 && <Row title={`${side(0)} primary`} side={primaryFor(d0, d1).name} />}
           {d0 && d1 && <Row title={`${side(1)} primary`} side={primaryFor(d1, d0).name} />}
-          <Row title="Layout" side={!layout ? 'Random' : layout.id === TEST_RANGE.id ? 'Test range' : `${deploymentName(layout.deployment)} #${layout.number}`} next onClick={() => setMapSheet(true)} />
+          <Row title="Layout" side={layout ? layoutName(layout) : 'Random'} next onClick={() => setMapSheet(true)} />
           <PickRow label="Secondary Missions" value={prefs.secMode} options={SEC_MODES.map((m) => [m.id, m.label] as const)} onPick={(v) => set({ secMode: v })} />
           <PickRow label="Battle length" value={String(prefs.rounds) as '5' | '3'} options={[['5', '5 rounds'], ['3', '3 rounds']]} onPick={(v) => set({ rounds: Number(v) as BattlePrefs['rounds'] })} />
         </Group>
@@ -172,7 +170,7 @@ export function BattleSetup({ armies, index, ends, onBack, onStart, onUpdateArmy
               ))}
             </div>
           )}
-          <div className="layout-pick" role="radiogroup" aria-label="Layout">
+          <div className="tiles" role="radiogroup" aria-label="Layout">
             {mapTile('', <span className="layout-random">?</span>, 'Random')}
             {mapTile(TEST_RANGE.id, <LayoutPreview layout={TEST_RANGE} width={80} />, 'Test range', '24" × 30", no terrain')}
             {(allMaps ? LAYOUTS.filter((l) => l.deployment === allDeploy) : pairingMaps).map(map)}

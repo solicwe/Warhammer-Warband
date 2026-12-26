@@ -9,8 +9,8 @@ import { NextTimePick, stratName, StratUse } from '../../StratUse';
 import type { Dock } from '../dock';
 import { phaseName } from '../shared';
 import type { Battle } from '../useBattle';
-import { Ask, head } from './parts';
-import { Chip, Row, Seg } from '../../kit';
+import { head } from './parts';
+import { Ask, Chip, Row, Seg } from '../../kit';
 
 export function stratsPanel(g: Battle): Dock {
   const { s, act, bots, stratOwner: p, setStratPlayer, stratRows, stratOpen, setStratOpen, setShowStrats, setSel, flash, markStrat, mapPick } = g;

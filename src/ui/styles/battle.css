@@ -193,8 +193,6 @@
 .row-text .unit-flags { color: var(--warn); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .seg-row { display: flex; align-items: center; gap: 10px; }
 .seg-row > .seg { flex: 1; min-width: 0; }
-.row-faces { flex: none; display: flex; }
-.row-faces > * + * { margin-left: -10px; }
 .act-text { display: flex; flex-direction: column; gap: 6px; font: 400 15px/1.4 var(--font-ui); color: var(--text-2); }
 /* a weapon against the target: its numbers in one line; what a rule changed in green or red */
 .facts { display: flex; flex-wrap: wrap; gap: 2px 14px; font: 400 15px/1.35 var(--font-ui); color: var(--text-2); }
@@ -355,7 +353,7 @@
   .panel > .unit-strip > .unit-pill { gap: 6px; padding: 3px 8px 3px 4px; }
   .panel > .unit-strip .pill-name { font-size: 14px; }
   .panel .list-row { gap: 8px; padding-inline: 10px; }
-  .row-faces > :not(:first-child) { display: none; }
+  .panel .row-faces > :not(:first-child) { display: none; }
 }
 @keyframes aim-in { from { opacity: 0; } }
 @keyframes shake1 { 0%, 100% { transform: none; } 25% { transform: translate(-2px, 1px); } 50% { transform: translate(2px, -1px); } 75% { transform: translate(-1px, 0); } }

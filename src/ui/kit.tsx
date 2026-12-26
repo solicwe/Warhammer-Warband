@@ -20,12 +20,12 @@ export function NavHead({ title, onBack, children }: { title: ReactNode; onBack:
   );
 }
 
-/** A list with its title, what stands beside the title (a count, a button) and a note under it. */
-export function Group({ title, side, note, children, ...rest }: { title?: ReactNode; side?: ReactNode; note?: ReactNode } & Omit<ComponentProps<'div'>, 'title'>) {
+/** A list with its title, what stands beside the title (a count, a button) and a note under it. `plain`: not rows, so no card. */
+export function Group({ title, side, note, plain, children, ...rest }: { title?: ReactNode; side?: ReactNode; note?: ReactNode; plain?: boolean } & Omit<ComponentProps<'div'>, 'title'>) {
   return (
     <section className="group">
       {title && <div className="sec-head"><h2>{title}</h2>{side}</div>}
-      {children && <div className="list" {...rest}>{children}</div>}
+      {plain ? children : children && <div className="list" {...rest}>{children}</div>}
       {note && <p className="note">{note}</p>}
     </section>
   );
@@ -53,10 +53,12 @@ interface RowProps {
   label?: string;
   /** the units it is about: the map brings them into view when the row is pressed */
   spot?: string;
+  /** a button of its own beside the row */
+  after?: ReactNode;
 }
 
 /** One row of a `.list`; with `onClick` it is a button. */
-export function Row({ title, sub, lead, side, on, radio, next, open, tone, disabled, onClick, label, spot }: RowProps) {
+export function Row({ title, sub, lead, side, on, radio, next, open, tone, disabled, onClick, label, spot, after }: RowProps) {
   const inner = (
     <>
       {on !== undefined && <span className="tick" aria-hidden="true">{on && <Icon name="check" size={16} />}</span>}
@@ -67,9 +69,23 @@ export function Row({ title, sub, lead, side, on, radio, next, open, tone, disab
     </>
   );
   const cls = tone ? `list-row ${tone}` : 'list-row';
-  if (!onClick) return <div className={cls} data-spot={spot}>{inner}</div>;
   const state = on === undefined ? {} : radio ? { role: 'radio', 'aria-checked': on } : { 'aria-pressed': on };
-  return <button type="button" className={cls} disabled={disabled} aria-label={label} aria-expanded={open} data-spot={spot} onClick={onClick} {...state}>{inner}</button>;
+  const row = onClick ? <button type="button" className={cls} disabled={disabled} aria-label={label} aria-expanded={open} data-spot={spot} onClick={onClick} {...state}>{inner}</button>
+    : <div className={cls} data-spot={spot}>{inner}</div>;
+  return after ? <div className="row-split">{row}{after}</div> : row;
+}
+
+/**
+ * One decision as one row: its name and what is chosen now; a tap opens the options, and opening one closes the others.
+ * `open` marks the first decision still to be made: once it is made the next one opens by itself.
+ */
+export function Ask({ title, now, open, wrap, children }: { title: ReactNode; now: ReactNode; open?: boolean; wrap?: boolean; children: ReactNode }) {
+  return (
+    <details className={wrap ? 'ask wrap' : 'ask'} name="ask" open={open}>
+      <summary className="list-row"><span className="row-text"><b>{title}</b><small>{now}</small></span><Icon name="down" size={18} className="chev" /></summary>
+      <div className="ask-body">{children}</div>
+    </details>
+  );
 }
 
 /** On or off: the whole row is the switch. */
@@ -101,10 +117,10 @@ export function InputRow({ label, ...rest }: { label: string } & ComponentProps<
   return <label className="list-row"><span className="row-text"><b>{label}</b></span><input {...rest} /></label>;
 }
 
-/** One of two to four, side by side. */
-export function Seg<T extends string | number | boolean>({ label, value, options, onPick }: { label: string; value: T | null | undefined; options: readonly (readonly [T, ReactNode, boolean?])[]; onPick: (v: T) => void }) {
+/** One of two to four, side by side; `tall` ones hold two lines. */
+export function Seg<T extends string | number | boolean>({ label, value, options, tall, onPick }: { label: string; value: T | null | undefined; tall?: boolean; options: readonly (readonly [T, ReactNode, boolean?])[]; onPick: (v: T) => void }) {
   return (
-    <div className="seg" role="radiogroup" aria-label={label}>
+    <div className={tall ? 'seg tall' : 'seg'} role="radiogroup" aria-label={label}>
       {options.map(([v, text, off]) => <button key={String(v)} type="button" role="radio" aria-checked={value === v} disabled={off} onClick={() => onPick(v)}>{text}</button>)}
     </div>
   );
@@ -113,6 +129,11 @@ export function Seg<T extends string | number | boolean>({ label, value, options
 /** With `on` it picks one or several, without it is a small action. */
 export function Chip({ on, ...rest }: { on?: boolean } & ComponentProps<'button'>) {
   return <button type="button" className="chip" aria-pressed={on} {...rest} />;
+}
+
+/** One of many told apart by its picture (a faction, a map); in a `.tiles` with role="radiogroup". */
+export function Tile({ on, name, sub, onClick, children }: { on: boolean; name: ReactNode; sub?: ReactNode; onClick: () => void; children: ReactNode }) {
+  return <button type="button" role="radio" aria-checked={on} className="tile" onClick={onClick}>{children}<span>{name}{sub && <small>{sub}</small>}</span></button>;
 }
 
 /** What cannot be taken back takes two taps: the first arms the button, the second does it. */

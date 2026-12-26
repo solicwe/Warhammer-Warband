@@ -157,9 +157,10 @@ plague, necron), each with a wind-up, a release and an aftermath. Sizes follow t
 
 `App.tsx` routes between the five tabs of the tab bar (the same floating bar on wide screens, centred, 560 px at most): Armies (`Home.tsx`, the army
 library, and the army builder `ArmyBuilder.tsx`), Battles (`BattlesScreen.tsx`: the battle in progress, New battle
-`BattleSetup.tsx`, History with replays), Tabletop (`TabletopScreen.tsx`, the score sheet for a game on a real table;
-its rules and saving are in `src/ui/tabletop/model.ts`), Damage lab (`DamageLab.tsx`, the trials in
-`src/ai/damageLab.ts`) and Settings (`Settings.tsx`). The battle itself is `GameScreen.tsx` (only the layout).
+`BattleSetup.tsx`, History with replays), Tabletop (`src/ui/tabletop/`, the score sheet for a game on a real table:
+`Games.tsx` the list, `Game.tsx` its setup, `Rounds.tsx` its turns and result, `model.ts` its rules and saving), Damage lab
+(`src/ui/lab/`: `useLab.ts` what is picked, `DamageLab.tsx` the page; the trials are in `src/ai/damageLab.ts`) and Settings
+(`Settings.tsx`). The battle itself is `GameScreen.tsx` (only the layout).
 Styles are in `src/ui/styles/` (imported in order by `index.css`; the look is described in `DESIGN.md`); icons in `Icon.tsx`.
 
 The battle screen has four parts:

@@ -20,9 +20,9 @@ import { explosiveModels, PRESSED } from '../shared';
 import type { Battle } from '../useBattle';
 import { armyAbilities, pactRow, readyActs, unitAbilities } from './abilities';
 import { outcome, saveAgainst, slainText, targetLine, targetStrip } from './attack';
-import { Ask, head } from './parts';
+import { head } from './parts';
 import { ritualPanel } from './ritualPanel';
-import { Chip, Row, Seg, Toggle } from '../../kit';
+import { Ask, Chip, Row, Seg, Toggle } from '../../kit';
 
 type ActionOption = ReturnType<typeof actionOptions>[number];
 const actKey = (o: ActionOption) => o.unitId + o.action + (o.objId ?? '') + (o.terrainId ?? '') + (o.targetId ?? '');

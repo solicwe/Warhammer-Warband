@@ -141,7 +141,7 @@
   width: 100%;
   cursor: pointer;
 }
-.ro-title, .round-card h2 { margin: 0; font: 600 20px/1.25 var(--font-ui); }
+.ro-title, .round-card > h2 { margin: 0; font: 600 20px/1.25 var(--font-ui); }
 .ro-dice { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 280px; margin-inline: auto; }
 .ro-die { display: inline-block; }
 .ro-dice.tumble .ro-die { animation: ro-tumble 0.18s linear infinite; }
@@ -171,13 +171,6 @@
 .ro-mission small { font: 400 13px/1.3 var(--font-ui); color: var(--text-2); }
 .ro-mission p { margin: 0; font: 400 14px/1.35 var(--font-ui); }
 .round-card .stat-line { margin: 0; text-align: center; }
-.end-rows { border-radius: 14px; overflow: hidden; background: var(--fill); text-align: left; }
-.end-rows > div { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 16px; font: 400 17px/1.25 var(--font-ui); }
-.end-rows > div + div { border-top: 1px solid var(--line); }
-.end-rows span { flex: 1; }
-.end-rows b { flex: none; min-width: 64px; max-width: 110px; font-weight: 500; text-align: right; }
-.end-names b { font-size: 15px; }
-.end-best b { max-width: 60%; }
 /* the end of the battle fills the screen */
 .round-card.final { --fill: var(--surface); --fill-2: var(--surface-2); position: fixed; inset: 0; z-index: 60; max-height: none; padding: 0; border-radius: 0; background: var(--bg); cursor: default; }
 .end-sk {
@@ -189,14 +182,6 @@
   padding: calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
   text-align: center;
 }
-.end-sk .emb-pair { align-self: center; }
-.end-sk .emblem + .emblem { margin-left: -10px; }
-.end-sk h2 { font-size: 28px; }
-.end-sk p { margin: 0; color: var(--text-2); }
-.end-score { display: flex; justify-content: center; align-items: baseline; gap: 10px; font: 600 56px/1.1 var(--font-ui); }
-.end-score .s0 { color: var(--p0); }
-.end-score .s1 { color: var(--p1); }
-.end-score span { font-size: 24px; color: var(--text-3); }
 .end-acts { display: flex; flex-wrap: wrap; gap: 10px; }
 .end-acts > * { flex: 1 1 40%; }
 .end-acts > .main-btn { order: -1; flex-basis: 100%; }

@@ -6,14 +6,15 @@ import { ArmyBuilder } from './ArmyBuilder';
 import { BattleSetup } from './BattleSetup';
 import { loadFaction, loadIndex, type FactionIndex } from './data';
 import { GameScreen } from './GameScreen';
-import { DamageLab } from './DamageLab';
+import { DamageLab } from './lab/DamageLab';
 import { Home } from './Home';
 import { PageHead } from './kit';
 import { loadArmies, saveArmies, withAutoRules, type Army } from './library';
 import { clearSaved, loadSaved } from './store';
 import { decompressReplayTimeline } from '../services/replay';
 import type { BattleRecord } from '../services/storage';
-import { TabletopScreen } from './TabletopScreen';
+import { TabletopGame } from './tabletop/Game';
+import { TabletopGames } from './tabletop/Games';
 import { TokenSprites } from './Tokens';
 import { TabBar, type Tab } from './TabBar';
 import { BattlesScreen } from './BattlesScreen';
@@ -25,7 +26,7 @@ type Screen =
   | { kind: 'build'; id: string; fresh?: boolean }
   | { kind: 'battle' }
   | { kind: 'game'; state: GameState; replay?: { states: GameState[]; index: number } }
-  | { kind: 'tabletop' }
+  | { kind: 'tabletop'; game?: boolean }
   | { kind: 'lab' }
   | { kind: 'settings' }
   | { kind: 'battles' };
@@ -109,9 +110,10 @@ export default function App() {
     onExit={openLogs}
   /></div>);
   if (screen.kind === 'tabletop') {
-    return tabbed('tabletop', <TabletopScreen armies={armies} index={index} onBack={goHome} />);
+    return screen.game ? wrap(<TabletopGame index={index} onBack={() => setScreen({ kind: 'tabletop' })} />)
+      : tabbed('tabletop', <TabletopGames index={index} onOpen={() => setScreen({ kind: 'tabletop', game: true })} />);
   }
-  if (screen.kind === 'lab') return tabbed('lab', <DamageLab armies={armies} onBack={goHome} />);
+  if (screen.kind === 'lab') return tabbed('lab', <DamageLab armies={armies} index={index} />);
   if (screen.kind === 'build') {
     const a = armies.find((x) => x.id === screen.id);
     if (!a) return null; // its page closes with it

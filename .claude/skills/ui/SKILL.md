@@ -15,12 +15,12 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 | Battle setup | `src/ui/BattleSetup.tsx` |
 | Battle | `src/ui/GameScreen.tsx` (layout), `src/ui/battle/useBattle.tsx` (all state, effects and actions; returns one object `Battle`), `src/ui/battle/dock.tsx` (the panel and its bar), `src/ui/battle/panels/*.tsx` (one file per phase or question), `Board.tsx` (the battlefield and its camera), `Hud.tsx`, `AttackReport.tsx`, `RollOverlay.tsx`; see "The battle screen" below |
 | Effects | `src/ui/BattleFx.tsx` (load `vfx`) |
-| Damage Lab | `src/ui/DamageLab.tsx`, `src/ai/damageLab.ts` (the trials), `src/ui/rows.tsx` (rows shared with Tabletop) |
-| Tabletop companion | `src/ui/TabletopScreen.tsx`, `src/ui/tabletop/model.ts` (ledger, limits, cards, saving), `LayoutPreview.tsx` |
+| Damage Lab | `src/ui/lab/` (`useLab.ts` what is picked and the running of the trials, `DamageLab.tsx` the page, `UnitSheet.tsx`, `RuleSheets.tsx`, `Result.tsx`), `src/ai/damageLab.ts` (the trials) |
+| Tabletop companion | `src/ui/tabletop/` (`Games.tsx` the list, `Game.tsx` the setup, `Rounds.tsx` the turns, the score and the result, `model.ts` ledger, limits, cards, saving), `LayoutPreview.tsx` |
 | Rule text | `src/ui/RuleText.tsx`, `RuleTable.tsx` |
 | State and undo | `src/ui/store.ts` (`useGame`: each action clones the state and applies one engine call) |
 | Saves | `src/services/storage.ts` (`localStorage`: armies, the battle in progress, finished battles, settings) |
-| Look and tokens | `src/ui/styles/`, one file per subject, in cascade order in `index.css`: `tokens` (every colour, once, as `light-dark()`), `base`, `kit` (shared parts), `pages`, `builder`, `sheet` (datasheet, rule texts), `battle`, `rolls`, `tabletop`, `lab`. `Icon.tsx` (SVG icons, no emoji). Notes below that name `skins.css`, `panels.css`, `misc.css`, `mobile.css`, `lists.css` or `dock.css` are from before 24 Dec 2026: look the class up |
+| Look and tokens | `src/ui/styles/`, one file per subject, in cascade order in `index.css`: `tokens` (every colour, once, as `light-dark()`), `base`, `kit` (shared parts), `pages`, `builder`, `sheet` (datasheet, rule texts), `battle`, `rolls`, `lab`. `Icon.tsx` (SVG icons, no emoji). Notes below that name `skins.css`, `panels.css`, `misc.css`, `mobile.css`, `lists.css` or `dock.css`, and those that name `rows.tsx`, `TabletopScreen.tsx` or `.tt2`, are from before 26 Dec 2026: look the class up |
 
 ## Standards (from the README; keep them)
 
@@ -98,6 +98,11 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
 
 ## Pitfalls seen before
 
+- Never look for a weapon ability by its printed word: `hasAbility(profile, key)` (`engine/weapons.ts`). The cards print "pistol",
+  the engine reads it as `close-quarters`; the Lab searched the text for "close-quarters", so its choice "pistols or other guns"
+  was never shown to anybody.
+- Two rows of one list told apart by their name are one row when a player takes the same squad twice: key and add up by the
+  unit's `uid` (the Lab's result added two Rubric squads together).
 - Picking and rings (owner, 19 Dec 2026: "pressing a picked one again takes it off; Cancel leaves no ring; a tap on the map rings it and picks it in the card"): a list row with `data-spot` rings its unit for 5 s from one global listener in `useBattle` (`pointAt` / `clearSpot`). Pressing a row that is already `.sel` / `.sel2`, or any other button of a sheet (Cancel, Auto, Done), clears the ring at once: a ring that outlives the pick looks like a bug. A card that picks units (`StratUseCard`) also tells `useBattle` what it holds (`onMark` -> `stratMarks` -> the board's `picked` outline, gone when the card unmounts) and takes a map tap back (`mapPick` from `onTapUnit`, only when `stratReact` lists the unit). Check with Playwright by counting `.spot-ring` and `.sel-ring` after each press (the `/tmp/glim3.cjs` pattern: a Glimmershift reaction window). A pill whose tags (Enhancement, FOCUS) squeezed the name to "S..." wraps them to a second line (`.unit-pill:has(.pill-tag, .oath-tag)`).
 - No glass over the board (owner, 22 Dec 2026: "no more faded mirror background, solid as before"): the see-through block in `skins.css` is gone; do not bring it back. Measuring contrast over a board: hide the text (`color: transparent`), screenshot, sample the pixels under each text box. A custom property cannot be defined from itself (`--accent: color-mix(... var(--accent) ...)` is a cycle and every accent fill loses its colour). Dark mode comes from the media query as well as `data-theme`: a dark override needs both selectors. Never put a bare `cat` in a backgrounded command.
 - "The small pictures are not cropped" (owner, 22 Dec 2026): round tokens show the whole square file, so a wide white margin leaves a tiny model. The site's files were trimmed (square of 1.1x the longer side, or 0.9x the diagonal, so little is lost in the circle) and `fileToPortrait` does it for new uploads (`modelFrame`). Files brought in another way are not trimmed.
@@ -187,7 +192,7 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   must use `layoutById`, not `LAYOUTS.find`; the board and the load-time clamp in `game.ts` skip the 44 x 60 minimum only for it.
 - Damage Lab (owner, 4 Dec 2026, "put units against one unit, show damage in %, kills, with enhancements and re-rolls, synced with
   the roster"): `groupState` builds a flat empty table (no terrain, no objectives) with the target and the attackers (a copy of the roster
-  units with their joiners, Reserves and transport flags removed) on an arc `distance` inches (edge to edge) from it; `playTrial` plays
+  units with their joiners, Reserves and transport flags removed) `distance` inches (edge to edge) from it; `playTrial` plays
   the real calls a bot game uses (`unitSelected` + `startShoot`, only the ticked abilities pressed, a charge with `autoCharge` + `autoPileMove`, `buildFightPools` +
   `startAttack`, stepped to the end) on a copy of that state with its own dice seed. Do not replace it by a formula: the roster's detachment,
   Enhancements and re-rolls only run through the engine. Traps seen: terrain on the table (the central ruin hid the target: no weapon
@@ -222,8 +227,9 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   say plainly when a change is not merged yet.
   Traps: the oval pictures were the result rows (`.lab-row span { flex: 1 }` also hit the portrait `<span>`: select
   `:not(.portrait)`); an attacker off the middle of the arc had only a corner model in range because its grid was not turned:
-  `faceTarget` turns each formation to face the target. When the distance equals a weapon's range only the front rank reaches, so a
-  result at exactly that distance is a knife edge. Not done (owner's "model" may have meant this): choosing which MODELS of a unit
+  turning the formations was not enough either: at the end of a weapon's range only the front rank reached, and once the target's
+  front models fell the rest was out of reach (a 24" gun at 24" showed 0%). Since 26 Dec the distance is the only geometry of the
+  Lab: all models of a side stand on one spot (`standOff`), so it holds for every one. Not done (owner's "model" may have meant this): choosing which MODELS of a unit
   attack (`buildShootPools` takes `models`); only whole units and their weapons are chosen.
   Sixth round (owner: "the wargear cannot be edited: use the roster's, and TICK the weapons that fire"; then "the army rules must work,
   e.g. Thousand Sons casting, selectable" and "for every army"): the size / wargear editor is gone (`Edit` is only `enhancement` +
@@ -258,7 +264,8 @@ description: Change or check Warhammer Warband's screens: home, army builder, ba
   UX trap: `ChoiceRow`'s `extra` slot only drew the percent when a weapon was on, so the row's box moved; the slot is now always there
   (`.lab-wpct`, 64px wide, "-" when off) with a "% of target's wounds" column head, and the bar number says "of the wounds".
 - Tabletop companion (rewritten 1 Dec 2026, owner: the old one "looked too AI", scoring unchecked, lost on exit): a flat list-row
-  design (`.tt2-*`), setup in five pages, one page per turn. VP are entries of one ledger (`tabletop/model.ts`, `tally`), never a
+  design, setup in three pages (players, mission, roll-offs), one page per turn. `touch` marks a game as changed, `turnTo` does not:
+  paging through a finished game must not bring it back as one in progress. VP are entries of one ledger (`tabletop/model.ts`, `tally`), never a
   typed total: the limits are the Mission Deck's (`MISSIONS.vpCaps`: 45/45, 15 a round each, 20 per Fixed card, a card's own
   "up to 5VP" per scoring) and an entry can be removed. Primary rows are read from `data/missions.json` (the same rows the
   engine scores); Secondary options are `SECONDARY_SCORING`, checked against the card text and the engine data by

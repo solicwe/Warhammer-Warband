@@ -1,8 +1,8 @@
 // Keyboard and screen-reader behaviour of every sheet, in one place (the same idea as swipeClose.ts): the topmost
 // backdrop is the open dialog. Escape taps its backdrop (so each sheet's own close runs), Tab stays inside it, focus
 // moves in when it opens and back to the opener when it closes, and it is named for assistive tech.
-const BACKDROPS = '.tray-backdrop:not([data-closing]), .ab-pop-backdrop:not([data-closing]), .tt2-sheet-back:not([data-closing])';
-const CLOSED = new Set(['tray-backdrop', 'ab-pop-backdrop', 'tt2-sheet-back']);
+const BACKDROPS = '.tray-backdrop:not([data-closing]), .ab-pop-backdrop:not([data-closing])';
+const CLOSED = new Set(['tray-backdrop', 'ab-pop-backdrop']);
 const CLOSE_MS = 260;
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -25,7 +25,7 @@ export function installModalKeys(): () => void {
       if (card && !now.getAttribute('role') && !card.getAttribute('role')) {
         card.setAttribute('role', 'dialog');
         card.setAttribute('aria-modal', 'true');
-        const title = (card.querySelector('.sheet-title b') ?? card.querySelector('.sheet-title, .tt2-sheet-head b, .ab-pop-head'))?.textContent?.trim();
+        const title = (card.querySelector('.sheet-title b') ?? card.querySelector('.sheet-title, .ab-pop-head'))?.textContent?.trim();
         if (title) card.setAttribute('aria-label', title.slice(0, 80));
       }
       if (!now.contains(document.activeElement)) (focusables(now).find((x) => x.tagName !== 'INPUT') ?? focusables(now)[0])?.focus({ preventScroll: true });

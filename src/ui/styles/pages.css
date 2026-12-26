@@ -1,17 +1,14 @@
-/* Home, Battles, New battle, Settings: what the shared parts do not cover. */
+/* Home, Battles, New battle, Settings, a Tabletop game: what the shared parts do not cover. */
 .page-head img { flex: none; border-radius: 9px; }
-.screen > .hint { margin: 0 4px; }
 /* faction, Chapter and Detachments of an army: apart, each kept whole */
 .pieces { display: flex; flex-wrap: wrap; gap: 0 12px; }
 .pieces > b { font-weight: 400; color: var(--text); }
-.map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.map-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: 500 15px/1.2 var(--font-ui); cursor: pointer; }
-.map-swatch { display: block; width: 100%; aspect-ratio: 4 / 3; border: 3px solid transparent; border-radius: 14px; background: var(--thumb) padding-box; object-fit: cover; }
-.map-tile[aria-checked="true"] { color: var(--accent); font-weight: 600; }
-.map-tile[aria-checked="true"] > .map-swatch { border-color: var(--accent); }
-.layout-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
-.layout-opt { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; border: 2px solid transparent; border-radius: 14px; background: var(--fill); font: 400 13px/1.25 var(--font-ui); text-align: center; cursor: pointer; }
-.layout-opt[aria-checked="true"] { border-color: var(--accent); }
-.layout-opt small { display: block; font-size: 12px; color: var(--text-3); }
+.tiles:has(> .tile > .map-swatch) { grid-template-columns: 1fr 1fr; }
+.map-swatch { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; background: var(--thumb); object-fit: cover; }
 .layout-random { display: grid; place-items: center; width: 80px; height: 109px; border-radius: 3px; background: var(--sunk); color: var(--text-3); font: 600 28px var(--font-ui); }
 .layout-preview { display: block; border-radius: 3px; }
+.dice-pair { display: flex; justify-content: center; gap: 24px; padding: 4px 0; }
+.dice-pair > .lost { opacity: 0.4; }
+.zoom-box { width: fit-content; max-width: 100%; margin: 0 auto; overflow: hidden; touch-action: none; -webkit-user-select: none; cursor: grab; }
+.zoom-inner { transform-origin: 0 0; }
+.zoom-inner > svg { display: block; }

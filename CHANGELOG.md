@@ -30,6 +30,13 @@
 - New battle fits one phone screen, and "Start battle" stays at the bottom. It says so when starting would end the battle in
   progress, which was lost without a word before.
 - A finished game says who beat whom, the winner's score first, in Battles and Tabletop alike.
+- Tabletop: three short pages before a game (players, mission, roll-offs) instead of five, a faction or a map picked by its
+  picture, one main button that always names the next step, and one sheet for the score of the whole game. A finished game that
+  is only looked through stays saved; it used to come back as a game in progress.
+- Damage Lab: the page starts with the result in sight on a phone. Every attacking unit has its own line, also two squads of the
+  same datasheet (they were added up). Whether a unit fires its pistols or its other guns can be chosen again (the choice was
+  never shown). The distance now holds for every model of both sides: only the front rank stood at it, so guns at the end of
+  their range, and every shot after the first losses, counted too little.
 - Leaving a battle leads to Battles, where Continue is, not to the armies.
 - What cannot be taken back (deleting, abandoning a battle, a new Tabletop game over an unfinished one) takes two taps on the
   same button; the browser's own question window is gone.

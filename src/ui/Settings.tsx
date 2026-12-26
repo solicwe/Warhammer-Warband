@@ -4,7 +4,7 @@ import { BattleOptions } from './BattleOptions';
 import { loadFxLevel, type FxLevel } from './battle/shared';
 import { groundTexture } from './Board';
 import { loadCoach, saveCoach, type CoachPrefs } from './Coach';
-import { Group, NavHead, PageHead, Row, Seg, Toggle } from './kit';
+import { Group, NavHead, PageHead, Row, Seg, Tile, Toggle } from './kit';
 import { setSoundOn, soundOn } from './sfx';
 import { getShowObjAreas, getShowZones, setShowObjAreas, setShowZones, setStoredMat, getStoredMat, type MapMat, applyTheme, getStoredTheme, type ThemeMode } from './theme';
 
@@ -20,15 +20,10 @@ function MapPage({ onBack }: { onBack: () => void }) {
     <div className="app">
       <NavHead title="Map" onBack={onBack} />
       <main className="screen">
-        <div className="map-grid" role="radiogroup" aria-label="Map">
+        <div className="tiles" role="radiogroup" aria-label="Map">
           {MATS.map(([k, name]) => {
             const picture = groundTexture(k);
-            return (
-              <button key={k} type="button" role="radio" aria-checked={mat === k} className="map-tile" onClick={() => { setMat(k); setStoredMat(k); }}>
-                {picture ? <img className="map-swatch" src={picture} alt="" /> : <span className="map-swatch" />}
-                <span>{name}</span>
-              </button>
-            );
+            return <Tile key={k} on={mat === k} name={name} onClick={() => { setMat(k); setStoredMat(k); }}>{picture ? <img className="map-swatch" src={picture} alt="" /> : <i className="map-swatch" />}</Tile>;
           })}
         </div>
         <p className="note">Ash wastes, Mars and City: the official 11e ruin plates on a mat. Plain: a flat ground in the app's colours, the lightest for slow phones.</p>

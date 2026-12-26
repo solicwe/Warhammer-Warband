@@ -40,7 +40,8 @@ Names and numbers are semibold; nothing is in capitals that is not written so on
 | Second | `.second-btn` (`.bad`) | 48 high, grey pill, blue word (red: it takes something away) | Cancel, Back, Decline; left of the main one |
 | Tool | `.tool-btn` | 50 x 48, icon over a word | the bar's own tools: CP, Mission, Undo, More |
 | Chip | `Chip`, in `.chips` | 36 high (44 on a phone), grey pill | a blue word acts at once; a black word picks one or several |
-| Segments | `Seg` | 44 high | one of two to four |
+| Segments | `Seg` (`tall`: two lines each) | 44 high (62) | one of two to four |
+| Tile | `Tile`, in `.tiles` | 92 wide or more: a picture, its name | one of many told apart by a picture: a map, a faction (`FactionTiles`) |
 | Round | `.round-btn` (`.plain`: no ground) | 44 circle, icon only, with a label for readers | back, close, turn, less, more |
 | Row | `Row`, `Toggle`, `PickRow`, `Ask` | 52 high, full width | a list, see below |
 | Unit | `UnitTile` | 52 high: face, name, one fact | every place a unit is picked |
@@ -53,14 +54,16 @@ A phone held upright is laid out 460 px wide (`public/viewport.js`), so 52 px he
 
 ## Lists and sheets
 
-- **List**: `.list`, one card (corner 14) with hairlines between its rows. `Group` puts its title above it and a note
-  about it below, in grey.
+- **List**: `.list`, one card (corner 14) with hairlines between its rows. `Group` puts its title above it (at most one
+  chip or fact on the right) and a note about it below, in grey; `plain` when what follows is not rows.
 - **Row**, left to right: a tick when it picks (always on the left), a picture when it is a unit or an army, the words (one
   line in 17, or a name with a grey second line in 15), a value or a price, an arrow when it opens something. A row that
-  does something at once is blue, one that takes something away is red and asks for a second tap.
+  does something at once is blue, one that takes something away is red and asks for a second tap. A button of its own
+  stands beside the row (`after`), never in it.
 - **Taking away** takes two taps on the same button: the first turns it solid red ("Tap again", `useSure`), the second does it.
   Rows that can be deleted are `SwipeRow`s: Edit brings out the buttons of every row, a swipe to the left those of one.
-- An army is an `ArmyRow` (emblem, name, faction, Chapter and Detachments apart, points), its emblem alone `Emblem`.
+- An army is an `ArmyRow` (emblem, name, faction, Chapter and Detachments apart, points), its emblem alone `Emblem`. How a
+  game ended is an `Outcome`, what its two sides have `VsRows` (`GameRows.tsx`).
 - Facts under a name are words in the second line, not badges. What is wrong is amber or red text, in the same place.
 - **Sheet**: `Sheet`, one title, one round close button. It closes by a tap outside, a drag down, Escape. Never a sheet
   over a sheet, except a datasheet opened from a list.
@@ -98,7 +101,5 @@ coloured left edge, emoji, `!important`. `src/ui/cssAudit.test.ts` counts these 
 
 ## State of the move to this file
 
-The battle screen, Armies, Battles, New battle, Settings and the Tabletop's list of games are built from these parts (December
-2026). A Tabletop game, the Damage Lab and the army builder still use older buttons (`.btn`) and rows, whose styles wait in
-`old.css`. Step 3 of `docs/ROADMAP.md` moves them, page by page; delete
-that file and this section with the last one.
+Every screen but the army builder is built from these parts (December 2026). The builder still uses older buttons (`.btn`) and
+rows, whose styles wait in `old.css`. Step 3 of `docs/ROADMAP.md` moves it; delete that file and this section then.

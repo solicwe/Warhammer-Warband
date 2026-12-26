@@ -84,6 +84,8 @@ export const TEST_RANGE: LayoutDef = {
 /** The official layouts and the test range: for looking a layout up by id. */
 export const layoutById = (id: string | undefined) => LAYOUTS.find((l) => l.id === id) ?? (id === TEST_RANGE_ID ? TEST_RANGE : undefined);
 export const deploymentName = (id: string) => (id === TEST_RANGE_ID ? 'Test range' : MISSIONS.deploymentCards.find((d) => d.id === id)?.name ?? id);
+/** What a player calls one map: its deployment and its number on the card. */
+export const layoutName = (l: LayoutDef) => (l.id === TEST_RANGE_ID ? 'Test range' : `${deploymentName(l.deployment)} #${l.number}`);
 export const dispositionById = (id: string) => MISSIONS.forceDispositions.find((d) => d.id === id)!;
 /** Map a detachment's Force Disposition text ("Take and Hold") to its id. */
 export const dispositionId = (name: string | null | undefined): DispositionId | null => {

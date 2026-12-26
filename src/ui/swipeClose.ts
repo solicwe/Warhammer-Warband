@@ -3,7 +3,6 @@
 const SHEETS: [sheet: string, backdrop: string][] = [
   ['.tray', '.tray-backdrop'],
   ['.ab-pop.ab-pop-sheet', '.ab-pop-backdrop'],
-  ['.tt2-sheet', '.tt2-sheet-back'],
 ];
 const BAR = 36; // px from the sheet's top edge that count as the grab bar
 const DISTANCE = 55;

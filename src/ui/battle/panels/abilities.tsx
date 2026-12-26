@@ -9,8 +9,7 @@ import { actId, setAsking } from '../../../rules-engine/stratagems';
 import { abilityRuleText, RuleText } from '../../RuleText';
 import { actGroups, actNames } from '../shared';
 import type { Battle } from '../useBattle';
-import { Ask } from './parts';
-import { Chip, Row } from '../../kit';
+import { Ask, Chip, Row } from '../../kit';
 
 const LIMIT: Record<string, string> = { battle: 'Once per battle', round: 'Once per battle round', turn: 'Once per turn', phase: 'Once per phase' };
 const optionName = (label: string) => (label.split(':')[0] || label).replace(/\s*\(.*\)\s*$/, '').trim();

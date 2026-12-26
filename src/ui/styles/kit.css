@@ -61,6 +61,9 @@
 .seg > button::after { content: ''; position: absolute; inset: -3px 0; }
 .seg > button > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .seg > button[aria-checked="true"] { background: var(--seg-on); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+.seg.tall, .seg.tall > button { border-radius: 14px; }
+.seg.tall > button { min-height: 56px; border-radius: 11px; }
+.seg.tall b { display: block; margin-top: 2px; font: 600 20px/1.1 var(--font-ui); }
 :is(.second-btn, .tool-btn, .round-btn, .chip, .seg > button):disabled { opacity: 0.4; cursor: default; }
 .foot-bar { display: flex; align-items: center; gap: 10px; padding: 7px 12px calc(7px + env(safe-area-inset-bottom, 0px)); }
 .app > .foot-bar { border-top: 1px solid var(--line); padding-inline: 16px; }
@@ -116,6 +119,11 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .row-split > .chip { margin-block: 4px; }
 .row-acts { flex: none; display: flex; gap: 8px; animation: acts-in 0.22s var(--ease-ios) backwards; }
 .list-item > :not(:first-child) { margin: 0 14px 12px; }
+[aria-expanded] > .chev { transition: transform 0.2s var(--ease-ios); }
+[aria-expanded="true"] > .chev { transform: rotate(90deg); }
+/* the pictures of a unit's parts, one over the other */
+.row-faces { flex: none; display: flex; }
+.row-faces > * + * { margin-left: -10px; }
 /* one decision as one card; a tap opens it and closes the others */
 .ask { border-radius: 14px; background: var(--fill); }
 .ask > summary { list-style: none; }
@@ -127,11 +135,48 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .ask-body > .list { margin-inline: -14px; border-radius: 0; background: none; }
 .ask-body > .list:last-child { margin-bottom: -12px; }
 
+/* pictures to choose from */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 2px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--text);
+  font: 500 15px/1.15 var(--font-ui);
+  text-align: center;
+  cursor: pointer;
+}
+.tile[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.tile small { display: block; margin-top: 2px; font: 400 13px/1.2 var(--font-ui); color: var(--text-2); }
+
 /* an army's emblem, two of them for a battle */
 .emblem { flex: none; display: block; border: 2px solid var(--line-2); border-radius: 50%; background: var(--thumb); overflow: hidden; }
 .emblem > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .emb-pair { flex: none; display: inline-flex; }
 .emb-pair > .emblem + .emblem { margin-left: -6px; }
+
+/* how a battle ended, and what the two sides have */
+.outcome { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.outcome .emblem + .emblem { margin-left: -10px; }
+.outcome h2 { margin: 0; font: 600 28px/1.2 var(--font-ui); }
+.outcome p { margin: 0; color: var(--text-2); }
+.outcome > .num { display: flex; align-items: baseline; gap: 10px; font: 600 56px/1.1 var(--font-ui); }
+.outcome > .num > span { font-size: 28px; color: var(--text-3); }
+.outcome .s0 { color: var(--p0); }
+.outcome .s1 { color: var(--p1); }
+.vs-rows { overflow: hidden; border-radius: 14px; background: var(--fill); text-align: left; }
+.vs-rows > div { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 16px; font: 400 17px/1.25 var(--font-ui); }
+.vs-rows > div + div { border-top: 1px solid var(--line); }
+.vs-rows span { flex: 1; }
+.vs-rows b { flex: none; min-width: 64px; max-width: 110px; font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+.vs-names > b { font-size: 15px; }
+.vs-best > b { max-width: 60%; }
 
 /* words */
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 4px 0; }
@@ -140,11 +185,16 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .nav-head h1 { margin: 0; font: 600 17px/1.2 var(--font-ui); text-align: center; }
 .nav-head > :last-child:not(:first-child) { justify-self: end; }
 .app > .nav-head { padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 0; }
+.app > .page-head { padding: calc(24px + env(safe-area-inset-top, 0px)) 20px 0; }
+.app > :is(.nav-head, .page-head) + .screen { padding-top: 16px; }
 .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px; }
 .sec-head h2 { margin: 0; font: 700 20px/1.2 var(--font-ui); }
+.sec-head > .chip { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sec-head > small { font: 400 13px/1.3 var(--font-ui); color: var(--text-2); text-align: right; }
 .sec-head h2 > small { margin-left: 4px; font: 400 17px var(--font-ui); color: var(--text-3); }
 :is(.tray, .panel) .sec-head h2 { font-size: 17px; font-weight: 600; }
 .hint { margin: 0; font: 400 15px/1.35 var(--font-ui); color: var(--text-2); }
+:is(.screen, .tray, .group) > .hint { margin-inline: 4px; }
 .note { margin: 0 4px; font: 400 13px/1.35 var(--font-ui); color: var(--text-3); }
 .err { margin: 0; font: 500 15px/1.35 var(--font-ui); color: var(--bad); }
 
@@ -170,7 +220,7 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 /* a sheet scrolls as a whole: its blocks keep their full height */
 .tray > * { flex-shrink: 0; }
 .tray::before { content: ''; position: absolute; left: 50%; top: 8px; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--line-2); }
-.tray-head { display: flex; align-items: center; gap: 8px; }
+.tray-head { display: flex; align-items: center; gap: 8px; padding-left: 4px; }
 .tray-head > h2 { flex: 1; min-width: 0; margin: 0; font: 700 20px/1.2 var(--font-ui); }
 /* modalKeys.ts puts a closed sheet back for a moment, so that it can leave */
 [data-closing] { pointer-events: none; animation: ios-fade-out 0.24s ease-in forwards !important; }

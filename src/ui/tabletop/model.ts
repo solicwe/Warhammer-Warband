@@ -2,11 +2,12 @@
 // Every VP is an entry in one ledger; totals are worked out from the ledger with the official limits (Mission Deck 2026-27:
 // 45VP primary, 45VP secondary, 15VP of each per battle round, 20VP per Fixed card, 10VP Battle Ready), so nothing can be
 // mis-added by hand and an entry can be removed later.
-import { MISSIONS, RULES, primaryFor, secondaryById, type DispositionId, type ScoringRule } from '../../engine/config';
+import { MISSIONS, RULES, mapsPerDeployment, primaryFor, type DispositionId, type LayoutDef, type ScoringRule } from '../../engine/config';
 
-export type Stage = 'players' | 'mission' | 'map' | 'secondaries' | 'rolloffs' | 'round' | 'result';
+export type Stage = 'players' | 'mission' | 'rolloffs' | 'round' | 'result';
 export type SecMode = 'tactical' | 'fixed';
 export type PlayerIdx = 0 | 1;
+export const SIDES = [0, 1] as const;
 /** battle round 1-5; 6 is "end of battle" (not under the per-round limit) */
 export const END_OF_BATTLE = 6;
 
@@ -55,6 +56,7 @@ export interface Match {
   entries: TtEntry[];
   cp: [TtCp, TtCp];
   nextId: number;
+  /** the result is in the history as it stands: any change after that takes it back */
   saved: boolean;
   /** round 1 has begun: going back to a setup page and forward again resumes it instead of dealing again */
   started?: boolean;
@@ -242,11 +244,22 @@ export const cardTotal = (m: Match, p: PlayerIdx, card: string): number => {
   return m.entries.filter((e) => e.p === p && e.kind === 'secondary' && e.key === card).reduce((a, e) => a + (t.counted.get(e.id) ?? 0), 0);
 };
 
+export const nameOf = (m: Match, p: PlayerIdx) => m.players[p].name || `Player ${p + 1}`;
+
+/** The official maps of this pairing, one for each deployment, and the one that is played (the first until one is picked). */
+export const mapsOf = (m: Match): LayoutDef[] => mapsPerDeployment(m.players[0].disposition, m.players[1].disposition);
+export const mapOf = (m: Match): LayoutDef => {
+  const maps = mapsOf(m);
+  return maps.find((l) => l.id === m.layoutId) ?? maps[0];
+};
+
 export const cpOf = (m: Match, p: PlayerIdx) => m.cp[p].gained.reduce((a, b) => a + b, 0) - m.cp[p].spent.reduce((a, b) => a + b, 0);
 
 // ---------- changes (each returns a new match) ----------
 
-const touch = (m: Match): Match => ({ ...m, updatedAt: Date.now() });
+const touch = (m: Match): Match => ({ ...m, saved: false, updatedAt: Date.now() });
+/** Turning a page changes nothing in the ledger, so a saved game stays saved. */
+const turnTo = (m: Match): Match => ({ ...m, updatedAt: Date.now() });
 
 export interface NewEntry { p: PlayerIdx; kind: 'primary' | 'secondary'; key: string; opt: string; group?: string; label: string; vp: number; repeat?: boolean; round?: number }
 
@@ -346,25 +359,25 @@ export const turnPlayer = (m: Match): PlayerIdx => ((m.first ?? 0) === 0) === (m
 
 /** The next step of the battle: the other player's turn in the same round, and only after both have played the next round (owner, 7 Dec 2026). */
 export function nextStep(m: Match): Match {
-  if (m.turn === 0 && m.round < END_OF_BATTLE) return touch({ ...m, turn: 1 });
+  if (m.turn === 0 && m.round < END_OF_BATTLE) return turnTo({ ...m, turn: 1 });
   return nextRound(m);
 }
 
 /** One step back: the first player's turn of the same round, then the second player's turn of the round before. */
 export function prevStep(m: Match): Match {
-  if (m.stage !== 'result' && m.turn === 1) return touch({ ...m, turn: 0 });
+  if (m.stage !== 'result' && m.turn === 1) return turnTo({ ...m, turn: 0 });
   return prevRound(m);
 }
 
 /** Show a player's turn (the tabs of the round page): the same state the Next and Back buttons move. */
-export const showPlayer = (m: Match, p: PlayerIdx): Match => touch({ ...m, turn: (m.first ?? 0) === p ? 0 : 1 });
+export const showPlayer = (m: Match, p: PlayerIdx): Match => turnTo({ ...m, turn: (m.first ?? 0) === p ? 0 : 1 });
 
 const cardsOf = (x: TtPlayer): TtCards => ({ deck: x.deck, active: x.active, discarded: x.discarded });
 
 /** Next battle round (after round 5 the result). The players press their own turns: the sheet only knows rounds.
  *  A Tactical card that scored this round is discarded by itself (owner, 7 Dec 2026); going back brings it back. */
 export function nextRound(m: Match): Match {
-  if (m.round >= 5) return touch({ ...m, stage: 'result', round: END_OF_BATTLE, turn: 0 });
+  if (m.round >= 5) return turnTo({ ...m, stage: 'result', round: END_OF_BATTLE, turn: 0 });
   const cardsAt = { ...m.cardsAt, [m.round]: [cardsOf(m.players[0]), cardsOf(m.players[1])] as [TtCards, TtCards] };
   const done = (x: TtPlayer, p: PlayerIdx) => {
     if (x.mode !== 'tactical') return x;
@@ -372,15 +385,15 @@ export function nextRound(m: Match): Match {
     return scored.length ? { ...x, active: x.active.filter((id) => !scored.includes(id)), discarded: [...x.discarded.filter((id) => !scored.includes(id)), ...scored] } : x;
   };
   const players: [TtPlayer, TtPlayer] = [done(m.players[0], 0), done(m.players[1], 1)];
-  return touch({ ...m, players, cardsAt, round: m.round + 1, turn: 0 });
+  return turnTo({ ...m, players, cardsAt, round: m.round + 1, turn: 0 });
 }
 
 export function prevRound(m: Match): Match {
-  if (m.stage === 'result') return touch({ ...m, stage: 'round', round: 5, turn: 1 });
+  if (m.stage === 'result') return turnTo({ ...m, stage: 'round', round: 5, turn: 1 });
   if (m.round <= 1) return m;
   const round = m.round - 1, was = m.cardsAt?.[round];
   const players = was ? [{ ...m.players[0], ...was[0] }, { ...m.players[1], ...was[1] }] as [TtPlayer, TtPlayer] : m.players;
-  return touch({ ...m, players, round, turn: 1 });
+  return turnTo({ ...m, players, round, turn: 1 });
 }
 
 export const winner = (m: Match): PlayerIdx | null => {
@@ -397,14 +410,12 @@ export function loadMatch(): Match | null {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
     const m = JSON.parse(raw) as Match;
-    return m && m.v === 1 && Array.isArray(m.entries) && m.players?.length === 2 ? m : null;
+    if (m?.v !== 1 || !Array.isArray(m.entries) || m.players?.length !== 2) return null;
+    // the map and the Secondary Missions had pages of their own until December 2026
+    return ['map', 'secondaries'].includes(m.stage) ? { ...m, stage: 'mission' } : m;
   } catch { return null; }
 }
 
 export function saveMatch(m: Match | null) {
   try { if (m) localStorage.setItem(KEY, JSON.stringify(m)); else localStorage.removeItem(KEY); } catch { /* storage full or blocked: the match stays on screen */ }
 }
-
-export const hasSavedMatch = (): boolean => loadMatch() !== null;
-
-export { secondaryById };

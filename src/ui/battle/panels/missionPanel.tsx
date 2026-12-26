@@ -15,8 +15,8 @@ import { UnitTile } from '../../UnitTile';
 import type { Dock } from '../dock';
 import { pName } from '../shared';
 import type { Battle } from '../useBattle';
-import { Ask, head } from './parts';
-import { Chip, Row, Seg, Toggle } from '../../kit';
+import { head } from './parts';
+import { Ask, Chip, Row, Seg, Toggle } from '../../kit';
 
 const WHEN: Record<string, string> = { endOfYourTurn: 'End of your turn', endOfYourCommandPhase: 'End of your Command phase', endOfBattle: 'End of the battle', endOfAnyTurn: 'End of every turn' };
 

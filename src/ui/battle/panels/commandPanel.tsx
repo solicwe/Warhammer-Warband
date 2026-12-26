@@ -11,9 +11,9 @@ import type { Dock } from '../dock';
 import { PRESSED } from '../shared';
 import type { Battle } from '../useBattle';
 import { armyAbilities, readyActs } from './abilities';
-import { Ask, head } from './parts';
+import { head } from './parts';
 import { pickedRows } from './pickPanel';
-import { Chip, Row } from '../../kit';
+import { Ask, Chip, Row } from '../../kit';
 
 /** `todo`: still open. `must`: free to make and lost when the phase ends, so ending the phase asks once more. */
 interface Decision { key: string; title: string; now: ReactNode; todo?: boolean; must?: boolean; body: ReactNode }
