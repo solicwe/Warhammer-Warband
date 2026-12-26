@@ -10,10 +10,10 @@ export function PageHead({ title, children }: { title: ReactNode; children?: Rea
 }
 
 /** The head of a page opened from another one: the way back, its name, and at most one thing on the right. */
-export function NavHead({ title, onBack, children }: { title: ReactNode; onBack: () => void; children?: ReactNode }) {
+export function NavHead({ title, onBack, children }: { title: ReactNode; onBack?: () => void; children?: ReactNode }) {
   return (
     <header className="nav-head">
-      <button type="button" className="round-btn" aria-label="Back" onClick={onBack}><Icon name="back" size={20} /></button>
+      {onBack ? <button type="button" className="round-btn" aria-label="Back" onClick={onBack}><Icon name="back" size={20} /></button> : <span />}
       <h1>{title}</h1>
       <span>{children}</span>
     </header>
@@ -46,6 +46,8 @@ interface RowProps {
   next?: boolean;
   /** it opens what is under it */
   open?: boolean;
+  /** what it opens stands beside the list now */
+  current?: boolean;
   /** a blue word does something at once, a red one takes something away */
   tone?: 'act' | 'bad';
   disabled?: boolean;
@@ -58,7 +60,7 @@ interface RowProps {
 }
 
 /** One row of a `.list`; with `onClick` it is a button. */
-export function Row({ title, sub, lead, side, on, radio, next, open, tone, disabled, onClick, label, spot, after }: RowProps) {
+export function Row({ title, sub, lead, side, on, radio, next, open, current, tone, disabled, onClick, label, spot, after }: RowProps) {
   const inner = (
     <>
       {on !== undefined && <span className="tick" aria-hidden="true">{on && <Icon name="check" size={16} />}</span>}
@@ -70,7 +72,7 @@ export function Row({ title, sub, lead, side, on, radio, next, open, tone, disab
   );
   const cls = tone ? `list-row ${tone}` : 'list-row';
   const state = on === undefined ? {} : radio ? { role: 'radio', 'aria-checked': on } : { 'aria-pressed': on };
-  const row = onClick ? <button type="button" className={cls} disabled={disabled} aria-label={label} aria-expanded={open} data-spot={spot} onClick={onClick} {...state}>{inner}</button>
+  const row = onClick ? <button type="button" className={cls} disabled={disabled} aria-label={label} aria-expanded={open} aria-current={current || undefined} data-spot={spot} onClick={onClick} {...state}>{inner}</button>
     : <div className={cls} data-spot={spot}>{inner}</div>;
   return after ? <div className="row-split">{row}{after}</div> : row;
 }
@@ -84,6 +86,17 @@ export function Ask({ title, now, open, wrap, children }: { title: ReactNode; no
     <details className={wrap ? 'ask wrap' : 'ask'} name="ask" open={open}>
       <summary className="list-row"><span className="row-text"><b>{title}</b><small>{now}</small></span><Icon name="down" size={18} className="chev" /></summary>
       <div className="ask-body">{children}</div>
+    </details>
+  );
+}
+
+/** Something to read that stays folded until it is asked for (and is only drawn then). */
+export function Fold({ title, count, children }: { title: string; count?: number; children: () => ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="ask fold" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary className="list-row"><span className="row-text"><b>{title}</b></span>{count !== undefined && <span className="row-side">{count}</span>}<Icon name="down" size={18} className="chev" /></summary>
+      {open && children()}
     </details>
   );
 }

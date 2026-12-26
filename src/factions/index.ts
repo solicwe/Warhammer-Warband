@@ -15,6 +15,7 @@ import { askPick, onPick } from '../engine/picks';
 import { dearest, runActions, shockTest } from '../rules-engine/activations';
 import { heal, revive } from '../engine/healing';
 import { applyMortalWounds, killModel, onAttackFinished, onAttackStart, onMortalWounds } from '../engine/attack';
+import { plural } from '../engine/text';
 import { rollExpr, rollN } from '../engine/dice';
 import { addTimed, cond, effectsFor, hasAb, lastEnemyAct, unitFlags } from '../rules-engine/effects';
 import { gainCp, alive, boardUnits, emitReact, onBoard, engagedEnemies, log, other, phaseKey, tableH, tableW, unitById, unitDistance } from '../engine/state';
@@ -350,7 +351,7 @@ addActionHandler((s, a, x) => {
   if (!a.hexReprisal || !x.target) return;
   const n = Math.min(6, Number((x.u.used?.mwTaken ?? '').split('|')[1]) || 0);
   const r = rollN(s, n), hits = Math.min(6, r.filter((v) => v >= 2).length);
-  log(s, `${x.label}: [${r.join(' ')}] → ${hits} mortal wound${hits === 1 ? '' : 's'} on ${x.target.name}`, 'roll', x.u.owner);
+  log(s, `${x.label}: [${r.join(' ')}] → ${plural(hits, 'mortal wound')} on ${x.target.name}`, 'roll', x.u.owner);
   if (hits) applyMortalWounds(s, x.target, hits, x.label);
 });
 
@@ -502,7 +503,7 @@ on('modelKilled', (s, { u, m, killerId }) => {
   if (!k || !pl || !/gaping maw/i.test(pl.weapon) || !k.abilities.some((a) => a.name === 'Swallow Whole') || !['INFANTRY', 'MOUNTED', 'BEASTS'].some((kw) => m.keywords.includes(kw))) return;
   if (!alive(k).some((x) => x.wounds < x.profile.W)) return;
   const n = heal(s, k, rollExpr(s, 'D3+2').total);
-  log(s, `Swallow Whole: ${k.name} regains ${n} wound${n === 1 ? '' : 's'}`, 'info', k.owner);
+  log(s, `Swallow Whole: ${k.name} regains ${plural(n, 'wound')}`, 'info', k.owner);
 });
 
 // Metalodermal Tesla Weave: an enemy unit picks the bearer's unit as a charge target (once per phase): 2-5 D3, 6: 3 mortal wounds

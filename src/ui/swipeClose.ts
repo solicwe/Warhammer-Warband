@@ -1,9 +1,5 @@
 // A sheet that shows a grab bar closes when it is dragged down from the bar, and every sheet closes on a tap outside it
 // (their backdrops already do). One listener for all of them.
-const SHEETS: [sheet: string, backdrop: string][] = [
-  ['.tray', '.tray-backdrop'],
-  ['.ab-pop.ab-pop-sheet', '.ab-pop-backdrop'],
-];
 const BAR = 36; // px from the sheet's top edge that count as the grab bar
 const DISTANCE = 55;
 
@@ -18,11 +14,8 @@ export function installSwipeClose(): () => void {
     const t = e.target as Element | null;
     const y = e.touches[0]?.clientY;
     if (!t || y === undefined) return;
-    for (const [sheet, backdrop] of SHEETS) {
-      const el = t.closest<HTMLElement>(sheet);
-      const back = el?.closest<HTMLElement>(backdrop);
-      if (el && back && startsOnBar(y, el.getBoundingClientRect().top)) { start = { y, back }; return; }
-    }
+    const sheet = t.closest<HTMLElement>('.tray'), back = sheet?.closest<HTMLElement>('.tray-backdrop');
+    if (sheet && back && startsOnBar(y, sheet.getBoundingClientRect().top)) start = { y, back };
   };
   const up = (e: TouchEvent) => {
     const s0 = start;

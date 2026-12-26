@@ -1,5 +1,5 @@
 import { secondaryById } from '../../../engine/config';
-import { answerDiscard, answerRoleChoice, closeWindow, declareCharge, hasDeepStrike, heroicModes, questionUsed, useCounteroffensive } from '../../../engine/game';
+import { answerDiscard, answerRoleChoice, closeWindow, declareCharge, hasDeepStrike, heroicModes, questionUsed, useCounteroffensive, useSmokescreen } from '../../../engine/game';
 import { secondaryDead } from '../../../engine/secondaries';
 import { canUseStratagem, midKey, spendStratagem, stratCost, unitById } from '../../../engine/state';
 import type { UnitState } from '../../../engine/types';
@@ -13,7 +13,8 @@ import { cardSummary } from '../../../rules-engine/stratagemCard';
 import { answerReaction, setAsking, stratRuleFor, type StratUse as Use } from '../../../rules-engine/stratagems';
 import { BlessingsPanel } from '../../Blessings';
 import { Em } from '../../Em';
-import { NextTimePick, stratName, StratUse } from '../../StratUse';
+import { stratName } from '../../RuleTable';
+import { NextTimePick, StratUse } from '../../StratUse';
 import type { Dock } from '../dock';
 import { startPaths } from '../shared';
 import type { Battle } from '../useBattle';
@@ -83,10 +84,8 @@ export function windowPanel(g: Battle): Dock {
         main: { label: ways[0] ? names[ways[0]] : 'Charge', note: !asked ? 'Pick a unit' : ways[0] ? `${asked.name}, ${cost[ways[0]]}` : 'No target in reach', disabled: !ways[0], onClick: () => go(ways[0]) },
       };
     }
-    case 'smokescreen': return one('Smokescreen?', 'One SMOKE unit gets cover and Stealth (-1 to be hit) this phase', 'Use', `, ${price('smokescreen')}`, (u) => act((st) => {
-      const gu = unitById(st, u.id);
-      spendStratagem(st, p, 'smokescreen', gu);
-      gu.buffs.push({ kind: 'smoke', until: 'phase', label: 'Smokescreen' });
+    case 'smokescreen': return one('Smokescreen?', 'One SMOKE unit, and what stands behind it, has cover this phase', 'Use', `, ${price('smokescreen')}`, (u) => act((st) => {
+      useSmokescreen(st, unitById(st, u.id));
       questionUsed(st);
     }));
     case 'counteroffensive': return one('Counteroffensive?', 'One of your units fights next', 'Use', `, ${price('counteroffensive')}`, (u) => act((st) => useCounteroffensive(st, unitById(st, u.id))), { label: 'Decline', onClick: () => act((st) => closeWindow(st)) });

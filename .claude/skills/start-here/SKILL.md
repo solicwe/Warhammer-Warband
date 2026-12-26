@@ -196,7 +196,7 @@ When the owner makes a new decision of this kind, add it here in the same change
 | Army rules with state | `src/factions/*.ts`, registered in `src/factions/index.ts` | | `ARCHITECTURE.md` (hooks) |
 | Datasheets | generated into `public/data/factions/<ID>.json` | `data/raw`, `data/overrides/<ID>.json` | `rules-data` |
 | Bot | `src/ai/` (`bot.ts`, `botMove.ts`, `botPlan.ts`, `botLook.ts`, `botStrats.ts`) | `data/bot-weights.json`, `data/bot-elo.json` | `bot`, `docs/03-bot-competitive.md` |
-| Screens | `src/ui/` (`App.tsx`, `GameScreen.tsx`, `Board.tsx`, `ArmyBuilder.tsx`, `styles/`) | | `ui` |
+| Screens | `src/ui/` (`App.tsx`, `GameScreen.tsx`, `Board.tsx`, `builder/`, `battle/`, `styles/`) | | `ui` |
 | Battle effects | `src/ui/BattleFx.tsx`, `fxTextures.ts`, `src/engine/weaponFx.ts`, `skillStyle` in `src/engine/state.ts` | | `vfx` |
 | Saves | `src/services/storage.ts`, `src/ui/library.ts` | | `ui` |
 | Scripts | `scripts/build-data.mjs` (`npm run data`), `build-images.mjs`, `elo.mjs`, `tune.mjs` | | |

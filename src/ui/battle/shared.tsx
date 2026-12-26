@@ -18,13 +18,6 @@ export interface RitPick { model?: string; ritual?: string; target?: string }
 export type FxLevel = 'full' | 'short' | 'off';
 export const loadFxLevel = (): FxLevel => { const v = readText(KEYS.fx); return v === 'short' || v === 'off' ? v : 'full'; };
 
-/** The models that can throw Explosives: those with the EXPLOSIVES/GRENADES keyword, else (the unit has it) every model. */
-export const explosiveModels = (u: UnitState) => {
-  const ms = alive(u);
-  const kw = ms.filter((m) => m.keywords.some((k) => k === 'GRENADES' || k === 'EXPLOSIVES'));
-  return kw.length ? kw : ms;
-};
-
 export type Mode =
   | { k: 'place'; unitId: string; how: 'deploy' | 'infiltrate' | 'ingress' | 'deepStrike' | 'disembark'; rapid?: boolean | 'free'; transportId?: string }
   | { k: 'move'; unitId: string; kind: 'normal' | 'advance' | 'fallback' | 'scout' | 'extra' | 'surge'; fly: boolean }
@@ -32,7 +25,7 @@ export type Mode =
   | { k: 'shoot'; unitId: string; smode: ShootMode; target: string | null; useCQ: boolean; profile: Record<string, number>; overwatch?: boolean; skip?: string[]; chosen?: boolean }
   | { k: 'charge'; unitId: string; targets: string[]; fly?: boolean; heroic?: 'leap' | 'fray' }
   | { k: 'pile'; unitId: string; kind: 'pileIn' | 'consolidate'; overrun?: boolean }
-  | { k: 'fight'; unitId: string; target: string | null; weapon?: string; epic: boolean; profile?: Record<string, number>; split?: boolean; chosen?: boolean }
+  | { k: 'fight'; unitId: string; target: string | null; weapon?: string; /** the CHARACTER model of an Epic Challenge */ epic?: string; profile?: Record<string, number>; split?: boolean; chosen?: boolean }
   | { k: 'explosives'; unitId: string; target: string | null }
   | { k: 'deathstrike-target'; unitId: string };
 

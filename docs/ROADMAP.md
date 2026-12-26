@@ -6,15 +6,11 @@ the first unticked step, tick it in the same commit, and update **Where we are**
 
 ## Where we are
 
-- Last finished: step 2, ready now (24 Dec 2026): the Abilities row, the question at the end of a phase, every opponent's-turn
-  stratagem asked at its moment, cards on several units, "select one" as a question. Every rule, weapon, price and leader was
-  compared with the current cards and the official points site (version 1.7), Space Marines and Custodes are built from the
-  export like every other army, and tests watch each kind of mistake found (`cards`, `cardEffects`, `effectFields`, `cardWords`,
-  `abilityMoments`, `chapters`, `healing`, `wargearAudit`, `items`, `whoLeads`, `savedLists`).
-- In progress: step 3, one set of buttons. Done: one style file per subject, every colour named once; `DESIGN.md` describes the
-  target (grounds, type, buttons, lists, pages), `src/ui/kit.tsx` holds the parts, and every screen but the army builder is
-  built from them. Next: the army builder (its popups become sheets, its buttons and rows the shared ones; putting a unit
-  on one page is step 8); then `src/ui/styles/old.css`, which only the builder still needs, goes.
+- Last finished: steps 3 and 8 (26 Dec 2026): one set of buttons, rows and sheets in the whole app (`src/ui/kit.tsx`, described in
+  `DESIGN.md`), and the army builder written anew on it (`src/ui/builder/`) with everything of a unit on one page. The old
+  stylesheet is gone. The ten core Stratagems were compared with the official text again on the way (`explosives.ts`, Smokescreen).
+- Next: step 4, icons drawn by people. The drawings are chosen (68 from game-icons.net); they go into the phase bar, the ability,
+  Stratagem and weapon rows and the builder, and replace the line icons of `src/ui/Icon.tsx`.
 - Nothing is half done. `main` is always playable: a step reaches it only after the full suite.
 
 ## The goal, in one paragraph
@@ -38,12 +34,12 @@ of six armies in every phase.
 | Taps to shoot with one unit | 4 to 5 | 3 | 2 to 3 |
 | Taps to deploy one unit | 4 | 2 | 2 |
 | Solid blue buttons at once | 2 in Movement ("Normal" and "End movement") | 1, always in the same place | 1 |
-| Different button looks in the app | 31 (5 of them for the main blue button alone) | 8 or fewer | step 3 |
+| Different button looks in the app | 31 (5 of them for the main blue button alone) | 8 or fewer | 9 kinds on 138 screens: row, chip, segments, round, tool, unit, picture, main, second |
 | Usable abilities and stratagems shown without searching | none until a unit or the full-screen list is opened | all of them | all: one row in the panel, and a question before the phase ends |
 | First load | one script of 4.7 MB (1,280 KB compressed), rules of every army included | 350 KB compressed | step 10 |
 | Longest bot step | 5.3 s (1,000 points, desktop CPU) | 2 s | step 9 |
 | Source | `src/engine` holds 127 files in one folder, five files are over 2,000 lines | grouped by subject, nothing over 1,500 | step 10 |
-| Stylesheets | 296 KB, five layers over each other | one layer | 146 KB, one layer |
+| Stylesheets | 296 KB, five layers over each other | one layer | 73 KB, one layer |
 
 Found while playing: the roll-off says who attacks and then asks the winner to choose; the tips cover the button they
 talk about; a Scout step with no Scouts still needs a tap; a move of 0" uses up the unit; ending a phase never says
@@ -71,19 +67,22 @@ Each step ships on its own: build, look at it on a phone, tests, docs, full suit
 - [x] 0. Audit, playtest, research, this plan
 - [x] 1. Battle screen: dock, main button, phase steps in the header, slim move bar with a floating stick, tap to move
 - [x] 2. Ready now row, reminder at the end of a phase, Command phase as a short checklist
-- [ ] 3. One set of buttons in the whole app (31 looks to 8)
+- [x] 3. One set of buttons in the whole app (31 looks to 9 kinds)
 - [ ] 4. Icons drawn by people for phases, abilities, stratagems and weapons
 - [ ] 5. Recorded sounds, background music, a volume for each
 - [ ] 6. Line of Sight: checked against an independent brute-force test; shown on the board
 - [ ] 7. First battle in two taps: ready-made armies, deployment in two taps a unit, no dead steps, tips that do not cover
-- [ ] 8. Army builder: a unit's wargear, enhancement and abilities on one page
+- [x] 8. Army builder: a unit's wargear, enhancement and abilities on one page
 - [ ] 9. Bot: every army measured against the frozen baseline, the weak ones improved, no step over 2 s. First: it always
       uses the first mode of a weapon, never flies over, and buys a protection card for a gain of about 2 points
 - [ ] 10. Repository: folders by subject, code split by screen, unused files and exports out, community files, linter
 - [ ] 11. Every page on phone (upright and sideways), tablet and desktop
 - [ ] 12. Final full game by hand on every screen size, docs, `main`
 
-Questions for the owner (rules) are collected here instead of being decided: none yet.
+Questions for the owner (rules) are collected here instead of being decided:
+
+- The official list of rolls for Command Re-roll does not name Battle-shock and Psychic tests. The game offers it there (a
+  person's choice, kept in November). Keep it, or follow the list?
 
 ## Research behind the decisions
 

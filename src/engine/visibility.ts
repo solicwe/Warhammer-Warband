@@ -439,27 +439,31 @@ export function unitVisibleTo(s: GameState, observer: ModelState, u: UnitState):
 export const unitIsInfantryLike = (u: UnitState) =>
   isInfantryBeastUnit(u) || everyModelKw(u, ['INFANTRY', 'BEASTS', 'SWARM']);
 
-/** Benefit of cover (13.08) against attacks from one attacking model.
- * An INFANTRY/BEASTS/SWARM model within a terrain area always has it (owner, 21 Nov 2026: as the 11th edition text, row R9
- * of docs/05-tech-debt.md withdrawn); any model has it when terrain keeps it from being fully visible. */
 let screenHook: ((s: GameState, screen: UnitState, target: UnitState) => boolean) | null = null;
 export const setScreenHook = (h: typeof screenHook) => { screenHook = h; };
 
-export function hasCover(s: GameState, attacker: ModelState, target: UnitState): boolean {
-  if (target.core.stealth || target.buffs.some((b) => b.kind === 'smoke' || b.kind === 'cover')) return true;
+const smokes = (u: UnitState) => u.buffs.some((b) => b.kind === 'smoke');
+/** One of its bases stands on the line between two points (the box first: this is asked for every pair of models). */
+const between = (u: UnitState, a: Pt, b: Pt) => u.models.some((n) => !n.dead && n.x + n.r >= Math.min(a.x, b.x) && n.x - n.r <= Math.max(a.x, b.x)
+  && n.y + n.r >= Math.min(a.y, b.y) && n.y - n.r <= Math.max(a.y, b.y) && pointSegDist(n, { a, b }) <= n.r);
+/** Unit x hides part of the target and gives it cover: Smokescreen (15.10) or a rule of its own. A line between two centres through
+ *  one of its bases counts as "not fully visible"; a model sees through its own unit and the target's (06.01). */
+const screens = (s: GameState, attacker: ModelState, target: UnitState, x: UnitState) => x.status === 'board' && x.id !== target.id
+  && target.models.some((m) => !m.dead && between(x, attacker, m)) && !x.models.some((m) => m.id === attacker.id) && (smokes(x) || !!screenHook?.(s, x, target));
+
+/** Benefit of cover (13.08) against attacks from one attacking model. */
+export const hasCover = (s: GameState, attacker: ModelState, target: UnitState): boolean =>
+  target.core.stealth || smokes(target) || target.buffs.some((b) => b.kind === 'cover') || behindTerrain(s, attacker, target) || s.units.some((x) => screens(s, attacker, target, x));
+
+/** An INFANTRY/BEASTS/SWARM model within a terrain area always has it (owner, 21 Nov 2026: as the 11th edition text, row R9
+ * of docs/05-tech-debt.md withdrawn); any model has it when terrain keeps it from being fully visible. */
+function behindTerrain(s: GameState, attacker: ModelState, target: UnitState): boolean {
   let cacheKey: string | null = null;
   if (s.phase === 'shooting') {
     checkPhaseCache(s);
     cacheKey = `${attacker.id}@${attacker.x.toFixed(2)},${attacker.y.toFixed(2)}->${target.id}:${unitSig(target)}`;
     const cached = coverUnitPairCache.get(cacheKey);
     if (cached !== undefined) return cached;
-  }
-
-  // shortcut: a line from the attacker to one target model through a model of the screening unit counts as "not fully visible"
-  if (screenHook && s.units.some((x) => x.id !== target.id && x.status === 'board' && screenHook!(s, x, target)
-    && alive(target).some((m) => alive(x).some((n) => pointSegDist(n, { a: attacker, b: m }) <= n.r)))) {
-    if (cacheKey) coverUnitPairCache.set(cacheKey, true);
-    return true;
   }
 
   const isInfantryLike = unitIsInfantryLike(target);

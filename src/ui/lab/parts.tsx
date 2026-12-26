@@ -1,9 +1,9 @@
 // What a unit of a roster is called and looks like in the Damage Lab.
 import { groupOf } from '../../engine/armyGroups';
+import { plural } from '../../engine/text';
 import type { ArmyList, ArmyUnitEntry, FactionData } from '../../engine/types';
 import { Portrait, tokenKind } from '../Tokens';
 
-export const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 export const unitName = (l: ArmyList, root: ArmyUnitEntry) => [root, ...groupOf(l, root).filter((x) => x !== root)].map((x) => x.datasheet).join(' + ');
 export const modelsOf = (l: ArmyList, root: ArmyUnitEntry) => plural(groupOf(l, root).reduce((n, x) => n + (x.models || 1), 0), 'model');
 export const pointsOf = (l: ArmyList, root: ArmyUnitEntry) => groupOf(l, root).reduce((n, x) => n + (x.pts || 0) + (x.wargearPts || 0) + (x.enhancementPts || 0), 0);

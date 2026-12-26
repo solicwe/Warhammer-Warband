@@ -3,6 +3,7 @@
 // Corrupt Realspace. Datasheet abilities, the other detachment rules and stratagems are data.
 import { askShock } from '../rules-engine/activations';
 import { alive, boardUnits, hasKw, log, other, phaseKey } from '../engine/state';
+import { plural } from '../engine/text';
 import { dist, pointInPoly } from '../engine/geometry';
 import { heal, revive } from '../engine/healing';
 import { zonePoly } from '../engine/missions';
@@ -72,7 +73,7 @@ export function daemonsOnBattleShockResult(s: GameState, u: UnitState, passed: b
       if (back) log(s, `Daemonic Manifestation: ${back} model${back > 1 ? 's return' : ' returns'} to ${u.name}`, 'info', u.owner);
     } else {
       const h = heal(s, u, n);
-      if (h) log(s, `Daemonic Manifestation: ${u.name} heals ${h} wound${h > 1 ? 's' : ''}`, 'info', u.owner);
+      if (h) log(s, `Daemonic Manifestation: ${u.name} heals ${plural(h, 'wound')}`, 'info', u.owner);
     }
     return;
   }
@@ -143,7 +144,7 @@ export function daemonsCommandStart(s: GameState): void {
       // Inescapable Eye: one more
       const n = 1 + (boardUnits(s, p).some((u) => u.enhancements?.some((e) => e.name === 'Inescapable Eye')) ? 1 : 0);
       s.players[p].fluxTokens = (s.players[p].fluxTokens ?? 0) + n;
-      log(s, `Fates in Flux: ${s.players[p].name} gains ${n} Flux token${n > 1 ? 's' : ''}`, 'info', p);
+      log(s, `Fates in Flux: ${s.players[p].name} gains ${plural(n, 'Flux token')}`, 'info', p);
     }
     if (!hasDet(s, p, 'Plague Legion')) continue;
     const foes = boardUnits(s, other(p)).filter((u) => isUnderShadowOfChaos(s, p, u)), calm = foes.filter((u) => !u.battleShocked);

@@ -1473,7 +1473,7 @@ function BoardImpl(props: BoardProps) {
       const uFlags = unitFlags(s, u);
       const isInfBeastOp = isInfantryBeastLoneOpActive(s, u);
       const loRange = getUnitLoneOpRange(s, u);
-      const hasStealth = !!(u.core.stealth || uFlags.stealth || u.buffs?.some((b) => b.kind === 'smoke'));
+      const hasStealth = !!(u.core.stealth || uFlags.stealth);
       const hasLoneOp = loRange !== null;
       const isInfantryLike = unitIsInfantryLike(u);
       const hasCover = !!(
@@ -2220,8 +2220,8 @@ function BoardImpl(props: BoardProps) {
               // 4. Tactical Tags (Stealth, Cover, Lone Op)
               if ((isSel || isPicked || isTarget) && (hasStealth || hasLoneOp || hasCover || isInfBeastOp)) {
                 const tacticalTags: { text: string; color: string; border: string; bg: string; icon: 'stealth' | 'shield' | 'radar' }[] = [];
-                if (hasStealth) tacticalTags.push({ text: 'Stealth −1 Hit', color: '#38bdf8', border: '#38bdf8', bg: '#090d16', icon: 'stealth' });
-                if (hasCover) tacticalTags.push({ text: 'Cover −1 BS', color: '#4ade80', border: '#4ade80', bg: '#090d16', icon: 'shield' });
+                if (hasStealth) tacticalTags.push({ text: 'Stealth −1 BS', color: '#38bdf8', border: '#38bdf8', bg: '#090d16', icon: 'stealth' });
+                else if (hasCover) tacticalTags.push({ text: 'Cover −1 BS', color: '#4ade80', border: '#4ade80', bg: '#090d16', icon: 'shield' });
                 if (isInfBeastOp) tacticalTags.push({ text: 'Lone Op 15" (Beast)', color: '#34d399', border: '#34d399', bg: '#090d16', icon: 'stealth' });
                 else if (hasLoneOp) tacticalTags.push({ text: 'Lone Op 12"', color: '#fbbf24', border: '#fbbf24', bg: '#090d16', icon: 'radar' });
                 if (tacticalTags.length > 0) {

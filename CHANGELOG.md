@@ -38,6 +38,15 @@
   never shown). The distance now holds for every model of both sides: only the front rank stood at it, so guns at the end of
   their range, and every shot after the first losses, counted too little.
 - Leaving a battle leads to Battles, where Continue is, not to the armies.
+- The army builder is new, and everything of a unit is on one page: its size, who joins it, how it starts, its Enhancement,
+  every weapon option and its datasheet. On a phone Options and Datasheet are two taps on top; sideways, on a tablet and on a
+  desktop the army and the unit stand side by side. Every row and button is one of the shared ones, the boxes and popups are gone.
+- Adding units: each size is its own button with its price, so 10 Intercessors are one tap (it was a tap for the size and one
+  for +). The search looks through the whole army list at once, also for a weapon or an ability.
+- A transport only offers units that fit in the seats it has left, at the sizes that fit, and says how full it is. A passenger
+  without room could be picked before.
+- Army rules, Detachments and Stratagems are read in one place each, and a Detachment that takes all the points of an Incursion
+  army (Gladius Task Force on its own) is no longer shown as "3 of 2".
 - What cannot be taken back (deleting, abandoning a battle, a new Tabletop game over an unfinished one) takes two taps on the
   same button; the browser's own question window is gone.
 
@@ -103,6 +112,12 @@
 - An invulnerable save against ranged attacks only, or a better one in melee, counts as printed (Rangers, Shroud Runners, Howling Banshees, Wyches, the Judiciar, the Astraeus, Titans), and 13 units with the Core ability Damaged have -1 to Hit when nearly dead (12 Ork vehicles never did).
 - A Zephyrim Squad on the table crashed the battle screen. They now choose [LETHAL HITS] or [SUSTAINED HITS 1] when they are selected to fight, and have both after a charge. Dark Sacrifice heals one Knight, not every Knight in reach. Nanosaturation is snap shooting.
 - Chaplain Grimaldus chooses one of his three relics, and with his servitors takes one place in a transport, not four. The name of a datasheet counts as a keyword for every unit (224 lacked it).
+
+- The ten core Stratagems are worded after the official text, and four of them follow it more closely: Smokescreen also covers
+  what stands behind the smoking unit; the model that throws Explosives must see the enemy and be close enough itself (the bot
+  could throw with one model at what another one saw); you choose which Character makes the Epic Challenge; Crushing Impact
+  does at most 6 mortal wounds to your own unit too.
+- A unit that hides others (Smoky Gubbinz, the Big'ed Bossbunka) no longer gives cover to the enemies it shoots at itself.
 
 ### Everything else
 

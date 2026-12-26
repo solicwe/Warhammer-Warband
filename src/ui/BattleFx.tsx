@@ -1,5 +1,6 @@
 import { memo, useEffect, useState } from 'react';
 import type { FxEvent, Pt } from '../engine/types';
+import { plural } from '../engine/text';
 import type { WeaponFx } from '../engine/weaponFx';
 import { energyTex, fireTex, fxTextures, type TexKind } from './fxTextures';
 
@@ -424,7 +425,7 @@ function Explosion({ at, k, seed, big: b0 = 1 }: { at: Pt; k: number; seed: numb
 function DeadlyDemiseFx({ e, f }: { e: Extract<FxEvent, { kind: 'explosion' }>; f: number }) {
   const wave = easeOut(clamp01(f / 0.42));
   const fade = f > 0.84 ? (1 - f) / 0.16 : 1;
-  const label = e.title ?? `DEADLY DEMISE, ${e.range}", ${e.hits} unit${e.hits === 1 ? '' : 's'} hit`;
+  const label = e.title ?? `DEADLY DEMISE, ${e.range}", ${plural(e.hits, 'unit')} hit`;
   const boxW = Math.max(6.6, label.length * 0.3 + 0.8);
   return (
     <g>

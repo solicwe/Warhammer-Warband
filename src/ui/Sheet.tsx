@@ -1,4 +1,4 @@
-import { abilityRule, abilityStatus, type AbilityStatus } from '../rules-engine/effects';
+import { abilityRule } from '../rules-engine/effects';
 import { readableOnDark } from './factionColors';
 import { SIR_HEKHTUR } from '../engine/game';
 import { alive, strength } from '../engine/state';
@@ -11,7 +11,7 @@ import { Icon } from './Icon';
 import { useState, type ReactNode } from 'react';
 import { Em } from './Em';
 import { Row } from './kit';
-import { stratName } from './StratUse';
+import { stratName } from './RuleTable';
 import { isBattlelineUnit, effectiveKeywords, effectiveModelOc, parseTransport } from '../engine/army';
 
 /** The characteristics band, laid out like the printed datasheet: framed boxes, the invulnerable save as a shield under Sv. */
@@ -84,17 +84,6 @@ function Weapons({ weapons, counts }: { weapons: WeaponData[]; counts?: Record<s
       <WeaponTable rows={rows.filter((r) => r.p.range === 'Melee')} melee counted={!!counts} />
     </>
   );
-}
-
-const ST_LABEL: Record<AbilityStatus, string> = { auto: 'Automated', partial: 'Partly automated', manual: 'Manual', info: 'Info', none: 'Not automated', core: '' };
-
-/** Badge saying whether the app plays this ability by itself. */
-function AbilityBadge({ u, a }: { u: UnitState; a: AbilityData }) {
-  const st = abilityStatus(u, a);
-  if (st.status === 'core') return null;
-  const ok = st.status === 'auto';
-  if (!ok) return null;
-  return <>{' '}<span className="ab-tick ok" title={`${ST_LABEL[st.status]}${st.note ? ` — ${st.note}` : ''}`}><Icon name="check" size={11} /></span></>;
 }
 
 /** Model lines with the same characteristics show once ("Intercessor Sergeant / Intercessor"). */
@@ -188,11 +177,9 @@ export function renderAbilitiesContent(
   damaged?: DatasheetData['damaged']
 ): ReactNode[] {
   const ab = (a: AbilityData, i: number) => {
-    const abSheet = a.sheet ?? a.model ?? (a as any).source ?? sheetName;
     return (
       <div key={i} className="ds-ab">
         <b>{a.name}{a.param ? ` ${a.param}` : ''}:</b>
-        {rulesFaction && <AbilityBadge u={unit} a={{ ...a, sheet: abSheet, faction: rulesFaction }} />}
         {' '}<Em text={a.text} names={names} />
       </div>
     );
@@ -210,7 +197,6 @@ export function renderAbilitiesContent(
       out.push(
         <div key={`sec-c-${a.name}`} className="ds-sec">{a.name.toUpperCase()}</div>,
         <div key={`sec-ci-${a.name}`} className="ds-ab small muted" style={{ fontStyle: 'italic', paddingBottom: 2 }}>
-          {rulesFaction && <AbilityBadge u={unit} a={{ ...a, sheet: abSheet, faction: rulesFaction }} />}
           {' '}<Em text={parseBulletChoices(a.text)?.intro ?? a.text} names={names} />
         </div>,
         ...opts.map(ab)
@@ -237,11 +223,9 @@ export function renderAbilitiesContent(
     if (a.type === 'Core' || a.type === 'Faction' || handledAbilityNames.has(a.name)) continue;
     const bc = parseBulletChoices(a.text);
     if (bc) {
-      const abSheet = a.sheet ?? a.model ?? (a as any).source ?? sheetName;
       out.push(
         <div key={`sec-bc-${a.name}`} className="ds-sec">{a.name.toUpperCase()}</div>,
         <div key={`intro-${a.name}`} className="ds-ab small muted" style={{ fontStyle: 'italic', paddingBottom: 2 }}>
-          {rulesFaction && <AbilityBadge u={unit} a={{ ...a, sheet: abSheet, faction: rulesFaction }} />}
           {' '}<Em text={bc.intro} names={names} />
         </div>,
         ...bc.options.map((opt, oi) => (
@@ -340,17 +324,12 @@ export function DatasheetView({
       <div className="ds-cols">{renderAbilitiesContent(sheet.abilities, probe, sheet.name, rulesFaction, names, sheet.damaged)}</div>
       {sheet.name === 'Canis Rex' && <SirHekhturCard owner={0} />}
       {sheet.transport && (
-        <div className="ds-sec-transport" style={{ marginTop: 6 }}>
-          <div className="ds-sec" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Icon name="embark" size={14} />
-            <span>TRANSPORT</span>
-          </div>
-          <div className="ds-ab" style={{ paddingTop: 4 }}>
-            <Em text={sheet.transport} names={names} />
-          </div>
-        </div>
+        <>
+          <div className="ds-sec">TRANSPORT</div>
+          <div className="ds-ab"><Em text={sheet.transport} names={names} /></div>
+        </>
       )}
-      {!more && <button type="button" className="ab-moreinfo ds-more" onClick={() => setMore(true)}>MORE INFO <Icon name="down" size={18} /></button>}
+      {!more && <button type="button" className="chip ds-more" onClick={() => setMore(true)}>Composition and keywords</button>}
       {more && (
         <>
           <div className="ds-sec">UNIT COMPOSITION</div>
@@ -395,7 +374,7 @@ export function DatasheetView({
             return <div className="ds-pics"><ModelPictures variants={v} kind={tokenKind(sheet.keywords, sheet.factionKeywords)} owner={0} /></div>;
           })()}
 
-          <button type="button" className="ab-moreinfo ds-more" onClick={() => setMore(false)}>LESS <span className="dt-chev up"><Icon name="down" size={18} /></span></button>
+          <button type="button" className="chip ds-more" onClick={() => setMore(false)}>Show less</button>
         </>
       )}
     </div>

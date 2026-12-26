@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Em } from './Em';
+import { Chip } from './kit';
 import { RuleText } from './RuleText';
 
 /** Rules shown the way you look them up mid-game: which phase, whose turn, what it gives. Phase colours come from
@@ -108,25 +109,24 @@ export function StratRows({ text, names }: { text: string; names?: string[] }) {
   );
 }
 
+/** The data writes names in capitals; the screen reads them as words ("Armour of Contempt"). */
+export const stratName = (st: { name: string }) => (st.name !== st.name.toUpperCase() ? st.name
+  : st.name.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m) => m.toUpperCase()).replace(/ (Of|The|And|In|To|A|On|For)\b/g, (w) => w.toLowerCase()));
+
 export interface StratLike { id?: string; name: string; cp: number; type?: string; turn?: string; phase?: string; text: string; when?: string }
 
 /** Every stratagem as a colour-coded row, filterable by phase and listed in phase order. */
-export function StratTable({ strats, names, source }: { strats: StratLike[]; names?: string[]; source?: (s: StratLike) => string }) {
+export function StratTable({ strats, names, source }: { strats: StratLike[]; names?: string[]; source?: (s: StratLike) => string | undefined }) {
   const [only, setOnly] = useState<PhaseKey | null>(null);
-  const rows = strats.map((st) => ({ st, ph: phasesOf(st.phase, st.text || st.when) }));
+  const rows = strats.map((st) => ({ st, ph: phasesOf(st.phase, st.when ?? st.text) }));
   const first = (ph: PhaseKey[]) => (ph.length ? PHASE_ORDER.indexOf(ph[0]) : PHASE_ORDER.length);
   const shown = rows.filter((r) => !only || r.ph.includes(only)).sort((a, b) => first(a.ph) - first(b.ph));
   const present = PHASE_ORDER.filter((p) => rows.some((r) => r.ph.includes(p)));
   return (
     <div className="rl-table">
       {present.length > 1 && (
-        <div className="seg rl-seg">
-          <button type="button" className={!only ? 'on' : ''} onClick={() => setOnly(null)}>All <span className="rl-n">{rows.length}</span></button>
-          {present.map((p) => (
-            <button key={p} type="button" className={only === p ? 'on' : ''} onClick={() => setOnly(only === p ? null : p)}>
-              <span className={`rl-ph ph-${p}`}>{PHASE_LABEL[p]}</span> <span className="rl-n">{rows.filter((r) => r.ph.includes(p)).length}</span>
-            </button>
-          ))}
+        <div className="chips" role="group" aria-label="Phase">
+          {present.map((p) => <Chip key={p} on={only === p} onClick={() => setOnly(only === p ? null : p)}>{PHASE_LABEL[p]} {rows.filter((r) => r.ph.includes(p)).length}</Chip>)}
         </div>
       )}
       {shown.map(({ st, ph }) => {
@@ -134,7 +134,7 @@ export function StratTable({ strats, names, source }: { strats: StratLike[]; nam
         return (
           <div key={(st.id ?? '') + st.name} className={`rl-card ph-edge-${ph[0] ?? 'passive'}`}>
             <div className="rl-head">
-              <b className="rl-name">{st.name}</b>
+              <b className="rl-name">{stratName(st)}</b>
               <span className="rl-cp">{st.cp}CP</span>
             </div>
             <div className="rl-meta">
@@ -152,7 +152,7 @@ export function StratTable({ strats, names, source }: { strats: StratLike[]; nam
 }
 
 /** Enhancements: who can take it, the points, when it matters, and what it gives. */
-export function EnhTable({ enh, names }: { enh: { name: string; pts: number; text: string }[]; names?: string[] }) {
+export function EnhTable({ enh, names, source }: { enh: { name: string; pts: number; text: string }[]; names?: string[]; source?: string }) {
   return (
     <div className="rl-table">
       {enh.map((e) => {
@@ -167,6 +167,7 @@ export function EnhTable({ enh, names }: { enh: { name: string; pts: number; tex
             <div className="rl-meta">
               <PhaseChips phases={ph} />
               {m && <span className="rl-dot">{m[1]}</span>}
+              {source && <span className="rl-src">{source}</span>}
             </div>
             <div className="rl-rows">
               <div className="rl-row rl-effect"><span className="rl-label">EFFECT</span><span className="rl-text"><Em text={m ? e.text.slice(m[0].length) : e.text} names={names} /></span></div>

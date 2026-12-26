@@ -2350,10 +2350,12 @@ export function crushingImpact(s: GameState, u: UnitState, targetId: string): nu
   if (why) { log(s, `Crushing Impact: ${why}`, 'info', u.owner); return []; }
   spendStratagem(s, u.owner, 'crushing-impact', u);
   const t = unitById(s, targetId);
-  const m = alive(u).find((x) => modelEngagedWith(x, t)) ?? alive(u)[0];
+  // the player selects the engaged model: the toughest one rolls the most dice, and hurts the enemy more than itself
+  const engaged = alive(u).filter((x) => modelEngagedWith(x, t));
+  const m = (engaged.length ? engaged : alive(u)).reduce((a, b) => (b.profile.T > a.profile.T ? b : a));
   const rolls = rollN(s, m.profile.T);
   const hits = Math.min(6, rolls.filter((r) => r >= 5).length);
-  const self = rolls.filter((r) => r === 1).length;
+  const self = Math.min(6, rolls.filter((r) => r === 1).length);
   log(s, `Crushing Impact: ${m.profile.T}D6 [${rolls.join(' ')}] → enemy ${hits} MW, own unit ${self} MW`, 'roll', u.owner);
   if (hits) applyMortalWounds(s, t, hits, 'Crushing Impact');
   if (self) applyMortalWounds(s, u, self, 'Crushing Impact');
@@ -2719,8 +2721,6 @@ export function heroicCandidates(s: GameState, p: PlayerId): UnitState[] {
     && boardUnits(s, other(p)).some((e) => unitDistance(u, e) <= RULES.charge.declareRange));
 }
 
-/** Which Heroic Intervention a unit should use: Leap to Defend (1CP) when an enemy unit that just charged is in
- *  reach, else Into the Fray (2CP) when any enemy is within 6"; null when neither applies. */
 /** Every mode this unit can use now (the player chooses): Leap to Defend 1CP, Into the Fray 2CP. */
 export function heroicModes(s: GameState, p: PlayerId, u: UnitState): ('leap' | 'fray')[] {
   const foes = boardUnits(s, other(p));
@@ -2728,13 +2728,6 @@ export function heroicModes(s: GameState, p: PlayerId, u: UnitState): ('leap' | 
   if (foes.some((e) => e.chargedTurn === s.turn && unitDistance(u, e) <= RULES.charge.declareRange)) out.push('leap');
   if (!canUseStratagem(s, p, 'heroic-intervention', u, 2) && foes.some((e) => unitDistance(u, e) <= 6)) out.push('fray');
   return out;
-}
-
-export function heroicMode(s: GameState, p: PlayerId, u: UnitState): 'leap' | 'fray' | null {
-  const foes = boardUnits(s, other(p));
-  if (foes.some((e) => e.chargedTurn === s.turn && unitDistance(u, e) <= RULES.charge.declareRange)) return 'leap';
-  if (!canUseStratagem(s, p, 'heroic-intervention', u, 2) && foes.some((e) => unitDistance(u, e) <= 6)) return 'fray';
-  return null;
 }
 
 export function counteroffensiveCandidates(s: GameState, p: PlayerId): UnitState[] {
@@ -2745,6 +2738,11 @@ export function counteroffensiveCandidates(s: GameState, p: PlayerId): UnitState
 
 export function smokescreenCandidates(s: GameState, p: PlayerId): UnitState[] {
   return boardUnits(s, p).filter((u) => hasKw(u, 'SMOKE') && !canUseStratagem(s, p, 'smokescreen', u));
+}
+
+export function useSmokescreen(s: GameState, u: UnitState) {
+  spendStratagem(s, u.owner, 'smokescreen', u);
+  u.buffs.push({ kind: 'smoke', until: 'phase', label: 'Smokescreen' });
 }
 
 export function rapidIngressCandidates(s: GameState, p: PlayerId): UnitState[] {

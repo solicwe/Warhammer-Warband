@@ -20,8 +20,7 @@ describe('Transport Datasheet and Builder Integration', () => {
       />
     );
 
-    expect(html).toContain('TRANSPORT');
-    expect(html).toContain('ds-sec-transport');
+    expect(html).toContain('>TRANSPORT<');
     expect(html).toContain('12 Astra Militarum Infantry');
   });
 
@@ -36,7 +35,7 @@ describe('Transport Datasheet and Builder Integration', () => {
       />
     );
 
-    expect(html).not.toContain('ds-sec-transport');
+    expect(html).not.toContain('>TRANSPORT<');
   });
 
   it('finds compatible faction transports for Cadian Shock Troops and forbids for Leman Russ', () => {

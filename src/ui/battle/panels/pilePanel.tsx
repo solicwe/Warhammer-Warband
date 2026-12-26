@@ -33,6 +33,6 @@ export function pilePanel(g: Battle): Dock {
       if (!e.length) markFought(g, gu, false);
       return e;
     });
-    if (eng.length) setModeRaw({ k: 'fight', unitId: u.id, target: eng.length === 1 ? eng[0] : null, epic: false });
+    if (eng.length) setModeRaw({ k: 'fight', unitId: u.id, target: eng.length === 1 ? eng[0] : null });
   }), { hint: what, options: <div className="chips"><Chip onClick={auto}>Auto</Chip></div> });
 }

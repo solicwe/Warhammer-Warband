@@ -156,7 +156,7 @@ plague, necron), each with a wind-up, a release and an aftermath. Sizes follow t
 ## UI
 
 `App.tsx` routes between the five tabs of the tab bar (the same floating bar on wide screens, centred, 560 px at most): Armies (`Home.tsx`, the army
-library, and the army builder `ArmyBuilder.tsx`), Battles (`BattlesScreen.tsx`: the battle in progress, New battle
+library, and the army builder `src/ui/builder/`: `army.ts` and `joins.ts` its rules without React, one file per page or sheet), Battles (`BattlesScreen.tsx`: the battle in progress, New battle
 `BattleSetup.tsx`, History with replays), Tabletop (`src/ui/tabletop/`, the score sheet for a game on a real table:
 `Games.tsx` the list, `Game.tsx` its setup, `Rounds.tsx` its turns and result, `model.ts` its rules and saving), Damage lab
 (`src/ui/lab/`: `useLab.ts` what is picked, `DamageLab.tsx` the page; the trials are in `src/ai/damageLab.ts`) and Settings

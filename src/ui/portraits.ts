@@ -20,6 +20,7 @@ export function setPhotoEdit(on: boolean) { try { localStorage.setItem(PHOTO_FLA
 //     `public/images/manifest.json` (built by `npm run images`). The folder can live elsewhere: set VITE_IMAGE_BASE.
 //  2. photos the player adds in the app, stored only in this browser. These win over the server images, and can be
 //     exported as a zip in the same folder layout, ready to drop into `public/images/units/` and upload.
+import { plural } from '../engine/text';
 import { useEffect, useSyncExternalStore } from 'react';
 import { KEYS, readJSON, writeJSON } from '../services/storage';
 import cloudSeed from './cloudSeed.json';
@@ -624,5 +625,5 @@ export async function publishPortraits(branch = 'main'): Promise<string> {
     await gh(token, path, { method: 'PUT', body: JSON.stringify({ message: `Photos: ${Object.keys(added).length} added`, content: utf8b64(JSON.stringify(doc, null, 2)), branch, sha: cur?.sha }) });
   }
   markPortraitsExported();
-  return `Published ${names.length} photo${names.length > 1 ? 's' : ''}; the site shows them after it rebuilds`;
+  return `Published ${plural(names.length, 'photo')}; the site shows them after it rebuilds`;
 }

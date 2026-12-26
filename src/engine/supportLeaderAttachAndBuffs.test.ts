@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { canLeaderAttach, supportIn, buildUnits, isBattlelineUnit, validateList, chapterRules, effectiveKeywords, enhancementOptions, subPointsList } from './army';
-import { sectionOf, unitKind } from '../ui/ArmyBuilder';
+import { sectionOf, unitKind } from '../ui/builder/sections';
 import { effectsFor, ocOf } from '../rules-engine/effects';
 import type { ArmyList, FactionData, GameState } from './types';
 

@@ -272,7 +272,7 @@ describe('per-model loadouts when models share a profile name', () => {
     const [u] = buildUnits({ name: 't', factionId: 'CSM', battleSize: 'strike', detachments: [], units: [{ uid: 'a', datasheet: d.name, models: d.models.length, pts: 0 }] }, CSM, 0);
     const kits = new Set(u.models.map((m) => m.weapons.map((w) => w.name).sort().join('+')));
     expect(kits.size).toBeGreaterThan(1);
-    const { sectionOf, unitKind, getTacticalKeywordsForFaction } = await import('../ui/ArmyBuilder');
+    const { sectionOf, unitKind, tacticalKeywords } = await import('../ui/builder/sections');
     expect(sectionOf(CSM.datasheets.find((x) => x.name === 'Masters of the Maelstrom'))).toBe('characters');
 
     const SM = JSON.parse(fs.readFileSync('public/data/factions/SM.json', 'utf8')) as FactionData;
@@ -300,7 +300,7 @@ describe('per-model loadouts when models share a profile name', () => {
     const redemptor = SM.datasheets.find((x) => x.name === 'Redemptor Dreadnought')!;
     expect(unitKind(redemptor)).toBe('Walker');
 
-    const smKeywords = getTacticalKeywordsForFaction(SM);
+    const smKeywords = tacticalKeywords(SM);
     expect(smKeywords).toContain('PHOBOS');
     expect(smKeywords).toContain('GRAVIS');
     expect(smKeywords).toContain('TACTICUS');

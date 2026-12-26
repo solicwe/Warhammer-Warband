@@ -98,8 +98,3 @@ stops with "reduce motion".
 
 Forced capitals and wide letter spacing, coloured boxed badges, glows, glass, gradients as decoration, cards with a
 coloured left edge, emoji, `!important`. `src/ui/cssAudit.test.ts` counts these and only lets the counts go down.
-
-## State of the move to this file
-
-Every screen but the army builder is built from these parts (December 2026). The builder still uses older buttons (`.btn`) and
-rows, whose styles wait in `old.css`. Step 3 of `docs/ROADMAP.md` moves it; delete that file and this section then.

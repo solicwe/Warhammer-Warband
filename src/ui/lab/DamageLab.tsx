@@ -3,12 +3,13 @@
 import { useState } from 'react';
 import type { LabMode } from '../../ai/damageLab';
 import { groupOf } from '../../engine/armyGroups';
+import { plural } from '../../engine/text';
 import { ArmyRow } from '../ArmyRow';
 import type { FactionIndex } from '../data';
 import { Icon } from '../Icon';
 import { Chip, Group, PageHead, Row, Seg, Sheet } from '../kit';
 import type { Army } from '../library';
-import { UnitPic, UnitPics, modelsOf, plural, pointsOf, unitName } from './parts';
+import { UnitPic, UnitPics, modelsOf, pointsOf, unitName } from './parts';
 import { Result } from './Result';
 import { ExtrasSheet, RulesSheet, StratagemsSheet } from './RuleSheets';
 import { UnitSheet } from './UnitSheet';

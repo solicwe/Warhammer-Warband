@@ -7,6 +7,7 @@ import {
 } from '../../../engine/attack';
 import { concludeFight, questionUsed } from '../../../engine/game';
 import { canUseStratagem, unitById } from '../../../engine/state';
+import { plural } from '../../../engine/text';
 import type { Die, PlayerId } from '../../../engine/types';
 import { canUseFateDie } from '../../../factions/aeldari';
 import { canPerformActOfFaith } from '../../../factions/sororitas';
@@ -26,7 +27,6 @@ type Tool = { k: 'cr' } | { k: 'free'; key: string } | { k: 'fate'; v: number; f
 /** What changed the roll; the plain count of models and attacks is already in the numbers above. */
 const notes = (...t: string[]) => [...new Set(t.flatMap((x) => x.split(' · ')).map((x) => x.trim()).filter((x) => x && !/^\d+ models? × A/.test(x)))].join(', ');
 const first = (d: Die) => (d.rerolled ? d.orig ?? d.v : d.v);
-const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : one === 'dice' ? '' : 's'}`;
 
 function Rolls({ g }: { g: Battle }) {
   const { s, act, flash, bots, onTrayClose, onReroll, onActOfFaith, openStrats, showStrats } = g;
@@ -142,7 +142,7 @@ function Rolls({ g }: { g: Battle }) {
 
   const main = pending && !attackerBot ? { label: pending.picks.length ? `Re-roll ${pending.picks.length === 1 ? '1 die' : `${pending.picks.length} dice`}` : 'Keep these dice', note: undefined }
     : botDice ? { label: 'Next', note: nothing ? 'Nothing got through' : 'The bot is rolling' }
-    : st === 'hit' ? (p.autoHit ? { label: 'Fire', note: `${plural(p.attacks, 'automatic hit')}` } : { label: 'Roll to hit', note: `${plural(p.attacks, 'dice')}, ${needToHit(p)}+` })
+    : st === 'hit' ? (p.autoHit ? { label: 'Fire', note: `${plural(p.attacks, 'automatic hit')}` } : { label: 'Roll to hit', note: `${p.attacks} dice, ${needToHit(p)}+` })
     : st === 'wound' ? (hits ? { label: 'Roll to wound', note: `${plural(hits, 'hit')}, ${needToWound(p)}+` } : { label: 'Next', note: 'Every shot missed' })
     : st === 'save' ? (nothing ? { label: 'Next', note: 'Nothing got through' } : { label: 'Roll the saves', note: `${plural(wounds, 'wound')}, ${need(saves)}` })
     : { label: !through ? 'Carry on' : bots.includes(T.owner) || !attackerBot && bots.length === 0 ? 'Deal the damage' : 'Take the damage', note: through ? `${through} unsaved, Damage ${p.damage}` : 'Every wound was saved' };

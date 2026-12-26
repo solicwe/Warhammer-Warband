@@ -14,12 +14,12 @@ const tsx = (fs.readdirSync('src/ui', { recursive: true }) as string[]).filter((
 const count = (s: string, re: RegExp) => (s.match(re) ?? []).length;
 
 const BASELINE = {
-  important: 25,
-  hex: 52, // outside tokens.css
-  rgba: 21,
-  fontSizes: 16,
-  uppercase: 5,
-  inlineStyles: 30,
+  important: 7,
+  hex: 43, // outside tokens.css
+  rgba: 17,
+  fontSizes: 12,
+  uppercase: 3,
+  inlineStyles: 22,
 };
 
 describe('stylesheet audit (ratchet)', () => {

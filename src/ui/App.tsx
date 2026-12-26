@@ -2,7 +2,7 @@ import { Component, useEffect, useState, type ReactNode } from 'react';
 import { Settings } from './Settings';
 import { newUid, syncList } from '../engine/army';
 import type { GameState } from '../engine/types';
-import { ArmyBuilder } from './ArmyBuilder';
+import { ArmyBuilder } from './builder/ArmyBuilder';
 import { BattleSetup } from './BattleSetup';
 import { loadFaction, loadIndex, type FactionIndex } from './data';
 import { GameScreen } from './GameScreen';
@@ -118,9 +118,8 @@ export default function App() {
     const a = armies.find((x) => x.id === screen.id);
     if (!a) return null; // its page closes with it
     return wrap(
-      <div className="app">
-        {/* the list keeps its id whatever the builder does to it (a faction change starts it from a ready-made list) */}
-        <ArmyBuilder list={a} startPicker={screen.fresh} onChange={(l) => update({ ...l, id: a.id })}
+      <div className="app builder">
+        <ArmyBuilder list={a} index={index} fresh={screen.fresh} onChange={(l) => update({ ...l, id: a.id })}
           onDelete={() => { setArmies((xs) => xs.filter((x) => x.id !== a.id)); goHome(); }}
           onDone={() => {
           // backing out of "New army" before picking anything leaves no empty army behind

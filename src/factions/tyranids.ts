@@ -3,6 +3,7 @@
 // Unseen). Detachment rules, enhancements, the other abilities and stratagems are data.
 import { askPick, onPick } from '../engine/picks';
 import { alive, boardUnits, centreOf, hasKw, log, onBoard, other, pushFx, unitById, unitDistance } from '../engine/state';
+import { plural } from '../engine/text';
 import { d6, rollExpr } from '../engine/dice';
 import { applyMortalWounds, killModel } from '../engine/attack';
 import { baseDist } from '../engine/geometry';
@@ -90,7 +91,7 @@ export function seedSpores(s: GameState, near: UnitState, name: string, n: numbe
   for (const m of u.models) { const p = best.pos.get(m.id)!; m.x = p.x; m.y = p.y; }
   u.status = 'board'; u.setUpTurn = s.turn;
   s.units.push(u);
-  log(s, `${label}: a new ${name} unit (${u.models.length} model${u.models.length > 1 ? 's' : ''}) is set up`, 'info', near.owner);
+  log(s, `${label}: a new ${name} unit (${plural(u.models.length, 'model')}) is set up`, 'info', near.owner);
   return true;
 }
 

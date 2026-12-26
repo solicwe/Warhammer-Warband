@@ -6,7 +6,7 @@ import {
   isBattlelineUnit,
   validateList,
 } from './army';
-import { sectionOf, unitKind } from '../ui/ArmyBuilder';
+import { sectionOf, unitKind } from '../ui/builder/sections';
 import type { ArmyList, FactionData } from './types';
 import fs from 'node:fs';
 

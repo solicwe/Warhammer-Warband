@@ -1,12 +1,11 @@
 // Keyboard and screen-reader behaviour of every sheet, in one place (the same idea as swipeClose.ts): the topmost
 // backdrop is the open dialog. Escape taps its backdrop (so each sheet's own close runs), Tab stays inside it, focus
-// moves in when it opens and back to the opener when it closes, and it is named for assistive tech.
-const BACKDROPS = '.tray-backdrop:not([data-closing]), .ab-pop-backdrop:not([data-closing])';
-const CLOSED = new Set(['tray-backdrop', 'ab-pop-backdrop']);
+// moves in when it opens and back to the opener when it closes.
+const BACKDROP = 'tray-backdrop';
 const CLOSE_MS = 260;
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-const topmost = (): HTMLElement | null => { const all = document.querySelectorAll<HTMLElement>(BACKDROPS); return all.length ? all[all.length - 1] : null; };
+const topmost = (): HTMLElement | null => { const all = document.querySelectorAll<HTMLElement>(`.${BACKDROP}:not([data-closing])`); return all.length ? all[all.length - 1] : null; };
 const focusables = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => x.offsetParent !== null);
 
 export function installModalKeys(): () => void {
@@ -21,13 +20,6 @@ export function installModalKeys(): () => void {
     if (!now && opener && document.contains(opener)) opener.focus({ preventScroll: true });
     if (now) {
       if (!open) opener = document.activeElement as HTMLElement | null;
-      const card = now.firstElementChild as HTMLElement | null;
-      if (card && !now.getAttribute('role') && !card.getAttribute('role')) {
-        card.setAttribute('role', 'dialog');
-        card.setAttribute('aria-modal', 'true');
-        const title = (card.querySelector('.sheet-title b') ?? card.querySelector('.sheet-title, .ab-pop-head'))?.textContent?.trim();
-        if (title) card.setAttribute('aria-label', title.slice(0, 80));
-      }
       if (!now.contains(document.activeElement)) (focusables(now).find((x) => x.tagName !== 'INPUT') ?? focusables(now)[0])?.focus({ preventScroll: true });
     }
     open = now;
@@ -37,7 +29,7 @@ export function installModalKeys(): () => void {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const watch = new MutationObserver((list) => {
     if (!calm.matches) for (const m of list) for (const n of m.removedNodes) {
-      if (!(n instanceof HTMLElement) || ![...n.classList].some((c) => CLOSED.has(c)) || n.hasAttribute('data-closing') || !m.target.isConnected) continue;
+      if (!(n instanceof HTMLElement) || !n.classList.contains(BACKDROP) || n.hasAttribute('data-closing') || !m.target.isConnected) continue;
       n.setAttribute('data-closing', '');
       n.setAttribute('aria-hidden', 'true');
       m.target.appendChild(n);

@@ -389,7 +389,6 @@ const FACTION_RULES: Record<string, Record<string, AbilityRule>> = {
   GK: gkAbilities as unknown as Record<string, AbilityRule>,
 };
 const COMMON_RULES = (abilityData as unknown as { rules: Record<string, AbilityRule> }).rules;
-export const hasFactionRules = (id: string) => !!FACTION_RULES[id];
 
 /** The datasheet an ability came from (abilities of attached units carry it). */
 export const abilitySheet = (u: UnitState, a: AbilityData) => a.sheet ?? (u.sources.length === 1 ? u.sources[0] : a.model && u.sources.includes(a.model) ? a.model : u.sources[0]);

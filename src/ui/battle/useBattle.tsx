@@ -22,15 +22,18 @@ import { Joystick } from '../Joystick';
 import { TurnDial } from '../TurnDial';
 import { casters, ritualsLeft, ritualsPending, ritualTargets } from '../../factions/rituals';
 import { secondaryGoal } from '../../engine/secondaries';
+import { explosivesTargets } from '../../rules-engine/explosives';
 import { actId, answerWithAct, stratagemsNow, stratEnemies } from '../../rules-engine/stratagems';
 import { unfiredWeaponNames } from '../../engine/attack';
 import { dist, polyCentroid } from '../../engine/geometry';
 import { smartPlacement } from '../../ai/deploy';
 import { alive, boardUnits, engagedEnemies, isEngaged, lastRound, onBoard, other, spendStratagem, strength, unitById, unitDistance, usualModel } from '../../engine/state';
+import { plural } from '../../engine/text';
 import { GameState, ModelState, MoveKind, PlayerId, Pool, Pt, StepAnswer, StratAsk, UnitState } from '../../engine/types';
 import { hasCover, hasLos, isHidden, modelVisible, unitVisibleTo } from '../../engine/visibility';
 import { baseDist } from '../../engine/geometry';
-import { stratName, type NextTime } from '../StratUse';
+import { stratName } from '../RuleTable';
+import type { NextTime } from '../StratUse';
 import { UnitFace, UnitTile } from '../UnitTile';
 import { placementRings, type Paths, type Ring } from '../Board';
 import { replayFrameDuration } from '../BattleFx';
@@ -44,7 +47,7 @@ import { play, soundOn } from '../sfx';
 import { type VoiceEvent } from '../voice';
 import { getPlayerFactionTheme } from '../factionColors';
 import { designateDeathstrikeTarget, hasDeathstrikeMissile } from '../../factions/deathstrike';
-import { RITUAL_NAMES, FxLevel, loadFxLevel, type RitPick, explosiveModels, Mode, pileNow, startPaths, placePaths, lastPos, mergePaths, pName, actNames, shortName, abilitiesLeft, LookMsg, fxTags, PACT_BONUSES } from './shared';
+import { RITUAL_NAMES, FxLevel, loadFxLevel, type RitPick, Mode, pileNow, startPaths, placePaths, lastPos, mergePaths, pName, actNames, shortName, abilitiesLeft, LookMsg, fxTags, PACT_BONUSES } from './shared';
 import { Chip } from '../kit';
 
 export type GameScreenProps = { initial: GameState; onExit: () => void; onWatchReplay?: (frames: GameState[]) => void; replay?: boolean; replayIndex?: number; replayCount?: number; replayStates?: GameState[]; onReplaySeek?: (index: number) => void };
@@ -688,12 +691,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     if (mode?.k === 'charge' && !mode.targets.length && chargeOpts.length === 1 && !rolling) onTapUnit(chargeOpts[0]);
   }, [mode, chargeOpts, rolling]);
   const explosiveTargets = useMemo(() => {
-    if (mode?.k !== 'explosives') return [];
-    const u = U(mode.unitId);
-    const flags = unitFlags(s, u);
-    const maxRange = flags.gheistskull && !u.used?.['Gheistskull'] ? 18 : 8;
-    // 15.05: one EXPLOSIVES/GRENADES model of the unit must be within range of the target and see it
-    return boardUnits(s, other(u.owner)).filter((t) => !isEngaged(s, t) && explosiveModels(u).some((m) => alive(t).some((e) => baseDist(m, e) <= maxRange + 1e-6) && unitVisibleTo(s, m, t))).map((t) => t.id);
+    return mode?.k === 'explosives' ? explosivesTargets(s, U(mode.unitId)).map((t) => t.id) : [];
   }, [s, mode]);
 
   const eligibleChargeUnits = useMemo(() => {
@@ -768,7 +766,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     setFocusUnit(u.id);
     if (!isEngaged(s, u) && u.chargedTurn !== s.turn) { setMode(null); return; }
     const eng = fightRemaining(s, u).map((e) => e.id);
-    setMode({ k: 'fight', unitId: u.id, target: eng.length === 1 ? eng[0] : u.chargeTargets?.length === 1 ? u.chargeTargets[0] : null, epic: false });
+    setMode({ k: 'fight', unitId: u.id, target: eng.length === 1 ? eng[0] : u.chargeTargets?.length === 1 ? u.chargeTargets[0] : null });
   };
 
   // Thousand Sons: the player picks their Rituals at the start of the Shooting phase (sorcerer, Ritual, target, Channel)
@@ -1615,7 +1613,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
         else dice.set(e.trim().toUpperCase(), (dice.get(e.trim().toUpperCase()) ?? 0) + 1);
       }
     }
-    if (!dice.size) return `${fixed} attack${fixed === 1 ? '' : 's'}`;
+    if (!dice.size) return plural(fixed, 'attack');
     return 'A ' + [...[...dice].map(([e, n]) => `${n > 1 ? n + ' x ' : ''}${e}`), ...(fixed ? [String(fixed)] : [])].join(' + ');
   };
 

@@ -1,7 +1,8 @@
 // Benefit of cover (13.08): every model must qualify; a vehicle only gets it when terrain hides part of it.
 import fs from 'node:fs';
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createGame, formationAt, placeUnit } from './game';
+import { game, ORKS, put as put2, type Side } from './testGame';
 import { clearLosCache, hasCover } from './visibility';
 import { PRESETS } from '../ui/presets';
 import type { FactionData, GameState, Pt, TerrainPiece, UnitState } from './types';
@@ -44,4 +45,29 @@ it('gives cover only when every model qualifies, and vehicles only behind terrai
   expect(hasCover(s, a, inf)).toBe(false);
   at(s, [ruin('all', 0, 10, 40, 30)]);
   expect(hasCover(s, a, inf)).toBe(true);
+});
+
+describe('a unit that hides another', () => {
+  // the shooter below, the target above, `mid` on the line between them
+  const line = (own: Side, foe: Side) => {
+    const s = game(own, foe);
+    s.phase = 'shooting';
+    return { s, target: put2(s, 'p0-x0', { x: 22, y: 20 }), mid: put2(s, 'p0-x1', { x: 22, y: 30 }), shooter: put2(s, 'p1-x0', { x: 22, y: 44 }).models[0] };
+  };
+
+  it('Smokescreen covers the SMOKE unit and what stands behind it, from the moment it is used', () => {
+    const { s, target, mid, shooter } = line({ id: 'SM', units: [['Intercessor Squad', 5], ['Rhino', 1]] }, ORKS);
+    expect([hasCover(s, shooter, target), hasCover(s, shooter, mid)]).toEqual([false, false]);
+    mid.buffs.push({ kind: 'smoke', until: 'phase', label: 'Smokescreen' });
+    expect([hasCover(s, shooter, target), hasCover(s, shooter, mid)]).toEqual([true, true]);
+    put2(s, 'p0-x1', { x: 36, y: 30 });
+    expect([hasCover(s, shooter, target), hasCover(s, shooter, mid)]).toEqual([false, true]);
+  });
+
+  it('a unit that hides others does not hide the enemy from its own guns', () => {
+    const { s, target, mid, shooter } = line({ id: 'ORK', det: 'Kult of Speed', units: [['Boyz', 10], ['Warbikers', 3]], enh: { 1: 'Smoky Gubbinz' } }, { id: 'SM', units: [['Intercessor Squad', 5]] });
+    const enemy = s.units.find((u) => u.owner === 1)!;
+    expect(hasCover(s, shooter, target)).toBe(true);
+    expect(mid.models.some((m) => hasCover(s, m, enemy))).toBe(false);
+  });
 });

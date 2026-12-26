@@ -7,6 +7,7 @@
 import { d6 } from '../engine/dice';
 import { askPick, onPick } from '../engine/picks';
 import { alive, boardUnits, hasKw, log, other, phaseKey, unitById, unitDistance } from '../engine/state';
+import { plural } from '../engine/text';
 import { dearest, shockTest } from '../rules-engine/activations';
 import type { CombatMods } from '../engine/combatMods';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
@@ -27,14 +28,14 @@ export function isUnitEmpowered(s: GameState, u: UnitState): boolean {
 export function gainPainToken(s: GameState, p: PlayerId, count = 1, reason?: string) {
   if (!isDrukhariArmy(s, p) || count <= 0) return;
   s.players[p].painTokens = (s.players[p].painTokens ?? 0) + count;
-  log(s, `Power from Pain: ${s.players[p].name} gains ${count} Pain token${count > 1 ? 's' : ''}${reason ? ` (${reason})` : ''} — ${s.players[p].painTokens} in the pool`, 'info', p);
+  log(s, `Power from Pain: ${s.players[p].name} gains ${plural(count, 'Pain token')}${reason ? ` (${reason})` : ''} — ${s.players[p].painTokens} in the pool`, 'info', p);
 }
 
 export function spendPainToken(s: GameState, p: PlayerId, count = 1, reason?: string): boolean {
   const have = s.players[p].painTokens ?? 0;
   if (have < count) return false;
   s.players[p].painTokens = have - count;
-  log(s, `Power from Pain: ${s.players[p].name} spends ${count} Pain token${count > 1 ? 's' : ''}${reason ? ` (${reason})` : ''} — ${s.players[p].painTokens} left`, 'info', p);
+  log(s, `Power from Pain: ${s.players[p].name} spends ${plural(count, 'Pain token')}${reason ? ` (${reason})` : ''} — ${s.players[p].painTokens} left`, 'info', p);
   return true;
 }
 

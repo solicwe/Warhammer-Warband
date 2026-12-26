@@ -6,6 +6,7 @@ import { d6, rollExpr } from '../engine/dice';
 import { dist } from '../engine/geometry';
 import { revive } from '../engine/healing';
 import { alive, centreOf, log, onBoard, pushFx, unitDistance } from '../engine/state';
+import { plural } from '../engine/text';
 import { addTimed, hasAb } from '../rules-engine/effects';
 import { ldTest } from '../rules-engine/activations';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
@@ -110,11 +111,11 @@ export function sororitasCommandStart(s: GameState, p: PlayerId) {
       const lots = u.models.filter((m) => m.dead && !m.isCharacter).length >= 3 && P.miracleDice.length && P.miracleDice[P.miracleDice.length - 1] <= 3;
       if (lots) P.miracleDice.pop();
       const n = revive(s, u, lots ? rollExpr(s, 'D3').total + 1 : 1);
-      log(s, `Sacred Healing: ${n} model${n === 1 ? '' : 's'} return${n === 1 ? 's' : ''} to ${u.name}${lots ? ' (a Miracle dice discarded)' : ''}`, 'info', p);
+      log(s, `Sacred Healing: ${plural(n, 'model')} return${n === 1 ? 's' : ''} to ${u.name}${lots ? ' (a Miracle dice discarded)' : ''}`, 'info', p);
     }
     if (hasAb(u, 'Salvationist Medikit') && u.models.some((m) => m.dead && !m.isCharacter)) {
       const n = revive(s, u, rollExpr(s, 'D3').total);
-      log(s, `Salvationist Medikit: ${n} model${n === 1 ? '' : 's'} return to ${u.name}`, 'info', p);
+      log(s, `Salvationist Medikit: ${plural(n, 'model')} return${n === 1 ? 's' : ''} to ${u.name}`, 'info', p);
     }
     if (hasEnh(u, 'Litanies of Faith') && ldTest(s, u, 'Litanies of Faith')) gainMiracleDice(s, p, 1, undefined, 'Litanies of Faith');
     // Manual of Saint Griselda: two low Miracle dice become one of their sum (to a maximum of 6)

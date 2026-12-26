@@ -5,21 +5,23 @@
 import { botOff } from './botWeights';
 import { on } from '../engine/events';
 import { freeDiceNow, freeSaveDie, guards, healable, setActJudge, shockNeeds, useFreeDie } from '../rules-engine/activations';
-import { applyMortalWounds, buildFightPools, buildShootPools, effectiveInSv, expectedDamage, onAttackStart, onMortalWounds, rerollOne, setDiceHook, shootingModes, targetToughness, woundNeed } from '../engine/attack';
+import { buildFightPools, buildShootPools, effectiveInSv, expectedDamage, onAttackStart, onMortalWounds, rerollOne, setDiceHook, shootingModes, targetToughness, woundNeed } from '../engine/attack';
 import { chargeValue, isBrawler, maxRange, meleeKills, onObjective, oc, p2d6, perModel, rangedKills, unitValue } from './botEval';
 import { bestArrival } from './botMove';
 import { RULES } from '../engine/config';
-import { rollN, exprAverage } from '../engine/dice';
+import { exprAverage } from '../engine/dice';
 import {
   arrivalRound, autoApproach, chargeReach, chargeTargetOptions, commitCharge, counteroffensiveCandidates, declareCharge, heroicCandidates, hasDeepStrike,
-  ingressUnit, rapidIngressCandidates, smokescreenCandidates, useCounteroffensive, validateMove, validatePlacement, crushingImpact,
+  ingressUnit, rapidIngressCandidates, smokescreenCandidates, useCounteroffensive, useSmokescreen, validateMove, validatePlacement, crushingImpact,
 } from '../engine/game';
 import { addTimed, applyLateEffects, cond, hasAb, unitFlags, withRuleCache } from '../rules-engine/effects';
 import { botFightOnDeath } from './botPlus';
 import { alive, boardUnits, canUseStratagem, engagedEnemies, hasKw, isEngaged, lastRound, log, onBoard, other, pace, phaseKey, playsItself, spendStratagem, stratCost, unitById, unitDistance, usualModel } from '../engine/state';
+import { canThrow, explosivesRoll, explosivesTargets, throwExplosives } from '../rules-engine/explosives';
 import { applyDetachmentStratagem, reactionOffers, reactsTo, stratagemBlock, stratChoices, stratRule, withChoice, type StratRule } from '../rules-engine/stratagems';
 import { unitVisibleTo } from '../engine/visibility';
-import type { AttackSession, GameState, PlayerId, StratagemData, TimedEffect, UnitState } from '../engine/types';
+import type { AttackSession, GameState, ModelState, PlayerId, StratagemData, TimedEffect, UnitState } from '../engine/types';
+import { isMelee } from '../engine/weapons';
 
 /** Does the bot's logic take this player's decisions (a bot, or a player on auto rules)? */
 export const isBot = (s: GameState, p: PlayerId) => (s.botPlayer != null && !s.bots && s.botPlayer === p) || playsItself(s, p);
@@ -324,8 +326,7 @@ setActJudge((s, { def, targets }) => {
 export function botSmokescreen(s: GameState, p: PlayerId): boolean {
   const best = smokescreenCandidates(s, p).filter((u) => affords(s, u, 'smokescreen')).map((u) => ({ u, v: incoming(s, u) - 2 * stratCost(s, 'smokescreen', u) * cpWorth(s, p) })).sort((a, b) => b.v - a.v)[0];
   if (!best || best.v <= 0) return false;
-  spendStratagem(s, p, 'smokescreen', best.u);
-  best.u.buffs.push({ kind: 'smoke', until: 'phase', label: 'Smokescreen' });
+  useSmokescreen(s, best.u);
   return true;
 }
 
@@ -370,29 +371,16 @@ export function botCounteroffensive(s: GameState, p: PlayerId): boolean {
 /** Explosives / Grenades before the unit shoots: 6D6, 4+ = 1 mortal wound, on the enemy unit it hurts most. */
 export function botExplosives(s: GameState, u: UnitState): boolean {
   const p = u.owner;
-  if (!(hasKw(u, 'GRENADES') || hasKw(u, 'EXPLOSIVES')) || u.selectedToShoot || isEngaged(s, u) || u.move === 'advance' || u.move === 'fallback') return false;
-  if (canUseStratagem(s, p, 'explosives', u) || !spare(s, p, 1)) return false;
-  const flags = unitFlags(s, u);
-  const gheist = flags.gheistskull && !u.used?.['Gheistskull'];
-  const maxRange = gheist ? 18 : 8;
-  const threshold = flags.esotericExplosives ? 3 : 4;
-  const expectedMortal = threshold === 3 ? 4 : 3;
+  if (!canThrow(s, u) || !spare(s, p, 1)) return false;
+  const expectedMortal = 7 - explosivesRoll(s, u).on;
   // mortal wounds on average: worth most against a few tough models with good saves
   const worth = (t: UnitState) => {
     const m = usualModel(t)!;
     return Math.min(expectedMortal / m.profile.W, alive(t).length) * perModel(t);
   };
-  const t = boardUnits(s, other(p)).filter((e) => !isEngaged(s, e) && unitDistance(u, e) <= maxRange && alive(u).some((m) => unitVisibleTo(s, m, e)))
-    .sort((a, b) => worth(b) - worth(a))[0];
+  const t = explosivesTargets(s, u).sort((a, b) => worth(b) - worth(a))[0];
   if (!t || worth(t) < 1.6 * cpWorth(s, p)) return false;
-  spendStratagem(s, p, 'explosives', u);
-  if (gheist && unitDistance(u, t) > 8) {
-    (u.used ??= {})['Gheistskull'] = `battle|${s.round}`;
-  }
-  const r = rollN(s, 6);
-  const n = r.filter((x) => x >= threshold).length;
-  log(s, `Bot uses Explosives: ${u.name} → ${t.name} [${r.join(' ')}] = ${n} MW`, 'roll', p);
-  if (n) applyMortalWounds(s, t, n, 'Explosives');
+  throwExplosives(s, u, t);
   return true;
 }
 
@@ -414,7 +402,8 @@ export function botEpicChallenge(s: GameState, u: UnitState, targetId: string): 
   if (!chars.length || !theirs.length || alive(t).length === theirs.length) return undefined;
   if (canUseStratagem(s, u.owner, 'epic-challenge', u) || !spare(s, u.owner, 1)) return undefined;
   spendStratagem(s, u.owner, 'epic-challenge', u);
-  return chars[0].id;
+  const hurts = (m: ModelState) => Math.max(0, ...m.weapons.map((w) => w.profiles[0]).filter(isMelee).map((p) => exprAverage(p.A) * exprAverage(p.D)));
+  return chars.reduce((a, b) => (hurts(b) > hurts(a) ? b : a)).id;
 }
 
 // Emperor's Children: stratagems the bot plays when one of its units wipes out an enemy unit (after Slaanesh's Chosen

@@ -1,5 +1,6 @@
 // Healing (Core Rules 02.02.04) and models that come back (01.02.03): one place for every ability, stratagem and army rule.
 import { weaponValue } from './attack';
+import { plural } from './text';
 import { RULES } from './config';
 import { bodyAt, dist, EPS, gap, onTable } from './geometry';
 import { terrainBars } from './pathing';
@@ -83,6 +84,6 @@ export function healUnit(s: GameState, u: UnitState, n: number, why: string): nu
   const k = n - left;
   if (!k) return 0;
   pushFx(s, back ? { kind: 'heal', unitId: u.id, owner: u.owner, at: centreOf(u), n: back, revive: true } : { kind: 'heal', unitId: u.id, owner: u.owner, at: centreOf(u), n: k });
-  log(s, `${why}: ${u.name} heals ${k} wound${k > 1 ? 's' : ''}${back ? ` (${back} model${back > 1 ? 's return' : ' returns'})` : ''}`, 'info', u.owner);
+  log(s, `${why}: ${u.name} heals ${plural(k, 'wound')}${back ? ` (${back} model${back > 1 ? 's return' : ' returns'})` : ''}`, 'info', u.owner);
   return k;
 }

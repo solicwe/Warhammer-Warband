@@ -6,7 +6,7 @@ import { phaseKey } from '../../../engine/state';
 import type { GameState, Window } from '../../../engine/types';
 import { actAsked } from '../../../rules-engine/activations';
 import { abilityRuleText, RuleText } from '../../RuleText';
-import { stratName } from '../../StratUse';
+import { stratName } from '../../RuleTable';
 import { showPicked } from '../../UnitTile';
 import type { Dock } from '../dock';
 import type { Battle } from '../useBattle';

@@ -45,7 +45,7 @@ function strikePanel(g: Battle, u: UnitState): Dock {
   const epicFree = chars.length > 0 && !canUseStratagem(s, u.owner, 'epic-challenge', u);
   // the best weapon and profiles are picked to start with; the player's own picks come first
   const chosen = { weapon: mode.weapon ?? best.weapon, profile: { ...best.profile, ...mode.profile } };
-  const opt = { ...chosen, epicChallengeModel: mode.epic ? chars[0]?.id : undefined, split: mode.split };
+  const opt = { ...chosen, epicChallengeModel: mode.epic, split: mode.split };
   const T = mode.target && onBoard(U(mode.target)) ? U(mode.target) : null;
   const res = T ? buildFightPools(s, u.id, T.id, opt) : null;
   const canHit = !!res?.pools.length;
@@ -96,7 +96,7 @@ function strikePanel(g: Battle, u: UnitState): Dock {
           <div className="chips">
             {/* half of each such model's attacks go here, the rest to the next unit */}
             {split && <Chip on={!!mode.split} onClick={() => setModeRaw({ ...mode, split: !mode.split })}>Split attacks</Chip>}
-            {epicFree && <Chip on={mode.epic} onClick={() => setModeRaw({ ...mode, epic: !mode.epic })}>Epic Challenge, 1 CP</Chip>}
+            {epicFree && chars.map((m) => <Chip key={m.id} on={mode.epic === m.id} onClick={() => setModeRaw({ ...mode, epic: mode.epic === m.id ? undefined : m.id })}>Epic Challenge{chars.length > 1 && `, ${m.name}`}, 1 CP</Chip>)}
           </div>
         )}
         {pactRow(g, u)}

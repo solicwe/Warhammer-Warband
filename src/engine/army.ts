@@ -1644,14 +1644,14 @@ export function enhancementFits(text: string, keywords: string[]): { ok: boolean
   return { ok: alts.some(has), need: alts.join(' / '), names };
 }
 
-/** The slots a unit and the leaders attached to it need in a transport (info); `why` when one of them (`who`) cannot ride it. */
+/** The slots a unit and all that joined it need in a transport (info); `why` when one of them (`who`) cannot ride it. */
 export function riderSpace(list: ArmyList, faction: FactionData, info: TransportInfo, uid: string): { why: string | null; who?: string; n: number; pool: number } {
-  const sheetOf = (n: string) => faction.datasheets.find((d) => d.name === n);
+  const rider = list.units.find((x) => x.uid === uid);
   let n = 0;
   let pool = 0;
-  for (const g of list.units.filter((x) => x.uid === uid || x.attachTo === uid)) {
-    const sh = sheetOf(g.datasheet);
-    if (!sh) continue;
+  for (const g of rider ? groupOf(list, rider) : []) {
+    const sh = faction.datasheets.find((d) => d.name === g.datasheet);
+    if (!sh) return { why: 'it is not in 11th edition', who: g.datasheet, n: 0, pool: 0 };
     const fit = transportFit(info, [...sh.keywords, ...sh.factionKeywords, sh.name]);
     if (fit.why) return { why: fit.why, who: sh.name, n: 0, pool: 0 };
     if (g.uid === uid) pool = fit.pool ?? 0; // the squad's own pool (an attached leader rides with it)
@@ -1709,7 +1709,7 @@ export function transportLoads(list: ArmyList, faction: FactionData) {
       usedIn[need.pool] += need.n;
     }
     (info.pools ?? [info]).forEach((p, i) => { if (usedIn[i] > p.capacity) problems.push(`${t.datasheet}: not enough room (${usedIn[i]}/${p.capacity})`); });
-    if (ts.keywords.includes('DEDICATED TRANSPORT') && !riders.length) problems.push(`${t.datasheet} (Dedicated Transport) is empty: it must start the battle with a unit embarked or it is destroyed — tap the transport's ⋮ → Embark`);
+    if (ts.keywords.includes('DEDICATED TRANSPORT') && !riders.length) problems.push(`${t.datasheet} is empty: a Dedicated Transport that starts the battle with nobody in it is destroyed`);
     return [{ uid: t.uid, name: t.datasheet, capacity: info.capacity, used, riders: riders.map((r) => r.uid), pools: info.pools?.map((p, i) => ({ capacity: p.capacity, used: usedIn[i] })), problems }];
   });
 }
@@ -1889,12 +1889,15 @@ export function uniqueClash(faction: FactionData, names: string[], name: string)
   return tag ? names.filter((n) => n !== name && faction.detachments.find((d) => d.name === n)?.unique === tag) : [];
 }
 
+/** An Incursion army has 2 Detachment Points, and may take one Detachment of 3 on its own instead. */
+export const tooManyDp = (detachments: number, dp: number, limit: number) => dp > limit && !(detachments === 1 && limit === 2 && dp === 3);
+
 export function validateList(list: ArmyList, faction: FactionData, size: { points: number; dp: number; unitLimit: number; enhancements: number }): string[] {
   const errs: string[] = [];
   const pts = listPoints(list, faction);
   if (pts > size.points) errs.push(`Over the points limit: ${pts}/${size.points}`);
   const dp = list.detachments.reduce((a, n) => a + (faction.detachments.find((d) => d.name === n)?.dp ?? 0), 0);
-  if (dp > size.dp && !(list.detachments.length === 1 && size.dp === 2 && dp === 3)) errs.push(`Too many Detachment Points: ${dp}/${size.dp}`);
+  if (tooManyDp(list.detachments.length, dp, size.dp)) errs.push(`Too many Detachment Points: ${dp}/${size.dp}`);
   const subName = (k: string) => faction.subfactions?.options.find((o) => o.keyword === k)?.name ?? k;
   const gone = list.subfaction ? `not for ${subName(list.subfaction)}, or not in 11th edition` : 'not in 11th edition (Legends or removed)';
   for (const u of list.units) if (!faction.datasheets.some((d) => d.name === u.datasheet)) errs.push(`${u.datasheet}: ${gone} — remove it from the army`);
@@ -2000,7 +2003,7 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
   const houndChar = (d?: { keywords: string[] }) => !!d && list.detachments.includes('Houndpack Lance') && d.keywords.includes('WAR DOG');
   const titanWarlordEligible = (d?: DatasheetData) => !!d && (faction.id === 'TL' || d.keywords.includes('ADEPTUS TITANICUS') || d.factionKeywords.includes('ADEPTUS TITANICUS'));
   if (!list.units.some((u) => { const d = faction.datasheets.find((x) => x.name === u.datasheet); return d?.keywords.includes('CHARACTER') || houndChar(d) || titanWarlordEligible(d); })) errs.push('The army needs at least one CHARACTER (Warlord)');
-  if (!list.units.some((u) => u.warlord)) errs.push('No Warlord selected (tap a character\'s ⋮ → Make Warlord)');
+  if (!list.units.some((u) => u.warlord)) errs.push('No Warlord: open a Character and turn on Warlord');
   // World Eaters FAQ: the bearer of Disciple of Khorne (it becomes BLOOD LEGIONS) cannot be the Warlord
   if (list.units.some((u) => u.warlord && u.enhancement === 'Disciple of Khorne')) errs.push('Disciple of Khorne: the bearer cannot be your Warlord');
   for (const u of list.units) {
@@ -2113,7 +2116,7 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
     const sizes = sheet ? pointsOptions(sheet).map((o) => o.models) : [];
     if (sizes.length && !sizes.includes(u.models)) errs.push(`${u.datasheet}: a unit has ${sizes.join(' or ')} models, not ${u.models}`);
     if (sheet && (u.wargear?.length || u.addons?.length)) errs.push(...wargearProblems(sheet, u));
-    if (sheet && (u.wargearPts ?? 0) !== wargearPoints(sheet, u)) errs.push(`${u.datasheet}: wargear points out of date (${u.wargearPts ?? 0} ≠ ${wargearPoints(sheet, u)}) — open the unit's ⋮ menu to update`);
+    if (sheet && (u.wargearPts ?? 0) !== wargearPoints(sheet, u)) errs.push(`${u.datasheet}: its wargear costs ${wargearPoints(sheet, u)} points, the list counts ${u.wargearPts ?? 0}`);
   }
   for (const u of list.units) {
     if (!u.attachTo) continue;

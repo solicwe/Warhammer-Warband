@@ -1,5 +1,6 @@
 // Deathstrike (Astra Militarum, and Brood Brothers): the Deathstrike Target marker and the plasma warhead.
 import { applyMortalWounds, expectedDamage, targetToughness, woundNeed } from '../engine/attack';
+import { plural } from '../engine/text';
 import { rollExpr, rollN } from '../engine/dice';
 import { alive, boardUnits, log, other, playsItself, pushFx, unitById } from '../engine/state';
 import { setUpAway, shootNow } from '../engine/game';
@@ -107,7 +108,7 @@ export function fireDeathstrikeWarhead(s: GameState, u: UnitState, customPoint?:
     range: 6,
     radius: 6,
     hits: targets.length,
-    title: `PLASMA WARHEAD, 6", ${targets.length} unit${targets.length === 1 ? '' : 's'} hit`,
+    title: `PLASMA WARHEAD, 6", ${plural(targets.length, 'unit')} hit`,
   });
 
   for (const T of targets) {
@@ -119,7 +120,7 @@ export function fireDeathstrikeWarhead(s: GameState, u: UnitState, customPoint?:
     const need = Math.min(m.profile.Sv + 4, m.profile.InSv ?? 7);
     const unsaved = need > 6 ? wounds : rollN(s, wounds).filter((v) => v < need).length;
     const lost = unsaved ? applyMortalWounds(s, T, unsaved, 'Plasma Warhead') : 0;
-    log(s, `Plasma Warhead: ${T.name} takes ${n} attacks (${hits} hits, ${wounds} wounds) → ${unsaved} unsaved, ${lost} model${lost === 1 ? '' : 's'} destroyed`, 'info', u.owner);
+    log(s, `Plasma Warhead: ${T.name} takes ${n} attacks (${hits} hits, ${wounds} wounds) → ${unsaved} unsaved, ${plural(lost, 'model')} destroyed`, 'info', u.owner);
   }
 }
 

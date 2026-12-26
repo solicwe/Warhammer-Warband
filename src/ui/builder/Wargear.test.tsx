@@ -1,15 +1,15 @@
-// The wargear editor asks one short question per option, and offers only what the card allows with the picks made so far.
+// The wargear part asks one short question per option, and offers only what the card allows with the picks made so far.
 import fs from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
-import type { ArmyUnitEntry, FactionData } from '../engine/types';
-import { WargearEditor } from './ArmyBuilder';
+import type { ArmyUnitEntry, FactionData } from '../../engine/types';
+import { Wargear } from './Wargear';
 
 const SM = JSON.parse(fs.readFileSync('public/data/factions/SM.json', 'utf8')) as FactionData;
 const lt = SM.datasheets.find((d) => d.name === 'Lieutenant')!;
 const chips = (wargear: ArmyUnitEntry['wargear']) => {
-  const html = renderToStaticMarkup(<WargearEditor sheet={lt} u={{ uid: 'u', datasheet: 'Lieutenant', models: 1, pts: 0, wargear }} onChange={() => {}} />);
-  return [...html.matchAll(/<div class="wg-chips">(.*?)<\/div>/g)].map((m) => [...m[1].matchAll(/<button[^>]*>([^<]*)<\/button>/g)].map((b) => b[1]));
+  const html = renderToStaticMarkup(<Wargear sheet={lt} u={{ uid: 'u', datasheet: 'Lieutenant', models: 1, pts: 0, wargear }} onChange={() => {}} />);
+  return [...html.matchAll(/<div class="chips">(.*?)<\/div>/g)].map((m) => [...m[1].matchAll(/<button([^>]*)>([^<]*)<\/button>/g)].filter((b) => !b[1].includes('disabled')).map((b) => b[2]));
 };
 
 it('the Lieutenant picks weapon by weapon, and a Storm Shield only with the Neo-volkite Pistol', () => {

@@ -10,10 +10,6 @@ import { StratRows } from './RuleTable';
 import { UnitTile } from './UnitTile';
 import { Chip, Seg } from './kit';
 
-/** The data writes names in capitals; the screen reads them as words ("Armour of Contempt"). */
-export const stratName = (st: { name: string }) => (st.name !== st.name.toUpperCase() ? st.name
-  : st.name.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m) => m.toUpperCase()).replace(/ (Of|The|And|In|To|A|On|For)\b/g, (w) => w.toLowerCase()));
-
 export type NextTime = 'ask' | 'always' | 'never';
 /** What the game does the next time this stratagem's moment comes. */
 export function NextTimePick({ value, onPick }: { value: NextTime; onPick: (how: NextTime) => void }) {

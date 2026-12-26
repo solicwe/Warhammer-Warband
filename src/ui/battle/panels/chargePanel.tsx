@@ -2,6 +2,7 @@ import { autoCharges, autoDeclareCharge, onAuto } from '../../../ai/autoPlay';
 import { p2d6 } from '../../../ai/botEval';
 import { autoApproach, canDetReroll, canFly, chargeBlockers, chargeEligibility, chargeNeed, crushingImpact, detReroll, questionUsed, rerollCharge, settleMove, validateMove } from '../../../engine/game';
 import { alive, boardUnits, canUseStratagem, engagedEnemies, hasKw, isEngaged, unitById, unitDistance } from '../../../engine/state';
+import { plural } from '../../../engine/text';
 import type { UnitState } from '../../../engine/types';
 import type { Dock } from '../dock';
 import { mergePaths, PRESSED, startPaths } from '../shared';
@@ -98,7 +99,7 @@ export function chargePanel(g: Battle): Dock {
       return { n: now.length, made: now.filter((x) => isEngaged(g, x)).map((x) => x.id), short: now.filter((x) => !isEngaged(g, x)).map((x) => `${x.name} rolled ${x.chargeRoll}"`) };
     });
     setSel(res?.made[0] ?? null);
-    if (res) flash(!res.n ? 'No unit has a fair chance to reach an enemy' : `${res.made.length} of ${res.n} charge${res.n > 1 ? 's' : ''} made it in${res.short.length ? `, ${res.short.join(', ')}` : ''}`);
+    if (res) flash(!res.n ? 'No unit has a fair chance to reach an enemy' : `${res.made.length} of ${plural(res.n, 'charge')} made it in${res.short.length ? `, ${res.short.join(', ')}` : ''}`);
   };
   return {
     body: (

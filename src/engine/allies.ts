@@ -4,6 +4,7 @@
 // are checked here. Units another book's detachment brings (Mechanicus Allies, Wretched Thralls, Thralls of the
 // First Prince) are in the army's own faction data and listed in DETACHMENT_ALLIES.
 import type { ArmyList, ArmyUnitEntry, DatasheetData, FactionData } from './types';
+import { plural } from './text';
 import { groupOf, groupRoot, reserveOf } from './armyGroups';
 
 export interface AllySource {
@@ -117,7 +118,7 @@ export function allyErrors(list: ArmyList, faction: FactionData, sizePoints: num
             + Math.min(units.filter((x) => has(x.d, 'INQUISITORIAL AGENTS')).length, inquisitors)
           : 0;
         const n = units.length - exemptions;
-        if (n > cap[tier]) errs.push(`Assigned Agents: at most ${cap[tier]} ${k} unit${cap[tier] > 1 ? 's' : ''} at this battle size`);
+        if (n > cap[tier]) errs.push(`Assigned Agents: at most ${plural(cap[tier], `${k} unit`)} at this battle size`);
       }
     }
   }

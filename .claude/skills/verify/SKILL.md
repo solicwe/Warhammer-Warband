@@ -119,6 +119,9 @@ were far from it.
   When failures are only timeouts, cap concurrency before treating them as code failures.
 - Windows `path.normalize` uses backslashes, so layer checks that compare slash-separated paths can miss forbidden
   imports locally. Normalize separators to `/` before matching; otherwise Linux CI can catch violations Windows misses.
+- A value kept for a phase may hold only what cannot change in it. Cover was kept whole, so Smokescreen and a unit standing
+  in the way counted only from the next phase (26 Dec 2026): `behindTerrain` is kept, everything else is asked each time.
+- A test that looks for a class name breaks on a restyle and proves nothing to a player: look for the words on the screen.
 - For controlled range inputs such as replay seek, use Playwright `locator.fill(...)` or a real pointer action; setting
   `.value` and dispatching generic input/change events did not update React state in the browser fixture.
 

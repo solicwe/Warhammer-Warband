@@ -1,22 +1,22 @@
 import { Fragment } from 'react';
 import { autoShoot } from '../../../ai/autoPlay';
 import { autoActions } from '../../../ai/bot';
-import { applyMortalWounds, buildShootPools, closeQuarters, endUnitShooting, expectedDamage, shootingModes, startAttack, unfiredWeaponNames } from '../../../engine/attack';
+import { buildShootPools, closeQuarters, endUnitShooting, expectedDamage, shootingModes, startAttack, unfiredWeaponNames } from '../../../engine/attack';
 import { MISSIONS } from '../../../engine/config';
-import { rollN } from '../../../engine/dice';
-import { baseDist } from '../../../engine/geometry';
 import { actionOptions, startAction } from '../../../engine/missions';
 import { isMV } from '../../../engine/pathing';
-import { alive, boardUnits, canUseStratagem, hasKw, isEngaged, onBoard, spendStratagem, stratCost, unitById, unitDistance } from '../../../engine/state';
+import { alive, boardUnits, onBoard, spendStratagem, stratCost, unitById, unitDistance } from '../../../engine/state';
+import { plural } from '../../../engine/text';
 import type { UnitState } from '../../../engine/types';
 import { isMelee } from '../../../engine/weapons';
 import { canDesignateDeathstrike, canFireDeathstrike, fireDeathstrikeWarhead, hasDeathstrikeMissile } from '../../../factions/deathstrike';
 import { reopenRituals, ritualsReopenable } from '../../../factions/rituals';
 import { loneOperativeNow, unitFlags } from '../../../rules-engine/effects';
+import { canThrow, explosivesRoll, throwExplosives } from '../../../rules-engine/explosives';
 import { play } from '../../sfx';
 import { WeaponFacts, WeaponProfiles, weaponTitle } from '../../WeaponFacts';
 import type { Dock } from '../dock';
-import { explosiveModels, PRESSED } from '../shared';
+import { PRESSED } from '../shared';
 import type { Battle } from '../useBattle';
 import { armyAbilities, pactRow, readyActs, unitAbilities } from './abilities';
 import { outcome, saveAgainst, slainText, targetLine, targetStrip } from './attack';
@@ -30,32 +30,19 @@ const actKey = (o: ActionOption) => o.unitId + o.action + (o.objId ?? '') + (o.t
 function explosivesPanel(g: Battle): Dock {
   const { s, act, mode, setMode, modeUnit, flash, U, explosiveTargets } = g;
   if (mode?.k !== 'explosives' || !modeUnit) return {};
-  const flags = unitFlags(s, modeUnit);
-  const gheist = flags.gheistskull && !modeUnit.used?.['Gheistskull'];
-  const threshold = flags.esotericExplosives ? 3 : 4;
+  const { on, range } = explosivesRoll(s, modeUnit);
   return {
     body: (
       <>
-        {head(`Explosives, ${modeUnit.name}`, `6D6, each ${threshold}+ is 1 mortal wound. An enemy within ${gheist ? 18 : 8}" that a grenade model sees${gheist ? ' (Gheistskull)' : ''}`)}
+        {head(`Explosives, ${modeUnit.name}`, `6D6, each ${on}+ is 1 mortal wound. An enemy within ${range}" that a model with explosives sees`)}
         {explosiveTargets.length ? targetStrip(g, explosiveTargets, mode.target ? [mode.target] : [], (t) => `${unitDistance(modeUnit, t).toFixed(1)}"`) : <div className="hint">No enemy close enough and in sight</div>}
       </>
     ),
     back: { label: 'Cancel', onClick: () => setMode(null) },
     main: {
       label: 'Throw', note: mode.target ? `at ${U(mode.target).name}, 1 CP` : 'Pick an enemy', disabled: !mode.target, onClick: () => {
-        const res = act((g) => {
-          const gu = unitById(g, modeUnit.id);
-          spendStratagem(g, gu.owner, 'explosives', gu);
-          const tgt = unitById(g, mode.target!);
-          if (gheist && !explosiveModels(gu).some((m) => alive(tgt).some((e) => baseDist(m, e) <= 8 + 1e-6))) {
-            (gu.used ??= {})['Gheistskull'] = `battle|${g.round}`;
-          }
-          const r = rollN(g, 6);
-          const n = r.filter((x) => x >= threshold).length;
-          if (n) applyMortalWounds(g, tgt, n, 'Explosives');
-          return { r, n };
-        });
-        flash(`Explosives: [${res.r.join(' ')}] ${res.n} mortal wounds`);
+        const res = act((g) => throwExplosives(g, unitById(g, modeUnit.id), unitById(g, mode.target!)));
+        flash(`Explosives: [${res?.dice.join(' ')}] ${plural(res?.wounds ?? 0, 'mortal wound')}`);
         setMode(null);
       },
     },
@@ -88,7 +75,7 @@ function deathstrikeCard(g: Battle, u: UnitState) {
 /** What this unit could do instead of (or before) firing its guns. */
 function otherWays(g: Battle, u: UnitState, fired: boolean) {
   const { s, setMode, setPickedAct } = g;
-  const boom = !u.selectedToShoot && !isEngaged(s, u) && u.move !== 'advance' && u.move !== 'fallback' && (hasKw(u, 'GRENADES') || hasKw(u, 'EXPLOSIVES')) && !canUseStratagem(s, u.owner, 'explosives', u);
+  const boom = canThrow(s, u);
   const acts = fired ? [] : actionOptions(s).filter((o) => o.unitId === u.id);
   if (!boom && !acts.length) return null;
   return (
@@ -115,7 +102,7 @@ function weaponDetails(g: Battle, u: UnitState, T: UnitState, res: ReturnType<ty
   const owners = (n: string) => (sources.size < 2 ? '' : [...new Set(guns.filter(({ ws }) => ws.some((w) => w.name === n)).map(({ m }) => m.source))].join(' + '));
   const tFlags = unitFlags(s, T);
   const notes = [...new Set([
-    ...(T.core.stealth || tFlags.stealth || T.buffs?.some((b) => b.kind === 'smoke') ? ['Stealth: -1 to hit'] : []),
+    ...(T.core.stealth || tFlags.stealth ? ['Stealth: always in cover'] : []),
     ...((!T.sources || T.sources.length <= 1) && (T.core.loneOperative || loneOperativeNow(s, T) || tFlags.loneOperative) ? ['Lone Operative: only within 12"'] : []),
     ...res.pools.flatMap((x) => [x.attackNote, x.skillNote, x.hitNote, x.woundNote]).flatMap((n) => (n ?? '').split(/, | · /)).map((n) => n.trim()).filter((n) => n && !/^\d+ models? × A/.test(n) && !/^S\d+ vs T\d+/.test(n)),
   ])];
@@ -245,7 +232,7 @@ export function shootPanel(g: Battle): Dock {
           <Ask title="Mission actions" now={`${[...new Set(options.map((o) => o.name))].join(', ')}: ${new Set(options.map((o) => o.unitId)).size} can start one instead of shooting`}>
             <div className="chips">
               {/* the same choice the bot makes for itself: an action where it is worth more than that unit's shooting */}
-              <Chip onClick={() => { const n = act((g) => autoActions(g, g.active)); flash(n ? `${n} mission action${n > 1 ? 's' : ''} started` : 'Shooting is worth more for every unit this turn'); }}>Pick the best for me</Chip>
+              <Chip onClick={() => { const n = act((g) => autoActions(g, g.active)); flash(n ? `${plural(n, 'mission action')} started` : 'Shooting is worth more for every unit this turn'); }}>Pick the best for me</Chip>
             </div>
             <div className="unit-strip">{options.map((o) => <Fragment key={actKey(o)}>{unitTile(U(o.unitId), () => { setPickedAct(actKey(o)); setSel(o.unitId); setFocusUnit(o.unitId); }, o.label.split(' → ')[1] ?? o.name)}</Fragment>)}</div>
           </Ask>
