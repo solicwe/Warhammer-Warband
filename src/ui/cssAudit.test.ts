@@ -38,4 +38,8 @@ describe('stylesheet audit (ratchet)', () => {
     const panels = fs.readdirSync('src/ui/battle/panels').map((f) => fs.readFileSync(`src/ui/battle/panels/${f}`, 'utf8')).join('\n');
     expect(panels).not.toMatch(/style=\{\{[^}]*#[0-9a-fA-F]{3,6}\b/);
   });
+  it('the numbers of a datasheet stand in columns off the printed card too (the one opened in a battle)', () => {
+    expect(css).toMatch(/^\.ds-statrow \{[^}]*grid-template-columns: repeat\(6/m);
+    expect(css).toMatch(/^\.wtable th \{[^}]*padding/m);
+  });
 });

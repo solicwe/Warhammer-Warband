@@ -58,6 +58,10 @@ were far from it.
   `npx tsc --noEmit -p . --noUnusedLocals --noUnusedParameters` for imports and locals left behind.
 - A file only its own test imports is dead with its test. A CSS class is dead when no `.ts`/`.tsx` mentions its name
   and no code builds it (`shake-${kind}`, `o${owner}`).
+- A CSS declaration that loses on every page you looked at may be the only one on a page you did not: the merge of the
+  style files (24 Dec 2026) dropped the plain look of `.ds-statrow` and `.wtable`, and the datasheet opened in a battle
+  showed its numbers in one column. Before dropping it, ask where its element stands without the winner's parent
+  (`.ds-sheet .ds-stat` wins only on the printed card), and photograph that place.
 - The same suite before and after: the pass count may only drop by the tests of what was deleted.
 
 **UI and effects** — load `ui` / `vfx` too
