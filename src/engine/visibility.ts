@@ -1,11 +1,10 @@
 // Line of sight on a 2D board (06.01, 13.07-13.11).
 // Terrain areas with light/dense features are obscuring; dense walls are Solid at ground level.
 import { RULES } from './config';
-import { baseDist, bodyTouchesPoly, bodyWhollyInPoly, pointInPoly, pointSegDist, samplePoints, segCrossesPoly, segSegDist, segsTouch } from './geometry';
+import { baseDist, bodyBox, bodyTouchesPoly, bodyWhollyInPoly, pointInPoly, pointSegDist } from './geometry';
+import { seesAll, sightLine } from './sight';
 import { alive, everyModelKw } from './state';
-import type { GameState, ModelState, Pt, TerrainPiece, UnitState } from './types';
-
-interface Blockers { grid: WallGrid; areas: { poly: Pt[] }[] }
+import type { GameState, ModelState, Pt, Seg, TerrainPiece, UnitState } from './types';
 
 /** Rules from abilities that change visibility (registered by effects.ts so this module stays dependency-free). */
 export interface VisibilityHooks {
@@ -110,65 +109,12 @@ function bridgesOf(s: GameState): Bridge[] {
   return out;
 }
 
-/** Dense-terrain walls bucketed on a 2" grid: a line of sight is only tested against the walls in the cells it crosses. */
-type Wall = { a: Pt; b: Pt };
-interface WallGrid { cells: Map<number, Wall[]> }
-const CELL = 2;
-const gridByList = new WeakMap<TerrainPiece[], WallGrid>();
-const cellKey = (cx: number, cy: number) => cy * 1000 + cx;
-function wallGridOf(s: GameState): WallGrid {
-  let g = gridByList.get(s.terrain);
-  if (g) return g;
-  g = { cells: new Map() };
-  for (const t of s.terrain) {
-    if (t.category !== 'dense') continue;
-    for (const w of t.walls) {
-      const cx0 = Math.floor((Math.min(w.a.x, w.b.x) - 0.05) / CELL), cx1 = Math.floor((Math.max(w.a.x, w.b.x) + 0.05) / CELL);
-      const cy0 = Math.floor((Math.min(w.a.y, w.b.y) - 0.05) / CELL), cy1 = Math.floor((Math.max(w.a.y, w.b.y) + 0.05) / CELL);
-      for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
-        const k = cellKey(cx, cy);
-        let list = g.cells.get(k);
-        if (!list) g.cells.set(k, (list = []));
-        list.push(w);
-      }
-    }
-  }
-  gridByList.set(s.terrain, g);
-  return g;
-}
-/** The walls in the cells a segment passes through (grid traversal), each once. */
-function wallsAlong(g: WallGrid, p: Pt, q: Pt): Wall[] {
-  const out: Wall[] = [];
-  const seen = new Set<Wall>();
-  const add = (cx: number, cy: number) => {
-    const list = g.cells.get(cellKey(cx, cy));
-    if (list) for (const w of list) if (!seen.has(w)) { seen.add(w); out.push(w); }
-  };
-  let cx = Math.floor(p.x / CELL), cy = Math.floor(p.y / CELL);
-  const ex = Math.floor(q.x / CELL), ey = Math.floor(q.y / CELL);
-  const dx = q.x - p.x, dy = q.y - p.y;
-  const sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1;
-  const tdx = dx ? Math.abs(CELL / dx) : Infinity, tdy = dy ? Math.abs(CELL / dy) : Infinity;
-  let tx = dx ? ((sx > 0 ? (cx + 1) * CELL - p.x : p.x - cx * CELL) / Math.abs(dx)) : Infinity;
-  let ty = dy ? ((sy > 0 ? (cy + 1) * CELL - p.y : p.y - cy * CELL) / Math.abs(dy)) : Infinity;
-  add(cx, cy);
-  for (let n = 0; n < 200 && (cx !== ex || cy !== ey); n++) {
-    if (tx < ty) { cx += sx; tx += tdx; } else { cy += sy; ty += tdy; }
-    add(cx, cy);
-  }
-  return out;
-}
-/** The walls near a point (its cell and the ones around it). */
-function wallsNear(g: WallGrid, p: Pt, r: number): Wall[] {
-  const out: Wall[] = [];
-  const seen = new Set<Wall>();
-  for (let cy = Math.floor((p.y - r) / CELL); cy <= Math.floor((p.y + r) / CELL); cy++) {
-    for (let cx = Math.floor((p.x - r) / CELL); cx <= Math.floor((p.x + r) / CELL); cx++) {
-      const list = g.cells.get(cellKey(cx, cy));
-      if (list) for (const w of list) if (!seen.has(w)) { seen.add(w); out.push(w); }
-    }
-  }
-  return out;
+const wallsByList = new WeakMap<TerrainPiece[], Seg[]>();
+/** The walls of dense terrain: solid at ground level (13.11). */
+function wallsOf(s: GameState): Seg[] {
+  let w = wallsByList.get(s.terrain);
+  if (!w) wallsByList.set(s.terrain, (w = s.terrain.flatMap((t) => (t.category === 'dense' ? t.walls : []))));
+  return w;
 }
 
 /** Is the model in this terrain area, so the area doesn't hide what's beyond it (13.10)?
@@ -185,153 +131,52 @@ function modelInPiece(m: ModelState, t: TerrainPiece): boolean {
   return polyDist(m, t.poly) <= m.r * 0.5;
 }
 
-interface ConnectedTerrain {
-  sisters: TerrainPiece[];
-  bridges: Bridge[];
+const joinedByList = new WeakMap<TerrainPiece[], Map<TerrainPiece, TerrainPiece[]>>();
+/** The pieces that make one ruin with each piece: they all but touch, or stand round the same objective. */
+function joinedTo(s: GameState, t: TerrainPiece): TerrainPiece[] {
+  let map = joinedByList.get(s.terrain);
+  if (!map) {
+    const pairs = bridgesOf(s).map((b) => b.of);
+    map = new Map(s.terrain.map((x) => [x, s.terrain.filter((y) => y !== x && ((!!x.objectiveId && x.objectiveId === y.objectiveId) || pairs.some((p) => p.includes(x) && p.includes(y))))]));
+    joinedByList.set(s.terrain, map);
+  }
+  return map.get(t) ?? [];
 }
-const connectedByList = new WeakMap<TerrainPiece[], Map<TerrainPiece, ConnectedTerrain>>();
 
-function connectedMapOf(s: GameState): Map<TerrainPiece, ConnectedTerrain> {
-  let map = connectedByList.get(s.terrain);
-  if (map) return map;
-  map = new Map();
-  const bridges = bridgesOf(s);
+const placeCache = new WeakMap<ModelState, { terrain: TerrainPiece[]; x: number; y: number; rot?: number; areas: Set<TerrainPiece> }>();
+/** The obscuring areas a model is within, each with the pieces joined to it. */
+function areasOf(s: GameState, m: ModelState): Set<TerrainPiece> {
+  const c = placeCache.get(m);
+  if (c && c.terrain === s.terrain && c.x === m.x && c.y === m.y && c.rot === m.rot) return c.areas;
+  const areas = new Set<TerrainPiece>();
+  for (const t of s.terrain) if (t.category !== 'exposed' && modelInPiece(m, t)) { areas.add(t); joinedTo(s, t).forEach((x) => areas.add(x)); }
+  for (const b of bridgesOf(s)) if (bodyTouchesPoly(m, 0, b.poly)) b.of.forEach((x) => areas.add(x));
+  placeCache.set(m, { terrain: s.terrain, x: m.x, y: m.y, rot: m.rot, areas });
+  return areas;
+}
+
+/** What is in the way between two models: the solid walls, and the obscuring areas neither of them is within (13.10). The
+ *  observing side counts with its whole unit (docs/05-tech-debt.md, R10); a solid block hides whatever is not wholly in it. */
+function inTheWay(s: GameState, a: ModelState, b: ModelState, denseOnly = false): [Seg[], Pt[][]] {
+  const A = bodyBox(a), B = bodyBox(b), x0 = Math.min(A.x0, B.x0), y0 = Math.min(A.y0, B.y0), x1 = Math.max(A.x1, B.x1), y1 = Math.max(A.y1, B.y1);
+  const near = (q: Box) => q.x1 >= x0 && q.x0 <= x1 && q.y1 >= y0 && q.y0 <= y1;
+  const mates = s.units.find((u) => u.models.some((m) => m.id === a.id))?.models.filter((m) => !m.dead) ?? [];
+  const within = [a, b, ...mates].map((m) => areasOf(s, m)), out: Pt[][] = [];
+  const hides = (t: TerrainPiece) => !within.some((x) => x.has(t));
   for (const t of s.terrain) {
-    const sisters: TerrainPiece[] = [];
-    const tBridges: Bridge[] = [];
-    for (const br of bridges) {
-      if (br.of.includes(t)) {
-        tBridges.push(br);
-        const other = br.of[0] === t ? br.of[1] : br.of[0];
-        if (!sisters.includes(other)) sisters.push(other);
-      }
-    }
-    if (t.objectiveId) {
-      for (const x of s.terrain) {
-        if (x !== t && x.objectiveId === t.objectiveId && !sisters.includes(x)) {
-          sisters.push(x);
-        }
-      }
-    }
-    map.set(t, { sisters, bridges: tBridges });
+    if (t.category === 'exposed' || (denseOnly && t.category !== 'dense') || !near(boxOf(t))) continue;
+    if (hides(t)) out.push(t.poly);
+    if (t.box && !(bodyWhollyInPoly(a, t.box) && bodyWhollyInPoly(b, t.box))) out.push(t.box);
   }
-  connectedByList.set(s.terrain, map);
-  return map;
+  for (const x of bridgesOf(s)) if ((x.dense || !denseOnly) && near(x.box) && x.of.every(hides)) out.push(x.poly);
+  return [wallsOf(s), out];
 }
 
-/** True if model m itself stands in terrain t (no unit expansion). */
-function modelStandsIn(s: GameState, m: ModelState, t: TerrainPiece): boolean {
-  if (modelInPiece(m, t)) return true;
-  const conn = connectedMapOf(s).get(t);
-  if (!conn || (!conn.sisters.length && !conn.bridges.length)) return false;
-  for (const sister of conn.sisters) {
-    if (modelInPiece(m, sister)) return true;
-  }
-  for (const br of conn.bridges) {
-    const q = br.box;
-    if (m.x < q.x0 - m.r || m.x > q.x1 + m.r || m.y < q.y0 - m.r || m.y > q.y1 + m.r) continue;
-    if (pointInPoly(m, br.poly) || bodyTouchesPoly(m, 0, br.poly)) return true;
-  }
-  return false;
-}
+/** Is there a line of sight, whatever the rules about Hidden and Lone Operative say? */
+export const hasLos = (s: GameState, a: ModelState, b: ModelState): boolean => !!sightLine(a, b, ...inTheWay(s, a, b));
 
-/**
- * 10th Ed core: a UNIT is "within" a terrain feature if ANY model in the unit is within it.
- * If any living model of m's unit touches the footprint of t, the entire unit is treated
- * as standing in t for LoS -- the terrain does not block sight from/to any model in that unit.
- * Physical walls still block normally.
- */
-function standsIn(s: GameState, m: ModelState, t: TerrainPiece): boolean {
-  // Fast path: the model itself is in the piece.
-  if (modelStandsIn(s, m, t)) return true;
-  // Unit-aware path: if any living sibling stands in t, the whole unit counts.
-  const unit = s.units.find((u) => u.models.some((md) => md.id === m.id));
-  if (!unit) return false;
-  return alive(unit).some((n) => n.id !== m.id && modelStandsIn(s, n, t));
-}
-
-function blockers(s: GameState, a: ModelState, b: ModelState, denseOnly = false): Blockers {
-  // Absolute Footprint Obscuring Rule: NO size exceptions (Titans, Knights, Monsters, Vehicles, Infantry)
-  // If neither shooter nor target is standing on the footprint, the footprint area strictly blocks LoS 100%.
-  // only terrain overlapping the box around both models can be crossed by a line between them
-  const x0 = Math.min(a.x - a.r, b.x - b.r), x1 = Math.max(a.x + a.r, b.x + b.r);
-  const y0 = Math.min(a.y - a.r, b.y - b.r), y1 = Math.max(a.y + a.r, b.y + b.r);
-  const near = s.terrain.filter((t) => { const q = boxOf(t); return q.x1 >= x0 && q.x0 <= x1 && q.y1 >= y0 && q.y0 <= y1; });
-  const obscuring = near.filter((t) => (denseOnly ? t.category === 'dense' : t.category !== 'exposed'));
-  const areas: { poly: Pt[] }[] = [];
-  for (const t of obscuring) {
-    if (!standsIn(s, a, t) && !modelStandsIn(s, b, t)) areas.push(t);
-    if (t.box && (!bodyWhollyInPoly(a, t.box) || !bodyWhollyInPoly(b, t.box))) areas.push({ poly: t.box });
-  }
-  for (const br of bridgesOf(s)) {
-    if (denseOnly && !br.dense) continue;
-    const q = br.box;
-    if (q.x1 < x0 || q.x0 > x1 || q.y1 < y0 || q.y0 > y1) continue;
-    if ([a, b].some((m) => br.of.some((t) => standsIn(s, m, t)) || pointInPoly(m, br.poly) || (m.r >= 1.0 && bodyTouchesPoly(m, 0, br.poly)))) continue;
-    areas.push(br);
-  }
-  // an area either model stands in does not block (13.10): a model inside sees out and is seen in it; walls still block
-  return { grid: wallGridOf(s), areas };
-}
-
-/** Half the thickness of a ruin wall: a line of sight can't slip through the hairline where two walls meet. */
-const WALL_HALF = 0.18;
-// a wall end or the joint of two walls blocks too: a 1mm line can't slip through a corner
-// bounding boxes of walls and footprints, so a line only does the exact test against what it can reach
-const segBoxes = new WeakMap<object, Box>();
-const segBox = (w: { a: Pt; b: Pt }) => {
-  let b = segBoxes.get(w);
-  if (!b) { b = { x0: Math.min(w.a.x, w.b.x), y0: Math.min(w.a.y, w.b.y), x1: Math.max(w.a.x, w.b.x), y1: Math.max(w.a.y, w.b.y) }; segBoxes.set(w, b); }
-  return b;
-};
-const polyBox = (poly: Pt[]) => {
-  let b = segBoxes.get(poly);
-  if (!b) {
-    b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
-    for (const p of poly) { b.x0 = Math.min(b.x0, p.x); b.y0 = Math.min(b.y0, p.y); b.x1 = Math.max(b.x1, p.x); b.y1 = Math.max(b.y1, p.y); }
-    segBoxes.set(poly, b);
-  }
-  return b;
-};
-const lineClear = (p: Pt, q: Pt, bl: Blockers) => {
-  const seg = { a: p, b: q };
-  const x0 = Math.min(p.x, q.x) - WALL_HALF, x1 = Math.max(p.x, q.x) + WALL_HALF, y0 = Math.min(p.y, q.y) - WALL_HALF, y1 = Math.max(p.y, q.y) + WALL_HALF;
-  const near = (b: Box) => b.x1 >= x0 && b.x0 <= x1 && b.y1 >= y0 && b.y0 <= y1;
-  for (const w of wallsAlong(bl.grid, p, q)) if (near(segBox(w)) && segSegDist(seg, w) < WALL_HALF) return false;
-  for (const t of bl.areas) if (near(polyBox(t.poly)) && segCrossesPoly(seg, t.poly)) return false;
-  return true;
-};
-
-/** Points of a base to look from / at. A token pressed against a ruin wall overlaps it a little (it stands for a hull),
- *  but the part on the far side of the wall isn't really there: it can't see or be seen through the wall. */
-function lookPoints(m: ModelState, bl: Blockers): Pt[] {
-  const c = { x: m.x, y: m.y };
-  const walls = wallsNear(bl.grid, c, m.r + 0.1);
-  return samplePoints(m).filter((p, i) => i === 0 || !walls.some((w) => segsTouch({ a: c, b: p }, w)));
-}
-
-/** True line-of-sight test ignoring Hidden / Lone Operative. */
-export function hasLos(s: GameState, a: ModelState, b: ModelState): boolean {
-  const bl = blockers(s, a, b);
-  const pa = lookPoints(a, bl), pb = lookPoints(b, bl);
-  return pa.some((p) => pb.some((q) => lineClear(p, q, bl)));
-}
-
-/** A quick sight check for planning (deployment): from `a`'s centre to `b`'s centre and four points of its rim. */
-export function roughLos(s: GameState, a: ModelState, b: ModelState): boolean {
-  const bl = blockers(s, a, b);
-  const c = { x: a.x, y: a.y };
-  const pts = [{ x: b.x, y: b.y }, { x: b.x + b.r * 0.8, y: b.y }, { x: b.x - b.r * 0.8, y: b.y }, { x: b.x, y: b.y + b.r * 0.8 }, { x: b.x, y: b.y - b.r * 0.8 }];
-  return pts.some((q) => lineClear(c, q, bl));
-}
-
-/** Every part of `b` facing `a` is visible (approximated by sample points). */
-export function fullyVisible(s: GameState, a: ModelState, b: ModelState, denseOnly = false): boolean {
-  const bl = blockers(s, a, b, denseOnly);
-  const pa = lookPoints(a, bl);
-  const facing = samplePoints(b).filter((q) => Math.hypot(q.x - a.x, q.y - a.y) <= Math.hypot(b.x - a.x, b.y - a.y) + 1e-6);
-  return facing.every((q) => pa.some((p) => lineClear(p, q, bl)));
-}
+/** Every part of `b` that faces `a` is visible (06.01). */
+export const fullyVisible = (s: GameState, a: ModelState, b: ModelState, denseOnly = false): boolean => seesAll(a, b, ...inTheWay(s, a, b, denseOnly));
 
 function shotRecently(s: GameState, u: UnitState) {
   // If unit has an unshot effect active (e.g. Space Marine Phobos Shadow Masters, Suppressed Weapons),
@@ -474,7 +319,7 @@ function behindTerrain(s: GameState, attacker: ModelState, target: UnitState): b
   // (b) a model not fully visible to the attacking model because of terrain in between (walls, obscuring areas
   //     neither of them is within)
   const res = alive(target).every((m) => {
-    if (infantryModel(m) && s.terrain.some((t) => t.category !== 'exposed' && modelStandsIn(s, m, t))) return true;
+    if (infantryModel(m) && areasOf(s, m).size) return true;
     return !fullyVisible(s, attacker, m);
   });
 

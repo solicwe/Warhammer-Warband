@@ -9,9 +9,10 @@ the first unticked step, tick it in the same commit, and update **Where we are**
 - Last finished: step 5 (27 Dec 2026): 71 mixed clips and three pieces of music with a volume for each (`src/ui/sound/`, described in
   `DESIGN.md`). They were chosen and levelled by measuring, not by ear: the owner may want some swapped. Before it step 4, icons drawn
   by people (`src/ui/icons/`).
-- Next: step 6, the board. Two halves: (1) Line of Sight and cover (`src/engine/visibility.ts`) against an independent brute-force
-  test and the official text (06.01, 13.08, 13.10); (2) a calmer board: the range rings of a picked unit are drawn once per model
-  (`Board.tsx`), and a dozen kinds of tiny labels, half of them in capitals, need one look or have to go.
+- In progress: step 6, the board. (1) Done: line of sight is exact (`src/engine/sight.ts`), checked against a slow test of the official
+  text (06.01, 13.08, 13.10). Two rules still differ on purpose and wait for the owner's answer (rows R8 and R10 of
+  `docs/05-tech-debt.md`). (2) Next: a calmer board: the range rings of a picked unit are drawn once per model (`Board.tsx`), and a
+  dozen kinds of tiny labels, half of them in capitals, need one look or have to go.
 - Nothing is half done. `main` is always playable: a step reaches it only after the full suite.
 
 ## The goal, in one paragraph

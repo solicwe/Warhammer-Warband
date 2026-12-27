@@ -8,7 +8,7 @@ import { createGame, placeUnit, zoneOf } from '../engine/game';
 import { baseDist, pointInPoly } from '../engine/geometry';
 import { alive, onBoard } from '../engine/state';
 import type { ArmyList, FactionData, ModelState, Pt } from '../engine/types';
-import { roughLos } from '../engine/visibility';
+import { hasLos } from '../engine/visibility';
 import { LAYOUTS } from '../engine/config';
 
 const load = (id: string) => JSON.parse(fs.readFileSync(`public/data/factions/${id}.json`, 'utf8')) as FactionData;
@@ -105,7 +105,7 @@ describe('smart deployment', () => {
         if (pos) {
           placeUnit(s, u, pos);
           const ms = alive(u);
-          const visible = ms.filter((m) => enemyWatchers.some((w) => roughLos(s, w, m)));
+          const visible = ms.filter((m) => enemyWatchers.some((w) => hasLos(s, w, m)));
           // Character must be completely hidden (0 visible)
           if (ms[0].isCharacter) {
             expect(visible.length).toBe(0);

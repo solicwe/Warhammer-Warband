@@ -42,6 +42,9 @@ were far from it.
 - A core rule: check the number and the wording against the official text (`docs/01-rules-11e-reference.md` gives the
   section number), not against what the code or an older edition does.
 
+- Geometry (sight, reach, room): write a slow twin that tries everything from the words of the rule, ask both about a few thousand
+  random cases on the 45 layouts, and draw the cases that differ (`sight.test.ts` keeps a small one). Then time it inside a bot step
+  (`node:inspector` in a scratch test), not alone: a question of 0.05 ms had grown to 3.8 s of a step.
 - Wargear, sizes, leaders: build every unit of every army before and after (`buildUnits`, scratch script), write each model's
   weapons to a file and read the difference; `wargearAudit`, `items`, `savedLists`, `whoLeads` tests.
 

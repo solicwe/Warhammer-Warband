@@ -13,7 +13,7 @@ import { isBrawler, maxRange, moveOf, oc, securesObjectives, unitValue } from '.
 import { alive, onBoard, other, tableH, tableW, withinTerrain } from '../engine/state';
 import { homeScoresVp } from './botPlan';
 import type { GameState, ModelState, Pt, UnitState } from '../engine/types';
-import { roughLos } from '../engine/visibility';
+import { hasLos } from '../engine/visibility';
 
 /** A stand-in model at a point (to ask "could a model standing here see that unit?"). */
 const lookout = (p: Pt): ModelState => ({ x: p.x, y: p.y, r: 0.5, keywords: ['INFANTRY'] }) as unknown as ModelState;
@@ -234,7 +234,7 @@ export function smartPlacement(s: GameState, u: UnitState, opt: DeployOptions = 
     // early-exit sight check: count watchers seeing the candidate, break early if heavily exposed
     let seenCount = 0;
     for (const w of watchers) {
-      if (eyes.some((m) => roughLos(s, w, m))) {
+      if (eyes.some((m) => hasLos(s, w, m))) {
         seenCount++;
         if (seenCount >= 2) break;
       }
@@ -253,7 +253,7 @@ export function smartPlacement(s: GameState, u: UnitState, opt: DeployOptions = 
     }
     // shooters: sight of the middle objectives from here (to shoot whatever goes onto them)
     if (!brawler && range >= 18 && middle.length) {
-      const lanes = middle.filter(({ p }) => dist(cand.centre, p) <= range + 3 && eyes.some((m) => roughLos(s, m, lookout(p)))).length;
+      const lanes = middle.filter(({ p }) => dist(cand.centre, p) <= range + 3 && eyes.some((m) => hasLos(s, m, lookout(p)))).length;
       score += (lanes / middle.length) * 4;
     }
     if (!best || score > best.score) best = { pos: cand.pos, score };

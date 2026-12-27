@@ -52,6 +52,12 @@
 - What cannot be taken back (deleting, abandoning a battle, a new Tabletop game over an unfinished one) takes two taps on the
   same button; the browser's own question window is gone.
 
+### The board
+
+- Line of sight is exact. A model that could just be seen past a corner was often called out of sight: about 1 pair of models in
+  20 was judged wrong. The game now finds a line whenever the rules allow one, from any part of a base to any part of the other,
+  for you and for the bot alike.
+
 ### Nothing usable is forgotten
 
 - One row, "Abilities", lists every ability, detachment rule and army rule that can be used at this moment, each with what it does and its own button. About 24 abilities had no button at all (14 at the end of the Fight phase, 7 in it, 3 in the Charge phase), and once-per-battle saves could not be used in the enemy's turn.

@@ -17,7 +17,7 @@ import { answerCpAsk } from '../factions/cult';
 import { abilityChoices, acceptOffer, botUseActs, closeOffers, pickAbilities, unitSelected } from '../rules-engine/activations';
 import { botOff, W } from './botWeights';
 import { applyStyle, chooseTurnStyle, lookBudget, styleChosen } from './botLook';
-import { roughLos } from '../engine/visibility';
+import { hasLos } from '../engine/visibility';
 import { getArchetypeForPlayer } from './factionArchetypes';
 import './botUtility';
 import { botAllowChargeStratagem, botDetectionStratagem, botIgnorePenaltiesStratagem, botTauntStratagem, botUnshotStratagem } from './botPlus';
@@ -582,8 +582,8 @@ export function botShootOne(s: GameState): boolean {
     const uAlive = alive(u), eAlive = alive(e);
     if (!uAlive.length || !eAlive.length) return false;
     const targetModel = eAlive[0];
-    if (uAlive.length <= 3) return uAlive.some((m) => roughLos(s, m, targetModel));
-    return roughLos(s, uAlive[0], targetModel) || roughLos(s, uAlive[uAlive.length - 1], targetModel) || roughLos(s, uAlive[Math.floor(uAlive.length / 2)], targetModel);
+    if (uAlive.length <= 3) return uAlive.some((m) => hasLos(s, m, targetModel));
+    return hasLos(s, uAlive[0], targetModel) || hasLos(s, uAlive[uAlive.length - 1], targetModel) || hasLos(s, uAlive[Math.floor(uAlive.length / 2)], targetModel);
   };
   const regret = (u: UnitState) => {
     const rMax = maxRange(u);

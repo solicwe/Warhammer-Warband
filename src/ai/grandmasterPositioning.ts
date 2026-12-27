@@ -7,7 +7,7 @@ import {
 } from '../engine/geometry';
 import { alive, boardUnits, other, tableH, tableW, unitDistance } from '../engine/state';
 import { findPlacement, validatePlacement, zoneOf } from '../engine/game';
-import { roughLos } from '../engine/visibility';
+import { hasLos } from '../engine/visibility';
 import { routeAround } from '../engine/pathing';
 import { RULES } from '../engine/config';
 import { isBrawler, maxRange, perModel, rangedKills, unitValue, oc } from './botEval';
@@ -214,7 +214,7 @@ export function isPointInThreatShadow(s: GameState, p: Pt, threatFoes: { u: Unit
   let blockedCount = 0;
   for (const f of threatFoes) {
     if (!f.lead) continue;
-    if (!roughLos(s, f.lead, dummy)) {
+    if (!hasLos(s, f.lead, dummy)) {
       blockedCount++;
     }
   }
