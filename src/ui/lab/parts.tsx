@@ -10,9 +10,8 @@ export const pointsOf = (l: ArmyList, root: ArmyUnitEntry) => groupOf(l, root).r
 
 /** The picture the army builder and the board use; a drawn token while there is none. */
 export function UnitPic({ faction, datasheet, side = 0, size = 40 }: { faction?: FactionData; datasheet: string; side?: 0 | 1; size?: number }) {
-  // the second half of a split unit is named "<datasheet> (2)"
-  const name = datasheet.replace(/ \(2\)$/, ''), sheet = faction?.datasheets.find((d) => d.name === name);
-  return <Portrait kind={tokenKind(sheet?.keywords ?? [], sheet?.factionKeywords ?? [])} owner={side} character={!!sheet?.keywords.includes('CHARACTER')} size={size} datasheet={name} fallback={name} />;
+  const sheet = faction?.datasheets.find((d) => d.name === datasheet);
+  return <Portrait kind={tokenKind(sheet?.keywords ?? [], sheet?.factionKeywords ?? [])} owner={side} character={!!sheet?.keywords.includes('CHARACTER')} size={size} datasheet={datasheet} fallback={datasheet} />;
 }
 
 /** A unit with its Leaders' pictures over its own (owner, 7 Dec 2026). */

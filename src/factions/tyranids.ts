@@ -2,7 +2,7 @@
 // Battle-shock tests (Domination of the Hive Mind, Neuroloids, Neurocytes, Psychic Terror, Spirit Leech, Fear of the
 // Unseen). Detachment rules, enhancements, the other abilities and stratagems are data.
 import { askPick, onPick } from '../engine/picks';
-import { alive, boardUnits, centreOf, hasKw, log, onBoard, other, pushFx, unitById, unitDistance } from '../engine/state';
+import { addUnit, alive, boardUnits, centreOf, hasKw, log, onBoard, other, pushFx, unitById, unitDistance } from '../engine/state';
 import { plural } from '../engine/text';
 import { d6, rollExpr } from '../engine/dice';
 import { applyMortalWounds, killModel } from '../engine/attack';
@@ -90,7 +90,7 @@ export function seedSpores(s: GameState, near: UnitState, name: string, n: numbe
   if (!best) return false;
   for (const m of u.models) { const p = best.pos.get(m.id)!; m.x = p.x; m.y = p.y; }
   u.status = 'board'; u.setUpTurn = s.turn;
-  s.units.push(u);
+  addUnit(s, u);
   log(s, `${label}: a new ${name} unit (${plural(u.models.length, 'model')}) is set up`, 'info', near.owner);
   return true;
 }
@@ -115,7 +115,7 @@ export function parasiteDone(s: GameState, A: UnitState) {
     u.models.forEach((m, j) => { m.id = `${u.id}-m${j}`; });
     u.startingStrength = u.models.length;
     if (!setUpNear(s, u, A, 3, null)) { log(s, `Parasitic Infection: no room for Ripper Swarms`, 'info', A.owner); return; }
-    s.units.push(u);
+    addUnit(s, u);
     log(s, `Parasitic Infection: a new Ripper Swarms unit (${u.models.length}) is set up next to ${A.name}`, 'info', A.owner);
   }
 }

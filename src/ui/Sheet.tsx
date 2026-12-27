@@ -382,7 +382,7 @@ export function DatasheetView({
 }
 
 /** The datasheet of a unit in a battle: what holds for it now, then its printed card with the models and weapons still on the table. */
-export function UnitView({ u, factionId, sub, squadNum }: { u: UnitState; factionId: string; sub?: string; squadNum?: number }) {
+export function UnitView({ u, factionId, sub }: { u: UnitState; factionId: string; sub?: string }) {
   const sources = u.sources?.length ? u.sources : [u.name];
   usePastePortrait(u.models.find((m) => m.isCharacter)?.source ?? sources[0]);
   const models = alive(u).length ? alive(u) : u.models;
@@ -421,7 +421,7 @@ export function UnitView({ u, factionId, sub, squadNum }: { u: UnitState; factio
             })}
           </span>
           <div className="grow">
-            <h2>{u.name}{squadNum ? ` ${squadNum}` : ''}</h2>
+            <h2>{u.name}</h2>
             <div className="tiny">{state}</div>
           </div>
         </div>

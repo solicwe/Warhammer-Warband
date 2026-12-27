@@ -58,7 +58,7 @@ stratagem with what the game plays; an ability is compared by hand when it is wr
 
 ## Where the game differs from the card
 
-Every rule whose data says so (its `note`, which the player sees too): 99. To close one, make the engine play the
+Every rule whose data says so (its `note`, which the player sees too): 98. To close one, make the engine play the
 card and delete the note.
 
 | Army | Rule | What the game does |
@@ -104,7 +104,6 @@ card and delete the note.
 | GC | Summon the Cult | The game picks the place of the marker, within 12" of this model (the card: you do) |
 | GC | Claimed for the Cult | One die (the card: one per objective with such a unit) |
 | GC | Cult Infiltration | The game moves the marker, up to 6" towards the enemy (the card: you do) |
-| GC | Psychological Saboteur (Aura) | +1 to Wound for every attack on it (the card: TYRANIDS attacks) |
 | GC | Swallow Whole | Heals once per fight (the card: per model destroyed by the maw) |
 | GC | Death Befitting An Officer@Leman Russ Commander | On a 2+ it shoots the attacking unit once more before it is removed (the card: any target) |
 | GC | Deathstrike Missile@Deathstrike | Its marker is placed in your Command, Movement or Shooting phase (the card: when selected to shoot) |

@@ -14,8 +14,8 @@ import type { GameState } from '../engine/types';
 
 type Obj = Record<string, unknown>;
 const books = [detachments, ...['abilities', 'stratagems'].flatMap((d) => fs.readdirSync(`data/${d}`).map((f) => JSON.parse(fs.readFileSync(`data/${d}/${f}`, 'utf8'))))] as unknown[];
-/** What says when or on whom, not what. */
-const WHEN = ['scope', 'range', 'units', 'if', 'attack', 'weapon', 'weaponAbilities', 'psychic', 'notSelf', 'vs', 'label', 'by'];
+/** What says when, on whom or how often, not what. */
+const WHEN = ['scope', 'range', 'rangeBonusIf', 'once', 'units', 'if', 'attack', 'weapon', 'weaponAbilities', 'psychic', 'notSelf', 'vs', 'label', 'by'];
 /** Read at a moment of its own: a roll, a charge, a death, a stratagem, the start of the battle, getting out of a transport. */
 const LATER = {
   effect: ['advanceBonus', 'advanceFixed', 'advanceSix', 'rerollAdvance', 'chargeBonus', 'rerollCharge', 'chargeThroughAll', 'chargeThroughModels', 'throughTerrain', 'rerollShock', 'rerollLd', 'fallBackLdTest', 'fallBackRoll', 'desperateBig', 'desperateMinus',

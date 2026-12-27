@@ -54,6 +54,15 @@ describe('the battle screen', () => {
     expect(read(s)).toMatch(/\|Abilities\|Strategic Acumen\|Strategic Acumen\|Captain\..*\|To Movement\|1 choice open, 1 ability left\|/);
   });
 
+  it('an ability that two units have is one row, with a strip that says who uses it', () => {
+    const s = game({ id: 'ORK', units: [['Weirdboy', 1], ['Weirdboy', 1], ['Boyz', 10]] });
+    put(s, 'p0-x0', { x: 14, y: 20 }); put(s, 'p0-x1', { x: 20, y: 20 }); put(s, 'p0-x2', { x: 30, y: 20 }); put(s, 'p1-x0', { x: 20, y: 48 });
+    s.phase = 'movement'; s.bots = [1];
+    const text = read(s);
+    expect(text).toMatch(/\|Da Jump\|Psychic: [^|]*\|Use\|Weirdboy 1\|1 of 1\|Weirdboy 2\|1 of 1\|/);
+    expect(text.match(/\|Use\|/g)).toHaveLength(1);
+  });
+
   it('piling in is a step of its own: all units at once, by hand (a tile), or not at all', () => {
     const s = game({ id: 'SM', units: [['Intercessor Squad', 5], ['Intercessor Squad', 5]] }, { id: 'ORK', units: [['Boyz', 10]] });
     const boyz = put(s, 'p1-x0', { x: 20, y: 30 });
@@ -65,7 +74,7 @@ describe('the battle screen', () => {
     withAutoRules(s);
     endPhase(s);
     expect(s.fight?.step).toBe('pileIn');
-    expect(read(s)).toMatch(/\|Pile in\|Up to 3" towards an enemy\. Tap a unit to move it by hand\|Intercessor Squad\|.*\|Skip\|.*\|Pile in\|2 units\|/);
+    expect(read(s)).toMatch(/\|Pile in\|Up to 3" towards an enemy\. Tap a unit to move it by hand\|Intercessor Squad 1\|.*\|Skip\|.*\|Pile in\|2 units\|/);
   });
 
   it('a question names the units it is about', () => {

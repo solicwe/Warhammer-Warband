@@ -3,12 +3,12 @@ import { pathBlocked, routeAround } from '../../engine/pathing';
 import { KEYS, readText, writeText, saveBattleLog, type BattleRecord } from '../../services/storage';
 import { compressReplayTimeline } from '../../services/replay';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { unitKitSignature } from '../loadout';
+import { unitDisplayName, unitKitSignature } from '../loadout';
 import { bestFightChoice, bestShootProfiles, buildFightPools, buildShootPools, expectedDamage, type ShootMode, fightRemaining, finishAttack, forceDie, rerollOne, resolveAll, shootingModes } from '../../engine/attack';
 import { performActOfFaith } from '../../factions/sororitas';
 import { useFateDie } from '../../factions/aeldari';
 import { RULES } from '../../engine/config';
-import { assignedObjective, autoApproach, beginMove, canFly, chargeBlockers, chargeEligibility, chargeReach, chargeTargetOptions, closeWindow, commitCharge, commitMove, concludeFight, counteroffensiveCandidates, deployUnit, disembarkReach, disembarkSpots, disembarkUnit, endPhase, fightCandidates, findPlacement, formationAt, heroicCandidates, ingressUnit, isRiledUp, keepAway, markRuleName, maxMoveDistance, type MoveCheck, nudgePlacement, overwatchCandidates, overwatchTargets, pileDistance, questionUsed, rapidIngressCandidates, rollAdvance, scoutFromReserves, settleMove, smokescreenCandidates, tightFormation, turnUnit, unitTouchedObjectives, updateControl, validateDisembark, validateMove, validatePlacement, zoneOf } from '../../engine/game';
+import { assignedObjective, autoApproach, beginMove, canFly, canIngress, chargeBlockers, chargeEligibility, chargeReach, chargeTargetOptions, closeWindow, hasDeepStrike, commitCharge, commitMove, concludeFight, counteroffensiveCandidates, deployUnit, disembarkReach, disembarkSpots, disembarkUnit, endPhase, fightCandidates, findPlacement, formationAt, heroicCandidates, ingressUnit, isRiledUp, keepAway, markRuleName, maxMoveDistance, type MoveCheck, nudgePlacement, overwatchCandidates, overwatchTargets, pileDistance, questionUsed, rapidIngressCandidates, rollAdvance, scoutFromReserves, settleMove, smokescreenCandidates, tightFormation, turnUnit, unitTouchedObjectives, updateControl, validateDisembark, validateMove, validatePlacement, zoneOf } from '../../engine/game';
 import { guards, manualActs, useActByKey, type ManualAct, type Trigger } from '../../rules-engine/activations';
 import { unitFlags } from '../../rules-engine/effects';
 import { botAct, botShouldAct, botStep } from '../../ai/bot';
@@ -25,7 +25,7 @@ import { actId, answerWithAct, stratagemsNow, stratEnemies } from '../../rules-e
 import { unfiredWeaponNames } from '../../engine/attack';
 import { dist, polyCentroid } from '../../engine/geometry';
 import { smartPlacement } from '../../ai/deploy';
-import { alive, boardUnits, engagedEnemies, isEngaged, lastRound, onBoard, other, spendStratagem, strength, unitById, unitDistance, usualModel } from '../../engine/state';
+import { alive, boardUnits, engagedEnemies, isEngaged, lastRound, onBoard, other, plainName, spendStratagem, strength, unitById, unitDistance, usualModel } from '../../engine/state';
 import { plural, whose } from '../../engine/text';
 import { GameState, ModelState, MoveKind, PlayerId, Pool, Pt, StepAnswer, StratAsk, UnitState } from '../../engine/types';
 import { detectionRange, hasCover, hasLos, isHidden, modelVisible, unitVisibleTo } from '../../engine/visibility';
@@ -46,7 +46,7 @@ import { tally, type RoundTally } from '../Hud';
 import { battleMusic, play } from '../sound/player';
 import { getPlayerFactionTheme } from '../factionColors';
 import { designateDeathstrikeTarget, hasDeathstrikeMissile } from '../../factions/deathstrike';
-import { FxLevel, loadFxLevel, type RitPick, Mode, pileNow, startPaths, placePaths, lastPos, mergePaths, pName, actNames, shortName, abilitiesLeft } from './shared';
+import { FxLevel, loadFxLevel, type RitPick, Mode, pileNow, startPaths, placePaths, lastPos, mergePaths, pName, actName, actNames, abilitiesLeft } from './shared';
 import { Chip } from '../kit';
 
 export type GameScreenProps = { initial: GameState; onExit: () => void; onWatchReplay?: (frames: GameState[]) => void; replay?: boolean; replayIndex?: number; replayCount?: number; replayStates?: GameState[]; onReplaySeek?: (index: number) => void };
@@ -426,7 +426,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const groupUnits = (units: UnitState[]): UnitGroup[] => {
     const map = new Map<string, UnitGroup>();
     for (const u of units) {
-      const key = `${u.name}|${u.startingStrength}|${u.owner}|${unitKitSignature(u)}`;
+      const key = `${plainName(u)}|${u.startingStrength}|${u.owner}|${unitKitSignature(u)}`;
       const cur = map.get(key);
       if (cur) {
         cur.units.push(u);
@@ -565,17 +565,20 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   useEffect(() => {
     if (pile?.byItself && !s.window && !s.attack && !showCards && !showStrats && actingBot === null && mode?.k !== 'pile') act(pile.byItself, true);
   }, [pile, showCards, showStrats, actingBot, mode]); // eslint-disable-line react-hooks/exhaustive-deps
-  /** Press an ability, or answer the game's question with it. A move it gives starts right away. */
+  /** Press an ability, or answer the game's question with it. A move or an arrival it gives starts right away. */
   const pressAbility = (m: ManualAct, targetId?: string, weapon?: string) => {
+    const id = m.def.holder.id, there = onBoard(U(id));
     const res = act((g) => {
-      const err = (g.window?.kind === 'stratReaction' ? answerWithAct : useActByKey)(g, m.def.holder.id, m.def.key, targetId, weapon), w = g.window;
+      const err = (g.window?.kind === 'stratReaction' ? answerWithAct : useActByKey)(g, id, m.def.key, targetId, weapon), w = g.window, u = unitById(g, id);
       const move = !err && w?.kind === 'abilityMove' && w.offers.length === 1 && !w.offers[0].key ? w.offers[0].unitId : null;
-      return { err, move, kind: (move && unitById(g, move).extraMove?.kind) || 'extra' as const };
+      // off the table and back in the same phase (Da Jump, Gate of Infinity): it is set up again right away
+      const land = !err && there && canIngress(g, u) && (hasDeepStrike(g, u) ? 'deepStrike' as const : 'ingress' as const);
+      return { err, move, land, kind: (move && unitById(g, move).extraMove?.kind) || 'extra' as const };
     });
     setActPick(null);
-    const [option, effect] = m.label.split(': ');
-    flash(res?.err ?? `${m.def.holder.name}: ${effect ? option : shortName(m.def.name)}`);
+    flash(res?.err ?? `${unitDisplayName(m.def.holder)}: ${actName(manualActs(s, m.def.holder.owner), m)}`);
     if (res?.move) { setSel(res.move); setMode({ k: 'move', unitId: res.move, kind: res.kind, fly: false }, startPaths(U(res.move))); }
+    if (res?.land) { setSel(id); setMode({ k: 'place', unitId: id, how: res.land }); }
   };
 
   const modeUnit = mode ? U(mode.unitId) : null;

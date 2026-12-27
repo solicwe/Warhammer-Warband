@@ -52,7 +52,7 @@ describe('cards played on several units', () => {
     const mk = (units: [string, number][]) => { const s = line({ id: 'AM', det: 'Combined Arms', units }); s.phase = 'shooting'; return s; };
     const s = mk([['Cadian Shock Troops', 10], ['Leman Russ Battle Tank', 1], ['Cadian Shock Troops', 10]]);
     expect(joins(s, 'FIELDS OF FIRE', ['p0-x0'])).toEqual(['Leman Russ Battle Tank']);
-    expect(joins(s, 'FIELDS OF FIRE', ['p0-x1'])).toEqual(['Cadian Shock Troops', 'Cadian Shock Troops']);
+    expect(joins(s, 'FIELDS OF FIRE', ['p0-x1'])).toEqual(['Cadian Shock Troops 1', 'Cadian Shock Troops 2']);
     const alone = mk([['Cadian Shock Troops', 10], ['Cadian Shock Troops', 10]]);
     expect(stratagemBlock(alone, 0, card(alone, 0, 'FIELDS OF FIRE'), unitById(alone, 'p0-x0'))).toBe('No second unit to use it with');
   });

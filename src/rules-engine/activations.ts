@@ -18,7 +18,7 @@ import {
 import { baseDist, bodyTouchesPoly, ptGap } from '../engine/geometry';
 import { heal, healUnit, revive, setBackUp } from '../engine/healing';
 import { objName, unitInRange } from '../engine/missions';
-import { gainCp, alive, type ReactOn, boardUnits, centreOf, emitReact, engagedEnemies, extractToReserves, hasKw, heroFx, log, notifyAbilityCpGain, onBoard, other, pace, phaseKey, playsItself, pushFx, unitById, unitDistance, bySize } from '../engine/state';
+import { addUnit, gainCp, alive, type ReactOn, boardUnits, centreOf, emitReact, engagedEnemies, extractToReserves, hasKw, heroFx, log, notifyAbilityCpGain, numberUnits, onBoard, other, pace, phaseKey, playsItself, pushFx, unitById, unitDistance, bySize } from '../engine/state';
 import type { AttackSession, GameState, ModelState, MoveKind, PlayerId, ReactCtx, TimedEffect, UnitState } from '../engine/types';
 import { unitVisibleTo } from '../engine/visibility';
 
@@ -51,6 +51,7 @@ export interface TargetSpec {
   shocked?: boolean; // friendly unit that is battle-shocked
   damaged?: boolean; // friendly unit with a wounded model
   each?: boolean; // every unit that qualifies, not one of them
+  once?: boolean; // "near one or more units with this ability": each of them once a phase, however many units have it
   count?: number | 'round' | 'battleSize'; // up to this many of them (battleSize: 2 / 3 / 4)
   anywhere?: boolean; // units not on the battlefield count too (Declare Battle Formations, start of the battle)
   inReserves?: boolean; // friendly unit in Reserves
@@ -401,13 +402,14 @@ export function splitSingles(s: GameState, u: UnitState, label: string) {
     n.isWarlordUnit = u.isWarlordUnit && m.isCharacter;
     n.abilities = n.abilities.filter((a) => !a.sheet || a.sheet === m.source);
     n.enhancements = n.enhancements.filter((e) => e.model === m.source);
-    s.units.push(n);
     made.push(n.name);
+    addUnit(s, n);
   });
   u.models = u.models.filter((x) => x.id === first.id);
   u.sources = [first.source];
   u.name = first.source;
   u.startingStrength = 1;
+  numberUnits(s.units);
   log(s, `${label}: ${u.name} splits into ${made.length + 1} units of one model each`, 'info', u.owner);
 }
 
@@ -452,6 +454,9 @@ function timingOk(s: GameState, def: ActDef): string | null {
 const from = (def: ActDef) => (def.bearers.some((b) => !b.dead) ? def.bearers.filter((b) => !b.dead) : alive(def.holder).length ? alive(def.holder) : def.bearers);
 const near = (ms: ModelState[], u: UnitState, r: number) => ms.some((b) => alive(u).some((m) => baseDist(b, m) <= r + 1e-6));
 
+/** Does it reach a unit once a phase, however many units have the ability? An aura does (Core Rules 22.01). */
+const onceEach = (def: ActDef) => def.spec.target?.once || (!!def.spec.target?.each && /\(Aura/.test(def.name));
+
 export function actTargets(s: GameState, def: ActDef, ctx: FireCtx = {}): UnitState[] {
   const t = def.spec.target;
   const u = def.holder;
@@ -469,6 +474,7 @@ export function actTargets(s: GameState, def: ActDef, ctx: FireCtx = {}): UnitSt
   const ms = ride ? alive(ride) : from(def);
   const out = pool.filter((x) => {
     if (t.notSelf && x.id === u.id) return false;
+    if (onceEach(def) && x.used?.[`by:${def.name}`] === phaseKey(s)) return false;
     if (!unitMatches(x, t.units)) return false;
     if (t.range !== undefined && x.id !== u.id && !near(ms, x, t.range + (t.rangeBonusIf && u.abilities.some((a) => a.name === t.rangeBonusIf!.ability) ? t.rangeBonusIf.add : 0))) return false;
     if (t.engaged && !engagedEnemies(s, u).some((e) => e.id === x.id)) return false;
@@ -659,7 +665,7 @@ function doActions(s: GameState, def: ActDef, acts: Action[], target: UnitState 
         target.pts += u.pts;
         target.isWarlordUnit ||= u.isWarlordUnit;
         target.name = `${u.name} + ${target.name}`;
-        s.units = s.units.filter((x) => x.id !== u.id);
+        s.units = numberUnits(s.units.filter((x) => x.id !== u.id));
         log(s, `${def.name}: the traitor is revealed — ${u.sources[0]} takes ${victim.name}'s place and leads ${target.name}`, 'info', u.owner);
       }
     }
@@ -1083,6 +1089,7 @@ export function useAct(s: GameState, def: ActDef, picked?: string | string[], ct
   }
   const targets = toTarget ? (wanted.length ? wanted : units).slice(0, n) : [u];
   markUsed(s, def);
+  if (onceEach(def)) for (const x of targets) (x.used ??= {})[`by:${def.name}`] = phaseKey(s);
   log(s, `${def.holder.name}: ${def.name}${targets.length && targets[0].id !== def.holder.id ? ` → ${targets.map((x) => x.name).join(', ')}` : ''}`, 'info', def.holder.owner);
   showHeroSkill(s, def);
   let left = def.spec.most ? bySize(s, u.owner, [2, 3, 4]) : Infinity;
@@ -1698,6 +1705,7 @@ export function resolveRevivals(s: GameState) {
     u.models.forEach((m, i) => { m.id = `${u.id}-m${i}`; });
     s.units.push(u);
     if (!setBackUp(s, u, u.models[0], sp)) { s.units.pop(); log(s, `${sp.label}: no room for the Chaos Spawn`, 'info', sp.owner); continue; }
+    numberUnits(s.units);
     u.status = 'board'; u.setUpTurn = s.turn;
     pushFx(s, { kind: 'place', unitId: u.id, owner: u.owner });
     log(s, `${sp.label}: a Tzeentch Chaos Spawn is set up`, 'info', sp.owner);
@@ -1727,7 +1735,7 @@ export function resolveRevivals(s: GameState) {
       home = structuredClone({ ...u, models: [] }) as UnitState;
       home.id = `${u.id}-r${s.turn}`; home.models = [m]; home.startingStrength = 1; home.sources = [m.source]; home.name = m.name; home.status = 'board';
       u.models = u.models.filter((x) => x !== m);
-      s.units.push(home);
+      addUnit(s, home);
     }
     if (!setBackUp(s, home, m, { x: r.x, y: r.y })) { m.dead = true; m.wounds = 0; log(s, `${r.label}: no room to set it up`, 'info', u.owner); continue; }
     if (home.status === 'destroyed') { home.status = 'board'; s.destroyedByTurn = s.destroyedByTurn.filter((d) => d.unitId !== home.id); }

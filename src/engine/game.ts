@@ -9,7 +9,7 @@ import { bankSecondary, drawUpTo, scoreSecondaries } from './secondaries';
 import { d6, nextRandom, rollExpr, rollN, rollOff } from './dice';
 import { axis, baseDist, bodyAt, bodyTouchesPoly, bodyWhollyInPoly, circleTouchesPoly, coherencyProblems, contactAt, dist, EPS, gap, girth, onTable, pointInPoly, pointSegDist, polyCentroid, ptGap, reachOf, segSegDist, type Body, bodyBox } from './geometry';
 import {
-  alive, boardUnits, canUseStratagem, centreOf, engagedEnemies, extractToReserves, gainCp, hasKw, isEngaged, lastRound, log, modelEngagedWith, onlyFortifications, playsItself, pushFx, onBoard, other, spendStratagem, strength, unitById, unitDistance, emitReact, type ReactOn, heroFx, phaseKey, tableH, tableW,
+  addUnit, alive, boardUnits, canUseStratagem, centreOf, engagedEnemies, extractToReserves, gainCp, hasKw, isEngaged, lastRound, log, modelEngagedWith, numberUnits, onlyFortifications, playsItself, pushFx, onBoard, other, spendStratagem, strength, unitById, unitDistance, emitReact, type ReactOn, heroFx, phaseKey, tableH, tableW,
 } from './state';
 import RIPPERS from '../../data/extra/ripper-swarms.json';
 import type { ArmyList, FactionData, GameState, MissionState, ModelState, MoveKind, ObjectiveState, Phase, PlayerId, Pt, Seg, TerrainPiece, UnitState, Window as Question } from './types';
@@ -689,7 +689,7 @@ export function createGame(o: NewGameOptions): GameState {
       subfaction: o.lists[i].subfaction,
       battleSize: o.lists[i].battleSize,
     })) as unknown as GameState['players'],
-    units: [...buildUnits(o.lists[0], o.factions[0], 0), ...buildUnits(o.lists[1], o.factions[1], 1)],
+    units: numberUnits([...buildUnits(o.lists[0], o.factions[0], 0), ...buildUnits(o.lists[1], o.factions[1], 1)]),
     terrain, objectives,
     deploymentId: layoutId,
     attackerPlayer: 0,
@@ -1333,7 +1333,7 @@ function splitIntoSeparateUnits(s: GameState, u: UnitState) {
     c.models = [m];
     c.startingStrength = 1;
     c.pts = each;
-    s.units.push(c);
+    addUnit(s, c);
   });
   u.models = [ms[0], ...u.models.filter((m) => m.dead)];
   u.startingStrength = 1;
@@ -2546,10 +2546,10 @@ function startFight(s: GameState) {
   emit(s, 'fightStart', {});
   openWindow(s, 'endOfCharge');
   // Acheron's Duty, Unrestrained Terror, Nightmare's Master: enemy units engaged with them take a Battle-shock test
-  for (const u of boardUnits(s)) {
-    const mod = unitFlags(s, u).fightStartShock;
-    if (mod === null) continue;
-    for (const e of engagedEnemies(s, u)) shockTest(s, e, mod, `${u.name}`);
+  // (one test each, however many of those units it is engaged with)
+  for (const e of boardUnits(s)) {
+    const by = engagedEnemies(s, e).flatMap((u) => { const mod = unitFlags(s, u).fightStartShock; return mod === null ? [] : [{ mod, name: u.name }]; });
+    if (by.length) shockTest(s, e, Math.min(...by.map((x) => x.mod)), by[0].name);
   }
   fireFor(s, 'fightStart', s.active);
   fireFor(s, 'fightStart', other(s.active));
@@ -3344,7 +3344,7 @@ function spawnSirHekhtur(s: GameState, canis: UnitState, m: ModelState) {
     oneShotUsed: [],
     buffs: [],
   };
-  s.units.push(hekhtur);
+  addUnit(s, hekhtur);
   emergencyDisembark(s, canis, m);
 }
 
@@ -3416,6 +3416,7 @@ export function sanitizeGameState(s: GameState): GameState {
       }
     }
   }
+  numberUnits(s.units.filter((u) => u?.name)); // a battle saved before 27 Dec 2026
   if (Array.isArray(s.players)) {
     for (const p of s.players) {
       if (!p) continue;

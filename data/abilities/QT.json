@@ -621,7 +621,8 @@
    "target": {
     "side": "enemy",
     "range": 9,
-    "each": true
+    "each": true,
+    "once": true
    },
    "roll": "D6",
    "table": [

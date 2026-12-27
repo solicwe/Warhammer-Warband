@@ -967,6 +967,7 @@
    {
     "scope": "enemyAura",
     "range": 2,
+    "once": true,
     "if": [
      "!kw:TITANIC"
     ],

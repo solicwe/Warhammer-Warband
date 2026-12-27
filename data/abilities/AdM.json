@@ -455,7 +455,8 @@
    "target": {
     "side": "enemy",
     "engaged": true,
-    "each": true
+    "each": true,
+    "once": true
    },
    "do": [
     {

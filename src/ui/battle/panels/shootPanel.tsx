@@ -13,6 +13,7 @@ import { canDesignateDeathstrike, canFireDeathstrike, fireDeathstrikeWarhead, ha
 import { reopenRituals, ritualsReopenable } from '../../../factions/rituals';
 import { loneOperativeNow, unitFlags } from '../../../rules-engine/effects';
 import { canThrow, explosivesRoll, throwExplosives } from '../../../rules-engine/explosives';
+import { unitDisplayName } from '../../loadout';
 import { WeaponFacts, WeaponProfiles, weaponTitle } from '../../WeaponFacts';
 import type { Dock } from '../dock';
 import { PRESSED } from '../shared';
@@ -228,7 +229,7 @@ export function shootPanel(g: Battle): Dock {
         {u && unitAbilities(g, u, PRESSED.shooting)}
         {todo.length > 0 && <div className="unit-strip">{todo.map((x) => unitTile(x, () => pickToShoot(x)))}</div>}
         {!u && armyAbilities(g, readyActs(g, PRESSED.shooting))}
-        {silent.length > 0 && <div className="hint">Nothing in reach: {silent.map((x) => x.name).join(', ')}</div>}
+        {silent.length > 0 && <div className="hint">Nothing in reach: {silent.map(unitDisplayName).join(', ')}</div>}
         {options.length > 0 && (
           <Ask icon="mission" title="Mission actions" now={`${[...new Set(options.map((o) => o.name))].join(', ')}: ${new Set(options.map((o) => o.unitId)).size} can start one instead of shooting`}>
             <div className="chips">

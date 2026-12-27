@@ -1268,12 +1268,11 @@ function splitUnit(unit: UnitState, sheet: DatasheetData, rule: NonNullable<Retu
   unit.pts -= ptsB;
   const drop = rule.drop ?? [[], []];
   unit.abilities = unit.abilities.filter((a) => !(a.sheet === sheet.name && drop[0].includes(a.name)));
-  if (unit.sources.length === 1) unit.name = `${sheet.name} (1)`;
   const kws = [...new Set(moving.flatMap((m) => m.keywords))];
   return {
     ...unit,
     id: `${unit.id}-b`,
-    name: `${sheet.name} (2)`,
+    name: sheet.name,
     sources: [sheet.name],
     keywords: kws.length ? kws : sheet.keywords,
     models: moving,

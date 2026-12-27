@@ -28,7 +28,10 @@
 - Deployment: the next unit is in hand as soon as one is set down (2 taps a unit instead of 4), your zone is lit and in sight, and a Scouts or Charge step with nothing to do ends by itself.
 - Tips for a first battle sit in the panel instead of over the button they talk about, and go once the thing they show has been used.
 - Phone held sideways, tablet and desktop: the same panel in a column at the side.
-- Two units of the same name are told apart by their Enhancement on every tile.
+- Units of one name are numbered for the whole battle (Weirdboy 1, Weirdboy 2): on the map, on every tile, in every question and message.
+  An ability that several of them have is one row, and the tiles under it say who uses it; before, each of them had a row of its own and
+  all looked the same.
+- A unit that leaves the table to come back at once (Da Jump, Gate of Infinity) is in hand right away. You had to look for its tile.
 - Mission rows no longer say things twice ("Round 5: Round 5: ..."), and the round card shows the score, not a sum that was wrong after reloading.
 
 ### One look for everything you press
@@ -125,6 +128,9 @@
 
 ### Every card as it is printed
 
+- Two units with the same aura weaken an enemy once, not twice (Terror Troops, Rad-saturation, Icon of Despair, Fear of the Unseen and
+  18 more), as the Core Rules say. An enemy engaged with two units of Raptors, Incubi or Daemonettes takes one Battle-shock test at the
+  start of the Fight phase, and two Knights Abominant roll one die for it, not two. The aura of the Thousand Sons' Blue Horrors works; it never did.
 - [MELTA X] works within half range on weapons whose Damage is a die and a number ("D3+2"): 41 weapons of 35 datasheets, the Land Raiders, Eradicators, Commander Dante, the Sanguinary Guard and the Shield-Captain among them, did no damage at all there, only beyond it. Every weapon ability of the Core Rules is now played 1,500 times by a test and compared with the average worked out by hand.
 - Sources: the rules data is Wahapedia's export of 19 December 2026 (it was 4 December), checked against the faction packs and the points site of Warhammer Community (version 1.7, 9 December). Prices, who may lead whom and the detachments of every army agree with it. Our own corrections shrank from about 225 KB to 60 KB: they hold only what the export lacks, and four of them had been mistakes of ours. New: Da Red Gobbo's Squigmobile and the Blood Angels Chaplain with Jump Pack.
 - Weapons: every weapon and every option of every card can be taken, and is there on the table; a test walks through all 1,561 options. Among those that could not: the Vexilla of Custodian Wardens and Allarus Custodians, the grenade launcher of Black Knights, storm shields and assault cannons of Wolf Guard Terminators, Shade Runner, Soul Weaver and Way Seeker of the Corsair Voidscarred, every gun of a Ravager, a Wraithlord or a War Walker, four multi-meltas in a Retributor Squad.

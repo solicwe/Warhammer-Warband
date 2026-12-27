@@ -646,6 +646,7 @@
    {
     "scope": "enemyAura",
     "range": 2,
+    "once": true,
     "if": [
      "!kw:TITANIC"
     ],
@@ -815,7 +816,8 @@
    "target": {
     "side": "enemy",
     "engaged": true,
-    "each": true
+    "each": true,
+    "once": true
    },
    "do": [
     {
@@ -1525,7 +1527,7 @@
     "scope": "enemyAura",
     "range": 6,
     "if": [
-     "!contains:Pink Horror"
+     "contains:Blue"
     ],
     "ld": -1
    }

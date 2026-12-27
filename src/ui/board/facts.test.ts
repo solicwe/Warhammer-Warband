@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { game, ORKS, put } from '../../engine/testGame';
 import type { GameState, ObjectiveState } from '../../engine/types';
 import { fxTags } from '../battle/shared';
-import { objectiveFacts, signsOf, squadNumbers, telling, unitFacts, whyNot } from './facts';
+import { objectiveFacts, signsOf, telling, unitFacts, whyNot } from './facts';
 import { scoresQuarters } from './Ground';
 import { holderOf } from './Objectives';
 
@@ -11,11 +11,6 @@ const words = (f: { text: string }[]) => f.map((x) => x.text);
 const MARINES = { id: 'SM', det: 'Gladius Task Force', units: [['Intercessor Squad', 5], ['Intercessor Squad', 5], ['Hellblaster Squad', 5]] } as Parameters<typeof game>[0];
 
 describe('what the map says of a unit', () => {
-  it('numbers the squads that share a name, and only those', () => {
-    const s = game(MARINES);
-    expect([...squadNumbers(s.units)]).toEqual([['p0-x0', 1], ['p0-x1', 2]]);
-  });
-
   it('shows at most two signs, the most pressing first', () => {
     const s = game(MARINES), u = put(s, 'p0-x0', { x: 20, y: 20 });
     expect(signsOf(s, u)).toEqual([]);

@@ -15,7 +15,7 @@ it('Glimmershift Portal: repositioned units survive round 3, over the 50% limit'
   const l1 = { name: 'b', factionId: 'SM', battleSize: 'incursion' as const, detachments: [], units: [{ uid: 'i', datasheet: 'Intercessor Squad', models: 5, pts: 80 }] };
   const s = createGame({ lists: [l0, l1], factions: [ts, sm], names: ['A', 'B'], seed: 3 });
   const mine = s.units.filter((u) => u.owner === 0);
-  const [p1, p2, p3, lc] = ['Pink Horrors', 'Pink Horrors', 'Pink Horrors', 'Lord of Change'].map((n, i) => mine.filter((u) => u.name === n)[i === 3 ? 0 : i]);
+  const [p1, p2, p3, lc] = ['Pink Horrors 1', 'Pink Horrors 2', 'Pink Horrors 3', 'Lord of Change'].map((n) => mine.find((u) => u.name === n)!);
   // all on the table, far from the enemy
   for (const u of mine) { u.status = 'board'; u.models.forEach((m, i) => { m.x = 10 + (i % 5); m.y = 10 + Math.floor(i / 5); }); }
   for (const u of s.units.filter((x) => x.owner === 1)) { u.status = 'board'; u.models.forEach((m) => { m.x = 40; m.y = 50; }); }

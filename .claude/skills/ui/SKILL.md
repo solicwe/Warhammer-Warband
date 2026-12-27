@@ -121,6 +121,8 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
   stand beside `.panes`, not in it, or a swipe in a sheet turns the page.
 - No early return above a hook (`hooksOrder.test.ts`). Rows with the same text need their own keys: error messages can repeat, and stale rows then wander
   into the next page. Two units of one datasheet are told apart by `uid`, never by name.
+- In a battle `numberUnits` (`engine/state.ts`) gives units of one name their number, and a unit that joins later goes in through `addUnit`. Look at every new
+  list with an army of copies (three Weirdboys, two Captains): rows that repeat per unit are one row per rule with the units as tiles under it.
 - `Token` (`board/Token.tsx`) is a `memo`, and every action clones the game: pass it plain values, not objects made while drawing, or all models are drawn again.
 - A worker is made in an effect, not in `useMemo`: StrictMode closes it for good in dev.
 

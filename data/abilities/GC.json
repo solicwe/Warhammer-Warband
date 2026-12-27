@@ -982,17 +982,17 @@
     "hit": -1
    },
    {
-    "scope": "enemyAura",
-    "range": 12,
-    "if": [
-     "battleShocked"
+    "scope": "army",
+    "units": [
+     "TYRANIDS"
     ],
-    "defend": {
-     "wound": 1
-    }
+    "if": [
+     "targetBattleShocked",
+     "targetNearFriendly:12:NEUROLICTOR"
+    ],
+    "wound": 1
    }
-  ],
-  "note": "+1 to Wound for every attack on it (the card: TYRANIDS attacks)"
+  ]
  },
  "Death From Below": {
   "act": {

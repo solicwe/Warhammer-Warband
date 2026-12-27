@@ -13,7 +13,6 @@ import { unitAbilities } from './battle/panels/abilities';
 import { lastPos, phaseName } from './battle/shared';
 import { useBattle, type GameScreenProps } from './battle/useBattle';
 import { Board } from './board/Board';
-import { squadNumbers } from './board/facts';
 import { getPlayerFactionTheme } from './factionColors';
 import { AdvantageBar, RoundSummary, ScorePill, tally } from './Hud';
 import { InlineErrorBoundary } from './InlineErrorBoundary';
@@ -143,7 +142,7 @@ export function GameScreen(props: GameScreenProps) {
           {unitAbilities(g, U(sheet))}
           {(() => {
             const targetU = U(sheet);
-            return <UnitView u={targetU} squadNum={squadNumbers(s.units).get(targetU.id)} factionId={s.players[targetU.owner].factionId} sub={s.players[targetU.owner].subfaction} />;
+            return <UnitView u={targetU} factionId={s.players[targetU.owner].factionId} sub={s.players[targetU.owner].subfaction} />;
           })()}
         </Sheet>
       )}

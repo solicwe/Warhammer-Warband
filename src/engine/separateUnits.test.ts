@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { createGame, formationAt, placeUnit } from './game';
+import { plainName } from './state';
 import type { FactionData } from './types';
 
 it('Convergence of Dominion splits into one-model units on set-up', () => {
@@ -13,7 +14,8 @@ it('Convergence of Dominion splits into one-model units on set-up', () => {
   const u = s.units.find((x) => x.owner === 0 && x.name === sheet.name)!;
   const before = u.models.length;
   placeUnit(s, u, formationAt(u, { x: 30, y: 8 }));
-  const parts = s.units.filter((x) => x.owner === 0 && x.name === sheet.name);
+  const parts = s.units.filter((x) => x.owner === 0 && plainName(x) === sheet.name);
   expect(parts.length).toBe(before);
   expect(parts.every((p) => p.models.length === 1)).toBe(true);
+  expect(parts.map((p) => p.name)).toEqual(parts.map((_, i) => `${sheet.name} ${i + 1}`));
 });

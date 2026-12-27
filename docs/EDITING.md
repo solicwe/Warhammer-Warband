@@ -94,7 +94,8 @@ unit and fails when nothing changes: a new field needs code that reads it on the
   is about the attacks against it.
 - **Sight**: `detection` = the unit that HAS it is seen from further away (put it on the enemy); `spotting` = it finds hidden
   enemies from further away (put it on your unit).
-- **Around a unit**: `scope: "aura"` or `"enemyAura"` with `range`, also from a stratagem. `buffNear` on an action gives timed
+- **Around a unit**: `scope: "aura"` or `"enemyAura"` with `range`, also from a stratagem. The same aura of two units counts once
+  (22.01); a rule without the tag Aura that says "one or more units with this ability" needs `once: true`, and so does its `target`. `buffNear` on an action gives timed
   effects to the friendly units in range at that moment (`bonded`: those under this model's Bondsman ability).
 - **Objective Control**: `oc`, with `ocMin1` when the card says "to a minimum of 1". `secure: 5` on an action keeps an
   objective with that Level of Control.

@@ -17,7 +17,7 @@ import { getModelPortrait, usePortraitsVersion } from '../portraits';
 import { getShowObjAreas, getShowShade, getShowZones } from '../theme';
 import { modelToken } from '../Tokens';
 import { armyGround } from './armyGround';
-import { objectiveFacts, placeFacts, signsOf, squadNumbers, telling, unitFacts, whyNot, type Fact, type Sign } from './facts';
+import { objectiveFacts, placeFacts, signsOf, telling, unitFacts, whyNot, type Fact, type Sign } from './facts';
 import { Ground } from './Ground';
 import { Labels, tagOf, type Tag } from './Labels';
 import { Aims, Markers, Tape, Won } from './Markers';
@@ -184,14 +184,13 @@ export const Board = memo(function Board(props: BoardProps) {
 
   // the words, the most important first
   const close = cam.ppi >= CLOSE, still = useMemo(() => boardUnits(s).filter((u) => u.id !== draftUnit && !busy.includes(u.id)), [s, draftUnit, busy]);
-  const numbers = useMemo(() => squadNumbers(s.units), [s.units]), nameOf = (u: UnitState) => (numbers.has(u.id) ? `${u.name} ${numbers.get(u.id)}` : u.name);
   const tags = useMemo(() => withRuleCache((): Tag[] => {
     const main = new Set([...(selected ? [selected] : []), ...picked, ...spots]), mid = (a: Pt, b: Pt) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
     const facts = (u: UnitState) => { const first = notes?.[u.id] ?? []; return [...first, ...unitFacts(s, u, goals).filter((f) => !first.some((x) => x.text === f.text))]; };
     return [
-      ...(resting ? [tagOf('hand', resting, { name: nameOf(mover!), facts: [...gone(props.draft!), ...whyNot(props.errors ?? []), ...landed], must: true })] : []),
+      ...(resting ? [tagOf('hand', resting, { name: mover!.name, facts: [...gone(props.draft!), ...whyNot(props.errors ?? []), ...landed], must: true })] : []),
       ...(measure?.a && measure.b ? [{ id: 'tape', at: mid(measure.a, measure.b), name: measure.label, facts: measure.los === false ? [{ text: 'No line of sight', tone: 'bad' as const }] : [], must: true }] : []),
-      ...still.filter((u) => main.has(u.id)).map((u) => tagOf(u.id, alive(u), { name: nameOf(u), facts: facts(u), must: true })),
+      ...still.filter((u) => main.has(u.id)).map((u) => tagOf(u.id, alive(u), { name: u.name, facts: facts(u), must: true })),
       ...still.filter((u) => !main.has(u.id) && targets.includes(u.id) && notes?.[u.id]).map((u) => tagOf(u.id, alive(u), { facts: notes![u.id] })),
       ...s.units.filter((u) => u.dsMarker && u.status === 'board').map((u) => ({ id: `d${u.id}`, at: u.dsMarker!, dy: DEATHSTRIKE_RADIUS, facts: [{ text: `Deathstrike, ${DEATHSTRIKE_RADIUS}" blast` }] })),
       ...s.objectives.map((o, i): Tag => {
@@ -200,7 +199,7 @@ export const Board = memo(function Board(props: BoardProps) {
       }),
       ...goals.flatMap((g) => [...g.areas.map(polyCentroid), ...g.circles].slice(0, 1).map((c) => ({ id: g.id, at: c, facts: [{ text: g.name, tone: 'gold' as const }] }))),
       ...([0, 1] as const).flatMap((p) => { const g = armyGround(s, p); return g && [...(g.held.nml ? [{ x: p ? W - 4 : 4, y: H / 2 }] : []), ...(g.held.opp ? [polyCentroid(zonePoly(s, other(p)))] : [])].map((c, i) => ({ id: `g${p}${i}`, at: c, facts: [{ text: g.name }] })) || []; }),
-      ...(close ? still.filter((u) => !main.has(u.id) && !targets.includes(u.id)).map((u) => tagOf(u.id, alive(u), { name: nameOf(u) })) : []),
+      ...(close ? still.filter((u) => !main.has(u.id) && !targets.includes(u.id)).map((u) => tagOf(u.id, alive(u), { name: u.name })) : []),
     ];
   }), [s, still, resting, landed, props.errors, selected, picked, spots, targets, notes, goals, control, asks, close, measure?.a, measure?.b, measure?.label, measure?.los]); // eslint-disable-line react-hooks/exhaustive-deps
   const standing = useMemo(() => [...still.flatMap(alive), ...(resting ?? NONE)], [still, resting]);
@@ -261,7 +260,7 @@ export const Board = memo(function Board(props: BoardProps) {
         <rect width={W} height={H} className="table-edge" pointerEvents="none" />
         <Signs list={signs} />
         <Labels tags={tags} models={standing} view={cam.view} ppi={cam.ppi} without={hand.held ? 'hand' : undefined} />
-        {mover && hand.held && <Labels tags={[tagOf('hand', placed(mover), { name: nameOf(mover), facts: gone(hand.held), must: true })]} models={placed(mover)} view={cam.view} ppi={cam.ppi} />}
+        {mover && hand.held && <Labels tags={[tagOf('hand', placed(mover), { name: mover.name, facts: gone(hand.held), must: true })]} models={placed(mover)} view={cam.view} ppi={cam.ppi} />}
       </svg>
       <svg ref={cam.fxRef} className="fx-overlay" viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`} preserveAspectRatio={cam.fit} aria-hidden="true">
         <FxLayer fx={fx} view={v} now={moving ? now : undefined} />

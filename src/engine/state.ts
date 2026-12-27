@@ -4,6 +4,25 @@ import { baseDist, bodyTouchesPoly } from './geometry';
 import type { FxEvent, GameState, LogEntry, ModelState, PlayerId, ReactCtx, SkillStyle, StepAnswer, StratAsk, UnitState } from './types';
 
 export const unitById = (s: GameState, id: string) => s.units.find((u) => u.id === id)!;
+
+/** The unit's name without the numbers that `numberUnits` gave. */
+export const plainName = (u: UnitState) => u.name.replace(/ \d+(?= \+ |$)/g, '');
+/** Units of one side whose names begin alike are told apart: "Captain 1 + Intercessor Squad", "Captain 2". Each keeps its number for the battle. */
+export function numberUnits(units: UnitState[]) {
+  const alike = new Map<string, UnitState[]>(), number = (u: UnitState) => Number(/ (\d+)(?: \+ |$)/.exec(u.name.split(' + ')[0])?.[1] ?? 0);
+  for (const u of units) { const k = `${u.owner} ${plainName(u).split(' + ')[0]}`; alike.set(k, [...(alike.get(k) ?? []), u]); }
+  for (const same of alike.values()) {
+    let n = Math.max(...same.map(number));
+    if (same.length > 1) for (const u of same) if (!number(u)) u.name = u.name.replace(/(?= \+ |$)/, ` ${++n}`);
+  }
+  return units;
+}
+/** A unit that joins the battle while it runs. */
+export function addUnit(s: GameState, u: UnitState) {
+  u.name = plainName(u);
+  s.units.push(u);
+  numberUnits(s.units);
+}
 export const alive = (u: UnitState) => u.models.filter((m) => !m.dead);
 /** A model like most of the unit: sergeants and leaders stand at an end of the list, never in its middle. */
 export const usualModel = (u: UnitState): ModelState | undefined => { const ms = alive(u); return ms[ms.length >> 1]; };

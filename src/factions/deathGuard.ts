@@ -9,7 +9,7 @@ import { onCrTestDone, openCrTest } from './crTests';
 import { rollExpr, rollN } from '../engine/dice';
 import { baseDist, bodyAt, bodyTouchesPoly, circleTouchesPoly, dist, gap } from '../engine/geometry';
 import { unitInRange } from '../engine/missions';
-import { alive, boardUnits, crTest, hasKw, log, onBoard, other, unitById, unitDistance, bySize } from '../engine/state';
+import { addUnit, alive, boardUnits, crTest, hasKw, log, numberUnits, onBoard, other, unitById, unitDistance, bySize } from '../engine/state';
 import type { GameState, ModelState, PlayerId, Pt, UnitState } from '../engine/types';
 
 export const GIFT = 'Nurgle’s Gift (Aura)';
@@ -191,7 +191,7 @@ export function dgCommandStart(s: GameState) {
     u.id = `pox${s.units.length}`;
     u.models.forEach((m, i) => { m.id = `${u.id}-m${i}`; });
     u.status = 'reserves';
-    s.units.push(u);
+    addUnit(s, u);
     log(s, 'Numberless Horde: a new Poxwalkers unit (10 models) waits in Strategic Reserves', 'info', a);
   }
 }
@@ -272,7 +272,7 @@ export function attachNear(s: GameState, u: UnitState, f: UnitState, label: stri
   f.startingStrength += u.models.length;
   log(s, `${label}: ${u.name} now leads ${f.name}`, 'info', u.owner);
   f.name = `${u.name} + ${f.name}`;
-  s.units = s.units.filter((x) => x.id !== u.id);
+  s.units = numberUnits(s.units.filter((x) => x.id !== u.id));
 }
 
 /** Putrid Detonation: the units its Deadly Demise hurt are Afflicted until the start of your next turn. */

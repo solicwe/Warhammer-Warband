@@ -273,17 +273,10 @@
    {
     "scope": "enemyAura",
     "range": 6,
-    "if": [
-     "!enh:Master Repugnomancer"
-    ],
-    "ld": -1
-   },
-   {
-    "scope": "enemyAura",
-    "range": 9,
-    "if": [
-     "enh:Master Repugnomancer"
-    ],
+    "rangeBonusIf": {
+     "ability": "Master Repugnomancer (Aura)",
+     "add": 3
+    },
     "ld": -1
    },
    {
@@ -2664,7 +2657,8 @@
    "target": {
     "side": "enemy",
     "engaged": true,
-    "each": true
+    "each": true,
+    "once": true
    },
    "do": [
     {

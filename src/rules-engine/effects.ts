@@ -100,6 +100,7 @@ export interface Incoming {
 export interface Effect {
   scope?: 'unit' | 'model' | 'led' | 'bodyguardLed' | 'aura' | 'enemyAura' | 'army' | 'transport';
   range?: number;
+  once?: boolean; // enemy aura without the tag Aura, "within range of one or more units with this ability": several of them count once
   units?: string[];
   notSelf?: boolean;
   weapon?: string;
@@ -186,7 +187,7 @@ export interface Effect {
   noBigGunsPenalty?: boolean;
   attacksTo?: number; // the weapon's Attacks characteristic becomes X
   damageTo?: number; // the weapon's Damage characteristic becomes X
-  rangeBonusIf?: { ability: string; add: number }; // aura range grows when the holder also has this ability
+  rangeBonusIf?: { ability: string; add: number }; // aura range grows when the holder also has this ability or Enhancement
   embarkedOc?: boolean; // add the OC of models embarked within this model
   ldSet?: number;
   // stratagem effects
@@ -554,8 +555,10 @@ const hasLivingLeader = (u: UnitState) => u.sources.length > 1 && alive(u).some(
 function ruleEffects(s: GameState, u: UnitState, h: UnitState, effects: Effect[], label: string, sheet: string, getBearers: () => ModelState[], out: Active[]) {
   for (const e of effects) {
     const scope = e.scope ?? 'unit';
+    // the same rule of a second unit: Core Rules 22.01, an aura reaches a unit once (two Psykers near Sekhetar Robots: +1 WS, not +2)
+    const twin = () => out.some((o) => o.label === label && o.holder.id !== h.id && JSON.stringify(o.e) === JSON.stringify(e));
     if (scope === 'army') {
-      if (h.owner !== u.owner || !unitMatches(u, e.units)) continue;
+      if (h.owner !== u.owner || !unitMatches(u, e.units) || twin()) continue;
       out.push({ e, label, holder: h });
       continue;
     }
@@ -570,7 +573,7 @@ function ruleEffects(s: GameState, u: UnitState, h: UnitState, effects: Effect[]
       if (scope === 'enemyAura' && h.owner === u.owner) continue;
       const bs = getBearers();
       if (!bs.length) continue;
-      const r = (e.range ?? 6) + (e.rangeBonusIf && h.abilities.some((x) => x.name === e.rangeBonusIf!.ability) ? e.rangeBonusIf.add : 0) + auraRangeBonus(s, h);
+      const r = (e.range ?? 6) + (e.rangeBonusIf && [...h.abilities, ...h.enhancements].some((x) => x.name === e.rangeBonusIf!.ability) ? e.rangeBonusIf.add : 0) + auraRangeBonus(s, h);
       const near = (x: UnitState) => alive(x).some((m) => bs.some((b) => baseDist(b, m) <= r + 1e-6));
       // Chaos Knights: auras for War Dogs also reach the Knight itself (Masters of the Pack, MFM v1.7: one or more War Dog models in range)
       // and a CHARACTER marked by Throne Tyrannicus; A Long Leash puts War Dogs in range of an ABHORRENT unit's auras
@@ -581,8 +584,10 @@ function ruleEffects(s: GameState, u: UnitState, h: UnitState, effects: Effect[]
       if (!unitMatches(u, e.units) && !tied && !master) continue;
       const leashed = (u.timed ?? []).some((t) => t.mark === `leash:${h.id}`);
       if (h.id !== u.id && !near(u) && !leashed && !tied) continue;
-      // the same ability from a second bearer does not stack (two Psykers near Sekhetar Robots: +1 WS once, not +2)
-      if (scope === 'aura' && out.some((o) => o.label === label && o.from && o.holder.id !== h.id && JSON.stringify(o.e) === JSON.stringify(e))) continue;
+      // what the aura asks of its own unit is asked here: a second unit's aura counts where the first one's does not (Neurostatic Interference)
+      if ((e.if ?? []).some((c) => /^!?(near|contains):/.test(c) && !cond(c, { s, A: u, holder: h, bearers: bs }))) continue;
+      // (a Stratagem tax stays per bearer: each may use it once a turn)
+      if ((scope === 'aura' || e.once || (/\(Aura/.test(label) && !e.stratTax)) && twin()) continue;
       out.push({ e, label, holder: h, from: bs });
       continue;
     }
@@ -832,7 +837,7 @@ export function cond(c: string, x: Ctx): boolean {
   if (c === 'othersDamned') return alive(A).every((m) => (x.bearers ?? []).some((b) => b.id === m.id) || m.keywords.includes('DAMNED') || /dark disciple/i.test(m.name));
   // "visible to a friendly HURON BLACKHEART model": a friendly model with this name can see the unit
   if (c.startsWith('seenBy:')) { const n = wk(c.slice(7)); return boardUnits(s, A.owner).some((f) => alive(f).some((m) => (wk(m.name).includes(n) || wk(m.source).includes(n)) && (f.id === A.id || alive(A).some((o) => hasLos(s, m, o))))); }
-  if (c.startsWith('contains:')) { const n = wk(c.slice(9)); return alive(A).some((m) => wk(m.name).includes(n) || wk(m.source).includes(n)); }
+  if (c.startsWith('contains:')) { const n = wk(c.slice(9)); return alive(x.holder ?? A).some((m) => wk(m.name).includes(n) || wk(m.source).includes(n)); }
   if (c.startsWith('body:')) return A.sources[0] === c.slice(5) || wk(A.sources[0]).includes(wk(c.slice(5)));
   if (c.startsWith('leader:')) { const n = wk(c.slice(7)); return hasLivingLeader(A) && A.sources.slice(1).some((src) => n.split('|').some((x2) => wk(src).includes(x2))); }
   if (c.startsWith('within:')) return (x.d ?? Infinity) <= Number(c.slice(7)) + 1e-6;

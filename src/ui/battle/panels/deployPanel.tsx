@@ -104,7 +104,7 @@ export function deployPanel(g: Battle): Dock {
             })}
           </div>
         )}
-        {empty.map((t) => <div key={t.id} className="hint">{t.name} is empty: a Dedicated Transport with nobody aboard is destroyed when the battle starts</div>)}
+        {empty.length > 0 && <div className="hint">Empty: {empty.map((t) => t.name).join(', ')}. A Dedicated Transport with nobody aboard is destroyed when the battle starts</div>}
       </>
     ),
   };

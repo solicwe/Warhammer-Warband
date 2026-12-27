@@ -56,16 +56,22 @@ export const abilitiesLeft = (n: number) => n > 0 && `${n} ${n === 1 ? 'ability'
 
 /** An ability's name without its "(Once per battle, per unit)". */
 export const shortName = (n: string) => n.replace(/\s*\((?:once|psychic|psyker|first|aura)[^)]*\)\s*$/i, '');
-/** A list of abilities as the rows show it: the options of one ability together. A detachment rule with one button goes by the name on the
- *  button ("Seductive Gambit: ..."), not by the detachment's. */
+const together = <T,>(xs: T[], key: (x: T) => string) => { const m = new Map<string, T[]>(); for (const x of xs) m.set(key(x), [...(m.get(key(x)) ?? []), x]); return [...m]; };
+/** A list of abilities as the rows show it: one entry an ability, with the options each unit that has it can press now. A detachment rule
+ *  with one button goes by the name on the button ("Seductive Gambit: ..."), not by the detachment's. */
 export function actGroups(list: ManualAct[]) {
-  const groups = new Map<string, ManualAct[]>();
-  for (const m of list) { const k = `${m.def.holder.id}|${m.def.name}`; groups.set(k, [...(groups.get(k) ?? []), m]); }
-  return [...groups].map(([key, opts]) => {
-    const { name, key: id } = opts[0].def, [first, rest] = opts[0].label.split(': ');
-    return { key, opts, title: opts.length === 1 && /#d\d+$/.test(id) && rest && !first.includes(name) ? first : shortName(name) };
+  const each = together(list, (m) => `${m.def.holder.id}|${m.def.name}`).map(([, opts]) => opts);
+  return together(each, (opts) => [opts[0].def.name, ...opts.map((m) => m.label)].join('|')).map(([key, units]) => {
+    const [{ def, label }] = units[0], [first, rest] = label.split(': ');
+    return { key, units, title: units[0].length === 1 && /#d\d+$/.test(def.key) && rest && !first.includes(def.name) ? first : shortName(def.name) };
   });
 }
+/** What one press does, by name: "Da Jump", or the option of an ability that offers several. */
+export const actName = (list: ManualAct[], m: ManualAct) => {
+  const own = actGroups(list.filter((x) => x.def.holder.id === m.def.holder.id && x.def.name === m.def.name))[0];
+  return own && own.units[0].length === 1 ? own.title : optionName(m.label);
+};
+export const optionName = (label: string) => (label.split(':')[0] || label).replace(/\s*\(.*\)\s*$/, '').trim();
 export const actNames = (list: ManualAct[]) => [...new Set(actGroups(list).map((g) => g.title))];
 
 export const phaseName = (phase: string) => phase[0].toUpperCase() + phase.slice(1);

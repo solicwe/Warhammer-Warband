@@ -92,6 +92,9 @@ description: Add, fix or audit a Warhammer Warband rule (unit ability, enhanceme
 - An effect put on a unit after its attack was declared (a reaction to "selected its targets") only counts when
   `applyLateEffects` (`effects.ts`) folds it in: a +1 Toughness did not until Dec 2026. Test the number in the open attack.
 - A field on a timed effect is not always read as on an ability: prove it in a test on the path you use.
+- Think of two units with the same ability side by side. 22 auras that weaken the enemy counted once per unit (two Reiver Squads took 2 OC), and
+  an enemy engaged with two units of Raptors took two Battle-shock tests, until 27 Dec 2026 (`copies.test.ts`). To look for more: every datasheet twice
+  beside an enemy, then list what `effectsFor` holds from both.
 - `startCommand` sets `s.shockTests` after the Command phase abilities: a test a rule forces outside the Battle-shock step
   goes through `shockTest(s, u, mod, why)` at once.
 - Before deleting a field, look for assignments (`x.field = ...`) and quoted keys too, not only `field:`.

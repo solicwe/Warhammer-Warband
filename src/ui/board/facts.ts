@@ -15,13 +15,6 @@ import { standsOn } from './armyGround';
 export type Tone = 'bad' | 'warn' | 'good' | 'gold';
 export interface Fact { text: string; tone?: Tone }
 
-/** Squads of one army with the same name are told apart by a number. */
-export function squadNumbers(units: UnitState[]): Map<string, number> {
-  const same = new Map<string, string[]>();
-  for (const u of units) { const k = `${u.owner}|${u.name}`; same.set(k, [...(same.get(k) ?? []), u.id]); }
-  return new Map([...same.values()].filter((ids) => ids.length > 1).flatMap((ids) => ids.map((id, i): [string, number] => [id, i + 1])));
-}
-
 const passengers = (s: GameState, u: UnitState) => (u.transport ? s.units.filter((x) => x.embarkedIn === u.id && x.status === 'embarked') : []);
 const allHidden = (s: GameState, u: UnitState) => alive(u).every((m) => isHidden(s, u, m));
 
