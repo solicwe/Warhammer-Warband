@@ -1,13 +1,13 @@
 // The Mission Deck 2026-27, card by card where the game once scored something else than the official card.
 import { describe, expect, it } from 'vitest';
 import { killModel } from './attack';
-import { buildTerrain } from './game';
+import { answerCards, answerPick, buildTerrain, discardCards, endPhase } from './game';
 import { polyCentroid } from './geometry';
 import { actionOptions, evalCondition, onMoveEnd, onTurnEnd, onTurnStart, scorePrimary, startAction } from './missions';
-import { secondaryDead, secondaryGoal, secondaryPreview } from './secondaries';
+import { bankSecondary, drawCards, secondaryDead, secondaryGoal, secondaryPreview } from './secondaries';
 import { alive, unitById } from './state';
 import { game, ORKS, put, type Side } from './testGame';
-import type { GameState, Pt } from './types';
+import type { GameState, PlayerId, Pt } from './types';
 
 const SM: Side = { id: 'SM', units: [['Intercessor Squad', 5], ['Intercessor Squad', 5]] };
 /** Destroy a unit, by an attack of `by` if there is one. */
@@ -80,8 +80,9 @@ describe('Primary Missions', () => {
   });
 });
 
+const tactical = (a: Side, b: Side = ORKS) => { const s = game(a, b); s.players[0].secMode = 'tactical'; return s; };
+
 describe('Secondary Missions', () => {
-  const tactical = (a: Side, b: Side = ORKS) => { const s = game(a, b); s.players[0].secMode = 'tactical'; return s; };
   it('Assassination, Tactical: 5 VP for the last CHARACTER, and still 5 VP for a card drawn after that', () => {
     const s = tactical(SM, { id: 'ORK', units: [['Boyz', 10], ['Warboss', 1]] });
     put(s, 'p1-x0', { x: 20, y: 50 }); put(s, 'p1-x1', { x: 30, y: 50 });
@@ -111,16 +112,16 @@ describe('Secondary Missions', () => {
     const s = tactical(SM);
     const u = put(s, 'p0-x0', { x: 20, y: 36 });
     s.players[0].sec.beacon = u.id;
-    const from = (y: number) => { row(s, u.id, { x: 20, y }, 'y'); return secondaryPreview(s, 0, 'beacon'); };
+    const from = (y: number) => { row(s, u.id, { x: 20, y }, 'y'); return secondaryPreview(s, 0, 'beacon', 1); };
     expect([from(36), from(30.4), from(20), from(18.4)]).toEqual([5, 3, 3, 0]);
   });
   it('Defend Stronghold: an enemy base over the edge of your zone is an enemy unit within it', () => {
     const s = tactical(SM);
     s.objectives.find((o) => o.id === 'home-a')!.controller = 0;
     put(s, 'p1-x0', { x: 30, y: 40 });
-    expect(secondaryPreview(s, 0, 'defend-stronghold')).toBe(5);
+    expect([secondaryPreview(s, 0, 'defend-stronghold'), secondaryPreview(s, 0, 'defend-stronghold', 1)]).toEqual([0, 5]); // it scores at the end of the opponent's turn
     row(s, 'p1-x0', { x: 25, y: 18.3 }, 'x');
-    expect(secondaryPreview(s, 0, 'defend-stronghold')).toBe(3);
+    expect(secondaryPreview(s, 0, 'defend-stronghold', 1)).toBe(3);
   });
   it('a card is dead only when it can never score again', () => {
     const s = tactical(SM, { id: 'ORK', units: [['Boyz', 20], ['Warboss', 1], ['Deff Dread', 1]] });
@@ -141,5 +142,97 @@ describe('Secondary Missions', () => {
     expect(plunder.areas).toHaveLength(8);
     expect(plunder.areas.every((a) => polyCentroid(a).y > 30)).toBe(true);
     expect(flank.areas.map((a) => polyCentroid(a)).map((c) => [Math.round(c.x), Math.round(c.y)])).toEqual([[3, 45], [41, 45], [22, 57]]);
+  });
+});
+
+describe('Tactical cards', () => {
+  /** Player 0 with these cards in play and this deck, at the end of a turn of `turn`. */
+  const hand = (cards: string[], turn: PlayerId = 0, deck = ['centre-ground', 'secure-no-mans-land', 'display-of-might']) => {
+    const s = tactical(SM, { id: 'ORK', units: [['Boyz', 20], ['Boyz', 10], ['Boyz', 10]] });
+    s.players[0].secActive = [...cards]; s.players[0].secDeck = [...deck];
+    s.firstPlayer = 0; s.active = turn; s.phase = 'fight';
+    return s;
+  };
+  it('every Command phase brings two new cards, however many were kept', () => {
+    const s = hand(['engage-on-all-fronts', 'outflank', 'behind-enemy-lines'], 1);
+    endPhase(s);
+    expect([s.active, s.phase, s.round]).toEqual([0, 'command', 3]);
+    expect(s.players[0].secActive).toEqual(['engage-on-all-fronts', 'outflank', 'behind-enemy-lines', 'centre-ground', 'secure-no-mans-land']);
+  });
+  it('a card that pays its 5 VP scores at once; one that would pay less can be kept for later', () => {
+    const s = hand(['no-prisoners', 'a-grievous-blow', 'outflank']), P = s.players[0];
+    kill(s, 'p1-x0');
+    endPhase(s);
+    expect(P.secVp).toBe(5);
+    expect(s.window).toMatchObject({ kind: 'discardCards', player: 0, score: [{ id: 'no-prisoners', vp: 2 }] });
+    expect(answerCards(s, [], ['outflank'])).toBeNull();
+    expect([P.secVp, P.secActive, P.cp]).toEqual([5, ['no-prisoners'], 12]); // 1CP for the card, 1 for the next Command phase
+    expect([s.active, s.phase]).toEqual([1, 'command']); // the turn went on from the question
+    // the end of the opponent's turn: the kept card can score, nothing can be discarded
+    kill(s, 'p1-x1'); kill(s, 'p1-x2');
+    s.phase = 'fight';
+    endPhase(s);
+    expect(s.window).toMatchObject({ player: 0, score: [{ id: 'no-prisoners', vp: 4 }] });
+    expect(answerCards(s, ['no-prisoners'], [])).toBeNull();
+    expect(P.secVp).toBe(9);
+    expect([s.active, s.phase, s.round]).toEqual([0, 'command', 3]);
+  });
+  it('what happened before the question happens once: the Primary is not scored again after it', () => {
+    const s = hand(['outflank']), P = s.players[0];
+    P.primaryId = 'purge-and-secure';
+    put(s, 'p0-x0', at(s, 'central-2')); put(s, 'p1-x1', at(s, 'expansion-4'));
+    onTurnStart(s);
+    kill(s, 'p1-x1', 'p0-x0');
+    endPhase(s);
+    const vp = P.vp;
+    expect(vp).toBeGreaterThan(0);
+    expect(s.window?.kind).toBe('discardCards');
+    answerCards(s, [], []);
+    expect([P.vp, P.secActive, s.active]).toEqual([vp, ['outflank'], 1]);
+  });
+  it('nothing is asked when no card is due and no CP can be gained this round', () => {
+    const s = hand(['outflank']);
+    s.players[0].cpGain = { round: s.round, n: 1 };
+    endPhase(s);
+    expect([s.window, s.active]).toEqual([null, 1]);
+  });
+  it('a card the limit of 15 VP a round leaves nothing for stays in play', () => {
+    const s = hand(['no-prisoners']);
+    s.players[0].secByRound[s.round] = 15;
+    expect(bankSecondary(s, 0, 'no-prisoners', 2)).toBe(0);
+    expect(s.players[0].secActive).toEqual(['no-prisoners']);
+  });
+  it('cards are discarded only in the own turn', () => {
+    expect(discardCards(hand(['outflank'], 1), 0, ['outflank'])).toMatch(/own turn/);
+  });
+  it('Defend Stronghold drawn in the first battle round goes back into the deck for another card', () => {
+    const s = hand([], 0, ['defend-stronghold', 'centre-ground', 'outflank']);
+    s.round = 1;
+    drawCards(s, 0, 1);
+    expect(s.window).toBeNull();
+    expect([s.players[0].secActive, [...s.players[0].secDeck].sort()]).toEqual([['centre-ground'], ['defend-stronghold', 'outflank']]);
+  });
+  it('Plunder and Cleanse drawn together: a person may change one of them, a bot does', () => {
+    const draw = (bots: PlayerId[] = []) => { const s = hand([], 0, ['plunder', 'cleanse', 'centre-ground', 'outflank']); s.bots = bots; drawCards(s, 0, 2); return s; };
+    const s = draw(), P = s.players[0];
+    expect(s.window).toMatchObject({ kind: 'pick', rule: 'Plunder', ids: ['new', 'keep'] });
+    answerPick(s, ['new']);
+    expect([s.window, P.secActive, [...P.secDeck].sort()]).toEqual([null, ['cleanse', 'centre-ground'], ['outflank', 'plunder']]);
+    const kept = draw();
+    answerPick(kept, ['keep']);
+    expect(kept.window).toMatchObject({ kind: 'pick', rule: 'Cleanse' });
+    answerPick(kept, ['keep']);
+    expect([kept.window, kept.players[0].secActive]).toEqual([null, ['plunder', 'cleanse']]);
+    expect(draw([0]).players[0].secActive).toEqual(['cleanse', 'centre-ground']);
+  });
+  it('A Grievous Blow with no unit of 13 or more on the battlefield is discarded for another card', () => {
+    const s = hand([], 0, ['a-grievous-blow', 'centre-ground', 'outflank']);
+    drawCards(s, 0, 1); // the 20 Boyz are in Reserves
+    answerPick(s, ['new']);
+    expect([s.players[0].secActive, s.players[0].secDeck]).toEqual([['centre-ground'], ['outflank']]);
+    const big = hand([], 0, ['a-grievous-blow', 'centre-ground']);
+    put(big, 'p1-x0', { x: 20, y: 50 });
+    drawCards(big, 0, 1);
+    expect([big.window, big.players[0].secActive]).toEqual([null, ['a-grievous-blow']]);
   });
 });

@@ -5,11 +5,11 @@ import { buildUnits, forChapter, safeUpper, transportFit } from './army';
 import { applyMortalWounds, buildShootPools, endUnitShooting, finishAttack, fightRemaining, hazardWounds, hazardTest, killModel, onAttackFinished, onTransportDestroyed, resolveAll, startAttack } from './attack';
 import { deploymentById, dispositionById, dispositionId, LAYOUTS, layoutById, layoutsFor, TEST_RANGE_ID, MISSIONS, primaryById, primaryFor, RULES, secondaryById, type DispositionId } from './config';
 import { assignedObjective, modelTouchesObjective, mulberryPick, objectivePolys, objectiveTable, type ObjectiveTable, onMoveEnd, onTurnEnd, onTurnStart, scorePrimary, startOfBattle, unitTouchedObjectives, withFloor, zonePoly as zoneOf } from './missions';
-import { bankSecondary, drawUpTo, scoreSecondaries } from './secondaries';
-import { d6, nextRandom, rollExpr, rollN, rollOff } from './dice';
+import { assignGuards, bankSecondary, drawCards, dueCards, FULL_CARD } from './secondaries';
+import { d6, rollExpr, rollN, rollOff, shuffle } from './dice';
 import { axis, baseDist, bodyAt, bodyTouchesPoly, bodyWhollyInPoly, circleTouchesPoly, coherencyProblems, contactAt, dist, EPS, gap, girth, onTable, pointInPoly, pointSegDist, polyCentroid, ptGap, reachOf, segSegDist, type Body, bodyBox } from './geometry';
 import {
-  addUnit, alive, boardUnits, canUseStratagem, centreOf, engagedEnemies, extractToReserves, gainCp, hasKw, isEngaged, lastRound, log, modelEngagedWith, numberUnits, onlyFortifications, playsItself, pushFx, onBoard, other, spendStratagem, strength, unitById, unitDistance, emitReact, type ReactOn, heroFx, phaseKey, tableH, tableW,
+  addUnit, alive, boardUnits, canGainCp, canUseStratagem, centreOf, engagedEnemies, extractToReserves, gainCp, hasKw, isEngaged, lastRound, log, modelEngagedWith, numberUnits, onlyFortifications, playsItself, pushFx, onBoard, other, spendStratagem, strength, unitById, unitDistance, emitReact, type ReactOn, heroFx, phaseKey, tableH, tableW,
 } from './state';
 import RIPPERS from '../../data/extra/ripper-swarms.json';
 import type { ArmyList, FactionData, GameState, MissionState, ModelState, MoveKind, ObjectiveState, Phase, PlayerId, Pt, Seg, TerrainPiece, UnitState, Window as Question } from './types';
@@ -1606,7 +1606,8 @@ function startCommand(s: GameState) {
   emit(s, 'commandStart', { p: s.active });
   fireFor(s, 'commandStart', s.active);
   fireFor(s, 'eachCommandStart', 'both');
-  drawUpTo(s, s.active);
+  if (s.players[s.active].secActive.includes('burden-of-trust')) assignGuards(s, s.active);
+  if (s.players[s.active].secMode === 'tactical') drawCards(s, s.active, 2);
   emitReact(s, other(s.active), 'enemyCommandStart', {});
   // Creeping Dread (Null Maiden Vigil): enemy PSYKER units and units below starting strength near it test at -1
   const dreads = boardUnits(s, other(s.active)).filter((e) => unitFlags(s, e).creepingDread > 0);
@@ -1678,9 +1679,9 @@ function endSteps(s: GameState): EndStep[] {
 }
 
 /** Runs the steps one after the other, each once. False: a question one of them asked is open; its answer goes on from here (afterReaction). */
-function stepsDone(s: GameState, steps: EndStep[]): boolean {
+function stepsDone(s: GameState, steps: EndStep[], ending: GameState['ending'] = true): boolean {
   const done = (s.reactDone ??= []), at = phaseKey(s);
-  s.ending = true;
+  s.ending = ending;
   for (const [name, run] of steps) {
     if (waits(s) || phaseKey(s) !== at) return false;
     const key = `${at}:${name}`;
@@ -1752,7 +1753,30 @@ export function endPhase(s: GameState) {
   s.units.forEach((u) => { if (u.buffs) u.buffs = u.buffs.filter((b) => b.until !== 'phase'); u.weaponsFired = []; });
 }
 
+/** The End of Turn step (07.02): first the rules of the units, then both players consult their mission, the active player first. */
 function endTurn(s: GameState) {
+  const me = s.active, opp = other(me);
+  const steps: EndStep[] = [
+    ['turnOver', () => turnOver(s)],
+    ['primary', () => { onTurnEnd(s); scoreTiming(s, 'endOfYourTurn'); for (const p of [me, opp]) scorePrimary(s, 'endOfAnyTurn', p); }],
+    ...[me, opp].map((p): EndStep => [`cards${p}`, () => scoreCards(s, p)]),
+  ];
+  if (stepsDone(s, steps, 'turn')) finishTurn(s);
+}
+
+/** Secondary Missions at the end of a turn (Event Companion): score what is due, then discard Tactical cards for 1CP in the own turn.
+ *  A person is asked where there is something to decide: a card that would pay less than it can, a CP to gain. */
+function scoreCards(s: GameState, p: PlayerId) {
+  const P = s.players[p], mine = s.active === p, tactical = P.secMode === 'tactical', last = s.round === lastRound(s) && s.active !== s.firstPlayer;
+  const asks = tactical && !last && !playsItself(s, p);
+  for (const c of dueCards(s, p)) if (!asks || c.vp >= FULL_CARD) bankSecondary(s, p, c.id, c.vp);
+  if (asks) {
+    const score = dueCards(s, p);
+    if (score.length || (mine && P.secActive.length && canGainCp(s, p))) openQuestion(s, { kind: 'discardCards', player: p, score });
+  } else if (mine && tactical) discardCards(s, p, endOfTurnDiscardHook?.(s, p) ?? []);
+}
+
+function turnOver(s: GameState) {
   expireTimed(s, 'turnEnd', s.active);
   // Regaining coherency (03.03)
   for (const u of boardUnits(s)) {
@@ -1772,18 +1796,6 @@ function endTurn(s: GameState) {
   for (const u of boardUnits(s, other(s.active))) if (hasKw(u, 'AIRCRAFT')) extractToReserves(s, u, 'Aircraft');
   updateControl(s);
   emit(s, 'turnEnd', { p: s.active });
-  onTurnEnd(s);
-  scoreTiming(s, 'endOfYourTurn');
-  for (const p of [0, 1] as PlayerId[]) scorePrimary(s, 'endOfAnyTurn', p);
-  scoreSecondaries(s, s.round === lastRound(s) && s.active !== s.firstPlayer);
-  // Event Companion: after scoring, in your own turn, Tactical cards may be discarded (once per turn that gains 1CP)
-  const P = s.players[s.active];
-  if (P.secMode === 'tactical' && P.secActive.length) {
-    if (!playsItself(s, s.active)) { openQuestion(s, { kind: 'discardCards', player: s.active }); return; }
-    const ids = endOfTurnDiscardHook?.(s, s.active) ?? [];
-    if (ids.length) discardCards(s, s.active, ids);
-  }
-  finishTurn(s);
 }
 
 /** The rest of the turn's end: next turn, or the end of the battle round. */
@@ -2810,7 +2822,7 @@ function waits(s: GameState): boolean {
 /** A question was answered or an attack is over: the next one that waits opens, else a phase that was ending ends. */
 export function afterReaction(s: GameState) {
   if (waits(s)) return;
-  if (s.ending) endPhase(s);
+  if (s.ending) (s.ending === 'turn' ? endTurn : endPhase)(s);
   else if (s.phase === 'scouts' && !canScout(s, s.deployTurn)) endScouts(s);
 }
 setGoOn(afterReaction);
@@ -2988,26 +3000,11 @@ export function wideFormation(s: GameState, u: UnitState, c: Pt, alongX: boolean
 
 // ---------- secondary missions (Chapter Approved 2026-27) ----------
 
-function shuffle<T>(s: GameState, arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(nextRandom(s) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-}
-
-export function drawSecondaries(s: GameState, p: PlayerId, n: number) {
-  drawUpTo(s, p, Math.max(n, s.players[p].secActive.length + n));
-}
-
 export function chooseFixedSecondaries(s: GameState, p: PlayerId, ids: string[]) {
   // only real mission cards, each once: a bad id from a save or a screen is dropped, not stored
   ids = [...new Set(ids)].filter((x) => MISSIONS.secondaries.some((c) => c.id === x));
   s.players[p].secActive = ids.slice(0, 2);
   log(s, `${s.players[p].name} selects Fixed Missions: ${ids.map((x) => secondaryById(x).name).join(', ')}`, 'info', p);
-}
-
-/** Manual override: claim VP from an active secondary when the automatic check cannot see it. */
-export function claimSecondary(s: GameState, p: PlayerId, id: string, vp: number): number {
-  return bankSecondary(s, p, id, vp);
 }
 
 let endOfTurnDiscardHook: ((s: GameState, p: PlayerId) => string[]) | null = null;
@@ -3016,24 +3013,24 @@ export const setEndOfTurnDiscardHook = (h: (s: GameState, p: PlayerId) => string
 
 /** Tactical, end of your own turn after scoring (Event Companion): discard one or more active cards; doing so gains 1CP (once, not per card). */
 export function discardCards(s: GameState, p: PlayerId, ids: string[]): string | null {
-  const P = s.players[p];
-  if (s.active !== p) return 'Cards can only be discarded at the end of your own turn';
-  const cards = [...new Set(ids)].filter((id) => P.secActive.includes(id));
+  const P = s.players[p], cards = [...new Set(ids)].filter((id) => P.secActive.includes(id));
+  if (ids.length && s.active !== p) return 'Cards can only be discarded at the end of your own turn';
   if (!cards.length) return null;
   P.secActive = P.secActive.filter((x) => !cards.includes(x));
   const got = gainCp(s, p, 1);
-  log(s, `${P.name} discards ${cards.map((id) => secondaryById(id).name).join(', ')}${got ? ' → +1CP' : ''}`, 'cp', p);
+  log(s, `${P.name} discards ${cards.map((id) => secondaryById(id).name).join(', ')}${got ? ', +1CP' : ''}`, 'cp', p);
   return null;
 }
 
-/** The discard window of a person at the end of their turn was answered: the turn ends. */
-export function answerDiscard(s: GameState, ids: string[]): string | null {
+/** A person's answer at the end of a turn: the due cards to score now and the cards to discard. The others stay in play. */
+export function answerCards(s: GameState, score: string[], drop: string[]): string | null {
   const w = s.window;
   if (w?.kind !== 'discardCards') return 'No card question is open';
-  const err = discardCards(s, w.player, ids);
+  for (const c of w.score) if (score.includes(c.id)) bankSecondary(s, w.player, c.id, c.vp);
+  const err = discardCards(s, w.player, drop);
   if (err) return err;
   s.window = null;
-  finishTurn(s);
+  afterReaction(s);
   return null;
 }
 
@@ -3046,7 +3043,7 @@ export function swapSecondary(s: GameState, p: PlayerId, id: string): string | n
   P.cp -= 1;
   P.secSwapUsed = true;
   P.secActive = P.secActive.filter((x) => x !== id);
-  drawSecondaries(s, p, 1);
+  drawCards(s, p, 1);
   return null;
 }
 

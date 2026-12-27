@@ -1,7 +1,8 @@
-import { secondaryById } from '../../../engine/config';
-import { answerDiscard, answerRoleChoice, closeWindow, declareCharge, hasDeepStrike, heroicModes, questionUsed, useCounteroffensive, useSmokescreen } from '../../../engine/game';
-import { secondaryDead } from '../../../engine/secondaries';
-import { canUseStratagem, midKey, spendStratagem, stratCost, unitById } from '../../../engine/state';
+import type { ReactNode } from 'react';
+import { cardText, secondaryById } from '../../../engine/config';
+import { answerCards, answerRoleChoice, closeWindow, declareCharge, hasDeepStrike, heroicModes, questionUsed, useCounteroffensive, useSmokescreen } from '../../../engine/game';
+import { room, secondaryDead, secondaryGoal } from '../../../engine/secondaries';
+import { canGainCp, canUseStratagem, midKey, spendStratagem, stratCost, unitById } from '../../../engine/state';
 import type { UnitState } from '../../../engine/types';
 import { applyPick, rerollBlessings } from '../../../factions/blessings';
 import { crTestDone, crTestReroll } from '../../../factions/crTests';
@@ -31,7 +32,7 @@ import { Chip, Row } from '../../kit';
 
 /** A question the game asks: what can be picked (rows, or units also ringed on the map), No on the left, the answer as the main button. */
 export function windowPanel(g: Battle): Dock {
-  const { s, act, discardPick, setDiscardPick, setSel, mode, setMode, flash, U, askUnits, pick, setPick, unitTile, markStrat, mapPick, answerMid, nextTime, setNextTime } = g;
+  const { s, act, cardPick, setCardPick, setSel, mode, setMode, flash, U, askUnits, pick, setPick, unitTile, markStrat, mapPick, answerMid, nextTime, setNextTime } = g;
   const w = s.window!;
   const p = w.player;
   const asked = askUnits.find((u) => u.id === pick) ?? (askUnits.length === 1 ? askUnits[0] : undefined);
@@ -143,24 +144,32 @@ export function windowPanel(g: Battle): Dock {
       ),
       main: { label: pick === 'def' ? 'Be the Defender' : 'Be the Attacker', onClick: () => { setPick(null); act((st) => answerRoleChoice(st, pick !== 'def')); } },
     };
-    case 'discardCards': return {
-      tall: true,
-      body: (
-        <>
-          {head('Discard Secondary cards?', 'New ones are drawn next turn', { icon: 'mission' })}
-          <div className="list">
-            {s.players[p].secActive.map((id) => {
-              const d = secondaryById(id), on = discardPick.includes(id);
-              return (
-                <Row key={id} icon={cardIcon(id)} title={d.name} sub={<>{secondaryDead(s, p, id) && <span className="err">Cannot score any more. </span>}{d.when}. <Em text={d.text} /></>}
-                  on={on} onClick={() => setDiscardPick((x) => (on ? x.filter((y) => y !== id) : [...x, id]))} />
-              );
-            })}
-          </div>
-        </>
-      ),
-      main: { label: discardPick.length ? `Discard ${discardPick.length}` : 'Keep all', note: discardPick.length ? '+1 CP' : undefined, onClick: () => { say(act((st) => answerDiscard(st, discardPick))); setDiscardPick([]); } },
-    };
+    case 'discardCards': {
+      const now = cardPick ?? { keep: [], drop: s.players[p].secActive.filter((id) => secondaryDead(s, p, id)) };
+      const pays = w.score.filter((c) => !now.keep.includes(c.id)), sum = Math.min(room(s, p), pays.reduce((n, c) => n + c.vp, 0));
+      const rest = s.active === p && canGainCp(s, p) ? s.players[p].secActive.filter((id) => !pays.some((c) => c.id === id)) : [];
+      const out = now.drop.filter((id) => rest.includes(id));
+      const row = (id: string, list: 'keep' | 'drop', on: boolean, sub: ReactNode, side?: string) => (
+        <Row key={id} icon={cardIcon(id)} title={secondaryById(id).name} sub={sub} side={side} on={on}
+          onClick={() => setCardPick({ ...now, [list]: now[list].includes(id) ? now[list].filter((y) => y !== id) : [...now[list], id] })} />
+      );
+      return {
+        tall: true,
+        body: (
+          <>
+            {w.score.length > 0 && head('Score these cards now?', 'A card you do not score stays in play and may give more later', { icon: 'mission' })}
+            {w.score.length > 0 && <div className="list">{w.score.map((c) => row(c.id, 'keep', pays.includes(c), <Em text={cardText(secondaryById(c.id), 'tactical')} />, `${c.vp} VP`))}</div>}
+            {rest.length > 0 && head('Discard cards for 1 CP?', 'The others stay in play', { icon: w.score.length ? undefined : 'mission' })}
+            {rest.length > 0 && <div className="list">{rest.map((id) => row(id, 'drop', out.includes(id), secondaryDead(s, p, id) ? <span className="err">Cannot score any more</span> : secondaryGoal(s, p, id).todo))}</div>}
+          </>
+        ),
+        main: {
+          label: pays.length ? `Score ${sum} VP` : out.length ? `Discard ${out.length}` : 'Keep all',
+          note: out.length ? (pays.length ? `Discard ${out.length}, +1 CP` : '+1 CP') : undefined,
+          onClick: () => { say(act((st) => answerCards(st, pays.map((c) => c.id), out))); setCardPick(null); },
+        },
+      };
+    }
     case 'cpAsk': {
       const why = canUseStratagem(s, p, w.stratId, w.unitId ? U(w.unitId) : undefined, w.cp);
       return {

@@ -26,6 +26,11 @@
 - The texts of the cards are plain sentences, a Fixed card shows its own points, and what a mission wants is marked at the right place:
   Plunder is done in terrain areas, not on objectives. "Cannot score any more" is only said of a card that never can again.
 - Tabletop: A Grievous Blow and Bring it Down have no limit of 5 VP a turn when they are Fixed.
+- Tactical cards follow the official sequence. Two new cards come in every Command phase, however many you still hold (before, you were only filled up
+  to two), in the battle and in Tabletop. At the end of a turn a card that pays its 5 VP scores by itself; one that would pay less waits for you: score
+  it now or keep it for more. After that, in your own turn, you may discard cards for 1 CP; those that can never score again are ticked already.
+- "When drawn" as printed: where a card says that you can draw another one instead, you are asked. A card the limit of 15 VP a round leaves nothing for
+  stays in play; it used to be thrown away for 0 VP. The buttons that added points by hand are gone: the game scores every card.
 
 ### The battle screen, rebuilt
 

@@ -10,8 +10,9 @@ the first unticked step, tick it in the same commit, and update **Where we are**
   (done); the battle with several units of the same name that use the same ability (done: numbers, one row per ability, auras once); zooming in the
   battle (done: `usePointers`, `useCamera`, `wheelZoom`). Next: the missions of step 7.
 - In progress: step 7, the first battle. Done: a ready-made army for each faction (`data/ready-armies.json`), two taps from the first page to a
-  battle, the start of a battle that waits for the reader, rolls that do not cover the map; the points and texts of all mission cards as printed.
-  Left (the list is in `docs/05-tech-debt.md`, "The mission deck"): how Tactical cards are drawn, kept and discarded, then the choices a card gives.
+  battle, the start of a battle that waits for the reader, rolls that do not cover the map; the points and texts of all mission cards as printed; Tactical cards drawn,
+  kept, scored and discarded in the official order (`endTurn` in `game.ts`).
+  Left (the list is in `docs/05-tech-debt.md`, "The mission deck"): the choices a card gives.
 - Finished before: step 6, the board: line of sight is exact (`src/engine/sight.ts`, checked against a slow test of the official text), the map
   was written anew (`src/ui/board/`). Step 5, sounds and music: chosen and levelled by measuring, not by ear, so the owner may want some swapped.
 - Waiting for the owner's answer: two rules of sight that differ from the official text (rows R8 and R10 of `docs/05-tech-debt.md`).

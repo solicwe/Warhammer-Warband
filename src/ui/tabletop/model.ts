@@ -301,10 +301,10 @@ const setPlayer = (m: Match, p: PlayerIdx, f: (x: TtPlayer) => TtPlayer): Match 
 
 export const patchPlayer = (m: Match, p: PlayerIdx, patch: Partial<TtPlayer>): Match => setPlayer(m, p, (x) => ({ ...x, ...patch }));
 
-/** Draw one tactical card; when the deck is out, the discards are shuffled back. */
-export function drawCard(m: Match, p: PlayerIdx): Match {
+/** Draw tactical cards (two in each Command phase); when the deck is out, the discards are shuffled back. */
+export function drawCard(m: Match, p: PlayerIdx, n = 1): Match {
+  if (n > 1) m = drawCard(m, p, n - 1);
   return setPlayer(m, p, (x) => {
-    if (x.active.length >= 2) return x;
     let deck = x.deck, discarded = x.discarded;
     if (!deck.length) { deck = shuffled(discarded.length ? discarded : MISSIONS.secondaries.map((s) => s.id).filter((id) => !x.active.includes(id))); discarded = []; }
     const [card, ...rest] = deck;
@@ -314,7 +314,7 @@ export function drawCard(m: Match, p: PlayerIdx): Match {
 
 /** Take a card that was picked by hand out of the deck (a card drawn from a real deck). */
 export function pickCard(m: Match, p: PlayerIdx, card: string): Match {
-  return setPlayer(m, p, (x) => (x.active.includes(card) || x.active.length >= 2 ? x : { ...x, deck: x.deck.filter((c) => c !== card), active: [...x.active, card], discarded: x.discarded.filter((c) => c !== card) }));
+  return setPlayer(m, p, (x) => (x.active.includes(card) ? x : { ...x, deck: x.deck.filter((c) => c !== card), active: [...x.active, card], discarded: x.discarded.filter((c) => c !== card) }));
 }
 
 export function dropCard(m: Match, p: PlayerIdx, card: string): Match {

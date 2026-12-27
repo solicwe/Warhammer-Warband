@@ -275,19 +275,19 @@ describe('transports, split fire, secondaries', () => {
     expect(pistols.some((p) => p.weapon === 'Bolt Pistol')).toBe(false);
   });
 
-  it('secondary claims respect the 15VP per round cap', async () => {
-    const { claimSecondary, drawSecondaries } = await import('./game');
+  it('Secondary Missions give at most 15VP a round, and a card the limit leaves nothing for stays in play', async () => {
+    const { bankSecondary } = await import('./secondaries');
     const s = createGame({
       lists: [list('SM', [['Intercessor Squad', 10, 150], ['Captain', 1, 80]]), list('ORK', [['Boyz', 10, 90], ['Warboss', 1, 100]])],
       factions: [SM, ORK], names: ['A', 'B'], deploymentId: 'take-and-hold-vs-purge-the-foe-3', dispositions: ['take-and-hold', 'take-and-hold'], seed: 3, secondaryMode: 'tactical',
     });
     s.round = 1;
-    drawSecondaries(s, 0, 6);
-    const ids = [...s.players[0].secActive];
+    const ids = s.players[0].secActive = s.players[0].secDeck.splice(0, 6);
     let total = 0;
-    for (const id of ids) total += claimSecondary(s, 0, id, 5);
+    for (const id of ids) total += bankSecondary(s, 0, id, 5);
     expect(total).toBe(15);
     expect(s.players[0].secVp).toBe(15);
+    expect(s.players[0].secActive).toEqual(ids.slice(3));
   });
 });
 

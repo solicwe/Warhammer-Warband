@@ -1,7 +1,7 @@
 // The mission: both totals, the Primary and every Secondary card as one row each with what it is worth now or what is
 // left to do. A row opens to its rule and to anything the card asks a player to pick.
 import { cardText, deploymentById, dispositionById, MISSIONS, primaryById, secondaryById, type DispositionId } from '../../../engine/config';
-import { chooseFixedSecondaries, claimSecondary, swapSecondary } from '../../../engine/game';
+import { chooseFixedSecondaries, swapSecondary } from '../../../engine/game';
 import { doneNow, ruleActive, ruleValue } from '../../../engine/missions';
 import {
   beaconCandidates, guardOptions, objLocationDesc, secondaryDead, secondaryGoal, secondaryPreview, setBeacon, setGuard, setTemptingTarget, temptingTargetCandidates,
@@ -74,21 +74,18 @@ export function missionPanel(g: Battle): Dock {
           </>
         )}
         {P.secActive.map((id) => {
-          const d = secondaryById(id), vp = started ? secondaryPreview(s, p, id) : 0, dead = P.secMode === 'tactical' && secondaryDead(s, p, id);
+          const d = secondaryById(id), vp = started ? secondaryPreview(s, p, id) : 0, next = started && !vp ? secondaryPreview(s, p, id, other(s.active)) : 0, dead = P.secMode === 'tactical' && secondaryDead(s, p, id);
           return (
-            <Ask key={id} wrap icon={cardIcon(id)} title={d.name} now={vp ? `Worth ${vp} VP if the turn ended now` : dead ? <span className="err">Cannot score any more</span> : secondaryGoal(s, p, id).todo}>
+            <Ask key={id} wrap icon={cardIcon(id)} title={d.name} now={vp ? `Worth ${vp} VP if the turn ended now` : next ? `Worth ${next} VP at the end of the next turn if nothing changes` : dead ? <span className="err">Cannot score any more</span> : secondaryGoal(s, p, id).todo}>
               <p className="stat-line"><b>{d.when}.</b> <Em text={cardText(d, P.secMode)} />{P.secMode === 'fixed' ? ` ${P.secFixedVp[id] ?? 0} of 20 VP so far.` : ''}</p>
               {picks(id)}
-              {mine && (
-                <div className="chips">
-                  {P.secMode === 'tactical' && !P.secSwapUsed && s.active === p && s.phase === 'command' && P.cp >= 1 && chip('swap', 'New Orders: another card, 1 CP, once', undefined, () => act((x) => swapSecondary(x, p, id)))}
-                  {[1, 2, 3, 4, 5].map((v) => chip(v, v === 1 ? 'Score by hand +1' : `+${v}`, undefined, () => flash(`+${act((x) => claimSecondary(x, p, id, v))} VP`)))}
-                </div>
+              {mine && P.secMode === 'tactical' && !P.secSwapUsed && s.active === p && s.phase === 'command' && P.cp >= 1 && (
+                <div className="chips">{chip('swap', 'New Orders: another card, 1 CP, once', undefined, () => act((x) => swapSecondary(x, p, id)))}</div>
               )}
             </Ask>
           );
         })}
-        {P.secMode === 'tactical' && <p className="stat-line">{P.secActive.length ? '' : 'Two Secondary cards are drawn at the start of the Command phase. '}{P.secDeck.length} cards left in the deck</p>}
+        {P.secMode === 'tactical' && <p className="stat-line">Two new cards at the start of each Command phase, {P.secDeck.length} left in the deck</p>}
         <div className="list">
           <ArmyRows s={s} p={p} />
           <Toggle label="Show your goals on the map" on={showGoals} onFlip={setShowGoals} />

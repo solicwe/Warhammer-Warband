@@ -8,7 +8,7 @@ import { RULES } from '../engine/config';
 import { smartPlacement } from './deploy';
 import { dist } from '../engine/geometry';
 import { detChoices, pickDetChoice } from '../rules-engine/detachments';
-import { answerPick, armyPoints, autoCharge, autoPileMove, beginMove, callWaaagh, canDetReroll, canEmbarkIn, canIngress, canOverrun, chargeEligibility, chargeTargetOptions, chooseFixedSecondaries, closeWindow, commitMove, concludeFight, consolidateEligible, consolidateMode, declareCharge, declareReserves, deployUnit, detReroll, disembarkMode, disembarkUnit, embarkedIn, embarkUnit, endConsolidateStep, endPhase, endPileInStep, endRedeploy, endScouts, fightCandidates, findPlacement, hasDeepStrike, hullSpots, ingressUnit, markFought, markRuleName, nextDeployer, openCounteroffensive, overwatchCandidates, overwatchTargets, pileInEligible, questionUsed, remainStationary, rerollCharge, reservesPoints, rollAdvance, rollBattleShock, scoutFromReserves, scoutReserves, scoutsOf, scoutUnits, sendToReserves, setEndOfTurnDiscardHook, setOathTarget, startConsolidate, swapSecondary, validateDisembark, validateMove, validatePlacement } from '../engine/game';
+import { answerCards, answerPick, armyPoints, autoCharge, autoPileMove, beginMove, callWaaagh, canDetReroll, canEmbarkIn, canIngress, canOverrun, chargeEligibility, chargeTargetOptions, chooseFixedSecondaries, closeWindow, commitMove, concludeFight, consolidateEligible, consolidateMode, declareCharge, declareReserves, deployUnit, detReroll, disembarkMode, disembarkUnit, embarkedIn, embarkUnit, endConsolidateStep, endPhase, endPileInStep, endRedeploy, endScouts, fightCandidates, findPlacement, hasDeepStrike, hullSpots, ingressUnit, markFought, markRuleName, nextDeployer, openCounteroffensive, overwatchCandidates, overwatchTargets, pileInEligible, questionUsed, remainStationary, rerollCharge, reservesPoints, rollAdvance, rollBattleShock, scoutFromReserves, scoutReserves, scoutsOf, scoutUnits, sendToReserves, setEndOfTurnDiscardHook, setOathTarget, startConsolidate, swapSecondary, validateDisembark, validateMove, validatePlacement } from '../engine/game';
 import { applyPick } from '../factions/blessings';
 import { botPledge, setPledge } from '../factions/emperorsChildren';
 import { botPlague, PLAGUE_IDS } from '../factions/deathGuard';
@@ -24,7 +24,7 @@ import { botAllowChargeStratagem, botDetectionStratagem, botIgnorePenaltiesStrat
 import { botAdvanceChargeStratagem, botAfterShootStratagems, botArrivalDefence, botChargeBonusStratagem, botCommandExtras, botFightEndActs, botIgnoreModsStratagem, botReadyStratagem, botShieldStratagem, botTeleportActs } from './botPlus';
 import { botAdvanceActs, botArrivalStratagem, botCharacterStratagem, botFightChoice, botFightStartStratagems, botFightsFirstStratagem, botLooseDisembark, botMobileStratagem, botPileStratagem, botRedeployActs, botShootActs, botShootOnTheMove, botAdvanceStratagem, botAfterShootMove, botConsolidateStratagem, botCommandStratagems, botDoctrineActs, botEndOfMovement, botExtraMove, moveGain } from './botPlus';
 import { abilityRule, unitFlags, withRuleCache } from '../rules-engine/effects';
-import { alive, boardUnits, canUseStratagem, engagedEnemies, isEngaged, lastRound, log, onBoard, other, pace, spendStratagem, stratCost, unitById, unitDistance } from '../engine/state';
+import { alive, boardUnits, canGainCp, canUseStratagem, engagedEnemies, isEngaged, lastRound, log, onBoard, other, pace, spendStratagem, stratCost, unitById, unitDistance } from '../engine/state';
 import { shouldUnleashShadow, unleashShadowInTheWarp } from '../factions/tyranids';
 import { actionOptions, startAction } from '../engine/missions';
 import { secondaryChance, secondaryDead } from '../engine/secondaries';
@@ -156,7 +156,7 @@ export function botDeploy(s: GameState) {
 
 /**
  * Tactical cards that cannot score any more: nothing left to kill for them, or no unit able to get where they
- * want this turn. Swapped for a new card (once per battle, 1CP) or discarded for +1CP.
+ * want this turn. Swapped for a new card (once per battle, 1CP).
  */
 export function botManageCards(s: GameState, p: PlayerId) {
   const P = s.players[p];
@@ -168,8 +168,8 @@ export function botManageCards(s: GameState, p: PlayerId) {
 
 /** Cards that need a unit somewhere (an area, an objective, a board edge): cardJobs sends one. */
 const PLACE_CARDS = ['behind-enemy-lines', 'outflank', 'centre-ground', 'beacon', 'plunder', 'cleanse', 'a-tempting-target'];
-// dead, or very unlikely to score this turn: the slot is better used by a fresh card next turn (and +1CP now). The
-// expert lets go sooner (a fresh card scores about half the time), and of a place card no free unit can reach
+// dead, or very unlikely to score this turn. The expert lets go sooner (a fresh card scores about half the time), and of a
+// place card no free unit can reach
 export const cardIsDead = (s: GameState, p: PlayerId, id: string) => {
   if (secondaryDead(s, p, id)) return true;
   if (s.round >= lastRound(s)) return false;
@@ -180,8 +180,13 @@ export const cardIsDead = (s: GameState, p: PlayerId, id: string) => {
   return PLACE_CARDS.includes(id) && chance < 0.5 && ![...cardJobs(s, p).values()].some((j) => j.card === id);
 };
 
-// at the end of its own turn, after scoring, the bot discards the cards that cannot score (Event Companion)
-setEndOfTurnDiscardHook((s, p) => s.players[p].secMode !== 'tactical' || s.botIgnoresCards?.includes(p) ? [] : s.players[p].secActive.filter((id) => cardIsDead(s, p, id)));
+/** At the end of its own turn a card kept costs nothing, but one discarded gives 1CP: those that cannot score, else the least likely one. */
+function cardsToDiscard(s: GameState, p: PlayerId): string[] {
+  if (s.botIgnoresCards?.includes(p) || !canGainCp(s, p)) return [];
+  const odds = s.players[p].secActive.map((id) => ({ id, v: secondaryDead(s, p, id) ? 0 : secondaryChance(s, p, id) })).sort((a, b) => a.v - b.v);
+  return odds.filter((c, i) => c.v === 0 || (i === 0 && c.v < 0.3)).map((c) => c.id);
+}
+setEndOfTurnDiscardHook(cardsToDiscard);
 
 export function botCommand(s: GameState) {
   for (const t of s.shockTests) if (t.passed === null) rollBattleShock(s, t.unitId, wantsBravery(s, unitById(s, t.unitId)));
@@ -896,6 +901,7 @@ export function botWindow(s: GameState) {
     if (w.kind === 'pledge') { setPledge(s, w.player, botPledge(s, w.player)); continue; }
     if (w.kind === 'crTest') { crTestDone(s); continue; }
     if (w.kind === 'cpAsk') { answerCpAsk(s, false); continue; } // asked of people only; a bot pays by itself
+    if (w.kind === 'discardCards') { answerCards(s, w.score.map((c) => c.id), s.active === w.player ? cardsToDiscard(s, w.player) : []); continue; }
     if (w.kind === 'pick') { answerPick(s, w.ids.slice(0, w.n ?? 1)); continue; } // the best first
     if (w.kind === 'abilityMove') {
       // reaction moves ("an enemy ended a move near this unit") are taken when there is somewhere better to be

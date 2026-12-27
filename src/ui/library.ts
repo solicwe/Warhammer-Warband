@@ -1,6 +1,7 @@
 // The player's army lists, kept in this browser: any number of them, each with its own id. The home screen lists
 // them; a battle picks one for each side.
 import { newUid } from '../engine/army';
+import { phaseKey } from '../engine/state';
 import { KEYS, readJSON, writeJSON } from '../services/storage';
 import type { ArmyList, BotLevel, GameState, PlayerId } from '../engine/types';
 
@@ -93,6 +94,11 @@ export function withAutoRules(s: GameState): GameState {
   s.decides = ([0, 1] as PlayerId[]).filter((p) => !(s.bots ?? []).includes(p));
   // battles saved before faction fixes still carry army rules that are not theirs
   if (['pickUnit', 'conqueror'].includes(s.window?.kind as string)) s.window = null; // questions the game no longer asks this way
+  if (s.window?.kind === 'discardCards' && !s.window.score) { // saved before 28 Dec 2026: everything had scored
+    s.window.score = [];
+    s.ending = 'turn';
+    s.reactDone = ['turnOver', 'primary', 'cards0', 'cards1'].map((x) => `${phaseKey(s)}:${x}`);
+  }
   for (const P of s.players) {
     const cleanName = (r: unknown) => (typeof r === 'string' ? r : (r as any)?.name)?.trim();
     if (P.factionId === 'TS') P.armyRules = P.armyRules.filter((r) => cleanName(r) !== 'Dark Pacts');

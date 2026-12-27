@@ -64,12 +64,14 @@ function Primary({ m, set, p, title = 'Primary' }: SideProps & { title?: string 
 function Secondary({ m, set, p }: SideProps) {
   const pl = m.players[p], t = tally(m, p), tactical = pl.mode === 'tactical';
   const [choosing, setChoosing] = useState(false);
+  const draw = (n: number) => { play('card'); set((x) => drawCard(x, p, n)); };
   return (
     <Group plain title="Secondary" side={<small>{t.secondary} / {CAPS.secondaryTotal}, this round {t.secondaryByRound[m.round - 1]} / {CAPS.secondaryPerRound}</small>}
       note={tactical && !pl.active.length && 'No cards yet: draw them here, or choose the ones you drew from a real deck.'}>
       {tactical && (
         <div className="chips">
-          <Chip disabled={pl.active.length >= 2} onClick={() => { play('card'); set((x) => drawCard(x, p)); }}>Draw a card</Chip>
+          <Chip onClick={() => draw(2)}>Draw two cards</Chip>
+          <Chip onClick={() => draw(1)}>Draw one</Chip>
           <Chip onClick={() => setChoosing(true)}>Choose cards</Chip>
         </div>
       )}
@@ -105,11 +107,11 @@ function CardsSheet({ m, set, p, onClose }: SideProps & { onClose: () => void })
   const [cards] = useState(() => { const at = (id: string) => (pl.active.includes(id) ? 0 : gone(id) ? 2 : 1); return [...MISSIONS.secondaries].sort((a, b) => at(a.id) - at(b.id)); });
   return (
     <Sheet title="Secondary cards" onClose={onClose}>
-      <p className="hint">{pl.active.length} of 2 in play, {pl.deck.length} in the deck.</p>
+      <p className="hint">{pl.active.length} in play, {pl.deck.length} in the deck.</p>
       <div className="list">
         {cards.map((c) => {
           const on = pl.active.includes(c.id);
-          return <Row key={c.id} on={on} disabled={!on && pl.active.length >= 2} icon={cardIcon(c.id)} title={c.name} sub={c.when} side={gone(c.id) ? 'Discarded' : undefined} onClick={() => set((x) => (on ? dropCard : pickCard)(x, p, c.id))} />;
+          return <Row key={c.id} on={on} icon={cardIcon(c.id)} title={c.name} sub={c.when} side={gone(c.id) ? 'Discarded' : undefined} onClick={() => set((x) => (on ? dropCard : pickCard)(x, p, c.id))} />;
         })}
       </div>
     </Sheet>

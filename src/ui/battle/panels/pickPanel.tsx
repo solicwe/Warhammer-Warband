@@ -1,5 +1,6 @@
 // A rule says "select one …": what it does and what can be picked, as tiles, chips or rows. Units and objectives can
 // also be tapped on the map. The best is picked already, so one press is enough.
+import { MISSIONS } from '../../../engine/config';
 import { answerPick } from '../../../engine/game';
 import { objName } from '../../../engine/missions';
 import { phaseKey } from '../../../engine/state';
@@ -12,7 +13,7 @@ import type { Dock } from '../dock';
 import type { Battle } from '../useBattle';
 import { effect } from './abilities';
 import { head } from './parts';
-import { ruleIcon } from '../../icons/choose';
+import { cardIcon, ruleIcon } from '../../icons/choose';
 import { Chip, Row } from '../../kit';
 
 type Pick = Omit<Extract<Window, { kind: 'pick' }>, 'kind'>;
@@ -39,11 +40,12 @@ export function pickPanel(g: Battle, w: Extract<Window, { kind: 'pick' }>): Dock
   const label = w.text ?? (w.act ? actAsked(s, w)?.spec.label : undefined);
   const text = !label && (detRule(s, w)?.text ?? (w.by && abilityRuleText(s, U(w.by), w.rule)));
   const name = (id: string) => pickName(s, w, id);
+  const card = MISSIONS.secondaries.find((c) => c.name === w.rule)?.id ?? (MISSIONS.primaries.some((c) => c.name === w.rule) && s.players[w.player].disposition);
   const answer = (ids: string[] | null) => act((st) => answerPick(st, ids));
   return {
     body: (
       <>
-        {head(ruleName(s, w), <>{by && !(all && w.ids[0] === by.id) && !label?.includes(by.name) ? `${by.name}. ` : ''}{label ? effect(label, w.rule) : !all && (n > 1 ? `Pick up to ${n}` : 'Pick one')}</>, { icon: ruleIcon(text || label || '') })}
+        {head(ruleName(s, w), <>{by && !(all && w.ids[0] === by.id) && !label?.includes(by.name) ? `${by.name}. ` : ''}{label ? effect(label, w.rule) : !all && (n > 1 ? `Pick up to ${n}` : 'Pick one')}</>, { icon: card ? cardIcon(card) : ruleIcon(text || label || '') })}
         {text && <div className="act-text"><RuleText text={text} /></div>}
         {w.of === 'unit' ? <div className="unit-strip">{w.ids.map((id) => unitTile(U(id), () => { if (!all) choose(id); }, undefined, chosen.includes(id)))}</div>
           : w.of === 'objective' ? <div className="chips">{w.ids.map((id) => <Chip key={id} ref={chosen.includes(id) ? showPicked : undefined} on={chosen.includes(id)} onClick={() => choose(id)}>{name(id)}</Chip>)}</div>

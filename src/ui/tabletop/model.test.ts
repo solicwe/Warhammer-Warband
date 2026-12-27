@@ -135,9 +135,9 @@ describe('tabletop companion: tactical cards, Command points, turns, saving', ()
     let m = base();
     expect(m.players[0].active.length).toBe(0);
     expect(cpOf(m, 0)).toBe(0);
-    m = drawCard(drawCard(drawCard(m, 0), 0), 0); // a third card is refused
-    expect(m.players[0].active.length).toBe(2);
-    m = discardCard(m, 0, m.players[0].active[0]);
+    m = drawCard(drawCard(m, 0, 2), 0); // two in the Command phase and one more: there is no limit to the cards in play
+    expect(m.players[0].active.length).toBe(3);
+    m = discardCard(discardCard(m, 0, m.players[0].active[0]), 0, m.players[0].active[1]);
     expect(m.players[0].active.length).toBe(1);
     expect(cpOf(m, 0)).toBe(0); // a discard does not touch Command points
     m = nextRound(m);

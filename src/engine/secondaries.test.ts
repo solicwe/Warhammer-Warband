@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { botAct } from '../ai/bot';
+import { MISSIONS } from './config';
 import { createGame } from './game';
 import { alive } from './state';
 import type { ArmyList, FactionData } from './types';
@@ -27,17 +28,16 @@ describe('tactical secondaries', () => {
     expect((s.fx ?? []).some((e) => e.kind === 'cards' && e.owner === s.active && e.ids.length === 2)).toBe(true);
   });
 
-  it('over whole games both sides draw new cards and score secondary VP', () => {
-    let scored = 0, drawn = 0;
+  it('over whole games both sides draw two cards a turn and score secondary VP', () => {
+    let scored = 0;
     for (const seed of [11, 12, 13]) {
       const s = createGame({ lists: armies(), factions: [SM, ORK], names: ['A', 'B'], seed, secondaryMode: 'tactical' });
       s.bots = [0, 1];
       let steps = 0;
       while (s.phase !== 'gameover' && steps < 6000) { botAct(s); steps++; }
       scored += s.players[0].secVp + s.players[1].secVp;
-      drawn += s.log.filter((l) => /draws Secondary Mission/.test(l.text)).length;
+      for (const P of s.players) expect(MISSIONS.secondaries.length - P.secDeck.length).toBeGreaterThanOrEqual(2 * 5);
     }
-    expect(drawn).toBeGreaterThan(12);
     expect(scored).toBeGreaterThan(0);
   }, 360_000); // three whole games with lookahead
 });

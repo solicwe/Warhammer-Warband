@@ -91,10 +91,6 @@ Source: https://wahapedia.ru/wh40k11ed/the-rules/mission-deck-2026-27/ and the E
 9 Dec 2026. What a card scores is as printed since 27 Dec 2026 (`missionDeck.test.ts`; how its words are read: `docs/01`, 16.4). What the
 game does otherwise (being fixed in step 7 of the roadmap; a fixed line is taken out):
 
-- Tactical: two NEW cards are drawn at the start of each Command phase beside those still held (the game fills up to two).
-- Tactical: a card may be kept instead of scored (Display of Might is worth 2 now, 5 at the end of the enemy's turn).
-- Redraws: only what "When drawn" says, and there "you can" is the player's choice; A Grievous Blow and Bring it Down are discarded, the
-  others go back into the deck.
 - Choices the game makes: the units condemned by Punishment, the five areas of Locate and Deny (also placed before the roles are
   chosen), the marker a Sensor Sweep removes, the guards of Burden of Trust (any unit, at the start of the own turn only).
 - A Tempting Target is picked by the player who drew it; the card says the opponent. Beacon can be changed on any turn; the card says when drawn.

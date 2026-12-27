@@ -1,8 +1,10 @@
 // Chapter Approved 2026-27 secondary missions, scored automatically from the board state.
 import { MISSIONS, secondaryById, type SecondaryRule } from './config';
+import { shuffle } from './dice';
 import { bodyTouchesPoly, bodyWhollyInPoly, circleTouchesPoly, circleWhollyInPoly, dist, gap, pointInPoly, polyCentroid, ptGap } from './geometry';
 import { doneNow, tableQuarters, territoryPoly, unitInRange, zonePoly } from './missions';
-import { pushFx, alive, boardUnits, hasKw, log, onBoard, other, tableH, tableW, unitById } from './state';
+import { askPick, onPick } from './picks';
+import { alive, boardUnits, hasKw, lastRound, log, onBoard, other, pushFx, tableH, tableW, unitById } from './state';
 import type { GameState, ModelState, ObjectiveState, PlayerId, Pt, UnitState } from './types';
 
 const centreOf = (s: GameState) => ({ x: tableW(s) / 2, y: tableH(s) / 2 });
@@ -115,53 +117,72 @@ function ruleVP(s: GameState, p: PlayerId, r: SecondaryRule): number {
   return vp;
 }
 
-/** Bank VP from a secondary, respecting the 15 per round / 45 total / 20 per Fixed card caps. Tactical cards are discarded once scored. */
+/** What a Tactical card pays at most: a card that would pay this is scored without asking. */
+export const FULL_CARD = 5;
+/** What the limits leave: 15 VP a battle round, 45 a battle, 20 for each Fixed card. */
+export function room(s: GameState, p: PlayerId, id = '') {
+  const P = s.players[p], caps = MISSIONS.vpCaps;
+  return Math.max(0, Math.min(caps.secondaryPerRound - P.secByRound[s.round], caps.secondaryTotal - P.secVp, P.secMode === 'fixed' ? caps.fixedPerCard - (P.secFixedVp[id] ?? 0) : Infinity));
+}
+
+/** Score a Secondary Mission. A Tactical card is gone then; one the limits leave nothing for stays. */
 export function bankSecondary(s: GameState, p: PlayerId, id: string, vp: number): number {
-  const P = s.players[p];
-  const caps = MISSIONS.vpCaps;
-  let gain = Math.min(vp, caps.secondaryPerRound - P.secByRound[s.round], caps.secondaryTotal - P.secVp);
-  if (P.secMode === 'fixed') gain = Math.min(gain, caps.fixedPerCard - (P.secFixedVp[id] ?? 0));
-  gain = Math.max(0, gain);
+  const P = s.players[p], gain = Math.min(vp, room(s, p, id));
+  if (!gain) return 0;
   P.secVp += gain;
   P.secByRound[s.round] += gain;
   if (P.secMode === 'fixed') P.secFixedVp[id] = (P.secFixedVp[id] ?? 0) + gain;
   else P.secActive = P.secActive.filter((x) => x !== id);
   log(s, `${P.name} +${gain} VP (Secondary: ${secondaryById(id).name})`, 'vp', p);
-
   return gain;
 }
 
-/** Called at the end of every turn (after the primary). */
-export function scoreSecondaries(s: GameState, lastTurnOfBattle: boolean) {
-  for (const p of [0, 1] as PlayerId[]) {
-    const P = s.players[p];
-    if (P.secMode === 'none') continue;
-    const mine = s.active === p;
-    for (const id of [...P.secActive]) {
-      const def = secondaryById(id);
-      let total = 0;
-      for (const r of def.auto) {
-        if (r.mode !== 'both' && r.mode !== P.secMode) continue;
-        if (s.round < r.fromRound) continue;
-        const on = r.trigger === 'endOfAnyTurn' || (r.trigger === 'endOfYourTurn' && mine) || (r.trigger === 'endOfOpponentTurn' && (!mine || (r.orEndOfRound5 && lastTurnOfBattle)));
-        if (!on) continue;
-        total += ruleVP(s, p, r);
-      }
-      if (total > 0) bankSecondary(s, p, id, total);
-    }
-  }
+/** VP the card gives at the end of a turn of `turn` as the table stands, within the limits. */
+export function secondaryPreview(s: GameState, p: PlayerId, id: string, turn = s.active): number {
+  const mine = turn === p, last = s.round === lastRound(s) && turn !== s.firstPlayer;
+  const now = (r: SecondaryRule) => (r.mode === 'both' || r.mode === s.players[p].secMode) && s.round >= r.fromRound
+    && (r.trigger === 'endOfAnyTurn' || (r.trigger === 'endOfYourTurn' ? mine : !mine || (!!r.orEndOfRound5 && last)));
+  return Math.min(room(s, p, id), secondaryById(id).auto.filter(now).reduce((a, r) => a + ruleVP(s, p, r), 0));
+}
+/** The cards that pay something if this turn ends now, the most first. */
+export const dueCards = (s: GameState, p: PlayerId) => (s.players[p].secMode === 'none' ? [] : s.players[p].secActive)
+  .map((id) => ({ id, vp: secondaryPreview(s, p, id) })).filter((c) => c.vp > 0).sort((a, b) => b.vp - a.vp);
+
+/** Tactical: take the top cards of the deck into play, then do what each says "when drawn". */
+export function drawCards(s: GameState, p: PlayerId, n: number) {
+  const P = s.players[p], ids = P.secDeck.splice(0, n);
+  if (!ids.length) return;
+  P.secActive.push(...ids);
+  log(s, `${P.name} draws ${ids.map((id) => secondaryById(id).name).join(' and ')}`, 'info', p);
+  pushFx(s, { kind: 'cards', owner: p, ids });
+  for (const id of ids) whenDrawn(s, p, id);
 }
 
-/** "When drawn" effects and redraws. Returns false if the card should go back into the deck. */
-function onDrawn(s: GameState, p: PlayerId, id: string): boolean {
+/** Why another card may be drawn instead of this one, by its "when drawn". */
+function redrawWhy(s: GameState, p: PlayerId, id: string): string | null {
+  const def = secondaryById(id), P = s.players[p];
+  if (!P.secActive.includes(id) || !P.secDeck.length) return null;
+  if (def.round1Redraw && s.round === 1) return 'It is the first battle round';
+  if (def.redrawIf && P.secActive.includes(def.redrawIf)) return `${secondaryById(def.redrawIf).name} is active too`;
+  return def.redrawIfNo && !boardUnits(s, other(p)).some(PREY[id]) ? 'There is no such enemy on the battlefield' : null;
+}
+/** A new card first, then this one goes back into the deck, or is discarded where it says so. */
+function redraw(s: GameState, p: PlayerId, id: string) {
+  const P = s.players[p], back = !secondaryById(id).redrawIfNo;
+  log(s, `${P.name} ${back ? 'shuffles' : 'discards'} ${secondaryById(id).name}${back ? ' back into the deck' : ''} and draws another card`, 'info', p);
+  drawCards(s, p, 1);
+  P.secActive = P.secActive.filter((x) => x !== id);
+  if (back) P.secDeck = shuffle(s, [...P.secDeck, id]);
+}
+onPick('redraw', (s, [pick], w) => { if (pick === 'new') redraw(s, w.player, w.data!); }, (s, w) => (redrawWhy(s, w.player, w.data!) ? w.ids : []));
+
+function whenDrawn(s: GameState, p: PlayerId, id: string) {
   const def = secondaryById(id);
   const P = s.players[p];
   const e = other(p);
-  if (secondaryDead(s, p, id)) return false;
-  if (def.round1Redraw && s.round === 1) return false;
-  if (def.redrawIf && P.secActive.includes(def.redrawIf)) return false;
-  if (def.redrawIfNo === 'ss13' && !boardUnits(s, e).some((u) => u.startingStrength >= 13)) return false;
-  if (def.redrawIfNo === 'w10' && !boardUnits(s, e).some((u) => alive(u).some((m) => m.profile.W >= 10))) return false;
+  const why = redrawWhy(s, p, id);
+  if (why && def.mandatoryRedraw) return redraw(s, p, id);
+  if (why) askPick(s, { rule: def.name, key: 'redraw', player: p, of: 'option', ids: ['new', 'keep'], names: { new: 'Draw another card', keep: `Keep ${def.name}` }, text: `${why}: you can draw another card instead`, data: id });
   if (def.whenDrawn === 'beacon') {
     const cands = s.units.filter((u) => u.owner === p && (onBoard(u) || u.status === 'embarked'));
     const best = cands.sort((a, b) => (alive(b)[0]?.profile.M ?? 0) - (alive(a)[0]?.profile.M ?? 0))[0];
@@ -177,7 +198,6 @@ function onDrawn(s: GameState, p: PlayerId, id: string): boolean {
     if (pick) { P.sec.temptingTarget = pick.id; log(s, `A Tempting Target: ${s.players[e].name} selects objective ${s.objectives.indexOf(pick) + 1}`, 'info', p); }
   }
   if (def.whenDrawn === 'guard') assignGuards(s, p);
-  return true;
 }
 
 /** Burden of Trust: for each objective, a friendly unit within range guards it. */
@@ -189,40 +209,6 @@ export function assignGuards(s: GameState, p: PlayerId) {
     const u = boardUnits(s, p).find((x) => !used.has(x.id) && unitInRange(s, x, o));
     if (u) { used.add(u.id); P.sec.guards.push({ objId: o.id, unitId: u.id }); }
   }
-}
-
-/** Tactical: draw up to two active cards at the start of your Command phase. */
-export function drawUpTo(s: GameState, p: PlayerId, n = 2) {
-  const P = s.players[p];
-  if (P.secMode !== 'tactical') return;
-  let guard = 0;
-  const drawn: string[] = [];
-  while (P.secActive.length < n && P.secDeck.length && guard++ < 40) {
-    const id = P.secDeck.shift()!;
-    if (!onDrawn(s, p, id)) {
-      // shuffle back in (bottom of the deck) and draw again
-      P.secDeck.push(id);
-      log(s, `${P.name} drew ${secondaryById(id).name} and shuffled it back (When Drawn)`, 'info', p);
-      continue;
-    }
-    P.secActive.push(id);
-    drawn.push(id);
-    log(s, `${P.name} draws Secondary Mission: ${secondaryById(id).name}`, 'info', p);
-  }
-  if (drawn.length) pushFx(s, { kind: 'cards', owner: p, ids: drawn });
-  if (P.secActive.includes('burden-of-trust')) assignGuards(s, p);
-}
-
-/** VP the card would give if the turn ended now (its scoring checked against the board as it stands). */
-export function secondaryPreview(s: GameState, p: PlayerId, id: string): number {
-  const P = s.players[p];
-  let total = 0;
-  for (const r of secondaryById(id).auto) {
-    if (r.mode !== 'both' && r.mode !== P.secMode) continue;
-    if (s.round < r.fromRound) continue;
-    total += ruleVP(s, p, r);
-  }
-  return total;
 }
 
 /** What a card wants on the table, for the board to show: objectives, units, areas and a short "what to do". */

@@ -712,8 +712,9 @@ export type Window =
   | { kind: 'smokescreen'; player: PlayerId }
   | { kind: 'heroicIntervention'; player: PlayerId }
   | { kind: 'counteroffensive'; player: PlayerId }
-  /** end of your own turn, after scoring: Tactical cards may be discarded (Event Companion); doing so gains 1CP once */
-  | { kind: 'discardCards'; player: PlayerId }
+  /** end of a turn: the Tactical cards that would pay less than their most (`score`: pay now, or keep the card), then, in the
+   *  player's own turn, the cards to discard for 1CP (Event Companion) */
+  | { kind: 'discardCards'; player: PlayerId; score: { id: string; vp: number }[] }
   /** the roll-off winner (a person) decides who is the Attacker and who is the Defender (Event Companion) */
   | { kind: 'roleChoice'; player: PlayerId }
   /** abilities that let units react out of turn ("if an enemy unit ends a move within 8\", this unit can make a Normal move") */
@@ -866,9 +867,9 @@ export interface GameState {
   lastAct?: { unitId: string; owner: PlayerId; kind: 'move' | 'attack' | 'charge'; turn: number; phase: Phase; targets: string[]; lost: string[]; hurt?: string[]; fellBackFrom?: string[] };
   /** waiting for the question or the attack that is open: a stratagem's moment, or a question of its own */
   reactQueue?: ({ player: PlayerId; on: string; ctx: ReactCtx; turn: number; phase: Phase } | { ask: Window })[];
-  /** the phase ends once the questions its end asked are answered */
   picked?: { at: string; q: Omit<Extract<Window, { kind: 'pick' }>, 'kind'>; ids: string[] }[]; // what a person picked this phase
-  ending?: boolean;
+  /** the phase (or the turn) ends once the questions its end asked are answered */
+  ending?: boolean | 'turn';
   /** units engaged when this Movement phase began */
   engagedAtStart?: string[];
   /** a person's answers to questions from the middle of the step that is running (runStep in state.ts); unset: nobody to ask */

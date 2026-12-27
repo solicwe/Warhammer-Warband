@@ -64,7 +64,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     } else replayFrames.current.push(structuredClone(next));
   }, [replay]);
   const { state: s, act, undo, canUndo, askMid, midAnswers, answerMid } = useGame(initial, !replay, replay, recordReplayCommit);
-  const [discardPick, setDiscardPick] = useState<string[]>([]);
+  const [cardPick, setCardPick] = useState<{ keep: string[]; drop: string[] } | null>(null); // at the end of a turn: due cards not to score yet, cards to discard
   const [replayPlaying, setReplayPlaying] = useState(false);
   const [replaySpeed, setReplaySpeed] = useState(1); // 0.5, 1, 2 or 4 times as fast (owner, 14 Dec 2026)
   const replayEvents = useMemo(() => {
@@ -1452,8 +1452,8 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     answerMid,
     nextTime,
     setNextTime,
-    discardPick,
-    setDiscardPick,
+    cardPick,
+    setCardPick,
     replayPlaying,
     setReplayPlaying,
     replaySpeed,

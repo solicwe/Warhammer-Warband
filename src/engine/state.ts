@@ -1,7 +1,7 @@
 import { RULES } from './config';
 import { d6 } from './dice';
 import { baseDist, bodyTouchesPoly } from './geometry';
-import type { FxEvent, GameState, LogEntry, ModelState, PlayerId, ReactCtx, SkillStyle, StepAnswer, StratAsk, UnitState } from './types';
+import type { FxEvent, GameState, LogEntry, ModelState, PlayerId, PlayerState, ReactCtx, SkillStyle, StepAnswer, StratAsk, UnitState } from './types';
 
 export const unitById = (s: GameState, id: string) => s.units.find((u) => u.id === id)!;
 
@@ -97,12 +97,13 @@ export function log(s: GameState, text: string, kind?: LogEntry['kind'], player:
   if (s.log.length > 600) s.log.splice(0, s.log.length - 600);
 }
 
+const cpGained = (P: PlayerState, round: number) => (P.cpGain?.round === round ? P.cpGain.n : 0);
+/** May this player still gain a CP besides the Core CP in this battle round? */
+export const canGainCp = (s: GameState, p: PlayerId) => cpGained(s.players[p], s.round) < RULES.maxExtraCpPerRound;
 /** Gain CP from anything but the Command phase's Core CP: at most 1 per battle round (Event Companion, Generating Command Points).
  *  Returns what was really gained. */
 export function gainCp(s: GameState, p: PlayerId, n: number): number {
-  const P = s.players[p];
-  const used = P.cpGain && P.cpGain.round === s.round ? P.cpGain.n : 0;
-  const got = Math.max(0, Math.min(n, RULES.maxExtraCpPerRound - used));
+  const P = s.players[p], used = cpGained(P, s.round), got = Math.max(0, Math.min(n, RULES.maxExtraCpPerRound - used));
   P.cpGain = { round: s.round, n: used + got };
   P.cp += got;
   if (got < n) log(s, `${P.name}: ${n - got}CP not gained (at most ${RULES.maxExtraCpPerRound}CP per battle round besides Core CP)`, 'cp', p);

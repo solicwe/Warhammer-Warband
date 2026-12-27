@@ -24,9 +24,9 @@ interface Props {
 }
 
 const SEC_MODES: { id: BattlePrefs['secMode']; label: string; note: string }[] = [
-  { id: 'tactical', label: 'Tactical', note: 'Draw up to 2 cards each Command phase' },
+  { id: 'tactical', label: 'Tactical', note: 'Two new cards every turn' },
   { id: 'fixed', label: 'Fixed', note: 'Pick 2 cards that last the whole battle' },
-  { id: 'none', label: 'None', note: 'Primary Mission only: good for a first game' },
+  { id: 'none', label: 'None', note: 'Primary Mission only, good for a first game' },
 ];
 
 const LEVELS: { id: BattlePrefs['level']; label: string; note: string }[] = [

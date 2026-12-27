@@ -12,6 +12,11 @@ export function nextRandom(state: { rng: number }): number {
 }
 
 export const d6 = (s: { rng: number }) => 1 + Math.floor(nextRandom(s) * 6);
+export function shuffle<T>(s: { rng: number }, arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(nextRandom(s) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
 export const rollN = (s: { rng: number }, n: number) => Array.from({ length: n }, () => d6(s));
 
 export interface DiceExpr { n: number; sides: number; add: number }
