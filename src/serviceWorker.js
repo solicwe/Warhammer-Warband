@@ -23,6 +23,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== scope.origin || url.pathname.startsWith(NEXT)) return;
+  if (req.headers.has('range')) return; // music is streamed piece by piece: straight from the network
 
   // The page itself: the newest from the network, the stored one when offline
   if (req.mode === 'navigate') {

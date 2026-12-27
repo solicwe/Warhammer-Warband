@@ -37,7 +37,6 @@ export function extractToReserves(s: GameState, u: UnitState, source?: string) {
       unitId: u.id,
       owner: u.owner,
       at,
-      label: 'EXTRACTED TO RESERVES',
       models: ms,
     });
   }

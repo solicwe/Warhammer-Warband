@@ -12,6 +12,9 @@ export const KEYS = {
   game: 'w40k11-save',
   portraits: 'w40k11-portraits',
   coach: 'coach',
+  /** the volumes, 0 to 100; before them there was one switch */
+  effects: 'vol-effects',
+  music: 'vol-music',
   sound: 'sfx-on',
   fx: 'fx-level',
   liveMap: 'live-map-on',

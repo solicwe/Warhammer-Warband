@@ -16,8 +16,9 @@ import { Icon, SvgIcon, type IconName } from './icons/Icon';
 import { FX_MS, FxLayer, type ActiveFx } from './BattleFx';
 import { getPlayerFactionTheme, getUnitFactionTheme } from './factionColors';
 import type { SecondaryGoal } from '../engine/secondaries';
-import type { FxEvent, GameState, ModelState, ObjectiveState, PlayerId, Pt, TerrainPiece, UnitState } from '../engine/types';
-import { play, type Sfx } from './sfx';
+import type { GameState, ModelState, ObjectiveState, PlayerId, Pt, TerrainPiece, UnitState } from '../engine/types';
+import { cuesOf } from './sound/cues';
+import { play } from './sound/player';
 
 export type Paths = Map<string, Pt[]>;
 
@@ -712,10 +713,7 @@ function BoardImpl(props: BoardProps) {
     seen.current = Math.max(...fresh.map((e) => e.seq));
     const t0 = performance.now();
     const keep = fresh.filter((e) => (e.kind !== 'roll' || (!!e.unitId && !!e.at)) && e.kind !== 'rolloff' && e.kind !== 'cards' && (e.kind !== 'move' || props.animateMoves?.includes(e.owner)));
-    // the new kinds of moment get their sound here (attacks are voiced by the attack report)
-    const voice: Partial<Record<FxEvent['kind'], Sfx>> = { shock: 'shock', heal: 'heal', place: 'arrive' };
-    for (const k of new Set(keep.map((e) => (e.kind === 'move' && e.moveKind === 'charge' ? 'charge' : voice[e.kind])).filter((x): x is Sfx => !!x))) play(k);
-    if (keep.some((e) => e.kind === 'roll' && !!e.unitId)) play('dice', 2);
+    for (const e of fresh) for (const { clip, after = 0, gain } of cuesOf(e, s)) play(clip, { gain, after: after + Math.max(0, keep.indexOf(e)) * 180 });
     // stagger events from the same step a little so they read in order
     setFx((cur) => [...cur.filter((a) => t0 - a.t0 < FX_MS[a.e.kind]), ...keep.map((e, i) => ({ e, t0: t0 + i * 180 }))]);
   }, [s.fx, s.fxSeq, props.animateMoves]);

@@ -587,8 +587,8 @@ describe('looking ahead', () => {
     } finally { setLookahead(false); }
   });
 
-  it('a look reports its progress and the attacks the chosen way of playing makes (the enemy plan)', async () => {
-    const { lookAhead, setLookahead, resetLookahead } = await import('./botLook');
+  it('a look answers with the way of playing whose value is the best', async () => {
+    const { lookAhead, setLookahead, resetLookahead, styleValues } = await import('./botLook');
     const s = game([['Intercessor Squad', 10, 160], ['Hellblaster Squad', 5, 110]], [['Boyz', 20, 170], ['Flash Gitz', 5, 80]]);
     s.phase = 'movement';
     s.units.filter((x) => x.owner === 0).forEach((u, i) => put(s, u.id, { x: 14 + i * 12, y: 16 }));
@@ -597,12 +597,9 @@ describe('looking ahead', () => {
     s.botLevel = 'normal';
     setLookahead(true); resetLookahead();
     try {
-      const seen: string[] = [];
-      const r = lookAhead(s, 0, undefined, (name, _v, done, total) => { seen.push(name); expect(done).toBeLessThanOrEqual(total); });
-      expect(seen.sort()).toEqual(['aggressive', 'steady']);
-      expect(Object.keys(r.values)).toContain(r.name);
-      expect(r.intents.length).toBeGreaterThan(0);
-      for (const x of r.intents) expect(s.units.find((u) => u.id === x.attackerId)?.owner).toBe(0);
+      const values = styleValues(s, 0);
+      expect(Object.keys(values).sort()).toEqual(['aggressive', 'steady']);
+      expect(values[lookAhead(s, 0)]).toBe(Math.max(...Object.values(values)));
     } finally { setLookahead(false); }
   });
 });

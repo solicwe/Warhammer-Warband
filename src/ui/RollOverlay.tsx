@@ -5,7 +5,7 @@ import { dispositionById, MISSIONS, primaryById, secondaryById, type Disposition
 import { lastRound } from '../engine/state';
 import { cardIcon } from './icons/choose';
 import { Icon } from './icons/Icon';
-import { play } from './sfx';
+import { play } from './sound/player';
 
 type RollFx = Extract<FxEvent, { kind: 'roll' | 'rolloff' | 'cards' | 'primary' }>;
 
@@ -68,17 +68,14 @@ export function RollOverlay({ s, onBusy, quick }: { s: GameState; onBusy?: (busy
   const landedAt = useRef(0);
   const [hold, setHold] = useState(0); // bumped when the player taps to see the result: restarts the close timer
   useEffect(() => { onBusy?.(!!cur); }, [cur, onBusy]);
-  // the sound of it: dice rattle while they tumble and knock when they land (good or bad news after), cards flick
+  // the sound of it: dice rattle in the hand while they tumble and knock when they land (good or bad news after), cards slide
+  const dice = cur?.kind === 'rolloff' ? 2 : cur?.kind === 'roll' ? cur.dice.length : 0;
+  useEffect(() => { if (cur) play(dice ? 'shake' : 'card'); }, [cur]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!cur) return;
-    if (cur.kind === 'roll' || cur.kind === 'rolloff') play(cur.kind === 'roll' && !cur.dice.length ? 'card' : 'dice', cur.kind === 'roll' ? cur.dice.length : 2);
-    else play('card');
-  }, [cur]);
-  useEffect(() => {
-    if (!cur || !landed || (cur.kind !== 'roll' && cur.kind !== 'rolloff')) return;
-    play('land');
-    if (cur.kind === 'roll' && cur.good !== undefined) { const t = window.setTimeout(() => play(cur.good ? 'good' : 'bad'), 160); return () => window.clearTimeout(t); }
-  }, [cur, landed]);
+    if (!cur || !landed || !dice) return;
+    play(dice > 1 ? 'dice' : 'die');
+    if (cur.kind === 'roll' && cur.good !== undefined) play(cur.good ? 'good' : 'bad', { after: 350 });
+  }, [cur, landed]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!cur) return;
     setLanded(false);

@@ -121,6 +121,16 @@
   does at most 6 mortal wounds to your own unit too.
 - A unit that hides others (Smoky Gubbinz, the Big'ed Bossbunka) no longer gives cover to the enemies it shoots at itself.
 
+### Sound
+
+- Every sound is new and none is made by code any more: real guns recorded on a range, real dice and cards, steps, engines and
+  blades. Each of the 28 kinds of weapon sounds like itself, a tank does not walk like a squad, and each kind of ability has its own.
+- Music in a battle: three pieces by Scott Buckley, loaded only while they play.
+- Two volumes, "Sound effects" and "Music", in Settings and in the battle's menu, instead of one switch. Who had the sound off keeps
+  it off. The phone's silent switch works, and your own music plays on.
+- A Deep Strike comes down with its lightning again (it had been missing since 13 November). The words over it, and over a unit that
+  goes back to Reserves, are plain words, not a boxed sign in capitals.
+
 ### Everything else
 
 - Opening the app contacts no other site: it uses the device's own font instead of fetching two from Google.

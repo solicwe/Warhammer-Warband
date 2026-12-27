@@ -119,3 +119,7 @@ An unofficial, non-commercial fan project. Not affiliated with or endorsed by Ga
 Pictures of weapons, phases and rules made by Lorc, Delapouite, Skoll, sbed and DarkZaitzev, available on
 [game-icons.net](https://game-icons.net) under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), points rounded.
 Signs of the interface from [Framework7 Icons](https://framework7.io/icons/) (MIT).
+
+Music by [Scott Buckley](https://www.scottbuckley.com.au) ("Shadows and Dust", "Juggernaut", "Decoherence"), released under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened and levelled. Sounds mixed from CC0 recordings by
+Kenney, Still North Media and others: [the full list](src/ui/sound/CREDITS.md).

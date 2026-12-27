@@ -2,6 +2,7 @@
 // (a stratagem, the Blessings roll) renders <DockMain>, which draws the button in the same place.
 import { createContext, useContext, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { play } from '../sound/player';
 
 export interface MainAction {
   label: ReactNode;
@@ -18,7 +19,7 @@ export interface MainAction {
 
 export function MainButton({ label, note, onClick, disabled, quiet, armed, coach }: MainAction) {
   return (
-    <button type="button" className={['main-btn', quiet && 'quiet', armed && 'armed'].filter(Boolean).join(' ')} disabled={disabled} data-coach={coach} onClick={onClick}>
+    <button type="button" className={['main-btn', quiet && 'quiet', armed && 'armed'].filter(Boolean).join(' ')} disabled={disabled} data-coach={coach} onClick={() => { play('press'); onClick(); }}>
       <span>{label}</span>
       {note && <small>{note}</small>}
     </button>

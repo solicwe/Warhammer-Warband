@@ -13,7 +13,7 @@ import { canUseFateDie } from '../../../factions/aeldari';
 import { canPerformActOfFaith } from '../../../factions/sororitas';
 import { freeDiceNow, useFreeDie } from '../../../rules-engine/activations';
 import { unitDisplayName } from '../../loadout';
-import { play } from '../../sfx';
+import { play } from '../../sound/player';
 import { UnitFace } from '../../UnitTile';
 import type { Dock } from '../dock';
 import { DockMain } from '../MainButton';
@@ -63,18 +63,7 @@ function Rolls({ g }: { g: Battle }) {
   const thrown = at.pools.reduce((a, q) => a + [q.hits, q.wounds, q.saves].reduce((b, r) => b + r.length + r.filter((d) => d.rerolled).length, 0), 0);
   const last = useRef(thrown);
   useEffect(() => {
-    if (thrown > last.current) {
-      if (shown === 'hit') {
-        const w = `${p.weapon} ${p.profile.name}`;
-        if (fight) play('melee');
-        else if (p.autoHit || /flamer/i.test(w)) play('flamer');
-        else if (/melta/i.test(w)) play('melta');
-        else if (/plasma/i.test(w)) play('plasma');
-        else if (/bolt/i.test(w)) play('bolt');
-      }
-      play('dice', Math.min(8, thrown - last.current));
-      window.setTimeout(() => play('land'), 420);
-    }
+    if (thrown > last.current) play(thrown - last.current > 1 ? 'dice' : 'die');
     last.current = thrown;
   }, [thrown]); // eslint-disable-line react-hooks/exhaustive-deps
 

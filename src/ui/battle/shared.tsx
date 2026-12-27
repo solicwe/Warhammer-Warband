@@ -2,7 +2,6 @@ import { KEYS, readText } from '../../services/storage';
 import { type ShootMode } from '../../engine/attack';
 import { askedActs, type ManualAct, type Trigger } from '../../rules-engine/activations';
 import { type Effect } from '../../rules-engine/effects';
-import { type Intent } from '../../ai/botLook';
 import { isBot } from '../../ai/botStrats';
 import { RITUALS } from '../../factions/rituals';
 import { autoPileMove, consolidateEligible, consolidateMode, endConsolidateStep, endPileInStep, pileInEligible } from '../../engine/game';
@@ -82,9 +81,6 @@ export const pName = (s: GameState, p: PlayerId) => {
   if (pl.name && !/^Player [12]$/i.test(pl.name) && !/^(Red|Blue) Bot$/i.test(pl.name)) return pl.name.replace(/ \(Bot\)$/, '').replace(/ Bot$/, '');
   return pl.factionName || (p === 0 ? 'Side 1' : 'Side 2');
 };
-/** What the look worker answers: progress while it plays the ways out, then the style. */
-export type LookMsg = { id: number; name?: string; values?: Record<string, number>; intents?: Intent[]; progress?: { name: string; value: number; done: number; total: number } };
-
 export const sg = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
 /** Short "+1 Hit" tags for an effect on a unit, and whether it helps that unit. */
 export function fxTags(e: Effect): [string, boolean][] {

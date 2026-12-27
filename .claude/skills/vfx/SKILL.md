@@ -34,6 +34,8 @@ Before adding an effect, list what exists and reuse it:
   plasma, las, melta, volkite, grav, lightning, psychic, flame, missile, shell, gauss, shuriken, bio, sonic, cryo;
   melee slash, power, chain, claw, crush). `weaponFx(weapon, profile)` picks one from the name and abilities;
   `weaponPow` sizes it; `flameTint` colours warp and daemon fire. Each kind is a `case` in `AttackFx` (BattleFx.tsx).
+- Sounds: a look and an ability style need a clip of the same name in `src/ui/sound/clips/`; `cues.ts` says what an event sounds like.
+- Words over the board: `Say`, never a boxed sign.
 - Board events: `FxView` in BattleFx.tsx routes each `FxEvent` kind (attack, mortal, explosion, place = deep strike,
   shock, heal, move = charge, roll, ritual, extract, skill).
 - Abilities: `SkillFx` (big, once per battle) and `SkillLite` (often used) both draw `styleLayers(style, ...)`.
@@ -71,6 +73,8 @@ effect against the principles above, and send the sheet to the user.
 
 ## Pitfalls seen before
 
+- An effect that nothing asks for looks finished in the code: the lightning of a Deep Strike hung on `deepStrike` of the `place` event,
+  which the engine stopped setting on 13 Nov 2026. Search who writes a field before trusting what reads it.
 - Blasts twice too big: `Explosion` scaled by `VIS` and then passed the scaled size to helpers that scale by `VIS`
   again. Pass `big / VIS` to the helpers; scale once.
 - A new module-level name clashed with an existing record (`SHOT`); the shot scale is `TRACE`. Grep a name before

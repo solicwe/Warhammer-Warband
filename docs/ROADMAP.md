@@ -6,12 +6,12 @@ the first unticked step, tick it in the same commit, and update **Where we are**
 
 ## Where we are
 
-- Last finished: step 4 (26 Dec 2026): icons drawn by people (`src/ui/icons/`, described in `DESIGN.md`): 77 pictures for phases,
-  weapons, Stratagems, abilities, mission cards and the sections of an army, 24 signs for the interface. Before it steps 3 and 8: one
-  set of buttons, rows and sheets (`src/ui/kit.tsx`), and the army builder written anew (`src/ui/builder/`).
-- Next: step 5, recorded sounds and music. Sources that may be used (CC0): the npm package `game-sound-effects` (Kenney's packs: real
-  dice, cards, interface, impacts), "The Free Firearm Sound Effects Library" on archive.org (real guns). Music is still to be
-  found. The sounds of today are made by code (`src/ui/sfx.ts`).
+- Last finished: step 5 (27 Dec 2026): 71 mixed clips and three pieces of music with a volume for each (`src/ui/sound/`, described in
+  `DESIGN.md`). They were chosen and levelled by measuring, not by ear: the owner may want some swapped. Before it step 4, icons drawn
+  by people (`src/ui/icons/`).
+- Next: step 6, the board. Two halves: (1) Line of Sight and cover (`src/engine/visibility.ts`) against an independent brute-force
+  test and the official text (06.01, 13.08, 13.10); (2) a calmer board: the range rings of a picked unit are drawn once per model
+  (`Board.tsx`), and a dozen kinds of tiny labels, half of them in capitals, need one look or have to go.
 - Nothing is half done. `main` is always playable: a step reaches it only after the full suite.
 
 ## The goal, in one paragraph
@@ -58,7 +58,7 @@ until half of the view is empty.
 4. **The map does the work**: tap a unit, tap where it goes. The stick floats over the map; the panel stays low.
 5. **One set of buttons** (`DESIGN.md`, Buttons). A new look for a button is a bug.
 6. **Pictures by people**: silhouettes from game-icons.net (CC BY 3.0, credited), interface signs from Framework7
-   Icons (MIT), recorded sounds and music in the public domain (CC0). Nothing generated.
+   Icons (MIT), sounds from CC0 collections, music by Scott Buckley (CC BY 4.0). Nothing generated.
 7. **Structure by subject**, tests next to the code they test, one guide for every AI (`AGENTS.md`).
 
 ## Steps
@@ -70,7 +70,7 @@ Each step ships on its own: build, look at it on a phone, tests, docs, full suit
 - [x] 2. Ready now row, reminder at the end of a phase, Command phase as a short checklist
 - [x] 3. One set of buttons in the whole app (31 looks to 9 kinds)
 - [x] 4. Icons drawn by people for phases, abilities, stratagems and weapons
-- [ ] 5. Recorded sounds, background music, a volume for each
+- [x] 5. Recorded sounds, background music, a volume for each
 - [ ] 6. Line of Sight: checked against an independent brute-force test; shown on the board
 - [ ] 7. First battle in two taps: ready-made armies, deployment in two taps a unit, no dead steps, tips that do not cover
 - [x] 8. Army builder: a unit's wargear, enhancement and abilities on one page

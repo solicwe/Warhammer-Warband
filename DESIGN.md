@@ -109,6 +109,18 @@ it again in a battle; options of one choice, settings and plain facts stay words
 One curve (`--ease-ios`), 0.2 to 0.45 s, things come from where they are pressed or from the edge they live on. Everything
 stops with "reduce motion".
 
+## Sound
+
+`src/ui/sound/`. 71 clips mixed from recordings and hand-made sounds (CC0) and three pieces of music by Scott Buckley (CC BY 4.0),
+each named in its `CREDITS.md`. To change a sound, swap its file.
+
+- **What is seen is heard.** The board's events make the sounds (`cues.ts`): a gun by its look, a unit by what it is (steps, an
+  engine, a heavy tread, jets), an ability by its style. What is new in the data gets a sound by itself. The panels add dice,
+  points, a card when the game asks something, a pick, and a press that is hardly there. Looking around and reading makes no sound.
+- **Loud to quiet**: guns and wrecks, blades, the turn and the score, dice, presses. Many guns at once are fuller, not louder.
+- **Music only in a battle**, far below the effects: one piece, twenty seconds of quiet, the next.
+- Two volumes, in Settings and in the battle's menu. The phone's silent switch silences both, and the player's own music plays on.
+
 ## Do not
 
 Forced capitals and wide letter spacing, coloured boxed badges, glows, glass, gradients as decoration, cards with a

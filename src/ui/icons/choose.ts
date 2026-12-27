@@ -5,7 +5,7 @@ import { weaponFx, type WeaponFx } from '../../engine/weaponFx';
 import { isMelee } from '../../engine/weapons';
 import type { Drawing } from './Icon';
 
-const WEAPON: Record<WeaponFx, Drawing> = {
+export const WEAPON: Record<WeaponFx, Drawing> = {
   bolt: 'bolt', heavyBolt: 'bullets', gatling: 'gatling', shoota: 'bullets', shotgun: 'bullets', sniper: 'sniper', pulse: 'beam',
   plasma: 'plasma', las: 'las', melta: 'melta', volkite: 'beam', grav: 'gravity', lightning: 'lightning', psychic: 'psychic',
   flame: 'flame', missile: 'missile', shell: 'shell', gauss: 'beam', shuriken: 'shuriken', bio: 'bio', sonic: 'sonic', cryo: 'frost',

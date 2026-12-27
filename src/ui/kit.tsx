@@ -132,6 +132,17 @@ export function InputRow({ label, ...rest }: { label: string } & ComponentProps<
   return <label className="list-row"><span className="row-text"><b>{label}</b></span><input {...rest} /></label>;
 }
 
+/** A level from 0 to 100, dragged. */
+export function Slider({ label, value, onSlide }: { label: string; value: number; onSlide: (v: number) => void }) {
+  return (
+    <label className="list-row">
+      <span className="row-text"><b>{label}</b></span>
+      <input type="range" min={0} max={100} step={10} value={value} aria-valuetext={value ? `${value}%` : 'Off'} onChange={(e) => onSlide(Number(e.target.value))} />
+      <span className="row-side">{value || 'Off'}</span>
+    </label>
+  );
+}
+
 /** One of two to four, side by side; `tall` ones hold two lines. */
 export function Seg<T extends string | number | boolean>({ label, value, options, tall, onPick }: { label: string; value: T | null | undefined; tall?: boolean; options: readonly (readonly [T, ReactNode, boolean?])[]; onPick: (v: T) => void }) {
   return (

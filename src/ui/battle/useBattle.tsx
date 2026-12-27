@@ -14,7 +14,7 @@ import { effectsFor, isRiled, unitFlags, withRuleCache } from '../../rules-engin
 import { activeIds, BLESSINGS, blessingById } from '../../factions/blessings';
 import { botAct, botShouldAct, botStep } from '../../ai/bot';
 import { perModel } from '../../ai/botEval';
-import { advantage, applyStyle, lookBudget, setLookahead, styleChosen, type Intent } from '../../ai/botLook';
+import { applyStyle, lookBudget, setLookahead, styleChosen } from '../../ai/botLook';
 import LookWorker from '../lookWorker?worker&inline';
 import { Icon } from '../icons/Icon';
 import { DiceFace } from '../DiceFace';
@@ -43,11 +43,10 @@ import type { Dock } from './dock';
 import type { MainAction } from './MainButton';
 import { useGame } from '../store';
 import { tally, type RoundTally } from '../Hud';
-import { play, soundOn } from '../sfx';
-import { type VoiceEvent } from '../voice';
+import { battleMusic, play } from '../sound/player';
 import { getPlayerFactionTheme } from '../factionColors';
 import { designateDeathstrikeTarget, hasDeathstrikeMissile } from '../../factions/deathstrike';
-import { RITUAL_NAMES, FxLevel, loadFxLevel, type RitPick, Mode, pileNow, startPaths, placePaths, lastPos, mergePaths, pName, actNames, shortName, abilitiesLeft, LookMsg, fxTags, PACT_BONUSES } from './shared';
+import { RITUAL_NAMES, FxLevel, loadFxLevel, type RitPick, Mode, pileNow, startPaths, placePaths, lastPos, mergePaths, pName, actNames, shortName, abilitiesLeft, fxTags, PACT_BONUSES } from './shared';
 import { Chip } from '../kit';
 
 export type GameScreenProps = { initial: GameState; onExit: () => void; onWatchReplay?: (frames: GameState[]) => void; replay?: boolean; replayIndex?: number; replayCount?: number; replayStates?: GameState[]; onReplaySeek?: (index: number) => void };
@@ -97,10 +96,9 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const [showCards, setShowCards] = useState(false);
   const [cardSide, setCardSide] = useState<PlayerId | null>(null); // whose cards the card viewer shows
   const [showGoals, setShowGoals] = useState(true);
-  // how much the screen tells about each attack (the player's choice, kept on this device), and sound on/off
+  // how much the screen tells about each attack (the player's choice, kept on this device)
   const [fxLevel, setFxLevelRaw] = useState<FxLevel>(loadFxLevel);
   const setFxLevel = (v: FxLevel) => { setFxLevelRaw(v); writeText(KEYS.fx, v); };
-  const [sound, setSound] = useState(soundOn());
   const [fastShooting, setFastShootingRaw] = useState<boolean>(() => readText(KEYS.fastShooting) === 'true');
   const setFastShooting = (v: boolean) => {
     setFastShootingRaw(v);
@@ -148,9 +146,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const [shake, setShake] = useState(0);
   const [reporting, setReporting] = useState(false); // an attack is being told on screen: the bot waits for it
   const [summary, setSummary] = useState<RoundTally | null>(null); // the round just played, in numbers
-  // what the bot means to attack in its coming turn (from thinking during the player's turn), shown on request
-  // Faction voice lines / barks disabled to eliminate clutter and unwanted re-renders
-  const speak = (_p?: PlayerId, _ev?: VoiceEvent, _names?: { u?: string; t?: string }) => {};
 
   // engine errors become a message instead of a crash
   useEffect(() => {
@@ -194,15 +189,11 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     const who = actingBot;
     // start of a bot's Movement phase: pick how to play the turn before moving anything
     if (who !== null && s.phase === 'movement' && s.active === who && !styleChosen(s)) {
-      const done = (name: string, intents: Intent[] = []) => {
+      const done = (name: string) => {
         abortThinkingRef.current = null;
         setThinking(false);
         styleRef.current = { p: who, name };
         act((g) => { if (!styleChosen(g)) applyStyle(g, who, name); }, true);
-        // the commander says how it plays the turn, then what it goes for first
-        speak(who, name as VoiceEvent);
-        const first = intents.find((x) => s.units.some((u) => u.id === x.targetId && onBoard(u)));
-        if (first) window.setTimeout(() => speak(who, 'target', { t: unitById(sRef.current, first.targetId).name }), 2400);
       };
       abortThinkingRef.current = () => {
         if (worker) worker.onmessage = null;
@@ -215,21 +206,15 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       }
       if (!worker) { done('steady'); return; }
       setThinking(true);
-      speak(who, 'think');
       const id = Math.random();
       // the worker stops looking by itself when the level's thinking time is up; this only catches a worker that hangs
       const fallback = window.setTimeout(() => { worker.onmessage = null; done('steady'); }, effectiveBudget + 600);
-      worker.onmessage = (e: MessageEvent<LookMsg>) => {
+      worker.onmessage = (e: MessageEvent<{ id: number; name: string }>) => {
         if (e.data.id !== id) return;
         workerAlive.current = true;
-        if (e.data.progress) {
-          const pr = e.data.progress;
-          play('think', pr.done % 6);
-          return;
-        }
         window.clearTimeout(fallback);
         worker.onmessage = null;
-        done(e.data.name ?? 'steady', e.data.intents);
+        done(e.data.name);
       };
       worker.onerror = () => { window.clearTimeout(fallback); worker.onmessage = null; done('steady'); };
       try { worker.postMessage({ state: s, p: who, id, budget: effectiveBudget }); } catch { window.clearTimeout(fallback); done('steady'); }
@@ -284,35 +269,11 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   // the hurry lasts for the bot's turn only
   useEffect(() => { if (actingBot === null && !spectate) setRush(false); }, [actingBot, spectate]);
   useEffect(() => { stepOnMain.current = false; }, [s.turn, s.phase]);
-  // what happens on the table, in the bot commander's words: kills and losses, objectives changing hands, charges
-  const heard = useRef({ fx: s.fxSeq ?? 0, log: s.log.length, ctrl: s.objectives.map((o) => o.controller) });
-  useEffect(() => {
-    const h = heard.current;
-    if (!bots.length) return;
-    if ((s.fxSeq ?? 0) < h.fx) h.fx = s.fxSeq ?? 0;
-    if (s.log.length < h.log) h.log = s.log.length;
-    for (const e of s.fx ?? []) {
-      if (e.seq <= h.fx || e.kind !== 'attack' || !e.report?.destroyed) continue;
-      const victim = (1 - e.owner) as PlayerId;
-      if (bots.includes(e.owner)) speak(e.owner, 'kill', { t: e.report.target });
-      else if (bots.includes(victim)) speak(victim, 'loss', { u: e.report.target });
-    }
-    h.fx = Math.max(h.fx, s.fxSeq ?? 0);
-    s.objectives.forEach((o, i) => {
-      const was = h.ctrl[i];
-      if (o.controller === was || o.type === 'home' || s.round < 1 || s.phase === 'deploy' || s.phase === 'scouts') return;
-      if (o.controller !== null && bots.includes(o.controller)) speak(o.controller, 'objective');
-      else if (was !== null && was !== undefined && bots.includes(was)) speak(was, 'objectiveLost');
-    });
-    h.ctrl = s.objectives.map((o) => o.controller);
-    for (const l of s.log.slice(h.log)) {
-      const m = /^(.+?) charges successfully/.exec(l.text);
-      if (m && l.player !== null && bots.includes(l.player)) speak(l.player, 'charge', { u: m[1] });
-    }
-    h.log = s.log.length;
-  }, [s]);
+  useEffect(battleMusic, []);
+  const turnHeard = useRef(s.turn);
+  useEffect(() => { if (s.turn !== turnHeard.current && s.phase !== 'gameover') play('turn'); turnHeard.current = s.turn; }, [s.turn]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // between battle rounds: the round just played, in numbers (and the commander sizes up the battle)
+  // between battle rounds: the round just played, in numbers
   const roundSeen = useRef(s.round);
   useEffect(() => {
     const r = roundSeen.current;
@@ -320,7 +281,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     if (s.phase === 'gameover' || s.round <= r || (s.phase !== 'command' && s.phase !== 'movement')) return;
     if (r >= 1 && fxLevel !== 'off') setSummary(tally(s, r));
     roundSeen.current = s.round;
-    for (const b of bots) speak(b, (advantage(s) >= 0.5) === (b === 0) ? 'ahead' : 'behind');
   }, [s.round, s.phase]); // eslint-disable-line react-hooks/exhaustive-deps
   // bot against bot: the summary goes away by itself
   useEffect(() => { if (!summary || !spectate) return; const tm = window.setTimeout(() => setSummary(null), 4000); return () => window.clearTimeout(tm); }, [summary, spectate]);
@@ -328,9 +288,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const loggedRef = useRef(replay || initial.phase === 'gameover');
   useEffect(() => {
     if (replay || s.phase !== 'gameover') return;
-    for (const b of bots) speak(b, s.winner === b ? 'win' : 'lose');
-    play(s.winner !== null && s.winner !== 'draw' && !bots.includes(s.winner) ? 'vp' : 'turn');
-
+    play('over');
     if (!loggedRef.current) {
       loggedRef.current = true;
       const record: BattleRecord = {
@@ -516,7 +474,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
           return;
         }
         setArmed(null);
-        play('turn');
         setSel(null);
         setMode(null);
         setActPick(null);
@@ -804,7 +761,10 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   }, [s]);
   // what is picked in the prompt on screen (a unit, a stratagem, an option) before its main button is pressed
   const [pick, setPick] = useState<string | null>(null);
-  useEffect(() => { setPick(null); }, [s.window?.kind, s.window?.player, s.turn]);
+  useEffect(() => {
+    setPick(null);
+    if (s.window && !bots.includes(s.window.player)) play('card');
+  }, [s.window?.kind, s.window?.player, s.turn]); // eslint-disable-line react-hooks/exhaustive-deps
   // a rule that says "select one …": the best is picked until the player taps another
   const asks = s.window?.kind === 'pick' && !bots.includes(s.window.player) ? s.window : null;
   const [picks, setPicks] = useState({ q: '', ids: [] as string[] });
@@ -857,6 +817,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   })();
 
   const onTapUnit = (unitId: string, modelId?: string) => {
+    play('pick');
     // tap on a model / unit: select on battlefield (full datasheet is opened via the > arrow button)
     const now = performance.now(), tp = taps.current;
     const same = (tp.unitId === unitId) && (!modelId || !tp.modelId || tp.modelId === modelId);
@@ -1745,8 +1706,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     setShowGoals,
     fxLevel,
     setFxLevel,
-    sound,
-    setSound,
     fastShooting,
     setFastShooting,
     shake,

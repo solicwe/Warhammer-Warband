@@ -10,7 +10,7 @@ import { Icon } from '../icons/Icon';
 import { Chip, Group, InputRow, NavHead, PickRow, Row, Seg, Sheet, Tile, Toggle } from '../kit';
 import { LayoutPreview } from '../LayoutPreview';
 import { Die } from '../RollOverlay';
-import { play } from '../sfx';
+import { play } from '../sound/player';
 import { ZoomBox } from '../ZoomBox';
 import { ResultPage, RoundPage, ScoreSheet, type PageProps } from './Rounds';
 import {
@@ -39,13 +39,13 @@ export function TabletopGame({ index, onBack }: { index: FactionIndex | null; on
     onBack();
   };
   const next = () => {
-    play('tick');
+    play('press');
     if (m.stage === 'result') save();
     else if (m.stage !== 'rolloffs') set(step < 0 ? nextStep(m) : { ...m, stage: SETUP[step + 1] });
     else set(isStarted(m) ? { ...m, stage: m.round >= END_OF_BATTLE ? 'result' : 'round' } : startBattle(m));
   };
   const back = () => {
-    play('tick');
+    play('press');
     if (step > 0) set({ ...m, stage: SETUP[step - 1] });
     else set(m.stage === 'round' && m.round === 1 && m.turn === 0 ? { ...m, stage: 'rolloffs' } : prevStep(m));
   };

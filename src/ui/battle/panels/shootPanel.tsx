@@ -13,7 +13,6 @@ import { canDesignateDeathstrike, canFireDeathstrike, fireDeathstrikeWarhead, ha
 import { reopenRituals, ritualsReopenable } from '../../../factions/rituals';
 import { loneOperativeNow, unitFlags } from '../../../rules-engine/effects';
 import { canThrow, explosivesRoll, throwExplosives } from '../../../rules-engine/explosives';
-import { play } from '../../sfx';
 import { WeaponFacts, WeaponProfiles, weaponTitle } from '../../WeaponFacts';
 import type { Dock } from '../dock';
 import { PRESSED } from '../shared';
@@ -66,7 +65,7 @@ function deathstrikeCard(g: Battle, u: UnitState) {
       </div>
       <div className="chips">
         <Chip disabled={!canDesignateDeathstrike(s, u)} onClick={() => setMode({ k: 'deathstrike-target', unitId: u.id })}>{u.dsMarker ? 'Move the marker' : 'Place the marker'}</Chip>
-        <Chip disabled={!ready} onClick={() => { act((g) => fireDeathstrikeWarhead(g, unitById(g, u.id))); play('plasma'); flash('The Plasma Warhead is launched'); }}>Launch</Chip>
+        <Chip disabled={!ready} onClick={() => { act((g) => fireDeathstrikeWarhead(g, unitById(g, u.id))); flash('The Plasma Warhead is launched'); }}>Launch</Chip>
       </div>
      </div>
     </div>

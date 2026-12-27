@@ -43,8 +43,8 @@ function csp(): string {
 }
 
 // Offline: writes dist/sw.js (src/serviceWorker.js with the list of files to store on install). The page registers it
-// in src/main.tsx. Stored: the built page and scripts, the rules data (with the ?v= the page asks for), the icons,
-// terrain and faction emblems; unit photos (12 MB) are stored as they are seen, not up front.
+// in src/main.tsx. Stored: the built page, scripts and sounds, the rules data (with the ?v= the page asks for), the icons,
+// terrain and faction emblems. Unit photos (12 MB) are stored as they are seen; the music (7 MB) is only streamed.
 function offline() {
   return {
     name: 'offline',

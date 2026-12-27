@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useState, type ReactNode } from 'react';
 import type { FxEvent, Pt } from '../engine/types';
 import { plural } from '../engine/text';
 import type { WeaponFx } from '../engine/weaponFx';
@@ -85,6 +85,11 @@ function Glow({ at, r, color, op = 1 }: { at: Pt; r: number; color: GlowColor; o
   return <circle cx={at.x} cy={at.y} r={r * VIS} fill={`url(#fxg-${color})`} opacity={Math.min(1, op)} />;
 }
 
+/** Words over the board: one look for all of them. */
+function Say({ at, op = 1, children }: { at: Pt; op?: number; children: ReactNode }) {
+  return <text x={at.x} y={at.y} fontSize={0.9 * VIS} textAnchor="middle" fontWeight={700} fill="#fff" stroke="#000" strokeWidth={0.16 * VIS} paintOrder="stroke" opacity={op}>{children}</text>;
+}
+
 function FxView({ a, now }: { a: ActiveFx; now: number }) {
   const e = a.e;
   const f = (now - a.t0) / FX_MS[e.kind];
@@ -101,7 +106,7 @@ function FxView({ a, now }: { a: ActiveFx; now: number }) {
   }
   if (e.kind === 'explosion') return <DeadlyDemiseFx e={e} f={f} />;
   if (e.kind === 'attack') return <AttackFx e={e} f={f} />;
-  if (e.kind === 'place' && e.at) return <ArrivalFx at={e.at} f={f} seed={e.seq} deepStrike={e.deepStrike} label={e.label} />;
+  if (e.kind === 'place' && e.at) return <ArrivalFx at={e.at} f={f} seed={e.seq} deepStrike={e.deepStrike} />;
   if (e.kind === 'shock') return <ShockFx at={e.at} f={f} seed={e.seq} />;
   if (e.kind === 'heal') return <HealFx at={e.at} f={f} seed={e.seq} n={e.n} revive={!!e.revive} />;
   if (e.kind === 'move') return <ChargeFx paths={e.paths} f={f} seed={e.seq} />;
@@ -1305,13 +1310,12 @@ function LightColumn({ at, w, h, op, seed, color = '#67e8f9' }: { at: Pt; w: num
 
 // ---------- a unit arrives from Reserves: a column of light, a shockwave and the dust it throws up ----------
 
-function ArrivalFx({ at, f, seed, deepStrike, label }: { at: Pt; f: number; seed: number; deepStrike?: boolean; label?: string }) {
+function ArrivalFx({ at, f, seed, deepStrike }: { at: Pt; f: number; seed: number; deepStrike?: boolean }) {
   const beam = f < 0.5 ? Math.sin((f / 0.5) * Math.PI) : 0;
   const ring = clamp01((f - 0.2) / 0.6);
   const ring2 = clamp01((f - 0.35) / 0.55);
   const dust = clamp01((f - 0.25) / 0.7);
-  const bannerOpacity = f < 0.15 ? f / 0.15 : f > 0.8 ? (1 - f) / 0.2 : 1;
-  const bannerY = at.y - 2.8 - easeOut(Math.min(1, f * 2.5)) * 0.8;
+  const wordOp = f < 0.15 ? f / 0.15 : f > 0.8 ? (1 - f) / 0.2 : 1;
 
   return (
     <g>
@@ -1370,39 +1374,12 @@ function ArrivalFx({ at, f, seed, deepStrike, label }: { at: Pt; f: number; seed
         return <Puff key={i} at={{ x: at.x + Math.cos(a) * d, y: at.y + Math.sin(a) * d }} k={dust} r={deepStrike ? 1.2 : 0.9} />;
       })}
 
-      {/* Floating Deep Strike Banner */}
-      {(deepStrike || label) && bannerOpacity > 0 && (
-        <g transform={`translate(${at.x} ${bannerY})`} opacity={bannerOpacity}>
-          <rect
-            x={-4.5}
-            y={-0.8}
-            width={9.0}
-            height={1.6}
-            rx={0.35}
-            fill="rgba(15, 23, 42, 0.92)"
-            stroke="#67e8f9"
-            strokeWidth={0.12}
-          />
-          <text
-            y={0.25}
-            fontSize={0.65}
-            textAnchor="middle"
-            fill="#a5f3fc"
-            fontWeight={900}
-            letterSpacing={0.08}
-            stroke="#0f172a"
-            strokeWidth={0.15}
-            paintOrder="stroke"
-          >
-            {label || 'DEEP STRIKE ARRIVAL'}
-          </text>
-        </g>
-      )}
+      {deepStrike && <Say at={{ x: at.x, y: at.y - 2.6 - easeOut(Math.min(1, f * 2.5)) * 0.8 }} op={wordOp}>Deep Strike</Say>}
     </g>
   );
 }
 
-// ---------- a unit is extracted to Reserves: warp beam, contracting energy ring, floating ascent, and banner ----------
+// ---------- a unit is extracted to Reserves: warp beam, contracting energy ring, floating ascent, and the words ----------
 
 function ExtractFx({ e, f }: { e: Extract<FxEvent, { kind: 'extract' }>; f: number }) {
   const at = e.at;
@@ -1410,7 +1387,7 @@ function ExtractFx({ e, f }: { e: Extract<FxEvent, { kind: 'extract' }>; f: numb
   const modelFade = Math.max(0, 1 - f * 1.5);
   const beamOp = f < 0.65 ? Math.sin((f / 0.65) * Math.PI) : 0;
   const contractRing = Math.max(0.15, (1 - easeOut(f)) * 3.5);
-  const bannerFade = f < 0.12 ? f / 0.12 : f > 0.82 ? (1 - f) / 0.18 : 1;
+  const wordOp = f < 0.12 ? f / 0.12 : f > 0.82 ? (1 - f) / 0.18 : 1;
 
   return (
     <g>
@@ -1437,15 +1414,7 @@ function ExtractFx({ e, f }: { e: Extract<FxEvent, { kind: 'extract' }>; f: numb
         </g>
       ))}
 
-      {/* EXTRACTED TO RESERVES Banner */}
-      {bannerFade > 0 && (
-        <g transform={`translate(${at.x} ${at.y - 2.8 - lift * 0.3})`} opacity={bannerFade}>
-          <rect x={-3.5} y={-0.65} width={7.0} height={1.3} rx={0.32} fill="rgba(8, 14, 26, 0.94)" stroke="#38bdf8" strokeWidth={0.09} />
-          <text y={0.16} fontSize={0.36} textAnchor="middle" fill="#e0f2fe" fontWeight={900} letterSpacing={0.06}>
-            {e.label || 'EXTRACTED TO RESERVES'}
-          </text>
-        </g>
-      )}
+      <Say at={{ x: at.x, y: at.y - 2.6 - lift * 0.3 }} op={wordOp}>Back to Reserves</Say>
     </g>
   );
 }

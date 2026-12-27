@@ -2070,7 +2070,7 @@ export function ingressUnit(s: GameState, u: UnitState, pos: Map<string, Pt>): M
   const closest = Math.min(99, ...boardUnits(s, other(u.owner)).flatMap((e) => alive(e).flatMap((n) => alive(u).map((m) => { const p = pos.get(m.id) ?? m; return gap(bodyAt(m, p), n); }))));
   u.move = 'ingress'; // before placing: rules on arrival (Dread Reputation) read it
   placeUnit(s, u, pos);
-  pushFx(s, { kind: 'place', unitId: u.id, owner: u.owner });
+  pushFx(s, { kind: 'place', unitId: u.id, owner: u.owner, deepStrike: how === 'deepStrike' });
   const fl = unitFlags(s, u);
   // a rule that lets it arrive closer than normal takes its charge away, unless the card says otherwise
   const noCharge = fl.arriveCharge === false || (!fl.arriveCharge && closest < RULES.reserves.enemyDistance - 0.05

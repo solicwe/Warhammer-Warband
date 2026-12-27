@@ -6,7 +6,7 @@ import { Outcome, VsRows } from '../GameRows';
 import { cardIcon } from '../icons/choose';
 import { Icon } from '../icons/Icon';
 import { Chip, Group, Row, Seg, Sheet, Stepper } from '../kit';
-import { play } from '../sfx';
+import { play } from '../sound/player';
 import {
   END_OF_BATTLE, SECONDARY_SCORING, SIDES, addEntry, adjustCp, cardTotal, cpOf, discardCard, drawCard, dropCard, nameOf, pickCard, primaryRows, removeEntry,
   removeLast, secondaryOpts, showPlayer, tally, turnPlayer, winner, type Match, type NewEntry, type PlayerIdx,
@@ -38,7 +38,7 @@ export function RoundPage({ m, set }: PageProps) {
 function Score({ m, set, entry, title, sub }: PageProps & { entry: NewEntry; title: string; sub?: string }) {
   const { p, kind, key, opt, vp, round = m.round } = entry;
   const count = m.entries.filter((e) => e.p === p && e.kind === kind && e.key === key && e.opt === opt && e.round === round && e.turn === m.turn).length;
-  const add = () => { play('vp'); set((x) => addEntry(x, entry)); };
+  const add = () => { play('point'); set((x) => addEntry(x, entry)); };
   const take = () => set((x) => removeLast(x, p, kind, key, opt, round));
   return entry.repeat
     ? <Row title={title} sub={[sub, `${vp} VP each`].filter(Boolean).join(', ')} side={<Stepper label={title} value={count} onStep={(by) => (by > 0 ? add() : take())} />} />

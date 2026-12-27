@@ -71,6 +71,9 @@ were far from it.
 - For battle-history replay, click History, Replay, seek to a movement and an attack, verify both players' moves animate and attack sounds play when enabled, Pause/Play, then exit. Confirm the original record count and in-progress save are unchanged.
 - Effects: a sheet page in `src/zz/` that renders `FxView` (export it for the run, put it back after) at two or three
   moments of each effect, board zoomed out (`<FxLayer fx={[]} viewW={44} />`). Send the sheet to the owner.
+- Sounds, without ears: in Playwright wrap `AudioBufferSourceNode.prototype.start` to list what is played and when, and connect the
+  node before `destination` to a `MediaStreamAudioDestinationNode` with a `MediaRecorder`; let two bots play a saved battle for 30 s, then
+  read the levels with ffmpeg (peak under 0 dBFS, music about 10 dB under the effects) and look at a spectrogram.
 - Frame cost: render an attack 61 times with `flushSync` and time it; count the SVG elements.
 - `src/ui/battleFx.test.tsx` checks that every weapon kind draws something.
 - Offline (`sw.js`): `npx vite build`, `npx vite preview`, open the page once in Playwright, wait for

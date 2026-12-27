@@ -1,7 +1,7 @@
 // The bot thinks off the main thread, so the board keeps animating and the screen never freezes:
 //  - look: plays the bot's turn a few ways on copies of the game (src/ai/botLook.ts) and answers with the style;
 //  - step: plays the bot's next step (one unit moves / shoots / charges …) and answers with the new game state.
-import { applyStyle, lookAhead, lookBudget, setLookahead, type Intent } from '../ai/botLook';
+import { applyStyle, lookAhead, lookBudget, setLookahead } from '../ai/botLook';
 import { botAct, botStep } from '../ai/bot';
 import { runStep } from '../engine/state';
 import type { GameState, PlayerId, StepAnswer } from '../engine/types';
@@ -27,12 +27,9 @@ self.onmessage = (e: MessageEvent<Msg>) => {
     return;
   }
   const g = m.state;
-  let res: { name: string; values: Record<string, number>; intents: Intent[] } = { name: 'steady', values: {}, intents: [] };
+  let name = 'steady';
   setLookahead(true);
-  // each way of playing the turn is reported as soon as it has been played out, so the screen can show the thinking
-  const progress = (name: string, value: number, done: number, total: number) => self.postMessage({ id: m.id, progress: { name, value, done, total } });
-  const budget = Math.min(m.budget ?? lookBudget(g, m.p), 1500);
-  try { res = lookAhead(g, m.p, budget, progress); } catch { /* a failed look plays the turn as it is */ }
+  try { name = lookAhead(g, m.p, Math.min(m.budget ?? lookBudget(g, m.p), 1500)); } catch { /* a failed look plays the turn as it is */ }
   setLookahead(false);
-  self.postMessage({ id: m.id, name: res.name, values: res.values, intents: res.intents });
+  self.postMessage({ id: m.id, name });
 };

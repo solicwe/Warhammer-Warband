@@ -6,7 +6,7 @@ import { unitValue } from './botEval';
 import { botOff, setBotWeights, W, type BotW } from './botWeights';
 import { withFastPlanning } from './botMove';
 import { alive, other } from '../engine/state';
-import type { BotLevel, GameState, PlayerId, Pt } from '../engine/types';
+import type { BotLevel, GameState, PlayerId } from '../engine/types';
 
 const STYLES: Record<string, Partial<BotW>> = {
   steady: {},
@@ -97,9 +97,6 @@ const standing = (s: GameState, p: PlayerId) => {
   return (vp(p) - vp(other(p))) * VP_POINTS + hold + armyLeft(s, p) - armyLeft(s, other(p));
 };
 
-/** An attack p made in a look's copy of its turn: what the bot means to do (its first target is announced by the commander's voice). */
-export interface Intent { attackerId: string; targetId: string; kind: 'shoot' | 'fight' | 'overwatch'; killed: number; from: Pt; to: Pt }
-
 /**
  * Who is ahead, as the bot weighs it (VP, objectives held, army left): player 0's share, 0..1. An estimate for the
  * screen's advantage bar; at the end of the battle only the VP count.
@@ -110,9 +107,8 @@ export function advantage(s: GameState): number {
 }
 
 /** Play a copy through the rest of this turn and the opponent's next one with `style` for p; how p stands then.
- *  `sample` > 0 rolls different dice on the copy (another throw of the same turn). The attacks p makes this turn go
- *  into `intents` when given. */
-function rollout(s: GameState, p: PlayerId, style: Partial<BotW>, deadline = Infinity, sample = 0, intents?: Intent[]): number {
+ *  `sample` > 0 rolls different dice on the copy (another throw of the same turn). */
+function rollout(s: GameState, p: PlayerId, style: Partial<BotW>, deadline = Infinity, sample = 0): number {
   const c = structuredClone(s);
   if (sample) c.rng = (c.rng ^ Math.imul(sample, 2654435761)) >>> 0;
   // the copy's turn already has its style: without this mark the copy's own movement would pick (and set) the plain
@@ -125,18 +121,10 @@ function rollout(s: GameState, p: PlayerId, style: Partial<BotW>, deadline = Inf
   inRollout = true;
   try {
     let steps = 0;
-    let seen = c.fxSeq ?? 0;
     while (c.phase !== 'gameover' && c.turn < end && steps < 300) {
       if (Date.now() > deadline) return -Infinity; // out of time: this style is not compared
       if (botOff('fastLook')) botAct(c); else withFastPlanning(() => botAct(c));
       steps++;
-      if (intents && c.turn === s.turn) {
-        for (const e of c.fx ?? []) {
-          if (e.seq <= seen || e.kind !== 'attack' || e.owner !== p) continue;
-          intents.push({ attackerId: e.attackerId, targetId: e.targetId, kind: e.attackKind, killed: e.killed, from: e.from, to: e.to });
-        }
-      }
-      seen = c.fxSeq ?? seen;
     }
   } finally {
     inRollout = false;
@@ -151,12 +139,7 @@ export function chooseTurnStyle(s: GameState, p: PlayerId, budgetMs?: number): s
   if (s.units.reduce((n, u) => n + (u.pts ?? 0), 0) >= 2000 || s.units.length >= 20) {
     return 'aggressive';
   }
-  const b = budgetMs ?? lookBudget(s, p);
-  if (s.phase === 'gameover') return 'steady';
-  if (!enabled || inRollout || b <= 0) return 'steady';
-  let best = { name: 'steady', v: -Infinity };
-  for (const [name, v] of Object.entries(styleValues(s, p, b))) if (v > best.v + 1e-6) best = { name, v };
-  return best.name;
+  return lookAhead(s, p, budgetMs ?? lookBudget(s, p));
 }
 
 /**
@@ -164,7 +147,7 @@ export function chooseTurnStyle(s: GameState, p: PlayerId, budgetMs?: number): s
  * over the rolls of the dice played). Every way gets one roll first, then the extra rolls go round, so a phone that
  * runs out of time has still compared them all once.
  */
-export function styleValues(s: GameState, p: PlayerId, budgetMs?: number, watch?: LookWatch): Record<string, number> {
+export function styleValues(s: GameState, p: PlayerId, budgetMs?: number): Record<string, number> {
   const base = LEVELS[levelOf(s, p)];
   const w = W(p);
   const L = { ...base, styles: w.lookExtra && base.styles.length ? [...base.styles, 'stage', 'careful'] : base.styles, samples: w.lookSamples || base.samples };
@@ -173,36 +156,25 @@ export function styleValues(s: GameState, p: PlayerId, budgetMs?: number, watch?
   own[p] ??= W(p);
   const deadline = Date.now() + (budgetMs ?? Infinity);
   const sum: Record<string, number> = {}, n: Record<string, number> = {};
-  const total = L.samples * L.styles.length;
-  let done = 0;
   for (let k = 0; k < L.samples; k++) {
     for (const name of L.styles) {
       // a slow device: whatever could not be tried in time is skipped (steady, the first, is the fallback)
       if (Date.now() > deadline && n.steady) break;
-      const plan: Intent[] | undefined = watch && k === 0 ? [] : undefined;
-      const v = rollout(s, p, STYLES[name], deadline, k, plan);
-      done++;
+      const v = rollout(s, p, STYLES[name], deadline, k);
       if (!Number.isFinite(v)) continue;
       sum[name] = (sum[name] ?? 0) + v; n[name] = (n[name] ?? 0) + 1;
-      if (plan && watch) watch.plans[name] = plan;
-      watch?.progress?.(name, sum[name] / n[name], done, total);
     }
   }
   for (const name of Object.keys(n)) out[name] = sum[name] / n[name];
   return out;
 }
 
-/** Watching a look as it goes: each way's value after every roll, and the attacks each way makes in its first roll. */
-export interface LookWatch { progress?: (name: string, value: number, done: number, total: number) => void; plans: Record<string, Intent[]> }
-
-/** A whole look: the style chosen, every style's value, and what the chosen style means to attack this turn. */
-export function lookAhead(s: GameState, p: PlayerId, budgetMs?: number, progress?: LookWatch['progress']): { name: string; values: Record<string, number>; intents: Intent[] } {
-  if (!enabled || inRollout || s.phase === 'gameover') return { name: 'steady', values: {}, intents: [] };
-  const watch: LookWatch = { progress, plans: {} };
-  const values = styleValues(s, p, budgetMs, watch);
+/** The way of playing this turn that leaves p best off, looked ahead for at most `budgetMs`. */
+export function lookAhead(s: GameState, p: PlayerId, budgetMs?: number): string {
+  if (!enabled || inRollout || s.phase === 'gameover') return 'steady';
   let best = { name: 'steady', v: -Infinity };
-  for (const [name, v] of Object.entries(values)) if (v > best.v + 1e-6) best = { name, v };
-  return { name: best.name, values, intents: watch.plans[best.name] ?? [] };
+  for (const [name, v] of Object.entries(styleValues(s, p, budgetMs))) if (v > best.v + 1e-6) best = { name, v };
+  return best.name;
 }
 
 /** The key that says this turn's style is chosen (so the Movement phase doesn't look ahead twice). */

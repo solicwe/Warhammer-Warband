@@ -2,14 +2,13 @@
 import type { GameState } from '../../engine/types';
 import { BattleOptions } from '../BattleOptions';
 import { PickRow, Row, Sheet } from '../kit';
-import { play, setSoundOn } from '../sfx';
 import { phaseName } from './shared';
 import type { Battle } from './useBattle';
 
 const LEVELS: [NonNullable<GameState['botLevel']>, string][] = [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard'], ['expert', 'Expert']];
 
 export function MenuSheet({ g }: { g: Battle }) {
-  const { s, act, bots, autoPlay, toggleIdle, setTape, setShowMenu, fxLevel, setFxLevel, fastShooting, setFastShooting, coach, setCoach, sound, setSound, onExit } = g;
+  const { s, act, bots, autoPlay, toggleIdle, setTape, setShowMenu, fxLevel, setFxLevel, fastShooting, setFastShooting, coach, setCoach, onExit } = g;
   const close = () => setShowMenu(false);
   return (
     <Sheet title={s.phase === 'deploy' ? 'Deployment' : `Round ${s.round}, ${phaseName(s.phase)}`} onClose={close}>
@@ -19,8 +18,7 @@ export function MenuSheet({ g }: { g: Battle }) {
       </div>
       <div className="list">
         <BattleOptions fx={fxLevel} onFx={setFxLevel} fast={fastShooting} onFast={setFastShooting}
-          tips={bots.length === 1 ? !coach.off : undefined} onTips={(v) => setCoach({ off: !v, seen: v ? [] : coach.seen })}
-          sound={sound} onSound={(v) => { setSoundOn(v); setSound(v); if (v) play('gem'); }} />
+          tips={bots.length === 1 ? !coach.off : undefined} onTips={(v) => setCoach({ off: !v, seen: v ? [] : coach.seen })} />
         {bots.length > 0 && <PickRow label="Bot" value={s.botLevel ?? 'normal'} options={LEVELS} onPick={(v) => act((x) => { x.botLevel = v; x.botLevels = [v, v]; })} />}
       </div>
       <div className="list"><Row tone="bad" title="Leave the battle" sub="It is saved: Continue is on the Battles page" onClick={onExit} /></div>

@@ -1,9 +1,10 @@
 // An attack told in one card over the bar: the count climbs stage by stage (shots, hits, wounds, through the saves),
 // then what it did, with a thump on the board that grows with what was destroyed.
 import { memo, useEffect, useRef, useState } from 'react';
+import { hasKw } from '../engine/state';
 import type { AttackReport as Report, FxEvent, GameState, PlayerId } from '../engine/types';
 import { RollSteps } from './battle/panels/parts';
-import { play } from './sfx';
+import { play } from './sound/player';
 import { UnitFace } from './UnitTile';
 
 type AttackFx = Extract<FxEvent, { kind: 'attack' }> & { report: Report };
@@ -52,7 +53,7 @@ export const AttackReport = memo(function AttackReport({ s, quick, onShake, onBu
 
   useEffect(() => { onBusy(!!cur); }, [cur]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // the clock: sounds and the shake fire once at the moment their stage is reached
+  // the clock: the sound and the shake come once, with the result (the guns are heard with the shots: Board)
   const fired = useRef(-1);
   useEffect(() => {
     if (!cur) return;
@@ -64,14 +65,10 @@ export const AttackReport = memo(function AttackReport({ s, quick, onShake, onBu
       const reached = t >= resultAt ? stages : Math.min(stages - 1, Math.floor(t / Math.max(1, step)));
       while (fired.current < reached) {
         fired.current++;
-        const r = cur.e.report;
-        if (fired.current < stages) play(fired.current === 0 ? 'dice' : 'tick', fired.current === 0 ? Math.min(8, Math.ceil(cur.e.report.shots / 4)) : fired.current + 1);
-        else {
-          if (r.destroyed) play('destroy');
-          else if (r.killed) play('kill', 0, Math.min(1, r.pts / 200));
-          else play('bad');
-          onShake(r.destroyed ? 3 : r.pts >= 100 ? 2 : r.killed ? 1 : 0);
-        }
+        if (fired.current < stages) continue;
+        const r = cur.e.report, T = s.units.find((u) => u.id === cur.e.targetId);
+        if (r.killed) play(!r.destroyed ? 'kill' : T && (hasKw(T, 'VEHICLE') || hasKw(T, 'MONSTER')) ? 'wreck' : 'rout');
+        onShake(r.destroyed ? 3 : r.pts >= 100 ? 2 : r.killed ? 1 : 0);
       }
       if (t >= total) { setCur(null); return; }
       raf = requestAnimationFrame(tick);

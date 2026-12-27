@@ -5,7 +5,7 @@ import type { GameState, PlayerId } from '../engine/types';
 import { RULES } from '../engine/config';
 import { lastRound } from '../engine/state';
 import { flowAreas, isThousandSonsArmy } from '../factions/flow';
-import { play } from './sfx';
+import { play } from './sound/player';
 import { Outcome, VsRows } from './GameRows';
 import { pName } from './battle/shared';
 
@@ -36,9 +36,9 @@ export const ScorePill = memo(function ScorePill({ s, labels, onOpen }: { s: Gam
   const [gain, setGain] = useState<{ p: number; n: number; k: number } | null>(null);
   const prev = useRef({ vp: [...vp], cp: s.players[0].cp + s.players[1].cp });
   useEffect(() => {
-    for (const p of [0, 1]) { const d = vp[p] - prev.current.vp[p]; if (d > 0) { setGain({ p, n: d, k: Date.now() }); play('vp'); } }
+    for (const p of [0, 1]) { const d = vp[p] - prev.current.vp[p]; if (d > 0) { setGain({ p, n: d, k: Date.now() }); play('score'); } }
     const cp = s.players[0].cp + s.players[1].cp;
-    if (cp !== prev.current.cp) play(cp > prev.current.cp ? 'gem' : 'spend');
+    if (cp !== prev.current.cp) play(cp > prev.current.cp ? 'point' : 'spend');
     prev.current = { vp: [...vp], cp };
   }, [vp[0], vp[1], s.players]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!gain) return; const t = setTimeout(() => setGain(null), 1600); return () => clearTimeout(t); }, [gain]);

@@ -4,6 +4,7 @@ import { alive } from '../engine/state';
 import type { UnitState } from '../engine/types';
 import { unitDisplayName } from './loadout';
 import { modelPortraitKey, modelPortraitKeyFor } from './portraits';
+import { play } from './sound/player';
 import { Portrait, unitToken } from './Tokens';
 
 export const unitLeadModel = (u: UnitState) => u.models.find((m) => m.isCharacter && !m.dead) ?? u.models.find((m) => m.isCharacter) ?? alive(u)[0] ?? u.models[0];
@@ -33,7 +34,7 @@ export const showPicked = (el: HTMLElement | null) => {
 
 export function UnitTile({ u, on, tag, onClick }: { u: UnitState; on?: boolean; tag?: string; onClick: () => void }) {
   return (
-    <button ref={on ? showPicked : undefined} type="button" data-spot={u.id} aria-pressed={!!on} className={u.battleShocked ? 'unit-pill shock' : 'unit-pill'} onClick={onClick}>
+    <button ref={on ? showPicked : undefined} type="button" data-spot={u.id} aria-pressed={!!on} className={u.battleShocked ? 'unit-pill shock' : 'unit-pill'} onClick={() => { play('pick'); onClick(); }}>
       <span className="pill-face" aria-hidden="true"><UnitFace u={u} size={36} /></span>
       <span className="pill-text">
         <span className="pill-name">{unitDisplayName(u)}</span>
