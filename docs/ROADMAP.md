@@ -6,13 +6,12 @@ the first unticked step, tick it in the same commit, and update **Where we are**
 
 ## Where we are
 
-- Last finished: step 5 (27 Dec 2026): 71 mixed clips and three pieces of music with a volume for each (`src/ui/sound/`, described in
-  `DESIGN.md`). They were chosen and levelled by measuring, not by ear: the owner may want some swapped. Before it step 4, icons drawn
-  by people (`src/ui/icons/`).
-- In progress: step 6, the board. (1) Done: line of sight is exact (`src/engine/sight.ts`), checked against a slow test of the official
-  text (06.01, 13.08, 13.10). Two rules still differ on purpose and wait for the owner's answer (rows R8 and R10 of
-  `docs/05-tech-debt.md`). (2) Next: a calmer board: the range rings of a picked unit are drawn once per model (`Board.tsx`), and a
-  dozen kinds of tiny labels, half of them in capitals, need one look or have to go.
+- Last finished: step 6 (27 Dec 2026), the board: line of sight is exact (`src/engine/sight.ts`, checked against a slow test of the
+  official text) and the map shows it as a shade; the map was written anew (`src/ui/board/`, its look in `DESIGN.md`, The board).
+  Before it step 5, sounds and music: they were chosen and levelled by measuring, not by ear, so the owner may want some swapped.
+- Next: step 7, the first battle in two taps.
+- Waiting for the owner's answer: two rules of sight that differ from the official text (rows R8 and R10 of `docs/05-tech-debt.md`).
+  Asked on 27 Dec 2026 with a picture; change them only after a yes.
 - Nothing is half done. `main` is always playable: a step reaches it only after the full suite.
 
 ## The goal, in one paragraph
@@ -72,7 +71,7 @@ Each step ships on its own: build, look at it on a phone, tests, docs, full suit
 - [x] 3. One set of buttons in the whole app (31 looks to 9 kinds)
 - [x] 4. Icons drawn by people for phases, abilities, stratagems and weapons
 - [x] 5. Recorded sounds, background music, a volume for each
-- [ ] 6. Line of Sight: checked against an independent brute-force test; shown on the board
+- [x] 6. Line of Sight: checked against an independent brute-force test, shown on the board; the board itself written anew
 - [ ] 7. First battle in two taps: ready-made armies, deployment in two taps a unit, no dead steps, tips that do not cover
 - [x] 8. Army builder: a unit's wargear, enhancement and abilities on one page
 - [ ] 9. Bot: every army measured against the frozen baseline, the weak ones improved, no step over 2 s. First: it always

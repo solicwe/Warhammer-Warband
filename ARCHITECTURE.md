@@ -174,7 +174,10 @@ The battle screen has four parts:
   `panel.tsx` picks the one to show. Shared pieces: `parts.tsx` (headings, questions, dice), `attack.tsx` (targets,
   expected result), `abilities.tsx` (ability rows).
 - `src/ui/battle/dock.tsx`: draws that `Dock`: the panel and the bar with the tools and the one main button.
-- `src/ui/Board.tsx`: the battlefield in SVG and its camera.
+- `src/ui/board/`: the battlefield in SVG. `Board.tsx` puts the layers on each other (mat, shade, ground, terrain, objectives, reach,
+  units, words). What they show comes from functions without React, each with its test: `facts.ts` (the short facts of a unit, why a
+  place is wrong), `labels.ts` (where words stand), `outline.ts` (one line round many bases), `shade.ts` (what cannot be seen),
+  `armyGround.ts`. Hooks move it: `useCamera` (zoom, glide), `usePointers` (fingers and mouse), `usePlayback` (walking, effects), `useShade`.
 
 Saved data is in `localStorage` (`KEYS` in `services/storage.ts`): `w40k11-armies` (army lists), `w40k11-save` (the
 battle in progress), `w40k11-battle` (last setup), `w40k11-portraits` (custom photos), `w40k11-battle-logs` (finished

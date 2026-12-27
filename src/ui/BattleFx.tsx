@@ -85,9 +85,9 @@ function Glow({ at, r, color, op = 1 }: { at: Pt; r: number; color: GlowColor; o
   return <circle cx={at.x} cy={at.y} r={r * VIS} fill={`url(#fxg-${color})`} opacity={Math.min(1, op)} />;
 }
 
-/** Words over the board: one look for all of them. */
-function Say({ at, op = 1, children }: { at: Pt; op?: number; children: ReactNode }) {
-  return <text x={at.x} y={at.y} fontSize={0.9 * VIS} textAnchor="middle" fontWeight={700} fill="#fff" stroke="#000" strokeWidth={0.16 * VIS} paintOrder="stroke" opacity={op}>{children}</text>;
+/** Words over the board: one look for all of them (board.css), `size` 1 being the usual one. */
+function Say({ x, y, op = 1, tone, size = 1, children }: Pt & { op?: number; tone?: 'good' | 'bad' | 'warn'; size?: number; children: ReactNode }) {
+  return <text x={x} y={y} className={tone} fontSize={0.9 * size * VIS} strokeWidth={0.18 * VIS} opacity={op}>{children}</text>;
 }
 
 function FxView({ a, now }: { a: ActiveFx; now: number }) {
@@ -100,7 +100,7 @@ function FxView({ a, now }: { a: ActiveFx; now: number }) {
         {f < 0.2 && <Glow at={e.at} r={0.6 + f * 4} color="white" op={1 - f / 0.2} />}
         <Glow at={e.at} r={1 + f} color="purple" op={0.7 * (1 - f)} />
         <Shockwave at={e.at} r={1.8} k={f / 0.5} color="#c084fc" />
-        <text x={e.at.x} y={e.at.y - 1.4 - f * 1.4} opacity={f < 0.7 ? 1 : 1 - (f - 0.7) / 0.3} fontSize={1.6} textAnchor="middle" fill="#e9d5ff" stroke="#000" strokeWidth={0.2} paintOrder="stroke" fontWeight={900}>-{e.n} MW</text>
+        <Say x={e.at.x} y={e.at.y - 1.4 - f * 1.4} op={f < 0.7 ? 1 : 1 - (f - 0.7) / 0.3} tone="bad" size={1.2}>{plural(e.n, 'mortal wound')}</Say>
       </g>
     );
   }
@@ -110,29 +110,26 @@ function FxView({ a, now }: { a: ActiveFx; now: number }) {
   if (e.kind === 'shock') return <ShockFx at={e.at} f={f} seed={e.seq} />;
   if (e.kind === 'heal') return <HealFx at={e.at} f={f} seed={e.seq} n={e.n} revive={!!e.revive} />;
   if (e.kind === 'move') return <ChargeFx paths={e.paths} f={f} seed={e.seq} />;
-  if (e.kind === 'roll' && e.unitId && e.at) return <ChargeRollFx e={e} f={f} />;
+  if (e.kind === 'roll' && e.unitId && e.at) return <RollFx e={e} f={f} />;
   if (e.kind === 'ritual') return <RitualFx e={e} f={f} />;
   if (e.kind === 'extract') return <ExtractFx e={e} f={f} />;
   if (e.kind === 'skill') return e.grand ? <SkillFx e={e} f={f} /> : <SkillLite e={e} f={(now - a.t0) / SKILL_LITE_MS} />;
   return null;
 }
 
-function ChargeRollFx({ e, f }: { e: Extract<FxEvent, { kind: 'roll' }>; f: number }) {
+/** A roll for how far a unit goes, over the unit: its dice and what they gave. */
+function RollFx({ e, f }: { e: Extract<FxEvent, { kind: 'roll' }>; f: number }) {
   if (!e.at) return null;
-  const fade = f > 0.78 ? (1 - f) / 0.22 : 1;
-  const lift = easeOut(Math.min(1, f * 3)) * 0.35;
+  const lift = easeOut(Math.min(1, f * 3)) * 0.35, w = 1.3 * VIS;
   return (
-    <g transform={`translate(${e.at.x} ${e.at.y - 2.5 - lift})`} opacity={fade}>
-      <rect x={-3.55} y={-1.05} width={7.1} height={2.1} rx={0.28} fill="rgba(12,14,17,0.94)" stroke={e.good ? '#86efac' : '#fca5a5'} strokeWidth={0.1} />
-      <text x={-3.15} y={-0.35} fontSize={0.55} fill="#cbd5e1" fontWeight={800} letterSpacing={0.06}>CHARGE</text>
-      {e.dice.slice(0, 2).map((v, i) => (
-        <g key={i} transform={`translate(${-2.65 + i * 0.9} 0.32)`}>
-          <rect x={-0.34} y={-0.38} width={0.68} height={0.68} rx={0.1} fill="#f7f4ee" stroke="#1a1a1a" strokeWidth={0.06} />
-          <text y={0.2} fontSize={0.48} textAnchor="middle" fill="#171717" fontWeight={900}>{v}</text>
+    <g transform={`translate(${e.at.x} ${e.at.y - 1.8 * VIS - lift})`} opacity={f > 0.78 ? (1 - f) / 0.22 : 1}>
+      {e.dice.map((v, i) => (
+        <g key={i} className="fx-die" transform={`translate(${(i - (e.dice.length - 1) / 2) * w * 1.15} ${-1.9 * VIS}) scale(${w})`}>
+          <rect x={-0.5} y={-0.5} width={1} height={1} rx={0.2} />
+          <text y={0.24} fontSize={0.68}>{v}</text>
         </g>
       ))}
-      <text x={-0.55} y={0.48} fontSize={0.48} fill="#cbd5e1">2D6</text>
-      <text x={0.55} y={0.28} fontSize={0.93} fill={e.good ? '#86efac' : '#fca5a5'} fontWeight={900}>{e.result.replace(/^Charge\s*/, '')}</text>
+      <Say x={0} y={0} tone={e.good ? 'good' : 'bad'} size={1.2}>{e.result}</Say>
     </g>
   );
 }
@@ -205,7 +202,7 @@ function RitualFx({ e, f }: { e: RitualEvent; f: number }) {
       <g opacity={1 - f}>
         <Sigil at={e.from} r={1.4} rot={f * 3} color={col} op={0.8} />
         <Sparks at={e.from} seed={seed} k={clamp01(f * 1.4)} color={col} size={1.3} />
-        <text x={e.from.x} y={e.from.y - 1.9} fontSize={0.8} textAnchor="middle" fill="#fff" stroke="#000" strokeWidth={0.12} paintOrder="stroke" fontWeight={800}>{e.name} — failed</text>
+        <Say x={e.from.x} y={e.from.y - 1.9} tone="bad">{e.name} failed</Say>
       </g>
     );
   }
@@ -274,7 +271,7 @@ function RitualFx({ e, f }: { e: RitualEvent; f: number }) {
               {Array.from({ length: 8 }, (_, i) => <circle key={`m${i}`} cx={e.to.x + (noise(seed, i + 70) - 0.5) * 2.4} cy={e.to.y + 0.8 - Math.sin((land + i / 8) * Math.PI) * 2.2} r={0.09 * VIS} fill={i % 2 ? '#fff' : col} />)}
             </g>;
           })()}
-          <text x={e.to.x} y={e.to.y - 2.2 - land * 0.6} fontSize={0.85} textAnchor="middle" fill="#fff" stroke="#000" strokeWidth={0.13} paintOrder="stroke" fontWeight={900}>{e.name}{e.text ? `, ${e.text}` : ''}</text>
+          <Say x={e.to.x} y={e.to.y - 2.2 - land * 0.6}>{e.name}{e.text ? `, ${e.text}` : ''}</Say>
         </g>
       )}
     </g>
@@ -430,18 +427,11 @@ function Explosion({ at, k, seed, big: b0 = 1 }: { at: Pt; k: number; seed: numb
 function DeadlyDemiseFx({ e, f }: { e: Extract<FxEvent, { kind: 'explosion' }>; f: number }) {
   const wave = easeOut(clamp01(f / 0.42));
   const fade = f > 0.84 ? (1 - f) / 0.16 : 1;
-  const label = e.title ?? `DEADLY DEMISE, ${e.range}", ${plural(e.hits, 'unit')} hit`;
-  const boxW = Math.max(6.6, label.length * 0.3 + 0.8);
   return (
     <g>
       {f < 0.65 && <Explosion at={e.at} k={f / 0.65} seed={e.seq} big={e.range >= 6 ? 1.3 : 0.9} />}
-      <circle cx={e.at.x} cy={e.at.y} r={e.radius * wave} fill={e.range >= 6 ? "rgba(234,88,12,0.14)" : "rgba(249,115,22,0.08)"} stroke={e.range >= 6 ? "#ea580c" : "#fdba74"} strokeWidth={0.2} strokeDasharray="0.45 0.25" opacity={fade * 0.85} />
-      <g opacity={fade}>
-        <rect x={e.at.x - boxW / 2} y={e.at.y - e.radius * wave - 1.05} width={boxW} height={0.9} rx={0.2} fill="rgba(12,14,17,0.92)" stroke={e.range >= 6 ? "#ea580c" : "#fdba74"} strokeWidth={0.07} />
-        <text x={e.at.x} y={e.at.y - e.radius * wave - 0.42} textAnchor="middle" fontSize={0.56} fill="#fff7ed" stroke="#111" strokeWidth={0.08} paintOrder="stroke" fontWeight={900}>
-          {label}
-        </text>
-      </g>
+      <circle cx={e.at.x} cy={e.at.y} r={e.radius * wave} fill={e.range >= 6 ? "rgba(234,88,12,0.14)" : "rgba(249,115,22,0.08)"} stroke={e.range >= 6 ? "#ea580c" : "#fdba74"} strokeWidth={0.12} opacity={fade * 0.85} />
+      <Say x={e.at.x} y={e.at.y - e.radius * wave - 0.42} op={fade}>{e.title ?? 'Deadly Demise'}, {plural(e.hits, 'unit')} hit</Say>
     </g>
   );
 }
@@ -996,9 +986,7 @@ export function AttackFx({ e, f }: { e: AttackEvent; f: number }) {
             );
           })}
           <g opacity={after < 0.75 ? 1 : (1 - after) * 4} transform={`translate(${e.to.x} ${e.to.y - 1.6 - after * 1.6}) scale(${after < 0.15 ? 0.6 + after * 3 : 1.05})`}>
-            <text fontSize={1.05} textAnchor="middle" fill={e.dmg ? '#fecaca' : '#e5e7eb'} stroke="#000" strokeWidth={(0.16) * TRACE} paintOrder="stroke" fontWeight={900}>
-              {e.dmg ? `-${e.dmg}W` : 'no damage'}{e.killed ? `, ${e.killed} slain` : ''}
-            </text>
+            <Say x={0} y={0} tone={e.dmg ? 'bad' : undefined} size={1.2}>{e.dmg ? `−${plural(e.dmg, 'wound')}` : 'No damage'}{e.killed ? `, ${e.killed} slain` : ''}</Say>
           </g>
         </g>
       )}
@@ -1086,17 +1074,17 @@ function meleeHit(fx: WeaponFx, key: string, at: Pt, hit: boolean, t: number, sd
 // ---------- a hero's ability: charge-up, flash, shockwave, a turning rune circle, rays, embers and the name ----------
 
 type SkillEvent = Extract<FxEvent, { kind: 'skill' }>;
-const SKILL_COLORS: Record<SkillEvent['style'], { core: string; glow: string; deep: string; text: string }> = {
-  holy: { core: '#fffbeb', glow: '#fcd34d', deep: '#b45309', text: '#fde68a' },
-  command: { core: '#ffffff', glow: '#fbbf24', deep: '#78350f', text: '#fef3c7' },
-  psychic: { core: '#faf5ff', glow: '#c084fc', deep: '#6d28d9', text: '#e9d5ff' },
-  chaos: { core: '#fff1f2', glow: '#f43f5e', deep: '#4c0519', text: '#fecdd3' },
-  fury: { core: '#fff1f2', glow: '#dc2626', deep: '#7f1d1d', text: '#fecaca' },
-  waaagh: { core: '#f7fee7', glow: '#84cc16', deep: '#3f6212', text: '#d9f99d' },
-  tech: { core: '#ecfeff', glow: '#22d3ee', deep: '#0e7490', text: '#a5f3fc' },
-  shield: { core: '#eff6ff', glow: '#60a5fa', deep: '#1d4ed8', text: '#bfdbfe' },
-  plague: { core: '#f7fee7', glow: '#a3a635', deep: '#3f3f12', text: '#ecfccb' },
-  necron: { core: '#f0fdf4', glow: '#4ade80', deep: '#14532d', text: '#bbf7d0' },
+const SKILL_COLORS: Record<SkillEvent['style'], { core: string; glow: string; deep: string }> = {
+  holy: { core: '#fffbeb', glow: '#fcd34d', deep: '#b45309' },
+  command: { core: '#ffffff', glow: '#fbbf24', deep: '#78350f' },
+  psychic: { core: '#faf5ff', glow: '#c084fc', deep: '#6d28d9' },
+  chaos: { core: '#fff1f2', glow: '#f43f5e', deep: '#4c0519' },
+  fury: { core: '#fff1f2', glow: '#dc2626', deep: '#7f1d1d' },
+  waaagh: { core: '#f7fee7', glow: '#84cc16', deep: '#3f6212' },
+  tech: { core: '#ecfeff', glow: '#22d3ee', deep: '#0e7490' },
+  shield: { core: '#eff6ff', glow: '#60a5fa', deep: '#1d4ed8' },
+  plague: { core: '#f7fee7', glow: '#a3a635', deep: '#3f3f12' },
+  necron: { core: '#f0fdf4', glow: '#4ade80', deep: '#14532d' },
 };
 const STYLE_GLOW: Record<SkillEvent['style'], GlowColor> = { holy: 'amber', command: 'amber', psychic: 'purple', chaos: 'red', fury: 'red', waaagh: 'green', tech: 'cyan', shield: 'blue', plague: 'green', necron: 'green' };
 
@@ -1266,11 +1254,10 @@ function SkillFx({ e, f }: { e: SkillEvent; f: number }) {
         const pop = Math.min(1, (f - 0.1) / 0.12);
         const scale = 0.6 + 0.4 * (1 - Math.pow(1 - pop, 3)) + (pop < 1 ? 0 : 0.03 * Math.sin(f * 20));
         const ty = y - R * 0.9 - 1.6 * big - f * 0.6;
-        const size = (e.name.length > 22 ? 1.0 : 1.25) * big;
         return (
           <g transform={`translate(${x} ${ty}) scale(${scale})`} opacity={fadeOut}>
-            <text y={0} fontSize={size} textAnchor="middle" fontWeight={900} fill={c.text} stroke={c.deep} strokeWidth={0.32} paintOrder="stroke" letterSpacing={0.05}>{e.name}</text>
-            <text y={size * 0.85} fontSize={size * 0.55} textAnchor="middle" fontWeight={700} fill="#fff" stroke="#000" strokeWidth={0.16} paintOrder="stroke" opacity={0.9}>{e.who}</text>
+            <Say x={0} y={0} size={e.name.length > 22 ? 1.1 : 1.35}>{e.name}</Say>
+            <Say x={0} y={1.05 * VIS}>{e.who}</Say>
           </g>
         );
       })()}
@@ -1290,7 +1277,7 @@ function SkillLite({ e, f }: { e: SkillEvent; f: number }) {
   return (
     <g opacity={fade}>
       {styleLayers(e.style, e.at, f, 1.3 * VIS, e.seq, c)}
-      <text x={x} y={y - 2.3 - f * 0.5} fontSize={0.8} textAnchor="middle" fontWeight={800} fill={c.text} stroke="#000" strokeWidth={0.16} paintOrder="stroke">{e.name}</text>
+      <Say x={x} y={y - 2.3 - f * 0.5}>{e.name}</Say>
     </g>
   );
 }
@@ -1374,7 +1361,7 @@ function ArrivalFx({ at, f, seed, deepStrike }: { at: Pt; f: number; seed: numbe
         return <Puff key={i} at={{ x: at.x + Math.cos(a) * d, y: at.y + Math.sin(a) * d }} k={dust} r={deepStrike ? 1.2 : 0.9} />;
       })}
 
-      {deepStrike && <Say at={{ x: at.x, y: at.y - 2.6 - easeOut(Math.min(1, f * 2.5)) * 0.8 }} op={wordOp}>Deep Strike</Say>}
+      {deepStrike && <Say x={at.x} y={at.y - 2.6 - easeOut(Math.min(1, f * 2.5)) * 0.8} op={wordOp}>Deep Strike</Say>}
     </g>
   );
 }
@@ -1414,7 +1401,7 @@ function ExtractFx({ e, f }: { e: Extract<FxEvent, { kind: 'extract' }>; f: numb
         </g>
       ))}
 
-      <Say at={{ x: at.x, y: at.y - 2.6 - lift * 0.3 }} op={wordOp}>Back to Reserves</Say>
+      <Say x={at.x} y={at.y - 2.6 - lift * 0.3} op={wordOp}>Back to Reserves</Say>
     </g>
   );
 }
@@ -1429,7 +1416,7 @@ function ShockFx({ at, f, seed }: { at: Pt; f: number; seed: number }) {
     <g opacity={inK * out}>
       <Glow at={at} r={2.6} color="red" op={0.35} />
       <Swirl at={{ x: at.x + shake, y: at.y }} r={R * 0.8} color="#f87171" k={f} seed={seed} n={4} op={0.7} />
-      <text x={at.x + shake} y={at.y - R - 0.6 - f * 0.4} fontSize={0.85} textAnchor="middle" fontWeight={900} letterSpacing={0.08} fill="#fecaca" stroke="#000" strokeWidth={0.16} paintOrder="stroke">BATTLE-SHOCKED</text>
+      <Say x={at.x + shake} y={at.y - R - 0.6 - f * 0.4} tone="warn">Battle-shocked</Say>
     </g>
   );
 }
@@ -1446,7 +1433,7 @@ function HealFx({ at, f, seed, n, revive }: { at: Pt; f: number; seed: number; n
         const k = (f + noise(seed, i)) % 1, x = at.x + (noise(seed, i + 9) - 0.5) * 2.6 + Math.sin(k * 6 + i) * 0.2;
         return <circle key={i} cx={x} cy={at.y + 0.8 - k * 3} r={0.09 + noise(seed, i + 18) * 0.08} fill="#d9f99d" opacity={1 - k} />;
       })}
-      <text x={at.x} y={at.y - 1.9 - f * 0.8} fontSize={0.9} textAnchor="middle" fontWeight={900} fill="#d9f99d" stroke="#000" strokeWidth={0.16} paintOrder="stroke">{revive ? `+${n} model${n > 1 ? 's' : ''} return` : `+${n} W`}</text>
+      <Say x={at.x} y={at.y - 1.9 - f * 0.8} tone="good">{revive ? `${plural(n, 'model')} ${n > 1 ? 'return' : 'returns'}` : `+${plural(n, 'wound')}`}</Say>
     </g>
   );
 }

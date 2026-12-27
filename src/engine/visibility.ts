@@ -172,6 +172,20 @@ function inTheWay(s: GameState, a: ModelState, b: ModelState, denseOnly = false)
   return [wallsOf(s), out];
 }
 
+/** An area that hides what is beyond it from some models, but not from whoever stands in one of `within` (numbers in the same list). */
+export interface HidingArea { poly: Pt[]; within: number[] }
+/** What stands between these models and the ground around them, as in `inTheWay`: walls, solid blocks, the areas that hide. */
+export function screensAround(s: GameState, from: ModelState[]): { walls: Seg[]; blocks: Pt[][]; areas: HidingArea[] } {
+  const own = new Set(from.flatMap((m) => [...areasOf(s, m)]));
+  const pieces = s.terrain.filter((t) => t.category !== 'exposed' && !own.has(t)), bridges = bridgesOf(s).filter((b) => !b.of.some((t) => own.has(t)));
+  const list = [...pieces.map((t) => ({ poly: t.poly, of: [t] })), ...bridges];
+  const seenFrom = (t: TerrainPiece) => [t, ...joinedTo(s, t)].map((x) => pieces.indexOf(x)).concat(bridges.map((b, i) => (b.of.includes(t) ? pieces.length + i : -1)));
+  return {
+    walls: wallsOf(s), blocks: s.terrain.flatMap((t) => (t.category !== 'exposed' && t.box ? [t.box] : [])),
+    areas: list.map((a) => ({ poly: a.poly, within: [...new Set(a.of.flatMap(seenFrom))].filter((i) => i >= 0) })),
+  };
+}
+
 /** Is there a line of sight, whatever the rules about Hidden and Lone Operative say? */
 export const hasLos = (s: GameState, a: ModelState, b: ModelState): boolean => !!sightLine(a, b, ...inTheWay(s, a, b));
 
@@ -199,8 +213,11 @@ export function isHidden(s: GameState, u: UnitState, m: ModelState): boolean {
   return s.terrain.some((t) => t.category !== 'exposed' && bodyTouchesPoly(m, 0, t.poly));
 }
 
+/** How near an enemy must come to see a hidden unit, before what depends on the two models. */
+export const hiddenBeyond = (s: GameState, u: UnitState): number => RULES.hidden.detectionRange + (hooks.detection?.(s, u) ?? 0);
+
 export function detectionRange(s: GameState, observer: ModelState, u: UnitState, m: ModelState): number {
-  let range = RULES.hidden.detectionRange + (hooks.detection?.(s, u) ?? 0) + (hooks.spotting?.(s, observer, u) ?? 0);
+  let range = hiddenBeyond(s, u) + (hooks.spotting?.(s, observer, u) ?? 0);
   if (!fullyVisible(s, observer, m, true)) range -= RULES.hidden.goneToGroundReduction; // gone to ground
   return range;
 }
@@ -300,6 +317,12 @@ const screens = (s: GameState, attacker: ModelState, target: UnitState, x: UnitS
 export const hasCover = (s: GameState, attacker: ModelState, target: UnitState): boolean =>
   target.core.stealth || smokes(target) || target.buffs.some((b) => b.kind === 'cover') || behindTerrain(s, attacker, target) || s.units.some((x) => screens(s, attacker, target, x));
 
+/** An INFANTRY/BEASTS/SWARM model within a terrain area, which has cover from every side. */
+const takesCover = (s: GameState, u: UnitState, m: ModelState) => areasOf(s, m).size > 0
+  && (m.keywords?.length ? ['INFANTRY', 'BEAST', 'BEASTS', 'SWARM'].some((k) => m.keywords.includes(k)) : unitIsInfantryLike(u));
+/** Has the unit cover wherever an attack comes from, where it stands (Stealth aside)? */
+export const coveredAllRound = (s: GameState, u: UnitState): boolean => smokes(u) || u.buffs.some((b) => b.kind === 'cover') || alive(u).every((m) => takesCover(s, u, m));
+
 /** An INFANTRY/BEASTS/SWARM model within a terrain area always has it (owner, 21 Nov 2026: as the 11th edition text, row R9
  * of docs/05-tech-debt.md withdrawn); any model has it when terrain keeps it from being fully visible. */
 function behindTerrain(s: GameState, attacker: ModelState, target: UnitState): boolean {
@@ -311,17 +334,11 @@ function behindTerrain(s: GameState, attacker: ModelState, target: UnitState): b
     if (cached !== undefined) return cached;
   }
 
-  const isInfantryLike = unitIsInfantryLike(target);
-  const infantryModel = (m: ModelState) => (m.keywords?.length ? ['INFANTRY', 'BEAST', 'BEASTS', 'SWARM'].some((k) => m.keywords.includes(k)) : isInfantryLike);
-
   // 13.08: the unit has cover only if every one of its models qualifies:
   // (a) an INFANTRY/BEASTS/SWARM model within a terrain area (wherever the attacker stands), or
   // (b) a model not fully visible to the attacking model because of terrain in between (walls, obscuring areas
   //     neither of them is within)
-  const res = alive(target).every((m) => {
-    if (infantryModel(m) && areasOf(s, m).size) return true;
-    return !fullyVisible(s, attacker, m);
-  });
+  const res = alive(target).every((m) => takesCover(s, target, m) || !fullyVisible(s, attacker, m));
 
   if (cacheKey) coverUnitPairCache.set(cacheKey, res);
   return res;

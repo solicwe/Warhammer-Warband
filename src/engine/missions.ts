@@ -1,11 +1,10 @@
 // Chapter Approved 2026-27 primary missions: Force Disposition matchups, objective actions,
 // operation markers and the scoring conditions of all 25 primary cards.
-import { deploymentById, MISSIONS, primaryById, toPoly, type ScoringRule } from './config';
+import { deploymentById, MISSIONS, primaryById, type ScoringRule } from './config';
 import { bodyTouchesPoly, bodyWhollyInPoly, circleTouchesPoly, dist, gap, pointInPoly, polyCentroid, ptGap, reachOf } from './geometry';
-import { alive, boardUnits, emitReact, hasKw, isEngaged, lastRound, log, onBoard, other, pushFx, tableH, tableW, unitById } from './state';
+import { alive, boardUnits, emitReact, hasKw, isEngaged, lastRound, log, onBoard, other, phaseKey, pushFx, tableH, tableW, unitById } from './state';
 import type { GameState, ModelState, ObjectiveState, PlayerId, Pt, TerrainPiece, UnitState } from './types';
 import { unitVisibleTo } from './visibility';
-
 
 export const mulberryPick = (seed: number, n: number) => {
   let t = (seed + 0x6d2b79f5) >>> 0;
@@ -22,29 +21,33 @@ export function objectivePolys(s: GameState, o: ObjectiveState) {
 }
 const objTerrain = (s: GameState, o: ObjectiveState) => s.terrain.find((t) => t.id === o.terrainId)!;
 
-const zonePolyCache = new Map<string, Pt[]>();
-export const zonePoly = (s: GameState, p: PlayerId): Pt[] => {
-  const role = s.players[p]?.role ?? (p === 0 ? 'attacker' : 'defender');
-  const key = `${s.deploymentId}|${role}`;
-  let poly = zonePolyCache.get(key);
+const areas = new Map<string, Pt[]>();
+/** A player's deployment zone or territory at the size of the table in play, to a tenth of an inch like the terrain. */
+const areaOf = (s: GameState, p: PlayerId, what: 'zones' | 'territory'): Pt[] => {
+  const role = s.players[p]?.role ?? (p === 0 ? 'attacker' : 'defender'), sx = tableW(s) / 44, sy = tableH(s) / 60, key = `${what}|${s.deploymentId}|${role}|${sx}|${sy}`;
+  let poly = areas.get(key);
   if (!poly) {
-    poly = toPoly(deploymentById(s.deploymentId).zones[role]);
-    zonePolyCache.set(key, poly);
+    areas.set(key, (poly = deploymentById(s.deploymentId)[what][role].map(([x, y]) => ({ x: Math.round(x * sx * 10) / 10, y: Math.round(y * sy * 10) / 10 }))));
   }
   return poly;
 };
+export const zonePoly = (s: GameState, p: PlayerId): Pt[] => areaOf(s, p, 'zones');
+export const territoryPoly = (s: GameState, p: PlayerId): Pt[] => areaOf(s, p, 'territory');
 
-const territoryPolyCache = new Map<string, Pt[]>();
-export const territoryPoly = (s: GameState, p: PlayerId): Pt[] => {
-  const role = s.players[p]?.role ?? (p === 0 ? 'attacker' : 'defender');
-  const key = `${s.deploymentId}|${role}`;
-  let poly = territoryPolyCache.get(key);
-  if (!poly) {
-    poly = toPoly(deploymentById(s.deploymentId).territory[role]);
-    territoryPolyCache.set(key, poly);
-  }
-  return poly;
-};
+/** Ground that some army rules give power to (Flow of Magic, Shadow of Chaos, Hallowed Ground, Power Matrix): always the army's own deployment
+ *  zone; No Man's Land, and the opponent's zone, during a phase at whose start it controls at least half of the objectives there. */
+export interface HeldGround { nml: boolean; opp: boolean }
+/** Worked out the first time it is asked in a phase. */
+export function groundHeld(s: GameState, p: PlayerId): HeldGround {
+  const P = s.players[p], key = phaseKey(s);
+  if (P.ground?.key === key) return P.ground;
+  const own = zonePoly(s, p), opp = zonePoly(s, other(p));
+  const half = (there: ObjectiveState[]) => there.length > 0 && there.filter((o) => o.controller === p).length * 2 >= there.length;
+  P.ground = { key, nml: half(s.objectives.filter((o) => !pointInPoly(o, own) && !pointInPoly(o, opp))), opp: half(s.objectives.filter((o) => pointInPoly(o, opp))) };
+  return P.ground;
+}
+export const onHeldGround = (s: GameState, p: PlayerId, q: Pt, held = groundHeld(s, p)): boolean =>
+  pointInPoly(q, zonePoly(s, p)) || (pointInPoly(q, zonePoly(s, other(p))) ? held.opp : held.nml);
 
 function homerPoint(s: GameState, p: PlayerId): Pt {
   const zone = zonePoly(s, p);

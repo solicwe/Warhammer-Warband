@@ -1094,7 +1094,7 @@ export function useAct(s: GameState, def: ActDef, picked?: string | string[], ct
       // Warphead: the Weirdboy re-rolls a psychic roll of 1 (the Perils result)
       if (/psychic/i.test(def.name) && dice[0] === 1 && def.holder.enhancements?.some((e) => e.name === 'Warphead')) { dice[0] = rollN(s, 1)[0]; log(s, `Warphead: psychic roll of 1 re-rolled → ${dice[0]}`, 'roll', def.holder.owner); }
       let add = 0;
-      if (def.spec.rollAdd === 'dzAdvance') add = (cond('whollyInOwnDz', { s, A: def.holder, holder: def.holder }) ? 0 : 1) + (cond('inEnemyDz', { s, A: def.holder, holder: def.holder }) ? 1 : 0);
+      if (def.spec.rollAdd === 'dzAdvance') add = (cond('inOwnDz', { s, A: def.holder, holder: def.holder }) ? 0 : 1) + (cond('inEnemyDz', { s, A: def.holder, holder: def.holder }) ? 1 : 0);
       if (def.spec.rollAdd?.startsWith('if:')) add = cond(def.spec.rollAdd.slice(3), { s, A: def.holder, T: tg, holder: def.holder }) ? 1 : 0;
       if (def.spec.rollAdd === 'warlordInTarget2' && tg.isWarlordUnit) add = 2;
       if (def.spec.rollAdd === 'shockedEnemies') add = boardUnits(s, other(def.holder.owner)).filter((e) => e.battleShocked).length;

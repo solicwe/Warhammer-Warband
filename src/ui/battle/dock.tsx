@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { Coach } from '../Coach';
 import { Icon } from '../icons/Icon';
+import { ArmySide } from './armyRules';
 import { DockSlot, MainButton, type MainAction } from './MainButton';
 import { pName } from './shared';
 import type { Battle } from './useBattle';
@@ -56,6 +57,7 @@ export function BattleDock({ g }: { g: Battle }) {
   return (
     <DockSlot value={slot}>
       <div className={`dock-sheet ${(reporting || rolling) && actingBot === null ? 'tucked' : ''} ${folds && drawerMin ? 'mini' : ''}`}>
+        {s.phase !== 'deploy' && !g.showCards && <ArmySide s={s} first={g.me} />}
         {float && <div className="dock-float">{float}</div>}
         {(body || pass || tip) && (
           <div className={`panel ${tall ? 'tall' : ''}`}>

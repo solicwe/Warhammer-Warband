@@ -7,9 +7,9 @@ import { setUpAway, shootNow } from '../engine/game';
 import type { GameState, PlayerId, Pt, UnitState } from '../engine/types';
 
 const MISSILE = 'Deathstrike missile';
-const R = 6;
+export const DEATHSTRIKE_RADIUS = 6;
 export const centre = (u: UnitState): Pt => { const ms = alive(u); return { x: ms.reduce((a, m) => a + m.x, 0) / ms.length, y: ms.reduce((a, m) => a + m.y, 0) / ms.length }; };
-export const withinMarker = (u: UnitState, c: Pt) => alive(u).some((m) => Math.hypot(m.x - c.x, m.y - c.y) - m.r <= R + 1e-6);
+export const withinMarker = (u: UnitState, c: Pt) => alive(u).some((m) => Math.hypot(m.x - c.x, m.y - c.y) - m.r <= DEATHSTRIKE_RADIUS + 1e-6);
 
 export const hasDeathstrikeMissile = (u: UnitState) =>
   u.abilities.some((a) => /deathstrike missile/i.test(a.name)) &&
@@ -21,7 +21,7 @@ export function deathstrikeWorth(s: GameState, p: PlayerId, c: Pt): number {
   let score = 0;
   for (const u of s.units) {
     if (u.status !== 'board' || !alive(u).length || !withinMarker(u, c)) continue;
-    const msCaught = alive(u).filter((m) => Math.hypot(m.x - c.x, m.y - c.y) - m.r <= R + 1e-6).length;
+    const msCaught = alive(u).filter((m) => Math.hypot(m.x - c.x, m.y - c.y) - m.r <= DEATHSTRIKE_RADIUS + 1e-6).length;
     if (!msCaught) continue;
     const baseValue = (u.pts * msCaught) / Math.max(1, u.startingStrength);
     if (u.owner === p) {
@@ -105,10 +105,10 @@ export function fireDeathstrikeWarhead(s: GameState, u: UnitState, customPoint?:
   pushFx(s, {
     kind: 'explosion',
     at: c,
-    range: 6,
-    radius: 6,
+    range: DEATHSTRIKE_RADIUS,
+    radius: DEATHSTRIKE_RADIUS,
     hits: targets.length,
-    title: `PLASMA WARHEAD, 6", ${plural(targets.length, 'unit')} hit`,
+    title: 'Plasma Warhead',
   });
 
   for (const T of targets) {

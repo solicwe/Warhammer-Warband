@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { pickCasualty, weaponValue } from './attack';
+import { endPhase } from './game';
+import { alive } from './state';
+import { game, put } from './testGame';
 import type { ModelState, UnitState, WeaponData } from './types';
 
 const gun = (A: string, S: number, AP: number, D: string): WeaponData => ({
@@ -109,5 +112,18 @@ describe('casualties keep the models holding an objective', () => {
     expect(pickCasualty(u, u.models, objective)?.id).toBe('mid');
     mid.dead = true;
     expect(pickCasualty(u, u.models, objective)?.id).toBe('near');
+  });
+});
+
+describe('regaining coherency at the end of the turn (03.03)', () => {
+  it('a leader cut off from the squad: one model goes, not the squad', () => {
+    const s = game({ id: 'SM', units: [['Captain', 1, { attachTo: 'x1' }], ['Intercessor Squad', 5]] });
+    const u = put(s, s.units.find((x) => x.owner === 0)!.id, { x: 22, y: 30 });
+    put(s, 'p1-x0', { x: 22, y: 55 });
+    Object.assign(u.models.find((m) => m.isCharacter)!, { x: 5, y: 30 });
+    s.phase = 'fight';
+    for (let i = 0; i < 4 && s.active === 0; i++) endPhase(s);
+    expect(u.models).toHaveLength(6);
+    expect(alive(u)).toHaveLength(5);
   });
 });

@@ -8,16 +8,14 @@ import { bestFightChoice, bestShootProfiles, buildFightPools, buildShootPools, e
 import { performActOfFaith } from '../../factions/sororitas';
 import { useFateDie } from '../../factions/aeldari';
 import { RULES } from '../../engine/config';
-import { assignedObjective, autoApproach, beginMove, canFly, chargeBlockers, chargeEligibility, chargeReach, chargeTargetOptions, closeWindow, commitCharge, commitMove, concludeFight, counteroffensiveCandidates, deployUnit, disembarkReach, disembarkSpots, disembarkUnit, endPhase, fightCandidates, findPlacement, formationAt, heroicCandidates, ingressUnit, isRiledUp, markRuleName, maxMoveDistance, nudgePlacement, overwatchCandidates, overwatchTargets, pileDistance, questionUsed, rapidIngressCandidates, rollAdvance, scoutFromReserves, settleMove, smokescreenCandidates, tightFormation, turnUnit, unitTouchedObjectives, updateControl, validateDisembark, validateMove, validatePlacement, zoneOf, type MoveCheck } from '../../engine/game';
+import { assignedObjective, autoApproach, beginMove, canFly, chargeBlockers, chargeEligibility, chargeReach, chargeTargetOptions, closeWindow, commitCharge, commitMove, concludeFight, counteroffensiveCandidates, deployUnit, disembarkReach, disembarkSpots, disembarkUnit, endPhase, fightCandidates, findPlacement, formationAt, heroicCandidates, ingressUnit, isRiledUp, keepAway, markRuleName, maxMoveDistance, type MoveCheck, nudgePlacement, overwatchCandidates, overwatchTargets, pileDistance, questionUsed, rapidIngressCandidates, rollAdvance, scoutFromReserves, settleMove, smokescreenCandidates, tightFormation, turnUnit, unitTouchedObjectives, updateControl, validateDisembark, validateMove, validatePlacement, zoneOf } from '../../engine/game';
 import { guards, manualActs, useActByKey, type ManualAct, type Trigger } from '../../rules-engine/activations';
-import { effectsFor, isRiled, unitFlags, withRuleCache } from '../../rules-engine/effects';
-import { activeIds, BLESSINGS, blessingById } from '../../factions/blessings';
+import { unitFlags } from '../../rules-engine/effects';
 import { botAct, botShouldAct, botStep } from '../../ai/bot';
 import { perModel } from '../../ai/botEval';
 import { applyStyle, lookBudget, setLookahead, styleChosen } from '../../ai/botLook';
 import LookWorker from '../lookWorker?worker&inline';
 import { Icon } from '../icons/Icon';
-import { DiceFace } from '../DiceFace';
 import { Joystick } from '../Joystick';
 import { TurnDial } from '../TurnDial';
 import { casters, ritualsLeft, ritualsPending, ritualTargets } from '../../factions/rituals';
@@ -30,12 +28,14 @@ import { smartPlacement } from '../../ai/deploy';
 import { alive, boardUnits, engagedEnemies, isEngaged, lastRound, onBoard, other, spendStratagem, strength, unitById, unitDistance, usualModel } from '../../engine/state';
 import { plural } from '../../engine/text';
 import { GameState, ModelState, MoveKind, PlayerId, Pool, Pt, StepAnswer, StratAsk, UnitState } from '../../engine/types';
-import { hasCover, hasLos, isHidden, modelVisible, unitVisibleTo } from '../../engine/visibility';
+import { detectionRange, hasCover, hasLos, isHidden, modelVisible, unitVisibleTo } from '../../engine/visibility';
 import { baseDist } from '../../engine/geometry';
 import { stratName } from '../RuleTable';
 import type { NextTime } from '../StratUse';
 import { UnitFace, UnitTile } from '../UnitTile';
-import { placementRings, type Paths, type Ring } from '../Board';
+import type { Range } from '../board/Board';
+import type { Fact } from '../board/facts';
+import type { Paths } from '../board/paths';
 import { replayFrameDuration } from '../BattleFx';
 import { loadCoach, saveCoach, tipsNow } from '../Coach';
 import { endIdle } from '../library';
@@ -46,12 +46,14 @@ import { tally, type RoundTally } from '../Hud';
 import { battleMusic, play } from '../sound/player';
 import { getPlayerFactionTheme } from '../factionColors';
 import { designateDeathstrikeTarget, hasDeathstrikeMissile } from '../../factions/deathstrike';
-import { RITUAL_NAMES, FxLevel, loadFxLevel, type RitPick, Mode, pileNow, startPaths, placePaths, lastPos, mergePaths, pName, actNames, shortName, abilitiesLeft, fxTags, PACT_BONUSES } from './shared';
+import { FxLevel, loadFxLevel, type RitPick, Mode, pileNow, startPaths, placePaths, lastPos, mergePaths, pName, actNames, shortName, abilitiesLeft } from './shared';
 import { Chip } from '../kit';
 
 export type GameScreenProps = { initial: GameState; onExit: () => void; onWatchReplay?: (frames: GameState[]) => void; replay?: boolean; replayIndex?: number; replayCount?: number; replayStates?: GameState[]; onReplaySeek?: (index: number) => void };
 
 export type Battle = ReturnType<typeof useBattle>;
+
+const NOBODY: string[] = [];
 
 export function useBattle({ initial, onExit, onWatchReplay, replay = false, replayIndex = 0, replayCount = 1, replayStates, onReplaySeek }: GameScreenProps) {
   const replayFrames = useRef(replay ? [] : [structuredClone(initial)]);
@@ -661,7 +663,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     return set;
   }, [s.phase, s.turn, s.active, s.units]);
 
-  /** Can this unit of the active player still do something this phase (move, shoot, charge)? The unit strips and the board's blue rings both read it. */
+  /** Can this unit of the active player still do something this phase (move, shoot, charge)? The unit strips and the lines round units on the map both read it. */
   const canAct = (u: UnitState) => {
     if (u.owner !== s.active || !onBoard(u)) return false;
     if (s.phase === 'movement') return !u.move;
@@ -791,19 +793,13 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     const foes = r.rule.enemy && !r.rule.enemy.all ? r.units.flatMap((u) => stratEnemies(s, stratOwner, r.rule, u)) : [];
     return [...new Set([...r.units, ...foes].map((u) => u.id))];
   }, [s, bots, showStrats, stratOpen, stratRows, stratOwner]);
+  const modeTargets = mode?.k === 'shoot' ? shootTargets : mode?.k === 'charge' ? chargeOpts : mode?.k === 'fight' ? fightTargets : mode?.k === 'explosives' ? explosiveTargets : NOBODY;
   const targets = asks?.of === 'unit' ? asks.ids
     : !mode && askUnits.length ? askUnits.map((u) => u.id)
     : actPick ? actTargets
     : ritMap ? ritMap.targets
     : stratUnits.length ? stratUnits
-    : mode?.k === 'shoot' ? shootTargets
-    : mode?.k === 'charge' ? chargeOpts
-    : mode?.k === 'fight' ? fightTargets
-    : mode?.k === 'explosives' ? explosiveTargets
-    : [];
-  const destinyRuinTargets = s.phase === 'shooting'
-    ? s.units.filter((u) => u.owner !== s.active && u.timed?.some((t) => t.mark === "Destiny's Ruin" && t.by === s.active && t.turn === s.turn)).map((u) => u.id)
-    : [];
+    : modeTargets;
   const picked = asks?.of === 'unit' ? chosen : !mode && pick && askUnits.length ? [pick] : ritMap ? ritMap.picked : mode?.k === 'shoot' || mode?.k === 'fight' || mode?.k === 'explosives' ? (mode.target ? [mode.target] : []) : mode?.k === 'charge' ? mode.targets : stratMarks;
 
   // an arrow from the unit that shoots, charges, fights, casts or uses a stratagem to each enemy it picked
@@ -1112,144 +1108,22 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     <Chip onClick={() => { const lm = reopenMove; undo(); setLastMove(null); setSel(lm.mode.unitId); setMode(lm.mode, lm.paths); }}>Adjust {reopenMove.label}</Chip>
   );
 
-  // Cover / Hidden badges and line-of-sight lines while choosing a shooting target
   const me: PlayerId = human ?? actor;
   const goals = useMemo(() => {
     return showGoals && s.phase !== 'deploy' ? s.players[me].secActive.map((id) => secondaryGoal(s, me, id)) : [];
   }, [showGoals, s, me]);
 
-  const baseBadges = useMemo(() => {
-    const b: Record<string, string[]> = {};
-    for (const g of goals) for (const id of g.units) (b[id] ??= []).push(`Target: ${g.name}`);
-    for (const u of s.units) for (const t of u.timed ?? []) if (t.mark && RITUAL_NAMES.has(t.mark) && onBoard(u)) (b[u.id] ??= []).push(t.mark);
-    for (const u of s.units) {
-      if (!onBoard(u)) continue;
-      for (const t of u.timed ?? []) {
-        if (t.label.startsWith('Order: ')) (b[u.id] ??= []).push(`[Order: ${t.label.slice(7)}]`);
-      }
+  /** What holds for a target only against the unit that acts, how far it is and its cover, and which shooters see nothing of the one picked. */
+  const { notes, noLos } = useMemo(() => {
+    const notes: Record<string, Fact[]> = {}, noLos: string[] = [];
+    if (modeUnit) for (const id of modeTargets) notes[id] = [{ text: `${unitDistance(modeUnit, U(id)).toFixed(1)}"` }];
+    if (modeUnit && mode?.k === 'shoot' && mode.target && notes[mode.target]) {
+      const T = U(mode.target), all = alive(modeUnit), see = all.filter((m) => alive(T).some((t) => modelVisible(s, m, T, t))), cover = see.filter((m) => hasCover(s, m, T)).length;
+      noLos.push(...all.filter((m) => !see.includes(m)).map((m) => m.id));
+      if (cover) notes[T.id].push({ text: cover === see.length ? 'In cover' : `In cover from ${cover} of ${see.length} models` });
     }
-    if (s.phase === 'shooting') {
-      for (const pair of s.ftggPairs ?? []) {
-        if (pair.turn === s.turn && pair.phase === s.phase) {
-          (b[pair.spottedId] ??= []).push('[SPOTTED +1 BS]');
-          (b[pair.observerId] ??= []).push('[OBSERVER]');
-          (b[pair.guidedId] ??= []).push('[GUIDED]');
-        }
-      }
-    }
-    const stratNames = new Set([
-      ...s.players.flatMap((P) => P.detachments.flatMap((d) => d.stratagems.map((st) => st.name))),
-      ...RULES.coreStratagems.map((st) => st.name),
-    ]);
-    const currentPhaseKey = `${s.turn}:${s.phase}`;
-    for (const u of s.units) {
-      if (!onBoard(u)) continue;
-      const ls = new Set([
-        ...u.buffs.map((buff) => buff.label),
-        ...(u.timed ?? []).map((x) => x.label),
-        ...(u.activeStrats ?? []).filter((x) => x.phaseKey === currentPhaseKey).map((x) => x.name),
-      ].filter((l): l is string => !!l && stratNames.has(l)));
-      for (const l of ls) (b[u.id] ??= []).push(l);
-    }
-    return b;
-  }, [goals, s]);
-
-  // temporary buffs / debuffs (abilities, stratagems, marks) as "+1 Hit" / "−2\" M" tags under each unit
-  // worked out once per game state (every unit's rules are read: costly to redo on each render)
-  const { buffTags, riled, armyChips } = useMemo(() => withRuleCache(() => {
-    const buffTags: Record<string, [string, boolean][]> = {};
-    const riled: string[] = [];
-    // buffs every unit of an army has (detachment rules, WAAAGH!) go on one card above the map, not on each unit
-    const armyChips: [Map<string, { target: string; tags: string[] }>, Map<string, { target: string; tags: string[] }>] = [new Map(), new Map()];
-    const chip = (p: PlayerId, label: string, target: string, tags: string[]) => {
-      const m = armyChips[p];
-      const existing = m.get(label);
-      if (existing) {
-        existing.tags = [...new Set([...existing.tags, ...tags])];
-        if (existing.target === 'Every unit' && target !== 'Every unit') {
-          existing.target = target;
-        }
-      } else {
-        m.set(label, { target, tags });
-      }
-    };
-    const formatTarget = (e: any, bearers?: any[]) => {
-      if (e?.units && e.units.length > 0) {
-        const clean = (e.units as string[]).map((u: string) => {
-          return u
-            .split('|')
-            .map((part) => part.replace(/^name:/, '').trim())
-            .join(' / ');
-        }).join(', ');
-        if (clean) return clean;
-      }
-      if (bearers && bearers.length > 0) {
-        const names = [...new Set(bearers.map((m: any) => m.name || m.keywords?.find((k: string) => k === 'WARBOSS' || k === 'CHARACTER') || 'Character'))];
-        return names.join(', ');
-      }
-      return 'Every unit';
-    };
-    for (const u of s.units) {
-      if (!onBoard(u)) continue;
-      // plus auras of other units that always apply (a conditional one only matters at the moment it holds)
-      const auras = effectsFor(s, u).filter((a) => a.from && a.holder.id !== u.id && !a.e.if?.length).flatMap((a) => fxTags(a.e));
-      // army-wide buffs on this unit: detachment rules and choices, doctrines, Blessings of Khorne (always-on parts)
-      const own = new Set(u.abilities.map((a) => a.name));
-      for (const a of effectsFor(s, u)) {
-        if (a.from || a.holder.id !== u.id || own.has(a.label) || BLESSINGS.some((b) => b.name === a.label) || u.timed?.some((t) => t.label === a.label) || a.e.if?.length) continue;
-        // Never put enemy debuffs or plagues into a player's army buffs
-        const isEnemyDebuff = a.label === 'Afflicted' || a.label === 'Rattlejoint Ague' || a.label === 'Skullsquirm Blight' || a.label === 'Scabrous Soulrot';
-        if (isEnemyDebuff) continue;
-        const allTags = fxTags(a.e);
-        if (allTags.some(([, good]) => !good)) continue;
-        const t = allTags.map(([x]) => x);
-        if (t.length) chip(u.owner, a.label, formatTarget(a.e, a.bearers), t);
-      }
-      const waaagh = u.abilities.some((a) => a.name === 'Waaagh!') && s.players[u.owner].riledUntilTurn >= s.turn;
-      if (waaagh) chip(u.owner, 'WAAAGH!', 'Every unit', ['5+ inv', 'Assault', 'Adv & Charge']);
-      const riledTags: [string, boolean][] = isRiled(s, u) && !waaagh ? [['5+ inv', true], ['Assault', true], ['Adv & Charge', true]] : [];
-      if (s.players[u.owner].favoured === u.id) riledTags.push(['Favoured: re-roll Wounds', true]);
-      const tags = [...riledTags, ...u.buffs.map((b): [string, boolean] => [b.label ?? b.kind, true]), ...(u.timed ?? []).flatMap((t) => fxTags(t.e)), ...auras];
-      const seen = new Set<string>();
-      const uniq = tags.filter(([t]) => !seen.has(t) && !!seen.add(t));
-      if (uniq.length) buffTags[u.id] = uniq;
-      if (u.abilities.some((a) => a.name === 'Waaagh!') || u.riledUntil !== undefined || u.timed?.some((t) => t.e.riled)) if (isRiled(s, u)) riled.push(u.id);
-    }
-    return { buffTags, riled, armyChips };
-  }), [s]);
-
-  const { badges, losLines, noLos } = useMemo(() => {
-    const badges: Record<string, string[]> = {};
-    for (const [k, v] of Object.entries(baseBadges)) {
-      badges[k] = [...v];
-    }
-    const losLines: { a: Pt; b: Pt; cover: boolean }[] = [];
-    const noLos: string[] = [];
-    if (mode?.k === 'shoot' && modeUnit) {
-      const shooters = alive(modeUnit);
-      for (const id of shootTargets.filter((x) => x === mode.target)) {
-        const T = U(id);
-        const b: string[] = [];
-        if (shooters.some((m) => hasCover(s, m, T))) b.push('Cover −1 BS');
-        if (alive(T).some((m) => isHidden(s, T, m))) b.push('Hidden');
-        if (b.length) badges[id] = b;
-      }
-      for (const id of shootTargets) badges[id] = [`${unitDistance(modeUnit, U(id)).toFixed(1)}"`, ...(badges[id] ?? [])];
-      if (mode.target) {
-        const T = U(mode.target);
-        for (const m of shooters) {
-          const vis = alive(T).filter((t) => modelVisible(s, m, T, t));
-          if (!vis.length) { noLos.push(m.id); continue; }
-          const t = vis.reduce((x, y) => (baseDist(m, x) <= baseDist(m, y) ? x : y));
-          losLines.push({ a: m, b: t, cover: hasCover(s, m, T) });
-        }
-      }
-    }
-    if (modeUnit && (mode?.k === 'charge' || mode?.k === 'fight' || mode?.k === 'explosives')) {
-      for (const id of targets) badges[id] = [`${unitDistance(modeUnit, U(id)).toFixed(1)}"`, ...(badges[id] ?? [])];
-    }
-    return { badges, losLines, noLos };
-  }, [baseBadges, mode, modeUnit, shootTargets, targets, s]);
+    return { notes, noLos };
+  }, [s, mode, modeUnit, modeTargets]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // tape measure: tap two points on the board
   const [tape, setTape] = useState<{ on: boolean; a?: Pt; b?: Pt; ma?: { u: string; m: string }; mb?: { u: string; m: string } }>({ on: false });
@@ -1258,49 +1132,24 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     if (!tape.a || !tape.b) return null;
     const mOf = (r?: { u: string; m: string }) => (r ? s.units.find((u) => u.id === r.u)?.models.find((x) => x.id === r.m && !x.dead) : undefined);
     const ma = mOf(tape.ma), mb = mOf(tape.mb);
-    const centre = Math.hypot(tape.a.x - tape.b.x, tape.a.y - tape.b.y);
     if (!ma || !mb) {
-      const pt = (p: Pt) => ({ ...p, r: 0.01, keywords: [] } as unknown as ModelState);
-      return { text: `${centre.toFixed(1)}"`, line: `Distance ${centre.toFixed(1)}" (point to point), ${hasLos(s, pt(tape.a), pt(tape.b)) ? 'clear of obscuring terrain' : 'crosses obscuring terrain'}`, los: hasLos(s, pt(tape.a), pt(tape.b)) };
+      const far = `${Math.hypot(tape.a.x - tape.b.x, tape.a.y - tape.b.y).toFixed(1)}"`, pt = (p: Pt) => ({ ...p, r: 0.01, keywords: [] } as unknown as ModelState), los = hasLos(s, pt(tape.a), pt(tape.b));
+      return { text: far, line: `${far} between the two points, ${los ? 'nothing blocks the view' : 'terrain blocks the view'}`, los };
     }
-    const tu = U(tape.mb!.u);
-    const au = U(tape.ma!.u);
-    const los = hasLos(s, ma, mb);
-    const diffUnit = tape.ma!.u !== tape.mb!.u;
-    const vis = diffUnit && modelVisible(s, ma, tu, mb);
-    const otherVisibleInUnit = diffUnit && !vis && alive(tu).some((om) => om.id !== mb.id && (modelVisible(s, ma, tu, om) || alive(au).some((oa) => modelVisible(s, oa, tu, om))));
-    let why = '';
-    if (!los) {
-      why = 'Not visible: obscured by terrain/wall';
-      if (otherVisibleInUnit) why += ', (Unit is targetable via other visible squadmates)';
-    } else if (vis || !diffUnit) {
-      why = 'Visible (in line of sight)';
-    } else if (isHidden(s, tu, mb)) {
-      why = 'In line of sight but Hidden: get within detection range';
-      if (otherVisibleInUnit) why += ', (Unit is targetable via other visible squadmates)';
-    } else {
-      why = 'Not visible';
-      if (otherVisibleInUnit) why += ', (Unit is targetable via other visible squadmates)';
-    }
-    return { text: `${baseDist(ma, mb).toFixed(1)}"`, line: `Base to base ${baseDist(ma, mb).toFixed(1)}" (centre to centre ${centre.toFixed(1)}"), ${why}`, los: los && (vis || !diffUnit) };
-  }, [tape, s]);
+    const far = `${baseDist(ma, mb).toFixed(1)}"`, A = U(tape.ma!.u), T = U(tape.mb!.u), same = A === T, line = hasLos(s, ma, mb), los = line && (same || modelVisible(s, ma, T, mb));
+    const why = los ? 'in line of sight' : !line ? 'terrain blocks the line of sight' : isHidden(s, T, mb) ? `hidden, seen only within ${detectionRange(s, ma, T, mb)}"` : 'cannot be seen from there';
+    const others = !los && !same && alive(T).some((t) => t !== mb && alive(A).some((a) => modelVisible(s, a, T, t)));
+    return { text: far, line: `${far} from base to base, ${why}${others ? '. Other models of the unit can be seen' : ''}`, los };
+  }, [tape, s]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const rings: Ring[] = useMemo(() => {
-    const r: Ring[] = [];
-    if (mode?.k === 'charge' && modeUnit) {
-      for (const m of alive(modeUnit)) r.push({ c: m, r: (modeUnit.chargeRoll ?? 0) + m.r, color: 'rgba(245,184,61,0.5)', dash: true });
-    }
-    // Keep-out distance while arriving or infiltrating: model circles mark enemy ranges.
-    if (mode?.k === 'place' && modeUnit && (mode.how === 'deepStrike' || mode.how === 'ingress' || mode.how === 'infiltrate')) {
-      const keep = mode.how === 'deepStrike' ? unitFlags(s, modeUnit).deepStrikeRange : RULES.reserves.enemyDistance;
-      r.push(...placementRings(s, boardUnits(s, other(modeUnit.owner)), keep, mode.how !== 'infiltrate'));
-    }
-    // Disembark: the area the models may stand in round the transport
-    if (mode?.k === 'place' && mode.how === 'disembark' && mode.transportId) {
-      const tr = s.units.find((x) => x.id === mode.transportId);
-      if (tr && modeUnit) for (const m of alive(tr)) r.push({ c: m, r: (m.hl ? Math.max(m.r, m.hw ?? 0) + m.hl : m.r) + disembarkReach(s, tr, modeUnit), color: 'rgba(34,197,94,0.65)', dash: true });
-    }
-    return r;
+  /** Where a unit being set up may not stand, near each enemy unit, or may: round the transport it leaves. */
+  const ranges = useMemo((): Range[] => {
+    if (mode?.k !== 'place' || !modeUnit || mode.how === 'deploy') return [];
+    const how = mode.how, tr = how === 'disembark' && s.units.find((u) => u.id === mode.transportId);
+    if (tr) return [{ shapes: alive(tr), reach: disembarkReach(s, tr, modeUnit), open: true }];
+    if (how === 'disembark') return [];
+    const foes = boardUnits(s, other(modeUnit.owner)), reach = foes.flatMap((e) => alive(e).map(() => keepAway(s, modeUnit, e, how)));
+    return [{ shapes: foes.flatMap(alive), reach, open: false }];
   }, [mode, modeUnit, s]);
   const zoneGuide = mode?.k === 'place' && mode.how === 'infiltrate' && modeUnit
     ? { poly: zoneOf(s, other(modeUnit.owner)), distance: RULES.reserves.enemyDistance }
@@ -1578,13 +1427,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     return 'A ' + [...[...dice].map(([e, n]) => `${n > 1 ? n + ' x ' : ''}${e}`), ...(fixed ? [String(fixed)] : [])].join(' + ');
   };
 
-
-
-
-
-
-
-
   const draftUnit = mode && (mode.k === 'move' || mode.k === 'place' || mode.k === 'charge' || mode.k === 'pile') ? mode.unitId : null;
   // the sides as the player thinks of them: army name
   const armyName = (p: PlayerId) => pName(s, p);
@@ -1602,68 +1444,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     }).find((t) => !coach.seen.includes(t.id)) ?? null
     : null;
 
-  // army-wide buff cards of one side
-  const buffCards = (p: PlayerId) => [
-    ...[...armyChips[p]].map(([label, { target, tags }]) => (
-      <div key={`a${p}${label}`} className={`buffcard p${p}`}>
-        <b>{label}</b>
-        <span>{target ? `${target}: ` : ''}{tags.join(', ')}</span>
-      </div>
-    )),
-    ...activeIds(s, p).map((id) => { const b = blessingById(id)!; return <div key={`${p}${id}`} className={`buffcard p${p}`}><b>{b.name}</b><span>{b.text}</span></div>; }),
-    ...(s.players[p].pledge?.round === s.round || s.players[p].pactPoints
-      ? [<div key={`pact${p}`} className={`buffcard p${p}`}><b>{s.players[p].pledge?.round === s.round ? `Pledge ${s.players[p].pledge!.n}, ` : ''}Pact {s.players[p].pactPoints ?? 0}</b><span>{PACT_BONUSES}</span></div>]
-      : []),
-    ...(s.players[p].miracleDice && s.players[p].miracleDice!.length > 0
-      ? [<div key={`miracle${p}`} className={`buffcard p${p}`}>
-          <b>Miracle Dice ({s.players[p].miracleDice!.length})</b>
-          <div className="dice-pool-row">
-            <span className="tiny muted">Pool:</span>
-            <div className="dice-list">
-              {s.players[p].miracleDice!.slice().sort((a, b) => b - a).map((d, i) => (
-                <DiceFace key={i} value={d} size={22} variant="miracle" />
-              ))}
-            </div>
-          </div>
-        </div>]
-      : []),
-    ...(s.players[p].fateDice && s.players[p].fateDice!.length > 0
-      ? [<div key={`fate${p}`} className={`buffcard p${p}`}>
-          <b>Fate Dice ({s.players[p].fateDice!.length})</b>
-          <div className="dice-pool-row">
-            <span className="tiny muted">Pool:</span>
-            <div className="dice-list">
-              {s.players[p].fateDice!.slice().sort((a, b) => b - a).map((d, i) => (
-                <DiceFace key={i} value={d} size={22} variant="fate" />
-              ))}
-            </div>
-          </div>
-        </div>]
-      : []),
-    ...(s.players[p].battleFocusTokens !== undefined && s.players[p].battleFocusTokens! > 0
-      ? [<div key={`bf${p}`} className={`buffcard p${p}`}><b>Battle Focus</b><span>Tokens: {s.players[p].battleFocusTokens}</span></div>]
-      : []),
-    ...(s.players[p].votannAbility
-      ? [<div key={`votann${p}`} className={`buffcard p${p}`}><b>Prioritised Efficiency ({s.players[p].yieldPoints ?? 0} YP)</b><span>Active: <b>{s.players[p].votannAbility}</b>{s.players[p].votannAbility === 'Hostile Acquisition' ? ' (+1 Hit vs objective targets, re-roll Advance & Charge)' : ' (+1 Hit from controlled objectives, −1 to Wound if S > T)'}</span></div>]
-      : []),
-    ...(s.players[p].admechImperative
-      ? [<div key={`admech${p}`} className={`buffcard p${p}`}><b>Doctrina Imperatives</b><span>Active: <b>{s.players[p].admechImperative}</b>{s.players[p].admechImperative.startsWith('Protector') ? ' (Ranged [HEAVY], +1 BS; near Battleline: −1 to be hit in melee)' : ' (Ranged [ASSAULT], +1 WS; near Battleline: +1 AP to all attacks)'}</span></div>]
-      : []),
-    ...(s.players[p].painTokens !== undefined
-      ? [<div key={`drukhari${p}`} className={`buffcard p${p}`}><b>Power from Pain ({s.players[p].painTokens} Tokens)</b><span>Spend 1 Pain token to Empower a unit{s.players[p].drukhariWagerWinning ? `, Reaper's Wager: ${s.players[p].drukhariWagerWinning} winning` : ''}</span></div>]
-      : []),
-  ];
-  // where an army's buff column goes: beside its own deployment zone (left / right, or top / bottom of the left side)
-  const buffSide = (p: PlayerId): 'left' | 'right' | 'top' | 'bottom' => {
-    const mid = (q: PlayerId) => { const z = zoneOf(s, q); return { x: z.reduce((a, v) => a + v.x, 0) / z.length, y: z.reduce((a, v) => a + v.y, 0) / z.length }; };
-    const a = mid(p), o = mid((1 - p) as PlayerId);
-    return Math.abs(a.x - o.x) > Math.abs(a.y - o.y) ? (a.x < o.x ? 'left' : 'right') : a.y < o.y ? 'top' : 'bottom';
-  };
-  // army-wide buffs lie on the table beside the battlefield, next to each army's deployment zone; not on phones: the
-  // strips would shrink the battlefield and iOS Safari draws the cards (HTML in the SVG) as empty boxes
-  // the buff cards sit beside the board only in the side-panel layout (1000px and up); below it the sheet and pills float over the board
-  const floating = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 999px)')?.matches;
-  const sideCards = s.phase === 'deploy' || floating ? [] : ([0, 1] as PlayerId[]).map((p) => ({ p, at: buffSide(p), cards: buffCards(p) }));
   const p0Theme = getPlayerFactionTheme(s, 0);
   const p1Theme = getPlayerFactionTheme(s, 1);
 
@@ -1800,7 +1580,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     pickToDeploy,
     toggleIdle,
     targets,
-    destinyRuinTargets,
     picked,
     onTapUnit,
     onTapBoard,
@@ -1813,17 +1592,14 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     redoButton,
     me,
     goals,
-    buffTags,
-    riled,
-    badges,
-    losLines,
+    notes,
     aims,
     best,
     noLos,
     tape,
     setTape,
     tapeInfo,
-    rings,
+    ranges,
     zoneGuide,
     confirmMove,
     confirmPlace,
@@ -1852,7 +1628,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     turnText,
     final,
     tip,
-    sideCards,
     p0Theme,
     p1Theme,
     onExit,

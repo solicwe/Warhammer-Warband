@@ -57,6 +57,23 @@
 - Line of sight is exact. A model that could just be seen past a corner was often called out of sight: about 1 pair of models in
   20 was judged wrong. The game now finds a line whenever the rules allow one, from any part of a base to any part of the other,
   for you and for the bot alike.
+- The map is drawn anew and shows less at a time. What the picked unit cannot see lies in shade, also from the place you are moving
+  it to (Settings, Map turns it off). One thin line goes round a whole unit instead of a ring round every model, and one line shows
+  how far it can go.
+- Words on the map are plain and stay the same size at every zoom: the picked unit says that it is in cover or hidden, a target how
+  far it is, a unit being moved how far it has gone, or why it cannot stand there. Only the models that break the unit up turn red.
+- Objectives are a number that steps aside for the models, with the score only while somebody stands there. A gold star marks the ones
+  a card of yours wants.
+- What every unit of an army has at the moment (WAAAGH!, a doctrine, the ground of an army rule, dice and tokens) is a list in the
+  Mission sheet, also on a phone, where it was never shown. On a desktop it stands beside the map.
+- The map no longer draws rules that are not in the game: a 3" ring of Hallowed Ground and a 6" one of the Power Matrix round
+  objectives, a "fortified position" of the Leagues of Votann, a Shadow of Chaos round every objective of a Daemons army.
+- "In cover" and "hidden" are said of a unit only when they hold for all of it; one model in a ruin was enough before.
+- Dragging a big unit is smoother (20 models on a slow phone: the slowest frame 24 ms, 61 ms before).
+- A Character cut off from the squad at the end of a turn no longer costs the whole squad: the game takes as few models as it can.
+- A Necron unit that stands across the middle and the enemy's zone counts as inside the Power Matrix when both are held. Echoes of
+  Ulthanesh (Aeldari) and Tactical Alchemy (Votann) look at the deployment zone their card names.
+- Words over the battle effects are one look and say it in full: "3 mortal wounds", "−4 wounds, 2 slain", "Battle-shocked".
 
 ### Nothing usable is forgotten
 

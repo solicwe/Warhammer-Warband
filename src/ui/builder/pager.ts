@@ -1,18 +1,9 @@
 // Two pages side by side on a phone: a sideways swipe drags both with the finger, as the pages of an iPhone app.
-import { useEffect, useRef, useState, type TouchEvent } from 'react';
-
-const WIDE = '(min-width: 740px)';
+import { useRef, useState, type TouchEvent } from 'react';
+import { useMedia } from '../useMedia';
 
 /** The screen has room for both pages at once. */
-export function useWide() {
-  const [wide, setWide] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(WIDE).matches);
-  useEffect(() => {
-    const m = matchMedia(WIDE), on = () => setWide(m.matches);
-    m.addEventListener('change', on);
-    return () => m.removeEventListener('change', on);
-  }, []);
-  return wide;
-}
+export const useWide = () => useMedia('(min-width: 740px)');
 
 /** `shown`: the right page is the one on the screen. `onPull`: the left page starts to give way to it. */
 export function usePager(onPull: () => void) {

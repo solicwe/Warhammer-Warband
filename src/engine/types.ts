@@ -479,9 +479,6 @@ export interface PlayerState {
   fluxTokens?: number;
   eclipse?: { key: string; nml: boolean; opp: boolean }; // IMPOSSIBLE ECLIPSE: areas in the Shadow of Chaos this phase
   gardenTerrain?: string[]; // Seed the Garden of Nurgle: terrain features in the Shadow of Chaos
-  /** Chaos Daemons: Corrupted objective IDs (6" Shadow of Chaos aura + sticky control) */
-  corruptedObjectives?: string[];
-  /** Chaos Daemons: Units that performed Seductive Gambit this turn */
   fluxUsed?: string; // Fates in Flux: the last turn:phase:roll a Flux token re-rolled a Hit / Wound / Advance
   /** Genestealer Cults: Resurgence points pool (Cult Ambush) */
   resurgencePoints?: number;
@@ -525,8 +522,8 @@ export interface PlayerState {
     reopened?: boolean; // the player asked for the Rituals again after shooting
     pending?: { unitId: string; modelId: string; ritualId: string; targetId: string; bonus: number; dice: number[]; rerolled?: number };
   };
-  /** Hexwarp Thrallband: the areas in the Flow of Magic this phase */
-  flow?: { key: string; nml: boolean; opp: boolean };
+  /** The parts of the table the army holds this phase (`groundHeld`) */
+  ground?: { key: string; nml: boolean; opp: boolean };
   /** Chapter Approved: chosen Force Disposition and the primary mission it gives against the opponent's */
   disposition: string;
   primaryId: string;

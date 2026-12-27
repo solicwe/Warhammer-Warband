@@ -286,7 +286,7 @@ describe('Deathstrike Ground Targeting System & Bot AI', () => {
     // Verify explosion FxEvent was pushed with Plasma Warhead title
     const explosions = (s.fx ?? []).filter((e) => e.kind === 'explosion');
     expect(explosions.length).toBeGreaterThanOrEqual(1);
-    expect(explosions.some((e) => e.kind === 'explosion' && e.title?.includes('PLASMA WARHEAD'))).toBe(true);
+    expect(explosions.some((e) => e.kind === 'explosion' && e.title === 'Plasma Warhead')).toBe(true);
   });
 });
 

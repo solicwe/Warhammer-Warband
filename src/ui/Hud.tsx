@@ -1,10 +1,9 @@
 // What tells the player how the battle stands, at a glance and as it changes: the score pill (a "+5 VP" rises when a
-// side scores), each army's own resources, who has the upper hand (the advantage bar), and the summaries between rounds.
+// side scores), who has the upper hand (the advantage bar), and the summaries between rounds.
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { GameState, PlayerId } from '../engine/types';
 import { RULES } from '../engine/config';
 import { lastRound } from '../engine/state';
-import { flowAreas, isThousandSonsArmy } from '../factions/flow';
 import { play } from './sound/player';
 import { Outcome, VsRows } from './GameRows';
 import { pName } from './battle/shared';
@@ -49,25 +48,6 @@ export const ScorePill = memo(function ScorePill({ s, labels, onOpen }: { s: Gam
     </button>
   );
 });
-
-/** An army's own resources (Miracle Dice, Yield Points, Pain tokens...) as label and value, for the mission sheet. */
-export function armyResources(s: GameState, p: PlayerId): [string, string][] {
-  const P = s.players[p];
-  const dice = (d: number[]) => d.slice().sort((a, b) => b - a).join(', ');
-  const out: [string, string][] = [];
-  if (P.miracleDice?.length) out.push(['Miracle Dice', dice(P.miracleDice)]);
-  if (P.fateDice?.length) out.push(['Fate Dice', dice(P.fateDice)]);
-  if (P.votannAbility) out.push([`Prioritised Efficiency, ${P.votannAbility}`, `${P.yieldPoints ?? 0} YP`]);
-  if (P.admechImperative) out.push(['Doctrina Imperative', P.admechImperative]);
-  if (P.painTokens !== undefined) out.push(['Pain tokens', String(P.painTokens)]);
-  if (P.fluxTokens !== undefined) out.push(['Flux tokens', String(P.fluxTokens)]);
-  if (P.resurgencePoints !== undefined) out.push(['Resurgence points', String(P.resurgencePoints)]);
-  if (isThousandSonsArmy(s, p)) { const f = flowAreas(s, p); out.push(['Flow of Magic', ['own zone', f.nml && 'No Man\'s Land', f.opp && 'enemy zone'].filter(Boolean).join(', ')]); }
-  if (P.waaaghMomentum !== undefined) out.push(['WAAAGH! Momentum', `${P.waaaghMomentum}%, tier ${P.waaaghMomentum >= 67 ? 3 : P.waaaghMomentum >= 34 ? 2 : 1}`]);
-  if (P.dynasticGridMode) out.push(['Dynastic Grid', P.dynasticGridMode === 'resurrection' ? 'Resurrection Protocol' : 'Detonation Protocol']);
-  if (P.tithe !== undefined) out.push(['Blood Tithe', `${P.tithe} of 8`]);
-  return out;
-}
 
 /** Who has the upper hand, as the bot weighs it (VP, objectives held, army left): player 0's share, 0..1. */
 export const AdvantageBar = memo(function AdvantageBar({ share, names, colors }: { share: number; names: [string, string]; colors?: [string, string] }) {

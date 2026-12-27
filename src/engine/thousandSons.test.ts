@@ -295,13 +295,13 @@ describe('Hexwarp Thrallband: Flow of Magic', () => {
     const a = put(s, 'p0-x0', { x: 30, y: 4 });
     const b = put(s, 'p0-x1', { x: 30, y: 30 });
     put(s, 'p1-x0', { x: 30, y: 56 });
-    s.players[0].flow = undefined;
+    s.players[0].ground = undefined;
     const inA = inFlow(s, a);
     const inB = inFlow(s, b);
     expect(inA || inB).toBe(true);
     expect(inA && inB).toBe(false);
     for (const o of s.objectives) o.controller = 0;
-    s.players[0].flow = undefined;
+    s.players[0].ground = undefined;
     expect(inFlow(s, a) && inFlow(s, b)).toBe(true);
   });
   it('psychic attacks get +1 to wound wholly within Flow of Magic, and re-roll 1s outside', () => {
@@ -310,7 +310,7 @@ describe('Hexwarp Thrallband: Flow of Magic', () => {
     const inside = put(s, 'p0-x0', { x: 30, y: 4 });
     const outside = put(s, 'p0-x1', { x: 30, y: 30 });
     const boyz = put(s, 'p1-x0', { x: 30, y: 16 });
-    s.players[0].flow = undefined;
+    s.players[0].ground = undefined;
 
     const resInside = buildShootPools(s, inside.id, boyz.id, { mode: 'normal' });
     const psyInside = resInside.pools.find((p) => p.psychic);
@@ -612,7 +612,7 @@ describe('Hexwarp Thrallband stratagems the owner reported as unusable', () => {
     const rm = put(s, 'p0-x1', { x: own.x + 1.5, y: own.y });
     put(s, 'p1-x0', { x: 30, y: 56 });
     for (const o of s.objectives) o.controller = 0;
-    s.players[0].flow = undefined;
+    s.players[0].ground = undefined;
     const st = strat('WARDING HEX');
     expect(stratagemBlock(s, 0, st, sorc)).toBeNull();
     expect(rm.keywords).toContain('PSYKER'); // Rubric Marines are Psykers too

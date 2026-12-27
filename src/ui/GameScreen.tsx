@@ -12,7 +12,8 @@ import { MenuSheet } from './battle/MenuSheet';
 import { unitAbilities } from './battle/panels/abilities';
 import { lastPos, phaseName } from './battle/shared';
 import { useBattle, type GameScreenProps } from './battle/useBattle';
-import { Board } from './Board';
+import { Board } from './board/Board';
+import { squadNumbers } from './board/facts';
 import { getPlayerFactionTheme } from './factionColors';
 import { AdvantageBar, RoundSummary, ScorePill, tally } from './Hud';
 import { InlineErrorBoundary } from './InlineErrorBoundary';
@@ -28,8 +29,8 @@ export function GameScreen(props: GameScreenProps) {
   const {
     s, act, bots, spectate, actingBot, speed, rush, showMenu, setShowCards, setCardSide, fxLevel, shake, reporting, setReporting, summary, setSummary, rolling, setRolling,
     setFinalSeen, sel, setSel, mode, setMode, draft, setDraft, check, setCheck, toast, sheet, setSheet, focusUnit, setFocusUnit, spot, spotLook, flash, triggerShake, U,
-    canAct, actor, modeUnit, targets, destinyRuinTargets, picked, onTapUnit, onTapBoard, maxFor, walkDraft, onDragEnd, me, goals, buffTags, riled, badges, losLines, aims, noLos,
-    tape, setTape, tapeInfo, rings, asks, chosen, zoneGuide, draftUnit, sideLabel, turnText, final, sideCards, p0Theme, p1Theme, replayFrames, onExit, onWatchReplay, replay,
+    canAct, actor, modeUnit, targets, picked, onTapUnit, onTapBoard, maxFor, walkDraft, onDragEnd, me, goals, notes, aims, noLos,
+    tape, setTape, tapeInfo, ranges, asks, chosen, zoneGuide, draftUnit, sideLabel, turnText, final, p0Theme, p1Theme, replayFrames, onExit, onWatchReplay, replay,
   } = g;
   return (
     <div
@@ -80,15 +81,11 @@ export function GameScreen(props: GameScreenProps) {
             bad={check?.bad}
             errors={check?.errors}
             targets={targets}
-            marked={destinyRuinTargets}
             picked={picked}
-            rings={rings}
+            ranges={ranges}
             asks={asks?.of === 'objective' ? { ids: asks.ids, on: chosen } : undefined}
-            badges={badges}
-            buffTags={buffTags}
-            riled={riled}
             goals={goals}
-            losLines={losLines}
+            notes={notes}
             aims={aims}
             noLos={noLos}
             onTapUnit={onTapUnit}
@@ -106,16 +103,15 @@ export function GameScreen(props: GameScreenProps) {
                 const gu = unitById(g, unitId);
                 designateDeathstrikeTarget(g, gu, pt);
               });
-              flash(`Deathstrike marker moved to (${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+              flash('Deathstrike target moved');
             }}
             onTapDeathstrikeMarker={(unitId) => {
               setSel(unitId);
               setFocusUnit(unitId);
               setMode({ k: 'deathstrike-target', unitId });
-              flash('Deathstrike target marker selected — drag marker or tap board to relocate');
+              flash('Drag the Deathstrike target, or tap the map to move it');
             }}
             onDragEnd={onDragEnd}
-            side={sideCards}
           />
         </InlineErrorBoundary>
 
@@ -123,13 +119,13 @@ export function GameScreen(props: GameScreenProps) {
         {/* on the board, under the phase bar: it never covers the tabs or takes a tap */}
         {tape.on && (
           <div className="tape-bar">
-            <span>{tapeInfo ? tapeInfo.line : tape.a ? 'Tap the second point (tap a model = base to base + line of sight)' : 'Tape measure: tap a model or a first point'}</span>
+            <span>{tapeInfo ? tapeInfo.line : tape.a ? 'Now tap the second one. Between two models it measures from base to base' : 'Tap a model or a point to measure from'}</span>
             <Chip onClick={() => setTape({ on: false })}>Close</Chip>
           </div>
         )}
         {mode?.k === 'deathstrike-target' && (
           <div className="tape-bar">
-            <span>Deathstrike: tap the battlefield to place the target marker (6" blast)</span>
+            <span>Tap the map to place the Deathstrike target. It hits everything within 6"</span>
             <Chip onClick={() => setMode(null)}>Cancel</Chip>
           </div>
         )}
@@ -147,9 +143,7 @@ export function GameScreen(props: GameScreenProps) {
           {unitAbilities(g, U(sheet))}
           {(() => {
             const targetU = U(sheet);
-            const sameNameUnits = targetU ? s.units.filter((x) => x.owner === targetU.owner && x.name === targetU.name) : [];
-            const squadNum = sameNameUnits.length > 1 && targetU ? sameNameUnits.findIndex((x) => x.id === targetU.id) + 1 : undefined;
-            return <UnitView u={targetU} squadNum={squadNum} factionId={s.players[targetU.owner].factionId} sub={s.players[targetU.owner].subfaction} />;
+            return <UnitView u={targetU} squadNum={squadNumbers(s.units).get(targetU.id)} factionId={s.players[targetU.owner].factionId} sub={s.players[targetU.owner].subfaction} />;
           })()}
         </Sheet>
       )}

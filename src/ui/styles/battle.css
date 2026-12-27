@@ -1,78 +1,3 @@
-.board-wrap { position: relative; background: var(--board); touch-action: none; }
-.board-wrap > svg { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; }
-.board-wrap > svg.fx-overlay { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
-.fx-glow { opacity: 0.85; }
-.flow-magic-aura, .shadow-chaos-aura { opacity: 0.95; }
-.stealth-aura { opacity: 0.88; }
-.lone-op-aura, .goal-ring { opacity: 0.9; }
-.aim-line { animation: aim-in 0.25s ease-out backwards; }
-.board-zoom { display: none; }
-.board-wrap.shake-1 > svg { animation: shake1 0.35s; }
-.board-wrap.shake-2 > svg { animation: shake2 0.45s; }
-.board-wrap.shake-3 > svg { animation: shake3 0.6s; }
-.sel-ring { animation: sel-pulse 1.1s ease-in-out infinite; }
-.movable-ring { opacity: 0.85; stroke-width: 0.08; }
-.faction-aura-glow { opacity: 0.6; stroke-width: 0.1; }
-.obj-inprogress-pulse { opacity: 0.9; }
-.obj-completed-glow { opacity: 0.9; stroke-width: 0.16; }
-.ork-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: ork-flicker 0.7s ease-in-out infinite alternate; }
-.buffcard {
-  flex: 0 0 min(240px, 72vw);
-  overflow-y: auto;
-  scroll-snap-align: start;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--line-2);
-  border-left: 4px solid var(--p0);
-}
-.buffcard.p1 { border-left-color: var(--p1); }
-.table-cards {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
-  box-sizing: border-box;
-  padding: 4px 8px 24px 4px;
-  pointer-events: auto;
-}
-.table-cards.bottom { justify-content: flex-start; }
-.table-cards::-webkit-scrollbar { width: 6px; }
-.table-cards::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.4); border-radius: 3px; }
-.table-cards::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.28); border-radius: 3px; }
-.table-cards::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.48); }
-.table-head {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: rgba(15, 18, 24, 0.96);
-  backdrop-filter: blur(4px);
-  flex: none;
-  font: 700 15px var(--font-ui);
-  color: color-mix(in srgb, var(--p0) 65%, #fff);
-  padding: 2px 2px 6px;
-  border-bottom: 2px solid var(--p0);
-}
-.table-head.p1 { color: color-mix(in srgb, var(--p1) 65%, #fff); border-bottom-color: var(--p1); }
-.table-cards .buffcard {
-  flex-shrink: 0;
-  max-height: none;
-  gap: 4px;
-  padding: 10px 12px;
-  font-size: 14px;
-  line-height: 1.45;
-  color: #e2e8f0;
-  background: rgba(15, 18, 24, 0.92);
-  border-radius: 6px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-}
-.table-cards .buffcard b { font-size: 16px; color: #fff; }
-.buffcard b { font: 700 13px var(--font-ui); }
-.spot-ring { animation: spot-in 0.18s ease-out backwards; }
 /* The battle screen: header, board, and one panel over a bar with the tools and one main button (src/ui/battle/dock.tsx).
    Phone upright: a column, the panel lies over the bottom of the board. Computer, tablet or phone held sideways: the
    board on the left, header, panel and bar in a column on the right. Header and bar are in the normal flow: iOS once
@@ -207,11 +132,6 @@
 .facts .worse { color: var(--bad); }
 .facts s { color: var(--text-3); }
 .list-item.off > :first-child > .row-text { opacity: 0.55; }
-/* a question about objectives: a ring on each of them */
-.ask-obj circle { fill: var(--surface); stroke: var(--accent); }
-.ask-obj text { fill: var(--accent); font-weight: 700; }
-.ask-obj.on circle { fill: var(--accent); }
-.ask-obj.on text { fill: var(--on-fill); }
 .move-bar { display: block; width: 100%; height: 5px; border: 0; border-radius: 3px; overflow: hidden; background: var(--surface-2); appearance: none; }
 .move-bar::-webkit-progress-bar { background: var(--surface-2); }
 .move-bar::-webkit-progress-value, .move-bar::-moz-progress-bar { border-radius: 3px; background: var(--accent); }
@@ -287,30 +207,8 @@
   align-items: center;
   gap: 10px;
 }
-@media (hover: hover) and (pointer: fine) {
-  .board-zoom { display: flex; flex-direction: column; gap: 8px; position: absolute; top: 12px; right: 12px; z-index: 5; }
-  .board-zoom > .round-btn { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
-}
 @media (prefers-reduced-motion: reduce) {
-  .board-wrap[class*="shake-"] > svg, .sel-ring, .ork-flame { animation: none; }
   .dock-sheet { transition: none; }
-}
-@media (max-width: 640px) {
-  /* no endless SVG animation on a phone: it made the board stutter */
-  .movable-ring,
-  .stealth-aura,
-  .lone-op-aura,
-  .flow-magic-aura,
-  .shadow-chaos-aura,
-  .faction-aura-glow,
-  .obj-contested-pulse,
-  .obj-inprogress-pulse,
-  .obj-completed-glow {
-    animation: none !important;
-  }
-}
-@media (max-width: 768px) {
-  .board-wrap { transform: translateZ(0); will-change: transform; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .unit-strip { scroll-behavior: smooth; }
@@ -331,6 +229,7 @@
   .dock-sheet.tucked { transform: none; opacity: 0.4; }
   .dock-sheet .panel, .dock-sheet .panel.tall { flex: 0 1 auto; max-height: none; border-radius: 0; box-shadow: none; }
   .dock-float { flex: none; justify-content: space-evenly; padding: 14px; }
+  .army-side { flex: 0 1000 auto; min-height: 0; overflow-y: auto; display: grid; gap: 16px; margin-top: auto; padding: 14px; }
   .joystick, .turn-ring { box-shadow: none; background: var(--surface-2); }
   .drawer-handle { display: none; }
   .dock-sheet .panel:has(> .drawer-handle) { padding-top: 10px; }
@@ -361,10 +260,3 @@
   .panel .list-row { gap: 8px; padding-inline: 10px; }
   .panel .row-faces > :not(:first-child) { display: none; }
 }
-@keyframes aim-in { from { opacity: 0; } }
-@keyframes shake1 { 0%, 100% { transform: none; } 25% { transform: translate(-2px, 1px); } 50% { transform: translate(2px, -1px); } 75% { transform: translate(-1px, 0); } }
-@keyframes shake2 { 0%, 100% { transform: none; } 20% { transform: translate(-4px, 2px) rotate(-0.2deg); } 40% { transform: translate(4px, -2px); } 60% { transform: translate(-3px, 1px) rotate(0.2deg); } 80% { transform: translate(2px, -1px); } }
-@keyframes shake3 { 0% { transform: scale(1.012); } 15% { transform: translate(-7px, 3px) rotate(-0.4deg) scale(1.012); } 30% { transform: translate(7px, -3px) rotate(0.4deg); } 45% { transform: translate(-5px, 2px); } 60% { transform: translate(4px, -2px); } 80% { transform: translate(-2px, 1px); } 100% { transform: none; } }
-@keyframes sel-pulse { 50% { opacity: 0.35; } }
-@keyframes ork-flicker { 0% { transform: scale(0.92, 0.85) skewX(-4deg); opacity: 0.8; } 100% { transform: scale(1.04, 1.08) skewX(4deg); opacity: 1; } }
-@keyframes spot-in { from { opacity: 0; } }

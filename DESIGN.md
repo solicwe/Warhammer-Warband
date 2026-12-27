@@ -93,8 +93,30 @@ it again in a battle; options of one choice, settings and plain facts stay words
   opened: mission, stratagems, command phase). No scrolling at rest.
 - **Bar**: always there, always the same: back or the tools on the left, the main button on the right.
 - The stick and the turn dial float over the map, never in the panel (a tablet or desktop puts them in the side column).
-- Phone sideways, tablet sideways, desktop: the same pieces, the panel in a column on the right.
+- Phone sideways, tablet sideways, desktop: the same pieces, the panel in a column on the right. A desktop also lists there what
+  every unit of each army has at the moment (army rules, dice, tokens); everywhere else it is the last list of the Mission sheet.
 - Dice, stratagems, missions and every question the game asks open in the same panel. No window over a window.
+
+## The board
+
+`src/ui/board/`, drawn in inches. At rest it shows models, terrain and objectives; everything else belongs to what is picked and goes with it.
+
+- **Words** (`Labels.tsx`, the names and short facts beside units) stay the same size on the glass at every zoom: 13 for a name, 12
+  for a fact, white with a dark outline, no frame, no box. One label for a unit, at most three lines, and it steps aside for models. The picked
+  unit says what matters to it now ("In cover, Hidden beyond 15""), a target only how far it is, a unit being moved how far it has gone
+  ("6.2" of 8"") or, in red, why it cannot stand there. Names of all units appear only when the map is close enough to read them.
+- **Outline**: one thin solid line round a whole unit, never a ring round each model. White is picked, the colour of the side that
+  picks is a target, green may act, red cannot stay.
+- **Reach**: the ground a unit can get to is one outline, the ground it must keep away from one faint red shape.
+- **Sight**: what the picked unit cannot see lies in shade, also from the place it is being moved to (off in Settings, Map). The line
+  to a target is solid and thin; there is none from each model.
+- **Objectives**: a number in a disc with a ring in the holder's colour, in halves when contested; the score beside it ("8 : 0") only when
+  somebody stands there; a gold star when a card wants this one.
+- **Ground**: flat tints and thin lines, and only those a card or an army rule in play needs (a deployment zone, table quarters, the
+  ground of a Shadow of Chaos). What is drawn is worked out by the same function that decides the rule: a ring of a rule that
+  does not exist is worse than none.
+- **Colours** over the map are the `--map-*` tokens: the map looks the same in both themes.
+- **Effects** write with `Say` (`BattleFx.tsx`), in the same letters.
 
 ## The pages
 

@@ -17,7 +17,8 @@ the owner decided per screen, how to look at a page, and the traps.
 | Armies (Home), Battles, Settings | `Home.tsx`, `BattlesScreen.tsx`, `Settings.tsx`; shared: `ArmyRow.tsx`, `Emblem.tsx`, `GameRows.tsx`, `SwipeRow.tsx` (Edit, swipe, delete); saved armies in `library.ts` |
 | Army builder | `src/ui/builder/`: `ArmyBuilder.tsx` (which page and sheet is open), `army.ts` and `joins.ts` (no React: the army's numbers, everything that can be done to it, who joins whom), one file per page or sheet |
 | New battle | `BattleSetup.tsx`, `BattleOptions.tsx`, `LayoutPreview.tsx` |
-| Battle | `GameScreen.tsx` (layout), `battle/useBattle.tsx` (all state and actions, one object `Battle`), `battle/dock.tsx` (the panel and its bar), `battle/panels/*.tsx` (one file per phase or question), `Board.tsx`, `Hud.tsx`, `RollOverlay.tsx`, `AttackReport.tsx` |
+| Battle | `GameScreen.tsx` (layout), `battle/useBattle.tsx` (all state and actions, one object `Battle`), `battle/dock.tsx` (the panel and its bar), `battle/panels/*.tsx` (one file per phase or question), `battle/armyRules.tsx` (what every unit of an army has now), `Hud.tsx`, `RollOverlay.tsx`, `AttackReport.tsx` |
+| Board | `src/ui/board/`: `Board.tsx` (the layers), one file per layer, `facts.ts` (what a label says), hooks `useCamera`, `usePointers`, `usePlayback`, `useShade`. The look: `DESIGN.md`, The board |
 | Icons | `src/ui/icons/`: `drawings.ts` (pictures), `signs.ts` (interface), `choose.ts` (which one stands for a weapon, a rule, a card); `icons.test.ts` fails on an unused drawing or an unnamed author |
 | Sounds, music | `src/ui/sound/`: `player.ts`, `cues.ts` (what an event of the board sounds like), `clips/`, `CREDITS.md`; `sound.test.ts` fails on a look, style or event without a clip |
 | Battle effects | `BattleFx.tsx` (load `vfx`) |
@@ -26,7 +27,7 @@ the owner decided per screen, how to look at a page, and the traps.
 | Rule texts, datasheet | `RuleText.tsx`, `RuleTable.tsx`, `Em.tsx`, `Sheet.tsx` |
 | State and undo | `store.ts` (`useGame`: each action clones the state and applies one engine call) |
 | Saves | `src/services/storage.ts` (every `localStorage` key) |
-| Styles | `src/ui/styles/`, in cascade order in `index.css`: `tokens` (every colour once, as `light-dark()`), `base`, `kit`, `pages`, `builder`, `sheet`, `battle`, `rolls`, `lab`. `cssAudit.test.ts` counts raw colours, `!important`, sizes: each may only go down |
+| Styles | `src/ui/styles/`, in cascade order in `index.css`: `tokens` (every colour once, as `light-dark()`), `base`, `kit`, `pages`, `builder`, `sheet`, `board`, `battle`, `rolls`, `lab`. `cssAudit.test.ts` counts raw colours, `!important`, sizes: each may only go down |
 
 A sheet is `Sheet` from the kit: it is drawn in `.app-frame`, outside the page, and brings the backdrop, Escape, the focus trap
 (`modalKeys.ts`), the swipe on its grab bar (`swipeClose.ts`) and its closing motion. Never write a second one.
@@ -83,7 +84,7 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
 - **What can be used now** comes from the engine: `stratagemsNow(s, p)` (with the reason when not) and `manualActs(s, p)`. A trigger missing from `PRESSED`
   (`battle/shared.tsx`) and from `ACTS_AT` (`activations.ts`) has no button at all: 24 abilities were lost that way.
 - **Pointing**: a row with `data-spot="unitId"` rings its unit and brings it into sight (one listener in `useBattle`). The line to a target is `aims`.
-- **Camera** (`Board.tsx`): `frame(points, row)` brings points into what the panel leaves free, `glideTo` moves there, `goal` is where it is going (read that, not
+- **Camera** (`board/useCamera.ts`): `frame(points, row)` brings points into what the panel leaves free, `glideTo` moves there, `goal` is where it is going (read that, not
   the current view, or two effects fight). It measures the panel when its effect runs: key the effect on something that is true only once the
   panel shows its final content.
 - **Person or bot**: `playsItself(s, p)` or `isBot(s, p)`, never `onAuto`: every person is in `s.autoRules`. In the Fight phase the player who is not active acts too: ask
@@ -115,7 +116,7 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
   stand beside `.panes`, not in it, or a swipe in a sheet turns the page.
 - No early return above a hook (`hooksOrder.test.ts`). Rows with the same text need their own keys: error messages can repeat, and stale rows then wander
   into the next page. Two units of one datasheet are told apart by `uid`, never by name.
-- `ModelToken` in `Board.tsx` has a hand-written memo comparator: a new prop that changes how a model is drawn must be added there.
+- `Token` (`board/Token.tsx`) is a `memo`, and every action clones the game: pass it plain values, not objects made while drawing, or all models are drawn again.
 - A worker is made in an effect, not in `useMemo`: StrictMode closes it for good in dev.
 
 **Styles**
@@ -127,7 +128,7 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
 
 **iPhone**
 - A fixed bar was once not drawn at all: the battle's head and bar are in normal flow. The page height is `var(--app-h)` from `viewport.js`: `100dvh` stays short when Safari folds its bars.
-- HTML inside an SVG (`foreignObject`, the army cards beside the board) is drawn as empty boxes: not on phones. Scale it on the SVG side, never with a CSS transform.
+- HTML inside an SVG (`foreignObject`) is drawn as empty boxes on a phone: words on the board are SVG text.
 - Ghosts and trails do not show in headless Chromium, which repaints everything: look for the cause in transforms and filters.
 
 **Site**
@@ -135,8 +136,14 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
 - `public/data/index.json` also lists two books that are no armies (Unbound Adversaries, Adeptus Titanicus): filter with `datasheets > 0 && detachments > 0`.
 - "It is broken" minutes after a deploy can be the previous build in an open tab: draw the old commit and the new one before looking for a bug.
 
+**Board**
+- A CSS rule beats an attribute of the element: a class that sets `stroke-width` overrides the width in inches given as `strokeWidth`. Name every rule for the board `.board .x`.
+- `light-dark()` is worked out at `:root` in the built page: `color-scheme: dark` on the board does not switch a token. The board has its own fixed ones (`--map-*`).
+- What the map shows of a rule comes from the function that decides the rule (`keepAway`, `areaOf`, `armyGround`, `hasLos`). The old board had its own numbers and drew three rules that are not in the game.
+- Something drawn again on every frame of a drag must be moved, not worked out again: `Line` takes `dx, dy`. Measure with the CPU slowed four times.
+
 **Terrain and pictures**
-- A shape that looks wrong is made in `buildTerrain` (`src/engine/game.ts`: plates split, overlaps cut, tabs trimmed, walls cleaned and mirrored, small outlines boxed), not in `Board.tsx`. After touching it run all of
+- A shape that looks wrong is made in `buildTerrain` (`src/engine/game.ts`: plates split, overlaps cut, tabs trimmed, walls cleaned and mirrored, small outlines boxed), not in `board/Terrain.tsx`. After touching it run all of
   `src/engine`, not one test. A wrong trace is fixed in `data/layouts.json` from the official card, then `node scripts/symmetrize-layouts.mjs`. `LayoutPreview` draws the same plates.
 - `TEST_RANGE` is a layout outside `LAYOUTS` with its own size: look layouts up with `layoutById`.
 - A picture is chosen by `modelPortraitKeyFor(model)`: loadout, weapon, model name, unit. New files need trimming (`fileToPortrait` does it for uploads): a wide white margin makes a tiny model in a round token.

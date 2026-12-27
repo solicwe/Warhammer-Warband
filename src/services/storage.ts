@@ -17,7 +17,6 @@ export const KEYS = {
   music: 'vol-music',
   sound: 'sfx-on',
   fx: 'fx-level',
-  liveMap: 'live-map-on',
   fastShooting: 'fast-shooting',
   battleLogs: 'w40k11-battle-logs',
   lab: 'w40k11-lab',

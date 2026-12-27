@@ -1,7 +1,6 @@
 import coreRules from '../../data/core-rules.json';
 import missions from '../../data/missions.json';
 import layoutsData from '../../data/layouts.json';
-import type { Pt } from './types';
 
 // Rule numbers and mission data are kept in data/*.json so they can be edited without touching code.
 export const RULES = coreRules;
@@ -112,7 +111,6 @@ export const mapsPerDeployment = (a?: DispositionId, b?: DispositionId): LayoutD
 export const layoutsFor = (a: DispositionId, b: DispositionId) =>
   LAYOUTS.filter((l) => (l.matchup[0] === a && l.matchup[1] === b) || (l.matchup[0] === b && l.matchup[1] === a)).sort((x, y) => x.number - y.number);
 
-export const toPoly = (arr: number[][]): Pt[] => arr.map(([x, y]) => ({ x, y }));
 export const deploymentById = (id: string): DeploymentDef => {
   const l = layoutById(id) ?? LAYOUTS[0];
   return { ...l, name: deploymentName(l.deployment) };

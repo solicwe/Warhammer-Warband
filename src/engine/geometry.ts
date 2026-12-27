@@ -124,31 +124,36 @@ export function polyCentroid(poly: Pt[]): Pt {
   return { x: poly.reduce((s, p) => s + p.x, 0) / poly.length, y: poly.reduce((s, p) => s + p.y, 0) / poly.length };
 }
 
-/** Coherency (03.03): every model within `near` of one other, and within `max` of all others, as one group. */
+/** Coherency (03.03): every model within `near` of one other, and within `max` of all others, as one group. Answers the models that
+ *  break it, as few as it takes: without them the rest are in coherency. */
 export function coherencyProblems(models: Pt[], near: number, max: number, radii: (number | Body)[]): number[] {
   const n = models.length;
   if (n <= 1) return [];
-  const body = (i: number): Body => { const r = radii[i]; return typeof r === 'number' ? { x: models[i].x, y: models[i].y, r } : bodyAt(r, models[i]); };
-  const d = (i: number, j: number) => Math.max(0, gap(body(i), body(j)));
-  const bad = new Set<number>();
-  // connected via `near` links
-  const seen = new Set<number>([0]);
-  const stack = [0];
-  while (stack.length) {
-    const i = stack.pop()!;
-    for (let j = 0; j < n; j++) if (!seen.has(j) && d(i, j) <= near + EPS) { seen.add(j); stack.push(j); }
-  }
-  for (let i = 0; i < n; i++) {
-    if (!seen.has(i)) bad.add(i);
-    let hasNear = false;
-    for (let j = 0; j < n; j++) {
-      if (i === j) continue;
-      if (d(i, j) <= near + EPS) hasNear = true;
-      if (d(i, j) > max + EPS) bad.add(i);
+  const at = models.map((p, i): Body => { const r = radii[i]; return typeof r === 'number' ? { x: p.x, y: p.y, r } : bodyAt(r, p); });
+  const d = at.map((a, i) => at.map((b, j) => (j < i ? gap(a, b) : 0)));
+  const within = (i: number, j: number, reach: number) => d[Math.max(i, j)][Math.min(i, j)] <= reach + EPS;
+  let left = models.map((_, i) => i);
+  for (;;) {
+    // the biggest group of models linked to each other
+    let group: number[] = [];
+    for (let todo = left; todo.length > group.length;) {
+      const linked = [todo[0]];
+      todo = todo.slice(1);
+      for (const i of linked) {
+        linked.push(...todo.filter((j) => within(i, j, near)));
+        todo = todo.filter((j) => !within(i, j, near));
+      }
+      if (linked.length > group.length) group = linked;
     }
-    if (!hasNear) bad.add(i);
+    // the one too far from the most others goes, then the rest are looked at again
+    let worst = -1, most = 0;
+    for (const i of group) {
+      const far = group.reduce((k, j) => k + Number(!within(i, j, max)), 0);
+      if (far > most) { most = far; worst = i; }
+    }
+    left = group.filter((i) => i !== worst);
+    if (worst < 0) return models.map((_, i) => i).filter((i) => !left.includes(i));
   }
-  return [...bad];
 }
 
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));

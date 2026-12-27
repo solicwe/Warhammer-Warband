@@ -6,7 +6,7 @@ import { alive, boardUnits, hasKw, log, other, phaseKey } from '../engine/state'
 import { plural } from '../engine/text';
 import { dist, pointInPoly } from '../engine/geometry';
 import { heal, revive } from '../engine/healing';
-import { zonePoly } from '../engine/missions';
+import { groundHeld, onHeldGround, type HeldGround } from '../engine/missions';
 import { d6, rollExpr } from '../engine/dice';
 import { applyMortalWounds, killModel } from '../engine/attack';
 import type { GameState, PlayerId, Pt, UnitState } from '../engine/types';
@@ -22,31 +22,32 @@ export function godOf(u: UnitState): 'KHORNE' | 'TZEENTCH' | 'NURGLE' | 'SLAANES
   return (['KHORNE', 'TZEENTCH', 'NURGLE', 'SLAANESH'] as const).find((g) => hasKw(u, g));
 }
 
+type Circle = Pt & { r: number };
+/** The ground within some inches of the player's units that have one of these abilities. */
+const around = (s: GameState, p: PlayerId, inches: number, has: (u: UnitState) => boolean): Circle[] =>
+  boardUnits(s, p).filter(has).flatMap(alive).map((m) => ({ x: m.x, y: m.y, r: m.r + inches }));
+const named = (...names: string[]) => (u: UnitState) => u.abilities.some((a) => names.includes(a.name));
+
+/** What the player's Shadow of Chaos covers: the ground held, 6" round Be'lakor, a Skull Altar and corrupted objectives, the garden's areas. */
+export function shadowOfChaos(s: GameState, p: PlayerId): { held: HeldGround; near: Circle[]; plates: Pt[][] } {
+  const P = s.players[p], held = groundHeld(s, p), ecl = P.eclipse?.key === phaseKey(s) ? P.eclipse : undefined;
+  return {
+    held: { nml: held.nml || !!ecl?.nml, opp: held.opp || !!ecl?.opp },
+    near: [...around(s, p, 6, named('The Dark Master (Aura)', 'Shadow of Khorne (Aura)')), ...s.objectives.filter((o) => o.corrupted === p && o.controller === p).map((o) => ({ x: o.x, y: o.y, r: 6 }))],
+    plates: s.terrain.filter((t) => (P.gardenTerrain ?? []).includes(t.id)).map((t) => t.poly),
+  };
+}
+
 /** Is this point / unit (any of its models) within the player's Shadow of Chaos? */
 export function isUnderShadowOfChaos(s: GameState, p: PlayerId, target: Pt | UnitState): boolean {
   if (!isDaemonsArmy(s, p)) return false;
-  const pts: Pt[] = 'models' in target ? alive(target) : [target];
-  if (!pts.length) return false;
-  const own = zonePoly(s, p), opp = zonePoly(s, other(p));
-  const nml = (q: Pt) => !pointInPoly(q, own) && !pointInPoly(q, opp);
-  const half = (inZone: (o: Pt) => boolean) => { const os = s.objectives.filter(inZone); return os.length > 0 && os.filter((o) => o.controller === p).length * 2 >= os.length; };
-  const ecl = s.players[p].eclipse?.key === phaseKey(s) ? s.players[p].eclipse : undefined;
-  const nmlOk = half(nml) || !!ecl?.nml, oppOk = half((o) => pointInPoly(o, opp)) || !!ecl?.opp;
-  const garden = s.terrain.filter((t) => (s.players[p].gardenTerrain ?? []).includes(t.id));
-  const plague = hasDet(s, p, 'Plague Legion') && 'models' in target && target.owner !== p;
-  const own6 = (names: string[]) => boardUnits(s, p).filter((u) => u.abilities.some((a) => names.includes(a.name))).flatMap(alive);
-  // The Dark Master (Be'lakor) / Shadow of Khorne (Skull Altar): the area within 6"
-  const areas = own6(['The Dark Master (Aura)', 'Shadow of Khorne (Aura)']);
+  const unit = 'models' in target ? target : undefined, pts: Pt[] = 'models' in target ? alive(target) : [target], { held, near, plates } = shadowOfChaos(s, p);
   // Greater Daemon of <God> (Aura): friendly units of that god within 6"
-  const god = 'models' in target && target.owner === p ? godOf(target) : undefined;
-  const greater = god ? own6([`Greater Daemon of ${god[0]}${god.slice(1).toLowerCase()} (Aura)`]) : [];
-  return pts.some((q) => pointInPoly(q, own)
-    || areas.some((m) => dist(q, m) - m.r <= 6 + 1e-6) || greater.some((m) => dist(q, m) - m.r <= 6 + 1e-6)
-    // Corrupt Realspace: 6" around a Corrupted objective marker still under your control
-    || s.objectives.some((o) => o.corrupted === p && o.controller === p && dist(q, o) <= 6 + 1e-6)
-    || (nmlOk && nml(q)) || (oppOk && pointInPoly(q, opp)) || garden.some((t) => pointInPoly(q, t.poly))
-    // Melancholic Miasma: enemy units within 9" of LEGIONES DAEMONICA NURGLE units
-    || (plague && boardUnits(s, p).some((u) => isDaemonUnit(u) && hasKw(u, 'NURGLE') && alive(u).some((m) => dist(q, m) - m.r <= 9 + 1e-6))));
+  const god = unit?.owner === p && godOf(unit);
+  if (god) near.push(...around(s, p, 6, named(`Greater Daemon of ${god[0]}${god.slice(1).toLowerCase()} (Aura)`)));
+  // Melancholic Miasma: enemy units within 9" of LEGIONES DAEMONICA NURGLE units
+  if (unit && unit.owner !== p && hasDet(s, p, 'Plague Legion')) near.push(...around(s, p, 9, (u) => isDaemonUnit(u) && hasKw(u, 'NURGLE')));
+  return pts.some((q) => onHeldGround(s, p, q, held) || near.some((c) => dist(q, c) <= c.r + 1e-6) || plates.some((t) => pointInPoly(q, t)));
 }
 
 /** Within 6" of one of the player's Greater Daemons (sharing this god keyword when given). */

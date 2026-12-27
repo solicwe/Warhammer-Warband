@@ -30,7 +30,6 @@ function makeMockState(): GameState {
         cp: 2,
         vp: 0,
         secVp: 0,
-        corruptedObjectives: [],
       },
       {
         id: 1,
@@ -42,7 +41,6 @@ function makeMockState(): GameState {
         cp: 2,
         vp: 0,
         secVp: 0,
-        corruptedObjectives: [],
       },
     ],
     units: [],

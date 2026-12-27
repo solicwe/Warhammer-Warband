@@ -1,5 +1,5 @@
 // Chapter Approved 2026-27 secondary missions, scored automatically from the board state.
-import { MISSIONS, secondaryById, toPoly, deploymentById, type SecondaryRule } from './config';
+import { MISSIONS, secondaryById, type SecondaryRule } from './config';
 import { bodyTouchesPoly, bodyWhollyInPoly, dist, gap, pointInPoly, ptGap } from './geometry';
 import { territoryPoly, unitInRange, zonePoly } from './missions';
 import { pushFx, alive, boardUnits, hasKw, log, onBoard, other, tableH, tableW, unitById } from './state';
@@ -290,7 +290,6 @@ export function secondaryDead(s: GameState, p: PlayerId, id: string): boolean {
 }
 
 export const unitName = (s: GameState, id?: string) => (id ? unitById(s, id).name : '—');
-export { toPoly, deploymentById };
 
 /**
  * A rough chance (0..1) that a tactical card scores at the end of this turn, from where the armies stand: units able

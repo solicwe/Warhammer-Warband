@@ -54,7 +54,7 @@ export function tipsNow({ s, me, mode, botActing, drafted }: CoachView): Tip[] {
     case 'command': return s.round >= 2 ? [tip('score', '.score-pill', 'The score', 'Victory points of both sides. Tap it for your mission: what scores, and when.'), command] : [command];
     case 'movement': {
       if (mode?.k === 'move') return [tip('move-drag', '[data-coach="joy"]', 'Move it', 'Push the stick, or tap the map where it should go. Advance goes further, but then it cannot charge, and only Assault weapons can shoot.')];
-      const move = tip('move', '.unit-strip', 'Your turn: move', 'Tap a unit here or on the map. Head for the objectives, the circles: holding them scores.');
+      const move = tip('move', '.unit-strip', 'Your turn: move', 'Tap a unit here or on the map. Head for the numbered places, the objectives: holding them scores.');
       return own.some((u) => u.move) ? [tip('move-end', END, 'Done moving?', 'Units you leave stay where they are.'), move] : [move];
     }
     case 'shooting': {

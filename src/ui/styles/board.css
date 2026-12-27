@@ -1,0 +1,100 @@
+/* The map (src/ui/board/). Its lines, words and signs are as wide and as big at every zoom: a line does not scale with the drawing, and
+   what stands in `.keep` is drawn in pixels, `--u` being the inches one of them covers (the camera sets it). */
+.board-wrap { position: relative; background: var(--board); touch-action: none; }
+.board-wrap > svg { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; }
+.board-wrap > .fx-overlay { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
+.board-wrap.shake-1 > svg { animation: shake1 0.35s; }
+.board-wrap.shake-2 > svg { animation: shake2 0.45s; }
+.board-wrap.shake-3 > svg { animation: shake3 0.6s; }
+.board-zoom { display: none; }
+.board .keep { transform: scale(var(--u)); }
+.board :is(.thin, .firm, .guide > *, .goal > *, .open, .closed, .ghost, .way, .solo, .plate-edge, .blast > *, .unit-line > *, .tape > *, .base, .table-edge) { vector-effect: non-scaling-stroke; }
+
+/* models */
+.board .token { cursor: pointer; }
+.board .token.held { cursor: grab; }
+.board .base { fill: var(--map-text); stroke-width: 2px; }
+.board .base.bad { fill: color-mix(in srgb, var(--map-bad) 45%, var(--map-edge)); stroke: var(--map-bad); }
+.board .unit-line { fill: none; }
+.board .unit-line > * { stroke-width: 1.5px; }
+.board .unit-line > .under { stroke: var(--map-edge); stroke-width: 3.5px; }
+.board .unit-line.strong > * { stroke-width: 2.5px; }
+.board .unit-line.strong > .under { stroke-width: 5px; }
+.board .unit-line.spot { animation: map-in 0.18s ease-out backwards; }
+.board .solo { fill: none; stroke: var(--map-text); stroke-width: 2px; }
+
+/* the ground */
+.board .thin { stroke-width: 1px; }
+.board .firm { stroke-width: 2px; }
+.board .guide { stroke: var(--map-text); stroke-opacity: 0.75; stroke-width: 1px; }
+.board .goal { fill: var(--map-gold); fill-opacity: 0.08; stroke: var(--map-gold); stroke-width: 1.5px; }
+.board .band { stroke: var(--map-bad); }
+.board .plate-edge { stroke-width: 1.5px; }
+.board .plate-edge:not([stroke]) { stroke: var(--map-text); stroke-opacity: 0.5; }
+.board .open { fill: var(--map-text); fill-opacity: 0.1; stroke: var(--map-text); stroke-width: 1.5px; }
+.board .closed { fill: var(--map-bad); fill-opacity: 0.14; stroke: var(--map-bad); stroke-width: 1px; }
+.board .ghost { fill: var(--map-edge); fill-opacity: 0.25; stroke: var(--map-text); stroke-opacity: 0.7; stroke-width: 1px; }
+.board .way { fill: none; stroke: var(--map-text); stroke-width: 1.5px; }
+.board .way.bad { stroke: var(--map-bad); }
+.board .shade { opacity: 0.4; animation: map-in 0.2s ease-out backwards; }
+.board .table-edge { fill: none; stroke: var(--map-edge); stroke-width: 2px; }
+
+/* markers; those that lie on the table are never smaller than the real ones */
+.board .pin { transform: scale(max(var(--u), 0.079)); }
+.board .pin > circle { fill: var(--map-edge); stroke-width: 1.5px; }
+.board .disc > circle:first-child { fill: var(--map-edge); }
+.board .disc > .holder { fill: none; stroke-width: 3px; }
+.board .words .disc > text { font-weight: 600; stroke: none; }
+.board .disc > .star { fill: var(--map-gold); stroke: var(--map-edge); stroke-width: 2.5px; paint-order: stroke; }
+.board .disc.ask > circle:first-child { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5px; }
+.board .disc.ask > text { fill: var(--accent); }
+.board .disc.ask.on > circle:first-child { fill: var(--accent); }
+.board .disc.ask.on > text { fill: var(--on-fill); }
+.board .blast { cursor: grab; fill: var(--map-bad); fill-opacity: 0.12; stroke: var(--map-bad); stroke-width: 1.5px; }
+.board .aim-line { animation: map-in 0.25s ease-out backwards; }
+.board .tape { stroke: var(--map-text); }
+.board .tape > .under { stroke: var(--map-edge); stroke-width: 5px; }
+.board .tape > circle { fill: var(--map-text); stroke: var(--map-edge); stroke-width: 1.5px; }
+.board .tape.shut { stroke: var(--map-bad); }
+.board .tape.shut > circle { fill: var(--map-bad); }
+
+/* words and signs */
+.board .words text, .board .signs text { fill: var(--map-text); stroke: var(--map-edge); stroke-width: 3px; stroke-linejoin: round; paint-order: stroke; font: 400 12px var(--font-ui); text-anchor: middle; }
+.board .words :is(.name, .score) { font-size: 13px; font-weight: 600; }
+.board .words .score, .board .signs text { text-anchor: start; }
+.board .words .side0 { fill: color-mix(in srgb, var(--p0) 60%, var(--map-text)); }
+.board .words .side1 { fill: color-mix(in srgb, var(--p1) 60%, var(--map-text)); }
+.board .words .good { fill: var(--map-good); }
+.board .words .warn { fill: var(--map-warn); }
+.board .words .gold { fill: var(--map-gold); }
+.board .words .bad { fill: var(--map-bad); }
+/* the battle effects write in inches: their words grow and shrink with them */
+.fx-overlay text { fill: var(--map-text); stroke: var(--map-edge); stroke-linejoin: round; paint-order: stroke; font-family: var(--font-ui); font-weight: 600; text-anchor: middle; }
+.fx-overlay .good { fill: var(--map-good); }
+.fx-overlay .warn { fill: var(--map-warn); }
+.fx-overlay .bad { fill: var(--map-bad); }
+.fx-die rect { fill: var(--map-text); }
+.fx-overlay .fx-die text { fill: var(--map-edge); stroke: none; }
+.board .wounds circle { fill: var(--map-edge); }
+.board .wounds text { fill: var(--map-text); font: 600 12px var(--font-ui); text-anchor: middle; }
+.board .wounds.low text { fill: var(--map-bad); }
+.board .signs { color: var(--map-text); }
+.board .signs .warn { color: var(--map-warn); }
+.board .signs .gold { color: var(--map-gold); }
+.board .signs circle { fill: var(--map-edge); fill-opacity: 0.85; }
+.board .signs text { font-weight: 600; }
+
+@media (hover: hover) and (pointer: fine) {
+  .board-zoom { display: flex; flex-direction: column; gap: 8px; position: absolute; top: 12px; right: 12px; z-index: 5; }
+  .board-zoom > .round-btn { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+}
+@media (max-width: 768px) {
+  .board-wrap { transform: translateZ(0); will-change: transform; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-wrap[class*="shake-"] > svg { animation: none; }
+}
+@keyframes map-in { from { opacity: 0; } }
+@keyframes shake1 { 0%, 100% { transform: none; } 25% { transform: translate(-2px, 1px); } 50% { transform: translate(2px, -1px); } 75% { transform: translate(-1px, 0); } }
+@keyframes shake2 { 0%, 100% { transform: none; } 20% { transform: translate(-4px, 2px) rotate(-0.2deg); } 40% { transform: translate(4px, -2px); } 60% { transform: translate(-3px, 1px) rotate(0.2deg); } 80% { transform: translate(2px, -1px); } }
+@keyframes shake3 { 0% { transform: scale(1.012); } 15% { transform: translate(-7px, 3px) rotate(-0.4deg) scale(1.012); } 30% { transform: translate(7px, -3px) rotate(0.4deg); } 45% { transform: translate(-5px, 2px); } 60% { transform: translate(4px, -2px); } 80% { transform: translate(-2px, 1px); } 100% { transform: none; } }

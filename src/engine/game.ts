@@ -4,7 +4,7 @@ import '../factions/index';
 import { buildUnits, forChapter, safeUpper, transportFit } from './army';
 import { applyMortalWounds, buildShootPools, endUnitShooting, finishAttack, fightRemaining, hazardWounds, hazardTest, killModel, onAttackFinished, onTransportDestroyed, resolveAll, startAttack } from './attack';
 import { deploymentById, dispositionById, dispositionId, LAYOUTS, layoutById, layoutsFor, TEST_RANGE_ID, MISSIONS, primaryById, primaryFor, RULES, secondaryById, type DispositionId } from './config';
-import { assignedObjective, modelTouchesObjective, mulberryPick, objectivePolys, objectiveTable, type ObjectiveTable, onMoveEnd, onTurnEnd, onTurnStart, scorePrimary, startOfBattle, unitTouchedObjectives, withFloor } from './missions';
+import { assignedObjective, modelTouchesObjective, mulberryPick, objectivePolys, objectiveTable, type ObjectiveTable, onMoveEnd, onTurnEnd, onTurnStart, scorePrimary, startOfBattle, unitTouchedObjectives, withFloor, zonePoly as zoneOf } from './missions';
 import { bankSecondary, drawUpTo, scoreSecondaries } from './secondaries';
 import { d6, nextRandom, rollExpr, rollN, rollOff } from './dice';
 import { axis, baseDist, bodyAt, bodyTouchesPoly, bodyWhollyInPoly, circleTouchesPoly, coherencyProblems, contactAt, dist, EPS, gap, girth, onTable, pointInPoly, pointSegDist, polyCentroid, ptGap, reachOf, segSegDist, type Body, bodyBox } from './geometry';
@@ -783,15 +783,7 @@ export function createGame(o: NewGameOptions): GameState {
   return s;
 }
 
-export const scaledPoly = (arr: number[][], w: number, h: number): Pt[] => {
-  const sx = w / 44, sy = h / 60;
-  return arr.map(([x, y]) => ({ x: Math.round(x * sx * 10) / 10, y: Math.round(y * sy * 10) / 10 }));
-};
-export const zoneOf = (s: GameState, p: PlayerId) => {
-  const w = s.table?.width ?? RULES.battlefield.width;
-  const h = s.table?.height ?? RULES.battlefield.height;
-  return scaledPoly(deploymentById(s.deploymentId).zones[s.players[p].role], w, h);
-};
+export { zonePoly as zoneOf } from './missions';
 
 // ---------- placement / movement validation ----------
 
@@ -897,7 +889,7 @@ export function validateMove(s: GameState, u: UnitState, kind: MoveKind, paths: 
     if (blocked) { errors.push(blocked); bad.add(m.id); }
     const why = pathBlocked(s, u, kind, m, path, opt);
     if (why === 'enemy') { errors.push(`${m.name} cannot move through enemy models`); bad.add(m.id); }
-    if (why === 'wall') { errors.push(`${m.name} cannot move through a terrain wall — release and a way around will be found`); bad.add(m.id); }
+    if (why === 'wall') { errors.push(`${m.name} cannot move through a terrain wall`); bad.add(m.id); }
   }
   endChecks(s, u, pos, errors, bad);
   const eng = engagedAt(s, u, pos);
@@ -976,8 +968,17 @@ export function modelCanFitWhollyInZone(m: Body, zone: Pt[]): boolean {
   return false;
 }
 
+type Arrival = 'ingress' | 'deepStrike' | 'infiltrate';
+/** Teleport Homer: a unit arriving in the opponent's turn (Rapid Ingress, 0CP) is set up within 3" of its token, and 8" from enemies is enough. */
+const homerOf = (s: GameState, u: UnitState, how: Arrival) => (u.homer && how !== 'infiltrate' && s.active !== u.owner ? u.homer : undefined);
+/** How far from enemy units it must be set up, before what depends on the very spot and on the enemy. */
+const setUpRange = (s: GameState, u: UnitState, how: Arrival, fl = unitFlags(s, u)): number =>
+  homerOf(s, u, how) ? 8 : how === 'deepStrike' ? fl.deepStrikeRange : Math.min(RULES.reserves.enemyDistance, fl.ingressRange ?? Infinity);
+/** The same against one enemy unit, for the map to show: a jammer of its own can ask for more. */
+export const keepAway = (s: GameState, u: UnitState, e: UnitState, how: Arrival): number => Math.max(setUpRange(s, u, how), how === 'infiltrate' ? 0 : unitFlags(s, e).omniScrambler);
+
 /** `only`: check just that model (no coherency, overlap or engagement checks): the quick filter nudgePlacement runs on every trial spot. */
-export function validatePlacement(s: GameState, u: UnitState, pos: Map<string, Pt>, how: 'deploy' | 'ingress' | 'deepStrike' | 'infiltrate', only?: string): MoveCheck {
+export function validatePlacement(s: GameState, u: UnitState, pos: Map<string, Pt>, how: 'deploy' | Arrival, only?: string): MoveCheck {
   const W = tableW(s), H = tableH(s);
   const errors: string[] = [];
   const bad = new Set<string>();
@@ -999,11 +1000,10 @@ export function validatePlacement(s: GameState, u: UnitState, pos: Map<string, P
     if (how === 'deploy' && !(wholly || titanRear)) {
       errors.push('Must be set up wholly within your deployment zone'); bad.add(m.id);
     }
-    // Teleport Homer: arriving in the opponent's turn (Rapid Ingress, 0CP) is within 3" of its token, and 8" is enough
-    const homer = u.homer && how !== 'deploy' && how !== 'infiltrate' && s.active !== u.owner ? u.homer : undefined;
+    const homer = how === 'deploy' ? undefined : homerOf(s, u, how);
     if (homer && ptGap(bodyAt(m, p), homer) > 3 + EPS) { errors.push('Teleport Homer: must be set up within 3" of the token'); bad.add(m.id); }
     if (how !== 'deploy') {
-      const keep = homer ? 8 : how === 'deepStrike' ? deepStrikeDistance(s, u, p, fl!.deepStrikeRange) : Math.min(RULES.reserves.enemyDistance, fl!.ingressRange ?? RULES.reserves.enemyDistance);
+      const base = setUpRange(s, u, how, fl!), keep = how === 'deepStrike' && !homer ? deepStrikeDistance(s, u, p, base) : base;
       // Death Approaches / Beckoning Blight: closer to some enemy units
       const keepFor = (e: UnitState) => (how === 'deepStrike' ? Math.min(keep, deepStrikeKeep(s, u, e, p, m) ?? keep) : keep);
       if (enemies.some((e) => alive(e).some((n) => gap(bodyAt(m, p), n) <= keepFor(e)))) { errors.push(`Must be more than ${keep}" from all enemy units`); bad.add(m.id); }
@@ -1018,7 +1018,7 @@ export function validatePlacement(s: GameState, u: UnitState, pos: Map<string, P
     if (how === 'deepStrike' && fl!.deepStrikeInFlow && !deepStrikeZoneOk(s, u.owner, p, m.r)) { errors.push('Through the Veil: must be set up wholly within your Flow of Magic'); bad.add(m.id); }
     if (how === 'ingress' || how === 'deepStrike') {
       for (const { e, omni } of omnis) {
-        if (alive(e).some((n) => gap(bodyAt(m, p), n) <= omni)) { errors.push(`Cannot be set up within ${omni}" of ${e.name} (Omni-scramblers)`); bad.add(m.id); }
+        if (alive(e).some((n) => gap(bodyAt(m, p), n) <= omni)) { errors.push(`Cannot be set up within ${omni}" of ${e.name}`); bad.add(m.id); }
       }
     }
     if (how === 'infiltrate' && bodyTouchesPoly(bodyAt(m, p), RULES.reserves.enemyDistance, enemyZone)) { errors.push(`Infiltrators must be more than ${RULES.reserves.enemyDistance}" from the enemy deployment zone`); bad.add(m.id); }
@@ -2124,7 +2124,6 @@ export function markRuleName(s: GameState, p: PlayerId): string | null {
   const r = activeRules(s, p);
   return r.includes('Veterans of the Long War') ? 'Focus of Hatred' : r.includes('Renegade Warband') ? 'Vendetta' : null;
 }
-export const markRuleLabel = (s: GameState, p: PlayerId) => markRuleName(s, p)?.split(' ')[0].toUpperCase() ?? 'MARK';
 export const unitHasAbility = (u: UnitState, name: string) => u.abilities.some((a) => a.name === name) || u.enhancements.some((e) => e.name === name);
 export const isRiledUp = (s: GameState, u: UnitState) => isRiled(s, u);
 

@@ -42,6 +42,13 @@
   --ph-any: light-dark(#475569, #94A3B8);
   --ph-passive: light-dark(#64748B, #94A3B8);
   --board: light-dark(#D8DBE1, #0B1120);
+  /* on the map, whose ground is the same in light and dark: words and lines, the dark edge round them, and what they mean */
+  --map-text: #FFFFFF;
+  --map-edge: #0A0D12;
+  --map-gold: #FFD257;
+  --map-good: #7FE3A4;
+  --map-warn: #FFB84D;
+  --map-bad: #FF7167;
   --overlay: light-dark(rgba(15, 23, 42, 0.5), rgba(0, 0, 0, 0.65));
   --shadow: 0 14px 34px light-dark(rgba(16, 22, 28, 0.18), rgba(0, 0, 0, 0.65));
   --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", "Noto Sans Thai", sans-serif;

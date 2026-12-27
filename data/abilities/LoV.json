@@ -1102,8 +1102,7 @@
    "when": "command",
    "if": [
     "yp",
-    "onControlledObjective",
-    "!whollyInOwnDz"
+    "onControlledOutsideOwnDz"
    ],
    "limit": "phase",
    "label": "Tactical Alchemy: spend 1YP, 4+ for 1CP",

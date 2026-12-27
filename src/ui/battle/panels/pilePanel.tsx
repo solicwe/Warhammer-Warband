@@ -2,7 +2,7 @@ import { RULES } from '../../../engine/config';
 import { autoApproach, consolidateMode, endConsolidateStep, markFought, objectiveTerrain, pileDistance } from '../../../engine/game';
 import { polyCentroid } from '../../../engine/geometry';
 import { boardUnits, engagedEnemies, isEngaged, other, unitById, unitDistance } from '../../../engine/state';
-import { type Paths } from '../../Board';
+import { type Paths } from '../../board/paths';
 import type { Dock } from '../dock';
 import { startPaths, mergePaths } from '../shared';
 import type { Battle } from '../useBattle';

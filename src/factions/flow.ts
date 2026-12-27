@@ -2,8 +2,8 @@
 // when the army controls at least half of the objectives there at the start of that phase, and the opponent's
 // deployment zone the same way. "Wholly within" means every model of the unit is inside the areas that count.
 import { axis, circleTouchesPoly, EPS, girth, pointInPoly, pointSegDist, polyEdges, segSegDist } from '../engine/geometry';
-import { zonePoly } from '../engine/missions';
-import { alive, onBoard, other, phaseKey, tableH, tableW } from '../engine/state';
+import { groundHeld, zonePoly, type HeldGround } from '../engine/missions';
+import { alive, onBoard, other, tableH, tableW } from '../engine/state';
 import type { GameState, ModelState, PlayerId, Pt, Seg, UnitState } from '../engine/types';
 
 export const FLOW_DETACHMENT = 'Hexwarp Thrallband';
@@ -51,22 +51,8 @@ function circleWhollyInZone(pt: Pt, r: number, zone: Pt[], s: GameState): boolea
   return interior.every((e) => pointSegDist(pt, e) >= r - EPS);
 }
 
-/** Which areas are in player p's Flow of Magic this phase (worked out the first time it is asked in a phase). */
-export function flowAreas(s: GameState, p: PlayerId): { nml: boolean; opp: boolean } {
-  const P = s.players[p];
-  if (!P || !hasFlowOfMagic(s, p)) {
-    if (P?.flow) delete P.flow;
-    return { nml: false, opp: false };
-  }
-  const key = phaseKey(s);
-  if (P.flow?.key === key) return P.flow;
-  const own = zonePoly(s, p), opp = zonePoly(s, other(p));
-  const nmlObjs = s.objectives.filter((o) => !pointInPoly(o, own) && !pointInPoly(o, opp));
-  const oppObjs = s.objectives.filter((o) => pointInPoly(o, opp));
-  const half = (list: typeof s.objectives) => list.length > 0 && list.filter((o) => o.controller === p).length * 2 >= list.length;
-  P.flow = { key, nml: half(nmlObjs), opp: half(oppObjs) };
-  return P.flow;
-}
+/** Which areas beside the own zone are in player p's Flow of Magic this phase. */
+export const flowAreas = (s: GameState, p: PlayerId): HeldGround => (hasFlowOfMagic(s, p) ? groundHeld(s, p) : { nml: false, opp: false });
 
 /** Is the unit wholly within its army's Flow of Magic? */
 export function inFlow(s: GameState, u: UnitState): boolean {

@@ -9,9 +9,9 @@ import {
 import { lastRound, other } from '../../../engine/state';
 import type { PlayerId } from '../../../engine/types';
 import { Em } from '../../Em';
-import { armyResources } from '../../Hud';
 import { scoreLine } from '../../RollOverlay';
 import { UnitTile } from '../../UnitTile';
+import { ArmyRows } from '../armyRules';
 import type { Dock } from '../dock';
 import { pName } from '../shared';
 import type { Battle } from '../useBattle';
@@ -101,7 +101,7 @@ export function missionPanel(g: Battle): Dock {
         })}
         {P.secMode === 'tactical' && <p className="stat-line">{P.secActive.length ? '' : 'Two Secondary cards are drawn at the start of the Command phase. '}{P.secDeck.length} cards left in the deck</p>}
         <div className="list">
-          {armyResources(s, p).map(([k, v]) => <Row key={k} title={k} side={v} />)}
+          <ArmyRows s={s} p={p} />
           <Toggle label="Show your goals on the map" on={showGoals} onFlip={setShowGoals} />
         </div>
       </>

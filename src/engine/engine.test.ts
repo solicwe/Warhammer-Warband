@@ -72,6 +72,11 @@ describe('coherency (03.03)', () => {
     const line = Array.from({ length: 8 }, (_, i) => ({ x: i * 2.5, y: 0 }));
     expect(coherencyProblems(line, 2, 9, line.map(() => 0.5)).length).toBeGreaterThan(0); // conga line > 9"
   });
+  it('names the model that strayed, not the squad it left', () => {
+    const squad = Array.from({ length: 10 }, (_, i) => ({ x: (i % 5) * 2, y: Math.floor(i / 5) * 2 })), r = Array(11).fill(0.5);
+    expect(coherencyProblems([{ x: -5, y: 0 }, ...squad], 2, 9, r)).toEqual([0]);
+    expect(coherencyProblems([...squad, { x: 10.5, y: 2 }], 2, 9, r)).toEqual([10]); // within 2" of one, too far from two others
+  });
 });
 
 describe('army building', () => {

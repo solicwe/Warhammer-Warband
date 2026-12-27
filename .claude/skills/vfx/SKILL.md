@@ -24,7 +24,8 @@ under a second, at a glance, on a small screen, without slowing the game.
    pass a size that already includes it (blasts were once scaled twice).
 6. **Budget**: about 20 shots per attack, 30 frames a second, cheap shapes (line, polyline, circle) before textured
    sprites. Under ~250 elements for a big attack frame.
-7. **Readable label**: an ability shows its name in the effect's colour with a dark outline, above the effect.
+7. **Readable label**: the name of an ability and every number stand above the effect through `Say`: white with a dark outline, sentence
+   case, green, amber or red only for what is good, a warning or a loss. No boxes, no text of its own size or colour.
 
 ## Inventory first (start-here applies)
 
@@ -35,7 +36,6 @@ Before adding an effect, list what exists and reuse it:
   melee slash, power, chain, claw, crush). `weaponFx(weapon, profile)` picks one from the name and abilities;
   `weaponPow` sizes it; `flameTint` colours warp and daemon fire. Each kind is a `case` in `AttackFx` (BattleFx.tsx).
 - Sounds: a look and an ability style need a clip of the same name in `src/ui/sound/clips/`; `cues.ts` says what an event sounds like.
-- Words over the board: `Say`, never a boxed sign.
 - Board events: `FxView` in BattleFx.tsx routes each `FxEvent` kind (attack, mortal, explosion, place = deep strike,
   shock, heal, move = charge, roll, ritual, extract, skill).
 - Abilities: `SkillFx` (big, once per battle) and `SkillLite` (often used) both draw `styleLayers(style, ...)`.

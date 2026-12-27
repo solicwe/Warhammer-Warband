@@ -4,10 +4,6 @@
 .bk-die:disabled { cursor: default; }
 .bk-die.sel { border-color: var(--bad); transform: translateY(-3px); }
 .bk-rr { display: flex; align-items: center; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
-.dice-pool-row { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
-.dice-list { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
-.dice-face { transition: transform 0.15s ease, filter 0.15s ease; cursor: default; }
-.dice-face:hover { transform: translateY(-1.5px) scale(1.08); }
 .round-box { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
 .rb-round { flex: none; font: 600 17px/1.2 var(--font-ui); }
 .rb-turn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 15px/1.2 var(--font-ui); color: var(--text-2); }

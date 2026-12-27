@@ -133,6 +133,13 @@ function clear(p: Pt, q: Pt, { walls, areas }: Corridor): boolean {
 const beyondWall = (b: Body, p: Pt, walls: Seg[]) => walls.some((w) => segsTouch({ a: b, b: p }, w));
 const wallsOver = (b: Body, { walls }: Corridor) => walls.filter((w) => segSegDist(axis(b), w) < girth(b) + 1e-6);
 
+/** Points round the edge of a base that it can see from: those beyond or in a wall it is pressed against are not there. */
+export function openRim(b: Body, walls: Seg[], n: number): Pt[] {
+  const over = walls.filter((w) => segSegDist(axis(b), w) < girth(b) + WALL_HALF);
+  const pts = rim(b, n).filter((p) => !beyondWall(b, p, over) && !over.some((w) => pointSegDist(p, w) < WALL_HALF));
+  return pts.length ? pts : [{ x: b.x, y: b.y }];
+}
+
 /** One wall or one area reaches from side to side: quick to see, and the usual reason why nothing passes. */
 function shut({ walls, areas, sides: [s, t] }: Corridor): boolean {
   if (walls.some((w) => segSegDist(s, w) < WALL_HALF && segSegDist(t, w) < WALL_HALF)) return true;

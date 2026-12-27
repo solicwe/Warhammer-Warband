@@ -1,13 +1,13 @@
 import { KEYS, readText } from '../../services/storage';
 import { type ShootMode } from '../../engine/attack';
 import { askedActs, type ManualAct, type Trigger } from '../../rules-engine/activations';
-import { type Effect } from '../../rules-engine/effects';
+import type { Effect, Reroll } from '../../rules-engine/effects';
 import { isBot } from '../../ai/botStrats';
 import { RITUALS } from '../../factions/rituals';
 import { autoPileMove, consolidateEligible, consolidateMode, endConsolidateStep, endPileInStep, pileInEligible } from '../../engine/game';
 import { alive, boardUnits } from '../../engine/state';
 import type { GameState, PlayerId, Pt, UnitState } from '../../engine/types';
-import { type Paths } from '../Board';
+import { type Paths } from '../board/paths';
 
 export const RITUAL_NAMES = new Set(RITUALS.map((r) => r.name));
 
@@ -82,34 +82,37 @@ export const pName = (s: GameState, p: PlayerId) => {
   return pl.factionName || (p === 0 ? 'Side 1' : 'Side 2');
 };
 export const sg = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
-/** Short "+1 Hit" tags for an effect on a unit, and whether it helps that unit. */
+const REROLLS: Record<Reroll, string> = {
+  hits1: 'Hit rolls of 1', hits: 'Hit rolls', wounds1: 'Wound rolls of 1', wounds12: 'Wound rolls of 1 and 2', wounds: 'Wound rolls', damage: 'Damage rolls', damageOne: 'one Damage roll', damage1: 'Damage rolls of 1',
+};
+/** What an effect does to a unit, in a few words each, and whether it helps that unit. */
 export function fxTags(e: Effect): [string, boolean][] {
-  const o: [string, boolean][] = [];
-  const att = e.attack === 'melee' ? ' melee' : e.attack === 'ranged' ? ' shoot' : '';
-  const num = (v: number | undefined, name: string, goodUp = true) => { if (v) o.push([`${sg(v)} ${name}`, (v > 0) === goodUp]); };
-  num(e.hit, `Hit${att}`); num(e.wound, `Wound${att}`); num(e.ap, 'AP'); num(e.strength, 'S'); num(e.attacks, 'A'); num(e.damage, 'D');
-  num(e.move, 'M'); num(e.ld, 'Ld'); num(e.oc, 'OC'); num(e.toughness, 'T'); num(e.chargeBonus, 'Charge');
-  if (e.reroll) o.push([`Re-roll${att}`, true]);
-  for (const a of e.abilities ?? []) if (a !== 'psychic') o.push([a.replace(/\b\w/g, (c) => c.toUpperCase()), true]);
+  const out: [string, boolean][] = [], against = (x?: 'melee' | 'ranged') => (x === 'melee' ? ' in melee' : x === 'ranged' ? ' at range' : ''), how = against(e.attack);
+  const add = (v: number | undefined, what: string, up = true) => { if (v) out.push([`${sg(v)}${what[0] === '"' ? '' : ' '}${what}`, v > 0 === up]); };
+  add(e.hit, `to hit${how}`); add(e.wound, `to wound${how}`); add(e.ap, `AP${how}`); add(e.strength, `Strength${how}`); add(e.attacks, `Attacks${how}`); add(e.damage, `Damage${how}`);
+  add(e.move, '" Move'); add(e.ld, 'Leadership'); add(e.oc, 'OC'); add(e.toughness, 'Toughness'); add(e.chargeBonus, 'to charge');
+  for (const r of [e.reroll ?? []].flat()) out.push([`Re-roll ${REROLLS[r]}${how}`, true]);
+  for (const a of e.abilities ?? []) if (a !== 'psychic') { const [name, foe] = a.toUpperCase().split(': '); out.push([`[${name}]${how}${foe ? ` against ${foe}` : ''}`, true]); }
   const d = e.defend;
   if (d) {
-    if (d.hit) o.push([`${sg(d.hit)} to be hit`, d.hit < 0]);
-    if (d.wound) o.push([`${sg(d.wound)} to be wounded`, d.wound < 0]);
-    if (d.ap) o.push([`AP ${sg(-d.ap)} vs it`, d.ap > 0]);
-    if (d.damage) o.push(['−1 D vs it', true]);
-    if (d.inv) o.push([`${d.inv}+ inv`, true]);
-    if (d.fnp) o.push([`FNP ${d.fnp}+`, true]);
-    if (d.save) o.push([`${sg(d.save)} Sv`, d.save > 0]);
-    if (d.cover) o.push(['Cover', true]);
+    const on = against(d.vs), tell = (text: string, good = true) => out.push([text + on, good]);
+    add(d.hit, `to be hit${on}`, false); add(d.wound, `to be wounded${on}`, false); add(d.save, `to its saves${on}`);
+    if (d.woundIfStronger) tell(`${sg(d.woundIfStronger)} to be wounded if S is above T`);
+    if (d.ap) tell(`${sg(-d.ap)} AP of attacks on it`, d.ap > 0);
+    if (d.damage) tell('−1 Damage taken');
+    if (d.halveDamage) tell('Damage taken halved');
+    if (d.inv) tell(`${d.inv}+ invulnerable save`);
+    if (d.fnp) tell(`Feel No Pain ${d.fnp}+`);
+    if (d.cover) tell('In cover');
   }
-  if (e.fightsFirst) o.push(['Fights first', true]);
-  if (e.stealth) o.push(['Stealth', true]);
-  if (e.loneOperative) o.push(['Lone Op', true]);
-  if (e.noOverwatch) o.push(['No Overwatch', false]);
-  if (e.grounded) o.push(['Grounded', false]);
-  if (e.fightOnDeath) o.push([`Fight on death ${e.fightOnDeath}+`, true]);
-  if (e.pileIn) o.push([`Pile in ${e.pileIn}"`, true]);
-  if (e.critHitOn) o.push([`Crit hit ${e.critHitOn}+`, true]);
-  return o;
+  if (e.fightsFirst) out.push(['Fights First', true]);
+  if (e.stealth) out.push(['Stealth', true]);
+  if (e.loneOperative) out.push(['Lone Operative', true]);
+  if (e.noOverwatch) out.push(['No Fire Overwatch', false]);
+  if (e.grounded) out.push(['Cannot fly', false]);
+  if (e.fightOnDeath) out.push([`Fights when destroyed ${e.fightOnDeath}+`, true]);
+  if (e.pileIn) out.push([`Pile-in ${e.pileIn}"`, true]);
+  if (e.critHitOn) out.push([`Critical Hits on ${e.critHitOn}+`, true]);
+  return out;
 }
 export const PACT_BONUSES = 'Pact bonuses: 1+ re-roll Hit 1s, 3+ re-roll Wound 1s, 5+ [LETHAL HITS] + [SUSTAINED HITS 1] in melee, 7+ Critical Hits on 5+';

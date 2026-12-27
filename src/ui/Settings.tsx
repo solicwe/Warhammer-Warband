@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { KEYS, readText, writeText } from '../services/storage';
 import { BattleOptions } from './BattleOptions';
 import { loadFxLevel, type FxLevel } from './battle/shared';
-import { groundTexture } from './Board';
+import { groundTexture } from './board/Terrain';
 import { loadCoach, saveCoach, type CoachPrefs } from './Coach';
 import { Group, NavHead, PageHead, Row, Seg, Tile, Toggle } from './kit';
-import { getShowObjAreas, getShowZones, setShowObjAreas, setShowZones, setStoredMat, getStoredMat, type MapMat, applyTheme, getStoredTheme, type ThemeMode } from './theme';
+import { getShowObjAreas, getShowShade, getShowZones, setShowObjAreas, setShowShade, setShowZones, setStoredMat, getStoredMat, type MapMat, applyTheme, getStoredTheme, type ThemeMode } from './theme';
 
 const MATS: [MapMat, string][] = [['ash', 'Ash wastes'], ['mars', 'Mars'], ['city', 'City'], ['plain', 'Plain']];
 const NEXT = import.meta.env.VITE_CHANNEL === 'next';
@@ -15,6 +15,7 @@ function MapPage({ onBack }: { onBack: () => void }) {
   const [mat, setMat] = useState<MapMat>(getStoredMat);
   const [zones, setZones] = useState(getShowZones);
   const [objAreas, setObjAreas] = useState(getShowObjAreas);
+  const [shade, setShade] = useState(getShowShade);
   return (
     <div className="app">
       <NavHead title="Map" onBack={onBack} />
@@ -29,6 +30,7 @@ function MapPage({ onBack }: { onBack: () => void }) {
         <div className="list">
           <Toggle label="Deployment zones" on={zones} onFlip={(v) => { setZones(v); setShowZones(v); }} />
           <Toggle label="Objective areas" on={objAreas} onFlip={(v) => { setObjAreas(v); setShowObjAreas(v); }} />
+          <Toggle label="Darken what a unit cannot see" on={shade} onFlip={(v) => { setShade(v); setShowShade(v); }} />
         </div>
       </main>
     </div>

@@ -31,12 +31,12 @@ import gkAbilities from '../../data/abilities/GK.json';
 import detData from '../../data/detachment-rules.json';
 import { parseAbilityText } from './abilityText';
 import { addMod } from '../engine/combatMods';
-import { deploymentById, RULES, toPoly } from '../engine/config';
+import { RULES } from '../engine/config';
 import { d6, exprAverage } from '../engine/dice';
 import { baseDist, bodyTouchesPoly, pointInPoly, pointSegDist, polyEdges, ptGap, reachOf } from '../engine/geometry';
-import { setActionEligibilityHook, setOcHook, unitInRange } from '../engine/missions';
+import { onHeldGround, setActionEligibilityHook, setOcHook, unitInRange, zonePoly } from '../engine/missions';
 import { gainCp, alive, boardUnits, engagedEnemies, hasKw, lastStood, log, notifyAbilityCpGain, onBoard, other, phaseKey, setStratBlockHook, setStratHooks, setStratShockedHook, strength, tableH, tableW, unitDistance, withinTerrain } from '../engine/state';
-import type { AbilityData, GameState, ModelState, PlayerId, Pool, Pt, TimedEffect, UnitState, WeaponData, WeaponProfileData } from '../engine/types';
+import type { AbilityData, GameState, ModelState, PlayerId, Pool, TimedEffect, UnitState, WeaponData, WeaponProfileData } from '../engine/types';
 import { abilitiesOf, abilityLabel, condApplies, hasAbility, parseAbility } from '../engine/weapons';
 import { hasCover, hasLos, isHidden, setScreenHook, setVisibilityHooks } from '../engine/visibility';
 import { setThroughHook } from '../engine/pathing';
@@ -793,7 +793,7 @@ export function cond(c: string, x: Ctx): boolean {
   if (c.startsWith('nearEngaged:')) { const [, d, k] = c.split(':'); return boardUnits(s, A.owner).some((f) => f.id !== A.id && hasKw(f, k) && engagedEnemies(s, f).length > 0 && unitDistance(A, f) <= Number(d) + 1e-6); }
   // "wholly within 12\" of your opponent's deployment zone"
   if (c.startsWith('nearEnemyDz:')) {
-    const z = toPoly(deploymentById(s.deploymentId).zones[s.players[other(A.owner)].role]);
+    const z = zonePoly(s, other(A.owner));
     const d = Number(c.slice(12));
     return alive(A).length > 0 && alive(A).every((m) => pointInPoly(m, z) || Math.min(...polyEdges(z).map((e) => pointSegDist(m, e))) + m.r <= d + 1e-6);
   }
@@ -805,7 +805,7 @@ export function cond(c: string, x: Ctx): boolean {
   // a unit embarked within this TRANSPORT has this keyword (Targetin' Gizmos: a Big Mek inside)
   if (c.startsWith('embarkedKw:')) { const k = c.slice(11); return s.units.some((x) => x.status === 'embarked' && x.embarkedIn === A.id && alive(x).some((m) => m.keywords.includes(k))); }
   if (c.startsWith('hasAbility:')) return hasAb(A, c.slice(11));
-  if (c.startsWith('targetNearOwnDz:')) return !!x.T && alive(x.T).some((m) => bodyTouchesPoly(m, Number(c.slice(16)), toPoly(deploymentById(s.deploymentId).zones[s.players[x.T!.owner].role])));
+  if (c.startsWith('targetNearOwnDz:')) return !!x.T && alive(x.T).some((m) => bodyTouchesPoly(m, Number(c.slice(16)), zonePoly(s, x.T!.owner)));
   if (c.startsWith('gearCount:')) { const [, n, g] = c.split(':'); return alive(A).filter((m) => (m.gear ?? []).some((x) => wk(x).includes(wk(g)))).length >= Number(n); }
   if (c.startsWith('enemySeenWithin:')) { const r = Number(c.slice(16)); return onBoard(A) && boardUnits(s, other(A.owner)).some((e) => unitDistance(A, e) <= r + 1e-6 && alive(A).some((m) => alive(e).some((n) => hasLos(s, m, n)))); }
   if (c.startsWith('holderKw:')) return hasKw(x.holder ?? A, c.slice(9));
@@ -915,6 +915,7 @@ export function cond(c: string, x: Ctx): boolean {
     // the attack on this unit right now is a heavy one (AP -2 or better and 2+ damage a hit): worth a once-per-battle save
     case 'dangerousAttack': return s.attack?.targetId === A.id && s.attack.pools.some((p) => (p.ap ?? 0) <= -2 && exprAverage(String(p.damage ?? p.profile.D)) >= 2);
     case 'onControlledObjective': return s.objectives.some((o) => o.controller === A.owner && unitInRange(s, A, o));
+    case 'onControlledOutsideOwnDz': return s.objectives.some((o) => o.controller === A.owner && !pointInPoly(o, zonePoly(s, A.owner)) && unitInRange(s, A, o));
     case 'embarked': return A.status === 'embarked';
     case 'hasEmbarked': return s.units.some((e) => e.embarkedIn === A.id && e.status === 'embarked');
     case 'hasEmbarkedBattleline': return s.units.some((e) => e.embarkedIn === A.id && e.status === 'embarked' && alive(e).some((m) => m.keywords.includes('BATTLELINE')));
@@ -1038,10 +1039,10 @@ export function cond(c: string, x: Ctx): boolean {
     case 'lostModelsThisPhase': return (A.used ?? {}).lostModel === `${s.turn}:${s.phase}`;
     // Death Guard: the target is Afflicted / within half the weapon's range / in its own deployment zone
     case 'halfRange': return !!x.p && typeof x.p.range === 'number' && (x.d ?? Infinity) <= x.p.range / 2 + 1e-6;
-    case 'whollyInOwnDz': return alive(A).every((m) => pointInPoly(m, toPoly(deploymentById(s.deploymentId).zones[s.players[A.owner].role])));
+    case 'inOwnDz': return alive(A).some((m) => bodyTouchesPoly(m, 0, zonePoly(s, A.owner)));
     case 'powerMatrix': return inPowerMatrix(s, A);
-    case 'inEnemyDz': return alive(A).some((m) => pointInPoly(m, toPoly(deploymentById(s.deploymentId).zones[s.players[other(A.owner)].role])));
-    case 'targetInOwnDz': return !!T && alive(T).some((m) => pointInPoly(m, toPoly(deploymentById(s.deploymentId).zones[s.players[T.owner].role])));
+    case 'inEnemyDz': return alive(A).some((m) => bodyTouchesPoly(m, 0, zonePoly(s, other(A.owner))));
+    case 'targetInOwnDz': return !!T && alive(T).some((m) => bodyTouchesPoly(m, 0, zonePoly(s, T.owner)));
     case 'targetSeenByHolder': return !!T && (x.bearers?.length ? x.bearers : alive(x.holder ?? A)).some((b) => alive(T).some((o) => hasLos(s, b, o)));
     // defending: the attacker's model sees this unit in cover
     case 'inCover': return !!T && alive(T).some((am) => hasCover(s, am, A));
@@ -1766,17 +1767,5 @@ export function applyStaticEffects(s: GameState) {
   }
 }
 
-/** Canoptek Court: the unit is wholly within its army's Power Matrix (its own deployment zone; No Man's Land / the
- *  opponent's zone while the army controls at least half of the objective markers there). */
-function inPowerMatrix(s: GameState, A: UnitState): boolean {
-  const zones = deploymentById(s.deploymentId).zones;
-  const own = toPoly(zones[s.players[A.owner].role]), opp = toPoly(zones[s.players[other(A.owner)].role]);
-  const ms = alive(A);
-  if (!ms.length) return false;
-  if (ms.every((m) => pointInPoly(m, own))) return true;
-  const half = (inZone: (o: Pt) => boolean) => { const os = s.objectives.filter(inZone); return os.length > 0 && os.filter((o) => o.controller === A.owner).length * 2 >= os.length; };
-  const nml = (q: Pt) => !pointInPoly(q, own) && !pointInPoly(q, opp);
-  if (ms.every((m) => pointInPoly(m, own) || nml(m)) && half(nml) && (ms.every((m) => nml(m)) || ms.every((m) => !pointInPoly(m, opp)))) return true;
-  if (ms.every((m) => !nml(m)) && half((o) => pointInPoly(o, opp)) && (half(nml) || ms.every((m) => pointInPoly(m, opp) || pointInPoly(m, own)))) return true;
-  return false;
-}
+/** Canoptek Court: the unit is wholly within its army's Power Matrix. */
+export const inPowerMatrix = (s: GameState, A: UnitState): boolean => alive(A).length > 0 && alive(A).every((m) => onHeldGround(s, A.owner, m));

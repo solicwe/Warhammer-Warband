@@ -8,12 +8,11 @@ import { botAct } from '../ai/bot';
 import { abilityRule, abilityStatus, effectsFor, targetHasStealth, unitFlags } from '../rules-engine/effects';
 import { buildUnits, validateList } from '../engine/army';
 import { pickDetChoice } from '../rules-engine/detachments';
-import { createGame, formationAt, placeUnit, settleMove } from '../engine/game';
+import { createGame, formationAt, keepAway, placeUnit, settleMove } from '../engine/game';
 import { killModel } from '../engine/attack';
 import { canUseStratagem } from '../engine/state';
 import { knightsCommandStart, knightsMoved, knightsRoundStart, knightsTurnEnd } from './knights';
 import { stratRuleFor } from '../rules-engine/stratagems';
-import { placementRings } from '../ui/Board';
 import { PRESETS } from '../ui/presets';
 import type { ArmyList, FactionData, GameState, UnitState } from '../engine/types';
 
@@ -207,16 +206,11 @@ describe('Imperial Knights', () => {
 });
 
 describe('Chaos Knights', () => {
-  it('shows the 12" Bastion of Corruption keep-out ring during Reinforcement placement', () => {
+  it('Bastion of Corruption: a unit from Reserves is set up more than 12" away, an infiltrating one more than 8"', () => {
     const list = { ...PRESETS.QT, units: [{ uid: 'tyrant', datasheet: 'Knight Tyrant', models: 1, pts: 535 }] };
     const s = game(list, QT);
-    const tyrant = unit(s, 0, 'Knight Tyrant');
-
-    const reinforcementRings = placementRings(s, [tyrant], 9, true);
-    const infiltratorRings = placementRings(s, [tyrant], 9, false);
-
-    expect(reinforcementRings[0].r).toBe(tyrant.models[0].r + 12);
-    expect(infiltratorRings[0].r).toBe(tyrant.models[0].r + 9);
+    const tyrant = unit(s, 0, 'Knight Tyrant'), foe = s.units.find((u) => u.owner === 1)!;
+    expect([keepAway(s, foe, tyrant, 'ingress'), keepAway(s, foe, tyrant, 'deepStrike'), keepAway(s, foe, tyrant, 'infiltrate')]).toEqual([12, 12, 8]);
   });
 
   it('Deathly Terror: enemy units within 9" have -1 Leadership; Darkness gives Stealth', () => {

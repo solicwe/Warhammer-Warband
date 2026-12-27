@@ -83,8 +83,7 @@ export function TokenSprites() {
           <circle cx="38" cy="48" r="8" fill="#33302a" /><circle cx="62" cy="48" r="8" fill="#33302a" />
           <path d="M50 58 L45 66 H55 Z" fill="#33302a" />
         </symbol>
- <clipPath id="clip-round" clipPathUnits="objectBoundingBox"><circle cx="0.5" cy="0.5" r="0.5" /></clipPath>
-      <linearGradient id="ork-flame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#16a34a" stopOpacity="0.95" /><stop offset="0.55" stopColor="#4ade80" stopOpacity="0.85" /><stop offset="1" stopColor="#d9f99d" stopOpacity="0.15" /></linearGradient>
+        <clipPath id="clip-round" clipPathUnits="objectBoundingBox"><circle cx="0.5" cy="0.5" r="0.5" /></clipPath>
         <symbol id="tok-crown" viewBox="0 0 100 60">
           <path d="M 14 52 C 18 20, 82 20, 86 52 L 78 52 C 74 27, 26 27, 22 52 Z" fill="#f5d48a" stroke="#1a1200" strokeWidth="3" />
           <polygon points="50,4 56,20 44,20" fill="#f5d48a" stroke="#1a1200" strokeWidth="2" />
