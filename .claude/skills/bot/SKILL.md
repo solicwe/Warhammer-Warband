@@ -47,6 +47,13 @@ look-ahead tries; phones skip the look-ahead.
 
 ## Pitfalls seen before
 
+- A step of 24 to 34 s was not a slow plan but a unit with no legal place: every ready-made shape of a big mob with a leader on a bigger base was illegal, so every spot of the
+  table was tried with the slow search (27 Dec 2026). When a step is slow, print which unit and which question first; `setUp.test.ts` keeps the shapes legal.
+- `Math.hypot` in the innermost loop (distances of bases) cost a third of a bot's step: `Math.sqrt(x * x + y * y)`. Names compared with a regular expression per unit
+  took 10 of the 14 ms of `buildUnits`: remember them.
+- A better estimate of damage did not make a better bot: more exact by half against the game's dice, 9 of 24 games won (`docs/ROADMAP.md`). The weights are tuned to the old
+  numbers; play the match before the clean-up, and tune after a change of scale.
+
 - Too many hunters, too few objective holders: a battle is won on points, so `pointsFirst` exists; keep it.
 - Big games froze: line of sight from every candidate spot was the cost. Keep the quick path for big boards.
 - A behaviour change for the enemy also changes idle (the same code); say which sides it applies to.

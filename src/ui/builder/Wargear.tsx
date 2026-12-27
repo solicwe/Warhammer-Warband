@@ -91,7 +91,7 @@ export function Wargear({ sheet, u, onChange }: Props) {
           </div>
         );
       })}
-      {sheet.options.length > 0 && <Ask title="As the datasheet prints it" now={plural(sheet.options.length, 'option')}>{sheet.options.map((t, i) => <p key={i} className="hint">{t}</p>)}</Ask>}
+      {sheet.options.length > 0 && <Ask title="Datasheet wording" now={plural(sheet.options.length, 'option')}>{sheet.options.map((t, i) => <p key={i} className="hint">{t}</p>)}</Ask>}
     </Group>
   );
 }

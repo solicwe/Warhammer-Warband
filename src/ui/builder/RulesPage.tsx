@@ -25,8 +25,8 @@ export function RulesPage({ a, names, onBack, onOpen, onDelete }: { a: Army; nam
         <ArmyRules a={a} names={names} />
         <div className="list">
           <Row tone="act" title="Share the list" sub={said || undefined} onClick={() => void share(list.name || 'Army list', armyText(a)).then(setSaid)} />
-          {list.units.length > 0 && <Row tone="bad" title={sureEmpty ? 'Tap again to take every unit out' : 'Take every unit out'} onClick={empty} />}
-          {onDelete && <Row tone="bad" title={sureDelete ? 'Tap again to delete this army' : 'Delete this army'} onClick={remove} />}
+          {list.units.length > 0 && <Row tone="bad" armed={sureEmpty} title={sureEmpty ? 'Tap again to reset' : 'Reset army'} sub="Removes every unit and Detachment" onClick={empty} />}
+          {onDelete && <Row tone="bad" armed={sureDelete} title={sureDelete ? 'Tap again to delete' : 'Delete army'} onClick={remove} />}
         </div>
       </main>
     </>

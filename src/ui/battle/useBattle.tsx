@@ -1258,7 +1258,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     if (mode?.k !== 'place') return;
     if (mode.how === 'disembark') { stepDisembark(1); return; }
     if (at) {
-      const u = U(mode.unitId), pos = findPlacement(s, u, mode.how, at, (q) => !!homeAt(s, u, q));
+      const u = U(mode.unitId), pos = findPlacement(s, u, mode.how, at, (q) => !!homeAt(s, u, q), 12);
       if (pos) { setDraft(placePaths(pos)); setCheck(null); } else flash('No room there now');
       return;
     }

@@ -26,13 +26,15 @@ interface Prefs {
   fire: Record<string, LabFire>;
   /** another Enhancement for the test, by unitKey; '' = none */
   edits: Record<string, { enhancement: string; pts: number }>;
-  /** what is picked in the army rules, by roster id; the rest is left to the bot */
+  /** what is picked in the army rules, by rulesKey; the rest is left to the bot */
   rules: Record<string, LabRules>;
   mode: LabMode; distance: number; cover: boolean; stationary: boolean; rerolls: boolean;
   extras: { attack: BuffKind[]; defend: BuffKind[] };
 }
 
 export const unitKey = (armyId: string, uid: string) => `${armyId}:${uid}`;
+/** Each side has rules of its own, also when one roster stands on both. */
+export const rulesKey = (armyId: string, target?: boolean) => (target ? `${armyId}:target` : armyId);
 /** The units of a roster as they stand on the table: a Leader is with its squad. */
 export const roots = (l: ArmyList) => l.units.filter((u) => groupRoot(l, u) === u);
 
@@ -132,7 +134,7 @@ export function useLab(all: Army[], index: FactionIndex | null) {
     const start = window.setTimeout(() => {
       try {
         const input: LabInput = {
-          groups, target: { list: targetList, faction: targetFaction, uid: targetUid, rules: p.rules[p.targetArmy] },
+          groups, target: { list: targetList, faction: targetFaction, uid: targetUid, rules: p.rules[rulesKey(p.targetArmy, true)] },
           mode: p.mode, distance: p.distance, cover: p.cover, stationary: p.stationary, stratagems: false, rerolls: p.rerolls, extras: p.extras, trials: TRIALS,
         };
         const base = labBase(input), info = infoOf(base, groups, { id: p.targetArmy, name: tagOf(p.targetArmy) });
@@ -164,9 +166,10 @@ export function useLab(all: Army[], index: FactionIndex | null) {
       const next: LabFire = { ...x.fire[id], ...patch };
       return { ...x, fire: put(x.fire, id, tidy({ ...next, profile: next.profile && tidy(next.profile) })) };
     }),
-    setRules: (armyId: string, patch: Partial<LabRules>) => setP((x) => {
-      const next: LabRules = { ...x.rules[armyId], ...patch };
-      return { ...x, rules: put(x.rules, armyId, tidy({ ...next, picks: next.picks && tidy(next.picks) })) };
+    /** `side`: the rulesKey of that army on that side */
+    setRules: (side: string, patch: Partial<LabRules>) => setP((x) => {
+      const next: LabRules = { ...x.rules[side], ...patch };
+      return { ...x, rules: put(x.rules, side, tidy({ ...next, picks: next.picks && tidy(next.picks) })) };
     }),
     /** another Enhancement for the test; the one the roster has is no change */
     setEnhancement: (armyId: string, u: ArmyUnitEntry, enhancement: string, pts: number) => setP((x) => {

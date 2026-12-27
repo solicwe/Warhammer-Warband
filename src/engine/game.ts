@@ -820,18 +820,14 @@ function endChecks(s: GameState, u: UnitState, pos: Map<string, Pt>, errors: str
 
 function engagedAt(s: GameState, u: UnitState, pos: Map<string, Pt>, enemy?: UnitState): UnitState[] {
   const enemies = enemy ? [enemy] : boardUnits(s, other(u.owner)).filter((e) => !hasKw(e, 'AIRCRAFT'));
-  return enemies.filter((e) => alive(u).some((m) => {
-    const p = pos.get(m.id) ?? m;
-    const bm = bodyAt(m, p);
-    if (alive(e).some((n) => gap(bm, n) <= RULES.engagementRange + 1e-6)) return true;
-    return boardUnits(s, u.owner).some((fu) => alive(fu).some((f) => {
-      if (f.id === m.id) return false;
-      const fp = fu.id === u.id ? (pos.get(f.id) ?? f) : f;
-      const bf = bodyAt(f, fp);
-      if (gap(bm, bf) > 0.05) return false;
-      return alive(e).some((n) => gap(bf, n) <= 0.05);
-    }));
-  }));
+  const mine = alive(u).map((m) => bodyAt(m, pos.get(m.id) ?? m));
+  let mates: Body[] | undefined; // friends one of its models would touch
+  return enemies.filter((e) => {
+    const foes = alive(e);
+    if (mine.some((m) => foes.some((n) => gap(m, n) <= RULES.engagementRange + 1e-6))) return true;
+    mates ??= boardUnits(s, u.owner).filter((f) => f.id !== u.id).flatMap(alive).filter((f) => mine.some((m) => gap(m, f) <= 0.05));
+    return mates.some((f) => foes.some((n) => gap(f, n) <= 0.05));
+  });
 }
 
 export interface MoveOptions { fly?: boolean; targets?: string[]; maxOverride?: number }
@@ -980,56 +976,58 @@ const setUpRange = (s: GameState, u: UnitState, how: Arrival, fl = unitFlags(s, 
 /** The same against one enemy unit, for the map to show: a jammer of its own can ask for more. */
 export const keepAway = (s: GameState, u: UnitState, e: UnitState, how: Arrival): number => Math.max(setUpRange(s, u, how), how === 'infiltrate' ? 0 : unitFlags(s, e).omniScrambler);
 
+/** A base that does not fit into the 6" along an edge at all (Defiler, Monolith, Titans): it is set up touching the edge,
+ *  and its unit neither shoots nor charges that turn (Core Rules 03.02.02; AIRCRAFT may). */
+const tooWide = (m: Body) => 2 * girth(m) > RULES.reserves.edgeDistance + EPS;
+
+/** What the rules ask of each model of `u` set up this way, worked out once for many trial spots: every reason why `m`
+ *  may not be set up at `p` (a caller in a hurry stops at the first). */
+function setUpFaults(s: GameState, u: UnitState, how: 'deploy' | Arrival): (m: ModelState, p: Pt) => Generator<string> {
+  const W = tableW(s), H = tableH(s);
+  const zone = zoneOf(s, u.owner), enemyZone = zoneOf(s, other(u.owner));
+  const enemies = boardUnits(s, other(u.owner)).map((e) => ({ e, models: alive(e) }));
+  const fl = how === 'deploy' ? null : unitFlags(s, u);
+  const base = how === 'deploy' ? 0 : setUpRange(s, u, how, fl!);
+  const omnis = how === 'ingress' || how === 'deepStrike' ? enemies.map((x) => ({ ...x, omni: unitFlags(s, x.e).omniScrambler })).filter((x) => x.omni) : [];
+  const wards = how !== 'deploy' && hasKw(u, 'DAEMON') ? s.objectives.filter((o) => o.warded !== undefined && o.warded !== null && o.warded !== u.owner && o.controller === o.warded) : [];
+  const dsNear = how === 'deepStrike' ? fl!.deepStrikeNear : undefined;
+  const hosts = dsNear ? boardUnits(s, u.owner).filter((f) => f.id !== u.id && (hasKw(f, dsNear.kw) || f.factionKeywords.includes(dsNear.kw))).flatMap(alive) : [];
+  const noEnemyZone = how === 'ingress' && s.round < RULES.reserves.noEnemyZoneBeforeRound
+    && !s.units.some((f) => f.owner === u.owner && (f.timed ?? []).some((t) => t.mark === 'mastersOfTheVoid'));
+  const roomy = new Map<string, boolean>(); // can this Titan stand wholly in the zone at all, as it faces now
+  const fitsZone = (m: ModelState) => { const k = `${m.id}|${m.rot}`; if (!roomy.has(k)) roomy.set(k, modelCanFitWhollyInZone(m, zone)); return roomy.get(k)!; };
+  return function* (m, p) {
+    const b = bodyAt(m, p), edge = Math.min(p.x, p.y, W - p.x, H - p.y);
+    if (how === 'deploy') {
+      // a Titan's footprint can be wider than a 12" deployment strip: its centre in the zone is enough only if it physically cannot fit wholly
+      if (!bodyWhollyInPoly(b, zone) && !(m.keywords.includes('TITANIC') && edge <= (m.r ?? 1) + 0.5 && pointInPoly(p, zone) && !fitsZone(m))) yield 'Must be set up wholly within your deployment zone';
+      return;
+    }
+    const keep = how === 'deepStrike' ? deepStrikeDistance(s, u, p, base) : base;
+    // Death Approaches / Beckoning Blight: closer to some enemy units
+    const keepFor = (e: UnitState) => (how === 'deepStrike' ? Math.min(keep, deepStrikeKeep(s, u, e, p, m) ?? keep) : keep);
+    if (enemies.some(({ e, models }) => { const k = keepFor(e); return models.some((n) => gap(b, n) <= k); })) yield `Must be more than ${keep}" from all enemy units`;
+    if (wards.some((o) => ptGap(b, o) <= 6 + EPS)) yield 'Cannot set up a DAEMON within 6" of an objective Warded by your opponent';
+    if (dsNear && !hosts.some((n) => ptGap(n, p) + reachOf(m) <= dsNear.range + 1e-6)) yield `Must be set up wholly within ${dsNear.range}" of a friendly ${dsNear.kw} unit`;
+    if (how === 'deepStrike' && fl!.deepStrikeInFlow && !deepStrikeZoneOk(s, u.owner, p, m.r)) yield 'Through the Veil: must be set up wholly within your Flow of Magic';
+    for (const { e, models, omni } of omnis) if (models.some((n) => gap(b, n) <= omni)) yield `Cannot be set up within ${omni}" of ${e.name}`;
+    if (how === 'infiltrate' && bodyTouchesPoly(b, RULES.reserves.enemyDistance, enemyZone)) yield `Infiltrators must be more than ${RULES.reserves.enemyDistance}" from the enemy deployment zone`;
+    if (how === 'ingress') {
+      const k = bodyBox(b), big = tooWide(m);
+      if (big && Math.min(k.x0, k.y0, W - k.x1, H - k.y1) > 0.1) yield 'An ingress move must end touching a battlefield edge';
+      if (!big && Math.min(k.x1, k.y1, W - k.x0, H - k.y0) > RULES.reserves.edgeDistance + EPS) yield `An ingress move must end wholly within ${RULES.reserves.edgeDistance}" of a battlefield edge`;
+      if (noEnemyZone && bodyTouchesPoly(b, 0, enemyZone)) yield 'Cannot be set up in the enemy deployment zone before battle round 3';
+    }
+  };
+}
+
 /** `only`: check just that model (no coherency, overlap or engagement checks): the quick filter nudgePlacement runs on every trial spot. */
 export function validatePlacement(s: GameState, u: UnitState, pos: Map<string, Pt>, how: 'deploy' | Arrival, only?: string): MoveCheck {
-  const W = tableW(s), H = tableH(s);
   const errors: string[] = [];
   const bad = new Set<string>();
   if (!only) endChecks(s, u, pos, errors, bad);
-  const enemies = boardUnits(s, other(u.owner));
-  const enemyZone = zoneOf(s, other(u.owner));
-  const fl = how === 'deploy' ? null : unitFlags(s, u); // worked out once, not per model
-  const omnis = how === 'ingress' || how === 'deepStrike' ? enemies.map((e) => ({ e, omni: unitFlags(s, e).omniScrambler })).filter((x) => x.omni) : [];
-  for (const m of alive(u)) {
-    if (only && m.id !== only) continue;
-    const p = pos.get(m.id) ?? m;
-    // a Titan's footprint can be wider than a 12" deployment strip: its centre in the zone is enough only if it physically cannot fit wholly
-    const zone = zoneOf(s, u.owner);
-    const wholly = bodyWhollyInPoly(bodyAt(m, p), zone);
-    const titanRear = !wholly && m.keywords.includes('TITANIC')
-      && !modelCanFitWhollyInZone(m, zone)
-      && Math.min(p.x, p.y, W - p.x, H - p.y) <= (m.r ?? 1) + 0.5
-      && pointInPoly(p, zone);
-    if (how === 'deploy' && !(wholly || titanRear)) {
-      errors.push('Must be set up wholly within your deployment zone'); bad.add(m.id);
-    }
-    if (how !== 'deploy') {
-      const base = setUpRange(s, u, how, fl!), keep = how === 'deepStrike' ? deepStrikeDistance(s, u, p, base) : base;
-      // Death Approaches / Beckoning Blight: closer to some enemy units
-      const keepFor = (e: UnitState) => (how === 'deepStrike' ? Math.min(keep, deepStrikeKeep(s, u, e, p, m) ?? keep) : keep);
-      if (enemies.some((e) => alive(e).some((n) => gap(bodyAt(m, p), n) <= keepFor(e)))) { errors.push(`Must be more than ${keep}" from all enemy units`); bad.add(m.id); }
-      if (hasKw(u, 'DAEMON') && s.objectives.some((o) => o.warded !== undefined && o.warded !== null && o.warded !== u.owner
-        && o.controller === o.warded && ptGap({ ...m, ...p }, o) <= 6 + EPS)) {
-        errors.push('Cannot set up a DAEMON within 6" of an objective Warded by your opponent');
-        bad.add(m.id);
-      }
-    }
-    const dsNear = how === 'deepStrike' ? fl!.deepStrikeNear : undefined;
-    if (dsNear && !boardUnits(s, u.owner).some((f) => f.id !== u.id && (hasKw(f, dsNear.kw) || f.factionKeywords.includes(dsNear.kw)) && alive(f).some((n) => ptGap(n, p) + reachOf(m) <= dsNear.range + 1e-6))) { errors.push(`Must be set up wholly within ${dsNear.range}" of a friendly ${dsNear.kw} unit`); bad.add(m.id); }
-    if (how === 'deepStrike' && fl!.deepStrikeInFlow && !deepStrikeZoneOk(s, u.owner, p, m.r)) { errors.push('Through the Veil: must be set up wholly within your Flow of Magic'); bad.add(m.id); }
-    if (how === 'ingress' || how === 'deepStrike') {
-      for (const { e, omni } of omnis) {
-        if (alive(e).some((n) => gap(bodyAt(m, p), n) <= omni)) { errors.push(`Cannot be set up within ${omni}" of ${e.name}`); bad.add(m.id); }
-      }
-    }
-    if (how === 'infiltrate' && bodyTouchesPoly(bodyAt(m, p), RULES.reserves.enemyDistance, enemyZone)) { errors.push(`Infiltrators must be more than ${RULES.reserves.enemyDistance}" from the enemy deployment zone`); bad.add(m.id); }
-    if (how === 'ingress') {
-      const edge = Math.min(p.x + m.r, p.y + m.r, W - p.x + m.r, H - p.y + m.r);
-      if (Math.min(p.x, p.y, W - p.x, H - p.y) + m.r > RULES.reserves.edgeDistance + EPS || edge < 0) { errors.push(`An ingress move must end within ${RULES.reserves.edgeDistance}" of a battlefield edge`); bad.add(m.id); }
-      const mastersOfTheVoid = s.units.some((f) => f.owner === u.owner && (f.timed ?? []).some((t) => t.mark === 'mastersOfTheVoid'));
-      if (!mastersOfTheVoid && s.round < RULES.reserves.noEnemyZoneBeforeRound && bodyTouchesPoly(bodyAt(m, p), 0, enemyZone)) { errors.push('Cannot be set up in the enemy deployment zone before battle round 3'); bad.add(m.id); }
-    }
-  }
+  const faults = setUpFaults(s, u, how);
+  for (const m of alive(u)) if (!only || m.id === only) for (const why of faults(m, pos.get(m.id) ?? m)) { errors.push(why); bad.add(m.id); }
   if (!only && engagedAt(s, u, pos).length) errors.push('Must be set up unengaged');
   return { ok: !errors.length, errors: [...new Set(errors)], bad: [...bad] };
 }
@@ -1039,24 +1037,14 @@ export function nudgePlacement(s: GameState, u: UnitState, pos: Map<string, Pt>,
   const W = tableW(s), H = tableH(s);
   const out = new Map(pos);
   if (how === 'ingress') {
-    const models = alive(u);
-    const nearestEdge = models.reduce((best, m) => {
-      const p = out.get(m.id) ?? m;
-      const edges = [p.x, p.y, W - p.x, H - p.y];
-      const edge = edges.indexOf(Math.min(...edges));
-      return edges[edge] < best.distance ? { edge, distance: edges[edge] } : best;
-    }, { edge: 0, distance: Infinity }).edge;
-    const shift = models.reduce((delta, m) => {
-      const p = out.get(m.id) ?? m, keep = RULES.reserves.edgeDistance - m.r - EPS;
-      if (nearestEdge === 0) return Math.min(delta, keep - p.x);
-      if (nearestEdge === 1) return Math.min(delta, keep - p.y);
-      if (nearestEdge === 2) return Math.max(delta, W - keep - p.x);
-      return Math.max(delta, H - keep - p.y);
-    }, nearestEdge < 2 ? 0 : 0);
-    for (const m of models) {
-      const p = out.get(m.id) ?? m;
-      out.set(m.id, nearestEdge % 2 === 0 ? { ...p, x: p.x + shift } : { ...p, y: p.y + shift });
-    }
+    // the unit slides toward the edge that asks for the shortest way, until every base is where it has to be
+    const boxes = alive(u).map((m) => ({ big: tooWide(m), k: bodyBox(bodyAt(m, out.get(m.id) ?? m)) }));
+    const way = (near: (k: typeof boxes[0]['k']) => number, far: (k: typeof boxes[0]['k']) => number) => Math.max(0, ...boxes.map(({ big, k }) => (big ? near(k) : far(k) - RULES.reserves.edgeDistance)));
+    const [by, dx, dy] = [
+      [way((k) => k.x0, (k) => k.x1), -1, 0], [way((k) => k.y0, (k) => k.y1), 0, -1],
+      [way((k) => W - k.x1, (k) => W - k.x0), 1, 0], [way((k) => H - k.y1, (k) => H - k.y0), 0, 1],
+    ].sort((a, b) => a[0] - b[0])[0];
+    for (const m of alive(u)) { const p = out.get(m.id) ?? m; out.set(m.id, { ...p, x: p.x + dx * by, y: p.y + dy * by }); }
   }
   // a full check costs time in proportion to the unit, so a big squad gets fewer tries (a 30-model unit took 1-2 s per tap)
   let budget = Math.max(60, Math.floor(2400 / alive(u).length));
@@ -1096,47 +1084,42 @@ export function nudgePlacement(s: GameState, u: UnitState, pos: Map<string, Pt>,
   return out;
 }
 
-/** Formation helper: lay out a unit around a point in rows with 0.5" gaps. */
-export function formationAt(u: UnitState, c: Pt, facingUp = true): Map<string, Pt> {
+/** A unit in rows round `c`, every base as wide as it is, `pad` apart (one big base must not spread a whole mob out of
+ *  coherency). Characters and big models take the middle, so casualties don't strand them. */
+export function formationAt(u: UnitState, c: Pt, facingUp = true, pad = alive(u).length > 12 ? 0.3 : 0.6): Map<string, Pt> {
   const ms = alive(u);
-  // spacing from each base's extent along x and y (an oval base or hull is longer one way)
-  const pad = ms.length > 12 ? 0.3 : 0.6;
-  const box = ms.map((m) => bodyBox(bodyAt(m, { x: 0, y: 0 })));
-  const stepX = Math.max(...box.map((k) => k.x1 - k.x0)) + pad, stepY = Math.max(...box.map((k) => k.y1 - k.y0)) + pad;
-  const perRow = Math.max(1, Math.ceil(Math.sqrt(ms.length)));
-  const rows = Math.ceil(ms.length / perRow);
-  const slots: Pt[] = ms.map((_, i) => {
-    const row = Math.floor(i / perRow), col = i % perRow;
-    const inRow = Math.min(perRow, ms.length - row * perRow);
-    return { x: c.x + (col - (inRow - 1) / 2) * stepX, y: c.y + (row - (rows - 1) / 2) * stepY * (facingUp ? 1 : -1) };
-  });
-  // characters and big models take the central slots so casualties don't strand them
-  const slotOrder = slots.map((p, i) => i).sort((a, b) => dist(slots[a], c) - dist(slots[b], c));
-  const modelOrder = [...ms].sort((a, b) => Number(b.isCharacter) - Number(a.isCharacter) || b.profile.W - a.profile.W);
+  const size = new Map(ms.map((m) => { const k = bodyBox(bodyAt(m, { x: 0, y: 0 })); return [m.id, { x: k.x1 - k.x0, y: k.y1 - k.y0 }]; }));
+  const stepX = Math.max(...[...size.values()].map((k) => k.x)) + pad, stepY = Math.max(...[...size.values()].map((k) => k.y)) + pad;
+  const perRow = Math.max(1, Math.ceil(Math.sqrt(ms.length))), rows = Math.ceil(ms.length / perRow);
+  const far = (i: number) => {
+    const row = Math.floor(i / perRow), inRow = Math.min(perRow, ms.length - row * perRow);
+    return Math.hypot(((i % perRow) - (inRow - 1) / 2) * stepX, (row - (rows - 1) / 2) * stepY);
+  };
+  const places = ms.map((_, i) => i).sort((a, b) => far(a) - far(b));
+  const at: ModelState[] = [];
+  [...ms].sort((a, b) => Number(b.isCharacter) - Number(a.isCharacter) || b.profile.W - a.profile.W).forEach((m, i) => { at[places[i]] = m; });
+  return rowsOf(Array.from({ length: rows }, (_, r) => at.slice(r * perRow, (r + 1) * perRow)), size, c, pad, facingUp ? 1 : -1);
+}
+
+/** The rows set down round `c`, along x, the first one at the low y end (`up` -1: at the high end). */
+function rowsOf(rows: ModelState[][], size: Map<string, Pt>, c: Pt, pad: number, up: 1 | -1): Map<string, Pt> {
   const out = new Map<string, Pt>();
-  modelOrder.forEach((m, i) => out.set(m.id, slots[slotOrder[i]]));
+  const deep = rows.map((row) => Math.max(...row.map((m) => size.get(m.id)!.y)));
+  let y = -(deep.reduce((a, d) => a + d + pad, 0) - pad) / 2;
+  rows.forEach((row, r) => {
+    let x = -(row.reduce((a, m) => a + size.get(m.id)!.x + pad, 0) - pad) / 2;
+    for (const m of row) {
+      const w = size.get(m.id)!.x;
+      out.set(m.id, { x: c.x + x + w / 2, y: c.y + (y + deep[r] / 2) * up });
+      x += w + pad;
+    }
+    y += deep[r] + pad;
+  });
   return out;
 }
 
-/** Compact formation: tightly bunches models with 0.15" gaps to tuck behind ruins and solid walls. */
-export function compactFormation(u: UnitState, c: Pt, facingUp = true): Map<string, Pt> {
-  const ms = alive(u);
-  const pad = 0.15;
-  const box = ms.map((m) => bodyBox(bodyAt(m, { x: 0, y: 0 })));
-  const stepX = Math.max(...box.map((k) => k.x1 - k.x0)) + pad, stepY = Math.max(...box.map((k) => k.y1 - k.y0)) + pad;
-  const perRow = Math.max(1, Math.ceil(Math.sqrt(ms.length)));
-  const rows = Math.ceil(ms.length / perRow);
-  const slots: Pt[] = ms.map((_, i) => {
-    const row = Math.floor(i / perRow), col = i % perRow;
-    const inRow = Math.min(perRow, ms.length - row * perRow);
-    return { x: c.x + (col - (inRow - 1) / 2) * stepX, y: c.y + (row - (rows - 1) / 2) * stepY * (facingUp ? 1 : -1) };
-  });
-  const slotOrder = slots.map((p, i) => i).sort((a, b) => dist(slots[a], c) - dist(slots[b], c));
-  const modelOrder = [...ms].sort((a, b) => Number(b.isCharacter) - Number(a.isCharacter) || b.profile.W - a.profile.W);
-  const out = new Map<string, Pt>();
-  modelOrder.forEach((m, i) => out.set(m.id, slots[slotOrder[i]]));
-  return out;
-}
+/** The same bunched up (0.15" gaps), to tuck behind ruins and solid walls. */
+export const compactFormation = (u: UnitState, c: Pt, facingUp = true) => formationAt(u, c, facingUp, 0.15);
 
 /**
  * The unit packed as tight as it goes: each next model (characters and big bases first) touches one already set down, at the
@@ -2089,10 +2072,12 @@ export function ingressUnit(s: GameState, u: UnitState, pos: Map<string, Pt>): M
   pushFx(s, { kind: 'place', unitId: u.id, owner: u.owner, deepStrike: how === 'deepStrike' });
   const fl = unitFlags(s, u);
   // a rule that lets it arrive closer than normal takes its charge away, unless the card says otherwise
-  const noCharge = fl.arriveCharge === false || (!fl.arriveCharge && closest < RULES.reserves.enemyDistance - 0.05
+  const crawls = how === 'ingress' && !hasKw(u, 'AIRCRAFT') && alive(u).some(tooWide);
+  const noCharge = crawls || fl.arriveCharge === false || (!fl.arriveCharge && closest < RULES.reserves.enemyDistance - 0.05
     && Math.min(fl.deepStrikeRange, fl.ingressRange ?? 99) < RULES.reserves.enemyDistance);
   if (noCharge) u.noChargeTurn = s.turn;
-  log(s, `${u.name} arrives (${how === 'deepStrike' ? 'Deep Strike' : 'Ingress'})${noCharge ? ' → cannot charge this turn' : ''}`, 'info', u.owner);
+  if (crawls) u.noShootTurn = s.turn;
+  log(s, `${u.name} arrives (${how === 'deepStrike' ? 'Deep Strike' : 'Ingress'})${crawls ? ', too large to shoot or charge this turn' : noCharge ? ' → cannot charge this turn' : ''}`, 'info', u.owner);
   if (u.owner === s.active && s.phase === 'movement') {
     s.lastAct = { unitId: u.id, owner: u.owner, kind: 'move', turn: s.turn, phase: s.phase, targets: [], lost: [] };
     offerReactions(s, 'enemyMovedNear', u, { move: 'ingress' });
@@ -2939,83 +2924,85 @@ export function scoreTiming(s: GameState, timing: 'endOfYourCommandPhase' | 'end
   scorePrimary(s, timing, player);
 }
 
-/** Find a legal spot for a whole unit (used by "auto place" during deployment / ingress). */
-export function findPlacement(s: GameState, u: UnitState, how: 'deploy' | 'ingress' | 'deepStrike' | 'infiltrate', near?: Pt, accept?: (pos: Map<string, Pt>) => boolean): Map<string, Pt> | null {
-  const W = tableW(s), H = tableH(s);
-  const zone = how === 'deploy' ? zoneOf(s, u.owner) : null;
-  const cands: Pt[] = [];
-  // a fine grid: the full checks are capped below, and a coarser one misses the few legal spots near a Teleport Homer
-  for (let y = 1; y < H; y += 1.5) for (let x = 1; x < W; x += 1.5) cands.push({ x, y });
-  const enemyZone = zoneOf(s, other(u.owner));
-  const ec = polyCentroid(enemyZone);
-  const ref = near ?? (zone ? ec : polyCentroid(zoneOf(s, u.owner)));
-  cands.sort((a, b) => dist(a, ref) - dist(b, ref));
-  const up = s.players[u.owner].role === 'defender';
-  // arriving: spots whose centre is already too close to an enemy model are skipped before the full check (the
-  // formation is built around its centre, so that model would break the distance anyway)
-  const keep = how === 'deploy' ? 0 : how === 'deepStrike' ? unitFlags(s, u).deepStrikeRange : RULES.reserves.enemyDistance;
-  const foes = keep ? boardUnits(s, other(u.owner)).flatMap(alive) : [];
-  const r0 = Math.min(...alive(u).map((m) => m.r));
-  const earlyNoEnemyZone = how !== 'deploy' && s.round < RULES.reserves.noEnemyZoneBeforeRound
-    && !s.units.some((f) => f.owner === u.owner && (f.timed ?? []).some((t) => t.mark === 'mastersOfTheVoid'));
-  let tested = 0;
-  // a lone model is cheap to check, so a Titan or a Knight gets a wider search than a big squad
-  const maxTests = how === 'deepStrike' ? 60 : alive(u).length === 1 ? 600 : how === 'ingress' ? 300 : 150;
-  // a long hull that doesn't fit one way (a Warlord Titan in a 12" deep zone) may fit turned a quarter
-  const hulls = alive(u).filter((m) => m.hull || m.hl); // hulls and oval bases (bikes, cavalry)
-  const rot0 = hulls.map((m) => m.rot ?? 0);
-  // as they face now, then square to the table both ways (a facing left from moving is often at an odd angle, and a
-  // row along a table edge needs the long side along it)
-  const turns: (number | null)[] = hulls.length ? [null, 0, Math.PI / 2] : [null];
-  for (const c of cands) {
-    if (zone && !circleTouchesPoly(c, 0, zone)) continue;
-    if (keep && foes.some((n) => dist(c, n) - n.r - r0 <= keep)) continue;
-    // Strategic Reserves: a spot further than 6" from every edge can never be legal (the edge rows are tried below)
-    if (how === 'ingress' && Math.min(c.x, c.y, W - c.x, H - c.y) > RULES.reserves.edgeDistance) continue;
-    // …and before round 3 nor can a spot in the enemy deployment zone (a near miss is still left to the full check)
-    if (earlyNoEnemyZone && pointInPoly(c, enemyZone)) continue;
-    // the cap bounds the costly full checks only: cheap rejections above must not use it up
-    if (tested++ > maxTests) break;
-    // a unit arriving from Strategic Reserves has to fit within 6" of an edge: try it in long rows along the edge too
-    // (three bikes on long bases already spread too deep in the usual formation)
-    for (const turn of turns) {
-      hulls.forEach((m, i) => { m.rot = turn === null ? rot0[i] : turn; });
-      // built after the facing is set: the spacing follows each base's extent as it now faces
-      const tries = how === 'ingress' && alive(u).length > 1 ? [formationAt(u, c, up), wideFormation(s, u, c, true), wideFormation(s, u, c, false)] : [formationAt(u, c, up)];
-      for (const pos of tries) if (validatePlacement(s, u, pos, how).ok && (!accept || accept(pos))) return pos;
+/** The legal place for the whole unit nearest `near` (by default the front of its zone when deploying, its own side when
+ *  arriving), in one of the ready shapes. `accept` can turn a place down; nothing farther than `reach` from `near` is tried. */
+export function findPlacement(s: GameState, u: UnitState, how: 'deploy' | Arrival, near?: Pt, accept?: (pos: Map<string, Pt>) => boolean, reach = Infinity): Map<string, Pt> | null {
+  const W = tableW(s), H = tableH(s), ms = alive(u);
+  if (!ms.length) return null;
+  const zone = zoneOf(s, u.owner), enemyZone = zoneOf(s, other(u.owner));
+  const ref = near ?? polyCentroid(how === 'deploy' ? enemyZone : zone), up = s.players[u.owner].role === 'defender';
+  const cands: (Pt & { d: number })[] = [];
+  // a fine grid: a coarser one misses the few legal spots near a Teleport Homer
+  for (let y = 1; y < H; y += 1.5) for (let x = 1; x < W; x += 1.5) { const d = dist({ x, y }, ref); if (d <= reach) cands.push({ x, y, d }); }
+  cands.sort((a, b) => a.d - b.d);
+  // most spots fall at the first model that may not stand there: no need to check the whole unit, nor to say why
+  const faults = setUpFaults(s, u, how), others = boardUnits(s).filter((x) => x.id !== u.id).flatMap(alive);
+  const free = (m: ModelState, p: Pt) => {
+    const b = bodyAt(m, p);
+    return onTable(b, W, H, EPS) && !others.some((o) => gap(b, o) < -0.02) && faults(m, p).next().done === true && !terrainBars(s, m, p);
+  };
+  // arriving from Strategic Reserves means wholly within 6" of an edge: a block laid along each edge fits where a square does not
+  const edges = how === 'ingress' && ms.length > 1 ? [{ near: (c: Pt) => c.y, at: { x: 0, y: 0 }, alongX: true }, { near: (c: Pt) => H - c.y, at: { x: 0, y: H }, alongX: true },
+    { near: (c: Pt) => c.x, at: { x: 0, y: 0 }, alongX: false }, { near: (c: Pt) => W - c.x, at: { x: W, y: 0 }, alongX: false }] : [];
+  // hulls and oval bases (bikes, cavalry) as they face now, then square to the table both ways (a facing left from moving
+  // is often at an odd angle; a row along an edge needs the long side along it; a long hull may fit turned a quarter)
+  const long = ms.filter((m) => m.hull || m.hl), rot0 = long.map((m) => m.rot ?? 0);
+  const turns = (long.length ? [null, 0, Math.PI / 2] : [null]).map((turn) => {
+    const rot = rot0.map((r) => turn ?? r);
+    long.forEach((m, i) => { m.rot = rot[i]; });
+    // a spot too near an edge moves in until the whole shape is on the table (a big base leaves little room in the 6" strip)
+    const square = formationAt(u, { x: 0, y: 0 }, up), box = ms.map((m) => bodyBox(bodyAt(m, square.get(m.id)!)));
+    const x0 = -Math.min(...box.map((k) => k.x0)), x1 = W - Math.max(...box.map((k) => k.x1)), y0 = -Math.min(...box.map((k) => k.y0)), y1 = H - Math.max(...box.map((k) => k.y1));
+    const shapes = [{ pos: square, at: (c: Pt): Pt | null => ({ x: Math.min(x1, Math.max(x0, c.x)), y: Math.min(y1, Math.max(y0, c.y)) }) },
+      ...edges.map((e) => ({ pos: wideFormation(s, u, e.at, e.alongX), at: (c: Pt): Pt | null => (e.near(c) > 1.5 ? null : e.alongX ? { x: c.x, y: 0 } : { x: 0, y: c.y }) }))] // once per place along the edge: from the first row of spots
+      .filter(({ pos }) => !coherencyProblems(ms.map((m) => pos.get(m.id)!), RULES.coherency.near, RULES.coherency.max, ms).length);
+    return { rot, shapes };
+  });
+  for (const c of cands) for (const { rot, shapes } of turns) {
+    long.forEach((m, i) => { m.rot = rot[i]; });
+    for (const shape of shapes) {
+      const o = shape.at(c);
+      if (!o) continue;
+      const spot = (m: ModelState) => { const p = shape.pos.get(m.id)!; return { x: p.x + o.x, y: p.y + o.y }; };
+      if (!ms.every((m) => free(m, spot(m)))) continue;
+      const pos = new Map(ms.map((m) => [m.id, spot(m)]));
+      if ((!accept || accept(pos)) && validatePlacement(s, u, pos, how).ok) return pos;
     }
   }
-  hulls.forEach((m, i) => { m.rot = rot0[i]; });
+  long.forEach((m, i) => { m.rot = rot0[i]; });
   return null;
 }
 
-/** A tight block no deeper than 6" (as few rows as fit), centred on `c`, its rows along x (or along y): for setting up
- *  a big unit within 6" of a board edge. */
+/** A tight block no deeper than 6", flush with the nearest edge, its rows along x (or along y) round `c`: for setting up
+ *  a big unit within 6" of a board edge. Rows are added until the block is about square or the 6" are full. */
 export function wideFormation(s: GameState, u: UnitState, c: Pt, alongX: boolean): Map<string, Pt> {
+  const PAD = 0.05, DEEP = RULES.reserves.edgeDistance;
+  // the deepest bases share the row at the edge
+  const ms = alive(u).map((m) => {
+    const k = bodyBox(bodyAt(m, { x: 0, y: 0 })), x = k.x1 - k.x0, y = k.y1 - k.y0;
+    return { id: m.id, char: m.isCharacter, round: !m.hl, wide: alongX ? x : y, deep: alongX ? y : x };
+  }).sort((a, b) => b.deep - a.deep || Number(b.char) - Number(a.char));
+  const block = (rows: number) => {
+    const per = Math.ceil(ms.length / rows), at: { id: string; along: number; in: number }[] = [];
+    let mid = 0, edge = 0, width = 0, shift = -0.25;
+    for (let i = 0; i < ms.length; i += per) {
+      const row = ms.slice(i, i + per), before = ms.slice(Math.max(0, i - per), i), step = row[0].wide + PAD;
+      // two rows of the same round bases sit closer, each base in the gap between two of the row before
+      const nest = before.length > 0 && [...before, ...row].every((m) => m.round && Math.abs(m.deep - row[0].deep) < 1e-6);
+      mid = nest ? mid + step * 0.87 : edge + PAD + row[0].deep / 2;
+      if (nest && (row.length - before.length) % 2 === 0) shift = -shift;
+      const w = row.reduce((a, m) => a + m.wide + PAD, 0) - PAD;
+      let along = -w / 2 + (row.every((m) => m.wide === row[0].wide) ? shift * step : 0);
+      for (const m of row) { at.push({ id: m.id, along: along + m.wide / 2, in: mid }); along += m.wide + PAD; }
+      edge = mid + row[0].deep / 2;
+      width = Math.max(width, w);
+    }
+    return { at, deep: edge, width };
+  };
+  let best = block(1);
+  for (let rows = 2; rows <= ms.length && best.width > DEEP; rows++) { const b = block(rows); if (b.deep > DEEP) break; best = b; }
   const W = tableW(s), H = tableH(s);
-  const ms = [...alive(u)].sort((a, b) => Number(b.isCharacter) - Number(a.isCharacter));
-  // each base's real extent along the row and across it, as it faces now (a bike lying along the edge is narrow
-  // across); round bases are staggered half a base along, so the rows sit closer
-  const box = ms.map((m) => bodyBox(bodyAt(m, { x: 0, y: 0 })));
-  const ex = Math.max(...box.map((k) => k.x1 - k.x0)), ey = Math.max(...box.map((k) => k.y1 - k.y0));
-  const along = alongX ? ex : ey, across = alongX ? ey : ex;
-  const round = !ms.some((m) => m.hl);
-  const step = along + 0.05, rowStep = round ? step * 0.87 : across + 0.05;
-  const r = across / 2;
-  const rowsMax = Math.max(1, Math.floor((6 - 2 * r - 0.1) / rowStep) + 1);
-  const perRow = Math.ceil(ms.length / rowsMax);
-  const rows = Math.ceil(ms.length / perRow);
-  // flush against the nearest edge across the rows
-  const hd = ((rows - 1) / 2) * rowStep + r + 0.05;
-  c = alongX ? { x: c.x, y: c.y < H / 2 ? hd : H - hd } : { x: c.x < W / 2 ? hd : W - hd, y: c.y };
-  const out = new Map<string, Pt>();
-  ms.forEach((m, i) => {
-    const row = Math.floor(i / perRow), col = i % perRow;
-    const inRow = Math.min(perRow, ms.length - row * perRow);
-    const a = (col - (inRow - 1) / 2 + (round ? (row % 2 ? 0.25 : -0.25) : 0)) * step, b = (row - (rows - 1) / 2) * rowStep;
-    out.set(m.id, alongX ? { x: c.x + a, y: c.y + b } : { x: c.x + b, y: c.y + a });
-  });
-  return out;
+  return new Map(best.at.map((q) => [q.id, alongX ? { x: c.x + q.along, y: c.y < H / 2 ? q.in : H - q.in } : { x: c.x < W / 2 ? q.in : W - q.in, y: c.y + q.along }]));
 }
 
 // ---------- secondary missions (Chapter Approved 2026-27) ----------

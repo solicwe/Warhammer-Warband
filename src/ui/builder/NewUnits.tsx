@@ -43,6 +43,6 @@ export function NewUnits({ a, units, read, onRead, onAdd }: { a: Army; units: Ne
 /** The same in groups, the army's own first. */
 export function NewGroups({ a, units, onAdd, note }: { a: Army; units: NewUnit[]; onAdd: (d: DatasheetData, models: number) => void; note?: ReactNode }) {
   const [read, setRead] = useState(''), allied = (x: NewUnit) => a.sectionOf(x.d) === 'allies';
-  return ([['Add a new one', units.filter((x) => !allied(x))], ['Allies', units.filter(allied)]] as const)
+  return ([['Add new unit', units.filter((x) => !allied(x))], ['Allies', units.filter(allied)]] as const)
     .map(([title, xs]) => xs.length > 0 && <Group key={title} title={title} note={note}><NewUnits a={a} units={xs} read={read} onRead={setRead} onAdd={onAdd} /></Group>);
 }

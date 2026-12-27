@@ -30,14 +30,16 @@ the owner decided per screen, how to look at a page, and the traps.
 | Styles | `src/ui/styles/`, in cascade order in `index.css`: `tokens` (every colour once, as `light-dark()`), `base`, `kit`, `pages`, `builder`, `sheet`, `board`, `battle`, `rolls`, `lab`. `cssAudit.test.ts` counts raw colours, `!important`, sizes: each may only go down |
 
 A sheet is `Sheet` from the kit: it is drawn in `.app-frame`, outside the page, and brings the backdrop, Escape, the focus trap
-(`modalKeys.ts`), the swipe on its grab bar (`swipeClose.ts`) and its closing motion. Never write a second one.
+(`modalKeys.ts`), the finger that pulls it down (`swipeClose.ts`) and its closing motion. Never write a second one. A page opened from one of the five places is the
+third argument of `tabbed` in `App.tsx`: it lies over its place as `.sub-page`, slides in, and is pulled to the right to go back.
 
 ## What the owner decided (ask before reversing)
 
 **Everywhere.** One look, like an iPhone, one blue accent; an army's colour only on its emblem (9 Dec 2026). No emoji, no
 coloured boxed badges, no square tick boxes, no cards with a tinted left edge ("looks AI-made"), no see-through glass (22 Dec).
 Small, light letters, two steps under iOS sizes ("too big, it takes the space", 7 Dec; "all of the letters smaller, they are too big and thick", 27 Dec):
-only the sizes and weights named in `tokens.css`; a phone upright is laid out 460 px wide (13 Dec). Anything that
+only the sizes and weights named in `tokens.css`; a phone upright is laid out 520 px wide, other phones and tablets at 0.89 ("zoom the whole screen out", 27 Dec; 460 before), a computer with a
+mouse has smaller tokens. Standard, short words, no chatty phrases ("As the datasheet prints it"), and every page moves the same way (27 Dec). Anything that
 names a unit shows its picture (29 Nov). Add nothing that was not asked, and do not restyle a control nobody asked about (13 Dec).
 Pressing a picked thing again takes it off; Cancel leaves no ring behind (19 Dec). Lists: Edit or a swipe to the left shows Delete, the second tap
 deletes (14 Dec). Wide screens: no sidebar, the tab bar centred at the bottom (18 Dec).
@@ -49,9 +51,9 @@ pieces of the army's row (5 Dec). In New battle "Your" and "Bot" only against th
 Owner tools (photos, Publish) show only after opening the page once with `?admin` (28 Nov).
 
 **Army builder.** One way to make an army, the New army row (7 Dec). A new army asks for its faction first, nothing is picked before (14 Dec).
-A unit opens right under its own row, the three dots are a small box at the button where one press does it, nothing leads to a page of its own; "I do not
+A unit opens right under its own row, the three dots are a small box at the button where one press does it and the box stays open (only Delete closes it), with a plus on what adds something; nothing leads to a page of its own; "I do not
 like pressing a lot" (27 Dec). The list and the army rules are two panes a finger drags together (7 Dec). The top of the list is short, so the units start high (7 Dec); the army's
-points stay in sight on every page and sheet (7 Dec). Units are added with the + of their section; no bar at the bottom. The gear opens the
+points stay in sight on every page and sheet (7 Dec), with those of allies that have their own limit under them (27 Dec). Units are added with the + of their section; no bar at the bottom. The gear opens the
 army's own page (9 Dec). The size is picked where the unit is, not in a sheet of its own (7 Dec). The datasheet comes first and keeps its printed look; the
 options beside or below it, no jump button (13 Dec). Over the points: a grey struck price that can still be pressed, never a red + (7 Dec).
 A new unit goes beside those of its own datasheet (8 Dec). Added: the price pops, no toast, no tick (7 Dec). A row starts with the number of
@@ -68,7 +70,7 @@ through (1 Dec). When a move cannot succeed, say why and take its button away (2
 it: 16 plates a layout, each its own outline, touching but never fused, mirrored; small solid blocks are boxes, never an L.
 
 **Damage Lab.** Attackers first, then the target; units of any number of rosters at once; the wargear of the roster, tick the weapons that fire; what is
-not ticked is not used, abilities, Rituals and Stratagems too; everything inside the phone's screen; the result is only about the attackers, no chart;
+not ticked is not used, abilities, Rituals and Stratagems too; each side has its own rules, also with one roster on both sides, and what is pressed says what it does (27 Dec); everything inside the phone's screen; the result is only about the attackers, no chart;
 Swap is a small round button between the two groups; rosters without units are not offered; no counts, no rounds (4 to 18 Dec).
 
 **Tabletop.** VP are entries of one ledger with the Mission Deck's limits, never a typed total. Its own games stay on its own page. The tabs and Next / Back
@@ -133,6 +135,16 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
   list with an army of copies (three Weirdboys, two Captains): rows that repeat per unit are one row per rule with the units as tiles under it.
 - `Token` (`board/Token.tsx`) is a `memo`, and every action clones the game: pass it plain values, not objects made while drawing, or all models are drawn again.
 - A worker is made in an effect, not in `useMemo`: StrictMode closes it for good in dev.
+
+**Motion**
+- A node taken out of the page and put back (`modalKeys.ts`, so that a closed sheet can leave) starts every CSS animation in it again and forgets its scroll: that was the "flicker" when a
+  menu closed. After putting it back, cancel what is not a closing animation (their names end with `-out`) and write the scroll back.
+- A sheet that follows the finger: `preventDefault` on the first `touchmove`, or the browser starts to scroll and sends few moves; `overscroll-behavior: none` on the sheet, or it stretches
+  on an iPhone as well. Sideways, `touch-action: pan-y` on the page and its scroller does the same without a blocking listener.
+- A battle slides in over the page before it, which stays under it (`STAYS` in `modalKeys.ts`), and out again. Two screens at the same place in `App.tsx` need keys of their own (`place`,
+  `battle`): without them React turns one `div` into the other, nothing is taken out, and nothing can leave.
+- Check motion by numbers, not by eye: write down the place, height and opacity of the thing every frame (`requestAnimationFrame` in the page) and read whether they go one way only.
+- The place behind an opened page stays in the DOM (`inert`): in a script, look inside `.sub-page`, or `getByText(...).first()` finds the row behind it.
 
 **Styles**
 - A control states its own size: `base.css` gives every button at least 44x44 on a phone. A scrolling column needs `flex-shrink: 0` on its children, or `overflow: hidden` squeezes them.

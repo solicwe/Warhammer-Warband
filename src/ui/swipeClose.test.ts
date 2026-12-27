@@ -1,10 +1,9 @@
 import { expect, it } from 'vitest';
-import { draggedFarEnough, startsOnBar } from './swipeClose';
+import { goesAway } from './swipeClose';
 
-it('a drag from the top bar, far enough down, closes a sheet', () => {
-  expect(startsOnBar(110, 100)).toBe(true);
-  expect(startsOnBar(300, 100)).toBe(false);
-  expect(draggedFarEnough(110, 200)).toBe(true);
-  expect(draggedFarEnough(110, 130)).toBe(false);
-  expect(draggedFarEnough(200, 110)).toBe(false);
+it('a sheet or a page pulled far enough, or flicked, goes away; a slow short pull does not', () => {
+  expect(goesAway(120, 0)).toBe(true);
+  expect(goesAway(40, 0.9)).toBe(true);
+  expect(goesAway(40, 0.1)).toBe(false);
+  expect(goesAway(10, 2)).toBe(false);
 });

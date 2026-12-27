@@ -214,9 +214,14 @@ export function baseShape(sheet: DatasheetData, profileIdx: number): { r: number
   return { r: w >= 6 ? 1.2 : 0.63 };
 }
 
-const norm = (s: string) => s.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
+/** The names on a card are compared thousands of times while a unit is built: each text is worked out once. */
+const once = (f: (s: string) => string) => {
+  const known = new Map<string, string>();
+  return (s: string) => { let v = known.get(s); if (v === undefined) known.set(s, (v = f(s))); return v; };
+};
+const norm = once((s) => s.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim());
 // word by word: "Sisters Novitiate" = "Sister Novitiate", "Shock Troopers" = "Shock Trooper"
-const singular = (s: string) => norm(s).replace(/\*+/g, '').split(' ').map((w) => w.replace(/ies$/, 'y').replace(/men$/, 'man').replace(/([^s])s$/, '$1')).join(' ');
+const singular = once((s) => norm(s).replace(/\*+/g, '').split(' ').map((w) => w.replace(/ies$/, 'y').replace(/men$/, 'man').replace(/([^s])s$/, '$1')).join(' '));
 
 /** A model's line name without the Epic Hero tag and a leading "the": "The Enforcer – EPIC HERO" -> "enforcer". */
 const bare = (s: string) => singular(s.replace(/\s*[–-]\s*EPIC HERO\s*$/i, '').replace(/^the\s+/i, ''));
@@ -242,7 +247,7 @@ function findWeapon(sheet: DatasheetData, item: string): WeaponData | undefined 
 }
 
 /** Loose key for wargear names: "Astartes chain sword" ~ "Astartes chainsword", "neo volkite" ~ "neo-volkite". */
-export const wkey = (s: string) => s.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '');
+export const wkey = once((s) => s.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ''));
 
 /** Loadout / option text -> canonical item: the datasheet weapon's name, else the equipment text (shield, banner …). */
 function canonItem(sheet: DatasheetData, item: string): string {

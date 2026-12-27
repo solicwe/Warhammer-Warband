@@ -298,7 +298,7 @@ export function DatasheetView({
 }) {
   const probe = { sources: [sheet.name], abilities: [] } as unknown as UnitState;
   const rulesFaction = sheet.ally ?? factionId;
-  const [more, setMore] = useState(false);
+  const [more, setMore] = useState<boolean>(); // undefined: not opened yet, so not drawn
   usePastePortrait(sheet.name);
   const activeListOrDets = list ?? detachments;
   const isBl = isBattlelineUnit(sheet, activeListOrDets);
@@ -329,8 +329,8 @@ export function DatasheetView({
           <div className="ds-ab"><Em text={sheet.transport} names={names} /></div>
         </>
       )}
-      {!more && <button type="button" className="chip ds-more" onClick={() => setMore(true)}>Composition and keywords</button>}
-      {more && (
+      <button type="button" className="round-btn plain ds-more" aria-expanded={!!more} aria-label="Composition and keywords" title="Composition and keywords" onClick={() => setMore(!more)}><Icon name="down" size={20} /></button>
+      <div className={more ? 'grow-box open' : 'grow-box'} inert={!more}><div>{more !== undefined && (
         <>
           <div className="ds-sec">UNIT COMPOSITION</div>
           <div className="ds-body">
@@ -373,10 +373,8 @@ export function DatasheetView({
             const v = all.length ? all : names.length > 1 ? names.map((n) => ({ key: n === sheet.name ? sheet.name : modelPortraitKey(sheet.name, n), fallback: [sheet.name], label: n })) : [];
             return <div className="ds-pics"><ModelPictures variants={v} kind={tokenKind(sheet.keywords, sheet.factionKeywords)} owner={0} /></div>;
           })()}
-
-          <button type="button" className="chip ds-more" onClick={() => setMore(false)}>Show less</button>
         </>
-      )}
+      )}</div></div>
     </div>
   );
 }

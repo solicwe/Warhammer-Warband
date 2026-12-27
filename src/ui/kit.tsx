@@ -1,8 +1,9 @@
 // The shared parts every screen is built from. DESIGN.md says which one to use when; the looks are in styles/kit.css.
 // What is picked is told once, by aria-pressed or aria-checked: the styles read it, so a screen reader always hears it too.
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon, type IconName } from './icons/Icon';
+import { pullDown } from './swipeClose';
 
 /** The head of one of the places on the tab bar. */
 export function PageHead({ title, children }: { title: ReactNode; children?: ReactNode }) {
@@ -49,8 +50,9 @@ interface RowProps {
   open?: boolean;
   /** what it opens stands beside the list now */
   current?: boolean;
-  /** a blue word does something at once, a red one takes something away */
+  /** a blue word does something at once, a red one takes something away; `armed`: the next tap does it (useSure) */
   tone?: 'act' | 'bad';
+  armed?: boolean;
   disabled?: boolean;
   onClick?: () => void;
   label?: string;
@@ -61,7 +63,7 @@ interface RowProps {
 }
 
 /** One row of a `.list`; with `onClick` it is a button. */
-export function Row({ title, sub, icon, lead, side, on, radio, next, open, current, tone, disabled, onClick, label, spot, after }: RowProps) {
+export function Row({ title, sub, icon, lead, side, on, radio, next, open, current, tone, armed, disabled, onClick, label, spot, after }: RowProps) {
   const inner = (
     <>
       {on !== undefined && <span className="tick" aria-hidden="true">{on && <Icon name="check" size={16} />}</span>}
@@ -71,7 +73,7 @@ export function Row({ title, sub, icon, lead, side, on, radio, next, open, curre
       {next && <Icon name="next" size={16} className="chev" />}
     </>
   );
-  const cls = tone ? `list-row ${tone}` : 'list-row';
+  const cls = `list-row${tone ? ` ${tone}` : ''}${armed ? ' armed' : ''}`;
   const state = on === undefined ? {} : radio ? { role: 'radio', 'aria-checked': on } : { 'aria-pressed': on };
   const row = onClick ? <button type="button" className={cls} disabled={disabled} aria-label={label} aria-expanded={open} aria-current={current || undefined} data-spot={spot} onClick={onClick} {...state}>{inner}</button>
     : <div className={cls} data-spot={spot}>{inner}</div>;
@@ -162,9 +164,10 @@ export function Tile({ on, name, sub, onClick, children }: { on: boolean; name: 
   return <button type="button" role="radio" aria-checked={on} className="tile" onClick={onClick}>{children}<span>{name}{sub && <small>{sub}</small>}</span></button>;
 }
 
-/** What cannot be taken back takes two taps: the first arms the button, the second does it. */
+/** What cannot be taken back takes two taps: the first arms the button for a few seconds, the second does it. */
 export function useSure(act: () => void): [boolean, () => void] {
   const [sure, setSure] = useState(false);
+  useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(false), 5000); return () => clearTimeout(t); }, [sure]);
   return [sure, () => { setSure(!sure); if (sure) act(); }];
 }
 
@@ -186,12 +189,12 @@ const overPage = (node: ReactNode) => {
 };
 
 /**
- * A sheet over the page: a title, a round close button, its content. A tap outside, a drag down from its top edge
- * (swipeClose.ts) and Escape (modalKeys.ts) close it.
+ * A sheet over the page: a title, a round close button, its content. A tap outside, a pull down (swipeClose.ts) and Escape
+ * (modalKeys.ts) close it.
  */
 export function Sheet({ title, side, onClose, children }: { title: string; side?: ReactNode; onClose: () => void; children: ReactNode }) {
   return overPage(
-    <div className="tray-backdrop" onClick={(e) => { e.stopPropagation(); onClose(); }}>
+    <div ref={pullDown} className="tray-backdrop" onClick={(e) => { e.stopPropagation(); onClose(); }}>
       <section className="tray" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="tray-head">
           <h2>{title}</h2>{side}

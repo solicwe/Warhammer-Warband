@@ -313,6 +313,7 @@ export interface UnitState {
   fightOnly?: { key: string; models: string[] }; // this phase only these models fight (Rise to the Challenge: the bearer fights again)
   fightPart?: { key: string; done: string[]; left: Record<string, { w: string; n: number }> }; // a fight made in parts (04.02: each weapon may split its attacks over several engaged enemy units): models that have used all their attacks, and attacks a model still has to make with its chosen weapon
   noChargeTurn?: number; // turn in which this unit cannot declare a charge (Meteoric Descent …)
+  noShootTurn?: number; // … cannot make ranged attacks (a model too large for the strip along the edge it arrived from)
   fellBackFrom?: string[]; // enemy units engaged with this unit when it fell back this turn
   detRerolled?: string; // `${turn}:advance|charge`: free detachment re-roll used
   detAdvanceHurt?: string; // `${turn}:advance`: Wrath of the Doomed mortal wounds taken

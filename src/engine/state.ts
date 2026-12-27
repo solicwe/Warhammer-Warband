@@ -173,11 +173,13 @@ export const modelEngagedWith = (m: ModelState, u: UnitState) => {
 export function engagedEnemies(s: GameState, u: UnitState): UnitState[] {
   if (!onBoard(u)) return [];
   const foes = boardUnits(s, other(u.owner)).filter((e) => !hasKw(e, 'AIRCRAFT'));
-  const friendlyInCombat = boardUnits(s, u.owner).flatMap(alive);
-  return foes.filter((e) => alive(u).some((m) => {
-    if (modelEngagedWith(m, e)) return true;
-    return friendlyInCombat.some((f) => f.id !== m.id && baseDist(m, f) <= 0.05 && alive(e).some((n) => baseDist(f, n) <= 0.05));
-  }));
+  const mine = alive(u);
+  let mates: ModelState[] | undefined; // friends one of its models touches
+  return foes.filter((e) => {
+    if (mine.some((m) => modelEngagedWith(m, e))) return true;
+    mates ??= boardUnits(s, u.owner).flatMap(alive).filter((f) => mine.some((m) => m.id !== f.id && baseDist(m, f) <= 0.05));
+    return mates.some((f) => alive(e).some((n) => baseDist(f, n) <= 0.05));
+  });
 }
 export const isEngaged = (s: GameState, u: UnitState) => engagedEnemies(s, u).length > 0;
 /** Fortification: a unit engaged only with FORTIFICATIONS can still be shot, at -1 to Hit, and falls back without Desperate Escape. */

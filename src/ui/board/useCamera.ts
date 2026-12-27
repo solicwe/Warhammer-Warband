@@ -26,7 +26,7 @@ export function useCamera(props: BoardProps, W: number, H: number) {
   // the view drawn is the live one: a redraw during a gesture must not put back the view React last had
   const live = useRef(vb), seen = useRef(vb);
   if (seen.current !== vb) { seen.current = vb; live.current = vb; }
-  const [size, setSize] = useState({ w: phone ? 460 : 640, h: phone ? 640 : 900 });
+  const [size, setSize] = useState({ w: phone ? 520 : 640, h: phone ? 640 : 900 });
   const sizeRef = useRef(size);
   sizeRef.current = size;
   useEffect(() => {

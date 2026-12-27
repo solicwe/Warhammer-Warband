@@ -14,7 +14,7 @@ const tsx = (fs.readdirSync('src/ui', { recursive: true }) as string[]).filter((
 const count = (s: string, re: RegExp) => (s.match(re) ?? []).length;
 
 const BASELINE = {
-  important: 6,
+  important: 4,
   hex: 39, // outside tokens.css
   rgba: 11,
   fontSizes: 0, // --t-* in tokens.css

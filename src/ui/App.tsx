@@ -18,7 +18,7 @@ import { TabletopGames } from './tabletop/Games';
 import { TokenSprites } from './Tokens';
 import { TabBar, type Tab } from './TabBar';
 import { BattlesScreen } from './BattlesScreen';
-import { installSwipeClose } from './swipeClose';
+import { pullRight } from './swipeClose';
 import { installModalKeys } from './modalKeys';
 
 type Screen =
@@ -58,7 +58,6 @@ export default function App() {
 
   useEffect(() => { loadIndex().then(setIndex).catch(() => setErr('Could not load the faction list. Reload the page to try again.')); setSaved(loadSaved()); }, []);
   useEffect(() => saveArmies(armies), [armies]);
-  useEffect(() => installSwipeClose(), []);
   useEffect(() => installModalKeys(), []);
   // a points update (Munitorum Field Manual) reaches the saved armies too: each one is repriced from its faction's data
   useEffect(() => {
@@ -83,7 +82,8 @@ export default function App() {
   // the five top-level places, on the tab bar
   const openLogs = () => { setSaved(loadSaved()); setScreen({ kind: 'battles' }); };
   const go = (t: Tab) => (t === 'armies' ? goHome() : t === 'battles' ? openLogs() : setScreen({ kind: t }));
-  const tabbed = (on: Tab, node: ReactNode) => wrap(<div className="tabbed">{node}<TabBar on={on} go={go} /></div>);
+  /** `page`: opened from that place. It slides in over it and is pulled off again to go back (swipeClose.ts). */
+  const tabbed = (on: Tab, node: ReactNode, page?: ReactNode) => wrap(<><div key="place" className="tabbed" inert={!!page}>{node}<TabBar on={on} go={go} /></div>{page && <div ref={pullRight} className="sub-page">{page}</div>}</>);
   const replay = async (log: BattleRecord) => {
     try {
       const states = await decompressReplayTimeline(log.replayState!.timeline!);
@@ -96,7 +96,7 @@ export default function App() {
   };
 
   const live = saved && saved.phase !== 'gameover' ? saved : null;
-  if (screen.kind === 'game') return wrap(<div className="app game-app"><GameScreen
+  if (screen.kind === 'game') return wrap(<div key="battle" className="app game-app"><GameScreen
     key={screen.replay ? 'replay' : 'live'}
     initial={screen.state}
     replay={!!screen.replay}
@@ -110,31 +110,26 @@ export default function App() {
     onExit={openLogs}
   /></div>);
   if (screen.kind === 'tabletop') {
-    return screen.game ? wrap(<TabletopGame index={index} onBack={() => setScreen({ kind: 'tabletop' })} />)
-      : tabbed('tabletop', <TabletopGames index={index} onOpen={() => setScreen({ kind: 'tabletop', game: true })} />);
+    return tabbed('tabletop', <TabletopGames key={String(screen.game)} index={index} onOpen={() => setScreen({ kind: 'tabletop', game: true })} />,
+      screen.game && <TabletopGame index={index} onBack={() => setScreen({ kind: 'tabletop' })} />);
   }
   if (screen.kind === 'lab') return tabbed('lab', <DamageLab armies={armies} index={index} />);
-  if (screen.kind === 'build') {
-    const a = armies.find((x) => x.id === screen.id);
-    if (!a) return null; // its page closes with it
-    return wrap(
-      <div className="app builder">
-        <ArmyBuilder list={a} index={index} fresh={screen.fresh} onChange={(l) => update({ ...l, id: a.id })}
-          onDelete={() => { setArmies((xs) => xs.filter((x) => x.id !== a.id)); goHome(); }}
-          onDone={() => {
+  const built = screen.kind === 'build' && armies.find((x) => x.id === screen.id), fresh = screen.kind === 'build' && screen.fresh;
+  const builder = built && (
+    <div className="app builder">
+      <ArmyBuilder list={built} index={index} fresh={fresh} onChange={(l) => update({ ...l, id: built.id })}
+        onDelete={() => { setArmies((xs) => xs.filter((x) => x.id !== built.id)); goHome(); }}
+        onDone={() => {
           // backing out of "New army" before picking anything leaves no empty army behind
-          if (screen.fresh && a.name === 'New army' && !a.units.length && !a.detachments.length) setArmies((xs) => xs.filter((x) => x.id !== a.id));
+          if (fresh && built.name === 'New army' && !built.units.length && !built.detachments.length) setArmies((xs) => xs.filter((x) => x.id !== built.id));
           goHome();
         }} />
-      </div>,
-    );
-  }
+    </div>
+  );
+  const setup = screen.kind === 'battle' && <BattleSetup armies={armies} index={index} ends={!!live} onBack={screen.from ? goHome : openLogs} onUpdateArmy={update} onStart={(s) => setScreen({ kind: 'game', state: s })} />;
   if (screen.kind === 'settings') return tabbed('settings', <Settings />);
-  if (screen.kind === 'battles') {
-    return tabbed('battles', <BattlesScreen live={live} index={index} replayError={replayError} onReplay={replay} onNew={() => setScreen({ kind: 'battle' })} onAbandon={() => { clearSaved(); setSaved(null); }} onContinue={() => { if (saved) setScreen({ kind: 'game', state: withAutoRules(saved) }); }} />);
-  }
-  if (screen.kind === 'battle') {
-    return wrap(<BattleSetup armies={armies} index={index} ends={!!live} onBack={screen.from ? goHome : openLogs} onUpdateArmy={update} onStart={(s) => setScreen({ kind: 'game', state: s })} />);
+  if (screen.kind === 'battles' || (screen.kind === 'battle' && !screen.from)) {
+    return tabbed('battles', <BattlesScreen live={live} index={index} replayError={replayError} onReplay={replay} onNew={() => setScreen({ kind: 'battle' })} onAbandon={() => { clearSaved(); setSaved(null); }} onContinue={() => { if (saved) setScreen({ kind: 'game', state: withAutoRules(saved) }); }} />, setup);
   }
   return tabbed('armies',
     <>
@@ -153,5 +148,6 @@ export default function App() {
       />
       {err && <div className="toast" role="alert">{err}</div>}
     </>,
+    builder || setup,
   );
 }

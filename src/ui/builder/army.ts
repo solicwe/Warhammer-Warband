@@ -28,7 +28,8 @@ export function armyOf(list: ArmyList, faction: FactionData, change: (l: ArmyLis
     o.pts + (dupTaxes({ ...list, units: [...list.units, { uid: '_new', datasheet: d.name, models: o.models, pts: o.pts }] }, faction).get('_new') ?? 0);
   const plain = (n: string) => n.toLowerCase().replace(/’/g, "'");
   /** the allies' own limits, once used or given by a chosen Detachment */
-  const pools = subPointsList(list, faction, size.points, ptsOf)
+  const limits = subPointsList(list, faction, size.points, ptsOf);
+  const pools = limits
     .filter((p) => p.spent > 0 || (!!p.fromDetachment && list.detachments.some((d) => plain(d) === plain(p.fromDetachment!))));
 
   // what this army may take: its Chapter's units and generic ones, an ally of a Detachment only with that Detachment
@@ -115,7 +116,7 @@ export function armyOf(list: ArmyList, faction: FactionData, change: (l: ArmyLis
   const unitIn = (problem: string) => list.units.filter((u) => problem.startsWith(u.datasheet)).sort((x, y) => y.datasheet.length - x.datasheet.length)[0] as ArmyUnitEntry | undefined;
 
   return {
-    list, faction, size, points, taxes, pools, dets, dp, dpText, tooMany, subs, subName, sheetOf, unit, ptsOf, priceOf, allowed, allyRule, offered,
+    list, faction, size, points, taxes, limits, pools, dets, dp, dpText, tooMany, subs, subName, sheetOf, unit, ptsOf, priceOf, allowed, allyRule, offered,
     problems, unitIn,
     sectionOf: (d?: DatasheetData) => sectionOf(d, list.factionId, list, faction),
     kindOf: (d?: DatasheetData) => unitKind(d, list, faction),

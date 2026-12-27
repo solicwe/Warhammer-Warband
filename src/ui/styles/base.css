@@ -17,6 +17,7 @@ body {
 }
 #root,
 .app-frame {
+  position: relative; isolation: isolate;
   margin: 0;
   height: 100%;
   height: var(--app-h, 100dvh);
@@ -96,6 +97,14 @@ select option { background: var(--surface); color: var(--text); }
 .tabbed .screen > :nth-child(n+5) { animation-delay: 0.2s; }
 button.die { outline: 2px solid var(--accent); outline-offset: 1px; cursor: pointer; }
 button.die.picked { outline-width: 4px; }
+/* a page opened from one of the five places lies over it; pulled to the right (swipeClose.ts) it goes back */
+.sub-page { background: var(--bg); }
+:is(.sub-page, .game-app[data-closing]) { position: absolute; inset: 0; z-index: 40; }
+:is(.sub-page, .game-app) { animation: page-in 0.36s var(--ease-ios) backwards; }
+:is(.sub-page, .game-app)[data-closing] { animation: page-out 0.28s var(--ease-ios) forwards; }
+:is(.sub-page, .tabbed)[data-closing=under] { position: absolute; inset: 0; z-index: -1; animation: none; }
+.sub-page .screen { animation: none; }
+:is(.sub-page, .sub-page .screen) { touch-action: pan-y pinch-zoom; }
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   *::before { animation-duration: 0.01ms; animation-iteration-count: 1; transition-duration: 0.01ms; }
@@ -108,4 +117,6 @@ button.die.picked { outline-width: 4px; }
   .app:not(.game-app) { max-width: 1000px; }
 }
 @keyframes ios-page { from { opacity: 0; } }
+@keyframes page-in { from { transform: translateX(100%); } }
+@keyframes page-out { to { transform: translateX(100%); } }
 @keyframes sk-rise { from { opacity: 0; transform: translateY(14px); } }

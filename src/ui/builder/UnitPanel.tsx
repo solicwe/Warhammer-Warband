@@ -19,7 +19,7 @@ export function UnitPanel({ a, u, names }: { a: Army; u: ArmyUnitEntry; names: s
   return (
     <div className="unit-panel">
       {wrong.length > 0 && <div className="list">{wrong.map((p, i) => <Row key={i} title={<span className="err">{p}</span>} />)}</div>}
-      {sheet ? <><Card a={a} u={u} sheet={sheet} /><Options a={a} u={u} sheet={sheet} names={names} /></> : <p className="hint">This unit is not in 11th edition. Delete it from the army.</p>}
+      {sheet ? <><Card a={a} u={u} sheet={sheet} /><Options a={a} u={u} sheet={sheet} names={names} /></> : <p className="hint">This unit is not in the 11th edition. Remove it from the army.</p>}
     </div>
   );
 }
@@ -37,9 +37,9 @@ function Options({ a, u, sheet, names }: { a: Army; u: ArmyUnitEntry; sheet: Dat
   return (
     <div className="unit-options">
       <Enhancements a={a} u={u} names={names} />
-      {gods && <Marks title="Daemonic Allegiance" note="The god it serves: a keyword and a bonus." marks={GODS} plus={gods} now={u.mark ?? GODS[0]} onPick={(mark) => a.setUnit(u.uid, { mark })} best={bestMark(sheet)} />}
+      {gods && <Marks title="Daemonic Allegiance" note="Adds a keyword and a bonus." marks={GODS} plus={gods} now={u.mark ?? GODS[0]} onPick={(mark) => a.setUnit(u.uid, { mark })} best={bestMark(sheet)} />}
       {!gods && a.list.detachments.includes('Pactbound Zealots') && markable(sheet) && (
-        <Marks title="Mark of Chaos" note="Pactbound Zealots: it works after a passed Dark Pact." marks={CHAOS_MARKS.filter((k) => k !== 'KHORNE' || !sheet.keywords.includes('PSYKER'))}
+        <Marks title="Mark of Chaos" note="Pactbound Zealots: applies after a passed Dark Pact." marks={CHAOS_MARKS.filter((k) => k !== 'KHORNE' || !sheet.keywords.includes('PSYKER'))}
           now={u.mark ?? 'CHAOS UNDIVIDED'} onPick={(k) => a.setUnit(u.uid, { mark: k === 'CHAOS UNDIVIDED' ? undefined : k })} best={bestMark(sheet)} />
       )}
       {hasWargear(sheet, u.models) && <Wargear sheet={sheet} u={u} onChange={(patch) => a.setUnit(u.uid, patch)} />}
@@ -53,12 +53,12 @@ function Enhancements({ a, u, names }: { a: Army; u: ArmyUnitEntry; names: strin
   if (!options.length && !mine) return null;
   return (
     <Group title="Enhancement">
-      {mine && !options.some((e) => e.name === mine) && <Row on title={<Enh>{mine}</Enh>} sub="Not in the chosen Detachments: tap to take it off" onClick={() => a.setEnhancement(u.uid)} />}
+      {mine && !options.some((e) => e.name === mine) && <Row on title={<Enh>{mine}</Enh>} sub="Not in your Detachments. Tap to remove" onClick={() => a.setEnhancement(u.uid)} />}
       {options.map((e) => {
         const on = e.name === mine, other = a.list.units.find((x) => x !== u && x.enhancement === e.name);
         return (
           <Row key={e.detachment + e.name} on={on} title={<Enh>{e.name}</Enh>} side={<b>+{e.pts}</b>} onClick={() => a.setEnhancement(u.uid, on ? undefined : e)}
-            sub={<><span className="enh-text"><Em text={e.text} names={names} /></span><span className="note">{words(e.detachment, e.upgrade && 'Upgrade', other && (e.upgrade ? `also on ${other.datasheet}` : `now on ${other.datasheet}: a tap moves it here`))}</span></>} />
+            sub={<><span className="enh-text"><Em text={e.text} names={names} /></span><span className="note">{words(e.detachment, e.upgrade && 'Upgrade', other && (e.upgrade ? `also on ${other.datasheet}` : `on ${other.datasheet}, tap to move it here`))}</span></>} />
         );
       })}
     </Group>

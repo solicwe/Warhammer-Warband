@@ -2,11 +2,13 @@
 import fs from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { allySources, withAllies } from '../../engine/allies';
 import type { ArmyList, ArmyUnitEntry, FactionData } from '../../engine/types';
 import { AddSheet } from './AddSheet';
 import { armyOf } from './army';
 import { DetachmentSheet } from './DetachmentSheet';
 import { sizesOf } from './joins';
+import { Points } from './parts';
 import { Roster } from './Roster';
 import { RulesPage } from './RulesPage';
 import { UnitMenu } from './UnitMenu';
@@ -59,6 +61,15 @@ describe('the roster', () => {
   });
 });
 
+describe('the points', () => {
+  const units = [unit('l', 'Legionaries', 5), unit('b', 'Bloodletters', 10)];
+  const points = (limits?: boolean) => text(renderToStaticMarkup(<Points a={army(withAllies(load('CSM'), allySources('CSM').map((src) => ({ src, data: load(src.id) }))), units, { battleSize: 'strike-force' })} limits={limits} />)).join(' ');
+  it('of allies with a limit of their own stand under those of the army; while allies are added, the limits nothing counts against too', () => {
+    expect(points()).toBe('200 / 2000 Daemons 100 / 500');
+    expect(points(true)).toBe('200 / 2000 Daemons 100 / 500 Cult 0 / 500');
+  });
+});
+
 describe('the menu of a unit', () => {
   const SM = load('SM');
   const units = [
@@ -69,10 +80,10 @@ describe('the menu of a unit', () => {
 
   it('has the sizes with their prices, who stands with the unit, its transport, and copy and delete', () => {
     const names = menu('s').filter((x) => !/^\d+$/.test(x));
-    expect(names).toEqual(['5 models', '10 models', 'Leader', 'Captain', 'Add Support', 'Transport', 'Impulsor', 'Duplicate', 'Delete']);
+    expect(names).toEqual(['5 models', '10 models', 'Leader', 'Captain', 'Add Support', 'Change transport', 'Impulsor', 'Duplicate', 'Delete']);
   });
   it('a Character has its squad, what else the squad can take, and Warlord', () => {
-    expect(menu('c')).toEqual(['Squad', 'Intercessor Squad', 'Add Support', 'to Intercessor Squad', 'Transport', 'Impulsor', 'Warlord', 'Duplicate', 'Delete']);
+    expect(menu('c')).toEqual(['Change squad', 'Intercessor Squad', 'Add Support', 'to Intercessor Squad', 'Change transport', 'Impulsor', 'Warlord', 'Duplicate', 'Delete']);
     expect(menu('l')).toEqual(['Add Squad', 'Embark', 'Strategic Reserves', 'Warlord', 'Duplicate', 'Delete']);
   });
   it('a transport says what it carries; a unit that can Deep Strike starts in Reserves with it', () => {

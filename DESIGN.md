@@ -66,7 +66,8 @@ Rules for all of them: 44 px to touch, 8 px apart, sentence case, a verb ("Fire"
 does in the small second line. A disabled button says why, in that line. No borders, no shadows, no gradients. What is
 picked is told by `aria-pressed` or `aria-checked`, and the styles read that: no `on` class beside it.
 
-A phone held upright is laid out 460 px wide (`public/viewport.js`), so 52 px here is 44 points under the thumb.
+A phone held upright is laid out 520 px wide and shrunk to fit, every other phone and tablet at 0.89 (`public/viewport.js`, one number each), so 52 px
+here is 39 points under the thumb. A computer with a mouse is not shrunk: `tokens.css` and `kit.css` give it smaller letters, rows and round buttons.
 
 ## Icons
 
@@ -92,17 +93,20 @@ it again in a battle; options of one choice, settings and plain facts stay words
   does something at once is blue, one that takes something away is red and asks for a second tap. A button of its own
   stands beside the row (`after`), never in it.
 - **Under its row**: what a row shows opens right under it (`Unfold`), one at a time. The row glides to the top and stays in sight;
-  a tap on it closes it again. A unit of the army and the datasheets of a list work this way: no page, no second sheet.
+  a tap on it closes it again; the part grows and folds up in the same movement. A unit of the army and the datasheets of a list work this way: no page, no second sheet.
 - **Menu**: `Menu`, a box 300 wide at the three dots of a row, for what can be done to that one thing: rows, switches, segments.
-  One press does it and closes the box; only what is picked from a list opens a sheet.
-- **Taking away** takes two taps on the same button: the first turns it solid red ("Tap again", `useSure`), the second does it. In
+  One press does it and the box stays for the next one; only Delete closes it, and what is picked from a list opens a sheet. A plus on
+  the right says that a row adds something.
+- **Taking away** takes two taps on the same button: the first turns it solid red, a row as a whole ("Tap again", `armed`, `useSure`), the second does it. In
   a menu one press is enough, because the message after it has an Undo.
   Rows that can be deleted are `SwipeRow`s: Edit brings out the buttons of every row, a swipe to the left those of one.
 - An army is an `ArmyRow` (emblem, name, faction, Chapter and Detachments apart, points), its emblem alone `Emblem`. How a
   game ended is an `Outcome`, what its two sides have `VsRows` (`GameRows.tsx`).
 - Facts under a name are words in the second line, not badges. What is wrong is amber or red text, in the same place.
-- **Sheet**: `Sheet`, one title, one round close button. It closes by a tap outside, a drag down, Escape. Never a sheet
-  over a sheet.
+- **Pressed**, or under a mouse, a row lights up whole, the button beside it too. A card inside a card has no ground and no corners of its own:
+  one block, hairlines inside.
+- **Sheet**: `Sheet`, one title, one round close button. It closes by a tap outside, Escape, or a finger that pulls it down (from its
+  head, or from anywhere while it stands at its top): it follows the finger, what is behind it does not move. Never a sheet over a sheet.
 
 ## The battle screen
 
@@ -146,13 +150,15 @@ it again in a battle; options of one choice, settings and plain facts stay words
 
 - **A place on the tab bar** (Armies, Battles, Tabletop, Damage Lab, Settings): its title, then the row that starts something
   new, then the lists. Nothing floats over the page.
-- **A page opened from it**: `NavHead` (round back button, its name, at most one thing on the right) and, when it leads
+- **A page opened from it** lies over it (`.sub-page`), and a finger pulls it to the right to go back: `NavHead` (round back button, its name, at most one thing on the right) and, when it leads
   somewhere, a bar at the foot with the second button on the left and the main one on the right, as in a battle.
 - A computer shows the same pages wider, with the tab bar in the middle at the bottom; no side bar.
 
 ## Motion
 
-One curve (`--ease-ios`), 0.2 to 0.45 s, things come from where they are pressed or from the edge they live on. Everything
+One curve (`--ease-ios`), 0.2 to 0.45 s, the same on every page: the five places rise, a page opened from one of them (and a battle) slides in from
+the right, a sheet comes from below, a menu out of its button, what belongs to a row grows under it. Each leaves the way it came, once: nothing plays its
+entrance again while it closes. Everything
 stops with "reduce motion".
 
 ## Sound

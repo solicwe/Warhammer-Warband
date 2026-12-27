@@ -211,15 +211,10 @@ export function isPointInThreatShadow(s: GameState, p: Pt, threatFoes: { u: Unit
     keywords: [], weapons: [], wounds: 1, source: 'base', isCharacter: false, isBodyguard: false, dead: false,
   } as ModelState;
 
-  let blockedCount = 0;
-  for (const f of threatFoes) {
-    if (!f.lead) continue;
-    if (!hasLos(s, f.lead, dummy)) {
-      blockedCount++;
-    }
-  }
   // True shadow if at least 80% of top threats have line-of-sight blocked
-  return blockedCount >= Math.ceil(threatFoes.length * 0.8);
+  let spare = threatFoes.length - Math.ceil(threatFoes.length * 0.8);
+  for (const f of threatFoes) if ((!f.lead || hasLos(s, f.lead, dummy)) && --spare < 0) return false;
+  return true;
 }
 
 /**
@@ -268,96 +263,53 @@ export function packModelsIntoSafeSlots(
     .filter((x) => x.id !== u.id && x.status === 'board')
     .flatMap(alive);
 
+  // The places round each model already set down, twelve a model. What the ground says about one (the table, a ruin's
+  // footprint, other units, walls near by) does not change while the unit is packed, so it is worked out once for each
+  // kind of base; whether the enemy sees it (the dear part) only when it could still win.
+  interface Slot { p: Pt; wall: number; near: number; shadow?: boolean }
+  const kinds = new Map<string, Slot[][]>();
+  const slotsFor = (m: ModelState): Slot[][] => {
+    const kind = `${m.r}|${m.hl ?? ''}|${m.hw ?? ''}|${m.rot ?? ''}`;
+    const known = kinds.get(kind) ?? [];
+    kinds.set(kind, known);
+    for (let j = known.length; j < placedPoints.length; j++) {
+      const anchor = placedPoints[j], spacing = Math.min(1.85, m.r + models[j].r + 0.35), slots: Slot[] = [];
+      for (let a = 0; a < 12; a++) {
+        const ang = (a * 2 * Math.PI) / 12, p: Pt = { x: anchor.x + Math.cos(ang) * spacing, y: anchor.y + Math.sin(ang) * spacing };
+        if (!onTable(bodyAt(m, p), W, H, 0) || otherModels.some((o) => dist(p, o) < m.r + o.r + 0.05)) continue;
+        if (stance === 'STANCE_STAGE_HIDDEN' && isInForbiddenFootprintZone(m, p, ruins, 0.15)) continue;
+        let wall = Infinity;
+        for (const t of ruins) for (const w of t.walls) wall = Math.min(wall, pointSegDist(p, w));
+        slots.push({ p, wall: wall <= 1.5 ? 30 * (1.5 - wall) : 0, near: dist(p, safeAnchor) * 2 });
+      }
+      known.push(slots);
+    }
+    return known;
+  };
+
   // Place models 1 to N-1
   for (let i = 1; i < models.length; i++) {
     const m = models[i];
-    let bestSlot: Pt | null = null;
-    let bestScore = -Infinity;
-
-    // Generate candidate slots around already placed models
-    const angleSteps = 12;
-    for (let j = 0; j < placedPoints.length; j++) {
-      const anchor = placedPoints[j];
-      const spacingDist = Math.min(1.85, m.r + models[j].r + 0.35);
-
-      for (let a = 0; a < angleSteps; a++) {
-        const ang = (a * 2 * Math.PI) / angleSteps;
-        const cand: Pt = {
-          x: anchor.x + Math.cos(ang) * spacingDist,
-          y: anchor.y + Math.sin(ang) * spacingDist,
-        };
-
-        // Table boundary check
-        if (!onTable(bodyAt(m, cand), W, H, 0)) continue;
-
-        // Strict footprint avoidance
-        if (stance === 'STANCE_STAGE_HIDDEN' && isInForbiddenFootprintZone(m, cand, ruins, 0.15)) {
-          continue;
-        }
-
-        // Movement distance check
-        if (dist(m, cand) > maxMove + 0.05) continue;
-
-        // Model overlap checks with existing placed models in unit
-        let overlap = false;
-        for (let k = 0; k < placedPoints.length; k++) {
-          if (dist(cand, placedPoints[k]) < m.r + models[k].r + 0.04) {
-            overlap = true;
-            break;
-          }
-        }
-        if (overlap) continue;
-
-        // Overlap checks with other board units
-        for (let o = 0; o < otherModels.length; o++) {
-          const om = otherModels[o];
-          if (dist(cand, om) < m.r + om.r + 0.05) {
-            overlap = true;
-            break;
-          }
-        }
-        if (overlap) continue;
-
-        // Coherency check: count how many placed models are within 2.0"
-        let coherencyCount = 0;
-        for (let k = 0; k < placedPoints.length; k++) {
-          const baseGap = dist(cand, placedPoints[k]) - m.r - models[k].r;
-          if (baseGap <= RULES.coherency.near + 0.05) {
-            coherencyCount++;
-          }
-        }
-        if (models.length <= 6) {
-          if (coherencyCount < 1) continue;
-        } else {
-          // Units of 7+ require 2 coherency links (or 1 for first follower)
-          if (placedPoints.length >= 2 && coherencyCount < 2) continue;
-        }
-
-        // Score this candidate slot
-        let score = 0;
-        // Shadow bonus: out of LOS from top threats
-        if (isPointInThreatShadow(s, cand, threatFoes)) {
-          score += 50;
-        }
-        // Wall hug bonus: staying close to terrain walls
-        let minWallDist = Infinity;
-        for (const t of ruins) {
-          for (const w of t.walls) {
-            const wd = pointSegDist(cand, w);
-            if (wd < minWallDist) minWallDist = wd;
-          }
-        }
-        if (minWallDist <= 1.5) {
-          score += 30 * (1.5 - minWallDist);
-        }
-        // Compactness
-        score -= dist(cand, safeAnchor) * 2;
-
-        if (score > bestScore) {
-          bestScore = score;
-          bestSlot = cand;
-        }
+    const open = slotsFor(m).flat().map((slot, order) => ({ slot, order })).filter(({ slot: { p } }) => {
+      if (dist(m, p) > maxMove + 0.05) return false;
+      // Coherency: how many of the models already placed are within 2.0"
+      let links = 0;
+      for (let k = 0; k < placedPoints.length; k++) {
+        const d = dist(p, placedPoints[k]);
+        if (d < m.r + models[k].r + 0.04) return false; // overlaps one of them
+        if (d - m.r - models[k].r <= RULES.coherency.near + 0.05) links++;
       }
+      // Units of 7+ require 2 coherency links (or 1 for first follower)
+      return models.length <= 6 ? links >= 1 : !(placedPoints.length >= 2 && links < 2);
+    }).sort((a, b) => (b.slot.wall - b.slot.near) - (a.slot.wall - a.slot.near));
+
+    // out of sight of the top threats is worth 50, a wall close by up to 45, each inch from the anchor costs 2
+    let bestSlot: Pt | null = null, bestScore = -Infinity, bestOrder = 0;
+    for (const { slot, order } of open) {
+      if (slot.wall - slot.near + 50 < bestScore - 1e-9) break;
+      slot.shadow ??= isPointInThreatShadow(s, slot.p, threatFoes);
+      const score = (slot.shadow ? 50 : 0) + slot.wall - slot.near;
+      if (score > bestScore || (score === bestScore && order < bestOrder)) { bestScore = score; bestSlot = slot.p; bestOrder = order; }
     }
 
     if (!bestSlot) return null;
@@ -605,7 +557,7 @@ export function grandmasterArrival(
         y: pts.reduce((a, b) => a + b.y, 0) / pts.length,
       };
       return dist(avg, c.pt) <= 5.0;
-    });
+    }, 8);
     if (!pos || !validatePlacement(s, u, pos, how).ok) continue;
 
     if (c.score > highestScore) {

@@ -6,16 +6,21 @@ the first unticked step, tick it in the same commit, and update **Where we are**
 
 ## Where we are
 
-- Next: step 9, the bot. First the weapon modes (it always fires and strikes with the first one), then legal armies to measure with
-  (`src/engine/autoList.ts` breaks the unit limits), then every army against the baseline.
-- Finished last: step 7, the first battle (27 Dec 2026). A ready-made army for each faction (`data/ready-armies.json`), two taps from the first
-  page to a battle; all mission cards score and read as printed; Tactical cards are drawn, kept, scored and discarded in the official order
-  (`endTurn` in `game.ts`); what a card lets a player select is asked (`src/engine/picks.ts`); a question comes only when an answer can do
-  something (`coreAsk`). Battles were played by touch with a script on a phone upright and sideways and on a desktop page, one of them to the end.
-- Also done on 27 Dec 2026, asked by the owner: the army page as it was, with three dots and the datasheet under the row; smaller, lighter
-  letters; the battle with several units of the same name that use the same ability; zooming in the battle (`usePointers`, `useCamera`).
-- Finished before: step 6, the board: line of sight is exact (`src/engine/sight.ts`, checked against a slow test of the official text), the map
-  was written anew (`src/ui/board/`). Step 5, sounds and music: chosen and levelled by measuring, not by ear, so the owner may want some swapped.
+- The owner stopped the work here on 27 Dec 2026 to save tokens, after a round on the screens (below). **Next: step 9, the bot**: the weapon modes (it
+  always fires and strikes with the first one), then legal armies to measure with (`src/engine/autoList.ts` breaks the unit limits), then every army
+  against the baseline. After it steps 10 to 12.
+- Finished last: the owner's list of 27 Dec 2026 for the screens: everything smaller (`public/viewport.js`, `tokens.css`), one motion on every page, sheets and
+  pages that follow the finger, the menu of a unit that stays open, points of allies, standard words, the Damage Lab with one army on both sides.
+- Step 9, first piece, finished with it: how a unit finds its place (`findPlacement`, `formationAt` and their neighbours in `game.ts`) was written anew. The bot's worst step fell
+  from 34 s to 2 s, units with a base wider than 6" can arrive from Reserves, big mobs with a leader on a bigger base are set up. 13 of 24 games won
+  against the code before it, +11 ± 28 VP a pair: not weaker, not proven stronger.
+- Step 9, tried and put away: an exact estimate of damage for the bot (critical hits, Lethal, Sustained, Devastating, Feel No Pain, overkill). Against the game's own
+  dice it is off by 7% on average where `expectedDamage` is off by 12%, but the bot won only 9 of 24 games with it (-12 ± 23 VP a pair). The bot's
+  weights are tuned to the old numbers, so it needs `scripts/tune.mjs` after it, or it is not worth it.
+- Finished before: step 7, the first battle: a ready-made army for each faction (`data/ready-armies.json`), two taps to a battle; all mission cards score and
+  read as printed (`endTurn` in `game.ts`), what a card lets a player select is asked (`src/engine/picks.ts`). Step 6, the board: exact line of
+  sight (`src/engine/sight.ts`), the map written anew (`src/ui/board/`). Step 5, sounds and music: chosen and levelled by measuring, not by
+  ear, so the owner may want some swapped.
 - Waiting for the owner's answer: two rules of sight that differ from the official text (rows R8 and R10 of `docs/05-tech-debt.md`).
   Asked on 27 Dec 2026 with a picture; change them only after a yes.
 - `main` is always playable: a step reaches it only after the full suite.
@@ -44,7 +49,7 @@ of six armies in every phase.
 | Different button looks in the app | 31 (5 of them for the main blue button alone) | 8 or fewer | 9 kinds on 138 screens: row, chip, segments, round, tool, unit, picture, main, second |
 | Usable abilities and stratagems shown without searching | none until a unit or the full-screen list is opened | all of them | all: one row in the panel, and a question before the phase ends |
 | First load | one script of 4.7 MB (1,280 KB compressed), rules of every army included | 350 KB compressed | step 10 |
-| Longest bot step | 5.3 s (1,000 points, desktop CPU) | 2 s | step 9 |
+| Longest bot step | 5.3 s (1,000 points, desktop CPU) | 2 s | 1.9 to 2.1 s in 24 games |
 | Source | `src/engine` holds 127 files in one folder, five files are over 2,000 lines | grouped by subject, nothing over 1,500 | step 10 |
 | Stylesheets | 296 KB, five layers over each other | one layer | 73 KB, one layer |
 

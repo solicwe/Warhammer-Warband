@@ -82,7 +82,7 @@ describe('what the map says of an objective', () => {
 describe('why a unit cannot stand there', () => {
   it('has a short reason for every text of the engine', () => {
     const code = fs.readFileSync('src/engine/game.ts', 'utf8');
-    const texts = [...code.matchAll(/errors(?:\.push\(|: \[)(`[^`]*|'[^']*)/g)].map((m) => m[1].slice(1).replace(/\$\{[^}]*\}/g, 'engaged')).filter((t) => t && t !== 'engaged engaged' && !t.startsWith('This unit'));
+    const texts = [...code.matchAll(/(?:errors(?:\.push\(|: \[)|yield )(`[^`]*|'[^']*)/g)].map((m) => m[1].slice(1).replace(/\$\{[^}]*\}/g, 'engaged')).filter((t) => t && t !== 'engaged engaged' && !t.startsWith('This unit'));
     expect(texts.length).toBeGreaterThan(30);
     expect(texts.filter((t) => whyNot([t])[0].text === 'Not allowed here')).toEqual([]);
   });

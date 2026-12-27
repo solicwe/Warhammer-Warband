@@ -38,7 +38,7 @@ export function AddSheet({ a, section, onSection, onClose }: { a: Army; section:
   const sections = SECTIONS.filter((s) => s.id === section || units.some((x) => x.in === s.id));
 
   return (
-    <Sheet title="Add units" side={<Points a={a} />} onClose={onClose}>
+    <Sheet title="Add units" side={<Points a={a} limits={section === 'allies'} />} onClose={onClose}>
       <div className="add-tools">
         <label className="search"><Icon name="search" size={18} /><input type="search" placeholder="Name, weapon or ability" aria-label="Search datasheets" value={q} onChange={(e) => setQ(e.target.value)} /></label>
         {!typed.length && <Seg label="Section" value={section} options={sections.map((s) => [s.id, s.title] as const)} onPick={(s) => { onSection(s); setOnly(null); }} />}
@@ -49,7 +49,7 @@ export function AddSheet({ a, section, onSection, onClose }: { a: Army; section:
           </div>
         )}
       </div>
-      {section === 'allies' && !typed.length && <p className="hint">{alliesText(a)} Allies are never the Warlord.</p>}
+      {section === 'allies' && !typed.length && <p className="hint">{alliesText(a)} Allies cannot be the Warlord.</p>}
       {groups.map(([title, xs]) => (
         <Group key={title} title={title}>
           <NewUnits a={a} read={read} onRead={setRead} onAdd={(d, models) => a.add(d, models)} units={xs.map(({ d }) => {
@@ -58,7 +58,7 @@ export function AddSheet({ a, section, onSection, onClose }: { a: Army; section:
           })} />
         </Group>
       ))}
-      {!shown.length && <p className="hint">No datasheet has all of these words.</p>}
+      {!shown.length && <p className="hint">No results.</p>}
     </Sheet>
   );
 }

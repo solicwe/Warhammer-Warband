@@ -1,6 +1,7 @@
 import type { ModelState, Pt, Seg } from './types';
 
-export const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
+/** Not Math.hypot: it is ten times slower, and a turn of the bot asks this millions of times. */
+export const dist = (a: Pt, b: Pt) => { const dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); };
 export const EPS = 0.01;
 
 /** A model's footprint. Round bases: a circle of radius `r`. Oval bases and vehicle hulls: a capsule (a segment of
@@ -48,7 +49,8 @@ export function pointSegDist(p: Pt, s: Seg): number {
   const len2 = dx * dx + dy * dy;
   let t = len2 ? ((p.x - s.a.x) * dx + (p.y - s.a.y) * dy) / len2 : 0;
   t = Math.max(0, Math.min(1, t));
-  return Math.hypot(p.x - (s.a.x + t * dx), p.y - (s.a.y + t * dy));
+  const x = p.x - (s.a.x + t * dx), y = p.y - (s.a.y + t * dy);
+  return Math.sqrt(x * x + y * y);
 }
 
 function orient(a: Pt, b: Pt, c: Pt) { return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x); }

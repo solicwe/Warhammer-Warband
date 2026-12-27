@@ -1510,7 +1510,7 @@ export function unitFlags(s: GameState, u: UnitState) {
     protectPrecision: Math.min(99, ...es.map((e) => e.protectPrecision ?? 99)),
     gheistskull: es.some((e) => e.gheistskull),
     esotericExplosives: es.some((e) => e.esotericExplosives),
-    cannotShoot: es.some((e) => e.cannotShoot),
+    cannotShoot: u.noShootTurn === s.turn || es.some((e) => e.cannotShoot),
     ingressRange: Math.min(RULES.reserves.enemyDistance, ...es.map((e) => e.ingressRange ?? RULES.reserves.enemyDistance)),
     ignoreMods: es.some((e) => e.ignoreMods),
     creepingDread: Math.max(0, ...es.map((e) => e.creepingDread ?? 0)),

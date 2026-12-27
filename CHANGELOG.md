@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+### Smaller, smoother, and in plain words
+
+- Everything is a step smaller again: a phone shows 13% more in each direction, other phones and tablets 12%, and a computer has smaller letters
+  and rows.
+- Allies with a limit of their own (Daemons in an army of Chaos Space Marines) show what they use beside the army's points, on every page of the army.
+- The three dots: size, Reserves, Warlord and Duplicate act at once and the menu stays open. A plus marks what adds something; a Leader
+  can change its squad there.
+- Sheets follow the finger that pulls them down, from anywhere while they stand at their top, and the page behind stays still. A page opened from another
+  one is pulled to the right to go back.
+- One way to move on every page: an opened page slides in from the right, a sheet comes from below, a datasheet grows under its row while the
+  row glides up. Closing a menu or a sheet no longer flickers.
+- An arrow opens the composition and keywords of a datasheet. "Reset army" and other buttons that take something away turn red on the first tap. A pressed row lights
+  up whole, and the rules of a Detachment stand in one block.
+- Plain, standard words in the army pages ("As the datasheet prints it" is "Datasheet wording", "Take every unit out" is "Reset army").
+- Damage Lab: one army on both sides no longer shares its rules, each side has its own. The rules can be read there, and every option and extra effect
+  says what it does once it is chosen.
+
+### The bot
+
+- About three times faster: its longest think went from 34 seconds to 2 in the same games. Making the units of an army takes a quarter of the time.
+- A big mob whose leader stands on a bigger base is set up properly, by the bot and by Auto place. It often found no place at all.
+- Models with a base wider than 6" (49 kinds of unit, most of them tanks, Knights and Titans) can arrive from Strategic Reserves: they touch the edge of the
+  table and may neither shoot nor charge that turn; Aircraft may shoot (Core Rules 03.02.02).
+
 ### Your first battle
 
 - Two taps from the first page to a battle: "Play a battle", "Start battle". Every faction has a ready-made army of up to 1,000 points,

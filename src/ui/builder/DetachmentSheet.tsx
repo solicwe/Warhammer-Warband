@@ -19,11 +19,11 @@ export function DetachmentSheet({ a, names, onClose }: { a: Army; names: string[
     .sort((x, y) => rank(x) - rank(y) || (x.subfaction ?? '').localeCompare(y.subfaction ?? '') || x.name.localeCompare(y.name));
   const groups = grouped(offered, (d) => d.subfaction ?? '');
   return (
-    <Sheet title="Detachments" side={<span className="army-pts num"><b className={a.tooMany ? 'over' : undefined}>{a.dp}</b>{(a.tooMany || a.dp <= a.size.dp) && ` / ${a.size.dp}`} DP</span>} onClose={onClose}>
+    <Sheet title="Detachments" side={<span className="army-pts num"><span><b className={a.tooMany ? 'over' : undefined}>{a.dp}</b>{(a.tooMany || a.dp <= a.size.dp) && ` / ${a.size.dp}`} DP</span></span>} onClose={onClose}>
       <p className="hint">
-        Pick as many as fit the {a.size.dp} Detachment Points of {a.size.name}.{list.detachments.length > 0 && ' One that does not fit takes the place of the others.'}
-        {list.detachments.length > 1 && ' The army takes the Force Disposition of the first one unless you choose another.'}
-        {subs && !list.subfaction && ` The ones of a ${subs.label} show once you choose it.`}
+        {a.size.name}: {a.size.dp} Detachment Points.{list.detachments.length > 0 && ' A Detachment that does not fit replaces the others.'}
+        {list.detachments.length > 1 && ' The first one sets the Force Disposition unless you choose another.'}
+        {subs && !list.subfaction && ` Choose a ${subs.label} to see its own Detachments.`}
       </p>
       {groups.map(([chapter, dets]) => (
         <Group key={chapter} title={groups.length > 1 && (chapter ? a.subName(chapter) : faction.name)}>
@@ -32,11 +32,11 @@ export function DetachmentSheet({ a, names, onClose }: { a: Army; names: string[
             return (
               <Fragment key={d.id}>
                 <div className={on ? 'row-split det picked' : 'row-split det'}>
-                  <button type="button" className="round-btn plain" aria-pressed={on} aria-label={on ? `Take out ${d.name}` : `Pick ${d.name}`} onClick={() => a.pickDetachment(d.name)}><span className="tick">{on && <Icon name="check" size={16} />}</span></button>
+                  <button type="button" className="round-btn plain" aria-pressed={on} aria-label={on ? `Remove ${d.name}` : `Select ${d.name}`} onClick={() => a.pickDetachment(d.name)}><span className="tick">{on && <Icon name="check" size={16} />}</span></button>
                   <Row title={d.name} next open={shown} onClick={() => setOpen(shown ? null : d.name)} side={over ? <s>{d.dp} DP</s> : `${d.dp} DP`}
                     sub={<>
                       {d.forceDisposition}{d.unique && `, unique: ${titleCase(d.unique)}`}
-                      {clash.length > 0 && `, instead of ${clash.join(', ')}`}
+                      {clash.length > 0 && `, replaces ${clash.join(', ')}`}
                       {!a.allowed(d) && <b className="over">{a.subName(d.subfaction)} only</b>}
                     </>} />
                 </div>

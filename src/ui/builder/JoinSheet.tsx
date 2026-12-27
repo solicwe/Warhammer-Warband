@@ -28,9 +28,9 @@ function Squads({ a, u, onClose }: Props) {
   const led = (b: ArmyUnitEntry) => names(joinedTo(a, b.uid).filter((x) => x !== u));
   const done = (act: () => void) => () => { act(); onClose(); };
   return (
-    <Sheet title={isRetinue(a.sheetOf(u.datasheet)) ? 'A squad with a Cryptek' : `Squad for ${u.datasheet}`} side={<Points a={a} />} onClose={onClose}>
+    <Sheet title={isRetinue(a.sheetOf(u.datasheet)) ? 'Cryptek squad' : `Squad for ${u.datasheet}`} side={<Points a={a} />} onClose={onClose}>
       <Group role="radiogroup" aria-label="Squads of the army">
-        <Row radio on={!now} title="On its own" onClick={done(() => a.leaveSquad(u.uid))} />
+        <Row radio on={!now} title="No squad" onClick={done(() => a.leaveSquad(u.uid))} />
         {(now && !here.includes(now) ? [now, ...here] : here).map((b) => (
           <Row key={b.uid} radio on={b === now} lead={<UnitArt sheet={a.sheetOf(b.datasheet)} />} title={b.datasheet} sub={words(b.models > 1 && `${b.models} models`, led(b) && `with ${led(b)}`)} side={<b>{a.ptsOf(b)}</b>} onClick={done(() => a.join(u.uid, b.uid))} />
         ))}
@@ -43,12 +43,12 @@ function Squads({ a, u, onClose }: Props) {
 function Places({ a, u, place, onClose }: Props & { place: Place }) {
   const { now, here, fresh } = placeOf(a, u, place);
   const nameOf = (uids: string[]) => names(uids.flatMap((x) => a.unit(x) ?? []));
-  const instead = (leave: string[]) => leave.length > 0 && `in place of ${nameOf(leave)}`;
+  const instead = (leave: string[]) => leave.length > 0 && `replaces ${nameOf(leave)}`;
   return (
     <Sheet title={`${placeName(a, u, place)} for ${u.datasheet}`} side={<Points a={a} />} onClose={onClose}>
       {now.length + here.length > 0 && (
         <Group>
-          {now.map((x) => <Row key={x.uid} on lead={<UnitArt sheet={a.sheetOf(x.datasheet)} />} title={x.datasheet} sub="A tap takes it out of the squad" side={<b>{a.ptsOf(x)}</b>} onClick={() => a.leaveSquad(x.uid)} />)}
+          {now.map((x) => <Row key={x.uid} on lead={<UnitArt sheet={a.sheetOf(x.datasheet)} />} title={x.datasheet} sub="Tap to remove from the squad" side={<b>{a.ptsOf(x)}</b>} onClick={() => a.leaveSquad(x.uid)} />)}
           {here.map(({ u: x, leave }) => {
             const with_ = a.unit(x.attachTo);
             return <Row key={x.uid} on={false} lead={<UnitArt sheet={a.sheetOf(x.datasheet)} />} title={x.datasheet} sub={words(with_ && `now with ${with_.datasheet}`, instead(leave))} side={<b>{a.ptsOf(x)}</b>} onClick={() => { a.join(x.uid, u.uid, leave); onClose(); }} />;
@@ -70,14 +70,14 @@ function Rides({ a, u, onClose }: Props) {
   return (
     <Sheet title={`Transport for ${rider.datasheet}`} side={<Points a={a} />} onClose={onClose}>
       <Group role="radiogroup" aria-label="Transports of the army">
-        <Row radio on={!now} title="Starts on its feet" onClick={() => start()} />
+        <Row radio on={!now} title="Not embarked" onClick={() => start()} />
         {here.map(({ t, room }) => {
           const no = room.full && t !== now;
           return <Row key={t.uid} radio on={t === now} disabled={no} lead={<UnitArt sheet={a.sheetOf(t.datasheet)} />} title={t.datasheet} onClick={() => start(t.uid)}
-            sub={no ? `No room: it needs ${room.need}, ${Math.max(0, room.capacity - room.used)} left` : `Needs ${room.need} of ${room.capacity}${room.used ? `, ${room.used} taken` : ''}`} />;
+            sub={no ? `No room: needs ${room.need}, ${Math.max(0, room.capacity - room.used)} left` : `Needs ${room.need} of ${room.capacity}${room.used ? `, ${room.used} used` : ''}`} />;
         })}
       </Group>
-      <NewGroups a={a} units={fresh.map(({ d, need, capacity }) => (need > capacity ? { d, no: `Too small: it needs ${need}, room for ${capacity}` } : { d, sub: `needs ${need} of ${capacity}` }))}
+      <NewGroups a={a} units={fresh.map(({ d, need, capacity }) => (need > capacity ? { d, no: `Too small: needs ${need}, capacity ${capacity}` } : { d, sub: `needs ${need} of ${capacity}` }))}
         onAdd={(d, models) => { a.add(d, models, {}, (units, ride) => units.map((x) => (x.uid === rider.uid ? { ...x, ...FOLLOWS, embarkIn: ride } : x))); onClose(); }} />
     </Sheet>
   );
@@ -100,12 +100,12 @@ function Cargo({ a, u, onClose }: Props) {
           {inArmy.map(({ r, on, room }) => {
             const group = groupOf(a.list, r), no = room.full && !on;
             return <Row key={r.uid} on={on} disabled={no} lead={<UnitArt sheet={a.sheetOf(r.datasheet)} />} title={names([...group.slice(1), r])} onClick={() => a.setStart(r, { embarkIn: on ? undefined : u.uid })}
-              sub={<>{no ? `No room: it needs ${room.need}, ${Math.max(0, room.capacity - room.used)} left` : `Needs ${room.need}`}{group.filter((x) => x.enhancement).map((x) => <Enh key={x.uid}>{x.enhancement}</Enh>)}</>} />;
+              sub={<>{no ? `No room: needs ${room.need}, ${Math.max(0, room.capacity - room.used)} left` : `Needs ${room.need}`}{group.filter((x) => x.enhancement).map((x) => <Enh key={x.uid}>{x.enhancement}</Enh>)}</>} />;
           })}
         </Group>
       )}
       <NewGroups a={a} units={fresh.filter(({ d }) => shown(d.name))} onAdd={(d, models) => a.add(d, models, { embarkIn: u.uid })} />
-      {!fresh.some(({ d }) => shown(d.name)) && <p className="hint">No other unit of this kind fits in it.</p>}
+      {!fresh.some(({ d }) => shown(d.name)) && <p className="hint">No other unit of this kind fits.</p>}
     </Sheet>
   );
 }

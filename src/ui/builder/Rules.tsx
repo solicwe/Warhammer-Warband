@@ -21,11 +21,11 @@ export function DetachmentRules({ dets, names }: { dets: DetachmentData[]; names
 /** Everything the army fights by: its Detachments, the Core Stratagems and its army rule. */
 export function ArmyRules({ a, names }: { a: Army; names: string[] }) {
   return (
-    <>
+    <div className="list">
       {a.dets.length > 0 && <Fold title={a.dets.length > 1 ? 'Detachment rules' : 'Detachment rule'}>{() => a.dets.map((d) => <RuleCards key={d.name} rules={d.rules} names={names} source={a.dets.length > 1 ? d.name : undefined} />)}</Fold>}
       {a.dets.length > 0 && <DetachmentRules dets={a.dets} names={names} />}
       <Fold title="Core Stratagems" count={RULES.coreStratagems.length}>{() => <StratTable strats={RULES.coreStratagems} names={names} />}</Fold>
       <Fold title="Army rule">{() => chapterRules(a.faction.armyRules, a.list.subfaction).map((r) => <div key={r.name} className="rl-card"><b className="rl-name">{r.name}</b><div className="rt-wrap"><RuleText text={r.text} names={names} /></div></div>)}</Fold>
-    </>
+    </div>
   );
 }

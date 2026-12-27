@@ -51,12 +51,15 @@ export function DamageLab({ armies, index }: { armies: Army[]; index: FactionInd
           {p.mode !== 'charge' && <Seg label="Distance" value={p.distance} options={DISTANCES.map((d) => [d, `${d}"`] as const)} onPick={(distance) => set({ distance })} />}
           <div className="chips">
             <Chip on={p.cover} onClick={() => set({ cover: !p.cover })}>Target in cover</Chip>
-            {p.mode !== 'charge' && <Chip on={p.stationary} title="Heavy weapons shoot at their best" onClick={() => set({ stationary: !p.stationary })}>Stand still</Chip>}
-            <Chip on={p.rerolls} title="A failed roll is rolled again for 1CP, as the bot would" onClick={() => set({ rerolls: !p.rerolls })}>Command Re-roll</Chip>
+            {p.mode !== 'charge' && <Chip on={p.stationary} onClick={() => set({ stationary: !p.stationary })}>Stand still</Chip>}
+            <Chip on={p.rerolls} onClick={() => set({ rerolls: !p.rerolls })}>Command Re-roll</Chip>
             <Chip onClick={() => setSheet('stratagems')}>Stratagems{stratagems > 0 && `, ${stratagems}`}</Chip>
             <Chip onClick={() => setSheet('rules')}>Army rules</Chip>
             <Chip onClick={() => setSheet('extras')}>Extras{extras > 0 && `, ${extras}`}</Chip>
           </div>
+          {p.cover && <p className="hint"><b>Target in cover:</b> the Ballistic Skill of attacks against it is worse by 1.</p>}
+          {p.stationary && p.mode !== 'charge' && <p className="hint"><b>Stand still:</b> [HEAVY] weapons add 1 to hit rolls.</p>}
+          {p.rerolls && <p className="hint"><b>Command Re-roll:</b> one failed roll is rolled again for 1CP, chosen as the bot would.</p>}
         </Group>
         <Result lab={lab} />
       </main>

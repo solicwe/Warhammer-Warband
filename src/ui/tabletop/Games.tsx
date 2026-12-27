@@ -23,7 +23,7 @@ export function TabletopGames({ index, onOpen }: { index: FactionIndex | null; o
             drop="Delete" onDrop={() => { saveMatch(null); setM(null); }} onGo={onOpen} />
         )}
         <div className="list">
-          <Row tone={sure ? 'bad' : 'act'} icon="plus" title={sure ? 'Tap again: the game in progress is deleted' : 'New game'} onClick={live ? askStart : start} />
+          <Row tone={sure ? 'bad' : 'act'} armed={sure} icon="plus" title={sure ? 'Tap again: the game in progress is deleted' : 'New game'} onClick={live ? askStart : start} />
         </div>
         <History mode="tabletop" index={index} none="No games yet. Keep the score of a game on a real table here: mission, map, Command points and Victory points, turn by turn."
           onOpen={(log) => (log.id === m?.id ? onOpen : undefined)}

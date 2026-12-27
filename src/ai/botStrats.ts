@@ -252,7 +252,7 @@ export function botRapidIngress(s: GameState, p: PlayerId): boolean {
     const free = unitFlags(s, u).oppMoveIngress && s.round >= arrivalRound(s, u), how = hasDeepStrike(s, u) ? 'deepStrike' : 'ingress';
     // the best place there is, and the nearest one to a Teleport Homer or a Homing Beacon, each for its price
     const spots = [free || affords(s, u, 'rapid-ingress') ? withRuleCache(() => bestArrival(s, u, how)) : null,
-      ...(free ? [] : homes(s, u).map((h) => findPlacement(s, u, how, h.at[0], (at) => !!homeAt(s, u, at))))];
+      ...(free ? [] : homes(s, u).map((h) => findPlacement(s, u, how, h.at[0], (at) => !!homeAt(s, u, at), 12)))];
     const best = spots.flatMap((pos) => {
       const cost = pos && homeAt(s, u, pos) ? 0 : undefined;
       if (!pos || !validatePlacement(s, u, pos, how).ok || (!free && (canUseStratagem(s, p, 'rapid-ingress', u, cost) || !affords(s, u, 'rapid-ingress', cost)))) return [];

@@ -696,7 +696,7 @@ function runSpecial(s: GameState, p: PlayerId, sp: Special, label: string, u: Un
       const spot = dead?.models[dead.models.length - 1];
       if (!spot) return;
       addTimed(s, u, { e: { deepStrike: true, deepStrikeRange: 6 }, label, until: 'phase', by: p });
-      const pos = findPlacement(s, u, 'deepStrike', spot, (q) => [...q.values()].every((pt) => dist(pt, spot) <= 9 + 1e-6));
+      const pos = findPlacement(s, u, 'deepStrike', spot, (q) => [...q.values()].every((pt) => dist(pt, spot) <= 9 + 1e-6), 9);
       if (!pos || !ingressUnit(s, u, pos).ok) { log(s, `${label}: no room for ${u.name}`, 'info', p); return; }
       log(s, `${label}: ${u.name} is summoned where ${dead!.name} fell`, 'info', p);
       return;

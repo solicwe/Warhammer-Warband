@@ -234,7 +234,9 @@
 .ds-sheet .ds-rule { font-size: var(--t-text); }
 .ds-sheet .ds-kw { margin: 8px 0 0; padding: 8px 12px; border-top: 0; margin-top: 0; color: #fff; text-transform: uppercase; background: var(--ds-dark); }
 .ds-sheet .ds-kw2 { padding: 6px 12px 0; margin: 0; }
-.ds-sheet .ds-more { align-self: center; margin-block: 8px; }
+.ds-sheet .ds-more { align-self: center; color: var(--text-2); }
+.ds-more > .icon { transition: transform 0.28s var(--ease-ios); }
+.ds-more[aria-expanded="true"] > .icon { transform: rotate(180deg); }
 .ds-sheet details, .ds-sheet > .small, .ds-sheet .ds-body { padding: 4px 12px; margin: 0; }
 .ds-sheet .ds-pics { padding: 8px 12px 0; }
 .ds-sheet .ds-statband {

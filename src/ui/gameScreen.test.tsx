@@ -127,7 +127,7 @@ describe('the battle screen', () => {
   it('every phase and every question of a game can be drawn, for both players', () => {
     setLookahead(false);
     const small = (id: string) => ({ ...PRESETS[id], units: PRESETS[id].units.slice(0, 5) });
-    const s = createGame({ lists: [small('TYR'), small('SM')], factions: [load('TYR'), load('SM')], names: ['A', 'B'], seed: 3 });
+    const s = createGame({ lists: [small('TYR'), small('SM')], factions: [load('TYR'), load('SM')], names: ['A', 'B'], seed: 5 });
     const seen = new Set<string>();
     s.bots = [0, 1];
     for (let n = 0; n < 900 && s.round < 3 && s.phase !== 'gameover'; n++) {

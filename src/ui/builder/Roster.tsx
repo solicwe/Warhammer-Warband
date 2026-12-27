@@ -45,7 +45,7 @@ export function Roster({ a, open, beside, names, onUnit, onMenu, onAdd, onRules,
       models > 1 && `${models} models`,
       sheet?.keywords.includes('EPIC HERO') && 'Epic Hero', sheet?.keywords.includes('AIRCRAFT') && 'Aircraft',
       u.warlord && 'Warlord', u.attachTo && inside && (supportIn(list, sheet) ? 'Support' : 'Leader'),
-      load && (load.riders.length ? `carries ${loadText(load)}` : `empty, room for ${load.pools?.map((p) => p.capacity).join(' and ') ?? load.capacity}`),
+      load && (load.riders.length ? `carries ${loadText(load)}` : `capacity ${load.pools?.map((p) => p.capacity).join(' and ') ?? load.capacity}`),
       start && START[start], sheet?.subfaction && !wrong && a.subName(sheet.subfaction), wargearSummary(sheet, u).toLowerCase(),
     );
     const tax = a.taxes.get(u.uid), on = open === u.uid;
@@ -91,7 +91,7 @@ export function Roster({ a, open, beside, names, onUnit, onMenu, onAdd, onRules,
     <>
       <div className="list">
         <Row lead={<Emblem factionId={list.factionId} sub={list.subfaction} />} title={words(faction.name, a.subName(list.subfaction))} onClick={onRules} label="Army rules"
-          sub={words(a.size.name, ...a.pools.map((p) => `${p.label} ${p.spent} of ${p.cap}${p.unit === 'unit' ? '' : ' pts'}`))} side={<Icon name="gear" size={24} />} />
+          sub={a.size.name} side={<Icon name="gear" size={24} />} />
         {faction.detachments.length > 0 && (
           <div className="list-item">
             <Row title={list.detachments.join(' + ') || 'Choose a Detachment'} next onClick={onDetachments}
@@ -101,7 +101,7 @@ export function Roster({ a, open, beside, names, onUnit, onMenu, onAdd, onRules,
         )}
         {ways.length > 3 && <PickRow {...choice} />}
       </div>
-      {!list.units.length ? <p className="hint">Add units with the + of each section.</p> : <Problems a={a} onUnit={onUnit} />}
+      {!list.units.length ? <p className="hint">Tap + to add units.</p> : <Problems a={a} onUnit={onUnit} />}
       {SECTIONS.filter((s) => s.id !== 'allies' || allies).map((s) => (
         <Group key={s.id} plain title={<><Icon name={s.icon} size={22} /> {s.title}</>} side={<button type="button" className="round-btn" aria-label={`Add ${s.title}`} onClick={() => onAdd(s.id)}><Icon name="plus" size={20} /></button>}>
           {cards(tops.filter((u) => home(u) === s.id))}
@@ -117,5 +117,5 @@ function Problems({ a, onUnit }: { a: Army; onUnit: (uid: string) => void }) {
   const line = (text: string, i: number) => { const u = a.unitIn(text); return <Row key={i} title={<span className="err">{text}</span>} next={!!u} onClick={u && (() => onUnit(u.uid))} />; };
   if (!problems.length) return null;
   if (problems.length < 4) return <div className="list">{problems.map(line)}</div>;
-  return <Ask title={<span className="err">{plural(problems.length, 'thing')} to fix</span>} now={problems[0]}><div className="list">{problems.map(line)}</div></Ask>;
+  return <Ask title={<span className="err">{plural(problems.length, 'issue')}</span>} now={problems[0]}><div className="list">{problems.map(line)}</div></Ask>;
 }

@@ -95,6 +95,9 @@
 }
 :is(button, label, summary).list-row { cursor: pointer; }
 :is(.list-row[aria-current], .row-split:has(> [aria-current])) { background: var(--accent-soft); }
+/* its next tap does it (useSure) */
+.list .list-row.armed.armed.armed { background: var(--bad); color: var(--surface); }
+.list-row.armed > .row-text > small { color: inherit; }
 .list-row.act { color: var(--accent); }
 .list-row.bad { color: var(--bad); }
 .list-row:disabled { opacity: 0.5; cursor: default; }
@@ -126,6 +129,9 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .row-split { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 4px; padding-right: 10px; }
 .row-split > .list-row { flex: 1 1 170px; min-width: 0; padding-right: 4px; }
 .row-split > .chip { margin-block: 4px; }
+/* pressed or under a mouse it is one row, the button beside it too */
+.row-split.row-split > .list-row:is(:hover, :active) { background: none; }
+.row-split:has(> .list-row:active:not(:disabled)) { background-image: linear-gradient(var(--press), var(--press)); }
 .row-acts { flex: none; display: flex; gap: 8px; animation: acts-in 0.22s var(--ease-ios) backwards; }
 .list-item > :not(:first-child, .list-row) { margin: 0 14px 12px; }
 .list-item > .list-row:first-child > .row-text > b { font-weight: var(--w-name); }
@@ -135,7 +141,7 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .row-faces { flex: none; display: flex; }
 .row-faces > * + * { margin-left: -10px; }
 /* one decision as one card; a tap opens it and closes the others */
-.ask { border-radius: 14px; background: var(--fill); }
+.ask { overflow: clip; border-radius: 14px; background: var(--fill); }
 .ask > summary { list-style: none; }
 .ask > summary::-webkit-details-marker { display: none; }
 .ask > summary > .chev { transition: transform 0.2s var(--ease-ios); }
@@ -147,6 +153,10 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 /* a card folded in a card has none of its own */
 .list > .ask { border-radius: 0; background: none; }
 .fold > :not(summary) { border-top: 1px solid var(--line); }
+/* what opens grows, what closes folds up */
+.grow-box { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.32s var(--ease-ios); }
+.grow-box.open { grid-template-rows: 1fr; }
+.grow-box > * { min-height: 0; overflow: clip; }
 
 /* pictures to choose from */
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
@@ -212,7 +222,7 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .err { margin: 0; font: var(--w-name) var(--t-text)/1.35 var(--font-ui); color: var(--bad); }
 
 /* a sheet over the page */
-.tray-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; background: var(--overlay); animation: ios-fade 0.25s ease-out backwards; }
+.tray-backdrop { position: fixed; inset: 0; z-index: 50; touch-action: pinch-zoom; display: flex; align-items: flex-end; justify-content: center; background: var(--overlay); animation: ios-fade 0.25s ease-out backwards; }
 .tray {
   position: relative;
   display: flex;
@@ -222,7 +232,7 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
   max-width: 720px;
   max-height: 88%;
   overflow: hidden auto;
-  overscroll-behavior-y: contain;
+  overscroll-behavior: none;
   padding: 0 16px calc(16px + env(safe-area-inset-bottom, 0px));
   border-radius: 22px 22px 0 0;
   background: var(--surface);
@@ -232,12 +242,14 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 }
 /* a sheet scrolls as a whole, under its head: its blocks keep their full height */
 .tray > * { flex-shrink: 0; }
-.tray-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; margin: 0 -16px -8px; padding: 22px 16px 8px 20px; background: var(--surface); }
+.tray-head { position: sticky; top: 0; z-index: 2; touch-action: pinch-zoom; display: flex; align-items: center; gap: 8px; margin: 0 -16px -8px; padding: 22px 16px 8px 20px; background: var(--surface); }
 .tray-head::before { content: ''; position: absolute; left: 50%; top: 8px; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--line-2); }
 .tray-head > h2 { flex: 1; min-width: 0; margin: 0; font: var(--w-title) var(--t-title)/1.2 var(--font-ui); }
-/* modalKeys.ts puts a closed sheet back for a moment, so that it can leave */
-[data-closing] { pointer-events: none; animation: ios-fade-out 0.24s ease-in forwards !important; }
-[data-closing] > :not(.menu) { animation: ios-sheet-out 0.26s var(--ease-ios) forwards !important; }
+/* modalKeys.ts puts a closed sheet, menu or page back for a moment, so that it can leave the way it came */
+[data-closing] { pointer-events: none; }
+.tray-backdrop[data-closing] { animation: fade-out 0.24s ease-in forwards; }
+[data-closing] > :is(.tray, .round-card) { animation: sheet-out 0.28s var(--ease-ios) forwards; }
+[data-closing] > .menu { animation: menu-out 0.16s ease-in forwards; }
 
 /* a small box of actions at the button that opened it */
 .menu-back { display: block; background: color-mix(in srgb, var(--overlay) 45%, transparent); }
@@ -334,6 +346,7 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 :is(button, label).list-row:active:not(:disabled) { transform: none; opacity: 1; background: var(--press); }
 @media (hover: hover) {
   :is(button, label, summary).list-row:hover:not(:disabled, [aria-current]) { background: var(--press); }
+  .row-split:hover:has(> button.list-row) { background-image: linear-gradient(var(--press), var(--press)); }
 }
 @media (max-width: 999px) {
   .chip { min-height: 44px; }
@@ -342,6 +355,12 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
   .tabbar { left: max(16px, calc(50% - 280px)); right: max(16px, calc(50% - 280px)); }
   .app > .foot-bar { justify-content: center; }
   :is(.acts, .app > .foot-bar) > .main-btn { flex: 0 1 360px; }
+}
+@media (min-width: 1000px) and (hover: hover) {
+  .list-row { min-height: 42px; padding-block: 5px; }
+  .round-btn { width: 36px; height: 36px; }
+  .main-btn { min-height: 42px; }
+  .second-btn { min-height: 38px; }
 }
 @media (min-width: 1000px) {
   .tray-backdrop { align-items: center; }
@@ -361,5 +380,6 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 @keyframes acts-in { from { transform: translateX(48px); opacity: 0; } }
 @keyframes ios-fade { from { opacity: 0; } }
 @keyframes ios-sheet { from { transform: translateY(100%); } }
-@keyframes ios-fade-out { to { opacity: 0; } }
-@keyframes ios-sheet-out { to { transform: translateY(100%); } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes sheet-out { to { transform: translateY(100%); } }
+@keyframes menu-out { to { transform: scale(0.85); opacity: 0; } }
