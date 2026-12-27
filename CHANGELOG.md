@@ -51,9 +51,12 @@
   never shown). The distance now holds for every model of both sides: only the front rank stood at it, so guns at the end of
   their range, and every shot after the first losses, counted too little.
 - Leaving a battle leads to Battles, where Continue is, not to the armies.
-- The army builder is new, and everything of a unit is on one page: its size, who joins it, how it starts, its Enhancement,
-  every weapon option and its datasheet. On a phone Options and Datasheet are two taps on top; sideways, on a tablet and on a
-  desktop the army and the unit stand side by side. Every row and button is one of the shared ones, the boxes and popups are gone.
+- The army builder is new and stays on one page. A tap on a unit opens its datasheet right under its row, with its Enhancements and
+  weapon options below it, and the row stays in sight. The three dots open a small box at the button: size, Leader, Support, transport,
+  Reserves, Warlord, copy, delete, each done with one press (two in all; the first new version took up to five). A deleted
+  unit comes back with Undo. A swipe goes from the list to the army rules and back; sideways, on a tablet and on a desktop the list and
+  the unit stand side by side. A datasheet in the list of units to add opens under its row too.
+- Bold text is one step lighter everywhere.
 - New icons, drawn by people (game-icons.net): every phase, weapon, Stratagem, ability and mission card has its picture, the same one
   in the army builder and in a battle, so a rule is known again at a glance. A question the game stops at shows it large.
 - Adding units: each size is its own button with its price, so 10 Intercessors are one tap (it was a tap for the size and one

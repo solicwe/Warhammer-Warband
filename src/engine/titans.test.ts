@@ -396,7 +396,7 @@ describe('Titan Abilities', () => {
       };
       const size = { points: 2000, dp: 2, unitLimit: 3, enhancements: 3 };
       const errs = validateList(list, tlFaction as unknown as FactionData, size);
-      expect(errs).toContain('No Warlord: open a Character and turn on Warlord');
+      expect(errs).toContain('No Warlord: turn on Warlord in the menu of a Character');
     });
 
     it('defaults Force Disposition to Take and Hold for Adeptus Titanicus', () => {

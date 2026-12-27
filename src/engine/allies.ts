@@ -84,7 +84,7 @@ export function allyErrors(list: ArmyList, faction: FactionData, sizePoints: num
   const cult = faction.id === 'CSM' ? list.units.filter((u) => ['Khorne Berzerkers', 'Rubric Marines', 'Plague Marines', 'Noise Marines'].includes(u.datasheet)) : [];
   if (cult.length) {
     const cap = [250, 500, 750][tier], pts = cult.reduce((a, u) => a + unitPoints(u), 0);
-    if (pts > cap) errs.push(`Cult of the Dark Gods: ${pts} pts of cult units — at most ${cap} pts at this battle size`);
+    if (pts > cap) errs.push(`Cult of the Dark Gods: ${pts} pts of cult units, at most ${cap} pts at this battle size`);
   }
   for (const [id, xs] of by) {
     const name = xs[0].d.allyName ?? id;
@@ -98,7 +98,7 @@ export function allyErrors(list: ArmyList, faction: FactionData, sizePoints: num
     if (id === 'TL' && xs.length > 1) errs.push('Titanic Support: only 1 ADEPTUS TITANICUS model');
     if (id === 'CD') {
       const cap = [250, 500, 750][tier], pts = xs.reduce((a, x) => a + unitPoints(x.u), 0);
-      if (pts > cap) errs.push(`Daemonic Pact: ${pts} pts of LEGIONES DAEMONICA units — at most ${cap} pts at this battle size`);
+      if (pts > cap) errs.push(`Daemonic Pact: ${pts} pts of LEGIONES DAEMONICA units, at most ${cap} pts at this battle size`);
       // "the number of non-BATTLELINE units with that keyword … cannot be greater than the number of BATTLELINE units"
       for (const god of ['KHORNE', 'TZEENTCH', 'NURGLE', 'SLAANESH']) {
         const mine = xs.filter((x) => has(x.d, god));

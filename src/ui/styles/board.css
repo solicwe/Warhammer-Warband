@@ -44,7 +44,7 @@
 .board .pin > circle { fill: var(--map-edge); stroke-width: 1.5px; }
 .board .disc > circle:first-child { fill: var(--map-edge); }
 .board .disc > .holder { fill: none; stroke-width: 3px; }
-.board .words .disc > text { font-weight: 600; stroke: none; }
+.board .words .disc > text { font-weight: var(--w-title); stroke: none; }
 .board .disc > .star { fill: var(--map-gold); stroke: var(--map-edge); stroke-width: 2.5px; paint-order: stroke; }
 .board .disc.ask > circle:first-child { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5px; }
 .board .disc.ask > text { fill: var(--accent); }
@@ -60,7 +60,7 @@
 
 /* words and signs */
 .board .words text, .board .signs text { fill: var(--map-text); stroke: var(--map-edge); stroke-width: 3px; stroke-linejoin: round; paint-order: stroke; font: 400 12px var(--font-ui); text-anchor: middle; }
-.board .words :is(.name, .score) { font-size: 13px; font-weight: 600; }
+.board .words :is(.name, .score) { font-size: 13px; font-weight: var(--w-title); }
 .board .words .score, .board .signs text { text-anchor: start; }
 .board .words .side0 { fill: color-mix(in srgb, var(--p0) 60%, var(--map-text)); }
 .board .words .side1 { fill: color-mix(in srgb, var(--p1) 60%, var(--map-text)); }
@@ -69,20 +69,20 @@
 .board .words .gold { fill: var(--map-gold); }
 .board .words .bad { fill: var(--map-bad); }
 /* the battle effects write in inches: their words grow and shrink with them */
-.fx-overlay text { fill: var(--map-text); stroke: var(--map-edge); stroke-linejoin: round; paint-order: stroke; font-family: var(--font-ui); font-weight: 600; text-anchor: middle; }
+.fx-overlay text { fill: var(--map-text); stroke: var(--map-edge); stroke-linejoin: round; paint-order: stroke; font-family: var(--font-ui); font-weight: var(--w-title); text-anchor: middle; }
 .fx-overlay .good { fill: var(--map-good); }
 .fx-overlay .warn { fill: var(--map-warn); }
 .fx-overlay .bad { fill: var(--map-bad); }
 .fx-die rect { fill: var(--map-text); }
 .fx-overlay .fx-die text { fill: var(--map-edge); stroke: none; }
 .board .wounds circle { fill: var(--map-edge); }
-.board .wounds text { fill: var(--map-text); font: 600 12px var(--font-ui); text-anchor: middle; }
+.board .wounds text { fill: var(--map-text); font: var(--w-title) 12px var(--font-ui); text-anchor: middle; }
 .board .wounds.low text { fill: var(--map-bad); }
 .board .signs { color: var(--map-text); }
 .board .signs .warn { color: var(--map-warn); }
 .board .signs .gold { color: var(--map-gold); }
 .board .signs circle { fill: var(--map-edge); fill-opacity: 0.85; }
-.board .signs text { font-weight: 600; }
+.board .signs text { font-weight: var(--w-title); }
 
 @media (hover: hover) and (pointer: fine) {
   .board-zoom { display: flex; flex-direction: column; gap: 8px; position: absolute; top: 12px; right: 12px; z-index: 5; }

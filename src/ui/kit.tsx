@@ -179,14 +179,18 @@ export function Stepper({ label, value, min = 0, max = Infinity, onStep }: { lab
   );
 }
 
+/** Draws it in the app's frame, outside the page, so that nothing on the page can lie over it. */
+const overPage = (node: ReactNode) => {
+  const frame = typeof document === 'undefined' ? null : document.querySelector('.app-frame');
+  return frame ? createPortal(node, frame) : node;
+};
+
 /**
  * A sheet over the page: a title, a round close button, its content. A tap outside, a drag down from its top edge
- * (swipeClose.ts) and Escape (modalKeys.ts) close it. It is drawn in the app's frame, outside the page, so nothing on the
- * page can lie over it.
+ * (swipeClose.ts) and Escape (modalKeys.ts) close it.
  */
 export function Sheet({ title, side, onClose, children }: { title: string; side?: ReactNode; onClose: () => void; children: ReactNode }) {
-  const frame = typeof document === 'undefined' ? null : document.querySelector('.app-frame');
-  const sheet = (
+  return overPage(
     <div className="tray-backdrop" onClick={(e) => { e.stopPropagation(); onClose(); }}>
       <section className="tray" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="tray-head">
@@ -195,7 +199,26 @@ export function Sheet({ title, side, onClose, children }: { title: string; side?
         </div>
         {children}
       </section>
-    </div>
+    </div>,
   );
-  return frame ? createPortal(sheet, frame) : sheet;
+}
+
+/**
+ * A small box of actions at the button that opened it; `at`: where that button is on the screen. It opens under the button,
+ * above it when there is no room, and closes like a sheet.
+ */
+export function Menu({ title, at, onClose, children }: { title: string; at: DOMRect; onClose: () => void; children: ReactNode }) {
+  const place = (el: HTMLElement | null) => {
+    if (!el) return;
+    const h = el.offsetHeight, end = innerHeight - 8, under = at.bottom + 4, over = at.top - 4 - h;
+    const top = under + h <= end ? under : over >= 8 ? over : Math.max(8, end - h);
+    el.style.top = `${top}px`;
+    el.style.left = `${Math.max(8, at.right - el.offsetWidth)}px`;
+    el.style.transformOrigin = `100% ${at.bottom - top}px`;
+  };
+  return overPage(
+    <div className="tray-backdrop menu-back" onClick={(e) => { e.stopPropagation(); onClose(); }}>
+      <section ref={place} className="menu" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}><h2>{title}</h2>{children}</section>
+    </div>,
+  );
 }

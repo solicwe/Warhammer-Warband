@@ -2,7 +2,7 @@
 /* as high with its number as without: nothing moves when the result comes */
 .lab > .page-head { align-items: flex-start; height: calc(72px + env(safe-area-inset-top, 0px)); }
 .lab-head { flex: none; display: flex; flex-direction: column; align-items: flex-end; margin: 0; line-height: 1.1; }
-.lab-head > b { font: 700 28px/1.1 var(--font-ui); color: var(--accent); }
+.lab-head > b { font: var(--w-title) 28px/1.1 var(--font-ui); color: var(--accent); }
 .lab-head > small { font-size: 13px; color: var(--text-2); }
 /* in the middle between the two sides */
 .lab .sec-head { position: relative; }
@@ -13,14 +13,14 @@
 .lab-pics > * + * { margin-left: -20px; }
 .lab-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lab-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 12px 14px; }
-.lab-sum > b { font: 700 40px/1.05 var(--font-ui); }
-.lab-sum > span { font: 600 17px/1.25 var(--font-ui); }
+.lab-sum > b { font: var(--w-title) 40px/1.05 var(--font-ui); }
+.lab-sum > span { font: var(--w-name) 17px/1.25 var(--font-ui); }
 .lab-sum > .hint { flex-basis: 100%; }
 .lab-weapons { display: flex; flex-direction: column; gap: 4px; padding-left: 60px; font: 400 15px/1.3 var(--font-ui); color: var(--text-2); }
 .lab-weapons > div { display: flex; justify-content: space-between; gap: 12px; }
 .lab-weapons dd { flex: none; margin: 0; font-variant-numeric: tabular-nums; }
-.lab-owner { color: var(--text); font-weight: 600; }
-.lab-total { font: 700 20px var(--font-ui); color: var(--accent); }
+.lab-owner { color: var(--text); font-weight: var(--w-name); }
+.lab-total { font: var(--w-title) 20px var(--font-ui); color: var(--accent); }
 /* always there, so a row does not move when its weapon is ticked */
 .lab-share { display: block; min-width: 52px; }
 @media (min-width: 900px) {

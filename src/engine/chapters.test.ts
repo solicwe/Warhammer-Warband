@@ -24,7 +24,7 @@ describe('what a Chapter may take', () => {
     const none = (chapter: string, what: RegExp) => names(chapter).units.filter((n) => what.test(n) && !SM.datasheets.find((d) => d.name === n)!.subfaction);
     expect([none('BLACK TEMPLARS', /^Librarian/), none('DEATHWATCH', /^(Scout|Terminator)/), none('SPACE WOLVES', /^Apothecary/)]).toEqual([[], [], []]);
     expect(none('ULTRAMARINES', /^(Librarian|Scout|Apothecary)/).length).toBeGreaterThan(4);
-    expect(errors(army('BLACK TEMPLARS', 'Gladius Task Force', [['Librarian', 1]]), /^Librarian/)).toEqual(['Librarian: not for Black Templars, or not in 11th edition — remove it from the army']);
+    expect(errors(army('BLACK TEMPLARS', 'Gladius Task Force', [['Librarian', 1]]), /^Librarian/)).toEqual(['Librarian: not for Black Templars, or not in 11th edition. Take it out of the army']);
   });
 
   it('Deathwatch Support is for every other Chapter: one Kill Team and one Character, never the Warlord, with that Detachment’s Enhancement only', () => {

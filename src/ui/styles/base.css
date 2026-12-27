@@ -27,7 +27,7 @@ body {
 button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 a { color: inherit; }
 h1, h2 { text-wrap: balance; }
-h3 { text-wrap: balance; margin: 0; font: 600 13px/1.2 var(--font-ui); color: var(--text-2); }
+h3 { text-wrap: balance; margin: 0; font: var(--w-title) 13px/1.2 var(--font-ui); color: var(--text-2); }
 .label { margin: 0; }
 /* without a height .app grew to its content and could not scroll */
 .tabbed { height: 100%; }
@@ -83,7 +83,7 @@ input::placeholder { color: var(--text-3); }
 details summary { cursor: pointer; min-height: 44px; box-sizing: border-box; padding-block: 12px; }
 .empty { padding: 14px 16px; color: var(--text-2); font-size: 14px; }
 .hint.center { justify-content: center; text-align: center; }
-b.em { font-weight: 700; color: var(--text); }
+b.em { font-weight: var(--w-title); color: var(--text); }
 select option { background: var(--surface); color: var(--text); }
 .tabbed .screen { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 .tabbed .screen > * { animation: sk-rise 0.38s var(--ease-ios, ease-out) backwards; }

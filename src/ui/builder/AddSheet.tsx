@@ -17,7 +17,7 @@ import { KINDS, SECTIONS, tacticalKeywords, type Kind, type Section } from './se
 const order = (s: Section) => SECTIONS.findIndex((x) => x.id === s);
 
 export function AddSheet({ a, section, onSection, onClose }: { a: Army; section: Section; onSection: (s: Section) => void; onClose: () => void }) {
-  const [q, setQ] = useState(''), [only, setOnly] = useState<string | null>(null);
+  const [q, setQ] = useState(''), [only, setOnly] = useState<string | null>(null), [read, setRead] = useState('');
   const { list, faction } = a;
   const known = useMemo(() => tacticalKeywords(faction), [faction]);
   const units = useMemo(() => faction.datasheets.filter((d) => a.offered(d)).map((d) => ({ d, in: a.sectionOf(d), kind: a.kindOf(d) as Kind, keywords: effectiveKeywords(d, list, faction) })), [a, list, faction]);
@@ -52,7 +52,7 @@ export function AddSheet({ a, section, onSection, onClose }: { a: Army; section:
       {section === 'allies' && !typed.length && <p className="hint">{alliesText(a)} Allies are never the Warlord.</p>}
       {groups.map(([title, xs]) => (
         <Group key={title} title={title}>
-          <NewUnits a={a} onAdd={(d, models) => a.add(d, models)} units={xs.map(({ d }) => {
+          <NewUnits a={a} read={read} onRead={setRead} onAdd={(d, models) => a.add(d, models)} units={xs.map(({ d }) => {
             const carries = parseTransport(d.transport)?.capacity, sizes = sizesOf(d);
             return { d, sub: words(d.subfaction && a.subName(d.subfaction), d.keywords.includes('EPIC HERO') && xs[0].kind !== 'Epic Hero' && 'Epic Hero', !!carries && `carries ${carries}`, sizes.length === 1 && sizes[0].models > 1 && plural(sizes[0].models, 'model')) };
           })} />

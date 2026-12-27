@@ -15,7 +15,7 @@ the owner decided per screen, how to look at a page, and the traps.
 | Which page is up | `src/ui/App.tsx` |
 | Every shared part: rows, groups, buttons, chips, segments, switches, tiles, sheets, page heads | `src/ui/kit.tsx`, `UnitTile.tsx`, `styles/kit.css` |
 | Armies (Home), Battles, Settings | `Home.tsx`, `BattlesScreen.tsx`, `Settings.tsx`; shared: `ArmyRow.tsx`, `Emblem.tsx`, `GameRows.tsx`, `SwipeRow.tsx` (Edit, swipe, delete), `BattleOptions.tsx` (rows of Settings and of a battle's menu); saved armies in `library.ts` |
-| Army builder | `src/ui/builder/`: `ArmyBuilder.tsx` (which page and sheet is open), `army.ts` and `joins.ts` (no React: the army's numbers, everything that can be done to it, who joins whom), one file per page or sheet |
+| Army builder | `src/ui/builder/`: `ArmyBuilder.tsx` (which unit, menu or sheet is open), `Roster.tsx` (the list), `UnitPanel.tsx` (a unit opened: under its row by `Unfold`, beside the list from 740 px), `UnitMenu.tsx` (its three dots), `army.ts` and `joins.ts` (no React: the army's numbers, everything that can be done to it, who joins whom), one file per sheet |
 | New battle | `BattleSetup.tsx`, `LayoutPreview.tsx`; the ready-made armies `presets.ts` (loaded only when one is used) from `data/ready-armies.json` |
 | Battle | `GameScreen.tsx` (layout), `battle/useBattle.tsx` (all state and actions, one object `Battle`), `battle/dock.tsx` (the panel and its bar), `battle/panels/*.tsx` (one file per phase or question), `battle/armyRules.tsx` (what every unit of an army has now), `Hud.tsx`, `RollOverlay.tsx`, `AttackReport.tsx` |
 | Board | `src/ui/board/`: `Board.tsx` (the layers), one file per layer, `facts.ts` (what a label says), hooks `useCamera`, `usePointers`, `usePlayback`, `useShade`. The look: `DESIGN.md`, The board |
@@ -48,7 +48,8 @@ pieces of the army's row (5 Dec). In New battle "Your" and "Bot" only against th
 Owner tools (photos, Publish) show only after opening the page once with `?admin` (28 Nov).
 
 **Army builder.** One way to make an army, the New army row (7 Dec). A new army asks for its faction first, nothing is picked before (14 Dec).
-The list and the page beside it are two panes a finger drags together (7 Dec). The top of the list is short, so the units start high (7 Dec); the army's
+A unit opens right under its own row, the three dots are a small box at the button where one press does it, nothing leads to a page of its own; "I do not
+like pressing a lot" (27 Dec). The list and the army rules are two panes a finger drags together (7 Dec). The top of the list is short, so the units start high (7 Dec); the army's
 points stay in sight on every page and sheet (7 Dec). Units are added with the + of their section; no bar at the bottom. The gear opens the
 army's own page (9 Dec). The size is picked where the unit is, not in a sheet of its own (7 Dec). The datasheet comes first and keeps its printed look; the
 options beside or below it, no jump button (13 Dec). Over the points: a grey struck price that can still be pressed, never a red + (7 Dec).
@@ -105,10 +106,12 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
   page, not from a fixed bar. WebKit: `playwright install-deps webkit` once, layout checks only (it has no touch).
 - Datasheet names in scripts have curly apostrophes (C’tan) and odd capitals.
 - After a redesign, make sure nothing lost its button: list every `aria-label` and button text of the old `src/ui` (`git show`) and look for each in the new one.
+  Count the presses of the common jobs too, old against new: the army page rebuilt in December took five where the old one took three, looked better, and the
+  owner asked for the old way back.
 - Lag: measure on the built page with 4x CPU slowdown; the bot's worst step (`bot`), an effect's frame (`verify`), a placement with 30 models, not 10.
 - Contrast: walk the text nodes, put each colour over the first opaque background, 4.5:1 (3:1 for large text); over the board hide the text and sample the pixels. Fade with a
   colour token, never with `opacity`.
-- `npx vitest run src/ui`. `gameScreen.test.tsx` draws the battle with every datasheet, `builder/pages.test.tsx` a page for every datasheet.
+- `npx vitest run src/ui`. `gameScreen.test.tsx` draws the battle with every datasheet, `builder/pages.test.tsx` every datasheet opened, and its menu.
 
 ## Traps
 
@@ -122,6 +125,8 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
 
 **Styles**
 - A control states its own size: `base.css` gives every button at least 44x44 on a phone. A scrolling column needs `flex-shrink: 0` on its children, or `overflow: hidden` squeezes them.
+- `position: sticky; top: 0` stops below the padding of the page that scrolls, not at its edge (`Unfold` takes the padding off), and does nothing in a card with
+  `overflow: hidden`: `.list` clips with `overflow: clip`.
 - Entrance animations use fill mode `backwards`, never `both`: a finished animation keeps a stacking context and traps what is inside it.
 - Hover styles go in `@media (hover: hover)`, or they stick after a tap. `:active` works on iOS only with the `touchstart` listener in `main.tsx`.
 - Set all accent tokens or none; a custom property cannot be made from itself. A stray `}` passes the audit and breaks the page: build after a scripted edit.

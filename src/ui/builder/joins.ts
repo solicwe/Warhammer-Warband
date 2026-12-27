@@ -1,4 +1,4 @@
-// Who can join, lead or carry whom in the army: what a unit's page and its sheets offer. The rules themselves are in
+// Who can join, lead or carry whom in the army: what a unit's menu and its sheets offer. The rules themselves are in
 // engine/army.ts; here they are asked for every unit of the army and every datasheet that could be added.
 import {
   attachOptions, canLeaderAttach, deepStrikeGap, embarkCheck, enhancementOf, isRetinue, leadersProblem, parseTransport, pointsOptions, riderSpace, supportIn, transportFit, transportLoads, transportOf,

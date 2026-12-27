@@ -6,6 +6,8 @@ the first unticked step, tick it in the same commit, and update **Where we are**
 
 ## Where we are
 
+- First, asked by the owner on 27 Dec 2026: (1) the army page as it was, with three dots and the datasheet under the row (done); (2) the battle with several
+  units of the same name that use the same ability; (3) zooming in the battle. Then the missions of step 7.
 - In progress: step 7, the first battle. Done: a ready-made army for each faction (`data/ready-armies.json`), two taps from the first page to a
   battle, the start of a battle that waits for the reader, rolls that do not cover the map. Left: the missions, line by line as the official
   cards (the list is in `docs/05-tech-debt.md`, "The mission deck"), and their texts as plain sentences.
@@ -74,7 +76,7 @@ Each step ships on its own: build, look at it on a phone, tests, docs, full suit
 - [x] 5. Recorded sounds, background music, a volume for each
 - [x] 6. Line of Sight: checked against an independent brute-force test, shown on the board; the board itself written anew
 - [ ] 7. First battle in two taps: ready-made armies, deployment in two taps a unit, no dead steps, tips that do not cover
-- [x] 8. Army builder: a unit's wargear, enhancement and abilities on one page
+- [x] 8. Army builder: a unit's datasheet, Enhancements and wargear under its row, everything else in its menu, on one page
 - [ ] 9. Bot: every army measured against the frozen baseline, the weak ones improved, no step over 2 s. First: it always
       uses the first mode of a weapon, never flies over, and buys a protection card for a gain of about 2 points
 - [ ] 10. Repository: folders by subject, code split by screen, unused files and exports out, community files, linter

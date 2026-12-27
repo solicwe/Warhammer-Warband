@@ -1,31 +1,38 @@
 // The army as a list: what it is, what is wrong with it, and its units by section. A squad stands with its Leader and
-// Support on one card, a transport with the units that start the battle in it.
+// Support on one card, a transport with the units that start the battle in it. A tap on a unit opens it right under its row,
+// the three dots beside it are its menu.
 import type { ReactNode } from 'react';
 import { listDisposition, listDispositionOptions } from '../../engine/game';
-import { dispositionById } from '../../engine/config';
+import { dispositionById, type DispositionId } from '../../engine/config';
 import { reserveOf } from '../../engine/armyGroups';
 import { supportIn, transportLoads, wargearSummary } from '../../engine/army';
 import { plural } from '../../engine/text';
 import type { ArmyUnitEntry } from '../../engine/types';
 import { Emblem } from '../Emblem';
 import { Icon } from '../icons/Icon';
-import { Ask, Group, PickRow, Row } from '../kit';
+import { Ask, Group, PickRow, Row, Seg } from '../kit';
 import type { Army } from './army';
 import { joinedTo, loadText, START } from './joins';
-import { Enh, UnitArt, words } from './parts';
+import { Enh, Unfold, UnitArt, words } from './parts';
 import { SECTIONS, type Section } from './sections';
+import { Dots } from './UnitMenu';
+import { UnitPanel } from './UnitPanel';
 
 export interface RosterProps {
   a: Army;
-  /** the unit whose page stands beside the list */
-  open?: string;
+  /** the unit that is open: under its row, or `beside` the list where the screen has room */
+  open: string;
+  beside?: boolean;
+  /** the names rule texts print bold */
+  names: string[];
   onUnit: (uid: string) => void;
+  onMenu: (uid: string, at: DOMRect) => void;
   onAdd: (s: Section) => void;
   onRules: () => void;
   onDetachments: () => void;
 }
 
-export function Roster({ a, open, onUnit, onAdd, onRules, onDetachments }: RosterProps) {
+export function Roster({ a, open, beside, names, onUnit, onMenu, onAdd, onRules, onDetachments }: RosterProps) {
   const { list, faction } = a, loads = transportLoads(list, faction);
   const rides = (u: ArmyUnitEntry) => a.unit(u.embarkIn);
 
@@ -41,23 +48,26 @@ export function Roster({ a, open, onUnit, onAdd, onRules, onDetachments }: Roste
       load && (load.riders.length ? `carries ${loadText(load)}` : `empty, room for ${load.pools?.map((p) => p.capacity).join(' and ') ?? load.capacity}`),
       start && START[start], sheet?.subfaction && !wrong && a.subName(sheet.subfaction), wargearSummary(sheet, u).toLowerCase(),
     );
-    const tax = a.taxes.get(u.uid);
+    const tax = a.taxes.get(u.uid), on = open === u.uid;
     return (
-      <Row key={`${u.uid}${second ? '-2' : ''}`} lead={<UnitArt sheet={sheet} />} title={n === undefined ? u.datasheet : `${u.datasheet} ${n}`} current={open === u.uid} next onClick={() => onUnit(u.uid)}
+      <Row key={second ? 2 : 1} lead={<UnitArt sheet={sheet} />} title={n === undefined ? u.datasheet : `${u.datasheet} ${n}`} after={<Dots of={u} onMenu={onMenu} />}
+        open={beside ? undefined : on} current={beside && on} onClick={() => onUnit(on && !beside ? '' : u.uid)}
         sub={<>{wrong && <b className="over">{wrong}</b>}{wrong && facts && ', '}{facts}{u.enhancement && <Enh>{u.enhancement}</Enh>}</>}
         side={second ? <small>in {n! - 1}</small> : <><b>{a.ptsOf(u)}</b>{tax ? <small>copy +{tax}</small> : null}</>} />
     );
   };
-  const rows = (u: ArmyUnitEntry, inside: boolean): ReactNode[] => {
-    if (!u.split || u.models < 2) return [row(u, inside)];
+  const halves = (u: ArmyUnitEntry, inside: boolean) => {
     // a split unit stands as the two it becomes, numbered through the whole list
     const n = list.units.slice(0, list.units.indexOf(u)).filter((x) => x.datasheet === u.datasheet && x.split && x.models > 1).length * 2 + 1;
     return [row(u, inside, n), row(u, inside, n + 1, true)];
   };
+  const unit = (u: ArmyUnitEntry, inside: boolean) => (
+    <Unfold key={u.uid} open={!beside && open === u.uid} row={u.split && u.models > 1 ? halves(u, inside) : row(u, inside)}>{() => <UnitPanel a={a} u={u} names={names} />}</Unfold>
+  );
   /** the characters of a squad, their own bodyguards before them, then the squad */
   const squad = (u: ArmyUnitEntry, inside: boolean, depth = 0): ReactNode[] => {
     const joined = depth < 4 ? joinedTo(a, u.uid).sort((x, y) => Number(!!supportIn(list, a.sheetOf(x.datasheet))) - Number(!!supportIn(list, a.sheetOf(y.datasheet)))) : [];
-    return [...joined.flatMap((c) => squad(c, true, depth + 1)), ...rows(u, inside || joined.length > 0)];
+    return [...joined.flatMap((c) => squad(c, true, depth + 1)), unit(u, inside || joined.length > 0)];
   };
   /** a squad stands in the section of its first character */
   const home = (u: ArmyUnitEntry) => a.sectionOf(a.sheetOf((joinedTo(a, u.uid)[0] ?? u).datasheet));
@@ -75,15 +85,21 @@ export function Roster({ a, open, onUnit, onAdd, onRules, onDetachments }: Roste
   };
 
   const ways = listDispositionOptions(list, faction), way = listDisposition(list, faction);
+  const choice = { label: 'Force Disposition', value: way!, options: ways.map((w) => [w, dispositionById(w).name] as const), onPick: (w: DispositionId) => a.set({ disposition: dispositionById(w).name }) };
   const allies = faction.datasheets.some((d) => a.sectionOf(d) === 'allies' && a.offered(d)) || tops.some((u) => home(u) === 'allies');
   return (
     <>
       <div className="list">
         <Row lead={<Emblem factionId={list.factionId} sub={list.subfaction} />} title={words(faction.name, a.subName(list.subfaction))} onClick={onRules} label="Army rules"
           sub={words(a.size.name, ...a.pools.map((p) => `${p.label} ${p.spent} of ${p.cap}${p.unit === 'unit' ? '' : ' pts'}`))} side={<Icon name="gear" size={24} />} />
-        {faction.detachments.length > 0 && <Row title={list.detachments.join(' + ') || 'Choose a Detachment'} next onClick={onDetachments}
-          sub={list.detachments.length ? words(a.dpText, ways.length < 2 && way && dispositionById(way).name) : undefined} />}
-        {ways.length > 1 && <PickRow label="Force Disposition" value={way!} options={ways.map((w) => [w, dispositionById(w).name] as const)} onPick={(w) => a.set({ disposition: dispositionById(w).name })} />}
+        {faction.detachments.length > 0 && (
+          <div className="list-item">
+            <Row title={list.detachments.join(' + ') || 'Choose a Detachment'} next onClick={onDetachments}
+              sub={list.detachments.length ? words(a.dpText, ways.length < 2 && way && dispositionById(way).name) : undefined} />
+            {ways.length > 1 && ways.length < 4 && <Seg {...choice} />}
+          </div>
+        )}
+        {ways.length > 3 && <PickRow {...choice} />}
       </div>
       {!list.units.length ? <p className="hint">Add units with the + of each section.</p> : <Problems a={a} onUnit={onUnit} />}
       {SECTIONS.filter((s) => s.id !== 'allies' || allies).map((s) => (
@@ -95,11 +111,11 @@ export function Roster({ a, open, onUnit, onAdd, onRules, onDetachments }: Roste
   );
 }
 
-/** What is wrong with the list: one thing as a line, several behind one row. One about a unit opens that unit. */
+/** What is wrong with the list: up to three things as lines, more of them behind one row. One about a unit opens that unit. */
 function Problems({ a, onUnit }: { a: Army; onUnit: (uid: string) => void }) {
   const { problems } = a;
   const line = (text: string, i: number) => { const u = a.unitIn(text); return <Row key={i} title={<span className="err">{text}</span>} next={!!u} onClick={u && (() => onUnit(u.uid))} />; };
   if (!problems.length) return null;
-  if (problems.length === 1) return <div className="list">{line(problems[0], 0)}</div>;
+  if (problems.length < 4) return <div className="list">{problems.map(line)}</div>;
   return <Ask title={<span className="err">{plural(problems.length, 'thing')} to fix</span>} now={problems[0]}><div className="list">{problems.map(line)}</div></Ask>;
 }

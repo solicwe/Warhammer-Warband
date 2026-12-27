@@ -14,6 +14,7 @@ in order). A screen file only places the parts; it does not restyle them.
 | `--accent` / `--on-fill` | #0066CC / #FFFFFF | #2997FF / #001A33 | the one main button, what is picked, links |
 | `--accent-soft` | #E5F0FC | #0A2540 | a quiet main button, the ground of a picked tile |
 | `--bg`, `--surface`, `--surface-2` | #F2F2F7, #FFFFFF, #F2F2F7 | #000000, #1C1C1E, #2C2C2E | page, sheet, a thing on the sheet |
+| `--raised` | #FFFFFF | #2C2C2E | what floats over a page: a menu, a message |
 | `--line` | #E5E5EA | #38383A | hairlines |
 | `--text`, `--text-2`, `--text-3` | #000000, #3C3C43, #6C6C70 | #FFFFFF, #EBEBF5, #98989F | main, second, small print |
 | `--good`, `--warn`, `--bad` | green, amber, red | | a result, a warning, a loss; never decoration |
@@ -27,9 +28,12 @@ to what stands in its rows. So the same button is right on every ground, in both
 
 ## Type
 
-System font, one scale: 28 bold for the title of a page, 20 bold for the title of a list (17 in a sheet or panel), 17 for a
-row, 15 for the second line, chips and running text, 13 for small print. The words in the bar are 12, nothing is smaller.
-Names and numbers are semibold; nothing is in capitals that is not written so on the card.
+System font, one scale: 28 for the title of a page, 20 for the title of a list (17 in a sheet or panel), 17 for a row, 15 for
+the second line, chips and running text, 13 for small print. The words in the bar are 12, nothing is smaller. Nothing is in
+capitals that is not written so on the card.
+
+Two weights beside the plain one, named in `tokens.css`: `--w-title` (600) for titles, the main button and words on the map,
+`--w-name` (500) for names, numbers and what can be pressed. Nothing is bolder than that.
 
 ## Buttons
 
@@ -75,13 +79,18 @@ it again in a battle; options of one choice, settings and plain facts stay words
   line in 17, or a name with a grey second line in 15), a value or a price, an arrow when it opens something. A row that
   does something at once is blue, one that takes something away is red and asks for a second tap. A button of its own
   stands beside the row (`after`), never in it.
-- **Taking away** takes two taps on the same button: the first turns it solid red ("Tap again", `useSure`), the second does it.
+- **Under its row**: what a row shows opens right under it (`Unfold`), one at a time. The row glides to the top and stays in sight;
+  a tap on it closes it again. A unit of the army and the datasheets of a list work this way: no page, no second sheet.
+- **Menu**: `Menu`, a box 300 wide at the three dots of a row, for what can be done to that one thing: rows, switches, segments.
+  One press does it and closes the box; only what is picked from a list opens a sheet.
+- **Taking away** takes two taps on the same button: the first turns it solid red ("Tap again", `useSure`), the second does it. In
+  a menu one press is enough, because the message after it has an Undo.
   Rows that can be deleted are `SwipeRow`s: Edit brings out the buttons of every row, a swipe to the left those of one.
 - An army is an `ArmyRow` (emblem, name, faction, Chapter and Detachments apart, points), its emblem alone `Emblem`. How a
   game ended is an `Outcome`, what its two sides have `VsRows` (`GameRows.tsx`).
 - Facts under a name are words in the second line, not badges. What is wrong is amber or red text, in the same place.
 - **Sheet**: `Sheet`, one title, one round close button. It closes by a tap outside, a drag down, Escape. Never a sheet
-  over a sheet, except a datasheet opened from a list.
+  over a sheet.
 
 ## The battle screen
 

@@ -5,7 +5,7 @@
 .pieces > b { font-weight: 400; color: var(--text); }
 .tiles:has(> .tile > .map-swatch) { grid-template-columns: 1fr 1fr; }
 .map-swatch { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; background: var(--thumb); object-fit: cover; }
-.layout-random { display: grid; place-items: center; width: 80px; height: 109px; border-radius: 3px; background: var(--sunk); color: var(--text-3); font: 600 28px var(--font-ui); }
+.layout-random { display: grid; place-items: center; width: 80px; height: 109px; border-radius: 3px; background: var(--sunk); color: var(--text-3); font: var(--w-title) 28px var(--font-ui); }
 .layout-preview { display: block; border-radius: 3px; }
 .dice-pair { display: flex; justify-content: center; gap: 24px; padding: 4px 0; }
 .dice-pair > .lost { opacity: 0.4; }

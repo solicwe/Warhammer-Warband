@@ -1,10 +1,10 @@
-// The army builder: the roster, and one page to its right, a unit's or the army's rules. On a phone the page slides over
-// the roster and a swipe drags both with the finger; on a wider screen they stand side by side.
+// The army builder: the roster and, to its right, the army's rules. On a phone a unit opens under its own row, and a swipe goes
+// from one page to the other; on a wider screen both stand side by side, and an open unit takes the place of the rules.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { syncList } from '../../engine/army';
-import type { ArmyList, FactionData } from '../../engine/types';
+import type { ArmyList, ArmyUnitEntry, FactionData } from '../../engine/types';
 import { loadFaction, type FactionIndex } from '../data';
-import { NavHead } from '../kit';
+import { Chip, NavHead } from '../kit';
 import { AddSheet } from './AddSheet';
 import { armyOf } from './army';
 import { DetachmentSheet } from './DetachmentSheet';
@@ -14,7 +14,8 @@ import { usePager, useWide } from './pager';
 import { Points, type Opened } from './parts';
 import { Roster } from './Roster';
 import { RulesPage } from './RulesPage';
-import { UnitPage, type UnitTab } from './UnitPage';
+import { Dots, UnitMenu } from './UnitMenu';
+import { UnitPanel } from './UnitPanel';
 
 interface Props {
   list: ArmyList;
@@ -29,12 +30,10 @@ interface Props {
 export function ArmyBuilder({ list, index, onChange, onDone, onDelete, fresh }: Props) {
   const [faction, setFaction] = useState<FactionData | null>(null), [failed, setFailed] = useState(false);
   const [asking, setAsking] = useState(!!fresh), chosen = useRef(false);
-  const [page, setPage] = useState('rules'); // 'rules' or the uid of a unit
+  const [open, setOpen] = useState(''); // the unit that is open
   const [opened, setOpened] = useState<Opened | null>(null);
-  const [tab, setTab] = useState<UnitTab>('sheet');
-  const [note, setNote] = useState('');
-  const wide = useWide();
-  const pager = usePager(() => setPage('rules'));
+  const [note, setNote] = useState<{ text: string; undo?: ArmyList } | null>(null);
+  const wide = useWide(), pager = usePager();
 
   useEffect(() => {
     let live = true;
@@ -48,43 +47,45 @@ export function ArmyBuilder({ list, index, onChange, onDone, onDelete, fresh }: 
     const now = syncList(list, faction);
     if (now !== list) onChange(now);
   }, [faction, list]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(''), 3000); return () => clearTimeout(t); }, [note]);
+  useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(null), note.undo ? 6000 : 3000); return () => clearTimeout(t); }, [note]);
 
-  const a = useMemo(() => (faction?.id === list.factionId ? armyOf(list, faction, onChange) : null), [list, faction]); // eslint-disable-line react-hooks/exhaustive-deps
+  // whatever is changed next, a deletion can no longer be taken back without losing it
+  const change = (l: ArmyList) => { setNote(null); onChange(l); };
+  const a = useMemo(() => (faction?.id === list.factionId ? armyOf(list, faction, change) : null), [list, faction]); // eslint-disable-line react-hooks/exhaustive-deps
   const names = useMemo(() => (faction ? [...faction.datasheets, ...faction.armyRules, ...faction.detachments.flatMap((d) => [...d.rules, ...d.enhancements, ...d.stratagems])].map((x) => x.name) : []), [faction]);
 
   const close = () => setOpened(null);
   const pickFaction = (id: string) => {
     chosen.current = true;
     const unnamed = !list.name.trim() || list.name === 'New army';
-    onChange({ ...list, name: unnamed ? index?.factions.find((f) => f.id === id)?.name ?? list.name : list.name, factionId: id, subfaction: undefined, detachments: [], disposition: undefined, units: [] });
-    setPage('rules');
+    change({ ...list, name: unnamed ? index?.factions.find((f) => f.id === id)?.name ?? list.name : list.name, factionId: id, subfaction: undefined, detachments: [], disposition: undefined, units: [] });
   };
   const pickChapter = (keyword?: string) => {
     const lost = a?.setChapter(keyword);
-    if (lost) setNote(`Taken out: ${lost} that only the other ${a!.subs?.label ?? 'one'} has`);
+    if (lost) setNote({ text: `Taken out: ${lost} that only the other ${a!.subs?.label ?? 'one'} has` });
   };
+  const remove = (u: ArmyUnitEntry) => { a!.remove(u.uid); setNote({ text: `${u.datasheet} deleted`, undo: list }); };
   const factionSheet = (onClose: () => void) => <FactionSheet index={index} list={list} faction={faction} fresh={asking} onFaction={pickFaction} onChapter={pickChapter} onClose={onClose} />;
   // leaving a new army before it has a faction leaves no army behind
   if (asking) return <><NavHead title="New army" onBack={onDone} />{factionSheet(() => (chosen.current ? setAsking(false) : onDone()))}</>;
   if (!a) return <><NavHead title={list.name} onBack={onDone} /><p className="hint empty" role="status">{failed ? 'The units of this faction could not be loaded. Check the connection and open the army again.' : 'Loading…'}</p></>;
 
-  const u = a.unit(page), show = (to: string) => { setPage(to); pager.show(true); };
-  const back = () => { pager.show(false); if (wide) setPage('rules'); };
+  const u = a.unit(open), menuOf = opened?.kind === 'menu' && a.unit(opened.uid), menu = (uid: string, at: DOMRect) => setOpened({ kind: 'menu', uid, at });
   return (
     <>
       <div className={pager.shown ? 'panes shown' : 'panes'} {...(wide ? {} : pager.touch)}>
         <div className="pane" inert={!wide && pager.shown}>
           <NavHead title={list.name || 'Army'} onBack={onDone}><Points a={a} /></NavHead>
-          <main className="screen"><Roster a={a} open={wide ? page : undefined} onUnit={show} onAdd={(section) => setOpened({ kind: 'add', section })} onRules={() => show('rules')} onDetachments={() => setOpened({ kind: 'detachments' })} /></main>
+          <main className="screen"><Roster a={a} names={names} open={open} beside={wide} onUnit={setOpen} onMenu={menu} onAdd={(section) => setOpened({ kind: 'add', section })} onRules={() => (wide ? setOpen('') : pager.show(true))} onDetachments={() => setOpened({ kind: 'detachments' })} /></main>
         </div>
         <div className="pane" inert={!wide && !pager.shown}>
-          {u ? <UnitPage key={u.uid} a={a} u={u} names={names} tab={tab} onTab={setTab} onBack={back} onUnit={setPage} onOpen={setOpened} />
-            : <RulesPage a={a} names={names} onBack={wide ? undefined : back} onOpen={setOpened} onDelete={onDelete} />}
+          {u && wide ? <><NavHead title={u.datasheet} onBack={() => setOpen('')}><Dots of={u} onMenu={menu} /></NavHead><main key={u.uid} className="screen"><UnitPanel a={a} u={u} names={names} /></main></>
+            : <RulesPage a={a} names={names} onBack={wide ? undefined : () => pager.show(false)} onOpen={setOpened} onDelete={onDelete} />}
         </div>
       </div>
       {/* outside the pages: a finger moving on a sheet must not drag them */}
-      {note && <div className="toast" role="status">{note}</div>}
+      {note && <div className="toast" role="status">{note.text}{note.undo && <Chip onClick={() => change(note.undo!)}>Undo</Chip>}</div>}
+      {menuOf && opened?.kind === 'menu' && <UnitMenu a={a} u={menuOf} at={opened.at} onOpen={setOpened} onDelete={() => remove(menuOf)} onClose={close} />}
       {opened?.kind === 'add' && <AddSheet a={a} section={opened.section} onSection={(section) => setOpened({ kind: 'add', section })} onClose={close} />}
       {opened?.kind === 'join' && <JoinSheet a={a} uid={opened.uid} what={opened.what} onClose={close} />}
       {opened?.kind === 'detachments' && <DetachmentSheet a={a} names={names} onClose={close} />}

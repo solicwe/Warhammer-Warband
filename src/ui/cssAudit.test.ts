@@ -20,6 +20,7 @@ const BASELINE = {
   fontSizes: 12,
   uppercase: 3,
   inlineStyles: 18,
+  weights: 0, // --w-title and --w-name in tokens.css
 };
 
 describe('stylesheet audit (ratchet)', () => {
@@ -30,6 +31,7 @@ describe('stylesheet audit (ratchet)', () => {
     fontSizes: new Set(css.match(/font-size:\s*[0-9.]+px/g) ?? []).size,
     uppercase: count(css, /uppercase/g),
     inlineStyles: count(tsx, /style=\{\{/g),
+    weights: count(nonTokenCss, /font(?:-weight)?:\s*(?:bold|[5-9]00)/g),
   };
   for (const k of Object.keys(BASELINE) as (keyof typeof BASELINE)[]) {
     it(`${k} stays at or under ${BASELINE[k]}`, () => expect(now[k]).toBeLessThanOrEqual(BASELINE[k]));

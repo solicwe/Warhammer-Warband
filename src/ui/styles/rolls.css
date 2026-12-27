@@ -5,7 +5,7 @@
 .bk-die.sel { border-color: var(--bad); transform: translateY(-3px); }
 .bk-rr { display: flex; align-items: center; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
 .round-box { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-.rb-round { flex: none; font: 600 17px/1.2 var(--font-ui); }
+.rb-round { flex: none; font: var(--w-name) 17px/1.2 var(--font-ui); }
 .rb-turn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 15px/1.2 var(--font-ui); color: var(--text-2); }
 .ss-gain {
   position: absolute;
@@ -17,7 +17,7 @@
   border-radius: 10px;
   background: var(--good);
   color: var(--on-fill);
-  font: 600 13px var(--font-ui);
+  font: var(--w-name) 13px var(--font-ui);
   white-space: nowrap;
   pointer-events: none;
   animation: ss-rise 1.6s ease-out forwards;
@@ -36,7 +36,7 @@
   color: var(--text-3);
   font: 400 13px/1.2 var(--font-ui);
 }
-.roll-steps b { font: 600 20px/1.2 var(--font-ui); }
+.roll-steps b { font: var(--w-name) 20px/1.2 var(--font-ui); }
 .roll-steps .done { border-top-color: var(--text-3); }
 .roll-steps .done b { color: var(--text); }
 .roll-steps .on { border-top-color: var(--accent); color: var(--accent); }
@@ -52,7 +52,7 @@
   border-radius: 10px;
   background: var(--text);
   color: var(--surface);
-  font: 600 18px var(--font-ui);
+  font: var(--w-name) 18px var(--font-ui);
   animation: die-in 0.32s var(--ease-ios) backwards;
 }
 .die:nth-child(3n + 2) { animation-delay: 40ms; }
@@ -141,12 +141,12 @@
   width: 100%;
   cursor: pointer;
 }
-.ro-title, .round-card > h2 { margin: 0; font: 600 20px/1.25 var(--font-ui); }
+.ro-title, .round-card > h2 { margin: 0; font: var(--w-title) 20px/1.25 var(--font-ui); }
 .ro-dice { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 280px; margin-inline: auto; }
 .ro-die { display: inline-block; }
 .ro-dice.tumble .ro-die { animation: ro-tumble 0.18s linear infinite; }
 .ro-dice.land .ro-die { animation: ro-land 0.42s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
-.ro-result { display: flex; flex-direction: column; gap: 2px; font: 600 22px/1.25 var(--font-ui); transition: opacity 0.25s, transform 0.3s var(--ease-ios); }
+.ro-result { display: flex; flex-direction: column; gap: 2px; font: var(--w-title) 22px/1.25 var(--font-ui); transition: opacity 0.25s, transform 0.3s var(--ease-ios); }
 .ro-result:not(.show) { opacity: 0; transform: translateY(8px); }
 .ro-result.good { color: var(--good); }
 .ro-result.bad { color: var(--bad); }
@@ -154,7 +154,7 @@
 .ro-versus { display: flex; justify-content: center; gap: 28px; }
 .ro-side { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 40%; transition: opacity 0.3s; }
 .ro-side.lost { opacity: 0.4; }
-.ro-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 16px var(--font-ui); }
+.ro-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--w-name) 16px var(--font-ui); }
 .ro-hint { margin: 0; font: 400 13px var(--font-ui); color: var(--text-3); }
 .ro-mission {
   display: flex;
@@ -167,7 +167,7 @@
   animation: ios-fade 0.3s ease-out backwards;
 }
 .ro-mission + .ro-mission { animation-delay: 0.2s; }
-.ro-mission b { font: 600 17px/1.3 var(--font-ui); }
+.ro-mission b { font: var(--w-name) 17px/1.3 var(--font-ui); }
 .ro-mission small { font: 400 13px/1.3 var(--font-ui); color: var(--text-2); }
 .ro-mission p { margin: 0; font: 400 14px/1.35 var(--font-ui); }
 .round-card .stat-line { margin: 0; text-align: center; }

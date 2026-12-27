@@ -5,6 +5,7 @@ import { groupOf, groupRoot, reserveOf } from './armyGroups';
 import { enhancementDeepStrike } from '../rules-engine/dsGrants';
 export { subPointsList, type SubPointsItem } from './allies';
 import { exprAverage } from './dice';
+import { plural } from './text';
 import type { ArmyList, ArmyUnitEntry, CoreAbilities, DatasheetData, EnhancementData, FactionData, ModelProfileData, ModelState, PlayerId, TransportInfo, UnitState, WargearOption, WargearPick, WeaponData } from './types';
 
 /** The units and detachments an army of this Chapter can take: without those it may not (Black Templars: no Librarians), and its own card
@@ -1900,8 +1901,8 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
   if (tooManyDp(list.detachments.length, dp, size.dp)) errs.push(`Too many Detachment Points: ${dp}/${size.dp}`);
   const subName = (k: string) => faction.subfactions?.options.find((o) => o.keyword === k)?.name ?? k;
   const gone = list.subfaction ? `not for ${subName(list.subfaction)}, or not in 11th edition` : 'not in 11th edition (Legends or removed)';
-  for (const u of list.units) if (!faction.datasheets.some((d) => d.name === u.datasheet)) errs.push(`${u.datasheet}: ${gone} — remove it from the army`);
-  for (const n of list.detachments) if (!faction.detachments.some((d) => d.name === n)) errs.push(`Detachment "${n}": ${gone} — remove it`);
+  for (const u of list.units) if (!faction.datasheets.some((d) => d.name === u.datasheet)) errs.push(`${u.datasheet}: ${gone}. Take it out of the army`);
+  for (const n of list.detachments) if (!faction.detachments.some((d) => d.name === n)) errs.push(`Detachment "${n}": ${gone}. Take it out`);
   list.detachments.forEach((n, i) => {
     const clash = uniqueClash(faction, list.detachments.slice(0, i), n)[0];
     if (clash) errs.push(`${clash} and ${n} are both ${faction.detachments.find((d) => d.name === n)!.unique}: an army can take only one`);
@@ -1972,7 +1973,7 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
     if (!list.detachments.includes(pact.det)) { errs.push(`${pact.kw} units can only be included with the ${pact.det} detachment`); continue; }
     const cap = pact.caps?.[size.points <= 1000 ? 0 : size.points <= 2000 ? 1 : 2];
     const pts = xs.reduce((a, u) => a + unitPoints(u), 0);
-    if (cap && pts > cap) errs.push(`${pact.det}: ${pts} pts of ${pact.kw} units — at most ${cap} pts at this battle size`);
+    if (cap && pts > cap) errs.push(`${pact.det}: ${pts} pts of ${pact.kw} units, at most ${cap} pts at this battle size`);
     if (pact.caps && xs.some((u) => u.warlord)) errs.push(`A ${pact.kw} model cannot be your Warlord`);
   }
   // Mechanicus Allies (Questor Forgepact), Wretched Thralls (Iconoclast Fiefdom), Thralls of the First Prince (Shadow
@@ -1984,7 +1985,7 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
     if (!list.detachments.includes(al.det)) { errs.push(`${al.kw} units can only be included with the ${al.det} detachment`); continue; }
     const cap = al.caps[size.points <= 1000 ? 0 : size.points <= 2000 ? 1 : 2];
     const pts = xs.reduce((a, u) => a + unitPoints(u), 0);
-    if (pts > cap) errs.push(`${al.det}: ${pts} pts of ${al.kw} units — at most ${cap} pts`);
+    if (pts > cap) errs.push(`${al.det}: ${pts} pts of ${al.kw} units, at most ${cap} pts`);
   }
   // Thralls of the First Prince: "you cannot include any Daemon Prince, Daemon Prince with Wings or Epic Hero units
   // (excluding Be'lakor)"
@@ -2003,7 +2004,7 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
   const houndChar = (d?: { keywords: string[] }) => !!d && list.detachments.includes('Houndpack Lance') && d.keywords.includes('WAR DOG');
   const titanWarlordEligible = (d?: DatasheetData) => !!d && (faction.id === 'TL' || d.keywords.includes('ADEPTUS TITANICUS') || d.factionKeywords.includes('ADEPTUS TITANICUS'));
   if (!list.units.some((u) => { const d = faction.datasheets.find((x) => x.name === u.datasheet); return d?.keywords.includes('CHARACTER') || houndChar(d) || titanWarlordEligible(d); })) errs.push('The army needs at least one CHARACTER (Warlord)');
-  if (!list.units.some((u) => u.warlord)) errs.push('No Warlord: open a Character and turn on Warlord');
+  if (!list.units.some((u) => u.warlord)) errs.push('No Warlord: turn on Warlord in the menu of a Character');
   // World Eaters FAQ: the bearer of Disciple of Khorne (it becomes BLOOD LEGIONS) cannot be the Warlord
   if (list.units.some((u) => u.warlord && u.enhancement === 'Disciple of Khorne')) errs.push('Disciple of Khorne: the bearer cannot be your Warlord');
   for (const u of list.units) {
@@ -2036,7 +2037,7 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
     const caps = [...text.matchAll(/(Incursion|Strike Force|Onslaught): Up to (\d+) pts/g)].map((m) => ({ size: m[1], pts: +m[2] }));
     const cap = caps.length ? caps[size.points <= 1000 ? 0 : size.points <= 2000 ? Math.min(1, caps.length - 1) : caps.length - 1].pts : Infinity;
     const allyPts = allies.reduce((a, u) => a + unitPoints(u), 0);
-    if (allyPts > cap) errs.push(`${k} units: ${allyPts} pts — at most ${cap} pts at this battle size`);
+    if (allyPts > cap) errs.push(`${k} units: ${allyPts} pts, at most ${cap} pts at this battle size`);
     if (allies.some((u) => u.warlord) && new RegExp(`No ${k} models from your army can be your WARLORD`, 'i').test(text)) errs.push(`${k} models cannot be your Warlord`);
   }
   errs.push(...allyErrors(list, faction, size.points, unitPoints));
@@ -2045,7 +2046,7 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
     if (sp.over && sp.spent > 0) {
       const alreadyHas = errs.some((e) => e.includes(sp.label) || (sp.shortLabel && e.includes(sp.shortLabel)));
       if (!alreadyHas) {
-        errs.push(sp.unit === 'unit' ? `${sp.label}: ${sp.spent} units, at most ${sp.cap} per army` : `${sp.label}: ${sp.spent} pts of allied units — at most ${sp.cap} pts at this battle size`);
+        errs.push(sp.unit === 'unit' ? `${sp.label}: ${sp.spent} units, at most ${sp.cap} per army` : `${sp.label}: ${sp.spent} pts of allied units, at most ${sp.cap} pts at this battle size`);
       }
     }
   }
@@ -2101,7 +2102,7 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
   for (const r of resUnits) {
     if (reserveOf(list, r) !== 'deepstrike') continue;
     const without = deepStrikeGap(list, faction, r);
-    if (without.length) errs.push(`${r.datasheet}: set to Deep Strike but ${without.map((j) => j.datasheet).join(', ')} has no Deep Strike (an attached unit has it only if every unit in it does, on its datasheet or from an Enhancement) — use Strategic Reserves, take it out of the group or give it an Enhancement that grants it`);
+    if (without.length) errs.push(`${r.datasheet}: set to Deep Strike but ${without.map((j) => j.datasheet).join(', ')} has no Deep Strike (an attached unit has it only if every unit in it does, on its datasheet or from an Enhancement): use Strategic Reserves, take it out of the group or give it an Enhancement that grants it`);
   }
   if (resUnits.length > 0) {
     const resSpent = resUnits.reduce((a, u) => a + groupPts(u), 0);
@@ -2109,13 +2110,13 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
     const stratUnits = resUnits.filter((u) => reserveOf(list, u) === 'reserves');
     const stratSpent = stratUnits.reduce((a, u) => a + groupPts(u), 0);
     const stratCap = Math.floor(size.points * 0.25);
-    if (stratSpent > stratCap) errs.push(`Strategic Reserves: ${stratSpent} pts — at most ${stratCap} pts (25% of army limit) can be in Strategic Reserves`);
-    if (resSpent > resCap) errs.push(`Reserves: ${resSpent} pts — at most ${resCap} pts (50% of army limit) can start in Reserves`);
+    if (stratSpent > stratCap) errs.push(`Strategic Reserves: ${stratSpent} pts, at most ${stratCap} pts (25% of army limit) can be in Strategic Reserves`);
+    if (resSpent > resCap) errs.push(`Reserves: ${resSpent} pts, at most ${resCap} pts (50% of army limit) can start in Reserves`);
   }
   for (const u of list.units) {
     const sheet = faction.datasheets.find((d) => d.name === u.datasheet);
     const sizes = sheet ? pointsOptions(sheet).map((o) => o.models) : [];
-    if (sizes.length && !sizes.includes(u.models)) errs.push(`${u.datasheet}: a unit has ${sizes.join(' or ')} models, not ${u.models}`);
+    if (sizes.length && !sizes.includes(u.models)) errs.push(`${u.datasheet}: a unit has ${sizes.length > 1 ? `${sizes.join(' or ')} models` : plural(sizes[0], 'model')}, not ${u.models}`);
     if (sheet && (u.wargear?.length || u.addons?.length)) errs.push(...wargearProblems(sheet, u));
     if (sheet && (u.wargearPts ?? 0) !== wargearPoints(sheet, u)) errs.push(`${u.datasheet}: its wargear costs ${wargearPoints(sheet, u)} points, the list counts ${u.wargearPts ?? 0}`);
   }

@@ -5,8 +5,8 @@ import { useMedia } from '../useMedia';
 /** The screen has room for both pages at once. */
 export const useWide = () => useMedia('(min-width: 740px)');
 
-/** `shown`: the right page is the one on the screen. `onPull`: the left page starts to give way to it. */
-export function usePager(onPull: () => void) {
+/** `shown`: the right page is the one on the screen. */
+export function usePager() {
   const [shown, show] = useState(false);
   const from = useRef<{ x: number; y: number; dx: number; on: boolean } | null>(null);
   const drag = (el: HTMLElement, dx: number | null) => {
@@ -27,7 +27,6 @@ export function usePager(onPull: () => void) {
         if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
         if (dx < 0 === shown) { from.current = null; return; } // there is no page on that side
         s.on = true;
-        if (!shown) onPull();
       }
       s.dx = shown ? Math.max(0, dx) : Math.min(0, dx);
       drag(e.currentTarget, s.dx);
