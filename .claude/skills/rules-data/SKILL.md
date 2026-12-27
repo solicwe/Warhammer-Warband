@@ -151,6 +151,8 @@ description: Add, fix or audit a Warhammer Warband rule (unit ability, enhanceme
   (`data/wargear-meta.json`) finds the options a reader lost.
 - Renaming a model or a weapon orphans its photo (keys in `src/ui/portraits.ts`) and changing the order of options makes saved
   lists point at another weapon: `keepWargear` finds a choice by its words, `data/options-were.json` holds the old numbers.
+  A pick without `key` is read in those OLD numbers, so what `defaultWargear` returns goes through `syncWargear` before
+  `syncList` sees it (`readyArmy`, the builder and `autoList` do), or units come out with the wrong weapons.
 - An errata generator must read `public/data/factions` built without its own file, or it patches patched data.
 - Points: allied copies (CSM units in CD, AM units in GC) are separate datasheets and need their own lines; `from:N` says
   from which copy a price starts; `!10=165/180 | from:2; comp:Model=9-9` prices and sizes a Legends unit.

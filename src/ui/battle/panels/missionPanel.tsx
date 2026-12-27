@@ -9,23 +9,21 @@ import {
 import { lastRound, other } from '../../../engine/state';
 import type { PlayerId } from '../../../engine/types';
 import { Em } from '../../Em';
-import { scoreLine } from '../../RollOverlay';
 import { UnitTile } from '../../UnitTile';
 import { ArmyRows } from '../armyRules';
 import type { Dock } from '../dock';
+import { PrimaryRows, WHEN } from '../primary';
 import { pName } from '../shared';
 import type { Battle } from '../useBattle';
 import { head } from './parts';
 import { cardIcon } from '../../icons/choose';
 import type { IconName } from '../../icons/Icon';
-import { Ask, Chip, Row, Seg, Toggle } from '../../kit';
-
-const WHEN: Record<string, string> = { endOfYourTurn: 'End of your turn', endOfYourCommandPhase: 'End of your Command phase', endOfBattle: 'End of the battle', endOfAnyTurn: 'End of every turn' };
+import { Ask, Chip, Seg, Toggle } from '../../kit';
 
 export function missionPanel(g: Battle): Dock {
   const { s, act, bots, me, cardSide, setCardSide, setShowCards, showGoals, setShowGoals, flash, U } = g;
   const p = cardSide ?? me, P = s.players[p], mine = !bots.includes(p), last = lastRound(s);
-  const prim = primaryById(P.primaryId), action = prim.action ? MISSIONS.actions[prim.action] : undefined;
+  const prim = primaryById(P.primaryId);
   const say = (e: string | null | void) => { if (e) flash(e); };
   const chip = (key: string | number, label: string, on: boolean | undefined, onClick: () => void, icon?: IconName) => <Chip key={key} icon={icon} on={on} onClick={onClick}>{label}</Chip>;
 
@@ -69,13 +67,7 @@ export function missionPanel(g: Battle): Dock {
         <Seg label="Whose mission" value={p} options={([me, other(me)] as PlayerId[]).map((q) => [q, `${s.players[q].vp + s.players[q].secVp} VP, ${q === me && !bots.includes(me) ? 'you' : pName(s, q)}`] as const)} onPick={setCardSide} />
         <p className="stat-line num">Primary {P.vp} of 45, Secondary {P.secVp} of 45, at most 15 a round from each</p>
         <Ask wrap icon={cardIcon(P.disposition ?? '')} title={prim.name} now={`Primary, ${dispositionById(P.disposition as DispositionId).name}${worth ? `. Worth ${worth} VP if it scored now` : ''}`}>
-          <div className="list">
-            {prim.scoring.map((r) => {
-              const l = scoreLine(r, last);
-              return <Row key={r.text + r.rounds} title={l.what} sub={[l.bonus, r.when === 'endOfBattle' ? l.rounds : `${WHEN[r.when]}, ${l.rounds.toLowerCase()}`].filter(Boolean).join('. ')} side={l.vp || undefined} />;
-            })}
-          </div>
-          {action && <p className="stat-line"><b>Action, {action.name}.</b> {action.text}</p>}
+          <PrimaryRows id={P.primaryId} last={last} />
           {marks && <p className="stat-line">{marks}</p>}
         </Ask>
         {P.secMode === 'fixed' && P.secActive.length < 2 && mine && (

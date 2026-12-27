@@ -109,3 +109,14 @@ it('Chaos Daemons: Heretic Astartes units only with Shadow Legion', () => {
   const many = army('Shadow Legion', [['Be’lakor', 1, true], ...Array.from({ length: 11 }, (): [string, number] => ['Legionaries', 10])]);
   expect(shadowErrs(many).join()).toMatch(/at most 1000 pts/);
 });
+
+it('a unit needs a Detachment that lets it in only when it lacks the army\'s own Faction keyword', () => {
+  const guests = (id: string, dets: string[], sheet: string, models: number) => validateList({ ...list(id, [[sheet, models]]), detachments: dets }, load(id), SF).filter((e) => /need a Detachment/.test(e));
+  // most Aeldari are ASURYANI and YNNARI both
+  expect(guests('AE', ['Windrider Host'], 'Guardian Defenders', 11)).toEqual([]);
+  expect(guests('AE', ['Windrider Host'], 'Yvraine', 1).join()).toMatch(/YNNARI units need a Detachment that allows them \(Devoted of Ynnead\)/);
+  expect(guests('AE', ['Devoted of Ynnead'], 'Yvraine', 1)).toEqual([]);
+  // the Astra Militarum of the Cult's book carry both keywords, and are guests all the same
+  expect(guests('GC', ['Host of Ascension'], 'Cadian Shock Troops', 10).join()).toMatch(/ASTRA MILITARUM units need .+ \(Brood Brother Auxilia\)/);
+  expect(guests('GC', ['Brood Brother Auxilia'], 'Cadian Shock Troops', 10)).toEqual([]);
+});

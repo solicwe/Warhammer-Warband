@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Your first battle
+
+- Two taps from the first page to a battle: "Play a battle", "Start battle". Every faction has a ready-made army of up to 1,000 points,
+  legal, at today's prices and with the weapons tournament players take. They stand in New battle beside your own armies, never among
+  them; a side without an army of its own takes one, so one army is enough to play.
+- Who has no army yet starts with a short battle against the easy bot, with the Primary Mission only. All of it can be changed.
+- At the start a card says how each side scores, line by line, and waits until you press Continue. The Mission sheet shows the same.
+- The roll-off says who won; when that is you, it says that you may choose, not that you are the Attacker.
+- An Advance is rolled beside the unit. Before, each one laid a card over the whole map, six in a row in a bot's turn.
+- The result of a roll waits for the dice again (it stood there while they still tumbled), and words over an effect stay on the screen.
+- An ordinary Aeldari army is no longer called illegal ("YNNARI units need a Detachment ..."), and the datasheets of five armies
+  no longer print an empty Faction keyword.
+
 ### The battle screen, rebuilt
 
 - One bar at the bottom in every phase: CP, Mission, Undo and More on the left, one main button on the right that is always the next thing to do (next unit, Fire, Roll, Done, end the phase). It says what it will do ("Fire, at Rubric Marines") and, when it cannot be pressed, why.

@@ -6,13 +6,14 @@ the first unticked step, tick it in the same commit, and update **Where we are**
 
 ## Where we are
 
-- Last finished: step 6 (27 Dec 2026), the board: line of sight is exact (`src/engine/sight.ts`, checked against a slow test of the
-  official text) and the map shows it as a shade; the map was written anew (`src/ui/board/`, its look in `DESIGN.md`, The board).
-  Before it step 5, sounds and music: they were chosen and levelled by measuring, not by ear, so the owner may want some swapped.
-- Next: step 7, the first battle in two taps.
+- In progress: step 7, the first battle. Done: a ready-made army for each faction (`data/ready-armies.json`), two taps from the first page to a
+  battle, the start of a battle that waits for the reader, rolls that do not cover the map. Left: the missions, line by line as the official
+  cards (the list is in `docs/05-tech-debt.md`, "The mission deck"), and their texts as plain sentences.
+- Finished before: step 6, the board: line of sight is exact (`src/engine/sight.ts`, checked against a slow test of the official text), the map
+  was written anew (`src/ui/board/`). Step 5, sounds and music: chosen and levelled by measuring, not by ear, so the owner may want some swapped.
 - Waiting for the owner's answer: two rules of sight that differ from the official text (rows R8 and R10 of `docs/05-tech-debt.md`).
   Asked on 27 Dec 2026 with a picture; change them only after a yes.
-- Nothing is half done. `main` is always playable: a step reaches it only after the full suite.
+- `main` is always playable: a step reaches it only after the full suite.
 
 ## The goal, in one paragraph
 

@@ -168,6 +168,8 @@ Made in conversation, so they are not all visible in the code. A change that wou
 - **Commits are the owner's** (owner, 19 Dec 2026): author and committer are the owner, no Co-Authored-By or
   Claude-Session lines (AGENTS.md gives the command). The whole history was rewritten that day to match; the
   `.claude` folder, AGENTS.md, CLAUDE.md and CONTRIBUTING.md stay, so AI sessions keep working here.
+- **Ready-made armies stay out of the player's own** (owner, 11 Oct 2026, "no Quick lists": they were mixed in with the saved armies). They are back since
+  27 Dec 2026 as a choice of its own in New battle (segments "Your armies | Ready-made") and for a player who has no army yet; never list them on Home.
 - **Game sheets are solid** (owner, 22 Dec 2026, replacing the see-through glass of 19 Dec); board highlight rings are thin, and a picked enemy gets a solid line and a lock in the army's colours.
 - **The renovation** (owner, 22 Dec 2026): the whole interface, the pictures, the sounds and the file structure may be
   rebuilt; nothing old has to stay for its own sake. Changing a **rule** still needs a yes first. Phone held upright

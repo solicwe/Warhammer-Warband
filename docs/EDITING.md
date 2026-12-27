@@ -23,6 +23,7 @@ the common jobs are in `CONTRIBUTING.md`; the fields themselves are documented w
 | Detachments that exclude each other | `data/detachment-unique.json` |
 | Core rules and core stratagems | `data/core-rules.json` |
 | Missions, secondaries | `data/missions.json`; terrain layouts `data/layouts.json` |
+| The ready-made army of each faction | `data/ready-armies.json`: units, joins, Enhancements. Its wargear is the usual loadout, put on when it is used. After new points `npx vitest run src/ui/presets.test.ts -u` writes the prices |
 | The loadout a new unit starts with | `data/wargear-meta.json`, made by `npm run data:meta` |
 | Base sizes and hulls | `HULLS` and `ROUND` in `src/engine/army.ts` |
 | Pictures | `public/images/README.md` |

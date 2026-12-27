@@ -264,7 +264,7 @@ export const Board = memo(function Board(props: BoardProps) {
         {mover && hand.held && <Labels tags={[tagOf('hand', placed(mover), { name: nameOf(mover), facts: gone(hand.held), must: true })]} models={placed(mover)} view={cam.view} ppi={cam.ppi} />}
       </svg>
       <svg ref={cam.fxRef} className="fx-overlay" viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`} preserveAspectRatio={cam.fit} aria-hidden="true">
-        <FxLayer fx={fx} viewW={v.w} now={moving ? now : undefined} />
+        <FxLayer fx={fx} view={v} now={moving ? now : undefined} />
       </svg>
       {/* for the mouse; a finger pinches, and the wheel and the keys + - 0 do the same */}
       <div className="board-zoom" role="group" aria-label="Map zoom">

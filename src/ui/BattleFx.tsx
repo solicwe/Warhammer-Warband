@@ -1,7 +1,8 @@
-import { memo, useEffect, useState, type ReactNode } from 'react';
+import { memo, useEffect, useState } from 'react';
 import type { FxEvent, Pt } from '../engine/types';
 import { plural } from '../engine/text';
 import type { WeaponFx } from '../engine/weaponFx';
+import { widthOf } from './board/labels';
 import { energyTex, fireTex, fxTextures, type TexKind } from './fxTextures';
 
 /** How long each kind of effect plays (ms). Most rolls are shown by the screen; charge rolls stay by their unit. */
@@ -23,11 +24,14 @@ const LIVE = new Set<FxEvent['kind']>(['attack', 'mortal', 'skill', 'ritual', 's
 let VIS = 1;
 /** shots, beams and tracers: a little thinner than the rest of the effects */
 let TRACE = 0.8;
+/** the part of the table on screen, set by the layer each frame: words stay inside it */
+let SEEN = { x: -1e6, y: -1e6, w: 2e6 };
 
-export const FxLayer = memo(function FxLayer({ fx, viewW = 30, now: parentNow }: { fx: ActiveFx[]; viewW?: number; now?: number }) {
+export const FxLayer = memo(function FxLayer({ fx, view, now: parentNow }: { fx: ActiveFx[]; view: { x: number; y: number; w: number }; now?: number }) {
   // zoomed out, effects grow a little so they still read; not as much as the board shrinks, or a shot swamps the models
-  VIS = Math.max(1, Math.min(1.6, viewW / 32));
+  VIS = Math.max(1, Math.min(1.6, view.w / 32));
   TRACE = VIS * 0.8;
+  SEEN = view;
   const live = fx.filter((a) => LIVE.has(a.e.kind) || (a.e.kind === 'move' && a.e.moveKind === 'charge') || (a.e.kind === 'place' && !!a.e.at));
   const [localNow, setLocalNow] = useState(() => performance.now());
   const now = parentNow ?? localNow;
@@ -85,9 +89,15 @@ function Glow({ at, r, color, op = 1 }: { at: Pt; r: number; color: GlowColor; o
   return <circle cx={at.x} cy={at.y} r={r * VIS} fill={`url(#fxg-${color})`} opacity={Math.min(1, op)} />;
 }
 
-/** Words over the board: one look for all of them (board.css), `size` 1 being the usual one. */
-function Say({ x, y, op = 1, tone, size = 1, children }: Pt & { op?: number; tone?: 'good' | 'bad' | 'warn'; size?: number; children: ReactNode }) {
-  return <text x={x} y={y} className={tone} fontSize={0.9 * size * VIS} strokeWidth={0.18 * VIS} opacity={op}>{children}</text>;
+/** The middle of these words, moved so that neither end leaves the screen. */
+function middleOf(x: number, words: string, size: number) {
+  const half = widthOf(words, 10, true) * 0.045 * size * VIS + 0.3;
+  return half * 2 > SEEN.w ? SEEN.x + SEEN.w / 2 : Math.max(SEEN.x + half, Math.min(SEEN.x + SEEN.w - half, x));
+}
+
+/** Words over the board: one look for all of them (board.css), `size` 1 being the usual one, `grow` a scale on top of it. */
+function Say({ x, y, op = 1, tone, size = 1, grow = 1, children }: Pt & { op?: number; tone?: 'good' | 'bad' | 'warn'; size?: number; grow?: number; children: string }) {
+  return <text transform={`translate(${middleOf(x, children, size * grow)} ${Math.max(SEEN.y + 1.2 * size * VIS, y)}) scale(${grow})`} className={tone} fontSize={0.9 * size * VIS} strokeWidth={0.18 * VIS} opacity={op}>{children}</text>;
 }
 
 function FxView({ a, now }: { a: ActiveFx; now: number }) {
@@ -121,15 +131,16 @@ function FxView({ a, now }: { a: ActiveFx; now: number }) {
 function RollFx({ e, f }: { e: Extract<FxEvent, { kind: 'roll' }>; f: number }) {
   if (!e.at) return null;
   const lift = easeOut(Math.min(1, f * 3)) * 0.35, w = 1.3 * VIS;
+  const x = middleOf(e.at.x, e.result, 1.2), y = Math.max(SEEN.y + 3.2 * VIS, e.at.y - 1.8 * VIS - lift);
   return (
-    <g transform={`translate(${e.at.x} ${e.at.y - 1.8 * VIS - lift})`} opacity={f > 0.78 ? (1 - f) / 0.22 : 1}>
+    <g opacity={f > 0.78 ? (1 - f) / 0.22 : 1}>
       {e.dice.map((v, i) => (
-        <g key={i} className="fx-die" transform={`translate(${(i - (e.dice.length - 1) / 2) * w * 1.15} ${-1.9 * VIS}) scale(${w})`}>
+        <g key={i} className="fx-die" transform={`translate(${x + (i - (e.dice.length - 1) / 2) * w * 1.15} ${y - 1.9 * VIS}) scale(${w})`}>
           <rect x={-0.5} y={-0.5} width={1} height={1} rx={0.2} />
           <text y={0.24} fontSize={0.68}>{v}</text>
         </g>
       ))}
-      <Say x={0} y={0} tone={e.good ? 'good' : 'bad'} size={1.2}>{e.result}</Say>
+      <Say x={x} y={y} tone={e.good ? 'good' : 'bad'} size={1.2}>{e.result}</Say>
     </g>
   );
 }
@@ -202,7 +213,7 @@ function RitualFx({ e, f }: { e: RitualEvent; f: number }) {
       <g opacity={1 - f}>
         <Sigil at={e.from} r={1.4} rot={f * 3} color={col} op={0.8} />
         <Sparks at={e.from} seed={seed} k={clamp01(f * 1.4)} color={col} size={1.3} />
-        <Say x={e.from.x} y={e.from.y - 1.9} tone="bad">{e.name} failed</Say>
+        <Say x={e.from.x} y={e.from.y - 1.9} tone="bad">{`${e.name} failed`}</Say>
       </g>
     );
   }
@@ -271,7 +282,7 @@ function RitualFx({ e, f }: { e: RitualEvent; f: number }) {
               {Array.from({ length: 8 }, (_, i) => <circle key={`m${i}`} cx={e.to.x + (noise(seed, i + 70) - 0.5) * 2.4} cy={e.to.y + 0.8 - Math.sin((land + i / 8) * Math.PI) * 2.2} r={0.09 * VIS} fill={i % 2 ? '#fff' : col} />)}
             </g>;
           })()}
-          <Say x={e.to.x} y={e.to.y - 2.2 - land * 0.6}>{e.name}{e.text ? `, ${e.text}` : ''}</Say>
+          <Say x={e.to.x} y={e.to.y - 2.2 - land * 0.6}>{e.name + (e.text ? `, ${e.text}` : '')}</Say>
         </g>
       )}
     </g>
@@ -431,7 +442,7 @@ function DeadlyDemiseFx({ e, f }: { e: Extract<FxEvent, { kind: 'explosion' }>; 
     <g>
       {f < 0.65 && <Explosion at={e.at} k={f / 0.65} seed={e.seq} big={e.range >= 6 ? 1.3 : 0.9} />}
       <circle cx={e.at.x} cy={e.at.y} r={e.radius * wave} fill={e.range >= 6 ? "rgba(234,88,12,0.14)" : "rgba(249,115,22,0.08)"} stroke={e.range >= 6 ? "#ea580c" : "#fdba74"} strokeWidth={0.12} opacity={fade * 0.85} />
-      <Say x={e.at.x} y={e.at.y - e.radius * wave - 0.42} op={fade}>{e.title ?? 'Deadly Demise'}, {plural(e.hits, 'unit')} hit</Say>
+      <Say x={e.at.x} y={e.at.y - e.radius * wave - 0.42} op={fade}>{`${e.title ?? 'Deadly Demise'}, ${plural(e.hits, 'unit')} hit`}</Say>
     </g>
   );
 }
@@ -985,9 +996,9 @@ export function AttackFx({ e, f }: { e: AttackEvent; f: number }) {
               </g>
             );
           })}
-          <g opacity={after < 0.75 ? 1 : (1 - after) * 4} transform={`translate(${e.to.x} ${e.to.y - 1.6 - after * 1.6}) scale(${after < 0.15 ? 0.6 + after * 3 : 1.05})`}>
-            <Say x={0} y={0} tone={e.dmg ? 'bad' : undefined} size={1.2}>{e.dmg ? `−${plural(e.dmg, 'wound')}` : 'No damage'}{e.killed ? `, ${e.killed} slain` : ''}</Say>
-          </g>
+          <Say x={e.to.x} y={e.to.y - 1.6 - after * 1.6} op={after < 0.75 ? 1 : (1 - after) * 4} grow={after < 0.15 ? 0.6 + after * 3 : 1.05} tone={e.dmg ? 'bad' : undefined} size={1.2}>
+            {(e.dmg ? `−${plural(e.dmg, 'wound')}` : 'No damage') + (e.killed ? `, ${e.killed} slain` : '')}
+          </Say>
         </g>
       )}
     </g>
@@ -1253,12 +1264,12 @@ function SkillFx({ e, f }: { e: SkillEvent; f: number }) {
       {f > 0.1 && (() => {
         const pop = Math.min(1, (f - 0.1) / 0.12);
         const scale = 0.6 + 0.4 * (1 - Math.pow(1 - pop, 3)) + (pop < 1 ? 0 : 0.03 * Math.sin(f * 20));
-        const ty = y - R * 0.9 - 1.6 * big - f * 0.6;
+        const size = e.name.length > 22 ? 1.1 : 1.35, mid = middleOf(x, e.name, size), ty = Math.max(SEEN.y + 1.7 * VIS, y - R * 0.9 - 1.6 * big - f * 0.6);
         return (
-          <g transform={`translate(${x} ${ty}) scale(${scale})`} opacity={fadeOut}>
-            <Say x={0} y={0} size={e.name.length > 22 ? 1.1 : 1.35}>{e.name}</Say>
-            <Say x={0} y={1.05 * VIS}>{e.who}</Say>
-          </g>
+          <>
+            <Say x={mid} y={ty} op={fadeOut} grow={scale} size={size}>{e.name}</Say>
+            <Say x={mid} y={ty + 1.05 * VIS * scale} op={fadeOut} grow={scale}>{e.who}</Say>
+          </>
         );
       })()}
     </g>

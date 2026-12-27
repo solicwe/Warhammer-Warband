@@ -14,9 +14,9 @@ the owner decided per screen, how to look at a page, and the traps.
 |---|---|
 | Which page is up | `src/ui/App.tsx` |
 | Every shared part: rows, groups, buttons, chips, segments, switches, tiles, sheets, page heads | `src/ui/kit.tsx`, `UnitTile.tsx`, `styles/kit.css` |
-| Armies (Home), Battles, Settings | `Home.tsx`, `BattlesScreen.tsx`, `Settings.tsx`; shared: `ArmyRow.tsx`, `Emblem.tsx`, `GameRows.tsx`, `SwipeRow.tsx` (Edit, swipe, delete); saved armies in `library.ts` |
+| Armies (Home), Battles, Settings | `Home.tsx`, `BattlesScreen.tsx`, `Settings.tsx`; shared: `ArmyRow.tsx`, `Emblem.tsx`, `GameRows.tsx`, `SwipeRow.tsx` (Edit, swipe, delete), `BattleOptions.tsx` (rows of Settings and of a battle's menu); saved armies in `library.ts` |
 | Army builder | `src/ui/builder/`: `ArmyBuilder.tsx` (which page and sheet is open), `army.ts` and `joins.ts` (no React: the army's numbers, everything that can be done to it, who joins whom), one file per page or sheet |
-| New battle | `BattleSetup.tsx`, `BattleOptions.tsx`, `LayoutPreview.tsx` |
+| New battle | `BattleSetup.tsx`, `LayoutPreview.tsx`; the ready-made armies `presets.ts` (loaded only when one is used) from `data/ready-armies.json` |
 | Battle | `GameScreen.tsx` (layout), `battle/useBattle.tsx` (all state and actions, one object `Battle`), `battle/dock.tsx` (the panel and its bar), `battle/panels/*.tsx` (one file per phase or question), `battle/armyRules.tsx` (what every unit of an army has now), `Hud.tsx`, `RollOverlay.tsx`, `AttackReport.tsx` |
 | Board | `src/ui/board/`: `Board.tsx` (the layers), one file per layer, `facts.ts` (what a label says), hooks `useCamera`, `usePointers`, `usePlayback`, `useShade`. The look: `DESIGN.md`, The board |
 | Icons | `src/ui/icons/`: `drawings.ts` (pictures), `signs.ts` (interface), `choose.ts` (which one stands for a weapon, a rule, a card); `icons.test.ts` fails on an unused drawing or an unnamed author |
@@ -98,6 +98,7 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
   server: it has the Content Security Policy, and dev React is several times slower. A screenshot taken for a comparison needs the page before the change on a second port.
 - Four checks at 390x664, 375x553 (iPhone SE), 750x342 (sideways), 820x1180, 1440x900: the main button is on screen, a panel does not scroll at rest, nothing is
   wider than the page, no page errors.
+- The shortest way to a battle: an empty `localStorage`, Play a battle, Start battle. An army for a test: `readyArmy(faction)`, or `PRESETS.SM` (`presets.ts`) without wargear.
 - A screen deep in a battle: play it there with the engine (`createGame`, `botAct` until the phase, both sides bots, then `s.bots = [1]`), write the state to `localStorage['w40k11-save']`, reload, Battles, Continue.
   Never write `phase = 'fight'` by hand (`fight` is null): set `'charge'` and call `endPhase`. A finished game cannot be continued.
 - Click a unit of the board with `{ force: true }` on `[data-unit="p0-a1"]`. Swipes and pinches: CDP `Input.dispatchTouchEvent`, from the middle of the
@@ -124,7 +125,7 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
 - Entrance animations use fill mode `backwards`, never `both`: a finished animation keeps a stacking context and traps what is inside it.
 - Hover styles go in `@media (hover: hover)`, or they stick after a tap. `:active` works on iOS only with the `touchstart` listener in `main.tsx`.
 - Set all accent tokens or none; a custom property cannot be made from itself. A stray `}` passes the audit and breaks the page: build after a scripted edit.
-- Before a rule goes, look at every place its element stands (a card drawn on two screens, the datasheet in a battle and in the builder). Never `touch-action: none` on a backdrop: the sheet in it could not scroll.
+- Before a rule goes, look at every place its element stands (a card drawn on two screens, the datasheet in a battle and in the builder) and at every moment of it: the rule that hid a roll's result until the dice land was lost in a merge, and no still picture showed it. Never `touch-action: none` on a backdrop: the sheet in it could not scroll.
 
 **iPhone**
 - A fixed bar was once not drawn at all: the battle's head and bar are in normal flow. The page height is `var(--app-h)` from `viewport.js`: `100dvh` stays short when Safari folds its bars.

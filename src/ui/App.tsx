@@ -24,7 +24,7 @@ import { installModalKeys } from './modalKeys';
 type Screen =
   | { kind: 'home' }
   | { kind: 'build'; id: string; fresh?: boolean }
-  | { kind: 'battle' }
+  | { kind: 'battle'; from?: 'home' }
   | { kind: 'game'; state: GameState; replay?: { states: GameState[]; index: number } }
   | { kind: 'tabletop'; game?: boolean }
   | { kind: 'lab' }
@@ -134,7 +134,7 @@ export default function App() {
     return tabbed('battles', <BattlesScreen live={live} index={index} replayError={replayError} onReplay={replay} onNew={() => setScreen({ kind: 'battle' })} onAbandon={() => { clearSaved(); setSaved(null); }} onContinue={() => { if (saved) setScreen({ kind: 'game', state: withAutoRules(saved) }); }} />);
   }
   if (screen.kind === 'battle') {
-    return wrap(<BattleSetup armies={armies} index={index} ends={!!live} onBack={openLogs} onUpdateArmy={update} onStart={(s) => setScreen({ kind: 'game', state: s })} />);
+    return wrap(<BattleSetup armies={armies} index={index} ends={!!live} onBack={screen.from ? goHome : openLogs} onUpdateArmy={update} onStart={(s) => setScreen({ kind: 'game', state: s })} />);
   }
   return tabbed('armies',
     <>
@@ -148,6 +148,7 @@ export default function App() {
           setArmies((xs) => [...xs, { id, name: 'New army', factionId: 'SM', battleSize: 'strike-force', detachments: [], units: [], updatedAt: Date.now() }]);
           setScreen({ kind: 'build', id, fresh: true });
         }}
+        onPlay={() => setScreen({ kind: 'battle', from: 'home' })}
         onDelete={(id) => setArmies((xs) => xs.filter((x) => x.id !== id))}
       />
       {err && <div className="toast" role="alert">{err}</div>}

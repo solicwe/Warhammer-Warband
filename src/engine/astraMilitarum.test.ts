@@ -23,6 +23,8 @@ import type { FactionData, GameState, UnitState } from './types';
 const load = (id: string) => JSON.parse(fs.readFileSync(`public/data/factions/${id}.json`, 'utf8')) as FactionData;
 const AM = load('AM');
 const SM = load('SM');
+/** The ready-made army with every unit on its own. */
+const LIST = { ...PRESETS.AM, units: PRESETS.AM.units.map(({ attachTo: _, ...u }) => u) };
 
 describe('Astra Militarum Voice of Command', () => {
   it('identifies Officers and calculates order capacities correctly', () => {
@@ -91,7 +93,7 @@ describe('Astra Militarum Voice of Command', () => {
 
   it('applies Take Aim! and Fix Bayonets! WS/BS skill improvements', () => {
     const state = createGame({
-      lists: [PRESETS.AM, PRESETS.SM], factions: [AM, SM], names: ['Astra', 'Marines'], seed: 101,
+      lists: [LIST, PRESETS.SM], factions: [AM, SM], names: ['Astra', 'Marines'], seed: 101,
     });
     const cadians = state.units.find((u) => u.name === 'Cadian Shock Troops')!;
     const officer = state.units.find((u) => u.name === 'Cadian Command Squad')!;
@@ -122,7 +124,7 @@ describe('Astra Militarum Voice of Command', () => {
 
   it('caps Take Cover! save improvement to 3+', () => {
     const state = createGame({
-      lists: [PRESETS.AM, PRESETS.SM], factions: [AM, SM], names: ['Astra', 'Marines'], seed: 102,
+      lists: [LIST, PRESETS.SM], factions: [AM, SM], names: ['Astra', 'Marines'], seed: 102,
     });
     const cadians = state.units.find((u) => u.name === 'Cadian Shock Troops')!;
     const tank = state.units.find((u) => u.name === 'Leman Russ Battle Tank')!;
@@ -150,7 +152,7 @@ describe('Astra Militarum Voice of Command', () => {
 describe('Astra Militarum Detachment Rules and Abilities', () => {
   it('Combined Arms (Born Soldiers) gives Lethal Hits to Regiment and Squadron vs appropriate targets', () => {
     const state = createGame({
-      lists: [PRESETS.AM, PRESETS.SM], factions: [AM, SM], names: ['Astra', 'Marines'], seed: 103,
+      lists: [LIST, PRESETS.SM], factions: [AM, SM], names: ['Astra', 'Marines'], seed: 103,
     });
     state.terrain = [];
     state.phase = 'shooting';
@@ -179,7 +181,7 @@ describe('Astra Militarum Detachment Rules and Abilities', () => {
   });
 
   it('Mechanised Assault (Armoured Fist) gives +1 to wound after disembarking', () => {
-    const mechList = { ...PRESETS.AM, detachments: ['Mechanised Assault'] };
+    const mechList = { ...LIST, detachments: ['Mechanised Assault'] };
     const state = createGame({
       lists: [mechList, PRESETS.SM], factions: [AM, SM], names: ['Astra', 'Marines'], seed: 104,
     });
@@ -200,7 +202,7 @@ describe('Astra Militarum Detachment Rules and Abilities', () => {
   });
 
   it('Recon Element (Masters of Camouflage) grants Stealth against shooters more than 12" away (MFM v1.7)', () => {
-    const reconList = { ...PRESETS.AM, detachments: ['Recon Element'] };
+    const reconList = { ...LIST, detachments: ['Recon Element'] };
     const state = createGame({
       lists: [reconList, PRESETS.SM], factions: [AM, SM], names: ['Astra', 'Marines'], seed: 105,
     });
@@ -212,7 +214,7 @@ describe('Astra Militarum Detachment Rules and Abilities', () => {
 
   it('Bullgryn Wall of Muscle subtracts 1 from damage', () => {
     const state = createGame({
-      lists: [PRESETS.AM, PRESETS.SM], factions: [AM, SM], names: ['Astra', 'Marines'], seed: 106,
+      lists: [LIST, PRESETS.SM], factions: [AM, SM], names: ['Astra', 'Marines'], seed: 106,
     });
     const bullgryn = state.units.find((u) => u.name === 'Bullgryn Squad')!;
     bullgryn.status = 'board';
@@ -222,7 +224,7 @@ describe('Astra Militarum Detachment Rules and Abilities', () => {
 
   it('Death Korps of Krieg: Grim Demeanour gives +1 hit below starting strength and +1 wound below half strength', () => {
     const list = {
-      ...PRESETS.AM,
+      ...LIST,
       units: [
         { uid: 'cmd', datasheet: 'Cadian Castellan', models: 1, pts: 55, warlord: true },
         { uid: 'krieg', datasheet: 'Death Korps of Krieg', models: 10, pts: 70 },
@@ -251,7 +253,7 @@ describe('Astra Militarum Detachment Rules and Abilities', () => {
     const chimera = AM.datasheets.find((d) => d.name === 'Chimera')!;
     const size = { points: 2000, dp: 3, unitLimit: 3, enhancements: 3 };
     const list = {
-      ...PRESETS.AM,
+      ...LIST,
       detachments: ['Combined Arms'],
       units: [
         { uid: 'cmd', datasheet: 'Cadian Command Squad', models: 5, pts: 65, warlord: true, attachTo: 'shock' },
@@ -283,7 +285,7 @@ describe('Astra Militarum Detachment Rules and Abilities', () => {
 describe('Astra Militarum Bot Simulation', () => {
   it('automatically issues orders during Command phase', () => {
     const state = createGame({
-      lists: [PRESETS.AM, PRESETS.SM], factions: [AM, SM], names: ['Astra', 'Marines'], seed: 107,
+      lists: [LIST, PRESETS.SM], factions: [AM, SM], names: ['Astra', 'Marines'], seed: 107,
     });
     for (const u of state.units) {
       if (u.owner === 0) {
@@ -302,7 +304,7 @@ describe('Astra Militarum Bot Simulation', () => {
 
   it('runs a complete bot-vs-bot game to game over without error', () => {
     const state = createGame({
-      lists: [PRESETS.AM, PRESETS.SM], factions: [AM, SM], names: ['Astra', 'Marines'],
+      lists: [LIST, PRESETS.SM], factions: [AM, SM], names: ['Astra', 'Marines'],
       dispositions: ['take-and-hold', 'take-and-hold'], seed: 42,
     });
     state.bots = [0, 1];

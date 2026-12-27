@@ -11,6 +11,7 @@ interface Props {
   index: FactionIndex | null;
   onOpen: (id: string) => void;
   onNew: () => void;
+  onPlay: () => void;
   onDelete: (id: string) => void;
   onDuplicate: (id: string) => void;
 }
@@ -38,7 +39,7 @@ function PhotoTools() {
 }
 
 /** The first page: the player's armies. */
-export function Home({ armies, index, onOpen, onNew, onDelete, onDuplicate }: Props) {
+export function Home({ armies, index, onOpen, onNew, onPlay, onDelete, onDuplicate }: Props) {
   const rows = useSwipeRows();
   const facs = useFactions(armies.map((a) => a.factionId));
   return (
@@ -46,12 +47,15 @@ export function Home({ armies, index, onOpen, onNew, onDelete, onDuplicate }: Pr
       <main className="screen">
         <PageHead title={<><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={40} height={40} />Warhammer Warband</>} />
         {IS_ADMIN && <PhotoTools />}
-        <div className="list"><Row tone="act" icon="plus" title="New army" onClick={onNew} /></div>
+        <div className="list">
+          {!armies.length && <Row tone="act" icon="fight" title="Play a battle" sub="With a ready-made army, against the bot" onClick={onPlay} />}
+          <Row tone="act" icon="plus" title="New army" onClick={onNew} />
+        </div>
         {armies.length === 0 ? (
           // first visit: what the app is for (also the text a search engine reads once the app runs)
           <p className="hint">
-            Build an army list for any of the 23 factions, then play it against the bot in Battles, see what its weapons
-            really do in the Damage lab, or keep score of a game on a real table in Tabletop.
+            Play at once with a ready-made army, or build your own for any of the 23 factions. See what its weapons really
+            do in the Damage lab, or keep score of a game on a real table in Tabletop.
           </p>
         ) : (
           <Group title={<>Your armies <small>{armies.length}</small></>} side={<EditRows rows={rows} />}>

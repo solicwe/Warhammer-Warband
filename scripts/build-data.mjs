@@ -581,7 +581,7 @@ function build() {
         name: d.name,
         role: d.role,
         keywords: [...new Set(kw.filter((k) => k.is_faction_keyword !== 'true').map((k) => k.keyword.toUpperCase()))],
-        factionKeywords: kw.filter((k) => k.is_faction_keyword === 'true').map((k) => k.keyword.toUpperCase()),
+        factionKeywords: kw.filter((k) => k.is_faction_keyword === 'true' && k.keyword).map((k) => k.keyword.toUpperCase()), // the export has empty ones
         models: (by.models.get(d.id) ?? []).map((m) => ({
           name: m.name, M: m.M === '-' ? null : num(m.M), T: num(m.T), Sv: plus(m.Sv), ...parseInv(m),
           W: num(m.W), Ld: plus(m.Ld), OC: m.OC === '-' ? null : num(m.OC), base: parseBase(m.base_size),

@@ -1,0 +1,239 @@
+[
+  { "name": "Space Marines", "factionId": "SM", "battleSize": "incursion", "detachments": [ "Gladius Task Force" ], "units": [
+    { "uid": "a1", "datasheet": "Intercessor Squad", "models": 10, "pts": 150 },
+    { "uid": "a2", "datasheet": "Captain", "models": 1, "pts": 90, "warlord": true, "enhancement": "Adept of the Codex", "enhancementPts": 20, "attachTo": "a1" },
+    { "uid": "a3", "datasheet": "Hellblaster Squad", "models": 5, "pts": 115 },
+    { "uid": "a4", "datasheet": "Assault Intercessor Squad", "models": 10, "pts": 160 },
+    { "uid": "a5", "datasheet": "Lieutenant", "models": 1, "pts": 50, "attachTo": "a4" },
+    { "uid": "a6", "datasheet": "Intercessor Squad", "models": 5, "pts": 80 },
+    { "uid": "a7", "datasheet": "Eliminator Squad", "models": 3, "pts": 85 },
+    { "uid": "a8", "datasheet": "Redemptor Dreadnought", "models": 1, "pts": 180 }
+  ] },
+  { "name": "Orks", "factionId": "ORK", "battleSize": "incursion", "detachments": [ "War Horde" ], "units": [
+    { "uid": "b1", "datasheet": "Boyz", "models": 20, "pts": 170 },
+    { "uid": "b2", "datasheet": "Warboss", "models": 1, "pts": 100, "warlord": true, "enhancement": "Headwoppa's Killchoppa", "enhancementPts": 15, "attachTo": "b1" },
+    { "uid": "b3", "datasheet": "Boyz", "models": 10, "pts": 85 },
+    { "uid": "b4", "datasheet": "Big Mek", "models": 1, "pts": 100, "attachTo": "b3" },
+    { "uid": "b5", "datasheet": "Boyz", "models": 10, "pts": 85 },
+    { "uid": "b6", "datasheet": "Mek Gunz", "models": 1, "pts": 55 },
+    { "uid": "b7", "datasheet": "Nobz", "models": 5, "pts": 110 },
+    { "uid": "b8", "datasheet": "Deff Dread", "models": 1, "pts": 130 },
+    { "uid": "b9", "datasheet": "Stormboyz", "models": 5, "pts": 65 },
+    { "uid": "b10", "datasheet": "Gretchin", "models": 10, "pts": 45 }
+  ] },
+  { "name": "Adeptus Custodes", "factionId": "AC", "battleSize": "incursion", "detachments": [ "Guardians of the Throne" ], "units": [
+    { "uid": "c1", "datasheet": "Custodian Guard Sodality", "models": 3, "pts": 230 },
+    { "uid": "c2", "datasheet": "Shield-Captain", "models": 1, "pts": 180, "warlord": true, "attachTo": "c1" },
+    { "uid": "c3", "datasheet": "Custodian Guard Sodality", "models": 3, "pts": 230 },
+    { "uid": "c4", "datasheet": "Vertus Praetors", "models": 2, "pts": 220 },
+    { "uid": "c5", "datasheet": "Prosecutor Squad", "models": 5, "pts": 50 },
+    { "uid": "c6", "datasheet": "Vigilator Squad", "models": 5, "pts": 55 }
+  ] },
+  { "name": "Thousand Sons", "factionId": "TS", "battleSize": "incursion", "detachments": [ "Hexwarp Thrallband" ], "units": [
+    { "uid": "d1", "datasheet": "Rubric Marines", "models": 10, "pts": 190 },
+    { "uid": "d2", "datasheet": "Exalted Sorcerer", "models": 1, "pts": 100, "warlord": true, "enhancement": "Arcane Might", "enhancementPts": 20, "attachTo": "d1" },
+    { "uid": "d3", "datasheet": "Rubric Marines", "models": 5, "pts": 105 },
+    { "uid": "d4", "datasheet": "Sorcerer", "models": 1, "pts": 95, "attachTo": "d3" },
+    { "uid": "d5", "datasheet": "Scarab Occult Terminators", "models": 5, "pts": 190 },
+    { "uid": "d6", "datasheet": "Tzaangors", "models": 10, "pts": 75 },
+    { "uid": "d8", "datasheet": "Daemon Prince of Tzeentch", "models": 1, "pts": 185 }
+  ] },
+  { "name": "Chaos Space Marines", "factionId": "CSM", "battleSize": "incursion", "detachments": [ "Veterans of the Long War" ], "units": [
+    { "uid": "e1", "datasheet": "Legionaries", "models": 10, "pts": 165 },
+    { "uid": "e2", "datasheet": "Chaos Lord", "models": 1, "pts": 95, "warlord": true, "enhancement": "Warmaster’s Gift", "enhancementPts": 15, "attachTo": "e1" },
+    { "uid": "e3", "datasheet": "Legionaries", "models": 5, "pts": 85 },
+    { "uid": "e4", "datasheet": "Sorcerer", "models": 1, "pts": 65, "attachTo": "e3" },
+    { "uid": "e5", "datasheet": "Chaos Terminator Squad", "models": 5, "pts": 185 },
+    { "uid": "e6", "datasheet": "Havocs", "models": 5, "pts": 125 },
+    { "uid": "e7", "datasheet": "Cultist Mob", "models": 10, "pts": 50 },
+    { "uid": "e8", "datasheet": "Helbrute", "models": 1, "pts": 125 }
+  ] },
+  { "name": "World Eaters", "factionId": "WE", "battleSize": "incursion", "detachments": [ "Berzerker Warband" ], "units": [
+    { "uid": "w1", "datasheet": "Khorne Berzerkers", "models": 10, "pts": 180 },
+    { "uid": "w2", "datasheet": "Lord on Juggernaut", "models": 1, "pts": 105, "warlord": true, "enhancement": "Battle-lust", "enhancementPts": 20, "attachTo": "w1" },
+    { "uid": "w3", "datasheet": "Khorne Berzerkers", "models": 10, "pts": 180, "embarkIn": "w8" },
+    { "uid": "w4", "datasheet": "Master of Executions", "models": 1, "pts": 60, "attachTo": "w3" },
+    { "uid": "w5", "datasheet": "Jakhals", "models": 10, "pts": 65 },
+    { "uid": "w6", "datasheet": "Eightbound", "models": 3, "pts": 125 },
+    { "uid": "w7", "datasheet": "Maulerfiend", "models": 1, "pts": 140 },
+    { "uid": "w8", "datasheet": "Chaos Rhino", "models": 1, "pts": 80 }
+  ] },
+  { "name": "Emperor’s Children", "factionId": "EC", "battleSize": "incursion", "detachments": [ "Mercurial Host" ], "units": [
+    { "uid": "c1", "datasheet": "Tormentors", "models": 10, "pts": 170 },
+    { "uid": "c2", "datasheet": "Lord Exultant", "models": 1, "pts": 95, "warlord": true, "attachTo": "c1" },
+    { "uid": "c3", "datasheet": "Infractors", "models": 10, "pts": 175 },
+    { "uid": "c4", "datasheet": "Flawless Blades", "models": 3, "pts": 95 },
+    { "uid": "c5", "datasheet": "Lucius the Eternal", "models": 1, "pts": 130, "attachTo": "c4" },
+    { "uid": "c6", "datasheet": "Noise Marines", "models": 6, "pts": 150 },
+    { "uid": "c7", "datasheet": "Maulerfiend", "models": 1, "pts": 120 }
+  ] },
+  { "name": "Death Guard", "factionId": "DG", "battleSize": "incursion", "detachments": [ "Virulent Vectorium" ], "units": [
+    { "uid": "d1", "datasheet": "Blightlord Terminators", "models": 5, "pts": 185 },
+    { "uid": "d2", "datasheet": "Lord of Contagion", "models": 1, "pts": 110, "warlord": true, "attachTo": "d1" },
+    { "uid": "d3", "datasheet": "Plague Marines", "models": 10, "pts": 190 },
+    { "uid": "d4", "datasheet": "Biologus Putrifier", "models": 1, "pts": 60, "attachTo": "d3" },
+    { "uid": "d5", "datasheet": "Plague Marines", "models": 5, "pts": 100 },
+    { "uid": "d6", "datasheet": "Malignant Plaguecaster", "models": 1, "pts": 75, "attachTo": "d5" },
+    { "uid": "d7", "datasheet": "Poxwalkers", "models": 10, "pts": 65 },
+    { "uid": "d8", "datasheet": "Plagueburst Crawler", "models": 1, "pts": 170 }
+  ] },
+  { "name": "Imperial Knights", "factionId": "QI", "battleSize": "incursion", "detachments": [ "Spearhead-At-Arms" ], "units": [
+    { "uid": "k1", "datasheet": "Knight Paladin", "models": 1, "pts": 375, "warlord": true },
+    { "uid": "k2", "datasheet": "Knight Destrier", "models": 1, "pts": 265 },
+    { "uid": "k3", "datasheet": "Armiger Warglaive", "models": 1, "pts": 140 },
+    { "uid": "k4", "datasheet": "Armiger Helverin", "models": 1, "pts": 140 }
+  ] },
+  { "name": "Chaos Knights", "factionId": "QT", "battleSize": "incursion", "detachments": [ "Traitoris Lance" ], "units": [
+    { "uid": "q1", "datasheet": "Knight Desecrator", "models": 1, "pts": 350, "warlord": true },
+    { "uid": "q2", "datasheet": "War Dog Karnivore", "models": 1, "pts": 145 },
+    { "uid": "q3", "datasheet": "War Dog Executioner", "models": 1, "pts": 130 },
+    { "uid": "q4", "datasheet": "War Dog Stalker", "models": 1, "pts": 135 },
+    { "uid": "q5", "datasheet": "War Dog Brigand", "models": 1, "pts": 135 }
+  ] },
+  { "name": "Imperial Agents", "factionId": "AoI", "battleSize": "incursion", "detachments": [ "Ordo Malleus Daemon Hunters" ], "units": [
+    { "uid": "i1", "datasheet": "Inquisitor Coteaz", "models": 1, "pts": 75, "warlord": true, "attachTo": "i2" },
+    { "uid": "i2", "datasheet": "Inquisitorial Agents", "models": 6, "pts": 50, "embarkIn": "i9" },
+    { "uid": "i3", "datasheet": "Grey Knights Terminator Squad", "models": 5, "pts": 175 },
+    { "uid": "i4", "datasheet": "Deathwatch Kill Team", "models": 5, "pts": 115 },
+    { "uid": "i5", "datasheet": "Imperial Navy Breachers", "models": 10, "pts": 80 },
+    { "uid": "i6", "datasheet": "Subductor Squad", "models": 11, "pts": 85 },
+    { "uid": "i7", "datasheet": "Vindicare Assassin", "models": 1, "pts": 100 },
+    { "uid": "i8", "datasheet": "Callidus Assassin", "models": 1, "pts": 90 },
+    { "uid": "i9", "datasheet": "Imperial Rhino", "models": 1, "pts": 65 },
+    { "uid": "i10", "datasheet": "Ministorum Priest", "models": 1, "pts": 40, "attachTo": "i6" }
+  ] },
+  { "name": "Astra Militarum", "factionId": "AM", "battleSize": "incursion", "detachments": [ "Combined Arms" ], "units": [
+    { "uid": "m1", "datasheet": "Lord Solar Leontus", "models": 1, "pts": 120, "warlord": true, "attachTo": "m5" },
+    { "uid": "m2", "datasheet": "Cadian Command Squad", "models": 5, "pts": 60, "enhancement": "Grand Strategist", "enhancementPts": 15, "attachTo": "m3" },
+    { "uid": "m3", "datasheet": "Cadian Shock Troops", "models": 10, "pts": 65 },
+    { "uid": "m4", "datasheet": "Catachan Jungle Fighters", "models": 10, "pts": 65, "embarkIn": "m10" },
+    { "uid": "m5", "datasheet": "Kasrkin", "models": 10, "pts": 105 },
+    { "uid": "m6", "datasheet": "Bullgryn Squad", "models": 3, "pts": 90 },
+    { "uid": "m7", "datasheet": "Leman Russ Battle Tank", "models": 1, "pts": 160 },
+    { "uid": "m8", "datasheet": "Basilisk", "models": 1, "pts": 115 },
+    { "uid": "m9", "datasheet": "Scout Sentinels", "models": 1, "pts": 55 },
+    { "uid": "m10", "datasheet": "Chimera", "models": 1, "pts": 75 }
+  ] },
+  { "name": "Tyranids", "factionId": "TYR", "battleSize": "incursion", "detachments": [ "Invasion Fleet" ], "units": [
+    { "uid": "t1", "datasheet": "Hive Tyrant", "models": 1, "pts": 195, "warlord": true, "enhancement": "Adaptive Biology", "enhancementPts": 25 },
+    { "uid": "t2", "datasheet": "Termagants", "models": 20, "pts": 110 },
+    { "uid": "t3", "datasheet": "Hormagaunts", "models": 10, "pts": 70 },
+    { "uid": "t4", "datasheet": "Genestealers", "models": 10, "pts": 150 },
+    { "uid": "t5", "datasheet": "Broodlord", "models": 1, "pts": 85, "attachTo": "t4" },
+    { "uid": "t6", "datasheet": "Zoanthropes", "models": 3, "pts": 90 },
+    { "uid": "t7", "datasheet": "Exocrine", "models": 1, "pts": 145 },
+    { "uid": "t8", "datasheet": "Tyranid Warriors With Ranged Bio-weapons", "models": 3, "pts": 60 },
+    { "uid": "t9", "datasheet": "Von Ryan’s Leapers", "models": 3, "pts": 55 }
+  ] },
+  { "name": "Adepta Sororitas", "factionId": "AS", "battleSize": "incursion", "detachments": [ "Hallowed Martyrs" ], "units": [
+    { "uid": "s1", "datasheet": "Morvenn Vahl", "models": 1, "pts": 245, "warlord": true, "attachTo": "s2" },
+    { "uid": "s2", "datasheet": "Paragon Warsuits", "models": 3, "pts": 185 },
+    { "uid": "s3", "datasheet": "Castigator", "models": 1, "pts": 175 },
+    { "uid": "s4", "datasheet": "Battle Sisters Squad", "models": 10, "pts": 100 },
+    { "uid": "s5", "datasheet": "Palatine", "models": 1, "pts": 50, "enhancement": "Saintly Example", "enhancementPts": 10, "attachTo": "s4" },
+    { "uid": "s6", "datasheet": "Dialogus", "models": 1, "pts": 30, "attachTo": "s4" },
+    { "uid": "s7", "datasheet": "Seraphim Squad", "models": 5, "pts": 75 },
+    { "uid": "s8", "datasheet": "Celestian Sacresants", "models": 5, "pts": 75 }
+  ] },
+  { "name": "T’au Empire", "factionId": "TAU", "battleSize": "incursion", "detachments": [ "Mont’ka" ], "units": [
+    { "uid": "t1", "datasheet": "Commander In Coldstar Battlesuit", "models": 1, "pts": 95, "warlord": true, "enhancement": "Exemplar of the Mont’ka", "enhancementPts": 10, "attachTo": "t2" },
+    { "uid": "t2", "datasheet": "Crisis Sunforge Battlesuits", "models": 3, "pts": 125 },
+    { "uid": "t3", "datasheet": "Cadre Fireblade", "models": 1, "pts": 40, "enhancement": "Strategic Conqueror", "enhancementPts": 15, "attachTo": "t4" },
+    { "uid": "t4", "datasheet": "Breacher Team", "models": 10, "pts": 80, "embarkIn": "t5" },
+    { "uid": "t5", "datasheet": "Devilfish", "models": 1, "pts": 75 },
+    { "uid": "t6", "datasheet": "Stealth Battlesuits", "models": 5, "pts": 100 },
+    { "uid": "t7", "datasheet": "Hammerhead Gunship", "models": 1, "pts": 150 },
+    { "uid": "t8", "datasheet": "Ghostkeel Battlesuit", "models": 1, "pts": 150 },
+    { "uid": "t9", "datasheet": "Pathfinder Team", "models": 10, "pts": 85 },
+    { "uid": "t10", "datasheet": "Kroot Carnivores", "models": 10, "pts": 65 }
+  ] },
+  { "name": "Aeldari", "factionId": "AE", "battleSize": "incursion", "detachments": [ "Warhost" ], "units": [
+    { "uid": "ae1", "datasheet": "Farseer", "models": 1, "pts": 60, "warlord": true, "enhancement": "Phoenix Gem", "enhancementPts": 35, "attachTo": "ae2" },
+    { "uid": "ae2", "datasheet": "Guardian Defenders", "models": 11, "pts": 90 },
+    { "uid": "ae3", "datasheet": "Asurmen", "models": 1, "pts": 125, "attachTo": "ae4" },
+    { "uid": "ae4", "datasheet": "Dire Avengers", "models": 5, "pts": 70 },
+    { "uid": "ae5", "datasheet": "Fire Dragons", "models": 5, "pts": 110, "embarkIn": "ae6" },
+    { "uid": "ae6", "datasheet": "Wave Serpent", "models": 1, "pts": 115 },
+    { "uid": "ae7", "datasheet": "Wraithlord", "models": 1, "pts": 125 },
+    { "uid": "ae8", "datasheet": "Swooping Hawks", "models": 5, "pts": 90 },
+    { "uid": "ae9", "datasheet": "War Walkers", "models": 1, "pts": 80 },
+    { "uid": "ae10", "datasheet": "Howling Banshees", "models": 5, "pts": 85 }
+  ] },
+  { "name": "Leagues of Votann", "factionId": "LoV", "battleSize": "incursion", "detachments": [ "Hearthband" ], "units": [
+    { "uid": "lov1", "datasheet": "Ûthar the Destined", "models": 1, "pts": 80, "warlord": true, "attachTo": "lov2" },
+    { "uid": "lov2", "datasheet": "Hearthkyn Warriors", "models": 10, "pts": 90 },
+    { "uid": "lov3", "datasheet": "Einhyr Champion", "models": 1, "pts": 65, "enhancement": "Bastion Shield", "enhancementPts": 25, "attachTo": "lov4" },
+    { "uid": "lov4", "datasheet": "Einhyr Hearthguard", "models": 5, "pts": 130 },
+    { "uid": "lov5", "datasheet": "Sagitaur", "models": 1, "pts": 85 },
+    { "uid": "lov6", "datasheet": "Cthonian Beserks", "models": 5, "pts": 90, "embarkIn": "lov5" },
+    { "uid": "lov7", "datasheet": "Hernkyn Pioneers", "models": 3, "pts": 85 },
+    { "uid": "lov8", "datasheet": "Brôkhyr Thunderkyn", "models": 3, "pts": 80 },
+    { "uid": "lov9", "datasheet": "Hekaton Land Fortress", "models": 1, "pts": 250 }
+  ] },
+  { "name": "Adeptus Mechanicus", "factionId": "AdM", "battleSize": "incursion", "detachments": [ "Rad-Zone Corps" ], "units": [
+    { "uid": "adm1", "datasheet": "Belisarius Cawl", "models": 1, "pts": 245, "warlord": true },
+    { "uid": "adm2", "datasheet": "Skitarii Rangers", "models": 10, "pts": 85 },
+    { "uid": "adm3", "datasheet": "Skitarii Vanguard", "models": 10, "pts": 80 },
+    { "uid": "adm4", "datasheet": "Kataphron Breachers", "models": 3, "pts": 130 },
+    { "uid": "adm5", "datasheet": "Onager Dunecrawler", "models": 1, "pts": 160 },
+    { "uid": "adm6", "datasheet": "Ironstrider Ballistarii", "models": 1, "pts": 85 },
+    { "uid": "adm7", "datasheet": "Sicarian Ruststalkers", "models": 5, "pts": 75 },
+    { "uid": "adm8", "datasheet": "Serberys Raiders", "models": 3, "pts": 60 },
+    { "uid": "adm9", "datasheet": "Pteraxii Skystalkers", "models": 5, "pts": 75 }
+  ] },
+  { "name": "Drukhari", "factionId": "DRU", "battleSize": "incursion", "detachments": [ "Skysplinter Assault" ], "units": [
+    { "uid": "dru1", "datasheet": "Archon", "models": 1, "pts": 80, "warlord": true, "attachTo": "dru2" },
+    { "uid": "dru2", "datasheet": "Kabalite Warriors", "models": 10, "pts": 100, "embarkIn": "dru6" },
+    { "uid": "dru3", "datasheet": "Lelith Hesperax", "models": 1, "pts": 80, "attachTo": "dru4" },
+    { "uid": "dru4", "datasheet": "Wyches", "models": 10, "pts": 90 },
+    { "uid": "dru5", "datasheet": "Incubi", "models": 5, "pts": 90, "embarkIn": "dru7" },
+    { "uid": "dru6", "datasheet": "Raider", "models": 1, "pts": 75 },
+    { "uid": "dru7", "datasheet": "Venom", "models": 1, "pts": 65 },
+    { "uid": "dru8", "datasheet": "Scourges with Heavy Weapons", "models": 5, "pts": 110 },
+    { "uid": "dru9", "datasheet": "Ravager", "models": 1, "pts": 110 },
+    { "uid": "dru10", "datasheet": "Mandrakes", "models": 5, "pts": 75 },
+    { "uid": "dru11", "datasheet": "Cronos", "models": 1, "pts": 55 },
+    { "uid": "dru12", "datasheet": "Wracks", "models": 5, "pts": 55 }
+  ] },
+  { "name": "Chaos Daemons", "factionId": "CD", "battleSize": "incursion", "detachments": [ "Daemonic Incursion" ], "units": [
+    { "uid": "cd1", "datasheet": "Bloodthirster", "models": 1, "pts": 310, "warlord": true, "enhancement": "A’rgath, the King of Blades", "enhancementPts": 20 },
+    { "uid": "cd2", "datasheet": "Skulltaker", "models": 1, "pts": 85, "attachTo": "cd3" },
+    { "uid": "cd3", "datasheet": "Bloodletters", "models": 10, "pts": 100 },
+    { "uid": "cd4", "datasheet": "Flesh Hounds", "models": 5, "pts": 80 },
+    { "uid": "cd5", "datasheet": "Plaguebearers", "models": 10, "pts": 105 },
+    { "uid": "cd6", "datasheet": "Beasts Of Nurgle", "models": 1, "pts": 80 },
+    { "uid": "cd7", "datasheet": "Flamers", "models": 3, "pts": 65 },
+    { "uid": "cd8", "datasheet": "Screamers", "models": 3, "pts": 80 },
+    { "uid": "cd9", "datasheet": "Nurglings", "models": 3, "pts": 40 }
+  ] },
+  { "name": "Genestealer Cults", "factionId": "GC", "battleSize": "incursion", "detachments": [ "Host of Ascension" ], "units": [
+    { "uid": "gc1", "datasheet": "Primus", "models": 1, "pts": 75, "enhancement": "Our Time Is Nigh", "enhancementPts": 20, "attachTo": "gc2" },
+    { "uid": "gc2", "datasheet": "Neophyte Hybrids", "models": 20, "pts": 135 },
+    { "uid": "gc3", "datasheet": "Patriarch", "models": 1, "pts": 85, "warlord": true, "attachTo": "gc4" },
+    { "uid": "gc4", "datasheet": "Purestrain Genestealers", "models": 10, "pts": 150 },
+    { "uid": "gc5", "datasheet": "Aberrants", "models": 5, "pts": 150, "embarkIn": "gc9" },
+    { "uid": "gc6", "datasheet": "Acolyte Hybrids With Autopistols", "models": 5, "pts": 65 },
+    { "uid": "gc7", "datasheet": "Hybrid Metamorphs", "models": 5, "pts": 75 },
+    { "uid": "gc8", "datasheet": "Achilles Ridgerunners", "models": 1, "pts": 95 },
+    { "uid": "gc9", "datasheet": "Goliath Truck", "models": 1, "pts": 75 },
+    { "uid": "gc10", "datasheet": "Reductus Saboteur", "models": 1, "pts": 70 }
+  ] },
+  { "name": "Necrons", "factionId": "NEC", "battleSize": "incursion", "detachments": [ "Awakened Dynasty" ], "units": [
+    { "uid": "nec1", "datasheet": "Overlord", "models": 1, "pts": 90, "warlord": true, "enhancement": "Veil of Darkness", "enhancementPts": 20, "attachTo": "nec2" },
+    { "uid": "nec2", "datasheet": "Lychguard", "models": 10, "pts": 160 },
+    { "uid": "nec3", "datasheet": "Necron Warriors", "models": 20, "pts": 180 },
+    { "uid": "nec4", "datasheet": "Immortals", "models": 10, "pts": 120 },
+    { "uid": "nec5", "datasheet": "Skorpekh Destroyers", "models": 3, "pts": 85 },
+    { "uid": "nec6", "datasheet": "Canoptek Doomstalker", "models": 1, "pts": 125 },
+    { "uid": "nec7", "datasheet": "Lokhust Heavy Destroyers", "models": 2, "pts": 100 },
+    { "uid": "nec8", "datasheet": "Canoptek Scarab Swarms", "models": 3, "pts": 40 }
+  ] },
+  { "name": "Grey Knights", "factionId": "GK", "battleSize": "incursion", "detachments": [ "Warpbane Task Force" ], "units": [
+    { "uid": "gk1", "datasheet": "Grand Master", "models": 1, "pts": 100, "warlord": true, "enhancement": "Mandulian Reliquary", "enhancementPts": 20, "attachTo": "gk2" },
+    { "uid": "gk2", "datasheet": "Brotherhood Terminator Squad", "models": 5, "pts": 185 },
+    { "uid": "gk3", "datasheet": "Nemesis Dreadknight", "models": 1, "pts": 195 },
+    { "uid": "gk4", "datasheet": "Strike Squad", "models": 5, "pts": 125 },
+    { "uid": "gk5", "datasheet": "Interceptor Squad", "models": 5, "pts": 135 },
+    { "uid": "gk6", "datasheet": "Paladin Squad", "models": 4, "pts": 185 }
+  ] }
+]

@@ -2,6 +2,7 @@
 // Every change is saved (model.ts), so leaving and coming back finds the game where it was.
 import { useEffect, useState } from 'react';
 import { MISSIONS, RULES, deploymentName, layoutName, primaryFor } from '../../engine/config';
+import { whose } from '../../engine/text';
 import { saveBattleLog } from '../../services/storage';
 import { factionName, type FactionIndex } from '../data';
 import { Emblem } from '../Emblem';
@@ -52,7 +53,7 @@ export function TabletopGame({ index, onBack }: { index: FactionIndex | null; on
   const nextLabel = m.stage === 'result' ? 'Save the result'
     : m.stage === 'rolloffs' ? (isStarted(m) ? 'Back to the battle' : 'Start round 1')
       : step >= 0 ? TITLE[SETUP[step + 1]]
-        : m.turn === 0 ? `${nameOf(m, turnPlayer(m) ? 0 : 1)}'s turn` : m.round < 5 ? `Round ${m.round + 1}` : 'Result';
+        : m.turn === 0 ? `${whose(nameOf(m, turnPlayer(m) ? 0 : 1))} turn` : m.round < 5 ? `Round ${m.round + 1}` : 'Result';
 
   const page = { m, set };
   return (

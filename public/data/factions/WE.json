@@ -706,7 +706,6 @@
         "CHAOS"
       ],
       "factionKeywords": [
-        "",
         "WORLD EATERS"
       ],
       "models": [
@@ -860,7 +859,6 @@
         "CHAOS"
       ],
       "factionKeywords": [
-        "",
         "WORLD EATERS"
       ],
       "models": [
@@ -1002,8 +1000,7 @@
         "CHARACTER"
       ],
       "factionKeywords": [
-        "WORLD EATERS",
-        ""
+        "WORLD EATERS"
       ],
       "models": [
         {
@@ -1166,7 +1163,6 @@
         "DAEMON PRINCE OF KHORNE"
       ],
       "factionKeywords": [
-        "",
         "WORLD EATERS"
       ],
       "models": [
@@ -1308,7 +1304,6 @@
         "KHORNE"
       ],
       "factionKeywords": [
-        "",
         "WORLD EATERS"
       ],
       "models": [
@@ -1470,8 +1465,7 @@
         "KHORNE"
       ],
       "factionKeywords": [
-        "WORLD EATERS",
-        ""
+        "WORLD EATERS"
       ],
       "models": [
         {
@@ -1598,7 +1592,6 @@
         "KHORNE BERZERKERS"
       ],
       "factionKeywords": [
-        "",
         "WORLD EATERS"
       ],
       "models": [
@@ -1835,7 +1828,6 @@
         "JAKHALS"
       ],
       "factionKeywords": [
-        "",
         "WORLD EATERS"
       ],
       "models": [
@@ -2083,7 +2075,6 @@
         "CHAOS TERMINATORS"
       ],
       "factionKeywords": [
-        "",
         "WORLD EATERS"
       ],
       "models": [
@@ -2412,7 +2403,6 @@
         "INFANTRY"
       ],
       "factionKeywords": [
-        "",
         "WORLD EATERS"
       ],
       "models": [
@@ -2535,7 +2525,6 @@
         "EXALTED EIGHTBOUND"
       ],
       "factionKeywords": [
-        "",
         "WORLD EATERS"
       ],
       "models": [
@@ -2659,8 +2648,7 @@
         "HELBRUTE"
       ],
       "factionKeywords": [
-        "WORLD EATERS",
-        ""
+        "WORLD EATERS"
       ],
       "models": [
         {
@@ -3031,8 +3019,7 @@
         "CHAOS SPAWN"
       ],
       "factionKeywords": [
-        "WORLD EATERS",
-        ""
+        "WORLD EATERS"
       ],
       "models": [
         {
@@ -3139,8 +3126,7 @@
         "CHAOS LAND RAIDER"
       ],
       "factionKeywords": [
-        "WORLD EATERS",
-        ""
+        "WORLD EATERS"
       ],
       "models": [
         {
@@ -3375,7 +3361,6 @@
         "CHAOS PREDATOR DESTRUCTOR"
       ],
       "factionKeywords": [
-        "",
         "WORLD EATERS"
       ],
       "models": [
@@ -3639,7 +3624,6 @@
         "CHAOS PREDATOR ANNIHILATOR"
       ],
       "factionKeywords": [
-        "",
         "WORLD EATERS"
       ],
       "models": [
@@ -3903,7 +3887,6 @@
         "CHAOS"
       ],
       "factionKeywords": [
-        "",
         "WORLD EATERS"
       ],
       "models": [
@@ -4106,7 +4089,6 @@
         "VEHICLE"
       ],
       "factionKeywords": [
-        "",
         "WORLD EATERS"
       ],
       "models": [
@@ -4280,8 +4262,7 @@
         "CHAOS RHINO"
       ],
       "factionKeywords": [
-        "WORLD EATERS",
-        ""
+        "WORLD EATERS"
       ],
       "models": [
         {
@@ -4479,7 +4460,6 @@
         "DAEMON"
       ],
       "factionKeywords": [
-        "",
         "WORLD EATERS"
       ],
       "models": [
@@ -4646,7 +4626,6 @@
         "KHORNE LORD OF SKULLS"
       ],
       "factionKeywords": [
-        "",
         "WORLD EATERS"
       ],
       "models": [
@@ -4900,8 +4879,7 @@
         "DAEMON PRINCE OF KHORNE WITH WINGS"
       ],
       "factionKeywords": [
-        "WORLD EATERS",
-        ""
+        "WORLD EATERS"
       ],
       "models": [
         {
@@ -5042,8 +5020,7 @@
         "INFANTRY"
       ],
       "factionKeywords": [
-        "WORLD EATERS",
-        ""
+        "WORLD EATERS"
       ],
       "models": [
         {
@@ -5234,7 +5211,6 @@
         "SLAUGHTERBOUND"
       ],
       "factionKeywords": [
-        "",
         "WORLD EATERS"
       ],
       "models": [
@@ -5354,8 +5330,7 @@
         "DAEMON"
       ],
       "factionKeywords": [
-        "BLOOD LEGIONS",
-        ""
+        "BLOOD LEGIONS"
       ],
       "models": [
         {
@@ -5504,7 +5479,6 @@
         "SUMMONED"
       ],
       "factionKeywords": [
-        "",
         "BLOOD LEGIONS"
       ],
       "models": [
@@ -5747,7 +5721,6 @@
         "KHORNE"
       ],
       "factionKeywords": [
-        "",
         "BLOOD LEGIONS"
       ],
       "models": [
@@ -5896,7 +5869,6 @@
         "BLOODCRUSHERS"
       ],
       "factionKeywords": [
-        "",
         "BLOOD LEGIONS"
       ],
       "models": [
@@ -6081,7 +6053,6 @@
         "FLESH HOUNDS"
       ],
       "factionKeywords": [
-        "",
         "BLOOD LEGIONS"
       ],
       "models": [
@@ -6221,8 +6192,7 @@
         "KHORNE"
       ],
       "factionKeywords": [
-        "WORLD EATERS",
-        ""
+        "WORLD EATERS"
       ],
       "models": [
         {

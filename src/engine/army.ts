@@ -2024,19 +2024,20 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
       errs.push(`${u.datasheet} is an allied unit and cannot be your Warlord`);
     }
   }
-  // allied units (Scintillating Legions in a Thousand Sons army): only with a detachment that allows them, up to a points cap, never the Warlord
-  const allyRule = faction.detachments.filter((d) => list.detachments.includes(d.name)).flatMap((d) => d.rules).find((r) => /You can include (.+?) units in your army, even though/.test(r.text));
-  const allyKws = [...new Set(faction.detachments.flatMap((d) => d.rules).map((r) => /You can include (.+?) units in your army, even though/.exec(r.text)?.[1]?.toUpperCase()).filter((k): k is string => !!k))];
-  for (const k of allyKws) {
-    const allies = list.units.filter((u) => faction.datasheets.find((d) => d.name === u.datasheet)?.factionKeywords.includes(k));
+  // units without the army's own Faction keyword (Scintillating Legions in a Thousand Sons army): only with the detachment
+  // that lets them in, up to a points cap, never the Warlord. Most Aeldari are YNNARI and ASURYANI both: no guests
+  const lent = faction.detachments.flatMap((d) => d.rules.map((r) => ({ det: d.name, text: r.text, m: /You can include (.+?) units in your army, even though they do not have the (.+?) Faction keyword/.exec(r.text)?.slice(1).map((k) => k.toUpperCase()) })));
+  for (const { det, text, m } of lent) {
+    if (!m) continue;
+    const [k, own] = m;
+    const allies = list.units.filter((u) => { const d = faction.datasheets.find((x) => x.name === u.datasheet); return d?.factionKeywords.includes(k) && (!d.factionKeywords.includes(own) || detachmentAllyOf(faction.id, d)); });
     if (!allies.length) continue;
-    const allowed = !!allyRule && allyRule.text.toUpperCase().includes(k);
-    if (!allowed) { errs.push(`${k} units need a Detachment that allows them (${faction.detachments.filter((d) => d.rules.some((r) => r.text.toUpperCase().includes(k) && /even though/.test(r.text))).map((d) => d.name).join(', ') || '—'})`); continue; }
-    const caps = [...allyRule!.text.matchAll(/(Incursion|Strike Force|Onslaught): Up to (\d+) pts/g)].map((m) => ({ size: m[1], pts: +m[2] }));
+    if (!list.detachments.includes(det)) { errs.push(`${k} units need a Detachment that allows them (${det})`); continue; }
+    const caps = [...text.matchAll(/(Incursion|Strike Force|Onslaught): Up to (\d+) pts/g)].map((m) => ({ size: m[1], pts: +m[2] }));
     const cap = caps.length ? caps[size.points <= 1000 ? 0 : size.points <= 2000 ? Math.min(1, caps.length - 1) : caps.length - 1].pts : Infinity;
     const allyPts = allies.reduce((a, u) => a + unitPoints(u), 0);
     if (allyPts > cap) errs.push(`${k} units: ${allyPts} pts — at most ${cap} pts at this battle size`);
-    if (allies.some((u) => u.warlord) && new RegExp(`No ${k} models from your army can be your WARLORD`, 'i').test(allyRule!.text)) errs.push(`${k} models cannot be your Warlord`);
+    if (allies.some((u) => u.warlord) && new RegExp(`No ${k} models from your army can be your WARLORD`, 'i').test(text)) errs.push(`${k} models cannot be your Warlord`);
   }
   errs.push(...allyErrors(list, faction, size.points, unitPoints));
   const subPts = subPointsList(list, faction, size.points, unitPoints);

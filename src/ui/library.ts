@@ -31,8 +31,8 @@ export function saveArmies(armies: Army[]) {
   writeJSON(KEYS.armies, armies);
 }
 
-/** A side's army in a battle: one of the player's lists (id '' until they have one). */
-export type ArmyRef = { kind: 'list'; id: string };
+/** A side's army in a battle: one of the player's own, or the ready-made one of a faction (by the faction's id). */
+export type ArmyRef = { kind: 'list' | 'ready'; id: string };
 export type BattleMode = 'bot' | 'hotseat' | 'botbot';
 export interface BattlePrefs {
   mode: BattleMode;
@@ -47,12 +47,18 @@ export interface BattlePrefs {
 }
 
 export function loadBattlePrefs(armies: Army[]): BattlePrefs {
-  const fallback = (i: number): ArmyRef => { const a = armies[i] ?? armies[0]; return { kind: 'list', id: a?.id ?? '' }; };
-  const base: BattlePrefs = { mode: 'bot', sides: [fallback(0), fallback(1)], names: ['Player 1', 'Player 2'], secMode: 'tactical', layoutPick: '', level: 'hard', rounds: 5 };
+  const own = (i: number): ArmyRef | null => (armies[i] ? { kind: 'list', id: armies[i].id } : null);
+  const base: BattlePrefs = {
+    mode: 'bot', names: ['Player 1', 'Player 2'], layoutPick: '',
+    // a side without an army of its own takes a ready-made one, so a battle can always start
+    sides: [own(0) ?? { kind: 'ready', id: 'SM' }, own(1) ?? { kind: 'ready', id: armies[0]?.factionId === 'ORK' ? 'SM' : 'ORK' }],
+    // who has no army yet is new here: a short battle against an easy bot, with the Primary Mission only
+    ...(armies.length ? { secMode: 'tactical', level: 'hard', rounds: 5 } : { secMode: 'none', level: 'easy', rounds: 3 }),
+  };
   try {
     const v = readJSON<Partial<BattlePrefs>>(KEYS.battlePrefs);
     if (!v) return base;
-    const ok = (r?: ArmyRef): r is ArmyRef => !!r && armies.some((a) => a.id === r.id);
+    const ok = (r?: ArmyRef): r is ArmyRef => !!r && (r.kind === 'ready' || armies.some((a) => a.id === r.id));
     return {
       ...base, ...v,
       sides: [ok(v.sides?.[0]) ? v.sides![0] : base.sides[0], ok(v.sides?.[1]) ? v.sides![1] : base.sides[1]],

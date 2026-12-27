@@ -6,8 +6,9 @@ import { autoAttach, forChapter, listPoints, syncList } from '../engine/army';
 import { createGame, listDisposition, listDispositionOptions } from '../engine/game';
 import type { ArmyList, FactionData, GameState } from '../engine/types';
 import { ArmyRow, armyTitle } from './ArmyRow';
-import { loadFaction, useFactions, type FactionIndex } from './data';
+import { factionName, loadFaction, useFactions, type FactionIndex } from './data';
 import { Emblem } from './Emblem';
+import { FactionTiles } from './FactionTiles';
 import { Chip, Group, InputRow, NavHead, PickRow, Row, Seg, Sheet, Tile } from './kit';
 import { LayoutPreview } from './LayoutPreview';
 import { loadBattlePrefs, saveBattlePrefs, withAutoRules, type Army, type ArmyRef, type BattleMode, type BattlePrefs } from './library';
@@ -39,6 +40,25 @@ const LEVELS: { id: BattlePrefs['level']; label: string; note: string }[] = [
 const MODES: [BattleMode, string][] = [['bot', 'vs Bot'], ['hotseat', '2 Players'], ['botbot', 'Bot vs Bot']];
 const SIDES = [0, 1] as const;
 
+/** A side's army with its faction's data, each null until it is loaded (a ready-made army needs the data for its weapons and prices). */
+function useSide(ref: ArmyRef, armies: Army[]) {
+  const own = ref.kind === 'list' ? armies.find((a) => a.id === ref.id) : undefined;
+  const id = own?.factionId ?? ref.id;
+  const [data, setData] = useState<{ faction: FactionData; ready: ArmyList | null } | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    setFailed(false);
+    loadFaction(id).then(async (faction) => {
+      const ready = own ? null : (await import('./presets')).readyArmy(faction);
+      if (live) setData({ faction, ready });
+    }).catch(() => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, [id, !own]); // eslint-disable-line react-hooks/exhaustive-deps
+  const now = data?.faction.id === id ? data : null;
+  return { id, own, failed, faction: now?.faction ?? null, list: own ?? now?.ready ?? null, setReady: (ready: ArmyList) => now && setData({ ...now, ready }) };
+}
+
 export function BattleSetup({ armies, index, ends, onBack, onStart, onUpdateArmy }: Props) {
   const [prefs, setPrefs] = useState<BattlePrefs>(() => loadBattlePrefs(armies));
   useEffect(() => saveBattlePrefs(prefs), [prefs]);
@@ -50,33 +70,21 @@ export function BattleSetup({ armies, index, ends, onBack, onStart, onUpdateArmy
   const [mapSheet, setMapSheet] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  // no army picked yet (none built): an empty stand-in, shown as "Choose an army"
-  const missing = (i: 0 | 1) => !armies.some((a) => a.id === prefs.sides[i].id);
-  const listOf = (i: 0 | 1): ArmyList => armies.find((a) => a.id === prefs.sides[i].id) ?? { name: '', factionId: 'SM', battleSize: RULES.battleSizes[0].id, detachments: [], units: [] };
-  const lists: [ArmyList, ArmyList] = [listOf(0), listOf(1)];
-  const ptsFacs = useFactions(armies.map((x) => x.factionId));
-  const ptsOf = (l: ArmyList) => listPoints(l, ptsFacs[l.factionId]);
-  const [facs, setFacs] = useState<[FactionData | null, FactionData | null]>([null, null]);
-  useEffect(() => {
-    let live = true;
-    Promise.all([loadFaction(lists[0].factionId), loadFaction(lists[1].factionId)]).then((f) => { if (live) setFacs([f[0], f[1]]); }).catch(() => {});
-    return () => { live = false; };
-  }, [lists[0].factionId, lists[1].factionId]); // eslint-disable-line react-hooks/exhaustive-deps
-
+  const sides = [useSide(prefs.sides[0], armies), useSide(prefs.sides[1], armies)] as const;
   const dispOptions = (i: 0 | 1): DispositionId[] => {
-    const f = facs[i];
-    if (!f || f.id !== lists[i].factionId) return [];
-    const ids = listDispositionOptions(lists[i], f);
+    const { list, faction } = sides[i];
+    if (!list || !faction) return [];
+    const ids = listDispositionOptions(list, faction);
     return ids.length ? ids : ['take-and-hold'];
   };
-  const dispOf = (i: 0 | 1): DispositionId | null => (facs[i] && facs[i]!.id === lists[i].factionId ? listDisposition(lists[i], facs[i]!) : null);
+  const dispOf = (i: 0 | 1): DispositionId | null => { const { list, faction } = sides[i]; return list && faction && listDisposition(list, faction); };
   const pickDisp = (i: 0 | 1, d: DispositionId) => {
-    const a = armies.find((x) => x.id === prefs.sides[i].id);
-    if (a) onUpdateArmy({ ...a, disposition: dispositionById(d).name });
+    const { own, list, setReady } = sides[i], disposition = dispositionById(d).name;
+    if (own) onUpdateArmy({ ...own, disposition }); else if (list) setReady({ ...list, disposition });
   };
   const d0 = dispOf(0), d1 = dispOf(1);
   const bot = (i: 0 | 1) => prefs.mode === 'botbot' || (prefs.mode === 'bot' && i === 1);
-  const armyNameOf = (i: 0 | 1) => armyTitle(lists[i], index);
+  const armyNameOf = (i: 0 | 1) => (sides[i].list ? armyTitle(sides[i].list!, index) : factionName(index, sides[i].id));
   // "Your" and "Bot" only against the bot; two bots or two people are told apart by their army (owner, 7 Dec 2026)
   const side = (i: 0 | 1) => (prefs.mode === 'bot' ? (i === 0 ? 'Your' : 'Bot') : armyNameOf(i));
   const playerName = (i: 0 | 1) => {
@@ -86,19 +94,20 @@ export function BattleSetup({ armies, index, ends, onBack, onStart, onUpdateArmy
   };
 
   const start = async () => {
+    const lists = [sides[0].list!, sides[1].list!];
     setBusy(true);
     setErr(null);
     try {
-      const factions = await Promise.all([loadFaction(lists[0].factionId), loadFaction(lists[1].factionId)]);
+      const factions = await Promise.all([loadFaction(sides[0].id), loadFaction(sides[1].id)]);
       // the bot attaches its loose characters to squads, as a player would at Declare Battle Formations
-      const ready = (i: 0 | 1) => { const f = forChapter(factions[i], lists[i].subfaction); const l = syncList(lists[i], f); return bot(i) ? autoAttach(l, f) : l; };
+      const formed = (i: 0 | 1) => { const f = forChapter(factions[i], lists[i].subfaction); const l = syncList(lists[i], f); return bot(i) ? autoAttach(l, f) : l; };
       const gone = lists.flatMap((l, i) => l.units.filter((u) => !factions[i].datasheets.some((d) => d.name === u.datasheet)).map((u) => `${armyNameOf(i as 0 | 1)}: ${u.datasheet}`));
       if (gone.length) { setErr(`Some units are not in 11th edition any more (Legends). Remove them from the army first: ${gone.join(', ')}`); return; }
       if (lists.some((l) => !l.units.length)) { setErr('An army has no units yet. Open it on the Armies page and add some, or pick another army.'); return; }
       const dz: [DispositionId, DispositionId] = [dispOf(0) ?? listDisposition(lists[0], factions[0]), dispOf(1) ?? listDisposition(lists[1], factions[1])];
       const table = layout ?? LAYOUTS[Math.floor(Math.random() * LAYOUTS.length)];
       const s = createGame({
-        lists: [ready(0), ready(1)], factions: [factions[0], factions[1]],
+        lists: [formed(0), formed(1)], factions: [factions[0], factions[1]],
         names: [playerName(0), playerName(1)], deploymentId: table.id, dispositions: dz, secondaryMode: prefs.secMode, maxRounds: prefs.rounds,
         bots: prefs.mode === 'botbot' ? [0, 1] : prefs.mode === 'bot' ? [1] : [],
       });
@@ -128,10 +137,10 @@ export function BattleSetup({ armies, index, ends, onBack, onStart, onUpdateArmy
       <main className="screen">
         <Seg label="Who plays" value={prefs.mode} options={MODES} onPick={(mode) => set({ mode })} />
         <div className="list">
-          {SIDES.map((i) => (missing(i)
-            ? <Row key={i} tone="act" icon="plus" title="Choose an army" sub={who(i)} next onClick={() => setChoosing(i)} />
-            : <Row key={i} lead={<Emblem factionId={lists[i].factionId} sub={lists[i].subfaction} />} title={armyTitle(lists[i], index)} sub={who(i)} side={`${ptsOf(lists[i])} pts`} next onClick={() => setChoosing(i)} />
-          ))}
+          {SIDES.map((i) => {
+            const { id, own, list, faction } = sides[i];
+            return <Row key={i} lead={<Emblem factionId={id} sub={list?.subfaction} />} title={armyNameOf(i)} sub={own ? who(i) : `${who(i)}, ready-made army`} side={list && `${listPoints(list, faction ?? undefined)} pts`} next onClick={() => setChoosing(i)} />;
+          })}
         </div>
         {prefs.mode === 'hotseat' && (
           <div className="list">
@@ -141,7 +150,7 @@ export function BattleSetup({ armies, index, ends, onBack, onStart, onUpdateArmy
         <Group note={[prefs.mode !== 'hotseat' && level?.note, sec && `${prefs.secMode === 'none' ? 'No Secondary Missions' : sec.label}: ${sec.note[0].toLowerCase()}${sec.note.slice(1)}.`].filter(Boolean).join(' ')}>
           {prefs.mode !== 'hotseat' && <PickRow label="Bot level" value={prefs.level} options={LEVELS.map((l) => [l.id, l.label] as const)} onPick={(v) => set({ level: v })} />}
           {/* a side whose detachment allows two Force Dispositions picks one here (also set in the army screen) */}
-          {SIDES.map((i) => !missing(i) && dispOptions(i).length > 1 && dispOf(i) && (
+          {SIDES.map((i) => dispOptions(i).length > 1 && dispOf(i) && (
             <PickRow key={`disp${i}`} label={`${side(i)} disposition`} value={dispOf(i)!} options={dispOptions(i).map((d) => [d, dispositionById(d).name] as const)} onPick={(v) => pickDisp(i, v)} />
           ))}
           {d0 && d1 && <Row title={`${side(0)} primary`} side={primaryFor(d0, d1).name} />}
@@ -151,10 +160,10 @@ export function BattleSetup({ armies, index, ends, onBack, onStart, onUpdateArmy
           <PickRow label="Battle length" value={String(prefs.rounds) as '5' | '3'} options={[['5', '5 rounds'], ['3', '3 rounds']]} onPick={(v) => set({ rounds: Number(v) as BattlePrefs['rounds'] })} />
         </Group>
         {ends && <p className="note">Starting this battle ends the one in progress.</p>}
-        {err && <p className="err" role="alert">{err}</p>}
+        {(err || sides[0].failed || sides[1].failed) && <p className="err" role="alert">{err ?? 'An army could not be loaded. Check the connection and open this page again.'}</p>}
       </main>
       <div className="foot-bar">
-        <button type="button" className="main-btn" disabled={busy || !index || missing(0) || missing(1)} onClick={start}>{busy ? 'Setting up…' : 'Start battle'}</button>
+        <button type="button" className="main-btn" disabled={busy || !index || !sides[0].list || !sides[1].list} onClick={start}>{busy ? 'Setting up…' : 'Start battle'}</button>
       </div>
 
       {mapSheet && (
@@ -179,19 +188,33 @@ export function BattleSetup({ armies, index, ends, onBack, onStart, onUpdateArmy
 
       {choosing !== null && (
         <Sheet title={who(choosing) === 'You' ? 'Your army' : `Army of ${who(choosing) === 'Bot' ? 'the bot' : who(choosing)}`} onClose={() => setChoosing(null)}>
-          {armies.length ? (
-            <div className="list" role="radiogroup" aria-label="Army">
-              {armies.map((a) => (
-                <ArmyRow key={a.id} a={a} index={index} faction={ptsFacs[a.factionId]} on={a.id === prefs.sides[choosing].id} onClick={() => {
-                  const ref: ArmyRef = { kind: 'list', id: a.id };
-                  set({ sides: choosing ? [prefs.sides[0], ref] : [ref, prefs.sides[1]] });
-                  setChoosing(null);
-                }} />
-              ))}
-            </div>
-          ) : <p className="hint">No armies yet: build one on the Armies page.</p>}
+          <ArmyChoice armies={armies} index={index} value={prefs.sides[choosing]} onPick={(ref) => {
+            set({ sides: choosing ? [prefs.sides[0], ref] : [ref, prefs.sides[1]] });
+            setChoosing(null);
+          }} />
         </Sheet>
       )}
     </div>
+  );
+}
+
+/** The player's own armies, and one ready-made army of each faction. */
+export function ArmyChoice({ armies, index, value, onPick }: { armies: Army[]; index: FactionIndex | null; value: ArmyRef; onPick: (ref: ArmyRef) => void }) {
+  const [own, setOwn] = useState(value.kind === 'list');
+  const facs = useFactions(armies.map((a) => a.factionId));
+  return (
+    <>
+      {armies.length > 0 && <Seg label="Which armies" value={own} options={[[true, 'Your armies'], [false, 'Ready-made']]} onPick={setOwn} />}
+      {own ? (
+        <div className="list" role="radiogroup" aria-label="Army">
+          {armies.map((a) => <ArmyRow key={a.id} a={a} index={index} faction={facs[a.factionId]} on={value.kind === 'list' && a.id === value.id} onClick={() => onPick({ kind: 'list', id: a.id })} />)}
+        </div>
+      ) : (
+        <>
+          <p className="hint">A ready-made army of up to {RULES.battleSizes[0].points} points for each faction, with the weapons tournament players take.</p>
+          <FactionTiles index={index} value={value.kind === 'ready' ? value.id : undefined} onPick={(f) => onPick({ kind: 'ready', id: f.id })} />
+        </>
+      )}
+    </>
   );
 }

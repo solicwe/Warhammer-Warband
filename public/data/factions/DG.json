@@ -794,7 +794,6 @@
         "PLAGUE MARINES"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -1266,8 +1265,7 @@
         "VEHICLE"
       ],
       "factionKeywords": [
-        "DEATH GUARD",
-        ""
+        "DEATH GUARD"
       ],
       "models": [
         {
@@ -1653,7 +1651,6 @@
         "CHAOS RHINO"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -1852,8 +1849,7 @@
         "CHAOS SPAWN"
       ],
       "factionKeywords": [
-        "DEATH GUARD",
-        ""
+        "DEATH GUARD"
       ],
       "models": [
         {
@@ -1966,8 +1962,7 @@
         "CHAOS LAND RAIDER"
       ],
       "factionKeywords": [
-        "DEATH GUARD",
-        ""
+        "DEATH GUARD"
       ],
       "models": [
         {
@@ -2201,7 +2196,6 @@
         "CHAOS PREDATOR ANNIHILATOR"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -2466,7 +2460,6 @@
         "DAEMON PRINCE OF NURGLE"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -2615,7 +2608,6 @@
         "INFANTRY"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -2748,7 +2740,6 @@
         "NURGLE"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -2879,8 +2870,7 @@
         "MALIGNANT PLAGUECASTER"
       ],
       "factionKeywords": [
-        "DEATH GUARD",
-        ""
+        "DEATH GUARD"
       ],
       "models": [
         {
@@ -3048,8 +3038,7 @@
         "INFANTRY"
       ],
       "factionKeywords": [
-        "DEATH GUARD",
-        ""
+        "DEATH GUARD"
       ],
       "models": [
         {
@@ -3159,7 +3148,6 @@
         "FOETID BLOAT-DRONE"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -3323,7 +3311,6 @@
         "NOXIOUS BLIGHTBRINGER"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -3464,7 +3451,6 @@
         "INFANTRY"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -3590,7 +3576,6 @@
         "INFANTRY"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -3743,7 +3728,6 @@
         "CHAOS"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -3869,7 +3853,6 @@
         "INFANTRY"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -4005,8 +3988,7 @@
         "DEATHSHROUD TERMINATORS"
       ],
       "factionKeywords": [
-        "DEATH GUARD",
-        ""
+        "DEATH GUARD"
       ],
       "models": [
         {
@@ -4197,7 +4179,6 @@
         "NURGLE"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -4553,7 +4534,6 @@
         "CHAOS"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -4737,7 +4717,6 @@
         "NURGLE"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -4981,7 +4960,6 @@
         "CHARACTER"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -5182,7 +5160,6 @@
         "TERMINATOR"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -5323,7 +5300,6 @@
         "CHAOS PREDATOR DESTRUCTOR"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -5587,7 +5563,6 @@
         "FORTIFICATION"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -5707,8 +5682,7 @@
         "DAEMON PRINCE OF NURGLE WITH WINGS"
       ],
       "factionKeywords": [
-        "DEATH GUARD",
-        ""
+        "DEATH GUARD"
       ],
       "models": [
         {
@@ -5854,8 +5828,7 @@
         "INFANTRY"
       ],
       "factionKeywords": [
-        "DEATH GUARD",
-        ""
+        "DEATH GUARD"
       ],
       "models": [
         {
@@ -5980,7 +5953,6 @@
         "LORD OF POXES"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -6125,7 +6097,6 @@
         "FLY"
       ],
       "factionKeywords": [
-        "",
         "DEATH GUARD"
       ],
       "models": [
@@ -6258,7 +6229,6 @@
         "MONSTER"
       ],
       "factionKeywords": [
-        "",
         "PLAGUE LEGIONS"
       ],
       "models": [
@@ -6421,7 +6391,6 @@
         "MONSTER"
       ],
       "factionKeywords": [
-        "",
         "PLAGUE LEGIONS"
       ],
       "models": [
@@ -6676,7 +6645,6 @@
         "NURGLE"
       ],
       "factionKeywords": [
-        "",
         "PLAGUE LEGIONS"
       ],
       "models": [
@@ -6828,7 +6796,6 @@
         "FLY"
       ],
       "factionKeywords": [
-        "",
         "PLAGUE LEGIONS"
       ],
       "models": [
@@ -7021,7 +6988,6 @@
         "NURGLE"
       ],
       "factionKeywords": [
-        "",
         "PLAGUE LEGIONS"
       ],
       "models": [
@@ -7138,7 +7104,6 @@
         "NURGLE"
       ],
       "factionKeywords": [
-        "",
         "PLAGUE LEGIONS"
       ],
       "models": [
@@ -7248,8 +7213,7 @@
         "VEHICLE"
       ],
       "factionKeywords": [
-        "DEATH GUARD",
-        ""
+        "DEATH GUARD"
       ],
       "models": [
         {

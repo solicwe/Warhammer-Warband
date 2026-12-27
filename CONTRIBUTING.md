@@ -54,8 +54,8 @@ Entry in `data/detachment-rules.json`, key = detachment name (army rules: rule n
    something that happens, `addModifier` for a value several rules adjust, `addCombatMods` for attack modifiers,
    `addCondition` / `addEffectSource` for rule data. ARCHITECTURE.md lists every hook. Never import a faction module
    or bot code from `src/engine/` or `src/rules-engine/`; `src/engine/layers.test.ts` fails if you do.
-5. A quick-play list in `PRESETS` (`src/ui/presets.ts`) so the faction can be picked for a fast game and is
-   covered by the bot-vs-bot tests.
+5. A ready-made army in `data/ready-armies.json` (up to 1,000 points, no wargear: the usual loadout is put on when it is used),
+   so the faction can be played at once and is covered by the bot-vs-bot tests. `src/ui/presets.test.ts` says what is wrong with it.
 6. Tests: `src/factions/<faction>.test.ts`, then the whole suite.
 
 ## Add a game mode

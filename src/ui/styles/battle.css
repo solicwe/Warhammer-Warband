@@ -158,7 +158,7 @@
 .coach p { margin: 0; }
 [data-lit] { outline: 3px solid var(--accent); outline-offset: 2px; }
 .board-wrap[data-lit], .panel[data-lit] { outline-offset: -3px; }
-.unit-strip[data-lit] { border-radius: 14px; outline-offset: 0; }
+.unit-strip[data-lit] { padding-block: 6px; border-radius: 14px; outline-offset: -3px; }
 /* units as tiles: a row that scrolls sideways; inside a card or a tray they wrap */
 .unit-strip { display: flex; gap: 8px; }
 .panel > .chips { flex-wrap: nowrap; }

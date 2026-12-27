@@ -1,10 +1,13 @@
-// Big centre-screen dice for rolls that matter (roll-offs, advance, charge, battle-shock).
+// What stops the game for a moment: the dice of rolls that matter (roll-offs, Battle-shock, Rituals), Secondary cards as
+// they are drawn, and both Primary missions at the start. A roll goes by itself; what a person has to read waits for them.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import type { FxEvent, GameState } from '../engine/types';
-import { dispositionById, MISSIONS, primaryById, secondaryById, type DispositionId, type ScoringRule } from '../engine/config';
-import { lastRound } from '../engine/state';
+import type { FxEvent, GameState, PlayerId } from '../engine/types';
+import { dispositionById, primaryById, secondaryById, type DispositionId } from '../engine/config';
+import { lastRound, other, playsItself } from '../engine/state';
+import { PrimaryRows } from './battle/primary';
 import { cardIcon } from './icons/choose';
 import { Icon } from './icons/Icon';
+import { Ask } from './kit';
 import { play } from './sound/player';
 
 type RollFx = Extract<FxEvent, { kind: 'roll' | 'rolloff' | 'cards' | 'primary' }>;
@@ -28,7 +31,7 @@ export function Die({ v, color, size = 76 }: { v: number; color?: string; size?:
 }
 
 const TUMBLE_MS = 650;
-const SHOW_MS = { roll: 1900, rolloff: 3200, cards: 3200, primary: 7000 }; // how long each stays up before it closes by itself (a tap closes it sooner)
+const SHOW_MS = { roll: 1900, rolloff: 3200, cards: 3200, primary: 3200 }; // how long each stays up before it closes by itself (a tap closes it sooner)
 const COLORS = ['var(--p0)', 'var(--p1)'];
 
 /** Tumbling dice that settle on the real values. */
@@ -65,6 +68,8 @@ export function RollOverlay({ s, onBusy, quick }: { s: GameState; onBusy?: (busy
   }, [s.fx, s.fxSeq]);
 
   const cur = queue[0];
+  const person = (p: PlayerId) => !playsItself(s, p);
+  const waits = !!cur && !quick && (cur.kind === 'cards' ? person(cur.owner) : cur.kind === 'primary' && (person(0) || person(1)));
   const landedAt = useRef(0);
   const [hold, setHold] = useState(0); // bumped when the player taps to see the result: restarts the close timer
   useEffect(() => { onBusy?.(!!cur); }, [cur, onBusy]);
@@ -84,26 +89,27 @@ export function RollOverlay({ s, onBusy, quick }: { s: GameState; onBusy?: (busy
     return () => window.clearTimeout(a);
   }, [cur]);
   useEffect(() => {
-    if (!cur || !landed) return;
+    if (!cur || !landed || waits) return;
     // after the first tap the result stays up longer, so it is never missed
     const b = window.setTimeout(() => setQueue((q) => q.slice(1)), hold ? 2200 : quick ? 700 : SHOW_MS[cur.kind] - TUMBLE_MS);
     return () => window.clearTimeout(b);
-  }, [cur, landed, hold, quick]);
+  }, [cur, landed, hold, quick, waits]);
 
   if (!cur) return null;
   // first tap: stop the tumble and show the numbers; next tap: close (ignoring an accidental double tap)
+  const close = () => { setHold(0); setQueue((q) => q.slice(1)); };
   const skip = () => {
-    if (!landed) { landedAt.current = Date.now(); setLanded(true); setHold((h) => h + 1); return; }
-    if (Date.now() - landedAt.current < 350) return;
-    setHold(0);
-    setQueue((q) => q.slice(1));
+    if (!landed && dice) { landedAt.current = Date.now(); setLanded(true); setHold((h) => h + 1); return; }
+    if (dice && Date.now() - landedAt.current < 350) return;
+    close();
   };
   const sheet = (title: string, body: ReactNode) => (
     <div className="ro-backdrop" onClick={skip} role="dialog" aria-label={title}>
-      <div className={`ro-card ${landed ? 'hit' : ''}`}>
+      <div className={`ro-card ${landed ? 'hit' : ''}`} onClick={waits ? (e) => e.stopPropagation() : undefined}>
         <div className="ro-title">{title}</div>
-        {body}
-        <p className="ro-hint">{cur.kind === 'cards' || cur.kind === 'primary' ? 'Tap to close. Mission in the bar shows them any time' : landed ? 'Tap to close' : 'Tap to see the result now'}</p>
+        <div className="ro-body">{body}</div>
+        {!dice && <p className="ro-hint">Mission in the bar shows this at any time</p>}
+        {waits ? <button type="button" className="main-btn" onClick={close}>Continue</button> : <p className="ro-hint">{landed || !dice ? 'Tap to close' : 'Tap to see the result now'}</p>}
       </div>
     </div>
   );
@@ -111,17 +117,18 @@ export function RollOverlay({ s, onBusy, quick }: { s: GameState; onBusy?: (busy
     const d = secondaryById(id);
     return <div key={id} className="ro-mission"><b><Icon name={cardIcon(id)} size={28} /> {d.name}</b><small>{d.when}</small><p>{d.text}</p></div>;
   }));
-  if (cur.kind === 'primary') return sheet('Primary missions', ([0, 1] as const).map((p) => {
-    const P = s.players[p], prim = primaryById(P.primaryId), act = prim.action ? MISSIONS.actions[prim.action] : undefined;
-    return (
-      <div key={p} className="ro-mission">
-        <small><i className={`side-dot s${p}`} aria-hidden="true" /> {P.name}, {dispositionById(P.disposition as DispositionId).name}</small>
-        <b><Icon name={cardIcon(P.disposition ?? '')} size={28} /> {prim.name}</b>
-        {prim.scoring.map((r) => { const l = scoreLine(r, lastRound(s)); return <p key={r.text + r.rounds}>{l.rounds}: {l.what}{l.vp && `, ${l.vp}`}{l.bonus && ` (${l.bonus})`}</p>; })}
-        {act && <p>Action, {act.name}: {act.text}</p>}
-      </div>
-    );
-  }));
+  if (cur.kind === 'primary') {
+    const open = person(0) || !person(1) ? 0 : 1; // the person's own, or the first player's
+    return sheet('How each side scores', ([open, other(open)] as const).map((p) => {
+      const P = s.players[p];
+      return (
+        <Ask key={p} icon={cardIcon(P.disposition ?? '')} title={primaryById(P.primaryId).name} open={p === open}
+          now={<><i className={`side-dot s${p}`} aria-hidden="true" /> {P.name}, {dispositionById(P.disposition as DispositionId).name}</>}>
+          <PrimaryRows id={P.primaryId} last={lastRound(s)} />
+        </Ask>
+      );
+    }));
+  }
   if (cur.kind === 'rolloff') return sheet(cur.title, (
     <>
       <div className="ro-versus">
@@ -144,15 +151,4 @@ export function RollOverlay({ s, onBusy, quick }: { s: GameState; onBusy?: (busy
       </div>
     </>
   ));
-}
-
-/** A row of a Primary in pieces, without the rounds and points its text repeats; a short battle ends at round 3. */
-export function scoreLine(r: ScoringRule, last: number) {
-  const b = Math.min(r.rounds[1], last), what = r.text.replace(/^(End of battle|Rounds? \d[^:]*): /, '').replace(/^\d+VP per/, 'Per');
-  return {
-    rounds: r.when === 'endOfBattle' ? 'End of battle' : r.rounds[0] === b ? `Round ${b}` : r.rounds[0] === 1 && b === last ? 'Every round' : `Rounds ${r.rounds[0]} to ${b}`,
-    what: what[0].toUpperCase() + what.slice(1),
-    vp: !r.tiers && r.vp > 0 ? `${r.vp} VP` : '',
-    bonus: r.bonus ? r.bonusText ?? `+${r.bonus.vp}` : '',
-  };
 }

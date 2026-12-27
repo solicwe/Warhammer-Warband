@@ -44,7 +44,7 @@ export function GameScreen(props: GameScreenProps) {
         <div className="topbar">
           <div className="round-box" aria-label="Battle status">
             <span className="rb-round">{s.phase === 'deploy' ? ((s.reservesDeclared ?? []).includes(me) ? 'Deployment' : 'Battle formation') : s.phase === 'scouts' ? 'Pre-battle' : `Round ${s.round}`}</span>
-            <span className="rb-turn">{spectate ? turnText : bots.includes(s.active) ? `${s.players[s.active].name}'s turn` : 'Your turn'}</span>
+            <span className="rb-turn">{spectate ? turnText : bots.includes(s.active) ? 'Bot\'s turn' : 'Your turn'}</span>
           </div>
           {/* both scores in one pill; it opens the mission cards */}
           <ScorePill s={s} labels={[sideLabel(0), sideLabel(1)]} onOpen={() => { setCardSide(null); setShowCards(true); }} />

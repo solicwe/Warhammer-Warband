@@ -26,7 +26,7 @@ import { unfiredWeaponNames } from '../../engine/attack';
 import { dist, polyCentroid } from '../../engine/geometry';
 import { smartPlacement } from '../../ai/deploy';
 import { alive, boardUnits, engagedEnemies, isEngaged, lastRound, onBoard, other, spendStratagem, strength, unitById, unitDistance, usualModel } from '../../engine/state';
-import { plural } from '../../engine/text';
+import { plural, whose } from '../../engine/text';
 import { GameState, ModelState, MoveKind, PlayerId, Pool, Pt, StepAnswer, StratAsk, UnitState } from '../../engine/types';
 import { detectionRange, hasCover, hasLos, isHidden, modelVisible, unitVisibleTo } from '../../engine/visibility';
 import { baseDist } from '../../engine/geometry';
@@ -1434,7 +1434,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const turnText = s.phase === 'deploy' ? 'Deploy'
     : s.phase === 'scouts' ? 'Scouts'
     : s.phase === 'gameover' ? 'Battle over'
-    : `${armyName(s.active)}'s turn`;
+    : `${whose(armyName(s.active))} turn`;
   const final = s.phase === 'gameover' && !finalSeen;
   // first battles against the bot: a tip at each new thing to do, with the control to use outlined
   const tip = human !== null && !coach.off && !viewing && !sheet && !showStrats && !reporting && !rolling && !final && !tape.on

@@ -799,7 +799,6 @@
         "CHARACTER"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -984,7 +983,6 @@
         "SORCERER IN TERMINATOR ARMOUR"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -1181,7 +1179,6 @@
         "BATTLELINE"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -1508,8 +1505,7 @@
         "VEHICLE"
       ],
       "factionKeywords": [
-        "THOUSAND SONS",
-        ""
+        "THOUSAND SONS"
       ],
       "models": [
         {
@@ -1871,8 +1867,7 @@
         "CHAOS RHINO"
       ],
       "factionKeywords": [
-        "THOUSAND SONS",
-        ""
+        "THOUSAND SONS"
       ],
       "models": [
         {
@@ -2064,7 +2059,6 @@
         "MUTANT"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -2159,7 +2153,6 @@
         "HELDRAKE"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -2318,7 +2311,6 @@
         "CHAOS LAND RAIDER"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -2546,7 +2538,6 @@
         "CHAOS PREDATOR DESTRUCTOR"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -2804,7 +2795,6 @@
         "CHAOS VINDICATOR"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -3012,7 +3002,6 @@
         "VEHICLE"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -3207,7 +3196,6 @@
         "MAULERFIEND"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -3367,8 +3355,7 @@
         "CHAOS"
       ],
       "factionKeywords": [
-        "THOUSAND SONS",
-        ""
+        "THOUSAND SONS"
       ],
       "models": [
         {
@@ -3748,7 +3735,6 @@
         "EPIC HERO"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -3944,8 +3930,7 @@
         "MOUNTED"
       ],
       "factionKeywords": [
-        "THOUSAND SONS",
-        ""
+        "THOUSAND SONS"
       ],
       "models": [
         {
@@ -4097,8 +4082,7 @@
         "INFANTRY"
       ],
       "factionKeywords": [
-        "THOUSAND SONS",
-        ""
+        "THOUSAND SONS"
       ],
       "models": [
         {
@@ -4276,8 +4260,7 @@
         "TZAANGORS"
       ],
       "factionKeywords": [
-        "THOUSAND SONS",
-        ""
+        "THOUSAND SONS"
       ],
       "models": [
         {
@@ -4479,7 +4462,6 @@
         "SCARAB OCCULT TERMINATORS"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -4781,7 +4763,6 @@
         "DAEMON PRINCE OF TZEENTCH"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -4951,7 +4932,6 @@
         "CHAOS"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -5081,7 +5061,6 @@
         "TZAANGOR ENLIGHTENED"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -5233,7 +5212,6 @@
         "MUTALITH VORTEX BEAST"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -5412,7 +5390,6 @@
         "INFANTRY"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -5572,8 +5549,7 @@
         "CHAOS PREDATOR ANNIHILATOR"
       ],
       "factionKeywords": [
-        "THOUSAND SONS",
-        ""
+        "THOUSAND SONS"
       ],
       "models": [
         {
@@ -5833,8 +5809,7 @@
         "EXALTED SORCERER ON DISC OF TZEENTCH"
       ],
       "factionKeywords": [
-        "THOUSAND SONS",
-        ""
+        "THOUSAND SONS"
       ],
       "models": [
         {
@@ -6018,7 +5993,6 @@
         "DAEMON PRINCE OF TZEENTCH WITH WINGS"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -6193,7 +6167,6 @@
         "SEKHETAR ROBOTS"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -6413,7 +6386,6 @@
         "FLY"
       ],
       "factionKeywords": [
-        "",
         "THOUSAND SONS"
       ],
       "models": [
@@ -6536,7 +6508,6 @@
         "KAIROS FATEWEAVER"
       ],
       "factionKeywords": [
-        "",
         "SCINTILLATING LEGIONS"
       ],
       "models": [
@@ -6695,7 +6666,6 @@
         "SUMMONED"
       ],
       "factionKeywords": [
-        "",
         "SCINTILLATING LEGIONS"
       ],
       "models": [
@@ -6908,7 +6878,6 @@
         "DAEMON"
       ],
       "factionKeywords": [
-        "",
         "SCINTILLATING LEGIONS"
       ],
       "models": [
@@ -7038,7 +7007,6 @@
         "BEAST"
       ],
       "factionKeywords": [
-        "",
         "SCINTILLATING LEGIONS"
       ],
       "models": [
@@ -7149,7 +7117,6 @@
         "PINK HORRORS"
       ],
       "factionKeywords": [
-        "",
         "SCINTILLATING LEGIONS"
       ],
       "models": [
@@ -7409,7 +7376,6 @@
         "BLUE HORRORS"
       ],
       "factionKeywords": [
-        "",
         "SCINTILLATING LEGIONS"
       ],
       "models": [

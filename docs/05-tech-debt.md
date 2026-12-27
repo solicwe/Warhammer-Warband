@@ -83,11 +83,28 @@ core stratagems' costs and timings, Toughness of an attached unit, Incursion and
 
 ### Not checked yet
 
-- The mission deck (Chapter Approved 2026-27) was not read: who picks Attacker, the Tactical discard for CP (the code
-  gives 1 CP for each card discarded at any moment of the player's own turn, with no limit), the cap of 20 VP on a Fixed
-  card, every Primary and Secondary card's wording.
-- Explosives and Smokescreen as they are coded; who starts "Remaining combats" (12.04); the Shock disembark (18.07),
-  which `docs/01` does not mention.
+- Who starts "Remaining combats" (12.04); the Shock disembark (18.07), which `docs/01` does not mention.
+
+### The mission deck, read card by card on 27 Dec 2026
+
+Source: https://wahapedia.ru/wh40k11ed/the-rules/mission-deck-2026-27/ and the Event Companion beside it, with the errata of
+9 Dec 2026. What the game does otherwise (being fixed in step 7 of the roadmap; a fixed line is taken out):
+
+- Determined Acquisition pays 2VP for each new objective; the card pays once.
+- Purge and Secure pays both of two lines joined by "or"; so does the Tactical side of Assassination, which is also called dead
+  when every enemy Character is, although it then scores.
+- An objective stays decoyed or triangulated when its operation marker is removed (FAQ: it does not).
+- Punishment counts only destroyed units; one that embarks or goes back to Reserves has left the battlefield too.
+- "Within" a zone or territory is any part of a base; Beacon, Outflank, Defend Stronghold and Vanguard Operation ask for the middle.
+  Outflank needs a unit with no model in the own territory. Sabotage's +2 looks at the unit, not at the objective.
+- Tactical: two NEW cards are drawn at the start of each Command phase beside those still held (the game fills up to two).
+- Tactical: a card may be kept instead of scored (Display of Might is worth 2 now, 5 at the end of the enemy's turn).
+- Redraws: only what "When drawn" says, and there "you can" is the player's choice; A Grievous Blow and Bring it Down are discarded, the
+  others go back into the deck.
+- Choices the game makes: the units condemned by Punishment, the five areas of Locate and Deny (also placed before the roles are
+  chosen), the marker a Sensor Sweep removes, the guards of Burden of Trust (any unit, at the start of the own turn only).
+- A Tempting Target is picked by the player who drew it; the card says the opponent. Beacon can be changed on any turn; the card says when drawn.
+- Teleport Homer tokens always stand in the own corner; the card says anywhere on the battlefield.
 - Unit abilities, enhancements, stratagems, detachment rules: see S2.
 
 ## Structure and tooling
@@ -107,7 +124,7 @@ core stratagems' costs and timings, Toughness of an attached unit, Incursion and
 | S11 | P2 | Tests named after sessions, fixtures that hide mistakes | `userFeedbackFixes` (853 lines), `uiFixes`, `newMechanics`, `overhaulAudit`, `fullSystemAudit`, `engineIntegrationAudit`, `rulesAudit`, `ruleGaps`; tests that read source files as text; four faction tests ask for the primary `takeAndHold`, which does not exist, and `primaryById` quietly gives Meatgrinder; `createGame({ primaryId })` forces the Purge the Foe disposition | Move cases to the feature's file when touched; an unknown id throws; the option takes its disposition from the primary |
 | S12 | P2 | The README promises more than is checked | "10th / 11th Edition", "100% faithful", "9\" exclusion zones", "max 3 enhancements", "Rule of Three", offline play (there is no service worker), Node 18 (`.nvmrc` is 22), `npm run test:watch` (no such script), "Replay compression", the self-play trainer. `index.html` keywords name the 10th edition | Rewrite to what runs; `docs-sync` says no marketing |
 | S13 | P2 | A trainer that trains nothing | `runHeadlessGame` takes two weight sets and never uses them; the "optimized tournament weights" are constants nothing reads. The real tuner is `scripts/tune.mjs` (see S1) | Delete it with its README section, or wire it to `botWeights` |
-| S14 | P2 | Still unused | About 100 more style classes no component mentions (a list comes from scanning class names against `src`); 16 one-off scripts (`gen-*`, `generate_ae_abilities.js`, `update-*`, five layout patches) whose output has since been edited by hand, so running one again would overwrite fixes; two audit scripts outside the type check with their October reports in the root (`audit_report.json`, `integration_audit_report.json`); `presets.ts` (1,041 lines) used by tests and scripts only; `names.json` twice (`src/ui`, `public/images`); `core-rules.json` numbers nothing reads (`consolidate.range`, `objectiveMarkerRange`, `loneOperativeRange`, `plungingFire.height`, `charge.mustEndWithin`) | Delete or wire, one kind at a time |
+| S14 | P2 | Still unused | About 100 more style classes no component mentions (a list comes from scanning class names against `src`); 16 one-off scripts (`gen-*`, `generate_ae_abilities.js`, `update-*`, five layout patches) whose output has since been edited by hand, so running one again would overwrite fixes; two audit scripts outside the type check with their October reports in the root (`audit_report.json`, `integration_audit_report.json`); `names.json` twice (`src/ui`, `public/images`); `core-rules.json` numbers nothing reads (`consolidate.range`, `objectiveMarkerRange`, `loneOperativeRange`, `plungingFire.height`, `charge.mustEndWithin`) | Delete or wire, one kind at a time |
 | S15 | P2 | Owner decision and code differ | "Normal games against the bot keep the usual plan": `pointsFirst` is now true in every game unless the Idle tactic is assault | Ask the owner which one stands |
 | S16 | P2 | Legacy campaign keys | `storage.ts` removes four old campaign keys on every start | Delete after January 2027 |
 | S17 | P2 | `foreignObject` cards on the board | Safari draws them empty; Chrome needed two fixes | If it breaks again, draw the cards as SVG text or an HTML layer that follows the camera |

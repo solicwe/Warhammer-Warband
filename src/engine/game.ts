@@ -13,6 +13,7 @@ import {
 } from './state';
 import RIPPERS from '../../data/extra/ripper-swarms.json';
 import type { ArmyList, FactionData, GameState, MissionState, ModelState, MoveKind, ObjectiveState, Phase, PlayerId, Pt, Seg, TerrainPiece, UnitState, Window as Question } from './types';
+import { whose } from './text';
 import { unitVisibleTo } from './visibility';
 import { isMelee } from './weapons';
 import { endSpotBlocked, isMV, pathBlocked, pathLength, settleMove, terrainBars } from './pathing';
@@ -727,9 +728,12 @@ export function createGame(o: NewGameOptions): GameState {
     s.players[i].poxTemplate = t;
   }
   const ro = rollOff(s);
-  log(s, `Roll-off for Attacker / Defender: ${o.names[0]} ${ro.a} – ${o.names[1]} ${ro.b} → ${o.names[ro.winner]} is the Attacker`, 'roll', null);
   s.attackerPlayer = ro.winner;
-  pushFx(s, { kind: 'rolloff', title: 'Roll-off: who is the Attacker?', a: ro.a, b: ro.b, winner: ro.winner, result: `${o.names[ro.winner]} is the Attacker, ${o.names[other(ro.winner)]} (Defender) deploys first` });
+  // the winner decides who is the Attacker: a person is asked, a bot stays it
+  const chooses = !!o.bots && !playsItself(s, ro.winner);
+  const result = chooses ? `${o.names[ro.winner]} won and may choose` : `${o.names[ro.winner]} is the Attacker, ${o.names[other(ro.winner)]} deploys first`;
+  log(s, `Roll-off for Attacker and Defender: ${o.names[0]} ${ro.a}, ${o.names[1]} ${ro.b}. ${result}`, 'roll', null);
+  pushFx(s, { kind: 'rolloff', title: 'Roll-off: Attacker or Defender?', a: ro.a, b: ro.b, winner: ro.winner, result });
   s.players[ro.winner].role = 'attacker';
   s.players[other(ro.winner)].role = 'defender';
   pushFx(s, { kind: 'primary' });
@@ -741,7 +745,7 @@ export function createGame(o: NewGameOptions): GameState {
   for (const p of [0, 1] as PlayerId[]) if (s.players[p].secMode === 'tactical') s.players[p].secDeck = shuffle(s, MISSIONS.secondaries.map((x) => x.id));
   const L = deploymentById(layoutId);
   log(s, `Force Disposition: ${s.players[0].name} ${dispositionById(disp[0]).name} vs ${s.players[1].name} ${dispositionById(disp[1]).name}`, 'info', null);
-  for (const p of [0, 1] as PlayerId[]) log(s, `${s.players[p].name}'s Primary Mission: ${primaryById(s.players[p].primaryId).name}`, 'info', p);
+  for (const p of [0, 1] as PlayerId[]) log(s, `${whose(s.players[p].name)} Primary Mission: ${primaryById(s.players[p].primaryId).name}`, 'info', p);
   log(s, `Layout: ${L.name}, ${L.matchup.map((m) => dispositionById(m).name).join(' vs ')} #${L.number} (${s.objectives.length} objectives)`, 'info', null);
   // Isolate and sanitize army rules so no third-party or allied bleed-through occurs
   for (const p of [0, 1] as PlayerId[]) {
@@ -771,8 +775,7 @@ export function createGame(o: NewGameOptions): GameState {
       }
     }
   }
-  // the winner of the roll-off decides who is the Attacker (a bot stays it)
-  if (o.bots && !playsItself(s, s.attackerPlayer)) openQuestion(s, { kind: 'roleChoice', player: s.attackerPlayer });
+  if (chooses) openQuestion(s, { kind: 'roleChoice', player: s.attackerPlayer });
   // Declare Battle Formations: abilities fixed for the battle, "choose two of these", Master of the Fleet …
   applyStaticEffects(s);
   initAbilityChoices(s);
@@ -1575,7 +1578,7 @@ export function startTurn(s: GameState, p: PlayerId) {
   emit(s, 'turnBegin', { p });
   s.controlAtTurnStart = s.objectives.map((o) => o.controller);
   onTurnStart(s);
-  log(s, `Battle Round ${s.round}, ${s.players[p].name}'s turn`, 'info', p);
+  log(s, `Battle Round ${s.round}, ${whose(s.players[p].name)} turn`, 'info', p);
   detOnCommandStart(s, p, p === s.firstPlayer);
   if (s.turn === 0) { emit(s, 'battleStart', {}); fireAll(s, 'battleStart', 'both'); }
   if (p === s.firstPlayer) {
@@ -1831,7 +1834,7 @@ export function rollAdvance(s: GameState, u: UnitState) {
   }
   const bonus = det.advanceBonus;
   u.advanceRoll = raw + bonus;
-  pushFx(s, { kind: 'roll', owner: u.owner, title: `Advance, ${u.name}`, dice: [raw], result: `M + ${u.advanceRoll}"${bonus ? ` (+${bonus})` : ''}${det.advanceSix ? ' (Detachment: 6)' : ''}`, good: u.advanceRoll >= 4 });
+  pushFx(s, { kind: 'roll', owner: u.owner, title: `Advance, ${u.name}`, dice: [raw], result: `Advance +${u.advanceRoll}"`, good: u.advanceRoll >= 4, unitId: u.id, at: centreOf(u) });
   log(s, `${u.name} Advance: rolled ${u.advanceRoll}${det.advanceSix ? ' (Detachment rule: counts as 6)' : ''}`, 'roll', u.owner);
 }
 

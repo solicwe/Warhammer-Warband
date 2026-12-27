@@ -113,7 +113,6 @@
   flex-direction: column;
   gap: 12px;
   max-height: calc(var(--app-h, 100vh) * 0.88);
-  overflow: hidden auto;
   padding: 20px 16px calc(16px + env(safe-area-inset-bottom));
   border-radius: 22px 22px 0 0;
   background: var(--surface);
@@ -124,6 +123,11 @@
   --die-one: var(--bad);
   text-align: center;
 }
+.ro-card > * { flex: none; }
+/* a long card scrolls between its title and its button */
+.ro-body { display: flex; flex-direction: column; flex: 0 1 auto; gap: 12px; min-height: 0; overflow: hidden auto; }
+.ro-body > * { flex: none; }
+.ro-body > .ask { text-align: start; }
 .round-card {
   display: flex;
   flex-direction: column;
@@ -143,7 +147,7 @@
 .ro-dice.tumble .ro-die { animation: ro-tumble 0.18s linear infinite; }
 .ro-dice.land .ro-die { animation: ro-land 0.42s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
 .ro-result { display: flex; flex-direction: column; gap: 2px; font: 600 22px/1.25 var(--font-ui); transition: opacity 0.25s, transform 0.3s var(--ease-ios); }
-.ro-result.show { opacity: 1; transform: none; }
+.ro-result:not(.show) { opacity: 0; transform: translateY(8px); }
 .ro-result.good { color: var(--good); }
 .ro-result.bad { color: var(--bad); }
 .ro-result small { font: 400 15px var(--font-ui); color: var(--text-2); }
