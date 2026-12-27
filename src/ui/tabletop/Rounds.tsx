@@ -1,7 +1,7 @@
 // The rounds of a game on a real table: one page a turn with everything that turn can score, the result, and the score
 // with every entry in it, to look at or to correct.
 import { useState, type Dispatch, type SetStateAction } from 'react';
-import { MISSIONS, secondaryById } from '../../engine/config';
+import { cardText, MISSIONS, secondaryById } from '../../engine/config';
 import { Outcome, VsRows } from '../GameRows';
 import { cardIcon } from '../icons/choose';
 import { Icon } from '../icons/Icon';
@@ -81,7 +81,7 @@ function Secondary({ m, set, p }: SideProps) {
 
 function Card({ m, set, p, id }: SideProps & { id: string }) {
   const [open, setOpen] = useState(false);
-  const card = secondaryById(id), mode = m.players[p].mode, { fromRound = 1, turnCap } = SECONDARY_SCORING[id] ?? {};
+  const card = secondaryById(id), mode = m.players[p].mode, { fromRound = 1 } = SECONDARY_SCORING[id] ?? {};
   return (
     <div className="list">
       <div className="list-item">
@@ -89,7 +89,7 @@ function Card({ m, set, p, id }: SideProps & { id: string }) {
           <Row icon={cardIcon(id)} title={card.name} sub={mode === 'fixed' ? `${card.when}, ${cardTotal(m, p, id)} / ${CAPS.fixedPerCard}` : card.when} next open={open} onClick={() => setOpen(!open)} />
           {mode === 'tactical' && <Chip onClick={() => set((x) => discardCard(x, p, id))}>Discard</Chip>}
         </div>
-        {open && <p className="hint">{card.text}{turnCap && !card.text.includes('max') ? ` (up to ${turnCap} VP a turn)` : ''}</p>}
+        {open && <p className="hint">{cardText(card, mode)}</p>}
         {m.round < fromRound && <p className="hint">Scores from round {fromRound}.</p>}
       </div>
       {secondaryOpts(id, mode).map((o) => (

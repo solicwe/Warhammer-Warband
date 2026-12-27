@@ -633,7 +633,7 @@ export interface NewGameOptions {
   bots?: PlayerId[];
 }
 
-export const emptyMission = (): MissionState => ({ trapped: [], decoyed: [], consecrated: [], triangulated: [], condemned: [], consecrationUnits: [], surveilled: [], done: [] });
+export const emptyMission = (): MissionState => ({ condemned: [], consecrationUnits: [], done: [] });
 
 /** Every Force Disposition the list's detachments give it (a detachment can count as more than one). */
 export function listDispositionOptions(list: ArmyList, faction: FactionData): DispositionId[] {
@@ -685,7 +685,7 @@ export function createGame(o: NewGameOptions): GameState {
       secMode: o.secondaryMode ?? 'none', secDeck: [], secActive: [], secVp: 0, secByRound: [0, 0, 0, 0, 0, 0], secFixedVp: {}, secSwapUsed: false,
       armyRules: o.factions[i].armyRules,
       detachments: o.factions[i].detachments.filter((d) => o.lists[i].detachments.includes(d.name)),
-      disposition: o.primaryId ? primaryById(o.primaryId).forceDisposition : disp[i], primaryId: o.primaryId ?? primaryFor(disp[i], disp[1 - i]).id, mission: emptyMission(), sec: { guards: [], cleansed: [], plundered: [] },
+      disposition: o.primaryId ? primaryById(o.primaryId).forceDisposition : disp[i], primaryId: o.primaryId ?? primaryFor(disp[i], disp[1 - i]).id, mission: emptyMission(), sec: { guards: [] },
       subfaction: o.lists[i].subfaction,
       battleSize: o.lists[i].battleSize,
     })) as unknown as GameState['players'],
@@ -3424,21 +3424,12 @@ export function sanitizeGameState(s: GameState): GameState {
       if (!p.secDeck || !Array.isArray(p.secDeck)) p.secDeck = [];
       if (!p.mission) p.mission = emptyMission();
       else {
-        p.mission.trapped ??= [];
-        p.mission.decoyed ??= [];
-        p.mission.consecrated ??= [];
-        p.mission.triangulated ??= [];
         p.mission.condemned ??= [];
         p.mission.consecrationUnits ??= [];
-        p.mission.surveilled ??= [];
         p.mission.done ??= [];
       }
-      if (!p.sec) p.sec = { guards: [], cleansed: [], plundered: [] };
-      else {
-        p.sec.guards ??= [];
-        p.sec.cleansed ??= [];
-        p.sec.plundered ??= [];
-      }
+      p.sec ??= { guards: [] };
+      p.sec.guards ??= [];
     }
   }
   if (Array.isArray(s.objectives) && Array.isArray(s.terrain)) {

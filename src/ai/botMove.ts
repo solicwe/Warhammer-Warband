@@ -5,12 +5,12 @@
 import { buildShootPools, expectedDamage, shootingModes } from '../engine/attack';
 import { MISSIONS, primaryById, RULES } from '../engine/config';
 import { chargeEligibility, findPlacement, formationAt, hasDeepStrike, levelOfControl, validateMove, validatePlacement, zoneOf } from '../engine/game';
-import { bodyTouchesPoly, dist, gap, pointInPoly, polyCentroid, ptGap } from '../engine/geometry';
+import { bodyTouchesPoly, bodyWhollyInPoly, circleTouchesPoly, dist, gap, pointInPoly, polyCentroid, ptGap } from '../engine/geometry';
 import { blockingWalls, distanceField, pathLength, pointAt, routeAround } from '../engine/pathing';
 import { alive, boardUnits, hasKw, isEngaged, other, pace, tableH, tableW, unitDistance } from '../engine/state';
 import { hasLos } from '../engine/visibility';
 import { secondaryGoal } from '../engine/secondaries';
-import { territoryPoly, zonePoly } from '../engine/missions';
+import { markedObjectives, territoryPoly, zonePoly } from '../engine/missions';
 import { hasAbility } from '../engine/weapons';
 import { botOff, W as BW, type BotW } from './botWeights';
 import { armyPlan, followedJob, homeScoresVp, unitPunch, type Role } from './botPlan';
@@ -410,22 +410,24 @@ export function cardJobs(s: GameState, p: PlayerId): Map<string, { aim: Pt; card
       && unitValue(u) <= 150 && !(isBrawler(s, u) && unitValue(u) > 90) && !followedJob(plan, u.id)?.keep && !tp?.post.has(u.id));
     const mine = zonePoly(s, p), theirs = zonePoly(s, other(p));
     const centreB = { x: BOARD_W / 2, y: BOARD_H / 2 };
-    const wholly = (u: UnitState, poly: Pt[]) => alive(u).every((m) => pointInPoly(m, poly));
+    const touches = (u: UnitState, poly: Pt[]) => alive(u).some((m) => bodyTouchesPoly(m, 0, poly));
     for (const id of P.secActive) {
       const g = secondaryGoal(s, p, id);
       // each card: candidate spots and when a unit counts as there
       let spots: Pt[] = [];
       let done: (u: UnitState) => boolean = () => false;
       let pool = free;
-      if (id === 'behind-enemy-lines') { spots = [polyCentroid(theirs)]; done = (u) => wholly(u, theirs); }
+      if (id === 'behind-enemy-lines') { spots = [polyCentroid(theirs)]; done = (u) => alive(u).every((m) => bodyWhollyInPoly(m, theirs)); }
       else if (id === 'outflank') {
-        spots = [3, BOARD_W - 3].flatMap((x) => [BOARD_H * 0.3, BOARD_H * 0.5, BOARD_H * 0.7].map((y) => ({ x, y }))).filter((q) => !pointInPoly(q, mine));
-        done = (u) => alive(u).every((m) => (m.x <= 6 || m.x >= BOARD_W - 6) && !pointInPoly(m, mine));
+        // 3" in from the edges, a spot every 6", clear of the own territory
+        const terr = territoryPoly(s, p), along = (len: number) => Array.from({ length: Math.floor((len - 6) / 6) + 1 }, (_, i) => 3 + i * 6);
+        spots = [...along(BOARD_H).flatMap((y) => [{ x: 3, y }, { x: BOARD_W - 3, y }]), ...along(BOARD_W).flatMap((x) => [{ x, y: 3 }, { x, y: BOARD_H - 3 }])].filter((q) => !circleTouchesPoly(q, 2, terr));
+        done = (u) => !touches(u, terr) && alive(u).some((m) => Math.min(m.x, m.y, BOARD_W - m.x, BOARD_H - m.y) - m.r <= 6);
       } else if (id === 'centre-ground') { spots = [centreB]; done = (u) => alive(u).some((m) => dist(m, centreB) <= 3); }
-      else if (id === 'beacon' && g.units.length) { pool = free.filter((u) => g.units.includes(u.id)); spots = [polyCentroid(theirs), centreB]; done = (u) => !alive(u).some((m) => pointInPoly(m, mine)); }
-      else if (id === 'plunder' || id === 'cleanse' || id === 'a-tempting-target') {
-        spots = g.objectives.map((oid) => s.objectives.find((o) => o.id === oid)).filter((o): o is NonNullable<typeof o> => !!o)
-          .filter((o) => id === 'a-tempting-target' || !(o.type === 'home' && o.owner === p) || pace(s) >= 4).map((o) => objPoint(s, o));
+      else if (id === 'beacon' && g.units.length) { pool = free.filter((u) => g.units.includes(u.id)); spots = [polyCentroid(theirs), centreB]; done = (u) => !touches(u, mine); }
+      else if (id === 'plunder') { spots = g.areas.map(polyCentroid); done = (u) => g.areas.some((a) => touches(u, a)); }
+      else if (id === 'cleanse' || id === 'a-tempting-target') {
+        spots = s.objectives.filter((o) => g.objectives.includes(o.id)).map((o) => objPoint(s, o));
         done = (u) => spots.some((q) => alive(u).some((m) => ptGap(m, q) <= 3));
       }
       if (!spots.length) continue;
@@ -449,8 +451,8 @@ export function cardJobs(s: GameState, p: PlayerId): Map<string, { aim: Pt; card
       let spots: Pt[] = [];
       let done: (u: UnitState) => boolean = () => false;
       if (act === 'triangulate' || act === 'decoy') {
-        const used = act === 'triangulate' ? P.mission.triangulated : act === 'decoy' ? P.mission.decoyed : [];
-        spots = s.objectives.filter((o) => !(o.type === 'home' && o.owner === p) && !used.includes(o.id)).map((o) => objPoint(s, o));
+        const used = markedObjectives(s, p, act);
+        spots = s.objectives.filter((o) => !(o.type === 'home' && o.owner === p) && !used.includes(o)).map((o) => objPoint(s, o));
         done = (u) => spots.some((q) => alive(u).some((m) => ptGap(m, q) <= 3));
       } else if (act === 'vanguard-operation') {
         const terr = territoryPoly(s, other(p));
@@ -978,7 +980,8 @@ function aimsFor(s: GameState, u: UnitState, max: number, ctx: Ctx): Pt[] {
     for (const id of P.secActive) {
       const g = secondaryGoal(s, u.owner, id);
       for (const oid of g.objectives) { const o = s.objectives.find((x) => x.id === oid); if (o && dist(o, c) <= max + 12) pts.push({ x: o.x, y: o.y }); }
-      for (const a of g.areas) { const p = polyCentroid(a); if (dist(p, c) <= max + 14) pts.push(clampIn(s, p, 1)); }
+      const near = (q: Pt) => dist(q, c);
+      for (const q of g.areas.map(polyCentroid).sort((a, b) => near(a) - near(b)).slice(0, 2)) if (near(q) <= max + 14) pts.push(clampIn(s, q, 1));
       for (const ci of g.circles.slice(0, 1)) if (dist(ci, c) <= max + 12) pts.push({ x: ci.x, y: ci.y });
     }
   }

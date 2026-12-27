@@ -2,7 +2,7 @@
 // Every VP is an entry in one ledger; totals are worked out from the ledger with the official limits (Mission Deck 2026-27:
 // 45VP primary, 45VP secondary, 15VP of each per battle round, 20VP per Fixed card, 10VP Battle Ready), so nothing can be
 // mis-added by hand and an entry can be removed later.
-import { MISSIONS, RULES, mapsPerDeployment, primaryFor, type DispositionId, type LayoutDef, type ScoringRule } from '../../engine/config';
+import { MISSIONS, RULES, bonusLine, mapsPerDeployment, primaryFor, tierLabel, type DispositionId, type LayoutDef, type ScoringRule } from '../../engine/config';
 
 export type Stage = 'players' | 'mission' | 'rolloffs' | 'round' | 'result';
 export type SecMode = 'tactical' | 'fixed';
@@ -84,7 +84,7 @@ export interface ScoreOpt {
 }
 export interface CardScoring { opts: ScoreOpt[]; /** the card's own limit for one scoring (up to 5VP) */ turnCap?: number; fromRound?: number }
 
-/** Checked against the Mission Deck 2026-27 page of Wahapedia (1 Dec 2026); `model.test.ts` ties the numbers to data/missions.json. */
+/** Checked against the Mission Deck 2026-27 page of Wahapedia (27 Dec 2026); `model.test.ts` ties the numbers to data/missions.json. */
 export const SECONDARY_SCORING: Record<string, CardScoring> = {
   'no-prisoners': { turnCap: 5, opts: [{ opt: 'unit', label: 'Enemy unit destroyed', vp: 2, repeat: true }] },
   'overwhelming-force': { turnCap: 5, opts: [{ opt: 'unit', label: 'Enemy unit that started on an objective destroyed', vp: 3, repeat: true }] },
@@ -105,9 +105,10 @@ export const SECONDARY_SCORING: Record<string, CardScoring> = {
     { opt: 'one', label: 'One objective cleansed', vp: 2, group: 'cleanse' },
     { opt: 'two', label: 'Two or more objectives cleansed', vp: 5, group: 'cleanse' },
   ] },
-  'a-grievous-blow': { turnCap: 5, opts: [
+  // the card's "up to 5VP" stands beside the Tactical value only
+  'a-grievous-blow': { opts: [
     { opt: 'fixed', label: 'Enemy unit (starting strength 13+) destroyed', vp: 4, mode: 'fixed', repeat: true },
-    { opt: 'tactical', label: 'Enemy unit (starting strength 13+) destroyed', vp: 5, mode: 'tactical', repeat: true },
+    { opt: 'tactical', label: 'An enemy unit (starting strength 13+) destroyed', vp: 5, mode: 'tactical' },
   ] },
   'defend-stronghold': { fromRound: 2, opts: [
     { opt: 'home', label: 'You control your home objective', vp: 3 },
@@ -132,9 +133,9 @@ export const SECONDARY_SCORING: Record<string, CardScoring> = {
   ] },
   'a-tempting-target': { opts: [{ opt: 'target', label: 'You control your tempting target', vp: 5 }] },
   'behind-enemy-lines': { turnCap: 5, opts: [{ opt: 'unit', label: 'Unit wholly in the enemy deployment zone', vp: 3, repeat: true }] },
-  'bring-it-down': { turnCap: 5, opts: [
+  'bring-it-down': { opts: [
     { opt: 'fixed', label: 'Enemy model with 10+ Wounds destroyed', vp: 4, mode: 'fixed', repeat: true },
-    { opt: 'tactical', label: 'Enemy model with 10+ Wounds destroyed', vp: 5, mode: 'tactical', repeat: true },
+    { opt: 'tactical', label: 'An enemy model with 10+ Wounds destroyed', vp: 5, mode: 'tactical' },
   ] },
   'burden-of-trust': { turnCap: 5, opts: [{ opt: 'guard', label: 'Objective guarded and controlled', vp: 2, repeat: true }] },
 };
@@ -167,13 +168,10 @@ export function primaryRows(m: Match, p: PlayerIdx, round: number): PrimaryRow[]
     const key = `p${i}`;
     let opts: PrimaryOpt[];
     if (r.tiers?.length) {
-      opts = r.tiers.map(([min, vp], t) => {
-        const next = r.tiers![t + 1]?.[0];
-        return { opt: `t${min}`, label: next ? (next - 1 > min ? `${min}-${next - 1}` : `${min}`) : `${min}+`, vp, group: key };
-      });
+      opts = r.tiers.map(([min, vp], t) => ({ opt: `t${min}`, label: tierLabel(r.tiers!, t), vp, group: key }));
     } else {
       opts = [{ opt: 'base', label: r.text, vp: r.vp, repeat: perUnit(r) || r.when === 'endOfAnyTurn' }];
-      if (r.bonus) opts.push({ opt: 'bonus', label: r.bonusText ? `+${r.bonus.vp} ${r.bonusText.replace(/^\+\d+\s*/, '')}` : `+${r.bonus.vp} bonus`, vp: r.bonus.vp, repeat: true });
+      if (r.bonus) opts.push({ opt: 'bonus', label: bonusLine(r), vp: r.bonus.vp, repeat: true });
     }
     rows.push({ key, text: r.text, timing, opts });
   });

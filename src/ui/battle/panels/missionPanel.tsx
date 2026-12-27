@@ -1,8 +1,8 @@
 // The mission: both totals, the Primary and every Secondary card as one row each with what it is worth now or what is
 // left to do. A row opens to its rule and to anything the card asks a player to pick.
-import { deploymentById, dispositionById, MISSIONS, primaryById, secondaryById, type DispositionId } from '../../../engine/config';
+import { cardText, deploymentById, dispositionById, MISSIONS, primaryById, secondaryById, type DispositionId } from '../../../engine/config';
 import { chooseFixedSecondaries, claimSecondary, swapSecondary } from '../../../engine/game';
-import { ruleActive, ruleValue } from '../../../engine/missions';
+import { doneNow, ruleActive, ruleValue } from '../../../engine/missions';
 import {
   beaconCandidates, guardOptions, objLocationDesc, secondaryDead, secondaryGoal, secondaryPreview, setBeacon, setGuard, setTemptingTarget, temptingTargetCandidates,
 } from '../../../engine/secondaries';
@@ -10,6 +10,7 @@ import { lastRound, other } from '../../../engine/state';
 import type { PlayerId } from '../../../engine/types';
 import { Em } from '../../Em';
 import { UnitTile } from '../../UnitTile';
+import { markerCounts } from '../../board/facts';
 import { ArmyRows } from '../armyRules';
 import type { Dock } from '../dock';
 import { PrimaryRows, WHEN } from '../primary';
@@ -29,11 +30,7 @@ export function missionPanel(g: Battle): Dock {
 
   const started = s.phase !== 'deploy' && s.phase !== 'scouts';
   const worth = started ? prim.scoring.filter((r) => Object.keys(WHEN).some((t) => ruleActive(r, s.round, t, last))).reduce((a, r) => a + ruleValue(s, p, r), 0) : 0;
-  const M = P.mission;
-  const marks = [
-    M?.trapped?.length && `${M.trapped.length} trapped`, M?.decoyed?.length && `${M.decoyed.length} decoyed`, M?.consecrated?.length && `${M.consecrated.length} consecrated`, M?.triangulated?.length && `${M.triangulated.length} triangulated`,
-    M?.condemned?.length && `condemned: ${M.condemned.map((id) => U(id).name).join(', ')}`, s.markers?.some((m) => m.owner === p) && `${s.markers.filter((m) => m.owner === p).length} operation markers`,
-  ].filter(Boolean).join(', ');
+  const now = [P.mission.condemned.length && `Condemned: ${P.mission.condemned.map((id) => U(id).name).join(', ')}`, ...markerCounts(s, p)].filter(Boolean).join(', ');
 
   /** What the card makes a player choose: the Beacon unit, the guards, the Tempting Target. */
   const picks = (id: string) => {
@@ -55,8 +52,8 @@ export function missionPanel(g: Battle): Dock {
           .map(({ obj, index }) => chip(obj.id, `Objective ${index + 1}, ${objLocationDesc(s, obj)}`, obj.id === P.sec.temptingTarget, () => mine && say(act((x) => setTemptingTarget(x, p, obj.id)))))}
       </div>
     );
-    const done = id === 'cleanse' ? P.sec.cleansed : id === 'plunder' ? P.sec.plundered : undefined;
-    return done?.some((x) => x.turn === s.turn) ? <p className="stat-line">Done this turn: {done.filter((x) => x.turn === s.turn).length}</p> : null;
+    const done = doneNow(s, p, id).length;
+    return done > 0 && <p className="stat-line">Done this turn: {done}</p>;
   };
 
   return {
@@ -68,7 +65,7 @@ export function missionPanel(g: Battle): Dock {
         <p className="stat-line num">Primary {P.vp} of 45, Secondary {P.secVp} of 45, at most 15 a round from each</p>
         <Ask wrap icon={cardIcon(P.disposition ?? '')} title={prim.name} now={`Primary, ${dispositionById(P.disposition as DispositionId).name}${worth ? `. Worth ${worth} VP if it scored now` : ''}`}>
           <PrimaryRows id={P.primaryId} last={last} />
-          {marks && <p className="stat-line">{marks}</p>}
+          {now && <p className="stat-line">{now}</p>}
         </Ask>
         {P.secMode === 'fixed' && P.secActive.length < 2 && mine && (
           <>
@@ -79,8 +76,8 @@ export function missionPanel(g: Battle): Dock {
         {P.secActive.map((id) => {
           const d = secondaryById(id), vp = started ? secondaryPreview(s, p, id) : 0, dead = P.secMode === 'tactical' && secondaryDead(s, p, id);
           return (
-            <Ask key={id} wrap icon={cardIcon(id)} title={d.name} now={dead ? <span className="err">Cannot score any more</span> : vp ? `Worth ${vp} VP if the turn ended now` : secondaryGoal(s, p, id).todo}>
-              <p className="stat-line"><b>{d.when}.</b> <Em text={d.text} />{P.secMode === 'fixed' ? ` ${P.secFixedVp[id] ?? 0} of 20 VP so far.` : ''}</p>
+            <Ask key={id} wrap icon={cardIcon(id)} title={d.name} now={vp ? `Worth ${vp} VP if the turn ended now` : dead ? <span className="err">Cannot score any more</span> : secondaryGoal(s, p, id).todo}>
+              <p className="stat-line"><b>{d.when}.</b> <Em text={cardText(d, P.secMode)} />{P.secMode === 'fixed' ? ` ${P.secFixedVp[id] ?? 0} of 20 VP so far.` : ''}</p>
               {picks(id)}
               {mine && (
                 <div className="chips">

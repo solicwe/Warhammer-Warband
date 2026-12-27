@@ -75,6 +75,7 @@ export function cultAmbushUnitDestroyed(s: GameState, u: UnitState) {
 export function toCultAmbush(s: GameState, u: UnitState, why: string) {
   const P = s.players[u.owner];
   u.models = u.models.filter((m) => !m.isCharacter);
+  u.startingStrength = u.models.length;
   u.sources = [u.sources[0]];
   for (const m of u.models) { m.dead = false; m.wounds = m.profile.W; }
   u.weaponsFired = [];
@@ -82,7 +83,6 @@ export function toCultAmbush(s: GameState, u: UnitState, why: string) {
   u.status = 'reserves';
   u.cultAmbush = true;
   u.battleShocked = false;
-  s.destroyedByTurn = (s.destroyedByTurn ?? []).filter((d) => d.unitId !== u.id || d.turn !== s.turn);
   const at = markerSpot(s, u.owner);
   if (at) (P.cultAmbushMarkers ??= []).push(at);
   log(s, `Cult Ambush: ${P.name} ${why} — ${u.name} waits in Cult Ambush${at ? `, marker at (${at.x.toFixed(0)}, ${at.y.toFixed(0)})` : ' (no room for a marker)'}`, 'info', u.owner);

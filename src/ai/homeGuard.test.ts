@@ -94,5 +94,7 @@ it('Determined Acquisition (MFM v1.7) scores neither its newly taken nor its hel
   home.controller = 0; theirHome.controller = 0; mid.controller = 0;
   s.controlAtTurnStart = s.objectives.map(() => null as never);
   expect(evalCondition(s, 0, 'perObjectiveControlledExclHome')).toBe(2);
-  expect(evalCondition(s, 0, 'perNewObjectiveThisTurnExclHome')).toBe(2);
+  expect(evalCondition(s, 0, 'newObjectiveThisTurnExclHome')).toBe(1);
+  theirHome.controller = null; mid.controller = null;
+  expect(evalCondition(s, 0, 'newObjectiveThisTurnExclHome')).toBe(0);
 });

@@ -14,13 +14,17 @@ export interface ScoringRule {
   vp: number;
   /** count-based tiers [[minCount, vp], ...]: the highest tier reached scores */
   tiers?: [number, number][];
-  /** cumulative bonus, only when the base condition scored */
+  /** cumulative bonus, only when the base condition scored (`bonusText`: what earns it, once for each) */
   bonus?: { condition: string; vp: number };
   bonusText?: string;
   text: string;
 }
 export type DispositionId = 'take-and-hold' | 'purge-the-foe' | 'disruption' | 'reconnaissance' | 'priority-assets';
-export interface PrimaryDef { id: string; name: string; forceDisposition: DispositionId; vs: DispositionId; action?: string; scoring: ScoringRule[] }
+export interface PrimaryDef {
+  id: string; name: string; forceDisposition: DispositionId; vs: DispositionId; action?: string; scoring: ScoringRule[];
+  /** what the card does beside scoring (who is condemned, where the markers go) */
+  rule?: string;
+}
 export interface ActionDef { name: string; starts: 'shooting'; fromRound: number; limit: 'unlimited' | 'oncePerTurn'; completes: 'immediately' | 'endOfTurnIfControl' | 'endOfTurnIfNoEnemyInArea'; text: string }
 
 /** One official terrain layout (Chapter Approved 2026-27): deployment, territories, objectives and terrain. */
@@ -41,7 +45,6 @@ export interface LayoutDef {
 export type DeploymentDef = LayoutDef & { name: string };
 
 export const MISSIONS = missions as unknown as {
-  terrainKinds: Record<string, { category: 'exposed' | 'light' | 'dense'; height: number; walls: 'L' | 'box' | 'none'; label: string }>;
   primaries: PrimaryDef[];
   forceDispositions: { id: DispositionId; name: string; color: string; text: string }[];
   deploymentCards: { id: string; name: string }[];
@@ -63,10 +66,18 @@ export interface SecondaryRule {
 }
 export interface SecondaryDef {
   id: string; name: string; when: string; text: string; auto: SecondaryRule[];
+  /** the text when it is a Fixed mission, where that scores otherwise */
+  fixedText?: string;
   fixed?: boolean; round1Redraw?: boolean; mandatoryRedraw?: boolean; redrawIf?: string; redrawIfNo?: 'ss13' | 'w10';
   whenDrawn?: 'beacon' | 'tempting-target' | 'guard'; action?: string;
 }
+/** "1-2", "3+": the counts one tier of a scoring line stands for. */
+export const tierLabel = (tiers: [number, number][], i: number) => { const min = tiers[i][0], next = tiers[i + 1]?.[0]; return !next ? `${min}+` : next - 1 > min ? `${min}-${next - 1}` : `${min}`; };
+/** "+2 VP for each one in your opponent's territory" */
+export const bonusLine = (r: ScoringRule) => `+${r.bonus!.vp} VP for ${r.bonusText}`;
 export const secondaryById = (id: string) => MISSIONS.secondaries.find((x) => x.id === id)!;
+/** What a Secondary card says to a player with this kind of missions. */
+export const cardText = (d: SecondaryDef, mode: string) => (mode === 'fixed' && d.fixedText) || d.text;
 
 export const LAYOUTS = (layoutsData as unknown as { layouts: LayoutDef[] }).layouts;
 /** A small empty table for trying out shooting: 24" x 30", no terrain, 10" deployment bands with a 10" gap. Not one of the
@@ -101,13 +112,13 @@ export const dispositionId = (name: string | null | undefined): DispositionId | 
 };
 /** Your primary mission: your disposition (row) against your opponent's (column). */
 export const primaryFor = (mine: DispositionId, theirs: DispositionId) => MISSIONS.primaries.find((p) => p.forceDisposition === mine && p.vs === theirs)!;
-/** The three official layouts for a pair of dispositions (order does not matter). */
 /** One official map for each of the six deployments: the pairing's own, else one from a pairing that shares a disposition, else any. */
 export const mapsPerDeployment = (a?: DispositionId, b?: DispositionId): LayoutDef[] => [...new Set(LAYOUTS.map((l) => l.deployment))].map((dep) =>
   (a && b ? layoutsFor(a, b).find((l) => l.deployment === dep) : undefined)
   ?? LAYOUTS.find((l) => l.deployment === dep && ((l.matchup as string[]).includes(a ?? '') || (l.matchup as string[]).includes(b ?? '')))
   ?? LAYOUTS.find((l) => l.deployment === dep)!);
 
+/** The three official layouts for a pair of dispositions (order does not matter). */
 export const layoutsFor = (a: DispositionId, b: DispositionId) =>
   LAYOUTS.filter((l) => (l.matchup[0] === a && l.matchup[1] === b) || (l.matchup[0] === b && l.matchup[1] === a)).sort((x, y) => x.number - y.number);
 

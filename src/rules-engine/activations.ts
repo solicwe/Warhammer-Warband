@@ -1738,7 +1738,7 @@ export function resolveRevivals(s: GameState) {
       addUnit(s, home);
     }
     if (!setBackUp(s, home, m, { x: r.x, y: r.y })) { m.dead = true; m.wounds = 0; log(s, `${r.label}: no room to set it up`, 'info', u.owner); continue; }
-    if (home.status === 'destroyed') { home.status = 'board'; s.destroyedByTurn = s.destroyedByTurn.filter((d) => d.unitId !== home.id); }
+    if (home.status === 'destroyed') home.status = 'board';
     pushFx(s, { kind: 'place', unitId: home.id, owner: u.owner });
     log(s, `${r.label}: ${m.name} returns with ${m.wounds} wounds!`, 'info', u.owner);
   }

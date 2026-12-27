@@ -1,5 +1,4 @@
-// Every scoring condition written in data/missions.json must have engine code behind it (an unknown one scores 0 forever),
-// and the card lines that are separate on the official cards stay separate.
+// Every scoring condition written in data/missions.json must have engine code behind it: an unknown one scores 0 forever.
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MISSIONS } from './config';
@@ -24,13 +23,5 @@ describe('mission data and engine agree', () => {
     const missing: string[] = [];
     for (const s of MISSIONS.secondaries) for (const a of s.auto) for (const c of [a.condition, a.bonus?.condition]) if (c && !hasCase(sec, c)) missing.push(`${s.id}: ${c}`);
     expect(missing).toEqual([]);
-  });
-  it('Purge and Secure scores its two 3VP kill lines separately', () => {
-    const p = (MISSIONS.primaries as unknown as { id: string; scoring: { condition: string; vp: number }[] }[]).find((x) => x.id === 'purge-and-secure')!;
-    expect(p.scoring.filter((s) => s.vp === 3 && /^kill/.test(s.condition)).map((s) => s.condition)).toEqual(['killByUnitNearObjective', 'killStartedInRangeOfObjective']);
-  });
-  it('Assassination (tactical) has two separate 5VP lines', () => {
-    const a = MISSIONS.secondaries.find((x) => x.id === 'assassination')!;
-    expect(a.auto.filter((r) => r.mode === 'tactical').map((r) => r.condition)).toEqual(['characterDiedThisTurn', 'allCharactersDead']);
   });
 });

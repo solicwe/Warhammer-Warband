@@ -73,6 +73,9 @@ function deathstrikeCard(g: Battle, u: UnitState) {
   );
 }
 
+/** "Cleanse, objective 2 (central)" */
+const doing = (o: ActionOption) => `${o.name}, ${o.at}`;
+
 /** What this unit could do instead of (or before) firing its guns. */
 function otherWays(g: Battle, u: UnitState, fired: boolean) {
   const { s, setMode, setPickedAct } = g;
@@ -81,7 +84,7 @@ function otherWays(g: Battle, u: UnitState, fired: boolean) {
   if (!boom && !acts.length) return null;
   return (
     <div className="chips">
-      {acts.map((o) => <Chip key={actKey(o)} icon="mission" onClick={() => { setMode(null); setPickedAct(actKey(o)); }}>{o.label.replace(`${u.name} → `, '')}</Chip>)}
+      {acts.map((o) => <Chip key={actKey(o)} icon="mission" onClick={() => { setMode(null); setPickedAct(actKey(o)); }}>{doing(o)}</Chip>)}
       {boom && <Chip icon={CORE.explosives} onClick={() => setMode({ k: 'explosives', unitId: u.id, target: null })}>Explosives, 1 CP</Chip>}
     </div>
   );
@@ -205,11 +208,11 @@ export function shootPanel(g: Battle): Dock {
     body: head('Deathstrike marker', 'Tap the battlefield: the warhead hits every unit within 6" of the marker', { icon: 'missile' }),
     back: { label: 'Cancel', onClick: () => setMode(null) },
   };
-  const options = actionOptions(s);
+  const options = actionOptions(s), names = new Set(options.map((o) => o.name));
   const chosen = options.find((o) => actKey(o) === pickedAct);
   // a picked action waits for the main button, so two units with the same name cannot be mixed up
   if (chosen) return {
-    body: <>{head(chosen.label, 'It cannot shoot or charge this turn', { icon: 'mission' })}{unitCard(U(chosen.unitId))}</>,
+    body: <>{head(doing(chosen), 'It cannot shoot or charge this turn', { icon: 'mission' })}{unitCard(U(chosen.unitId))}</>,
     back: { label: 'Cancel', onClick: () => setPickedAct(null) },
     main: { label: 'Start the action', onClick: () => { act((g) => startAction(g, chosen)); flash(`${chosen.name}: started`); setPickedAct(null); setSel(null); } },
   };
@@ -231,12 +234,12 @@ export function shootPanel(g: Battle): Dock {
         {!u && armyAbilities(g, readyActs(g, PRESSED.shooting))}
         {silent.length > 0 && <div className="hint">Nothing in reach: {silent.map(unitDisplayName).join(', ')}</div>}
         {options.length > 0 && (
-          <Ask icon="mission" title="Mission actions" now={`${[...new Set(options.map((o) => o.name))].join(', ')}: ${new Set(options.map((o) => o.unitId)).size} can start one instead of shooting`}>
+          <Ask icon="mission" title="Mission actions" now={`${[...names].join(', ')}: ${new Set(options.map((o) => o.unitId)).size} can start one instead of shooting`}>
             <div className="chips">
               {/* the same choice the bot makes for itself: an action where it is worth more than that unit's shooting */}
               <Chip onClick={() => { const n = act((g) => autoActions(g, g.active)); flash(n ? `${plural(n, 'mission action')} started` : 'Shooting is worth more for every unit this turn'); }}>Pick the best for me</Chip>
             </div>
-            <div className="unit-strip">{options.map((o) => <Fragment key={actKey(o)}>{unitTile(U(o.unitId), () => { setPickedAct(actKey(o)); setSel(o.unitId); setFocusUnit(o.unitId); }, o.label.split(' → ')[1] ?? o.name)}</Fragment>)}</div>
+            <div className="unit-strip">{options.map((o) => <Fragment key={actKey(o)}>{unitTile(U(o.unitId), () => { setPickedAct(actKey(o)); setSel(o.unitId); setFocusUnit(o.unitId); }, names.size > 1 ? doing(o) : o.at)}</Fragment>)}</div>
           </Ask>
         )}
         {pending.length > 0 && <div className="hint">At the end of the turn: {pending.map((a) => `${MISSIONS.actions[a.action].name} (${U(a.unitId).name})`).join(', ')}</div>}

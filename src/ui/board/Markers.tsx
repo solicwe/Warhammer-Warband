@@ -6,7 +6,7 @@ import type { GameState, PlayerId, Pt } from '../../engine/types';
 import { DEATHSTRIKE_RADIUS } from '../../factions/deathstrike';
 import { SvgIcon, type IconName } from '../icons/Icon';
 
-const KIND: Record<string, IconName> = { trap: 'trap', 'booby-trap': 'trap', locate: 'signal', triangulate: 'signal', consecrate: 'holy', decoy: 'chest' };
+const KIND: Record<string, IconName> = { trap: 'trap', locate: 'signal', triangulate: 'signal', consecrate: 'holy', decoy: 'chest' };
 
 function Pin({ at, icon, colour }: { at: Pt; icon: IconName; colour: string }) {
   return <g transform={`translate(${at.x} ${at.y})`}><g className="pin"><circle r={9} stroke={colour} /><SvgIcon name={icon} x={0} y={0} size={12} color={colour} /></g></g>;

@@ -138,7 +138,6 @@ export function applyPick(s: GameState, p: PlayerId, pick: BlessingPick | null, 
       const m = a.models[0];
       m.dead = false; m.wounds = Math.min(8, m.profile.W);
       a.status = 'reserves';
-      s.destroyedByTurn = s.destroyedByTurn.filter((d) => d.unitId !== a.id);
       log(s, `Reborn in Blood: ${a.name} returns (Deep Strike in the next Movement phase, 8 wounds)`, 'info', p);
     }
     return;

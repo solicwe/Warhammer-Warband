@@ -34,7 +34,7 @@ import { stratName } from '../RuleTable';
 import type { NextTime } from '../StratUse';
 import { UnitFace, UnitTile } from '../UnitTile';
 import type { Range } from '../board/Board';
-import type { Fact } from '../board/facts';
+import { markerFact, type Fact } from '../board/facts';
 import type { Paths } from '../board/paths';
 import { replayFrameDuration } from '../BattleFx';
 import { loadCoach, saveCoach, tipsNow } from '../Coach';
@@ -965,18 +965,10 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       onDragEnd(slidePaths(joyOff.current, turnRef.current));
       return;
     }
-    // a mission marker (Booby Trap, operation marker, Consecrated) says what it is when tapped
+    // an operation marker says what it is when tapped
     const mk = !mode && s.markers.find((m) => Math.hypot(m.x - p.x, m.y - p.y) <= 1.2);
     if (mk) {
-      const who = s.players[mk.owner].name;
-      const what = mk.kind === 'trap'
-        ? `Booby Trap (${who}): this terrain area is trapped. Its owner scores for an enemy unit destroyed after starting a turn in it (Death Trap).`
-        : mk.kind === 'locate'
-        ? `Operation marker (${who}, Locate and Deny): its owner scores 4VP when only one of their markers is left, held by their unit with no enemies in that terrain area.`
-        : mk.kind === 'consecrate'
-        ? `Consecrated objective (${who}): counts for the Consecrate primary, 1-2 consecrated = 3VP, 3+ = 6VP each turn.`
-        : `${mk.kind} marker (${who})`;
-      flash(what);
+      flash(markerFact(s, mk));
       return;
     }
     if (!mode) setSel(null);

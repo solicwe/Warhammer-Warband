@@ -554,20 +554,13 @@ export interface SecondaryState {
   /** the turn the Beacon card was drawn: its unit may be re-selected until that turn ends */
   beaconTurn?: number;
   guards: { objId: string; unitId: string }[];
-  cleansed: { objId: string; turn: number }[];
-  plundered: { terrainId: string; turn: number }[];
 }
 
-/** Per-player primary-mission bookkeeping (markers, trapped/decoyed objectives, completed actions …). */
+/** What a player's Primary Mission keeps beside the operation markers (`GameState.markers`), and the actions their units completed. */
 export interface MissionState {
-  trapped: { terrainId: string; turn: number }[];
-  decoyed: string[]; // objective ids
-  consecrated: string[];
-  triangulated: string[];
   condemned: string[]; // enemy unit ids, until the start of your next turn
   consecrationUnits: string[];
-  surveilled: { unitId: string; turn: number }[];
-  done: { action: string; unitId: string; turn: number; objId?: string; terrainId?: string }[];
+  done: { action: string; unitId: string; turn: number; objId?: string; terrainId?: string; targetId?: string }[];
 }
 
 export interface OperationMarker { id: string; owner: PlayerId; x: number; y: number; objId?: string; terrainId?: string; kind: string }
@@ -817,7 +810,8 @@ export interface GameState {
   attack: AttackSession | null;
   fight: FightState | null;
   shockTests: ShockTest[];
-  destroyedByTurn: { turn: number; owner: PlayerId; unitId: string; killerId?: string; killerNearObj?: boolean; phase?: Phase }[];
+  /** every unit destroyed, also those that come back later (`strength`: its Starting Strength) */
+  destroyedByTurn: { turn: number; owner: PlayerId; unitId: string; strength?: number; killerId?: string; killerNearObj?: boolean; phase?: Phase }[];
   markers: OperationMarker[];
   markerSeq?: number; // the last operation marker id handed out
   modelDeaths: { turn: number; owner: PlayerId; character: boolean; W: number }[];

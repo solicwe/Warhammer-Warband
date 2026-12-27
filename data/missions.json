@@ -1,49 +1,5 @@
 {
- "_comment": "Deployment cards / terrain / Primary Missions (Chapter Approved 2026-27). Coordinates in inches: x = 0..44 from left, y = 0..60 from top (portrait, as on the official cards). terrain 'mirror' = create a copy rotated 180° around the centre for the other side, for fairness",
- "terrainKinds": {
-  "ruin": {
-   "category": "dense",
-   "height": 5,
-   "walls": "L",
-   "label": "Ruins (Dense)"
-  },
-  "objective-ruin": {
-   "category": "dense",
-   "height": 5,
-   "walls": "L",
-   "label": "Objective Ruins (Dense)"
-  },
-  "barricade": {
-   "category": "light",
-   "height": 1.5,
-   "walls": "none",
-   "label": "Barricades (Light)"
-  },
-  "crater": {
-   "category": "exposed",
-   "height": 0,
-   "walls": "none",
-   "label": "Craters (Exposed)"
-  },
-  "container": {
-   "category": "dense",
-   "height": 4,
-   "walls": "box",
-   "label": "Armoured Container (Dense)"
-  }
- },
- "objectiveTerrain": {
-  "kind": "objective-ruin",
-  "w": 6,
-  "h": 6
- },
- "twists": [
-  {
-   "id": "mirrored-world",
-   "name": "Mirrored World",
-   "text": "Both players use the same Primary Mission"
-  }
- ],
+ "_comment": "Chapter Approved 2026-27: Primary and Secondary Missions, their actions and point limits, Force Dispositions, deployment names. The texts are our own words with the meaning of the official cards; the points, rounds and moments stand in the fields beside them.",
  "primaries": [
   {
    "id": "battlefield-dominance",
@@ -59,7 +15,7 @@
      "when": "endOfYourTurn",
      "condition": "controlMoreThanOpponent",
      "vp": 2,
-     "text": "Control more objectives than your opponent"
+     "text": "You control more objectives than your opponent"
     },
     {
      "rounds": [
@@ -69,13 +25,13 @@
      "when": "endOfYourCommandPhase",
      "condition": "perObjectiveControlled",
      "vp": 3,
-     "text": "3VP per objective controlled",
+     "text": "Each objective you control",
      "round5When": "endOfYourTurn",
      "bonus": {
       "condition": "perNonHomeIfHomeControlled",
       "vp": 2
      },
-     "bonusText": "+2 per non-home one if you control your own home"
+     "bonusText": "each one but your home objective, while you control your home objective"
     }
    ]
   },
@@ -93,7 +49,7 @@
      "when": "endOfYourTurn",
      "condition": "controlCentral",
      "vp": 3,
-     "text": "Control at least 1 central objective"
+     "text": "You control a central objective"
     },
     {
      "rounds": [
@@ -103,7 +59,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "perObjectiveControlledExclHome",
      "vp": 5,
-     "text": "5VP per objective controlled (excluding your home)"
+     "text": "Each objective you control except your home objective"
     },
     {
      "rounds": [
@@ -113,7 +69,7 @@
      "when": "endOfYourTurn",
      "condition": "perObjectiveControlledExclHome",
      "vp": 5,
-     "text": "Round 5: 5VP per objective controlled (excluding your home)"
+     "text": "Each objective you control except your home objective"
     }
    ]
   },
@@ -129,9 +85,9 @@
       5
      ],
      "when": "endOfYourTurn",
-     "condition": "perNewObjectiveThisTurnExclHome",
+     "condition": "newObjectiveThisTurnExclHome",
      "vp": 2,
-     "text": "2VP per objective newly controlled this turn (excluding home)"
+     "text": "You took an objective this turn, not counting your home objective"
     },
     {
      "rounds": [
@@ -141,13 +97,13 @@
      "when": "endOfYourCommandPhase",
      "condition": "perObjectiveControlledExclHome",
      "vp": 3,
-     "text": "3VP per objective controlled (excluding home)",
+     "text": "Each objective you control except your home objective",
      "round5When": "endOfYourTurn",
      "bonus": {
       "condition": "perControlledInEnemyTerritory",
       "vp": 3
      },
-     "bonusText": "+3 per one in the enemy's territory"
+     "bonusText": "each one in your opponent's territory"
     }
    ]
   },
@@ -163,19 +119,9 @@
       5
      ],
      "when": "endOfYourTurn",
-     "condition": "killByUnitNearObjective",
+     "condition": "killAtObjective",
      "vp": 3,
-     "text": "Destroy an enemy unit with a unit within range of an objective"
-    },
-    {
-     "rounds": [
-      1,
-      5
-     ],
-     "when": "endOfYourTurn",
-     "condition": "killStartedInRangeOfObjective",
-     "vp": 3,
-     "text": "Destroy an enemy unit that started the turn within range of an objective (scored separately: both can score)"
+     "text": "An enemy unit was destroyed that began the turn in range of an objective, or by a unit of yours in range of one"
     },
     {
      "rounds": [
@@ -185,7 +131,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "perObjectiveControlledExclHome",
      "vp": 4,
-     "text": "4VP per objective controlled (excluding your home)",
+     "text": "Each objective you control except your home objective",
      "round5When": "endOfYourTurn"
     },
     {
@@ -196,7 +142,7 @@
      "when": "endOfYourTurn",
      "condition": "newObjectiveThisTurnExclHome",
      "vp": 3,
-     "text": "Control a new objective this turn (excluding home)"
+     "text": "You took an objective this turn, not counting your home objective"
     }
    ]
   },
@@ -214,7 +160,7 @@
      "when": "endOfYourTurn",
      "condition": "control3Plus",
      "vp": 4,
-     "text": "Control 3+ objectives"
+     "text": "You control three or more objectives"
     },
     {
      "rounds": [
@@ -224,7 +170,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "control2Plus",
      "vp": 5,
-     "text": "Control 2+ objectives",
+     "text": "You control two or more objectives",
      "round5When": "endOfYourTurn"
     },
     {
@@ -235,7 +181,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlMoreThanOpponent",
      "vp": 4,
-     "text": "Control more objectives than your opponent",
+     "text": "You control more objectives than your opponent",
      "round5When": "endOfYourTurn"
     },
     {
@@ -246,7 +192,7 @@
      "when": "endOfBattle",
      "condition": "controlEnemyHome",
      "vp": 5,
-     "text": "End of battle: control the enemy home"
+     "text": "You control your opponent's home objective"
     }
    ]
   },
@@ -264,7 +210,7 @@
      "when": "endOfYourTurn",
      "condition": "enemyUnitDestroyedThisTurn",
      "vp": 3,
-     "text": "Destroy an enemy unit this turn"
+     "text": "An enemy unit was destroyed this turn"
     },
     {
      "rounds": [
@@ -274,7 +220,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "perObjectiveControlledExclHome",
      "vp": 4,
-     "text": "4VP per objective controlled (excluding your home)",
+     "text": "Each objective you control except your home objective",
      "round5When": "endOfYourTurn"
     },
     {
@@ -285,7 +231,7 @@
      "when": "endOfYourTurn",
      "condition": "newObjectiveThisTurnExclHome",
      "vp": 3,
-     "text": "Control a new objective this turn (excluding home)"
+     "text": "You took an objective this turn, not counting your home objective"
     },
     {
      "rounds": [
@@ -295,7 +241,7 @@
      "when": "endOfBattle",
      "condition": "controlCentral",
      "vp": 5,
-     "text": "End of battle: control the central objective"
+     "text": "You control a central objective"
     }
    ]
   },
@@ -313,7 +259,7 @@
      "when": "endOfYourTurn",
      "condition": "enemyUnitDestroyedThisTurn",
      "vp": 3,
-     "text": "Destroy an enemy unit this turn"
+     "text": "An enemy unit was destroyed this turn"
     },
     {
      "rounds": [
@@ -323,7 +269,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlAnyExclHome",
      "vp": 4,
-     "text": "Control at least 1 objective (excluding your home)",
+     "text": "You control an objective other than your home objective",
      "round5When": "endOfYourTurn"
     },
     {
@@ -334,7 +280,7 @@
      "when": "endOfYourTurn",
      "condition": "moreKillsThanLossesLastTurn",
      "vp": 5,
-     "text": "Destroy more enemy units this turn than you lost last turn"
+     "text": "More enemy units were destroyed this turn than you lost in the turn before"
     },
     {
      "rounds": [
@@ -344,7 +290,7 @@
      "when": "endOfYourTurn",
      "condition": "controlEnemyHome",
      "vp": 5,
-     "text": "Control the enemy home"
+     "text": "You control your opponent's home objective"
     }
    ]
   },
@@ -353,6 +299,7 @@
    "name": "Punishment",
    "forceDisposition": "purge-the-foe",
    "vs": "disruption",
+   "rule": "At the start of your turn, condemn one to three enemy units that are in range of an objective or destroyed a unit of yours last turn; if there are none, any one enemy unit. They stay condemned until your next turn. A unit leaves the battlefield when it is destroyed, embarks, or goes back to Reserves.",
    "scoring": [
     {
      "rounds": [
@@ -362,7 +309,7 @@
      "when": "endOfAnyTurn",
      "condition": "condemnedLeftThisTurn",
      "vp": 5,
-     "text": "A condemned unit left the battlefield this turn (scored every turn)"
+     "text": "A condemned unit left the battlefield this turn"
     },
     {
      "rounds": [
@@ -372,7 +319,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlAnyExclHome",
      "vp": 4,
-     "text": "Control at least 1 objective (excluding your home)",
+     "text": "You control an objective other than your home objective",
      "round5When": "endOfYourTurn"
     },
     {
@@ -383,7 +330,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlMoreThanOpponent",
      "vp": 5,
-     "text": "Control more objectives than your opponent",
+     "text": "You control more objectives than your opponent",
      "round5When": "endOfYourTurn"
     },
     {
@@ -394,16 +341,16 @@
      "when": "endOfBattle",
      "condition": "controlEnemyHome",
      "vp": 8,
-     "text": "End of battle: control the enemy home"
+     "text": "You control your opponent's home objective"
     }
-   ],
-   "action": "condemned"
+   ]
   },
   {
    "id": "consecrate",
    "name": "Consecrate",
    "forceDisposition": "purge-the-foe",
    "vs": "reconnaissance",
+   "rule": "A unit of yours that has destroyed a unit consecrates one objective it is in range of at the end of your turn, not your home objective. Then it has to destroy another unit first.",
    "scoring": [
     {
      "rounds": [
@@ -413,7 +360,7 @@
      "when": "endOfYourTurn",
      "condition": "consecratedCount",
      "vp": 0,
-     "text": "Consecrated objectives: 1–2 = 3VP, 3+ = 6VP",
+     "text": "Objectives you have consecrated",
      "tiers": [
       [
        1,
@@ -433,7 +380,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlAnyExclHome",
      "vp": 4,
-     "text": "Control at least 1 objective (excluding your home)",
+     "text": "You control an objective other than your home objective",
      "round5When": "endOfYourTurn"
     },
     {
@@ -444,7 +391,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlMoreThanOpponent",
      "vp": 4,
-     "text": "Control more objectives than your opponent",
+     "text": "You control more objectives than your opponent",
      "round5When": "endOfYourTurn"
     },
     {
@@ -455,10 +402,9 @@
      "when": "endOfBattle",
      "condition": "enemyHomeConsecrated",
      "vp": 5,
-     "text": "End of battle: enemy home consecrated"
+     "text": "Your opponent's home objective is consecrated"
     }
-   ],
-   "action": "consecrate"
+   ]
   },
   {
    "id": "destroyers-wrath",
@@ -474,7 +420,7 @@
      "when": "endOfYourTurn",
      "condition": "enemyUnitDestroyedThisTurn",
      "vp": 3,
-     "text": "Destroy an enemy unit this turn"
+     "text": "An enemy unit was destroyed this turn"
     },
     {
      "rounds": [
@@ -484,7 +430,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlAnyExclHome",
      "vp": 4,
-     "text": "Control at least 1 objective (excluding your home)",
+     "text": "You control an objective other than your home objective",
      "round5When": "endOfYourTurn"
     },
     {
@@ -495,7 +441,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlMoreThanOpponent",
      "vp": 6,
-     "text": "Control more objectives than your opponent",
+     "text": "You control more objectives than your opponent",
      "round5When": "endOfYourTurn"
     },
     {
@@ -506,7 +452,7 @@
      "when": "endOfYourTurn",
      "condition": "moreKillsThanLossesLastTurn",
      "vp": 4,
-     "text": "Destroy more enemy units this turn than you lost last turn"
+     "text": "More enemy units were destroyed this turn than you lost in the turn before"
     }
    ]
   },
@@ -524,12 +470,12 @@
      "when": "endOfYourTurn",
      "condition": "perTrappedThisTurn",
      "vp": 2,
-     "text": "2VP per terrain area trapped this turn",
+     "text": "Each terrain area you trapped this turn",
      "bonus": {
       "condition": "perTrappedThisTurnObjective",
       "vp": 3
      },
-     "bonusText": "+3 per one that is an objective"
+     "bonusText": "each one that is an objective"
     },
     {
      "rounds": [
@@ -539,7 +485,7 @@
      "when": "endOfYourTurn",
      "condition": "killStartedInTrapped",
      "vp": 3,
-     "text": "Destroy an enemy unit that started the turn in a trapped terrain area"
+     "text": "An enemy unit that began the turn in a terrain area you have trapped was destroyed"
     },
     {
      "rounds": [
@@ -549,7 +495,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlAnyExclHome",
      "vp": 4,
-     "text": "Control at least 1 objective (excluding your home)",
+     "text": "You control an objective other than your home objective",
      "round5When": "endOfYourTurn"
     }
    ],
@@ -569,7 +515,7 @@
      "when": "endOfYourTurn",
      "condition": "perEnemyDestroyedThisTurn",
      "vp": 2,
-     "text": "2VP per enemy unit destroyed this turn"
+     "text": "Each enemy unit destroyed this turn"
     },
     {
      "rounds": [
@@ -579,7 +525,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlAnyExclHomes",
      "vp": 4,
-     "text": "Control at least 1 objective (excluding both homes)",
+     "text": "You control an objective that is not a home objective",
      "round5When": "endOfYourTurn"
     },
     {
@@ -590,7 +536,7 @@
      "when": "endOfYourTurn",
      "condition": "controlCentralAndExpansion",
      "vp": 3,
-     "text": "Control at least 1 central and 1 expansion objective"
+     "text": "You control a central objective and an expansion objective"
     }
    ]
   },
@@ -608,7 +554,7 @@
      "when": "endOfYourTurn",
      "condition": "controlEnemyHome",
      "vp": 10,
-     "text": "Control the enemy home"
+     "text": "You control your opponent's home objective"
     },
     {
      "rounds": [
@@ -618,7 +564,7 @@
      "when": "endOfYourTurn",
      "condition": "perObjectiveControlledExclHome",
      "vp": 4,
-     "text": "Round 1: 4VP per objective controlled (excluding your home)"
+     "text": "Each objective you control except your home objective"
     },
     {
      "rounds": [
@@ -628,7 +574,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "perObjectiveControlledExclHome",
      "vp": 5,
-     "text": "Rounds 2–3: 5VP per objective controlled (excluding your home)"
+     "text": "Each objective you control except your home objective"
     },
     {
      "rounds": [
@@ -638,7 +584,7 @@
      "when": "endOfYourTurn",
      "condition": "perObjectiveControlledExclHome",
      "vp": 6,
-     "text": "Round 4+: 6VP per objective controlled (excluding your home)"
+     "text": "Each objective you control except your home objective"
     }
    ]
   },
@@ -656,12 +602,12 @@
      "when": "endOfYourTurn",
      "condition": "perDecoyed",
      "vp": 2,
-     "text": "2VP per decoyed objective",
+     "text": "Each objective you have decoyed",
      "bonus": {
       "condition": "perDecoyedInEnemyTerritory",
       "vp": 2
      },
-     "bonusText": "+2 per one in the enemy's territory"
+     "bonusText": "each one in your opponent's territory"
     },
     {
      "rounds": [
@@ -671,7 +617,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlAnyExclHome",
      "vp": 4,
-     "text": "Control at least 1 objective (excluding your home)",
+     "text": "You control an objective other than your home objective",
      "round5When": "endOfYourTurn"
     },
     {
@@ -682,7 +628,7 @@
      "when": "endOfBattle",
      "condition": "decoyed4Plus",
      "vp": 10,
-     "text": "End of battle: 4+ objectives decoyed"
+     "text": "Four or more objectives are decoyed"
     }
    ],
    "action": "decoy"
@@ -692,6 +638,8 @@
    "name": "Locate and Deny",
    "forceDisposition": "disruption",
    "vs": "priority-assets",
+   "action": "sensor-sweep",
+   "rule": "When the battle begins, you put an operation marker in five terrain areas outside your deployment zone.",
    "scoring": [
     {
      "rounds": [
@@ -701,7 +649,7 @@
      "when": "endOfYourTurn",
      "condition": "killStartedInRangeOfObjective",
      "vp": 4,
-     "text": "Destroy an enemy unit that started the turn within range of an objective"
+     "text": "An enemy unit that began the turn in range of an objective was destroyed"
     },
     {
      "rounds": [
@@ -711,7 +659,7 @@
      "when": "endOfYourTurn",
      "condition": "onlyOneOwnMarkerHeld",
      "vp": 4,
-     "text": "Only one of our operation markers left, with a unit of ours in the same terrain area and no enemies"
+     "text": "Only one of your operation markers is left, with a unit of yours and no enemy in its terrain area"
     },
     {
      "rounds": [
@@ -721,7 +669,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlAnyExclHome",
      "vp": 4,
-     "text": "Control at least 1 objective (excluding your home)",
+     "text": "You control an objective other than your home objective",
      "round5When": "endOfYourTurn"
     },
     {
@@ -732,10 +680,9 @@
      "when": "endOfBattle",
      "condition": "onlyOneOwnMarkerHeld",
      "vp": 5,
-     "text": "End of battle: only one of our markers left and we control that terrain area"
+     "text": "Only one of your operation markers is left, with a unit of yours and no enemy in its terrain area"
     }
-   ],
-   "action": "sensor-sweep"
+   ]
   },
   {
    "id": "reconnaissance-sweep",
@@ -751,7 +698,7 @@
      "when": "endOfYourTurn",
      "condition": "tableQuarters",
      "vp": 0,
-     "text": "Our units in table quarters (more than 6\" from the centre): 3 quarters = 3VP, 4 quarters = 6VP",
+     "text": "Table quarters with a unit of yours wholly inside, more than 6\" from the centre",
      "tiers": [
       [
        3,
@@ -771,7 +718,7 @@
      "when": "endOfYourTurn",
      "condition": "perEnemyDestroyedThisTurn",
      "vp": 1,
-     "text": "1VP per enemy unit destroyed this turn"
+     "text": "Each enemy unit destroyed this turn"
     },
     {
      "rounds": [
@@ -781,7 +728,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlAnyExclHome",
      "vp": 3,
-     "text": "Control at least 1 objective (excluding your home)",
+     "text": "You control an objective other than your home objective",
      "round5When": "endOfYourTurn"
     }
    ]
@@ -800,7 +747,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlAnyExclHome",
      "vp": 4,
-     "text": "Control at least 1 objective (excluding your home)",
+     "text": "You control an objective other than your home objective",
      "round5When": "endOfYourTurn"
     },
     {
@@ -811,7 +758,7 @@
      "when": "endOfYourTurn",
      "condition": "triangulatedCount",
      "vp": 0,
-     "text": "Triangulated objectives: 1 = 3VP, 2 = 6VP, 3+ = 10VP",
+     "text": "Objectives you have triangulated",
      "tiers": [
       [
        1,
@@ -835,7 +782,7 @@
      "when": "endOfBattle",
      "condition": "control4Plus",
      "vp": 10,
-     "text": "End of battle: control 4+ objectives"
+     "text": "You control four or more objectives"
     }
    ],
    "action": "triangulate"
@@ -845,6 +792,8 @@
    "name": "Surveil the Foe",
    "forceDisposition": "reconnaissance",
    "vs": "disruption",
+   "action": "surveil",
+   "rule": "When a unit of yours ends a move in range of an objective, your opponent's operation markers there are removed.",
    "scoring": [
     {
      "rounds": [
@@ -854,7 +803,7 @@
      "when": "endOfYourTurn",
      "condition": "surveilledUnprotected",
      "vp": 4,
-     "text": "Surveil an enemy unit this turn (unless every unit is near an objective with a marker)"
+     "text": "You surveilled an enemy unit that is not in range of an objective with an operation marker"
     },
     {
      "rounds": [
@@ -864,7 +813,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlAnyExclHome",
      "vp": 4,
-     "text": "Control at least 1 objective (excluding your home)",
+     "text": "You control an objective other than your home objective",
      "round5When": "endOfYourTurn"
     },
     {
@@ -875,7 +824,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlMoreThanOpponent",
      "vp": 4,
-     "text": "Control more objectives than your opponent",
+     "text": "You control more objectives than your opponent",
      "round5When": "endOfYourTurn"
     },
     {
@@ -886,10 +835,9 @@
      "when": "endOfYourTurn",
      "condition": "noOpponentMarkers",
      "vp": 5,
-     "text": "No enemy operation markers left on the battlefield"
+     "text": "None of your opponent's operation markers is on the battlefield"
     }
-   ],
-   "action": "surveil"
+   ]
   },
   {
    "id": "gather-intel",
@@ -905,7 +853,7 @@
      "when": "endOfYourTurn",
      "condition": "controlCentral",
      "vp": 6,
-     "text": "Round 1: control the central objective"
+     "text": "You control a central objective"
     },
     {
      "rounds": [
@@ -915,7 +863,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlAnyExclHome",
      "vp": 4,
-     "text": "Control at least 1 objective (excluding your home)",
+     "text": "You control an objective other than your home objective",
      "round5When": "endOfYourTurn"
     },
     {
@@ -926,7 +874,7 @@
      "when": "endOfYourTurn",
      "condition": "perExtractThisTurn",
      "vp": 7,
-     "text": "7VP per unit that completed Extract Intelligence this turn"
+     "text": "Each unit that completed Extract Intelligence this turn"
     },
     {
      "rounds": [
@@ -936,7 +884,7 @@
      "when": "endOfBattle",
      "condition": "ownMarkers3Plus",
      "vp": 5,
-     "text": "End of battle: 3+ of our operation markers"
+     "text": "Three or more of your operation markers are on the battlefield"
     },
     {
      "rounds": [
@@ -946,7 +894,7 @@
      "when": "endOfBattle",
      "condition": "ownMarkerAtEnemyHome",
      "vp": 5,
-     "text": "End of battle: a marker of ours within range of the enemy home"
+     "text": "One of your operation markers is in range of your opponent's home objective"
     }
    ],
    "action": "extract-intelligence"
@@ -965,7 +913,7 @@
      "when": "endOfYourTurn",
      "condition": "controlCentral",
      "vp": 3,
-     "text": "Control the central objective"
+     "text": "You control a central objective"
     },
     {
      "rounds": [
@@ -975,7 +923,7 @@
      "when": "endOfYourTurn",
      "condition": "killStartedInTerrain",
      "vp": 2,
-     "text": "Destroy an enemy unit that started the turn in a terrain area"
+     "text": "An enemy unit that began the turn in a terrain area was destroyed"
     },
     {
      "rounds": [
@@ -985,7 +933,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "perObjectiveControlledExclHome",
      "vp": 4,
-     "text": "4VP per objective controlled (excluding your home)",
+     "text": "Each objective you control except your home objective",
      "round5When": "endOfYourTurn"
     },
     {
@@ -996,7 +944,7 @@
      "when": "endOfBattle",
      "condition": "noEnemyInYourTerritory",
      "vp": 5,
-     "text": "End of battle: no enemy units wholly within our territory"
+     "text": "No enemy unit is wholly within your territory"
     }
    ]
   },
@@ -1014,7 +962,7 @@
      "when": "endOfYourTurn",
      "condition": "securedAssetThisTurn",
      "vp": 4,
-     "text": "A unit of ours completed Secure the Asset this turn"
+     "text": "A unit of yours completed Secure Asset this turn"
     },
     {
      "rounds": [
@@ -1024,7 +972,7 @@
      "when": "endOfYourTurn",
      "condition": "killStartedInRangeOfCentral",
      "vp": 2,
-     "text": "Destroy an enemy unit that started the turn within range of the central objective"
+     "text": "An enemy unit that began the turn in range of a central objective was destroyed"
     },
     {
      "rounds": [
@@ -1034,7 +982,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlAnyExclHome",
      "vp": 4,
-     "text": "Control at least 1 objective (excluding your home)",
+     "text": "You control an objective other than your home objective",
      "round5When": "endOfYourTurn"
     },
     {
@@ -1045,7 +993,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "control3Plus",
      "vp": 4,
-     "text": "Control 3+ objectives",
+     "text": "You control three or more objectives",
      "round5When": "endOfYourTurn"
     }
    ],
@@ -1065,12 +1013,12 @@
      "when": "endOfYourTurn",
      "condition": "controlCentral",
      "vp": 2,
-     "text": "Control the central objective",
+     "text": "You control a central objective",
      "bonus": {
       "condition": "ownMarkersAtControlledCentral",
       "vp": 1
      },
-     "bonusText": "+1 per marker of ours within range of a controlled central objective"
+     "bonusText": "each of your operation markers at a central objective you control"
     },
     {
      "rounds": [
@@ -1080,13 +1028,13 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlAnyExclHome",
      "vp": 4,
-     "text": "Control at least 1 objective (excluding your home)",
+     "text": "You control an objective other than your home objective",
      "round5When": "endOfYourTurn",
      "bonus": {
       "condition": "controlCentral",
       "vp": 4
      },
-     "bonusText": "+4 if it includes the central objective"
+     "bonusText": "a central objective among them"
     },
     {
      "rounds": [
@@ -1096,7 +1044,7 @@
      "when": "endOfBattle",
      "condition": "controlEnemyHome",
      "vp": 10,
-     "text": "End of battle: control the enemy home"
+     "text": "You control your opponent's home objective"
     }
    ],
    "action": "maintain-control"
@@ -1115,7 +1063,7 @@
      "when": "endOfYourTurn",
      "condition": "sensorSweepThisTurn",
      "vp": 4,
-     "text": "A unit of ours completed Sensor Sweep this turn"
+     "text": "A unit of yours completed Sensor Sweep this turn"
     },
     {
      "rounds": [
@@ -1125,7 +1073,7 @@
      "when": "endOfYourTurn",
      "condition": "killStartedInRangeOfObjective",
      "vp": 3,
-     "text": "Destroy an enemy unit that started the turn within range of an objective"
+     "text": "An enemy unit that began the turn in range of an objective was destroyed"
     },
     {
      "rounds": [
@@ -1135,7 +1083,7 @@
      "when": "endOfYourTurn",
      "condition": "onlyOneOpponentMarkerHeld",
      "vp": 4,
-     "text": "Only one enemy marker left, with a unit of ours in that terrain area and no enemies"
+     "text": "Only one of your opponent's operation markers is left, with a unit of yours and no enemy in its terrain area"
     },
     {
      "rounds": [
@@ -1145,7 +1093,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlAnyExclHome",
      "vp": 4,
-     "text": "Control at least 1 objective (excluding your home)",
+     "text": "You control an objective other than your home objective",
      "round5When": "endOfYourTurn"
     },
     {
@@ -1156,7 +1104,7 @@
      "when": "endOfBattle",
      "condition": "onlyOneOpponentMarkerHeld",
      "vp": 5,
-     "text": "End of battle: only one enemy marker left and we control that terrain area"
+     "text": "Only one of your opponent's operation markers is left, with a unit of yours and no enemy in its terrain area"
     }
    ],
    "action": "sensor-sweep"
@@ -1175,7 +1123,7 @@
      "when": "endOfYourTurn",
      "condition": "vanguardThisTurn",
      "vp": 4,
-     "text": "A unit of ours completed Vanguard Operation this turn"
+     "text": "A unit of yours completed Vanguard Operation this turn"
     },
     {
      "rounds": [
@@ -1185,7 +1133,7 @@
      "when": "endOfYourTurn",
      "condition": "enemyUnitDestroyedThisTurn",
      "vp": 2,
-     "text": "Destroy an enemy unit this turn"
+     "text": "An enemy unit was destroyed this turn"
     },
     {
      "rounds": [
@@ -1195,7 +1143,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlAnyExclHome",
      "vp": 4,
-     "text": "Control at least 1 objective (excluding your home)",
+     "text": "You control an objective other than your home objective",
      "round5When": "endOfYourTurn"
     },
     {
@@ -1206,7 +1154,7 @@
      "when": "endOfBattle",
      "condition": "controlEnemyHome",
      "vp": 10,
-     "text": "End of battle: control the enemy home"
+     "text": "You control your opponent's home objective"
     }
    ],
    "action": "vanguard-operation"
@@ -1225,12 +1173,12 @@
      "when": "endOfYourTurn",
      "condition": "perSabotageThisTurn",
      "vp": 3,
-     "text": "3VP per unit that completed Sabotage this turn",
+     "text": "Each unit that completed Sabotage this turn",
      "bonus": {
       "condition": "perSabotageInEnemyTerritory",
       "vp": 2
      },
-     "bonusText": "+2 per unit within range of an objective in the enemy's territory"
+     "bonusText": "each one in range of an objective in your opponent's territory"
     },
     {
      "rounds": [
@@ -1240,7 +1188,7 @@
      "when": "endOfYourCommandPhase",
      "condition": "controlAnyExclHome",
      "vp": 4,
-     "text": "Control at least 1 objective (excluding your home)",
+     "text": "You control an objective other than your home objective",
      "round5When": "endOfYourTurn"
     }
    ],
@@ -1258,8 +1206,8 @@
   {
    "id": "no-prisoners",
    "name": "No Prisoners",
-   "when": "End of any turn",
-   "text": "2VP per enemy unit destroyed this turn (max 5VP)",
+   "when": "End of every turn",
+   "text": "2 VP for each enemy unit destroyed this turn, up to 5 VP.",
    "auto": [
     {
      "trigger": "endOfAnyTurn",
@@ -1274,8 +1222,8 @@
   {
    "id": "overwhelming-force",
    "name": "Overwhelming Force",
-   "when": "End of any turn",
-   "text": "3VP per enemy unit that started the turn within range of an objective and was destroyed (max 5VP)",
+   "when": "End of every turn",
+   "text": "3 VP for each enemy unit destroyed this turn that began the turn in range of an objective, up to 5 VP.",
    "auto": [
     {
      "trigger": "endOfAnyTurn",
@@ -1291,7 +1239,7 @@
    "id": "plunder",
    "name": "Plunder",
    "when": "End of your turn",
-   "text": "Plunder action (Shooting phase, once per turn, completes immediately): a unit in a terrain area outside your territory → plundered = 5VP",
+   "text": "5 VP if a terrain area was plundered this turn: in your Shooting phase, one unit in a terrain area outside your territory can do the Plunder action.",
    "auto": [
     {
      "trigger": "endOfYourTurn",
@@ -1307,8 +1255,8 @@
   {
    "id": "display-of-might",
    "name": "Display of Might",
-   "when": "End of your turn / your opponent's turn",
-   "text": "More of our units (excluding AIRCRAFT/Battle-shocked) wholly in No Man's Land than the enemy's: 2VP at end of your turn, 5VP at end of the opponent's turn",
+   "when": "End of every turn",
+   "text": "More of your units than your opponent's are wholly within No Man's Land: 2 VP at the end of your turn, 5 VP at the end of your opponent's. AIRCRAFT and battle-shocked units do not count.",
    "auto": [
     {
      "trigger": "endOfYourTurn",
@@ -1330,7 +1278,7 @@
    "id": "outflank",
    "name": "Outflank",
    "when": "End of your turn",
-   "text": "A unit of ours within 6\" of a battlefield edge and outside your territory 3VP · units near 2 opposite edges (at least 1 outside your territory) 5VP",
+   "text": "3 VP if a unit of yours is within 6\" of a battlefield edge and outside your territory. 5 VP instead if two units are at opposite edges and one of them is outside your territory. AIRCRAFT and battle-shocked units do not count.",
    "auto": [
     {
      "trigger": "endOfYourTurn",
@@ -1354,8 +1302,8 @@
   {
    "id": "beacon",
    "name": "Beacon",
-   "when": "End of opponent's turn (or end of round 5)",
-   "text": "When drawn, select a beacon unit: on the battlefield outside your deployment zone 3VP / outside your territory 5VP",
+   "when": "End of your opponent's turn, or of the battle",
+   "text": "When drawn, select your beacon unit. 3 VP if it is on the battlefield and outside your deployment zone, 5 VP instead if it is outside your territory.",
    "auto": [
     {
      "trigger": "endOfOpponentTurn",
@@ -1382,7 +1330,7 @@
    "id": "cleanse",
    "name": "Cleanse",
    "when": "End of your turn",
-   "text": "Cleanse action (Shooting phase) on an objective other than your home, completed at end of turn if you control it: 1 cleansed = 2VP / 2+ = 5VP",
+   "text": "2 VP if one objective was cleansed this turn, 5 VP if two or more were: in your Shooting phase, units at objectives other than your home can do the Cleanse action.",
    "auto": [
     {
      "trigger": "endOfYourTurn",
@@ -1408,8 +1356,9 @@
   {
    "id": "a-grievous-blow",
    "name": "A Grievous Blow",
-   "when": "End of any turn",
-   "text": "Enemy unit with Starting Strength 13+ destroyed: Fixed 4VP per unit · Tactical 5VP",
+   "when": "End of every turn",
+   "text": "5 VP if an enemy unit with a starting strength of 13 or more was destroyed this turn.",
+   "fixedText": "4 VP for each enemy unit with a starting strength of 13 or more destroyed this turn.",
    "auto": [
     {
      "trigger": "endOfAnyTurn",
@@ -1432,8 +1381,8 @@
   {
    "id": "defend-stronghold",
    "name": "Defend Stronghold",
-   "when": "End of opponent's turn (round 2+, or end of round 5)",
-   "text": "Control your home objective 3VP (+2 if no enemies in your deployment zone)",
+   "when": "End of your opponent's turn, or of the battle",
+   "text": "From round 2: 3 VP if you control your home objective, and 2 VP more if no enemy unit is within your deployment zone.",
    "auto": [
     {
      "trigger": "endOfOpponentTurn",
@@ -1455,7 +1404,8 @@
    "id": "engage-on-all-fronts",
    "name": "Engage on All Fronts",
    "when": "End of your turn",
-   "text": "Units holding table quarters (wholly, more than 6\" from the centre): 3 quarters = Fixed 2 / Tactical 3VP · 4 quarters = Fixed 4 / Tactical 5VP",
+   "text": "3 VP if you have a presence in three table quarters, 5 VP in all four. A unit wholly within a quarter and more than 6\" from the centre is a presence there. AIRCRAFT and battle-shocked units do not count.",
+   "fixedText": "2 VP if you have a presence in three table quarters, 4 VP in all four. A unit wholly within a quarter and more than 6\" from the centre is a presence there. AIRCRAFT and battle-shocked units do not count.",
    "auto": [
     {
      "trigger": "endOfYourTurn",
@@ -1498,7 +1448,7 @@
    "id": "secure-no-mans-land",
    "name": "Secure No Man's Land",
    "when": "End of your turn",
-   "text": "Control 2+ objectives in No Man's Land (excluding your home) 5VP",
+   "text": "5 VP if you control two or more objectives in No Man's Land.",
    "auto": [
     {
      "trigger": "endOfYourTurn",
@@ -1513,7 +1463,7 @@
    "id": "forward-position",
    "name": "Forward Position",
    "when": "End of your turn",
-   "text": "Control the enemy home and/or every expansion objective 5VP",
+   "text": "5 VP if you control your opponent's home objective, or every expansion objective.",
    "auto": [
     {
      "trigger": "endOfYourTurn",
@@ -1529,7 +1479,7 @@
    "id": "centre-ground",
    "name": "Centre Ground",
    "when": "End of your turn",
-   "text": "A unit of ours within 3\" of the centre and no enemies within 3\" = 3VP / no enemies within 6\" = 5VP",
+   "text": "A unit of yours is within 3\" of the centre of the battlefield: 3 VP if no enemy unit is within 3\" of it, 5 VP if none is within 6\". Your AIRCRAFT and battle-shocked units do not count.",
    "auto": [
     {
      "trigger": "endOfYourTurn",
@@ -1553,8 +1503,9 @@
   {
    "id": "assassination",
    "name": "Assassination",
-   "when": "End of any turn",
-   "text": "Fixed: 3VP per enemy CHARACTER model destroyed (+1 if W4+) · Tactical: an enemy CHARACTER destroyed this turn, or all enemy CHARACTERS destroyed, 5VP",
+   "when": "End of every turn",
+   "text": "5 VP if an enemy CHARACTER was destroyed this turn, or if all of them have been destroyed.",
+   "fixedText": "3 VP for each enemy CHARACTER model destroyed this turn, and 1 VP more for each with 4 or more Wounds.",
    "auto": [
     {
      "trigger": "endOfAnyTurn",
@@ -1565,14 +1516,7 @@
     },
     {
      "trigger": "endOfAnyTurn",
-     "condition": "characterDiedThisTurn",
-     "vp": 5,
-     "mode": "tactical",
-     "fromRound": 1
-    },
-    {
-     "trigger": "endOfAnyTurn",
-     "condition": "allCharactersDead",
+     "condition": "characterDown",
      "vp": 5,
      "mode": "tactical",
      "fromRound": 1
@@ -1584,7 +1528,7 @@
    "id": "a-tempting-target",
    "name": "A Tempting Target",
    "when": "End of your turn",
-   "text": "When drawn, the opponent selects an objective in No Man's Land (not home) as the decoy: control it for 5VP",
+   "text": "When drawn, your opponent selects an objective in No Man's Land. 5 VP if you control it.",
    "auto": [
     {
      "trigger": "endOfYourTurn",
@@ -1600,7 +1544,7 @@
    "id": "behind-enemy-lines",
    "name": "Behind Enemy Lines",
    "when": "End of your turn",
-   "text": "3VP per unit of ours (excluding AIRCRAFT/Battle-shocked) wholly within the enemy's deployment zone (max 5VP)",
+   "text": "3 VP for each of your units wholly within your opponent's deployment zone, up to 5 VP. AIRCRAFT and battle-shocked units do not count.",
    "auto": [
     {
      "trigger": "endOfYourTurn",
@@ -1616,8 +1560,9 @@
   {
    "id": "bring-it-down",
    "name": "Bring it Down",
-   "when": "End of any turn",
-   "text": "Enemy W10+ model destroyed: Fixed 4VP per model · Tactical 5VP",
+   "when": "End of every turn",
+   "text": "5 VP if an enemy model with 10 or more Wounds was destroyed this turn.",
+   "fixedText": "4 VP for each enemy model with 10 or more Wounds destroyed this turn.",
    "auto": [
     {
      "trigger": "endOfAnyTurn",
@@ -1640,8 +1585,8 @@
   {
    "id": "burden-of-trust",
    "name": "Burden of Trust",
-   "when": "End of opponent's turn (or end of round 5)",
-   "text": "Start of your turn: assign 1 guarding unit per objective — 2VP per objective still guarded and controlled (max 5VP)",
+   "when": "End of your opponent's turn, or of the battle",
+   "text": "When drawn and at the start of your turn, select a unit to guard each objective. 2 VP for each objective you control with its guard in range, up to 5 VP.",
    "auto": [
     {
      "trigger": "endOfOpponentTurn",
@@ -1721,7 +1666,7 @@
    "fromRound": 1,
    "limit": "unlimited",
    "completes": "immediately",
-   "text": "A unit within range of an objective (excluding your home) or in a terrain area outside your deployment zone not yet trapped → that terrain area is trapped (place a marker); unlimited, but each unit must use a different terrain area"
+   "text": "A unit in range of an objective that is not your home, or in a terrain area outside your deployment zone, traps that terrain area at once. Several units can do it, each in another area."
   },
   "decoy": {
    "name": "Decoy",
@@ -1729,7 +1674,7 @@
    "fromRound": 1,
    "limit": "unlimited",
    "completes": "endOfTurnIfControl",
-   "text": "A unit within range of an objective (excluding your home) not yet decoyed → at end of turn, if that unit controls the objective: objective decoyed (place a marker)"
+   "text": "A unit in range of an objective that is not your home and not decoyed yet decoys it if it controls that objective at the end of your turn. Several units can do it, each at another objective."
   },
   "sensor-sweep": {
    "name": "Sensor Sweep",
@@ -1737,7 +1682,7 @@
    "fromRound": 1,
    "limit": "oncePerTurn",
    "completes": "endOfTurnIfControl",
-   "text": "A unit within range of the central objective → at end of turn, if controlled: remove 1 operation marker (cannot start if only one marker is left on the battlefield)"
+   "text": "One unit a turn in range of a central objective removes an operation marker if it controls that objective at the end of your turn. It cannot start with only one marker left on the battlefield."
   },
   "triangulate": {
    "name": "Triangulate",
@@ -1745,7 +1690,7 @@
    "fromRound": 2,
    "limit": "oncePerTurn",
    "completes": "endOfTurnIfControl",
-   "text": "From round 2: a unit within range of an objective (excluding your home) → at end of turn, if controlled: objective triangulated (place a marker)"
+   "text": "From round 2, one unit a turn in range of an objective that is not your home triangulates it if it controls that objective at the end of your turn."
   },
   "surveil": {
    "name": "Surveil the Foe",
@@ -1753,7 +1698,7 @@
    "fromRound": 1,
    "limit": "unlimited",
    "completes": "immediately",
-   "text": "Any unit selects a visible enemy unit within 18\" not yet surveilled this turn → surveilled until end of turn"
+   "text": "A unit surveils one enemy unit within 18\" that it can see, at once. Several units can do it, each another enemy unit."
   },
   "extract-intelligence": {
    "name": "Extract Intelligence",
@@ -1761,7 +1706,7 @@
    "fromRound": 2,
    "limit": "unlimited",
    "completes": "endOfTurnIfControl",
-   "text": "From round 2: a unit within range of an objective (excluding your home) without our marker → at end of turn, if controlled: place a marker"
+   "text": "From round 2, a unit in range of an objective that is not your home and has none of your markers puts one there if it controls that objective at the end of your turn. Several units can do it, each at another objective."
   },
   "secure-asset": {
    "name": "Secure Asset",
@@ -1769,7 +1714,7 @@
    "fromRound": 1,
    "limit": "oncePerTurn",
    "completes": "endOfTurnIfControl",
-   "text": "A unit within range of an objective (excluding your home) → at end of turn, if controlled: secure the asset"
+   "text": "One unit a turn in range of an objective that is not your home secures the asset if it controls that objective at the end of your turn."
   },
   "maintain-control": {
    "name": "Maintain Control",
@@ -1777,7 +1722,7 @@
    "fromRound": 1,
    "limit": "oncePerTurn",
    "completes": "endOfTurnIfControl",
-   "text": "A unit within range of the central objective → at end of turn, if controlled: place a marker"
+   "text": "One unit a turn in range of a central objective puts an operation marker there if it controls that objective at the end of your turn."
   },
   "vanguard-operation": {
    "name": "Vanguard Operation",
@@ -1785,7 +1730,7 @@
    "fromRound": 1,
    "limit": "oncePerTurn",
    "completes": "endOfTurnIfNoEnemyInArea",
-   "text": "A unit in a terrain area in the enemy's territory → at end of turn, if no enemies in that terrain area: vanguard operation completed"
+   "text": "One unit a turn in a terrain area in your opponent's territory completes it if no enemy unit is in that area at the end of your turn."
   },
   "sabotage": {
    "name": "Sabotage",
@@ -1793,7 +1738,7 @@
    "fromRound": 1,
    "limit": "unlimited",
    "completes": "endOfTurnIfControl",
-   "text": "Units within range of objectives (excluding your home), each on a different objective → at end of turn, if controlled: commit sabotage"
+   "text": "A unit in range of an objective that is not your home completes it if it controls that objective at the end of your turn. Several units can do it, each at another objective."
   },
   "cleanse": {
    "name": "Cleanse",
@@ -1801,7 +1746,7 @@
    "fromRound": 1,
    "limit": "unlimited",
    "completes": "endOfTurnIfControl",
-   "text": "Units within range of objectives (excluding your home), each on a different objective → at end of turn, if still controlled: objective cleansed"
+   "text": "A unit in range of an objective that is not your home cleanses it if it controls that objective at the end of your turn. Several units can do it, each at another objective."
   },
   "plunder": {
    "name": "Plunder",
@@ -1809,7 +1754,7 @@
    "fromRound": 1,
    "limit": "oncePerTurn",
    "completes": "immediately",
-   "text": "A unit in a terrain area outside your territory → that terrain area is plundered"
+   "text": "One unit a turn in a terrain area outside your territory plunders that area at once."
   }
  }
 }

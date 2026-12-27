@@ -15,6 +15,18 @@
 - An ordinary Aeldari army is no longer called illegal ("YNNARI units need a Detachment ..."), and the datasheets of five armies
   no longer print an empty Faction keyword.
 
+### Missions score as the official cards
+
+- All 25 Primary and 18 Secondary cards were read against the Mission Deck 2026-27, its FAQ and the errata of 9 December. Two Primary Missions
+  paid too much (Determined Acquisition for every new objective instead of once, Purge and Secure for both of two lines joined by "or"), and so did
+  Assassination with Tactical cards.
+- An objective is decoyed or triangulated only as long as the operation marker lies there. Punishment also scores when a condemned unit gets into
+  a transport or goes back to Reserves. A unit that is destroyed and comes back counts as destroyed.
+- "Within" a zone or a territory is any part of a base (Beacon, Outflank, Defend Stronghold, Vanguard Operation).
+- The texts of the cards are plain sentences, a Fixed card shows its own points, and what a mission wants is marked at the right place:
+  Plunder is done in terrain areas, not on objectives. "Cannot score any more" is only said of a card that never can again.
+- Tabletop: A Grievous Blow and Bring it Down have no limit of 5 VP a turn when they are Fixed.
+
 ### The battle screen, rebuilt
 
 - One bar at the bottom in every phase: CP, Mission, Undo and More on the left, one main button on the right that is always the next thing to do (next unit, Fire, Roll, Done, end the phase). It says what it will do ("Fire, at Rubric Marines") and, when it cannot be pressed, why.

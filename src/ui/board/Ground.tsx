@@ -1,7 +1,7 @@
 // What the ground means, between the painted mat and the walls: deployment zones, the ground an army's rule holds, where the mission cards
 // look, and where an arriving unit may stand. Flat tints and thin lines; the words stand in Labels.tsx.
 import { memo } from 'react';
-import { primaryById, secondaryById } from '../../engine/config';
+import { MISSIONS, primaryById, secondaryById } from '../../engine/config';
 import { territoryPoly, zonePoly } from '../../engine/missions';
 import type { SecondaryGoal } from '../../engine/secondaries';
 import { other } from '../../engine/state';
@@ -15,7 +15,8 @@ export const scoresQuarters = (s: GameState, p: PlayerId): boolean =>
   primaryById(s.players[p].primaryId).scoring.some((r) => r.condition === 'tableQuarters' && s.round >= r.rounds[0] && s.round <= r.rounds[1]);
 /** Do the player's cards ask for table quarters, or name a player's territory? */
 const cardsOf = (s: GameState, p: PlayerId) => {
-  const held = s.players[p].secActive ?? [], text = JSON.stringify([primaryById(s.players[p].primaryId).scoring, held.map((id) => secondaryById(id).text)]);
+  const held = s.players[p].secActive ?? [], cards = [primaryById(s.players[p].primaryId), ...held.map(secondaryById)];
+  const text = JSON.stringify(cards.map((c) => [c, c.action && MISSIONS.actions[c.action]]));
   return { quarters: scoresQuarters(s, p) || held.includes('engage-on-all-fronts'), territory: /territory/i.test(text) };
 };
 

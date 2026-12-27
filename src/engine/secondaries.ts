@@ -1,34 +1,33 @@
 // Chapter Approved 2026-27 secondary missions, scored automatically from the board state.
 import { MISSIONS, secondaryById, type SecondaryRule } from './config';
-import { bodyTouchesPoly, bodyWhollyInPoly, dist, gap, pointInPoly, ptGap } from './geometry';
-import { territoryPoly, unitInRange, zonePoly } from './missions';
+import { bodyTouchesPoly, bodyWhollyInPoly, circleTouchesPoly, circleWhollyInPoly, dist, gap, pointInPoly, polyCentroid, ptGap } from './geometry';
+import { doneNow, tableQuarters, territoryPoly, unitInRange, zonePoly } from './missions';
 import { pushFx, alive, boardUnits, hasKw, log, onBoard, other, tableH, tableW, unitById } from './state';
-import type { GameState, PlayerId, UnitState } from './types';
+import type { GameState, ModelState, ObjectiveState, PlayerId, Pt, UnitState } from './types';
 
 const centreOf = (s: GameState) => ({ x: tableW(s) / 2, y: tableH(s) / 2 });
 
 const counts = (u: UnitState) => !u.battleShocked && !hasKw(u, 'AIRCRAFT');
-const whollyIn = (u: UnitState, poly: { x: number; y: number }[]) => alive(u).every((m) => bodyWhollyInPoly(m, poly));
+const whollyIn = (u: UnitState, poly: Pt[]) => alive(u).every((m) => bodyWhollyInPoly(m, poly));
+/** Core Rules 01.04.01: a unit is within an area when any part of the base of one of its models is. */
+const within = (u: UnitState, poly: Pt[]) => alive(u).some((m) => bodyTouchesPoly(m, 0, poly));
 const inNML = (s: GameState, u: UnitState) => {
-  const za = zonePoly(s, 0), zb = zonePoly(s, 1);
-  return alive(u).every((m) => !bodyTouchesPoly(m, 0, za) && !bodyTouchesPoly(m, 0, zb));
+  return !within(u, zonePoly(s, 0)) && !within(u, zonePoly(s, 1));
 };
 const objInNML = (s: GameState, o: { x: number; y: number }) => !pointInPoly(o, zonePoly(s, 0)) && !pointInPoly(o, zonePoly(s, 1));
 
-/** Table quarters where the player has a presence (units wholly within a quarter, none within 6" of the centre). */
-export function presenceQuarters(s: GameState, p: PlayerId): number {
-  const W = tableW(s), H = tableH(s);
-  const qs = new Set<number>();
-  for (const u of boardUnits(s, p)) {
-    if (!counts(u)) continue;
-    const ms = alive(u);
-    if (ms.some((m) => ptGap(m, centreOf(s)) <= 6)) continue;
-    const q = (m: { x: number; y: number }) => (m.x < W / 2 ? 0 : 1) + (m.y < H / 2 ? 0 : 2);
-    const q0 = q(ms[0]);
-    if (ms.every((m) => q(m) === q0 && Math.abs(m.x - W / 2) >= m.r && Math.abs(m.y - H / 2) >= m.r)) qs.add(q0);
-  }
-  return qs.size;
-}
+const isHero = (m: ModelState) => m.isCharacter || !!m.keywords?.includes('CHARACTER');
+/** The cards for destroying enemies: which enemy units they count. */
+const PREY: Record<string, (u: UnitState) => boolean> = {
+  'no-prisoners': () => true, 'overwhelming-force': () => true,
+  'a-grievous-blow': (u) => u.startingStrength >= 13,
+  assassination: (u) => alive(u).some(isHero),
+  'bring-it-down': (u) => alive(u).some((m) => m.profile.W >= 10),
+};
+/** The enemy units not destroyed yet that a card counts, in Reserves and inside transports too. */
+const prey = (s: GameState, p: PlayerId, id: string) => s.units.filter((u) => u.owner !== p && u.status !== 'destroyed' && PREY[id](u));
+/** Every enemy CHARACTER has been destroyed. (An army without one has none to destroy.) */
+const noHeroesLeft = (s: GameState, p: PlayerId) => !!s.modelDeaths?.some((d) => d.owner !== p && d.character) && !prey(s, p, 'assassination').length;
 
 function cond(s: GameState, p: PlayerId, c: string): number {
   const W = tableW(s), H = tableH(s);
@@ -40,7 +39,7 @@ function cond(s: GameState, p: PlayerId, c: string): number {
   switch (c) {
     case 'perEnemyDestroyed': return killsThisTurn.length;
     case 'perEnemyStartedOnObjDestroyed': return killsThisTurn.filter((d) => snap?.inRangeObj.includes(d.unitId)).length;
-    case 'plunderedThisTurn': return S.plundered.some((x) => x.turn === s.turn) ? 1 : 0;
+    case 'plunderedThisTurn': return doneNow(s, p, 'plunder').length ? 1 : 0;
     case 'moreUnitsInNML': {
       const n = (q: PlayerId) => boardUnits(s, q).filter((u) => counts(u) && inNML(s, u)).length;
       return n(p) > n(e) ? 1 : 0;
@@ -56,7 +55,7 @@ function cond(s: GameState, p: PlayerId, c: string): number {
         if (ms.some((m) => H - m.y - m.r <= 6)) edges.push('B');
         return edges;
       };
-      const outside = (u: UnitState) => !alive(u).every((m) => pointInPoly(m, terr));
+      const outside = (u: UnitState) => !within(u, terr);
       const us = boardUnits(s, p).filter(counts);
       const lvl1 = us.some((u) => near(u).length && outside(u));
       let lvl2 = false;
@@ -71,16 +70,14 @@ function cond(s: GameState, p: PlayerId, c: string): number {
     case 'beacon': {
       const u = S.beacon ? s.units.find((x) => x.id === S.beacon) : undefined;
       if (!u || !onBoard(u)) return 0;
-      if (!alive(u).some((m) => pointInPoly(m, territoryPoly(s, p)))) return 2;
-      if (!alive(u).some((m) => pointInPoly(m, zonePoly(s, p)))) return 1;
-      return 0;
+      return within(u, zonePoly(s, p)) ? 0 : within(u, territoryPoly(s, p)) ? 1 : 2;
     }
-    case 'cleansedThisTurn': return S.cleansed.filter((x) => x.turn === s.turn).length;
-    case 'perBigUnitDestroyed': return killsThisTurn.filter((d) => (s.units.find((u) => u.id === d.unitId)?.startingStrength ?? 0) >= 13).length;
+    case 'cleansedThisTurn': return doneNow(s, p, 'cleanse').length;
+    case 'perBigUnitDestroyed': return killsThisTurn.filter((d) => (d.strength ?? 0) >= 13).length;
     case 'bigUnitDestroyed': return cond(s, p, 'perBigUnitDestroyed') ? 1 : 0;
     case 'controlOwnHome': return s.objectives.some((o) => o.type === 'home' && o.owner === p && o.controller === p) ? 1 : 0;
-    case 'noEnemyInOwnZone': { const z = zonePoly(s, p); return boardUnits(s, e).some((u) => alive(u).some((m) => pointInPoly(m, z))) ? 0 : 1; }
-    case 'quarters': return presenceQuarters(s, p);
+    case 'noEnemyInOwnZone': { const z = zonePoly(s, p); return boardUnits(s, e).some((u) => within(u, z)) ? 0 : 1; }
+    case 'quarters': return tableQuarters(s, p, counts);
     case 'controlNML2': return s.objectives.filter((o) => o.controller === p && !(o.type === 'home' && o.owner === p) && objInNML(s, o)).length >= 2 ? 1 : 0;
     case 'forwardPosition': {
       const home = s.objectives.some((o) => o.type === 'home' && o.owner === e && o.controller === p);
@@ -94,12 +91,8 @@ function cond(s: GameState, p: PlayerId, c: string): number {
       return !near(e, 6) ? 2 : !near(e, 3) ? 1 : 0;
     }
     case 'characterKillsVP': return deaths.filter((d) => d.character).reduce((a, d) => a + 3 + (d.W >= 4 ? 1 : 0), 0);
-    // the card has two separate 5VP lines: a character destroyed this turn, and every enemy character destroyed in the battle
-    case 'characterDiedThisTurn': return deaths.some((d) => d.character) ? 1 : 0;
-    case 'allCharactersDead': {
-      const chars = s.units.filter((u) => u.owner === e).flatMap((u) => u.models).filter((m) => m.isCharacter || m.keywords.includes('CHARACTER'));
-      return chars.length && chars.every((m) => m.dead) ? 1 : 0;
-    }
+    // one line on the card: a CHARACTER destroyed this turn, or every one of them destroyed during the battle
+    case 'characterDown': return deaths.some((d) => d.character) || noHeroesLeft(s, p) ? 1 : 0;
     case 'controlTemptingTarget': return S.temptingTarget && s.objectives.find((o) => o.id === S.temptingTarget)?.controller === p ? 1 : 0;
     case 'perUnitInEnemyZone': { const z = zonePoly(s, e); return boardUnits(s, p).filter((u) => counts(u) && whollyIn(u, z)).length; }
     case 'perBigModelDestroyed': return deaths.filter((d) => d.W >= 10).length;
@@ -243,53 +236,66 @@ export interface SecondaryGoal {
   circles: { x: number; y: number; r: number }[];
 }
 
+/** The part of an area on one side of the line x = at (or y = at). */
+function sideOf(poly: Pt[], by: 'x' | 'y', at: number, below: boolean): Pt[] {
+  const inside = (q: Pt) => (below ? q[by] <= at : q[by] >= at);
+  return poly.flatMap((a, i) => {
+    const b = poly[(i + 1) % poly.length], t = (at - a[by]) / (b[by] - a[by]);
+    const cut = inside(a) !== inside(b) ? [{ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) }] : [];
+    return inside(a) ? [a, ...cut] : cut;
+  });
+}
+
 export function secondaryGoal(s: GameState, p: PlayerId, id: string): SecondaryGoal {
-  const W = tableW(s), H = tableH(s);
-  const def = secondaryById(id);
-  const e = other(p);
-  const S = s.players[p].sec;
-  const g: SecondaryGoal = { id, name: def.name, todo: def.text, objectives: [], units: [], areas: [], circles: [] };
-  const nml = s.objectives.filter((o) => objInNML(s, o));
-  const foes = boardUnits(s, e);
+  const W = tableW(s), H = tableH(s), e = other(p), S = s.players[p].sec, centre = centreOf(s);
+  const at = (of: (o: ObjectiveState) => boolean) => s.objectives.filter(of).map((o) => o.id);
+  const home = (o: ObjectiveState, of: PlayerId) => o.type === 'home' && o.owner === of;
+  const g: SecondaryGoal = { id, name: secondaryById(id).name, todo: '', objectives: [], units: PREY[id] ? boardUnits(s, e).filter(PREY[id]).map((u) => u.id) : [], areas: [], circles: [] };
   switch (id) {
-    case 'no-prisoners': g.todo = 'Destroy enemy units'; g.units = foes.map((u) => u.id); break;
-    case 'overwhelming-force': g.todo = 'Destroy enemy units within range of objectives'; g.units = foes.filter((u) => s.objectives.some((o) => unitInRange(s, u, o))).map((u) => u.id); break;
-    case 'plunder': case 'cleanse': g.todo = id === 'plunder' ? 'Perform the Plunder action on objectives' : 'Perform the Cleanse action on objectives'; g.objectives = s.objectives.map((o) => o.id); break;
-    case 'display-of-might': g.todo = 'Have more units than your opponent in No Man\'s Land'; g.objectives = nml.map((o) => o.id); break;
-    case 'outflank': g.todo = 'Have units within 6" of a battlefield edge outside your deployment zone'; g.areas = [[{ x: 0, y: 0 }, { x: 6, y: 0 }, { x: 6, y: H }, { x: 0, y: H }], [{ x: W - 6, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: W - 6, y: H }]]; break;
-    case 'beacon': g.todo = 'Get the Beacon unit out of your deployment zone'; if (S.beacon) g.units = [S.beacon]; g.areas = [zonePoly(s, p)]; break;
-    case 'a-grievous-blow': g.todo = 'Destroy an enemy unit with a Starting Strength of 13+'; g.units = foes.filter((u) => u.startingStrength >= 13).map((u) => u.id); break;
-    case 'defend-stronghold': g.todo = 'Control your home objective'; g.objectives = s.objectives.filter((o) => o.type === 'home' && o.owner === p).map((o) => o.id); break;
-    case 'engage-on-all-fronts': g.todo = 'Have units in 3–4 table quarters (more than 6" from the centre)'; g.circles = [{ ...centreOf(s), r: 6 }]; break;
-    case 'secure-no-mans-land': g.todo = 'Control 2 objectives in No Man\'s Land'; g.objectives = nml.filter((o) => !(o.type === 'home' && o.owner === p)).map((o) => o.id); break;
-    case 'forward-position': g.todo = 'Control the enemy home objective or all expansion objectives'; g.objectives = s.objectives.filter((o) => (o.type === 'home' && o.owner === e) || o.type === 'expansion').map((o) => o.id); break;
-    case 'centre-ground': g.todo = 'Have a unit within 3" of the centre (no enemy within 6")'; g.circles = [{ ...centreOf(s), r: 3 }, { ...centreOf(s), r: 6 }]; break;
-    case 'assassination': g.todo = 'Destroy enemy CHARACTER models'; g.units = foes.filter((u) => alive(u).some((m) => m.isCharacter)).map((u) => u.id); break;
+    case 'no-prisoners': g.todo = 'Destroy enemy units'; break;
+    case 'overwhelming-force': {
+      const began = s.turnStart?.turn === s.turn ? s.turnStart.inRangeObj : [];
+      g.todo = 'Destroy enemy units that began the turn on an objective';
+      g.units = g.units.filter((x) => began.includes(x));
+      break;
+    }
+    case 'plunder': {
+      const mine = territoryPoly(s, p);
+      g.todo = 'Plunder a terrain area outside your territory';
+      g.areas = s.terrain.filter((t) => t.kind !== 'objective-area' && !pointInPoly(polyCentroid(t.poly), mine)).map((t) => t.poly);
+      break;
+    }
+    case 'cleanse': g.todo = 'Cleanse objectives, two for 5 VP'; g.objectives = at((o) => !home(o, p)); break;
+    case 'display-of-might': g.todo = "Have more units than your opponent in No Man's Land"; g.objectives = at((o) => objInNML(s, o)); break;
+    case 'outflank': {
+      const far = territoryPoly(s, e);
+      g.todo = 'Have a unit within 6" of a battlefield edge, outside your territory';
+      g.areas = [sideOf(far, 'x', 6, true), sideOf(far, 'x', W - 6, false), sideOf(far, 'y', 6, true), sideOf(far, 'y', H - 6, false)].filter((a) => a.length > 2);
+      break;
+    }
+    case 'beacon': g.todo = 'Take the Beacon unit out of your deployment zone, for 5 VP out of your territory'; if (S.beacon) g.units = [S.beacon]; break;
+    case 'a-grievous-blow': g.todo = 'Destroy an enemy unit that began with 13 or more models'; break;
+    case 'defend-stronghold': g.todo = 'Control your home objective and keep the enemy out of your deployment zone'; g.objectives = at((o) => home(o, p)); break;
+    case 'engage-on-all-fronts': g.todo = 'Have units in three or four table quarters, more than 6" from the centre'; g.circles = [{ ...centre, r: 6 }]; break;
+    case 'secure-no-mans-land': g.todo = "Control two objectives in No Man's Land"; g.objectives = at((o) => objInNML(s, o)); break;
+    case 'forward-position': g.todo = "Control your opponent's home objective, or every expansion objective"; g.objectives = at((o) => home(o, e) || o.type === 'expansion'); break;
+    case 'centre-ground': g.todo = 'Have a unit within 3" of the centre and no enemy within 6"'; g.circles = [{ ...centre, r: 3 }, { ...centre, r: 6 }]; break;
+    case 'assassination': g.todo = 'Destroy enemy CHARACTER models'; break;
     case 'a-tempting-target': g.todo = 'Control the objective your opponent selected'; if (S.temptingTarget) g.objectives = [S.temptingTarget]; break;
-    case 'behind-enemy-lines': g.todo = 'Get units wholly within the enemy deployment zone'; g.areas = [zonePoly(s, e)]; break;
-    case 'bring-it-down': g.todo = 'Destroy enemy models with 10+ Wounds'; g.units = foes.filter((u) => alive(u).some((m) => m.profile.W >= 10)).map((u) => u.id); break;
-    case 'burden-of-trust': g.todo = "Guarding units stay on their objectives until the end of your opponent's turn"; g.objectives = S.guards.map((x) => x.objId); g.units = S.guards.map((x) => x.unitId); break;
+    case 'behind-enemy-lines': g.todo = "Get units wholly within your opponent's deployment zone"; g.areas = [zonePoly(s, e)]; break;
+    case 'bring-it-down': g.todo = 'Destroy an enemy model with 10 or more Wounds'; break;
+    case 'burden-of-trust': g.todo = 'Hold objectives with the units that guard them'; g.objectives = S.guards.map((x) => x.objId); g.units = S.guards.map((x) => x.unitId); break;
   }
   return g;
 }
 
-/**
- * A tactical card that cannot score any more: nothing left to kill for it, or no unit near enough to get where it
- * wants. Worth discarding (+1CP in your turn) or swapping.
- */
+/** A Tactical card that can never score any more: what it wants destroyed is gone, its Beacon unit was destroyed. */
 export function secondaryDead(s: GameState, p: PlayerId, id: string): boolean {
-  const g = secondaryGoal(s, p, id);
-  if (['assassination', 'bring-it-down', 'a-grievous-blow'].includes(id)) return g.units.length === 0;
-  if (id === 'behind-enemy-lines') {
-    const z = zonePoly(s, other(p));
-    const reach = (u: UnitState) => (alive(u)[0]?.profile.M ?? 0) + 6;
-    return !boardUnits(s, p).some((u) => alive(u).some((m) => pointInPoly(m, z) || z.some((q) => dist(m, q) <= reach(u))));
-  }
-  if (id === 'a-tempting-target' || id === 'beacon') return g.objectives.length + g.units.length === 0;
-  return false;
+  const S = s.players[p].sec;
+  if (PREY[id]) return !prey(s, p, id).length && !(id === 'assassination' && noHeroesLeft(s, p));
+  if (id === 'beacon') return !s.units.some((u) => u.id === S.beacon && u.status !== 'destroyed');
+  return id === 'a-tempting-target' && !S.temptingTarget;
 }
-
-export const unitName = (s: GameState, id?: string) => (id ? unitById(s, id).name : '—');
 
 /**
  * A rough chance (0..1) that a tactical card scores at the end of this turn, from where the armies stand: units able
@@ -309,19 +315,21 @@ export function secondaryChance(s: GameState, p: PlayerId, id: string): number {
   const reachUnit = (t: UnitState) => mine.some((u) => unitGap(u, t) <= M(u) + range(u));
   const reachPt = (pt: { x: number; y: number }, extra = 3) => mine.some((u) => alive(u).some((m) => dist(m, pt) <= M(u) + extra));
   const g = secondaryGoal(s, p, id);
+  if (id === 'assassination' && noHeroesLeft(s, p)) return 1;
   switch (id) {
     case 'no-prisoners': return foes.length ? 0.8 : 0;
     case 'overwhelming-force': return g.units.some((x) => reachUnit(unitById(s, x))) ? 0.6 : 0.15;
     case 'assassination': case 'bring-it-down': case 'a-grievous-blow':
       return g.units.some((x) => reachUnit(unitById(s, x))) ? 0.45 : 0.05;
     case 'behind-enemy-lines': { const z = zonePoly(s, e); return mine.some((u) => alive(u).some((m) => pointInPoly(m, z) || z.some((q) => dist(m, q) <= M(u) + 2))) ? 0.45 : 0.1; }
-    case 'outflank': { const terr = territoryPoly(s, p); return mine.some((u) => alive(u).some((m) => !pointInPoly(m, terr) && Math.min(m.x, m.y, W - m.x, H - m.y) <= 6 + M(u))) ? 0.6 : 0.15; }
+    case 'outflank': { const terr = territoryPoly(s, p); return mine.some((u) => alive(u).some((m) => !circleWhollyInPoly(m, M(u), terr) && Math.min(m.x, m.y, W - m.x, H - m.y) <= 6 + M(u))) ? 0.6 : 0.15; }
     case 'display-of-might': { const n = (q: PlayerId) => boardUnits(s, q).filter((u) => counts(u) && inNML(s, u)).length; return n(p) + 1 >= n(e) ? 0.6 : 0.2; }
-    case 'engage-on-all-fronts': return presenceQuarters(s, p) >= 2 ? 0.6 : 0.25;
+    case 'engage-on-all-fronts': return tableQuarters(s, p, counts) >= 2 ? 0.6 : 0.25;
     case 'centre-ground': return reachPt(centreOf(s)) && !foes.some((u) => alive(u).some((m) => dist(m, centreOf(s)) <= 6)) ? 0.5 : 0.15;
     case 'secure-no-mans-land': return g.objectives.filter((oid) => { const o = s.objectives.find((x) => x.id === oid)!; return o.controller === p || reachPt(o); }).length >= 2 ? 0.6 : 0.15;
     case 'forward-position': return g.objectives.some((oid) => { const o = s.objectives.find((x) => x.id === oid)!; return o.type === 'home' && (o.controller === p || reachPt(o)); }) ? 0.4 : 0.1;
-    case 'plunder': case 'cleanse': return s.objectives.some((o) => reachPt(o, 1)) ? 0.7 : 0.2;
+    case 'plunder': return g.areas.some((a) => mine.some((u) => alive(u).some((m) => circleTouchesPoly(m, M(u), a)))) ? 0.7 : 0.2;
+    case 'cleanse': return s.objectives.some((o) => g.objectives.includes(o.id) && reachPt(o, 1)) ? 0.7 : 0.2;
     case 'defend-stronghold': return s.objectives.some((o) => o.type === 'home' && o.owner === p && o.controller === p) ? 0.85 : 0.3;
     default: return 0.5;
   }

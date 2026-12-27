@@ -40,6 +40,10 @@ describe('tabletop companion: limits of the Mission Deck', () => {
     for (let i = 0; i < 3; i++) n = score(n, 0, 'secondary', 'no-prisoners', 2, { opt: 'unit' });
     expect(tally(n, 0).secondary).toBe(5);
     expect(tally(n, 0).ignored).toBe(1);
+    // Bring it Down as a Fixed mission has no such limit: two models in one turn are 8
+    let b = { ...base(), players: [{ ...base().players[0], mode: 'fixed' as const, fixed: ['assassination', 'bring-it-down'] as [string, string] }, base().players[1]] } as Match;
+    for (let i = 0; i < 2; i++) b = score(b, 0, 'secondary', 'bring-it-down', 4, { opt: 'fixed' });
+    expect(tally(b, 0).secondary).toBe(8);
   });
 
   it('Battle Ready is 10VP on top, and the winner is read from the ledger', () => {
@@ -70,7 +74,7 @@ describe('tabletop companion: the secondary cards', () => {
     for (const card of MISSIONS.secondaries) {
       const sc = SECONDARY_SCORING[card.id];
       expect(sc, card.name).toBeTruthy();
-      const printed = new Set((card.text.match(/\d+/g) ?? []).map(Number));
+      const printed = new Set((`${card.text} ${card.fixedText ?? ''}`.match(/\d+/g) ?? []).map(Number));
       for (const o of sc.opts) expect(printed.has(o.vp), `${card.name}: ${o.label} ${o.vp}VP`).toBe(true);
       if (sc.turnCap) expect(printed.has(sc.turnCap), `${card.name} cap`).toBe(true);
     }

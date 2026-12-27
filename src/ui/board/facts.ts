@@ -1,10 +1,11 @@
 // What the map says of a unit and of an objective, in words. Labels.tsx decides where the words stand and how they look.
-import { MISSIONS, RULES } from '../../engine/config';
+import { MISSIONS, primaryById, RULES } from '../../engine/config';
 import { markRuleName } from '../../engine/game';
+import { doneNow, markedObjectives } from '../../engine/missions';
 import type { SecondaryGoal } from '../../engine/secondaries';
 import { alive, boardUnits, other, phaseKey } from '../../engine/state';
 import { plural } from '../../engine/text';
-import type { GameState, ObjectiveState, PlayerId, UnitState } from '../../engine/types';
+import type { GameState, ObjectiveState, OperationMarker, PlayerId, UnitState } from '../../engine/types';
 import { coveredAllRound, getUnitLoneOpRange, hiddenBeyond, isHidden } from '../../engine/visibility';
 import { effectsFor, isRiled, unitFlags } from '../../rules-engine/effects';
 import { fxTags, RITUAL_NAMES } from '../battle/shared';
@@ -18,10 +19,10 @@ export interface Fact { text: string; tone?: Tone }
 const passengers = (s: GameState, u: UnitState) => (u.transport ? s.units.filter((x) => x.embarkedIn === u.id && x.status === 'embarked') : []);
 const allHidden = (s: GameState, u: UnitState) => alive(u).every((m) => isHidden(s, u, m));
 
-/** What the player's cards tell apart on the map: one that names every objective, or every enemy unit, marks none of them. */
+/** What the player's cards tell apart on the map: one that names every objective, every enemy unit or half of the terrain marks none of them. */
 export const telling = (s: GameState, viewer: PlayerId, goals: SecondaryGoal[]): SecondaryGoal[] => {
   const foes = boardUnits(s, other(viewer));
-  return goals.map((g) => ({ ...g, objectives: g.objectives.length < s.objectives.length ? g.objectives : [], units: foes.length > 1 && foes.every((u) => g.units.includes(u.id)) ? [] : g.units }));
+  return goals.map((g) => ({ ...g, areas: g.areas.length < 5 ? g.areas : [], objectives: g.objectives.length < s.objectives.length ? g.objectives : [], units: foes.length > 1 && foes.every((u) => g.units.includes(u.id)) ? [] : g.units }));
 };
 
 /** The few things worth knowing of a unit when the whole table is in view, each as one small sign, the most pressing first. */
@@ -90,15 +91,30 @@ export function objectiveFacts(s: GameState, o: ObjectiveState, goals: Secondary
   for (const g of goals) if (g.objectives.includes(o.id)) out.push({ text: g.name, tone: 'gold' });
   if (any((p) => P[p].secActive?.includes('a-tempting-target') && P[p].sec?.temptingTarget === o.id) && !out.some((f) => f.text === 'A Tempting Target')) out.push({ text: 'A Tempting Target', tone: 'gold' });
   for (const a of s.pendingActions) if (a.objId === o.id) out.push({ text: `Action: ${MISSIONS.actions[a.action].name}` });
+  const marked = (kind: string) => any((p) => markedObjectives(s, p, kind).includes(o));
   const marks: [string, unknown, Tone?][] = [
-    ['Secured', o.secured != null], ['Cleansed', any((p) => P[p].sec?.cleansed?.some((x) => x.objId === o.id))], ['Consecrated', any((p) => P[p].mission?.consecrated?.includes(o.id))],
-    ['Decoyed', any((p) => P[p].mission?.decoyed?.includes(o.id))], ['Triangulated', any((p) => P[p].mission?.triangulated?.includes(o.id))], ['Vowed', any((p) => P[p].vowed?.includes(o.id))],
+    ['Secured', o.secured != null], ['Cleansed', any((p) => doneNow(s, p, 'cleanse').some((d) => d.objId === o.id))], ['Consecrated', marked('consecrate')],
+    ['Decoyed', marked('decoy')], ['Triangulated', marked('triangulate')], ['Vowed', any((p) => P[p].vowed?.includes(o.id))],
     ['Corrupted', o.corrupted != null], ['Blighted', any((p) => P[p].blight?.some((b) => b.objId === o.id && (b.untilTurn ?? Infinity) >= s.turn)), 'bad'],
     ['Warded, no Daemons within 6"', o.warded != null], ['Mutated ground', o.mutated != null, 'bad'], ['Snared', o.snared != null, 'bad'],
   ];
   for (const [text, on, tone] of marks) if (on) out.push({ text, tone });
   return out;
 }
+
+// some missions have a word of their own for what an operation marker does
+const MARKED: Record<string, [string, string]> = { trap: ['terrain area', 'trapped'], decoy: ['objective', 'decoyed'], triangulate: ['objective', 'triangulated'], consecrate: ['objective', 'consecrated'] };
+/** What an operation marker on the map is. */
+export const markerFact = (s: GameState, m: OperationMarker): string => {
+  const [what, how] = MARKED[m.kind] ?? [], P = s.players[m.owner];
+  return `${what ? `${what[0].toUpperCase()}${what.slice(1)} ${how} by` : 'Operation marker of'} ${P.name} (${primaryById(P.primaryId).name})`;
+};
+/** A player's operation markers counted: "2 objectives decoyed". */
+export const markerCounts = (s: GameState, p: PlayerId): string[] => {
+  const n = new Map<string, number>();
+  for (const m of s.markers) if (m.owner === p) n.set(MARKED[m.kind] ? m.kind : '', (n.get(MARKED[m.kind] ? m.kind : '') ?? 0) + 1);
+  return [...n].map(([kind, k]) => (kind ? `${plural(k, MARKED[kind][0])} ${MARKED[kind][1]}` : plural(k, 'operation marker')));
+};
 
 // what is wrong with where a unit on the move stands, in a few words; the sheet says it in full. The first line that fits counts.
 const WHY: [RegExp, string][] = [

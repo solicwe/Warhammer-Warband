@@ -1024,7 +1024,7 @@ export function killModel(s: GameState, u: UnitState, m: ModelState, killer?: st
     if (hekhtur && alive(hekhtur).length > 0) {
       log(s, `${u.name} destroyed${killer ? ' by ' + killer : ''} — Sir Hekhtur disembarks (unit not destroyed while Sir Hekhtur survives)`, 'kill');
     } else {
-      s.destroyedByTurn.push({ turn: s.turn, owner: u.owner, unitId: u.id, killerId: s.attack?.attackerId, phase: s.phase });
+      s.destroyedByTurn.push({ turn: s.turn, owner: u.owner, unitId: u.id, strength: u.startingStrength, killerId: s.attack?.attackerId, phase: s.phase });
       onUnitDestroyed(s, u, s.attack?.attackerId);
       emit(s, 'unitDestroyed', { u, attackerId: s.attack?.attackerId });
       log(s, `${u.name} destroyed${killer ? ' by ' + killer : ''}`, 'kill');

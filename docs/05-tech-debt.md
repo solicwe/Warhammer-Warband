@@ -88,15 +88,9 @@ core stratagems' costs and timings, Toughness of an attached unit, Incursion and
 ### The mission deck, read card by card on 27 Dec 2026
 
 Source: https://wahapedia.ru/wh40k11ed/the-rules/mission-deck-2026-27/ and the Event Companion beside it, with the errata of
-9 Dec 2026. What the game does otherwise (being fixed in step 7 of the roadmap; a fixed line is taken out):
+9 Dec 2026. What a card scores is as printed since 27 Dec 2026 (`missionDeck.test.ts`; how its words are read: `docs/01`, 16.4). What the
+game does otherwise (being fixed in step 7 of the roadmap; a fixed line is taken out):
 
-- Determined Acquisition pays 2VP for each new objective; the card pays once.
-- Purge and Secure pays both of two lines joined by "or"; so does the Tactical side of Assassination, which is also called dead
-  when every enemy Character is, although it then scores.
-- An objective stays decoyed or triangulated when its operation marker is removed (FAQ: it does not).
-- Punishment counts only destroyed units; one that embarks or goes back to Reserves has left the battlefield too.
-- "Within" a zone or territory is any part of a base; Beacon, Outflank, Defend Stronghold and Vanguard Operation ask for the middle.
-  Outflank needs a unit with no model in the own territory. Sabotage's +2 looks at the unit, not at the objective.
 - Tactical: two NEW cards are drawn at the start of each Command phase beside those still held (the game fills up to two).
 - Tactical: a card may be kept instead of scored (Display of Might is worth 2 now, 5 at the end of the enemy's turn).
 - Redraws: only what "When drawn" says, and there "you can" is the player's choice; A Grievous Blow and Bring it Down are discarded, the

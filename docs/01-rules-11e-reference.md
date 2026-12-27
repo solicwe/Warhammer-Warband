@@ -534,6 +534,15 @@ Battle Round (×5)
 
 **Secondary deck (18 ใบ เหมือนกันทั้งชุด Attacker และ Defender)**: No Prisoners, Overwhelming Force, Plunder, Display of Might, Outflank, Beacon, Cleanse, A Grievous Blow, Defend Stronghold, Engage on All Fronts, Secure No Man's Land, Forward Position, Centre Ground, Assassination, A Tempting Target, Behind Enemy Lines, Bring It Down, Burden of Trust
 
+### 16.4 เกมอ่านคำบนการ์ดอย่างไร (ตรวจกับการ์ดทีละใบ 27 ธ.ค. 2026)
+- **within** พื้นที่ = ส่วนใดส่วนหนึ่งของฐานโมเดลตัวใดตัวหนึ่งอยู่ในพื้นที่นั้น (01.04.01) ดังนั้น "ไม่อยู่ใน territory" ต้องไม่มีฐานไหนแตะเลย ส่วน **wholly within** = ทุกฐานอยู่ข้างในทั้งใบ
+- **or** ระหว่างสองบรรทัด = ได้คะแนนบรรทัดเดียว; **cumulative** = ได้ทั้งสองบรรทัด (Designer's Notes)
+- ออกจากสนาม (leaves the battlefield) = ถูกทำลาย ขึ้นรถ หรือกลับเข้า Reserves
+- เอา operation marker ออก = สถานะ (decoyed, triangulated, consecrated) หายไปด้วย (FAQ)
+- หน่วยที่ถูกทำลายแล้วกลับมาใหม่ (Cult Ambush, Reborn in Blood ฯลฯ) ถือว่าถูกทำลายแล้ว
+- พื้นที่ฉากหรือ objective อยู่ฝั่งใด ดูที่จุดกลางของมัน: กฎไม่ได้บอกไว้ และ 126 จาก 720 พื้นที่ในแผนที่ทางการพาดเส้นกลาง
+- คะแนนตอนจบเกมไม่นับรวมในเพดาน 15 ต่อรอบ (FAQ)
+
 > แนะนำให้ MVP ใช้ **Mirrored World + Battlefield Dominance** (ยึด objective อย่างเดียว) ก่อน แล้วค่อยเพิ่ม primary/secondary ทีละใบ เพราะแต่ละใบมี trigger และ action เฉพาะของตัวเอง
 
 ---
