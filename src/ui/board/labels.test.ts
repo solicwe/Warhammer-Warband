@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { around, linesOf, place, sizeOf, type Box } from './labels';
+import { around, LINE, linesOf, NAME, place, sizeOf, type Box } from './labels';
 
 const VIEW: Box = { x: 0, y: 0, w: 400, h: 600 };
 const words = (id: string, b: Box, must = false) => ({ id, w: 80, h: 16, at: around(b, 80, 16), must });
@@ -28,6 +28,6 @@ describe('words on the map', () => {
     const facts = Array.from({ length: 12 }, (_, i) => ({ text: `Some fact ${i}` })), lines = linesOf(facts, 190, 2);
     expect(lines).toHaveLength(2);
     expect(lines.flat().length - 1 + Number(lines[1][lines[1].length - 1].text.slice(1))).toBe(12);
-    expect(sizeOf({ name: 'Name' }, lines).h).toBe(16 + 30);
+    expect(sizeOf({ name: 'Name' }, lines).h).toBe(NAME + 3 + 2 * LINE);
   });
 });

@@ -59,8 +59,8 @@
 .board .tape.shut > circle { fill: var(--map-bad); }
 
 /* words and signs */
-.board .words text, .board .signs text { fill: var(--map-text); stroke: var(--map-edge); stroke-width: 3px; stroke-linejoin: round; paint-order: stroke; font: 400 12px var(--font-ui); text-anchor: middle; }
-.board .words :is(.name, .score) { font-size: 13px; font-weight: var(--w-title); }
+.board .words text, .board .signs text { fill: var(--map-text); stroke: var(--map-edge); stroke-width: 3px; stroke-linejoin: round; paint-order: stroke; font: 400 var(--t-bar) var(--font-ui); text-anchor: middle; }
+.board .words :is(.name, .score) { font-size: var(--t-small); font-weight: var(--w-title); }
 .board .words .score, .board .signs text { text-anchor: start; }
 .board .words .side0 { fill: color-mix(in srgb, var(--p0) 60%, var(--map-text)); }
 .board .words .side1 { fill: color-mix(in srgb, var(--p1) 60%, var(--map-text)); }
@@ -76,7 +76,7 @@
 .fx-die rect { fill: var(--map-text); }
 .fx-overlay .fx-die text { fill: var(--map-edge); stroke: none; }
 .board .wounds circle { fill: var(--map-edge); }
-.board .wounds text { fill: var(--map-text); font: var(--w-title) 12px var(--font-ui); text-anchor: middle; }
+.board .wounds text { fill: var(--map-text); font: var(--w-title) var(--t-bar) var(--font-ui); text-anchor: middle; }
 .board .wounds.low text { fill: var(--map-bad); }
 .board .signs { color: var(--map-text); }
 .board .signs .warn { color: var(--map-warn); }

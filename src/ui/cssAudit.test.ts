@@ -17,9 +17,9 @@ const BASELINE = {
   important: 6,
   hex: 39, // outside tokens.css
   rgba: 11,
-  fontSizes: 12,
+  fontSizes: 0, // --t-* in tokens.css
   uppercase: 3,
-  inlineStyles: 18,
+  inlineStyles: 16,
   weights: 0, // --w-title and --w-name in tokens.css
 };
 
@@ -28,7 +28,7 @@ describe('stylesheet audit (ratchet)', () => {
     important: count(css, /!important/g),
     hex: count(nonTokenCss, /#[0-9a-fA-F]{3,8}\b/g),
     rgba: count(nonTokenCss, /rgba\(/g),
-    fontSizes: new Set(css.match(/font-size:\s*[0-9.]+px/g) ?? []).size,
+    fontSizes: count(nonTokenCss, /font(?:-size)?:[^;}]*?\s[0-9.]+px/g),
     uppercase: count(css, /uppercase/g),
     inlineStyles: count(tsx, /style=\{\{/g),
     weights: count(nonTokenCss, /font(?:-weight)?:\s*(?:bold|[5-9]00)/g),

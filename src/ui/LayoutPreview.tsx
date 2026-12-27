@@ -147,25 +147,7 @@ function DimensionLine({
           <line x1={x2 - tickLen / 2} y1={y2} x2={x2 + tickLen / 2} y2={y2} stroke={color} strokeWidth={sw} strokeLinecap="round" />
         </>
       )}
-      {/* Bold high-contrast white text with crisp dark outline */}
-      <text
-        x={tx}
-        y={ty}
-        fill={color}
-        fontSize={fs}
-        fontWeight="800"
-        fontFamily="Oswald, sans-serif"
-        textAnchor="middle"
-        style={{
-          paintOrder: 'stroke fill',
-          stroke: '#000000',
-          strokeWidth: '0.3px',
-          strokeLinejoin: 'round',
-          letterSpacing: '0.02em',
-        }}
-      >
-        {label}
-      </text>
+      <text x={tx} y={ty} fill={color} fontSize={fs}>{label}</text>
     </g>
   );
 }
@@ -396,7 +378,7 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
         <g>
           <circle cx="22" cy="30" r="9" fill="none" stroke="#b22222" strokeWidth={0.4} strokeDasharray="1.5 1" opacity="0.85" />
           <rect x="13.5" y="20.1" width="17" height="2.0" rx="0.5" fill="#8f1a1d" />
-          <text x="22" y="21.5" fill="#ffffff" fontSize="1.0" fontWeight="800" textAnchor="middle">
+          <text x="22" y="21.5" fill="#ffffff" fontSize="1.0">
             9" CENTER EXCLUSION
           </text>
         </g>
@@ -578,7 +560,7 @@ export function LayoutPreview({ layout, width = 120, showMeasurements = false }:
             <g key={`gap${i}`} className="dim-line gap-line">
               <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#fbbf24" strokeWidth={0.16} />
               <circle cx={a[0]} cy={a[1]} r={0.28} fill="#fbbf24" /><circle cx={b[0]} cy={b[1]} r={0.28} fill="#fbbf24" />
-              <text x={mx} y={my - 0.5} fill="#fbbf24" fontSize={0.95} fontWeight={800} fontFamily="Oswald, sans-serif" textAnchor="middle" style={{ paintOrder: 'stroke fill', stroke: '#000', strokeWidth: '0.3px', strokeLinejoin: 'round' }}>{fmtNum(d)}</text>
+              <text x={mx} y={my - 0.5} fill="#fbbf24" fontSize={0.95}>{fmtNum(d)}</text>
             </g>
           )];
         });

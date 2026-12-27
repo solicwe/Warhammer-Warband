@@ -53,6 +53,16 @@
   --overlay: light-dark(rgba(15, 23, 42, 0.5), rgba(0, 0, 0, 0.65));
   --shadow: 0 14px 34px light-dark(rgba(16, 22, 28, 0.18), rgba(0, 0, 0, 0.65));
   --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", "Noto Sans Thai", sans-serif;
+  /* the one scale of letters: a score, the title of a page, of a list or sheet, a row (and the main button), running text, small print, the words in the bar;
+     what is typed into stays at 16, or iOS zooms the page in */
+  --t-score: 36px;
+  --t-page: 24px;
+  --t-title: 18px;
+  --t-name: 15px;
+  --t-text: 13.5px;
+  --t-small: 12px;
+  --t-bar: 11px;
+  --t-input: 16px;
   /* the two weights beside the plain one: titles and the main button; names, numbers and what is pressed */
   --w-title: 600;
   --w-name: 500;

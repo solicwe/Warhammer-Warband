@@ -52,7 +52,7 @@ export function widthOf(text: string, size: number, bold = false): number {
   return w;
 }
 
-export const FACT = 12, NAME = 13, LINE = 15, DISC = 22;
+export const FACT = 11, NAME = 12, LINE = 14, DISC = 22;
 /** Facts one after the other with commas, in lines of about that width; the ones past the last line are counted. */
 export function linesOf(facts: Fact[], wide = 190, most = 3): Fact[][] {
   const lines: Fact[][] = [];

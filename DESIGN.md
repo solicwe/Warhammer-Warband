@@ -28,9 +28,21 @@ to what stands in its rows. So the same button is right on every ground, in both
 
 ## Type
 
-System font, one scale: 28 for the title of a page, 20 for the title of a list (17 in a sheet or panel), 17 for a row, 15 for
-the second line, chips and running text, 13 for small print. The words in the bar are 12, nothing is smaller. Nothing is in
-capitals that is not written so on the card.
+System font, one scale, named in `tokens.css`; a style file never writes a size of its own (`cssAudit.test.ts`):
+
+| Token | Size | For |
+|---|---|---|
+| `--t-page` | 24 | the title of a page |
+| `--t-title` | 18 | the title of a list, a sheet, a dialog |
+| `--t-name` | 15 | the name in a row, the main button, a title inside a sheet or panel |
+| `--t-text` | 13.5 | the second line, chips, running text |
+| `--t-small` | 12 | small print, names on the map |
+| `--t-bar` | 11 | the words in the bar, facts on the map; nothing is smaller |
+| `--t-score` | 36 | the score at the end, the result of the Damage Lab |
+| `--t-input` | 16 | what is typed into: smaller, and an iPhone zooms the page in |
+
+The owner has asked for smaller letters three times (7 and 13 Dec, 27 Dec 2026): never larger again without asking. Nothing is
+in capitals that is not written so on the card.
 
 Two weights beside the plain one, named in `tokens.css`: `--w-title` (600) for titles, the main button and words on the map,
 `--w-name` (500) for names, numbers and what can be pressed. Nothing is bolder than that.

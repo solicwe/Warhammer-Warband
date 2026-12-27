@@ -56,7 +56,8 @@
   Reserves, Warlord, copy, delete, each done with one press (two in all; the first new version took up to five). A deleted
   unit comes back with Undo. A swipe goes from the list to the army rules and back; sideways, on a tablet and on a desktop the list and
   the unit stand side by side. A datasheet in the list of units to add opens under its row too.
-- Bold text is one step lighter everywhere.
+- Letters are smaller and lighter on every page, about a tenth, so more fits on the screen. An iPhone no longer makes some of them
+  bigger by itself.
 - New icons, drawn by people (game-icons.net): every phase, weapon, Stratagem, ability and mission card has its picture, the same one
   in the army builder and in a battle, so a rule is known again at a glance. A question the game stops at shows it large.
 - Adding units: each size is its own button with its price, so 10 Intercessors are one tap (it was a tap for the size and one

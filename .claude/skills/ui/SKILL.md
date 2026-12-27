@@ -36,7 +36,8 @@ A sheet is `Sheet` from the kit: it is drawn in `.app-frame`, outside the page, 
 
 **Everywhere.** One look, like an iPhone, one blue accent; an army's colour only on its emblem (9 Dec 2026). No emoji, no
 coloured boxed badges, no square tick boxes, no cards with a tinted left edge ("looks AI-made"), no see-through glass (22 Dec).
-Text one step under iOS sizes ("too big, it takes the space", 7 Dec); a phone upright is laid out 460 px wide (13 Dec). Anything that
+Small, light letters, two steps under iOS sizes ("too big, it takes the space", 7 Dec; "all of the letters smaller, they are too big and thick", 27 Dec):
+only the sizes and weights named in `tokens.css`; a phone upright is laid out 460 px wide (13 Dec). Anything that
 names a unit shows its picture (29 Nov). Add nothing that was not asked, and do not restyle a control nobody asked about (13 Dec).
 Pressing a picked thing again takes it off; Cancel leaves no ring behind (19 Dec). Lists: Edit or a swipe to the left shows Delete, the second tap
 deletes (14 Dec). Wide screens: no sidebar, the tab bar centred at the bottom (18 Dec).

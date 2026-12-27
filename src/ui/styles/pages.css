@@ -5,8 +5,10 @@
 .pieces > b { font-weight: 400; color: var(--text); }
 .tiles:has(> .tile > .map-swatch) { grid-template-columns: 1fr 1fr; }
 .map-swatch { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; background: var(--thumb); object-fit: cover; }
-.layout-random { display: grid; place-items: center; width: 80px; height: 109px; border-radius: 3px; background: var(--sunk); color: var(--text-3); font: var(--w-title) 28px var(--font-ui); }
+.layout-random { display: grid; place-items: center; width: 80px; height: 109px; border-radius: 3px; background: var(--sunk); color: var(--text-3); font: var(--w-title) var(--t-page) var(--font-ui); }
 .layout-preview { display: block; border-radius: 3px; }
+.layout-preview text { font-family: var(--font-ui); font-weight: var(--w-title); text-anchor: middle; }
+.dim-line text { stroke: var(--map-edge); stroke-width: 0.3px; stroke-linejoin: round; paint-order: stroke; }
 .dice-pair { display: flex; justify-content: center; gap: 24px; padding: 4px 0; }
 .dice-pair > .lost { opacity: 0.4; }
 .zoom-box { width: fit-content; max-width: 100%; margin: 0 auto; overflow: hidden; touch-action: none; -webkit-user-select: none; cursor: grab; }

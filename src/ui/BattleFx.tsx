@@ -91,13 +91,13 @@ function Glow({ at, r, color, op = 1 }: { at: Pt; r: number; color: GlowColor; o
 
 /** The middle of these words, moved so that neither end leaves the screen. */
 function middleOf(x: number, words: string, size: number) {
-  const half = widthOf(words, 10, true) * 0.045 * size * VIS + 0.3;
+  const half = widthOf(words, 10, true) * 0.04 * size * VIS + 0.3;
   return half * 2 > SEEN.w ? SEEN.x + SEEN.w / 2 : Math.max(SEEN.x + half, Math.min(SEEN.x + SEEN.w - half, x));
 }
 
 /** Words over the board: one look for all of them (board.css), `size` 1 being the usual one, `grow` a scale on top of it. */
 function Say({ x, y, op = 1, tone, size = 1, grow = 1, children }: Pt & { op?: number; tone?: 'good' | 'bad' | 'warn'; size?: number; grow?: number; children: string }) {
-  return <text transform={`translate(${middleOf(x, children, size * grow)} ${Math.max(SEEN.y + 1.2 * size * VIS, y)}) scale(${grow})`} className={tone} fontSize={0.9 * size * VIS} strokeWidth={0.18 * VIS} opacity={op}>{children}</text>;
+  return <text transform={`translate(${middleOf(x, children, size * grow)} ${Math.max(SEEN.y + 1.2 * size * VIS, y)}) scale(${grow})`} className={tone} fontSize={0.8 * size * VIS} strokeWidth={0.18 * VIS} opacity={op}>{children}</text>;
 }
 
 function FxView({ a, now }: { a: ActiveFx; now: number }) {
