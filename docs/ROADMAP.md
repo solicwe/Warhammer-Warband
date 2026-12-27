@@ -8,7 +8,7 @@ the first unticked step, tick it in the same commit, and update **Where we are**
 
 - First, asked by the owner on 27 Dec 2026: the army page as it was, with three dots and the datasheet under the row (done); smaller, lighter letters
   (done); the battle with several units of the same name that use the same ability (done: numbers, one row per ability, auras once); zooming in the
-  battle (next). Then the missions of step 7.
+  battle (done: `usePointers`, `useCamera`, `wheelZoom`). Next: the missions of step 7.
 - In progress: step 7, the first battle. Done: a ready-made army for each faction (`data/ready-armies.json`), two taps from the first page to a
   battle, the start of a battle that waits for the reader, rolls that do not cover the map. Left: the missions, line by line as the official
   cards (the list is in `docs/05-tech-debt.md`, "The mission deck"), and their texts as plain sentences.

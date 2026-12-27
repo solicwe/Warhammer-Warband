@@ -104,7 +104,8 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
 - A screen deep in a battle: play it there with the engine (`createGame`, `botAct` until the phase, both sides bots, then `s.bots = [1]`), write the state to `localStorage['w40k11-save']`, reload, Battles, Continue.
   Never write `phase = 'fight'` by hand (`fight` is null): set `'charge'` and call `endPhase`. A finished game cannot be continued.
 - Click a unit of the board with `{ force: true }` on `[data-unit="p0-a1"]`. Swipes and pinches: CDP `Input.dispatchTouchEvent`, from the middle of the
-  page, not from a fixed bar. WebKit: `playwright install-deps webkit` once, layout checks only (it has no touch).
+  page, not from a fixed bar; a point listed in `touchEnd` is the finger that lifts. Chromium swallows the small slide of a tap and iOS does not:
+  try those with events made by hand (`board/gestures.test.tsx`). A zoomed page stays zoomed over `reload()`: a new context for each test. WebKit: `playwright install-deps webkit` once, layout checks only (it has no touch).
 - Datasheet names in scripts have curly apostrophes (C’tan) and odd capitals.
 - After a redesign, make sure nothing lost its button: list every `aria-label` and button text of the old `src/ui` (`git show`) and look for each in the new one.
   Count the presses of the common jobs too, old against new: the army page rebuilt in December took five where the old one took three, looked better, and the
@@ -150,6 +151,11 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
 - `light-dark()` is worked out at `:root` in the built page: `color-scheme: dark` on the board does not switch a token. The board has its own fixed ones (`--map-*`).
 - What the map shows of a rule comes from the function that decides the rule (`keepAway`, `areaOf`, `armyGround`, `hasLos`). The old board had its own numbers and drew three rules that are not in the game.
 - Something drawn again on every frame of a drag must be moved, not worked out again: `Line` takes `dx, dy`. Measure with the CPU slowed four times.
+- How far a finger may slide and still tap is counted in pixels (`slack` in `usePointers.ts`). It was 0.25", which with the whole table in view is under 3 pixels: taps
+  picked nothing, and only on a real phone.
+- `touch-action: none` on a map also keeps the fingers from a page that is zoomed in, and a phone full of map has no way back: `viewport.js` marks
+  `<html data-zoomed>`, and `base.css` hands the maps to the browser for that time.
+- React listens to `wheel` passively, so `preventDefault` does nothing there: `onWheelZoom` (`wheelZoom.ts`), for both maps.
 
 **Terrain and pictures**
 - A shape that looks wrong is made in `buildTerrain` (`src/engine/game.ts`: plates split, overlaps cut, tabs trimmed, walls cleaned and mirrored, small outlines boxed), not in `board/Terrain.tsx`. After touching it run all of

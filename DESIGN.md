@@ -109,6 +109,9 @@ it again in a battle; options of one choice, settings and plain facts stay words
 - **Header**: round and whose turn, the score (press: the mission), the five phases with their pictures, the balance of points.
 - **Map**: everything between the header and the bar. Tap a unit, tap where it goes. The camera brings the picked unit
   (and its target) into what the panel leaves free, and glides.
+- **Fingers on the map**: one drags it, wherever it begins, unless that is a unit on the move; two zoom about the place between them; two
+  quick taps come close, two more show the whole table. A tap may slide 10 pixels. For five seconds after a hand moved it, the camera stays where
+  it was put. A map in a sheet (`ZoomBox`) does the same.
 - **Panel**: what is picked, its options, nothing else. The name of a unit in it opens the unit's datasheet, the same
   printed card as in the army builder. At most 40% of the height of a phone (62% for a sheet the player
   opened: mission, stratagems, command phase). No scrolling at rest.

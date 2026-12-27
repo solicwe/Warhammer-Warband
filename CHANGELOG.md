@@ -32,6 +32,14 @@
   An ability that several of them have is one row, and the tiles under it say who uses it; before, each of them had a row of its own and
   all looked the same.
 - A unit that leaves the table to come back at once (Da Jump, Gate of Infinity) is in hand right away. You had to look for its tile.
+- Moving about the map: a tap counts although the finger slides a little, at every zoom (with the whole table in view, 4 pixels were
+  enough for the unit not to be picked). Two quick taps come close to that place, two more show the whole table. After a pinch, the finger
+  that stays moves the map, and so does a drag that begins on a unit. Units no longer vanish while you zoom out, and turning the phone
+  keeps the part you look at.
+- A page zoomed in by accident can be pinched back with two fingers on the map; the battle was stuck that way. Typing into a field is
+  meant to leave the size of the page alone on an iPhone.
+- With a trackpad the map zooms as far as the fingers go (a short slide brought it six times closer) and the page stays as it is. The map lets go
+  of the mouse when the button is released outside it.
 - Mission rows no longer say things twice ("Round 5: Round 5: ..."), and the round card shows the score, not a sum that was wrong after reloading.
 
 ### One look for everything you press

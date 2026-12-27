@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { onWheelZoom } from './wheelZoom';
 
 const MAX = 6;
 const TAP_ZOOM = 2.5;
@@ -38,6 +39,7 @@ export function ZoomBox({ children }: { children: React.ReactNode }) {
 
   const onDown = (e: React.PointerEvent) => {
     box.current!.setPointerCapture(e.pointerId);
+    if (e.isPrimary) ptrs.current.clear(); // it is alone: a finger whose end was never heard is not half of a pinch
     ptrs.current.set(e.pointerId, local(e));
     if (ptrs.current.size === 1) tap.current.moved = false; else tap.current.moved = true;
     rebase();
@@ -73,20 +75,12 @@ export function ZoomBox({ children }: { children: React.ReactNode }) {
     rebase();
   };
 
-  // a wheel zooms about the pointer (desktop); it must not scroll the sheet, so the listener is not passive
-  useEffect(() => {
-    const b = box.current;
-    if (!b) return;
-    const wheel = (e: WheelEvent) => {
-      e.preventDefault();
-      const r = b.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
-      const { k, x, y } = v.current;
-      const nk = Math.min(MAX, Math.max(1, k * Math.exp(-e.deltaY * 0.0025)));
-      apply(nk, px - (px - x) * nk / k, py - (py - y) * nk / k);
-    };
-    b.addEventListener('wheel', wheel, { passive: false });
-    return () => b.removeEventListener('wheel', wheel);
-  }, []);
+  // a wheel zooms about the pointer (desktop)
+  useEffect(() => onWheelZoom(box.current, (factor, clientX, clientY) => {
+    const { x: px, y: py } = local({ clientX, clientY }), { k, x, y } = v.current;
+    const nk = Math.min(MAX, Math.max(1, k / factor));
+    apply(nk, px - (px - x) * nk / k, py - (py - y) * nk / k);
+  }), []);
 
   return (
     <div ref={box} className="zoom-box" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>

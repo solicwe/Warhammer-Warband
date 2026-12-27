@@ -25,6 +25,8 @@ body {
   overscroll-behavior: none;
   touch-action: manipulation;
 }
+/* set by viewport.js while the page itself is zoomed in: a pinch on a map is then the page's way back */
+[data-zoomed] :is(.board-wrap, .board-wrap > svg, .zoom-box) { touch-action: manipulation; }
 button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 a { color: inherit; }
 h1, h2 { text-wrap: balance; }

@@ -7,6 +7,7 @@ import { alive, onBoard } from '../../engine/state';
 import type { Pt } from '../../engine/types';
 import type { BoardProps } from './Board';
 import { endOf } from './paths';
+import { onWheelZoom } from '../wheelZoom';
 
 export interface View { x: number; y: number; w: number; h: number }
 export type Camera = ReturnType<typeof useCamera>;
@@ -70,7 +71,9 @@ export function useCamera(props: BoardProps, W: number, H: number) {
     gliding.current = requestAnimationFrame(step);
   };
   useEffect(() => () => cancelAnimationFrame(gliding.current), []);
-  useEffect(() => { goal.current = home; setVb(home); }, [home]);
+  // the phone was turned: the whole table again, or the same part of it when the player had come closer
+  const whole = useRef(home);
+  useEffect(() => { if (live.current.w >= whole.current.w * 0.95) { goal.current = home; setVb(home); } whole.current = home; }, [home]);
 
   const touchedAt = useRef(0), resting = useRef<number | undefined>(undefined);
   /** A step of a gesture. */
@@ -100,16 +103,22 @@ export function useCamera(props: BoardProps, W: number, H: number) {
     const w = Math.min(W * 2.5, Math.max(8, (from.w * d) / Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)))), h = (w / from.w) * from.h, { r, k, ox, oy } = fitOf({ ...from, w, h });
     look({ x: mid.x - ((a.x + b.x) / 2 - r.left - ox) / k, y: mid.y - ((a.y + b.y) / 2 - r.top - oy) / k, w, h });
   };
-  const zoomAt = (factor: number, c: Pt) => {
-    const v = live.current, w = Math.min(W * 2.5, Math.max(8, v.w * factor)), h = (w / v.w) * v.h;
-    look({ x: c.x - ((c.x - v.x) * w) / v.w, y: c.y - ((c.y - v.y) * h) / v.h, w, h });
+  /** The view `factor` times as wide, with that point of the table where it is on the screen. */
+  const zoomed = (v: View, factor: number, c: Pt): View => {
+    const w = Math.min(W * 2.5, Math.max(8, v.w * factor)), h = (w / v.w) * v.h;
+    return { x: c.x - ((c.x - v.x) * w) / v.w, y: c.y - ((c.y - v.y) * h) / v.h, w, h };
   };
-  const zoomBy = (factor: number) => { const v = live.current; zoomAt(factor, { x: v.x + v.w / 2, y: v.y + v.h / 2 }); };
+  const byHand = (to: View) => { touchedAt.current = Date.now(); glideTo(clamped(to)); };
+  const zoomBy = (factor: number) => { const v = goal.current; byHand(zoomed(v, factor, { x: v.x + v.w / 2, y: v.y + v.h / 2 })); };
   const fitTable = () => glideTo(homeRef.current);
-  const onWheel = (e: React.WheelEvent) => zoomAt(e.deltaY > 0 ? 1.12 : 1 / 1.12, toTable(e.clientX, e.clientY));
+  /** Two quick taps: close to that place, or back to the whole table. */
+  const closer = (at: Pt) => { const v = live.current, all = homeRef.current; byHand(v.w < all.w * 0.95 ? all : zoomed(v, all.w / 2.5 / v.w, at)); };
 
-  const keys = useRef({ zoomBy, fitTable });
-  keys.current = { zoomBy, fitTable };
+  const wheel = (factor: number, x: number, y: number) => look(zoomed(live.current, factor, toTable(x, y)));
+
+  const keys = useRef({ zoomBy, fitTable, wheel });
+  keys.current = { zoomBy, fitTable, wheel };
+  useEffect(() => onWheelZoom(svgRef.current, (...a) => keys.current.wheel(...a)), []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [role="dialog"], [contenteditable]')) return;
@@ -178,7 +187,7 @@ export function useCamera(props: BoardProps, W: number, H: number) {
   const shown = live.current, ppi = scaleOf(vb);
   /** What the screen shows of the table when the camera rests. */
   const view = useMemo((): View => { const w = size.w / ppi, h = size.h / ppi; return { x: vb.x - (w - vb.w) / 2, y: phone ? vb.y : vb.y - (h - vb.h) / 2, w, h }; }, [vb, size, ppi, phone]);
-  return { svgRef, fxRef, fit, shown, unitOf: (v: View) => 1 / scaleOf(v), ppi, view, live, setUp, look, rest, toTable, pinchTo, onWheel, zoomBy, fitTable };
+  return { svgRef, fxRef, fit, shown, unitOf: (v: View) => 1 / scaleOf(v), ppi, view, live, setUp, look, rest, toTable, pinchTo, closer, zoomBy, fitTable };
 }
 
 /** The units a list row points at, on the table (a passenger shows its transport). */

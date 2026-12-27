@@ -208,9 +208,8 @@ export const Board = memo(function Board(props: BoardProps) {
     return list.length ? [{ id: u.id, at: { x: m.x + m.r * 0.6, y: m.y - m.r * 0.6 }, signs: list }] : [];
   })), [s, still, tags, goals]);
 
-  // models far outside the view are left out, with half a screen to spare for a pan before the next drawing
-  const v = cam.shown, mx = Math.max(3.5, v.w / 2), my = Math.max(3.5, v.h / 2), inView = (p: Pt) => p.x > v.x - mx && p.x < v.x + v.w + mx && p.y > v.y - my && p.y < v.y + v.h + my;
-  const models = units.flatMap((u) => u.models.filter((m) => !m.dead || falling(u, m, fx, now)).map((m) => ({ u, m, p: at(u, m), hurt: shownWounds(u, m, fx, now) }))).filter(({ p }) => inView(p));
+  // also those out of the view: fingers that zoom out show them before the board is drawn again (372 models cost no more time a frame)
+  const v = cam.shown, models = units.flatMap((u) => u.models.filter((m) => !m.dead || falling(u, m, fx, now)).map((m) => ({ u, m, p: at(u, m), hurt: shownWounds(u, m, fx, now) })));
   return (
     <>
       <svg
@@ -222,8 +221,7 @@ export const Board = memo(function Board(props: BoardProps) {
         onPointerDown={hand.onPointerDown}
         onPointerMove={hand.onPointerMove}
         onPointerUp={hand.onPointerUp}
-        onPointerCancel={hand.onPointerUp}
-        onWheel={cam.onWheel}
+        onPointerCancel={hand.onPointerCancel}
       >
         <clipPath id="board-clip"><rect width={W} height={H} /></clipPath>
         <Mat picture={picture} W={W} H={H} />
