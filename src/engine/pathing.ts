@@ -348,7 +348,7 @@ export interface SettleOpts extends MoveOpts { maxFor: (m: ModelState) => number
 /** Turn a dragged draft into something the rules allow, where that is possible:
  *  1) a model whose straight line crosses a wall it can't pass or an enemy model gets routed around it;
  *  2) models are settled front first, each sliding back along its own path until it doesn't overlap a model,
- *     sit in a wall, leave the board or (Normal / Advance / Fall Back) end in engagement range. */
+ *     sit in a wall or a solid block, leave the board or (Normal / Advance / Fall Back) end in engagement range. */
 export function settleMove(s: GameState, u: UnitState, kind: MoveKind, paths: Map<string, Pt[]>, opt: SettleOpts): Map<string, Pt[]> {
   const W = tableW(s), H = tableH(s);
   const out = new Map(paths);
@@ -380,7 +380,7 @@ export function settleMove(s: GameState, u: UnitState, kind: MoveKind, paths: Ma
     if (statics.some((o) => gap(bodyAt(m, p), o) < -0.02)) return false;
     if (settled.some((o) => gap(bodyAt(m, p), o) < -0.02)) return false;
     for (const [id, o] of pending) if (id !== m.id && gap(bodyAt(m, p), o) < -0.02) return false;
-    if (endSpotBlocked(s, m, p)) return false;
+    if (terrainBars(s, m, p)) return false;
     if (keepOutOfEr && enemies.some((e) => gap(bodyAt(m, p), e) <= RULES.engagementRange + 1e-6)) return false;
     if (targetModels.length && gapAt(p, m) > gapAt(m, m) - 1e-6) return false;
     if (bystanders.some((e) => gap(bodyAt(m, p), e) <= RULES.engagementRange + 1e-6)) return false;

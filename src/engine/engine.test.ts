@@ -629,6 +629,17 @@ describe('moving by drag: settling, routing, vehicles and walls', () => {
     expect(validateMove(s, lr, 'normal', routed, { maxOverride: 30 }).ok).toBe(true);
   });
 
+  it('a unit sent onto a solid block ends its move beside it', () => {
+    const s = lrGame(), box = [{ x: 21, y: 18 }, { x: 25, y: 18 }, { x: 25, y: 22 }, { x: 21, y: 22 }];
+    s.terrain.push({ id: 'b', kind: 'ruin', label: 'ruin', category: 'dense', height: 5, poly: box, walls: [], box });
+    const u = s.units.find((x) => x.name === 'Intercessor Squad')!;
+    for (let x = 14; x < 18; x += 0.25) {
+      placeUnit(s, u, formationAt(u, { x, y: 20 }));
+      const settled = settleMove(s, u, 'normal', new Map(alive(u).map((m) => [m.id, [{ x: m.x, y: m.y }, { x: m.x + 6, y: m.y }]])), { maxFor: () => 6 });
+      expect(validateMove(s, u, 'normal', settled).errors.filter((e) => !/Coherency/.test(e)), `from ${x}`).toEqual([]);
+    }
+  });
+
   it('a charge dragged into the enemy settles at base contact, commits, and the phase moves on to Fight', () => {
     const s = game();
     s.phase = 'charge'; s.active = 0;

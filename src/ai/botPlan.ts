@@ -50,24 +50,10 @@ const armyValue = (s: GameState, p: PlayerId) => boardUnits(s, p).reduce((a, u) 
 export function homeScoresVp(s: GameState, p: PlayerId): boolean {
   const P = s.players[p];
   if (!P) return true;
-  // Check active secondaries
-  const secondaries = P.secActive ?? [];
-  if (secondaries.some((c) => c === 'defend-stronghold' || c === 'controlOwnHome')) return true;
-
-  // Check primary scoring rules
-  const prim = P.primaryId ? primaryById(P.primaryId) : undefined;
-  const rules = prim?.scoring ?? [];
-  // a mission that scores no objective at all (kills only): home is worth nothing to hold
-  for (const r of rules) {
-    const cond = r.condition;
-    // Conditions where own home gives VP or is needed
-    if (cond === 'perObjectiveControlled' || cond === 'controlMoreThanOpponent' ||
-        cond === 'control2Plus' || cond === 'control3Plus' || cond === 'control4Plus' ||
-        cond === 'perNonHomeIfHomeControlled' || cond === 'onlyOneOwnMarkerHeld' || cond === 'controlOwnHome' || cond === 'perGuarded') {
-      return true;
-    }
-  }
-  return false;
+  if (P.secActive?.includes('defend-stronghold')) return true;
+  // the conditions a home objective counts for; a mission that scores none of them (kills only) has no use for home
+  const home = ['perObjectiveControlled', 'controlMoreThanOpponent', 'control2Plus', 'control3Plus', 'control4Plus', 'onlyOneOwnMarkerHeld'];
+  return !!P.primaryId && primaryById(P.primaryId).scoring.some((r) => home.includes(r.condition));
 }
 
 /** How to play this battle round, and how much to fear losses (a factor on the movement scoring's caution). */

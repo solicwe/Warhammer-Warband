@@ -6,13 +6,14 @@ the first unticked step, tick it in the same commit, and update **Where we are**
 
 ## Where we are
 
-- First, asked by the owner on 27 Dec 2026: the army page as it was, with three dots and the datasheet under the row (done); smaller, lighter letters
-  (done); the battle with several units of the same name that use the same ability (done: numbers, one row per ability, auras once); zooming in the
-  battle (done: `usePointers`, `useCamera`, `wheelZoom`). Next: the missions of step 7.
-- In progress: step 7, the first battle. Done: a ready-made army for each faction (`data/ready-armies.json`), two taps from the first page to a
-  battle, the start of a battle that waits for the reader, rolls that do not cover the map; the points and texts of all mission cards as printed; Tactical cards drawn,
-  kept, scored and discarded in the official order (`endTurn` in `game.ts`).
-  Left (the list is in `docs/05-tech-debt.md`, "The mission deck"): the choices a card gives.
+- Next: step 9, the bot. First the weapon modes (it always fires and strikes with the first one), then legal armies to measure with
+  (`src/engine/autoList.ts` breaks the unit limits), then every army against the baseline.
+- Finished last: step 7, the first battle (27 Dec 2026). A ready-made army for each faction (`data/ready-armies.json`), two taps from the first
+  page to a battle; all mission cards score and read as printed; Tactical cards are drawn, kept, scored and discarded in the official order
+  (`endTurn` in `game.ts`); what a card lets a player select is asked (`src/engine/picks.ts`); a question comes only when an answer can do
+  something (`coreAsk`). Battles were played by touch with a script on a phone upright and sideways and on a desktop page, one of them to the end.
+- Also done on 27 Dec 2026, asked by the owner: the army page as it was, with three dots and the datasheet under the row; smaller, lighter
+  letters; the battle with several units of the same name that use the same ability; zooming in the battle (`usePointers`, `useCamera`).
 - Finished before: step 6, the board: line of sight is exact (`src/engine/sight.ts`, checked against a slow test of the official text), the map
   was written anew (`src/ui/board/`). Step 5, sounds and music: chosen and levelled by measuring, not by ear, so the owner may want some swapped.
 - Waiting for the owner's answer: two rules of sight that differ from the official text (rows R8 and R10 of `docs/05-tech-debt.md`).
@@ -77,7 +78,7 @@ Each step ships on its own: build, look at it on a phone, tests, docs, full suit
 - [x] 4. Icons drawn by people for phases, abilities, stratagems and weapons
 - [x] 5. Recorded sounds, background music, a volume for each
 - [x] 6. Line of Sight: checked against an independent brute-force test, shown on the board; the board itself written anew
-- [ ] 7. First battle in two taps: ready-made armies, deployment in two taps a unit, no dead steps, tips that do not cover
+- [x] 7. First battle in two taps: ready-made armies, deployment in two taps a unit, no dead steps, tips that do not cover
 - [x] 8. Army builder: a unit's datasheet, Enhancements and wargear under its row, everything else in its menu, on one page
 - [ ] 9. Bot: every army measured against the frozen baseline, the weak ones improved, no step over 2 s. First: it always
       uses the first mode of a weapon, never flies over, and buys a protection card for a gain of about 2 points

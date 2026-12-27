@@ -31,6 +31,13 @@
   it now or keep it for more. After that, in your own turn, you may discard cards for 1 CP; those that can never score again are ticked already.
 - "When drawn" as printed: where a card says that you can draw another one instead, you are asked. A card the limit of 15 VP a round leaves nothing for
   stays in play; it used to be thrown away for 0 VP. The buttons that added points by hand are gone: the game scores every card.
+- Where a card lets a player select, you are asked, and you can answer on the map: the units Punishment condemns, the five terrain areas of Locate and
+  Deny, the marker a Sensor Sweep takes away. A Tempting Target is selected by the opponent, not by who drew it. The Beacon is chosen when the
+  card is drawn and stays; any unit on the battlefield can guard an objective for Burden of Trust, chosen again at the start of each of your turns.
+- Teleport Homer: tap where the token goes, anywhere on the battlefield (it always stood in your own corner). Rapid Ingress costs 1 CP less for a place
+  at the token, not for any other place, and one model within 3" of it is enough. The Homing Beacon of the T'au Stealth Battlesuits works at last:
+  no CP, once a battle, as long as its bearer lives. The button says what the place you chose costs.
+- Choosing to be the Defender no longer leaves markers, tokens and the way your units face on the side of the Attacker.
 
 ### The battle screen, rebuilt
 
@@ -57,6 +64,17 @@
   meant to leave the size of the page alone on an iPhone.
 - With a trackpad the map zooms as far as the fingers go (a short slide brought it six times closer) and the page stays as it is. The map lets go
   of the mouse when the button is released outside it.
+- A Shooting phase in which no unit can shoot and nothing else can be used passes by itself, as the Charge phase does, and a note says so. Explosives
+  is offered only to a unit with an enemy close enough to throw at.
+- Fire Overwatch, Smokescreen and Heroic Intervention are asked only when a unit can do something with them: a gun reaches a unit that moved, an enemy
+  can shoot the SMOKE unit, there is a unit to charge. Before, the question came anyway and every way out of it but Decline was grey. Overwatch,
+  Rapid Ingress and Heroic Intervention come at the end of the phase they belong to, not when the next one has begun.
+- A weapon that missed with every shot took three presses to get past (no wounds, no saves, "Every wound was saved"); it takes one.
+- A tap on the map while a unit moves: one in twelve ended half on a solid block or with the unit torn apart by a wall, and Done refused it. The unit now
+  stops beside the block, or goes less far and stays together. A tap on another unit moves it toward that unit; before, nothing happened.
+- The top of the battle, with the round and the score, could slide out of sight after a card had been opened. It stays.
+- Units past the second one could not be reached in an opened row (Beacon, Burden of Trust, Orders, mission actions): the strip of units did not
+  slide. It does now, and with room beside the map all of them are shown.
 - Mission rows no longer say things twice ("Round 5: Round 5: ..."), and the round card shows the score, not a sum that was wrong after reloading.
 
 ### One look for everything you press

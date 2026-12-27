@@ -1301,6 +1301,18 @@ export function stepAttack(s: GameState) {
   else if (at.stage === 'damage') applyDamage(s);
 }
 
+/** Every shot missed, or nothing wounded: these attacks are over, there is nothing left to roll. */
+export function cameToNothing(at: AttackSession) {
+  const p = at.pools[at.idx];
+  return !p.reroll && (at.stage === 'wound' ? p.hits.every((d) => d.o === 'miss') : at.stage === 'save' && !p.autoWounds && p.wounds.every((d) => d.o === 'fail'));
+}
+
+/** The next roll of a person's attack; from attacks that came to nothing straight on to the next weapon. */
+export function nextRoll(s: GameState) {
+  const at = s.attack!, i = at.idx, over = cameToNothing(at);
+  do stepAttack(s); while (over && at.idx === i && at.stage !== 'done');
+}
+
 /**
  * Hazard tests (11e: each roll of 1–2 fails). With the owner's say-so (a bot decides itself) one failed die is
  * re-rolled with a Command Re-roll. Logs the dice; the caller applies the mortal wounds.

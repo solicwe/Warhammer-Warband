@@ -8,7 +8,7 @@
 :is(.army-pts > .jump, .price.pop) { animation: pop 0.34s var(--ease-ios); }
 
 /* the roster and the page on its right: one slides over the other, from 740 px they stand side by side */
-.panes { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.panes { position: relative; flex: 1; min-height: 0; overflow: clip; }
 .pane { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); transition: transform 0.32s var(--ease-ios); transform: translateX(var(--dx, 0)); }
 .pane + .pane { transform: translateX(calc(100% + var(--dx, 0px))); }
 .panes.shown > .pane { transform: translateX(calc(-100% + var(--dx, 0px))); }

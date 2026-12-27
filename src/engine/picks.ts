@@ -3,7 +3,7 @@
 // a person with nothing to choose from) gets the first ids.
 import { dist } from './geometry';
 import { alive, log, phaseKey, playsItself, unitById } from './state';
-import type { GameState, UnitState, Window } from './types';
+import type { GameState, Pt, UnitState, Window } from './types';
 
 export type Pick = Omit<Extract<Window, { kind: 'pick' }>, 'kind'>;
 interface PickRule {
@@ -25,11 +25,16 @@ export function openQuestion(s: GameState, w: Window): boolean {
   return false;
 }
 
+/** The answer to a question about a point of the table. */
+export const pointOf = (id: string): Pt => { const [x, y] = id.split(',').map(Number); return { x, y }; };
+/** What a terrain area is called while a question about some of them is open, in the sheet and on the map. */
+export const areaLetter = (ids: string[], id: string) => String.fromCharCode(65 + ids.indexOf(id));
+
 /** Ask for up to `n` (1) of `ids`, the best first. `optional`: the rule says "you can" or "up to". */
 export function askPick(s: GameState, w: Pick) {
   const n = w.n ?? 1;
   if (!w.ids.length) return;
-  if (playsItself(s, w.player) || (!w.optional && w.ids.length <= n)) ruleOf(w).picked(s, w.ids.slice(0, n), w);
+  if (playsItself(s, w.player) || (!w.optional && w.of !== 'point' && w.ids.length <= n)) ruleOf(w).picked(s, w.ids.slice(0, n), w);
   else openQuestion(s, { kind: 'pick', ...w });
 }
 
@@ -43,8 +48,8 @@ export function askPickAgain(s: GameState, w: Pick) {
 export function takePick(s: GameState, ids: string[] | null) {
   const w = s.window;
   if (w?.kind !== 'pick') return;
-  const picked = (ids ?? []).filter((id) => w.ids.includes(id)).slice(0, w.n ?? 1);
-  if (!picked.length && !w.optional) return; // the rule must be followed: the question stays
+  const picked = (ids ?? []).filter((id) => w.of === 'point' || w.ids.includes(id)).slice(0, w.n ?? 1);
+  if (w.exact ? picked.length < w.n! : !picked.length && !w.optional) return; // the rule must be followed: the question stays
   s.window = null;
   if (!picked.length) return;
   const at = phaseKey(s);

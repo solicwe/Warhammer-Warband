@@ -31,6 +31,7 @@ export function signsOf(s: GameState, u: UnitState, goals: SecondaryGoal[] = [])
   const inside = passengers(s, u), out: (Sign | false)[] = [
     u.battleShocked && { icon: 'shocked', tone: 'warn' },
     s.players[other(u.owner)].oathTarget === u.id && { icon: 'aim', tone: 'warn' },
+    s.players[other(u.owner)].mission.condemned.includes(u.id) && { icon: 'skull', tone: 'warn' },
     goals.some((g) => g.units.includes(u.id)) && { icon: 'mission', tone: 'gold' },
     s.pendingActions.some((a) => a.unitId === u.id) && { icon: 'flag' },
     // by a rule of its own: after a Waaagh! every unit is
@@ -66,6 +67,7 @@ export function unitFacts(s: GameState, u: UnitState, goals: SecondaryGoal[] = [
   const foe = other(u.owner), inside = passengers(s, u);
   if (u.battleShocked) say('Battle-shocked', 'warn');
   if (s.players[foe].oathTarget === u.id) say(markRuleName(s, foe) ?? 'Marked', 'warn');
+  if (s.players[foe].mission.condemned.includes(u.id)) say('Condemned', 'warn');
   for (const g of goals) if (g.units.includes(u.id)) say(g.name, 'gold');
   for (const a of s.pendingActions) if (a.unitId === u.id) say(`Action: ${MISSIONS.actions[a.action].name}`);
   if (inside.length) say(`${plural(inside.length, 'unit')} inside`);
@@ -123,7 +125,7 @@ const WHY: [RegExp, string][] = [
   [/contact with an enemy and/, 'Touches an enemy, cannot move'], [/^Must reach base contact/, 'Must touch the target'], [/closer to the target/, 'Must end closer'], [/stay engaged/, 'Must stay engaged'],
   [/must charge/i, 'Must charge another unit too'], [/^Must end engaged|must be engaged$|must end engaged$/, 'Must end engaged'], [/range of (an|your Acquisition) objective/, 'Must reach an objective'],
   [/within your deployment zone/, 'Outside your zone'], [/before battle round/, 'In the enemy zone'], [/enemy deployment zone/, 'Too near the enemy zone'], [/battlefield edge/, 'Too far from the edge'],
-  [/Warded/, 'Too near a Warded objective'], [/of the token/, 'Too far from the token'], [/Flow of Magic/, 'Outside your Flow of Magic'], [/of a friendly/, 'Too far from a friendly unit'], [/of the transport/, 'Too far from the transport'], [/no disembarking/, 'Nobody can get out now'],
+  [/Warded/, 'Too near a Warded objective'], [/Flow of Magic/, 'Outside your Flow of Magic'], [/of a friendly/, 'Too far from a friendly unit'], [/of the transport/, 'Too far from the transport'], [/no disembarking/, 'Nobody can get out now'],
   [/Engagement Range|unengaged|end engaged with|all enemy units|^Cannot be set up within/, 'Too near an enemy'],
 ];
 export const whyNot = (errors: string[]): Fact[] =>

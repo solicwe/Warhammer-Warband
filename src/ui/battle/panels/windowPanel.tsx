@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { cardText, secondaryById } from '../../../engine/config';
-import { answerCards, answerRoleChoice, closeWindow, declareCharge, hasDeepStrike, heroicModes, questionUsed, useCounteroffensive, useSmokescreen } from '../../../engine/game';
+import { answerCards, answerRoleChoice, closeWindow, declareCharge, hasDeepStrike, heroicModes, homes, questionUsed, useCounteroffensive, useSmokescreen } from '../../../engine/game';
 import { room, secondaryDead, secondaryGoal } from '../../../engine/secondaries';
 import { canGainCp, canUseStratagem, midKey, spendStratagem, stratCost, unitById } from '../../../engine/state';
 import type { UnitState } from '../../../engine/types';
@@ -59,11 +59,12 @@ export function windowPanel(g: Battle): Dock {
     }
     case 'rapidIngress': {
       if (mode?.k === 'place') return placePanel(g);
-      const free = askUnits.every((u) => unitFlags(s, u).oppMoveIngress);
+      const free = askUnits.every((u) => unitFlags(s, u).oppMoveIngress), home = asked && !unitFlags(s, asked).oppMoveIngress && homes(s, asked)[0];
+      const cost = home ? `${price('rapid-ingress')}, or ${stratCost(s, 'rapid-ingress', asked, 0)} at ${home.by === asked ? 'its' : 'the'} ${home.name}` : asked && `${asked.name}${unitFlags(s, asked).oppMoveIngress ? '' : `, ${price('rapid-ingress')}`}`;
       const land = (u: UnitState) => { setSel(u.id); setMode({ k: 'place', unitId: u.id, how: hasDeepStrike(s, u) ? 'deepStrike' : 'ingress', rapid: unitFlags(s, u).oppMoveIngress ? 'free' : true }); };
       return {
         body: <>{head('Rapid Ingress?', free ? 'These units may arrive from Reserves now' : `${price('rapid-ingress')}: one unit arrives from Reserves now`, { icon: CORE['rapid-ingress'] })}{units(land)}</>, back: decline,
-        main: { label: 'Set up', note: asked ? `${asked.name}${unitFlags(s, asked).oppMoveIngress ? '' : `, ${price('rapid-ingress')}`}` : 'Pick a unit', disabled: !asked, onClick: () => land(asked!) },
+        main: { label: 'Set up', note: cost ?? 'Pick a unit', disabled: !asked, onClick: () => land(asked!) },
       };
     }
     case 'heroicIntervention': {

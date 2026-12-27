@@ -82,7 +82,7 @@ export function GameScreen(props: GameScreenProps) {
             targets={targets}
             picked={picked}
             ranges={ranges}
-            asks={asks?.of === 'objective' ? { ids: asks.ids, on: chosen } : undefined}
+            asks={asks ? { ...asks, on: chosen } : undefined}
             goals={goals}
             notes={notes}
             aims={aims}

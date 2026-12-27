@@ -28,8 +28,9 @@ export const explosivesRoll = (s: GameState, u: UnitState) => {
 export const canThrow = (s: GameState, u: UnitState) => THROWS.some((k) => hasKw(u, k)) && !u.selectedToShoot && !isEngaged(s, u)
   && u.move !== 'advance' && u.move !== 'fallback' && !canUseStratagem(s, u.owner, 'explosives', u);
 
-/** Enemy units not engaged, within range of a model that carries them and seen by that same model. */
+/** Enemy units not engaged, within range of a model that carries them and seen by that same model; none when the unit cannot throw. */
 export function explosivesTargets(s: GameState, u: UnitState): UnitState[] {
+  if (!canThrow(s, u)) return [];
   const { range } = explosivesRoll(s, u), ms = throwers(u);
   return boardUnits(s, other(u.owner)).filter((t) => !isEngaged(s, t) && ms.some((m) => within(m, t, range) && unitVisibleTo(s, m, t)));
 }

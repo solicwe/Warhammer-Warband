@@ -64,6 +64,8 @@ description: Add, fix or audit a Warhammer Warband rule (unit ability, enhanceme
   `data/detachment-rules.json` / `src/factions` for what runs. Then remove what the old rule left behind.
 - A rule listed "Not automated yet" although it works: its entry has `status: "auto"` but no `effects`, `act` or `code`,
   while the rule runs from `detachment-rules.json` or a module. Set `"code": true`; writing effects again applies it twice.
+- `unitHasAbility(u, name)` is true for every unit whose datasheet prints the ability. For one that an item of wargear gives ask `hasAb`: it wants a
+  living bearer (Stealth Battlesuits without a homing beacon had its free Rapid Ingress).
 - "Select two of these abilities" (`choice`) does nothing unless every option exists as an ability of the datasheet:
   check `u.abilities` in a test (Lion El'Jonson).
 - "This model heals N" is one model, the rest is lost (`heal`). "Your unit heals N" goes wound by wound and, once nobody

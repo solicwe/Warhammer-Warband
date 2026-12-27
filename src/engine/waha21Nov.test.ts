@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
-import { answerRoleChoice, counteroffensiveCandidates, createGame, endBattle, zoneOf } from './game';
+import { answerRoleChoice, counteroffensiveCandidates, createGame, endBattle, startTurn, zoneOf } from './game';
 import { coreAbilities } from './army';
 import { cardInSv } from './attack';
+import { pointInPoly } from './geometry';
 import { modelOc } from '../rules-engine/effects';
 import { alive } from './state';
 import type { ArmyList, FactionData } from './types';
@@ -54,13 +55,19 @@ it('an attached unit has Infiltrators / Scouts only if every datasheet does', ()
 it('the roll-off winner can choose to be the Defender', () => {
   const s = game();
   const w = s.attackerPlayer;
-  const zoneBefore = zoneOf(s, w);
+  const zoneBefore = zoneOf(s, w), knight = s.units.find((u) => u.owner === 0)!.models[0], facing = knight.rot!;
+  s.players[w].primaryId = 'locate-and-deny';
   s.window = { kind: 'roleChoice', player: w };
   expect(answerRoleChoice(s, false)).toBeNull();
   expect(s.attackerPlayer).toBe(w === 0 ? 1 : 0);
   expect(s.players[w].role).toBe('defender');
   expect(s.deployTurn).toBe(w); // the Defender deploys first
   expect(zoneOf(s, w)).not.toEqual(zoneBefore);
+  expect(Math.cos(knight.rot! - facing)).toBeCloseTo(-1); // it looks at the enemy again, the other way round
+  s.bots = [0, 1];
+  startTurn(s, s.firstPlayer); // what is set up when the battle begins goes by the zones chosen
+  expect(s.markers).toHaveLength(5);
+  expect(s.markers.filter((m) => pointInPoly(m, zoneOf(s, w)))).toEqual([]);
 });
 
 it('each player scores 10VP for a Battle Ready army at the end of the battle', () => {

@@ -12,7 +12,7 @@ import { isMelee } from '../../../engine/weapons';
 import { canDesignateDeathstrike, canFireDeathstrike, fireDeathstrikeWarhead, hasDeathstrikeMissile } from '../../../factions/deathstrike';
 import { reopenRituals, ritualsReopenable } from '../../../factions/rituals';
 import { loneOperativeNow, unitFlags } from '../../../rules-engine/effects';
-import { canThrow, explosivesRoll, throwExplosives } from '../../../rules-engine/explosives';
+import { explosivesRoll, explosivesTargets, throwExplosives } from '../../../rules-engine/explosives';
 import { unitDisplayName } from '../../loadout';
 import { WeaponFacts, WeaponProfiles, weaponTitle } from '../../WeaponFacts';
 import type { Dock } from '../dock';
@@ -36,14 +36,14 @@ function explosivesPanel(g: Battle): Dock {
     body: (
       <>
         {head(`Explosives, ${modeUnit.name}`, `6D6, each ${on}+ is 1 mortal wound. An enemy within ${range}" that a model with explosives sees`, { icon: CORE.explosives })}
-        {explosiveTargets.length ? targetStrip(g, explosiveTargets, mode.target ? [mode.target] : [], (t) => `${unitDistance(modeUnit, t).toFixed(1)}"`) : <div className="hint">No enemy close enough and in sight</div>}
+        {targetStrip(g, explosiveTargets, mode.target ? [mode.target] : [], (t) => `${unitDistance(modeUnit, t).toFixed(1)}"`)}
       </>
     ),
     back: { label: 'Cancel', onClick: () => setMode(null) },
     main: {
       label: 'Throw', note: mode.target ? `at ${U(mode.target).name}, 1 CP` : 'Pick an enemy', disabled: !mode.target, onClick: () => {
         const res = act((g) => throwExplosives(g, unitById(g, modeUnit.id), unitById(g, mode.target!)));
-        flash(`Explosives: [${res?.dice.join(' ')}] ${plural(res?.wounds ?? 0, 'mortal wound')}`);
+        if (res) flash(`Explosives, ${res.dice.join(' ')}: ${plural(res.wounds, 'mortal wound')}`);
         setMode(null);
       },
     },
@@ -79,7 +79,7 @@ const doing = (o: ActionOption) => `${o.name}, ${o.at}`;
 /** What this unit could do instead of (or before) firing its guns. */
 function otherWays(g: Battle, u: UnitState, fired: boolean) {
   const { s, setMode, setPickedAct } = g;
-  const boom = canThrow(s, u);
+  const boom = explosivesTargets(s, u).length > 0;
   const acts = fired ? [] : actionOptions(s).filter((o) => o.unitId === u.id);
   if (!boom && !acts.length) return null;
   return (

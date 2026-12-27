@@ -79,8 +79,8 @@ export function chargePanel(g: Battle): Dock {
       back: { label: 'Skip', onClick: done },
       main: {
         label: 'Crush', note: `${target.name}, 1 CP`, onClick: () => {
-          const rolls = act((g) => crushingImpact(g, unitById(g, u.id), target.id));
-          flash(`Crushing Impact on ${target.name}: [${rolls.join(' ')}]`);
+          const res = act((g) => crushingImpact(g, unitById(g, u.id), target.id));
+          if (res) flash(`Crushing Impact, ${res.dice.join(' ')}: ${plural(res.hits, 'mortal wound')} on ${target.name}${res.self ? `, ${res.self} on ${u.name}` : ''}`);
           done();
         },
       },

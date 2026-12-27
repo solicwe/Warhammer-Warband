@@ -2,7 +2,7 @@
    Phone upright: a column, the panel lies over the bottom of the board. Computer, tablet or phone held sideways: the
    board on the left, header, panel and bar in a column on the right. Header and bar are in the normal flow: iOS once
    did not draw a fixed bar. */
-.game { flex: 1; min-height: 0; height: 100%; display: flex; flex-direction: column; position: relative; width: 100%; overflow: hidden; background: var(--surface); }
+.game { flex: 1; min-height: 0; height: 100%; display: flex; flex-direction: column; position: relative; width: 100%; overflow: clip; background: var(--surface); }
 .game > .board-wrap { flex: 1 1 auto; min-height: 0; }
 /* header: round and turn, score, phases */
 .game-top { flex: none; padding-top: env(safe-area-inset-top); background: var(--surface); color: var(--text); }
@@ -159,11 +159,11 @@
 [data-lit] { outline: 3px solid var(--accent); outline-offset: 2px; }
 .board-wrap[data-lit], .panel[data-lit] { outline-offset: -3px; }
 .unit-strip[data-lit] { padding-block: 6px; border-radius: 14px; outline-offset: -3px; }
-/* units as tiles: a row that scrolls sideways; inside a card or a tray they wrap */
+/* units as tiles: a row a finger slides sideways; with room beside the board they wrap */
 .unit-strip { display: flex; gap: 8px; }
 .panel > .chips { flex-wrap: nowrap; }
 .panel > .chips > * { flex: none; }
-.panel > :is(.unit-strip, .chips), .list-item > .unit-strip { margin-inline: -14px; padding-inline: 14px; overflow-x: auto; scrollbar-width: none; scroll-padding-inline: 14px; }
+.panel > .chips, :is(.panel, .list-item, .ask-body) > .unit-strip { margin-inline: -14px; padding-inline: 14px; overflow-x: auto; scrollbar-width: none; scroll-padding-inline: 14px; }
 .list > .list-item > .unit-strip { margin-inline: 0; }
 :is(.unit-strip, .panel > .chips)::-webkit-scrollbar { display: none; }
 .unit-pill {
@@ -233,8 +233,8 @@
   .joystick, .turn-ring { box-shadow: none; background: var(--surface-2); }
   .drawer-handle { display: none; }
   .dock-sheet .panel:has(> .drawer-handle) { padding-top: 10px; }
-  .panel > .unit-strip { flex-wrap: wrap; }
-  .panel > .unit-strip > .unit-pill { flex: 1 1 45%; max-width: none; }
+  .unit-strip { flex-wrap: wrap; }
+  .unit-strip > .unit-pill { flex: 1 1 45%; max-width: none; }
   .panel > .chips { flex-wrap: wrap; }
   .panel > .chips > * { flex: 0 1 auto; }
 }
@@ -255,8 +255,7 @@
   }
   .dock-float { position: absolute; z-index: 1; left: var(--rail); right: var(--side); bottom: 0; justify-content: space-between; padding: 0 14px 12px; }
   .joystick, .turn-ring { background: var(--surface); }
-  .panel > .unit-strip > .unit-pill { gap: 6px; padding: 3px 8px 3px 4px; }
-  .panel > .unit-strip .pill-name { font-size: var(--t-text); }
+  .unit-pill { gap: 6px; padding: 3px 8px 3px 4px; }
   .panel .list-row { gap: 8px; padding-inline: 10px; }
   .panel .row-faces > :not(:first-child) { display: none; }
 }

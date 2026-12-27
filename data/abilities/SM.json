@@ -121,19 +121,9 @@
   ]
  },
  "Teleport Homer": {
+  "code": true,
   "status": "auto",
-  "note": "Token placed manually at the start of the game; Rapid Ingress 0CP, arrive within 3\" of the token and more than 8\" from enemies",
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "rapid-ingress"
-     ],
-     "cp": 1,
-     "limit": "battle"
-    }
-   }
-  ]
+  "note": "A unit that starts in Reserves: you tap where its token goes. Rapid Ingress costs 1 CP less when the unit is set up within 3\" of it (rapidIngress in game.ts)"
  },
  "Terminatus Assault": {
   "effects": [
@@ -3770,19 +3760,9 @@
   }
  },
  "Teleport Homer (Once per battle, per unit)": {
+  "code": true,
   "status": "auto",
-  "note": "Token placed automatically at the start of the game; Rapid Ingress −1CP, arrive within 3\" of the token and more than 8\" from enemies",
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "rapid-ingress"
-     ],
-     "cp": 1,
-     "limit": "battle"
-    }
-   }
-  ]
+  "note": "A unit that starts in Reserves: you tap where its token goes. Rapid Ingress costs 1 CP less when the unit is set up within 3\" of it (rapidIngress in game.ts)"
  },
  "Aggressive Reconnaissance": {
   "effects": [

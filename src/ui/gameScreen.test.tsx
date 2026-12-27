@@ -4,8 +4,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { botShouldAct, botStep } from '../ai/bot';
 import { setLookahead } from '../ai/botLook';
-import { buildShootPools, startAttack } from '../engine/attack';
+import { buildShootPools, nextRoll, startAttack } from '../engine/attack';
 import { createGame, endPhase } from '../engine/game';
+import { askPick } from '../engine/picks';
+import { assignGuards } from '../engine/secondaries';
 import { emitReact, unitDistance } from '../engine/state';
 import { game, load, put } from '../engine/testGame';
 import type { GameState } from '../engine/types';
@@ -86,13 +88,49 @@ describe('the battle screen', () => {
     expect(read(s)).toMatch(/\|Armour of Contempt\?\|Hellblaster Squad selects Intercessor Squad as its target\. Attacks against it have −1 AP\.\|/);
   });
 
+  it('an attack that comes to nothing is over with one press, not one for every roll without dice', () => {
+    for (const lost of ['hits', 'wounds'] as const) {
+      const s = game({ id: 'SM', units: [['Intercessor Squad', 5]] });
+      put(s, 'p0-x0', { x: 20, y: 20 }); put(s, 'p1-x0', { x: 20, y: 34 });
+      s.phase = 'shooting'; s.bots = [1];
+      startAttack(s, 'shoot', 'p0-x0', 'p1-x0', buildShootPools(s, 'p0-x0', 'p1-x0', { mode: 'normal' }).pools);
+      const p = s.attack!.pools[0], next = s.attack!.pools.length > 1 ? { idx: 1, stage: 'hit' } : { stage: 'done' };
+      nextRoll(s);
+      p.hits = p.hits.map(() => (lost === 'hits' ? { v: 1, o: 'miss' } : { v: 5, o: 'hit' }));
+      if (lost === 'wounds') { nextRoll(s); p.wounds = p.wounds.map(() => ({ v: 1, o: 'fail' })); }
+      expect(read(s)).toMatch(lost === 'hits' ? /\|0\|Hits\|/ : /\|0\|Wounds\|/);
+      nextRoll(s);
+      expect(s.attack).toMatchObject(next);
+    }
+  });
+
+  it('a question about a place: terrain areas by their letters on the map, a spot by the objective next to it', () => {
+    const s = game({ id: 'SM', units: [['Captain', 1]] });
+    put(s, 'p0-x0', { x: 20, y: 20 }); put(s, 'p1-x0', { x: 20, y: 44 });
+    s.bots = [1];
+    askPick(s, { player: 0, rule: 'Locate and Deny', key: 'locate', of: 'area', ids: s.terrain.slice(0, 3).map((t) => t.id), n: 2, exact: true });
+    expect(read(s)).toMatch(/\|Locate and Deny\|.*\|Area A\|Area B\|Area C\|.*\|Choose\|2 of 2 picked\|/);
+    s.window = null;
+    const o = s.objectives[1];
+    askPick(s, { player: 0, rule: 'Teleport Homer', key: 'homer', of: 'point', by: 'p0-x0', ids: [`${o.x},${o.y + 3}`] });
+    expect(read(s)).toMatch(/\|Teleport Homer\|Captain\..*\|Set it here\|3" from objective 2\|/);
+  });
+
+  it('Burden of Trust: an objective at a time, and how far each unit stands from it', () => {
+    const s = game({ id: 'SM', units: [['Captain', 1], ['Intercessor Squad', 5]] });
+    put(s, 'p0-x0', s.objectives[0]); put(s, 'p0-x1', { x: 40, y: 5 }); put(s, 'p1-x0', { x: 20, y: 44 });
+    s.bots = [1]; s.players[0].secActive = ['burden-of-trust'];
+    assignGuards(s, 0);
+    expect(read(s)).toMatch(/\|Burden of Trust\|1 of 6 guards in range of their objective\|Obj 1\|Obj 2\|Obj 3\|Obj 4\|Obj 5\|Obj 6\|Captain\|In range\|Intercessor Squad\|\d+" away\|/);
+  });
+
   it('every phase and every question of a game can be drawn, for both players', () => {
     setLookahead(false);
     const small = (id: string) => ({ ...PRESETS[id], units: PRESETS[id].units.slice(0, 5) });
     const s = createGame({ lists: [small('TYR'), small('SM')], factions: [load('TYR'), load('SM')], names: ['A', 'B'], seed: 3 });
     const seen = new Set<string>();
     s.bots = [0, 1];
-    for (let n = 0; n < 900 && s.round < 2 && s.phase !== 'gameover'; n++) {
+    for (let n = 0; n < 900 && s.round < 3 && s.phase !== 'gameover'; n++) {
       const key = `${s.phase}${s.window ? `-${s.window.kind}` : ''}-${s.active}`;
       if (!seen.has(key)) {
         seen.add(key);
@@ -100,6 +138,6 @@ describe('the battle screen', () => {
       }
       if (botShouldAct(s, 0)) botStep(s, 0); else if (botShouldAct(s, 1)) botStep(s, 1); else endPhase(s);
     }
-    expect(seen.size).toBeGreaterThan(12);
+    expect(seen.size).toBeGreaterThan(14);
   });
 });

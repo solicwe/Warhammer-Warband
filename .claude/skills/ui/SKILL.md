@@ -85,6 +85,8 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
   `g.unitHead(u, sub)` (its name opens the datasheet); `g.moveDock(u, ...)` for a step on the map.
 - **What can be used now** comes from the engine: `stratagemsNow(s, p)` (with the reason when not) and `manualActs(s, p)`. A trigger missing from `PRESSED`
   (`battle/shared.tsx`) and from `ACTS_AT` (`activations.ts`) has no button at all: 24 abilities were lost that way.
+- **A question** opens only when an answer can do something, for every unit it offers: find its candidates with the functions the answer will use (`CORE_ASKS`
+  in `game.ts`). Fire Overwatch was asked for squads whose guns reached nobody, and only Decline was not grey.
 - **Pointing**: a row with `data-spot="unitId"` rings its unit and brings it into sight (one listener in `useBattle`). The line to a target is `aims`.
 - **Camera** (`board/useCamera.ts`): `frame(points, row)` brings points into what the panel leaves free, `glideTo` moves there, `goal` is where it is going (read that, not
   the current view, or two effects fight). It measures the panel when its effect runs: key the effect on something that is true only once the
@@ -100,6 +102,11 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
   server: it has the Content Security Policy, and dev React is several times slower. A screenshot taken for a comparison needs the page before the change on a second port.
 - Four checks at 390x664, 375x553 (iPhone SE), 750x342 (sideways), 820x1180, 1440x900: the main button is on screen, a panel does not scroll at rest, nothing is
   wider than the page, no page errors.
+- Out of reach: for every control, walk up its parents; its middle lies outside a box with `overflow: hidden` or `clip`, with no box that scrolls in between: nobody can press
+  it. A picture does not show it (a tile cut at the edge is how a strip that slides looks too): the units past the second in an opened row were lost that way. A new
+  home for a `.unit-strip` goes into the rule that lets it slide (`battle.css`).
+- Play it to the end with a script that does what a person does: a tile, a tap on the map toward an objective, the main button, every question. Stop when nothing
+  changes for some presses. It finds what pictures do not: a greyed button with no way on, a tap that does nothing, the number of presses in a phase.
 - The shortest way to a battle: an empty `localStorage`, Play a battle, Start battle. An army for a test: `readyArmy(faction)`, or `PRESETS.SM` (`presets.ts`) without wargear.
 - A screen deep in a battle: play it there with the engine (`createGame`, `botAct` until the phase, both sides bots, then `s.bots = [1]`), write the state to `localStorage['w40k11-save']`, reload, Battles, Continue.
   Never write `phase = 'fight'` by hand (`fight` is null): set `'charge'` and call `endPhase`. A finished game cannot be continued.
@@ -129,6 +136,8 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
 
 **Styles**
 - A control states its own size: `base.css` gives every button at least 44x44 on a phone. A scrolling column needs `flex-shrink: 0` on its children, or `overflow: hidden` squeezes them.
+- A frame that must never move is `overflow: clip`. One with `overflow: hidden` still scrolls when something inside takes the focus: the battle's header
+  slid out of sight that way.
 - `position: sticky; top: 0` stops below the padding of the page that scrolls, not at its edge (`Unfold` takes the padding off), and does nothing in a card with
   `overflow: hidden`: `.list` clips with `overflow: clip`.
 - Entrance animations use fill mode `backwards`, never `both`: a finished animation keeps a stacking context and traps what is inside it.

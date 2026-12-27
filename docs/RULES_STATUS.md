@@ -48,13 +48,13 @@ stratagem with what the game plays; an ability is compared by hand when it is wr
 | Leagues of Votann (LoV) | 71 / 10 / 0 | 51 / 0 / 0 |
 | Necrons (NEC) | 122 / 18 / 3 | 63 / 0 / 0 |
 | Orks (ORK) | 128 / 13 / 0 | 40 / 0 / 0 |
-| Space Marines (SM) | 346 / 25 / 1 | 142 / 0 / 0 |
-| T’au Empire (TAU) | 87 / 22 / 2 | 31 / 0 / 0 |
+| Space Marines (SM) | 344 / 27 / 1 | 142 / 0 / 0 |
+| T’au Empire (TAU) | 86 / 23 / 2 | 31 / 0 / 0 |
 | Thousand Sons (TS) | 71 / 22 / 0 | 45 / 0 / 0 |
 | Tyranids (TYR) | 91 / 19 / 1 | 51 / 0 / 0 |
 | Unbound Adversaries (UA) | 0 / 0 / 0 | 0 / 0 / 0 |
 | World Eaters (WE) | 70 / 13 / 0 | 39 / 0 / 0 |
-| **All** | 2469 / 379 / 45 | 1203 / 0 / 0 |
+| **All** | 2466 / 382 / 45 | 1203 / 0 / 0 |
 
 ## Where the game differs from the card
 

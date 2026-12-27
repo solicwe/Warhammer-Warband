@@ -1,12 +1,13 @@
 // The moments of the game a stratagem can answer, and the units it is asked about: each test plays the moment.
 import { describe, expect, it } from 'vitest';
 import { applyMortalWounds, buildShootPools, endUnitShooting, finishAttack, killModel, resolveAll, startAttack } from './attack';
-import { autoCharge, beginMove, chargeEligibility, commitCharge, commitMove, declareCharge, endPhase, formationAt, ingressUnit, rapidIngressCandidates } from './game';
-import { alive, midKey, runStep, strength, unitById, unitDistance } from './state';
+import { botRapidIngress } from '../ai/botStrats';
+import { autoCharge, beginMove, chargeEligibility, commitCharge, commitMove, declareCharge, endPhase, formationAt, homeAt, homes, ingressUnit, rapidIngress, rapidIngressCandidates } from './game';
+import { alive, midKey, runStep, stratCost, strength, unitById, unitDistance } from './state';
 import { canMakePact, makeDarkPact } from '../factions/darkPacts';
 import { answerReaction, applyDetachmentStratagem, stratagemBlock } from '../rules-engine/stratagems';
 import { cond } from '../rules-engine/effects';
-import { asked, card, game, ORKS, put, type Side } from './testGame';
+import { asked, card, game, ORKS, put, take, type Side } from './testGame';
 import type { GameState } from './types';
 
 describe('who a card is for', () => {
@@ -245,5 +246,93 @@ describe('cards that name an enemy unit but are played on one of ours', () => {
     };
     expect(chargeAfter({ id: 'CD', det: 'Daemonic Incursion', units: [['Bloodletters', 10]] }, 'DENIZENS OF THE WARP', 28)).toBeNull();
     expect(chargeAfter({ id: 'NEC', det: 'Hypercrypt Legion', units: [['Canoptek Wraiths', 3]] }, 'COSMIC PRECISION', 28)).toMatch(/does not let it charge/);
+  });
+});
+
+describe('the core Stratagems of the opponent\'s turn are asked about only when they can do something', () => {
+  /** The question at the end of this phase of the Orks, whose Boyz stand `away` inches (centre to centre) from one Space Marine unit. */
+  const question = (sheet: string, models: number, away: number, phase: 'movement' | 'charge', change: (s: GameState) => void = () => {}) => {
+    const s = game({ id: 'SM', units: [[sheet, models]] }, { id: 'ORK', units: [['Boyz', 10]] });
+    put(s, 'p0-x0', { x: 22, y: 12 }); put(s, 'p1-x0', { x: 22, y: 12 + away });
+    s.active = 1; s.phase = phase;
+    change(s);
+    endPhase(s);
+    return s.window?.kind;
+  };
+  const boyz = (s: GameState) => unitById(s, 'p1-x0');
+
+  it('Fire Overwatch: a gun reaches a unit that moved', () => {
+    const moved = (s: GameState) => { boyz(s).move = 'normal'; };
+    expect(question('Assault Intercessor Squad', 5, 16, 'movement', moved)).toBe('fireOverwatch');
+    expect(question('Assault Intercessor Squad', 5, 23, 'movement', moved)).toBeUndefined(); // pistols: 18"
+    expect(question('Intercessor Squad', 5, 23, 'movement', moved)).toBe('fireOverwatch');
+  });
+
+  it('Smokescreen: an enemy unit can shoot the SMOKE unit', () => {
+    expect(question('Rhino', 1, 14, 'movement')).toBe('smokescreen');
+    expect(question('Rhino', 1, 45, 'movement')).toBeUndefined();
+    expect(question('Rhino', 1, 14, 'movement', (s) => { boyz(s).move = 'fallback'; s.players[0].cp = 0; })).toBeUndefined();
+  });
+
+  it('Heroic Intervention: a unit that charged is within 12", or any is within 6" for 2 CP', () => {
+    const charged = (s: GameState) => { boyz(s).chargedTurn = s.turn; };
+    expect(question('Intercessor Squad', 5, 13, 'charge', charged)).toBe('heroicIntervention');
+    expect(question('Intercessor Squad', 5, 13, 'charge')).toBeUndefined();
+    expect(question('Intercessor Squad', 5, 8, 'charge')).toBe('heroicIntervention');
+    expect(question('Intercessor Squad', 5, 8, 'charge', (s) => { s.players[0].cp = 1; })).toBeUndefined();
+  });
+});
+
+describe('Rapid Ingress costs what the place costs', () => {
+  const TERMINATORS: Side = { id: 'SM', units: [['Terminator Squad', 5]] };
+  /** Player 0's unit in Reserves with its token at (20, 30), in the opponent's turn. */
+  const token = (side: Side, foe = { x: 40, y: 5 }, cp = 0) => {
+    const s = game(side), u = unitById(s, 'p0-x0');
+    u.status = 'reserves'; u.homer = { x: 20, y: 30 };
+    put(s, 'p1-x0', foe);
+    s.active = 1; s.phase = 'movement'; s.players[0].cp = cp;
+    return { s, u };
+  };
+  it('Teleport Homer: free with one model within 3" of the token, 1 CP anywhere else', () => {
+    const arrive = (y: number, cp: number, foe?: { x: number; y: number }) => {
+      const { s, u } = token(TERMINATORS, foe, cp), pos = formationAt(u, { x: 20, y });
+      return [rapidIngressCandidates(s, 0).includes(u), !!homeAt(s, u, pos), rapidIngress(s, u, pos).ok, s.players[0].cp, u.status, !!u.homer];
+    };
+    expect(arrive(34, 0)).toEqual([true, true, true, 0, 'board', false]); // its other models are farther away
+    expect(arrive(44, 1)).toEqual([true, false, true, 0, 'board', true]);
+    expect(arrive(44, 0)).toEqual([true, false, false, 0, 'reserves', true]);
+    expect(arrive(32, 1, { x: 20, y: 24 })).toEqual([true, false, false, 1, 'reserves', true]); // an enemy unit within 8" of the token
+  });
+  it('the token leaves the other discounts of the unit alone', () => {
+    const { s, u } = token({ id: 'SM', det: 'Saga of the Great Wolf', units: [['Terminator Squad', 5], ['Captain In Terminator Armour', 1, { attachTo: 'x0' }]], enh: { 1: "Grimnar's Mark" } });
+    const cost = () => stratCost(s, 'rapid-ingress', u), at = formationAt(u, { x: 20, y: 33 });
+    expect(cost()).toBe(0); // Grimnar's Mark, once per battle round
+    expect(rapidIngress(s, u, at).ok).toBe(true);
+    expect([u.homer, cost()]).toEqual([undefined, 0]);
+    u.status = 'reserves'; s.turn += 1; // another phase of the same round
+    expect(rapidIngress(s, u, at).ok).toBe(true);
+    expect(cost()).toBe(1);
+  });
+  it('Homing Beacon: any unit, once per battle, near a unit whose bearer lives', () => {
+    const s = game({ id: 'TAU', units: [['Stealth Battlesuits', 5, { wargear: [take('TAU', 'Stealth Battlesuits', 'Homing beacon')] }], ['Crisis Starscythe Battlesuits', 3], ['Crisis Sunforge Battlesuits', 3], ['Stealth Battlesuits', 5, { wargear: [] }]] });
+    const suits = put(s, 'p0-x0', { x: 20, y: 30 }), crisis = unitById(s, 'p0-x1');
+    put(s, 'p0-x3', { x: 36, y: 30 }); put(s, 'p1-x0', { x: 40, y: 5 });
+    s.active = 1; s.phase = 'movement'; s.players[0].cp = 0;
+    expect(homes(s, crisis).map((h) => h.by.id)).toEqual([suits.id]);
+    expect(rapidIngress(s, crisis, formationAt(crisis, { x: 36, y: 34 })).errors).toEqual(['Not enough CP']); // that unit has no beacon
+    expect(rapidIngress(s, crisis, formationAt(crisis, { x: 20, y: 35 })).ok).toBe(true);
+    expect([s.players[0].cp, homes(s, unitById(s, 'p0-x2'))]).toEqual([0, []]);
+    suits.used = {};
+    suits.models.forEach((m) => { if (m.gear?.includes('Homing beacon')) m.dead = true; });
+    expect(homes(s, crisis)).toEqual([]);
+  });
+  it('a bot without a Command point arrives at the token, and stays in Reserves without one', () => {
+    for (const homer of [true, false]) {
+      const { s, u } = token(TERMINATORS, { x: 20, y: 42 });
+      s.bots = [0];
+      if (!homer) u.homer = undefined;
+      expect(botRapidIngress(s, 0)).toBe(homer);
+      expect([u.status, u.homer, s.players[0].cp]).toEqual([homer ? 'board' : 'reserves', undefined, 0]);
+    }
   });
 });

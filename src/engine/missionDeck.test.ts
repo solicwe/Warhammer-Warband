@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { killModel } from './attack';
 import { answerCards, answerPick, buildTerrain, discardCards, endPhase } from './game';
 import { polyCentroid } from './geometry';
-import { actionOptions, evalCondition, onMoveEnd, onTurnEnd, onTurnStart, scorePrimary, startAction } from './missions';
-import { bankSecondary, drawCards, secondaryDead, secondaryGoal, secondaryPreview } from './secondaries';
+import { actionOptions, evalCondition, onMoveEnd, onTurnEnd, onTurnStart, scorePrimary, startAction, startOfBattle } from './missions';
+import { assignGuards, bankSecondary, beaconCandidates, drawCards, secondaryDead, secondaryGoal, secondaryPreview, setBeacon, setGuard } from './secondaries';
 import { alive, unitById } from './state';
 import { game, ORKS, put, type Side } from './testGame';
 import type { GameState, PlayerId, Pt } from './types';
@@ -62,7 +62,7 @@ describe('Primary Missions', () => {
     const s = primary('punishment');
     const foe = put(s, 'p1-x0', at(s, 'central-3'));
     onTurnStart(s);
-    expect(s.players[0].mission.condemned).toEqual([foe.id]);
+    expect(s.players[0].mission.condemned).toEqual([foe.id]); // nothing to choose from: nothing asked
     expect(evalCondition(s, 0, 'condemnedLeftThisTurn')).toBe(0);
     foe.status = 'reserves';
     expect(evalCondition(s, 0, 'condemnedLeftThisTurn')).toBe(1);
@@ -234,5 +234,109 @@ describe('Tactical cards', () => {
     put(big, 'p1-x0', { x: 20, y: 50 });
     drawCards(big, 0, 1);
     expect([big.window, big.players[0].secActive]).toEqual([null, ['a-grievous-blow']]);
+  });
+});
+
+describe('What a card lets a player select', () => {
+  const orks = (...units: [string, number][]): Side => ({ id: 'ORK', units });
+  it('Punishment: up to three enemy units on objectives or that destroyed a unit, those that leave the soonest first; else any one', () => {
+    const start = (bots: PlayerId[] = []) => {
+      const s = primary('punishment', SM, orks(['Boyz', 20], ['Dakkajet', 1], ['Warboss', 1], ['Boyz', 10], ['Deff Dread', 1]));
+      s.bots = bots;
+      put(s, 'p1-x0', at(s, 'central-3')); put(s, 'p1-x1', at(s, 'home-d')); put(s, 'p1-x2', at(s, 'central-2'));
+      put(s, 'p1-x3', { x: 4, y: 56 }); put(s, 'p1-x4', { x: 40, y: 30 });
+      put(s, 'p0-x0', { x: 40, y: 25 });
+      s.turn -= 1; kill(s, 'p0-x0', 'p1-x4'); s.turn += 1;
+      onTurnStart(s);
+      return s;
+    };
+    const s = start();
+    expect(s.window).toMatchObject({ kind: 'pick', player: 0, rule: 'Punishment', of: 'unit', n: 3, ids: ['p1-x1', 'p1-x2', 'p1-x4', 'p1-x0'] });
+    answerPick(s, ['p1-x0']);
+    expect([s.window, s.players[0].mission.condemned]).toEqual([null, ['p1-x0']]);
+    expect(start([0]).players[0].mission.condemned).toEqual(['p1-x1', 'p1-x2', 'p1-x4']);
+    const none = primary('punishment', SM, orks(['Boyz', 10], ['Boyz', 20]));
+    put(none, 'p1-x0', { x: 4, y: 56 }); put(none, 'p1-x1', { x: 16, y: 56 });
+    onTurnStart(none);
+    expect(none.window).toMatchObject({ n: 1, ids: ['p1-x0', 'p1-x1'] });
+  });
+  it('Locate and Deny: five terrain areas outside the own deployment zone, not fewer', () => {
+    const start = (bots: PlayerId[] = []) => {
+      const s = primary('locate-and-deny');
+      s.terrain = buildTerrain(s.deploymentId).terrain; s.bots = bots;
+      startOfBattle(s);
+      return s;
+    };
+    const s = start(), ids = (s.window as { ids: string[] }).ids;
+    expect(s.window).toMatchObject({ kind: 'pick', rule: 'Locate and Deny', of: 'area', n: 5 });
+    expect(ids.every((id) => polyCentroid(s.terrain.find((t) => t.id === id)!.poly).y > 18)).toBe(true);
+    answerPick(s, ids.slice(0, 4));
+    expect([s.window?.kind, s.markers.length]).toEqual(['pick', 0]);
+    answerPick(s, ids.slice(2, 7));
+    expect([s.window, s.markers.map((m) => m.terrainId)]).toEqual([null, ids.slice(2, 7)]);
+    expect(start([0]).markers.map((m) => m.terrainId)).toEqual(ids.slice(0, 5));
+  });
+  it('Sensor Sweep: the player says which marker goes, and the Primary Mission scores after that', () => {
+    const s = primary('locate-and-deny');
+    s.terrain = buildTerrain(s.deploymentId).terrain;
+    const [a, b] = s.terrain.filter((t) => t.kind !== 'objective-area' && !t.objectiveId && polyCentroid(t.poly).y > 18);
+    s.markers = [a, b].map((t, i) => ({ id: `m${i}`, kind: 'locate', owner: 0, terrainId: t.id, ...polyCentroid(t.poly) }));
+    const sweeper = put(s, 'p0-x0', at(s, 'central-2'));
+    put(s, 'p0-x1', polyCentroid(a.poly)); // it holds the area of the first marker
+    s.objectives.find((o) => o.id === 'central-2')!.controller = 0;
+    s.phase = 'shooting';
+    startAction(s, actionOptions(s, 0).find((x) => x.unitId === sweeper.id && x.action === 'sensor-sweep')!);
+    s.phase = 'fight';
+    endPhase(s);
+    expect(s.window).toMatchObject({ kind: 'pick', rule: 'Sensor Sweep', of: 'area', ids: [b.id, a.id] });
+    expect([s.markers.length, s.players[0].vp]).toEqual([2, 0]);
+    answerPick(s, [b.id]);
+    expect([s.markers.map((m) => m.terrainId), s.players[0].vp, s.active]).toEqual([[a.id], 4, 1]);
+  });
+  it('A Tempting Target: the opponent selects it, the objective that is the hardest to reach first', () => {
+    const draw = (bots: PlayerId[] = []) => {
+      const s = tactical(SM);
+      s.bots = bots; s.players[0].secDeck = ['a-tempting-target'];
+      put(s, 'p0-x0', { x: 38, y: 16 });
+      drawCards(s, 0, 1);
+      return s;
+    };
+    const s = draw();
+    expect(s.window).toMatchObject({ kind: 'pick', player: 1, rule: 'A Tempting Target', of: 'objective', ids: ['expansion-4', 'central-3', 'central-2', 'expansion-1'] });
+    answerPick(s, ['central-2']);
+    expect(s.players[0].sec.temptingTarget).toBe('central-2');
+    expect(draw([1]).players[0].sec.temptingTarget).toBe('expansion-4');
+  });
+  it('Burden of Trust: every objective has a guard, near or far, and the player changes them in the own Command phase only', () => {
+    const s = tactical(SM), P = s.players[0], guard = (id: string) => P.sec.guards.find((g) => g.objId === id)?.unitId;
+    P.secActive = ['burden-of-trust'];
+    put(s, 'p0-x0', at(s, 'home-a')); put(s, 'p0-x1', { x: 30, y: 24 });
+    assignGuards(s, 0);
+    expect(s.objectives.map((o) => guard(o.id))).toEqual(s.objectives.map((o) => (o.id === 'home-a' ? 'p0-x0' : 'p0-x1')));
+    expect(setGuard(s, 0, 'home-a', 'p0-x1')).toBeNull(); // it is on its way there
+    expect([guard('home-a'), guard('expansion-1')]).toEqual(['p0-x1', 'p0-x1']);
+    expect(setGuard(s, 0, 'home-a', 'p1-x0')).toMatch(/on the battlefield/);
+    s.objectives.find((o) => o.id === 'home-a')!.controller = 0;
+    const worth = () => secondaryPreview(s, 0, 'burden-of-trust', 1);
+    expect(worth()).toBe(0);
+    put(s, 'p0-x1', at(s, 'home-a'));
+    expect(worth()).toBe(2);
+    s.phase = 'movement';
+    expect(setGuard(s, 0, 'home-a', 'p0-x0')).toMatch(/Command phase/);
+  });
+  it('Beacon: a unit on the battlefield or in a transport there, in the Command phase in which the card is drawn', () => {
+    const s = tactical({ id: 'SM', units: [['Intercessor Squad', 5], ['Rhino', 1], ['Intercessor Squad', 5], ['Rhino', 1], ['Intercessor Squad', 5], ['Intercessor Squad', 5]] });
+    const ride = (id: string, on: string) => { const u = unitById(s, id); u.status = 'embarked'; u.embarkedIn = on; };
+    put(s, 'p0-x0', { x: 10, y: 10 }); put(s, 'p0-x1', { x: 20, y: 10 });
+    ride('p0-x2', 'p0-x1'); ride('p0-x4', 'p0-x3'); // the second Rhino waits in Reserves
+    s.players[0].secDeck = ['beacon'];
+    drawCards(s, 0, 1);
+    expect(s.players[0].sec.beacon).toBe('p0-x1'); // the fastest, until the player says otherwise
+    expect(beaconCandidates(s, 0).map((u) => u.id)).toEqual(['p0-x0', 'p0-x1', 'p0-x2']);
+    expect(setBeacon(s, 0, 'p0-x2')).toBeNull();
+    s.phase = 'movement';
+    expect(setBeacon(s, 0, 'p0-x0')).not.toBeNull();
+    s.phase = 'command'; s.turn += 2;
+    expect([beaconCandidates(s, 0), s.players[0].sec.beacon]).toEqual([[], 'p0-x2']);
   });
 });

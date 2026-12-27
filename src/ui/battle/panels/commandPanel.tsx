@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { callWaaagh, hasArmyRule, markRuleName, rerollBattleShock, rollBattleShock, setOathTarget } from '../../../engine/game';
-import { beaconCandidates, guardOptions, objLocationDesc, setBeacon, setGuard, setTemptingTarget, temptingTargetCandidates } from '../../../engine/secondaries';
-import { boardUnits, canUseStratagem, onBoard, other, strength } from '../../../engine/state';
+import { beaconCandidates, guardGap, setBeacon, setGuard } from '../../../engine/secondaries';
+import { boardUnits, canUseStratagem, onBoard, other, strength, unitById } from '../../../engine/state';
 import type { PlayerId, UnitState } from '../../../engine/types';
 import { canDesignateDeathstrike, hasDeathstrikeMissile } from '../../../factions/deathstrike';
 import { canOfficerTarget, currentOrders, issueOrder, officerAllowedOrders, officersOf, ORDER_TEXT, ordersRemaining } from '../../../factions/orders';
@@ -15,10 +15,24 @@ import { head } from './parts';
 import { pickedRows } from './pickPanel';
 import { CORE, cardIcon, ruleIcon } from '../../icons/choose';
 import type { IconName } from '../../icons/Icon';
-import { Ask, Chip, Row } from '../../kit';
+import { Ask, Chip, Row, Seg } from '../../kit';
 
 /** `todo`: still open. `must`: free to make and lost when the phase ends, so ending the phase asks once more. */
 interface Decision { key: string; icon: IconName; title: string; now: ReactNode; todo?: boolean; must?: boolean; body: ReactNode }
+
+/** Burden of Trust: an objective, and the unit that guards it until the next own turn. */
+function Guards({ g: { s, act, flash, unitTile }, p }: { g: Battle; p: PlayerId }) {
+  const { guards } = s.players[p].sec, [id, setId] = useState(s.objectives[0].id), o = s.objectives.find((x) => x.id === id)!;
+  const units = boardUnits(s, p).map((u) => ({ u, far: guardGap(s, u, o) })).sort((a, b) => a.far - b.far);
+  return (
+    <>
+      <Seg label="Objective" value={id} options={s.objectives.map((x, i) => [x.id, `Obj ${i + 1}`])} onPick={setId} />
+      <div className="unit-strip">
+        {units.map(({ u, far }) => unitTile(u, () => { const e = act((st) => setGuard(st, p, id, u.id)); if (e) flash(e); }, far ? `${far.toFixed(0)}" away` : 'In range', guards.some((x) => x.objId === id && x.unitId === u.id)))}
+      </div>
+    </>
+  );
+}
 
 /** Everything the player may decide in this Command phase, most important first. */
 function decisions(g: Battle, p: PlayerId): Decision[] {
@@ -98,33 +112,14 @@ function decisions(g: Battle, p: PlayerId): Decision[] {
     });
   }
 
-  if (P.secActive.includes('a-tempting-target')) {
-    const spots = temptingTargetCandidates(s, p), at = spots.find(({ obj }) => obj.id === P.sec.temptingTarget);
-    out.push({
-      key: 'tempting', icon: cardIcon('a-tempting-target'), title: 'A Tempting Target', todo: !at, must: !at && spots.length > 0,
-      now: at ? `Objective ${at.index + 1} (${objLocationDesc(s, at.obj)})` : 'Pick the objective: 5 VP if you control it',
-      body: <div className="chips">{spots.map(({ obj, index }) => <Chip key={obj.id} on={obj === at?.obj} onClick={() => say(act((st) => setTemptingTarget(st, p, obj.id)))}>Objective {index + 1} ({objLocationDesc(s, obj)})</Chip>)}</div>,
-    });
-  }
   const beacons = beaconCandidates(s, p);
   if (beacons.length) out.push({
-    key: 'beacon', icon: cardIcon('beacon'), title: 'Beacon', todo: !P.sec.beacon, must: !P.sec.beacon,
-    now: nameOf(P.sec.beacon) ?? 'Pick a unit: 3 VP outside your deployment zone, 5 VP outside your territory',
-    body: tiles(beacons, P.sec.beacon, (u) => say(act((st) => setBeacon(st, p, u.id)))),
+    key: 'beacon', icon: cardIcon('beacon'), title: 'Beacon', now: nameOf(P.sec.beacon),
+    body: <>{tiles(beacons, P.sec.beacon, (u) => say(act((st) => setBeacon(st, p, u.id))))}<div className="hint">3 VP outside your deployment zone, 5 VP outside your territory</div></>,
   });
-  const posts = guardOptions(s, p).filter((o) => o.candidates.length || o.guardUnitId);
-  if (posts.length) {
-    const open = posts.filter((o) => !o.guardUnitId).length;
-    out.push({
-      key: 'guard', icon: cardIcon('burden-of-trust'), title: 'Burden of Trust', todo: open > 0, must: open > 0,
-      now: open ? `${open} ${open === 1 ? 'objective has' : 'objectives have'} no guard, 2 VP each` : `${posts.length} guarded`,
-      body: posts.map((o) => (
-        <div key={o.objId}>
-          <div className="hint">{o.objName}</div>
-          {tiles(o.candidates, o.guardUnitId, (u) => say(act((st) => setGuard(st, p, o.objId, o.guardUnitId === u.id ? null : u.id))))}
-        </div>
-      )),
-    });
+  if (P.secActive.includes('burden-of-trust')) {
+    const ready = P.sec.guards.filter((x) => !guardGap(s, unitById(s, x.unitId), s.objectives.find((o) => o.id === x.objId)!)).length;
+    out.push({ key: 'guard', icon: cardIcon('burden-of-trust'), title: 'Burden of Trust', now: `${ready} of ${P.sec.guards.length} guards in range of their objective`, body: <Guards g={g} p={p} /> });
   }
 
   for (const c of abilityChoices(s, p).filter((x) => onBoard(x.unit))) out.push({

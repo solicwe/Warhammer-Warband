@@ -1577,9 +1577,9 @@ function stratParts(s: GameState, u: UnitState, stratId: string): StratParts {
 export const stratDiscount = (s: GameState, u: UnitState, stratId: string): number => stratParts(s, u, stratId).cp;
 
 /** The stratagem was paid: use up the limited discount / tax and roll CP refunds (Infiltrator Comms Array …). */
-function stratSpent(s: GameState, u: UnitState, stratId: string) {
+function stratSpent(s: GameState, u: UnitState, stratId: string, cost?: number) {
   const { discount, tax } = stratParts(s, u, stratId);
-  if (discount) {
+  if (discount && (cost !== 0 || tax)) {
     const d = discount.e.stratDiscount!;
     if (d.limit) limitBag(s, discount, d.perArmy)[`strat:${discount.label}`] = periodKey(s, d.limit);
     log(s, `${discount.label}: Stratagem costs ${d.cp}CP less`, 'cp', u.owner);
@@ -1720,7 +1720,7 @@ function stratRepeatUsed(s: GameState, u: UnitState, id: string) {
     if (r.apart && used[used.length - 1] === `${phaseKey(s)}:${id}`) used.pop();
   }
 }
-setStratHooks(stratDiscount, (s, u, id) => { stratSpent(s, u, id); stratRepeatUsed(s, u, id); }, (s, u, id) => repeats(s, u, id).length > 0);
+setStratHooks(stratDiscount, (s, u, id, cost) => { stratSpent(s, u, id, cost); stratRepeatUsed(s, u, id); }, (s, u, id) => repeats(s, u, id).length > 0);
 setScreenHook((s, x, T) => unitFx(s, x).some((a) => !!a.e.coverBehind && (!a.e.coverBehind.friendly || x.owner === T.owner) && unitMatches(T, a.e.coverBehind.units)));
 setStratShockedHook((s, u) => unitFx(s, u).some((a) => a.e.stratsWhileShocked));
 setStratBlockHook((s, u) => {

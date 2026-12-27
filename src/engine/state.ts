@@ -203,7 +203,7 @@ export const phaseKey = (s: GameState) => `${s.turn}:${s.phase}`;
 /** CP discount (+) or tax (−) for using a stratagem on a unit (Rites of Battle, Unorthodox Strategist …) and what happens
  *  once it is paid (limited uses, CP refunds); registered by effects.ts so this module stays free of rules. */
 type DiscountHook = (s: GameState, u: UnitState, id: string) => number;
-type SpentHook = (s: GameState, u: UnitState, id: string) => void;
+type SpentHook = (s: GameState, u: UnitState, id: string, cost?: number) => void;
 type RepeatHook = (s: GameState, u: UnitState, id: string) => boolean; // may be used again this phase (Countercharge)
 let discountHook: DiscountHook | null = null;
 let spentHook: SpentHook | null = null;
@@ -258,7 +258,7 @@ export function spendStratagem(s: GameState, player: PlayerId, id: string, unit?
   if (id === 'insane-bravery') s.players[player].insaneBraveryUsed = true;
   // detachment stratagems are logged by name (with their effect) by the caller
   if (def) log(s, `${def.name} (−${cp}CP)${unit ? ' on ' + unit.name : ''}`, 'cp', player);
-  if (unit && spentHook) spentHook(s, unit, id);
+  if (unit && spentHook) spentHook(s, unit, id, cost);
 }
 
 /** Rolls a player can have the Command Re-roll used on without stopping to ask (set in the game menu). */

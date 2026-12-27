@@ -2,7 +2,7 @@
 import { MISSIONS, secondaryById, type SecondaryRule } from './config';
 import { shuffle } from './dice';
 import { bodyTouchesPoly, bodyWhollyInPoly, circleTouchesPoly, circleWhollyInPoly, dist, gap, pointInPoly, polyCentroid, ptGap } from './geometry';
-import { doneNow, tableQuarters, territoryPoly, unitInRange, zonePoly } from './missions';
+import { doneNow, inNoMansLand, tableQuarters, territoryPoly, unitInRange, zonePoly } from './missions';
 import { askPick, onPick } from './picks';
 import { alive, boardUnits, hasKw, lastRound, log, onBoard, other, pushFx, tableH, tableW, unitById } from './state';
 import type { GameState, ModelState, ObjectiveState, PlayerId, Pt, UnitState } from './types';
@@ -16,7 +16,6 @@ const within = (u: UnitState, poly: Pt[]) => alive(u).some((m) => bodyTouchesPol
 const inNML = (s: GameState, u: UnitState) => {
   return !within(u, zonePoly(s, 0)) && !within(u, zonePoly(s, 1));
 };
-const objInNML = (s: GameState, o: { x: number; y: number }) => !pointInPoly(o, zonePoly(s, 0)) && !pointInPoly(o, zonePoly(s, 1));
 
 const isHero = (m: ModelState) => m.isCharacter || !!m.keywords?.includes('CHARACTER');
 /** The cards for destroying enemies: which enemy units they count. */
@@ -80,7 +79,7 @@ function cond(s: GameState, p: PlayerId, c: string): number {
     case 'controlOwnHome': return s.objectives.some((o) => o.type === 'home' && o.owner === p && o.controller === p) ? 1 : 0;
     case 'noEnemyInOwnZone': { const z = zonePoly(s, p); return boardUnits(s, e).some((u) => within(u, z)) ? 0 : 1; }
     case 'quarters': return tableQuarters(s, p, counts);
-    case 'controlNML2': return s.objectives.filter((o) => o.controller === p && !(o.type === 'home' && o.owner === p) && objInNML(s, o)).length >= 2 ? 1 : 0;
+    case 'controlNML2': return s.objectives.filter((o) => o.controller === p && !(o.type === 'home' && o.owner === p) && inNoMansLand(s, o)).length >= 2 ? 1 : 0;
     case 'forwardPosition': {
       const home = s.objectives.some((o) => o.type === 'home' && o.owner === e && o.controller === p);
       const exp = s.objectives.filter((o) => o.type === 'expansion');
@@ -179,35 +178,38 @@ onPick('redraw', (s, [pick], w) => { if (pick === 'new') redraw(s, w.player, w.d
 function whenDrawn(s: GameState, p: PlayerId, id: string) {
   const def = secondaryById(id);
   const P = s.players[p];
-  const e = other(p);
   const why = redrawWhy(s, p, id);
   if (why && def.mandatoryRedraw) return redraw(s, p, id);
   if (why) askPick(s, { rule: def.name, key: 'redraw', player: p, of: 'option', ids: ['new', 'keep'], names: { new: 'Draw another card', keep: `Keep ${def.name}` }, text: `${why}: you can draw another card instead`, data: id });
   if (def.whenDrawn === 'beacon') {
-    const cands = s.units.filter((u) => u.owner === p && (onBoard(u) || u.status === 'embarked'));
-    const best = cands.sort((a, b) => (alive(b)[0]?.profile.M ?? 0) - (alive(a)[0]?.profile.M ?? 0))[0];
-    // the fastest unit by default; the player may pick another during the turn the card is drawn (beaconCandidates)
-    if (best) { P.sec.beacon = best.id; P.sec.beaconTurn = s.turn; log(s, `Beacon: ${best.name}`, 'info', p); }
+    // the fastest unit that stays on the battlefield, until the player picks another in this phase (setBeacon)
+    P.sec.beaconTurn = s.turn;
+    const pace = (u: UnitState) => (hasKw(u, 'AIRCRAFT') ? 0 : alive(u)[0].profile.M ?? 0);
+    const best = beaconCandidates(s, p).sort((a, b) => pace(b) - pace(a))[0];
+    if (best) setBeacon(s, p, best.id);
   }
   if (def.whenDrawn === 'tempting-target') {
-    // the opponent picks the No Man's Land objective hardest for us to reach
-    const myC = boardUnits(s, p).flatMap(alive);
-    const cands = s.objectives.filter((o) => o.type !== 'home' && objInNML(s, o));
-    const far = (o: { x: number; y: number }) => myC.length ? Math.min(...myC.map((m) => dist(m, o))) : 0;
-    const pick = cands.sort((a, b) => far(b) - far(a))[0];
-    if (pick) { P.sec.temptingTarget = pick.id; log(s, `A Tempting Target: ${s.players[e].name} selects objective ${s.objectives.indexOf(pick) + 1}`, 'info', p); }
+    // the opponent selects: the hardest one to reach first
+    const mine = boardUnits(s, p).flatMap(alive), far = (o: Pt) => Math.min(...mine.map((m) => ptGap(m, o)));
+    const ids = s.objectives.filter((o) => o.type !== 'home' && inNoMansLand(s, o)).sort((a, b) => far(b) - far(a)).map((o) => o.id);
+    askPick(s, { rule: def.name, key: 'tempt', player: other(p), of: 'objective', ids, text: `${P.name} drew this card: 5 VP for controlling the objective you select` });
   }
   if (def.whenDrawn === 'guard') assignGuards(s, p);
 }
+onPick('tempt', (s, [id], { player }) => {
+  s.players[other(player)].sec.temptingTarget = id;
+  log(s, `A Tempting Target: ${s.players[player].name} selects objective ${s.objectives.findIndex((o) => o.id === id) + 1}`, 'info', player);
+});
 
-/** Burden of Trust: for each objective, a friendly unit within range guards it. */
+/** Burden of Trust: how far a unit is from being in range of an objective. */
+export const guardGap = (s: GameState, u: UnitState, o: ObjectiveState) => (unitInRange(s, u, o) ? 0 : Math.min(...alive(u).map((m) => ptGap(m, o))));
+/** Burden of Trust: every objective gets a guard, the nearest pairs first; the player can pick another unit in the Command phase (setGuard). */
 export function assignGuards(s: GameState, p: PlayerId) {
-  const P = s.players[p];
-  const used = new Set<string>();
-  P.sec.guards = [];
-  for (const o of s.objectives) {
-    const u = boardUnits(s, p).find((x) => !used.has(x.id) && unitInRange(s, x, o));
-    if (u) { used.add(u.id); P.sec.guards.push({ objId: o.id, unitId: u.id }); }
+  const pairs = s.objectives.flatMap((o) => boardUnits(s, p).map((u) => ({ objId: o.id, unitId: u.id, d: guardGap(s, u, o) }))).sort((a, b) => a.d - b.d);
+  const guards: { objId: string; unitId: string }[] = s.players[p].sec.guards = [];
+  // one unit for each, then the nearest again for what is left
+  for (const twice of [false, true]) for (const { objId, unitId } of pairs) {
+    if (!guards.some((g) => g.objId === objId || (!twice && g.unitId === unitId))) guards.push({ objId, unitId });
   }
 }
 
@@ -252,7 +254,7 @@ export function secondaryGoal(s: GameState, p: PlayerId, id: string): SecondaryG
       break;
     }
     case 'cleanse': g.todo = 'Cleanse objectives, two for 5 VP'; g.objectives = at((o) => !home(o, p)); break;
-    case 'display-of-might': g.todo = "Have more units than your opponent in No Man's Land"; g.objectives = at((o) => objInNML(s, o)); break;
+    case 'display-of-might': g.todo = "Have more units than your opponent in No Man's Land"; g.objectives = at((o) => inNoMansLand(s, o)); break;
     case 'outflank': {
       const far = territoryPoly(s, e);
       g.todo = 'Have a unit within 6" of a battlefield edge, outside your territory';
@@ -263,7 +265,7 @@ export function secondaryGoal(s: GameState, p: PlayerId, id: string): SecondaryG
     case 'a-grievous-blow': g.todo = 'Destroy an enemy unit that began with 13 or more models'; break;
     case 'defend-stronghold': g.todo = 'Control your home objective and keep the enemy out of your deployment zone'; g.objectives = at((o) => home(o, p)); break;
     case 'engage-on-all-fronts': g.todo = 'Have units in three or four table quarters, more than 6" from the centre'; g.circles = [{ ...centre, r: 6 }]; break;
-    case 'secure-no-mans-land': g.todo = "Control two objectives in No Man's Land"; g.objectives = at((o) => objInNML(s, o)); break;
+    case 'secure-no-mans-land': g.todo = "Control two objectives in No Man's Land"; g.objectives = at((o) => inNoMansLand(s, o)); break;
     case 'forward-position': g.todo = "Control your opponent's home objective, or every expansion objective"; g.objectives = at((o) => home(o, e) || o.type === 'expansion'); break;
     case 'centre-ground': g.todo = 'Have a unit within 3" of the centre and no enemy within 6"'; g.circles = [{ ...centre, r: 3 }, { ...centre, r: 6 }]; break;
     case 'assassination': g.todo = 'Destroy enemy CHARACTER models'; break;
@@ -321,106 +323,23 @@ export function secondaryChance(s: GameState, p: PlayerId, id: string): number {
   }
 }
 
-export interface GuardOption {
-  objId: string;
-  objIndex: number;
-  objName: string;
-  guardUnitId: string | null;
-  candidates: UnitState[];
-}
-
-/** Burden of Trust: options for assigning friendly units to guard objectives. */
-export function guardOptions(s: GameState, p: PlayerId): GuardOption[] {
-  const P = s.players[p];
-  if (!P.secActive.includes('burden-of-trust')) return [];
-  const friendlyUnits = boardUnits(s, p);
-  return s.objectives.map((o, idx) => {
-    const cands = friendlyUnits.filter((u) => unitInRange(s, u, o));
-    const current = P.sec.guards?.find((g) => g.objId === o.id)?.unitId ?? null;
-    return {
-      objId: o.id,
-      objIndex: idx,
-      objName: `Objective ${idx + 1}`,
-      guardUnitId: current,
-      candidates: cands,
-    };
-  });
-}
-
-/** Burden of Trust: assign or clear a unit guarding an objective. */
-export function setGuard(s: GameState, p: PlayerId, objId: string, unitId: string | null): string | null {
-  const P = s.players[p];
-  if (!P.secActive.includes('burden-of-trust')) return 'Burden of Trust is not active';
-  const o = s.objectives.find((x) => x.id === objId);
-  if (!o) return 'Objective not found';
-  P.sec.guards ??= [];
-  P.sec.guards = P.sec.guards.filter((g) => g.objId !== objId);
-  if (unitId) {
-    const u = s.units.find((x) => x.id === unitId);
-    if (!u || u.owner !== p || !onBoard(u)) return 'Unit cannot guard';
-    if (!unitInRange(s, u, o)) return `${u.name} is not in range of Objective ${s.objectives.indexOf(o) + 1}`;
-    P.sec.guards = P.sec.guards.filter((g) => g.unitId !== unitId);
-    P.sec.guards.push({ objId, unitId });
-    log(s, `Burden of Trust: ${u.name} assigned to guard Objective ${s.objectives.indexOf(o) + 1}`, 'info', p);
-  } else {
-    log(s, `Burden of Trust: cleared guard on Objective ${s.objectives.indexOf(o) + 1}`, 'info', p);
-  }
+/** Burden of Trust, in the own Command phase: this unit guards that objective until the start of the next own turn, wherever it is now. */
+export function setGuard(s: GameState, p: PlayerId, objId: string, unitId: string): string | null {
+  const P = s.players[p], u = boardUnits(s, p).find((x) => x.id === unitId);
+  if (!P.secActive.includes('burden-of-trust') || s.active !== p || s.phase !== 'command') return 'Guards are picked in your Command phase';
+  if (!u) return 'Only a unit on the battlefield can guard';
+  P.sec.guards = [...P.sec.guards.filter((g) => g.objId !== objId), { objId, unitId }];
+  log(s, `Burden of Trust: ${u.name} guards objective ${s.objectives.findIndex((o) => o.id === objId) + 1}`, 'info', p);
   return null;
 }
 
-export interface TemptingTargetCandidate {
-  obj: GameState['objectives'][number];
-  index: number;
-}
-
-/** A Tempting Target: candidate objectives in No Man's Land. */
-export function temptingTargetCandidates(s: GameState, p: PlayerId): TemptingTargetCandidate[] {
-  const P = s.players[p];
-  if (!P.secActive.includes('a-tempting-target')) return [];
-  return s.objectives
-    .map((o, index) => ({ obj: o, index }))
-    .filter(({ obj }) => obj.type !== 'home' && objInNML(s, obj));
-}
-
-/** A Tempting Target: select an objective in No Man's Land as the decoy target. */
-export function setTemptingTarget(s: GameState, p: PlayerId, objId: string): string | null {
-  const P = s.players[p];
-  if (!P.secActive.includes('a-tempting-target')) return 'A Tempting Target is not active';
-  const cands = temptingTargetCandidates(s, p);
-  const match = cands.find((c) => c.obj.id === objId);
-  if (!match) return 'That objective cannot be the Tempting Target';
-  P.sec.temptingTarget = objId;
-  log(s, `A Tempting Target: Objective ${match.index + 1} selected`, 'info', p);
-  return null;
-}
-
-/** Human-friendly location description of an objective (e.g. Centre, Left Flank, Right Flank). */
-export function objLocationDesc(s: GameState, o: { x: number; y: number; type?: string }): string {
-  const W = tableW(s);
-  const H = tableH(s);
-  const cx = W / 2;
-  const cy = H / 2;
-  if (o.type === 'central' || (Math.abs(o.x - cx) < 3.5 && Math.abs(o.y - cy) < 3.5)) {
-    return 'Centre';
-  }
-  const xDesc = o.x < cx - 5 ? 'Left' : o.x > cx + 5 ? 'Right' : 'Mid';
-  const yDesc = o.y < cy - 6 ? 'Top' : o.y > cy + 6 ? 'Bottom' : 'Centre';
-  if (xDesc === 'Mid') return `${yDesc} Mid`;
-  if (yDesc === 'Centre') return `${xDesc} Flank`;
-  return `${yDesc}-${xDesc}`;
-}
-
-/** Beacon: the units that may be selected, while the card was drawn this turn (empty otherwise, unless allowAnyTurn is true). */
-export function beaconCandidates(s: GameState, p: PlayerId, allowAnyTurn = false): UnitState[] {
-  const P = s.players[p];
-  if (!P.secActive.includes('beacon')) return [];
-  if (!allowAnyTurn && P.sec.beaconTurn !== undefined && P.sec.beaconTurn !== s.turn) return [];
-  return s.units.filter((u) => u.owner === p && (onBoard(u) || u.status === 'embarked'));
-}
-
-/** Beacon: select the beacon unit ("when drawn, select one unit from your army"). */
-export function setBeacon(s: GameState, p: PlayerId, unitId: string, allowAnyTurn = false): string | null {
-  const u = beaconCandidates(s, p, allowAnyTurn).find((x) => x.id === unitId);
+/** Beacon: the units that can be picked, in the phase the card was drawn: on the battlefield, or in a transport there. */
+export const beaconCandidates = (s: GameState, p: PlayerId): UnitState[] => {
+  const { secActive, sec } = s.players[p], there = (u: UnitState) => onBoard(u) || (u.status === 'embarked' && onBoard(unitById(s, u.embarkedIn!)));
+  return secActive.includes('beacon') && sec.beaconTurn === s.turn && s.phase === 'command' ? s.units.filter((u) => u.owner === p && there(u)) : [];
+};
+export function setBeacon(s: GameState, p: PlayerId, unitId: string): string | null {
+  const u = beaconCandidates(s, p).find((x) => x.id === unitId);
   if (!u) return 'That unit cannot be the Beacon now';
   s.players[p].sec.beacon = u.id;
   log(s, `Beacon: ${u.name}`, 'info', p);

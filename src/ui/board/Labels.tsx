@@ -7,8 +7,8 @@ import { about, around, DISC, FACT, LINE, linesOf, NAME, place, sizeOf, type Box
 import type { View } from './useCamera';
 
 /** An objective's mark: its number, its holder's colour (both when it is contested), a star when a card asks for it, and whether a question
- *  asks about it, picked or not. */
-export interface Disc { n: number; rims: string[]; star?: boolean; ask?: boolean }
+ *  asks about it, picked or not. A terrain area a question asks about has one too, with a letter. */
+export interface Disc { n: number | string; rims: string[]; star?: boolean; ask?: boolean }
 
 export interface Tag {
   id: string;

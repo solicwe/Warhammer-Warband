@@ -8,7 +8,7 @@ import { bestFightChoice, bestShootProfiles, buildFightPools, buildShootPools, e
 import { performActOfFaith } from '../../factions/sororitas';
 import { useFateDie } from '../../factions/aeldari';
 import { RULES } from '../../engine/config';
-import { assignedObjective, autoApproach, beginMove, canFly, canIngress, chargeBlockers, chargeEligibility, chargeReach, chargeTargetOptions, closeWindow, hasDeepStrike, commitCharge, commitMove, concludeFight, counteroffensiveCandidates, deployUnit, disembarkReach, disembarkSpots, disembarkUnit, endPhase, fightCandidates, findPlacement, formationAt, heroicCandidates, ingressUnit, isRiledUp, keepAway, markRuleName, maxMoveDistance, type MoveCheck, nudgePlacement, overwatchCandidates, overwatchTargets, pileDistance, questionUsed, rapidIngressCandidates, rollAdvance, scoutFromReserves, settleMove, smokescreenCandidates, tightFormation, turnUnit, unitTouchedObjectives, updateControl, validateDisembark, validateMove, validatePlacement, zoneOf } from '../../engine/game';
+import { assignedObjective, autoApproach, beginMove, canFly, canIngress, chargeBlockers, chargeEligibility, chargeReach, chargeTargetOptions, hasDeepStrike, commitCharge, commitMove, concludeFight, counteroffensiveCandidates, deployUnit, disembarkReach, disembarkSpots, disembarkUnit, endPhase, fightCandidates, findPlacement, formationAt, heroicCandidates, homeAt, homes, ingressUnit, isRiledUp, keepAway, markRuleName, maxMoveDistance, type MoveCheck, nudgePlacement, overwatchCandidates, overwatchTargets, pileDistance, questionUsed, rapidIngress, rapidIngressCandidates, rollAdvance, scoutFromReserves, settleMove, smokescreenCandidates, tightFormation, turnUnit, unitTouchedObjectives, updateControl, validateDisembark, validateMove, validatePlacement, zoneOf } from '../../engine/game';
 import { guards, manualActs, useActByKey, type ManualAct, type Trigger } from '../../rules-engine/activations';
 import { unitFlags } from '../../rules-engine/effects';
 import { botAct, botShouldAct, botStep } from '../../ai/bot';
@@ -18,18 +18,18 @@ import LookWorker from '../lookWorker?worker&inline';
 import { Icon } from '../icons/Icon';
 import { Joystick } from '../Joystick';
 import { TurnDial } from '../TurnDial';
-import { casters, ritualsLeft, ritualsPending, ritualTargets } from '../../factions/rituals';
+import { casters, ritualsLeft, ritualsPending, ritualsReopenable, ritualTargets } from '../../factions/rituals';
 import { secondaryGoal } from '../../engine/secondaries';
 import { explosivesTargets } from '../../rules-engine/explosives';
+import { actionOptions } from '../../engine/missions';
 import { actId, answerWithAct, stratagemsNow, stratEnemies } from '../../rules-engine/stratagems';
 import { unfiredWeaponNames } from '../../engine/attack';
-import { dist, polyCentroid } from '../../engine/geometry';
+import { baseDist, circleTouchesPoly, dist, polyCentroid } from '../../engine/geometry';
 import { smartPlacement } from '../../ai/deploy';
 import { alive, boardUnits, engagedEnemies, isEngaged, lastRound, onBoard, other, plainName, spendStratagem, strength, unitById, unitDistance, usualModel } from '../../engine/state';
 import { plural, whose } from '../../engine/text';
 import { GameState, ModelState, MoveKind, PlayerId, Pool, Pt, StepAnswer, StratAsk, UnitState } from '../../engine/types';
 import { detectionRange, hasCover, hasLos, isHidden, modelVisible, unitVisibleTo } from '../../engine/visibility';
-import { baseDist } from '../../engine/geometry';
 import { stratName } from '../RuleTable';
 import type { NextTime } from '../StratUse';
 import { UnitFace, UnitTile } from '../UnitTile';
@@ -779,12 +779,19 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const actTargets = actPick ? (acts.find((m) => `${m.def.holder.id}|${m.def.key}` === actPick)?.targets.map((t) => t.id) ?? []) : [];
   const stratOwner = stratPlayer ?? human ?? actor;
   const stratRows = useMemo(() => (replay || spectate ? [] : stratagemsNow(s, stratOwner)), [s, stratOwner, replay, spectate]);
-  // a Charge phase in which nobody can charge and nothing else can be used is over before it starts
+  // a Shooting or Charge phase in which nobody can act and nothing else can be used is over before it starts
+  const noShots = useRef(-1); // the turn whose Shooting phase was passed over
   useEffect(() => {
-    const p = s.active;
-    if (s.phase !== 'charge' || s.window || s.attack || replay || spectate || autoPlay || viewing || bots.includes(p) || stratOwner !== p || eligibleChargeUnits.size) return;
-    if (s.units.some((u) => u.owner === p && u.declaredCharge) || stratRows.some((r) => !r.why && !r.asks) || acts.some((a) => !a.why && !guards(a.def))) return;
-    flash('No unit can charge');
+    const p = s.active, shooting = s.phase === 'shooting';
+    if ((!shooting && s.phase !== 'charge') || s.window || s.attack || replay || spectate || autoPlay || viewing || bots.includes(p) || stratOwner !== p) return;
+    if (boardUnits(s, p).some((u) => canAct(u) || (shooting ? u.selectedToShoot || explosivesTargets(s, u).length : u.declaredCharge))) return;
+    if (shooting && (ritualOn || ritualsReopenable(s, p) || s.pendingActions.some((a) => a.player === p) || actionOptions(s).length)) return;
+    // what is for "a unit selected to shoot" is no use when none can, unless it changes how far or when a unit may shoot
+    const idle = (rule: unknown) => shooting && !/rangeBonus|shootIntoEngagement|assault|indirect|close-quarters/i.test(JSON.stringify(rule));
+    if (stratRows.some((r) => !r.why && !r.asks && !(/selected to shoot/i.test(r.st.text) && idle(r.rule)))) return;
+    if (acts.some((a) => !a.why && !guards(a.def) && !(a.def.spec.when === 'selectedToShoot' && idle(a.def.spec)))) return;
+    if (shooting) noShots.current = s.turn;
+    flash(shooting ? 'No unit can shoot' : noShots.current === s.turn ? 'No unit can shoot or charge' : 'No unit can charge');
     act((g) => endPhase(g), true);
   }, [s, viewing]); // eslint-disable-line react-hooks/exhaustive-deps
   // a stratagem being used, from the list or at its moment: the units it can pick are ringed, and a tap on one picks it there
@@ -841,6 +848,8 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       }
     }
     if (asks?.of === 'unit' && asks.ids.includes(unitId)) { choose(unitId); return; }
+    const spot = U(unitId).models.find((m) => m.id === modelId) ?? alive(U(unitId))[0];
+    if (asks && asks.of !== 'unit' && asks.of !== 'option') { onTapBoard(spot); return; } // what it stands on
     if (!mode && askUnits.some((u) => u.id === unitId)) { setPick(unitId); return; }
     if (stratUnits.includes(unitId)) {
       setMapPick({ id: unitId, n: (mapPick?.n ?? 0) + 1 });
@@ -910,6 +919,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       pickToMove(U(unitId));
       return;
     }
+    if (mode?.k === 'move' && mode.unitId !== unitId) { onTapBoard(spot); return; } // toward it
     if (!mode) {
       setSel(sel === unitId ? null : unitId);
       if (sel !== unitId) setFocusUnit(unitId);
@@ -921,9 +931,12 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   };
   const onTapBoard = (p: Pt) => {
     if (tape.on) { measureTap(p); return; }
-    if (asks?.of === 'objective') {
-      const near = s.objectives.filter((o) => asks.ids.includes(o.id)).sort((a, b) => dist(a, p) - dist(b, p))[0];
-      if (dist(near, p) < 6) choose(near.id);
+    if (asks && asks.of !== 'unit' && asks.of !== 'option') {
+      const nearest = <T,>(xs: T[], at: (x: T) => Pt) => [...xs].sort((a, b) => dist(at(a), p) - dist(at(b), p))[0] as T | undefined;
+      const hit = asks.of === 'point' ? { id: `${p.x},${p.y}` }
+        : asks.of === 'area' ? nearest(s.terrain.filter((t) => asks.ids.includes(t.id) && circleTouchesPoly(p, 1, t.poly)), (t) => polyCentroid(t.poly))
+        : nearest(s.objectives.filter((o) => asks.ids.includes(o.id) && dist(o, p) < 6), (o) => o);
+      if (hit) choose(hit.id);
       return;
     }
     if (mode?.k === 'deathstrike-target') {
@@ -960,9 +973,13 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     if (mode?.k === 'move' && modeUnit) {
       const c = polyCentroid(alive(modeUnit)), max = slideMax(), L = Math.hypot(p.x - c.x, p.y - c.y);
       if (!Number.isFinite(max) || max <= 0 || L < 0.1) return;
-      const k = Math.min(1, max / L);
-      joyOff.current = { x: (p.x - c.x) * k, y: (p.y - c.y) * k };
-      onDragEnd(slidePaths(joyOff.current, turnRef.current));
+      const goTo = (part: number) => {
+        const k = Math.min(1, max / L) * part;
+        joyOff.current = { x: (p.x - c.x) * k, y: (p.y - c.y) * k };
+        return onDragEnd(slidePaths(joyOff.current, turnRef.current));
+      };
+      // all the way, or less far when a wall in between would tear the unit apart
+      if (![1, 0.8, 0.6, 0.4].some(goTo)) goTo(1);
       return;
     }
     // an operation marker says what it is when tapped
@@ -1012,6 +1029,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     setDraft(st);
     const chk = validateMove(s, modeUnit, draftKind, st, draftOpts);
     setCheck(chk.ok ? null : chk);
+    return chk.ok;
   };
   // a turn lands in the next state: re-check the drafted spot with the new facing once it is there
   useEffect(() => {
@@ -1144,7 +1162,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     if (tr) return [{ shapes: alive(tr), reach: disembarkReach(s, tr, modeUnit), open: true }];
     if (how === 'disembark') return [];
     const foes = boardUnits(s, other(modeUnit.owner)), reach = foes.flatMap((e) => alive(e).map(() => keepAway(s, modeUnit, e, how)));
-    return [{ shapes: foes.flatMap(alive), reach, open: false }];
+    return [...(mode.rapid === true ? homes(s, modeUnit).map((h) => ({ shapes: h.at, reach: 3, open: true })) : []), { shapes: foes.flatMap(alive), reach, open: false }];
   }, [mode, modeUnit, s]);
   const zoneGuide = mode?.k === 'place' && mode.how === 'infiltrate' && modeUnit
     ? { poly: zoneOf(s, other(modeUnit.owner)), distance: RULES.reserves.enemyDistance }
@@ -1170,11 +1188,11 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
 
   const confirmPlace = () => {
     if (mode?.k !== 'place' || !draft) return;
-    let pos = lastPos(draft);
+    const original = lastPos(draft);
+    let pos = original;
     const u = U(mode.unitId);
     let nudged = false;
     if (mode.how === 'ingress' || mode.how === 'deepStrike' || mode.how === 'infiltrate') {
-      const original = pos;
       const adjusted = nudgePlacement(s, u, original, mode.how);
       nudged = [...adjusted].some(([id, p]) => dist(p, original.get(id) ?? p) > 0.001);
       if (nudged) { pos = adjusted; setDraft(placePaths(pos)); }
@@ -1208,11 +1226,11 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     } else {
       const chk = validatePlacement(s, u, pos, mode.how);
       if (!chk.ok) { setCheck(chk); return; }
+      if (mode.rapid === true && !homeAt(s, u, original) !== !homeAt(s, u, pos)) return; // it slid to a place of another price: the sheet shows it first
       act((g) => {
         const gu = unitById(g, u.id);
-        if (mode.rapid === true) spendStratagem(g, gu.owner, 'rapid-ingress', gu);
-        ingressUnit(g, gu, pos);
-        if (g.window?.kind === 'rapidIngress' && !rapidIngressCandidates(g, gu.owner).length) closeWindow(g);
+        if (mode.rapid === true) rapidIngress(g, gu, pos); else ingressUnit(g, gu, pos);
+        if (g.window?.kind === 'rapidIngress') questionUsed(g);
       });
     }
     setMode(null);
@@ -1235,9 +1253,15 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     setDraft(placePaths(spots[disAt.current])); setCheck(null);
   };
 
-  const autoPlace = () => {
+  /** `at`: only a place that counts, near this one (within 3" of a Teleport Homer). */
+  const autoPlace = (at?: Pt) => {
     if (mode?.k !== 'place') return;
     if (mode.how === 'disembark') { stepDisembark(1); return; }
+    if (at) {
+      const u = U(mode.unitId), pos = findPlacement(s, u, mode.how, at, (q) => !!homeAt(s, u, q));
+      if (pos) { setDraft(placePaths(pos)); setCheck(null); } else flash('No room there now');
+      return;
+    }
     const near = draft ? polyCentroid([...lastPos(draft).values()]) : undefined;
     const pos = (mode.how === 'deploy' ? smartPlacement(s, U(mode.unitId), { near }) : null) ?? findPlacement(s, U(mode.unitId), mode.how, near);
     if (pos) { setDraft(placePaths(pos)); setCheck(null); } else flash('No automatic spot found: tap to place');

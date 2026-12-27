@@ -2,8 +2,8 @@
 // and what can still change them. The button of the bar throws the next dice.
 import { useEffect, useRef, useState } from 'react';
 import {
-  declineReroll, finishAttack, needToHit, needToSave, needToWound, NO_PRECISION, precisionOptions, rerollable, rerollAttackCount, resolveAll,
-  setPrecisionTarget, stepAttack, toggleRerollPick, unfiredWeaponNames,
+  cameToNothing, declineReroll, finishAttack, needToHit, needToSave, needToWound, nextRoll, NO_PRECISION, precisionOptions, rerollable, rerollAttackCount,
+  resolveAll, setPrecisionTarget, toggleRerollPick, unfiredWeaponNames,
 } from '../../../engine/attack';
 import { concludeFight, questionUsed } from '../../../engine/game';
 import { canUseStratagem, unitById } from '../../../engine/state';
@@ -48,11 +48,11 @@ function Rolls({ g }: { g: Battle }) {
 
   // a quick second tap must not throw the next dice before these were seen
   const [cool, setCool] = useState(false);
-  const step = () => { setCool(true); window.setTimeout(() => setCool(false), 600); act((x) => stepAttack(x)); };
+  const step = () => { setCool(true); window.setTimeout(() => setCool(false), 600); act((x) => nextRoll(x)); };
   const stepRef = useRef(step);
   stepRef.current = step;
   // the bot throws its own dice; the person is asked first when a stratagem fits this moment, and nothing moves while its card is open
-  const nothing = (st === 'save' || st === 'damage') && !p.autoWounds && p.wounds.every((d) => d.o === 'fail');
+  const nothing = !done && cameToNothing(at), missed = st === 'wound' ? 'Every shot missed' : 'Nothing got through';
   const botDice = auto && !done && s.window?.kind !== 'stratReaction' && !showStrats && (st === 'hit' || st === 'wound' || !!pending || nothing);
   useEffect(() => {
     if (!botDice) return;
@@ -131,10 +131,11 @@ function Rolls({ g }: { g: Battle }) {
     : tool?.k === 'fate' ? 'Tap the die it replaces' : freeOn?.kind === 'setSix' ? 'Tap the die that becomes a 6' : tool ? 'Tap the die to re-roll' : '';
 
   const main = pending && !attackerBot ? { label: pending.picks.length ? `Re-roll ${pending.picks.length === 1 ? '1 die' : `${pending.picks.length} dice`}` : 'Keep these dice', note: undefined }
-    : botDice ? { label: 'Next', note: nothing ? 'Nothing got through' : 'The bot is rolling' }
+    : botDice ? { label: 'Next', note: nothing ? missed : 'The bot is rolling' }
+    : nothing ? { label: 'Next', note: missed }
     : st === 'hit' ? (p.autoHit ? { label: 'Fire', note: `${plural(p.attacks, 'automatic hit')}` } : { label: 'Roll to hit', note: `${p.attacks} dice, ${needToHit(p)}+` })
-    : st === 'wound' ? (hits ? { label: 'Roll to wound', note: `${plural(hits, 'hit')}, ${needToWound(p)}+` } : { label: 'Next', note: 'Every shot missed' })
-    : st === 'save' ? (nothing ? { label: 'Next', note: 'Nothing got through' } : { label: 'Roll the saves', note: `${plural(wounds, 'wound')}, ${need(saves)}` })
+    : st === 'wound' ? { label: 'Roll to wound', note: `${plural(hits, 'hit')}, ${needToWound(p)}+` }
+    : st === 'save' ? { label: 'Roll the saves', note: `${plural(wounds, 'wound')}, ${need(saves)}` }
     : { label: !through ? 'Carry on' : bots.includes(T.owner) || !attackerBot && bots.length === 0 ? 'Deal the damage' : 'Take the damage', note: through ? `${through} unsaved, Damage ${p.damage}` : 'Every wound was saved' };
 
   return (

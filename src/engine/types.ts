@@ -281,7 +281,7 @@ export interface UnitState {
   seekerObjective?: string;
   /** If the unit is within range of multiple objectives, which one it is contesting/controlling */
   assignedObjective?: string;
-  /** Teleport Homer: where its token was set up at the start of the battle (removed once used) */
+  /** Teleport Homer: where its token stands, from the start of the battle until it is used or an enemy unit reaches it */
   homer?: Pt;
   /** abilities used once per battle / per turn by key (Miraculous Saviour, Emergency Combat Embarkation …) */
   onceUsed?: string[];
@@ -727,8 +727,11 @@ export type Window =
   | { kind: 'crTest'; player: PlayerId; test: 'pact' | 'surge' | 'vectors' | 'hazard'; unitId: string; label: string; dice: number[]; bad: { op: 'lt' | 'gt'; n: number; adj: number }; rerolled?: boolean; pick?: string; below?: boolean; queue?: string[]; hz?: { worse: number; source: string } }
   /** Blessings of Khorne: the dice rolled and the ways to use them; the player picks one (or none) */
   | { kind: 'blessings'; player: PlayerId; dice: number[]; picks: import('../factions/blessings').BlessingPick[]; extra?: { label: string; kw?: string; until: 'phase' | 'round' }; rerolls?: number; rerollFrom?: string }
-  /** a rule says "select one …" (picks.ts): up to `n` units, objective markers or options (`names`); `acts` go to the unit picked */
-  | { kind: 'pick'; player: PlayerId; rule: string; of: 'unit' | 'objective' | 'option'; ids: string[]; names?: Record<string, string>; n?: number; optional?: boolean;
+  /** a rule says "select one …" (picks.ts): up to `n` units, objective markers, terrain areas or options (`names`), or a point of the table
+   *  ("x,y"; `ids` holds the one the game proposes); `acts` go to the unit picked */
+  | { kind: 'pick'; player: PlayerId; rule: string; of: 'unit' | 'objective' | 'area' | 'point' | 'option'; ids: string[]; names?: Record<string, string>; n?: number; optional?: boolean;
+      /** `n` of them, not fewer */
+      exact?: boolean;
       /** what the pick does; without it the panel shows the ability's own text */
       text?: string; key?: string; by?: string; act?: string; ctx?: import('../rules-engine/activations').FireCtx; acts?: import('../rules-engine/activations').Action[]; data?: string }
   /** detachment stratagems the player can use right now, at a moment the engine reported ("just after an enemy unit has shot") */

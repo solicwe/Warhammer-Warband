@@ -568,9 +568,6 @@ export function grandmasterArrival(
             score += 45;
           }
         }
-        if (P.secActive.includes('deploy-teleport-homer') || P.secActive.includes('establish-locus')) {
-          if (pointInPoly(pt, enemyDZ)) score += 55;
-        }
       }
 
       // PLAN 4: SURGICAL_CROSSFIRE_DROP

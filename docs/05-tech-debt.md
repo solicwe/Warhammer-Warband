@@ -89,12 +89,10 @@ core stratagems' costs and timings, Toughness of an attached unit, Incursion and
 
 Source: https://wahapedia.ru/wh40k11ed/the-rules/mission-deck-2026-27/ and the Event Companion beside it, with the errata of
 9 Dec 2026. What a card scores is as printed since 27 Dec 2026 (`missionDeck.test.ts`; how its words are read: `docs/01`, 16.4). What the
-game does otherwise (being fixed in step 7 of the roadmap; a fixed line is taken out):
+game does otherwise:
 
-- Choices the game makes: the units condemned by Punishment, the five areas of Locate and Deny (also placed before the roles are
-  chosen), the marker a Sensor Sweep removes, the guards of Burden of Trust (any unit, at the start of the own turn only).
-- A Tempting Target is picked by the player who drew it; the card says the opponent. Beacon can be changed on any turn; the card says when drawn.
-- Teleport Homer tokens always stand in the own corner; the card says anywhere on the battlefield.
+- A person is asked for the place of a Teleport Homer token only when its unit starts the battle in Reserves. For any other unit the game sets it 3"
+  from an objective in No Man's Land; it matters only if that unit goes back into Strategic Reserves.
 - Unit abilities, enhancements, stratagems, detachment rules: see S2.
 
 ## Structure and tooling

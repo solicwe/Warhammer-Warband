@@ -3,13 +3,10 @@
 import { cardText, deploymentById, dispositionById, MISSIONS, primaryById, secondaryById, type DispositionId } from '../../../engine/config';
 import { chooseFixedSecondaries, swapSecondary } from '../../../engine/game';
 import { doneNow, ruleActive, ruleValue } from '../../../engine/missions';
-import {
-  beaconCandidates, guardOptions, objLocationDesc, secondaryDead, secondaryGoal, secondaryPreview, setBeacon, setGuard, setTemptingTarget, temptingTargetCandidates,
-} from '../../../engine/secondaries';
+import { secondaryDead, secondaryGoal, secondaryPreview } from '../../../engine/secondaries';
 import { lastRound, other } from '../../../engine/state';
 import type { PlayerId } from '../../../engine/types';
 import { Em } from '../../Em';
-import { UnitTile } from '../../UnitTile';
 import { markerCounts } from '../../board/facts';
 import { ArmyRows } from '../armyRules';
 import type { Dock } from '../dock';
@@ -22,36 +19,21 @@ import type { IconName } from '../../icons/Icon';
 import { Ask, Chip, Seg, Toggle } from '../../kit';
 
 export function missionPanel(g: Battle): Dock {
-  const { s, act, bots, me, cardSide, setCardSide, setShowCards, showGoals, setShowGoals, flash, U } = g;
+  const { s, act, bots, me, cardSide, setCardSide, setShowCards, showGoals, setShowGoals, U } = g;
   const p = cardSide ?? me, P = s.players[p], mine = !bots.includes(p), last = lastRound(s);
   const prim = primaryById(P.primaryId);
-  const say = (e: string | null | void) => { if (e) flash(e); };
   const chip = (key: string | number, label: string, on: boolean | undefined, onClick: () => void, icon?: IconName) => <Chip key={key} icon={icon} on={on} onClick={onClick}>{label}</Chip>;
 
   const started = s.phase !== 'deploy' && s.phase !== 'scouts';
   const worth = started ? prim.scoring.filter((r) => Object.keys(WHEN).some((t) => ruleActive(r, s.round, t, last))).reduce((a, r) => a + ruleValue(s, p, r), 0) : 0;
   const now = [P.mission.condemned.length && `Condemned: ${P.mission.condemned.map((id) => U(id).name).join(', ')}`, ...markerCounts(s, p)].filter(Boolean).join(', ');
 
-  /** What the card makes a player choose: the Beacon unit, the guards, the Tempting Target. */
+  const place = (id?: string) => `objective ${s.objectives.findIndex((o) => o.id === id) + 1}`;
+  /** What was selected for the card: the Beacon unit, the guards, the Tempting Target. */
   const picks = (id: string) => {
-    if (id === 'beacon') return (
-      <>
-        <p className="stat-line">Beacon: {P.sec.beacon ? U(P.sec.beacon).name : 'pick a unit'}</p>
-        {mine && <div className="unit-strip">{beaconCandidates(s, p, true).map((u) => <UnitTile key={u.id} u={u} on={P.sec.beacon === u.id} onClick={() => say(act((x) => setBeacon(x, p, u.id, true)))} />)}</div>}
-      </>
-    );
-    if (id === 'burden-of-trust') return guardOptions(s, p).map((o) => (
-      <div key={o.objId} className="stack">
-        <p className="stat-line">{o.objName}: {o.guardUnitId ? U(o.guardUnitId).name : o.candidates.length ? 'nobody guards it' : 'no unit of yours in range'}</p>
-        {mine && o.candidates.length > 0 && <div className="unit-strip">{o.candidates.map((u) => <UnitTile key={u.id} u={u} on={o.guardUnitId === u.id} onClick={() => say(act((x) => setGuard(x, p, o.objId, o.guardUnitId === u.id ? null : u.id)))} />)}</div>}
-      </div>
-    ));
-    if (id === 'a-tempting-target') return (
-      <div className="chips">
-        {temptingTargetCandidates(s, p).filter(({ obj }) => mine || obj.id === P.sec.temptingTarget)
-          .map(({ obj, index }) => chip(obj.id, `Objective ${index + 1}, ${objLocationDesc(s, obj)}`, obj.id === P.sec.temptingTarget, () => mine && say(act((x) => setTemptingTarget(x, p, obj.id)))))}
-      </div>
-    );
+    if (id === 'beacon' && P.sec.beacon) return <p className="stat-line">Beacon: {U(P.sec.beacon).name}</p>;
+    if (id === 'burden-of-trust') return <p className="stat-line">{s.objectives.flatMap((o) => P.sec.guards.filter((x) => x.objId === o.id)).map((x) => `${U(x.unitId).name} guards ${place(x.objId)}`).join(', ')}</p>;
+    if (id === 'a-tempting-target' && P.sec.temptingTarget) return <p className="stat-line">{pName(s, other(p))} selected {place(P.sec.temptingTarget)}</p>;
     const done = doneNow(s, p, id).length;
     return done > 0 && <p className="stat-line">Done this turn: {done}</p>;
   };

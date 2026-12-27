@@ -822,20 +822,9 @@
   "status": "auto"
  },
  "Homing Beacon": {
-  "effects": [
-   {
-    "stratDiscount": {
-     "ids": [
-      "rapid-ingress"
-     ],
-     "cp": 1,
-     "limit": "battle",
-     "perArmy": true
-    }
-   }
-  ],
+  "code": true,
   "status": "auto",
-  "note": "The free Rapid Ingress lands within 3\" of the bearer's unit and more than 8\" from the enemy"
+  "note": "Rapid Ingress costs nothing for a unit set up within 3\" of the bearer's unit and more than 8\" from every enemy unit, once per battle (rapidIngress in game.ts)"
  },
  "Pulse Bombs": {
   "act": {

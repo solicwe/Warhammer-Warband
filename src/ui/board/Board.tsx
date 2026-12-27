@@ -4,6 +4,7 @@ import { memo, useMemo, useRef } from 'react';
 import { RULES } from '../../engine/config';
 import { controlLevels } from '../../engine/game';
 import { gap, polyCentroid } from '../../engine/geometry';
+import { areaLetter, pointOf } from '../../engine/picks';
 import { zonePoly } from '../../engine/missions';
 import type { SecondaryGoal } from '../../engine/secondaries';
 import { alive, boardUnits, onBoard, other, tableH, tableW, unitById } from '../../engine/state';
@@ -68,8 +69,8 @@ export interface BoardProps {
   targets?: string[];
   picked?: string[];
   aims?: [string, string][];
-  /** objectives a question asks about */
-  asks?: { ids: string[]; on: string[] };
+  /** the question that is open and what is picked: objectives, terrain areas and a point are marked on the map */
+  asks?: { of: string; by?: string; ids: string[]; on: string[] };
   goals?: SecondaryGoal[];
   /** what holds for a unit only against the one that acts: its distance, cover */
   notes?: Record<string, Fact[]>;
@@ -193,6 +194,7 @@ export const Board = memo(function Board(props: BoardProps) {
       ...still.filter((u) => main.has(u.id)).map((u) => tagOf(u.id, alive(u), { name: u.name, facts: facts(u), must: true })),
       ...still.filter((u) => !main.has(u.id) && targets.includes(u.id) && notes?.[u.id]).map((u) => tagOf(u.id, alive(u), { facts: notes![u.id] })),
       ...s.units.filter((u) => u.dsMarker && u.status === 'board').map((u) => ({ id: `d${u.id}`, at: u.dsMarker!, dy: DEATHSTRIKE_RADIUS, facts: [{ text: `Deathstrike, ${DEATHSTRIKE_RADIUS}" blast` }] })),
+      ...(asks?.of === 'area' ? asks.ids.map((id): Tag => ({ id: `a${id}`, at: polyCentroid(s.terrain.find((t) => t.id === id)!.poly), disc: { n: areaLetter(asks.ids, id), rims: [], ask: asks.on.includes(id) }, must: true })) : []),
       ...s.objectives.map((o, i): Tag => {
         const [a, b] = control[i], p = holderOf(o, control[i]), rims = p !== null ? [colours[p]] : a ? [...colours] : [];
         return { id: o.id, at: o, disc: { n: i + 1, rims, star: goals.some((g) => g.objectives.includes(o.id)), ask: asks?.ids.includes(o.id) ? asks.on.includes(o.id) : undefined }, score: a || b ? [a, b] : undefined, facts: close ? objectiveFacts(s, o, goals) : [], must: true };
@@ -233,7 +235,7 @@ export const Board = memo(function Board(props: BoardProps) {
           {fields.map((f, i) => <path key={i} d={f.d} className={f.open ? 'open' : 'closed'} />)}
           {reach && <><path d={reach.ground} className="open" /><path d={reach.danger} className="closed" /></>}
         </g>
-        <Markers s={s} colours={colours} moved={hand.marker} onMarkerDown={hand.onMarkerDown} />
+        <Markers s={s} colours={colours} moved={hand.marker} token={asks?.of === 'point' ? { by: asks.by, at: pointOf(asks.on[0]) } : undefined} onMarkerDown={hand.onMarkerDown} />
         {reach?.from.map((m) => <BaseShape key={m.id} b={m} className="ghost" pointerEvents="none" />)}
         {mover && draft && [...draft].map(([id, way]) => (way.length > 1 && (draft.size <= 3 || id === hand.solo || bad.has(id)) ? <polyline key={id} points={way.map((p) => `${p.x},${p.y}`).join(' ')} className={bad.has(id) ? 'way bad' : 'way'} pointerEvents="none" /> : null))}
         {units.map((u) => { const l = busy.includes(u.id) || !alive(u).length ? null : lineOf(u); return l && <Line key={u.id} {...round(u)} {...l} />; })}

@@ -8,7 +8,7 @@ import { botOffensiveStratagem } from './botStrats';
 import { isBrawler, p2d6 } from './botEval';
 import { botUseActs, unitSelected } from '../rules-engine/activations';
 import { botRituals, ritualsPending } from './botRituals';
-import { canDetReroll, chargeTargetOptions, closeWindow, declareCharge, detReroll, fightCandidates, rerollCharge } from '../engine/game';
+import { canDetReroll, chargeTargetOptions, declareCharge, detReroll, fightCandidates, questionUsed, rerollCharge } from '../engine/game';
 import { boardUnits, canUseStratagem, other, unitById, unitDistance } from '../engine/state';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
 
@@ -82,7 +82,7 @@ export function autoShoot(s: GameState, attackerId: string, targetId: string, op
   if (s.window?.kind === 'stratReaction') return true; // the target's player is asked first; the attack waits open
   resolveAll(s);
   finishAttack(s);
-  if (overwatch && s.window?.kind === 'fireOverwatch') closeWindow(s);
+  if (overwatch && s.window?.kind === 'fireOverwatch') questionUsed(s);
   if (!overwatch && !s.window && !s.attack && !decides(s, u.owner)) botAfterShootStratagems(s, unitById(s, attackerId));
   return true;
 }

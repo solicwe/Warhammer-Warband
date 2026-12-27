@@ -3,11 +3,11 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { botAct } from '../ai/bot';
-import { answerPick, canIngress, commitMove, createGame, declareCharge, deployUnit, endPhase, endRedeploy, findPlacement, formationAt, ingressUnit, placeUnit, redeployCandidates, redeployUnit, validatePlacement } from './game';
-import { baseDist, pointInPoly, polyCentroid } from './geometry';
+import { answerPick, canIngress, commitMove, createGame, declareCharge, deployUnit, endPhase, endRedeploy, findPlacement, formationAt, ingressUnit, placeUnit, redeployCandidates, redeployUnit } from './game';
+import { baseDist } from './geometry';
 import { alive, isEngaged } from './state';
-import { zonePoly } from './missions';
-import { RULES } from './config';
+import { inNoMansLand, startOfBattle } from './missions';
+import { pointOf } from './picks';
 import { manualActs, useAct } from '../rules-engine/activations';
 import { bestLd, modelDefence, modelOc } from '../rules-engine/effects';
 import type { ArmyList, FactionData, GameState, Pt } from './types';
@@ -73,30 +73,21 @@ describe('Space Marine abilities with their own moment', () => {
     expect(modelOc(s, v, v.models[0])).toBeLessThan(10);
   });
 
-  it('Teleport Homer: the token is lost when an enemy unit ends a move within 1" of it', () => {
-    const s = game([['Terminator Squad', 5, 170]], [['Boyz', 10, 90]]), t = s.units.find((u) => u.id === 'p0-x0')!, at = t.homer!;
-    const boyz = put(s, 'p1-x0', { x: at.x, y: at.y + (at.y < 30 ? 12 : -12) });
+  it('Teleport Homer: the player sets the token up anywhere on the table; an enemy unit that ends a move within 1" of it removes it', () => {
+    const s = game([['Terminator Squad', 5, 170]], [['Boyz', 10, 90]]), t = s.units.find((u) => u.id === 'p0-x0')!;
+    startOfBattle(s);
+    expect(s.window).toMatchObject({ kind: 'pick', rule: 'Teleport Homer', of: 'point', by: t.id });
+    const [first] = (s.window as { ids: string[] }).ids.map(pointOf), near = Math.min(...s.objectives.map((o) => Math.hypot(o.x - first.x, o.y - first.y)));
+    expect([near.toFixed(1), inNoMansLand(s, first)]).toEqual(['3.0', true]); // proposed: beside the nearest objective out in the field
+    answerPick(s, ['20,40']);
+    expect([s.window, t.homer]).toEqual([null, { x: 20, y: 40 }]);
+    const boyz = put(s, 'p1-x0', { x: 20, y: 54 });
     s.active = 1;
-    const go = (dy: number) => commitMove(s, boyz, 'normal', new Map(alive(boyz).map((m) => [m.id, [{ x: m.x, y: m.y }, { x: m.x, y: m.y + (at.y < 30 ? -dy : dy) }]])));
+    const go = (dy: number) => commitMove(s, boyz, 'normal', new Map(alive(boyz).map((m) => [m.id, [{ x: m.x, y: m.y }, { x: m.x, y: m.y - dy }]])));
     go(4);
     expect(t.homer).toBeDefined();
-    go(8);
+    go(10);
     expect(t.homer).toBeUndefined();
-  });
-
-  it('Teleport Homer: a token at the start of the battle; arriving in the opponent\'s turn is within 3" of it', () => {
-    const s = game([['Terminator Squad', 5, 170]], [['Boyz', 10, 90]]);
-    const t = s.units.find((u) => u.id === 'p0-x0')!;
-    expect(t.homer).toBeDefined();
-    expect(pointInPoly(t.homer!, zonePoly(s, t.owner))).toBe(true);
-    const edgeDistance = (p: Pt) => Math.min(p.x, p.y, RULES.battlefield.width - p.x, RULES.battlefield.height - p.y);
-    expect(edgeDistance(t.homer!)).toBeLessThan(edgeDistance(polyCentroid(zonePoly(s, t.owner))));
-    t.status = 'reserves';
-    s.active = 1;
-    const far = formationAt(t, { x: t.homer!.x > 22 ? 6 : 38, y: t.homer!.y });
-    expect(validatePlacement(s, t, far, 'deepStrike').errors.join()).toMatch(/Teleport Homer/);
-    const near = findPlacement(s, t, 'deepStrike', t.homer);
-    expect(near && validatePlacement(s, t, near, 'deepStrike').ok).toBe(true);
   });
 
   it('Strategium Command: after deployment the player redeploys a unit into Strategic Reserves', () => {

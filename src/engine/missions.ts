@@ -1,9 +1,10 @@
 // Chapter Approved 2026-27 primary missions: Force Disposition matchups, objective actions,
 // operation markers and the scoring conditions of all 25 primary cards.
 import { deploymentById, MISSIONS, primaryById, type ScoringRule } from './config';
-import { bodyTouchesPoly, bodyWhollyInPoly, dist, gap, pointInPoly, polyCentroid, ptGap, reachOf } from './geometry';
+import { bodyTouchesPoly, bodyWhollyInPoly, clamp, dist, gap, pointInPoly, polyCentroid, ptGap, reachOf } from './geometry';
+import { askPick, onPick, pointOf } from './picks';
 import { alive, boardUnits, emitReact, hasKw, isEngaged, lastRound, log, onBoard, other, phaseKey, pushFx, tableH, tableW, unitById } from './state';
-import { whose } from './text';
+import { plural, whose } from './text';
 import type { GameState, ModelState, ObjectiveState, OperationMarker, PlayerId, Pt, TerrainPiece, UnitState } from './types';
 import { unitVisibleTo } from './visibility';
 
@@ -37,27 +38,19 @@ export const territoryPoly = (s: GameState, p: PlayerId): Pt[] => areaOf(s, p, '
 /** Ground that some army rules give power to (Flow of Magic, Shadow of Chaos, Hallowed Ground, Power Matrix): always the army's own deployment
  *  zone; No Man's Land, and the opponent's zone, during a phase at whose start it controls at least half of the objectives there. */
 export interface HeldGround { nml: boolean; opp: boolean }
+/** Is this point in neither deployment zone? */
+export const inNoMansLand = (s: GameState, q: Pt) => !pointInPoly(q, zonePoly(s, 0)) && !pointInPoly(q, zonePoly(s, 1));
 /** Worked out the first time it is asked in a phase. */
 export function groundHeld(s: GameState, p: PlayerId): HeldGround {
   const P = s.players[p], key = phaseKey(s);
   if (P.ground?.key === key) return P.ground;
-  const own = zonePoly(s, p), opp = zonePoly(s, other(p));
+  const opp = zonePoly(s, other(p));
   const half = (there: ObjectiveState[]) => there.length > 0 && there.filter((o) => o.controller === p).length * 2 >= there.length;
-  P.ground = { key, nml: half(s.objectives.filter((o) => !pointInPoly(o, own) && !pointInPoly(o, opp))), opp: half(s.objectives.filter((o) => pointInPoly(o, opp))) };
+  P.ground = { key, nml: half(s.objectives.filter((o) => inNoMansLand(s, o))), opp: half(s.objectives.filter((o) => pointInPoly(o, opp))) };
   return P.ground;
 }
 export const onHeldGround = (s: GameState, p: PlayerId, q: Pt, held = groundHeld(s, p)): boolean =>
   pointInPoly(q, zonePoly(s, p)) || (pointInPoly(q, zonePoly(s, other(p))) ? held.opp : held.nml);
-
-function homerPoint(s: GameState, p: PlayerId): Pt {
-  const zone = zonePoly(s, p);
-  const centre = polyCentroid(zone);
-  const edgeDistance = (q: Pt) => Math.min(q.x, q.y, tableW(s) - q.x, tableH(s) - q.y);
-  const edge = zone.reduce((best, q) => edgeDistance(q) < edgeDistance(best) ? q : best);
-  const length = dist(edge, centre) || 1;
-  const inset = Math.min(4, length * 0.35);
-  return { x: edge.x + (centre.x - edge.x) * inset / length, y: edge.y + (centre.y - edge.y) * inset / length };
-}
 
 const areaBox = new WeakMap<Pt[], [number, number, number, number]>();
 /** Is any part of the model on the area? A model clear of the area's box is out without looking at its edges (this runs for every model and objective after every action). */
@@ -196,37 +189,38 @@ export const doneNow = (s: GameState, p: PlayerId, action: string) => s.players[
 
 // ---------- bookkeeping hooks called by the game ----------
 
-/** Start of the battle: Locate and Deny places five operation markers in terrain areas outside the player's zone. */
+/** The start of the battle: a Teleport Homer token for each unit that has one, and the five operation markers of Locate and Deny. */
 export function startOfBattle(s: GameState) {
-  // Teleport Homer: keep the marker on its owner's deployment edge, away from the enemy's approach.
-  for (const u of s.units.filter((x) => x.abilities.some((a) => a.name.startsWith('Teleport Homer')) && x.status !== 'destroyed')) {
-    u.homer = homerPoint(s, u.owner);
-  }
   for (const p of [0, 1] as PlayerId[]) {
-    if (s.players[p].primaryId !== 'locate-and-deny') continue;
-    const zone = zonePoly(s, p);
-    const cands = s.terrain.filter((t) => t.kind !== 'objective-area' && !pointInPoly(polyCentroid(t.poly), zone));
-    // spread them out: farthest-point selection starting from the one nearest the enemy zone
-    const enemyC = polyCentroid(zonePoly(s, other(p)));
-    const picked: TerrainPiece[] = [];
-    const rest = [...cands].sort((a, b) => dist(polyCentroid(a.poly), enemyC) - dist(polyCentroid(b.poly), enemyC));
-    if (rest.length) picked.push(rest.shift()!);
-    while (picked.length < 5 && rest.length) {
-      rest.sort((a, b) => Math.min(...picked.map((q) => dist(polyCentroid(q.poly), polyCentroid(b.poly)))) - Math.min(...picked.map((q) => dist(polyCentroid(q.poly), polyCentroid(a.poly)))));
-      picked.push(rest.shift()!);
-    }
-    for (const t of picked) addMarker(s, p, 'locate', { terrainId: t.id, at: polyCentroid(t.poly) });
-    log(s, `Locate and Deny: ${s.players[p].name} places ${picked.length} operation markers in terrain areas outside the deployment zones`, 'info', p);
+    const zone = zonePoly(s, p), home = polyCentroid(zone), byHome = (a: Pt, b: Pt) => dist(a, home) - dist(b, home);
+    // a token goes on the own side of the nearest objective of No Man's Land, the next one's at the next objective
+    const field = s.objectives.filter((o) => inNoMansLand(s, o)).sort(byHome);
+    s.units.filter((u) => u.owner === p && !u.homer && u.status !== 'destroyed' && u.abilities.some((a) => a.name.startsWith('Teleport Homer'))).forEach((u, i) => {
+      const o = field[i % field.length], k = 3 / dist(o, home), at = { x: o.x + (home.x - o.x) * k, y: o.y + (home.y - o.y) * k };
+      u.homer = at;
+      if (u.status === 'reserves') askPick(s, { rule: 'Teleport Homer', key: 'homer', player: p, by: u.id, of: 'point', ids: [`${at.x},${at.y}`], text: 'Tap the map to set up its token. With Rapid Ingress it arrives within 3" of it for 1 CP less' });
+    });
+    if (s.players[p].primaryId !== 'locate-and-deny' || s.markers.some((m) => m.owner === p && m.kind === 'locate')) continue;
+    // the last marker left is the one that scores: the nearest areas are the easiest to hold
+    const free = s.terrain.filter((t) => t.kind !== 'objective-area' && !pointInPoly(polyCentroid(t.poly), zone)).sort((a, b) => byHome(polyCentroid(a.poly), polyCentroid(b.poly)));
+    askPick(s, { rule: 'Locate and Deny', key: 'locate', player: p, of: 'area', ids: free.map((t) => t.id), n: 5, exact: true, text: 'Put one of your operation markers in five terrain areas. When only one is left and you hold its area, it scores' });
   }
 }
+onPick('homer', (s, [at], { by }) => {
+  const u = unitById(s, by!), q = pointOf(at);
+  u.homer = { x: clamp(q.x, 0, tableW(s)), y: clamp(q.y, 0, tableH(s)) };
+  log(s, `Teleport Homer: the token of ${u.name} is set up`, 'info', u.owner);
+});
+onPick('locate', (s, ids, { player }) => {
+  for (const id of ids) addMarker(s, player, 'locate', { terrainId: id, at: polyCentroid(s.terrain.find((t) => t.id === id)!.poly) });
+  log(s, `Locate and Deny: ${s.players[player].name} places ${plural(ids.length, 'operation marker')}`, 'info', player);
+});
 
 function addMarker(s: GameState, owner: PlayerId, kind: string, o: { objId?: string; terrainId?: string; at: Pt }) {
   // the id comes from a counter in the game, not the clock: the same seed and moves give the same game
   s.markerSeq = (s.markerSeq ?? 0) + 1;
-  const n = s.markers.filter((m) => m.owner === owner).length;
-  // nudge markers that share a spot so they stay readable
-  const off = n % 3 === 0 ? 0 : (n % 3 === 1 ? 0.9 : -0.9);
-  s.markers.push({ id: `mk${s.markerSeq}`, owner, kind, objId: o.objId, terrainId: o.terrainId, x: o.at.x + off, y: o.at.y + 1.2 });
+  // in the middle of a terrain area; at an objective beside its number, and beside the marker of the other side
+  s.markers.push({ id: `mk${s.markerSeq}`, owner, kind, objId: o.objId, terrainId: o.terrainId, x: o.at.x + (o.objId ? (owner ? 0.9 : -0.9) : 0), y: o.at.y + (o.objId ? 1.2 : 0) });
 }
 
 /** Start of a player's turn: snapshot positions (for "started the turn within …" conditions) and Punishment's condemned units. */
@@ -238,25 +232,20 @@ export function onTurnStart(s: GameState) {
     snap.inTerrain[u.id] = s.terrain.filter((t) => t.kind !== 'objective-area' && unitInTerrain(u, t)).map((t) => t.id);
   }
   s.turnStart = snap;
-  const p = s.active;
-  const P = s.players[p];
-  if (P.primaryId === 'punishment') {
-    P.mission.condemned = condemnCandidates(s, p).slice(0, 3).map((u) => u.id);
-    if (!P.mission.condemned.length) {
-      const any = boardUnits(s, other(p))[0];
-      if (any) P.mission.condemned = [any.id];
-    }
-    if (P.mission.condemned.length) log(s, `Punishment: ${P.mission.condemned.map((id) => unitById(s, id).name).join(', ')} condemned until the start of the next turn`, 'info', p);
-  }
+  const p = s.active, M = s.players[p].mission;
+  if (s.players[p].primaryId !== 'punishment') return;
+  // Punishment: up to three enemy units on objectives and/or that destroyed our units last turn, else any one
+  const killers = new Set(s.destroyedByTurn.filter((d) => d.turn === s.turn - 1 && d.owner === p).map((d) => d.killerId));
+  const foes = boardUnits(s, other(p)), some = foes.filter((u) => killers.has(u.id) || s.objectives.some((o) => unitInRange(s, u, o)));
+  // it pays when one leaves the battlefield: AIRCRAFT do by themselves, then those with the fewest wounds left
+  const leaves = (u: UnitState) => (hasKw(u, 'AIRCRAFT') ? 0 : alive(u).reduce((a, m) => a + m.wounds, 0));
+  M.condemned = [];
+  askPick(s, { rule: 'Punishment', key: 'condemn', player: p, of: 'unit', ids: (some.length ? some : foes).sort((a, b) => leaves(a) - leaves(b)).map((u) => u.id), n: some.length ? 3 : 1, text: 'Condemned until your next turn. 5 VP at the end of a turn in which one of them left the battlefield' });
 }
-
-/** Punishment: enemy units on objectives and/or that destroyed our units last turn, most valuable first. */
-export function condemnCandidates(s: GameState, p: PlayerId): UnitState[] {
-  const killers = new Set(s.destroyedByTurn.filter((d) => d.turn === s.turn - 1 && d.owner === p && d.killerId).map((d) => d.killerId!));
-  return boardUnits(s, other(p))
-    .filter((u) => killers.has(u.id) || s.objectives.some((o) => unitInRange(s, u, o)))
-    .sort((a, b) => b.pts - a.pts);
-}
+onPick('condemn', (s, ids, { player }) => {
+  s.players[player].mission.condemned = ids;
+  log(s, `Punishment: ${ids.map((id) => unitById(s, id).name).join(', ')} condemned until the start of the next turn`, 'info', player);
+});
 
 /** Record who destroyed a unit (Consecrate, Purge and Secure). */
 export function onUnitDestroyed(s: GameState, victim: UnitState, killerId?: string) {
@@ -290,7 +279,7 @@ export function onMoveEnd(s: GameState, u: UnitState, kind: string) {
 
 export interface ActionOption {
   action: string; name: string; unitId: string; objId?: string; terrainId?: string; targetId?: string;
-  /** where or at whom, in words: "objective 2 (central)" */
+  /** where or at whom, in words: "objective 2" */
   at: string;
 }
 
@@ -331,10 +320,11 @@ function actionOptionsFor(s: GameState, p: PlayerId, id: string): ActionOption[]
   for (const u of boardUnits(s, p)) {
     if (actionBlock(s, u) || u.selectedToShoot) continue;
     const offer = (at: string, to: Pick<ActionOption, 'objId' | 'terrainId' | 'targetId'>) => out.push({ action: id, name: def.name, unitId: u.id, ...to, at });
+    const place = (o: ObjectiveState) => `objective ${s.objectives.indexOf(o) + 1}`;
     switch (id) {
       case 'booby-trap': {
         const trapped = trappedAreas(s, p), zone = zonePoly(s, p);
-        for (const o of s.objectives) if (!isOwnHome(o, p) && !trapped.includes(o.terrainId) && unitInRange(s, u, o)) offer(`objective ${objName(s, o)}`, { terrainId: o.terrainId, objId: o.id });
+        for (const o of s.objectives) if (!isOwnHome(o, p) && !trapped.includes(o.terrainId) && unitInRange(s, u, o)) offer(place(o), { terrainId: o.terrainId, objId: o.id });
         for (const t of s.terrain) {
           if (t.kind === 'objective-area' || t.objectiveId || trapped.includes(t.id) || pointInPoly(polyCentroid(t.poly), zone) || !unitInTerrain(u, t)) continue;
           offer('this terrain area', { terrainId: t.id });
@@ -359,7 +349,7 @@ function actionOptionsFor(s: GameState, p: PlayerId, id: string): ActionOption[]
           if (isOwnHome(o, p) || !unitInRange(s, u, o)) continue;
           if ((id === 'decoy' || id === 'triangulate' || id === 'extract-intelligence') && markerAt(s, o, p)) continue;
           if (started.some((a) => a.objId === o.id)) continue;
-          offer(`objective ${objName(s, o)}`, { objId: o.id });
+          offer(place(o), { objId: o.id });
         }
         break;
       }
@@ -367,7 +357,7 @@ function actionOptionsFor(s: GameState, p: PlayerId, id: string): ActionOption[]
       case 'maintain-control': {
         if (id === 'sensor-sweep' && s.markers.length <= 1) break;
         for (const o of s.objectives) {
-          if (o.type === 'central' && unitInRange(s, u, o)) offer(`objective ${objName(s, o)}`, { objId: o.id });
+          if (o.type === 'central' && unitInRange(s, u, o)) offer(place(o), { objId: o.id });
         }
         break;
       }
@@ -407,7 +397,7 @@ export function startAction(s: GameState, opt: ActionOption) {
   pushFx(s, { kind: 'roll', owner: p, title: `${def.name}, ${u.name}`, dice: [], result: def.completes === 'immediately' ? 'Action done' : 'Action started, completes at the end of the turn', good: true });
   if (def.completes === 'immediately') {
     P.mission.done.push({ action: opt.action, unitId: u.id, turn: s.turn, objId: opt.objId, terrainId: opt.terrainId, targetId: opt.targetId });
-    if (opt.action === 'booby-trap') addMarker(s, p, 'trap', { terrainId: opt.terrainId, at: polyCentroid(s.terrain.find((x) => x.id === opt.terrainId)!.poly) });
+    if (opt.action === 'booby-trap') addMarker(s, p, 'trap', { objId: opt.objId, terrainId: opt.terrainId, at: polyCentroid(s.terrain.find((x) => x.id === opt.terrainId)!.poly) });
     log(s, opt.targetId ? `${u.name} surveils ${opt.at}` : `${def.name}: ${u.name} ${opt.action === 'plunder' ? 'plunders' : 'traps'} ${opt.objId ? opt.at : 'a terrain area'}`, 'info', p);
     return;
   }
@@ -434,17 +424,12 @@ export function onTurnEnd(s: GameState) {
     if (!ok) { log(s, `${whose(u.name)} ${def.name} failed: ${o ? 'it does not control the objective' : 'an enemy unit is in the terrain area'}`, 'info', p); continue; }
     P.mission.done.push({ action: a.action, unitId: u.id, turn: s.turn, objId: a.objId, terrainId: a.terrainId });
     if (o && ['decoy', 'triangulate', 'extract-intelligence', 'maintain-control'].includes(a.action)) addMarker(s, p, a.action, { objId: o.id, at: o });
-    if (a.action === 'sensor-sweep') {
-      // remove the marker that helps us most: an opponent's for Extract Relic, one of our own surplus for Locate and Deny
-      const prefer = P.primaryId === 'extract-relic' ? s.markers.filter((m) => m.owner !== p) : s.markers.filter((m) => m.owner === p);
-      const pool = prefer.length ? prefer : s.markers;
-      const held = (m: typeof s.markers[number]) => {
-        const t = m.terrainId ? s.terrain.find((x) => x.id === m.terrainId) : undefined;
-        return t ? boardUnits(s, p).some((x) => unitInTerrain(x, t)) && !boardUnits(s, other(p)).some((x) => unitInTerrain(x, t)) : false;
-      };
-      const victim = [...pool].sort((a2, b2) => Number(held(a2)) - Number(held(b2)))[0];
-      if (victim) { s.markers = s.markers.filter((m) => m !== victim); log(s, `${u.name}: Sensor Sweep removes an operation marker`, 'info', p); }
-    } else log(s, `${u.name}: ${def.name} completed`, 'info', p);
+    log(s, `${u.name}: ${def.name} completed`, 'info', p);
+    if (a.action === 'sensor-sweep') askPick(s, {
+      rule: def.name, key: 'sweep', player: p, by: u.id, of: 'area', text: 'Take one operation marker off the battlefield. When only one is left, it scores for the side that holds its area',
+      // one in an area the player holds stays the longest
+      ids: s.markers.flatMap((m) => m.terrainId ?? []).sort((x, y) => Number(holdsArea(s, p, x)) - Number(holdsArea(s, p, y))),
+    });
   }
   s.pendingActions = s.pendingActions.filter((x) => x.player !== p);
   if (P.primaryId === 'consecrate') {
@@ -462,15 +447,19 @@ export function onTurnEnd(s: GameState) {
   }
 }
 
+onPick('sweep', (s, [id]) => { s.markers = s.markers.filter((m) => m.terrainId !== id); });
+
 // ---------- scoring conditions ----------
 
+/** Units of this player in the terrain area and none of the enemy. */
+const holdsArea = (s: GameState, p: PlayerId, id: string) => {
+  const t = s.terrain.find((x) => x.id === id)!, there = (q: PlayerId) => boardUnits(s, q).some((u) => unitInTerrain(u, t));
+  return there(p) && !there(other(p));
+};
+/** The only operation marker left of `owner` lies in an area this player holds. */
 function markerHeld(s: GameState, p: PlayerId, owner: PlayerId): boolean {
-  const ms = s.markers.filter((m) => m.owner === owner);
-  if (ms.length !== 1) return false;
-  const m = ms[0];
-  const t = s.terrain.find((x) => x.id === m.terrainId);
-  if (!t) return false;
-  return boardUnits(s, p).some((u) => unitInTerrain(u, t)) && !boardUnits(s, other(p)).some((u) => unitInTerrain(u, t));
+  const left = s.markers.filter((m) => m.owner === owner);
+  return left.length === 1 && !!left[0].terrainId && holdsArea(s, p, left[0].terrainId);
 }
 
 export function tableQuarters(s: GameState, p: PlayerId, counts = (_: UnitState) => true): number {

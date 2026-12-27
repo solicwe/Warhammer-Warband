@@ -11,10 +11,10 @@ import { bestArrival } from './botMove';
 import { RULES } from '../engine/config';
 import { exprAverage } from '../engine/dice';
 import {
-  arrivalRound, autoApproach, chargeReach, chargeTargetOptions, commitCharge, counteroffensiveCandidates, declareCharge, heroicCandidates, hasDeepStrike,
-  ingressUnit, rapidIngressCandidates, smokescreenCandidates, useCounteroffensive, useSmokescreen, validateMove, validatePlacement, crushingImpact,
+  arrivalRound, autoApproach, chargeReach, chargeTargetOptions, commitCharge, counteroffensiveCandidates, declareCharge, findPlacement, heroicCandidates, hasDeepStrike, homeAt, homes,
+  ingressUnit, rapidIngress, rapidIngressCandidates, smokescreenCandidates, useCounteroffensive, useSmokescreen, validateMove, validatePlacement, crushingImpact,
 } from '../engine/game';
-import { addTimed, applyLateEffects, cond, hasAb, unitFlags, withRuleCache } from '../rules-engine/effects';
+import { addTimed, applyLateEffects, cond, unitFlags, withRuleCache } from '../rules-engine/effects';
 import { botFightOnDeath } from './botPlus';
 import { alive, boardUnits, canUseStratagem, engagedEnemies, hasKw, isEngaged, lastRound, log, onBoard, other, pace, phaseKey, playsItself, spendStratagem, stratCost, unitById, unitDistance, usualModel } from '../engine/state';
 import { canThrow, explosivesRoll, explosivesTargets, throwExplosives } from '../rules-engine/explosives';
@@ -249,18 +249,17 @@ export function wantsBravery(s: GameState, u: UnitState): boolean {
 export function botRapidIngress(s: GameState, p: PlayerId): boolean {
   const cands = [...rapidIngressCandidates(s, p)].sort((a, b) => unitValue(b) - unitValue(a));
   for (const u of cands) {
-    const free = unitFlags(s, u).oppMoveIngress && s.round >= arrivalRound(s, u);
-    if (!free && (canUseStratagem(s, p, 'rapid-ingress', u) || !affords(s, u, 'rapid-ingress'))) continue;
-    const how = hasDeepStrike(s, u) ? 'deepStrike' : 'ingress';
-    // Homing Beacon: the free Rapid Ingress lands within 3" of the bearer's unit (more than 8" from the enemy)
-    const beacon = !free && !u.homer ? boardUnits(s, p).find((b) => hasAb(b, 'Homing Beacon') && !b.used?.beacon) : undefined;
-    if (beacon) u.homer = { x: alive(beacon)[0].x, y: alive(beacon)[0].y };
-    const pos = withRuleCache(() => bestArrival(s, u, how));
-    if (!pos || !validatePlacement(s, u, pos, how).ok) { if (beacon) u.homer = undefined; continue; }
-    if (beacon) (beacon.used ??= {}).beacon = 'yes';
-    if (!free && !beacon && ingressWorth(s, u, pos) < cpWorth(s, p)) continue;
-    if (!free) spendStratagem(s, p, 'rapid-ingress', u);
-    ingressUnit(s, u, pos);
+    const free = unitFlags(s, u).oppMoveIngress && s.round >= arrivalRound(s, u), how = hasDeepStrike(s, u) ? 'deepStrike' : 'ingress';
+    // the best place there is, and the nearest one to a Teleport Homer or a Homing Beacon, each for its price
+    const spots = [free || affords(s, u, 'rapid-ingress') ? withRuleCache(() => bestArrival(s, u, how)) : null,
+      ...(free ? [] : homes(s, u).map((h) => findPlacement(s, u, how, h.at[0], (at) => !!homeAt(s, u, at))))];
+    const best = spots.flatMap((pos) => {
+      const cost = pos && homeAt(s, u, pos) ? 0 : undefined;
+      if (!pos || !validatePlacement(s, u, pos, how).ok || (!free && (canUseStratagem(s, p, 'rapid-ingress', u, cost) || !affords(s, u, 'rapid-ingress', cost)))) return [];
+      return { pos, v: ingressWorth(s, u, pos) - (free ? 0 : stratCost(s, 'rapid-ingress', u, cost) * cpWorth(s, p)) };
+    }).sort((a, b) => b.v - a.v)[0];
+    if (!best || (!free && best.v < 0)) continue;
+    if (free) ingressUnit(s, u, best.pos); else rapidIngress(s, u, best.pos);
     return true;
   }
   return false;
@@ -331,7 +330,7 @@ export function botSmokescreen(s: GameState, p: PlayerId): boolean {
 }
 
 /** The bot can pay for this stratagem on this unit: with a command point to spare, or an ability makes it free. */
-export const affords = (s: GameState, u: UnitState, id: string) => { const cost = stratCost(s, id, u); return !cost || spare(s, u.owner, cost); };
+export const affords = (s: GameState, u: UnitState, id: string, price?: number) => { const cost = stratCost(s, id, u, price); return !cost || spare(s, u.owner, cost); };
 
 /** Heroic Intervention (Leap to Defend) into a unit that just charged, when the fight is worth it. */
 export function botHeroic(s: GameState, p: PlayerId): boolean {

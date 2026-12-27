@@ -660,46 +660,6 @@ describe('User Feedback Fixes Verification', () => {
     expect(result.pools[0].attackNote).toContain('2 models');
   });
 
-  it('Teleport Homer marker placement establishes legal deployment territory anchor', async () => {
-    const { startOfBattle } = await import('./missions');
-    const { zoneOf } = await import('./game');
-    const { pointInPoly } = await import('./geometry');
-    const s = {
-      phase: 'command',
-      round: 1,
-      turn: 1,
-      active: 0,
-      deploymentId: 'dawn-of-war',
-      players: [
-        { id: 0, role: 'attacker', name: 'Player', factionId: 'SM', detachments: [] },
-        { id: 1, role: 'defender', name: 'Opponent', factionId: 'CSM', detachments: [] },
-      ],
-      terrain: [],
-      markers: [],
-      objectives: [
-        { id: 'home', x: 22, y: 8, r: 0.78, type: 'home' },
-        { id: 'center', x: 22, y: 30, r: 0.78, type: 'central' },
-        { id: 'enemyHome', x: 22, y: 52, r: 0.78, type: 'home' },
-      ],
-      units: [
-        {
-          id: 'term',
-          name: 'Terminator Squad',
-          owner: 0,
-          status: 'reserves',
-          abilities: [{ name: 'Teleport Homer: Place marker' }],
-          models: [],
-        },
-      ],
-      log: [],
-    } as unknown as any;
-
-    startOfBattle(s);
-    const term = s.units[0];
-    expect(term.homer).toBeDefined();
-    expect(pointInPoly(term.homer!, zoneOf(s, term.owner))).toBe(true);
-  });
-
   it('army rules isolation: CD has no Dark Pacts, DRU has no Battle Focus, GC has no Synapse', () => {
     const cd = JSON.parse(fs.readFileSync('public/data/factions/CD.json', 'utf8'));
     expect(cd.armyRules.map((r: { name: string }) => r.name)).not.toContain('Dark Pacts');
