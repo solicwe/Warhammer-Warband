@@ -20,7 +20,7 @@ npm run dev            # the app on http://localhost:5173
 npx tsc -b             # types
 npx vite build         # production build
 npx vitest run <file>  # the tests of what you touched
-npx vitest run         # everything, about 30 minutes on 4 cores: before anything reaches main
+npx vitest run         # everything, about 10 minutes on 4 cores: before anything reaches main
 ```
 
 ## How the code is laid out

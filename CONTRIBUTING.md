@@ -82,5 +82,5 @@ Load the `bot` skill. Measure before and after (mirror games, the arena or `scri
 ## Before you push
 
 `npx tsc --noEmit -p .`, the tests of what you touched, and for engine changes a seeded bot-vs-bot game for the
-factions involved. The full suite (`npx vitest run`, about 35 minutes) passes before anything reaches `main`; CI runs it on
+factions involved. The full suite (`npx vitest run`, about 10 minutes) passes before anything reaches `main`; CI runs it on
 every push to a pull request. Update the docs the change touches (`docs-sync`).

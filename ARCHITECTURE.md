@@ -200,7 +200,7 @@ Known bugs and technical debt, by priority, are in `docs/05-tech-debt.md`.
 
 ## Tests
 
-`npx vitest run <file>` for what you touched: seconds. The whole suite takes about 35 minutes on 4 cores, 25 of them one
-file (`src/rules-engine/detachments.test.ts`, 35 whole games); without it, 10. CI (`.github/workflows/ci.yml`) builds and
+`npx vitest run <file>` for what you touched: seconds. The whole suite takes about 10 minutes on 4 cores; the longest
+file is `src/rules-engine/detachments.test.ts` (35 whole games, 6 minutes in one worker). CI (`.github/workflows/ci.yml`) builds and
 runs all of it on every push to `main` and to a pull request. Per-faction rules have their own test files; a rule test starts
 from `src/engine/testGame.ts` (two armies on an empty table in a few lines).

@@ -14,7 +14,7 @@ description: How to prove a change to Warhammer Warband really works, per kind o
 | Types | `npx tsc --noEmit -p .` | seconds |
 | Build | `npx tsc -b && npx vite build` | must print `built in` |
 | Tests of what you touched | `npx vitest run <files>` | name the files and the count that passed |
-| Full suite before `main` | `npx vitest run` | about 35 minutes on a 4-core cloud box (160 files, 1,280 tests on 23 Dec 2026), and 25 of them are one file, `src/rules-engine/detachments.test.ts`: `--exclude` it for a 10-minute answer and run it on its own beside. CI runs all of it on every push to a pull request. Never fast-forward `main` on a red or unfinished run |
+| Full suite before `main` | `npx vitest run` | about 10 minutes on a 4-core cloud box (187 files, 1,688 tests on 27 Dec 2026; 35 before the bot got faster): `src/rules-engine/detachments.test.ts` alone with `--maxWorkers=1` (6 minutes) beside the rest with `--exclude` and `--maxWorkers=2`. CI runs all of it on every push to a pull request. Never fast-forward `main` on a red or unfinished run |
 | A dependency change | `npm ci` | CI and deploy install with `npm ci`; it refuses a lockfile that does not match `package.json` |
 | The site after `main` moves | the "Deploy to GitHub Pages" run, then the live `index.html` names the new `assets/index-*.js` | the player sees nothing until this is green. `actions/deploy-pages@v4` defaults to a 10-minute timeout; this repo sets 30 minutes because Pages may queue deployments. If a deployment still times out, rerunning that commit can be cancelled; a new commit is needed to create a fresh deployment. |
 
@@ -107,9 +107,9 @@ were far from it.
   `npx vitest run --config vitest.slow.config.ts src/engine/arena.test.ts`; `scripts/elo.mjs` and `scripts/tune.mjs` use it.
 - Whole bot-vs-bot games take about 60 s alone; under four workers they ran past the old 60 s limit (the default is
   now 120 s in `vite.config.ts`). A timeout in the full run that passes alone is load, not a bug.
-- The full run looks hung at the end: one worker at 100% CPU for 25 minutes after every other file is done. It is
-  `src/rules-engine/detachments.test.ts` (35 SM-vs-Ork bot games, 25-60 s each, all in one worker), not a hang; two
-  runs killed by a 25- and a 30-minute `timeout` lost the result. `--reporter=verbose` shows which test is running.
+- The full run looks hung at the end: one worker at 100% CPU for minutes after every other file is done. It is
+  `src/rules-engine/detachments.test.ts` (35 SM-vs-Ork bot games, all in one worker), not a hang; two
+  runs killed by a `timeout` lost the result. `--reporter=verbose` shows which test is running.
 - `npm update` on the Windows checkout wrote a lockfile without the optional `@emnapi/core` and `@emnapi/runtime`
   entries; `npm ci` (CI, deploy) refused it. After a dependency change run `npm ci`; fix with `npm install` on Linux.
 - Making an engine function strict (`primaryById` now throws on an unknown id) broke hand-made test states that had
