@@ -690,7 +690,9 @@
      "on": "target",
      "buff": [
       {
-       "scope": "led",
+       "if": [
+        "leaderAttached"
+       ],
        "infiltrators": true
       }
      ],

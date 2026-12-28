@@ -11,6 +11,7 @@ import { assignGuards } from '../engine/secondaries';
 import { emitReact, unitDistance } from '../engine/state';
 import { game, load, put } from '../engine/testGame';
 import type { GameState } from '../engine/types';
+import { addTimed } from '../rules-engine/effects';
 import { GameScreen } from './GameScreen';
 import { withAutoRules } from './library';
 import { PRESETS } from './presets';
@@ -33,11 +34,19 @@ describe('the battle screen', () => {
       withAutoRules(s);
       for (const phase of ['command', 'shooting', 'fight'] as const) { s.phase = phase; expect(() => read(s), sheets.slice(i, i + 12).map((d) => d.name).join(', ')).not.toThrow(); }
       for (const u of s.units.filter((x) => !x.owner)) {
-        const [before, card = ''] = renderToStaticMarkup(<UnitView u={u} factionId={id} />).split('class="ds-sheet"');
+        const [before, card = ''] = renderToStaticMarkup(<UnitView s={s} u={u} />).split('class="ds-sheet"');
         expect(before, u.name).not.toMatch(/ds-statrow|wtable/);
         expect(card, u.name).toMatch(/ds-statrow/);
       }
     }
+  });
+
+  it('the datasheet in a battle names the Deep Strike and Stealth a rule gave, not only the printed ones', () => {
+    const s = game({ id: 'SM', units: [['Intercessor Squad', 5]] }), u = s.units[0];
+    const now = () => /<div class="tiny">([^<]*)</.exec(renderToStaticMarkup(<UnitView s={s} u={u} />))![1];
+    expect(now()).toBe('5 of 5 models');
+    addTimed(s, u, { e: { deepStrike: true, stealth: true }, label: 'Thunderhawk Insertion', until: 'battle', by: 0 });
+    expect(now()).toBe('5 of 5 models, Stealth, Deep Strike');
   });
 
   it('a question with only an ability in it: what it does, Use, and a way on', () => {

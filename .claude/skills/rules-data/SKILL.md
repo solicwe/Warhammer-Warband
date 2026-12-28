@@ -73,6 +73,8 @@ description: Add, fix or audit a Warhammer Warband rule (unit ability, enhanceme
   models" is `revive`. All three are in `healing.ts`, which finds a spot that is free, in coherency and in no new fight.
 - `scope: "led"` works only while a Character leads another datasheet. A card that says "this unit" must work for a lone
   Character too (22 of them did nothing): leave the scope out.
+  A timed buff put on a unit (`buff`, `give`) does not read the scope at all: Backroom Deals gave Infiltrators to a Rogue Trader
+  without a squad (28 Dec 2026). Write the condition in the effect: `"if": ["leaderAttached"]`.
 
 ### An entry that silently does nothing, or too much
 

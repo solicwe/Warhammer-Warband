@@ -157,7 +157,6 @@ Rules that differ from one card are in `docs/RULES_STATUS.md`. These are wider:
 - Black Crusade's limit of 6 wounds and Point-blank Barrage's mortal wound on an unmodified 1 are not counted.
 - `u.buffs` is still used by Smokescreen and the Damage Lab's extras, beside timed effects.
 - The bot fires and fights with the first mode of every weapon (459 ranged and 120 melee weapons have more than one).
-- A Manta (a hull of 25" x 34") finds no place to arrive from Reserves on any layout; every other unit does.
 - Not in the game: the 1YP wound option of Unwavering Accuracy, the D3+3" move of Counterstrategist, First Concern's "must
   end on an objective", per-model TACTICUS / GRAVIS keywords in the Deathwatch, the Auxiliary Cadre's stratagems.
 

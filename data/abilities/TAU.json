@@ -984,7 +984,7 @@
  "Strike Swiftly": {
   "code": true,
   "status": "auto",
-  "note": "After deployment: the two most expensive T'AU EMPIRE units within 6\" without Scouts get Scouts 6\""
+  "note": "After deployment the player picks up to two T'AU EMPIRE units within 6\" without Scouts: Scouts 6\"; a bot takes the most expensive"
  },
  "Internal Grenade Racks": {
   "effects": [

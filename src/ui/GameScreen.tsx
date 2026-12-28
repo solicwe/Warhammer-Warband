@@ -140,10 +140,7 @@ export function GameScreen(props: GameScreenProps) {
       {sheet && (
         <Sheet title="Datasheet" onClose={() => setSheet(null)}>
           {unitAbilities(g, U(sheet))}
-          {(() => {
-            const targetU = U(sheet);
-            return <UnitView u={targetU} factionId={s.players[targetU.owner].factionId} sub={s.players[targetU.owner].subfaction} />;
-          })()}
+          <UnitView s={s} u={U(sheet)} />
         </Sheet>
       )}
 

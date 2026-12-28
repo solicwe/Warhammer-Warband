@@ -39,10 +39,11 @@ const CLIMBS = ['INFANTRY', 'BEAST', 'BEASTS', 'SWARM', 'FLY', 'MONSTER'];
 export function terrainBars(s: GameState, m: ModelState, p: Pt): string | null {
   if (!m.keywords.includes('TITANIC') && endSpotBlocked(s, m, p)) return 'ends on a wall';
   const climbs = CLIMBS.some((k) => m.keywords.includes(k));
+  const over = m.hull && m.keywords.includes('AIRCRAFT'); // the Manta, an aircraft without a base: what stands on the table is under its hull (13.06.01, 17.02)
   for (const t of s.terrain) {
     if (t.kind === 'container' && !climbs && pointInPoly(p, t.poly)) return 'cannot end on top of a container (13.06)';
     // a sealed container: nothing stands inside it or half over its side; some models can end on its roof
-    if (t.box && bodyTouchesPoly(bodyAt(m, p), -0.05, t.box) && !(climbs && bodyWhollyInPoly(bodyAt(m, p), t.box))) return 'cannot overlap a container (place it beside the container or wholly on its roof)';
+    if (t.box && !over && bodyTouchesPoly(bodyAt(m, p), -0.05, t.box) && !(climbs && bodyWhollyInPoly(bodyAt(m, p), t.box))) return 'cannot overlap a container (place it beside the container or wholly on its roof)';
   }
   return null;
 }

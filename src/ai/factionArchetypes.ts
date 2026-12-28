@@ -1,4 +1,5 @@
 import type { GameState, UnitState, PlayerId } from '../engine/types';
+import { hasDeepStrike } from '../engine/game';
 import { alive, hasKw } from '../engine/state';
 
 export type FactionArchetype =
@@ -160,11 +161,6 @@ export function isScreeningUnit(u: UnitState): boolean {
   return pts <= 110 || count >= 10 || hasKw(u, 'BATTLELINE') || hasKw(u, 'SWARM');
 }
 
-/**
- * Calculates whether enemy units are in Deep Strike reserve and need 9" screening.
- */
-export function needsDeepStrikeScreening(s: GameState, friendlyPlayer: PlayerId): boolean {
-  const enemyId = (friendlyPlayer === 0 ? 1 : 0) as PlayerId;
-  const enemyReserves = s.units.filter((u) => u.owner === enemyId && (u.status === 'reserves' || (u.status as string) === 'strategicReserves'));
-  return enemyReserves.some((u) => u.core.deepStrike || u.models.some((m) => m.keywords.includes('DEEP STRIKE')));
-}
+/** Whether an enemy unit waits in Reserves that can Deep Strike, by its card or by a rule that gave it. */
+export const needsDeepStrikeScreening = (s: GameState, friendlyPlayer: PlayerId): boolean =>
+  s.units.some((u) => u.owner !== friendlyPlayer && u.status === 'reserves' && hasDeepStrike(s, u));

@@ -1,8 +1,8 @@
-import { abilityRule } from '../rules-engine/effects';
+import { abilityRule, unitFlags } from '../rules-engine/effects';
 import { readableOnDark } from './factionColors';
-import { SIR_HEKHTUR } from '../engine/game';
+import { SIR_HEKHTUR, hasDeepStrike } from '../engine/game';
 import { alive, strength } from '../engine/state';
-import type { AbilityData, ArmyList, DatasheetData, ModelProfileData, UnitState, WeaponData } from '../engine/types';
+import type { AbilityData, ArmyList, DatasheetData, GameState, ModelProfileData, UnitState, WeaponData } from '../engine/types';
 import { abilitiesOf, abilityLabel } from '../engine/weapons';
 import { Portrait, tokenKind, type TokenKind } from './Tokens';
 import { PHOTO_EDIT, modelPortraitKey, modelVariantKey, kitOf, usePastePortrait } from './portraits';
@@ -380,7 +380,8 @@ export function DatasheetView({
 }
 
 /** The datasheet of a unit in a battle: what holds for it now, then its printed card with the models and weapons still on the table. */
-export function UnitView({ u, factionId, sub }: { u: UnitState; factionId: string; sub?: string }) {
+export function UnitView({ s, u }: { s: GameState; u: UnitState }) {
+  const { factionId, subfaction: sub } = s.players[u.owner];
   const sources = u.sources?.length ? u.sources : [u.name];
   usePastePortrait(u.models.find((m) => m.isCharacter)?.source ?? sources[0]);
   const models = alive(u).length ? alive(u) : u.models;
@@ -392,8 +393,8 @@ export function UnitView({ u, factionId, sub }: { u: UnitState; factionId: strin
     st === 'half' ? 'Half-strength' : st === 'belowHalf' && 'Below half',
     u.battleShocked && 'Battle-shocked: OC 0, no Stratagems',
     u.core.fnp && `Feel No Pain ${u.core.fnp}+`,
-    u.core.stealth && 'Stealth',
-    u.core.deepStrike && 'Deep Strike',
+    (u.core.stealth || unitFlags(s, u).stealth) && 'Stealth',
+    hasDeepStrike(s, u) && 'Deep Strike',
   ].filter(Boolean).join(', ');
   const inForce = [...new Set([...u.buffs, ...(u.timed ?? [])].map((x) => x.label && stratName({ name: x.label })).filter(Boolean))].join(', ');
   const items = counted(models.flatMap((m) => m.gear ?? []));

@@ -13,6 +13,13 @@
 - Command Re-roll is offered for the rolls its card lists only: Advance, Charge, Damage, Hazard, Hit, Save, Wound and the number of attacks. No longer for
   Battle-shock tests, Dark Pacts, Malefic Surge, Deadly Vectors and the Psychic tests of Rituals.
 
+### Abilities chosen before the battle
+
+- The datasheet opened in a battle names the Deep Strike and Stealth an ability gave the unit (Marneus Calgar's Thunderhawk Insertion), not only the
+  printed ones, and the bot guards its rear against such a unit too.
+- Backroom Deals gives Infiltrators only while the Rogue Trader Entourage leads a unit, as its card says.
+- The Manta can arrive from Reserves on every map. The solid blocks of the terrain no longer stop it: an Aircraft flies over them.
+
 ### Smaller, smoother, and in plain words
 
 - Everything is a step smaller again: a phone shows 13% more in each direction, other phones and tablets 12%, and a computer has smaller letters

@@ -2,9 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { applyMortalWounds, buildFightPools, buildShootPools, finishAttack, killModel, resolveAll, startAttack } from './attack';
 import { emit, on } from './events';
-import { afterReaction, answerPick, answerRoleChoice, createGame, endPhase, formationAt, ingressUnit } from './game';
+import { afterReaction, answerPick, answerRoleChoice, canIngress, createGame, declareReserves, endPhase, formationAt, hasDeepStrike, ingressUnit, scoutsOf } from './game';
 import { askPick, onPick } from './picks';
-import { alive, emitReact, runStep, unitById } from './state';
+import { alive, emitReact, runStep, unitById, unitDistance } from './state';
 import { card, game, load, put, type Side } from './testGame';
 import type { GameState, PlayerId } from './types';
 import { demolitionCharges } from '../factions/demolition';
@@ -160,16 +160,14 @@ describe('a unit is selected to shoot or fight', () => {
 });
 
 describe('the start of the battle and of a round', () => {
-  const agents = (bots?: PlayerId[]) => {
-    const list = (units: [string, number][], id: string, det?: string, enh?: string) => ({
-      name: id, factionId: id, battleSize: 'incursion' as const, detachments: det ? [det] : [],
-      units: units.map(([datasheet, models], i) => ({ uid: `x${i}`, datasheet, models, pts: 100, enhancement: i === 0 ? enh : undefined })),
+  const start = (id: string, units: Side['units'], det?: string, enh?: string, bots?: PlayerId[]) => {
+    const list = (us: Side['units'], f: string, d?: string, e?: string) => ({
+      name: f, factionId: f, battleSize: 'incursion' as const, detachments: d ? [d] : [],
+      units: us.map(([datasheet, models, more], i) => ({ uid: `x${i}`, datasheet, models, pts: 100, enhancement: i === 0 ? e : undefined, ...more })),
     });
-    return createGame({
-      lists: [list([['Inquisitor', 1], ['Voidsmen-at-arms', 6], ['Imperial Navy Breachers', 10], ['Vigilant Squad', 11], ['Subductor Squad', 11]], 'AoI', 'Imperialis Fleet', 'Clandestine Operation'), list([['Boyz', 10]], 'ORK')],
-      factions: [load('AoI'), load('ORK')], names: ['A', 'B'], seed: 7, bots,
-    });
+    return createGame({ lists: [list(units, id, det, enh), list([['Boyz', 10]], 'ORK')], factions: [load(id), load('ORK')], names: ['A', 'B'], seed: 7, bots });
   };
+  const agents = (bots?: PlayerId[]) => start('AoI', [['Inquisitor', 1], ['Voidsmen-at-arms', 6], ['Imperial Navy Breachers', 10], ['Vigilant Squad', 11], ['Subductor Squad', 11]], 'Imperialis Fleet', 'Clandestine Operation', bots);
   const hidden = (s: GameState) => s.units.filter((u) => u.owner === 0 && unitFlags(s, u).infiltrators).map((u) => u.id);
 
   it('Clandestine Operation: up to three units have Infiltrators, picked in the Declare Battle Formations step', () => {
@@ -184,6 +182,48 @@ describe('the start of the battle and of a round', () => {
     const s = agents([1]);
     if (s.window?.kind === 'roleChoice') { expect(answerRoleChoice(s, true)).toBeNull(); afterReaction(s); }
     expect(pick(s).rule).toBe('Clandestine Operation');
+  });
+
+  it('Marneus Calgar gives one unit Deep Strike: it waits in Reserves and lands anywhere more than 8" from the enemy, from round 2', () => {
+    const units: Side['units'] = [['Marneus Calgar', 1], ['Aggressor Squad', 6], ['Intercessor Squad', 10], ['Terminator Squad', 5]];
+    const given = (s: GameState) => s.units.filter((u) => u.owner === 0 && hasDeepStrike(s, u) && !u.core.deepStrike).map((u) => u.id);
+    const s = start('SM', units), squad = unitById(s, 'p0-x2'), boyz = unitById(s, 'p1-x0');
+    expect(pick(s)).toMatchObject({ rule: 'Thunderhawk Insertion', ids: ['p0-x1', 'p0-x2'] }); // Terminators are none of the three kinds
+    answerPick(s, ['p0-x2']);
+    expect(given(s)).toEqual(['p0-x2']);
+    expect(declareReserves(s, 0, ['p0-x2'])).toBeNull();
+    s.terrain = []; put(s, 'p1-x0', { x: 22, y: 44 }); s.phase = 'movement'; s.active = 0;
+    expect([1, 2].map((round) => { s.round = round; return canIngress(s, squad); })).toEqual([false, true]);
+    expect(ingressUnit(s, squad, formationAt(squad, { x: 22, y: 31 })).errors).toEqual(['Must be more than 8" from all enemy units']);
+    expect(ingressUnit(s, squad, formationAt(squad, { x: 22, y: 30 })).errors).toEqual([]);
+    expect(unitDistance(squad, boyz)).toBeGreaterThan(8);
+
+    const alone = start('SM', [units[0], units[1], units[3]]); // one unit fits: no question
+    expect([alone.window?.kind, given(alone)]).toEqual([undefined, ['p0-x1']]);
+    expect(given(start('SM', units, undefined, undefined, [0, 1]))).toHaveLength(1); // a bot picks
+  });
+
+  const three = (first: Side['units'][0], unit: string, models: number): Side['units'] => [first, [unit, models], [unit, models], [unit, models], [unit, models]];
+  it.each([
+    ['Cerebrex Logic Engine', 1, 'SM', undefined, [['Caanok Var', 1], ['Intercessor Squad', 5], ['Hellblaster Squad', 5]]],
+    ['Ethereal Pathway', 2, 'AE', 'Guardian Battlehost', three(['Farseer', 1], 'Guardian Defenders', 11)],
+    ['Informant Network', 3, 'DRU', 'Kabalite Cartel', three(['Archon', 1], 'Kabalite Warriors', 10)],
+    ['Student of Kauyon', 3, 'TAU', 'Auxiliary Cadre', three(['Kroot Flesh Shaper', 1], 'Kroot Carnivores', 10)],
+    ['Combat Landers', 3, 'AoI', 'Imperialis Fleet', three(['Rogue Trader Entourage', 4], 'Voidsmen-at-arms', 6)],
+    ['Deceptors', 2, 'CSM', 'Deceptors', three(['Chaos Lord', 1], 'Legionaries', 5)],
+    ['Flyblown Host', 2, 'DG', 'Flyblown Host', three(['Lord of Virulence', 1], 'Plague Marines', 5)],
+  ] as [string, number, string, string | undefined, Side['units']][])('%s: the player picks up to %i units before anything is set up, and they alone have it', (rule, n, id, det, units) => {
+    const s = start(id, units, det, rule === det ? undefined : rule);
+    const have = () => s.units.filter((u) => u.owner === 0 && !u.core.deepStrike && !u.core.infiltrators && (hasDeepStrike(s, u) || unitFlags(s, u).infiltrators || scoutsOf(s, u) === 6)).map((u) => u.id);
+    const w = pick(s), before = have(), wanted = w.ids.filter((x) => !before.includes(x)).slice(-n).sort();
+    expect([w.rule, w.n ?? 1, wanted.length]).toEqual([rule, n, n]);
+    answerPick(s, wanted);
+    expect(have().filter((x) => !before.includes(x)).sort()).toEqual(wanted);
+  });
+
+  it('Backroom Deals: Infiltrators only while the Rogue Trader leads a unit', () => {
+    const inf = (attachTo?: string) => { const s = start('AoI', [['Rogue Trader Entourage', 4, { attachTo }], ['Imperial Navy Breachers', 10]]); return s.units.some((u) => u.owner === 0 && unitFlags(s, u).infiltrators); };
+    expect([inf('x1'), inf()]).toEqual([true, false]);
   });
 });
 

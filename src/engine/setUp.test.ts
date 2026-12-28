@@ -55,8 +55,7 @@ describe('every unit at its biggest size, with every leader', () => {
     placeUnit(s, foe, formationAt(foe, { x: 22, y: 5 }));
     for (const how of ['deploy', 'deepStrike', 'ingress'] as const) {
       s.round = how === 'deploy' ? 0 : 3;
-      // aircraft always start in Reserves; the 34" hull of the Manta fits between the ruins of no layout
-      const some = all.filter((u) => u.name !== 'Manta' && (how !== 'deploy' || !u.keywords.includes('AIRCRAFT')));
+      const some = all.filter((u) => how !== 'deploy' || !u.keywords.includes('AIRCRAFT')); // they always start in Reserves
       expect(some.filter((u) => { s.units = [u, foe]; return !findPlacement(s, u, how); }).map((u) => u.name), how).toEqual([]);
     }
   });

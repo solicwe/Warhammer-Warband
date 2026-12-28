@@ -123,7 +123,7 @@ describe('Imperial Agents rule coverage', () => {
     expect(backroomDeals?.act).toMatchObject({
       when: 'formation',
       target: { units: ['ROGUE TRADER ENTOURAGE'], count: 1 },
-      do: [{ on: 'target', buff: [{ scope: 'led', infiltrators: true }], until: 'battle' }],
+      do: [{ on: 'target', buff: [{ if: ['leaderAttached'], infiltrators: true }], until: 'battle' }],
     });
   });
 
