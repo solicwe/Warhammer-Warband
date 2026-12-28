@@ -375,7 +375,46 @@ export function buildTerrain(layoutId: string, tableSize?: { width: number; heig
     return { id, type: o.type, owner: undefined, x: ox, y: oy, terrainId: tp.id, terrainIds: plates.map((t) => t.id), controller: null, ownerRole: o.owner ?? undefined } as ObjectiveState & { ownerRole?: string };
   });
   symmetrizeWalls(terrain, targetW, targetH);
+  squareCorners(terrain, targetW, targetH);
   return { terrain, objectives };
+}
+
+/**
+ * The two walls of a corner stand square to each other, whatever the slant of the plate's edge (owner, 28 Dec 2026: "straight, 90 degrees, do not follow
+ * the plate that much, it makes the wall look small"): the short one turns, and one that ran at a clear slant is at least 3.2" long where the plate has
+ * room. The corner slides along the long wall, an inch at most, when the turned wall would hang off the plate.
+ */
+function squareCorners(terrain: TerrainPiece[], W: number, H: number) {
+  const turned = new Map<TerrainPiece, boolean>(), flip = (p: Pt): Pt => ({ x: W - p.x, y: H - p.y });
+  const over = (w: Seg, k: number): Pt => ({ x: w.a.x + (w.b.x - w.a.x) * k, y: w.a.y + (w.b.y - w.a.y) * k });
+  for (const t of terrain) {
+    // the second plate of a mirrored pair takes the walls of the first, so two legs of nearly one length are not turned the other way round
+    const twin = t.box ? undefined : [...turned.keys()].find((o) => !o.box && o.walls.length === t.walls.length && dist(flip(polyCentroid(o.poly)), polyCentroid(t.poly)) < 0.2);
+    if (twin) { if (turned.get(twin)) t.walls = twin.walls.map((w) => ({ a: flip(w.a), b: flip(w.b) })); continue; }
+    turned.set(t, false);
+    const edges = t.poly.map((a, i) => ({ a, b: t.poly[(i + 1) % t.poly.length] })), box = t.box?.map((a, i, B) => ({ a, b: B[(i + 1) % B.length] })) ?? [];
+    const held = (w: Seg) => [0, 0.25, 0.5, 0.75, 1].every((k) => pointInPoly(over(w, k), t.poly) || edges.some((e) => pointSegDist(over(w, k), e) < 0.25));
+    const free = t.walls.filter((w) => !box.some((e) => pointSegDist(w.a, e) < 0.1 && pointSegDist(w.b, e) < 0.1));
+    for (const long of free) for (const short of free) for (const i of ['a', 'b'] as const) for (const j of ['a', 'b'] as const) {
+      const L = dist(long.a, long.b), M = dist(short.a, short.b), far = i === 'a' ? 'b' : 'a', end = j === 'a' ? 'b' : 'a';
+      if (long === short || M > L || dist(long[i], short[j]) > 0.1) continue;
+      const u = { x: (long[i].x - long[far].x) / L, y: (long[i].y - long[far].y) / L }, v = { x: (short[end].x - short[j].x) / M, y: (short[end].y - short[j].y) / M };
+      const off = Math.abs(90 - (Math.acos(Math.max(-1, Math.min(1, u.x * v.x + u.y * v.y))) * 180) / Math.PI);
+      if (off < 0.5 || off > 30) continue;
+      const rest = terrain.flatMap((o) => o.walls).filter((w) => w !== long && w !== short);
+      if (rest.some((w) => pointSegDist(short[end], w) < 0.6)) continue; // it runs on into another wall
+      const side = Math.sign(-u.y * v.x + u.x * v.y), n = { x: -u.y * side, y: u.x * side };
+      const at = (slide: number, len: number) => { const c = { x: long[i].x + u.x * slide, y: long[i].y + u.y * slide }; return { c, w: { a: c, b: { x: c.x + n.x * len, y: c.y + n.y * len } } }; };
+      const fits = (slide: number, len: number) => { const { c, w } = at(slide, len); return held(w) && held({ a: long[far], b: c }) && !rest.some((r) => segSegDist(r, w) < 1.2 && segSegDist(r, w) < segSegDist(r, short)); };
+      const slides = Array.from({ length: 21 }, (_, k) => (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.1);
+      const want = off < 6 ? M : Math.max(M, 3.2), lens = Array.from({ length: Math.round((want - M) / 0.2) + 1 }, (_, k) => want - k * 0.2);
+      const pick = lens.flatMap((len) => slides.map((slide) => ({ slide, len }))).find((x) => fits(x.slide, x.len));
+      if (!pick) continue;
+      const { c, w } = at(pick.slide, pick.len);
+      long[i] = { ...c }; short[j] = { ...c }; short[end] = w.b;
+      turned.set(t, true);
+    }
+  }
 }
 
 /** Cut a plate with a re-entrant corner into convex parts: from the corner, along the edge that runs into it, to the far side. */

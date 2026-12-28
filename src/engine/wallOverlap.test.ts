@@ -119,3 +119,11 @@ it('a wall that stands along a plate edge is parallel to that edge', () => {
   expect(checked).toBeGreaterThan(500);
   expect(bad.length / checked).toBeLessThan(0.1); // a wall at a bend of the outline lies along one side only
 });
+
+it('a corner is square, and one that leaned along the edge of its plate has a leg to stand behind (owner, 28 Dec 2026)', () => {
+  const walls = buildTerrain('take-and-hold-vs-purge-the-foe-3').terrain.flatMap((t) => t.walls);
+  const up = walls.find((w) => Math.abs(w.a.x - w.b.x) < 0.3 && Math.abs(w.a.x - 16) < 0.3 && Math.max(w.a.y, w.b.y) < 15)!;
+  const foot = up.a.y > up.b.y ? up.a : up.b, leg = walls.find((w) => w !== up && [w.a, w.b].some((p) => Math.hypot(p.x - foot.x, p.y - foot.y) < 0.01))!;
+  expect(Math.abs((up.a.x - up.b.x) * (leg.a.x - leg.b.x) + (up.a.y - up.b.y) * (leg.a.y - leg.b.y))).toBeLessThan(0.1);
+  expect(Math.hypot(leg.a.x - leg.b.x, leg.a.y - leg.b.y)).toBeGreaterThan(3); // 2.1 as traced
+});

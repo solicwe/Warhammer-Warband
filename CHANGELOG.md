@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Ruin walls: square corners
+
+- The two walls of a ruin's corner stand at 90 degrees on all 45 layouts; the short one no longer leans along the edge of its plate, and those that did
+  are up to 3.2" long instead of about 2". The plates stay where they were. A wall that is longer or turned also blocks sight and movement there.
+
 ### Setting up: models pack themselves against edges and into corners
 
 - A unit pushed over the edge of its zone, the table or a wall packs itself there model by model: the ones over it take the nearest free spot, the ones

@@ -163,6 +163,8 @@ Made in conversation, so they are not all visible in the code. A change that wou
   small plate are one piece on the real table); never pull them apart (but a plate traced as one L is split into separate pieces in place, owner 14 Dec 2026: "must be separate pieces").
   Touching pieces are separate pieces, never one shape (owner, 22 Dec 2026: "they should be close and must not be
   merged"; a 1" gap tried the day before was a misreading and is gone). Objectives are the plate under the marker only.
+- **The walls of a ruin's corner are square to each other** (owner, 28 Dec 2026, `squareCorners` in `game.ts`): the short leg does not follow a slanted plate edge, and a leg
+  that leaned is up to 3.2" long. This goes before "a wall follows the edge of its plate".
 - **Small solid blocks are boxes, never an L**: every small traced outline (plain, stepped or cross-shaped, 1.5" to
   5" a side) is the piece's sealed `box`, drawn as a solid block (stone-coloured per mat since 6 Dec 2026, owner: walls as the mockup).
 - **Big games must not freeze**: the bot's quick planning on big boards and the worker fallback stay.
