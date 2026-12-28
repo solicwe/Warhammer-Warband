@@ -9,7 +9,9 @@ the first unticked step, tick it in the same commit, and update **Where we are**
 - The owner stops the work here on 28 Dec 2026 to save tokens, after two rounds of their own (below). **Next: step 9, the bot**: the weapon modes (it
   always fires and strikes with the first one), then legal armies to measure with (`src/engine/autoList.ts` breaks the unit limits), then every army
   against the baseline. After it steps 10 to 12.
-- Finished last: the owner's list of 28 Dec 2026: sight for each model, Hidden and Command Re-roll by the letter, abilities chosen before the battle, formations with one
+- After that, small rounds of the owner on 28 Dec: weapons picked by hand, the count of people online with people, visits and minutes (`src/ui/online.ts`),
+  a line that asks for a star and feedback, the Outflank band as a tint, the text of Rad-bombardment.
+- Finished before them: the owner's list of 28 Dec 2026: sight for each model, Hidden and Command Re-roll by the letter, abilities chosen before the battle, formations with one
   tap (`src/engine/shapes.ts`), what either side's units are given drawn on the map (`src/ui/board/statuses.ts`), no flicker when a datasheet opens, and
   every picture and the music stored after one visit, so that all of it works without a network (`src/ui/offline.ts`).
 - Before it: the owner's list of 27 Dec 2026 for the screens: everything smaller (`public/viewport.js`, `tokens.css`), one motion on every page, sheets and
@@ -92,6 +94,15 @@ Each step ships on its own: build, look at it on a phone, tests, docs, full suit
       `public/pocketwarband-portraits.json` (350 KB), a backup of 43 photos that are all in `public/images/units` already
 - [ ] 11. Every page on phone (upright and sideways), tablet and desktop
 - [ ] 12. Final full game by hand on every screen size, docs, `main`
+
+### Noted for later (owner, 28 Dec 2026: "write it down")
+
+- [ ] Rad-bombardment (Adeptus Mechanicus, Rad-Zone Corps), battle round 1: the card lets the player who is hit choose for each unit, Stand firm (D3 mortal
+      wounds on a 3+) or Take cover (battle-shocked, D3 on a 5+ only). The game always plays Stand firm. To build: ask that player per unit (`src/engine/picks.ts`),
+      the bot chooses for itself, a test for both answers. The rule is `Rad-Zone Corps` in `data/detachment-rules.json`.
+- [ ] The other rules played a little differently from the card: the table in `docs/RULES_STATUS.md` (98 on 28 Dec 2026), and the `manual` notes that say
+      "the card:" in `data/detachment-rules.json`.
+- [ ] Not tried on a real iPhone by whoever builds: only in the engine of Safari at phone size. The owner's reports are the check.
 
 Questions for the owner (rules) are collected here instead of being decided. None is open: the last three (sight model by model, Hidden,
 the rolls a Command Re-roll is for) were answered on 28 Dec 2026, see "Owner decisions" in the `start-here` skill.
