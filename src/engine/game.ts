@@ -382,38 +382,47 @@ export function buildTerrain(layoutId: string, tableSize?: { width: number; heig
 /**
  * The two walls of a corner stand square to each other, whatever the slant of the plate's edge (owner, 28 Dec 2026: "straight, 90 degrees, do not follow
  * the plate that much, it makes the wall look small"): the short one turns, and one that ran at a clear slant is at least 3.2" long where the plate has
- * room. The corner slides along the long wall, an inch at most, when the turned wall would hang off the plate.
+ * room. Where it runs on into a wall of the next plate the two are one straight line. The corner slides along the long wall, an inch at most, when the
+ * turned wall would hang off its plate. The mirrored corner gets the mirror of all this.
  */
 function squareCorners(terrain: TerrainPiece[], W: number, H: number) {
-  const turned = new Map<TerrainPiece, boolean>(), flip = (p: Pt): Pt => ({ x: W - p.x, y: H - p.y });
-  const over = (w: Seg, k: number): Pt => ({ x: w.a.x + (w.b.x - w.a.x) * k, y: w.a.y + (w.b.y - w.a.y) * k });
-  for (const t of terrain) {
-    // the second plate of a mirrored pair takes the walls of the first, so two legs of nearly one length are not turned the other way round
-    const twin = t.box ? undefined : [...turned.keys()].find((o) => !o.box && o.walls.length === t.walls.length && dist(flip(polyCentroid(o.poly)), polyCentroid(t.poly)) < 0.2);
-    if (twin) { if (turned.get(twin)) t.walls = twin.walls.map((w) => ({ a: flip(w.a), b: flip(w.b) })); continue; }
-    turned.set(t, false);
-    const edges = t.poly.map((a, i) => ({ a, b: t.poly[(i + 1) % t.poly.length] })), box = t.box?.map((a, i, B) => ({ a, b: B[(i + 1) % B.length] })) ?? [];
-    const held = (w: Seg) => [0, 0.25, 0.5, 0.75, 1].every((k) => pointInPoly(over(w, k), t.poly) || edges.some((e) => pointSegDist(over(w, k), e) < 0.25));
-    const free = t.walls.filter((w) => !box.some((e) => pointSegDist(w.a, e) < 0.1 && pointSegDist(w.b, e) < 0.1));
-    for (const long of free) for (const short of free) for (const i of ['a', 'b'] as const) for (const j of ['a', 'b'] as const) {
-      const L = dist(long.a, long.b), M = dist(short.a, short.b), far = i === 'a' ? 'b' : 'a', end = j === 'a' ? 'b' : 'a';
-      if (long === short || M > L || dist(long[i], short[j]) > 0.1) continue;
-      const u = { x: (long[i].x - long[far].x) / L, y: (long[i].y - long[far].y) / L }, v = { x: (short[end].x - short[j].x) / M, y: (short[end].y - short[j].y) / M };
-      const off = Math.abs(90 - (Math.acos(Math.max(-1, Math.min(1, u.x * v.x + u.y * v.y))) * 180) / Math.PI);
-      if (off < 0.5 || off > 30) continue;
-      const rest = terrain.flatMap((o) => o.walls).filter((w) => w !== long && w !== short);
-      if (rest.some((w) => pointSegDist(short[end], w) < 0.6)) continue; // it runs on into another wall
-      const side = Math.sign(-u.y * v.x + u.x * v.y), n = { x: -u.y * side, y: u.x * side };
-      const at = (slide: number, len: number) => { const c = { x: long[i].x + u.x * slide, y: long[i].y + u.y * slide }; return { c, w: { a: c, b: { x: c.x + n.x * len, y: c.y + n.y * len } } }; };
-      const fits = (slide: number, len: number) => { const { c, w } = at(slide, len); return held(w) && held({ a: long[far], b: c }) && !rest.some((r) => segSegDist(r, w) < 1.2 && segSegDist(r, w) < segSegDist(r, short)); };
-      const slides = Array.from({ length: 21 }, (_, k) => (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.1);
-      const want = off < 6 ? M : Math.max(M, 3.2), lens = Array.from({ length: Math.round((want - M) / 0.2) + 1 }, (_, k) => want - k * 0.2);
-      const pick = lens.flatMap((len) => slides.map((slide) => ({ slide, len }))).find((x) => fits(x.slide, x.len));
-      if (!pick) continue;
-      const { c, w } = at(pick.slide, pick.len);
-      long[i] = { ...c }; short[j] = { ...c }; short[end] = w.b;
-      turned.set(t, true);
-    }
+  const over = (w: Seg, k: number): Pt => ({ x: w.a.x + (w.b.x - w.a.x) * k, y: w.a.y + (w.b.y - w.a.y) * k }), flip = (p: Pt): Pt => ({ x: W - p.x, y: H - p.y });
+  const sides = (P: Pt[]) => P.map((a, i) => ({ a, b: P[(i + 1) % P.length] }));
+  const plates = terrain.map((t) => ({ t, edges: sides(t.poly), free: t.walls.filter((w) => !(t.box && sides(t.box).some((e) => pointSegDist(w.a, e) < 0.1 && pointSegDist(w.b, e) < 0.1))) }));
+  type Plate = (typeof plates)[number];
+  const held = (w: Seg, on: Plate[]) => Array.from({ length: 13 }, (_, i) => over(w, i / 12)).every((q) => on.some(({ t, edges }) => pointInPoly(q, t.poly) || edges.some((e) => pointSegDist(q, e) < 0.25)));
+  const all = terrain.flatMap((t) => t.walls), done = new Set<Seg>();
+  /** Lays walls anew, and their mirrors with them. */
+  const lay = (news: [Seg, Seg][]) => {
+    const twins = news.map(([w]) => {
+      const A = flip(w.a), B = flip(w.b), off = (o: Seg) => Math.min(Math.max(dist(o.a, A), dist(o.b, B)), Math.max(dist(o.a, B), dist(o.b, A)));
+      const o = all.filter((x) => !news.some(([y]) => y === x)).sort((x, y) => off(x) - off(y))[0];
+      return o && off(o) < 0.8 ? o : undefined;
+    });
+    news.forEach(([w, to], i) => { Object.assign(w, to); done.add(w); const o = twins[i]; if (o) { Object.assign(o, { a: flip(to.a), b: flip(to.b) }); done.add(o); } });
+  };
+  for (const me of plates) for (const long of me.free) for (const short of me.free) for (const i of ['a', 'b'] as const) for (const j of ['a', 'b'] as const) {
+    const L = dist(long.a, long.b), M = dist(short.a, short.b), far = i === 'a' ? 'b' : 'a', end = j === 'a' ? 'b' : 'a';
+    if (long === short || M > L || done.has(short) || dist(long[i], short[j]) > 0.1) continue;
+    const u = { x: (long[i].x - long[far].x) / L, y: (long[i].y - long[far].y) / L }, v = { x: (short[end].x - short[j].x) / M, y: (short[end].y - short[j].y) / M };
+    const off = Math.abs(90 - (Math.acos(Math.max(-1, Math.min(1, u.x * v.x + u.y * v.y))) * 180) / Math.PI);
+    if (off > 30) continue;
+    const side = Math.sign(-u.y * v.x + u.x * v.y), n = { x: -u.y * side, y: u.x * side };
+    // the wall of the next plate this one runs on into, and its far end
+    const on = plates.filter((o) => o !== me).flatMap((o) => o.free.flatMap((w) => (['a', 'b'] as const).map((k) => ({ o, w, tip: w[k === 'a' ? 'b' : 'a'], at: w[k] }))))
+      .find(({ w, tip, at }) => pointSegDist(short[end], w) < 0.6 && dist(at, short[end]) < 1 && ((tip.x - at.x) * n.x + (tip.y - at.y) * n.y) / dist(tip, at) > 0.85);
+    if (on ? off < 0.5 && Math.abs((on.tip.x - long[i].x) * u.x + (on.tip.y - long[i].y) * u.y) < 0.1 : off < 0.5) continue;
+    const rest = all.filter((w) => w !== long && w !== short && w !== on?.w);
+    if (rest.some((w) => pointSegDist(short[end], w) < 0.6)) continue; // it ends at a wall that goes another way
+    const N = on ? (on.tip.x - long[i].x) * n.x + (on.tip.y - long[i].y) * n.y : 0;
+    const at = (slide: number, len: number) => { const c = { x: long[i].x + u.x * slide, y: long[i].y + u.y * slide }; return { c, w: { a: c, b: { x: c.x + n.x * len, y: c.y + n.y * len } } }; };
+    const fits = (slide: number, len: number) => { const { c, w } = at(slide, len); return held(w, on ? [me, on.o] : [me]) && held({ a: long[far], b: c }, [me]) && !rest.some((r) => segSegDist(r, w) < 1.2 && segSegDist(r, w) < segSegDist(r, short)); };
+    const slides = Array.from({ length: 21 }, (_, k) => (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.1);
+    const want = on ? N : off < 6 ? M : Math.max(M, 3.2), lens = on ? [N] : Array.from({ length: Math.round((want - M) / 0.2) + 1 }, (_, k) => want - k * 0.2);
+    const pick = lens.flatMap((len) => slides.map((slide) => ({ slide, len }))).find((x) => fits(x.slide, x.len));
+    if (!pick) continue;
+    const { c, w } = at(pick.slide, pick.len), join = on ? at(pick.slide, M).w.b : w.b;
+    lay([[long, { a: long[far], b: c }], [short, { a: c, b: join }], ...(on ? [[on.w, { a: join, b: w.b }] as [Seg, Seg]] : [])]);
   }
 }
 

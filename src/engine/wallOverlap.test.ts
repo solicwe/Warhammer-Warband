@@ -127,3 +127,13 @@ it('a corner is square, and one that leaned along the edge of its plate has a le
   expect(Math.abs((up.a.x - up.b.x) * (leg.a.x - leg.b.x) + (up.a.y - up.b.y) * (leg.a.y - leg.b.y))).toBeLessThan(0.1);
   expect(Math.hypot(leg.a.x - leg.b.x, leg.a.y - leg.b.y)).toBeGreaterThan(3); // 2.1 as traced
 });
+
+it('a wall that runs on across two plates is one straight line (owner, 28 Dec 2026)', () => {
+  for (const id of ['disruption-mirror-1', 'priority-assets-vs-reconnaissance-1', 'take-and-hold-vs-disruption-2', 'take-and-hold-vs-disruption-3', 'take-and-hold-vs-reconnaissance-1', 'take-and-hold-vs-reconnaissance-3']) {
+    const T = buildTerrain(id).terrain, ends = (w: Seg) => [[w.a, w.b], [w.b, w.a]];
+    const joins = T.flatMap((t) => T.filter((o) => o !== t).flatMap((o) => t.walls.flatMap((v) => o.walls.flatMap((w) => ends(v).flatMap(([p, p2]) => ends(w).filter(([q]) => Math.hypot(p.x - q.x, p.y - q.y) < 0.6)
+      .map(([q, q2]) => ((p.x - p2.x) * (q2.x - q.x) + (p.y - p2.y) * (q2.y - q.y)) / Math.hypot(p.x - p2.x, p.y - p2.y) / Math.hypot(q.x - q2.x, q.y - q2.y)))))));
+    expect(joins.filter((cos) => cos > 0.7).length, id).toBe(4); // two joins, seen from each side
+    expect(joins.filter((cos) => cos > 0.7).every((cos) => cos > 0.9999), id).toBe(true);
+  }
+});
