@@ -180,6 +180,8 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
 **Board**
 - A CSS rule beats an attribute of the element: a class that sets `stroke-width` overrides the width in inches given as `strokeWidth`. Name every rule for the board `.board .x`.
 - `light-dark()` is worked out at `:root` in the built page: `color-scheme: dark` on the board does not switch a token. The board has its own fixed ones (`--map-*`).
+- "The yellow edge, is it a bug?" (28 Dec, twice): Outflank's ground was a thin line that vanished under the terrain, so nobody could tell which side
+  scores. Ground that scores is a tint without lines (`.goal .wash`); an outline is for a thing with its own shape (a plate, a circle).
 - What the map shows of a rule comes from the function that decides the rule (`keepAway`, `areaOf`, `armyGround`, `hasLos`). The old board had its own numbers and drew three rules that are not in the game.
 - Something drawn again on every frame of a drag must be moved, not worked out again: `Line` takes `dx, dy`. Measure with the CPU slowed four times.
 - How far a finger may slide and still tap is counted in pixels (`slack` in `usePointers.ts`). It was 0.25", which with the whole table in view is under 3 pixels: taps
