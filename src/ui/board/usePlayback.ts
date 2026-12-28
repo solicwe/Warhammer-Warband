@@ -12,17 +12,19 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 
 /** `movesOf`: the players whose moves are shown on the way, not only at their end. */
 export function usePlayback(s: GameState, movesOf?: PlayerId[]) {
-  const seen = useRef(s.fxSeq ?? 0), had = useRef(heldBy(s)), before = useRef(new WeakSet<UnitState[]>());
+  const seen = useRef(s.fxSeq ?? 0), had = useRef(heldBy(s)), order = useRef({ of: new WeakMap<UnitState[], number>(), last: 0, now: 0 });
   const [fx, setFx] = useState<ActiveFx[]>([]);
   const [now, setNow] = useState(() => performance.now());
   useEffect(() => {
+    // an older state: an action was undone or a replay went back, and what its units have again is nothing new
+    const o = order.current, nth = o.of.get(s.units) ?? ++o.last, older = nth < o.now || (s.fxSeq ?? 0) < seen.current;
+    o.of.set(s.units, nth);
+    o.now = nth;
     const fresh = (s.fx ?? []).filter((e) => e.seq > seen.current);
     if (s.fxSeq !== undefined && s.fxSeq < seen.current) seen.current = s.fxSeq; // undo
     if (fresh.length) seen.current = Math.max(...fresh.map((e) => e.seq));
-    // units as they stood once before: an action was undone, what they have again is nothing new
-    const now = heldBy(s), all = withStatuses(before.current.has(s.units) ? now : had.current, s, fresh);
+    const now = heldBy(s), all = withStatuses(older ? now : had.current, s, fresh);
     had.current = now;
-    before.current.add(s.units);
     if (!all.length) return;
     const t0 = performance.now();
     const drawn = all.filter(({ e }) => (e.kind !== 'roll' || (!!e.unitId && !!e.at)) && e.kind !== 'rolloff' && e.kind !== 'cards' && (e.kind !== 'move' || movesOf?.includes(e.owner)));

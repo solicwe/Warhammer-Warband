@@ -10,15 +10,15 @@ import { Chip } from '../../kit';
 
 /** Setting a unit up: tap the map, then the stick, the turn buttons or a finger on a model fine-tune it. */
 export function placePanel(g: Battle): Dock {
-  const { s, act, mode, draft, setDraft, setCheck, setMode, setSel, flash, U, unTurn, turnButtons, turnDraft, stepTurn, turns, shapeRow, confirmPlace, stepDisembark, autoPlace, stickFloat, draftErrors, unitHead } = g;
+  const { s, act, mode, draft, setMode, setSel, flash, U, unTurn, turnButtons, turnDraft, stepTurn, turns, shapeRow, confirmPlace, stepDisembark, autoPlace, stickFloat, draftErrors, unitHead } = g;
   if (mode?.k !== 'place') return {};
   const u = U(mode.unitId);
   const out = mode.how === 'disembark';
-  // the Deployment step keeps a unit in hand: Cancel only takes it off the table again
+  // the Deployment step keeps a unit in hand: Cancel takes it off the table again, its shape and its turn with it
   const setup = s.phase === 'deploy';
   const infiltrates = setup && (u.core.infiltrators || unitFlags(s, u).infiltrators);
   const rides = setup && !draft ? s.units.filter((t) => t.owner === u.owner && t.transport && (t.status === 'board' || t.status === 'pending') && !canEmbarkIn(s, u, t)) : [];
-  const cancel = { label: 'Cancel', onClick: () => { unTurn(); if (setup) { setDraft(null); setCheck(null); } else setMode(null); } };
+  const cancel = { label: 'Cancel', onClick: () => { unTurn(); setMode(setup ? mode : null); } };
   const hint = out ? 'Tap a side of the transport, or turn round it'
     : draft ? 'Drag a model or use the stick to adjust'
     : mode.how === 'deepStrike' ? `Tap the map, more than ${unitFlags(s, u).deepStrikeRange}" from enemies`

@@ -31,7 +31,7 @@ function* lasting(o: unknown): Generator<Obj> {
   for (const v of Object.values(a)) yield* lasting(v);
 }
 /** Set up differently: read once, so it may as well last for the battle. */
-const once = (a: Obj) => a.until === 'battle' && list(a.buff).length > 0 && list(a.buff).every((e) => Object.keys(e).every((k) => ['scope', 'infiltrators', 'deepStrike', 'scouts'].includes(k)));
+const once = (a: Obj) => a.until === 'battle' && list(a.buff).length > 0 && list(a.buff).every((e) => Object.keys(e).every((k) => ['if', 'scope', 'infiltrators', 'deepStrike', 'scouts'].includes(k)));
 
 it('an effect lasts as long as its card says, or for the phase when it says nothing (Core Rules 01.02.02)', () => {
   const fits = (a: Obj, text: string) => {

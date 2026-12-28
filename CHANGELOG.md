@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Everything without a network
+
+- After one visit the whole game works with no network: the pictures of every unit of every army and the music are stored too (17 MB), not only
+  what was seen. Settings has a line "Offline" that says how much is stored, then "Ready". A visit cut short goes on at the next one, and a new version
+  asks only for the pictures that changed.
+- With a phone out of data, where an answer never comes, the game opens after three seconds. It also opens when the site is down.
+
 ### Formations with one tap
 
 - A row of shapes for the unit in hand, while it moves and while it is set up: a line of bases that touch, a block about twice as wide as deep, a column,
@@ -11,7 +18,8 @@
   its way. Bikes and other long bases line up side by side. It replaces "Pack tight".
 - The turn dial is there while a unit is set up too, not only while it moves.
 - From Strategic Reserves: a line turns by itself to run along the table edge, and a tap near an edge sets a mob of twenty down in rows along it (it was refused).
-- Fixed: after a unit was dragged by a finger, the stick and the dial went on from where the move had begun and the unit jumped back.
+- Fixed: after a unit was dragged by a finger, the stick and the dial went on from where the move had begun and the unit jumped back. The dial lost the
+  finger when a warning below it went away.
 
 ### What a unit was given shows on the map
 

@@ -5,11 +5,10 @@ import { useEffect, useRef } from 'react';
 const SIZE = 116; // matches .turn-dial in battle.css
 export function TurnDial({ value, onChange, onEnd }: { value: number; onChange: (rad: number) => void; onEnd: () => void }) {
   const box = useRef<HTMLDivElement>(null);
-  const grab = useRef<{ id: number; from: number; base: number } | null>(null);
-  const angleAt = (e: React.PointerEvent) => {
-    const r = box.current!.getBoundingClientRect();
-    return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2));
-  };
+  // the middle of the ring as the finger came down: the sheet below grows and shrinks meanwhile, and the ring goes with it
+  const grab = useRef<{ id: number; x: number; y: number; from: number; base: number } | null>(null);
+  const angleAt = (e: React.PointerEvent, c: { x: number; y: number }) => Math.atan2(e.clientY - c.y, e.clientX - c.x);
+  const letGo = (e: React.PointerEvent) => { if (grab.current?.id === e.pointerId) { grab.current = null; onEnd(); } };
   const clamp = (v: number) => Math.max(-Math.PI, Math.min(Math.PI, v));
   const deg = Math.round((value * 180) / Math.PI);
   const knob = value - Math.PI / 2; // 0 degrees is the top of the ring
@@ -32,17 +31,21 @@ export function TurnDial({ value, onChange, onEnd }: { value: number; onChange: 
           if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { onChange(clamp(value + Math.PI / 12)); onEnd(); e.preventDefault(); }
           if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { onChange(clamp(value - Math.PI / 12)); onEnd(); e.preventDefault(); }
         }}
-        onPointerDown={(e) => { box.current?.setPointerCapture(e.pointerId); grab.current = { id: e.pointerId, from: angleAt(e), base: value }; }}
+        onPointerDown={(e) => {
+          const r = box.current!.getBoundingClientRect(), c = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+          box.current!.setPointerCapture(e.pointerId);
+          grab.current = { id: e.pointerId, ...c, from: angleAt(e, c), base: value };
+        }}
         onPointerMove={(e) => {
           const g = grab.current;
           if (!g || g.id !== e.pointerId) return;
-          let d = angleAt(e) - g.from;
+          let d = angleAt(e, g) - g.from;
           if (d > Math.PI) d -= 2 * Math.PI;
           if (d < -Math.PI) d += 2 * Math.PI;
           onChange(clamp(g.base + d));
         }}
-        onPointerUp={(e) => { if (grab.current?.id === e.pointerId) { grab.current = null; onEnd(); } }}
-        onPointerCancel={() => { grab.current = null; }}
+        onPointerUp={letGo}
+        onPointerCancel={letGo}
       >
         <span className="turn-val num">{deg > 0 ? '+' : ''}{deg}&deg;</span>
         <span ref={knobEl} className="turn-knob" />

@@ -10,7 +10,8 @@ the first unticked step, tick it in the same commit, and update **Where we are**
   always fires and strikes with the first one), then legal armies to measure with (`src/engine/autoList.ts` breaks the unit limits), then every army
   against the baseline. After it steps 10 to 12.
 - Finished last: the owner's list of 28 Dec 2026: sight for each model, Hidden and Command Re-roll by the letter, abilities chosen before the battle, formations with one
-  tap (`src/engine/shapes.ts`), what either side's units are given drawn on the map (`src/ui/board/statuses.ts`), no flicker when a datasheet opens.
+  tap (`src/engine/shapes.ts`), what either side's units are given drawn on the map (`src/ui/board/statuses.ts`), no flicker when a datasheet opens, and
+  every picture and the music stored after one visit, so that all of it works without a network (`src/ui/offline.ts`).
 - Before it: the owner's list of 27 Dec 2026 for the screens: everything smaller (`public/viewport.js`, `tokens.css`), one motion on every page, sheets and
   pages that follow the finger, the menu of a unit that stays open, points of allies, standard words, the Damage Lab with one army on both sides.
 - Step 9, first piece, finished with it: how a unit finds its place (`findPlacement`, `formationAt` and their neighbours in `game.ts`) was written anew. The bot's worst step fell

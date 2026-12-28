@@ -4,6 +4,7 @@
 import { KEYS, readText, writeText } from '../../services/storage';
 import type { SkillStyle } from '../../engine/types';
 import type { WeaponFx } from '../../engine/weaponFx';
+import { keptFile } from '../offline';
 
 /** Every weapon look and every ability style has a clip of its own name; these are the others. */
 export const OTHER = [
@@ -18,7 +19,6 @@ for (const [path, url] of Object.entries(import.meta.glob<string>('./clips/*.mp3
   (TAKES[path.replace(/.*\/|(-\d+)?\.mp3$/g, '')] ??= []).push(url);
 }
 
-/** Streamed when a battle starts, never stored up front (vite.config.ts). */
 export const TRACKS = ['shadows-and-dust', 'juggernaut', 'decoherence'];
 const REST_MS = 20_000;
 
@@ -79,25 +79,33 @@ export async function play(clip: Clip, { after = 0, gain = 1 }: { after?: number
 let element: HTMLAudioElement | undefined;
 let battle = false, track = 0, resting = 0;
 
+/** Puts the track in: as it is stored on the device (offline.ts), or else straight from the site. */
+async function load() {
+  const file = `music/${TRACKS[track]}.mp3`, own = await keptFile(file).then((r) => r?.blob()).catch(() => undefined);
+  URL.revokeObjectURL(element!.src);
+  element!.src = own ? URL.createObjectURL(own) : file;
+  music();
+}
+
 /** Plays or holds the music: on while a battle is on the screen and the volume is up, one track after the other. */
 function music() {
   if (!battle || document.hidden || !level.music) { element?.pause(); return; }
   if (!ctx || resting) return;
   if (!element) {
-    element = new Audio(`music/${TRACKS[track]}.mp3`);
+    element = new Audio();
     ctx.createMediaElementSource(element).connect(out.music!);
     const rest = () => {
       resting = window.setTimeout(() => {
         resting = 0;
         track = (track + 1) % TRACKS.length;
-        element!.src = `music/${TRACKS[track]}.mp3`;
-        music();
+        load();
       }, REST_MS);
     };
     element.addEventListener('ended', rest);
     element.addEventListener('error', rest);
+    load();
   }
-  if (element.paused) element.play().catch(() => {}); // refused outside a tap: the next tap starts it
+  if (element.src && element.paused) element.play().catch(() => {}); // refused outside a tap: the next tap starts it
 }
 
 /** The music of a battle, from now until the function it returns is called. */

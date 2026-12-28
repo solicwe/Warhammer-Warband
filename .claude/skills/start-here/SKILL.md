@@ -128,6 +128,8 @@ Made in conversation, so they are not all visible in the code. A change that wou
   its card lists, so not for Battle-shock, Leadership and Psychic tests.
 - **Formations are one press** (owner, 28 Dec 2026, "a line, side by side, a rectangle, turn the whole unit, several kinds, while moving and while setting up"): five shapes, each
   legal by itself (coherency, no overlap), so a line of ten has a second row. No free drawing of formations.
+- **After one visit everything works without a network** (owner, 28 Dec 2026, "all pictures of every army and unit load when the site is opened, so that it works for
+  sure when the internet runs out, every feature"): whatever the app asks for is in the list of `sw.js` or of `offline.json` (the `offline` plugin); nothing is "stored when seen".
 - **What the other side is given must be seen** (owner, 28 Dec 2026): every status shows on the map when it is given and as a sign while it lasts, for both sides.
 - **A unit on several objectives counts for ONE** (variation R19, owner, 19 Dec 2026, asked to "hold as many as possible"): the player's "Counts for" pick stands; otherwise the unit takes the objective it wins, else one it can tie away from the enemy, else one no friendly unit holds yet, and among equals the one where it has more models (`objectiveTable`). Core 14.02 and its FAQ say a model's OC counts for every objective in range and a unit may control several; that is NOT coded, on purpose.
 - **Battle sizes 1000 to 5000 points, all on the 44" x 60" table** (owner, 17 Nov 2026): Incursion, Strike Force,

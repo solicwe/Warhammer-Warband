@@ -85,9 +85,10 @@ were far from it.
   read the levels with ffmpeg (peak under 0 dBFS, music about 10 dB under the effects) and look at a spectrogram.
 - Frame cost: render an attack 61 times with `flushSync` and time it; count the SVG elements.
 - `src/ui/battleFx.test.tsx` checks that every weapon kind draws something.
-- Offline (`sw.js`): `npx vite build`, `npx vite preview`, open the page once in Playwright, wait for
-  `navigator.serviceWorker.controller`, then `context.setOffline(true)`, reload and play (New army, a Bot vs Bot battle);
-  log `requestfailed` to see what was not stored.
+- Offline (`sw.js`, `src/ui/offline.ts`): serve the build from a small server of the script's own (`max-age=600` like GitHub Pages), open the page once, wait until
+  the cache `kept-files` holds every file of `offline.json`, STOP the server, reload, then use every page and log `requestfailed`. `setOffline(true)` makes
+  Playwright's WebKit answer "internal error" to a page that a worker gives. Also: stop the server half way and start it again; store the live
+  build first, then serve the new one from the same address (the worker of the old version answers first).
 
 ## Reporting
 

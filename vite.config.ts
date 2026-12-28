@@ -34,6 +34,7 @@ function csp(): string {
     "worker-src 'self' blob:",
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${imageHost}`.trim(),
+    "media-src 'self' blob:", // the music stored on the device (src/ui/sound/player.ts)
     // api.github.com: the owner's "Publish photos to the site" (src/ui/portraits.ts) calls it with the owner's own token; without it the browser blocks the request ("Failed to fetch")
     `connect-src 'self' data: blob: https://api.github.com ${imageHost}`.trim(),
     "object-src 'none'",
@@ -42,9 +43,9 @@ function csp(): string {
   ].join('; ');
 }
 
-// Offline: writes dist/sw.js (src/serviceWorker.js with the list of files to store on install). The page registers it
-// in src/main.tsx. Stored: the built page, scripts and sounds, the rules data (with the ?v= the page asks for), the icons,
-// terrain and faction emblems. Unit photos (12 MB) are stored as they are seen; the music (7 MB) is only streamed.
+// Offline: writes dist/sw.js (src/serviceWorker.js with the list of files to store on install; src/main.tsx registers it): the built
+// page, scripts and sounds, the rules data (with the ?v= the page asks for), the icons, terrain and faction emblems. And
+// dist/offline.json, the pictures of every unit (10 MB) and the music (7 MB) with a fingerprint each: src/ui/offline.ts stores those after it.
 function offline() {
   return {
     name: 'offline',
@@ -55,23 +56,20 @@ function offline() {
         const rel = d ? `${d}/${f}` : f;
         return fs.statSync(path.join(pub, rel)).isDirectory() ? files(rel) : [rel];
       });
-      const v = dataVersion();
-      const list = [
-        './',
-        ...Object.keys(bundle).filter((f) => !f.endsWith('.map')),
-        'viewport.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png',
-        'images/manifest.json', 'images/names.json',
+      const print = (...parts: (string | Buffer)[]) => parts.reduce((h, p) => h.update(p), crypto.createHash('sha1')).digest('hex').slice(0, 10);
+      const at = (f: string) => fs.readFileSync(path.join(pub, f));
+      const v = dataVersion(), pictures = files('images/units'), emblem = (f: string) => /\/emblem[^/]*$/.test(f);
+      const plain = [ // names without a fingerprint
+        'viewport.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'images/manifest.json',
         ...files('images/terrain'),
-        ...files('images/units').filter((f) => /\/emblem[^/]*$/.test(f)), // faction emblems (0.9 MB), seen on the first screens
-        ...files('data').filter((f) => f.endsWith('.json')).map((f) => `${f}?v=${v}`),
+        ...pictures.filter(emblem), // faction emblems (0.9 MB), seen on the first screens
       ];
+      const list = ['./', ...Object.keys(bundle).filter((f) => !f.endsWith('.map')), ...plain, ...files('data').filter((f) => f.endsWith('.json')).map((f) => `${f}?v=${v}`)];
       const source = fs.readFileSync(path.resolve(__dirname, 'src/serviceWorker.js'), 'utf8');
-      const version = crypto.createHash('sha1').update(list.join('\n') + source).digest('hex').slice(0, 10);
-      (this as unknown as { emitFile(f: object): void }).emitFile({
-        type: 'asset',
-        fileName: 'sw.js',
-        source: `const VERSION = ${JSON.stringify(version)};\nconst PRECACHE = ${JSON.stringify(list)};\n${source}`,
-      });
+      const version = print(list.join('\n'), source, csp(), fs.readFileSync(path.resolve(__dirname, 'index.html')), ...plain.map(at));
+      const emit = (fileName: string, text: string) => (this as unknown as { emitFile(f: object): void }).emitFile({ type: 'asset', fileName, source: text });
+      emit('sw.js', `const VERSION = ${JSON.stringify(version)};\nconst PRECACHE = ${JSON.stringify(list)};\n${source}`);
+      emit('offline.json', JSON.stringify(Object.fromEntries([...pictures.filter((f) => !emblem(f)), ...files('music')].map((f) => [f, print(at(f))]))));
     },
   };
 }
