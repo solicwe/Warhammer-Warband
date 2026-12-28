@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Stratagems open in place
+
+- A tap on a Stratagem shows its rule, its units and Use right under the row; another tap folds it up, and the list stays where it is. The Core Stratagems
+  show their text the same way.
+
 ### How many are online
 
 - The home page shows how many people have the app open, at the top right. A tab sends only a random number that is forgotten 100 seconds after it closes; without a network it
