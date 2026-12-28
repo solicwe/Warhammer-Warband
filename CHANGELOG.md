@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Army builder: guests of a Detachment
+
+- Fixed: a Genestealer Cults army with Final Day and Tyranids was told that Astra Militarum units need Brood Brother Auxilia, with no such unit in it.
+- Fixed: the points limit for guests showed twice in the header with Final Day, Brood Brother Auxilia, Shadow Legion, Questor Forgepact, Iconoclast
+  Fiefdom and Khorne Daemonkin.
+
 ### Everything without a network
 
 - After one visit the whole game works with no network: the pictures of every unit of every army and the music are stored too (17 MB), not only

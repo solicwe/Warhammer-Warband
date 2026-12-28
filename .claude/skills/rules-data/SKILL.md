@@ -170,3 +170,6 @@ description: Add, fix or audit a Warhammer Warband rule (unit ability, enhanceme
 - A Detachment with fewer than 2 Enhancements or 3 Stratagems lost rows: look at the raw CSV.
 - The export repeats some army rules for other factions: check the rule's faction keywords.
 - YouTube cannot be read here (do not try to get round it): ask the owner to paste what a clip says, then check it.
+- A faction with two kinds of guests (Genestealer Cults: Astra Militarum and Tyranids, `DETACHMENT_ALLIES`) was checked with "is it any guest", so
+  Tyranids raised the Astra Militarum error (28 Dec 2026): compare with the entry itself (`detachmentAllyOf(...) === al`). `subPointsList` counts a
+  Detachment's limit in its own block or in the fallback that reads the rule text, never in both (`allies.test.ts` checks every Detachment).

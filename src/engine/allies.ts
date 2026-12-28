@@ -402,7 +402,7 @@ export function subPointsList(
 
   // 14. Dynamic fallback for any other detachment rules with points caps
   for (const det of faction.detachments ?? []) {
-    if (!list.detachments.includes(det.name)) continue;
+    if (!list.detachments.includes(det.name) || items.some((it) => it.fromDetachment === det.name)) continue; // counted above
     for (const rule of det.rules ?? []) {
       const txt = rule.text ?? '';
       const capsMatch = [...txt.matchAll(/(Incursion|Strike Force|Onslaught): Up to (\d+) pts/gi)];

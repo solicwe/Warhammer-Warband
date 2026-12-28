@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ALLIES, allySources, withAllies } from './allies';
+import { ALLIES, allySources, subPointsList, withAllies } from './allies';
 import { buildUnits, validateList } from './army';
 import type { ArmyList, FactionData } from './types';
 
@@ -119,4 +119,25 @@ it('a unit needs a Detachment that lets it in only when it lacks the army\'s own
   // the Astra Militarum of the Cult's book carry both keywords, and are guests all the same
   expect(guests('GC', ['Host of Ascension'], 'Cadian Shock Troops', 10).join()).toMatch(/ASTRA MILITARUM units need .+ \(Brood Brother Auxilia\)/);
   expect(guests('GC', ['Brood Brother Auxilia'], 'Cadian Shock Troops', 10)).toEqual([]);
+});
+
+// Owner, 28 Dec 2026 (screenshot): Final Day with Tyranids was told "ASTRA MILITARUM units can only be included with the
+// Brood Brother Auxilia detachment", and showed the Tyranids limit twice
+it('Genestealer Cults: each guest is held to its own Detachment, and its limit shows once', () => {
+  const gc = load('GC'), army = (dets: string[], ...sheets: string[]): ArmyList => ({ ...list('GC', sheets.map((n): [string, number] => [n, 1])), detachments: dets });
+  const errs = (l: ArmyList) => validateList(l, gc, SF).filter((e) => /can only be included|at most/.test(e));
+  expect(errs(army(['Purestrain Broodswarm', 'Final Day'], 'The Red Terror', 'Deathleaper'))).toEqual([]);
+  expect(errs(army(['Brood Brother Auxilia'], 'Cadian Castellan'))).toEqual([]);
+  expect(errs(army(['Final Day'], 'Cadian Castellan')).join()).toMatch(/^ASTRA MILITARUM units can only/);
+  expect(errs(army(['Brood Brother Auxilia'], 'Deathleaper')).join()).toMatch(/^TYRANIDS units can only/);
+});
+
+it('a Detachment shows its points limit for guests once', () => {
+  for (const file of fs.readdirSync('public/data/factions')) {
+    const f = JSON.parse(fs.readFileSync(`public/data/factions/${file}`, 'utf8')) as FactionData;
+    for (const d of f.detachments ?? []) {
+      const lines = subPointsList({ ...list(f.id, []), detachments: [d.name] }, f, 2000).filter((x) => x.fromDetachment && x.unit === 'pts');
+      expect(lines.length, `${f.id} ${d.name}: ${lines.map((x) => x.label)}`).toBeLessThanOrEqual(1);
+    }
+  }
 });

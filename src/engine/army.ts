@@ -1984,7 +1984,7 @@ export function validateList(list: ArmyList, faction: FactionData, size: { point
   // Legion): only with that detachment, up to its points cap
   for (const al of DETACHMENT_ALLIES) {
     if (faction.id !== al.id) continue;
-    const xs = list.units.filter((u) => { const d = faction.datasheets.find((x) => x.name === u.datasheet); return !!d && !!detachmentAllyOf(faction.id, d); });
+    const xs = list.units.filter((u) => { const d = faction.datasheets.find((x) => x.name === u.datasheet); return !!d && detachmentAllyOf(faction.id, d) === al; });
     if (!xs.length) continue;
     if (!list.detachments.includes(al.det)) { errs.push(`${al.kw} units can only be included with the ${al.det} detachment`); continue; }
     const cap = al.caps[size.points <= 1000 ? 0 : size.points <= 2000 ? 1 : 2];
