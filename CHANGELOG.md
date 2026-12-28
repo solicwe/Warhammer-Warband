@@ -6,6 +6,10 @@
 
 - A line at the bottom asks for a star on GitHub or your feedback.
 
+### Rule texts
+
+- Adeptus Mechanicus, Rad-bombardment: the headings read "BATTLE ROUND 1: BOMBARDMENT" and "BATTLE ROUND 2 ONWARDS: FALLOUT"; no stray code in them.
+
 ### Time per visit
 
 - Tap "12 online" on the home page: how many minutes a visit lasts on average and how many people and visits there were, today, in the last 7 days and since the count began. Only the totals of a day

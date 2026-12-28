@@ -59,3 +59,11 @@ it('Cabal of Sorcerers: each Ritual in its own box with its Warp Charge beside t
   expect(html).not.toMatch(/rt-box-head"><span>WARP CHARGE/);
   expect(html.indexOf('DESTINY')).toBeLessThan(html.indexOf('Warp Charge 5'));
 });
+
+it('Rad-bombardment: the round and the name of each part are one heading, and no web code is left in any rule', () => {
+  const adm = JSON.parse(fs.readFileSync('public/data/factions/AdM.json', 'utf8'));
+  const rule = adm.detachments.flatMap((d: { rules: { name: string; text: string }[] }) => d.rules).find((r: { name: string }) => r.name === 'Rad-bombardment');
+  const html = renderToStaticMarkup(<RuleText text={rule.text} />);
+  expect([...html.matchAll(/rt-opt-head">([^<]*)</g)].map((m) => m[1])).toEqual(['BATTLE ROUND 1: BOMBARDMENT', 'BATTLE ROUND 2 ONWARDS: FALLOUT']);
+  for (const f of fs.readdirSync('public/data/factions')) expect(fs.readFileSync(`public/data/factions/${f}`, 'utf8'), f).not.toMatch(/&[a-z]+;|&#\w+;/i);
+});

@@ -78,12 +78,15 @@ function groupBy(rows, key) {
 export function htmlToText(s = '') {
   return s
     .replace(/<span class="h_number">([\d.]+)<\/span>/gi, ' ($1)') // "LEADER24.22": the heading and its place in the Core Rules
+    // "BATTLE ROUND", its number in a drawn diamond, "ONWARDS", then the name of the rule: one heading
+    .replace(/<div class="whiteDiamondWrap">(?:<div[^>]*>)+(\d+)(?:<\/div>){4}/gi, ' $1 ')
+    .replace(/<div class="whiteDiamondLine">([^<]*)<\/div>\s*(?=<span class="hi_custom">)/gi, (_, h) => `${h.trim()}: `)
     .replace(/<br\s*\/?>|<\/h\d>/gi, '\n')
     .replace(/<\/t[dh]>/gi, ' ¦ ') // table cells stay apart: the app draws "a ¦ b ¦ c" lines as a table
     .replace(/<\/(p|li|div|tr)>/gi, '\n')
     .replace(/<li>/gi, '• ')
     .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&nbsp;|&emsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
     .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
     .replace(/[ \t]+/g, ' ')
