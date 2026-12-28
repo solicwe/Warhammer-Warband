@@ -22,8 +22,9 @@
   can change its squad there.
 - Sheets follow the finger that pulls them down, from anywhere while they stand at their top, and the page behind stays still. A page opened from another
   one is pulled to the right to go back.
-- One way to move on every page: an opened page slides in from the right, a sheet comes from below, a datasheet grows under its row while the
-  row glides up. Closing a menu or a sheet no longer flickers.
+- One way to move on every page: an opened page slides in from the right, a sheet comes from below, and the rows under an
+  opened one slide off its datasheet while it glides up. Opening and closing a datasheet, a menu or a sheet no longer flickers, and the map no longer
+  changes its size behind a datasheet opened in battle.
 - An arrow opens the composition and keywords of a datasheet. "Reset army" and other buttons that take something away turn red on the first tap. A pressed row lights
   up whole, and the rules of a Detachment stand in one block.
 - Plain, standard words in the army pages ("As the datasheet prints it" is "Datasheet wording", "Take every unit out" is "Reset army").

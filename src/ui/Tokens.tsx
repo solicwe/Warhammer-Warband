@@ -118,7 +118,7 @@ export const Portrait = memo(function Portrait({ kind, owner, character, size = 
   return (
     <span className="portrait" style={{ width: size, height: size }} onClick={() => editable && input.current?.click()}>
       {photo
-        ? <img loading="lazy" decoding="async" className={`portrait-img ${borrowed && editable ? 'borrowed' : ''}`} src={photo} alt="" style={{ borderColor: rim }} onError={() => setBroken(photo)} />
+        ? <img decoding="sync" className={`portrait-img ${borrowed && editable ? 'borrowed' : ''}`} src={photo} alt="" style={{ borderColor: rim }} onError={() => setBroken(photo)} />
         : (
           <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" style={{ cursor: editable ? 'pointer' : undefined }}>
             <circle cx="50" cy="50" r="48" fill="#ffffff" />

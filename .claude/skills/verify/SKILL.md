@@ -71,6 +71,8 @@ were far from it.
 - Look at it. Start `npx vite --port 5179 --strictPort` in the background, open the page with Playwright
   (`require('playwright')`, `chromium.launch()`, a phone viewport such as `devices['iPhone 13']`), screenshot, read
   the image. Kill vite by its PID afterwards.
+- A flicker lasts one frame and no still picture shows it. Film the page (`recordVideo`, Chromium and WebKit), cut the seconds after the tap into one picture
+  (`ffmpeg -vf "fps=25,scale=260:-1,tile=9x3"`), and count the frames in which the picture changes a lot and is back within three frames; film the old build the same way: it must show them.
 - For battle-history replay, click History, Replay, seek to a movement and an attack, verify both players' moves animate and attack sounds play when enabled, Pause/Play, then exit. Confirm the original record count and in-progress save are unchanged.
 - Effects: a sheet page in `src/zz/` that renders `FxView` (export it for the run, put it back after) at two or three
   moments of each effect, board zoomed out (`<FxLayer fx={[]} viewW={44} />`). Send the sheet to the owner.

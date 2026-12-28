@@ -93,7 +93,7 @@ it again in a battle; options of one choice, settings and plain facts stay words
   does something at once is blue, one that takes something away is red and asks for a second tap. A button of its own
   stands beside the row (`after`), never in it.
 - **Under its row**: what a row shows opens right under it (`Unfold`), one at a time. The row glides to the top and stays in sight;
-  a tap on it closes it again; the part grows and folds up in the same movement. A unit of the army and the datasheets of a list work this way: no page, no second sheet.
+  a tap on it closes it again. The part lies there whole from the start: the rows below slide off it, or back over it. A unit of the army and the datasheets of a list work this way: no page, no second sheet.
 - **Menu**: `Menu`, a box 300 wide at the three dots of a row, for what can be done to that one thing: rows, switches, segments.
   One press does it and the box stays for the next one; only Delete closes it, and what is picked from a list opens a sheet. A plus on
   the right says that a row adds something.

@@ -1456,7 +1456,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     : `${whose(armyName(s.active))} turn`;
   const final = s.phase === 'gameover' && !finalSeen;
   // first battles against the bot: a tip at each new thing to do, with the control to use outlined
-  const tip = human !== null && !coach.off && !viewing && !sheet && !showStrats && !reporting && !rolling && !final && !tape.on
+  const tip = human !== null && !coach.off && !viewing && !showStrats && !reporting && !rolling && !final && !tape.on
     ? tipsNow({
       s, me: human, botActing: actingBot !== null, drafted: !!draft,
       mode: mode ? { k: mode.k, target: 'target' in mode ? (mode.target as string | null) : undefined } : null,

@@ -114,7 +114,8 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
   Never write `phase = 'fight'` by hand (`fight` is null): set `'charge'` and call `endPhase`. A finished game cannot be continued.
 - Click a unit of the board with `{ force: true }` on `[data-unit="p0-a1"]`. Swipes and pinches: CDP `Input.dispatchTouchEvent`, from the middle of the
   page, not from a fixed bar; a point listed in `touchEnd` is the finger that lifts. Chromium swallows the small slide of a tap and iOS does not:
-  try those with events made by hand (`board/gestures.test.tsx`). A zoomed page stays zoomed over `reload()`: a new context for each test. WebKit: `playwright install-deps webkit` once, layout checks only (it has no touch).
+  try those with events made by hand (`board/gestures.test.tsx`). A zoomed page stays zoomed over `reload()`: a new context for each test. WebKit (`webkit.launch()`, `playwright install-deps webkit` once) taps
+  with `page.touchscreen.tap`, its points multiplied by `visualViewport.scale`; the app writes its own army list as it unloads, so fill `localStorage` with `addInitScript`.
 - Datasheet names in scripts have curly apostrophes (C’tan) and odd capitals.
 - After a redesign, make sure nothing lost its button: list every `aria-label` and button text of the old `src/ui` (`git show`) and look for each in the new one.
   Count the presses of the common jobs too, old against new: the army page rebuilt in December took five where the old one took three, looked better, and the
@@ -152,6 +153,9 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
   slid out of sight that way.
 - `position: sticky; top: 0` stops below the padding of the page that scrolls, not at its edge (`Unfold` takes the padding off), and does nothing in a card with
   `overflow: hidden`: `.list` clips with `overflow: clip`.
+- What opens in the page is laid out once, whole, and only transforms move after that (`Unfold`, `slideBelow`). A height and a `scrollTop` written in every frame laid a datasheet of 2,400 px
+  out again each time, and after folding up it stood there whole for one frame: the flicker the owner saw (28 Dec 2026). React takes the part away in the same step (`flushSync`)
+  as the movement ends, one movement at a time, and the scroll is the browser's own (`scrollTo` with `smooth`).
 - Entrance animations use fill mode `backwards`, never `both`: a finished animation keeps a stacking context and traps what is inside it.
 - Hover styles go in `@media (hover: hover)`, or they stick after a tap. `:active` works on iOS only with the `touchstart` listener in `main.tsx`.
 - Set all accent tokens or none; a custom property cannot be made from itself. A stray `}` passes the audit and breaks the page: build after a scripted edit.

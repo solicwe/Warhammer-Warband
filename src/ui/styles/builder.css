@@ -23,7 +23,9 @@
 /* a row and what it opens under it: the row stays in sight, the rest scrolls away below it */
 .unfold > .row-split + .row-split { border-top: 1px solid var(--line); }
 .unfold.open > .row-split { position: sticky; top: var(--head, 0); z-index: 1; background: var(--fill); }
-.unfold-body { overflow: clip; }
+.unfold { position: relative; }
+.unfold-body { display: flow-root; overflow: clip; isolation: isolate; }
+.curtain { position: absolute; inset: 100% 0 auto; height: 100vh; pointer-events: none; }
 .unfold-body > * { padding: 8px 8px 12px; }
 .dots { margin-right: -8px; color: var(--text-2); }
 .dots > .icon { transform: rotate(90deg); }

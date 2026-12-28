@@ -1,5 +1,6 @@
 // Small pieces the pages of the builder share.
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import type { DatasheetData } from '../../engine/types';
 import { getPortrait, usePortraitsVersion } from '../portraits';
 import { tokenKind } from '../Tokens';
@@ -10,17 +11,25 @@ import type { Section } from './sections';
 /** What is open over the pages: a sheet, or the menu of a unit at its button. */
 export type Opened = { kind: 'add'; section: Section } | { kind: 'join'; uid: string; what: Place | 'squad' | 'ride' | 'cargo' } | { kind: 'detachments' } | { kind: 'faction' } | { kind: 'menu'; uid: string; at: DOMRect };
 
+/** Ends a slide at once: `now` when what it leaves has to be off the page before the next line runs. */
+type Stop = (now: boolean) => void;
+let moving: Stop = () => {}; // the slide on its way: there is one at a time
+const SLIDE = 320; // ms
+
 /**
- * A row and, right under it, what it opens. In one movement the part grows (or folds up) and the row glides to the top of the page,
- * where it stays in sight as long as its part is read. Another one that was open folds up at once, and the row keeps its place.
+ * A row and, right under it, what it opens. The page is laid out once, with the part in it; what stands below the row then slides off the
+ * part, or back over it, while the page scrolls the row to its top, where it stays in sight as long as its part is read. The browser moves
+ * both by itself: a height and a scroll position set anew in every frame made an iPhone flicker. Another part that was open is gone at
+ * once, and the row keeps its place.
  */
 export function Unfold({ open, row, children }: { open: boolean; row: ReactNode; children: () => ReactNode }) {
-  const box = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null), was = useRef(open), pressed = useRef<number | null>(null), stop = useRef(() => {});
+  const box = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null), was = useRef(open), pressed = useRef<number | null>(null), stop = useRef<Stop>(() => {});
   const [leaving, setLeaving] = useState(false);
-  const top = () => box.current!.getBoundingClientRect().top;
+  const top = () => box.current!.getBoundingClientRect().top; // where the row belongs, stuck or not
   const press = (e: MouseEvent) => {
     if ((e.target as Element).closest('.unfold-body')) return;
-    pressed.current = top();
+    pressed.current = box.current!.firstElementChild!.getBoundingClientRect().top;
+    moving(true); // pressed while another part still moves: that one is done now
     if (open && (e.target as Element).closest('[aria-expanded]')) setLeaving(true);
     setTimeout(() => { pressed.current = null; }); // only for what this press changes
   };
@@ -28,35 +37,46 @@ export function Unfold({ open, row, children }: { open: boolean; row: ReactNode;
     const page = open === was.current ? null : box.current!.closest<HTMLElement>('.screen, .tray');
     was.current = open;
     if (!page) return;
-    stop.current();
-    const head = page.querySelector<HTMLElement>(':scope > .tray-head')?.offsetHeight ?? 0, over = () => top() - page.getBoundingClientRect().top - head;
+    moving(false);
+    const el = body.current, moved = pressed.current === null ? 0 : top() - pressed.current;
+    page.scrollTop += moved; // stops a scroll that is still on its way, too
+    if (!el || (!open && pressed.current === null)) return;
+    const inner = el.firstElementChild as HTMLElement, head = page.querySelector<HTMLElement>(':scope > .tray-head')?.offsetHeight ?? 0;
     // a stuck row stands below the padding of its page: take that off
     box.current!.style.setProperty('--head', `${head - parseFloat(getComputedStyle(page).paddingTop)}px`);
-    if (pressed.current !== null) page.scrollTop += top() - pressed.current;
-    if (!body.current || (!open && pressed.current === null)) return;
-    const el = body.current, full = el.scrollHeight, from = page.scrollTop, by = open ? over() : Math.min(0, over());
-    stop.current = glide((k) => { el.style.height = `${full * (open ? k : 1 - k)}px`; el.style.opacity = String(open ? k : 1 - k); page.scrollTop = from + by * k; }, () => {
-      el.style.height = el.style.opacity = '';
-      if (!open) setLeaving(false);
-    });
+    inner.style.marginTop = open ? '' : `${Math.min(0, moved)}px`; // folding up, only what is in sight of it
+    const from = page.scrollTop, view = page.getBoundingClientRect(), full = el.offsetHeight, room = page.scrollHeight - page.clientHeight - (open ? 0 : full);
+    const to = Math.max(0, Math.min(room, open ? from + top() - view.top - head : from)), below = (at: number) => Math.max(0, el.getBoundingClientRect().bottom - (at - from) - view.bottom);
+    let later = 0;
+    const end = (now: boolean) => { clearTimeout(later); inner.style.marginTop = ''; if (!open) (now ? flushSync : (f: () => void) => f())(() => setLeaving(false)); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { page.scrollTop = to; end(false); return; }
+    moving = stop.current = slideBelow(box.current!, page, open ? [full, below(to)] : [below(from), full], () => open || page.scrollTop <= to + 1, end);
+    if (Math.abs(to - from) > 1) later = window.setTimeout(() => page.scrollTo({ top: to, behavior: 'smooth' }), moved ? 34 : 0); // an iPhone takes one scroll a frame
   }, [open]);
-  useEffect(() => () => stop.current(), []);
+  useEffect(() => () => stop.current(false), []);
   return <div ref={box} className={open ? 'unfold open' : 'unfold'} onClickCapture={press}>{row}{(open || leaving) && <div ref={body} className="unfold-body" inert={!open}><div>{children()}</div></div>}</div>;
 }
 
-/** Plays `step` from 0 to 1 at the pace of the sheets, then `end`; what it returns ends it at once. */
-function glide(step: (k: number) => void, end: () => void): () => void {
-  let frame = 0, over = false;
-  const last = () => { if (over) return; over = true; cancelAnimationFrame(frame); step(1); end(); };
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { last(); return () => {}; }
-  const t0 = performance.now();
-  const next = (now: number) => {
-    const t = Math.min(1, Math.max(0, now - t0) / 320);
-    if (t === 1) last(); else if (!over) { step(1 - (1 - t) ** 3); frame = requestAnimationFrame(next); }
-  };
-  step(0);
-  frame = requestAnimationFrame(next);
-  return last;
+const backOf = (el: Element | null): string => { const c = el && getComputedStyle(el).backgroundColor; return !c ? '' : c === 'rgba(0, 0, 0, 0)' ? backOf(el!.parentElement) : c; };
+/**
+ * Moves all that stands below `box` on the page, from so many px above its place to so many, on a curtain in the colours of the page: what the
+ * box opened lies still behind it. `end` comes when it has moved and `ready` says so.
+ */
+function slideBelow(box: HTMLElement, page: HTMLElement, [from, to]: [number, number], ready: () => boolean, end: Stop): Stop {
+  const card = box.closest('.list'), rest = card ? card.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom : 0, last = page.getBoundingClientRect().bottom + page.clientHeight + Math.max(from, to);
+  const curtain = document.createElement('div'), all: Element[] = [curtain];
+  curtain.className = 'curtain';
+  curtain.style.background = `linear-gradient(${backOf(card)}, ${backOf(card)}) 0 0 / 100% ${rest}px no-repeat, ${backOf(page)}`;
+  for (let x: Element = box; x !== page; x = x.parentElement!) for (let y = x.nextElementSibling; y && y.getBoundingClientRect().top < last; y = y.nextElementSibling) all.push(y);
+  box.append(curtain);
+  // all stand still at their end until the page takes over: Safari shows a frame of the beginning when a move runs out by itself
+  const at = (px: number, offset: number) => ({ transform: `translateY(${-px}px)`, offset, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
+  const moves = all.map((x) => x.animate([at(from, 0), at(to, 0.1), at(to, 1)], { duration: SLIDE * 10, fill: 'both' }));
+  let over = false;
+  const finish = (now: boolean) => { if (over) return; over = true; end(now); moves.forEach((m) => m.cancel()); curtain.remove(); };
+  const wait = () => { const t = Number(moves[0].currentTime); if (t > SLIDE * 3 || (t >= SLIDE && ready())) finish(true); else if (!over) requestAnimationFrame(wait); };
+  wait();
+  return finish;
 }
 
 /** A unit's picture, whole and without a plate under it; its drawn token while there is none. */
