@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Command phase: a Secondary card changed for another one no longer stays on the sheet as "Draw another card".
+
 ### Stratagems open in place
 
 - A tap on a Stratagem shows its rule, its units and Use right under the row; another tap folds it up, and the list stays where it is. The Core Stratagems

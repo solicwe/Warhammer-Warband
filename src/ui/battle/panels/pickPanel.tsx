@@ -32,9 +32,10 @@ function pickName(s: GameState, w: Pick, id: string) {
   return `${Math.round(dist(o, at))}" from objective ${s.objectives.indexOf(o) + 1}`;
 }
 
-/** What the player picked in this phase: it stays on the sheet after the question is gone. */
+/** What the player picked in this phase: it stays on the sheet after the question is gone. Not a card changed for another one: that card is back in the
+ *  deck, and its row read as if there were still something to draw. */
 export function pickedRows(s: GameState) {
-  const rows = (s.picked ?? []).filter((x) => x.at === phaseKey(s));
+  const rows = (s.picked ?? []).filter((x) => x.at === phaseKey(s) && x.q.key !== 'redraw');
   return rows.length > 0 && (
     <div className="list">
       {rows.map(({ q, ids }, i) => <Row key={i} spot={q.of === 'unit' ? ids.join(',') : undefined} title={ruleName(s, q)} sub={q.of === 'area' ? plural(ids.length, 'terrain area') : ids.map((id) => pickName(s, q, id)).join(', ')} />)}
