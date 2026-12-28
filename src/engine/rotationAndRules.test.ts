@@ -119,7 +119,7 @@ describe('Rules 13.06 - 13.11: Terrain, Movement, Hidden and Sight', () => {
     expect(modelVisible(s, observerNear, uTarget, hiddenModel)).toBe(true);
 
     // Shooting removes Hidden status immediately
-    uTarget.weaponsFired = ['Boltgun'];
+    uTarget.shotTurn = s.turn;
     expect(isHidden(s, uTarget, hiddenModel)).toBe(false);
     expect(modelVisible(s, observerFar, uTarget, hiddenModel)).toBe(true);
 

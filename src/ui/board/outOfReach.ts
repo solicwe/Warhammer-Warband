@@ -1,7 +1,7 @@
 import { baseDist } from '../../engine/geometry';
 import { alive, boardUnits, other, unitById } from '../../engine/state';
 import type { GameState, PlayerId } from '../../engine/types';
-import { getUnitLoneOpRange, modelVisible } from '../../engine/visibility';
+import { modelVisible, nearEnough } from '../../engine/visibility';
 
 const FAR = 48; // no weapon reaches further
 
@@ -12,13 +12,8 @@ export function outOfReach(s: GameState, viewer: PlayerId, selected: string | nu
   if (s.phase !== 'shooting' && !targets.length) return out;
   const mine = picked.length ? picked : boardUnits(s, viewer).flatMap(alive);
   for (const foe of boardUnits(s, other(viewer))) {
-    const lone = getUnitLoneOpRange(s, foe), all = alive(foe);
-    if (picked.length && targets.length && !targets.includes(foe.id)) { all.forEach((m) => out.add(m.id)); continue; }
-    for (const m of all) {
-      const within = (d: number) => mine.filter((x) => Math.abs(x.x - m.x) <= d + 10 && Math.abs(x.y - m.y) <= d + 10 && baseDist(x, m) <= d);
-      if (lone !== null && !within(lone).length) out.add(m.id);
-      else if (picked.length && !within(FAR).some((x) => modelVisible(s, x, foe, m))) out.add(m.id);
-    }
+    const spared = picked.length > 0 && targets.length > 0 && !targets.includes(foe.id), can = picked.length ? modelVisible : nearEnough;
+    for (const m of alive(foe)) if (spared || !mine.some((x) => baseDist(x, m) <= FAR && can(s, x, foe, m))) out.add(m.id);
   }
   return out;
 }

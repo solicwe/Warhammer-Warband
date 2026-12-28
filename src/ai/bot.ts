@@ -1,7 +1,7 @@
 // Rules-legal bot. Used for full-game simulation tests and as the single-player opponent.
 // It plays one unit per step so the UI can animate each action.
 import { botRituals, ritualsPending } from './botRituals';
-import { buildFightPools, buildShootPools, endUnitShooting, expectedDamage, finishAttack, resolveAll, shootingModes, startAttack } from '../engine/attack';
+import { buildFightPools, buildShootPools, endUnitShooting, expectedDamage, finishAttack, hazardDone, resolveAll, shootingModes, startAttack } from '../engine/attack';
 import { exprAverage } from '../engine/dice';
 import { isMelee } from '../engine/weapons';
 import { RULES } from '../engine/config';
@@ -12,7 +12,6 @@ import { answerCards, answerPick, armyPoints, autoCharge, autoPileMove, beginMov
 import { applyPick } from '../factions/blessings';
 import { botPledge, setPledge } from '../factions/emperorsChildren';
 import { botPlague, PLAGUE_IDS } from '../factions/deathGuard';
-import { crTestDone } from '../factions/crTests';
 import { answerCpAsk } from '../factions/cult';
 import { abilityChoices, acceptOffer, botUseActs, closeOffers, pickAbilities, unitSelected } from '../rules-engine/activations';
 import { botOff, W } from './botWeights';
@@ -899,7 +898,7 @@ export function botWindow(s: GameState) {
     const w = s.window;
     if (w.kind === 'blessings') { applyPick(s, w.player, w.picks[0] ?? null, w.extra); continue; }
     if (w.kind === 'pledge') { setPledge(s, w.player, botPledge(s, w.player)); continue; }
-    if (w.kind === 'crTest') { crTestDone(s); continue; }
+    if (w.kind === 'crTest') { hazardDone(s); continue; }
     if (w.kind === 'cpAsk') { answerCpAsk(s, false); continue; } // asked of people only; a bot pays by itself
     if (w.kind === 'discardCards') { answerCards(s, w.score.map((c) => c.id), s.active === w.player ? cardsToDiscard(s, w.player) : []); continue; }
     if (w.kind === 'pick') { answerPick(s, w.ids.slice(0, w.n ?? 1)); continue; } // the best first

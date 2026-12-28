@@ -263,27 +263,10 @@ export function spendStratagem(s: GameState, player: PlayerId, id: string, unit?
   if (unit && spentHook) spentHook(s, unit, id, cost);
 }
 
-/** Rolls a player can have the Command Re-roll used on without stopping to ask (set in the game menu). */
-export type AutoReroll = 'hazard' | 'damage' | 'attacks' | 'test';
-
-/**
- * Should `player` spend a Command Re-roll on this roll right now? Never when it can't be used. The game decides for
- * the bots and automatic rules; it keeps 1CP spare until the last round. A person is never re-rolled for without asking.
- */
-export function wantsCR(s: GameState, player: PlayerId, _what: AutoReroll, unit?: UnitState): boolean {
-  if (!playsItself(s, player)) return false; // a person spends their own CP: nothing is re-rolled for them without asking
-  if (canUseStratagem(s, player, 'command-reroll', unit)) return false;
-  return s.players[player].cp - 1 >= (s.round >= lastRound(s) ? 0 : 1);
-}
-
-/** The bots' and automatic rules' version of the same test: a bad roll is re-rolled when a CP can be spared. */
-export function crTest(s: GameState, player: PlayerId, label: string, dice: number[], bad: (sum: number) => boolean): number[] {
-  if (!bad(dice.reduce((a, b) => a + b, 0)) || !wantsCR(s, player, 'test')) return dice;
-  spendStratagem(s, player, 'command-reroll');
-  const again = dice.map(() => d6(s));
-  log(s, `Command Re-roll: ${label} [${dice.join('+')}] → [${again.join('+')}]`, 'roll', player);
-  return again;
-}
+/** Should a bot, or an automatic rule, spend a Command Re-roll on this roll (15.02 lists which rolls may have one)? Not its last CP before the
+ *  last round. A person is never re-rolled for without asking. */
+export const wantsCR = (s: GameState, player: PlayerId, unit?: UnitState): boolean =>
+  playsItself(s, player) && !canUseStratagem(s, player, 'command-reroll', unit) && s.players[player].cp - 1 >= (s.round >= lastRound(s) ? 0 : 1);
 
 export function withinTerrain(s: GameState, m: ModelState, categories: string[] = ['exposed', 'light', 'dense']) {
   return s.terrain.filter((t) => categories.includes(t.category) && bodyTouchesPoly(m, 0, t.poly));

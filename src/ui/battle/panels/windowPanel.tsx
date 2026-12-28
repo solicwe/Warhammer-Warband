@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import { cardText, secondaryById } from '../../../engine/config';
+import { hazardDone, rerollHazardDie } from '../../../engine/attack';
 import { answerCards, answerRoleChoice, closeWindow, declareCharge, hasDeepStrike, heroicModes, homes, questionUsed, useCounteroffensive, useSmokescreen } from '../../../engine/game';
 import { room, secondaryDead, secondaryGoal } from '../../../engine/secondaries';
 import { canGainCp, canUseStratagem, midKey, spendStratagem, stratCost, unitById } from '../../../engine/state';
 import type { UnitState } from '../../../engine/types';
 import { applyPick, rerollBlessings } from '../../../factions/blessings';
-import { crTestDone, crTestReroll } from '../../../factions/crTests';
 import { answerCpAsk } from '../../../factions/cult';
 import { botPledge, setPledge } from '../../../factions/emperorsChildren';
 import { acceptOffer, closeOffers } from '../../../rules-engine/activations';
@@ -179,16 +179,15 @@ export function windowPanel(g: Battle): Dock {
       };
     }
     case 'crTest': {
-      const why = canUseStratagem(s, p, 'command-reroll');
-      const can = !why && !w.rerolled;
+      const why = canUseStratagem(s, p, 'command-reroll', unitById(s, w.unitId)), can = !why && !w.rerolled;
       return {
         body: (
           <>
             {head(w.label, can ? 'This roll went badly. Tap a die to re-roll it, 1 CP' : w.rerolled ? 'Command Re-roll used' : `No Command Re-roll: ${why}`, { icon: 'dice' })}
-            <div className="dice">{w.dice.map((v, i) => <DieTile key={i} v={v} was={w.rerolled ? v : undefined} onTap={can ? () => say(act((st) => crTestReroll(st, i))) : undefined} />)}</div>
+            <div className="dice">{w.dice.map((v, i) => <DieTile key={i} v={v} was={w.rerolled ? v : undefined} onTap={can ? () => say(act((st) => rerollHazardDie(st, i))) : undefined} />)}</div>
           </>
         ),
-        main: { label: 'Carry on', onClick: () => act((st) => crTestDone(st)) },
+        main: { label: 'Carry on', onClick: () => act((st) => hazardDone(st)) },
       };
     }
     case 'stratReaction': {

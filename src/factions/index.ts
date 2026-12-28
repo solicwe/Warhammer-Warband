@@ -26,7 +26,6 @@ import { baseDist, pointInPoly } from '../engine/geometry';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
 import { conquerorStart, ftggMods, ftggTargetChosen, guidedVs, isTauArmy, nearConqueror, observerFor, spotOf } from './tau';
 import { activeIds, blessingEffects, blessingsRoll, blessingsRoundStart, butchersFightStart } from './blessings';
-import './crTests';
 import { autoPact } from './darkPacts';
 import { destroyedThisRound, ecUnitWiped, initFavoured, noteTarget, pledgeRoundEnd, pledgeRoundStart, poisonTick, raisePledge, sensationalBlock, sensationalOk, snapshotEngaged, thrillBlock } from './emperorsChildren';
 import { attachNear, canJoinNow, blightedLand, dgBattleStart, dgCommandEnd, dgCommandStart, dgEffects, dgPhaseEnd, dgRoundStart, dsKeep, extraPlague, eyestingerStorm, inContagionOf, isAfflicted, leechspore, PLAGUE_IDS, putridHit, setPlague, signalPox, unitPlague, stinkBlocks } from './deathGuard';

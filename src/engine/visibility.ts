@@ -3,7 +3,7 @@
 import { RULES } from './config';
 import { baseDist, bodyBox, bodyTouchesPoly, bodyWhollyInPoly, pointInPoly, pointSegDist } from './geometry';
 import { seesAll, sightLine } from './sight';
-import { alive, everyModelKw } from './state';
+import { alive } from './state';
 import type { GameState, ModelState, Pt, Seg, TerrainPiece, UnitState } from './types';
 
 /** Rules from abilities that change visibility (registered by effects.ts so this module stays dependency-free). */
@@ -52,11 +52,6 @@ export function clearLosCache() {
   coverUnitPairCache.clear();
   losCachePhaseTag = '';
 }
-
-
-// Line-of-sight checks are evaluated model-to-model (13.10): a model standing in an
-// obscuring terrain feature sees out of it and can be seen into it; a model outside behind
-// the terrain feature remains obscured even if other models in its unit are inside.
 
 /** Two terrain areas whose footprints all but touch (a hairline left between them where the layout was traced):
  *  the crack between them is closed, so no line of sight slips through a corner the two pieces share. */
@@ -117,71 +112,62 @@ function wallsOf(s: GameState): Seg[] {
   return w;
 }
 
-/** Is the model in this terrain area, so the area doesn't hide what's beyond it (13.10)?
- *  A model stands in an area if its centre is inside, or (for large models / vehicles or models substantially on the plate)
- *  its base touches the plate. Also, if two terrain pieces form parts of the same ruin (connected by a bridge or sharing an
- *  objective feature), standing in one part allows seeing out through the feature without the sister piece obscuring it. */
-function modelInPiece(m: ModelState, t: TerrainPiece): boolean {
-  if (pointInPoly(m, t.poly)) return true;
-  const b = boxOf(t);
-  if (m.x < b.x0 - m.r || m.x > b.x1 + m.r || m.y < b.y0 - m.r || m.y > b.y1 + m.r) return false;
-  const isLarge = m.r >= 1.0 || (m.keywords && ['VEHICLE', 'MONSTER', 'WALKER'].some((k) => m.keywords.includes(k)));
-  if (!bodyTouchesPoly(m, 0, t.poly)) return false;
-  if (isLarge) return true;
-  return polyDist(m, t.poly) <= m.r * 0.5;
-}
+const meet = (p: Box, q: Box) => p.x1 >= q.x0 && p.x0 <= q.x1 && p.y1 >= q.y0 && p.y0 <= q.y1;
 
 const joinedByList = new WeakMap<TerrainPiece[], Map<TerrainPiece, TerrainPiece[]>>();
-/** The pieces that make one ruin with each piece: they all but touch, or stand round the same objective. */
+const overlap = (x: TerrainPiece, y: TerrainPiece) => meet(boxOf(x), boxOf(y)) && (x.poly.some((p) => pointInPoly(p, y.poly)) || y.poly.some((p) => pointInPoly(p, x.poly)));
+/** The pieces that make one ruin with each piece: they touch or all but touch, or stand round the same objective. */
 function joinedTo(s: GameState, t: TerrainPiece): TerrainPiece[] {
   let map = joinedByList.get(s.terrain);
   if (!map) {
-    const pairs = bridgesOf(s).map((b) => b.of);
-    map = new Map(s.terrain.map((x) => [x, s.terrain.filter((y) => y !== x && ((!!x.objectiveId && x.objectiveId === y.objectiveId) || pairs.some((p) => p.includes(x) && p.includes(y))))]));
+    const pairs = bridgesOf(s).map((b) => b.of), one = (x: TerrainPiece, y: TerrainPiece) => (!!x.objectiveId && x.objectiveId === y.objectiveId)
+      || (x.category !== 'exposed' && y.category !== 'exposed' && overlap(x, y)) || pairs.some((p) => p.includes(x) && p.includes(y));
+    map = new Map(s.terrain.map((x) => [x, s.terrain.filter((y) => y !== x && one(x, y))]));
     joinedByList.set(s.terrain, map);
   }
   return map.get(t) ?? [];
 }
 
 const placeCache = new WeakMap<ModelState, { terrain: TerrainPiece[]; x: number; y: number; rot?: number; areas: Set<TerrainPiece> }>();
-/** The obscuring areas a model is within, each with the pieces joined to it. */
+/** The obscuring areas a model is within, which is any part of its base (01.04.01), each with the pieces joined to it. */
 function areasOf(s: GameState, m: ModelState): Set<TerrainPiece> {
   const c = placeCache.get(m);
   if (c && c.terrain === s.terrain && c.x === m.x && c.y === m.y && c.rot === m.rot) return c.areas;
-  const areas = new Set<TerrainPiece>();
-  for (const t of s.terrain) if (t.category !== 'exposed' && modelInPiece(m, t)) { areas.add(t); joinedTo(s, t).forEach((x) => areas.add(x)); }
+  const areas = new Set<TerrainPiece>(), box = bodyBox(m);
+  for (const t of s.terrain) if (t.category !== 'exposed' && meet(box, boxOf(t)) && bodyTouchesPoly(m, 0, t.poly)) { areas.add(t); joinedTo(s, t).forEach((x) => areas.add(x)); }
   for (const b of bridgesOf(s)) if (bodyTouchesPoly(m, 0, b.poly)) b.of.forEach((x) => areas.add(x));
   placeCache.set(m, { terrain: s.terrain, x: m.x, y: m.y, rot: m.rot, areas });
   return areas;
 }
 
-/** What is in the way between two models: the solid walls, and the obscuring areas neither of them is within (13.10). The
- *  observing side counts with its whole unit (docs/05-tech-debt.md, R10); a solid block hides whatever is not wholly in it. */
+/** High above the ruins: walls do not stand between an AIRCRAFT and anyone (owner, 28 Dec 2026). */
+const aloft = (m: ModelState) => !!m.keywords?.includes('AIRCRAFT');
+
+/** What is in the way between two models: the solid walls, and the obscuring areas neither of the two is within (13.10), wherever the rest
+ *  of their units stand. A solid block hides whatever is not wholly in it. */
 function inTheWay(s: GameState, a: ModelState, b: ModelState, denseOnly = false): [Seg[], Pt[][]] {
-  const A = bodyBox(a), B = bodyBox(b), x0 = Math.min(A.x0, B.x0), y0 = Math.min(A.y0, B.y0), x1 = Math.max(A.x1, B.x1), y1 = Math.max(A.y1, B.y1);
-  const near = (q: Box) => q.x1 >= x0 && q.x0 <= x1 && q.y1 >= y0 && q.y0 <= y1;
-  const mates = s.units.find((u) => u.models.some((m) => m.id === a.id))?.models.filter((m) => !m.dead) ?? [];
-  const within = [a, b, ...mates].map((m) => areasOf(s, m)), out: Pt[][] = [];
-  const hides = (t: TerrainPiece) => !within.some((x) => x.has(t));
+  const A = bodyBox(a), B = bodyBox(b), all = { x0: Math.min(A.x0, B.x0), y0: Math.min(A.y0, B.y0), x1: Math.max(A.x1, B.x1), y1: Math.max(A.y1, B.y1) };
+  const inA = areasOf(s, a), inB = areasOf(s, b), over = aloft(a) || aloft(b), out: Pt[][] = [];
+  const hides = (t: TerrainPiece) => !inA.has(t) && !inB.has(t);
   for (const t of s.terrain) {
-    if (t.category === 'exposed' || (denseOnly && t.category !== 'dense') || !near(boxOf(t))) continue;
+    if (t.category === 'exposed' || (denseOnly && t.category !== 'dense') || !meet(all, boxOf(t))) continue;
     if (hides(t)) out.push(t.poly);
-    if (t.box && !(bodyWhollyInPoly(a, t.box) && bodyWhollyInPoly(b, t.box))) out.push(t.box);
+    if (t.box && !over && !(bodyWhollyInPoly(a, t.box) && bodyWhollyInPoly(b, t.box))) out.push(t.box);
   }
-  for (const x of bridgesOf(s)) if ((x.dense || !denseOnly) && near(x.box) && x.of.every(hides)) out.push(x.poly);
-  return [wallsOf(s), out];
+  for (const x of bridgesOf(s)) if ((x.dense || !denseOnly) && meet(all, x.box) && x.of.every(hides)) out.push(x.poly);
+  return [over ? [] : wallsOf(s), out];
 }
 
 /** An area that hides what is beyond it from some models, but not from whoever stands in one of `within` (numbers in the same list). */
 export interface HidingArea { poly: Pt[]; within: number[] }
-/** What stands between these models and the ground around them, as in `inTheWay`: walls, solid blocks, the areas that hide. */
-export function screensAround(s: GameState, from: ModelState[]): { walls: Seg[]; blocks: Pt[][]; areas: HidingArea[] } {
-  const own = new Set(from.flatMap((m) => [...areasOf(s, m)]));
+/** What stands between a model and the ground around it, as in `inTheWay`: walls, solid blocks, the areas that hide. */
+export function screensAround(s: GameState, m: ModelState): { walls: Seg[]; blocks: Pt[][]; areas: HidingArea[] } {
+  const own = areasOf(s, m), over = aloft(m);
   const pieces = s.terrain.filter((t) => t.category !== 'exposed' && !own.has(t)), bridges = bridgesOf(s).filter((b) => !b.of.some((t) => own.has(t)));
   const list = [...pieces.map((t) => ({ poly: t.poly, of: [t] })), ...bridges];
   const seenFrom = (t: TerrainPiece) => [t, ...joinedTo(s, t)].map((x) => pieces.indexOf(x)).concat(bridges.map((b, i) => (b.of.includes(t) ? pieces.length + i : -1)));
   return {
-    walls: wallsOf(s), blocks: s.terrain.flatMap((t) => (t.category !== 'exposed' && t.box ? [t.box] : [])),
+    walls: over ? [] : wallsOf(s), blocks: over ? [] : s.terrain.flatMap((t) => (t.category !== 'exposed' && t.box ? [t.box] : [])),
     areas: list.map((a) => ({ poly: a.poly, within: [...new Set(a.of.flatMap(seenFrom))].filter((i) => i >= 0) })),
   };
 }
@@ -192,114 +178,46 @@ export const hasLos = (s: GameState, a: ModelState, b: ModelState): boolean => !
 /** Every part of `b` that faces `a` is visible (06.01). */
 export const fullyVisible = (s: GameState, a: ModelState, b: ModelState, denseOnly = false): boolean => seesAll(a, b, ...inTheWay(s, a, b, denseOnly));
 
-function shotRecently(s: GameState, u: UnitState) {
-  // If unit has an unshot effect active (e.g. Space Marine Phobos Shadow Masters, Suppressed Weapons),
-  // those ranged attacks do not prevent it from being hidden.
-  if (u.shotTurn <= -99) return false;
+const onFoot = (m: ModelState) => ['INFANTRY', 'BEAST', 'BEASTS', 'SWARM'].some((k) => m.keywords.includes(k));
 
-  return (
-    u.shotTurn >= s.turn - 1 ||
-    (u.weaponsFired && u.weaponsFired.length > 0) ||
-    Boolean(u.selectedToShoot) ||
-    Boolean(u.hasFiredThisTurn)
-  );
-}
-
-/** Hidden (13.09): INFANTRY/BEASTS/SWARM in a light/dense terrain area, no ranged attacks this or the previous turn. */
-export function isHidden(s: GameState, u: UnitState, m: ModelState): boolean {
-  if (!['INFANTRY', 'BEAST', 'BEASTS', 'SWARM'].some((k) => m.keywords.includes(k))) return false;
-  if (hooks.cannotBeHidden?.(s, u)) return false;
-  if (shotRecently(s, u)) return false;
-  return s.terrain.some((t) => t.category !== 'exposed' && bodyTouchesPoly(m, 0, t.poly));
-}
+/** Hidden (13.09): INFANTRY/BEASTS/SWARM within a light or dense terrain area, whose unit made no ranged attacks this turn or the turn before
+ *  (an ability that lets it shoot and stay hidden sets `shotTurn` back). */
+export const isHidden = (s: GameState, u: UnitState, m: ModelState): boolean =>
+  onFoot(m) && !(u.shotTurn >= s.turn - 1) && areasOf(s, m).size > 0 && !hooks.cannotBeHidden?.(s, u);
 
 /** How near an enemy must come to see a hidden unit, before what depends on the two models. */
 export const hiddenBeyond = (s: GameState, u: UnitState): number => RULES.hidden.detectionRange + (hooks.detection?.(s, u) ?? 0);
+const foundWithin = (s: GameState, observer: ModelState, u: UnitState) => hiddenBeyond(s, u) + (hooks.spotting?.(s, observer, u) ?? 0);
 
-export function detectionRange(s: GameState, observer: ModelState, u: UnitState, m: ModelState): number {
-  let range = hiddenBeyond(s, u) + (hooks.spotting?.(s, observer, u) ?? 0);
-  if (!fullyVisible(s, observer, m, true)) range -= RULES.hidden.goneToGroundReduction; // gone to ground
-  return range;
-}
+/** The same with them: less when dense terrain covers part of it, which is Gone to Ground (13.11.01). */
+export const detectionRange = (s: GameState, observer: ModelState, u: UnitState, m: ModelState): number =>
+  foundWithin(s, observer, u) - (fullyVisible(s, observer, m, true) ? 0 : RULES.hidden.goneToGroundReduction);
 
-/** Check if unit is an "Infantry Beast" */
-export function isInfantryBeastUnit(u: UnitState): boolean {
-  const typeStr = (u as any).type;
-  if (typeof typeStr === 'string' && (typeStr.toLowerCase().includes('infantry') || typeStr.toLowerCase().includes('beast'))) {
-    return true;
-  }
-  const allKw = [...u.keywords, ...u.models.flatMap((m) => m.keywords)].map((k) => (typeof k === 'string' ? k.toUpperCase() : String((k as any)?.name || (k as any)?.id || '').toUpperCase()));
-  return allKw.includes('INFANTRY') || allKw.includes('BEAST') || allKw.includes('BEASTS') || allKw.includes('SWARM');
-}
-
-/** Check if "Infantry Beast" 15" Lone Operative stealth rule is active:
- * IF Unit.type === "Infantry Beast" AND Unit.hasFiredThisTurn === false AND Unit.isWhollyWithinTerrain === true
- * Effect: Dynamically calculate 15" Lone Operative range without mutating u.keywords permanently.
- */
-export function isInfantryBeastLoneOpActive(s: GameState, u: UnitState): boolean {
-  const strip = () => {
-    if ((u as any)._transientLoneOp) {
-      const idx = u.keywords.indexOf('Lone Operative');
-      if (idx !== -1) u.keywords.splice(idx, 1);
-      (u as any)._transientLoneOp = false;
-    }
-  };
-  if (!isInfantryBeastUnit(u)) { strip(); return false; }
-  // Unit.hasFiredThisTurn === false
-  const hasFired = u.hasFiredThisTurn === true || u.shotTurn === s.turn || (u.weaponsFired && u.weaponsFired.length > 0);
-  if (hasFired) { strip(); return false; }
-  // Unit.isWhollyWithinTerrain === true
-  const ms = alive(u);
-  if (!ms.length) { strip(); return false; }
-  const whollyIn = ms.every((m) =>
-    s.terrain.some((t) => t.category !== 'exposed' && bodyWhollyInPoly(m, t.poly))
-  );
-  if (!whollyIn) { strip(); return false; }
-
-  if (!u.keywords.includes('Lone Operative')) {
-    u.keywords.push('Lone Operative');
-    (u as any)._transientLoneOp = true;
-  }
-  return true;
-}
-
-/** Returns the effective Lone Operative range in inches (15" or 12"), or null if unit does not have Lone Operative active. */
+/** From how near a unit with Lone Operative can be seen (24.24); null for the others, and while it is part of an attached unit. */
 export function getUnitLoneOpRange(s: GameState, u: UnitState): number | null {
-  if (isInfantryBeastLoneOpActive(s, u)) return 15;
-  // If attached to a bodyguard squad (sources > 1), Lone Operative is suppressed under 10th rules
   if (u.sources && u.sources.length > 1) return null;
   if (u.core?.loneOperative !== undefined) return u.core.loneOperative;
-  const hasKw = u.keywords.some((k) => k.toLowerCase() === 'lone operative') ||
-    u.models.some((m) => m.keywords.some((k) => k.toLowerCase() === 'lone operative')) ||
-    (u.abilities ?? []).some((a) => a.name.toLowerCase() === 'lone operative');
-  if (hasKw || hooks.loneOperative?.(s, u)) {
-    return 12;
-  }
-  return null;
+  const named = (k: string) => k.toLowerCase() === 'lone operative';
+  return u.keywords.some(named) || u.models.some((m) => m.keywords.some(named)) || (u.abilities ?? []).some((a) => named(a.name)) || hooks.loneOperative?.(s, u) ? 12 : null;
 }
 
-/** Can `observer` see model `m` of unit `u`, applying Hidden, Lone Operative, and Infantry Beast 15" rule. */
-export function modelVisible(s: GameState, observer: ModelState, u: UnitState, m: ModelState, ignoreLoneOperative = false): boolean {
-  if (!ignoreLoneOperative) {
-    const loRange = getUnitLoneOpRange(s, u);
-    if (loRange !== null) {
-      const d = baseDist(observer, m);
-      if (d > loRange) return false;
-    }
-  }
-  if (isHidden(s, u, m)) {
-    const dRange = detectionRange(s, observer, u, m);
-    if (baseDist(observer, m) > dRange) return false;
-  }
-  return hasLos(s, observer, m);
+/** Is the observer near enough for a model that Lone Operative or Hidden keeps out of sight? Beyond that it is not visible, and no target for
+ *  [INDIRECT FIRE] either (24.24 says so of Lone Operative; of Hidden the owner does, 28 Dec 2026). */
+export function nearEnough(s: GameState, observer: ModelState, u: UnitState, m: ModelState, ignoreLoneOperative = false): boolean {
+  const lone = ignoreLoneOperative ? null : getUnitLoneOpRange(s, u);
+  if (lone !== null && !alive(u).some((x) => baseDist(observer, x) <= lone)) return false;
+  if (!isHidden(s, u, m)) return true;
+  const d = baseDist(observer, m);
+  return d <= foundWithin(s, observer, u) && d <= detectionRange(s, observer, u, m); // the first is the quick one
 }
+
+/** Can `observer` see model `m` of unit `u`: near enough, and a line of sight. */
+export const modelVisible = (s: GameState, observer: ModelState, u: UnitState, m: ModelState, ignoreLoneOperative = false): boolean =>
+  nearEnough(s, observer, u, m, ignoreLoneOperative) && hasLos(s, observer, m);
 
 export function unitVisibleTo(s: GameState, observer: ModelState, u: UnitState): boolean {
   return alive(u).some((m) => modelVisible(s, observer, u, m));
 }
-
-export const unitIsInfantryLike = (u: UnitState) =>
-  isInfantryBeastUnit(u) || everyModelKw(u, ['INFANTRY', 'BEASTS', 'SWARM']);
 
 let screenHook: ((s: GameState, screen: UnitState, target: UnitState) => boolean) | null = null;
 export const setScreenHook = (h: typeof screenHook) => { screenHook = h; };
@@ -318,10 +236,9 @@ export const hasCover = (s: GameState, attacker: ModelState, target: UnitState):
   target.core.stealth || smokes(target) || target.buffs.some((b) => b.kind === 'cover') || behindTerrain(s, attacker, target) || s.units.some((x) => screens(s, attacker, target, x));
 
 /** An INFANTRY/BEASTS/SWARM model within a terrain area, which has cover from every side. */
-const takesCover = (s: GameState, u: UnitState, m: ModelState) => areasOf(s, m).size > 0
-  && (m.keywords?.length ? ['INFANTRY', 'BEAST', 'BEASTS', 'SWARM'].some((k) => m.keywords.includes(k)) : unitIsInfantryLike(u));
+const takesCover = (s: GameState, m: ModelState) => onFoot(m) && areasOf(s, m).size > 0;
 /** Has the unit cover wherever an attack comes from, where it stands (Stealth aside)? */
-export const coveredAllRound = (s: GameState, u: UnitState): boolean => smokes(u) || u.buffs.some((b) => b.kind === 'cover') || alive(u).every((m) => takesCover(s, u, m));
+export const coveredAllRound = (s: GameState, u: UnitState): boolean => smokes(u) || u.buffs.some((b) => b.kind === 'cover') || alive(u).every((m) => takesCover(s, m));
 
 /** An INFANTRY/BEASTS/SWARM model within a terrain area always has it (owner, 21 Nov 2026: as the 11th edition text, row R9
  * of docs/05-tech-debt.md withdrawn); any model has it when terrain keeps it from being fully visible. */
@@ -338,7 +255,7 @@ function behindTerrain(s: GameState, attacker: ModelState, target: UnitState): b
   // (a) an INFANTRY/BEASTS/SWARM model within a terrain area (wherever the attacker stands), or
   // (b) a model not fully visible to the attacking model because of terrain in between (walls, obscuring areas
   //     neither of them is within)
-  const res = alive(target).every((m) => takesCover(s, target, m) || !fullyVisible(s, attacker, m));
+  const res = alive(target).every((m) => takesCover(s, m) || !fullyVisible(s, attacker, m));
 
   if (cacheKey) coverUnitPairCache.set(cacheKey, res);
   return res;

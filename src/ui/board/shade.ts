@@ -61,8 +61,10 @@ function look(angle: number, far: number, sides: Side[], areas: Screens['areas']
   return out;
 }
 
-/** The points a unit looks from: more round each base, the fewer bases there are. */
-export const eyes = (bases: Body[], walls: Seg[]): Pt[] => bases.flatMap((b) => openRim(b, walls, Math.max(3, Math.min(12, Math.ceil(36 / bases.length)))));
+/** A base that looks, and what stands around it: an area it is in hides nothing from it, though it may from the rest of its unit. */
+export interface Looker { base: Body; screens: Screens }
+/** The points it looks from: more round each base, the fewer bases the unit has. */
+export const eyes = (base: Body, walls: Seg[], bases = 1): Pt[] => openRim(base, walls, Math.max(3, Math.min(12, Math.ceil(36 / bases))));
 
 const STEP = 0.07;
 /** What one eye sees of a table, as closed shapes, all turning the same way (they may overlap). */
@@ -89,9 +91,9 @@ export function seenFrom(o: Pt, screens: Screens, W: number, H: number): Pt[][] 
 }
 
 const PPI = 6; // few pixels to the inch: the browser smooths them, so the shade has a soft edge
-/** The picture of the shade: dark where none of the bases sees the ground. Worked out a few milliseconds at a time, so that the page never
+/** The picture of the shade: dark where none of them sees the ground. Worked out a few milliseconds at a time, so that the page never
  *  waits for it; nothing comes of it once `stop` says so. */
-export async function shadePicture(bases: Body[], screens: Screens, W: number, H: number, stop: () => boolean): Promise<string> {
+export async function shadePicture(lookers: Looker[], W: number, H: number, stop: () => boolean): Promise<string> {
   const canvas = document.createElement('canvas'), c = canvas.getContext('2d');
   canvas.width = W * PPI; canvas.height = H * PPI;
   if (!c) return '';
@@ -100,7 +102,7 @@ export async function shadePicture(bases: Body[], screens: Screens, W: number, H
   c.fillStyle = '#0a0d12';
   c.fillRect(0, 0, W, H);
   c.globalCompositeOperation = 'destination-out';
-  for (const o of eyes(bases, screens.walls)) {
+  for (const { base, screens } of lookers) for (const o of eyes(base, screens.walls, lookers.length)) {
     if (performance.now() - since > 8) {
       await new Promise((go) => { setTimeout(go); });
       if (stop()) return '';
@@ -110,7 +112,7 @@ export async function shadePicture(bases: Body[], screens: Screens, W: number, H
     for (const shape of seenFrom(o, screens, W, H)) { shape.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.closePath(); }
     c.fill();
   }
-  for (const b of bases.map(bodyBox)) c.clearRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
+  for (const b of lookers.map((l) => bodyBox(l.base))) c.clearRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
   const picture = new Image();
   picture.src = canvas.toDataURL();
   await picture.decode().catch(() => undefined); // ready to be drawn when it is put on the map

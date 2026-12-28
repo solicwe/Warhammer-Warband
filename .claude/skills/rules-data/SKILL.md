@@ -111,8 +111,9 @@ description: Add, fix or audit a Warhammer Warband rule (unit ability, enhanceme
 - A reaction to being shot is offered by `onAttackFinished` once, after its conditions (`needModelsLost`, `needHit`). Do not
   fire it from a second place: surges came after a lost wound although the card asks for a destroyed model.
 - A test that shoots at a unit in contact needs `mode: 'closeQuarters'`; `enemyShot` comes when the unit has fired all it can.
-- A roll a player may want to Command Re-roll (Dark Pact, hazard, Malefic Surge) is split: the roll, a `crTest` window
-  (`src/factions/crTests.ts`), and a finisher registered with `onCrTestDone`. Bots re-roll by themselves.
+- Command Re-roll is only for the rolls of its card (15.02): Advance, Charge, Damage, Hazard, Hit, Save, Wound and the number of attacks. Never for a
+  Leadership test (Battle-shock, Dark Pact, Malefic Surge), a Psychic test or another 2D6 of a rule (Deadly Vectors): `events.test.ts` checks it.
+  A failed hazard roll waits for a person in a `crTest` window (`hazardTest`, `rerollHazardDie`, `hazardDone` in `attack.ts`).
 - An engine action that starts to refuse needs every bot caller to treat the refusal as "not done", and the candidate list
   must use the same check: a Thousand Sons game once asked for ever. Ask `canUseStratagem(s, p, id, u)` WITH the unit.
 - Thousand Sons Rituals (official FAQ, pasted by the owner 18 Nov 2026): the player rolls, then decides whether to Channel

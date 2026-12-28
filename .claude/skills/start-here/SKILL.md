@@ -120,8 +120,12 @@ Made in conversation, so they are not all visible in the code. A change that wou
   project's summary; where it and the code disagree, check the official text, then fix whichever is wrong.
 - **The rules as coded stand** (owner, 17 Nov 2026): the code follows newer rules than the 11th edition text read
   on Wahapedia that day. The differences listed in `docs/05-tech-debt.md` (R1-R22: charge reach, consolidation,
-  engaged through a friend, cover, the 15" Infantry Beast rule and the rest) are not to be "fixed" toward that text
-  without the owner's yes.
+  engaged through a friend and the rest) are not to be "fixed" toward that text without the owner's yes.
+- **Sight, Hidden and Command Re-roll follow the text** (owner, 28 Dec 2026, who wrote down how sight and Hidden work): each model sees for itself and is in a
+  terrain area with any part of its base; from outside nobody sees across an area, into it and out of it one does; Hidden is INFANTRY/BEASTS/SWARM in terrain
+  whose unit did not shoot this turn or the turn before, seen from 15" (12" behind dense terrain). Two points go beyond the text, in the owner's words: a hidden
+  unit is no target for [INDIRECT FIRE] from further away either, and walls never hide an AIRCRAFT or anything from it. Command Re-roll only for the rolls
+  its card lists, so not for Battle-shock, Leadership and Psychic tests.
 - **A unit on several objectives counts for ONE** (variation R19, owner, 19 Dec 2026, asked to "hold as many as possible"): the player's "Counts for" pick stands; otherwise the unit takes the objective it wins, else one it can tie away from the enemy, else one no friendly unit holds yet, and among equals the one where it has more models (`objectiveTable`). Core 14.02 and its FAQ say a model's OC counts for every objective in range and a unit may control several; that is NOT coded, on purpose.
 - **Battle sizes 1000 to 5000 points, all on the 44" x 60" table** (owner, 17 Nov 2026): Incursion, Strike Force,
   Onslaught, War Zone, Apocalypse. No bigger tables. A rule number that changes with battle size goes through

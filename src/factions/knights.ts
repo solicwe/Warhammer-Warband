@@ -6,11 +6,10 @@ import { activeRules, addTimed, bestLd, bondOf, DET_RULES, type Effect, hasAb } 
 import { applyMortalWounds } from '../engine/attack';
 import { askPick, onPick } from '../engine/picks';
 import { dearest } from '../rules-engine/activations';
-import { onCrTestDone, openCrTest } from './crTests';
 import { rollExpr, rollN } from '../engine/dice';
 import { baseDist, girth, polyCentroid, segSegDist } from '../engine/geometry';
 import { unitVisibleTo } from '../engine/visibility';
-import { gainCp, alive, boardUnits, crTest, hasKw, log, onBoard, other, unitById, unitDistance } from '../engine/state';
+import { gainCp, alive, boardUnits, hasKw, log, onBoard, other, unitById, unitDistance } from '../engine/state';
 import type { GameState, PlayerId, Pt, UnitState } from '../engine/types';
 
 export const CODE = 'Code Chivalric';
@@ -262,15 +261,6 @@ export function maleficSurge(s: GameState, u: UnitState) {
   const ld = bestLd(u, s);
   let r = rollN(s, 2);
   if (r[0] + r[1] < ld && hasEnh(u, 'Blasphemous Engine')) r = rollN(s, 2);
-  const label = `${u.name}: Malefic Surge Leadership test (needs ${ld}+)`;
-  if (openCrTest(s, { player: u.owner, test: 'surge', unitId: u.id, label, dice: r, bad: { op: 'lt', n: ld, adj: 0 } })) return;
-  r = crTest(s, u.owner, label, r, (v) => v < ld);
-  finishSurge(s, u, r);
-}
-
-/** The rest of Malefic Surge once the Leadership test dice are final. */
-function finishSurge(s: GameState, u: UnitState, r: number[]) {
-  const ld = bestLd(u, s);
   if (r[0] + r[1] < ld) {
     const n = rollExpr(s, 'D3').total;
     log(s, `Malefic Surge: ${u.name} Leadership [${r.join('+')}] vs ${ld}+ failed → ${n} mortal wound(s)`, 'roll', u.owner);
@@ -278,8 +268,6 @@ function finishSurge(s: GameState, u: UnitState, r: number[]) {
   } else log(s, `Malefic Surge: ${u.name} Leadership [${r.join('+')}] vs ${ld}+ passed`, 'roll', u.owner);
   if (onBoard(u) && alive(u).length) addTimed(s, u, { e: {}, label: 'Malefic Surge', until: 'nextCommand', by: u.owner, mark: 'Empowered' });
 }
-
-onCrTestDone('surge', (s, w) => { const u = unitById(s, w.unitId); if (alive(u).length) finishSurge(s, u, w.dice); });
 
 const markedPrey = (s: GameState, p: PlayerId) => askPick(s, { rule: 'Marked Prey', player: p, text: 'War Dogs get [SUSTAINED HITS 1] or [LETHAL HITS] against it this turn', of: 'unit', ids: dearest(boardUnits(s, other(p))) });
 onPick('Marked Prey', (s, [id], { player }) => {

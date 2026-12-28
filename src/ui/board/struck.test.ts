@@ -35,4 +35,14 @@ describe('enemies out of reach', () => {
     const out = outOfReach(s, 0, 'p0-x0', ['p1-x0']);
     expect([out.size, far.models.every((x) => out.has(x.id))]).toEqual([far.models.length, true]);
   });
+
+  it('with no unit picked, are those only a nearer unit could target: a hidden unit', () => {
+    const s = game({ id: 'SM', units: [['Intercessor Squad', 5]] }, { id: 'ORK', units: [['Boyz', 10], ['Gretchin', 11]] });
+    s.terrain = [{ id: 'a', kind: 'ruin', label: '', category: 'light', height: 2, walls: [], poly: [{ x: 10, y: 44 }, { x: 30, y: 44 }, { x: 30, y: 58 }, { x: 10, y: 58 }] }];
+    put(s, 'p0-x0', { x: 20, y: 20 }); put(s, 'p1-x0', { x: 40, y: 50 }); const hidden = put(s, 'p1-x1', { x: 20, y: 51 });
+    s.phase = 'shooting';
+    expect([...outOfReach(s, 0, null, [])].sort()).toEqual(hidden.models.map((m) => m.id).sort());
+    hidden.shotTurn = s.turn - 1;
+    expect(outOfReach(s, 0, null, []).size).toBe(0);
+  });
 });

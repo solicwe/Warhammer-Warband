@@ -5,11 +5,10 @@ import { activeRules, addTimed, type Effect, hasAb } from '../rules-engine/effec
 import { applyMortalWounds } from '../engine/attack';
 import { askPick, onPick } from '../engine/picks';
 import { dearest, shockTest } from '../rules-engine/activations';
-import { onCrTestDone, openCrTest } from './crTests';
 import { rollExpr, rollN } from '../engine/dice';
 import { baseDist, bodyAt, bodyTouchesPoly, circleTouchesPoly, dist, gap } from '../engine/geometry';
 import { unitInRange } from '../engine/missions';
-import { addUnit, alive, boardUnits, crTest, hasKw, log, numberUnits, onBoard, other, unitById, unitDistance, bySize } from '../engine/state';
+import { addUnit, alive, boardUnits, hasKw, log, numberUnits, onBoard, other, unitById, unitDistance, bySize } from '../engine/state';
 import type { GameState, ModelState, PlayerId, Pt, UnitState } from '../engine/types';
 
 export const GIFT = 'Nurgle’s Gift (Aura)';
@@ -153,32 +152,16 @@ onPick('Miasmic Bombardment', (s, ids, { player }) => {
   log(s, `Miasmic Bombardment: Afflicted this battle round: ${ids.map((id) => unitById(s, id).name).join(', ')}`, 'info', player);
 });
 
-/** Deadly Vectors on each Afflicted unit in turn. A total over 6 lets the unit off, so that is what the Death Guard player may Command Re-roll. */
+/** Deadly Vectors: 2D6 for each Afflicted unit, -1 when it is below half-strength; D3 mortal wounds on 6 or less. */
 function deadlyVectors(s: GameState, ids: string[]) {
   const dg = other(s.active);
-  while (ids.length) {
-    const e = unitById(s, ids.shift()!);
+  for (const e of ids.map((id) => unitById(s, id))) {
     if (!alive(e).length) continue;
-    const below = alive(e).length * 2 < e.startingStrength;
-    let r = rollN(s, 2);
-    const label = `Deadly Vectors on ${e.name}${below ? ' (-1)' : ''}`;
-    const bad = { op: 'gt' as const, n: 6, adj: below ? -1 : 0 };
-    if (openCrTest(s, { player: dg, test: 'vectors', unitId: e.id, label, dice: r, bad, below, queue: [...ids] })) return;
-    r = crTest(s, dg, label, r, (sum) => sum - (below ? 1 : 0) > 6);
-    finishVectors(s, e, r, below);
+    const below = alive(e).length * 2 < e.startingStrength, r = rollN(s, 2), v = r[0] + r[1] - (below ? 1 : 0), n = v > 6 ? 0 : rollExpr(s, 'D3').total;
+    log(s, `Deadly Vectors: ${e.name} rolled [${r.join('+')}]${below ? ' -1' : ''} = ${v}${n ? ` → ${n} mortal wound(s)` : ''}`, 'roll', dg);
+    if (n) applyMortalWounds(s, e, n, 'Deadly Vectors');
   }
 }
-
-function finishVectors(s: GameState, e: UnitState, r: number[], below: boolean) {
-  const dg = other(s.active);
-  const v = r[0] + r[1] - (below ? 1 : 0);
-  if (v > 6) { log(s, `Deadly Vectors: ${e.name} rolled [${r.join('+')}]${below ? ' -1' : ''} = ${v}`, 'roll', dg); return; }
-  const n = rollExpr(s, 'D3').total;
-  log(s, `Deadly Vectors: ${e.name} rolled [${r.join('+')}]${below ? ' -1' : ''} = ${v} → ${n} mortal wound(s)`, 'roll', dg);
-  applyMortalWounds(s, e, n, 'Deadly Vectors');
-}
-
-onCrTestDone('vectors', (s, w) => { finishVectors(s, unitById(s, w.unitId), w.dice, !!w.below); deadlyVectors(s, w.queue ?? []); });
 
 /** Start of the Command phase of the active player: Deadly Vectors (the Death Guard's opponent), Numberless Horde. */
 export function dgCommandStart(s: GameState) {

@@ -12,7 +12,7 @@ export function useShade(s: GameState, models: ModelState[], W: number, H: numbe
   useEffect(() => {
     if (!key) return;
     let gone = false;
-    const id = setTimeout(() => void shadePicture(models, screensAround(s, models), W, H, () => gone).then((url) => { if (url && !gone) setMade({ key, url }); }), REST);
+    const id = setTimeout(() => void shadePicture(models.map((m) => ({ base: m, screens: screensAround(s, m) })), W, H, () => gone).then((url) => { if (url && !gone) setMade({ key, url }); }), REST);
     return () => { gone = true; clearTimeout(id); };
   }, [key, W, H]); // eslint-disable-line react-hooks/exhaustive-deps
   return key && made.key === key ? made.url : null;

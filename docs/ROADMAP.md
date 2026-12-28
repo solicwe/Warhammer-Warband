@@ -21,8 +21,6 @@ the first unticked step, tick it in the same commit, and update **Where we are**
   read as printed (`endTurn` in `game.ts`), what a card lets a player select is asked (`src/engine/picks.ts`). Step 6, the board: exact line of
   sight (`src/engine/sight.ts`), the map written anew (`src/ui/board/`). Step 5, sounds and music: chosen and levelled by measuring, not by
   ear, so the owner may want some swapped.
-- Waiting for the owner's answer: two rules of sight that differ from the official text (rows R8 and R10 of `docs/05-tech-debt.md`).
-  Asked on 27 Dec 2026 with a picture; change them only after a yes.
 - `main` is always playable: a step reaches it only after the full suite.
 
 ## The goal, in one paragraph
@@ -91,10 +89,8 @@ Each step ships on its own: build, look at it on a phone, tests, docs, full suit
 - [ ] 11. Every page on phone (upright and sideways), tablet and desktop
 - [ ] 12. Final full game by hand on every screen size, docs, `main`
 
-Questions for the owner (rules) are collected here instead of being decided:
-
-- The official list of rolls for Command Re-roll does not name Battle-shock and Psychic tests. The game offers it there (a
-  person's choice, kept in November). Keep it, or follow the list?
+Questions for the owner (rules) are collected here instead of being decided. None is open: the last three (sight model by model, Hidden,
+the rolls a Command Re-roll is for) were answered on 28 Dec 2026, see "Owner decisions" in the `start-here` skill.
 
 ## Research behind the decisions
 

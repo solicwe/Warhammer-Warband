@@ -1,6 +1,8 @@
-// Line of sight through terrain (06.01, 13.10 Obscuring, 13.11 Solid) on the 2D board.
+// Line of sight through terrain (06.01, 13.09 Hidden, 13.10 Obscuring, 13.11 Solid) on the 2D board.
 import { describe, expect, it } from 'vitest';
-import { hasLos } from './visibility';
+import { buildShootPools } from './attack';
+import { game, ORKS, put } from './testGame';
+import { hasLos, isHidden } from './visibility';
 import type { GameState, ModelState, Pt, TerrainPiece } from './types';
 
 const P = (x: number, y: number): Pt => ({ x, y });
@@ -36,10 +38,17 @@ describe('obscuring areas (13.10)', () => {
     expect(hasLos(board(ruin), a, b)).toBe(false);
   });
 
-  it('a model only touching an area with its rim is not "in" it: the area still blocks', () => {
+  it('a model is in an area with any part of its base (01.04.01); one beside it is not, and the area hides it', () => {
     const s = board(area(18, 10, 26, 30, 'light'));
+    expect(hasLos(s, model(10, 20), model(26.4, 20))).toBe(true); // the edge of its base over the area, the centre outside
     expect(hasLos(s, model(10, 20), model(26.7, 20))).toBe(false);
-    expect(hasLos(s, model(10, 20), model(26.4, 20))).toBe(false); // base edge over the area, centre outside
+  });
+
+  it('a solid wall hides whoever stands behind it, but not from an AIRCRAFT, nor an AIRCRAFT from it', () => {
+    const s = board(area(18, 10, 26, 30, 'dense', [[P(22, 10), P(22, 30)]])), inside = model(24, 20);
+    const plane = { ...model(10, 20, 2), keywords: ['VEHICLE', 'AIRCRAFT'] } as unknown as ModelState;
+    expect([hasLos(s, model(10, 20), inside), hasLos(s, plane, inside), hasLos(s, inside, plane)]).toEqual([false, true, true]);
+    expect(hasLos(s, plane, model(34, 20))).toBe(false); // the area hides what is beyond it from an AIRCRAFT as from anyone
   });
 
   it('the area a model stands in never blocks: it sees out of it and is seen in it, from any depth (13.10)', () => {
@@ -75,16 +84,17 @@ describe('a hairline between two terrain areas (layout tracing)', () => {
   });
 });
 
-describe('unit-level obscuring', () => {
-  it('a unit counts as standing in an obscuring area when any squadmate stands inside', () => {
+describe('each model for itself', () => {
+  it('a model beside the area does not see across it because a squadmate stands inside', () => {
     const t = area(18, 10, 21, 30, 'light');
     const inside = { ...model(19, 20), id: 'a1', dead: false } as unknown as ModelState;
     const outside = { ...model(16.5, 20), id: 'a2', dead: false } as unknown as ModelState;
     const viewer = { ...model(30, 20), id: 'b1', dead: false } as unknown as ModelState;
     const squad = { units: [{ id: 'A', models: [inside, outside] }, { id: 'B', models: [viewer] }], terrain: [t] } as unknown as GameState;
     expect(hasLos(squad, inside, viewer)).toBe(true); // inside the ruin: sees out to viewer
-    expect(hasLos(squad, outside, viewer)).toBe(true); // the whole unit counts as standing in the ruin
-    expect(hasLos(squad, viewer, outside)).toBe(false); // viewer cannot see outside model through the ruin footprint
+    expect(hasLos(squad, viewer, inside)).toBe(true); // and is seen in it
+    expect(hasLos(squad, outside, viewer)).toBe(false);
+    expect(hasLos(squad, viewer, outside)).toBe(false);
   });
 
   it('solid box blocks sight even if model stands on the terrain plate', () => {
@@ -120,5 +130,41 @@ describe('large bases and split ruins (13.10)', () => {
     const target = model(25, 30, 0.63); // outside below halfB
     // Shooter looks towards target: line leaves halfA, passes near/through halfB footprint
     expect(hasLos(board(halfA, halfB), shooter, target)).toBe(true);
+  });
+
+  it('two plates that overlap a hair are one ruin too, as those that touch or all but touch', () => {
+    for (const x of [19.98, 20, 20.3]) expect(hasLos(board(area(10, 10, 20, 20, 'light'), area(x, 10, 30, 20, 'light')), model(15, 15), model(34, 15))).toBe(true);
+    expect(hasLos(board(area(10, 10, 20, 20, 'light'), area(21, 10, 30, 20, 'light')), model(15, 15), model(34, 15))).toBe(false); // a real gap: two ruins
+  });
+});
+
+describe('Hidden (13.09): foot soldiers in a ruin who have not shot', () => {
+  // a Basilisk fires with or without a line of sight, at Boyz 20" away in a light area
+  const battle = (gap = 20) => {
+    const s = game({ id: 'AM', units: [['Basilisk', 1]] }, ORKS);
+    s.terrain = [area(10, 40, 30, 52, 'light')]; s.phase = 'shooting';
+    const boyz = put(s, 'p1-x0', { x: 20, y: 46 }), top = Math.min(...boyz.models.map((m) => m.y - m.r)), gun = put(s, 'p0-x0', { x: 20, y: 20 });
+    gun.models[0].y = top - gap - gun.models[0].r;
+    const targeted = () => (['normal', 'indirect'] as const).map((mode) => buildShootPools(s, gun.id, boyz.id, { mode }).pools.length > 0);
+    return { s, boyz, targeted };
+  };
+
+  it('no weapon picks them from more than 15", [INDIRECT FIRE] neither; from 15" any does', () => {
+    expect(battle(20).targeted()).toEqual([false, false]);
+    expect(battle(15.5).targeted()).toEqual([false, false]);
+    expect(battle(14).targeted()).toEqual([true, true]);
+  });
+
+  it('is over for the turn they shoot in and the turn after it, not when they only do an action', () => {
+    const { s, boyz, targeted } = battle();
+    for (const [ago, open] of [[0, true], [1, true], [2, false]] as const) { boyz.shotTurn = s.turn - ago; expect(targeted()).toEqual([open, open]); }
+    boyz.selectedToShoot = true; // what an action does
+    expect(targeted()).toEqual([false, false]);
+  });
+
+  it('hides each model for itself: one Boy in the open is enough to pick the unit', () => {
+    const { s, boyz, targeted } = battle(), m = boyz.models[0];
+    m.y = 38;
+    expect([isHidden(s, boyz, m), isHidden(s, boyz, boyz.models[9]), ...targeted()]).toEqual([false, true, true, true]);
   });
 });

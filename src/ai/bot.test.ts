@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { botAct, botMoveOne, botShootOne, botStep, botWindow } from './bot';
-import { buildShootPools, declineReroll, finishAttack, hazardTest, rerollAttackCount, resolveAll, resolveReroll, rollHits, startAttack, stepAttack, toggleRerollPick } from '../engine/attack';
+import { buildShootPools, declineReroll, finishAttack, hazardDone, hazardTest, rerollAttackCount, resolveAll, resolveReroll, rollHits, startAttack, stepAttack, toggleRerollPick } from '../engine/attack';
 import { autoCharge, autoPileMove, createGame, declareCharge, formationAt, placeUnit } from '../engine/game';
 import { alive, engagedEnemies, unitDistance } from '../engine/state';
 import { planStratagem } from '../rules-engine/stratagems';
@@ -639,7 +639,6 @@ describe('Firing Deck planning', () => {
 
 describe('Hazard roll: a person chooses the Command Re-roll', () => {
   it('a failed hazard die waits in a window; the wounds come when the player carries on', async () => {
-    const { crTestDone } = await import('../factions/crTests');
     for (let seed = 1; seed <= 60; seed++) {
       const s = game([['Intercessor Squad', 5, 80]], [['Boyz', 10, 90]]);
       s.rng = seed * 7919;
@@ -652,7 +651,7 @@ describe('Hazard roll: a person chooses the Command Re-roll', () => {
       expect(r.fails).toBe(0); // nothing applied yet
       expect(s.window?.kind).toBe('crTest');
       expect(s.players[0].cp).toBe(3);
-      crTestDone(s);
+      hazardDone(s);
       expect(s.window).toBeNull();
       expect(u.models.reduce((a, m) => a + m.wounds, 0)).toBeLessThan(w0);
       return;

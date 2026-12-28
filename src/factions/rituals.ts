@@ -167,23 +167,6 @@ export function beginRitual(s: GameState, p: PlayerId, modelId: string, ritualId
   return { error: null, dice: [...dice] };
 }
 
-/** Command Re-roll (1CP) on one die of the pending Psychic test, before the player decides to Channel. */
-export function rerollRitualDie(s: GameState, p: PlayerId, index: number): string | null {
-  const pend = ritualState(s, p).pending;
-  if (!pend || index < 0 || index >= pend.dice.length) return 'No Psychic test to re-roll';
-  if (pend.rerolled !== undefined) return 'Only one die can be re-rolled';
-  const unit = unitById(s, pend.unitId);
-  const why = canUseStratagem(s, p, 'command-reroll', unit);
-  if (why) return why;
-  spendStratagem(s, p, 'command-reroll', unit);
-  const old = pend.dice[index];
-  pend.dice[index] = d6(s);
-  pend.rerolled = index;
-  log(s, `Command Re-roll: Psychic test die ${old} → ${pend.dice[index]}`, 'roll', p);
-  pushFx(s, { kind: 'roll', owner: p, title: 'Command Re-roll', dice: [pend.dice[index]], result: `${old} → ${pend.dice[index]}` });
-  return null;
-}
-
 /** Finish the pending test after the player chooses whether to roll a Channel die. */
 export function finishRitual(s: GameState, p: PlayerId, channel: boolean, choices: Omit<RitualChoice, 'channel'> = {}): { error: string | null; out?: RitualOutcome } {
   const R = ritualState(s, p);

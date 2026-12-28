@@ -55,7 +55,7 @@ export function placeFacts(s: GameState, u: UnitState): Fact[] {
   const out: Fact[] = [], lone = getUnitLoneOpRange(s, u), hidden = allHidden(s, u), ground = standsOn(s, u);
   if (u.core.stealth || unitFlags(s, u).stealth) out.push({ text: 'Stealth' });
   else if (coveredAllRound(s, u)) out.push({ text: 'In cover' });
-  if (hidden || lone === 15) out.push({ text: `Hidden beyond ${hidden ? hiddenBeyond(s, u) : lone}"` });
+  if (hidden) out.push({ text: `Hidden beyond ${hiddenBeyond(s, u)}"` });
   else if (lone !== null) out.push({ text: `Lone Operative ${lone}"` });
   if (ground) out.push({ text: ground.name, tone: ground.p === u.owner ? undefined : 'bad' });
   return out;

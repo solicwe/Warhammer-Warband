@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { callWaaagh, hasArmyRule, markRuleName, rerollBattleShock, rollBattleShock, setOathTarget } from '../../../engine/game';
+import { callWaaagh, hasArmyRule, markRuleName, rollBattleShock, setOathTarget } from '../../../engine/game';
 import { beaconCandidates, guardGap, setBeacon, setGuard } from '../../../engine/secondaries';
 import { boardUnits, canUseStratagem, onBoard, other, strength, unitById } from '../../../engine/state';
 import type { PlayerId, UnitState } from '../../../engine/types';
@@ -143,7 +143,7 @@ function decisions(g: Battle, p: PlayerId): Decision[] {
 
 /** Battle-shock tests: what each unit needs, then how it went. */
 function shockRows(g: Battle) {
-  const { s, act, flash, U } = g;
+  const { s, act, U } = g;
   return (
     <div className="list">
       {s.shockTests.map((t) => {
@@ -154,7 +154,6 @@ function shockRows(g: Battle) {
             <Row spot={u.id} title={u.name}
               sub={t.passed === null ? `${why}, ${needs}` : t.auto ? 'Passed without a roll' : t.passed ? `Rolled ${t.result}, ${needs}: passed` : <span className="err">Rolled {t.result}, {needs}: Battle-shocked</span>} />
             {t.passed === null && !canUseStratagem(s, u.owner, 'insane-bravery', u) && <Chip icon={CORE['insane-bravery']} onClick={() => act((st) => rollBattleShock(st, u.id, true))}>Insane Bravery, 1 CP</Chip>}
-            {t.passed === false && !t.auto && !t.rerolled && !canUseStratagem(s, u.owner, 'command-reroll') && <Chip icon="dice" onClick={() => { const e = act((st) => rerollBattleShock(st, u.id)); if (e) flash(e); }}>Re-roll, 1 CP</Chip>}
           </div>
         );
       })}

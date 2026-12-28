@@ -250,7 +250,6 @@ export interface TransportInfo {
 export interface UnitState {
   /** one faction's own bookkeeping, keyed by the rule that owns it: read and write it with `ext` (state.ts), not new fields here */
   ext?: Record<string, unknown>;
-  hasFiredThisTurn?: boolean; // it shot this turn (Hidden: a unit that fired is no longer hidden)
   dsMarker?: Pt; // Deathstrike Target marker
   parasiteKills?: number; // INFANTRY models the barbed ovipositor destroyed during the current attack (Parasitic Infection)
   startEngaged?: { turn: number; ids: string[] }; // enemy units it was engaged with at the start of this turn (Thrill Seekers)
@@ -521,7 +520,7 @@ export interface PlayerState {
     by: Record<string, number>;
     done?: boolean;
     reopened?: boolean; // the player asked for the Rituals again after shooting
-    pending?: { unitId: string; modelId: string; ritualId: string; targetId: string; bonus: number; dice: number[]; rerolled?: number };
+    pending?: { unitId: string; modelId: string; ritualId: string; targetId: string; bonus: number; dice: number[] };
   };
   /** The parts of the table the army holds this phase (`groundHeld`) */
   ground?: { key: string; nml: boolean; opp: boolean };
@@ -724,8 +723,8 @@ export type Window =
   | { kind: 'pledge'; player: PlayerId; max: number }
   /** a stratagem the game would use at this moment: a person says yes (and pays) or no (factions/cult.ts) */
   | { kind: 'cpAsk'; player: PlayerId; label: string; stratId: string; name: string; cp: number; act: 'cultSave' | 'lyingInWait' | 'downtrodden'; unitId?: string; at?: Pt; marker?: Pt }
-  /** a one-roll test that came out badly: the player may Command Re-roll a die before it counts (factions/crTests.ts) */
-  | { kind: 'crTest'; player: PlayerId; test: 'pact' | 'surge' | 'vectors' | 'hazard'; unitId: string; label: string; dice: number[]; bad: { op: 'lt' | 'gt'; n: number; adj: number }; rerolled?: boolean; pick?: string; below?: boolean; queue?: string[]; hz?: { worse: number; source: string } }
+  /** failed hazard rolls: the player may Command Re-roll one of the dice before they count (`hazardTest`) */
+  | { kind: 'crTest'; player: PlayerId; unitId: string; label: string; dice: number[]; hz: { worse: number; source: string }; rerolled?: boolean }
   /** Blessings of Khorne: the dice rolled and the ways to use them; the player picks one (or none) */
   | { kind: 'blessings'; player: PlayerId; dice: number[]; picks: import('../factions/blessings').BlessingPick[]; extra?: { label: string; kw?: string; until: 'phase' | 'round' }; rerolls?: number; rerollFrom?: string }
   /** a rule says "select one …" (picks.ts): up to `n` units, objective markers, terrain areas or options (`names`), or a point of the table
@@ -756,7 +755,7 @@ export interface FightState {
   movedThisStep: string[];
 }
 
-export interface ShockTest { unitId: string; result: number | null; passed: boolean | null; auto?: boolean; mod?: number; was?: boolean; rerolled?: boolean }
+export interface ShockTest { unitId: string; result: number | null; passed: boolean | null; auto?: boolean; mod?: number }
 
 export type BotLevel = 'easy' | 'normal' | 'hard' | 'expert';
 

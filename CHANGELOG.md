@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Sight, Hidden and Command Re-roll as in the rules
+
+- Each model sees for itself. A model with any part of its base in a ruin sees out of it and can be seen in it; its friends beside the ruin do not see
+  across it any more (one model inside was enough for the whole unit). The shade on the map shows it.
+- Hidden is one rule: INFANTRY, BEASTS and SWARM in a ruin whose unit has not shot this turn or the turn before are neither seen nor picked from more than
+  15" away, by weapons with [INDIRECT FIRE] neither. It ends when they shoot. A second rule of the game's own, which hid them although they had
+  shot, is gone. Starting an action no longer gives them away.
+- Walls do not hide Aircraft, nor anything from them.
+- Command Re-roll is offered for the rolls its card lists only: Advance, Charge, Damage, Hazard, Hit, Save, Wound and the number of attacks. No longer for
+  Battle-shock tests, Dark Pacts, Malefic Surge, Deadly Vectors and the Psychic tests of Rituals.
+
 ### Smaller, smoother, and in plain words
 
 - Everything is a step smaller again: a phone shows 13% more in each direction, other phones and tablets 12%, and a computer has smaller letters

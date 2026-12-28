@@ -1,7 +1,7 @@
 // Thousand Sons Rituals at the start of the Shooting phase: pick a sorcerer, a Ritual and a target, roll 2D6, then
-// Command Re-roll a die and decide to Channel the Warp. A tap on the board picks a caster or a target too.
-import { canUseStratagem, unitById } from '../../../engine/state';
-import { beginRitual, endRituals, finishRitual, rerollRitualDie, RITUALS } from '../../../factions/rituals';
+// decide to Channel the Warp. A tap on the board picks a caster or a target too.
+import { unitById } from '../../../engine/state';
+import { beginRitual, endRituals, finishRitual, RITUALS } from '../../../factions/rituals';
 import type { Dock } from '../dock';
 import type { Battle } from '../useBattle';
 import { DieTile, head } from './parts';
@@ -19,8 +19,6 @@ export function ritualPanel(g: Battle): Dock {
     const unit = unitById(s, pending.unitId);
     const caster = unit.models.find((m) => m.id === pending.modelId);
     const score = pending.dice.reduce((a, b) => a + b, 0) + pending.bonus;
-    const rrWhy = canUseStratagem(s, p, 'command-reroll', unit);
-    const canRoll = rrWhy === null && pending.rerolled === undefined;
     const finish = (channel: boolean) => {
       const res = act((g) => finishRitual(g, p, channel));
       // the outcome is the last card of the roll on the screen, after the dice land: no message ahead of it
@@ -31,9 +29,9 @@ export function ritualPanel(g: Battle): Dock {
         <>
           {head(`${score} against ${ritual.wc}${score >= ritual.wc ? ': it passes' : `: ${ritual.wc - score} short`}`, `${ritual.name}, ${caster?.name ?? unit.name} on ${unitById(s, pending.targetId).name}${pending.bonus ? `, +${pending.bonus}` : ''}`, { icon: 'psychic' })}
           <div className="dice">
-            {pending.dice.map((v, i) => <DieTile key={i} v={v} was={pending.rerolled === i ? v : undefined} onTap={canRoll ? () => { const e = act((g) => rerollRitualDie(g, p, i)); if (e) flash(e); } : undefined} />)}
+            {pending.dice.map((v, i) => <DieTile key={i} v={v} />)}
           </div>
-          <p className="stat-line">{score >= ritual.strong ? 'Already at its strongest effect.' : `Strongest effect at ${ritual.strong}+, ${ritual.strong - score} more.`} {canRoll ? 'Tap a die to re-roll it, 1 CP.' : pending.rerolled !== undefined ? 'Command Re-roll used.' : `No Command Re-roll: ${rrWhy}`}</p>
+          <p className="stat-line">{score >= ritual.strong ? 'Already at its strongest effect.' : `Strongest effect at ${ritual.strong}+, ${ritual.strong - score} more.`}</p>
         </>
       ),
       back: { label: 'Keep 2D6', onClick: () => finish(false) },

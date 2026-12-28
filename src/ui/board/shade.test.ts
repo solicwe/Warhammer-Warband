@@ -16,10 +16,11 @@ describe('shade', () => {
       const { terrain } = buildTerrain(layout.id);
       for (const [x, y] of [[8, 10], [22, 24], [36, 47]]) {
         const squad = Array.from({ length: 5 }, (_, i) => model(`m${i}`, x + (i % 3) * 1.7, y + Math.floor(i / 3) * 1.7)), s = table(terrain, squad);
-        const around = screensAround(s, squad), seen = eyes(squad, around.walls).flatMap((o) => seenFrom(o, around, 44, 60)), lit = (p: Pt) => seen.some((shape) => pointInPoly(p, shape));
+        const around = squad.map((m) => screensAround(s, m)), walls = around[0].walls, lit = (p: Pt) => seen.some((shape) => pointInPoly(p, shape));
+        const seen = squad.flatMap((m, i) => eyes(m, walls, 5).flatMap((o) => seenFrom(o, around[i], 44, 60)));
         for (let i = 0; i < 120; i++) {
           const p = { x: 1 + ((i * 7.31 + x) % 42), y: 1 + ((i * 11.17 + y) % 58) };
-          if (around.walls.some((w) => pointSegDist(p, w) < 0.2)) continue; // in a wall
+          if (walls.some((w) => pointSegDist(p, w) < 0.2)) continue; // in a wall
           const sees = squad.some((m) => hasLos(s, m, model('p', p.x, p.y, 0.05)));
           asked++; if (sees) light++;
           if (sees !== lit(p)) off++;
@@ -33,7 +34,7 @@ describe('shade', () => {
 
   it('is dark behind a wall and light beyond its end', () => {
     const s = table([], [model('m', 10, 10)]), wall = { walls: [{ a: { x: 8, y: 14 }, b: { x: 12, y: 14 } }], blocks: [], areas: [] };
-    const seen = eyes(s.units[0].models, wall.walls).flatMap((o) => seenFrom(o, wall, 44, 60)), lit = (x: number, y: number) => seen.some((shape) => pointInPoly({ x, y }, shape));
+    const seen = eyes(s.units[0].models[0], wall.walls).flatMap((o) => seenFrom(o, wall, 44, 60)), lit = (x: number, y: number) => seen.some((shape) => pointInPoly({ x, y }, shape));
     expect(lit(10, 13)).toBe(true);
     expect(lit(10, 17)).toBe(false);
     expect(lit(16, 17)).toBe(true);
@@ -41,7 +42,7 @@ describe('shade', () => {
 
   it('shows the ground in an area that hides, and not what is beyond it', () => {
     const ruin = [{ x: 8, y: 14 }, { x: 12, y: 14 }, { x: 12, y: 18 }, { x: 8, y: 18 }];
-    const seen = eyes([{ x: 10, y: 10, r: 0.63 }], []).flatMap((o) => seenFrom(o, { walls: [], blocks: [], areas: [{ poly: ruin, within: [0] }] }, 44, 60));
+    const seen = eyes({ x: 10, y: 10, r: 0.63 }, []).flatMap((o) => seenFrom(o, { walls: [], blocks: [], areas: [{ poly: ruin, within: [0] }] }, 44, 60));
     const lit = (x: number, y: number) => seen.some((shape) => pointInPoly({ x, y }, shape));
     expect(lit(10, 16)).toBe(true);
     expect(lit(10, 22)).toBe(false);

@@ -12,7 +12,7 @@ import type {
 import { abilitiesOf, condApplies, getAbility, hasAbility, isMelee } from './weapons';
 import { modelTouchesObjective, objectivePolys, onUnitDestroyed } from './missions';
 import { isMV } from './pathing';
-import { hasCover, modelVisible, unitVisibleTo } from './visibility';
+import { hasCover, modelVisible, nearEnough, unitVisibleTo } from './visibility';
 
 import {
   addToExpr, applyAttackEffects, applyLateEffects, canDo, everyTargetWeapons, fxKey, givenTo, grants, heldWeapons, incomingFor, effectsFor, isRiled, killDemiseOn, demiseSure, modelDefence, offenceFor, profileNow, targetHasCover, targetHasStealth,
@@ -219,11 +219,11 @@ export function buildShootPools(s: GameState, attackerId: string, targetId: stri
   // Cartographic Data-leech: a bearer embarked within this TRANSPORT improves its Firing Deck weapons' BS by 1
   const leech = deck.length > 0 && s.units.some((x) => x.embarkedIn === A.id && x.status === 'embarked' && x.enhancements.some((e) => e.name === 'Cartographic Data-leech'));
   // each model needs its own line of sight and range to a model of the target (04.02); sight and cover are worked out once per model
-  const sees = new Map<ModelState, boolean>();
-  const seesT = (m: ModelState) => { let v = sees.get(m); if (v === undefined) { v = tModels.some((t) => modelVisible(s, m, T, t, aFlags.ignoreLoneOperative)); sees.set(m, v); } return v; };
+  const perModel = (ask: (m: ModelState) => boolean) => { const known = new Map<ModelState, boolean>(); return (m: ModelState) => { if (!known.has(m)) known.set(m, ask(m)); return known.get(m)!; }; };
+  const seesT = perModel((m) => tModels.some((t) => modelVisible(s, m, T, t, aFlags.ignoreLoneOperative)));
+  const findsT = perModel((m) => tModels.some((t) => nearEnough(s, m, T, t, aFlags.ignoreLoneOperative)));
+  const coverOf = perModel((m) => hasCover(s, m, T));
   const isCq = closeQuarters(s, A);
-  const covered = new Map<ModelState, boolean>();
-  const coverOf = (m: ModelState) => { let v = covered.get(m); if (v === undefined) { v = hasCover(s, m, T); covered.set(m, v); } return v; };
   for (const m of shooters) {
     const ranged = m.weapons.filter((w) => !isMelee(w.profiles[0]) && !/deathstrike missile/i.test(w.name) && !held.has(w.name) && !done.includes(w.name) && !(opt.skipWeapons ?? []).includes(w.name) && (!!opt.models || !A.weaponsFired.includes(w.name)));
     const cqOnly = ranged.filter((w) => isCq(m, w));
@@ -265,12 +265,10 @@ export function buildShootPools(s: GameState, attackerId: string, targetId: stri
         && alive(f).some((r) => /Fire Prism/i.test(r.source) && modelVisible(s, m, f, r) && tModels.some((t) => baseDist(r, t) <= maxRange + 1e-6 && modelVisible(s, r, T, t))));
       if (d > maxRange + 1e-6 && !linked) continue;
       if (d > unitFlags(s, T).targetableWithin + 1e-6) continue; // In the Shadow of Great Wings
-      if (T.core.loneOperative && T.sources.length === 1 && d > T.core.loneOperative && !aFlags.ignoreLoneOperative) continue;
       if (opt.mode === 'closeQuarters' && !isMV(m) && !engagedWithTarget) continue;
       if (hasAbility(p, 'blast') && tEngaged) continue;
       const indirect = opt.mode === 'indirect' && hasAbility(p, 'indirect-fire');
-      if (!indirect && !linked && !seesT(m)) continue;
-      if (indirect && T.core.loneOperative && T.sources.length === 1 && d > T.core.loneOperative) continue;
+      if (indirect ? !findsT(m) : !linked && !seesT(m)) continue;
 
       const mods: Mods = { skillDelta: -cm.skillBonus, skillNotes: [...cm.skillNotes], hit: cm.hitMod, hitNotes: [...cm.hitNotes], skillBad: cm.skillBad, hitBad: cm.hitBad };
       // 24.18 (MFM v1.7): [IGNORES COVER] has no effect against a unit with Stealth
@@ -640,7 +638,6 @@ export function startAttack(s: GameState, kind: AttackSession['kind'], attackerI
   }
   if (kind === 'shoot' || kind === 'overwatch') {
     A.shotTurn = s.turn;
-    A.hasFiredThisTurn = true;
   }
   const T = unitById(s, targetId);
   s.attack = {
@@ -662,7 +659,7 @@ export function startAttack(s: GameState, kind: AttackSession['kind'], attackerI
   }
   // a low random number of attacks: the bot (or a player who turned it on) re-rolls the worst one
   const low = s.attack.pools.map((p, i) => ({ i, gap: attackRerollGap(p) })).filter((x) => x.gap >= 1).sort((a, b) => b.gap - a.gap)[0];
-  if (low && wantsCR(s, A.owner, 'attacks', A)) rerollAttackCount(s, low.i);
+  if (low && wantsCR(s, A.owner, A)) rerollAttackCount(s, low.i);
   emit(s, 'targetChosen', { attackerId: s.attack.attackerId, targetId: s.attack.targetId });
   // "just after an enemy unit has selected its targets": that unit is the last one to act from now on
   if (!opts.free && !(s.lastAct?.kind === 'attack' && s.lastAct.unitId === A.id && s.lastAct.turn === s.turn && s.lastAct.phase === s.phase)) {
@@ -1243,7 +1240,7 @@ export function applyDamage(s: GameState) {
       }
       // Command Re-roll on a low damage roll that would not kill the model anyway
       else if (dr.dice.length && dr.total < exprAverage(p.damage) && dr.total < m.wounds
-        && (p.crDamage ? !canUseStratagem(s, A.owner, 'command-reroll', A) : wantsCR(s, A.owner, 'damage', A))) {
+        && (p.crDamage ? !canUseStratagem(s, A.owner, 'command-reroll', A) : wantsCR(s, A.owner, A))) {
         spendStratagem(s, A.owner, 'command-reroll', A);
         const again = rollExpr(s, p.damage);
         p.damageLines.push(`Command Re-roll damage ${dr.total}→${again.total}`);
@@ -1332,14 +1329,14 @@ export function hazardTest(s: GameState, u: UnitState, n: number, label: string,
     note = ` · re-roll [${before}]`;
   }
   const i = rolls.findIndex(failed);
-  // a person decides: the dice wait in a window (the mortal wounds come when they carry on, factions/crTests.ts)
-  if (i >= 0 && ask && !playsItself(s, u.owner) && !canUseStratagem(s, u.owner, 'command-reroll')) {
-    const w: GameState['window'] = { kind: 'crTest', player: u.owner, test: 'hazard', unitId: u.id, label: `${label} ${u.name}: hazard roll (${RULES.hazard.failOn + worse} or less fails)`, dice: [...rolls], bad: { op: 'lt', n: 0, adj: 0 }, hz: { worse, source: label } };
+  // a person decides: the dice wait in a window (the mortal wounds come when they carry on, `hazardDone`)
+  if (i >= 0 && ask && !playsItself(s, u.owner) && !canUseStratagem(s, u.owner, 'command-reroll', u)) {
+    const w: GameState['window'] = { kind: 'crTest', player: u.owner, unitId: u.id, label: `${label} ${u.name}: hazard roll (${RULES.hazard.failOn + worse} or less fails)`, dice: [...rolls], hz: { worse, source: label } };
     if (s.window) (s.reactQueue ??= []).push({ ask: w }); else s.window = w;
     log(s, `${label} ${u.name}: hazard [${rolls.join(' ')}]${note}: Command Re-roll?`, 'roll', u.owner);
     return { rolls, fails: 0 };
   }
-  if (i >= 0 && wantsCR(s, u.owner, 'hazard', u)) {
+  if (i >= 0 && wantsCR(s, u.owner, u)) {
     spendStratagem(s, u.owner, 'command-reroll', u);
     const again = d6(s);
     note = ` · Command Re-roll ${rolls[i]}→${again}`;
@@ -1347,6 +1344,31 @@ export function hazardTest(s: GameState, u: UnitState, n: number, label: string,
   }
   log(s, `${label} ${u.name}: hazard [${rolls.join(' ')}]${worse > 0 ? ` −${worse}` : worse < 0 ? ` +${-worse}` : ''}${note}`, 'roll', u.owner);
   return { rolls, fails: rolls.filter(failed).length };
+}
+
+/** Command Re-roll (1CP) on one die of the hazard rolls in the window, once. */
+export function rerollHazardDie(s: GameState, index: number): string | null {
+  const w = s.window;
+  if (w?.kind !== 'crTest' || index < 0 || index >= w.dice.length) return 'No hazard roll to re-roll';
+  if (w.rerolled) return 'Only one die can be re-rolled';
+  const u = unitById(s, w.unitId), why = canUseStratagem(s, w.player, 'command-reroll', u);
+  if (why) return why;
+  spendStratagem(s, w.player, 'command-reroll', u);
+  const old = w.dice[index];
+  w.dice[index] = d6(s);
+  w.rerolled = true;
+  log(s, `Command Re-roll: ${w.label} die ${old} → ${w.dice[index]}`, 'roll', w.player);
+  return null;
+}
+
+/** Carry on with the dice in the window as they are: each that still fails costs mortal wounds. */
+export function hazardDone(s: GameState) {
+  const w = s.window;
+  if (w?.kind !== 'crTest') return;
+  s.window = null;
+  const u = unitById(s, w.unitId), fails = w.dice.filter((v) => hazardFailed(v, w.hz.worse)).length;
+  log(s, `${w.hz.source} ${u.name}: hazard [${w.dice.join(' ')}] → ${fails} failed`, 'roll', w.player);
+  if (fails && alive(u).length) applyMortalWounds(s, u, fails * hazardWounds(u), w.hz.source);
 }
 
 /** Close the session: hazardous rolls, flags, log. */
@@ -1409,7 +1431,6 @@ export function finishAttack(s: GameState) {
   log(s, `${A.name} ${verb} ${T.name}: ${killed} models destroyed`, 'info', A.owner);
   if (at.kind !== 'fight') {
     A.shotTurn = s.turn;
-    A.hasFiredThisTurn = true;
   }
   if (!at.free) {
     if (at.kind === 'shoot' && !unfiredWeaponNames(s, A).length) A.selectedToShoot = true;

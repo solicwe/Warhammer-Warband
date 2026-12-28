@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createGame, placeUnit, formationAt } from './game';
-import { hasLos, hasCover, modelVisible, isInfantryBeastUnit, isInfantryBeastLoneOpActive, getUnitLoneOpRange } from './visibility';
+import { hasLos, hasCover } from './visibility';
 import { cpWorth } from '../ai/botStrats';
 import { PRESETS } from '../ui/presets';
 import type { FactionData, GameState, Pt, TerrainPiece, UnitState } from './types';
@@ -75,67 +75,6 @@ describe('Line of sight, cover and stratagem summary', () => {
       putOnBoard(s, ork, { x: 22, y: 20 });
       expect(hasLos(s, mSm, mOrk)).toBe(true);
       expect(hasCover(s, mSm, ork)).toBe(false);
-    });
-  });
-
-  describe('Part 3: Infantry Beast / 15-inch Lone Operative Custom Logic', () => {
-    it('dynamically activates 15" stealth rule only when wholly within terrain and not fired', () => {
-      const s = createGame({
-        lists: [PRESETS.SM, PRESETS.ORK],
-        factions: [SM, ORK],
-        names: ['A', 'B'],
-        seed: 42,
-      });
-
-      const ruin = createRuin('stealth-terrain', 10, 10, 30, 30, 'dense');
-      s.terrain = [ruin];
-
-      const sm = s.units.find((u) => u.owner === 0)!;
-      const beastUnit = s.units.find((u) => u.owner === 1)!;
-
-      // Assign Infantry Beast type / keywords
-      (beastUnit as any).type = 'Infantry Beast';
-      beastUnit.keywords = ['INFANTRY', 'BEAST'];
-      beastUnit.models.forEach((m) => { m.keywords = ['INFANTRY', 'BEAST']; });
-      beastUnit.shotTurn = -10;
-      beastUnit.weaponsFired = [];
-
-      expect(isInfantryBeastUnit(beastUnit)).toBe(true);
-
-      // Not in terrain => inactive
-      putOnBoard(s, beastUnit, { x: 5, y: 5 });
-      expect(isInfantryBeastLoneOpActive(s, beastUnit)).toBe(false);
-
-      // Wholly within terrain and has not fired => active
-      putOnBoard(s, beastUnit, { x: 20, y: 20 });
-      expect(isInfantryBeastLoneOpActive(s, beastUnit)).toBe(true);
-      expect(beastUnit.keywords.includes('Lone Operative')).toBe(true);
-
-      const attacker = sm.models[0];
-      const targetModel = beastUnit.models[0];
-
-      // Attacker at > 15" away (center dist 18.125, baseDist ~16.7) => CANNOT target
-      attacker.x = 20;
-      attacker.y = 0;
-      expect(modelVisible(s, attacker, beastUnit, targetModel)).toBe(false);
-
-      // Attacker at <= 15" away (center dist 11.125, baseDist ~9.7) => CAN target
-      attacker.x = 20;
-      attacker.y = 7;
-      expect(modelVisible(s, attacker, beastUnit, targetModel)).toBe(true);
-
-      // Lone Operative range is 15" for Infantry Beast in terrain
-      expect(getUnitLoneOpRange(s, beastUnit)).toBe(15);
-
-      // If unit fired this turn => rule deactivates
-      beastUnit.shotTurn = s.turn;
-      expect(isInfantryBeastLoneOpActive(s, beastUnit)).toBe(false);
-
-      // Standard Lone Operative has 12" range (when not attached to a bodyguard squad)
-      const standardLoneOpUnit = s.units.find((u) => u.owner === 0)!;
-      standardLoneOpUnit.sources = ['Vindicare Assassin'];
-      standardLoneOpUnit.core.loneOperative = 12;
-      expect(getUnitLoneOpRange(s, standardLoneOpUnit)).toBe(12);
     });
   });
 
