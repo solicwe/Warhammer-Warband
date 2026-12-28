@@ -2,18 +2,18 @@
 // and is told the count; nothing else is sent, and the number dies with the tab. The other end is supabase/migrations.
 import { useSyncExternalStore } from 'react';
 
-/** The key is public by design: all it may do is call online() and visits(). */
+/** The key is public by design: all it may do is call online() and minutes(). */
 const URL_ = 'https://tthxzblsfxzdnfzpcurv.supabase.co/rest/v1/rpc/', KEY = 'sb_publishable_3tkxsM79GWgyyDUR1Dzcyw_AifKzrYj';
 const EVERY_MS = 45_000; // the other end forgets a tab after 100 s
 
-const ask = async (what: 'online' | 'visits', body: object): Promise<unknown> => {
+const ask = async (what: 'online' | 'minutes', body: object): Promise<unknown> => {
   const r = await fetch(URL_ + what, { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(body), referrerPolicy: 'no-referrer', keepalive: true, signal: AbortSignal.timeout(10_000) });
   return r.ok ? r.json() : null;
 };
 
-/** Today, the last 7 days and all of it: [visits, minutes a visit, most at once]. Totals of a day are all that is kept. */
-export async function visitStats(): Promise<[number, number, number][] | null> {
-  try { return await ask('visits', {}) as [number, number, number][] | null; } catch { return null; }
+/** Minutes a visit lasts: today, the last 7 days, all of it. Totals of a day are all that is kept. */
+export async function visitMinutes(): Promise<number[] | null> {
+  try { return await ask('minutes', {}) as number[] | null; } catch { return null; }
 }
 
 let count: number | null = null; // null: not known (no network, the service is down, or not our site)

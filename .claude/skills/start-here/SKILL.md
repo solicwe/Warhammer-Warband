@@ -172,7 +172,7 @@ Made in conversation, so they are not all visible in the code. A change that wou
 - **A row of a list shows its details right under it, not on another page** (owner, 27 and 28 Dec 2026: datasheets, Stratagems; "another page is slow"): `.list-item` with
   `<Row next open>`, one open at a time, a second tap folds it.
 - **The count of people online (top right of the home page, not in Settings) is the one call the site makes to a service** (owner, 28 Dec 2026): `src/ui/online.ts` calls one function, `online()`, of the owner's free Supabase project
-  `warband-online-count` with a random number per tab. Tapping it shows visits, minutes a visit and the most at once, to everybody (owner, 28 Dec: "no admin, anyone may look"; `visits()`, one row of totals a day, days as in Thailand). No other data, table or key goes there; the secret keys never enter the repository. It uses the database and not
+  `warband-online-count` with a random number per tab. Tapping it shows the average minutes a visit lasts and nothing else, to everybody (owner, 28 Dec: "no admin", "take the number of visits out"; `minutes()`, one row of totals a day, days as in Thailand). No other data, table or key goes there; the secret keys never enter the repository. It uses the database and not
   Realtime presence, because a free project with no database calls is paused after a week.
 - **The walls of a ruin's corner are square to each other** (owner, 28 Dec 2026, `squareCorners` in `game.ts`): the short leg does not follow a slanted plate edge, and a leg
   that leaned is up to 3.2" long; a wall that runs on across two plates is one straight line. This goes before "a wall follows the edge of its plate".

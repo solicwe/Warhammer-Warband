@@ -2,10 +2,10 @@
 
 ## Unreleased
 
-### Visits
+### Time per visit
 
-- Tap "12 online" on the home page: how many visits today, in the last 7 days and since the count began, how many minutes a visit lasts, and the most people at
-  once. Only the totals of a day are kept, nothing about who came.
+- Tap "12 online" on the home page: how many minutes a visit lasts on average, today, in the last 7 days and since the count began. Only the totals of a day
+  are kept, nothing about who came.
 
 ### Your weapons, your targets
 

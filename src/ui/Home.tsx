@@ -3,7 +3,7 @@ import { ArmyRow, armyTitle } from './ArmyRow';
 import { useFactions, type FactionIndex } from './data';
 import { Group, InputRow, PageHead, Row, Sheet, Toggle } from './kit';
 import type { Army } from './library';
-import { useOnline, visitStats } from './online';
+import { useOnline, visitMinutes } from './online';
 import { EditRows, SwipeRow, useSwipeRows } from './SwipeRow';
 import { leaveAdmin, IS_ADMIN, PHOTO_EDIT, setPhotoEdit, getPublishToken, setPublishToken, publishPortraits, freshPortraitCount, usePortraitsVersion } from './portraits';
 
@@ -39,31 +39,28 @@ function PhotoTools() {
   );
 }
 
-/** How many people came and how long they stayed: under the count of people online. */
-function Visits({ onClose }: { onClose: () => void }) {
-  const [stats, setStats] = useState<Awaited<ReturnType<typeof visitStats>> | undefined>();
-  useEffect(() => { void visitStats().then(setStats); }, []);
+/** How long people stay: under the count of people online. */
+function VisitTime({ onClose }: { onClose: () => void }) {
+  const [minutes, setMinutes] = useState<number[] | null | undefined>();
+  useEffect(() => { void visitMinutes().then(setMinutes); }, []);
   return (
-    <Sheet title="Visits" onClose={onClose}>
-      {!stats ? <p className="hint">{stats === null ? 'No answer. Try again later.' : 'Loading...'}</p> : (
-        <div className="list">
-          {stats.map(([visits, minutes, peak], i) => <Row key={i} title={['Today', 'Last 7 days', 'Since 28 Dec 2026'][i]} sub={`${minutes} min a visit, at most ${peak} online at once`} side={`${visits} ${visits === 1 ? 'visit' : 'visits'}`} />)}
-        </div>
-      )}
+    <Sheet title="Time per visit" onClose={onClose}>
+      {!minutes ? <p className="hint">{minutes === null ? 'No answer. Try again later.' : 'Loading...'}</p>
+        : <div className="list">{minutes.map((m, i) => <Row key={i} title={['Today', 'Last 7 days', 'Since 28 Dec 2026'][i]} side={`${m} min`} />)}</div>}
     </Sheet>
   );
 }
 
 /** The first page: the player's armies. */
 export function Home({ armies, index, onOpen, onNew, onPlay, onDelete, onDuplicate }: Props) {
-  const online = useOnline(), [visits, setVisits] = useState(false);
+  const online = useOnline(), [time, setTime] = useState(false);
   const rows = useSwipeRows();
   const facs = useFactions(armies.map((a) => a.factionId));
   return (
     <div className="app">
       <main className="screen">
-        <PageHead title={<><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={40} height={40} />Warhammer Warband</>}>{online !== null && <button type="button" className="online" onClick={() => setVisits(true)}>{online} online</button>}</PageHead>
-        {visits && <Visits onClose={() => setVisits(false)} />}
+        <PageHead title={<><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={40} height={40} />Warhammer Warband</>}>{online !== null && <button type="button" className="online" onClick={() => setTime(true)}>{online} online</button>}</PageHead>
+        {time && <VisitTime onClose={() => setTime(false)} />}
         {IS_ADMIN && <PhotoTools />}
         <div className="list">
           {!armies.length && <Row tone="act" icon="fight" title="Play a battle" sub="With a ready-made army, against the bot" onClick={onPlay} />}
