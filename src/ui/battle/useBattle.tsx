@@ -661,7 +661,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   }, [mode, odds]);
   // a charge with a single enemy in reach needs no pick either: once the dice have landed the models move in, to be confirmed
   useEffect(() => {
-    if (mode?.k === 'charge' && !mode.targets.length && chargeOpts.length === 1 && !rolling) onTapUnit(chargeOpts[0]);
+    if (mode?.k === 'charge' && !mode.targets.length && !mode.chosen && chargeOpts.length === 1 && !rolling) onTapUnit(chargeOpts[0]);
   }, [mode, chargeOpts, rolling]);
   const explosiveTargets = useMemo(() => {
     return mode?.k === 'explosives' ? explosivesTargets(s, U(mode.unitId)).map((t) => t.id) : [];
@@ -906,17 +906,19 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     }
     if (mode && targets.includes(unitId)) {
       if (mode.k === 'charge') {
+        // a target tapped again comes off, and with none left the models go back to where they stood; else
         // one tap: the models are moved in by themselves as a draft; the player can drag any model to fix it
         // (an auto move can drop a model off an objective), then confirms
         const ch = mode;
         const cu = U(ch.unitId);
-        const targetsNow = ch.targets.includes(unitId) ? ch.targets : [...ch.targets, unitId];
+        const targetsNow = ch.targets.includes(unitId) ? ch.targets.filter((t) => t !== unitId) : [...ch.targets, unitId];
+        if (!targetsNow.length) { setModeRaw({ ...ch, targets: [], chosen: true }); setDraft(startPaths(cu)); setCheck(null); setSel(cu.id); return; }
         const roll = cu.chargeRoll ?? chargeReach(s, cu, targetsNow);
         // no legal spot at all: leave the models where they are, the sheet says who is in the way
         const stuck = targetsNow.every((t) => chargeBlockers(s, cu, U(t), targetsNow, roll).length);
         let pth = mergePaths(startPaths(cu), stuck ? new Map() : autoApproach(s, cu, targetsNow.map(U), roll));
         if (!stuck) pth = settleMove(s, cu, 'charge', pth, { targets: targetsNow, fly: ch.fly, maxFor: () => roll });
-        setModeRaw({ ...ch, targets: targetsNow });
+        setModeRaw({ ...ch, targets: targetsNow, chosen: true });
         setDraft(pth);
         const chk = validateMove(s, cu, 'charge', pth, { targets: targetsNow, fly: ch.fly });
         setCheck(chk.ok || stuck ? null : chk);

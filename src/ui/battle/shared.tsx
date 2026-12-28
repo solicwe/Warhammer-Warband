@@ -22,7 +22,7 @@ export type Mode =
   | { k: 'move'; unitId: string; kind: 'normal' | 'advance' | 'fallback' | 'scout' | 'extra' | 'surge'; fly: boolean }
   /** `chosen`: the player has picked or put off a target, so the best one is not offered again */
   | { k: 'shoot'; unitId: string; smode: ShootMode; target: string | null; useCQ: boolean; profile: Record<string, number>; overwatch?: boolean; skip?: string[]; chosen?: boolean }
-  | { k: 'charge'; unitId: string; targets: string[]; fly?: boolean; heroic?: 'leap' | 'fray' }
+  | { k: 'charge'; unitId: string; targets: string[]; fly?: boolean; heroic?: 'leap' | 'fray'; chosen?: boolean }
   | { k: 'pile'; unitId: string; kind: 'pileIn' | 'consolidate'; overrun?: boolean }
   | { k: 'fight'; unitId: string; target: string | null; weapon?: string; /** the CHARACTER model of an Epic Challenge */ epic?: string; profile?: Record<string, number>; split?: boolean; chosen?: boolean }
   | { k: 'explosives'; unitId: string; target: string | null }

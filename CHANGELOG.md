@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Charge: a target tapped again comes off, on its tile or on the map; with none left the models go back to where they stood.
+
 - Command phase: a Secondary card changed for another one no longer stays on the sheet as "Draw another card".
 
 ### Stratagems open in place

@@ -26,7 +26,7 @@ function chargeMove(g: Battle, u: UnitState): Dock {
   const blockers = (id: string) => chargeBlockers(s, u, U(id), mode.targets, roll);
   const stuck = mode.targets.length && mode.targets.every((t) => blockers(t).length) ? blockers(mode.targets[0]) : [];
   const names = stuck.map((e) => e.name).join(' and ');
-  const again = (fn: Parameters<typeof act>[0]) => { act(fn); setModeRaw({ ...mode, targets: [] }); setDraft(startPaths(u)); };
+  const again = (fn: Parameters<typeof act>[0]) => { act(fn); setModeRaw({ ...mode, targets: [], chosen: false }); setDraft(startPaths(u)); };
   const auto = () => {
     const opts = { targets: mode.targets, fly: mode.fly };
     const path = settleMove(s, u, 'charge', mergePaths(startPaths(u), autoApproach(s, u, mode.targets.map(U), roll)), { ...opts, maxFor: () => roll });
@@ -50,7 +50,7 @@ function chargeMove(g: Battle, u: UnitState): Dock {
     </>
   );
   return moveDock(u, `${u.name}, ${mode.heroic ? 'Heroic Intervention' : 'charge'} ${roll}"`, () => confirmMove('charge', finish), {
-    hint: !chargeOpts.length ? 'The roll falls short' : ready ? 'Drag a model to adjust, then Done' : 'Tap who to charge',
+    hint: !chargeOpts.length ? 'The roll falls short' : ready ? 'Drag a model to adjust, tap a target again to take it off' : 'Tap who to charge',
     options,
     back: ready || (chargeOpts.length > 0 && !names) ? { label: 'Give up', onClick: fail } : undefined,
     main: !chargeOpts.length || (names && !stuck.every((e) => chargeOpts.includes(e.id))) ? { label: 'Continue', note: 'The charge failed', onClick: fail } : ready ? undefined : { label: 'Done', note: 'Pick a target first', disabled: true, onClick: () => {} },
