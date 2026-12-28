@@ -3,7 +3,7 @@ import { ArmyRow, armyTitle } from './ArmyRow';
 import { useFactions, type FactionIndex } from './data';
 import { Group, InputRow, PageHead, Row, Sheet, Toggle } from './kit';
 import type { Army } from './library';
-import { useOnline, visitMinutes } from './online';
+import { useOnline, visitStats } from './online';
 import { EditRows, SwipeRow, useSwipeRows } from './SwipeRow';
 import { leaveAdmin, IS_ADMIN, PHOTO_EDIT, setPhotoEdit, getPublishToken, setPublishToken, publishPortraits, freshPortraitCount, usePortraitsVersion } from './portraits';
 
@@ -39,14 +39,14 @@ function PhotoTools() {
   );
 }
 
-/** How long people stay: under the count of people online. */
+/** How often people come and how long they stay: under the count of people online. */
 function VisitTime({ onClose }: { onClose: () => void }) {
-  const [minutes, setMinutes] = useState<number[] | null | undefined>();
-  useEffect(() => { void visitMinutes().then(setMinutes); }, []);
+  const [stats, setStats] = useState<[number, number][] | null | undefined>();
+  useEffect(() => { void visitStats().then(setStats); }, []);
   return (
     <Sheet title="Time per visit" onClose={onClose}>
-      {!minutes ? <p className="hint">{minutes === null ? 'No answer. Try again later.' : 'Loading...'}</p>
-        : <div className="list">{minutes.map((m, i) => <Row key={i} title={['Today', 'Last 7 days', 'Since 28 Dec 2026'][i]} side={`${m} min`} />)}</div>}
+      {!stats ? <p className="hint">{stats === null ? 'No answer. Try again later.' : 'Loading...'}</p>
+        : <div className="list">{stats.map(([visits, minutes], i) => <Row key={i} title={['Today', 'Last 7 days', 'Since 28 Dec 2026'][i]} sub={`${visits} ${visits === 1 ? 'visit' : 'visits'}`} side={`${minutes} min`} />)}</div>}
     </Sheet>
   );
 }

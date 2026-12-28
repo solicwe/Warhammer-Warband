@@ -1,4 +1,4 @@
--- How long a visit lasts (tap "12 online" on the home page). One row of totals a day: nothing here says who came, or which visit was whose.
+-- How many visits and how long they last (tap "12 online" on the home page). One row of totals a day: nothing here says who came, or which visit was whose.
 -- A day is a day in Thailand. Time counts only while the page is on the screen; a tab away for over 100 seconds that comes back is a new visit.
 create table private.days (day date primary key, visits integer not null default 0, seconds bigint not null default 0);
 alter table private.days enable row level security;
@@ -21,16 +21,16 @@ begin
   return n;
 end $$;
 
--- minutes a visit: today, the last 7 days, all of it
-create function public.minutes() returns json
+-- today, the last 7 days, all of it: [visits, minutes a visit]
+create function public.visits() returns json
 language sql stable security definer set search_path = '' as $$
-  select json_agg(t.minutes order by t.span)
+  select json_agg(json_build_array(t.visits, t.minutes) order by t.span)
   from (
-    select s.span, coalesce(round(sum(d.seconds) / 60.0 / nullif(sum(d.visits), 0), 1), 0) minutes
+    select s.span, coalesce(sum(d.visits), 0) visits, coalesce(round(sum(d.seconds) / 60.0 / nullif(sum(d.visits), 0), 1), 0) minutes
     from (values (1), (7), (1000000)) s(span)
     left join private.days d on d.day > (now() at time zone 'Asia/Bangkok')::date - s.span
     group by s.span
   ) t
 $$;
-revoke execute on function public.minutes() from public, authenticated;
-grant execute on function public.minutes() to anon;
+revoke execute on function public.visits() from public, authenticated;
+grant execute on function public.visits() to anon;
