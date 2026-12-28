@@ -8,7 +8,7 @@
 
 ### Time per visit
 
-- Tap "12 online" on the home page: how many minutes a visit lasts on average and how many visits there were, today, in the last 7 days and since the count began. Only the totals of a day
+- Tap "12 online" on the home page: how many minutes a visit lasts on average and how many people and visits there were, today, in the last 7 days and since the count began. Only the totals of a day
   are kept, nothing about who came.
 
 ### Your weapons, your targets

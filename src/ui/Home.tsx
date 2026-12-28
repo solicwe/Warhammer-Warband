@@ -43,12 +43,12 @@ function PhotoTools() {
 
 /** How often people come and how long they stay: under the count of people online. */
 function VisitTime({ onClose }: { onClose: () => void }) {
-  const [stats, setStats] = useState<[number, number][] | null | undefined>();
+  const [stats, setStats] = useState<[number, number, number][] | null | undefined>();
   useEffect(() => { void visitStats().then(setStats); }, []);
   return (
     <Sheet title="Time per visit" onClose={onClose}>
       {!stats ? <p className="hint">{stats === null ? 'No answer. Try again later.' : 'Loading...'}</p>
-        : <div className="list">{stats.map(([visits, minutes], i) => <Row key={i} title={['Today', 'Last 7 days', 'Since 28 Dec 2026'][i]} sub={`${visits} ${visits === 1 ? 'visit' : 'visits'}`} side={`${minutes} min`} />)}</div>}
+        : <div className="list">{stats.map(([visits, minutes, people], i) => <Row key={i} title={['Today', 'Last 7 days', 'Since 28 Dec 2026'][i]} sub={`${people} ${people === 1 ? 'person' : 'people'}, ${visits} ${visits === 1 ? 'visit' : 'visits'}`} side={`${minutes} min`} />)}</div>}
     </Sheet>
   );
 }
