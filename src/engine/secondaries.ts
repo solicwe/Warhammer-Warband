@@ -221,6 +221,8 @@ export interface SecondaryGoal {
   objectives: string[];
   units: string[];
   areas: { x: number; y: number }[][];
+  /** Where its name stands, when the middle of the first area is not in it. */
+  at?: Pt;
   circles: { x: number; y: number; r: number }[];
 }
 
@@ -232,6 +234,18 @@ function sideOf(poly: Pt[], by: 'x' | 'y', at: number, below: boolean): Pt[] {
     const cut = inside(a) !== inside(b) ? [{ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) }] : [];
     return inside(a) ? [a, ...cut] : cut;
   });
+}
+/** The ground of `poly` within `d` of the table's edge, as one shape: along the edge, then back along the line `d` inside it. */
+function edgeBand(poly: Pt[], W: number, H: number, d: number): Pt[] {
+  const inner = sideOf(sideOf(sideOf(sideOf(poly, 'x', d, false), 'x', W - d, true), 'y', d, false), 'y', H - d, true);
+  // the part of a ring that lies on the edges, without its line through the middle of the table
+  const along = (ring: Pt[], k: number) => {
+    const on = ring.map((q) => Math.min(Math.abs(q.x - k), Math.abs(W - k - q.x), Math.abs(q.y - k), Math.abs(H - k - q.y)) < 1e-6);
+    const same = (a: Pt, b: Pt) => [k, W - k].some((e) => Math.abs(a.x - e) + Math.abs(b.x - e) < 1e-6) || [k, H - k].some((e) => Math.abs(a.y - e) + Math.abs(b.y - e) < 1e-6);
+    const first = ring.findIndex((q, i) => on[i] && !same(ring[(i + ring.length - 1) % ring.length], q));
+    return [...ring.slice(first), ...ring.slice(0, first)].filter((q) => on[ring.indexOf(q)]);
+  };
+  return [...along(poly, 0), ...along(inner, d).reverse()];
 }
 
 export function secondaryGoal(s: GameState, p: PlayerId, id: string): SecondaryGoal {
@@ -257,8 +271,10 @@ export function secondaryGoal(s: GameState, p: PlayerId, id: string): SecondaryG
     case 'display-of-might': g.todo = "Have more units than your opponent in No Man's Land"; g.objectives = at((o) => inNoMansLand(s, o)); break;
     case 'outflank': {
       const far = territoryPoly(s, e);
-      g.todo = 'Have a unit within 6" of a battlefield edge, outside your territory';
-      g.areas = [sideOf(far, 'x', 6, true), sideOf(far, 'x', W - 6, false), sideOf(far, 'y', 6, true), sideOf(far, 'y', H - 6, false)].filter((a) => a.length > 2);
+      g.todo = 'Have a unit within 6" of a battlefield edge, outside your territory. Two at opposite edges for 5 VP';
+      g.areas = [edgeBand(far, W, H, 6)];
+      const c = polyCentroid(far), side = Math.abs(c.x - W / 2) / W > Math.abs(c.y - H / 2) / H;
+      g.at = side ? { x: c.x < W / 2 ? 3 : W - 3, y: H / 2 } : { x: W / 2, y: c.y < H / 2 ? 3 : H - 3 };
       break;
     }
     case 'beacon': g.todo = 'Take the Beacon unit out of your deployment zone, for 5 VP out of your territory'; if (S.beacon) g.units = [S.beacon]; break;

@@ -1,9 +1,10 @@
 // The Mission Deck 2026-27, card by card where the game once scored something else than the official card.
 import { describe, expect, it } from 'vitest';
+import { LAYOUTS } from './config';
 import { killModel } from './attack';
 import { answerCards, answerPick, buildTerrain, discardCards, endPhase } from './game';
-import { polyCentroid } from './geometry';
-import { actionOptions, evalCondition, onMoveEnd, onTurnEnd, onTurnStart, scorePrimary, startAction, startOfBattle } from './missions';
+import { pointInPoly, polyCentroid } from './geometry';
+import { actionOptions, evalCondition, onMoveEnd, onTurnEnd, onTurnStart, scorePrimary, startAction, startOfBattle, territoryPoly } from './missions';
 import { assignGuards, bankSecondary, beaconCandidates, drawCards, secondaryDead, secondaryGoal, secondaryPreview, setBeacon, setGuard } from './secondaries';
 import { alive, unitById } from './state';
 import { game, ORKS, put, type Side } from './testGame';
@@ -141,7 +142,21 @@ describe('Secondary Missions', () => {
     const plunder = secondaryGoal(s, 0, 'plunder'), flank = secondaryGoal(s, 0, 'outflank');
     expect(plunder.areas).toHaveLength(8);
     expect(plunder.areas.every((a) => polyCentroid(a).y > 30)).toBe(true);
-    expect(flank.areas.map((a) => polyCentroid(a)).map((c) => [Math.round(c.x), Math.round(c.y)])).toEqual([[3, 45], [41, 45], [22, 57]]);
+    expect([flank.areas.length, flank.at]).toEqual([1, { x: 22, y: 57 }]);
+  });
+  // owner, 28 Dec 2026: three strips lay over each other and their lines ran across the board
+  it('Outflank draws one band: exactly the ground that scores, on every layout', () => {
+    const wrong: string[] = [];
+    for (const l of LAYOUTS) for (const p of [0, 1] as const) {
+      const s = tactical(SM);
+      s.deploymentId = l.id;
+      const { areas: [band], at } = secondaryGoal(s, p, 'outflank'), home = territoryPoly(s, p);
+      for (let x = 0.37; x < 44; x += 0.9) for (let y = 0.41; y < 60; y += 0.9) {
+        if (pointInPoly({ x, y }, band) !== (Math.min(x, y, 44 - x, 60 - y) <= 6 && !pointInPoly({ x, y }, home))) wrong.push(`${l.id} ${p} ${x.toFixed(1)},${y.toFixed(1)}`);
+      }
+      if (!pointInPoly(at!, band)) wrong.push(`${l.id} ${p} name`);
+    }
+    expect(wrong).toEqual([]);
   });
 });
 

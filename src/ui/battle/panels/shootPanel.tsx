@@ -14,7 +14,7 @@ import { reopenRituals, ritualsReopenable } from '../../../factions/rituals';
 import { loneOperativeNow, unitFlags } from '../../../rules-engine/effects';
 import { explosivesRoll, explosivesTargets, throwExplosives } from '../../../rules-engine/explosives';
 import { unitDisplayName } from '../../loadout';
-import { WeaponFacts, WeaponMode, weaponTitle } from '../../WeaponFacts';
+import { WeaponFacts, WeaponProfiles, weaponTitle } from '../../WeaponFacts';
 import type { Dock } from '../dock';
 import { PRESSED } from '../shared';
 import type { Battle } from '../useBattle';
@@ -125,6 +125,7 @@ function weaponDetails(g: Battle, u: UnitState, T: UnitState, res: ReturnType<ty
               {!mode.overwatch && can && names.filter((x) => fires(x) && !res.held?.has(x)).length > 1
                 ? <Toggle label={title} icon={icon} sub={sub} on={!off} onFlip={() => setModeRaw({ ...mode, skip: off ? (mode.skip ?? []).filter((x) => x !== n) : [...(mode.skip ?? []), n] })} />
                 : <Row title={title} icon={icon} sub={sub} />}
+              {w && can && !off && <WeaponProfiles w={w} T={T} picked={profile[n]} pick={(i) => setModeRaw({ ...mode, profile: { ...mode.profile, [n]: i } })} />}
               {p && !off && (
                 <WeaponFacts p={p} save={saveAgainst(g, u, T, p, true)} slain={slainText(ps.reduce((a, x) => a + expectedDamage(s, x, T).models, 0))} />
               )}
@@ -152,8 +153,6 @@ function firePanel(g: Battle, u: UnitState): Dock {
     ...(modes.includes('indirect') && modes[0] !== 'indirect' ? [{ name: 'Indirect', smode: 'indirect' as const, useCQ: false }] : []),
     ...(pistols && !mode.overwatch && mode.smode !== 'closeQuarters' ? [{ name: 'Pistols', smode: modes[0], useCQ: true }] : []),
   ];
-  // the guns that fire now and have several modes: picked on the sheet itself
-  const twoModes = [...new Map(alive(u).flatMap((m) => m.weapons).filter((w) => w.profiles.length && !isMelee(w.profiles[0])).map((w) => [w.name, w])).values()].filter((w) => w.profiles.length > 1 && res?.pools.some((p) => p.weapon === w.name));
   const fired = u.weaponsFired.length > 0 && !mode.overwatch;
   const how = mode.overwatch ? 'Fire Overwatch: only a 6 hits' : mode.smode === 'closeQuarters' ? 'Close-quarters: it is engaged' : fired ? 'The guns that have not fired can still shoot' : shootTargets.length ? 'Tap an enemy to change the target' : 'Nothing in reach this way';
   return {
@@ -165,9 +164,6 @@ function firePanel(g: Battle, u: UnitState): Dock {
             onPick={(i) => setModeRaw({ ...mode, smode: ways[i].smode, useCQ: ways[i].useCQ, target: null, chosen: false })} />
         )}
         {targetStrip(g, shootTargets, T ? [T.id] : [])}
-        {T && twoModes.length > 0 && (
-          <div className="list">{twoModes.map((w) => <WeaponMode key={w.name} w={w} T={T} picked={opt.profile[w.name]} pick={(i) => setModeRaw({ ...mode, profile: { ...mode.profile, [w.name]: i } })} />)}</div>
-        )}
         {T && res && !res.error && outcome(g, T, res.pools, weaponDetails(g, u, T, res, opt.profile))}
         {res?.error && <div className="err">{res.error}</div>}
         {pactRow(g, u)}

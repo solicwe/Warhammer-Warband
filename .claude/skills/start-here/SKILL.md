@@ -164,7 +164,8 @@ Made in conversation, so they are not all visible in the code. A change that wou
   Touching pieces are separate pieces, never one shape (owner, 22 Dec 2026: "they should be close and must not be
   merged"; a 1" gap tried the day before was a misreading and is gone). Objectives are the plate under the marker only.
 - **The weapon to strike with is the player's pick, in plain sight** (owner, 28 Dec 2026; it was folded under "About 3 of 10 slain", so it looked as if the game
-  chose): the best is picked, the others stand beside it (`picks` in `fightPanel.tsx`, `meleeArms`). Models that did not reach the first target go on to another
+  chose): the best is picked, the others stand beside it (`picks` in `fightPanel.tsx`, `meleeArms`). Guns keep all their choices in one place, under
+  "About N slain" ("careful, they are there already"): never the same choice in two places. Models that did not reach the first target go on to another
   enemy without the unit being picked again (`goOn` in `useBattle.tsx`; `gunsLeft` keeps the shot of each model).
 - **Whatever a tap picks, a second tap takes off** (owner; a charge's targets too, 28 Dec 2026): with none left the models go back to where they stood, and a single
   enemy in reach is not picked again by itself (`chosen` on the charge mode).

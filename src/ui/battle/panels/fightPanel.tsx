@@ -4,7 +4,7 @@ import { concludeFight, markFought, pileDistance } from '../../../engine/game';
 import { alive, canUseStratagem, isEngaged, onBoard, spendStratagem, unitById } from '../../../engine/state';
 import type { GameState, UnitState } from '../../../engine/types';
 import { guards, unitSelected } from '../../../rules-engine/activations';
-import { WeaponFacts, WeaponMode, weaponTitle } from '../../WeaponFacts';
+import { WeaponFacts, WeaponProfiles, weaponTitle } from '../../WeaponFacts';
 import { unitDisplayName } from '../../loadout';
 import type { Dock } from '../dock';
 import { abilitiesLeft, actNames, PRESSED, startPaths } from '../shared';
@@ -92,7 +92,9 @@ function strikePanel(g: Battle, u: UnitState): Dock {
             </div>
           </Fragment>
         ))}
-        {modes.map((w) => <WeaponMode key={w.name} w={w} T={T} picked={chosen.profile[w.name]} pick={(i) => setModeRaw({ ...mode, profile: { ...mode.profile, [w.name]: i } })} />)}
+        {modes.map((w) => (
+          <div key={w.name} className="weapon-mode"><span className="hint">{w.name}</span><WeaponProfiles w={w} T={T} picked={chosen.profile[w.name]} pick={(i) => setModeRaw({ ...mode, profile: { ...mode.profile, [w.name]: i } })} /></div>
+        ))}
       </div>
     );
   };

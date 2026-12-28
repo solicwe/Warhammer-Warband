@@ -204,7 +204,7 @@ export const Board = memo(function Board(props: BoardProps) {
         const [a, b] = control[i], p = holderOf(o, control[i]), rims = p !== null ? [colours[p]] : a ? [...colours] : [];
         return { id: o.id, at: o, disc: { n: i + 1, rims, star: goals.some((g) => g.objectives.includes(o.id)), ask: asks?.ids.includes(o.id) ? asks.on.includes(o.id) : undefined }, score: a || b ? [a, b] : undefined, facts: close ? objectiveFacts(s, o, goals) : [], must: true };
       }),
-      ...goals.flatMap((g) => [...g.areas.map(polyCentroid), ...g.circles].slice(0, 1).map((c) => ({ id: g.id, at: c, facts: [{ text: g.name, tone: 'gold' as const }] }))),
+      ...goals.flatMap((g) => [...(g.at ? [g.at] : []), ...g.areas.map(polyCentroid), ...g.circles].slice(0, 1).map((c) => ({ id: g.id, at: c, facts: [{ text: g.name, tone: 'gold' as const }] }))),
       ...([0, 1] as const).flatMap((p) => { const g = armyGround(s, p); return g && [...(g.held.nml ? [{ x: p ? W - 4 : 4, y: H / 2 }] : []), ...(g.held.opp ? [polyCentroid(zonePoly(s, other(p)))] : [])].map((c, i) => ({ id: `g${p}${i}`, at: c, facts: [{ text: g.name }] })) || []; }),
       ...(close ? still.filter((u) => !main.has(u.id) && !targets.includes(u.id)).map((u) => tagOf(u.id, alive(u), { name: u.name })) : []),
     ];

@@ -48,13 +48,9 @@ export function WeaponFacts({ p, save, slain }: { p: Pool; save: number | null; 
   );
 }
 
-/** The modes of a weapon that has several (strike or sweep, frag or krak), under its name; one that may not attack this target is greyed out. */
-export function WeaponMode({ w, T, picked, pick }: { w: WeaponData; T: UnitState; picked?: number; pick: (i: number) => void }) {
-  return (
-    <div className="weapon-mode">
-      <span className="hint">{w.name}</span>
-      <Seg label={`${w.name} profile`} value={profileFor(w, T, picked)} onPick={pick}
-        options={w.profiles.map((p, i) => [i, p.name.replace(w.name, '').replace(/^\s*[-–]\s*/, '') || p.name, !hunts(p, T)] as const)} />
-    </div>
-  );
+/** The modes of a weapon that has several (strike or sweep, frag or krak); one that may not attack this target is greyed out. */
+export function WeaponProfiles({ w, T, picked, pick }: { w: WeaponData; T: UnitState; picked?: number; pick: (i: number) => void }) {
+  if (w.profiles.length < 2) return null;
+  return <Seg label={`${w.name} profile`} value={profileFor(w, T, picked)} onPick={pick}
+    options={w.profiles.map((p, i) => [i, p.name.replace(w.name, '').replace(/^\s*[-–]\s*/, '') || p.name, !hunts(p, T)] as const)} />;
 }
