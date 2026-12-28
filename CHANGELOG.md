@@ -11,7 +11,7 @@
   Shooting phase each model now picks its own target: the bolt rifles that were out of range still fire at somebody else.
 - Fixed: 58 weapons that both shoot and strike (Marneus Calgar's Gauntlets of Ultramar, Guilliman's Hand of Dominion, Guardian Spears, Staffs of light...)
   did not strike at all: their models fought with a Close combat weapon. A battle in progress is put right when it is opened.
-- The Outflank card shows one band along the edges that score, not three strips whose lines ran across the board; its line says when it pays 5 VP.
+- The Outflank card tints the ground along the edges that scores, one gold band without lines (three strips lay over each other and their lines ran across the board); its line says when it pays 5 VP.
 
 - Charge: a target tapped again comes off, on its tile or on the map; with none left the models go back to where they stood.
 

@@ -68,7 +68,7 @@ export const Ground = memo(function Ground({ s, viewer, colours, zones, goals, s
         {!!edge && <path d={`M${edge} ${edge}H${W - edge}V${H - edge}H${edge}Z`} />}
       </g>
       <g className="goal">
-        {goals?.flatMap((g) => [...g.areas.map((a, i) => <path key={`${g.id}a${i}`} d={pathOfPoly(a)} />), ...g.circles.map((c, i) => <Ring key={`${g.id}c${i}`} c={c} />)])}
+        {goals?.flatMap((g) => [...g.areas.map((a, i) => <path key={`${g.id}a${i}`} d={pathOfPoly(a)} className={g.at && 'wash'} />), ...g.circles.map((c, i) => <Ring key={`${g.id}c${i}`} c={c} />)])}
       </g>
       {keepOut && <path d={pathOfPoly(keepOut.poly)} className="band" strokeWidth={keepOut.distance * 2} strokeLinejoin="round" opacity={0.2} />}
     </g>

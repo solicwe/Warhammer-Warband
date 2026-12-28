@@ -28,6 +28,7 @@
 .board .firm { stroke-width: 2px; }
 .board .guide { stroke: var(--map-text); stroke-opacity: 0.75; stroke-width: 1px; }
 .board .goal { fill: var(--map-gold); fill-opacity: 0.08; stroke: var(--map-gold); stroke-width: 1.5px; }
+.board .goal .wash { fill-opacity: 0.28; stroke: none; }
 .board .band { stroke: var(--map-bad); }
 .board .plate-edge { stroke-width: 1.5px; }
 .board .plate-edge:not([stroke]) { stroke: var(--map-text); stroke-opacity: 0.5; }
