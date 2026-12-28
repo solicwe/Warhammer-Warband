@@ -1,6 +1,8 @@
 /* Home, Battles, New battle, Settings, a Tabletop game: what the shared parts do not cover. */
 .page-head img { flex: none; border-radius: 9px; }
 .online { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 0 0 10px; border: 0; background: none; color: var(--text-2); font-size: var(--t-small); white-space: nowrap; }
+.home-foot { text-align: center; }
+.home-foot a { display: inline-block; padding: 12px 0; }
 .online::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
 /* faction, Chapter and Detachments of an army: apart, each kept whole */
 .pieces { display: flex; flex-wrap: wrap; gap: 0 12px; }

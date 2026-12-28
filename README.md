@@ -11,6 +11,8 @@ real game and keep score with the tabletop companion. 11th edition rules, 23 fac
 [![CI](https://github.com/solicwe/Warhammer-Warband/actions/workflows/ci.yml/badge.svg)](https://github.com/solicwe/Warhammer-Warband/actions/workflows/ci.yml)
 [![Deploy](https://github.com/solicwe/Warhammer-Warband/actions/workflows/deploy.yml/badge.svg)](https://github.com/solicwe/Warhammer-Warband/actions/workflows/deploy.yml)
 
+If you like it, press the star at the top of this page, and [tell us what you think](https://github.com/solicwe/Warhammer-Warband/issues/new?template=feedback.yml).
+
 ![Warhammer Warband](docs/images/banner.jpg)
 
 > **Alpha (0.1.0).** The rules engine and the bot have been around for a while and are well tested. The screens are

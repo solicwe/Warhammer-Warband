@@ -7,6 +7,8 @@ import { useOnline, visitStats } from './online';
 import { EditRows, SwipeRow, useSwipeRows } from './SwipeRow';
 import { leaveAdmin, IS_ADMIN, PHOTO_EDIT, setPhotoEdit, getPublishToken, setPublishToken, publishPortraits, freshPortraitCount, usePortraitsVersion } from './portraits';
 
+const REPO = 'https://github.com/solicwe/Warhammer-Warband';
+
 interface Props {
   armies: Army[];
   index: FactionIndex | null;
@@ -81,6 +83,9 @@ export function Home({ armies, index, onOpen, onNew, onPlay, onDelete, onDuplica
             ))}
           </Group>
         )}
+        <p className="hint home-foot">
+          Like it? <a href={REPO} target="_blank" rel="noopener">Star it on GitHub</a> or <a href={`${REPO}/issues/new?template=feedback.yml`} target="_blank" rel="noopener">send feedback</a>.
+        </p>
       </main>
     </div>
   );

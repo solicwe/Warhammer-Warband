@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Home page
+
+- A line at the bottom asks for a star on GitHub or your feedback.
+
 ### Time per visit
 
 - Tap "12 online" on the home page: how many minutes a visit lasts on average and how many visits there were, today, in the last 7 days and since the count began. Only the totals of a day
