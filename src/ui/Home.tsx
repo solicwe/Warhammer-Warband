@@ -3,6 +3,7 @@ import { ArmyRow, armyTitle } from './ArmyRow';
 import { useFactions, type FactionIndex } from './data';
 import { Group, InputRow, PageHead, Row, Toggle } from './kit';
 import type { Army } from './library';
+import { useOnline } from './online';
 import { EditRows, SwipeRow, useSwipeRows } from './SwipeRow';
 import { leaveAdmin, IS_ADMIN, PHOTO_EDIT, setPhotoEdit, getPublishToken, setPublishToken, publishPortraits, freshPortraitCount, usePortraitsVersion } from './portraits';
 
@@ -40,12 +41,13 @@ function PhotoTools() {
 
 /** The first page: the player's armies. */
 export function Home({ armies, index, onOpen, onNew, onPlay, onDelete, onDuplicate }: Props) {
+  const online = useOnline();
   const rows = useSwipeRows();
   const facs = useFactions(armies.map((a) => a.factionId));
   return (
     <div className="app">
       <main className="screen">
-        <PageHead title={<><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={40} height={40} />Warhammer Warband</>} />
+        <PageHead title={<><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={40} height={40} />Warhammer Warband</>}>{online !== null && <span className="online">{online} online</span>}</PageHead>
         {IS_ADMIN && <PhotoTools />}
         <div className="list">
           {!armies.length && <Row tone="act" icon="fight" title="Play a battle" sub="With a ready-made army, against the bot" onClick={onPlay} />}

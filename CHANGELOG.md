@@ -2,10 +2,10 @@
 
 ## Unreleased
 
-### Online now
+### How many are online
 
-- Settings shows how many people have the app open. A tab sends only a random number that is forgotten 100 seconds after it closes; without a network the
-  row is not there and nothing else changes.
+- The home page shows how many people have the app open, at the top right. A tab sends only a random number that is forgotten 100 seconds after it closes; without a network it
+  is not there and nothing else changes.
 
 ### Ruin walls: square corners
 

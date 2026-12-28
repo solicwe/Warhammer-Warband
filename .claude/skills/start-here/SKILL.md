@@ -163,7 +163,7 @@ Made in conversation, so they are not all visible in the code. A change that wou
   small plate are one piece on the real table); never pull them apart (but a plate traced as one L is split into separate pieces in place, owner 14 Dec 2026: "must be separate pieces").
   Touching pieces are separate pieces, never one shape (owner, 22 Dec 2026: "they should be close and must not be
   merged"; a 1" gap tried the day before was a misreading and is gone). Objectives are the plate under the marker only.
-- **"Online now" is the one call the site makes to a service** (owner, 28 Dec 2026): `src/ui/online.ts` calls one function, `online()`, of the owner's free Supabase project
+- **The count of people online (top right of the home page, not in Settings) is the one call the site makes to a service** (owner, 28 Dec 2026): `src/ui/online.ts` calls one function, `online()`, of the owner's free Supabase project
   `warband-online-count` with a random number per tab. No other data, table or key goes there; the secret keys never enter the repository. It uses the database and not
   Realtime presence, because a free project with no database calls is paused after a week.
 - **The walls of a ruin's corner are square to each other** (owner, 28 Dec 2026, `squareCorners` in `game.ts`): the short leg does not follow a slanted plate edge, and a leg

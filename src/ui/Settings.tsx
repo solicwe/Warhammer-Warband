@@ -6,7 +6,6 @@ import { groundTexture } from './board/Terrain';
 import { loadCoach, saveCoach, type CoachPrefs } from './Coach';
 import { Group, NavHead, PageHead, Row, Seg, Tile, Toggle } from './kit';
 import { useKept } from './offline';
-import { useOnline } from './online';
 import { getShowObjAreas, getShowShade, getShowZones, setShowObjAreas, setShowShade, setShowZones, setStoredMat, getStoredMat, type MapMat, applyTheme, getStoredTheme, type ThemeMode } from './theme';
 
 const MATS: [MapMat, string][] = [['ash', 'Ash wastes'], ['mars', 'Mars'], ['city', 'City'], ['plain', 'Plain']];
@@ -46,7 +45,7 @@ export function Settings() {
   const [fast, setFast] = useState(() => readText(KEYS.fastShooting) === 'true');
   const [coach, setCoach] = useState(loadCoach);
   const [map, setMap] = useState(false);
-  const kept = useKept(), online = useOnline();
+  const kept = useKept();
   const teach = (c: CoachPrefs) => { setCoach(c); saveCoach(c); };
   if (map) return <MapPage onBack={() => setMap(false)} />;
   return (
@@ -63,7 +62,6 @@ export function Settings() {
           {coach.seen.length > 0 && <Row tone="act" title="Show every tip again" onClick={() => teach({ off: false, seen: [] })} />}
         </Group>
         <Group title="About" note={<>Pictures made by Lorc, Delapouite, Skoll, sbed and DarkZaitzev, from <a href="https://game-icons.net">game-icons.net</a> under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Signs from Framework7 Icons. Music by <a href="https://www.scottbuckley.com.au">Scott Buckley</a>, released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, shortened. Sounds by Kenney, Still North Media and others.</>}>
-          {online !== null && <Row title="Online now" sub="People with the app open" side={online} />}
           {kept && <Row title="Offline" sub="Every army, picture and sound on this device" side={kept.have < kept.all ? `${Math.floor((kept.have / kept.all) * 100)}%` : 'Ready'} />}
           <Row title="Version" side={`${__APP_VERSION__}${NEXT ? ' (preview)' : ''}`} />
           {/* /next/ serves the next update beside the released one (deploy.yml); both share this device's saves */}

@@ -1,4 +1,4 @@
--- How many people have the site open ("Online now" in Settings, src/ui/online.ts). The only thing a visitor can do here is call online().
+-- How many people have the site open ("12 online" on the home page, src/ui/online.ts). The only thing a visitor can do here is call online().
 -- A row is a random number that lives as long as the browser tab and is deleted 100 seconds after its last call: no name, no army, no address.
 create schema private;
 create unlogged table private.online (id uuid primary key, seen timestamptz not null default now());

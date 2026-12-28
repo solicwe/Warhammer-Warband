@@ -1,4 +1,4 @@
-// "Online now" in Settings (owner, 28 Dec 2026): how many people have the site open. Each open tab says "still here" with a random number of its own
+// "12 online" at the top right of the home page (owner, 28 Dec 2026): how many people have the site open. Each open tab says "still here" with a random number of its own
 // and is told the count; nothing else is sent, and the number dies with the tab. The other end is supabase/migrations.
 import { useSyncExternalStore } from 'react';
 
@@ -8,7 +8,7 @@ const EVERY_MS = 45_000; // the other end forgets a tab after 100 s
 
 let count: number | null = null; // null: not known (no network, the service is down, or not our site)
 const watching = new Set<() => void>();
-export const useOnline = () => useSyncExternalStore((f) => { watching.add(f); return () => { watching.delete(f); }; }, () => count);
+export const useOnline = () => useSyncExternalStore((f) => { watching.add(f); return () => { watching.delete(f); }; }, () => count, () => count);
 
 /** The number of this tab: a reload is the same person. */
 function tabId(): string {

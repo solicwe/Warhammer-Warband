@@ -36,7 +36,7 @@ function csp(): string {
     `img-src 'self' data: blob: ${imageHost}`.trim(),
     "media-src 'self' blob:", // the music stored on the device (src/ui/sound/player.ts)
     // api.github.com: the owner's "Publish photos to the site" (src/ui/portraits.ts) calls it with the owner's own token; without it the browser blocks the request ("Failed to fetch")
-    // the Supabase address: "Online now" (src/ui/online.ts)
+    // the Supabase address: "12 online" on the home page (src/ui/online.ts)
     `connect-src 'self' data: blob: https://api.github.com https://tthxzblsfxzdnfzpcurv.supabase.co ${imageHost}`.trim(),
     "object-src 'none'",
     "base-uri 'self'",
