@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { around, LINE, linesOf, NAME, place, sizeOf, type Box } from './labels';
+import { around, endsOf, LINE, linesOf, NAME, place, sizeOf, type Box } from './labels';
 
 const VIEW: Box = { x: 0, y: 0, w: 400, h: 600 };
 const words = (id: string, b: Box, must = false) => ({ id, w: 80, h: 16, at: around(b, 80, 16), must });
@@ -12,6 +12,14 @@ describe('words on the map', () => {
     const unit = { x: 0, y: 5, w: 40, h: 40 }, top = place([words('a', unit)], [unit], VIEW).get('a')!;
     expect(top.x).toBeGreaterThanOrEqual(0);
     expect(hit({ ...top, w: 80, h: 16 }, unit)).toBe(false);
+  });
+  it('stand on the end of a slanting row, not over the empty corner of its box', () => {
+    const row = Array.from({ length: 10 }, (_, i) => ({ x: 40 + i * 30, y: 400 - i * 20, r: 12 }));
+    const [up, down] = around({ x: 28, y: 208, w: 294, h: 204 }, 200, 16, endsOf(row));
+    expect(up).toEqual({ x: row[9].x - 100, y: 188 });
+    expect(down.x).toBe(row[0].x - 100);
+    // a level row, or a block: over its middle
+    expect(endsOf(row.map((m) => ({ ...m, y: 0 }))).up).toBe(175);
   });
   it('never cover each other: the less important one moves or is left out', () => {
     const a = { x: 200, y: 300, w: 40, h: 40 }, near = [0, 6, 12, 18, 24, 30].map((d, i) => words(`${i}`, { ...a, x: a.x + d }));

@@ -50,6 +50,7 @@
 .board .disc.ask > text { fill: var(--accent); }
 .board .disc.ask.on > circle:first-child { fill: var(--accent); }
 .board .disc.ask.on > text { fill: var(--on-fill); }
+.board .grab { cursor: grab; }
 .board .blast { cursor: grab; fill: var(--map-bad); fill-opacity: 0.12; stroke: var(--map-bad); stroke-width: 1.5px; }
 .board .aim-line { animation: map-in 0.25s ease-out backwards; }
 .board .tape { stroke: var(--map-text); }

@@ -4,7 +4,7 @@ import { memo, useMemo, useRef } from 'react';
 import { RULES } from '../../engine/config';
 import { controlLevels } from '../../engine/game';
 import { gap, polyCentroid } from '../../engine/geometry';
-import { areaLetter, pointOf } from '../../engine/picks';
+import { areaLetter } from '../../engine/picks';
 import { zonePoly } from '../../engine/missions';
 import type { SecondaryGoal } from '../../engine/secondaries';
 import { alive, boardUnits, onBoard, other, tableH, tableW, unitById } from '../../engine/state';
@@ -69,8 +69,10 @@ export interface BoardProps {
   targets?: string[];
   picked?: string[];
   aims?: [string, string][];
-  /** the question that is open and what is picked: objectives, terrain areas and a point are marked on the map */
+  /** the question that is open and what is picked: objectives and terrain areas are marked on the map */
   asks?: { of: string; by?: string; ids: string[]; on: string[] };
+  /** a token of a unit that is being set down there: the stick, a tap or a finger moves it */
+  token?: { by: string; at: Pt };
   goals?: SecondaryGoal[];
   /** what holds for a unit only against the one that acts: its distance, cover */
   notes?: Record<string, Fact[]>;
@@ -84,8 +86,8 @@ export interface BoardProps {
   slide?: (by: Pt) => Paths;
   /** the finger let go: of the whole unit, or of one model `alone` */
   onDrop?: (draft: Paths, alone: boolean) => void;
-  onMoveDeathstrikeMarker?: (unitId: string, p: Pt) => void;
-  onTapDeathstrikeMarker?: (unitId: string) => void;
+  /** the marker or token of that unit was dragged there, or tapped */
+  onMarker?: (unitId: string, p: Pt) => void;
 }
 
 const NONE: never[] = [];
@@ -207,6 +209,7 @@ export const Board = memo(function Board(props: BoardProps) {
       ...(close ? still.filter((u) => !main.has(u.id) && !targets.includes(u.id)).map((u) => tagOf(u.id, alive(u), { name: u.name })) : []),
     ];
   }), [s, still, resting, landed, props.errors, selected, picked, spots, targets, notes, goals, control, asks, close, measure?.a, measure?.b, measure?.label, measure?.los]); // eslint-disable-line react-hooks/exhaustive-deps
+  const table = useMemo(() => ({ x: 0, y: 0, w: W, h: H }), [W, H]);
   const standing = useMemo(() => [...still.flatMap(alive), ...(resting ?? NONE)], [still, resting]);
   const signs = useMemo(() => withRuleCache(() => still.flatMap((u) => {
     const list = tags.some((t) => t.id === u.id && t.must) ? [] : signsOf(s, u, goals), m = alive(u).reduce((a, b) => (b.x - b.y > a.x - a.y ? b : a));
@@ -238,7 +241,7 @@ export const Board = memo(function Board(props: BoardProps) {
           {fields.map((f, i) => <path key={i} d={f.d} className={f.open ? 'open' : 'closed'} />)}
           {reach && <><path d={reach.ground} className="open" /><path d={reach.danger} className="closed" /></>}
         </g>
-        <Markers s={s} colours={colours} moved={hand.marker} token={asks?.of === 'point' ? { by: asks.by, at: pointOf(asks.on[0]) } : undefined} onMarkerDown={hand.onMarkerDown} />
+        <Markers s={s} colours={colours} moved={hand.marker} token={props.token} onMarkerDown={hand.onMarkerDown} />
         {reach?.from.map((m) => <BaseShape key={m.id} b={m} className="ghost" pointerEvents="none" />)}
         {mover && draft && [...draft].map(([id, way]) => (way.length > 1 && (draft.size <= 3 || id === hand.solo || bad.has(id)) ? <polyline key={id} points={way.map((p) => `${p.x},${p.y}`).join(' ')} className={bad.has(id) ? 'way bad' : 'way'} pointerEvents="none" /> : null))}
         {units.map((u) => { const l = busy.includes(u.id) || !alive(u).length ? null : lineOf(u); return l && <Line key={u.id} {...round(u)} {...l} />; })}
@@ -262,8 +265,8 @@ export const Board = memo(function Board(props: BoardProps) {
         {measure?.a && <Tape a={measure.a} b={measure.b} open={measure.los !== false} />}
         <rect width={W} height={H} className="table-edge" pointerEvents="none" />
         <Signs list={signs} />
-        <Labels tags={tags} models={standing} view={cam.view} ppi={cam.ppi} without={hand.held ? 'hand' : undefined} />
-        {mover && hand.held && <Labels tags={[tagOf('hand', placed(mover), { name: mover.name, facts: gone(hand.held), must: true })]} models={placed(mover)} view={cam.view} ppi={cam.ppi} />}
+        <Labels tags={tags} models={standing} room={table} ppi={cam.ppi} without={hand.held ? 'hand' : undefined} />
+        {mover && hand.held && <Labels tags={[tagOf('hand', placed(mover), { name: mover.name, facts: gone(hand.held), must: true })]} models={placed(mover)} room={cam.view} ppi={cam.ppi} />}
       </svg>
       <svg ref={cam.fxRef} className="fx-overlay" viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`} preserveAspectRatio={cam.fit} aria-hidden="true">
         <FxLayer fx={fx} view={v} now={moving ? now : undefined} />

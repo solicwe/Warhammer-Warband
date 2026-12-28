@@ -121,7 +121,7 @@ export function usePointers(props: BoardProps, cam: Camera) {
     tapped.current = slid || twice ? { t: 0, x: 0, y: 0 } : { t: e.timeStamp, x: e.clientX, y: e.clientY };
     if (twice) cam.closer(at); // too quick to be an answer to what the first tap did
     else if (g.on === 'map') { if (slid) cam.rest(); else props.onTapBoard?.(at); }
-    else if (g.on === 'marker') { if (slid) props.onMoveDeathstrikeMarker?.(g.unitId, g.at); else props.onTapDeathstrikeMarker?.(g.unitId); }
+    else if (g.on === 'marker') { props.onMarker?.(g.unitId, g.at); }
     else if (!slid) {
       if (g.from.size && draftUnit === g.unitId) setSolo((one) => (one === g.modelId ? null : g.modelId));
       else props.onTapUnit?.(g.unitId, g.modelId);

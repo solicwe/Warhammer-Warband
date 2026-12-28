@@ -9,10 +9,23 @@ export interface Words { id: string; w: number; h: number; at: Pt[]; must?: bool
 const over = (a: Box, b: Box) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 const into = (v: number, from: number, len: number, room: number) => (len > room ? from : Math.min(from + room - len, Math.max(from, v)));
 
-/** The places round a box: above it, below, right, left, then its corners. */
-export function around(b: Box, w: number, h: number, gap = 4): Pt[] {
-  const mid = b.x + (b.w - w) / 2, up = b.y - h - gap, down = b.y + b.h + gap, right = b.x + b.w + gap, left = b.x - w - gap, level = b.y + (b.h - h) / 2;
-  return [[mid, up], [mid, down], [right, level], [left, level], [right, up], [left, up], [right, down], [left, down]].map(([x, y]) => ({ x, y }));
+/** Where a unit ends on each side: x of its uppermost and lowest model, y of its last ones to the right and left. */
+export interface Ends { up: number; down: number; right: number; left: number }
+/** Of several models level with each other, the one nearest the middle: words over a slanting row stand on a model, not over the empty corner of its box. */
+export function endsOf(models: (Pt & { r: number })[]): Ends {
+  const xs = models.map((m) => m.x), ys = models.map((m) => m.y), mid = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
+  const end = (far: (m: Pt & { r: number }) => number, axis: 'x' | 'y') => {
+    const most = Math.max(...models.map(far)), last = models.filter((m) => far(m) > most - 0.4).map((m) => m[axis]);
+    const lo = Math.min(...last), hi = Math.max(...last);
+    return lo <= mid[axis] && hi >= mid[axis] ? mid[axis] : lo > mid[axis] ? lo : hi;
+  };
+  return { up: end((m) => m.r - m.y, 'x'), down: end((m) => m.r + m.y, 'x'), right: end((m) => m.r + m.x, 'y'), left: end((m) => m.r - m.x, 'y') };
+}
+
+/** The places round a box: above it, below, right, left, at the unit's own ends, then its corners. */
+export function around(b: Box, w: number, h: number, ends: Ends = { up: b.x + b.w / 2, down: b.x + b.w / 2, right: b.y + b.h / 2, left: b.y + b.h / 2 }, gap = 4): Pt[] {
+  const up = b.y - h - gap, down = b.y + b.h + gap, right = b.x + b.w + gap, left = b.x - w - gap;
+  return [[ends.up - w / 2, up], [ends.down - w / 2, down], [right, ends.right - h / 2], [left, ends.left - h / 2], [right, up], [left, up], [right, down], [left, down]].map(([x, y]) => ({ x, y }));
 }
 
 /** The places for something that marks a point: on the point, then beside it, further and further. `mid`: its middle within the words. */

@@ -203,3 +203,7 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
 **Tabletop**
 - `touch` marks a game as changed, `turnTo` does not: paging through a finished game must not bring it back as one in progress. Going back to the setup must not deal again (`isStarted`).
 - The numbers come from `data/missions.json` and `SECONDARY_SCORING`, checked by `model.test.ts`. The layouts were traced from gdmissions.app: do not copy that site's pictures into the repository.
+- "The name floats along with the camera" (owner, 28 Dec 2026): words were kept inside the screen and stood over the middle of the unit's box, so the name of a
+  half-hidden unit slid along the edge. Measure the distance name to unit over several pans: it must not change.
+- A point the player sets (Teleport Homer, Deathstrike) goes through `token`, `moveToken` and `tokenStick` in `useBattle`: stick, finger and tap, then the main button.
+  In a script the stick needs `page.mouse` (it captures the pointer; a made-up `pointerId` is refused).

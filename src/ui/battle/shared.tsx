@@ -26,7 +26,8 @@ export type Mode =
   | { k: 'pile'; unitId: string; kind: 'pileIn' | 'consolidate'; overrun?: boolean }
   | { k: 'fight'; unitId: string; target: string | null; weapon?: string; /** the CHARACTER model of an Epic Challenge */ epic?: string; profile?: Record<string, number>; split?: boolean; chosen?: boolean }
   | { k: 'explosives'; unitId: string; target: string | null }
-  | { k: 'deathstrike-target'; unitId: string };
+  /** `at`: where the marker would stand; nothing is done until the main button */
+  | { k: 'deathstrike-target'; unitId: string; at: Pt };
 
 /** The abilities each panel lists, by the moment they are for. The others are asked about at their moment (`ACTS_AT`) or happen by themselves. */
 export const PRESSED: Record<'command' | 'movement' | 'shooting' | 'firing' | 'charge' | 'fightStart' | 'striking', Trigger[]> = {

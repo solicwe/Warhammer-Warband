@@ -15,19 +15,20 @@ function Pin({ at, icon, colour }: { at: Pt; icon: IconName; colour: string }) {
 interface Props {
   s: GameState;
   colours: readonly [string, string];
-  /** a Deathstrike marker on its way under the finger */
+  /** a marker on its way under the finger */
   moved: { unitId: string; at: Pt } | null;
-  /** where the token of a unit would go: the question about it is open */
-  token?: { by?: string; at: Pt };
+  /** where the marker or token of a unit would go: it is being set down */
+  token?: { by: string; at: Pt };
   onMarkerDown: (e: React.PointerEvent, unitId: string, at: Pt) => void;
 }
 export function Markers({ s, colours, moved, token, onMarkerDown }: Props) {
-  const homers = s.units.flatMap((u) => (u.homer && u.status === 'reserves' ? [{ id: u.id, owner: u.owner, at: token?.by === u.id ? token.at : u.homer }] : []));
+  const to = (id: string, at: Pt) => (moved?.unitId === id ? moved.at : token?.by === id ? token.at : at);
+  const homers = s.units.flatMap((u) => (u.homer && u.status === 'reserves' ? [{ id: u.id, owner: u.owner, at: to(u.id, u.homer) }] : []));
   return (
     <>
-      <g pointerEvents="none" fill="none">{homers.map(({ id, owner, at }) => <circle key={id} cx={at.x} cy={at.y} r={3} stroke={colours[owner]} className="thin" />)}</g>
-      {s.units.filter((u) => u.dsMarker && u.status === 'board').map((u) => {
-        const at = moved?.unitId === u.id ? moved.at : u.dsMarker!, r = DEATHSTRIKE_RADIUS;
+      <g fill="transparent">{homers.map(({ id, owner, at }) => <circle key={id} cx={at.x} cy={at.y} r={3} stroke={colours[owner]} className={token?.by === id ? 'thin grab' : 'thin'} onPointerDown={token?.by === id ? (e) => onMarkerDown(e, id, at) : undefined} />)}</g>
+      {s.units.filter((u) => (u.dsMarker || token?.by === u.id) && u.status === 'board').map((u) => {
+        const at = to(u.id, u.dsMarker ?? token!.at), r = DEATHSTRIKE_RADIUS;
         return (
           <g key={u.id} className="blast" transform={`translate(${at.x} ${at.y})`} onPointerDown={(e) => onMarkerDown(e, u.id, at)}>
             <circle r={r} /><path d={`M${-r} 0H${r}M0 ${-r}V${r}`} />

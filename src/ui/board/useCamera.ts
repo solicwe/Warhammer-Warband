@@ -169,6 +169,9 @@ export function useCamera(props: BoardProps, W: number, H: number) {
   // a unit just set down is not left under the stick
   const setDown = draftUnit && draft && s.units.find((u) => u.id === draftUnit)?.status !== 'board' ? draftUnit : null;
   useEffect(() => { if (setDown && draft) frame([...draft.values()].map(endOf), false); }, [setDown]);
+  // a token being set down stays in sight, clear of the stick; looked at once it rests
+  const token = props.token && `${props.token.at.x},${props.token.at.y}`;
+  useEffect(() => { if (!token) return; const [x, y] = token.split(',').map(Number), t = setTimeout(() => frame([{ x, y }], false), 200); return () => clearTimeout(t); }, [token]);
   // an attack, a charge or a cast: both ends of the line are in sight
   const aimKey = (props.aims ?? []).flat().join(',');
   useEffect(() => { if (aimKey && !handsOn()) frame(spots(aimKey.split(',')), false); }, [aimKey]);

@@ -54,6 +54,7 @@ export function pickPanel(g: Battle, w: Extract<Window, { kind: 'pick' }>): Dock
     ?? (MISSIONS.primaries.some((c) => c.name === w.rule) && s.players[w.player].disposition);
   const answer = (ids: string[] | null) => act((st) => answerPick(st, ids));
   return {
+    float: w.of === 'point' ? g.tokenStick() : undefined,
     body: (
       <>
         {head(ruleName(s, w), <>{by && !(all && w.ids[0] === by.id) && !label?.includes(by.name) ? `${by.name}. ` : ''}{label ? effect(label, w.rule) : !all && (n > 1 ? `Pick up to ${n}` : 'Pick one')}</>, { icon: card ? cardIcon(card) : ruleIcon(text || label || '') })}

@@ -2686,12 +2686,13 @@ export function heroicCandidates(s: GameState, p: PlayerId): UnitState[] {
     && heroicModes(s, p, u).length > 0);
 }
 
-/** Every mode this unit can use now (the player chooses): Leap to Defend 1CP, Into the Fray 2CP. */
+/** The modes worth offering this unit now: Leap to Defend (1CP) at enemy units that charged, Into the Fray (2CP) for the others within 6". Against
+ *  one that charged it would only cost more and cap the roll (owner, 28 Dec 2026: "it takes 2 for the unit that charged"). */
 export function heroicModes(s: GameState, p: PlayerId, u: UnitState): ('leap' | 'fray')[] {
   const foes = boardUnits(s, other(p));
   const out: ('leap' | 'fray')[] = [];
   if (foes.some((e) => e.chargedTurn === s.turn && unitDistance(u, e) <= RULES.charge.declareRange)) out.push('leap');
-  if (!canUseStratagem(s, p, 'heroic-intervention', u, 2) && foes.some((e) => unitDistance(u, e) <= 6)) out.push('fray');
+  if (!canUseStratagem(s, p, 'heroic-intervention', u, 2) && foes.some((e) => e.chargedTurn !== s.turn && unitDistance(u, e) <= 6)) out.push('fray');
   return out;
 }
 

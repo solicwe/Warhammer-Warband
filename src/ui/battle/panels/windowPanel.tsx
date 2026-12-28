@@ -79,7 +79,7 @@ export function windowPanel(g: Battle): Dock {
       return {
         body: (
           <>
-            {head('Heroic Intervention?', 'One of your units may charge the unit that just charged', { icon: CORE['heroic-intervention'] })}
+            {head('Heroic Intervention?', <>{cost.leap}: charge a unit that charged this phase{ways.includes('fray') && `. ${cost.fray}: any other enemy within 6", and the roll counts as 6 at most`}</>, { icon: CORE['heroic-intervention'] })}
             {units()}
             {ways.length > 1 && <div className="chips">{ways.slice(1).map((how) => <Chip key={how} onClick={() => go(how)}>{names[how]}, {cost[how]}</Chip>)}</div>}
           </>

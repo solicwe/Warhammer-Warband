@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Names stay by their unit, a stick for tokens, Heroic Intervention
+
+- A unit's name on the map no longer drifts with the camera: it keeps its place beside the unit and leaves the screen with it. Over a slanting row it
+  stands on the end model, not over the empty corner.
+- Teleport Homer tokens and Deathstrike target markers are moved with the stick, a finger or a tap, and are set only by "Set it here". The Deathstrike
+  marker starts where it hits the most and says how many units are under it; before, the first tap was final.
+- Heroic Intervention: Into the Fray (2 CP) is offered only when an enemy that did not charge is within 6". Against a unit that charged it is
+  Leap to Defend, 1 CP. The sheet says what each is for.
+
 ### Army builder: guests of a Detachment
 
 - Fixed: a Genestealer Cults army with Final Day and Tyranids was told that Astra Militarum units need Brood Brother Auxilia, with no such unit in it.

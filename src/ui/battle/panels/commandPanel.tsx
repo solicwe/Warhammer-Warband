@@ -36,7 +36,7 @@ function Guards({ g: { s, act, flash, unitTile }, p }: { g: Battle; p: PlayerId 
 
 /** Everything the player may decide in this Command phase, most important first. */
 function decisions(g: Battle, p: PlayerId): Decision[] {
-  const { s, act, setSel, setMode, flash, unitTile, detPick, setDetPick, orderOfficerId, setOrderOfficerId, orderTargetId, setOrderTargetId } = g;
+  const { s, act, setSel, aimMissile, flash, unitTile, detPick, setDetPick, orderOfficerId, setOrderOfficerId, orderTargetId, setOrderTargetId } = g;
   const P = s.players[p];
   const mine = boardUnits(s, p), foes = boardUnits(s, other(p));
   const say = (e: string | null | void) => { if (e) flash(e); };
@@ -136,7 +136,7 @@ function decisions(g: Battle, p: PlayerId): Decision[] {
   for (const u of mine.filter(hasDeathstrikeMissile)) out.push({
     key: `ds${u.id}`, icon: 'missile', title: 'Deathstrike target marker', todo: !u.dsMarker && canDesignateDeathstrike(s, u),
     now: u.dsMarker ? `At ${u.dsMarker.x.toFixed(1)}", ${u.dsMarker.y.toFixed(1)}"` : 'Not placed',
-    body: <div className="chips"><Chip disabled={!canDesignateDeathstrike(s, u)} onClick={() => setMode({ k: 'deathstrike-target', unitId: u.id })}>{u.dsMarker ? 'Move it' : 'Place it on the map'}</Chip></div>,
+    body: <div className="chips"><Chip disabled={!canDesignateDeathstrike(s, u)} onClick={() => aimMissile(u)}>{u.dsMarker ? 'Move it' : 'Place it on the map'}</Chip></div>,
   });
   return out;
 }
@@ -162,11 +162,7 @@ function shockRows(g: Battle) {
 }
 
 export function commandPanel(g: Battle): Dock {
-  const { s, act, selUnit, mode, setMode, unitCard, endAction } = g;
-  if (mode?.k === 'deathstrike-target') return {
-    body: head('Deathstrike marker', 'Tap the battlefield: the warhead hits every unit within 6" of the marker', { icon: 'missile' }),
-    back: { label: 'Cancel', onClick: () => setMode(null) },
-  };
+  const { s, act, selUnit, unitCard, endAction } = g;
   const pending = s.shockTests.filter((t) => t.passed === null);
   const list = decisions(g, s.active), first = list.find((d) => d.todo);
   const must = list.filter((d) => d.must), left = list.filter((d) => d.todo).length;

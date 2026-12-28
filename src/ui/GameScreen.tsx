@@ -3,9 +3,7 @@ import type { CSSProperties } from 'react';
 import { advantage } from '../ai/botLook';
 import { RULES } from '../engine/config';
 import { validatePlacement } from '../engine/game';
-import { unitById } from '../engine/state';
 import type { Phase } from '../engine/types';
-import { designateDeathstrikeTarget } from '../factions/deathstrike';
 import { AttackReport } from './AttackReport';
 import { BattleDock, DockBar } from './battle/dock';
 import { MenuSheet } from './battle/MenuSheet';
@@ -26,10 +24,10 @@ const PHASES = ['command', 'movement', 'shooting', 'charge', 'fight'] as const;
 export function GameScreen(props: GameScreenProps) {
   const g = useBattle(props);
   const {
-    s, act, bots, spectate, actingBot, speed, rush, showMenu, setShowCards, setCardSide, fxLevel, shake, reporting, setReporting, summary, setSummary, rolling, setRolling,
-    setFinalSeen, sel, setSel, mode, setMode, draft, setDraft, check, setCheck, toast, sheet, setSheet, focusUnit, setFocusUnit, spot, spotLook, flash, triggerShake, U,
+    s, bots, spectate, actingBot, speed, rush, showMenu, setShowCards, setCardSide, fxLevel, shake, reporting, setReporting, summary, setSummary, rolling, setRolling,
+    setFinalSeen, sel, setSel, mode, setMode, draft, setDraft, check, setCheck, toast, sheet, setSheet, focusUnit, spot, spotLook, triggerShake, U,
     canAct, actor, modeUnit, targets, picked, onTapUnit, onTapBoard, maxFor, walkDraft, slide, onDrop, me, goals, notes, aims, noLos,
-    tape, setTape, tapeInfo, ranges, asks, chosen, zoneGuide, draftUnit, sideLabel, turnText, final, p0Theme, p1Theme, replayFrames, onExit, onWatchReplay, replay,
+    tape, setTape, tapeInfo, ranges, asks, chosen, token, onMarker, zoneGuide, draftUnit, sideLabel, turnText, final, p0Theme, p1Theme, replayFrames, onExit, onWatchReplay, replay,
   } = g;
   return (
     <div
@@ -97,19 +95,8 @@ export function GameScreen(props: GameScreenProps) {
                 setCheck(chk.ok ? null : chk);
               } else { setCheck(null); }
             }}
-            onMoveDeathstrikeMarker={(unitId, pt) => {
-              act((g) => {
-                const gu = unitById(g, unitId);
-                designateDeathstrikeTarget(g, gu, pt);
-              });
-              flash('Deathstrike target moved');
-            }}
-            onTapDeathstrikeMarker={(unitId) => {
-              setSel(unitId);
-              setFocusUnit(unitId);
-              setMode({ k: 'deathstrike-target', unitId });
-              flash('Drag the Deathstrike target, or tap the map to move it');
-            }}
+            token={token}
+            onMarker={onMarker}
             slide={mode?.k === 'move' ? slide : undefined}
             onDrop={onDrop}
           />
@@ -121,12 +108,6 @@ export function GameScreen(props: GameScreenProps) {
           <div className="tape-bar">
             <span>{tapeInfo ? tapeInfo.line : tape.a ? 'Now tap the second one. Between two models it measures from base to base' : 'Tap a model or a point to measure from'}</span>
             <Chip onClick={() => setTape({ on: false })}>Close</Chip>
-          </div>
-        )}
-        {mode?.k === 'deathstrike-target' && (
-          <div className="tape-bar">
-            <span>Tap the map to place the Deathstrike target. It hits everything within 6"</span>
-            <Chip onClick={() => setMode(null)}>Cancel</Chip>
           </div>
         )}
       </div>

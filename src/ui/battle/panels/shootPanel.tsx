@@ -52,7 +52,7 @@ function explosivesPanel(g: Battle): Dock {
 
 /** Deathstrike: place the marker one turn, launch in a later one. */
 function deathstrikeCard(g: Battle, u: UnitState) {
-  const { s, act, setMode, flash } = g;
+  const { s, act, aimMissile, flash } = g;
   const ready = canFireDeathstrike(s, u);
   return (
     <div className="list" role="group" aria-label="Deathstrike Missile">
@@ -65,7 +65,7 @@ function deathstrikeCard(g: Battle, u: UnitState) {
           : u.move && u.move !== 'stationary' ? 'This unit moved this turn: it must Remain Stationary to launch.' : ''}
       </div>
       <div className="chips">
-        <Chip disabled={!canDesignateDeathstrike(s, u)} onClick={() => setMode({ k: 'deathstrike-target', unitId: u.id })}>{u.dsMarker ? 'Move the marker' : 'Place the marker'}</Chip>
+        <Chip disabled={!canDesignateDeathstrike(s, u)} onClick={() => aimMissile(u)}>{u.dsMarker ? 'Move the marker' : 'Place the marker'}</Chip>
         <Chip disabled={!ready} onClick={() => { act((g) => fireDeathstrikeWarhead(g, unitById(g, u.id))); flash('The Plasma Warhead is launched'); }}>Launch</Chip>
       </div>
      </div>
@@ -200,14 +200,10 @@ function firePanel(g: Battle, u: UnitState): Dock {
 }
 
 export function shootPanel(g: Battle): Dock {
-  const { unitTile, canAct, s, act, bots, pickedAct, setPickedAct, setSel, setFocusUnit, selUnit, mode, setMode, endAction, flash, U, modeUnit, ritualOn, unitCard, pickToShoot, idleGuns } = g;
+  const { unitTile, canAct, s, act, bots, pickedAct, setPickedAct, setSel, setFocusUnit, selUnit, mode, endAction, flash, U, modeUnit, ritualOn, unitCard, pickToShoot, idleGuns } = g;
   if (ritualOn) return ritualPanel(g);
   if (mode?.k === 'explosives') return explosivesPanel(g);
   if (mode?.k === 'shoot' && modeUnit) return firePanel(g, modeUnit);
-  if (mode?.k === 'deathstrike-target') return {
-    body: head('Deathstrike marker', 'Tap the battlefield: the warhead hits every unit within 6" of the marker', { icon: 'missile' }),
-    back: { label: 'Cancel', onClick: () => setMode(null) },
-  };
   const options = actionOptions(s), names = new Set(options.map((o) => o.name));
   const chosen = options.find((o) => actKey(o) === pickedAct);
   // a picked action waits for the main button, so two units with the same name cannot be mixed up

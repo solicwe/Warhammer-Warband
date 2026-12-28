@@ -28,7 +28,8 @@ import { unfiredWeaponNames } from '../../engine/attack';
 import { baseDist, circleTouchesPoly, dist, polyCentroid } from '../../engine/geometry';
 import { inReach, nearestFit, shapeOf, shortestWay, spun, type Shape } from '../../engine/shapes';
 import { smartPlacement } from '../../ai/deploy';
-import { alive, boardUnits, engagedEnemies, isEngaged, lastRound, onBoard, other, plainName, spendStratagem, strength, unitById, unitDistance, usualModel } from '../../engine/state';
+import { alive, boardUnits, engagedEnemies, isEngaged, lastRound, onBoard, other, plainName, spendStratagem, strength, tableH, tableW, unitById, unitDistance, usualModel } from '../../engine/state';
+import { pointOf } from '../../engine/picks';
 import { plural, whose } from '../../engine/text';
 import { GameState, ModelState, MoveKind, PlayerId, Pool, Pt, StepAnswer, StratAsk, UnitState } from '../../engine/types';
 import { detectionRange, hasCover, hasLos, isHidden, modelVisible, unitVisibleTo } from '../../engine/visibility';
@@ -47,7 +48,7 @@ import { useGame } from '../store';
 import { tally, type RoundTally } from '../Hud';
 import { battleMusic, play } from '../sound/player';
 import { getPlayerFactionTheme } from '../factionColors';
-import { designateDeathstrikeTarget, hasDeathstrikeMissile } from '../../factions/deathstrike';
+import { bestDeathstrikeSpot, canDesignateDeathstrike, hasDeathstrikeMissile } from '../../factions/deathstrike';
 import { FxLevel, loadFxLevel, type RitPick, Mode, pileNow, startPaths, placePaths, lastPos, mergePaths, pName, actName, actNames, abilitiesLeft } from './shared';
 import { Chip } from '../kit';
 
@@ -832,6 +833,32 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     return [...new Set(to)].filter((id) => U(id).owner !== U(from).owner).map((id) => [from, id]);
   })();
 
+  /** The marker or token in hand (a Teleport Homer, a Deathstrike target): whose it is and where it would stand. */
+  const token = asks?.of === 'point' && asks.by ? { by: asks.by, at: pointOf(chosen[0]) } : mode?.k === 'deathstrike-target' ? { by: mode.unitId, at: mode.at } : undefined;
+  const tokenAt = useRef<Pt | null>(null);
+  tokenAt.current = token?.at ?? null;
+  const moveToken = (p: Pt) => {
+    const at = { x: Math.min(tableW(s), Math.max(0, p.x)), y: Math.min(tableH(s), Math.max(0, p.y)) };
+    tokenAt.current = at;
+    if (mode?.k === 'deathstrike-target') setModeRaw({ ...mode, at }); else choose(`${at.x},${at.y}`);
+  };
+  /** The stick moves it like a unit that is set up, faster: it may go anywhere. */
+  const tokenStick = () => token && <Joystick onEnd={() => {}} onMove={(x, y, dt) => {
+    const at = tokenAt.current, push = Math.min(1, Math.hypot(x, y));
+    if (!at || push <= 0) return;
+    const step = (18 * Math.pow(push, 1.6) * dt) / push;
+    moveToken({ x: at.x + x * step, y: at.y + y * step });
+  }} />;
+  /** Takes a unit's Deathstrike marker in hand: where it stands, or where it hits the most. */
+  const aimMissile = (u: UnitState, at: Pt = u.dsMarker ?? bestDeathstrikeSpot(s, u.owner) ?? { x: tableW(s) / 2, y: tableH(s) / 2 }) => setMode({ k: 'deathstrike-target', unitId: u.id, at });
+  /** A marker was dragged there or tapped. */
+  const onMarker = (unitId: string, at: Pt) => {
+    if (token?.by === unitId) { moveToken(at); return; }
+    const u = U(unitId);
+    if (!s.window && !mode && !spectate && !replay && !bots.includes(u.owner) && canDesignateDeathstrike(s, u)) aimMissile(u, at);
+    else flash(`Deathstrike marker of ${u.name}`);
+  };
+
   const onTapUnit = (unitId: string, modelId?: string) => {
     play('pick');
     // tap on a model / unit: select on battlefield (full datasheet is opened via the > arrow button)
@@ -899,18 +926,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       else if (mode.k === 'shoot' || mode.k === 'fight' || mode.k === 'explosives') { setModeRaw({ ...mode, target: mode.target === unitId ? null : unitId, ...(mode.k === 'explosives' ? {} : { chosen: true }) } as Mode); if (mode.target === unitId) clearSpot(); }
       return;
     }
-    if (mode?.k === 'deathstrike-target') {
-      const targetM = U(unitId)?.models.find((x) => x.id === modelId) ?? U(unitId)?.models[0];
-      if (targetM) {
-        act((g) => {
-          const gu = unitById(g, mode.unitId);
-          designateDeathstrikeTarget(g, gu, { x: targetM.x, y: targetM.y });
-        });
-        flash(`Deathstrike marker placed at (${targetM.x.toFixed(1)}, ${targetM.y.toFixed(1)})`);
-        setMode(null);
-        return;
-      }
-    }
+    if (mode?.k === 'deathstrike-target') { moveToken(spot); return; }
     if (s.phase === 'shooting' && !s.window && U(unitId).owner === s.active && (!mode || (mode.k === 'shoot' && mode.unitId !== unitId))) {
       const u = U(unitId);
       if (!u.selectedToShoot && (shootingModes(s, u).length || hasDeathstrikeMissile(u))) { pickToShoot(u); return; }
@@ -941,23 +957,15 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   };
   const onTapBoard = (p: Pt) => {
     if (tape.on) { measureTap(p); return; }
+    if (asks?.of === 'point') { moveToken(p); return; }
     if (asks && asks.of !== 'unit' && asks.of !== 'option') {
       const nearest = <T,>(xs: T[], at: (x: T) => Pt) => [...xs].sort((a, b) => dist(at(a), p) - dist(at(b), p))[0] as T | undefined;
-      const hit = asks.of === 'point' ? { id: `${p.x},${p.y}` }
-        : asks.of === 'area' ? nearest(s.terrain.filter((t) => asks.ids.includes(t.id) && circleTouchesPoly(p, 1, t.poly)), (t) => polyCentroid(t.poly))
+      const hit = asks.of === 'area' ? nearest(s.terrain.filter((t) => asks.ids.includes(t.id) && circleTouchesPoly(p, 1, t.poly)), (t) => polyCentroid(t.poly))
         : nearest(s.objectives.filter((o) => asks.ids.includes(o.id) && dist(o, p) < 6), (o) => o);
       if (hit) choose(hit.id);
       return;
     }
-    if (mode?.k === 'deathstrike-target') {
-      act((g) => {
-        const gu = unitById(g, mode.unitId);
-        designateDeathstrikeTarget(g, gu, p);
-      });
-      flash(`Deathstrike marker placed at (${p.x.toFixed(1)}, ${p.y.toFixed(1)})`);
-      setMode(null);
-      return;
-    }
+    if (mode?.k === 'deathstrike-target') { moveToken(p); return; }
     if (mode?.k === 'place') {
       const u = U(mode.unitId);
       // getting out: the legal spot round the transport nearest the tap (walls and enemies are already kept clear of)
@@ -1676,6 +1684,10 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     pick,
     setPick,
     asks,
+    token,
+    onMarker,
+    tokenStick,
+    aimMissile,
     chosen,
     choose,
     pickToDeploy,

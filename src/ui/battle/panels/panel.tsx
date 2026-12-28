@@ -1,7 +1,10 @@
 import { Icon } from '../../icons/Icon';
 import type { PlayerId } from '../../../engine/types';
 import type { Dock } from '../dock';
-import { pName } from '../shared';
+import { pName, type Mode } from '../shared';
+import { boardUnits, unitById } from '../../../engine/state';
+import { plural } from '../../../engine/text';
+import { DEATHSTRIKE_RADIUS, designateDeathstrikeTarget, withinMarker } from '../../../factions/deathstrike';
 import type { Battle } from '../useBattle';
 import { chargePanel } from './chargePanel';
 import { shootPanel } from './shootPanel';
@@ -36,6 +39,20 @@ function replayPanel(g: Battle): Dock {
     ),
     back: { label: 'History', onClick: onExit },
     main: { label: replayPlaying ? 'Pause' : 'Play', onClick: () => { if (replayIndex + 1 >= replayCount) seek(0); setReplayPlaying((playing) => !playing); } },
+  };
+}
+
+/** The Deathstrike marker in hand: who stands under it now, and nothing is set before the main button. */
+function missilePanel({ s, U, act, flash, setMode, tokenStick }: Battle, { unitId, at }: Extract<Mode, { k: 'deathstrike-target' }>): Dock {
+  const under = boardUnits(s).filter((u) => withinMarker(u, at)), foes = under.filter((u) => u.owner !== U(unitId).owner).length, own = under.length - foes;
+  return {
+    float: tokenStick(),
+    body: head('Deathstrike marker', `Move it with the stick, a finger or a tap. The warhead hits every unit within ${DEATHSTRIKE_RADIUS}"`, { icon: 'missile' }),
+    back: { label: 'Cancel', onClick: () => setMode(null) },
+    main: {
+      label: 'Set it here', note: `Under it: ${plural(foes, 'enemy unit')}${own ? `, ${own} of yours` : ''}`,
+      onClick: () => { act((g) => designateDeathstrikeTarget(g, unitById(g, unitId), at)); flash('Deathstrike marker set'); setMode(null); },
+    },
   };
 }
 
@@ -82,6 +99,7 @@ export function panel(g: Battle): Dock {
   if (mode?.k === 'move' && (mode.kind === 'extra' || mode.kind === 'surge')) return extraMovePanel(g);
   if (s.window) return windowPanel(g);
   if (s.phase === 'deploy') return deployPanel(g);
+  if (mode?.k === 'deathstrike-target') return missilePanel(g, mode);
   if (s.phase === 'command') return commandPanel(g);
   if (s.phase === 'movement') return movementPanel(g);
   if (s.phase === 'shooting') return shootPanel(g);

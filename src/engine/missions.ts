@@ -198,7 +198,7 @@ export function startOfBattle(s: GameState) {
     s.units.filter((u) => u.owner === p && !u.homer && u.status !== 'destroyed' && u.abilities.some((a) => a.name.startsWith('Teleport Homer'))).forEach((u, i) => {
       const o = field[i % field.length], k = 3 / dist(o, home), at = { x: o.x + (home.x - o.x) * k, y: o.y + (home.y - o.y) * k };
       u.homer = at;
-      if (u.status === 'reserves') askPick(s, { rule: 'Teleport Homer', key: 'homer', player: p, by: u.id, of: 'point', ids: [`${at.x},${at.y}`], text: 'Tap the map to set up its token. With Rapid Ingress it arrives within 3" of it for 1 CP less' });
+      if (u.status === 'reserves') askPick(s, { rule: 'Teleport Homer', key: 'homer', player: p, by: u.id, of: 'point', ids: [`${at.x},${at.y}`], text: 'Move its token with the stick, a finger or a tap. With Rapid Ingress it arrives within 3" of it for 1 CP less' });
     });
     if (s.players[p].primaryId !== 'locate-and-deny' || s.markers.some((m) => m.owner === p && m.kind === 'locate')) continue;
     // the last marker left is the one that scores: the nearest areas are the easiest to hold

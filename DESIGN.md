@@ -130,7 +130,8 @@ it again in a battle; options of one choice, settings and plain facts stay words
 `src/ui/board/`, drawn in inches. At rest it shows models, terrain and objectives; everything else belongs to what is picked and goes with it.
 
 - **Words** (`Labels.tsx`, the names and short facts beside units) stay the same size on the glass at every zoom: 13 for a name, 12
-  for a fact, white with a dark outline, no frame, no box. One label for a unit, at most three lines, and it steps aside for models. The picked
+  for a fact, white with a dark outline, no frame, no box. One label for a unit, at most three lines, and it steps aside for models. Its place is worked out for
+  the whole table, never for the part on the screen: a pan must not move it against its unit (only a unit held by a finger keeps its words in sight). The picked
   unit says what matters to it now ("In cover, Hidden beyond 15""), a target only how far it is, a unit being moved how far it has gone
   ("6.2" of 8"") or, in red, why it cannot stand there. Names of all units appear only when the map is close enough to read them.
 - **Signs** (`signsOf`), at most two, small, at a unit's upper right corner: what presses first (Battle-shocked, a target, an action), what it was given (a shield, an

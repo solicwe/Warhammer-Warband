@@ -104,7 +104,13 @@ it('both Heroic Intervention modes are offered when both apply', async () => {
   placeUnit(s, A, formationAt(A, { x: 22, y: 20 }));
   placeUnit(s, E, formationAt(E, { x: 22, y: 26 }));
   E.chargedTurn = s.turn;
+  // only the unit that charged is near: 1CP, never 2 (owner, 28 Dec 2026)
+  expect(heroicModes(s, 0, A)).toEqual(['leap']);
+  const F = s.units.find((u) => u.owner === 1 && u !== E && alive(u).length)!;
+  F.status = 'board';
+  placeUnit(s, F, formationAt(F, { x: 22, y: 15 }));
   expect(heroicModes(s, 0, A).sort()).toEqual(['fray', 'leap']);
+  F.status = 'reserves';
   E.chargedTurn = -1;
   expect(heroicModes(s, 0, A)).toEqual(['fray']);
 });

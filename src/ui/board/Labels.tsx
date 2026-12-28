@@ -3,7 +3,7 @@
 import { memo, useMemo } from 'react';
 import type { Pt } from '../../engine/types';
 import type { Fact } from './facts';
-import { about, around, DISC, FACT, LINE, linesOf, NAME, place, sizeOf, type Box } from './labels';
+import { about, around, DISC, endsOf, FACT, LINE, linesOf, NAME, place, sizeOf, type Box, type Ends } from './labels';
 import type { View } from './useCamera';
 
 /** An objective's mark: its number, its holder's colour (both when it is contested), a star when a card asks for it, and whether a question
@@ -16,6 +16,7 @@ export interface Tag {
   at: Pt;
   dx?: number;
   dy?: number;
+  ends?: Ends;
   /** in place of a name: an objective's disc, which stands on the point itself where no model does, and the Objective Control of each side */
   disc?: Disc;
   score?: [number, number];
@@ -26,9 +27,9 @@ export interface Tag {
 }
 
 /** The tag of a group of models. */
-export function tagOf(id: string, models: (Pt & { r: number })[], more: Omit<Tag, 'id' | 'at' | 'dx' | 'dy'>): Tag {
+export function tagOf(id: string, models: (Pt & { r: number })[], more: Omit<Tag, 'id' | 'at' | 'dx' | 'dy' | 'ends'>): Tag {
   const x0 = Math.min(...models.map((m) => m.x - m.r)), x1 = Math.max(...models.map((m) => m.x + m.r)), y0 = Math.min(...models.map((m) => m.y - m.r)), y1 = Math.max(...models.map((m) => m.y + m.r));
-  return { id, at: { x: (x0 + x1) / 2, y: (y0 + y1) / 2 }, dx: (x1 - x0) / 2 + 0.3, dy: (y1 - y0) / 2 + 0.3, ...more };
+  return { id, at: { x: (x0 + x1) / 2, y: (y0 + y1) / 2 }, dx: (x1 - x0) / 2 + 0.3, dy: (y1 - y0) / 2 + 0.3, ends: endsOf(models), ...more };
 }
 
 const STAR = 'M0-6 1.8-2 6-1.7 2.8 1.1 3.8 5.4 0 3.1-3.8 5.4-2.8 1.1-6-1.7-1.8-2Z';
@@ -47,23 +48,24 @@ interface Props {
   tags: Tag[];
   /** what the words should not lie on */
   models: (Pt & { r: number })[];
-  view: View;
+  /** where words may stand: the whole table, so that they stay put beside their unit when the map moves; only for a unit in the hand what is on the screen */
+  room: View;
   ppi: number;
   /** one that is drawn elsewhere now */
   without?: string;
 }
-export const Labels = memo(function Labels({ tags, models, view, ppi, without }: Props) {
+export const Labels = memo(function Labels({ tags, models, room, ppi, without }: Props) {
   const shown = useMemo(() => {
-    const x = (v: number) => (v - view.x) * ppi, y = (v: number) => (v - view.y) * ppi, seen = { x: 0, y: 0, w: view.w * ppi, h: view.h * ppi };
+    const x = (v: number) => (v - room.x) * ppi, y = (v: number) => (v - room.y) * ppi, seen = { x: 0, y: 0, w: room.w * ppi, h: room.h * ppi };
     const made = tags.map((t) => {
       const lines = linesOf(t.facts ?? []), size = sizeOf(t, lines), hx = Math.max((t.dx ?? 0) * ppi, 6), hy = Math.max((t.dy ?? 0) * ppi, 6), c = { x: x(t.at.x), y: y(t.at.y) };
       const box = { x: c.x - hx, y: c.y - hy, w: hx * 2, h: hy * 2 };
-      return { t, lines, size, box, at: t.disc ? about(c, { x: (size.w - size.head.w + DISC) / 2, y: DISC / 2 }) : around(box, size.w, size.h) };
+      return { t, lines, size, box, at: t.disc ? about(c, { x: (size.w - size.head.w + DISC) / 2, y: DISC / 2 }) : around(box, size.w, size.h, t.ends && { up: x(t.ends.up), down: x(t.ends.down), right: y(t.ends.right), left: y(t.ends.left) }) };
     }).filter(({ box: b }) => b.x < seen.w && b.y < seen.h && b.x + b.w > 0 && b.y + b.h > 0);
     const blocks = models.map((m): Box => ({ x: x(m.x - m.r), y: y(m.y - m.r), w: m.r * 2 * ppi, h: m.r * 2 * ppi })).filter((b) => b.x < seen.w && b.y < seen.h && b.x + b.w > 0 && b.y + b.h > 0);
     const spots = place(made.map(({ t, size, at }) => ({ id: t.id, w: size.w, h: size.h, at, must: t.must })), blocks, seen);
     return made.flatMap(({ t, lines, size }) => { const p = spots.get(t.id); return p ? [{ t, lines, head: size.head, x: p.x - x(t.at.x) + size.w / 2, y: p.y - y(t.at.y) }] : []; });
-  }, [tags, models, view, ppi]);
+  }, [tags, models, room, ppi]);
   return (
     <g className="map-px words" pointerEvents="none">
       {shown.filter(({ t }) => t.id !== without).map(({ t, lines, head, x, y }) => (
