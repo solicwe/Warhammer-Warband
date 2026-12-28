@@ -633,7 +633,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
 
   const fightTargets = useMemo(() => mode?.k === 'fight' ? fightRemaining(s, U(mode.unitId)).map((t) => t.id) : [], [s, mode]);
   // what a sheet starts with: the melee weapon and the profiles that do the most to the picked target (or the first in reach)
-  const best = useMemo((): { weapon?: string; profile: Record<string, number> } => {
+  const best = useMemo((): { arms?: Record<string, string>; profile: Record<string, number> } => {
     if (mode?.k === 'shoot' && mode.target) return { profile: bestShootProfiles(s, mode.unitId, mode.target, { mode: mode.smode, useCloseQuarters: mode.useCQ, skipWeapons: mode.skip }) };
     const t = mode?.k === 'fight' ? mode.target ?? fightTargets[0] : undefined;
     return mode?.k === 'fight' && t ? bestFightChoice(s, mode.unitId, t) : { profile: {} };
@@ -741,6 +741,23 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     const eng = fightRemaining(s, u).map((e) => e.id);
     setMode({ k: 'fight', unitId: u.id, target: eng.length === 1 ? eng[0] : u.chargeTargets?.length === 1 ? u.chargeTargets[0] : null });
   };
+
+  // models that could not reach the first target attack another one without the unit being picked again: its sheet opens
+  // once more with the next target on it, for as long as something of it reaches an enemy
+  const goOn = useRef<string | null>(null);
+  useEffect(() => {
+    if (!goOn.current || mode || s.attack || s.window || rolling) return;
+    const u = s.units.find((x) => x.id === goOn.current);
+    goOn.current = null;
+    if (!u || !onBoard(u)) return;
+    if (s.phase === 'fight' && !u.fought && u.fightPart?.key === `${s.turn}:${s.phase}` && fightRemaining(s, u).length) pickToFight(u);
+    if (s.phase === 'shooting' && u.owner === s.active && !u.selectedToShoot && u.weaponsFired.length && unfiredWeaponNames(s, u).length) {
+      const foes = boardUnits(s, other(u.owner)), smode = shootingModes(s, u).find((m) => foes.some((e) => canHit(u, e, m)));
+      if (!smode) return;
+      setSel(u.id);
+      setMode({ k: 'shoot', unitId: u.id, smode, target: null, useCQ: false, profile: {} });
+    }
+  }, [s, mode, rolling]);
 
   // Thousand Sons: the player picks their Rituals at the start of the Shooting phase (sorcerer, Ritual, target, Channel)
   const [rit, setRit] = useState<RitPick>({});
@@ -1660,6 +1677,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     startMove,
     pickToShoot,
     pickToFight,
+    goOn,
     idleGuns,
     odds,
     flash,

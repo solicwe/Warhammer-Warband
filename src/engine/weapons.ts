@@ -1,5 +1,5 @@
 // Parses weapon ability keywords from the data (e.g. "lethal hits: non-monster/vehicle", "anti-infantry 4+").
-import type { WeaponProfileData } from './types';
+import type { WeaponData, WeaponProfileData } from './types';
 
 export interface KwCond { neg: boolean; kws: string[] }
 export interface ParsedAbility { key: string; value?: string; on?: number; cond?: KwCond }
@@ -43,6 +43,27 @@ export function getAbility(p: WeaponProfileData, key: string, targetKeywords: st
 export const hasAbility = (p: WeaponProfileData, key: string, targetKeywords: string[] = []) => !!getAbility(p, key, targetKeywords);
 
 export const isMelee = (p: WeaponProfileData) => p.range === 'Melee';
+
+/** A card prints a spear that also shoots, or a gauntlet with an [EXTRA ATTACKS] smash, as one weapon. In play they are its gun, its blade and
+ *  its extra attack: one entry each, under the same name, so all three are found by what they do. */
+export function byUse(ws: WeaponData[]): WeaponData[] {
+  return ws.flatMap((w) => {
+    const use = (p: WeaponProfileData) => (!isMelee(p) ? 0 : hasAbility(p, 'extra-attacks') ? 2 : 1);
+    const uses = [...new Set(w.profiles.map(use))].sort();
+    return uses.length < 2 ? [w] : uses.map((k) => ({ ...w, profiles: w.profiles.filter((p) => use(p) === k) }));
+  });
+}
+
+/** The gun and the blade of one spear have the same name and are two kinds. */
+export const weaponKind = (w: WeaponData) => `${w.name}|${w.profiles[0]?.name}|${w.profiles[0]?.range}`;
+
+/** How many models of a built unit carry each weapon ("x8 Boltgun"). */
+export function weaponCounts(models: { weapons?: WeaponData[] }[]): Record<string, number> {
+  const kinds = new Map<string, { name: string; n: number }>(), out: Record<string, number> = {};
+  for (const m of models) for (const w of m.weapons ?? []) { const k = weaponKind(w), it = kinds.get(k) ?? { name: w.name, n: 0 }; it.n++; kinds.set(k, it); }
+  for (const { name, n } of kinds.values()) out[name] = Math.max(out[name] ?? 0, n);
+  return out;
+}
 
 const LABEL: Record<string, string> = {
   'close-quarters': 'Close-quarters', 'rapid-fire': 'Rapid Fire', 'lethal-hits': 'Lethal Hits', 'sustained-hits': 'Sustained Hits',

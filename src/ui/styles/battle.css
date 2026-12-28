@@ -122,6 +122,10 @@
 .panel-head > button.row-text { padding: 0; border: 0; background: none; cursor: pointer; }
 .panel-head > .icon, .panel-head > .row-text .icon { color: var(--accent); }
 .row-text .unit-flags { color: var(--warn); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* what a unit attacks with: the kind of model over its weapons, a weapon's name beside its modes */
+.list-label { padding: 10px 14px 0; font-size: var(--t-text); color: var(--text-2); }
+.weapon-mode { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 14px; }
+.weapon-mode > .seg { flex: 1 1 180px; min-width: 0; }
 .seg-row { display: flex; align-items: center; gap: 10px; }
 .seg-row > .seg { flex: 1; min-width: 0; }
 .act-text { display: flex; flex-direction: column; gap: 6px; font: 400 var(--t-text)/1.4 var(--font-ui); color: var(--text-2); }

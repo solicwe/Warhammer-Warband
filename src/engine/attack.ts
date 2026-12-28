@@ -182,6 +182,9 @@ function firingDeck(s: GameState, A: UnitState, opt: ShootOptions): ModelState[]
   return picks.map(({ m, w }) => ({ ...m, x: hull.x, y: hull.y, r: hull.r, weapons: [w] }));
 }
 
+/** Has this model used that ranged weapon this phase? Each model picks its own target (04.02). */
+const spent = (A: UnitState, m: ModelState, w: string) => A.weaponsFired.includes(w) && !A.gunsLeft?.[w]?.includes(m.id);
+
 export function buildShootPools(s: GameState, attackerId: string, targetId: string, opt: ShootOptions): BuildResult {
   const A = unitById(s, attackerId);
   const T = unitById(s, targetId);
@@ -225,7 +228,7 @@ export function buildShootPools(s: GameState, attackerId: string, targetId: stri
   const coverOf = perModel((m) => hasCover(s, m, T));
   const isCq = closeQuarters(s, A);
   for (const m of shooters) {
-    const ranged = m.weapons.filter((w) => !isMelee(w.profiles[0]) && !/deathstrike missile/i.test(w.name) && !held.has(w.name) && !done.includes(w.name) && !(opt.skipWeapons ?? []).includes(w.name) && (!!opt.models || !A.weaponsFired.includes(w.name)));
+    const ranged = m.weapons.filter((w) => !isMelee(w.profiles[0]) && !/deathstrike missile/i.test(w.name) && !held.has(w.name) && !done.includes(w.name) && !(opt.skipWeapons ?? []).includes(w.name) && (!!opt.models || !spent(A, m, w.name)));
     const cqOnly = ranged.filter((w) => isCq(m, w));
     const others = ranged.filter((w) => !isCq(m, w));
     let chosen = ranged;
@@ -337,6 +340,7 @@ export function buildShootPools(s: GameState, attackerId: string, targetId: stri
         for (const a of fx) if (a.e.rapidFireAttacks) flat += a.e.rapidFireAttacks;
       }
       flat += cm.attacksBonus;
+      (pool.shooters ??= []).push(m.id);
       pool.instances.push(linked ? { A: '1', extras: [], flat: 0 } : { A: p.A, extras, flat });
     }
   }
@@ -355,6 +359,24 @@ export function meleeWeapons(m: ModelState): WeaponData[] {
   return m.weapons.filter((w) => isMelee(w.profiles[0]));
 }
 
+/** Models that carry the same melee weapons choose together: "Sergeant|Power fist|Astartes chainsword". */
+const armKey = (m: ModelState) => [m.source, m.name, ...mainMelee(m).map((w) => w.name)].join('|');
+/** The melee weapons a model picks one of (04.01); [EXTRA ATTACKS] ones come on top. */
+const mainMelee = (m: ModelState) => meleeWeapons(m).filter((w) => w.profiles.length > 0 && !hasAbility(w.profiles[0], 'extra-attacks'));
+
+/** The models of a unit that still have to choose between melee weapons, by kind. */
+export function meleeArms(s: GameState, A: UnitState): { key: string; name: string; ids: string[]; weapons: WeaponData[] }[] {
+  const fp = fightPartOf(s, A), out = new Map<string, { key: string; name: string; ids: string[]; weapons: WeaponData[] }>();
+  for (const m of alive(A)) {
+    const weapons = mainMelee(m), key = armKey(m);
+    if (weapons.length < 2 || fp?.done.includes(m.id) || fp?.left[m.id]) continue;
+    const g = out.get(key) ?? { key, name: m.name, ids: [], weapons };
+    g.ids.push(m.id);
+    out.set(key, g);
+  }
+  return [...out.values()];
+}
+
 /** May this profile attack that unit? One marked "Hunter: MONSTER/VEHICLE" only attacks those. */
 export const hunts = (p: WeaponProfileData, T: UnitState) => abilitiesOf(p).every((a) => a.key !== 'hunter' || condApplies(a.cond, T.keywords));
 
@@ -371,7 +393,7 @@ function scoreMelee(p: WeaponProfileData, T: number) {
   return a * hit * wound * (1 + -p.AP * 0.25) * exprAverage(p.D);
 }
 
-export function buildFightPools(s: GameState, attackerId: string, targetId: string, opt: { weapon?: string; epicChallengeModel?: string; models?: string[]; profile?: Record<string, number>; split?: boolean } = {}): BuildResult {
+export function buildFightPools(s: GameState, attackerId: string, targetId: string, opt: { weapon?: string; /** the weapon of each kind of model (`meleeArms`) */ arms?: Record<string, string>; epicChallengeModel?: string; models?: string[]; profile?: Record<string, number>; split?: boolean } = {}): BuildResult {
   const A = unitById(s, attackerId);
   const T = unitById(s, targetId);
   const T_T = targetToughness(T, s);
@@ -397,7 +419,7 @@ export function buildFightPools(s: GameState, attackerId: string, targetId: stri
     const normal = melee.filter((w) => !hasAbility(w.profiles[0], 'extra-attacks'));
     // 04.01: one melee weapon per model, chosen once; 04.02: its attacks may be split between the enemy units it is engaged with
     const carry = fp?.left[m.id];
-    let main = carry ? normal.find((w) => w.name === carry.w) : normal.find((w) => w.name === opt.weapon);
+    let main = carry ? normal.find((w) => w.name === carry.w) : normal.find((w) => w.name === (opt.arms?.[armKey(m)] ?? opt.weapon));
     const score = (w: WeaponData) => scoreMelee(w.profiles[Math.max(0, profileFor(w, T))], T_T);
     if (!main) main = [...normal].sort((a, b) => score(b) - score(a))[0];
     const mainA = opt.split && main ? profileNow(main.profiles[0], offenceFor(s, A, m, T, main, main.profiles[0], 'melee', d), []).A : '';
@@ -429,7 +451,7 @@ export function buildFightPools(s: GameState, attackerId: string, targetId: stri
       }
       const fm = finishPoolMods(p, mods, psy);
       const precision = opt.epicChallengeModel === m.id || cm.precision;
-      const key = [m.source, w.name, fm.skill, fm.hit, precision, shamed, fxKey(fx, inc)].join('|');
+      const key = [m.source, w.name, p.name, fm.skill, fm.hit, precision, shamed, fxKey(fx, inc)].join('|');
       let pool = pools.get(key);
       if (!pool) {
         pool = newPool(key, w, p, T, card);
@@ -595,22 +617,23 @@ export function bestShootProfiles(s: GameState, attackerId: string, targetId: st
   return profile;
 }
 
-/** The melee weapon (for the models that carry a choice) and the profiles to start with against this target. */
-export function bestFightChoice(s: GameState, attackerId: string, targetId: string): { weapon?: string; profile: Record<string, number> } {
-  const T = unitById(s, targetId);
-  const models = alive(unitById(s, attackerId));
-  const main = (m: ModelState) => meleeWeapons(m).filter((w) => !hasAbility(w.profiles[0], 'extra-attacks'));
-  const profile: Record<string, number> = {};
-  const build = (weapon: string | undefined, p: Record<string, number>) => buildFightPools(s, attackerId, targetId, { weapon, profile: p }).pools;
-  let weapon: string | undefined, most = -1;
-  for (const w of byName(models.filter((m) => main(m).length > 1).flatMap(main))) {
-    const r = bestProfile(s, T, w, (i) => build(w.name, { [w.name]: i }));
-    if (r.value > most) { most = r.value; weapon = w.name; }
+/** The melee weapon of each kind of model that carries a choice, and the profiles, to start with against this target. */
+export function bestFightChoice(s: GameState, attackerId: string, targetId: string): { arms: Record<string, string>; profile: Record<string, number> } {
+  const T = unitById(s, targetId), A = unitById(s, attackerId);
+  const profile: Record<string, number> = {}, arms: Record<string, string> = {};
+  const build = (pick: typeof arms, p: typeof profile) => buildFightPools(s, attackerId, targetId, { arms: pick, profile: p }).pools;
+  for (const { key, weapons } of meleeArms(s, A)) {
+    let most = -Infinity;
+    for (const w of weapons) {
+      const r = bestProfile(s, T, w, (i) => build({ ...arms, [key]: w.name }, { ...profile, [w.name]: i }));
+      if (w.profiles.length > 1) profile[w.name] ??= r.i;
+      if (r.value > most) { most = r.value; arms[key] = w.name; }
+    }
   }
-  for (const w of byName(models.flatMap(meleeWeapons)).filter((x) => x.profiles.length > 1)) {
-    profile[w.name] = bestProfile(s, T, w, (i) => build(weapon, { ...profile, [w.name]: i })).i;
+  for (const w of byName(alive(A).flatMap(meleeWeapons)).filter((x) => x.profiles.length > 1 && profile[x.name] === undefined)) {
+    profile[w.name] = bestProfile(s, T, w, (i) => build(arms, { ...profile, [w.name]: i })).i;
   }
-  return { weapon, profile };
+  return { arms, profile };
 }
 
 // ---------- running the session ----------
@@ -620,6 +643,14 @@ export function startAttack(s: GameState, kind: AttackSession['kind'], attackerI
   // a weapon that attacks every eligible enemy unit is not done while one is left
   const every = kind === 'shoot' && !opts.free ? everyTargetWeapons(s, A) : [];
   const others = every.filter((w) => boardUnits(s, other(A.owner)).some((e) => e.id !== targetId && buildShootPools(s, A.id, e.id, { mode: shootingModes(s, A)[0] ?? 'normal' }).pools.some((p) => p.weapon === w)));
+  if (kind === 'shoot' && !opts.free) for (const w of new Set(pools.map((p) => p.weapon))) {
+    // the models of this weapon that this target was out of reach for keep it, if they can fire it at another enemy
+    const now = new Set(pools.flatMap((p) => (p.weapon === w ? p.shooters ?? [] : [])));
+    const rest = alive(A).filter((m) => !now.has(m.id) && m.weapons.some((x) => x.name === w) && !spent(A, m, w)).map((m) => m.id);
+    const mode = shootingModes(s, A)[0] ?? 'normal';
+    const reach = rest.length > 0 && boardUnits(s, other(A.owner)).some((e) => e.id !== targetId && buildShootPools(s, A.id, e.id, { mode, models: rest }).pools.some((p) => p.weapon === w));
+    (A.gunsLeft ??= {})[w] = reach ? rest : [];
+  }
   for (const p of pools) {
     let total = 0;
     const parts: string[] = [];
@@ -1471,7 +1502,7 @@ export function unfiredWeaponNames(s: GameState, u: UnitState): string[] {
     const firedOther = all.some((w) => !cq(w) && u.weaponsFired.includes(w.name));
     for (const w of all) {
       if (/deathstrike missile/i.test(w.name)) continue;
-      if (u.weaponsFired.includes(w.name) || held.has(w.name)) continue;
+      if (spent(u, m, w.name) || held.has(w.name)) continue;
       if (!isMV(m) && ((firedOther && cq(w)) || (firedCq && !cq(w)))) continue;
       out.add(w.name);
     }

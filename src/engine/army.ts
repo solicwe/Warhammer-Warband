@@ -6,6 +6,7 @@ import { enhancementDeepStrike } from '../rules-engine/dsGrants';
 export { subPointsList, type SubPointsItem } from './allies';
 import { exprAverage } from './dice';
 import { plural } from './text';
+import { byUse } from './weapons';
 import type { ArmyList, ArmyUnitEntry, CoreAbilities, DatasheetData, EnhancementData, FactionData, ModelProfileData, ModelState, PlayerId, TransportInfo, UnitState, WargearOption, WargearPick, WeaponData } from './types';
 
 /** The units and detachments an army of this Chapter can take: without those it may not (Black Templars: no Librarians), and its own card
@@ -1424,6 +1425,7 @@ export function buildUnits(list: ArmyList, faction: FactionData, owner: PlayerId
       if (second) units.push(second);
     }
   }
+  for (const u of units) for (const m of [...u.models, ...(u.templates ?? [])]) m.weapons = byUse(m.weapons);
   return units;
 }
 

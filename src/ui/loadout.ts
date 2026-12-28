@@ -2,6 +2,7 @@
 // whose kit differs from what the whole squad carries.
 import type { ArmyList, DatasheetData, FactionData, ModelState, UnitState, WargearPick } from '../engine/types';
 import { buildUnits } from '../engine/army';
+import { weaponCounts } from '../engine/weapons';
 import { kitOf, modelPortraitKey, modelVariantKey } from './portraits';
 
 const items = (m: ModelState) => [...new Set([...m.weapons.map((w) => w.name), ...(m.gear ?? [])])];
@@ -142,14 +143,7 @@ export function unitWeaponsSummary(u: UnitState): string {
   const ms = u.models.filter((m) => !m.dead);
   if (!ms.length) return '';
 
-  const counts = new Map<string, number>();
-  for (const m of ms) {
-    for (const w of m.weapons ?? []) {
-      const name = w.name?.trim();
-      if (!name) continue;
-      counts.set(name, (counts.get(name) ?? 0) + 1);
-    }
-  }
+  const counts = new Map(Object.entries(weaponCounts(ms)).filter(([name]) => name.trim()));
 
   // Filter out generic close combat weapon if other weapons exist
   let filtered = [...counts.keys()].filter((w) => {

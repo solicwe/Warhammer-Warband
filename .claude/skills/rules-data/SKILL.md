@@ -49,6 +49,9 @@ description: Add, fix or audit a Warhammer Warband rule (unit ability, enhanceme
 
 ## Pitfalls seen before
 
+- Calgar struck as a bare Close combat weapon (28 Dec 2026): the card prints a gauntlet that shoots and strikes as ONE weapon with a gun profile first, and the
+  code asks `isMelee(w.profiles[0])`. 58 weapons were lost to melee since the cards were imported whole. `byUse` (`weapons.ts`) splits them into gun, blade and
+  [EXTRA ATTACKS] when units are built and when a save is loaded; a test walks every unit. After a data import, count what every model strikes and shoots with.
 - **A dice text the parser cannot read is 0, without a word.** [MELTA 2] on "D3+2" made "D3+2+2", and 41 guns did nothing within
   half range for three months: the estimate and the bot read the same text, so nothing looked odd. Add to a dice text with
   `addToExpr`, never by gluing strings, and give a new core ability a row in `src/engine/weaponKeywords.test.ts` (it plays the

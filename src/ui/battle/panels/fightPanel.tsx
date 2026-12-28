@@ -1,10 +1,10 @@
-import { buildFightPools, expectedDamage, fightCanSplit, finishAttack, meleeWeapons, resolveAll, startAttack } from '../../../engine/attack';
+import { Fragment } from 'react';
+import { buildFightPools, expectedDamage, fightCanSplit, finishAttack, meleeArms, meleeWeapons, resolveAll, startAttack } from '../../../engine/attack';
 import { concludeFight, markFought, pileDistance } from '../../../engine/game';
 import { alive, canUseStratagem, isEngaged, onBoard, spendStratagem, unitById } from '../../../engine/state';
-import type { GameState, ModelState, UnitState } from '../../../engine/types';
-import { hasAbility } from '../../../engine/weapons';
+import type { GameState, UnitState } from '../../../engine/types';
 import { guards, unitSelected } from '../../../rules-engine/activations';
-import { WeaponFacts, WeaponProfiles, weaponTitle } from '../../WeaponFacts';
+import { WeaponFacts, WeaponMode, weaponTitle } from '../../WeaponFacts';
 import { unitDisplayName } from '../../loadout';
 import type { Dock } from '../dock';
 import { abilitiesLeft, actNames, PRESSED, startPaths } from '../shared';
@@ -40,12 +40,12 @@ function pileStep(g: Battle): Dock {
 const asks = (st: GameState) => !!st.window;
 
 function strikePanel(g: Battle, u: UnitState): Dock {
-  const { best, s, act, fastShooting, setSel, mode, setModeRaw, setMode, fightTargets, attacksText, unitHead, U } = g;
+  const { best, s, act, fastShooting, setSel, mode, setModeRaw, setMode, fightTargets, attacksText, unitHead, U, goOn } = g;
   if (mode?.k !== 'fight') return {};
   const chars = alive(u).filter((m) => m.isCharacter);
   const epicFree = chars.length > 0 && !canUseStratagem(s, u.owner, 'epic-challenge', u);
   // the best weapon and profiles are picked to start with; the player's own picks come first
-  const chosen = { weapon: mode.weapon ?? best.weapon, profile: { ...best.profile, ...mode.profile } };
+  const chosen = { arms: { ...best.arms, ...mode.arms }, profile: { ...best.profile, ...mode.profile } };
   const opt = { ...chosen, epicChallengeModel: mode.epic, split: mode.split };
   const T = mode.target && onBoard(U(mode.target)) ? U(mode.target) : null;
   const res = T ? buildFightPools(s, u.id, T.id, opt) : null;
@@ -56,28 +56,16 @@ function strikePanel(g: Battle, u: UnitState): Dock {
 
   const details = () => {
     if (!T || !res) return null;
-    // a model fights with one of its melee weapons: a choice only for models that carry more than one
-    const own = (m: ModelState) => meleeWeapons(m).filter((w) => w.profiles?.length && !hasAbility(w.profiles[0], 'extra-attacks'));
-    const byName = new Map(alive(u).flatMap(meleeWeapons).filter((w) => w.profiles?.length).map((w) => [w.name, w]));
-    const picks = new Set(alive(u).filter((m) => own(m).length > 1).flatMap(own).map((w) => w.name));
-    // a weapon the build does not use still shows its numbers against this target
-    const poolsOf = (name: string) => { const used = res.pools.filter((x) => x.weapon === name); return used.length ? used : buildFightPools(s, u.id, T.id, { weapon: name, profile: chosen.profile }).pools.filter((x) => x.weapon === name); };
     const notes = [...new Set([...res.notes, ...res.pools.flatMap((x) => [x.attackNote, x.skillNote, x.hitNote, x.woundNote]).flatMap((n) => (n ?? '').split(/, | · /)).map((n) => n.trim()).filter((n) => n && !/^\d+ models? × A/.test(n) && !/^S\d+ vs T\d+/.test(n))])];
     return (
       <>
         {targetLine(g, u, T, false)}
-        <div className="list" role={picks.size ? 'radiogroup' : undefined} aria-label={picks.size ? 'Melee weapon' : undefined}>
-          {[...byName].map(([name, w]) => {
-            const ps = poolsOf(name), used = res.pools.filter((x) => x.weapon === name);
-            if (!ps.length) return null;
-            const on = !picks.has(name) || used.length > 0;
-            const models = used.reduce((a, x) => a + x.models, 0);
-            const icon = weaponIcon(name, ps[0].profile);
-            const title = weaponTitle(name, models), sub = used.length ? attacksText(used).replace(/^A (.*)$/, '$1 attacks') : 'Not used';
+        <div className="list">
+          {[...new Set(res.pools.map((x) => `${x.weapon}|${x.profile.name}`))].map((k) => {
+            const ps = res.pools.filter((x) => `${x.weapon}|${x.profile.name}` === k), name = ps[0].profile.name || ps[0].weapon;
             return (
-              <div key={name} className="list-item">
-                {picks.has(name) ? <Row radio title={title} icon={icon} sub={sub} on={on} onClick={() => setModeRaw({ ...mode, weapon: name })} /> : <Row title={title} icon={icon} sub={sub} />}
-                {on && <WeaponProfiles w={w} T={T} picked={chosen.profile[name]} pick={(i) => setModeRaw({ ...mode, profile: { ...mode.profile, [name]: i } })} />}
+              <div key={k} className="list-item">
+                <Row title={weaponTitle(name, ps.reduce((a, x) => a + x.models, 0))} icon={weaponIcon(name, ps[0].profile)} sub={attacksText(ps).replace(/^A (.*)$/, '$1 attacks')} />
                 <WeaponFacts p={ps[0]} save={saveAgainst(g, u, T, ps[0], false)} slain={slainText(ps.reduce((a, x) => a + expectedDamage(s, x, T).models, 0))} />
               </div>
             );
@@ -87,12 +75,35 @@ function strikePanel(g: Battle, u: UnitState): Dock {
       </>
     );
   };
+  // what the player can pick stands on the sheet itself: the weapon of each kind of model that has several, then the modes of a weapon
+  const picks = () => {
+    if (!T || !res) return null;
+    const groups = meleeArms(s, u).map((a) => ({ ...a, does: a.weapons.map((w) => Math.min(alive(T).length, buildFightPools(s, u.id, T.id, { ...opt, arms: { [a.key]: w.name }, models: a.ids }).pools.reduce((n, x) => n + expectedDamage(s, x, T).models, 0))) }))
+      .filter((a) => buildFightPools(s, u.id, T.id, { ...opt, models: a.ids }).pools.length);
+    const modes = [...new Map(alive(u).flatMap(meleeWeapons).map((w) => [w.name, w])).values()].filter((w) => w.profiles.length > 1 && res.pools.some((x) => x.weapon === w.name));
+    if (!groups.length && !modes.length) return null;
+    return (
+      <div className="list">
+        {groups.map((a) => (
+          <Fragment key={a.key}>
+            {(groups.length > 1 || sources > 1) && <div className="list-label">{a.name}{a.ids.length > 1 && ` x${a.ids.length}`}</div>}
+            <div role="radiogroup" aria-label={`Melee weapon, ${a.name}`}>
+              {a.weapons.map((w, i) => <Row key={w.name} radio title={w.name} icon={weaponIcon(w.name, w.profiles[0])} sub={`About ${slainText(a.does[i])} slain`} on={chosen.arms[a.key] === w.name} onClick={() => setModeRaw({ ...mode, arms: { ...mode.arms, [a.key]: w.name } })} />)}
+            </div>
+          </Fragment>
+        ))}
+        {modes.map((w) => <WeaponMode key={w.name} w={w} T={T} picked={chosen.profile[w.name]} pick={(i) => setModeRaw({ ...mode, profile: { ...mode.profile, [w.name]: i } })} />)}
+      </div>
+    );
+  };
+  const sources = new Set(alive(u).map((m) => m.source)).size;
   const split = !!T && fightCanSplit(s, u, T);
   return {
     body: (
       <>
-        {unitHead(u, `${u.chargedTurn === s.turn ? 'Charged, fights first. ' : ''}${!fightTargets.length ? 'No enemy in reach' : fightTargets.length > 1 ? 'Tap an enemy to change the target' : 'Ready to fight'}`)}
+        {unitHead(u, `${u.chargedTurn === s.turn ? 'Charged, fights first. ' : ''}${!fightTargets.length ? 'No enemy in reach' : partly ? 'The models that have not fought can still attack' : fightTargets.length > 1 ? 'Tap an enemy to change the target' : 'Ready to fight'}`)}
         {targetStrip(g, fightTargets, T ? [T.id] : [])}
+        {picks()}
         {T && res && outcome(g, T, res.pools, details())}
         {(split || epicFree) && (
           <div className="chips">
@@ -110,6 +121,7 @@ function strikePanel(g: Battle, u: UnitState): Dock {
     main: !fightTargets.length || (T && !canHit) ? { label: 'Does not fight', onClick: pass } : {
       label: 'Fight', note: T ? T.name : 'Pick an enemy', disabled: !canHit, coach: 'fire', onClick: () => {
         const skip = fastShooting;
+        goOn.current = u.id;
         const wait = act((st) => {
           const gu = unitById(st, u.id);
           unitSelected(st, gu, 'fight');

@@ -288,6 +288,8 @@ export interface UnitState {
   oncePerTurnUsed?: string[];
   transport: TransportInfo | null;
   weaponsFired: string[]; // split fire: ranged weapons already used this phase
+  /** a used weapon -> the models that carry it, could not reach that target and can still fire it at another */
+  gunsLeft?: Record<string, string[]>;
   cantCharge: boolean; // e.g. after a rapid / combat disembark
   disembarkedTurn?: number;
   disembarkedFrom?: string; // transport id the unit disembarked from this turn
@@ -588,6 +590,7 @@ export interface Pool {
   fromIds?: string[];
   /** melee: what each model of this pool used, so a fight can go on against the next target */
   fightUse?: { id: string; w: string; left: number; extra: boolean }[];
+  shooters?: string[]; // ranged: the models that fire this pool
   instances: { A: string; extras: string[]; flat: number }[]; // per weapon instance: A + rapid fire/blast/cleave
   attacks: number;
   attackNote: string;

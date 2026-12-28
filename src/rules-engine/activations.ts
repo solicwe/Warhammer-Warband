@@ -1474,12 +1474,13 @@ export function runDeathQueue(s: GameState) {
     const r = q.kind === 'fight' ? buildFightPools(s, u.id, T.id, { models: q.modelIds }) : buildShootPools(s, u.id, T.id, { mode: 'normal', models: q.modelIds });
     if (r.error || !r.pools.length) { log(s, `${q.label}: no weapon can target ${T.name}`, 'info', u.owner); continue; }
     log(s, q.alive ? `${q.label}: ${u.name} shoots back at ${T.name}` : `${q.label}: ${u.models.filter((m) => q.modelIds.includes(m.id)).map((m) => m.name).join(', ')} ${q.kind === 'fight' ? 'fights' : 'shoots'} before being removed → ${T.name}`, 'info', u.owner);
-    const fired = [...u.weaponsFired];
+    const fired = [...u.weaponsFired], left = { ...u.gunsLeft };
     startAttack(s, q.kind, u.id, T.id, r.pools);
     s.attack!.free = true;
     if (q.kind === 'shoot' && !q.alive) for (const p of s.attack!.pools) p.hazardous = false;
     resolveAll(s);
     finishAttack(s);
+    u.gunsLeft = left;
     u.weaponsFired = fired; // shooting out of phase does not use up the unit's own shooting
   }
 }

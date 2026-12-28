@@ -8,6 +8,7 @@ import { assignedObjective, modelTouchesObjective, mulberryPick, objectivePolys,
 import { assignGuards, bankSecondary, drawCards, dueCards, FULL_CARD } from './secondaries';
 import { d6, rollExpr, rollN, rollOff, shuffle } from './dice';
 import { axis, baseDist, bodyAt, bodyTouchesPoly, bodyWhollyInPoly, circleTouchesPoly, coherencyProblems, contactAt, dist, EPS, gap, girth, onTable, pointInPoly, pointSegDist, polyCentroid, ptGap, reachOf, segSegDist, type Body, bodyBox } from './geometry';
+import { byUse } from './weapons';
 import {
   addUnit, alive, boardUnits, canGainCp, canUseStratagem, centreOf, engagedEnemies, extractToReserves, gainCp, hasKw, isEngaged, lastRound, log, modelEngagedWith, numberUnits, onlyFortifications, playsItself, pushFx, onBoard, other, spendStratagem, strength, unitById, unitDistance, emitReact, type ReactOn, heroFx, phaseKey, tableH, tableW,
 } from './state';
@@ -1666,7 +1667,7 @@ export function endScouts(s: GameState) {
 function resetTurnFlags(s: GameState) {
   for (const u of s.units) {
     u.move = null; u.advanceRoll = null; u.maxMoved = 0; u.selectedToShoot = false; u.declaredCharge = false;
-    u.chargeRoll = null; u.chargeTargets = []; u.fought = false; u.weaponsFired = []; u.cantCharge = false;
+    u.chargeRoll = null; u.chargeTargets = []; u.fought = false; u.weaponsFired = []; u.gunsLeft = undefined; u.cantCharge = false;
     u.buffs = u.buffs.filter((b) => b.until === 'battle');
   }
 }
@@ -1836,7 +1837,7 @@ export function endPhase(s: GameState) {
     s.fight = null;
     endTurn(s);
   }
-  s.units.forEach((u) => { if (u.buffs) u.buffs = u.buffs.filter((b) => b.until !== 'phase'); u.weaponsFired = []; });
+  s.units.forEach((u) => { if (u.buffs) u.buffs = u.buffs.filter((b) => b.until !== 'phase'); u.weaponsFired = []; u.gunsLeft = undefined; });
 }
 
 /** The End of Turn step (07.02): first the rules of the units, then both players consult their mission, the active player first. */
@@ -3494,6 +3495,7 @@ export function sanitizeGameState(s: GameState): GameState {
             if (!p.abilities || !Array.isArray(p.abilities)) p.abilities = [];
           }
         }
+        m.weapons = byUse(m.weapons.filter(Boolean)); // a battle saved before 28 Dec 2026
       }
     }
   }

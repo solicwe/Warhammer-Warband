@@ -3,7 +3,7 @@ import { readableOnDark } from './factionColors';
 import { SIR_HEKHTUR, hasDeepStrike } from '../engine/game';
 import { alive, strength } from '../engine/state';
 import type { AbilityData, ArmyList, DatasheetData, GameState, ModelProfileData, UnitState, WeaponData } from '../engine/types';
-import { abilitiesOf, abilityLabel } from '../engine/weapons';
+import { abilitiesOf, abilityLabel, weaponCounts, weaponKind } from '../engine/weapons';
 import { Portrait, tokenKind, type TokenKind } from './Tokens';
 import { PHOTO_EDIT, modelPortraitKey, modelVariantKey, kitOf, usePastePortrait } from './portraits';
 import { datasheetVariants, pictureVariants, type PictureVariant } from './loadout';
@@ -59,13 +59,6 @@ function WeaponTable({ rows, melee, counted }: { rows: { w: WeaponData; p: Weapo
   );
 }
 
-/** How many models of a built unit carry each weapon ("x8 Boltgun"). */
-export function weaponCounts(models: { weapons: WeaponData[] }[]): Record<string, number> {
-  const out: Record<string, number> = {};
-  for (const m of models) for (const w of m.weapons) out[w.name] = (out[w.name] ?? 0) + 1;
-  return out;
-}
-
 /** "Hellblaster x4, Hellblaster Sergeant": each name once, with how many there are. */
 function counted(names: string[]): string {
   const n = new Map<string, number>();
@@ -75,7 +68,7 @@ function counted(names: string[]): string {
 
 function Weapons({ weapons, counts }: { weapons: WeaponData[]; counts?: Record<string, number> }) {
   // a weapon carried twice (2 godhammer lascannons) shows once as "2×"; with the unit's counts, "x8" and options not taken dimmed
-  const kinds = [...new Map(weapons.map((w) => [w.name, w])).values()].map((w) => ({ w, n: counts ? counts[w.name] ?? 0 : weapons.filter((x) => x.name === w.name).length }));
+  const kinds = [...new Map(weapons.map((w) => [weaponKind(w), w])).values()].map((w) => ({ w, n: counts ? counts[w.name] ?? 0 : weapons.filter((x) => weaponKind(x) === weaponKind(w)).length }));
   // a profile with no name and no strength is an empty placeholder from the source table (Catachan Command Squad had four "null" rows)
   const rows = kinds.flatMap(({ w, n }) => w.profiles.map((p) => ({ w, p, n }))).filter(({ w, p }) => w.name || p.name || p.S != null);
   return (
