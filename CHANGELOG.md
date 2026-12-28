@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Online now
+
+- Settings shows how many people have the app open. A tab sends only a random number that is forgotten 100 seconds after it closes; without a network the
+  row is not there and nothing else changes.
+
 ### Ruin walls: square corners
 
 - The two walls of a ruin's corner stand at 90 degrees on all 45 layouts; the short one no longer leans along the edge of its plate, and those that did

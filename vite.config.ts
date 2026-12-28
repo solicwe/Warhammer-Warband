@@ -22,7 +22,7 @@ function dataVersion() {
   return h.digest('hex').slice(0, 10);
 }
 
-// Content Security Policy of the built site: our own files and the GitHub API (photo publishing).
+// Content Security Policy of the built site: our own files, the GitHub API (photo publishing) and the count of people online.
 // Build only: the dev server's hot reload injects inline scripts. An absolute VITE_IMAGE_BASE host is allowed too.
 function csp(): string {
   const imageHost = /^https?:\/\//.test(process.env.VITE_IMAGE_BASE ?? '') ? new URL(process.env.VITE_IMAGE_BASE!).origin : '';
@@ -36,7 +36,8 @@ function csp(): string {
     `img-src 'self' data: blob: ${imageHost}`.trim(),
     "media-src 'self' blob:", // the music stored on the device (src/ui/sound/player.ts)
     // api.github.com: the owner's "Publish photos to the site" (src/ui/portraits.ts) calls it with the owner's own token; without it the browser blocks the request ("Failed to fetch")
-    `connect-src 'self' data: blob: https://api.github.com ${imageHost}`.trim(),
+    // the Supabase address: "Online now" (src/ui/online.ts)
+    `connect-src 'self' data: blob: https://api.github.com https://tthxzblsfxzdnfzpcurv.supabase.co ${imageHost}`.trim(),
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

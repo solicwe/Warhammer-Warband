@@ -1,7 +1,8 @@
 # Warhammer Warband: guide for every contributor, human or AI
 
 A Warhammer 40,000 (11th edition) battle game that runs in the browser on a phone: army builder, rules engine, bot,
-tabletop companion, battle effects. React 19 + TypeScript + Vite, tests in Vitest. No server.
+tabletop companion, battle effects. React 19 + TypeScript + Vite, tests in Vitest. No server
+(only the count "Online now": `src/ui/online.ts`, `supabase/migrations/`).
 
 ## Taking over the work
 
