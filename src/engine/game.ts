@@ -1040,6 +1040,33 @@ export function ontoTable(s: GameState, u: UnitState, pos: Map<string, Pt>): Map
   return new Map([...pos].map(([id, p]) => [id, { ...p, x: p.x + x, y: p.y + y }]));
 }
 
+/** The models `ms` slid together, the shortest way, until every base is wholly in the deployment zone and flush with the edge it was over. Null: no
+ *  slide does it (a formation wider than the zone). */
+function intoZone(s: GameState, u: UnitState, pos: Map<string, Pt>, ms = alive(u)): Map<string, Pt> | null {
+  const zone = zoneOf(s, u.owner), at = (o: Pt) => ms.map((m) => { const p = pos.get(m.id) ?? m; return { ...p, x: p.x + o.x, y: p.y + o.y }; });
+  const fits = (o: Pt) => at(o).every((p, i) => bodyWhollyInPoly(bodyAt(ms[i], p), zone));
+  if (fits({ x: 0, y: 0 })) return pos;
+  /** The point nearest to `a` that fits on the way to `b`, which fits. */
+  const first = (a: Pt, b: Pt) => { let lo = 0, hi = 1; for (let i = 0; i < 14; i++) { const t = (lo + hi) / 2; if (fits({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })) hi = t; else lo = t; } return { x: a.x + (b.x - a.x) * hi, y: a.y + (b.y - a.y) * hi }; };
+  const along = zone.map((p, i) => { const q = zone[(i + 1) % zone.length], L = dist(p, q) || 1; return { x: (q.x - p.x) / L, y: (q.y - p.y) / L }; });
+  const ways = [...along.flatMap((e) => [{ x: e.y, y: -e.x }, { x: -e.y, y: e.x }]), ...Array.from({ length: 32 }, (_, i) => ({ x: Math.cos((i / 16) * Math.PI), y: Math.sin((i / 16) * Math.PI) }))];
+  let best: Pt | null = null, far = Math.hypot(tableW(s), tableH(s));
+  for (const w of ways) for (let d = 0.5; d < far + 0.5; d += 0.5) if (fits({ x: w.x * d, y: w.y * d })) {
+    const o = first({ x: w.x * (d - 0.5), y: w.y * (d - 0.5) }, { x: w.x * d, y: w.y * d }), L = Math.hypot(o.x, o.y);
+    if (L < far) { best = o; far = L; }
+    break;
+  }
+  if (!best) return null;
+  // in a corner: back along each edge as far as it goes
+  for (const e of along) { const k = best.x * e.x + best.y * e.y, to: Pt = { x: best.x - k * e.x, y: best.y - k * e.y }; best = fits(to) ? to : first(to, best); }
+  const end = at(best);
+  return new Map([...pos, ...ms.map((m, i) => [m.id, end[i]] as const)]);
+}
+
+/** Where a unit put down (partly) outside the place it may be set up in slides to, as one: its deployment zone, the edge it arrives by, the table. */
+export const slideIn = (s: GameState, u: UnitState, pos: Map<string, Pt>, how: 'deploy' | Arrival): Map<string, Pt> =>
+  (how === 'ingress' ? toEdge(s, u, pos) : (how === 'deploy' && intoZone(s, u, pos)) || ontoTable(s, u, pos));
+
 /** Arriving from Reserves: the unit slid toward the edge that asks for the shortest way, until every base is where it has to be or the
  *  unit is at the edge. */
 export function toEdge(s: GameState, u: UnitState, pos: Map<string, Pt>): Map<string, Pt> {
@@ -1055,7 +1082,8 @@ export function toEdge(s: GameState, u: UnitState, pos: Map<string, Pt>): Map<st
 
 /** Nudge only invalid models toward nearby legal spots without disturbing already-valid placement. */
 export function nudgePlacement(s: GameState, u: UnitState, pos: Map<string, Pt>, how: 'deploy' | 'ingress' | 'deepStrike' | 'infiltrate'): Map<string, Pt> {
-  const out = how === 'ingress' ? toEdge(s, u, pos) : new Map(pos);
+  let out = how === 'ingress' ? toEdge(s, u, pos) : new Map(pos);
+  if (how === 'deploy') for (const m of alive(u)) out = new Map(intoZone(s, u, out, [m]) ?? out);
   // a full check costs time in proportion to the unit, so a big squad gets fewer tries (a 30-model unit took 1-2 s per tap)
   let budget = Math.max(60, Math.floor(2400 / alive(u).length));
   const stuck = new Set<string>(); // models no spot nearby fixed: not searched again

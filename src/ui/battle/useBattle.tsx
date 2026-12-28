@@ -8,7 +8,7 @@ import { bestFightChoice, bestShootProfiles, buildFightPools, buildShootPools, e
 import { performActOfFaith } from '../../factions/sororitas';
 import { useFateDie } from '../../factions/aeldari';
 import { RULES } from '../../engine/config';
-import { assignedObjective, autoApproach, beginMove, canFly, canIngress, chargeBlockers, chargeEligibility, chargeReach, chargeTargetOptions, hasDeepStrike, commitCharge, commitMove, concludeFight, counteroffensiveCandidates, deployUnit, disembarkReach, disembarkSpots, disembarkUnit, endPhase, fightCandidates, findPlacement, formationAt, heroicCandidates, homeAt, homes, ingressUnit, isRiledUp, keepAway, markRuleName, maxMoveDistance, type MoveCheck, nudgePlacement, overwatchCandidates, overwatchTargets, pileDistance, questionUsed, rapidIngress, rapidIngressCandidates, rollAdvance, scoutFromReserves, settleMove, smokescreenCandidates, turnUnit, unitTouchedObjectives, updateControl, validateDisembark, validateMove, validatePlacement, zoneOf, toEdge, ontoTable } from '../../engine/game';
+import { assignedObjective, autoApproach, beginMove, canFly, canIngress, chargeBlockers, chargeEligibility, chargeReach, chargeTargetOptions, hasDeepStrike, commitCharge, commitMove, concludeFight, counteroffensiveCandidates, deployUnit, disembarkReach, disembarkSpots, disembarkUnit, endPhase, fightCandidates, findPlacement, formationAt, heroicCandidates, homeAt, homes, ingressUnit, isRiledUp, keepAway, markRuleName, maxMoveDistance, type MoveCheck, nudgePlacement, overwatchCandidates, overwatchTargets, pileDistance, questionUsed, rapidIngress, rapidIngressCandidates, rollAdvance, scoutFromReserves, settleMove, smokescreenCandidates, turnUnit, unitTouchedObjectives, updateControl, validateDisembark, validateMove, validatePlacement, zoneOf, slideIn } from '../../engine/game';
 import { guards, manualActs, useActByKey, type ManualAct, type Trigger } from '../../rules-engine/activations';
 import { unitFlags } from '../../rules-engine/effects';
 import { botAct, botShouldAct, botStep } from '../../ai/bot';
@@ -985,7 +985,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       let pos = formationAt(u, p, looksUp(u));
       if (turnRef.current) pos = spun(pos, turnRef.current);
       if (mode.how === 'disembark') { setDraft(placePaths(pos)); setCheck(null); return; }
-      pos = nudgePlacement(s, u, pos, mode.how);
+      pos = nudgePlacement(s, u, slideIn(s, u, pos, mode.how), mode.how);
       let chk = validatePlacement(s, u, pos, mode.how);
       // a big unit is deeper than the strip along the edge it arrives in: in rows along that edge then
       const rows = !chk.ok && mode.how === 'ingress' && findPlacement(s, u, mode.how, polyCentroid([...pos.values()]), undefined, 8);
@@ -1092,7 +1092,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const settleWhole = (look = true) => {
     const d = draftRef.current, f = form.current;
     if (!d || !modeUnit) return;
-    if (!f?.shape) return settleEach(mode?.k === 'place' && mode.how !== 'disembark' ? placePaths(ontoTable(s, modeUnit, lastPos(d))) : d);
+    if (!f?.shape) return settleEach(mode?.k === 'place' && mode.how !== 'disembark' ? placePaths(slideIn(s, modeUnit, lastPos(d), mode.how)) : d);
     if (mode?.k === 'place') {
       const how = mode.how;
       if (how === 'disembark') return settleEach(d);
@@ -1100,7 +1100,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       /** The shape turned by `by` more: at the edge or on the table as it has to be, and the closest spot that takes it. */
       const spot = (by: number) => {
         const u = by ? { ...modeUnit, models: modeUnit.models.map((m) => (m.hl ? { ...m, rot: (m.rot ?? 0) + by } : m)) } : modeUnit;
-        const from = spun(f.at, th + by, c), m = polyCentroid([...(how === 'ingress' ? toEdge : ontoTable)(s, u, from).values()]);
+        const from = spun(f.at, th + by, c), m = polyCentroid([...slideIn(s, u, from, how).values()]);
         const at = (o: Pt) => spun(f.at, th + by, { x: m.x + o.x, y: m.y + o.y });
         return { here: at({ x: 0, y: 0 }), near: nearestFit(at, (pos) => validatePlacement(s, u, pos, how).ok) };
       };

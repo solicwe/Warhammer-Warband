@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Deployment: units slide to the edge by themselves
+
+- A unit tapped, dragged or pushed over the edge of its deployment zone or of the table slides back in as one, its rows kept, flush with that edge.
+  Before, only some of its models moved and the rest stayed red. A single model dragged too far comes back alone.
+
 ### Names stay by their unit, a stick for tokens, Heroic Intervention
 
 - A unit's name on the map no longer drifts with the camera: it keeps its place beside the unit and leaves the screen with it. Over a slanting row it
