@@ -2,9 +2,19 @@
 // and is told the count; nothing else is sent, and the number dies with the tab. The other end is supabase/migrations.
 import { useSyncExternalStore } from 'react';
 
-/** The key is public by design: all it may do is call online(). */
-const URL_ = 'https://tthxzblsfxzdnfzpcurv.supabase.co/rest/v1/rpc/online', KEY = 'sb_publishable_3tkxsM79GWgyyDUR1Dzcyw_AifKzrYj';
+/** The key is public by design: all it may do is call online() and visits(). */
+const URL_ = 'https://tthxzblsfxzdnfzpcurv.supabase.co/rest/v1/rpc/', KEY = 'sb_publishable_3tkxsM79GWgyyDUR1Dzcyw_AifKzrYj';
 const EVERY_MS = 45_000; // the other end forgets a tab after 100 s
+
+const ask = async (what: 'online' | 'visits', body: object): Promise<unknown> => {
+  const r = await fetch(URL_ + what, { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(body), referrerPolicy: 'no-referrer', keepalive: true, signal: AbortSignal.timeout(10_000) });
+  return r.ok ? r.json() : null;
+};
+
+/** Today, the last 7 days and all of it: [visits, minutes a visit, most at once]. Totals of a day are all that is kept. */
+export async function visitStats(): Promise<[number, number, number][] | null> {
+  try { return await ask('visits', {}) as [number, number, number][] | null; } catch { return null; }
+}
 
 let count: number | null = null; // null: not known (no network, the service is down, or not our site)
 const watching = new Set<() => void>();
@@ -23,15 +33,13 @@ export function countMe() {
   if (location.hostname !== 'solicwe.github.io') return; // a copy of the project, or a test, is not a visitor
   const me = tabId();
   const call = async () => {
-    if (document.hidden) return;
     try {
-      const r = await fetch(URL_, { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify({ me }), referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(10_000) });
-      const n: unknown = r.ok ? await r.json() : null;
+      const n = await ask('online', { me });
       count = typeof n === 'number' ? n : null;
     } catch { count = null; }
     watching.forEach((f) => f());
   };
   void call();
-  setInterval(call, EVERY_MS);
-  document.addEventListener('visibilitychange', call);
+  setInterval(() => { if (!document.hidden) void call(); }, EVERY_MS);
+  document.addEventListener('visibilitychange', call); // leaving too: the minutes up to now
 }
