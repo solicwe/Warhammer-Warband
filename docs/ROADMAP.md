@@ -88,7 +88,8 @@ Each step ships on its own: build, look at it on a phone, tests, docs, full suit
 - [x] 8. Army builder: a unit's datasheet, Enhancements and wargear under its row, everything else in its menu, on one page
 - [ ] 9. Bot: every army measured against the frozen baseline, the weak ones improved, no step over 2 s. First: it always
       uses the first mode of a weapon, never flies over, and buys a protection card for a gain of about 2 points
-- [ ] 10. Repository: folders by subject, code split by screen, unused files and exports out, community files, linter
+- [ ] 10. Repository: folders by subject, code split by screen, unused files and exports out, community files, linter. Known: nothing reads
+      `public/pocketwarband-portraits.json` (350 KB), a backup of 43 photos that are all in `public/images/units` already
 - [ ] 11. Every page on phone (upright and sideways), tablet and desktop
 - [ ] 12. Final full game by hand on every screen size, docs, `main`
 
