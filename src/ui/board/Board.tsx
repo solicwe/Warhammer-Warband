@@ -85,7 +85,7 @@ export interface BoardProps {
   /** the finger holds the whole unit on the move, so far from where it took it: where every model is then */
   slide?: (by: Pt) => Paths;
   /** the finger let go: of the whole unit, or of one model `alone` */
-  onDrop?: (draft: Paths, alone: boolean) => void;
+  onDrop?: (draft: Paths, alone?: string) => void;
   /** the marker or token of that unit was dragged there, or tapped */
   onMarker?: (unitId: string, p: Pt) => void;
 }

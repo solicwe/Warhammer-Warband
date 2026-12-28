@@ -2,10 +2,11 @@
 
 ## Unreleased
 
-### Deployment: units slide to the edge by themselves
+### Setting up: models pack themselves against edges and into corners
 
-- A unit tapped, dragged or pushed over the edge of its deployment zone or of the table slides back in as one, its rows kept, flush with that edge.
-  Before, only some of its models moved and the rest stayed red. A single model dragged too far comes back alone.
+- A unit pushed over the edge of its zone, the table or a wall packs itself there model by model: the ones over it take the nearest free spot, the ones
+  that fit stay. Pushed into the corner of a ruin it fills the corner and is not torn in two by the wall. A single model dragged too far comes back alone.
+  Before, some models stayed red, or the whole unit stopped short of the corner. A chosen shape gives way in the same way when it is pushed there.
 
 ### Names stay by their unit, a stick for tokens, Heroic Intervention
 

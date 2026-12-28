@@ -207,5 +207,6 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
   half-hidden unit slid along the edge. Measure the distance name to unit over several pans: it must not change.
 - A point the player sets (Teleport Homer, Deathstrike) goes through `token`, `moveToken` and `tokenStick` in `useBattle`: stick, finger and tap, then the main button.
   In a script the stick needs `page.mouse` (it captures the pointer; a made-up `pointerId` is refused).
-- "A unit cannot be set down flush with the edge" (owner, 28 Dec 2026): `nudgePlacement` moves one model at a time, 3" at most, so a squad over the front of its zone stayed
-  half red; only a drag over the table edge was slid whole. Everything put down goes through `slideIn` first. In a deployment save the first tap closes the roll-off.
+- "A unit cannot be set down flush with the edge" (owner, 28 Dec 2026): sliding the whole unit back was the wrong answer ("it must move per model": in a corner a rigid
+  block stops short). Everything put down goes through `settlePlacement` (`game.ts`): each model to its nearest free spot, the furthest over first. Rigid slides are only for a
+  shape just picked or turned by its button. Draw before/after circles to judge a packing. In a deployment save the first tap closes the roll-off.

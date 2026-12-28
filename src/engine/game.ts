@@ -1040,32 +1040,69 @@ export function ontoTable(s: GameState, u: UnitState, pos: Map<string, Pt>): Map
   return new Map([...pos].map(([id, p]) => [id, { ...p, x: p.x + x, y: p.y + y }]));
 }
 
-/** The models `ms` slid together, the shortest way, until every base is wholly in the deployment zone and flush with the edge it was over. Null: no
- *  slide does it (a formation wider than the zone). */
-function intoZone(s: GameState, u: UnitState, pos: Map<string, Pt>, ms = alive(u)): Map<string, Pt> | null {
-  const zone = zoneOf(s, u.owner), at = (o: Pt) => ms.map((m) => { const p = pos.get(m.id) ?? m; return { ...p, x: p.x + o.x, y: p.y + o.y }; });
-  const fits = (o: Pt) => at(o).every((p, i) => bodyWhollyInPoly(bodyAt(ms[i], p), zone));
-  if (fits({ x: 0, y: 0 })) return pos;
-  /** The point nearest to `a` that fits on the way to `b`, which fits. */
-  const first = (a: Pt, b: Pt) => { let lo = 0, hi = 1; for (let i = 0; i < 14; i++) { const t = (lo + hi) / 2; if (fits({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })) hi = t; else lo = t; } return { x: a.x + (b.x - a.x) * hi, y: a.y + (b.y - a.y) * hi }; };
-  const along = zone.map((p, i) => { const q = zone[(i + 1) % zone.length], L = dist(p, q) || 1; return { x: (q.x - p.x) / L, y: (q.y - p.y) / L }; });
-  const ways = [...along.flatMap((e) => [{ x: e.y, y: -e.x }, { x: -e.y, y: e.x }]), ...Array.from({ length: 32 }, (_, i) => ({ x: Math.cos((i / 16) * Math.PI), y: Math.sin((i / 16) * Math.PI) }))];
-  let best: Pt | null = null, far = Math.hypot(tableW(s), tableH(s));
-  for (const w of ways) for (let d = 0.5; d < far + 0.5; d += 0.5) if (fits({ x: w.x * d, y: w.y * d })) {
-    const o = first({ x: w.x * (d - 0.5), y: w.y * (d - 0.5) }, { x: w.x * d, y: w.y * d }), L = Math.hypot(o.x, o.y);
-    if (L < far) { best = o; far = L; }
-    break;
+/**
+ * A unit put down over an edge, a wall or another unit: every model takes the free spot nearest to where it was put, the ones furthest over first, so
+ * the unit packs itself against the edge or into the corner it was pushed into. What already fits stays as it is. Behind a wall from the middle of the
+ * unit counts as further away: a push against a wall does not tear the unit in two. `alone`: only that model gives way.
+ */
+export function settlePlacement(s: GameState, u: UnitState, put: Map<string, Pt>, how: 'deploy' | Arrival, alone?: string): Map<string, Pt> {
+  const ms = alive(u), W = tableW(s), H = tableH(s);
+  const start = how === 'ingress' && !alone ? toEdge(s, u, put) : put, area = how === 'deploy' ? zoneOf(s, u.owner) : [{ x: 0, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: 0, y: H }];
+  const c = polyCentroid(ms.map((m) => start.get(m.id) ?? m)), by = alone || pointInPoly(c, area) ? { x: 0, y: 0 } : wayIn(c, area);
+  const want = new Map(ms.map((m) => { const p = start.get(m.id) ?? m; return [m.id, { x: p.x + by.x, y: p.y + by.y }]; })), mid = { x: c.x + by.x, y: c.y + by.y };
+  if (validatePlacement(s, u, want, how).ok) return want;
+  const others = boardUnits(s).filter((x) => x.id !== u.id).flatMap(alive).map((m) => bodyAt(m, m)), faults = setUpFaults(s, u, how);
+  const walls = alone ? [] : s.terrain.flatMap((t) => t.walls).filter((w) => pointSegDist(mid, w) < 15);
+  const stands = (m: ModelState, p: Pt, near: Body[]) => {
+    const b = bodyAt(m, p);
+    return onTable(b, W, H) && [...others, ...near].every((o) => gap(b, o) >= -0.01) && faults(m, p).next().done === true && !terrainBars(s, m, p);
+  };
+  /** The nearest free spot for this model beside those in `near`, and how far that is. */
+  const spot = (m: ModelState, near: Body[], linked: boolean): { p: Pt; cost: number } | null => {
+    const to = want.get(m.id)!;
+    const free = (p: Pt) => stands(m, p, near) && (!linked || !near.length || near.some((o) => gap(bodyAt(m, p), o) <= RULES.coherency.near));
+    const cost = (p: Pt) => dist(p, to) + (walls.some((w) => segSegDist({ a: mid, b: p }, w) < 1e-6) ? 3 : 0);
+    let best: { p: Pt; cost: number } | null = null;
+    for (let d = 0; d <= 9 && !(best && d >= best.cost); d += 0.25) for (let i = 0, n = d ? Math.max(12, Math.round(d * 12)) : 1; i < n; i++) {
+      const p = { x: to.x + Math.cos((i / n) * Math.PI * 2) * d, y: to.y + Math.sin((i / n) * Math.PI * 2) * d };
+      if (best && d >= best.cost || !free(p)) continue;
+      const k = cost(p);
+      if (!best || k < best.cost) best = { p, cost: k };
+    }
+    // flush: closer in ever smaller steps
+    for (const step of best?.cost ? [0.2, 0.1, 0.05, 0.02, 0.01] : []) for (let moved = true; moved;) {
+      moved = false;
+      for (let i = 0; i < 8; i++) {
+        const p: Pt = { x: best!.p.x + Math.cos((i / 4) * Math.PI) * step, y: best!.p.y + Math.sin((i / 4) * Math.PI) * step }, k = cost(p);
+        if (k < best!.cost - 1e-4 && free(p)) { best = { p, cost: k }; moved = true; }
+      }
+    }
+    return best;
+  };
+  const settle = (order: ModelState[], linked: boolean) => {
+    const out = new Map(want), near = alone ? ms.filter((m) => m.id !== alone).map((m) => bodyAt(m, want.get(m.id)!)) : [];
+    for (const m of order) { const p = spot(m, near, linked)?.p ?? want.get(m.id)!; out.set(m.id, p); near.push(bodyAt(m, p)); }
+    return out;
+  };
+  const over = new Map(ms.map((m) => [m.id, alone ? 0 : spot(m, [], false)?.cost ?? 99]));
+  const first = settle(alone ? ms.filter((m) => m.id === alone) : [...ms].sort((a, b) => over.get(b.id)! - over.get(a.id)!), false);
+  if (validatePlacement(s, u, first, how).ok) return first;
+  if (!alone) {
+    const linked = settle([...ms].sort((a, b) => dist(want.get(a.id)!, mid) - dist(want.get(b.id)!, mid)), true);
+    if (validatePlacement(s, u, linked, how).ok) return linked;
   }
-  if (!best) return null;
-  // in a corner: back along each edge as far as it goes
-  for (const e of along) { const k = best.x * e.x + best.y * e.y, to: Pt = { x: best.x - k * e.x, y: best.y - k * e.y }; best = fits(to) ? to : first(to, best); }
-  const end = at(best);
-  return new Map([...pos, ...ms.map((m, i) => [m.id, end[i]] as const)]);
+  const nudged = nudgePlacement(s, u, first, how);
+  return (!alone && !validatePlacement(s, u, nudged, how).ok && findPlacement(s, u, how, mid, undefined, 6)) || nudged;
 }
 
-/** Where a unit put down (partly) outside the place it may be set up in slides to, as one: its deployment zone, the edge it arrives by, the table. */
-export const slideIn = (s: GameState, u: UnitState, pos: Map<string, Pt>, how: 'deploy' | Arrival): Map<string, Pt> =>
-  (how === 'ingress' ? toEdge(s, u, pos) : (how === 'deploy' && intoZone(s, u, pos)) || ontoTable(s, u, pos));
+/** The way from a point outside an area to the nearest point on its edge. */
+function wayIn(p: Pt, area: Pt[]): Pt {
+  const on = area.map((a, i) => {
+    const b = area[(i + 1) % area.length], x = b.x - a.x, y = b.y - a.y, t = Math.max(0, Math.min(1, ((p.x - a.x) * x + (p.y - a.y) * y) / (x * x + y * y || 1)));
+    return { x: a.x + x * t - p.x, y: a.y + y * t - p.y };
+  });
+  return on.reduce((a, b) => (Math.hypot(b.x, b.y) < Math.hypot(a.x, a.y) ? b : a));
+}
 
 /** Arriving from Reserves: the unit slid toward the edge that asks for the shortest way, until every base is where it has to be or the
  *  unit is at the edge. */
@@ -1082,8 +1119,7 @@ export function toEdge(s: GameState, u: UnitState, pos: Map<string, Pt>): Map<st
 
 /** Nudge only invalid models toward nearby legal spots without disturbing already-valid placement. */
 export function nudgePlacement(s: GameState, u: UnitState, pos: Map<string, Pt>, how: 'deploy' | 'ingress' | 'deepStrike' | 'infiltrate'): Map<string, Pt> {
-  let out = how === 'ingress' ? toEdge(s, u, pos) : new Map(pos);
-  if (how === 'deploy') for (const m of alive(u)) out = new Map(intoZone(s, u, out, [m]) ?? out);
+  const out = how === 'ingress' ? toEdge(s, u, pos) : new Map(pos);
   // a full check costs time in proportion to the unit, so a big squad gets fewer tries (a 30-model unit took 1-2 s per tap)
   let budget = Math.max(60, Math.floor(2400 / alive(u).length));
   const stuck = new Set<string>(); // models no spot nearby fixed: not searched again

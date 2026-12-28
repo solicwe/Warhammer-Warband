@@ -8,7 +8,7 @@ import { bestFightChoice, bestShootProfiles, buildFightPools, buildShootPools, e
 import { performActOfFaith } from '../../factions/sororitas';
 import { useFateDie } from '../../factions/aeldari';
 import { RULES } from '../../engine/config';
-import { assignedObjective, autoApproach, beginMove, canFly, canIngress, chargeBlockers, chargeEligibility, chargeReach, chargeTargetOptions, hasDeepStrike, commitCharge, commitMove, concludeFight, counteroffensiveCandidates, deployUnit, disembarkReach, disembarkSpots, disembarkUnit, endPhase, fightCandidates, findPlacement, formationAt, heroicCandidates, homeAt, homes, ingressUnit, isRiledUp, keepAway, markRuleName, maxMoveDistance, type MoveCheck, nudgePlacement, overwatchCandidates, overwatchTargets, pileDistance, questionUsed, rapidIngress, rapidIngressCandidates, rollAdvance, scoutFromReserves, settleMove, smokescreenCandidates, turnUnit, unitTouchedObjectives, updateControl, validateDisembark, validateMove, validatePlacement, zoneOf, slideIn } from '../../engine/game';
+import { assignedObjective, autoApproach, beginMove, canFly, canIngress, chargeBlockers, chargeEligibility, chargeReach, chargeTargetOptions, hasDeepStrike, commitCharge, commitMove, concludeFight, counteroffensiveCandidates, deployUnit, disembarkReach, disembarkSpots, disembarkUnit, endPhase, fightCandidates, findPlacement, formationAt, heroicCandidates, homeAt, homes, ingressUnit, isRiledUp, keepAway, markRuleName, maxMoveDistance, type MoveCheck, nudgePlacement, overwatchCandidates, overwatchTargets, pileDistance, questionUsed, rapidIngress, rapidIngressCandidates, rollAdvance, scoutFromReserves, settleMove, smokescreenCandidates, turnUnit, unitTouchedObjectives, updateControl, validateDisembark, validateMove, validatePlacement, zoneOf, ontoTable, settlePlacement, toEdge } from '../../engine/game';
 import { guards, manualActs, useActByKey, type ManualAct, type Trigger } from '../../rules-engine/activations';
 import { unitFlags } from '../../rules-engine/effects';
 import { botAct, botShouldAct, botStep } from '../../ai/bot';
@@ -981,11 +981,11 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
         }
       }
       wanted.current = p;
-      if (mode.how !== 'disembark' && form.current) { draftRef.current = placePaths(spun(form.current.at, turnRef.current, p)); settleWhole(); return; }
+      if (mode.how !== 'disembark' && form.current) { draftRef.current = placePaths(spun(form.current.at, turnRef.current, p)); settleWhole(true, true); return; }
       let pos = formationAt(u, p, looksUp(u));
       if (turnRef.current) pos = spun(pos, turnRef.current);
       if (mode.how === 'disembark') { setDraft(placePaths(pos)); setCheck(null); return; }
-      pos = nudgePlacement(s, u, slideIn(s, u, pos, mode.how), mode.how);
+      pos = settlePlacement(s, u, pos, mode.how);
       let chk = validatePlacement(s, u, pos, mode.how);
       // a big unit is deeper than the strip along the edge it arrives in: in rows along that edge then
       const rows = !chk.ok && mode.how === 'ingress' && findPlacement(s, u, mode.how, polyCentroid([...pos.values()]), undefined, 8);
@@ -1041,10 +1041,9 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const settleDraft = (d: Paths): Paths => (modeUnit && draftKind && !validateMove(s, modeUnit, draftKind, d, draftOpts).ok
     ? settleMove(s, modeUnit, draftKind, d, { fly: (mode?.k === 'move' || mode?.k === 'charge') ? mode.fly : undefined, targets: mode?.k === 'charge' ? mode.targets : undefined, maxFor: (m) => maxFor(m.id) })
     : d);
-  const settleEach = (d: Paths) => {
+  const settleEach = (d: Paths, alone?: string) => {
     if (mode?.k === 'place' && modeUnit && mode.how !== 'disembark') {
-      // a model dragged into a wall, a ruin it can't stand in or another model shuffles to the nearest legal spot
-      const pos = nudgePlacement(s, modeUnit, lastPos(d), mode.how);
+      const pos = settlePlacement(s, modeUnit, lastPos(d), mode.how, alone);
       setDraft(placePaths(pos));
       const chk = validatePlacement(s, modeUnit, pos, mode.how);
       setCheck(chk.ok ? null : chk);
@@ -1088,11 +1087,11 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   /** The defender's zone is at the bottom of the table: its units look up. */
   const looksUp = (u: UnitState) => s.players[u.owner].role === 'defender';
   /** The whole unit was slid, turned or given a shape. A shape goes whole to the closest spot that takes it; what fits nowhere near is settled model by model.
-   *  `look` false: only right there, and no word about it. */
-  const settleWhole = (look = true) => {
+   *  `look` false: only right there, and no word about it. `held`: it was pushed there, so a shape that meets a wall or an edge gives way model by model. */
+  const settleWhole = (look = true, held = false) => {
     const d = draftRef.current, f = form.current;
     if (!d || !modeUnit) return;
-    if (!f?.shape) return settleEach(mode?.k === 'place' && mode.how !== 'disembark' ? placePaths(slideIn(s, modeUnit, lastPos(d), mode.how)) : d);
+    if (!f?.shape) return settleEach(d);
     if (mode?.k === 'place') {
       const how = mode.how;
       if (how === 'disembark') return settleEach(d);
@@ -1100,9 +1099,9 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       /** The shape turned by `by` more: at the edge or on the table as it has to be, and the closest spot that takes it. */
       const spot = (by: number) => {
         const u = by ? { ...modeUnit, models: modeUnit.models.map((m) => (m.hl ? { ...m, rot: (m.rot ?? 0) + by } : m)) } : modeUnit;
-        const from = spun(f.at, th + by, c), m = polyCentroid([...slideIn(s, u, from, how).values()]);
+        const from = spun(f.at, th + by, c), m = polyCentroid([...(how === 'ingress' ? toEdge : ontoTable)(s, u, from).values()]);
         const at = (o: Pt) => spun(f.at, th + by, { x: m.x + o.x, y: m.y + o.y });
-        return { here: at({ x: 0, y: 0 }), near: nearestFit(at, (pos) => validatePlacement(s, u, pos, how).ok) };
+        return { here: at({ x: 0, y: 0 }), near: nearestFit(at, (pos) => validatePlacement(s, u, pos, how).ok, held && how !== 'ingress' ? 0.5 : 3) };
       };
       const { here, near } = spot(0);
       if (!near && how === 'ingress') {
@@ -1110,13 +1109,13 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
         const quarter = Math.PI / 2, square = Math.round(th / quarter) * quarter - th, by = [square, square + quarter].find((x) => Math.abs(x) > 1e-6 && spot(x).near);
         if (by) { flash('Turned to fit along the edge'); stepTurn(by); return true; }
       }
-      if (!near) flash('No room for this shape here');
-      settleEach(placePaths(near ?? here));
+      if (!near && !held) flash('No room for this shape here');
+      settleEach(placePaths(near ?? (how === 'ingress' ? here : spun(f.at, th, c))));
       return !!near;
     }
     if (!draftKind) return;
-    const o = reached(joyOff.current), near = nearestFit((by) => ({ x: o.x + by.x, y: o.y + by.y }), (q) => validateMove(s, modeUnit, draftKind, slidePaths(q), draftOpts).ok, look ? 3 : 0);
-    if (near) joyOff.current = near; else if (look) flash('No room for this shape here');
+    const o = reached(joyOff.current), near = nearestFit((by) => ({ x: o.x + by.x, y: o.y + by.y }), (q) => validateMove(s, modeUnit, draftKind, slidePaths(q), draftOpts).ok, held ? 0.5 : look ? 3 : 0);
+    if (near) joyOff.current = near; else if (look && !held) flash('No room for this shape here');
     settleEach(slidePaths(near ?? o));
     return !!near;
   };
@@ -1140,13 +1139,13 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     joyOff.current = wanted.current = { x: c.x - from.x, y: c.y - from.y };
   };
   /** The finger let go: of the whole unit, or of one model, whose unit then keeps the formation it was drawn into. */
-  const onDrop = (d: Paths, alone: boolean) => {
+  const onDrop = (d: Paths, alone?: string) => {
     if (slid.current) joyOff.current = wanted.current = slid.current;
     if (mode?.k === 'place') wanted.current = middleOf(d);
     slid.current = null;
-    if (alone) { if (mode?.k === 'place') setForm(null); else adopt(d); settleEach(d); return; }
+    if (alone) { if (mode?.k === 'place') setForm(null); else adopt(d); settleEach(d, alone); return; }
     draftRef.current = d;
-    settleWhole();
+    settleWhole(true, true);
   };
   /** Turn buttons, 15 degrees a tap: a move turns the whole formation, a set-up the drafted one, a hull where it stands. */
   const turnButtons = (turnBy: (rad: number) => void) => (
@@ -1446,7 +1445,7 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   const settleNow = () => {
     const d = turnRef.current - turned.current;
     if (modeUnit && Math.abs(d) > 1e-6 && alive(modeUnit).some((m) => m.hl)) { turnDraft(d); return; }
-    settleWhole();
+    settleWhole(true, true);
   };
   /** The whole unit in hand turned so far; the dial and the buttons share one angle. */
   const turnTo = (v: number) => {

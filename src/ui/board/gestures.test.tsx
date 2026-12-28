@@ -94,7 +94,7 @@ it('a finger on the unit in hand slides the whole formation, each model where th
   hand.onModelDown(e(1, 100, 100), 'p0-a1', 'm1');
   hand.onPointerMove(e(1, 130, 140));
   hand.onPointerUp(e(1, 130, 140));
-  expect(dropped).toEqual([[at(13, 14), false]]);
+  expect(dropped).toEqual([[at(13, 14), undefined]]);
 });
 
 it('the wheel zooms by how far it turned, not by how often it says so', () => {

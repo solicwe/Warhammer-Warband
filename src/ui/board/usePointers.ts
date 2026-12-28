@@ -130,7 +130,7 @@ export function usePointers(props: BoardProps, cam: Camera) {
       if (!g.last) return;
       const walk = props.walk, done: Paths = walk ? new Map([...g.last].map(([id, way]) => [id, way.length > 1 ? walk(id, way) : way])) : g.last;
       props.onDraft?.(done);
-      props.onDrop?.(done, g.from.size < done.size);
+      props.onDrop?.(done, g.from.size < done.size ? g.modelId : undefined);
     }
   };
   /** The phone took the fingers away (a call, a swipe from the edge, a pinch of the whole page): nothing was meant by them. */
