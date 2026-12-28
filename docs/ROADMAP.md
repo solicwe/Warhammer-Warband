@@ -6,14 +6,16 @@ the first unticked step, tick it in the same commit, and update **Where we are**
 
 ## Where we are
 
-- The owner stopped the work here on 27 Dec 2026 to save tokens, after a round on the screens (below). **Next: step 9, the bot**: the weapon modes (it
+- The owner stops the work here on 28 Dec 2026 to save tokens, after two rounds of their own (below). **Next: step 9, the bot**: the weapon modes (it
   always fires and strikes with the first one), then legal armies to measure with (`src/engine/autoList.ts` breaks the unit limits), then every army
   against the baseline. After it steps 10 to 12.
-- Finished last: the owner's list of 27 Dec 2026 for the screens: everything smaller (`public/viewport.js`, `tokens.css`), one motion on every page, sheets and
+- Finished last: the owner's list of 28 Dec 2026: sight for each model, Hidden and Command Re-roll by the letter, abilities chosen before the battle, formations with one
+  tap (`src/engine/shapes.ts`), what either side's units are given drawn on the map (`src/ui/board/statuses.ts`), no flicker when a datasheet opens.
+- Before it: the owner's list of 27 Dec 2026 for the screens: everything smaller (`public/viewport.js`, `tokens.css`), one motion on every page, sheets and
   pages that follow the finger, the menu of a unit that stays open, points of allies, standard words, the Damage Lab with one army on both sides.
 - Step 9, first piece, finished with it: how a unit finds its place (`findPlacement`, `formationAt` and their neighbours in `game.ts`) was written anew. The bot's worst step fell
-  from 34 s to 2 s, units with a base wider than 6" can arrive from Reserves, big mobs with a leader on a bigger base are set up. 13 of 24 games won
-  against the code before it, +11 ± 28 VP a pair: not weaker, not proven stronger.
+  from 34 s to 2 s, units with a base wider than 6" can arrive from Reserves, big mobs with a leader on a bigger base are set up. On today's engine
+  the bot before it and the bot after it decide the same: with all 23 factions (46 games) every pair was split, 0.3 ± 0.4 VP a pair, at 8.0 s and 5.6 s a game.
 - Step 9, tried and put away: an exact estimate of damage for the bot (critical hits, Lethal, Sustained, Devastating, Feel No Pain, overkill). Against the game's own
   dice it is off by 7% on average where `expectedDamage` is off by 12%, but the bot won only 9 of 24 games with it (-12 ± 23 VP a pair). The bot's
   weights are tuned to the old numbers, so it needs `scripts/tune.mjs` after it, or it is not worth it.

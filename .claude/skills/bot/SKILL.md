@@ -42,6 +42,9 @@ look-ahead tries; phones skip the look-ahead.
   decides most games and 48 games give +-100 Elo. The sum of a pair's two margins cancels the armies; compare that sum
   seed by seed with another run on the same seeds (games are deterministic: the same code and seed give the same
   margin). A 48-game run takes about 30 min with two runs side by side on this machine; use seeds 7000 and 9000.
+- **Two versions of `src/ai` against each other**: one server bundle of each (`vite build` with `build.ssr`, an entry that exports `createGame`, `botStep`, `botShouldAct` and
+  imports `../factions/index`), the old `src/ai` laid over today's engine, or a corrected rule counts as strength. The state is plain data, so each side's step runs in its
+  own bundle, a pair of games per seed with the sides changed. Every pair split and a sum of about 0 means the same decisions, not equal strength: stop there.
 - **Speed**: a 2000-point game, worst single step, before and after; `node --cpu-prof` for the hot spot. A step over
   a few seconds on a computer is much slower on a phone.
 
