@@ -1032,20 +1032,30 @@ export function validatePlacement(s: GameState, u: UnitState, pos: Map<string, P
   return { ok: !errors.length, errors: [...new Set(errors)], bad: [...bad] };
 }
 
+/** The places slid back until every base is on the table. */
+export function ontoTable(s: GameState, u: UnitState, pos: Map<string, Pt>): Map<string, Pt> {
+  const boxes = alive(u).map((m) => bodyBox(bodyAt(m, pos.get(m.id) ?? m)));
+  const back = (lo: number[], hi: number[], len: number) => Math.max(0, -Math.min(...lo)) - Math.max(0, Math.max(...hi) - len);
+  const x = back(boxes.map((k) => k.x0), boxes.map((k) => k.x1), tableW(s)), y = back(boxes.map((k) => k.y0), boxes.map((k) => k.y1), tableH(s));
+  return new Map([...pos].map(([id, p]) => [id, { ...p, x: p.x + x, y: p.y + y }]));
+}
+
+/** Arriving from Reserves: the unit slid toward the edge that asks for the shortest way, until every base is where it has to be or the
+ *  unit is at the edge. */
+export function toEdge(s: GameState, u: UnitState, pos: Map<string, Pt>): Map<string, Pt> {
+  const W = tableW(s), H = tableH(s);
+  const boxes = alive(u).map((m) => ({ big: tooWide(m), k: bodyBox(bodyAt(m, pos.get(m.id) ?? m)) }));
+  const way = (near: (k: typeof boxes[0]['k']) => number, far: (k: typeof boxes[0]['k']) => number) => Math.max(0, ...boxes.map(({ big, k }) => (big ? near(k) : far(k) - RULES.reserves.edgeDistance)));
+  const [by, dx, dy] = [
+    [way((k) => k.x0, (k) => k.x1), -1, 0], [way((k) => k.y0, (k) => k.y1), 0, -1],
+    [way((k) => W - k.x1, (k) => W - k.x0), 1, 0], [way((k) => H - k.y1, (k) => H - k.y0), 0, 1],
+  ].sort((a, b) => a[0] - b[0])[0];
+  return ontoTable(s, u, new Map(alive(u).map((m) => { const p = pos.get(m.id) ?? m; return [m.id, { ...p, x: p.x + dx * by, y: p.y + dy * by }]; })));
+}
+
 /** Nudge only invalid models toward nearby legal spots without disturbing already-valid placement. */
 export function nudgePlacement(s: GameState, u: UnitState, pos: Map<string, Pt>, how: 'deploy' | 'ingress' | 'deepStrike' | 'infiltrate'): Map<string, Pt> {
-  const W = tableW(s), H = tableH(s);
-  const out = new Map(pos);
-  if (how === 'ingress') {
-    // the unit slides toward the edge that asks for the shortest way, until every base is where it has to be
-    const boxes = alive(u).map((m) => ({ big: tooWide(m), k: bodyBox(bodyAt(m, out.get(m.id) ?? m)) }));
-    const way = (near: (k: typeof boxes[0]['k']) => number, far: (k: typeof boxes[0]['k']) => number) => Math.max(0, ...boxes.map(({ big, k }) => (big ? near(k) : far(k) - RULES.reserves.edgeDistance)));
-    const [by, dx, dy] = [
-      [way((k) => k.x0, (k) => k.x1), -1, 0], [way((k) => k.y0, (k) => k.y1), 0, -1],
-      [way((k) => W - k.x1, (k) => W - k.x0), 1, 0], [way((k) => H - k.y1, (k) => H - k.y0), 0, 1],
-    ].sort((a, b) => a[0] - b[0])[0];
-    for (const m of alive(u)) { const p = out.get(m.id) ?? m; out.set(m.id, { ...p, x: p.x + dx * by, y: p.y + dy * by }); }
-  }
+  const out = how === 'ingress' ? toEdge(s, u, pos) : new Map(pos);
   // a full check costs time in proportion to the unit, so a big squad gets fewer tries (a 30-model unit took 1-2 s per tap)
   let budget = Math.max(60, Math.floor(2400 / alive(u).length));
   const stuck = new Set<string>(); // models no spot nearby fixed: not searched again
@@ -1086,11 +1096,14 @@ export function nudgePlacement(s: GameState, u: UnitState, pos: Map<string, Pt>,
 
 /** A unit in rows round `c`, every base as wide as it is, `pad` apart (one big base must not spread a whole mob out of
  *  coherency). Characters and big models take the middle, so casualties don't strand them. */
-export function formationAt(u: UnitState, c: Pt, facingUp = true, pad = alive(u).length > 12 ? 0.3 : 0.6): Map<string, Pt> {
-  const ms = alive(u);
+export const formationAt = (u: UnitState, c: Pt, facingUp = true, pad = alive(u).length > 12 ? 0.3 : 0.6) =>
+  inRows(alive(u), Math.max(1, Math.ceil(Math.sqrt(alive(u).length))), c, pad, facingUp ? 1 : -1);
+
+/** Rows of `perRow` round `c`, along x, the first one at the low y end (`up` -1: at the high end). */
+export function inRows(ms: ModelState[], perRow: number, c: Pt, pad: number, up: 1 | -1 = 1): Map<string, Pt> {
   const size = new Map(ms.map((m) => { const k = bodyBox(bodyAt(m, { x: 0, y: 0 })); return [m.id, { x: k.x1 - k.x0, y: k.y1 - k.y0 }]; }));
   const stepX = Math.max(...[...size.values()].map((k) => k.x)) + pad, stepY = Math.max(...[...size.values()].map((k) => k.y)) + pad;
-  const perRow = Math.max(1, Math.ceil(Math.sqrt(ms.length))), rows = Math.ceil(ms.length / perRow);
+  const rows = Math.ceil(ms.length / perRow);
   const far = (i: number) => {
     const row = Math.floor(i / perRow), inRow = Math.min(perRow, ms.length - row * perRow);
     return Math.hypot(((i % perRow) - (inRow - 1) / 2) * stepX, (row - (rows - 1) / 2) * stepY);
@@ -1098,15 +1111,11 @@ export function formationAt(u: UnitState, c: Pt, facingUp = true, pad = alive(u)
   const places = ms.map((_, i) => i).sort((a, b) => far(a) - far(b));
   const at: ModelState[] = [];
   [...ms].sort((a, b) => Number(b.isCharacter) - Number(a.isCharacter) || b.profile.W - a.profile.W).forEach((m, i) => { at[places[i]] = m; });
-  return rowsOf(Array.from({ length: rows }, (_, r) => at.slice(r * perRow, (r + 1) * perRow)), size, c, pad, facingUp ? 1 : -1);
-}
-
-/** The rows set down round `c`, along x, the first one at the low y end (`up` -1: at the high end). */
-function rowsOf(rows: ModelState[][], size: Map<string, Pt>, c: Pt, pad: number, up: 1 | -1): Map<string, Pt> {
+  const lines = Array.from({ length: rows }, (_, r) => at.slice(r * perRow, (r + 1) * perRow));
   const out = new Map<string, Pt>();
-  const deep = rows.map((row) => Math.max(...row.map((m) => size.get(m.id)!.y)));
+  const deep = lines.map((row) => Math.max(...row.map((m) => size.get(m.id)!.y)));
   let y = -(deep.reduce((a, d) => a + d + pad, 0) - pad) / 2;
-  rows.forEach((row, r) => {
+  lines.forEach((row, r) => {
     let x = -(row.reduce((a, m) => a + size.get(m.id)!.x + pad, 0) - pad) / 2;
     for (const m of row) {
       const w = size.get(m.id)!.x;
@@ -1860,37 +1869,10 @@ function faceTravel(s: GameState, m: ModelState, from: Pt) {
   m.rot = turned.rot;
 }
 
-/** Rotate / pivot a unit's models (especially oval bases / vehicles) by angleDelta radians.
- *  Checks that the rotated footprint remains fully on the table, clear of blocking walls and other models. */
-export function rotateUnit(s: GameState, unitId: string, angleDelta: number): { ok: boolean; reason?: string } {
-  const W = tableW(s), H = tableH(s);
-  const u = s.units.find((x) => x.id === unitId);
-  if (!u || !onBoard(u)) return { ok: false, reason: 'Unit is not on the battlefield' };
-  const others = s.units.filter((x) => onBoard(x) && x.id !== u.id).flatMap(alive);
-  const models = alive(u);
-
-  for (const m of models) {
-    const curRot = m.rot ?? 0;
-    const newRot = ((curRot + angleDelta) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
-    const turned = { ...bodyAt(m, m), rot: newRot };
-    if (!onTable(turned, W, H)) return { ok: false, reason: 'Rotation would push unit off the battlefield' };
-    if (endSpotBlocked(s, turned, turned)) return { ok: false, reason: 'Rotation would clip inside terrain walls' };
-    if (others.some((o) => gap(turned, o) < -0.02)) return { ok: false, reason: 'Rotation would overlap another model' };
-  }
-
-  for (const m of models) {
-    const curRot = m.rot ?? 0;
-    m.rot = ((curRot + angleDelta) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
-  }
-  return { ok: true };
-}
-
 /** Turn a unit's long bases in place while it is being moved or set up: the facing applies wherever the move ends
  *  (the end-of-move checks test it there) and the move keeps it. `keep` false when undoing a turn on Cancel. */
-export function turnUnit(s: GameState, unitId: string, delta: number, keep = true) {
-  const u = s.units.find((x) => x.id === unitId);
-  if (!u) return;
-  for (const m of alive(u)) if (m.hl) { m.rot = (m.rot ?? 0) + delta; if (keep) m.keepRot = true; else delete m.keepRot; }
+export function turnUnit(s: GameState, unitId: string, to: (rot: number, m: ModelState) => number | undefined, keep = true) {
+  for (const m of s.units.find((x) => x.id === unitId)?.models ?? []) if (m.hl && !m.dead) { m.rot = to(m.rot ?? 0, m); if (keep) m.keepRot = true; else delete m.keepRot; }
 }
 
 export function commitMove(s: GameState, u: UnitState, kind: MoveKind, given: Map<string, Pt[]>) {

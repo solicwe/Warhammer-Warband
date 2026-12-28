@@ -9,9 +9,11 @@ import { energyTex, fireTex, fxTextures, type TexKind } from './fxTextures';
 export const FX_MS: Record<FxEvent['kind'], number> = { move: 700, place: 1300, shock: 1500, heal: 1500, attack: 1900, mortal: 1800, skill: 2800, ritual: 2600, explosion: 2400, roll: 2600, rolloff: 0, cards: 0, primary: 0, extract: 550 };
 export function replayFrameDuration(events: FxEvent[]): number {
   const attackReports = events.filter((e) => e.kind === 'attack' && e.report).length;
-  return Math.max(700, ...events.map((e, i) => FX_MS[e.kind] + i * 180), attackReports * 1630);
+  return Math.max(700, ...events.map((e, i) => fxMs(e) + i * 180), attackReports * 1630);
 }
-export interface ActiveFx { e: FxEvent; t0: number }
+export interface ActiveFx { e: FxEvent; t0: number; /** what an ability or a Stratagem gives the unit, in words */ gives?: string; /** over this many others that name something on the same unit */ row?: number }
+/** How long an event is shown: an ability used often is over sooner than one used once per battle. */
+export const fxMs = (e: FxEvent) => (e.kind === 'skill' && !e.grand ? 1900 : FX_MS[e.kind]);
 const LIVE = new Set<FxEvent['kind']>(['attack', 'mortal', 'skill', 'ritual', 'shock', 'heal', 'explosion', 'roll', 'extract']);
 
 /**
@@ -43,7 +45,7 @@ export const FxLayer = memo(function FxLayer({ fx, view, now: parentNow }: { fx:
     let last = 0;
     const tick = (time: number) => {
       if (time - last >= 30) { last = time; setLocalNow(time); }
-      if (live.some((a) => time - a.t0 < FX_MS[a.e.kind])) raf = requestAnimationFrame(tick);
+      if (live.some((a) => time - a.t0 < fxMs(a.e))) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
@@ -102,7 +104,7 @@ function Say({ x, y, op = 1, tone, size = 1, grow = 1, children }: Pt & { op?: n
 
 function FxView({ a, now }: { a: ActiveFx; now: number }) {
   const e = a.e;
-  const f = (now - a.t0) / FX_MS[e.kind];
+  const f = (now - a.t0) / fxMs(e);
   if (f < 0 || f > 1) return null;
   if (e.kind === 'mortal') {
     return (
@@ -123,7 +125,7 @@ function FxView({ a, now }: { a: ActiveFx; now: number }) {
   if (e.kind === 'roll' && e.unitId && e.at) return <RollFx e={e} f={f} />;
   if (e.kind === 'ritual') return <RitualFx e={e} f={f} />;
   if (e.kind === 'extract') return <ExtractFx e={e} f={f} />;
-  if (e.kind === 'skill') return e.grand ? <SkillFx e={e} f={f} /> : <SkillLite e={e} f={(now - a.t0) / SKILL_LITE_MS} />;
+  if (e.kind === 'skill') return e.grand ? <SkillFx e={e} f={f} gives={a.gives} /> : <SkillLite e={e} f={f} gives={a.gives} row={a.row} />;
   return null;
 }
 
@@ -1248,7 +1250,7 @@ function styleLayers(style: SkillEvent['style'], at: Pt, f: number, R: number, s
   return L;
 }
 
-function SkillFx({ e, f }: { e: SkillEvent; f: number }) {
+function SkillFx({ e, f, gives }: { e: SkillEvent; f: number; gives?: string }) {
   const c = SKILL_COLORS[e.style] ?? SKILL_COLORS.holy;
   const { x, y } = e.at;
   const big = e.epic ? 1.45 : 1, R = 2.1 * big * VIS;
@@ -1269,6 +1271,7 @@ function SkillFx({ e, f }: { e: SkillEvent; f: number }) {
           <>
             <Say x={mid} y={ty} op={fadeOut} grow={scale} size={size}>{e.name}</Say>
             <Say x={mid} y={ty + 1.05 * VIS * scale} op={fadeOut} grow={scale}>{e.who}</Say>
+            {gives && <Say x={mid} y={ty + 2.1 * VIS * scale} op={fadeOut} grow={scale}>{gives}</Say>}
           </>
         );
       })()}
@@ -1278,17 +1281,15 @@ function SkillFx({ e, f }: { e: SkillEvent; f: number }) {
 
 // ---------- an ability used often: the same look as its style, smaller and shorter, and the name ----------
 
-const SKILL_LITE_MS = 1300;
-
-function SkillLite({ e, f }: { e: SkillEvent; f: number }) {
-  if (f < 0 || f > 1) return null;
+function SkillLite({ e, f, gives, row = 0 }: { e: SkillEvent; f: number; gives?: string; row?: number }) {
   const c = SKILL_COLORS[e.style] ?? SKILL_COLORS.holy;
   const { x, y } = e.at;
-  const fade = f > 0.75 ? (1 - f) / 0.25 : 1;
+  const fade = f > 0.75 ? (1 - f) / 0.25 : 1, up = y - 2.3 - f * 0.5 - row * 2.1 * VIS;
   return (
     <g opacity={fade}>
       {styleLayers(e.style, e.at, f, 1.3 * VIS, e.seq, c)}
-      <Say x={x} y={y - 2.3 - f * 0.5}>{e.name}</Say>
+      <Say x={x} y={up - (gives ? VIS : 0)}>{e.name}</Say>
+      {gives && <Say x={x} y={up}>{gives}</Say>}
     </g>
   );
 }

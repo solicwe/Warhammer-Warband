@@ -94,8 +94,9 @@ const REROLLS: Record<Reroll, string> = {
 /** What an effect does to a unit, in a few words each, and whether it helps that unit. */
 export function fxTags(e: Effect): [string, boolean][] {
   const out: [string, boolean][] = [], against = (x?: 'melee' | 'ranged') => (x === 'melee' ? ' in melee' : x === 'ranged' ? ' at range' : ''), how = against(e.attack);
-  const add = (v: number | undefined, what: string, up = true) => { if (v) out.push([`${sg(v)}${what[0] === '"' ? '' : ' '}${what}`, v > 0 === up]); };
+  const add = (v: number | undefined, what: string, up = true) => { if (v) out.push([`${sg(v)}${what[0] === '"' ? '' : ' '}${what}`, v > 0 === up]); }, say = (text: string, good = true) => out.push([text, good]);
   add(e.hit, `to hit${how}`); add(e.wound, `to wound${how}`); add(e.ap, `AP${how}`); add(e.strength, `Strength${how}`); add(e.attacks, `Attacks${how}`); add(e.damage, `Damage${how}`);
+  add(e.skill, `${e.attack ? '' : 'Weapon and '}${e.attack === 'melee' ? 'Weapon' : 'Ballistic'} Skill`); add(e.rangeBonus, '" Range'); add(e.detection, '" detection range', false);
   add(e.move, '" Move'); add(e.ld, 'Leadership'); add(e.oc, 'OC'); add(e.toughness, 'Toughness'); add(e.chargeBonus, 'to charge');
   for (const r of [e.reroll ?? []].flat()) out.push([`Re-roll ${REROLLS[r]}${how}`, true]);
   for (const a of e.abilities ?? []) if (a !== 'psychic') { const [name, foe] = a.toUpperCase().split(': '); out.push([`[${name}]${how}${foe ? ` against ${foe}` : ''}`, true]); }
@@ -111,14 +112,32 @@ export function fxTags(e: Effect): [string, boolean][] {
     if (d.fnp) tell(`Feel No Pain ${d.fnp}+`);
     if (d.cover) tell('In cover');
   }
-  if (e.fightsFirst) out.push(['Fights First', true]);
-  if (e.stealth) out.push(['Stealth', true]);
-  if (e.loneOperative) out.push(['Lone Operative', true]);
-  if (e.noOverwatch) out.push(['No Fire Overwatch', false]);
-  if (e.grounded) out.push(['Cannot fly', false]);
-  if (e.fightOnDeath) out.push([`Fights when destroyed ${e.fightOnDeath}+`, true]);
-  if (e.pileIn) out.push([`Pile-in ${e.pileIn}"`, true]);
-  if (e.critHitOn) out.push([`Critical Hits on ${e.critHitOn}+`, true]);
+  const i = e.incoming; // a mark: what attacks against it have
+  if (i) for (const [text] of fxTags({ attack: i.attack, hit: i.hit, wound: i.wound, ap: i.ap, strength: i.strength, damage: i.damage, reroll: i.reroll, abilities: i.abilities, critHitOn: i.critHitOn })) say(`${text} against it`, false);
+  if (i?.noCover) say('No cover', false);
+  if (e.fightsFirst) say('Fights First');
+  if (e.stealth) say('Stealth');
+  if (e.loneOperative) say('Lone Operative');
+  if (e.targetableWithin) say(`No target beyond ${e.targetableWithin}"`);
+  if (e.deepStrike) say('Deep Strike');
+  if (e.throughTerrain) say('Moves through terrain');
+  for (const [after, words] of [['AfterAdvance', 'Advances'], ['AfterFallBack', 'Falls Back']] as const) {
+    const can = (['shoot', 'charge'] as const).filter((x) => e.eligible?.includes(`${x}${after}`));
+    if (can.length) say(`Can ${can.join(' and ')} after it ${words}`);
+  }
+  if (e.advanceFixed) say(`Advances ${e.advanceFixed}"`);
+  if (e.rerollAdvance) say('Re-roll Advance rolls');
+  if (e.rerollCharge) say('Re-roll Charge rolls');
+  if (e.attacksTo) say(`${e.attacksTo} Attacks${how}`);
+  if (e.ignoreMods || e.ignoreHitMods) say(`Ignores modifiers${e.ignoreMods ? '' : ' to hit'}`);
+  if (e.chargedMinus) say(`${sg(-e.chargedMinus)} to charge it`);
+  if (e.noOverwatch) say('No Fire Overwatch', false);
+  if (e.forceDesperate) say('Desperate Escape when it Falls Back', false);
+  if (e.mustStay) say('Must Remain Stationary', false);
+  if (e.grounded) say('Cannot fly', false);
+  if (e.fightOnDeath) say(`Fights when destroyed ${e.fightOnDeath}+`);
+  if (e.pileIn) say(`Pile-in ${e.pileIn}"`);
+  if (e.critHitOn) say(`Critical Hits on ${e.critHitOn}+`);
   return out;
 }
 export const PACT_BONUSES = 'Pact bonuses: 1+ re-roll Hit 1s, 3+ re-roll Wound 1s, 5+ [LETHAL HITS] + [SUSTAINED HITS 1] in melee, 7+ Critical Hits on 5+';

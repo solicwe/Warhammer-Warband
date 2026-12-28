@@ -133,6 +133,8 @@ it again in a battle; options of one choice, settings and plain facts stay words
   for a fact, white with a dark outline, no frame, no box. One label for a unit, at most three lines, and it steps aside for models. The picked
   unit says what matters to it now ("In cover, Hidden beyond 15""), a target only how far it is, a unit being moved how far it has gone
   ("6.2" of 8"") or, in red, why it cannot stand there. Names of all units appear only when the map is close enough to read them.
+- **Signs** (`signsOf`), at most two, small, at a unit's upper right corner: what presses first (Battle-shocked, a target, an action), what it was given (a shield, an
+  arrow up or down), hidden or Lone Operative. The moment it is given, its name and what it does stand over the unit for two seconds (`statuses.ts`).
 - **Outline**: one thin solid line round a whole unit, never a ring round each model. White is picked, the colour of the side that
   picks is a target, green may act, red cannot stay.
 - **Reach**: the ground a unit can get to is one outline, the ground it must keep away from one faint red shape.

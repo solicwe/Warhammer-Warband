@@ -8,7 +8,7 @@ import type { ArmyList } from './types';
 const load = (id: string) => JSON.parse(fs.readFileSync(`public/data/factions/${id}.json`, 'utf8'));
 const list = (f: string, d: string, n: number): ArmyList => ({ name: 't', factionId: f, battleSize: 'strike', detachments: [], units: [{ uid: 'x', datasheet: d, models: n, pts: 0 }] } as never);
 
-// "Pack tight" (owner, 22 Dec 2026): every model touches another and none overlap, round and large bases alike.
+// The shape "Tight" (owner, 22 Dec 2026): every model touches another and none overlap, round and large bases alike.
 it('packs a unit with every base touching another and none overlapping', () => {
   const s = createGame({ lists: [list('SM', 'Intercessor Squad', 10), list('TS', 'Sekhetar Robots', 4)], factions: [load('SM'), load('TS')], names: ['a', 'b'] });
   for (const u of s.units) {

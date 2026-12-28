@@ -73,13 +73,14 @@ export function skillStyle(u: UnitState, name: string, defensive = false): Skill
   if (defensive) return 'shield';
   if (kw('PSYKER') || /psych|warp|smite|witch|null|soul/i.test(name)) return 'psychic';
   if (fk('ORKS')) return 'waaagh';
+  if (fk('TYRANIDS') || fk('GENESTEALER CULTS') || fk('DRUKHARI')) return 'fury';
   if (fk('NECRONS')) return 'necron';
   if (fk('NURGLE') || fk('DEATH GUARD') || /plague|contagion|rot|blight|pox/i.test(name)) return 'plague';
   if (fk('KHORNE') || fk('WORLD EATERS') || /blood|rage|fury|berserk|skull/i.test(name)) return 'fury';
   if (fk('CHAOS') || fk('HERETIC ASTARTES')) return 'chaos';
   if (kw('TECHMARINE') || kw('VEHICLE') || fk('ADEPTUS MECHANICUS') || fk('T’AU EMPIRE') || fk("T'AU EMPIRE") || fk('LEAGUES OF VOTANN') || /servo|machine|forge|tech|markerlight|protocol/i.test(name)) return 'tech';
   if (/order|command|oath|rites|tactic|doctrine|voice|strateg|plan|lead|banner|warlord|honour/i.test(name)) return 'command';
-  return 'holy';
+  return fk('ASTRA MILITARUM') ? 'command' : 'holy';
 }
 
 /** A hero (CHARACTER) used a big ability: show it on the board. EPIC HERO models get the bigger version. */
@@ -254,8 +255,8 @@ export function spendStratagem(s: GameState, player: PlayerId, id: string, unit?
   s.players[player].stratagemsUsed.push(`${phaseKey(s)}:${id}`);
   if (unit) {
     unit.stratagemPhase = phaseKey(s);
-    const stratName = def?.name ?? id;
-    (unit.activeStrats ??= []).push({ name: stratName, phaseKey: phaseKey(s) });
+    // a detachment's card is named by the caller, like in the log below
+    if (def) (unit.activeStrats ??= []).push({ name: def.name, phaseKey: phaseKey(s) });
   }
   if (id === 'insane-bravery') s.players[player].insaneBraveryUsed = true;
   // detachment stratagems are logged by name (with their effect) by the caller

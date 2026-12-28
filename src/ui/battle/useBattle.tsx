@@ -8,7 +8,7 @@ import { bestFightChoice, bestShootProfiles, buildFightPools, buildShootPools, e
 import { performActOfFaith } from '../../factions/sororitas';
 import { useFateDie } from '../../factions/aeldari';
 import { RULES } from '../../engine/config';
-import { assignedObjective, autoApproach, beginMove, canFly, canIngress, chargeBlockers, chargeEligibility, chargeReach, chargeTargetOptions, hasDeepStrike, commitCharge, commitMove, concludeFight, counteroffensiveCandidates, deployUnit, disembarkReach, disembarkSpots, disembarkUnit, endPhase, fightCandidates, findPlacement, formationAt, heroicCandidates, homeAt, homes, ingressUnit, isRiledUp, keepAway, markRuleName, maxMoveDistance, type MoveCheck, nudgePlacement, overwatchCandidates, overwatchTargets, pileDistance, questionUsed, rapidIngress, rapidIngressCandidates, rollAdvance, scoutFromReserves, settleMove, smokescreenCandidates, tightFormation, turnUnit, unitTouchedObjectives, updateControl, validateDisembark, validateMove, validatePlacement, zoneOf } from '../../engine/game';
+import { assignedObjective, autoApproach, beginMove, canFly, canIngress, chargeBlockers, chargeEligibility, chargeReach, chargeTargetOptions, hasDeepStrike, commitCharge, commitMove, concludeFight, counteroffensiveCandidates, deployUnit, disembarkReach, disembarkSpots, disembarkUnit, endPhase, fightCandidates, findPlacement, formationAt, heroicCandidates, homeAt, homes, ingressUnit, isRiledUp, keepAway, markRuleName, maxMoveDistance, type MoveCheck, nudgePlacement, overwatchCandidates, overwatchTargets, pileDistance, questionUsed, rapidIngress, rapidIngressCandidates, rollAdvance, scoutFromReserves, settleMove, smokescreenCandidates, turnUnit, unitTouchedObjectives, updateControl, validateDisembark, validateMove, validatePlacement, zoneOf, toEdge, ontoTable } from '../../engine/game';
 import { guards, manualActs, useActByKey, type ManualAct, type Trigger } from '../../rules-engine/activations';
 import { unitFlags } from '../../rules-engine/effects';
 import { botAct, botShouldAct, botStep } from '../../ai/bot';
@@ -18,6 +18,7 @@ import LookWorker from '../lookWorker?worker&inline';
 import { Icon } from '../icons/Icon';
 import { Joystick } from '../Joystick';
 import { TurnDial } from '../TurnDial';
+import { ShapeRow } from './ShapeRow';
 import { casters, ritualsLeft, ritualsPending, ritualsReopenable, ritualTargets } from '../../factions/rituals';
 import { secondaryGoal } from '../../engine/secondaries';
 import { explosivesTargets } from '../../rules-engine/explosives';
@@ -25,6 +26,7 @@ import { actionOptions } from '../../engine/missions';
 import { actId, answerWithAct, stratagemsNow, stratEnemies } from '../../rules-engine/stratagems';
 import { unfiredWeaponNames } from '../../engine/attack';
 import { baseDist, circleTouchesPoly, dist, polyCentroid } from '../../engine/geometry';
+import { inReach, nearestFit, shapeOf, shortestWay, spun, type Shape } from '../../engine/shapes';
 import { smartPlacement } from '../../ai/deploy';
 import { alive, boardUnits, engagedEnemies, isEngaged, lastRound, onBoard, other, plainName, spendStratagem, strength, unitById, unitDistance, usualModel } from '../../engine/state';
 import { plural, whose } from '../../engine/text';
@@ -439,15 +441,23 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   };
 
 
-  const setMode = (m: Mode | null, d: Paths | null = null) => { setModeRaw(m); setDraft(d); setCheck(null); joyOff.current = { x: 0, y: 0 }; turnRef.current = 0; setTurnState(0); };
+  const setMode = (m: Mode | null, d: Paths | null = null) => { setModeRaw(m); setDraft(d); setCheck(null); joyOff.current = wanted.current = { x: 0, y: 0 }; setTurn(0); setForm(null); };
   // moving without a finger over the models: the joystick walks the unit (how far it has gone from where it stood)
   const joyOff = useRef<Pt>({ x: 0, y: 0 });
+  // what the player asked for: that slide, or where the middle of a unit being set up is. A shape may have to stand a little aside; the next one starts from here
+  const wanted = useRef<Pt>({ x: 0, y: 0 });
   // the turn dial: the unit's formation is turned this far (radians) round its centre on top of the joystick's slide
   const [turn, setTurnState] = useState(0);
   const turnRef = useRef(0);
   const setTurn = (v: number) => { turnRef.current = v; setTurnState(v); };
-  // how far the player turned the moving unit's long bases, so Cancel can turn them back
+  // the formation it was given: a shape picked from the row, or its own after one model was moved alone. Places round their middle, not turned yet
+  const [shape, setShape] = useState<Shape | null>(null);
+  const form = useRef<{ shape: Shape | null; at: Map<string, Pt> } | null>(null);
+  const setForm = (f: typeof form.current) => { form.current = f; setShape(f?.shape ?? null); };
+  const slid = useRef<Pt | null>(null); // where the finger that holds the whole unit has it now
+  // how far its long bases were turned, and how they stood before, for Cancel
   const turned = useRef(0);
+  const facings = useRef<Map<string, number | undefined>>(new Map());
   const recheck = useRef(false);
   // ending a phase where nothing was done, or with an ability left unused, needs a second tap
   const [armed, setArmed] = useState<string | null>(null);
@@ -962,24 +972,31 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
           return;
         }
       }
-      let pos = formationAt(u, p, s.players[u.owner].role === 'defender');
-      if (mode.how !== 'disembark') pos = nudgePlacement(s, u, pos, mode.how);
+      wanted.current = p;
+      if (mode.how !== 'disembark' && form.current) { draftRef.current = placePaths(spun(form.current.at, turnRef.current, p)); settleWhole(); return; }
+      let pos = formationAt(u, p, looksUp(u));
+      if (turnRef.current) pos = spun(pos, turnRef.current);
+      if (mode.how === 'disembark') { setDraft(placePaths(pos)); setCheck(null); return; }
+      pos = nudgePlacement(s, u, pos, mode.how);
+      let chk = validatePlacement(s, u, pos, mode.how);
+      // a big unit is deeper than the strip along the edge it arrives in: in rows along that edge then
+      const rows = !chk.ok && mode.how === 'ingress' && findPlacement(s, u, mode.how, polyCentroid([...pos.values()]), undefined, 8);
+      if (rows) { pos = rows; chk = validatePlacement(s, u, pos, mode.how); }
       setDraft(placePaths(pos));
-      const chk = mode.how !== 'disembark' && mode.how !== 'ingress' ? validatePlacement(s, u, pos, mode.how) : null;
-      setCheck(chk?.ok ? null : chk);
+      setCheck(chk.ok ? null : chk);
       return;
     }
     // moving: the unit goes to the tapped spot, as far as its move allows
     if (mode?.k === 'move' && modeUnit) {
       const c = polyCentroid(alive(modeUnit)), max = slideMax(), L = Math.hypot(p.x - c.x, p.y - c.y);
       if (!Number.isFinite(max) || max <= 0 || L < 0.1) return;
-      const goTo = (part: number) => {
+      const goTo = (part: number, last = false) => {
         const k = Math.min(1, max / L) * part;
-        joyOff.current = { x: (p.x - c.x) * k, y: (p.y - c.y) * k };
-        return onDragEnd(slidePaths(joyOff.current, turnRef.current));
+        draftRef.current = slidePaths(slideTo({ x: (p.x - c.x) * k, y: (p.y - c.y) * k }));
+        return settleWhole(last);
       };
       // all the way, or less far when a wall in between would tear the unit apart
-      if (![1, 0.8, 0.6, 0.4].some(goTo)) goTo(1);
+      if (![1, 0.8, 0.6, 0.4].some((part) => goTo(part))) goTo(1, true);
       return;
     }
     // an operation marker says what it is when tapped
@@ -1011,11 +1028,12 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     if (!pathBlocked(s, modeUnit, draftKind, m, path, opt)) return path;
     return routeAround(s, modeUnit, draftKind, m, path[0], path[path.length - 1], maxFor(id), opt) ?? [path[0], path[0]];
   };
-  /** After a drag: route around what can't be crossed and slide overlapping models back to base contact. */
-  const settleDraft = (d: Paths): Paths => (modeUnit && draftKind
+  /** After a drag: route around what can't be crossed and slide overlapping models back to base contact. A move that is legal once everyone
+   *  has walked stays as it is: models may trade places. */
+  const settleDraft = (d: Paths): Paths => (modeUnit && draftKind && !validateMove(s, modeUnit, draftKind, d, draftOpts).ok
     ? settleMove(s, modeUnit, draftKind, d, { fly: (mode?.k === 'move' || mode?.k === 'charge') ? mode.fly : undefined, targets: mode?.k === 'charge' ? mode.targets : undefined, maxFor: (m) => maxFor(m.id) })
     : d);
-  const onDragEnd = (d: Paths) => {
+  const settleEach = (d: Paths) => {
     if (mode?.k === 'place' && modeUnit && mode.how !== 'disembark') {
       // a model dragged into a wall, a ruin it can't stand in or another model shuffles to the nearest legal spot
       const pos = nudgePlacement(s, modeUnit, lastPos(d), mode.how);
@@ -1035,34 +1053,92 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   useEffect(() => {
     if (!recheck.current) return;
     recheck.current = false;
-    if (draftRef.current) onDragEnd(draftRef.current);
+    if (draftRef.current) settleWhole();
   }, [s]);
-  useEffect(() => { turned.current = 0; disAt.current = -1; }, [mode]);
-  const turnDraft = (d: number) => {
+  useEffect(() => { turned.current = 0; disAt.current = -1; if (!mode) facings.current.clear(); }, [mode]);
+  const face = (to: (rot: number, m: ModelState) => number) => {
     if (!modeUnit) return;
-    act((g) => turnUnit(g, modeUnit.id, d, mode?.k === 'move'));
-    turned.current += d;
+    for (const m of alive(modeUnit)) if (!facings.current.has(m.id)) facings.current.set(m.id, m.rot);
+    act((g) => turnUnit(g, modeUnit.id, to, mode?.k === 'move'));
     recheck.current = true;
   };
+  const turnDraft = (d: number) => { turned.current += d; face((rot) => rot + d); };
   const unTurn = () => {
-    if (modeUnit && turned.current) act((g) => turnUnit(g, modeUnit.id, -turned.current, false));
+    const was = facings.current;
+    if (modeUnit && was.size) act((g) => turnUnit(g, modeUnit.id, (_, m) => was.get(m.id), false));
+    facings.current = new Map();
     turned.current = 0;
   };
-  /** Setting a unit up: turn the drafted formation round its middle (a hull also turns where it stands). */
-  const turnPlace = (d: number) => {
-    const at = draftRef.current && lastPos(draftRef.current);
-    if (!at || !modeUnit) return;
-    const c = polyCentroid([...at.values()]), cos = Math.cos(d), sin = Math.sin(d);
-    const next = placePaths(new Map([...at].map(([id, p]) => [id, { x: c.x + (p.x - c.x) * cos - (p.y - c.y) * sin, y: c.y + (p.x - c.x) * sin + (p.y - c.y) * cos }])));
-    draftRef.current = next;
-    setDraft(next);
-    if (alive(modeUnit).some((m) => m.hl)) turnDraft(d); else onDragEnd(next);
+  /** Setting a unit up: the drafted places turn round their middle, as far as the dial says. */
+  const turnPlace = (v: number) => {
+    const by = v - turnRef.current;
+    setTurn(v);
+    if (draftRef.current) setDraft(draftRef.current = placePaths(spun(lastPos(draftRef.current), by)));
+    if (check) setCheck(null);
   };
-  /** Setting a unit up: the models as close together as their bases allow, where they stand now. */
-  const packTight = () => {
-    const at = draftRef.current && lastPos(draftRef.current);
-    if (mode?.k !== 'place' || !at || !modeUnit) return;
-    onDragEnd(placePaths(tightFormation(modeUnit, polyCentroid([...at.values()]))));
+  const middleOf = (d: Paths) => polyCentroid([...lastPos(d).values()]);
+  /** The defender's zone is at the bottom of the table: its units look up. */
+  const looksUp = (u: UnitState) => s.players[u.owner].role === 'defender';
+  /** The whole unit was slid, turned or given a shape. A shape goes whole to the closest spot that takes it; what fits nowhere near is settled model by model.
+   *  `look` false: only right there, and no word about it. */
+  const settleWhole = (look = true) => {
+    const d = draftRef.current, f = form.current;
+    if (!d || !modeUnit) return;
+    if (!f?.shape) return settleEach(mode?.k === 'place' && mode.how !== 'disembark' ? placePaths(ontoTable(s, modeUnit, lastPos(d))) : d);
+    if (mode?.k === 'place') {
+      const how = mode.how;
+      if (how === 'disembark') return settleEach(d);
+      const c = middleOf(d), th = turnRef.current;
+      /** The shape turned by `by` more: at the edge or on the table as it has to be, and the closest spot that takes it. */
+      const spot = (by: number) => {
+        const u = by ? { ...modeUnit, models: modeUnit.models.map((m) => (m.hl ? { ...m, rot: (m.rot ?? 0) + by } : m)) } : modeUnit;
+        const from = spun(f.at, th + by, c), m = polyCentroid([...(how === 'ingress' ? toEdge : ontoTable)(s, u, from).values()]);
+        const at = (o: Pt) => spun(f.at, th + by, { x: m.x + o.x, y: m.y + o.y });
+        return { here: at({ x: 0, y: 0 }), near: nearestFit(at, (pos) => validatePlacement(s, u, pos, how).ok) };
+      };
+      const { here, near } = spot(0);
+      if (!near && how === 'ingress') {
+        // the strip along the edge takes a line that runs along it
+        const quarter = Math.PI / 2, square = Math.round(th / quarter) * quarter - th, by = [square, square + quarter].find((x) => Math.abs(x) > 1e-6 && spot(x).near);
+        if (by) { flash('Turned to fit along the edge'); stepTurn(by); return true; }
+      }
+      if (!near) flash('No room for this shape here');
+      settleEach(placePaths(near ?? here));
+      return !!near;
+    }
+    if (!draftKind) return;
+    const o = reached(joyOff.current), near = nearestFit((by) => ({ x: o.x + by.x, y: o.y + by.y }), (q) => validateMove(s, modeUnit, draftKind, slidePaths(q), draftOpts).ok, look ? 3 : 0);
+    if (near) joyOff.current = near; else if (look) flash('No room for this shape here');
+    settleEach(slidePaths(near ?? o));
+    return !!near;
+  };
+  /** Gives the unit in hand a formation, round the middle it has now. Null: as it stands (a move), or the usual block. */
+  const takeForm = (f: typeof form.current) => {
+    if (!modeUnit) return;
+    setForm(f);
+    const th = turnRef.current, c = wanted.current;
+    if (draftRef.current) setDraft(draftRef.current = mode?.k === 'place' ? placePaths(spun(f?.at ?? formationAt(modeUnit, c, looksUp(modeUnit)), th, c)) : slidePaths(joyOff.current = reached(c)));
+    if (!alive(modeUnit).some((m) => m.hl)) { settleWhole(); return; }
+    // long bases stand side by side in a shape, all facing the same way
+    turned.current = th;
+    face((rot, m) => (f ? (Math.sin(rot - th) < 0 ? -Math.PI : Math.PI) / 2 : facings.current.get(m.id) ?? 0) + th);
+  };
+  /** The one that is picked, picked again, is taken off. */
+  const pickShape = (id: Shape) => modeUnit && takeForm(shape === id ? null : { shape: id, at: shapeOf(modeUnit, id, looksUp(modeUnit)) });
+  /** The stick and the dial go on from this draft: its formation, and how far it slid. */
+  const adopt = (d: Paths) => {
+    const at = lastPos(d), from = polyCentroid([...d.values()].map((way) => way[0])), c = polyCentroid([...at.values()]);
+    setForm({ shape: null, at: spun(at, -turnRef.current) });
+    joyOff.current = wanted.current = { x: c.x - from.x, y: c.y - from.y };
+  };
+  /** The finger let go: of the whole unit, or of one model, whose unit then keeps the formation it was drawn into. */
+  const onDrop = (d: Paths, alone: boolean) => {
+    if (slid.current) joyOff.current = wanted.current = slid.current;
+    if (mode?.k === 'place') wanted.current = middleOf(d);
+    slid.current = null;
+    if (alone) { if (mode?.k === 'place') setForm(null); else adopt(d); settleEach(d); return; }
+    draftRef.current = d;
+    settleWhole();
   };
   /** Turn buttons, 15 degrees a tap: a move turns the whole formation, a set-up the drafted one, a hull where it stands. */
   const turnButtons = (turnBy: (rad: number) => void) => (
@@ -1083,8 +1159,9 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       const push = Math.min(1, Math.hypot(x, y));
       if (push <= 0) return;
       const step = 10 * Math.pow(push, 1.6) * dt;
-      const d = draftRef.current;
-      setDraft(new Map([...d].map(([id, p]) => { const q = p[p.length - 1]; return [id, [{ x: q.x + (x / push) * step, y: q.y + (y / push) * step }]]; })));
+      const next: Paths = new Map([...draftRef.current].map(([id, p]) => { const q = p[p.length - 1]; return [id, [{ x: q.x + (x / push) * step, y: q.y + (y / push) * step }]]; }));
+      wanted.current = middleOf(next);
+      setDraft(next);
       if (check) setCheck(null);
       return;
     }
@@ -1093,32 +1170,28 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     const push = Math.min(1, Math.hypot(x, y));
     if (push <= 0) return;
     const speed = Math.max(14, max / 0.5) * Math.pow(push, 1.6);
-    let o = { x: joyOff.current.x + (x / push) * speed * dt, y: joyOff.current.y + (y / push) * speed * dt };
-    const L = Math.hypot(o.x, o.y);
-    if (L > max) o = { x: (o.x / L) * max, y: (o.y / L) * max };
-    joyOff.current = o;
-    setDraft(slidePaths(o, turnRef.current));
+    setDraft(slidePaths(slideTo({ x: joyOff.current.x + (x / push) * speed * dt, y: joyOff.current.y + (y / push) * speed * dt })));
     if (check) setCheck(null);
   };
-  /** Every model slides by `o` and the formation turns `th` radians round the unit's centre; the path bends along the turn. */
-  const slidePaths = (o: Pt, th: number): Paths => {
-    const ms = modeUnit ? alive(modeUnit) : [];
-    const cx = ms.reduce((a, m) => a + m.x, 0) / (ms.length || 1), cy = ms.reduce((a, m) => a + m.y, 0) / (ms.length || 1);
-    const steps = th === 0 ? 1 : 5;
-    return new Map(ms.map((m) => {
-      const pts = [{ x: m.x, y: m.y }];
-      for (let k = 1; k <= steps; k++) {
-        const a = (th * k) / steps, c = Math.cos(a), sn = Math.sin(a), f = k / steps;
-        pts.push({ x: cx + (m.x - cx) * c - (m.y - cy) * sn + o.x * f, y: cy + (m.x - cx) * sn + (m.y - cy) * c + o.y * f });
-      }
-      return [m.id, pts];
-    }));
+  /** Where each model of the moving unit goes before it slides: to its place in the formation, turned round the middle the unit has. */
+  const places = (): Map<string, Pt> => {
+    const ms = modeUnit ? alive(modeUnit) : [], to = spun(form.current?.at ?? new Map(ms.map((m) => [m.id, { x: m.x, y: m.y }])), turnRef.current, polyCentroid(ms));
+    return form.current?.shape ? shortestWay(ms, to) : to;
   };
+  const reached = (o: Pt): Pt => (modeUnit ? inReach(alive(modeUnit), places(), o, (m) => maxFor(m.id)) : o);
+  const slideTo = (o: Pt) => (joyOff.current = wanted.current = reached(o));
+  /** Every model walks straight to its place, slid by `o`. */
+  const slidePaths = (o: Pt): Paths => {
+    const to = places();
+    return new Map((modeUnit ? alive(modeUnit) : []).map((m) => { const p = to.get(m.id)!; return [m.id, [{ x: m.x, y: m.y }, { x: p.x + o.x, y: p.y + o.y }]]; }));
+  };
+  /** The finger holds the whole moving unit: it slides as the stick slides it. */
+  const slide = (by: Pt) => slidePaths(slid.current = reached({ x: joyOff.current.x + by.x, y: joyOff.current.y + by.y }));
   // the last committed move can be reopened ("move further / fix it") while nothing else has happened since
   const [lastMove, setLastMove] = useState<{ mode: Mode; paths: Paths; after: GameState; label: string } | null>(null);
   const reopenMove = lastMove && lastMove.after === s && !s.window && U(lastMove.mode.unitId).owner === s.active ? lastMove : null;
   const redoButton = () => reopenMove && (
-    <Chip onClick={() => { const lm = reopenMove; undo(); setLastMove(null); setSel(lm.mode.unitId); setMode(lm.mode, lm.paths); }}>Adjust {reopenMove.label}</Chip>
+    <Chip onClick={() => { const lm = reopenMove; undo(); setLastMove(null); setSel(lm.mode.unitId); setMode(lm.mode, lm.paths); adopt(lm.paths); }}>Adjust {reopenMove.label}</Chip>
   );
 
   const me: PlayerId = human ?? actor;
@@ -1262,9 +1335,14 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       if (pos) { setDraft(placePaths(pos)); setCheck(null); } else flash('No room there now');
       return;
     }
-    const near = draft ? polyCentroid([...lastPos(draft).values()]) : undefined;
+    const near = draft ? middleOf(draft) : undefined;
     const pos = (mode.how === 'deploy' ? smartPlacement(s, U(mode.unitId), { near }) : null) ?? findPlacement(s, U(mode.unitId), mode.how, near);
-    if (pos) { setDraft(placePaths(pos)); setCheck(null); } else flash('No automatic spot found: tap to place');
+    if (!pos) { flash('No automatic spot found: tap to place'); return; }
+    draftRef.current = placePaths(pos);
+    wanted.current = middleOf(draftRef.current);
+    setTurn(0);
+    turned.current = 0;
+    if (form.current) takeForm(form.current); else { setDraft(draftRef.current); setCheck(null); }
   };
 
   // ---------- attack tray ----------
@@ -1359,31 +1437,34 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
   /** The stick or the dial was let go: check where the unit stands now. Long bases take the turn of the formation too. */
   const settleNow = () => {
     const d = turnRef.current - turned.current;
-    if (mode?.k === 'move' && modeUnit && Math.abs(d) > 1e-6 && alive(modeUnit).some((m) => m.hl)) { turnDraft(d); return; }
-    if (draftRef.current) onDragEnd(draftRef.current);
+    if (modeUnit && Math.abs(d) > 1e-6 && alive(modeUnit).some((m) => m.hl)) { turnDraft(d); return; }
+    settleWhole();
   };
-  /** Turns the moving formation by a step; the dial and the buttons share one angle. */
-  const stepTurn = (rad: number) => {
-    const v = Math.max(-Math.PI, Math.min(Math.PI, turnRef.current + rad));
+  /** The whole unit in hand turned so far; the dial and the buttons share one angle. */
+  const turnTo = (v: number) => {
+    if (mode?.k === 'place') { turnPlace(v); return; }
     setTurn(v);
-    draftRef.current = slidePaths(joyOff.current, v);
-    setDraft(draftRef.current);
+    setDraft(draftRef.current = slidePaths(reached(joyOff.current)));
+    if (check) setCheck(null);
+  };
+  const stepTurn = (rad: number) => {
+    const v = turnRef.current + rad;
+    turnTo(Math.abs(v) > Math.PI + 1e-6 ? v - Math.sign(v) * 2 * Math.PI : v);
     settleNow();
   };
+  /** Turning changes nothing for one round base. */
+  const turns = (u: UnitState) => alive(u).length > 1 || alive(u).some((m) => m.hl);
   /** Over the map while a unit moves or is set up: the stick under the left thumb, the dial under the right one. */
   const stickFloat = () => {
-    if (!modeUnit) return null;
-    if (mode?.k === 'place') return draft && mode.how !== 'disembark' ? <div data-coach="joy"><Joystick onMove={joyMove} onEnd={settleNow} /></div> : null;
-    if (mode?.k !== 'move') return null;
-    const max = slideMax();
-    if (!Number.isFinite(max) || max <= 0) return null;
+    if (!modeUnit || !(mode?.k === 'place' ? draft && mode.how !== 'disembark' : mode?.k === 'move' && slideMax() > 0 && Number.isFinite(slideMax()))) return null;
     return (
       <>
         <div data-coach="joy"><Joystick onMove={joyMove} onEnd={settleNow} /></div>
-        <TurnDial value={turn} onChange={(v) => { setTurn(v); setDraft(slidePaths(joyOff.current, v)); if (check) setCheck(null); }} onEnd={settleNow} />
+        {turns(modeUnit) && <TurnDial value={turn} onChange={turnTo} onEnd={settleNow} />}
       </>
     );
   };
+  const shapeRow = () => modeUnit && alive(modeUnit).length > 1 && <ShapeRow u={modeUnit} value={shape} onPick={pickShape} />;
   /** How far the model that went furthest has gone in the draft. */
   const drafted = draft ? Math.max(0, ...[...draft.values()].map((p) => (p.length > 1 ? Math.hypot(p[p.length - 1].x - p[0].x, p[p.length - 1].y - p[0].y) : 0))) : 0;
   const draftErrors = () => check && !check.ok && <div className="err" role="alert">{check.errors.slice(0, 3).map((e) => <div key={e}>{e}</div>)}</div>;
@@ -1398,8 +1479,9 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
       body: (
         <>
           {draftErrors()}
-          {unitHead(u, o.hint && !(stick && drafted > 0.05) ? o.hint : stick && <span className="num">{drafted.toFixed(1)}" of {max.toFixed(1).replace(/\.0$/, '')}"</span>, stick && turnButtons(stepTurn), title)}
+          {unitHead(u, o.hint && !(stick && drafted > 0.05) ? o.hint : stick && <span className="num">{drafted.toFixed(1)}" of {max.toFixed(1).replace(/\.0$/, '')}"</span>, stick && turns(u) && turnButtons(stepTurn), title)}
           {stick && <progress className="move-bar" value={Math.min(drafted, max)} max={max} aria-label="Distance moved" />}
+          {stick && shapeRow()}
           {o.options}
         </>
       ),
@@ -1604,7 +1686,6 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     onTapBoard,
     maxFor,
     walkDraft,
-    onDragEnd,
     turnDraft,
     unTurn,
     turnButtons,
@@ -1631,8 +1712,11 @@ export function useBattle({ initial, onExit, onWatchReplay, replay = false, repl
     canAct,
     unitCard,
     stickFloat,
-    turnPlace,
-    packTight,
+    shapeRow,
+    turns,
+    slide,
+    onDrop,
+    stepTurn,
     drafted,
     draftErrors,
     moveDock,

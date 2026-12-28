@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rotateUnit, validateMove } from './game';
+import { validateMove } from './game';
 import { canDesignateDeathstrike, bestDeathstrikeSpot, deathstrikeWorth } from '../factions/deathstrike';
 import { getUnitLoneOpRange, isHidden, modelVisible } from './visibility';
 import type { GameState, ModelState, Pt, TerrainPiece, UnitState } from './types';
@@ -70,34 +70,6 @@ function makeState(units: UnitState[], terrain: TerrainPiece[] = []): GameState 
     ],
   } as unknown as GameState;
 }
-
-describe('Vehicle and Oval Base Rotation (Pivot)', () => {
-  it('rotates a vehicle hull by 45 degrees successfully', () => {
-    const m = makeModel('m1', 20, 20, 1.2, ['VEHICLE'], 2, 1);
-    const u = makeUnit('u1', 0, [m]);
-    const s = makeState([u]);
-    s.phase = 'movement';
-
-    const res = rotateUnit(s, u.id, Math.PI / 4);
-    expect(res.ok).toBe(true);
-    expect(m.rot).toBeCloseTo(Math.PI / 4);
-  });
-
-  it('rejects rotation that causes overlap with another model', () => {
-    const m1 = makeModel('m1', 20, 20, 1.5, ['VEHICLE'], 2.5, 1);
-    const m2 = makeModel('m2', 20, 22.8, 1, ['INFANTRY'], 0, 0); // close above m1
-    const u1 = makeUnit('u1', 0, [m1]);
-    const u2 = makeUnit('u2', 1, [m2], ['INFANTRY']);
-    const s = makeState([u1, u2]);
-    s.phase = 'movement';
-
-    // Initially facing 0 (horizontal), does not collide with m2 above
-    // Turning 90 degrees (facing vertical) will collide with m2
-    const res = rotateUnit(s, u1.id, Math.PI / 2);
-    expect(res.ok).toBe(false);
-    expect(res.reason).toContain('overlap');
-  });
-});
 
 describe('Rules 13.06 - 13.11: Terrain, Movement, Hidden and Sight', () => {
   it('13.09 Hidden: restricts visibility beyond 15 inches', () => {

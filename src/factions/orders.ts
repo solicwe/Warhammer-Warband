@@ -1,5 +1,5 @@
 import { addTimed, type Effect, activeRules } from '../rules-engine/effects';
-import { alive, boardUnits, centreOf, log, onBoard, playsItself, pushFx, unitById, unitDistance } from '../engine/state';
+import { alive, boardUnits, centreOf, log, onBoard, playsItself, unitById, unitDistance } from '../engine/state';
 import { askPick, onPick } from '../engine/picks';
 import type { GameState, PlayerId, UnitState } from '../engine/types';
 
@@ -197,8 +197,6 @@ function applyOrder(s: GameState, officer: UnitState, target: UnitState, order: 
     // Independent Operatives: the Order lasts until a new one replaces it (or the unit is Battle-shocked)
     addTimed(s, target, { e, label: `Order: ${order}`, mark: `order:${order}`, until: target.abilities.some((a) => a.name === 'Independent Operatives') ? 'battle' : 'nextCommand', by: officer.owner });
   }
-
-  pushFx(s, { kind: 'skill', unitId: officer.id, owner: officer.owner, at: centreOf(target), name: 'Voice of Command', who: `${officer.name} → ${order}`, style: 'tech', epic: false });
   log(s, `[Order] Voice of Command (Army Rule): ${officer.name} issued order: ${order} to ${target.name}`, 'info', officer.owner);
 }
 

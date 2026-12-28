@@ -12,6 +12,7 @@ import { fxTags, RITUAL_NAMES } from '../battle/shared';
 import type { IconName } from '../icons/Icon';
 import { titleCase } from '../library';
 import { standsOn } from './armyGround';
+import { statusesOf, tagsNow } from './statuses';
 
 export type Tone = 'bad' | 'warn' | 'good' | 'gold';
 export interface Fact { text: string; tone?: Tone }
@@ -26,18 +27,22 @@ export const telling = (s: GameState, viewer: PlayerId, goals: SecondaryGoal[]):
 };
 
 /** The few things worth knowing of a unit when the whole table is in view, each as one small sign, the most pressing first. */
-export interface Sign { icon: IconName; n?: number; tone?: Tone }
+export interface Sign { icon: IconName; n?: number; tone?: Tone; /** the arrow points up */ up?: boolean }
 export function signsOf(s: GameState, u: UnitState, goals: SecondaryGoal[] = []): Sign[] {
-  const inside = passengers(s, u), out: (Sign | false)[] = [
+  const inside = passengers(s, u), given = statusesOf(s, u).filter((x) => x.lasts), own = given.filter((x) => x.by === u.owner), out: (Sign | false)[] = [
     u.battleShocked && { icon: 'shocked', tone: 'warn' },
     s.players[other(u.owner)].oathTarget === u.id && { icon: 'aim', tone: 'warn' },
     s.players[other(u.owner)].mission.condemned.includes(u.id) && { icon: 'skull', tone: 'warn' },
     goals.some((g) => g.units.includes(u.id)) && { icon: 'mission', tone: 'gold' },
     s.pendingActions.some((a) => a.unitId === u.id) && { icon: 'flag' },
+    // a rule that was used on it: the other side's makes it weaker, its own harder to hurt or stronger
+    given.length > own.length && { icon: 'down', tone: 'warn' },
+    own.some((x) => x.shield) && { icon: 'defence', tone: 'good' },
+    own.some((x) => !x.shield) && { icon: 'down', tone: 'good', up: true },
     // by a rule of its own: after a Waaagh! every unit is
     s.players[u.owner].riledUntilTurn < s.turn && isRiled(s, u) && { icon: 'waaagh', tone: 'good' },
     inside.length > 0 && { icon: 'transport', n: inside.reduce((n, x) => n + alive(x).length, 0) },
-    allHidden(s, u) && { icon: 'hidden' },
+    (allHidden(s, u) || getUnitLoneOpRange(s, u) !== null) && { icon: 'hidden' },
   ];
   return out.filter((x): x is Sign => !!x).slice(0, 2);
 }
@@ -46,7 +51,7 @@ export function signsOf(s: GameState, u: UnitState, goals: SecondaryGoal[] = [])
 function boosts(s: GameState, u: UnitState): Fact[] {
   const riled = isRiled(s, u) ? [['Riled up', true]] as [string, boolean][] : [];
   const auras = effectsFor(s, u).filter((a) => a.from && a.holder.id !== u.id && !a.e.if?.length).flatMap((a) => fxTags(a.e));
-  const own = [...(s.players[u.owner].favoured === u.id ? [['Favoured, re-rolls Wounds', true]] as [string, boolean][] : []), ...(u.timed ?? []).flatMap((t) => fxTags(t.e))];
+  const own = [...(s.players[u.owner].favoured === u.id ? [['Favoured, re-rolls Wounds', true]] as [string, boolean][] : []), ...(u.timed ?? []).flatMap((t) => tagsNow(s, u, t.e))];
   return [...new Map([...riled, ...own, ...auras].map(([text, good]) => [text, { text, tone: good ? 'good' : 'bad' } as Fact])).values()];
 }
 

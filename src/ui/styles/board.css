@@ -79,6 +79,7 @@
 .board .wounds text { fill: var(--map-text); font: var(--w-title) var(--t-bar) var(--font-ui); text-anchor: middle; }
 .board .wounds.low text { fill: var(--map-bad); }
 .board .signs { color: var(--map-text); }
+.board .signs .good { color: var(--map-good); }
 .board .signs .warn { color: var(--map-warn); }
 .board .signs .gold { color: var(--map-gold); }
 .board .signs circle { fill: var(--map-edge); fill-opacity: 0.85; }

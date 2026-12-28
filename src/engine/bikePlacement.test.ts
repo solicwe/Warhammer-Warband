@@ -37,7 +37,7 @@ it('a long base turned by hand during a move keeps that facing instead of facing
   const s = createGame({ lists: [list('SM', 'Outrider Squad', 3), list('ORK', 'Boyz', 10)], factions: [SM, ORK], names: ['A', 'B'], seed: 1 });
   const u = s.units.find((x) => x.owner === 0)!;
   placeUnit(s, u, findPlacement(s, u, 'deploy')!);
-  turnUnit(s, u.id, Math.PI / 2);
+  turnUnit(s, u.id, (rot) => rot + Math.PI / 2);
   const want = u.models.map((m) => m.rot);
   commitMove(s, u, 'normal', new Map(u.models.map((m) => [m.id, [{ x: m.x, y: m.y }, { x: m.x + 2, y: m.y }]])));
   expect(u.models.map((m) => m.rot)).toEqual(want);

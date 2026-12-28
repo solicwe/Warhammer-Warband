@@ -151,7 +151,8 @@ the same code. The live bot is measured against a frozen copy in `src/ai/baselin
 kind (`engine/weaponFx.ts` picks it from the weapon), melee blows, Deep Strike, Deadly Demise, Rituals, and a style
 per kind of ability (`skillStyle` in `engine/state.ts`: holy, command, psychic, chaos, fury, waaagh, tech, shield,
 plague, necron), each with a wind-up, a release and an aftermath. Sizes follow the board zoom through one factor
-(`VIS`). Principles and the parts to build from: the `vfx` skill.
+(`VIS`). Principles and the parts to build from: the `vfx` skill. The engine reports what a hero does; whatever else a unit is given
+(Stratagem, ability, Order, mark) the board finds by comparing the units with the state before (`withStatuses` in `ui/board/statuses.ts`).
 
 ## UI
 

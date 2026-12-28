@@ -10,7 +10,7 @@ import { Chip } from '../../kit';
 
 /** Setting a unit up: tap the map, then the stick, the turn buttons or a finger on a model fine-tune it. */
 export function placePanel(g: Battle): Dock {
-  const { s, act, mode, draft, setDraft, setCheck, setMode, setSel, flash, U, unTurn, turnButtons, turnDraft, turnPlace, packTight, confirmPlace, stepDisembark, autoPlace, stickFloat, draftErrors, unitHead } = g;
+  const { s, act, mode, draft, setDraft, setCheck, setMode, setSel, flash, U, unTurn, turnButtons, turnDraft, stepTurn, turns, shapeRow, confirmPlace, stepDisembark, autoPlace, stickFloat, draftErrors, unitHead } = g;
   if (mode?.k !== 'place') return {};
   const u = U(mode.unitId);
   const out = mode.how === 'disembark';
@@ -23,7 +23,6 @@ export function placePanel(g: Battle): Dock {
     : draft ? 'Drag a model or use the stick to adjust'
     : mode.how === 'deepStrike' ? `Tap the map, more than ${unitFlags(s, u).deepStrikeRange}" from enemies`
     : 'Tap the map to set it down';
-  const turns = out ? alive(u).some((m) => m.hl) : true;
   // Rapid Ingress: what this very place costs
   const rapid = mode.rapid === true, home = rapid && draft ? homeAt(s, u, lastPos(draft)) : undefined, cost = home && 0;
   const poor = rapid && draft && canUseStratagem(s, u.owner, 'rapid-ingress', u, cost);
@@ -32,12 +31,12 @@ export function placePanel(g: Battle): Dock {
     body: (
       <>
         {draftErrors()}
-        {unitHead(u, hint, draft && turns && turnButtons(out ? turnDraft : turnPlace))}
+        {unitHead(u, hint, draft && (out ? alive(u).some((m) => m.hl) : turns(u)) && turnButtons(out ? turnDraft : stepTurn))}
+        {!out && shapeRow()}
         <div className="chips">
           {out && <Chip onClick={() => stepDisembark(-1)}>Side before</Chip>}
           {rapid && homes(s, u).map((h) => <Chip key={h.by.id} on={h.by === home?.by} onClick={() => autoPlace(h.at[0])}>At {h.by === u ? 'its' : whose(h.by.name)} {h.name}, {stratCost(s, 'rapid-ingress', u, 0) || 'no'} CP</Chip>)}
           <Chip onClick={() => autoPlace()}>{out ? 'Next side' : 'Auto place'}</Chip>
-          {draft && !out && <Chip onClick={packTight}>Pack tight</Chip>}
           {infiltrates && <Chip on={mode.how === 'infiltrate'} onClick={() => setMode({ ...mode, how: mode.how === 'infiltrate' ? 'deploy' : 'infiltrate' })}>Infiltrate</Chip>}
           {rides.map((t) => <Chip key={t.id} icon="transport" data-spot={t.id} onClick={() => { const e = act((g) => embarkUnit(g, unitById(g, u.id), unitById(g, t.id), true)); if (e) flash(e); else { setMode(null); setSel(null); } }}>Embark in {t.name}, {transportSpaceUsed(s, t)} of {t.transport!.capacity}</Chip>)}
         </div>

@@ -66,6 +66,9 @@ Every list row that names a unit points at it on the map (17 Dec). The Reserves 
 (18 Dec). Bot against bot always has a visible way out (7 Dec). A number a rule changed is green or red on the weapon with the printed one struck
 through (1 Dec). When a move cannot succeed, say why and take its button away (22 Dec). The line to a target is thin and solid, rings are thin (22 Dec).
 
+Moving and setting up, a unit takes a shape with one press (line, block, column, tight, spread) and turns as a whole; the lit shape pressed again gives the old places
+back (28 Dec). What the other side's units are given shows on the map as it happens, and stays as a sign (28 Dec).
+
 **Board.** The map may be dragged and zoomed out anywhere (10 Dec); placing a unit does not zoom out (9 Dec). Terrain stands where the layout has
 it: 16 plates a layout, each its own outline, touching but never fused, mirrored; small solid blocks are boxes, never an L.
 
@@ -95,6 +98,9 @@ move the same thing, the turn (7 Dec). Flat rows (1 Dec).
   panel shows its final content.
 - **Person or bot**: `playsItself(s, p)` or `isBot(s, p)`, never `onAuto`: every person is in `s.autoRules`. In the Fight phase the player who is not active acts too: ask
   `fightCandidates(s).player`.
+- **Moving a unit**: `settleDraft` in `useBattle` ends every way of moving it. `wanted` is what the player asked for (stick, finger, tap), a shape may stand up to 3" aside of it; the next
+  push starts from `wanted`, or the unit creeps. A shape (`engine/shapes.ts`) is a set of places round its middle: models of equal bases trade places
+  (`shortestWay`), so nobody walks further than needed. Every new way of moving goes through `slide`, never through its own arithmetic.
 - An effect that calls `act` by itself passes `true` (`act(fn, true)`), or Undo stops at it. An automatic step on an attack waits while
   `s.window?.kind === 'stratReaction'`. Never start a timer or an action while drawing.
 

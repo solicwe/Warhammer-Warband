@@ -12,6 +12,7 @@ import { emitReact, unitDistance } from '../engine/state';
 import { game, load, put } from '../engine/testGame';
 import type { GameState } from '../engine/types';
 import { addTimed } from '../rules-engine/effects';
+import { ShapeRow } from './battle/ShapeRow';
 import { GameScreen } from './GameScreen';
 import { withAutoRules } from './library';
 import { PRESETS } from './presets';
@@ -63,6 +64,13 @@ describe('the battle screen', () => {
     put(s, 'p0-x0', { x: 20, y: 20 }); put(s, 'p0-x1', { x: 24, y: 20 }); put(s, 'p1-x0', { x: 20, y: 44 });
     s.bots = [1];
     expect(read(s)).toMatch(/\|Abilities\|Strategic Acumen\|Strategic Acumen\|Captain\..*\|To Movement\|1 choice open, 1 ability left\|/);
+  });
+
+  it('the shapes a unit can stand in are drawn from its own bases, the picked one pressed', () => {
+    const s = game({ id: 'SM', units: [['Intercessor Squad', 5], ['Outrider Squad', 3]] });
+    const row = (i: number) => [...renderToStaticMarkup(<ShapeRow u={s.units[i]} value="line" onPick={() => {}} />).matchAll(/aria-checked="(\w+)".*?aria-label="(\w+)".*?<\/button>/g)].map(([html, on, name]) => `${name} ${html.match(/<rect/g)!.length}${on === 'true' ? ' on' : ''}`);
+    expect(row(0)).toEqual(['Line 5 on', 'Block 5', 'Column 5', 'Spread 5']);
+    expect(row(1)[0]).toBe('Line 3 on');
   });
 
   it('an ability that two units have is one row, with a strip that says who uses it', () => {

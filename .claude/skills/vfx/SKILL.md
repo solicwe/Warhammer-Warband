@@ -38,7 +38,9 @@ Before adding an effect, list what exists and reuse it:
 - Sounds: a look and an ability style need a clip of the same name in `src/ui/sound/clips/`; `cues.ts` says what an event sounds like.
 - Board events: `FxView` in BattleFx.tsx routes each `FxEvent` kind (attack, mortal, explosion, place = deep strike,
   shock, heal, move = charge, roll, ritual, extract, skill).
-- Abilities: `SkillFx` (big, once per battle) and `SkillLite` (often used) both draw `styleLayers(style, ...)`.
+- Abilities: `SkillFx` (big, once per battle) and `SkillLite` (often used) both draw `styleLayers(style, ...)`. The engine sends one for a
+  hero (`heroFx`); every other status a unit gets, on either side, is made on the screen (`withStatuses`, `src/ui/board/statuses.ts`) from `timed`, `buffs` and
+  `activeStrats`, so a new Stratagem or ability is drawn by itself. Its second line is `fxTags(effect)`: an effect without words there shows its name only.
 - Scale: `VIS` (board zoom, set by `FxLayer` from `viewW`) and `TRACE` (shots, a little thinner). Use these; never a
   second scale.
 
@@ -51,11 +53,11 @@ use sparingly), Arcs (forked crackling energy), Shockwave (hard ring snapping ou
 
 | style | who | wind-up | release | aftermath |
 |---|---|---|---|---|
-| holy | Imperium faith, default | a beam narrows from above | white-gold flash, halo with ticks, light pillar | gold motes rise |
-| command | orders, oaths, rites, doctrines | four corner brackets close on the hero | brackets lock, chevrons fly out, double sonar ping | dashed ring turns and fades |
+| holy | Imperium faith, Space Marines, default | a beam narrows from above | white-gold flash, halo with ticks, light pillar | gold motes rise |
+| command | orders, oaths, rites, doctrines, Astra Militarum | four corner brackets close on the hero | brackets lock, chevrons fly out, double sonar ping | dashed ring turns and fades |
 | psychic | psykers, warp powers | arcs crawl inward | white flash, two shockwaves, forked arcs | sparks |
 | chaos | Chaos (not Khorne, not Nurgle) | an 8-point star grows from the hero | the star flares, red flash, hard ring | embers, the star turns and fades |
-| fury | Khorne, berserkers, rage | red cracks run along the ground | five slashes across, blood, shockwave | dark drops |
+| fury | Khorne, berserkers, rage, Tyranids, Genestealer Cults, Drukhari | red cracks run along the ground | five slashes across, blood, shockwave | dark drops |
 | waaagh | Orks | a green glow pumps bigger | stomp: three quick green rings, big dust, rubble | green sparks bounce |
 | tech | Techmarines, vehicles, Mechanicus, T'au, Votann | a radar sweep turns | cyan flash, circuit traces at right angles, grid ping | blinking data squares |
 | shield | defensive abilities | a ring forms | a faceted dome flashes | ripples spread |

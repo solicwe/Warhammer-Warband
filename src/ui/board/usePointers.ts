@@ -75,8 +75,8 @@ export function usePointers(props: BoardProps, cam: Camera) {
     if (g.on === 'model') {
       const at = c.toTable(to.x, to.y), dx = at.x - g.start.x, dy = at.y - g.start.y;
       // a model at the end of its move slides along that circle, so the unit can always be dragged on in any direction
-      const next: Paths = new Map(p.draft!);
-      for (const [id, way] of g.from) {
+      const slid = g.from.size === p.draft!.size && p.slide?.({ x: dx, y: dy }), next: Paths = slid || new Map(p.draft!);
+      if (!slid) for (const [id, way] of g.from) {
         const last = endOf(way), o = way[0], max = p.maxFor?.(id) ?? Infinity;
         let end = { x: last.x + dx, y: last.y + dy };
         const far = dist(o, end);
@@ -130,7 +130,7 @@ export function usePointers(props: BoardProps, cam: Camera) {
       if (!g.last) return;
       const walk = props.walk, done: Paths = walk ? new Map([...g.last].map(([id, way]) => [id, way.length > 1 ? walk(id, way) : way])) : g.last;
       props.onDraft?.(done);
-      props.onDragEnd?.(done);
+      props.onDrop?.(done, g.from.size < done.size);
     }
   };
   /** The phone took the fingers away (a call, a swipe from the edge, a pinch of the whole page): nothing was meant by them. */

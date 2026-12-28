@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Formations with one tap
+
+- A row of shapes for the unit in hand, while it moves and while it is set up: a line of bases that touch, a block about twice as wide as deep, a column,
+  as tight as the bases go, and spread out. Each is drawn from the unit's own models. Tap the lit one again and the unit stands as before. Every
+  shape keeps Unit Coherency, so ten models in a line have a second row (no two may be more than 9" apart).
+- A shape stays whole: it goes with the stick, a finger, a tap on the map and the turn dial, and stands a little aside when a wall or a unit is in
+  its way. Bikes and other long bases line up side by side. It replaces "Pack tight".
+- The turn dial is there while a unit is set up too, not only while it moves.
+- From Strategic Reserves: a line turns by itself to run along the table edge, and a tap near an edge sets a mob of twenty down in rows along it (it was refused).
+- Fixed: after a unit was dragged by a finger, the stick and the dial went on from where the move had begun and the unit jumped back.
+
+### What a unit was given shows on the map
+
+- When a Stratagem, an ability, an Order or a mark lands on a unit, of either side, the map shows it there: a flash with its sound, the name of the rule and
+  what it gives ("Kaleidoscopic Tempest", "Stealth"). Until now only a hero's big abilities and Rituals did; the rest was a line in the log.
+- While it lasts the unit has a small sign: a shield (harder to hurt), an arrow up (stronger) or an arrow down (weakened by the other side). A unit with Lone
+  Operative has the sign of a hidden one. A tap on the unit says it all in words, and many more effects have words now.
+
 ### Sight, Hidden and Command Re-roll as in the rules
 
 - Each model sees for itself. A model with any part of its base in a ruin sees out of it and can be seen in it; its friends beside the ruin do not see

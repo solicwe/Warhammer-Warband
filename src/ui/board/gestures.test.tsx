@@ -88,6 +88,15 @@ it('two quick taps in one place come closer; slower, or further apart, they are 
   expect(told).toEqual(['ground', 'ground']);
 });
 
+it('a finger on the unit in hand slides the whole formation, each model where the formation has it', () => {
+  const at = (x: number, y: number) => new Map([['m1', [{ x: 10, y: 10 }, { x, y }]], ['m2', [{ x: 12, y: 10 }, { x: x + 1, y }]]]), dropped: unknown[] = [];
+  const { hand, e } = map({ draftUnit: 'p0-a1', draft: at(10, 10), maxFor: () => 6, onDraft: () => {}, slide: (by) => at(10 + by.x, 10 + by.y), onDrop: (d, alone) => dropped.push([d, alone]) });
+  hand.onModelDown(e(1, 100, 100), 'p0-a1', 'm1');
+  hand.onPointerMove(e(1, 130, 140));
+  hand.onPointerUp(e(1, 130, 140));
+  expect(dropped).toEqual([[at(13, 14), false]]);
+});
+
 it('the wheel zooms by how far it turned, not by how often it says so', () => {
   const step = (deltaY: number, ctrlKey = false, deltaMode = 0) => wheelFactor({ deltaY, ctrlKey, deltaMode });
   expect(step(3) ** 40).toBeCloseTo(step(60) ** 2); // a slide on a trackpad

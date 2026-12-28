@@ -15,7 +15,7 @@ import { Chip, Seg } from '../../kit';
 const DISEMBARK: Record<string, string> = { Tactical: 'can still move', Rapid: 'cannot charge', Shock: 'cannot charge', Assault: 'can still charge', Combat: 'hazard roll, Battle-shocked' };
 
 export function movementPanel(g: Battle): Dock {
-  const { unitTile, canAct, s, act, setSel, selUnit, mode, setMode, setDraft, freeAdvRR, setFreeAdvRR, pickToMove, startMove, endAction, flash, U, modeUnit, redoButton, confirmMove, moveDock, unitCard, drafted, turn } = g;
+  const { unitTile, canAct, s, act, setSel, selUnit, mode, setMode, freeAdvRR, setFreeAdvRR, pickToMove, startMove, endAction, flash, U, modeUnit, redoButton, confirmMove, moveDock, unitCard, drafted, turn } = g;
   if (mode?.k === 'place') return placePanel(g);
   const rides = (u: UnitState) => s.units.filter((t) => t.owner === u.owner && t.transport && onBoard(t) && !canEmbarkIn(s, u, t));
   const inside = (t: UnitState) => s.units.filter((x) => x.embarkedIn === t.id && x.status === 'embarked' && !x.move);
@@ -33,7 +33,7 @@ export function movementPanel(g: Battle): Dock {
     const u = modeUnit, kind = mode.kind as 'normal' | 'advance' | 'fallback';
     const still = drafted < 0.05 && !turn;
     const reroll = (label: string, fn: (gs: GameState, gu: UnitState) => void) => (
-      <Chip onClick={() => { act((g) => fn(g, unitById(g, u.id))); setDraft(startPaths(u)); }}>{label}</Chip>
+      <Chip onClick={() => { act((g) => fn(g, unitById(g, u.id))); setMode({ ...mode }, startPaths(u)); }}>{label}</Chip>
     );
     const options = (
       <>

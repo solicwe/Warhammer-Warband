@@ -28,7 +28,7 @@ export function GameScreen(props: GameScreenProps) {
   const {
     s, act, bots, spectate, actingBot, speed, rush, showMenu, setShowCards, setCardSide, fxLevel, shake, reporting, setReporting, summary, setSummary, rolling, setRolling,
     setFinalSeen, sel, setSel, mode, setMode, draft, setDraft, check, setCheck, toast, sheet, setSheet, focusUnit, setFocusUnit, spot, spotLook, flash, triggerShake, U,
-    canAct, actor, modeUnit, targets, picked, onTapUnit, onTapBoard, maxFor, walkDraft, onDragEnd, me, goals, notes, aims, noLos,
+    canAct, actor, modeUnit, targets, picked, onTapUnit, onTapBoard, maxFor, walkDraft, slide, onDrop, me, goals, notes, aims, noLos,
     tape, setTape, tapeInfo, ranges, asks, chosen, zoneGuide, draftUnit, sideLabel, turnText, final, p0Theme, p1Theme, replayFrames, onExit, onWatchReplay, replay,
   } = g;
   return (
@@ -110,7 +110,8 @@ export function GameScreen(props: GameScreenProps) {
               setMode({ k: 'deathstrike-target', unitId });
               flash('Drag the Deathstrike target, or tap the map to move it');
             }}
-            onDragEnd={onDragEnd}
+            slide={mode?.k === 'move' ? slide : undefined}
+            onDrop={onDrop}
           />
         </InlineErrorBoundary>
 

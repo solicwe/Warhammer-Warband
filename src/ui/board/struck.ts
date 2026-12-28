@@ -1,10 +1,10 @@
 // What a model shows while an attack on its unit plays: it shakes under the hits, keeps its Wounds until the numbers appear, then falls.
 import type { ModelState, Pt, UnitState } from '../../engine/types';
-import { FX_MS, type ActiveFx } from '../BattleFx';
+import { fxMs, type ActiveFx } from '../BattleFx';
 
 /** Shares of the animation: the damage is shown at the first, a model it destroyed is gone at the second. */
 const LANDS = 0.55, GONE = 0.75;
-const share = (a: ActiveFx, now: number) => (now - a.t0) / FX_MS[a.e.kind];
+const share = (a: ActiveFx, now: number) => (now - a.t0) / fxMs(a.e);
 /** The attacks and mortal wounds on this unit that play now: their damage, and whom they destroyed. */
 const blows = (u: UnitState, fx: ActiveFx[]) => fx.flatMap((a) => (a.e.kind === 'attack' && a.e.targetId === u.id ? [{ a, damage: a.e.dmg ?? 0, dead: a.e.killed ? a.e.deadIds ?? [] : [] }]
   : a.e.kind === 'mortal' && a.e.unitId === u.id ? [{ a, damage: a.e.n ?? 0, dead: a.e.deadIds ?? [] }] : []));

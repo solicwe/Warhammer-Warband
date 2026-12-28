@@ -80,7 +80,10 @@ export interface BoardProps {
   onTapUnit?: (unitId: string, modelId?: string) => void;
   onTapBoard?: (p: Pt) => void;
   onDraft?: (draft: Paths) => void;
-  onDragEnd?: (draft: Paths) => void;
+  /** the finger holds the whole unit on the move, so far from where it took it: where every model is then */
+  slide?: (by: Pt) => Paths;
+  /** the finger let go: of the whole unit, or of one model `alone` */
+  onDrop?: (draft: Paths, alone: boolean) => void;
   onMoveDeathstrikeMarker?: (unitId: string, p: Pt) => void;
   onTapDeathstrikeMarker?: (unitId: string) => void;
 }
@@ -107,7 +110,7 @@ const Signs = memo(function Signs({ list }: { list: { id: string; at: Pt; signs:
           <g className="keep signs">
             {signs.map((x, i) => (
               <g key={x.icon} className={x.tone} transform={`translate(${6 + i * 15} -6)`}>
-                <circle r={7.5} /><SvgIcon name={x.icon} x={0} y={0} size={10} />
+                <circle r={7.5} /><g transform={x.up ? 'rotate(180)' : undefined}><SvgIcon name={x.icon} x={0} y={0} size={10} /></g>
                 {!!x.n && <text x={9} y={4}>{x.n}</text>}
               </g>
             ))}
