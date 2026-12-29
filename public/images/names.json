@@ -389,7 +389,7 @@
   "Dark Reapers": "units/AE/dark-reapers-75e9013e.jpg",
   "Darkstrider": "units/TAU/darkstrider-f1c96203.jpg",
   "Darnath Lysander": "units/SM/darnath-lysander-6abe2da6.jpg",
-  "Death Company Captain": "units/SM/death-company-captain-acc2dd93.jpg",
+  "Death Company Captain": "units/uploads/death-company-captain-56943ba4.jpg",
   "Death Company Captain with Jump Pack": "units/SM/death-company-captain-with-jump-pack-6cc5b3b1.jpg",
   "Death Company Dreadnought": "units/SM/death-company-dreadnought-7bab7042.jpg",
   "Death Company Marines": "units/SM/death-company-marines-9370c79a.jpg",
@@ -1610,5 +1610,6 @@
   "Militarum Tempestus Command Squad::Tempestus Scion::Close combat weapon+Hot-shot laspistol+Medi-pack": "units/AM/militarum-tempestus-command-squad-medic.jpg",
   "Militarum Tempestus Command Squad::Tempestus Scion::Close combat weapon+Hot-shot volley gun": "units/AM/militarum-tempestus-command-squad-gunner.jpg",
   "Militarum Tempestus Command Squad::Tempestus Scion::Close combat weapon+Meltagun": "units/AM/militarum-tempestus-command-squad-gunner.jpg",
-  "Militarum Tempestus Command Squad::Tempestus Scion::Close combat weapon+Plasma gun": "units/AM/militarum-tempestus-command-squad-gunner.jpg"
+  "Militarum Tempestus Command Squad::Tempestus Scion::Close combat weapon+Plasma gun": "units/AM/militarum-tempestus-command-squad-gunner.jpg",
+  "Blood Angels Chaplain with Jump Pack": "units/uploads/blood-angels-chaplain-with-jump-pack-e744c735.jpg"
 }
